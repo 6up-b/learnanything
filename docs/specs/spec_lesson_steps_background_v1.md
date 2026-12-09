@@ -8,10 +8,12 @@ same foundations.
 **Review status:** reviewed three times (2026-12-07); the last verdict was "build after these changes", and revision 4
 applies them. Revision 5 (2026-12-08, a draft for review) changes LS5 only, after LS5's step 0 (below). Revision 6
 (2026-12-09) changed LS6 only, after LS6's step 0, and was reviewed "build after these changes" the same day; revision 7
-(2026-12-09, **a draft for the owner's choice and review**) answers that review with two options for LS6. The stages are built in order (§14), with
+(2026-12-09) answered it with two options and was reviewed again the same day ("LS6a: build after changes; LS6b: build a
+corrected Option B"); revision 8 (2026-12-09, **a draft**) answers that review: LS6a complete and buildable, Option B
+corrected to its real shape, Option A corrected as the fallback. The stages are built in order (§14), with
 an adversarial review after each stage.
 
-**Status:** revision 5 (revision 4 for everything but LS5); revision 7, a draft with two options, for LS6. LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
+**Status:** revision 5 (revision 4 for everything but LS5); revision 8, a draft, for LS6 (LS6a buildable; LS6b awaiting the owner's choice). LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
 `docs/reviews/lessons-ls0-ls1.md`). LS1b and LS2 landed at `30e6dec45c` on 2026-12-08 (record:
 `docs/reviews/lessons-ls1b-ls2.md`). LS3 landed at `65837ad0f5` on 2026-12-08 (migration 283; record:
 `docs/reviews/lessons-ls3.md`). LS4 landed at `59f22d8715` on 2026-12-08 (no migration, no tag; record:
@@ -23,7 +25,7 @@ flows §6.1 says are not held; a vault open that can neither wait nor keep a sna
 a decision. Revision 5 is the decision drafted from it (below), reviewed "build after these changes" and amended; LS5 as
 amended landed at `e286f8248b` on 2026-12-08 (no migration, no tag). LS6's step 0 (the analysis of what the hold protects)
 is on branch `lessons/ls6` (record: `docs/reviews/lessons-ls6.md`); revision 6 was drafted from it and reviewed, and
-revision 7 is drafted from that review and is not reviewed. LS6
+revisions 7 and 8 answer its two design reviews; revision 8 is not reviewed. LS6
 onwards are not built. The text below is the design as written; line references
 are at its base, `origin/main` `253a0f832a` (head tag `mvp-0.87`, migration head 282). The owner chose this direction ("Lesson steps:
 option A", 2026-12-07) after two designs were rejected in adversarial review. Revision 1 was itself reviewed "rework"
@@ -91,6 +93,25 @@ common, LS6b the option). Changed: the status lines, §2.3 (one row), §2.4 (its
 §6.1 rewritten, §6.1A and §6.1B new, §6.3's first paragraph, §6.4, §6.5), §7.2 (one row, the census sentence), §12, §13.8
 (rewritten), §14, §15, §17 (Q1, Q4, Q15, Q16 restated; Q17 to Q22 new), §18, §19. Revision 6's text of each is kept
 verbatim in `docs/reviews/lessons-ls6.md`.
+
+**What changed in revision 8 (LS6 only; draft).** The second design review (2026-12-09), checked point by point in
+the code (`docs/reviews/lessons-ls6.md`, "Revision 8"), found: LS6a had no measurement protocol it could run alone (a
+refusal at application rolls back anything written with it; disposition and overlap were mixed in one value; no
+admission record, retry identity, unresolved case or exact denominator) and no export contract (`RECEIPT` tables go into
+the JSONL by default; `CAPTURE_EXCLUDED_TABLES` is separate); Option B lacked an immutable server-owned submission record
+(a self-grade placeholder could carry its freeze's cutoff into an edited answer), one snapshot for its two watermarks,
+precedence over later exposure-driven changes to the measurement (a recorded terminal `exposed`, a withdrawal, a retime,
+re-teaching), a lower bound that survives out-of-order completion (an exam Finish after a later practice answer), a
+recovery that keeps the same operation's cutoff, a classification of retrospective writers (the probe overlap row), a
+behavioural reader gate, a rule for routine displays, verdict rows' display order, and allocation at the stores; Option
+A's composite was not today's history (routine exposure is retimed, not withdrawn; every unexpired task; the replacement
+cold check lost). Revision 8: LS6a gets the measurement protocol (admission and disposition records, overlap facts
+apart, durable refusal after rollback, de-duplication, unresolved admissions, the denominator), the export and
+preservation contract, the debt drain with its receipts in one transaction, the exam-Finish defect (Q23), copy scoped to
+what it produces, a step order and eleven invariants; Option B is respecified (B1 to B14) as two landings (LS6b-1 records
+and sequence with the migration; LS6b-2 the decisions with the tag); Option A is corrected briefly and defaults to a tag.
+Changed: the status lines, §6 (heading, §6.1, §6.1A, §6.1B, §6.4, §6.5), §13.8, §14, §15, §17 (Q15 to Q22 restated, Q23
+to Q27 new), §18, §19. Revision 7's text of each is kept verbatim in `docs/reviews/lessons-ls6.md`.
 
 **Built from five reviews.** Design D ("accept, then resume in a job; cancel stops further requests") and design v2
 ("the whole turn in a job, one lock per vault") were reviewed "redesign" (their notes and stage record are on branch
@@ -299,212 +320,279 @@ the current binding (reference, revision), and `replaces = <old id>`; the old pa
 | The same id with another input | `request_reused` |
 | Two windows | each clears only on its own ids' terminal states |
 
-## 6. Answers during a step (LS6, revision 7, draft): no vault-wide hold; two options for the owner
+## 6. Answers during a step (LS6, revision 8, draft): LS6a now; LS6b chosen between two options
 
-Revision 5's §6 (the hold) and revision 6's (each answer decided at its own commit, with a sleep-based ordering repair)
-are kept verbatim in `docs/reviews/lessons-ls6.md`, beside the analysis and the design review that led here. Revision 6's
-review agreed that the vault-wide hold goes and found two faults in what replaced it: a cold answer whose grading spans a
-display's commit is **refused** at application (no attempt is written; the grade it paid for is kept but cannot be used),
-not recorded as primed; and the ordering repair cannot be a retry inside the reveal writer. Revision 7 states what stands
-under either choice (§6.1) and two complete options (§6.1A, §6.1B) for the owner (Q16). §6.2 and §6.3 are unchanged.
+Revision 5's §6 (the hold), revision 6's (each answer decided at its own commit) and revision 7's (two options) are kept
+verbatim in `docs/reviews/lessons-ls6.md`. Two design reviews followed. The second (2026-12-09) found LS6a sound in
+direction but not buildable alone (no measurement protocol, no export contract), Option B right but missing four pieces
+(an immutable submission record, one knowledge snapshot, precedence over later task changes, out-of-order completion),
+and Option A's composite not equivalent to today's history. Revision 8 makes **LS6a** complete and buildable now,
+whatever the owner chooses (§6.1); corrects **Option B** to its real shape (§6.1B); and corrects **Option A** briefly as
+the fallback (§6.1A). §6.2 and §6.3 are unchanged.
 
-### 6.1 What stands under either option
+**What LS6 removes:** nothing. Main has no implemented answer hold (revision 5's hold was never built; no `step_running`
+exists in the code), so dropping it removes no protection. On main today a desktop answer and a desktop lesson turn cannot
+overlap only because the sidecar's loop runs one request at a time; LS7 ends that, which is why LS7 needs LS6b.
 
-- **No vault-wide hold.** No answer workflow outside a lesson takes the lesson lock (the census below). A step's admission
-  never waits for an answer. Ordinary contention (SQLite's writer, the completion lock, the vault mutation lock) is
-  untouched and can still make a request wait, as on main.
-- **A lesson's own answers stay lesson mutations.** `lesson.turn`'s `answer_check`, `answer_probe` and
-  `answer_prediction`, from any window, take the exclusive lock and pass LS3's stale-reference and idempotency checks, as
-  built.
-- **Accounting at publication.** Newly published lesson content has its required accounting committed no later than its
-  publication: an accepted turn and a built figure always; grader feedback and a probe's first serve for lessons opened at
-  the open-lessons tag (`OPEN_LESSONS_ALGORITHM_VERSION`, `mvp-0.87`). Redisplays (the feed, a look-back, a recovered view
-  of committed rows, a served probe shown again with its pinned question) account nothing. LS7's job state carries no
-  result text before its publication commits (an LS7 invariant).
-- **Old lessons, per lesson.** A lesson opened below the open-lessons tag keeps main's behaviour: its grader feedback and
-  first serves are not accounted (`service._display_account` returns None) and it writes no partial receipts. Neither
-  option changes that.
-- **Boundary debts** (§6.2), **the drain** (§6.3), the screen job's skip, the read-it-first prompt (§6.4).
-- **The eliciting repair's answer** (`diagnosis/causal_attribution.py` `record_eliciting_response`, model-free) reads its
-  independence and inserts its report in one transaction, so its stamped independence is decided at one instant.
-- **Honest counters.** A `cold_submission_outcomes` table (role `RECEIPT`, append-only, read only by the teacher report):
-  one row per cold-task submission at the point its outcome is decided, including outcomes that write no attempt:
-  submission id, task id, item, outcome (`cold`, `refused_before_grading`, `exposed_during_grading`, `refused_other`,
-  and under Option B `display_after_submit` for a display that committed after Submit and before application), the
-  reveal row ids that decided it, its grading run, recorded_at. The denominator is every cold-task submission that reached
-  a grading door.
+### 6.1 LS6a: what is built now, under either option
 
-**The evidence-door census.** Every door that creates or changes evidence, where its exposure is decided today, and what
-each option does. A test (LS6-3) fails on an unclassified door.
+**6.1.1 No vault-wide hold; lesson answers stay lesson mutations.** No answer workflow outside a lesson takes the lesson
+lock; a step's admission never waits for an answer; ordinary contention (SQLite's writer, the completion lock, the vault
+mutation lock) is untouched. `lesson.turn`'s `answer_check`, `answer_probe` and `answer_prediction`, from any window, take
+the exclusive lock and pass LS3's stale-reference and idempotency checks, as built.
 
-| Door | Evidence | Exposure decided today | Option A | Option B |
-|---|---|---|---|---|
-| Practice, Check once, cold and delayed checks, the inline check, pads, the workbench, the phone host, the TUI, the CLI, diagnostic probes, placement | a new attempt, through `_apply_attempt_in_transaction` (the only new-attempt insertion path) | before grading (`_resolve_attempt_target`: `auto_primed_draft`, `submit_decision`), and again inside the application transaction (`auto_primed_draft`, `primed_if_exposed`, and `compute_attempt_application` → `_resolve_attempt_target` → `submit_decision`, which can refuse); a draft already primed stays primed; verdict knowledge is frozen at the door's `stamp_watermark`; a failed ledger read admits | application-time, with the late-exposure disposition (§6.1A) | as of Submit (§6.1B) |
-| Exam Next | an immutable saved answer and its asynchronous grade | nothing | nothing | records the answer's cutoff |
-| Exam Finish | one attempt per answer, each in its own transaction (no single Finish instant) | window bounded at each answer's own application instant | that rule, with the disposition | each answer's Next cutoff |
-| Teach-back grading (pad teach-back included) | one attempt for the transcript | at application | that, with the disposition | the cutoff of the turn that closes the transcript |
-| Self-grade | the freeze fixes the trace and its own-disclosure exemption; the final submission is the attempt | at the final application | that, with the disposition | the freeze's cutoff |
-| A lesson's check and probe answers | attempts inside the step (lesson mutations); probe independence read in the step's transaction | at application, inside the step | unchanged (the step's own displays are excluded or linked) | the step's acceptance of the answer |
-| Eliciting repair answer | a causal report with stamped independence | read, then insert, no common transaction (today) | one transaction (above) | one transaction; its instant is its cutoff |
-| Regrades, adjudications, replay, rebuild | existing evidence | keep their historical priming and knowledge | unchanged | unchanged (they read recorded cutoffs) |
-| Imports and exam seeding, sims, measurement corrections, self-report | historical attempts | bounded windows at their own instants | unchanged | unchanged (no cutoff: time rules) |
+**6.1.2 Accounting at publication, and old lessons.** Newly published lesson content has its required accounting
+committed no later than its publication: an accepted turn and a built figure always; grader feedback and a probe's first
+serve for lessons opened at the open-lessons tag (`OPEN_LESSONS_ALGORITHM_VERSION`, `mvp-0.87`). Redisplays account
+nothing. A lesson opened below that tag keeps main's behaviour (feedback and first serves unaccounted,
+`service._display_account` returns None; no partial receipts). LS7's job state carries no result text before its
+publication commits (an LS7 invariant).
 
-### 6.1A Option A: application-time exposure kept; an accepted answer never thrown away; the same-second order repaired at publication
+**6.1.3 The evidence-door census** (step 0 re-checks it; LS6-3 fails on an unclassified door):
 
-**A1. The late-exposure disposition.** Today a cold-task answer that passed the door's decision before grading and was
-graded can be refused at application when a display committed during its grading: `compute_attempt_application` →
-`_resolve_attempt_target` → `submit_decision` returns `COLD_CHECK_PRIMED`, the transaction writes nothing, the
-agent-fallback door then tries a self-grade, which is refused the same way, and the learner gets `validation_error`
-(*a cold retry must be unassisted and unprimed: its answer was shown (…)*). The grade stays a retained paid result that
-only a resend of the same submission could restore, and the cold guard refuses that resend until a serve has withdrawn the
-task. Option A replaces that ending:
-
-- **Detection by row identity, never by time.** The door's decision before grading records on the draft the ids of every
-  reveal row its read saw (`AttemptDraft.seen_reveal_ids`, in memory, beside `reveal_watermark`). At application, a
-  refusal is a **late exposure** when the rows it counts include rows outside that set and the seen rows alone would not
-  have refused it; `_resolve_attempt_target` then raises `ExposedDuringGrading` (a subclass of `AttemptValidationError`)
-  carrying the decision and the late row ids. Every other refusal is unchanged.
-- **The disposition (A-ii, the recommended form).** One helper (`attempts/late_exposure.py`), called by every grading door
-  (`_complete_attempt_with_agent_fallback`, `complete_attempt_with_ai_required`, the deterministic and self-graded doors,
-  teach-back's grading, the exam's Finish loop), catches it **before** any self-grade fallback and, in one new
-  transaction: (1) withdraws the item's due cold tasks with the disposition the item's next serve would write for standing
-  exposure (`COLD_CHECK_ANSWER_SHOWN`, as `serve_eligibility._decide_cold_check` withdraws), naming the late rows; (2)
-  applies the same answer with the grade already paid for (the kept result: no second request) through the unchanged
-  `apply_attempt`. With no cold task active, the unchanged decision admits it as ordinary practice, primed. The attempt's
-  debug payload records `exposed_during_grading` with the late row ids (no rule reads it), and `cold_submission_outcomes`
-  records the outcome.
-- **What the learner sees:** the grade and feedback as usual, with *Recorded as practice: your lesson covered this answer
-  while it was being checked, so it doesn't count as your check on your own.* Never "you were shown".
-- **Persisted meaning: Option A is not tag-free by default.** (A-i) Changing `_decide_submit` itself, so that such a
-  refusal becomes an admitted practice answer, changes admissibility semantics, which the playbook puts under a tag; the
-  precedent is Reader CA2's conversion of a help-taken cold answer from refused to practice, which took `mvp-0.35`. Its row
-  would be `Link(tag, idempotent_projection)`: only new answers behave differently, and replay applies recorded attempts.
-  (A-ii) The composite above writes only rows the current rules write for a sequence the learner can already perform (the
-  refusal, the item served again so that the task is withdrawn, the same submission sent again with its kept grade
-  restored), so every row keeps its meaning, as in the playbook's KX4 exception ("the same accept path, eligibility checks
-  and serving rules as one the learner accepts with a tap"). It still changes what one Submit records, so it is tag-free
-  only by an owner decision recorded in the playbook (Q17); otherwise A-i's tag applies.
-- **Unchanged:** a refusal before grading (a display committed before Submit; §6.4's cost).
-
-**A2. The same-second order, at an outermost publication boundary.** The ledger stamps to the second; the next submit
-counts rows stamped strictly after the last attempt, while independence, the coldness receipt and an exam's bounded window
-read up to an attempt inclusively. A lesson display committed in the same second just after an attempt is missed by the
-next submit (false cold credit) and counted against the attempt (a cold verification lost).
-
-- **The collision domain, from the readers.** The next submit is item-local; independence, delayed-check exposure and the
-  coldness receipt read across the learning object (the receipt also a task's context learning object); minted and
-  historical items are outside the step's inventory. The domain is therefore **every attempt committed in the display's
-  second, vault-wide**: it covers every reader without a per-reader proof, and attempts are seconds apart in practice. A
-  narrower domain needs that proof and is not proposed.
-- **The boundary.** Each lesson display caller has one outermost publication transaction, the one that commits the
-  display and its reveal rows: `_call_teacher`'s accepted turn, `_visual`, `_answer_check`'s check-result transaction,
-  `probes.record_answer` (the answer, the probe's own attempt, the feedback, the result), `probes.serve`'s first serve, and
-  `finish_recorded` and `recover` (views and recovery). That transaction runs on one clock instant (frozen, as
-  `apply_attempt` freezes its own), and its **first statement**, before any write and before any in-memory journal append,
-  asks whether any attempt carries that instant's second. The operation's own attempt (a probe's, a lesson check's) is
-  applied later in the same transaction, so the check never meets it; how its own feedback is read against it stays main's
-  rule. Reveal rows written inside a transaction that another caller opened with writes already in it are a defect (static
-  test).
-- **On a conflict:** roll back (nothing has been written or appended), wait outside the transaction until the clock's next
-  second (the time to that second, from the clock; no chosen value), and retry **the publication only**, reusing LS4's
-  captured teacher result (its checkpoint is discarded only inside the publication transaction), a built figure (stored
-  before publication), the kept grade (`retained` until published there), the probe's identity claim (granted before; not
-  claimed again), and the boundary's inventory view and guard verdicts (not refreshed: the wait falls inside §9.8's
-  refresh-to-commit residual). Journal-derived memory is re-derived from the journal on a retry if anything was appended
-  (a guard; the first-statement rule makes it a no-op).
-- **Total latency.** Each wait is under a second; their number is not bounded. Retries continue while the step's own
-  deadline (`slow_notice_after`, §16) allows; past it the step ends `publication_deferred`: the result stays captured,
-  nothing is resent, and *Continue*, or the next writing view, publishes it without a model request. While a step retries,
-  other lesson actions answer `lesson_busy`, boundary debts wait for the waiter, and the next admission's drain waits.
-- **Synchronous views never wait.** A writing `lesson.view` that meets a conflict returns the read-only view (§7.4); its
-  owed publication stays owed.
-- **Not repaired:** non-lesson displays (the tutor, hints, the Reader) against another process's answer; lesson weight's
-  strict reader (`shown_before_sql`) for a display below the priming threshold just before an unprimed answer; history.
-
-**A3. What Option A costs in cold checks, and where.** Every cold answer whose grading spans the commit of a lesson display
-that primes its item becomes practice (kept, with its grade; lost as a cold check). In LS7 this is the case the stage
-creates: the learner practises the lesson's topic while its teacher writes, and each step commits at least one display
-every 30 to 83 seconds; the share of such cold answers lost is roughly the grading time over the interval between such
-displays. Not measured; `cold_submission_outcomes` measures it. Plus §6.4's before-Submit cost.
-
-### 6.1B Option B: exposure as of Submit, ordered by a transaction-assigned sequence (one algorithm tag)
-
-**B1. The rule.** An answer's exposure is what had been committed when the learner sent it. Each evidence-bearing answer
-records a **cutoff** at its Submit: the value of the evidence sequence then. Its priming, its cold-task decision at
-application, its delayed-check exposure, and every later reader asking "was it shown before this answer" read reveal rows
-with sequence at or below that cutoff (and, for windows that open at the previous answer, above the previous answer's
-cutoff). A display committed during grading can neither prime nor refuse the answer; it counts for the item's next one.
-The verdict watermark is already stamped at the door (`reveal_decisions.stamp_watermark`, `reveal_watermarks`), so display
-knowledge and verdict knowledge are then fixed at the same moment. Ordering comes from the sequence, never from
-second-precision stamps, so nothing sleeps and no publication is retried.
-
-**B2. What is stored (a migration: yes).**
-
-| Object | Kind | Written by |
+| Door | Evidence | Exposure decided today |
 |---|---|---|
-| `evidence_sequence` (one row, `value INTEGER NOT NULL`) | new table, role `WORKFLOW` (never cleared, never replayed) | incremented inside each transaction that inserts a reveal row or a reveal judgment input (`UPDATE … SET value = value + 1 RETURNING value`); under `BEGIN IMMEDIATE` its values follow commit order, and a rolled-back transaction leaves no row carrying its value |
-| `reveal_events.seq INTEGER` (NULL for rows before the tag), with a unique partial index | new column | the store's one insert (`insert_reveal_event`), for every surface |
-| `reveal_judgment_inputs.display_seq INTEGER` | new column | the display that records its judgment input, so a verdict that finds a reveal in a display that wrote no row is ordered too |
-| `attempt_exposure_cutoffs` (`attempt_id` primary key, `cutoff INTEGER NOT NULL`, `source` in `submit`, `exam_next`, `teach_back_final`, `self_grade_freeze`, `resend`, `lesson_step`, `recorded_at`) | new table, role `RAW_LEDGER`, append-only triggers | the attempt's application transaction, beside `record_attempt_knowledge` |
-| `exam_answers.display_cutoff INTEGER` | new column | the exam's Next |
-| `cold_submission_outcomes` | §6.1 (both options) | each decision point |
+| Practice, Check once, cold and delayed checks, the inline check, pads, the workbench, the phone host, the TUI, the CLI, diagnostic probes, placement | a new attempt through `_apply_attempt_in_transaction` (the only new-attempt insertion path) | at the door before grading (`_resolve_attempt_target`: `auto_primed_draft`, `submit_decision`, which can refuse), and again inside the application transaction (`auto_primed_draft`, `primed_if_exposed`, and `compute_attempt_application` → `_resolve_attempt_target` → `submit_decision`, which can refuse: the **late refusal**); a draft already primed stays primed; verdict knowledge frozen at the door's `stamp_watermark`; a failed ledger read admits. The CLI's `validate_attempt_draft` preflight runs before the answer is typed and is not a submission |
+| Exam Next | an immutable saved answer (`queue_exam_answer` refuses replacement text) and its asynchronous grade | nothing |
+| Exam Finish | one attempt per answer, each in its own transaction | window bounded at each answer's own application instant |
+| Teach-back grading (pad teach-back included) | one attempt for the transcript | at application |
+| Self-grade | the freeze fixes the trace and its own-disclosure exemption; the final submission is the attempt | at the final application; an edited trace loses the exemption (`reveal_ledger.serving_draft`) |
+| A lesson's check and probe answers | attempts inside the step; probe independence and its retrospective overlap row in `probes.record_answer` | inside the step, after grading |
+| Eliciting repair answer | a causal report with stamped independence | read, then insert (made one transaction by LS6a, 6.1.6) |
+| Regrades, adjudications, replay, rebuild | existing evidence | historical priming and knowledge kept |
+| Imports and exam seeding, sims, measurement corrections, self-report | historical attempts | bounded windows at their own instants |
 
-Each step follows the repository's migration procedure (table roles, the migration-head fixture upgraded in place, earlier
-migrations' added-object sets, the database references regenerated).
+**6.1.4 The measurement protocol** (`attempts/cold_outcomes.py`, new). It changes no eligibility decision: under LS6a a
+late refusal stays a refusal and is recorded as one.
 
-**B3. Where each answer gets its Submit instant.**
+- **Scope.** A *cold submission* is a submission whose door decision before grading names a cold measurement: a due cold
+  follow-up task (`serve_eligibility.COLD_FOLLOWUP_TASK_KINDS`; the task the decision's `task_ids` name) or a ready
+  generated delayed check on the item (`delayed_check_exposure.answer_exposure`'s check identity). Its **measurement key**
+  is `followup_task:<id>` or `lesson_delayed:<lesson>:<node>:<purpose>`.
+- **Admission record** (`cold_submission_admissions`, append-only): written by the door, in its own short transaction,
+  after the payload is final and before grading starts, at the door's first decision of a real submission (never the
+  CLI preflight, never replay, never a regrade): `id`, `submission_id`, `payload_hash` (the hash of the learner trace the
+  door will grade), `practice_item_id`, `measurement_key`, `door` (practice, inline, pad, workbench, phone, TUI, CLI,
+  probe, placement), `decision` (`admitted` or `refused_before_grading`, with the refusal reason), `seen_reveal_ids_json`
+  (the ids of every reveal row, ledger and verdict-stream, the decision's read returned for the item and its learning
+  object: exposure provenance by row identity), `reveal_watermark` (the verdict watermark the draft carries),
+  `admitted_at`. Unique on (`submission_id`, `payload_hash`, `measurement_key`): a resend of the same submission with the
+  same words inserts nothing (`INSERT OR IGNORE`) and its later decision attaches to the first row; changed words are a
+  new admission.
+- **Disposition record** (`cold_submission_dispositions`, append-only, one per admission, unique on `admission_id`): the
+  terminal disposition, kept separate from the overlap facts.
+  - `disposition`: `attempt_recorded` (with `attempt_id`) or `refused_at_application` (with the refusal reason).
+    Whether the attempt then answered its measurement cold is not stored here; the report reads it from the measurement's
+    own ledger (the task consumed by that attempt, the delayed check answered), so no second source of truth exists.
+  - Overlap facts, as separate columns: `late_reveal_ids_json` (rows the application decision counted that are not in the
+    admission's seen set: exposure committed after admission, by row identity) and `late_decisive` (whether the decision
+    taken on the seen rows alone would have differed; `serve_eligibility.decide` is pure and is evaluated a second time on
+    the inputs restricted to the seen ids).
+  - **On success** it is written inside the attempt's application transaction (beside `record_attempt_knowledge`), so it
+    exists exactly when the attempt does.
+  - **On a refusal at application** the application transaction has rolled back. The refusal leaves
+    `_resolve_attempt_target` as a typed `EligibilityRefused` (a subclass of `AttemptValidationError` carrying the
+    decision; its type and every caller's handling unchanged, its words changed only for a late refusal, 6.1.8), and each
+    grading door's outer wrapper
+    (`cold_outcomes.track`, around `_complete_attempt_with_agent_fallback`, `complete_attempt_with_ai_required`, the
+    deterministic and self-graded doors, teach-back's grading) writes the disposition in a new short transaction on the
+    repository after the exception has left every transaction, then re-raises. The agent door's self-grade fallback, which
+    meets the same refusal, writes nothing twice (`INSERT OR IGNORE` on the disposition, unique per admission): the first
+    disposition of an admission stands, and a later resend under the same admission adds none.
+  - **Unresolved:** an admission with no disposition. No sweep writes one (no chosen timeout); the report shows
+    unresolved admissions as such, and a later resend of the same submission resolves its admission.
+- **The denominator:** admitted cold submissions, that is distinct admissions with `decision = admitted`: accepted
+  operations, not delivery attempts (a resend adds none) and not completed decisions (unresolved ones stay in it).
+- **Never written by:** replay, rebuild, regrades, adjudications, seeding, sims, the CLI preflight.
 
-- **Practice doors** (desktop, phone host, TUI, CLI, inline check, pads, workbench, diagnostic probes, placement): the
-  door's first decision, before grading (`_resolve_attempt_target`, beside `stamp_watermark`), reads the sequence onto the
-  draft (`AttemptDraft.display_cutoff`). The phone host reads the shared table in its own process. A misecho's ask-again
-  keeps the draft's cutoff.
-- **A resend of the same submission** (a lost response, a restored paid grade): its own door read, a later cutoff
-  (conservative); the first cutoff is not persisted before the attempt exists (Q19).
-- **Exam:** each Next records its cutoff on `exam_answers`; Finish applies each answer with its Next cutoff for exposure and
-  its own application instant for scheduling (the forgetting clocks still start at Finish, as today).
-- **Teach-back:** the request that closes the transcript for grading.
-- **Self-grade:** the freeze's cutoff, recorded in the frozen-trace checkpoint's payload and used by the final submission;
-  a draft without one uses the final submission's door read.
-- **A lesson's check and probe answers:** the step's acceptance of the answer, before grading.
-- **The eliciting repair answer:** its one transaction (§6.1).
-- **Historical writers** (seeding, sims, measurement corrections, self-report): no cutoff; today's time rules.
+**6.1.5 Preservation and export.** `lesson_boundary_debts` is `WORKFLOW` (never cleared, never replayed); the two
+outcome tables are `RECEIPT` (append-only, never cleared, never replayed). Database backups (and the export's
+`snapshot.sqlite`) keep all three. The dataset JSONL: `WORKFLOW` tables are not exported unless listed as captured, and
+`lesson_boundary_debts` is also added to `CAPTURE_EXCLUDED_TABLES` as a second guard (as LS3 did for `lesson_inputs`);
+`RECEIPT` tables are exported by default, and the two outcome tables are **exported** (Q27): they hold ids, hashes, row
+ids and reasons, no learner words, and they are the measurement the owner's later n>1 contributions need. Rebuild clears
+none of them, manufactures no outcome (the writers never run under replay) and drains no debt.
 
-**B4. Readers that change.** The build's step 0 classifies every reader of `reveal_events` and `reveal_verdicts` (about 30
-modules) as **attempt-relative** (switches to cutoffs and sequence) or **time-coverage** (unchanged), and a static test
-keeps the classification. Known attempt-relative readers:
+**6.1.6 Boundary debts and the drain** (§6.2, §6.3), with one addition: a debt's drain writes every open lesson's partial
+receipt and marks the debt drained in **one** transaction, by `UPDATE … SET drained_at = ? WHERE id = ? AND drained_at IS
+NULL`; a competing waiter or admission whose update changes no row rolls its receipts back, so a debt is repaid once. The
+screen job's skip, as specified. The eliciting repair answer (`record_eliciting_response`, model-free) reads its
+independence and inserts its report in one transaction.
 
-- `serve_eligibility`: `gather` carries the last attempt's cutoff; `submit_exposure`, `answer_shown_where` and
-  `total_shown` count a sequenced row when `seq > previous cutoff AND seq <= cutoff`; an unsequenced row by today's time
-  rule; a previous attempt without a cutoff precedes every sequenced row. Routine-display coverage stays time-based. The
-  cold guard at application reads the same window, so a display after Submit cannot refuse.
-- `reveal_ledger.production_admissibility`: a production with a cutoff reads sequenced rows at or below it, `since` as the
-  previous production's cutoff where one is given.
-- `coldness_receipt._evaluate` and `_scan_exposures`: for sequenced rows, the interval runs from the source attempt's cutoff
-  to the cold attempt's.
-- `serve_eligibility.shown_before_sql` (lesson weight): `r.seq <= cutoff(a)` for sequenced rows.
-- `delayed_check_exposure.answer_exposure` and `topic_exposure` for a live answer: up to its cutoff (the serving doors keep
-  "now").
-- `attempts.reveal_total_for_submission` and `tutor_qa.hint_equivalents_for_submission` (the same window); AD's material
-  and history readers, plan records, recognition, the contamination report: classified in step 0.
-- Not changed: `serve_eligibility.cold_task_holds` (a reveal after a task's creation; tasks carry no sequence).
+**6.1.7 The exam-Finish defect.** Found while checking revision 6: `serve_eligibility._decide_submit` applies the cold
+guard to the item's first due task of any kind whatever the attempt type, and the exam's Finish loop
+(`goals/exam_session.finish_exam`) does not catch an application refusal. An exam answer saved at Next, on an item with a
+due cold task whose answer a display showed between Next and Finish, makes Finish raise; every retry raises again until
+the task expires or a serve withdraws it, so the sitting cannot complete meanwhile. An exam attempt never answers a cold
+measurement (`remediation` skips exam attempts), so the guard protects nothing there. **Fix in LS6a** (Q23, default): the
+cold-task refusal does not apply to `exam_attempt` and `exam_evidence`; the answer is admitted primed as the ledger says
+and claims no task. It changes which answers are admitted, so it needs the owner's recorded defect exception in the
+playbook (no history changes: no sitting with such an answer could complete before); without it, it is ledgered and fixed
+in LS6b under its tag, with LS6-10 pinning today's refusal meanwhile.
 
-**B5. The tag.** One new `algorithm_version` (exposure at Submit) under `docs/algorithm-change-playbook.md`: one constant,
-`Link(tag, idempotent_projection)` in `ops/upgrades.py` (only new answers behave differently: rows before the tag carry no
-sequence and attempts before it no cutoff, every reader keeps today's rule for them, so a rebuild reproduces history; new
-rows' sequences and new attempts' cutoffs are raw and replay reads them), its `EXPECTED_ACTIVATIONS` row. Below the tag
-nothing writes a sequence or a cutoff. Goldens: `tests/goldens/effective_defaults.toml` (the tag's line). Identity pins:
-none expected (no registered pin dumps `AttemptDraft`, `EligibilityInputs` or reveal rows; RA1 hashes the reveal
-judgment's input, so `display_seq` stays out of `input_hash`); the build confirms with `tests/test_identity_pins.py`.
+**6.1.8 Learner-facing copy LS6a produces** (and only that): the read-it-first prompt (§6.4); on an attempt primed by a
+lesson row the learner had not opened, *Your lesson's last reply covered this answer, so it counts as practice*; on a
+late refusal, *Your lesson covered this answer while it was being checked, so it can't count as your check on your own,
+and it wasn't recorded.* in place of today's *its answer was shown (…)* (the typed refusal carries the late rows; the text
+stays in the answer field as for any refusal: step 0 confirms per surface). Nothing says the learner was shown anything.
 
-**B6. What the learner sees:** nothing new. A cold answer sent before a display stays cold; the late refusal disappears.
+### 6.1A Option A (the fallback): application-time exposure, the answer kept, the order repaired at publication
 
-**B7. What Option B does not fix:** a display committed before Submit but never opened (§6.4's cost, unchanged); §9.8's
-residual; rows and attempts from before the tag (their same-second cases stay as on main); routine-display coverage
-(time-based by design); `cold_task_holds` (time-based); the moment between the learner's press and the door's read
-(milliseconds, conservative); a resend's later cutoff (conservative); an eliciting answer decided at its own instant.
+Corrected after the second review; not specified to builder level unless the owner chooses it.
 
-**B8. What Option B costs in cold checks:** nothing from a display that commits during grading; §6.4's before-Submit cost
-only.
+- **Tag by default (Q17).** Admitting, as practice, an answer today's rule refuses changes evidence admission and task
+  history; it takes a tag (`idempotent_projection`), as Reader CA2's conversion took `mvp-0.35`. A no-tag exception is the
+  owner's to grant after reading the consequences below.
+- **Revision 7's composite was not equivalent to today's history.** It withdrew "due" cold tasks with a copied reason; a
+  real serve (`serve_eligibility._decide_cold_check`) considers every unexpired cold task, due or not, and **retimes**
+  (defers) a task held only by a routine display instead of withdrawing it. Withdrawal is substantial history (a causal
+  outcome, a final coldness receipt, the task expired, possibly the episode abandoned and its reservation released), and
+  withdrawing before applying the practice answer removes the active task that `remediation`'s assisted-cold-retry path
+  needs to schedule a **replacement** cold check (it returns without one when the task is gone).
+- **Corrected disposition:** a late refusal (detected by row identity against the admission's seen set, 6.1.4) is
+  admitted as practice **with the cold task still active**, through the same branch the help-taken conversion uses (the
+  decision admits it, primed, claiming no task), so the existing assisted path withdraws the task with its own reason and
+  schedules the replacement (Q25, default: preserve the replacement check). Generated delayed checks keep their own
+  lifecycle (the answer's `primed_if_exposed` records `exposed`). Exam Next and teach-back need their own seen-row sets at
+  Next and at the closing request.
+- **The publication repair (Q15),** as revision 7 specified it (outermost publication transaction, first-statement check
+  for any attempt in that second, rollback, a wait for the clock's next second, retry of the publication only), with:
+  guards and the inventory **refreshed and re-run** on every retry (no widening of LS5's refresh-to-commit gap); a
+  deadline with a defined start (the publication's first attempt), clock (monotonic) and length (the step's own request
+  deadline, the provider timeout plus a correction's remainder, §16; `slow_notice_after` is only a warning); a durable
+  deferred state per caller (an accepted turn: its LS4 checkpoint stays, the intake row `pending`, *Continue* runs recovery;
+  a figure: rebuilt from its stored record; a check's feedback and a probe's: finished from the kept grade by the view's
+  recovery; a first serve: the next writing view), the job answering `failed` with `publication_deferred`; and on the
+  synchronous path before LS7 the wait is in the foreground. Residual named: an operation's own attempt and its unlinked
+  feedback in one second (probe feedback passes no `attempt_id`) keep main's reading.
+- **Cost:** every cold answer whose grading spans a priming display's commit is lost as a cold check (kept as practice,
+  with a replacement scheduled); whole-second waits under the lesson lock.
+
+### 6.1B Option B (recommended): exposure as of Submit, on an immutable submission record, ordered by sequence
+
+**B1. The rule.** An answer's exposure is what had been committed when its evidence became final. A server-owned,
+immutable **submission record** captures, in one database snapshot, the answer's binding, its payload, its exposure
+cutoff, its verdict watermark and its measurement. Every decision about that answer, at application and later, reads
+exposure with sequence at or below its cutoff, and an exposure-driven change to its measurement with later provenance
+does not disqualify it. Ordering comes from a sequence assigned in the writing transaction, never from second-precision
+stamps. Nothing sleeps and no publication is retried.
+
+**B2. The sequence.** One counter table (`evidence_sequence`, one row, role `WORKFLOW`, never cleared). Allocation and
+insertion happen in the **same** transaction at the stores, not in callers: `insert_reveal_event` (every reveal writer
+converges there: `record_reveal[_strict]`, the routine-display helper, the workbench comparison and the inline veil's
+direct calls), the reveal judgment input insert (so a display with no positive row is ordered), and the `lesson_checks`
+insert (re-teaching is an exposure fact, `delayed_check_exposure.topic_exposure` reads it). Per row (`value = value + 1
+RETURNING value`), each store opening its own `atomic()` (a savepoint inside a caller's), so a rolled-back row leaves no
+row carrying its value. The counter survives rebuild (no rebuild clears it or the raw rows) and doctor checks at open that
+it is at least the largest stored sequence, raising it if not.
+
+**B3. The submission record** (`evidence_submissions`, role `RAW_LEDGER`, append-only, immutable by trigger):
+`id`, `submission_key` (the door's submission id, or the exam answer, transcript, freeze or lesson answer identity),
+`practice_item_id`, `assessment_binding` (contract version and item revision hash), `payload_hash` (the complete
+evidence-bearing payload: the answer and explanation, the whole graded transcript, the frozen trace),
+`source` (`practice_submit`, `exam_next`, `teach_back_close`, `self_grade_freeze`, `lesson_answer`, `eliciting`,
+`historical`), `finalized_at`, `exposure_cutoff` (the sequence), `verdict_watermark` (the largest verdict sequence),
+`lower_bound` (the item's exposure frontier at that moment, B5), `measurement_key` (6.1.4's, if any) with the
+measurement's state at that moment. Written in **one short transaction** that reads both sequences, the frontier and the
+measurement and inserts the row, so the pair never straddles a commit; `stamp_watermark`'s separate read goes. The cutoff
+is never client-supplied.
+
+- **Ordinary practice and phone:** at the door, after the final payload is accepted and before grading. Never at the CLI
+  preflight (it validates before the answer is typed) or at draft creation.
+- **Exam:** at Next (its text is already immutable); Finish applies each answer with its record.
+- **Teach-back:** at the request that closes the transcript for grading, early finish included; earlier turns are not
+  cutoffs.
+- **Self-grade:** at the freeze, binding the frozen trace's hash. The final submission reuses that record only when its
+  trace hashes to the frozen one; otherwise it gets a new record at the final submission and loses the freeze's
+  disclosure exemption, as `serving_draft` already treats an edited draft (a placeholder frozen to reserve coldness, then
+  edited after opening the solution, is decided as of the edit).
+- **A lesson's check and probe answers:** at the step's acceptance of the answer.
+- **Historical writers** (seeding, sims, corrections, self-report): a record at application, `source = historical`,
+  cutoff = the sequence then (they absorb what was committed when they apply, as their bounded windows do today).
+- **Same operation, new submission (Q19):** a resend or recovery of the **same** accepted operation (same submission key
+  and payload hash) finds its record and keeps its cutoff and watermark, so an accepted, graded answer whose process died
+  before application is applied as of its original Submit; a committed attempt is still returned before any decision
+  (`_cached_submission`, as today). Changed words, an edited transcript or a new trace are a new submission and a new
+  record.
+- **"I don't know"** accepted as such is an immutable answer like any other; an empty or placeholder submission reserves
+  nothing for a later edit (the edit is a new record).
+
+**B4. Precedence over later changes to the measurement (Q24).** An accepted submission is bound to its measurement at
+its cutoff. An **exposure-driven** transition of that measurement whose provenance sequence is above the cutoff closes it
+to **new** submissions but does not disqualify the accepted one: a serving build's withdrawal for standing exposure, its
+retiming for a routine display, a generated delayed check recorded `exposed` (by the worker, a door or a serve), another
+lesson's check on the learning object (re-teaching). Each such writer records its provenance (the largest sequence among
+the rows that decided it) and, when an unresolved accepted submission is bound to the measurement with a lower cutoff,
+writes the transition as **pending** on that submission instead of applying it; the answer's application resolves it (the
+answer answers its measurement as of its cutoff, and the pending transition is void) or, if the answer is refused for
+another reason or its submission is abandoned, the transition applies. **Unrelated invalidations still win:** expiry by
+time, the item retired or edited, a stale identity or binding, the episode closed, the committing lesson's own screen
+refusing a generated check, an unpublishable sealed check. `delayed_check_exposure.answer_exposure` no longer trusts a
+recorded terminal `exposed` blindly for an accepted submission: it compares the event's provenance with the cutoff.
+
+**B5. Lower bound and frontier.** Two separate things. The **answer's interval** is frozen at submission:
+`(lower_bound, exposure_cutoff]`, `lower_bound` being the item's exposure frontier then. The **item's frontier** is the
+largest cutoff among the item's applied attempts (computed from records, monotone: a later application with a smaller
+cutoff never lowers it), and it is the lower bound future submissions take. So an exam answer finalized at 10 and applied
+after a practice answer at 11 reads `(its own lower bound, 10]`, and the next submission's lower bound stays 11. Attempts
+from before the tag have no record and precede every sequenced row; post-tag historical writers have records (B3), so
+no cutoff-free attempt exists after the tag.
+
+**B6. Retrospective writers.** The writer audit classifies each reveal writer by **when the exposure it records
+occurred**, not by when it inserts. Contemporaneous displays take their sequence at insert. Found retrospective:
+`probes.record_answer`'s overlap row (the probe's answer measured against teaching already delivered, inserted after
+grading). Under B it is measured and inserted at the step's acceptance of the probe answer, **before** the submission
+record is written (it is model-free), so it lies inside the answer's interval. The audit lists any other such writer.
+
+**B7. Routine displays and help after Submit (Q26).** A routine display counts for an answer only if its sequence is at
+or below the cutoff; its coverage duration stays time-based and is evaluated at the record's `finalized_at`, not at
+application. Help shown for the same submission after its cutoff (a hint delivered during grading, folded by
+`_refold_server_hints`) is excluded likewise. So nothing shown after Submit primes the accepted answer.
+
+**B8. Verdicts.** `verdict_stream_row` and its SQL twins (`verdict_given_items`, `shown_before_sql`'s verdict branch)
+carry the display's sequence (from its reveal rows or its judgment input, so a zero-count display has one too). A read
+applies both filters: display sequence at or below the cutoff, verdict sequence at or below the watermark, keeping the
+verdicts' replacement semantics.
+
+**B9. The readers: a behavioural gate.** Step 0 censuses query and helper call sites (not modules: one module can hold an
+attempt-relative and a live-serving read), each with its upper and lower bound, its knowledge source and the decisions
+downstream; indirect consumers count. Must be treated: submit eligibility and auto-priming (Python and SQL); production
+independence (probes, placement, field and causal evidence); final coldness receipts (sibling and context exposure);
+lesson weight; delayed-check answer classification and its lifecycle consumers (terminal `exposed`, `lesson_checks`);
+submission hint totals and retained positive priming; AD material and history, recognition, plan records and the
+contamination report, each by the question its query answers. The gate is a **same-second fixture**: one item, one cold
+task, one generated delayed check, exposure rows before Submit, during grading and after application, all stamped in one
+second, a verdict on each, a re-teaching check, an exam answer applied after a later practice answer; every classified
+public decision is exercised live and after a rebuild, and each must include exactly the before-Submit rows. A self-test
+drops the cutoff filter from one Python reader (`submit_exposure`) and one SQL reader (`shown_before_sql`) and requires
+the fixture to fail.
+
+**B10. The tag and rebuild.** `Link(tag, idempotent_projection)`: old evidence keeps its interpretation (no record, no
+sequence: today's rules), new records and sequences are raw replay inputs, no historical order is fabricated. Rebuild
+equivalence runs on a fixture holding tagged attempts with records, verdicts, a reversed application order and task
+transitions, not only legacy data. Goldens: `tests/goldens/effective_defaults.toml`; identity pins none expected (no pin
+dumps `AttemptDraft`, `EligibilityInputs` or reveal rows; `display_seq` stays out of RA1's `input_hash`); confirmed in the
+build.
+
+**B11. Stages.** Two landings after LS6a:
+
+| Landing | Content | Migration | Tag |
+|---|---|---|---|
+| **LS6b-1** records and sequence | the counter, `reveal_events.seq`, `reveal_judgment_inputs.display_seq`, `lesson_checks.seq`, `evidence_submissions`; allocation at the three stores; records written at every source of B3 in one snapshot; recovery finds its record; the new columns classified in AD's `column_classes.py` (`reveal_events`, `reveal_judgment_inputs` and `lesson_checks` are AD-classified tables, whose completeness test fails otherwise); the writer audit (B6) and the reader census (B9) as step 0; nothing reads the records yet | **yes** | no (records only; no decision changes) |
+| **LS6b-2** decisions as of Submit | the classified readers switched (B9 gate), the precedence rule in the transition writers (B4), the probe overlap moved (B6), routine displays and help (B7), verdict filters (B8), the exam-Finish fix if not in LS6a, the upgrade row, its test row, the golden; rebuild equivalence | no | **yes** |
+
+**B12. Size, honestly.** The largest stage of this spec: LS6b-1 is about one migration (one table, four columns, one
+record table), three store allocations, record writers at seven sources and a recovery lookup; LS6b-2 is the reader switch
+over a census of about 30 modules' call sites (expect a dozen or more functions in Python and SQL), four transition
+writers (the serving build's withdrawal and retime, the delayed-check worker, the delayed-check door and serve,
+re-teaching), the probe overlap move, two fixtures (same-second gate, rebuild equivalence) and the upgrade machinery.
+Together larger than LS4 and LS5 combined.
+
+**B13. What the learner sees:** nothing new; an answer sent before a display keeps its coldness; the late refusal is gone.
+
+**B14. What Option B does not fix:** a display committed before Submit but never opened (§6.4); §9.8; evidence from before
+the tag; the press-to-door moment; selective veils keep their content rules (opening a veiled passage before Submit still
+counts; B changes only which exposures can reach an already immutable answer).
 
 ### 6.2 Boundaries: a boundary that meets a step becomes a durable debt
 
@@ -571,16 +659,16 @@ claim and file is repaired by a later drain or serving build before any later tu
 
 - **An answer sent after a lesson display committed but before the learner opened it** is judged against the display's
   reveal rows, so on items the display's text overlaps it counts primed (a cold check's answer is refused before grading,
-  or a delayed check is withdrawn) although the display was unseen. Conservative in one direction only. Under both
-  options.
-- **An answer whose grading spans a display's commit:** under Option A it is recorded as practice (kept, with its grade;
-  the cold check lost); under Option B it is decided as of its Submit and the display counts for the next answer. The
-  learner could not have ignored a prompt here: none existed when they sent it.
+  or a delayed check is withdrawn) although the display was unseen. Conservative in one direction only. Under every
+  option.
+- **An answer whose grading spans a display's commit:** with LS6a alone (main's rule) it is refused at application and
+  not recorded; under Option A it is recorded as practice with a replacement cold check scheduled; under Option B it is
+  decided as of its Submit and the display counts for the next answer. The learner could not have ignored a prompt here:
+  none existed when they sent it.
 - **AD counts a landed node's lesson opportunity** from its receipt even if the reply that landed it is never read (as
   on main when the learner closes the window on a reply).
 - **Waiting.** No answer waits for a step. Under Option A a step can wait in whole seconds while attempts keep committing
-  (bounded by the step's own deadline, then `publication_deferred`), and other lesson actions meet `lesson_busy`
-  meanwhile; under Option B nothing waits.
+  (bounded by its deadline, then `publication_deferred`); under Option B nothing waits.
 
 **Mitigation.** Today and every practice entry point (Today's practice start, Check once, the phone's queue) show, when
 a lesson has a reply the learner has not opened, *The teacher replied in your lesson on X. Read it first?* with *Read it*
@@ -589,21 +677,21 @@ the end of its lesson screen's last foreground interval (`lesson_activity_interv
 rule. If the learner practises anyway, the answer is recorded as usual; where it counts primed, the feedback says *Your
 lesson's last reply covered this answer, so it counts as practice*, never that the learner was shown it.
 
-**The counters** (both options). From `cold_submission_outcomes` (§6.1): per month, cold-task submissions that reached a
-grading door (the denominator), and among them those refused before grading on a lesson row, those recorded
-`exposed_during_grading` (Option A) and those with a `display_after_submit` (Option B: what Option A would have lost), each
-with the lesson rows named. Beside them, from the ledgers: attempts primed by a `lesson:<id>` row of a teacher turn with no
-later foreground interval of that lesson before the attempt (a proxy: a foreground interval shows the lesson was opened,
-not read), and generated or cold checks withdrawn or recorded `exposed` on such a row before any attempt existed. If they
-grow, LP is the remedy for the before-Submit part.
+**The counters** (LS6a, from 6.1.4's records). Per month: admitted cold submissions (the denominator); among them, by
+disposition, attempts recorded (and, from the measurement's own ledger, those that answered it cold), refusals at
+application, and unresolved admissions; and, as overlap facts across dispositions, those with late reveal rows and those
+where the late rows were decisive, each naming the lesson rows. Separately: submissions refused before grading on a
+`lesson:` row; attempts primed by a `lesson:<id>` row of a teacher turn with no later foreground interval of that lesson
+before the attempt (a proxy: a foreground interval shows the lesson was opened, not read); and generated or cold checks
+withdrawn or recorded `exposed` on such a row before any attempt existed. These count what happened; they do not show
+whether text was read, and no acceptable rate has been set. If the before-Submit part grows, LP is its remedy.
 
 ### 6.5 Lessons opened before these stages
 
-Neither option changes a lesson's own accounting tag. A lesson opened at the open-lessons tag (`mvp-0.87`) accounts every
-newly published display (§6.1) and writes partial receipts; a lesson opened below it accounts accepted turns and figures
-only and writes no partial receipts, as on main. Under Option B the sequence and the cutoffs are vault-wide from the
-exposure tag on, whatever tag a lesson was opened at: a reveal row written by an old lesson after the tag carries a
-sequence like any other. Background execution (LS7) requires LS5 and LS6 (both its parts, §14) to have landed.
+No option changes a lesson's own accounting tag. A lesson opened at the open-lessons tag (`mvp-0.87`) accounts every
+newly published display (6.1.2) and writes partial receipts; a lesson opened below it accounts accepted turns and figures
+only and writes no partial receipts, as on main. Under Option B the sequence and the submission records are vault-wide
+from the exposure tag on, whatever tag a lesson was opened at. Background execution (LS7) requires LS5, LS6a and LS6b.
 
 ## 7. Ownership (LS2)
 
@@ -1135,87 +1223,122 @@ exclusion; LS5-5's frontend case (a refused foreground save) is withdrawn becaus
 item writers becomes the static and behavioural check over boundaries. Cost: §9.3. Review focus: every boundary of §9.4
 (a writing view's included); the inventory model; the residual's statement (§9.8).
 
-### 13.8 LS6: boundaries, the drain, and answers during a step (revision 7, draft; two parts)
+### 13.8 LS6: boundaries, the drain, measurement, and answers during a step (revision 8, draft)
 
-LS6 lands in two parts. **LS6a** (both options): §6.1's common pieces, §6.2, §6.3, the screen job's skip, the counters
-table and §6.4's prompt and words. **LS6b**: the option the owner chooses (§6.1A or §6.1B). Persisted: **migration** for
-LS6a (`lesson_boundary_debts`, `WORKFLOW`; `cold_submission_outcomes`, `RECEIPT`; the fixture); Option B adds its own
-(§6.1B, B2). Tag: none for LS6a; Option B one (`idempotent_projection`); Option A one unless the owner records A-ii's
-exception (Q17). Invariants, each with the test kind that proves it:
+LS6 lands as **LS6a** (now, either option) and **LS6b** (the owner's choice: Option B as two landings, LS6b-1 and LS6b-2,
+§6.1B B11; or Option A as one, §6.1A).
 
-**LS6a (both options)**
+**LS6a scope.** §6.1 (6.1.1 to 6.1.8), §6.2, §6.3, the screen job's skip, §6.4's prompt, words and counters. Persisted:
+**migration** (`lesson_boundary_debts`, `WORKFLOW`, also in `CAPTURE_EXCLUDED_TABLES`; `cold_submission_admissions` and
+`cold_submission_dispositions`, `RECEIPT`, exported in the JSONL; the migration-head fixture upgraded in place; earlier
+migrations' added-object sets; the database references regenerated). Tag: **none**, except the exam-Finish fix, which
+needs the owner's recorded defect exception (Q23) or moves to LS6b. No eligibility decision changes otherwise.
+
+**LS6a step order** (each step its affected tests, ruff, lint-imports, identity pins):
+
+0. **Census** (recorded in the stage record): every evidence door against 6.1.3's table; every door that reaches a cold
+   measurement and where its decision before grading runs; every caller of `_resolve_attempt_target` (door, application,
+   preflight, replay); each answer surface's handling of a refusal (does the text stay in the field); that no
+   `step_running` or answer hold exists; the dataset export's inclusion of the new tables (and whether the export's
+   collection version must move); the exam-Finish defect reproduced.
+1. The migration, roles, exclusions and fixture.
+2. Boundary debts: the handshake (`lesson-admission.lock`), the shared attempt and debt row, the waiter, the admission's
+   drain, the drain-and-receipt transaction (6.1.6).
+3. The vault-wide priority drain of due generated checks at every exclusive admission (synchronous `lesson.turn` now),
+   and the screen job's skip.
+4. The measurement protocol (6.1.4): `EligibilityRefused`, the admission writer at the doors, the disposition in the
+   attempt's transaction and in `cold_outcomes.track` after a rollback, de-duplication, the report's queries.
+5. The eliciting answer in one transaction.
+6. The exam-Finish defect (Q23: fix, or pin and ledger).
+7. The copy (6.1.8) and the teacher report's counters (§6.4).
+8. The landing gate.
+
+**LS6a invariants**, each with the test kind that proves it:
 
 - **LS6-1** no lesson hold on answers: with a step blocked mid-request in another process (the exclusive lesson lock
   held), a practice submission, an inline check submission, a pad block, a workbench submission, an exam Next and Finish,
   a teach-back graded turn and its grading, a self-grade freeze and final submission, a TUI and a CLI attempt, an eliciting
-  repair answer and a phone submission each complete without acquiring the lesson lock (subprocess, the phone host as a
+  repair answer and a phone submission each complete without acquiring the lesson lock (subprocess, the phone host a
   second process); a step admission while an answer is being graded is admitted at once (default). It asserts the absence
-  of the lesson lock only: ordinary SQLite contention, the completion lock and the vault lock may still make a request
-  wait.
+  of the lesson lock only; ordinary contention may still make a request wait.
 - **LS6-2** a lesson's own answers stay lesson mutations: a second window's `answer_check` or `answer_probe` while a step
-  runs answers `lesson_busy`, and a stale one is `returned` as LS3 built (default; a regression pin).
+  runs answers `lesson_busy`, a stale one is `returned` (default; a regression pin).
 - **LS6-3** the evidence-door census: every new-attempt insertion goes through `_apply_attempt_in_transaction` with its
-  exposure reads before the write; every door of §6.1's census table is classified, and an unclassified door fails
-  (static).
+  exposure reads before the write; every door of 6.1.3 is classified; an unclassified door fails (static).
 - **LS6-4** the eliciting repair answer reads its independence and inserts its report in one transaction (default).
-- **LS6-5** (revision 5's LS6-4) a boundary during a step writes a debt; the debt is drained once, by the waiter at the
-  step's release with no further request, or by a later admission in another process before its first write; with the
-  boundary paused between its failed shared attempt and its insert, a competing admission waits on the admission lock and
-  drains the debt before its first write; a debt survives a vault switch and a process death; and, under Option A, a debt
-  recorded while a step retries a publication is drained at that step's release, including one that ends
-  `publication_deferred` (subprocess).
-- **LS6-6** (revision 5's LS6-5) every due written generated check on the vault, of any lesson, is attempted once per
-  admission before the step's first write: passed ones are published, rejected ones recorded `exposed`, an unreadable one
-  or a failing file write leaves the check as it was and the admission continues; an unfinished one is left; a crash
-  between claim and file is repaired before the next turn; a serve just before a display reserves no coldness (the answer
-  is decided by the option's rule) (default).
-- **LS6-7** the counters: a `cold_submission_outcomes` row at every decision point, refusals that write no attempt
-  included, with the denominator; the report's monthly figures; §6.4's feedback line, never "shown" (default + frontend).
+- **LS6-5** boundary debts: a boundary during a step writes a debt; the debt is drained once, by the waiter at the step's
+  release with no further request, or by a later admission in another process before its first write; with the boundary
+  paused between its failed shared attempt and its insert, a competing admission waits on the admission lock and drains
+  the debt before its first write; two waiters released together write its receipts once (the drained mark and the
+  receipts in one transaction); a debt survives a vault switch and a process death; a rebuild drains none (subprocess;
+  default for the rebuild).
+- **LS6-6** the drain of due generated checks: every due written generated check on the vault, of any lesson, is
+  attempted once per admission before the step's first write: passed ones are published, rejected ones recorded
+  `exposed`, an unreadable one or a failing file write leaves the check as it was and the admission continues; an
+  unfinished one is left; a crash between claim and file is repaired before the next turn; a check whose lesson moved
+  after its screen is screened again before publication (default).
+- **LS6-7** the measurement protocol: (a) a cold submission's door writes one admission row with its seen reveal ids
+  before grading, and a refusal before grading writes a refused admission (default); (b) on success the disposition is in
+  the attempt's transaction, and a fault that rolls the attempt back leaves no disposition (default, fault injection); (c)
+  a display committed by another process while the answer is graded gives a refusal at application, no attempt, and a
+  `refused_at_application` disposition written after the rollback with the late rows and `late_decisive` true (subprocess);
+  (d) a resend of the same submission adds no admission and its decision attaches to the first; changed words make a new
+  admission (default); (e) a process killed between admission and decision leaves an unresolved admission the report
+  shows as unresolved, and a later resend resolves it (subprocess); (f) the CLI preflight, replay, a rebuild and a regrade
+  write nothing (default); (g) the report's denominator and figures on a fixture with each disposition (default).
 - **LS6-8** old lessons: a lesson opened below the open-lessons tag accounts accepted turns and figures, not feedback or
   first serves, and writes no partial receipt (default; a regression pin).
+- **LS6-9** preservation and export: the JSONL holds the two outcome tables and no row of `lesson_boundary_debts`; no
+  exported outcome row holds learner words; a database backup keeps all three; a rebuild clears none and writes none
+  (default).
+- **LS6-10** the exam-Finish defect: with Q23's fix, an exam answer whose item has a due cold task and a display between
+  Next and Finish is applied primed, claims no task, and the sitting completes (default); without it, a test pins today's
+  refusal and the ledger row names it.
+- **LS6-11** the copy: a late refusal's words never say "shown", and each surface keeps the answer's text (default +
+  frontend); §6.4's practice line on an attempt primed by an unopened lesson row (frontend).
 
-**LS6b, Option A**
+**LS6a size.** One new module (`attempts/cold_outcomes.py`), a typed refusal and a door/application distinction in
+`attempts/attempts.py`, the wrapper at about six grading doors, the admission write at the door, the disposition beside
+`record_attempt_knowledge`, the debts (a lock file, a table, a waiter job, drains at admission and boundary), the drain of
+due checks at admission, one transaction in `record_eliciting_response`, the exam-Finish guard (if Q23), report queries,
+two frontend lines; eleven invariants, four with subprocess cases. About LS3's size.
 
-- **LS6-A1** the late-exposure disposition: a display committed by another process while a cold answer is graded leaves the
-  answer recorded as practice, primed, with the grade it paid for (one model request in all), the task withdrawn
-  `COLD_CHECK_ANSWER_SHOWN` naming the late rows, the outcome row written, and the learner's words (subprocess; frontend
-  for the words); a display committed before Submit is still refused before grading (default); rows the door's read saw,
-  even in the same second, are not late (default); no self-grade fallback runs for it (default); the exam's Finish loop and
-  teach-back's grading take the same disposition (default).
-- **LS6-A2** the ordering repair: with an attempt committed in the display's second, the display commits in a later second;
-  the next submit counts it; the earlier attempt's independence and final coldness receipt do not (default, a controllable
-  clock); an attempt on a sibling item of the learning object, and one on a minted or historical item, delay it too
-  (default); the operation's own attempt (a probe answer, a lesson check) never delays it and never loops (default); a
-  conflict leaves the database and the lesson's journal memory unchanged, and the retry reuses the captured result, the
-  built figure, the identity claim and the kept grade with no second model request (default, fault injection); repeated
-  conflicts past the step's deadline end `publication_deferred`, and *Continue* publishes without a model request (default);
-  a writing view meeting a conflict returns the read-only view and the publication stays owed (default); a crash between
-  the rollback and the retry is repaired by recovery, once (subprocess); the check is the first statement of each
-  publication transaction (static).
+**LS6b, Option B** (§6.1B; invariants of LS6b-1 and LS6b-2):
 
-**LS6b, Option B**
+- **LS6-B1** the sequence follows commit order across two processes; a rolled-back row leaves no row with its value; a
+  multi-row display gets one value per row; doctor raises a counter below the largest stored value (subprocess, default).
+- **LS6-B2** one snapshot: a submission record's cutoff and verdict watermark come from one transaction; a display or
+  verdict committed by another process between the door's two reads cannot split them (subprocess).
+- **LS6-B3** immutable submissions: a self-grade placeholder frozen, the solution opened, the answer edited: the final
+  submission gets a new record and loses the freeze's exemption; a teach-back transcript changed before closing, an exam
+  answer, an "I don't know", an empty submission later edited, the CLI preflight (no record), a client-supplied cutoff
+  (ignored) (default).
+- **LS6-B4** exposure as of Submit: a display committed by another process during grading neither primes nor refuses the
+  answer; its cold task is consumed cold; the display primes the next submit (subprocess).
+- **LS6-B5** precedence: races of the worker's terminal `exposed`, a serving build's withdrawal, a retime, another
+  lesson's check and the answer's application: an exposure-driven transition with later provenance is pending and void
+  once the answer applies; an unrelated invalidation (expiry, retirement, stale binding) still refuses it (default, with a
+  subprocess case for the worker).
+- **LS6-B6** out-of-order completion: an exam answer finalized at 10 applied after a practice answer at 11: its interval is
+  its own, the frontier stays 11; equal cutoffs; a post-tag historical attempt has a record (default).
+- **LS6-B7** recovery: an accepted, graded answer whose process died before application is applied with its original
+  cutoff after a display (subprocess); a new submission gets a new cutoff (default).
+- **LS6-B8** the probe overlap row lies inside the probe answer's interval (default).
+- **LS6-B9** routine displays and help after Submit do not prime the accepted answer (default).
+- **LS6-B10** verdict rows carry the display's sequence and both filters apply (default).
+- **LS6-B11** the behavioural gate (§6.1B B9): the same-second fixture through every classified public decision, live and
+  after a rebuild; the self-test that dropping a cutoff filter fails it (default).
+- **LS6-B12** the upgrade: the tag's row, an idempotent re-run, nothing below the tag writes a sequence or a record;
+  rebuild equivalence on the tagged fixture (default, `tests/test_upgrades.py`).
 
-- **LS6-B1** exposure as of Submit: a display committed by another process while an answer is graded neither primes nor
-  refuses it; its cold task is consumed cold; the display primes the item's next submit (subprocess).
-- **LS6-B2** sequence ordering: an attempt and a display stamped in one second are ordered by sequence in every changed
-  reader (default, a frozen clock).
-- **LS6-B3** legacy: rows without a sequence and attempts without a cutoff read exactly as before; a same-version rebuild of
-  the golden fixture reproduces the projection (default).
-- **LS6-B4** Submit instants: an exam answer saved before a display and finished after it is not primed by it; teach-back's
-  closing turn, the self-grade freeze and a resend give their cutoffs as §6.1B (B3) says (default); the phone host's
-  cutoff is read from the shared table (subprocess).
-- **LS6-B5** the sequence follows commit order across two processes, and a rolled-back display leaves no row carrying its
-  value (subprocess).
-- **LS6-B6** the upgrade: the tag's row in `EXPECTED_ACTIVATIONS`, an idempotent re-run, and nothing below the tag writes a
-  sequence or a cutoff (default, `tests/test_upgrades.py`).
-- **LS6-B7** the reader census: every reader of `reveal_events` and `reveal_verdicts` is classified attempt-relative (reads
-  cutoffs) or time-coverage (static).
+**LS6b, Option A** (if chosen; invariants as revision 7's LS6-A1 and LS6-A2, corrected): the late refusal admitted as
+practice with the task active and the replacement cold check scheduled; routine exposure retimed, not withdrawn;
+delayed checks through their own lifecycle; the publication repair with refreshed guards, the deadline, the durable
+deferred state per caller, and the foreground case before LS7.
 
-Withdrawn: revision 5's LS6-1 (each answer surface refused during a step), LS6-2 (an admission answering `lesson_busy`
-while an answer grades), LS6-3 (the step's own check passing by its token) and LS6-7 (a refused request keeps its field);
-revision 6's LS6-2 ("recorded as primed", which the code does not do) and LS6-3 (a retry inside the reveal writer). Cost:
-§6.4. Review focus: under A, every publication boundary and the disposition at every door; under B, the reader census and
-every Submit instant; under both, debt and drain progress.
+Withdrawn: revision 5's LS6-1, LS6-2, LS6-3, LS6-7; revision 6's LS6-2 and LS6-3; revision 7's LS6-7 (one table mixing
+disposition and overlap, no admission record). Cost: §6.4. Review focus: LS6a's protocol at every door and after
+rollback; under B, the record at every source, precedence and the reader gate.
 
 ### 13.9 LS7: background execution
 
@@ -1314,9 +1437,11 @@ replace §6.1's rule (answers decided at their own commit against accepted displ
 | LS3 durable input | LS2, UX-115 | **yes** (`lesson_inputs`) | no |
 | LS4 paid results | LS0, LS2 | no | no |
 | LS5 a complete inventory (revision 5: refresh at each display) | LS2 | no | no |
-| LS6a boundaries, the drain, the census, the counters (revision 7) | LS2 | **yes** (`lesson_boundary_debts`, `cold_submission_outcomes`) | no |
-| LS6b answers during a step: Option A or Option B (revision 7, Q16) | LS6a | A: no; B: **yes** (§6.1B, B2) | A: yes unless Q17 records the exception; B: **yes** (`idempotent_projection`) |
-| LS7 background execution (with minimum desktop wiring) | LS1, LS3, LS4, LS5, LS6a, LS6b | no | no |
+| LS6a boundaries, the drain, the census, the measurement protocol (revision 8) | LS2 | **yes** (`lesson_boundary_debts`, `cold_submission_admissions`, `cold_submission_dispositions`) | no (the exam-Finish fix only with Q23's recorded exception) |
+| LS6b-1 (Option B) records and sequence | LS6a | **yes** (§6.1B, B11) | no |
+| LS6b-2 (Option B) decisions as of Submit | LS6b-1 | no | **yes** (`idempotent_projection`) |
+| LS6b (Option A instead, the fallback) | LS6a | no | yes by default (Q17) |
+| LS7 background execution (with minimum desktop wiring) | LS1, LS3, LS4, LS5, LS6a, LS6b (B: both landings) | no | no |
 | LS8 the screen | LS7 | no | no |
 | LS9 true Cancel | LS7, owner yes | no | no |
 | LP presentation-gated exposure | LS7, the counters' evidence, owner yes | yes | yes |
@@ -1331,11 +1456,12 @@ drain uses LS5's admission snapshot; if LS6 lands first, its drain uses a settle
 
 ## 15. Persisted meaning, in one place
 
-**Up to LS9 only LS6b may change persisted meaning** (revision 7). LS5 keeps the inventory an unchanged rule reads
+**Up to LS9 only LS6b may change persisted meaning** (revision 8: under Option B its second landing, LS6b-2; and
+LS6a's exam-Finish fix only with the owner's recorded defect exception, Q23). LS5 keeps the inventory an unchanged rule reads
 current at each display; LS6a refuses nothing and moves when owed work runs, while exposure, receipts and publication keep
 main's meanings. LS6b's Option B decides exposure as of Submit (one tag, `idempotent_projection`, §6.1B); Option A changes
 what one Submit records when a display commits during grading, which takes a tag unless the owner records an exception
-(Q17), and its ordering repair moves a lesson display's commit in whole seconds without changing a row's meaning. LS3's and LS6a's tables and LS4's receipt keys are workflow and audit state no rule reads. No stage backdates a row
+(Q17), and its ordering repair moves a lesson display's commit in whole seconds without changing a row's meaning. LS3's and LS6a's tables, LS6b-1's records before LS6b-2 reads them, and LS4's receipt keys are workflow and audit state no rule reads. No stage backdates a row
 or writes a reveal row later than the display it accounts. Replay reads ledgers and recomputes none; no `DERIVED` table is
 added. Besides LS6b, only LP, if ever built, would take a tag.
 
@@ -1382,29 +1508,44 @@ added. Besides LS6b, only LP, if ever built, would take a tag.
     saved; try again in a moment*), the same for every admission? *Recommended: refuse*, bounded once by
     `admission_wait`, naming the file, keeping the words and the outbox state (no row on the synchronous path; LS7's row
     `returned`). Cost: one press normally; a file something keeps rewriting can refuse successive admissions until it stops.
-15. **Option A only: the ordering repair** (restated in revision 7): at each display's outermost publication transaction,
-    a first-statement check for any attempt in that second, a rollback and a wait for the clock's next second, retries of
-    the publication only, `publication_deferred` past the step's deadline, and writing views that never wait? *Recommended,
-    if A is chosen: build it as §6.1A (A2) says.* Cost: whole-second waits under the lesson lock while attempts keep
-    committing, and a deferred publication's *Continue*. Without it: a same-second pair gives the item's next answer false
-    cold credit and the earlier answer a lost cold verification.
-16. **Option A or Option B** (revision 7): keep application-time exposure and record an answer whose grading spans a
-    display's commit as practice, with its grade (A, §6.1A); or decide exposure as of Submit, ordered by a sequence (B,
-    §6.1B)? *Recommended: B.* A costs every such cold answer as a cold check (frequent in LS7, where the learner practises
-    the lesson's topic while its teacher writes) and adds whole-second waits under the lesson lock; B costs a migration, one
-    tag (`idempotent_projection`) and a reader census, and loses no cold answer to a display it could not have seen.
-17. **Option A only: its tag.** Record A-ii (the composite of existing rules) as a no-tag exception in the playbook, as KX4
-    was, or mint a tag (A-i, as Reader CA2 did)? *Recommended, if A is chosen: the exception*; every row it writes keeps
-    its meaning.
-18. **Option B only: an exam answer's exposure at its Next**, not at Finish? *Recommended: Next.* The answer cannot change
-    after Next; Finish keeps scheduling time.
-19. **Option B only: a resend's cutoff** is its own (later) door read rather than a persisted first cutoff? *Recommended:
-    the later read* (conservative; persisting the first would need it in the paid-result row).
-20. **Both: `cold_submission_outcomes`** (one row per cold-task submission at its decision, refusals included)?
-    *Recommended: yes*; without it the loss that writes no attempt cannot be counted.
-21. **Both: the eliciting repair answer decided in one transaction** with its insert? *Recommended: yes*; model-free, one
-    request.
-22. **Both: LS6 in two parts, LS7 after both** (§14)? *Recommended: yes.*
+15. **Option A only: the publication repair** (restated in revision 8): §6.1A's first-statement check, rollback, wait for
+    the clock's next second and retry, with guards refreshed on every retry, a deadline (from the publication's first
+    attempt, monotonic, the step's own request deadline) and a durable deferred state per caller? *Recommended, if A is
+    chosen: yes.* Cost: whole-second waits under the lesson lock, in the foreground on the synchronous path before LS7; a
+    deferred publication's *Continue*.
+16. **Option A or Option B** (revision 8)? *Recommended: B* (§6.1B), built as two landings. Cost: the largest stage of this
+    spec (a migration, a tag, a call-site reader census with a behavioural gate, precedence in four transition writers).
+    A costs every cold answer whose grading spans a priming display (kept as practice), a tag by default, and the
+    publication repair's waits.
+17. **Option A only: its tag.** *Recommended, if A is chosen: a tag* (`idempotent_projection`). A no-tag exception would
+    have to accept that admitting such an answer changes evidence admission and task history (an attempt where today
+    there is none, the task's withdrawal and replacement by the assisted path).
+18. **Option B only: an exam answer's exposure at its Next**, with the answer and both watermarks bound in its record?
+    *Recommended: Next.* Cost: none; Finish keeps scheduling time.
+19. **Option B only: recovery and resend** (restated): the same accepted operation (same submission key and payload hash)
+    keeps its record's cutoff; a genuinely new submission gets a new one? *Recommended: yes.* The revision 7 default (every
+    resend a later cutoff) would refuse an accepted, graded answer recovered after a display.
+20. **Both: LS6a's measurement protocol** (6.1.4: admission and disposition records, overlap facts apart, the denominator)?
+    *Recommended: yes.* Cost: one short write per cold submission at the door and one with its decision.
+21. **Both: the eliciting repair answer decided in one transaction** with its insert? *Recommended: yes*; model-free.
+22. **Both: LS6a now; LS6b (B: two landings) before LS7** (§14)? *Recommended: yes.*
+23. **The exam-Finish defect** (6.1.7): fix it in LS6a (exam attempts exempt from the cold-task refusal; they never answer
+    a cold measurement) as a recorded defect exception, or pin it and fix it under LS6b's tag? *Recommended: fix in LS6a.*
+    Cost: a playbook entry; without the fix a sitting cannot complete while such a task is due.
+24. **Option B only: an accepted answer against a later change to its measurement** (§6.1B B4): an exposure-driven
+    withdrawal, retime, terminal `exposed` or re-teaching with provenance after the answer's cutoff is pending and void once
+    the answer applies; unrelated invalidations still refuse it? *Recommended: yes.* Cost: provenance recorded by four
+    transition writers and a pending state; the alternative lets a display the learner could not have seen remove the
+    measurement their answer was sent for.
+25. **Option A only: the replacement cold check.** Admit a late-exposed answer as practice with the task still active, so
+    the assisted-retry path schedules a replacement check? *Recommended: preserve the replacement.* Cost: one more cold
+    check scheduled; the alternative (revision 7's composite) loses it.
+26. **Option B only: routine displays and help after Submit** excluded from the accepted answer (by sequence; coverage
+    evaluated at `finalized_at`)? *Recommended: yes*, consistent with B's promise. Cost: none in data; an answer cannot
+    change after Submit.
+27. **Both: the dataset export of LS6a's tables**: the two outcome tables exported in the JSONL (no learner words),
+    `lesson_boundary_debts` not? *Recommended: yes.* Cost: two more JSONL files; step 0 checks whether the export's
+    collection version moves.
 
 ## 18. Traceability: every blocker and major of all five reviews, and revision 5
 
@@ -1464,6 +1605,7 @@ R1 = design D's review, R2 = design v2's, R3 = this spec's revision 1, R4 = revi
 | Design review of revision 5 (2026-12-08, "build after these changes"): (1) hashes detached from the parsed revision; (2) mid-save not detectable by parse failure, completeness unequal between admissions; (3) no inventory model for deletion, ids, duplicates; (4) a served probe's changed question redisplayed unaccounted; (5) transitive loads and state syncs; (6) exactness and the mtime shortcut; (7) the admission refusal's outbox outcome; (8) the harm overstated | (1) the step-owned inventory with entries parsed from their own bytes, §9.3; (2) per-entry settlement, one bound, atomic item writes, UX-126, §9.3, §9.8; (3) path ownership, retained revisions, the loader's duplicate rule, §9.3; (4) the pinned question, §9.7; (5) §9.6; (6) exactness per file, no shortcut, §9.3, §9.8; (7) §9.3 and LS5-7; (8) §9.1 |
 | LS6 step 0 (revision 6's trigger): the hold refuses every answer during a step, yet a refused answer sent again after the step is primed by the same display; main already decides exposure in the answer's transaction, ordered against the display's by SQLite; the one false-cold path is a same-second pair; §6.2, §6.3, §6.4 serve other ends | revision 6 (superseded by revision 7's §6.1, §6.1A, §6.1B); §6.2 to §6.4 kept; Q1 |
 | Design review of revision 6 (2026-12-09, "build after these changes"): (1) a cold answer exposed during grading is refused at application, not recorded as primed, and the hold had protected an answer already grading; (2) a retry inside the reveal writer is not a transaction boundary; (3) the wait is unbounded and reaches synchronous views; (4) the collision domain is learning-object-wide; (5) the factual claim needs narrowing and an evidence-door census; (6) the counters miss refusals with no attempt | (1) §6.1A A1 (the disposition) or §6.1B (as of Submit), LS6-A1, LS6-B1; (2) §6.1A A2's outermost publication boundary, LS6-A2; (3) A2's deadline, `publication_deferred` and nonblocking views, or B's sequence (nothing waits); (4) A2's vault-wide domain, or B's sequence in every attempt-relative reader (LS6-B7); (5) §6.1's census, LS6-3, LS6-4; (6) `cold_submission_outcomes`, LS6-7; Q15 to Q22 |
+| Second design review (2026-12-09, of revision 7): (1) LS6a's measurement path incomplete; (2) export and preservation contract missing; (3) B's cutoff not bound to immutable evidence (self-grade); (4) two watermarks not one snapshot; (5) no precedence over later task transitions; (6) cutoffs not monotone in application order; (7) Q19 recreates the paid-answer loss; (8) retrospective writers; (9) the census must be behavioural; (10) A-ii not equivalent to today's history; (11) A's deferral contract | (1) 6.1.4, LS6-7; (2) 6.1.5, 6.1.6, LS6-5, LS6-9; (3) §6.1B B3, LS6-B3; (4) B3's one transaction, LS6-B2; (5) B4, LS6-B5, Q24; (6) B5, LS6-B6; (7) B3, Q19 restated, LS6-B7; (8) B6, LS6-B8; (9) B9, LS6-B11; (10) §6.1A, Q17, Q25; (11) §6.1A, Q15 |
 | Pre-existing: restored words; empty saved fields; `lesson.goal` on the loop; close reads before its transaction | LS0; LS0; LS1b; LS1 (c) |
 
 ## 19. Checked, and not checked
@@ -1498,6 +1640,15 @@ writes; `auto_primed_draft`'s early return for a primed draft and its fail-open 
 `record_eliciting_response`'s read then insert; the exam's per-answer instants; `reveal_verdicts.seq` (assigned in the
 inserting transaction) and `reveal_watermarks` as the precedent for B; Reader CA2's tag (`mvp-0.35`) and KX4's exception
 in the playbook.
+
+**Checked in code at `80f0f511cd` for revision 8** (`docs/reviews/lessons-ls6.md`, "Revision 8"): the export's role filter
+(`substrate/dataset._export_snapshot`: `RAW_LEDGER` and `RECEIPT` exported, `WORKFLOW` only if captured, minus
+`CAPTURE_EXCLUDED_TABLES`); `reveal_ledger.serving_draft` (an edited frozen draft loses the exemption); `queue_exam_answer`
+(replacement refused) and its missing watermark; `probes.record_answer`'s overlap row after grading; the delayed-check
+worker's terminal `exposed` and `answer_exposure`'s trust in it; `topic_exposure`'s `lesson_checks` read; `gather`'s last
+attempt by time; the routine branch of `_decide_cold_check` (retime) and its unexpired-task scope; `remediation`'s assisted
+reschedule needing the active task; `submit_attempt_on` returning a committed attempt before deciding; the door order
+(eligibility before the paid grade's restoration).
 
 **From the reviews, not re-read by me:** the Rust client's lines; `vault/writer.py:265` and `item_authoring.py:140`;
 `intervention_outcomes.py:159`, `:178`, `lesson_weight.py:1170`; `teacher/topics.py:155`; `goals/exam_session.py:329`,
