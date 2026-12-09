@@ -11,9 +11,12 @@ import pytest
 
 from learnloop.attempts import attempts as A
 from learnloop.attempts import cold_outcomes as CO
+from learnloop.teacher import cold_report
 from learnloop.attempts.attempts import AttemptDraft, AttemptValidationError, SelfGradeInput
 from tests.lesson_steps_ls2_helpers import wait_for_file
-from tests.lesson_steps_ls6a_helpers import WAIT, admissions, child_result, cold_item, dispositions, start_child
+from tests.lesson_steps_ls6a_helpers import (
+    WAIT, admissions, child_result, cold_item, dispositions, start_child, submit,
+)
 
 GRADE = SelfGradeInput(criterion_points={"correctness": 4}, confidence=4)
 
@@ -49,7 +52,7 @@ def test_a_cold_submission_is_admitted_before_grading_with_the_rows_its_decision
     seen = _reveal(env, item="pi_other", basis="tutor_answer", amount=0.01)  # on its learning object, not priming
     at_grading: list = []
     _during_grading(monkeypatch, lambda: at_grading.append(admissions(env.repository)))
-    result = A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+    result = submit(env, _draft(env))
     [[admitted]] = at_grading  # written before grading began
     assert admitted["decision"] == CO.ADMITTED and admitted["measurement_key"] == f"followup_task:{env.task['id']}"
     assert admitted["door"] == "desktop_practice" and admitted["submission_id"] == "sub_1"
@@ -64,7 +67,7 @@ def test_a_refusal_before_grading_writes_a_refused_admission_and_no_disposition(
     env = cold_item(tmp_path)
     shown = _reveal(env)
     with pytest.raises(A.EligibilityRefused) as refused:
-        A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+        submit(env, _draft(env))
     assert refused.value.stage == "door" and "shown" in str(refused.value)  # today's words, unchanged
     [admission] = admissions(env.repository)
     assert admission["decision"] == CO.REFUSED_BEFORE_GRADING and admission["refusal_reason"] == "cold_check_primed"
@@ -82,7 +85,7 @@ def test_a_fault_that_rolls_the_attempt_back_leaves_no_disposition(tmp_path, mon
 
     monkeypatch.setattr(certification_cold_probe, "record_certification_cold_probe_attempt", broken)
     with pytest.raises(RuntimeError):
-        A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+        submit(env, _draft(env))
     with env.repository.connection() as connection:
         assert connection.execute("SELECT COUNT(*) FROM practice_attempts").fetchone()[0] == 0
     assert len(admissions(env.repository)) == 1 and dispositions(env.repository) == []
@@ -101,7 +104,7 @@ def test_a_lesson_display_committed_while_the_answer_is_graded_is_a_refusal_at_a
 
     _during_grading(monkeypatch, another_process_displays)
     with pytest.raises(A.EligibilityRefused) as refused:
-        A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+        submit(env, _draft(env))
     assert refused.value.stage == "application"
     assert str(refused.value) == CO.LATE_LESSON_REFUSAL and "shown" not in str(refused.value)
     with env.repository.connection() as connection:
@@ -119,7 +122,7 @@ def test_a_late_refusal_by_a_display_that_is_not_a_lesson_keeps_todays_words(tmp
     env = cold_item(tmp_path)
     _during_grading(monkeypatch, lambda: _reveal(env, basis="tutor_answer"))
     with pytest.raises(AttemptValidationError) as refused:
-        A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+        submit(env, _draft(env))
     assert str(refused.value).startswith("a cold retry must be unassisted and unprimed")
     assert dispositions(env.repository)[0]["late_decisive"] == 1
 
@@ -137,10 +140,10 @@ def test_a_resend_adds_no_admission_and_changed_words_are_a_new_one(tmp_path, mo
     monkeypatch.setattr(A, "calculate_rubric_score", flaky)
     for answer in ("first words", "other words"):
         with pytest.raises(RuntimeError):
-            A.complete_self_graded_attempt(env.vault, env.repository, _draft(env, answer), GRADE)
+            submit(env, _draft(env, answer))
     first, second = admissions(env.repository)
     assert first["payload_hash"] != second["payload_hash"] and dispositions(env.repository) == []
-    result = A.complete_self_graded_attempt(env.vault, env.repository, _draft(env, "first words"), GRADE)
+    result = submit(env, _draft(env, "first words"))
     assert len(admissions(env.repository)) == 2
     [disposition] = dispositions(env.repository)
     assert disposition["admission_id"] == first["id"] and disposition["attempt_id"] == result.attempt_id
@@ -156,12 +159,12 @@ def test_a_process_killed_between_admission_and_decision_leaves_an_unresolved_ad
     child.communicate(timeout=WAIT)
     [admission] = admissions(env.repository)
     assert dispositions(env.repository) == []
-    [month] = CO.report(env.repository)["months"].values()
+    [month] = cold_report.report(env.repository)["months"].values()
     assert month["admitted"] == 1 and month["unresolved"] == 1
-    result = A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+    result = submit(env, _draft(env))
     assert [row["id"] for row in admissions(env.repository)] == [admission["id"]]
     assert dispositions(env.repository)[0]["attempt_id"] == result.attempt_id
-    [month] = CO.report(env.repository)["months"].values()
+    [month] = cold_report.report(env.repository)["months"].values()
     assert month["unresolved"] == 0 and month["attempt_recorded"] == 1
 
 
@@ -172,7 +175,7 @@ def test_the_preflight_replay_and_a_rebuild_write_nothing(tmp_path):
     A.validate_attempt_draft(env.vault, env.repository, _draft(env))
     A.plan_grading_calls(env.vault, env.repository, _draft(env))
     assert admissions(env.repository) == []
-    A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+    submit(env, _draft(env))
     before = (admissions(env.repository), dispositions(env.repository))
     rebuild_all_derived_state(env.vault, env.repository)
     assert (admissions(env.repository), dispositions(env.repository)) == before
@@ -183,21 +186,22 @@ def test_the_report_counts_each_disposition_over_admitted_cold_submissions(tmp_p
     # Unresolved: the grade failed (no decision followed).
     monkeypatch.setattr(A, "calculate_rubric_score", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("down")))
     with pytest.raises(RuntimeError):
-        A.complete_self_graded_attempt(env.vault, env.repository, _draft(env, "words a", "sub_a"), GRADE)
+        submit(env, _draft(env, "words a", "sub_a"))
     monkeypatch.undo()
     # Refused at application: a lesson display committed while it was graded.
     _during_grading(monkeypatch, lambda: _reveal(env, basis="lesson:les_r"))
     with pytest.raises(AttemptValidationError):
-        A.complete_self_graded_attempt(env.vault, env.repository, _draft(env, "words b", "sub_b"), GRADE)
+        submit(env, _draft(env, "words b", "sub_b"))
     monkeypatch.undo()
     # Refused before grading: that display is seen now.
     with pytest.raises(AttemptValidationError):
-        A.complete_self_graded_attempt(env.vault, env.repository, _draft(env, "words c", "sub_c"), GRADE)
-    [month] = CO.report(env.repository)["months"].values()
+        submit(env, _draft(env, "words c", "sub_c"))
+    [month] = cold_report.report(env.repository)["months"].values()
     assert month["admitted"] == 2 and month["unresolved"] == 1 and month["refused_at_application"] == 1
     assert month["attempt_recorded"] == 0 and month["with_late_rows"] == 1 and month["late_decisive"] == 1
-    assert month["refused_before_grading_with_lesson_rows"] == 1
-    assert month["lessons"] == {"late": ["les_r"], "decisive": ["les_r"], "refused_before_grading": ["les_r"]}
+    assert month["refused_before_grading_on_a_lesson_row"] == 1  # the row its refusal named
+    assert month["lessons"]["late"] == month["lessons"]["decisive"] == ["les_r"]
+    assert month["lessons"]["refused_before_grading"] == ["les_r"]
 
 
 def test_a_door_outside_the_record_and_answers_off_a_cold_measurement_write_nothing(tmp_path):
@@ -206,7 +210,7 @@ def test_a_door_outside_the_record_and_answers_off_a_cold_measurement_write_noth
     env = cold_item(tmp_path)
     with env.repository.atomic(), env.repository.connection() as connection:
         connection.execute("UPDATE followup_tasks SET status = 'expired' WHERE id = ?", (env.task["id"],))
-    A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+    submit(env, _draft(env))
     assert admissions(env.repository) == [] and dispositions(env.repository) == []
 
 
@@ -247,7 +251,7 @@ def test_the_teacher_report_carries_the_counters(tmp_path):
     from learnloop.teacher.report import lesson_report
 
     env = cold_item(tmp_path)
-    A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+    submit(env, _draft(env))
     out = lesson_report(env.vault, env.repository)
     [month] = out["cold_submissions"].values()
     assert month["admitted"] == 1 and month["attempt_recorded"] == 1

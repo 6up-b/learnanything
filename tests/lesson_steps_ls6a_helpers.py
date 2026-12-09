@@ -59,11 +59,25 @@ elif job["op"] == "submit_and_hang":
         time.sleep(600)
 
     A.calculate_rubric_score = hang
-    A.complete_self_graded_attempt(
+    from learnloop.ai.runtime import AIRuntimeReport
+
+    A.complete_attempt_with_ai_fallback(
         load_vault(Path(job["root"])), repository,
         A.AttemptDraft(practice_item_id=job["item"], learner_answer_md=job["answer"], submission_id=job["submission"],
                        entry_surface="desktop_practice"),
-        A.SelfGradeInput(criterion_points={"correctness": 4}, confidence=4))
+        A.SelfGradeInput(criterion_points={"correctness": 4}, confidence=4),
+        runtime=AIRuntimeReport(status="provider_unavailable", active_provider="none"), ai_client=None)
+elif job["op"] == "drain_and_die":
+    # A drain whose process dies inside its transaction, after its claim and inside a receipt (a test kills it there).
+    from learnloop.teacher import boundary_debts as BD
+    from learnloop.teacher import service as S
+
+    def stalled(*args, **kwargs):
+        Path(job["marker"]).write_text("inside", encoding="utf-8")
+        time.sleep(600)
+
+    receipts = BD.Receipts(owed=S.PARTIAL_RECEIPTS.owed, write=S.PARTIAL_RECEIPTS.write, write_in_transaction=stalled)
+    BD.drain(load_vault(Path(job["root"])), repository, by=BD.BY_WAITER, receipts=receipts, clock=clock)
 elif job["op"] == "close":
     # A lesson step's admission in this process (Close: no model call). What its first write (the outbox row) saw of
     # the boundary debts is written down there.
@@ -219,6 +233,18 @@ def eliciting_attempt(repository: Any, attempt_id: str) -> str:
         algorithm_version="causal_attribution_p2", clock=FrozenClock(NOW))
 
 
+def submit(env: Any, draft: Any, grade: Any = None) -> Any:
+    """A live submission (a tracked entry point: the agent door, its grader unavailable, so the self-grade is used)."""
+
+    from learnloop.ai.runtime import AIRuntimeReport
+    from learnloop.attempts.attempts import SelfGradeInput, complete_attempt_with_ai_fallback
+
+    runtime = AIRuntimeReport(status="provider_unavailable", active_provider="none")
+    return complete_attempt_with_ai_fallback(
+        env.vault, env.repository, draft, grade or SelfGradeInput(criterion_points={"correctness": 4}, confidence=4),
+        runtime=runtime, ai_client=None)
+
+
 def admissions(repository: Any) -> list[dict[str, Any]]:
     return _rows(repository, "SELECT * FROM cold_submission_admissions ORDER BY admitted_at, id")
 
@@ -235,4 +261,4 @@ def _rows(repository: Any, sql: str) -> list[dict[str, Any]]:
 
 
 __all__ = ["CHILD", "HeldStep", "WAIT", "Waiters", "boundary", "child_result", "debts", "partial_rows", "start_child",
-           "step_held", "admissions", "cold_item", "dispositions", "eliciting_attempt"]
+           "step_held", "admissions", "cold_item", "dispositions", "eliciting_attempt", "submit"]

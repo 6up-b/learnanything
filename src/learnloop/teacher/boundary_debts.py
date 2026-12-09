@@ -78,9 +78,9 @@ def drain(vault: Any, repository: Any, *, by: str, receipts: Receipts,
     lessons a receipt was written for, or None when there was nothing to repay (none outstanding, or another drain
     marked them first: then this one writes nothing).
 
-    Each lesson's receipt is its own savepoint: an ordinary failure of one is logged by the lesson and the failure's
-    kind and the others are written (the next boundary writes what was missed, as before); the writer fence's refusal
-    is not caught and rolls the whole drain back, its debts with it."""
+    A failure of any lesson's receipt rolls the whole drain back, its marks with it: the debt stays outstanding, so the
+    next drain (a waiter, an admission, a boundary) owes it still. A receipt that keeps failing keeps its debt, and the
+    failure is logged by whoever drained."""
 
     from learnloop.teacher import inventory as IV
     from learnloop.teacher import open_lessons as OL
@@ -104,14 +104,8 @@ def drain(vault: Any, repository: Any, *, by: str, receipts: Receipts,
         if not store.claim(repository.connection(), [debt["id"] for debt in debts], by=by, at=utc_now_iso(clock)):
             return None
         for lesson_id in owed:
-            try:
-                with repository.atomic():
-                    if receipts.write_in_transaction(vault, loaded, repository, lesson_id, boundary=boundary,
-                                                     clock=clock):
-                        written.append(lesson_id)
-            except Exception as failure:  # noqa: BLE001 - retried at the next boundary; the fence's refusal is not caught
-                LOG.warning("lesson %s partial receipt not written repaying a boundary debt: %s", lesson_id,
-                            type(failure).__name__)
+            if receipts.write_in_transaction(vault, loaded, repository, lesson_id, boundary=boundary, clock=clock):
+                written.append(lesson_id)
     return written
 
 
@@ -142,9 +136,10 @@ def at_boundary(vault: Any, repository: Any, *, boundary: str, origin: str | Non
             except SL.LessonBusy:
                 debt = record(repository, boundary=boundary, origin=origin, clock=clock)
     except SL.StepLockUnavailable:
-        # The lock file cannot be opened: every lesson step is refused, so none can be appending a journal now.
-        return OL.write_at_boundary(vault, repository, origin=origin, boundary=boundary,
-                                    writer=receipts.write, clock=clock)
+        # A lock file that cannot be opened proves nothing: a step that opened it earlier may still hold it. The
+        # receipts wait as a debt for a drain that can take the lock.
+        record(repository, boundary=boundary, origin=origin, clock=clock)
+        return []
     if debt is not None:
         start_waiter(vault, repository, receipts=receipts, clock=clock, spawn=spawn)
         return []

@@ -1081,7 +1081,6 @@ def _complete_attempt_with_agent_required(
         return result
 
 
-@cold_outcomes.tracked
 def complete_self_graded_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -1181,7 +1180,6 @@ def complete_self_graded_attempt(
     return result
 
 
-@cold_outcomes.tracked
 def complete_empty_stuck_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -1247,7 +1245,6 @@ def complete_empty_stuck_attempt(
     )
 
 
-@cold_outcomes.tracked
 def complete_codex_graded_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -2614,9 +2611,10 @@ def submit_decision_and_inputs(repository: Repository, draft: AttemptDraft, *, c
                                retimed: Mapping[str, str | None] | None = None, window_bounded: bool = False,
                                ) -> tuple[serve_eligibility.EligibilityInputs, serve_eligibility.EligibilityDecision]:
     """Submit's admissibility, asked of the one eligibility decision: on a cold check (the first due task on the item is
-    a cold one) help taken makes the attempt practice with help (Reader CA2), which answers no task; an unassisted
-    answer must be unprimed, and ANY primed draft is refused one (Codex review F1: an auto-primed draft is not exempt;
-    its provenance only explains the refusal); anything else is admissible, primed as the ledger says. ``retimed``
+    a cold one) help taken makes the attempt practice with help, which answers no task; an unassisted answer must be
+    unprimed, and ANY primed draft is refused one (an auto-primed draft is not exempt: priming forced from the ledger
+    is still priming, and its provenance only explains the refusal); anything else is admissible, primed as the ledger
+    says. ``retimed``
     (the CLI's validation before it prompts, a dry run) applies the writes a serve would persist
     (``serve_eligibility.pending_writes``: re-times, and None for a withdrawn task). The inputs come back with the
     decision: the record of a cold submission keeps the reveal rows they hold."""
@@ -2758,18 +2756,13 @@ def _resolve_attempt_target(
             repository, draft, clock=clock, learning_object_id=learning_object.id, retimed=retimed_tasks,
             window_bounded=window_bounded,
         )
-        # The record of a cold submission (no decision changes): its admission at the door, then what each later
-        # decision (the graded door's own check, the application, a fallback door) counted that it had not seen.
-        after_admission = at_application or cold_outcomes.admitted()
-        if after_admission:
-            words = cold_outcomes.late_refusal_words(cold_outcomes.at_application(repository, inputs, decision))
-        else:
-            words = None
-            cold_outcomes.at_door(repository, draft, inputs, decision, clock=clock)
+        # The record of a cold submission (no decision changes): a live door's first decision, then each later one.
+        words, stage = cold_outcomes.decide(repository, draft, inputs, decision, at_application=at_application,
+                                            clock=clock)
         if decision.verdict == serve_eligibility.REFUSE:
             serve_eligibility.log_decision(decision, path="submit")
             raise EligibilityRefused(words or decision.message or serve_eligibility.COLD_CHECK_REFUSAL,
-                                     decision=decision, stage="application" if after_admission else "door")
+                                     decision=decision, stage=stage)
     return item, learning_object, rubric, draft
 
 

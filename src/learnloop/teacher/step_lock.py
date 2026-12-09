@@ -1,37 +1,38 @@
-"""Lesson steps LS2 (spec_lesson_steps_background_v1 §7): who may change a vault's lessons, and when.
+"""Who may change a vault's lessons, and when: the lesson lock.
 
 One advisory ``flock`` on ``lesson-step.lock`` beside the database, one per database however its path is spelled (as
 ``attempts/completion_lock``), released on close, on exit and on process death, never on a timer.
 
 * **Exclusive** for a lesson step: every action of ``lesson.turn`` (Close included) and an opening, bounded by
-  :data:`ADMISSION_WAIT_S` (§16: the connection's ``busy_timeout``), then :class:`LessonBusy` with nothing written; and a
-  ``lesson.view`` that would write (recovery, a recorded answer's result, a quick question's serve), non-blocking, which
-  falls back to the read-only view (§7.4).
-* **Shared** for short holders that must not overlap a step but may overlap each other. In LS2 that is the probe worker
-  (§7.5), which waits for it after generation, holding nothing else, before its transaction. A desktop boundary tries
-  it shared without waiting and, when a step holds it, records a debt instead (``teacher.boundary_debts``). No answer
-  outside a lesson takes it, in either mode: an answer never waits for a step, and a step's admission never waits for
-  an answer.
+  :data:`ADMISSION_WAIT_S` (the connection's ``busy_timeout``: other holders keep it for one transaction), then
+  :class:`LessonBusy` with nothing written; and a ``lesson.view`` that would write (recovery, a recorded answer's
+  result, a quick question's serve), without waiting, which falls back to the read-only view. Both take it inside the
+  short admission lock (:func:`acquire_admitted`), one deadline for the two.
+* **Shared** for short holders that must not overlap a step but may overlap each other: the probe worker's report,
+  which waits for it after generation, holding nothing else, before its transaction; the worker's screen of a due
+  delayed check, which does not wait; and a desktop boundary, which tries it without waiting and, when a step holds it
+  (or ownership cannot be established), records a debt instead (``teacher.boundary_debts``). No answer outside a lesson
+  takes it, in either mode: an answer never waits for a step, and a step's admission never waits for an answer.
 
 Holding it is a :class:`StepToken`. ``flock`` excludes every other open of the file, in this process too, so a job and
 the loop exclude each other as two processes do: re-entrancy is by the explicit token (``token=``), never by thread. A
 second acquire on a thread that already holds the lock without its token is refused (:class:`LockOrderViolation`)
 rather than waiting on itself.
 
-**Order** (§7.3): the lesson lock first, then the completion lock and the vault mutation lock in the order the code
-already uses, then SQLite's writer last. :func:`acquire` refuses to start inside a transaction of the repository it is
-given, inside the vault mutation lock or inside the completion lock (:class:`LockOrderViolation`).
+**Order**: the admission lock, then the lesson lock, then the completion lock and the vault mutation lock in the order
+the code already uses, then SQLite's writer last. :func:`acquire` refuses to start inside a transaction of the
+repository it is given, inside the vault mutation lock or inside the completion lock (:class:`LockOrderViolation`).
 
 **The words.** An exclusive holder writes ``{pid, mode, kind, lesson_id, request_id, started_at}`` into the file, for the
 words only, and blanks them before it lets go; a reader trusts them only after its own non-blocking attempt failed
 (:func:`running_step`). Shared holders write no words of their own (several hold at once, and none of them is a step);
 each clears words a killed step left behind, since no exclusive holder can coexist with it.
 
-**Where the guarantee holds** (§7.6). On a POSIX host it is cross-process. Without ``fcntl`` (Windows) the lock is
-in-process only and :func:`background_capable` is false: two instances on one vault can still buy one turn twice, as on
-main (a scoped guarantee, not a fail-closed one). A lock file that cannot be opened refuses every holder
-(:class:`StepLockUnavailable`): lesson writers say *Lessons can't be changed on this vault right now*, views are
-read-only. Synced or network folders are out of scope (``flock`` covers one machine's inode).
+**Where the guarantee holds.** On a POSIX host it is cross-process. Without ``fcntl`` (Windows) the lock is in-process
+only and :func:`background_capable` is false: two instances on one vault can still buy one turn twice (a scoped
+guarantee, not a fail-closed one). A lock file that cannot be opened refuses every holder (:class:`StepLockUnavailable`):
+lesson writers say *Lessons can't be changed on this vault right now*, views are read-only, and nothing infers from it
+that no step runs. Synced or network folders are out of scope (``flock`` covers one machine's inode).
 """
 
 from __future__ import annotations
@@ -326,10 +327,8 @@ def admission(repository: Any, *, wait_s: float = ADMISSION_WAIT_S) -> Iterator[
     across "take the lesson lock exclusively" (both before the lesson lock: the order is the admission lock, then the
     lesson lock, then the rest). So a debt whose boundary found a step running is committed before the next step's
     admission gets the lesson lock, and that step repays it before its first write. Held for those acts only, never
-    across model work or a drain. Only a stuck holder keeps it past the wait; the caller then goes on without it (a
-    boundary still records its debt and starts its waiter, so no debt is lost). Released on close, exit and process
-    death, like the lesson lock. A file that cannot be opened is a lock nobody holds (yields False at once): the
-    lesson lock itself refuses lesson writers then."""
+    across model work or a drain. Released on close, exit and process death, like the lesson lock. A file that cannot be
+    opened raises :class:`StepLockUnavailable`: nobody can be shown not to hold it."""
 
     check_order(repository)
     path = admission_lock_path(repository.sqlite_path)
@@ -345,9 +344,8 @@ def admission(repository: Any, *, wait_s: float = ADMISSION_WAIT_S) -> Iterator[
         return
     try:
         descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
-    except OSError:
-        yield False
-        return
+    except OSError as exc:
+        raise StepLockUnavailable(UNAVAILABLE_MESSAGE) from exc
     held = False
     try:
         while True:
@@ -384,11 +382,17 @@ def _admission_gate(path: Path) -> threading.Lock:
 
 def acquire_admitted(repository: Any, *, wait_s: float | None, kind: str, lesson_id: str | None = None,
                      request_id: str | None = None) -> StepToken:
-    """:func:`acquire` exclusively for a step's admission, inside :func:`admission`: every boundary debt committed
-    before this returns is visible to the step's drain, which runs before its first write."""
+    """:func:`acquire` exclusively for a step's admission, inside :func:`admission`, one deadline (``wait_s``) for the
+    two: every boundary debt committed before this returns is visible to the step's drain, which runs before its first
+    write. An admission lock still held when the deadline passes (another admission waiting for a running step, or a
+    boundary in its two acts) is :class:`LessonBusy`: a view that may not wait falls back at once."""
 
-    with admission(repository):
-        return acquire(repository, mode=EXCLUSIVE, wait_s=wait_s, kind=kind, lesson_id=lesson_id,
+    deadline = None if wait_s is None else time.monotonic() + max(0.0, float(wait_s))
+    with admission(repository, wait_s=ADMISSION_WAIT_S if wait_s is None else wait_s) as held:
+        if not held:
+            raise LessonBusy("the lesson admission is held", holder=_read_holder_path(lock_path(repository.sqlite_path)))
+        remaining = None if deadline is None else max(0.0, deadline - time.monotonic())
+        return acquire(repository, mode=EXCLUSIVE, wait_s=remaining, kind=kind, lesson_id=lesson_id,
                        request_id=request_id)
 
 

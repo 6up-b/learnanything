@@ -176,3 +176,29 @@ def test_the_screen_job_waits_beside_a_running_step(tmp_path, monkeypatch):
     assert LD.READY not in lesson.check("n1").events and _screens(lesson) == []
     assert lesson.rows("SELECT state, last_error, attempt_count FROM followup_generation_jobs "
                        "WHERE kind = 'lesson_delayed'") == [("queued", "lesson_step_running", attempts[0][0])]
+
+
+def test_one_check_that_cannot_be_drained_never_stops_the_others(tmp_path, monkeypatch):
+    """The drain's loop: a check whose attempt raises (its content unreadable for the moment) is left as it was and
+    named with its failure's kind; the next check is still attempted."""
+
+    from dataclasses import replace
+
+    from learnloop.teacher import delayed_drain as DD
+
+    lesson = _written(tmp_path, monkeypatch)
+    check = lesson.check("n1")
+    other = replace(check, node_id="n2", events={event: {**row, "item_id": "pi_other_written"}
+                                                 for event, row in check.events.items()})
+    monkeypatch.setattr(LD, "checks", lambda repository, *args: {("a",): check, ("b",): other})
+
+    def screen(items, repository, current, **kwargs):
+        if current.item_id == check.item_id:
+            raise OSError("the check's content could not be read")
+        return LD.MISSING  # the other's screen decides it
+
+    monkeypatch.setattr(DD, "screen_due_now", screen)
+    _to_its_date(lesson)
+    outcome = DD.drain_due(lesson.vault(), lesson.repository, clock=lesson.clock())
+    assert outcome.failed == [(check.item_id, "OSError")] and outcome.rejected == ["pi_other_written"]
+    assert lesson.rows("SELECT COUNT(*) FROM lesson_delayed_checks WHERE event = 'served'") == [(0,)]

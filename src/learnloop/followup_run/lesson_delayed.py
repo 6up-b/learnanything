@@ -274,18 +274,17 @@ def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str
     if not due or due[:10] > utc_now_iso(clock)[:10]:
         return
     try:
-        token: Any = SL.acquire(repository, mode=SL.SHARED, wait_s=0, kind="lesson_delayed.screen")
-    except SL.LessonBusy:
+        token = SL.acquire(repository, mode=SL.SHARED, wait_s=0, kind="lesson_delayed.screen")
+    except (SL.LessonBusy, SL.StepLockUnavailable):
+        # Beside a running step, or when the lock cannot be opened (a step that opened it earlier may still hold it):
+        # its journal may move, so nothing is screened now.
         raise Parked(STEP_RUNNING, _iso_after(clock, wait_seconds)) from None
-    except SL.StepLockUnavailable:
-        token = None  # no lesson step can run on this vault now, so none can move the journal
     try:
         # The items are read before the write transaction: parsing every item file must not hold SQLite's writer. The
         # journal, which decides the verdict with them, is read inside it.
         screen_due_now(IV.at_boundary(vault), repository, check, clock=clock)
     finally:
-        if token is not None:
-            token.release()
+        token.release()
 
 
 def _server_named(checked: Any, job_id: str) -> Any:

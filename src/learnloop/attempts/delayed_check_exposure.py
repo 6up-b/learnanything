@@ -124,6 +124,83 @@ def answer_exposure(repository: Any, item_id: str, *, at: str,
     return None
 
 
+def answer_provenance(repository: Any, item_id: str, *, at: str,
+                      submission: tuple[str | None, str | None] | None = None,
+                      knowledge: Any = None, as_recorded: bool = True) -> dict[str, Any] | None:
+    """:func:`answer_exposure`'s question with its provenance, for the record of a cold submission: the ready generated
+    check on the item (None when there is none), whether its topic counts as shown at ``at`` (``why``: the same rule,
+    the same reads, the same precedence), and what the rule counted, by identity: ``reveal_ids``, the reveal rows on
+    the item or its learning object it counted (the verdict stand-ins too), and ``check_ids``, another lesson's checks
+    on the learning object since the commitment (re-teaching). A recorded ``exposed`` is terminal and named by its
+    event, unless ``as_recorded`` is False (what the rule read at ``at``, for the moment a recorded ``exposed`` was
+    written). Every read is made, whatever decides first, so two readings can be compared row by row."""
+
+    from learnloop.serve_eligibility import (
+        AUTO_PRIME_REVEAL_THRESHOLD,
+        disclosure_identity,
+        is_own_disclosure,
+        read_answer_shown,
+    )
+
+    with repository.connection() as connection:
+        rows = store.delayed_events(connection, item_id=item_id)
+    by_check: dict[tuple[str, str, str], dict[str, dict[str, Any]]] = {}
+    for row in rows:
+        by_check.setdefault((str(row["lesson_id"]), str(row["node_id"]), str(row["purpose"])), {})[
+            str(row["event"])] = row
+    for (lesson_id, node_id, purpose), events in by_check.items():
+        ready = events.get("ready")
+        if ready is None or ready.get("item_id") != item_id or ready.get("source") != "generated":
+            continue
+        out: dict[str, Any] = {"lesson_id": lesson_id, "node_id": node_id, "purpose": purpose, "why": None,
+                               "reveal_ids": frozenset(), "check_ids": frozenset()}
+        recorded = events.get("exposed") if as_recorded else None
+        if recorded is not None:
+            out.update(why=str(recorded.get("reason") or ANSWER_SHOWN_SINCE),
+                       check_ids=frozenset({f"exposed:{recorded.get('id')}"}))
+            return out
+        learning_object_id = str(ready["learning_object_id"])
+        since = str((events.get("committed") or ready)["created_at"])
+
+        def own(row: Any) -> bool:
+            if str(row.get("practice_item_id") or "") != str(item_id):
+                return False
+            if submission is not None:
+                return is_own_disclosure(row, submission[0], submission[1])
+            return disclosure_identity(row) is not None
+
+        with repository.connection() as connection:
+            closed_row = connection.execute("SELECT closed_at FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
+            checks = [str(row[0]) for row in connection.execute(
+                "SELECT id FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
+                "AND created_at <= ? ORDER BY created_at, id", (learning_object_id, lesson_id, since, at))]
+        closed = str(closed_row[0]) if closed_row and closed_row[0] else None
+        lesson_end = min(closed, at) if closed else at
+        on_item = read_answer_shown(repository, practice_item_id=item_id, since=since, until=at,
+                                    rule=lambda row: not own(row), knowledge=knowledge)
+        lesson_basis = f"lesson:{lesson_id}"
+        during = read_answer_shown(repository, practice_item_id=item_id, learning_object_id=learning_object_id,
+                                   since=since, until=lesson_end,
+                                   rule=lambda row, basis=lesson_basis: (row.get("basis") or "") != basis
+                                   and not own(row), knowledge=knowledge)
+        verdict = (production_admissibility(repository, practice_item_id=item_id,
+                                            learning_object_id=learning_object_id, produced_at=at,
+                                            since=max(closed, since), exempt=own, knowledge=knowledge)
+                   if closed is not None and closed < at else None)
+        ids = {str(row.get("id") if isinstance(row, dict) else getattr(row, "id", "")) for row in
+               (*on_item.rows, *during.rows)}
+        if verdict is not None and not verdict.admissible and verdict.reveal_event_id:
+            ids.add(str(verdict.reveal_event_id))
+        if on_item.any_shown or during.reaches(AUTO_PRIME_REVEAL_THRESHOLD) or (
+                verdict is not None and not verdict.admissible):
+            out["why"] = ANSWER_SHOWN_SINCE
+        elif checks:
+            out["why"] = RETAUGHT_SINCE
+        out.update(reveal_ids=frozenset(ids - {""}), check_ids=frozenset(checks))
+        return out
+    return None
+
+
 def record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str,
                            clock: Clock | None = None) -> bool:
     """The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once)."""
@@ -170,5 +247,5 @@ def record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: st
                                   algorithm_version=vault.config.algorithms.algorithm_version, clock=clock)
 
 
-__all__ = ["ANSWER_SHOWN_SINCE", "RETAUGHT_SINCE", "answer_exposure", "for_live_answer", "primed_if_exposed",
+__all__ = ["ANSWER_SHOWN_SINCE", "RETAUGHT_SINCE", "answer_exposure", "answer_provenance", "for_live_answer", "primed_if_exposed",
            "record", "record_answer_exposure", "topic_exposure"]

@@ -315,11 +315,10 @@ def lesson_report(vault: Any, repository: Any, *, today: str | None = None) -> d
         forecasts, forecast_lines = _forecasts_part(vault, connection, day)
     episode_part, episode_lines = _episodes_part(episodes)
     coverage, coverage_lines = _coverage_part(episodes)
-    # What became of the cold submissions, per month: how many cold answers exposure that landed while they were
-    # graded refused, beside those it did not (``attempts.cold_outcomes``).
-    from learnloop.attempts import cold_outcomes
+    # What became of the cold submissions, per month, and the exposure from lesson replies the learner had not opened.
+    from learnloop.teacher import cold_report
 
-    cold = cold_outcomes.report(repository)
+    cold = cold_report.report(repository)
     return {"lessons": lessons, "episodes": episode_part, "forecasts": forecasts, "coverage": coverage,
             "cold_submissions": cold["months"],
             "lines": [*lesson_lines, *episode_lines, *forecast_lines, *coverage_lines, *cold["lines"]]}

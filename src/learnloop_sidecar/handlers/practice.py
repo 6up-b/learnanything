@@ -10,6 +10,7 @@ from learnloop.clock import utc_now_iso
 from learnloop.ai.errors import CodexUnavailable
 from learnloop.config import CODEX_PROVIDER_NAMES
 from learnloop.content.sources.exam_material import HELD_GRADING_UNAVAILABLE
+from learnloop.attempts import cold_outcomes
 from learnloop.attempts.attempts import (
     AttemptDraft,
     AttemptResult,
@@ -1821,7 +1822,9 @@ def _record_empty_stuck(
     """
 
     try:
-        result = complete_empty_stuck_attempt(vault, repository, draft)
+        # A live submission: what its decisions make of a cold measurement is recorded.
+        with cold_outcomes.track(repository):
+            result = complete_empty_stuck_attempt(vault, repository, draft)
     except (AttemptValidationError, ValueError) as exc:
         raise SidecarError("validation_error", str(exc)) from exc
     except sqlite3.IntegrityError:

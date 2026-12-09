@@ -20,7 +20,7 @@ from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput
 from learnloop.teacher import step_lock as SL
 from tests.lesson_steps_ls2_helpers import start_child as start_ls2_child
 from tests.lesson_steps_ls2_helpers import wait_for_file
-from tests.lesson_steps_ls6a_helpers import WAIT, admissions, cold_item, dispositions, eliciting_attempt
+from tests.lesson_steps_ls6a_helpers import WAIT, admissions, cold_item, dispositions, eliciting_attempt, submit
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -178,8 +178,8 @@ def test_answers_complete_beside_a_step_held_in_another_process_without_the_less
             wait_for_file(marker.with_suffix(f".{n}"), holder)
         assert SL.running_step(env.repository.sqlite_path) is not None
         # A practice submission (a cold one: its record is written too) and an empty stuck answer.
-        A.complete_self_graded_attempt(env.vault, env.repository, AttemptDraft(
-            practice_item_id=env.item, learner_answer_md="An answer.", submission_id="sub_beside"), GRADE)
+        submit(env, AttemptDraft(practice_item_id=env.item, learner_answer_md="An answer.",
+                                 submission_id="sub_beside"))
         A.complete_empty_stuck_attempt(env.vault, env.repository, AttemptDraft(
             practice_item_id=env.item, learner_answer_md="", declared_stuck=True, submission_id="sub_stuck"))
         # An eliciting repair answer.
@@ -261,8 +261,7 @@ def test_the_export_carries_the_cold_submission_receipts_without_words_and_never
 
     env = cold_item(tmp_path)
     words = "Unmistakable learner words about U and V."
-    A.complete_self_graded_attempt(env.vault, env.repository, AttemptDraft(
-        practice_item_id=env.item, learner_answer_md=words, submission_id="sub_export"), GRADE)
+    submit(env, AttemptDraft(practice_item_id=env.item, learner_answer_md=words, submission_id="sub_export"))
     debt = BD.record(env.repository, boundary="open", origin="desktop")
     out = tmp_path / "export"
     export_dataset(env.repository.sqlite_path, out)

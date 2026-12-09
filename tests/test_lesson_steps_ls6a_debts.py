@@ -132,6 +132,8 @@ def test_an_admission_waits_for_a_boundary_caught_between_its_failed_attempt_and
 
     monkeypatch.setattr(BD, "record", paused_record)
     monkeypatch.setattr(SL.time, "sleep", watched_sleep)
+    # The admission waits for the boundary's event, not for its own bound: the bound is the test's wait.
+    monkeypatch.setattr(SL, "ADMISSION_WAIT_S", WAIT)
     monkeypatch.setattr(I, "admit", watched_admit)
     waiters = Waiters()
     vault, clock = lesson.vault(), lesson.clock()

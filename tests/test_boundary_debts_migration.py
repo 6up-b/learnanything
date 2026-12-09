@@ -59,9 +59,11 @@ def _admission(connection, admission_id, *, submission="sub_a", payload="h1", de
     # OR IGNORE is how the writer keeps a resend from adding a row; it would also swallow a CHECK, so the CHECK cases
     # insert plainly.
     connection.execute(
-        f"INSERT {'OR IGNORE ' if ignore else ''}INTO {ADMISSIONS} (id, submission_id, payload_hash, practice_item_id, measurement_key, door, "
-        "decision, refusal_reason, seen_reveal_ids_json, reveal_watermark, admitted_at) "
-        "VALUES (?, ?, ?, 'item_a', 'followup_task:t1', 'desktop_practice', ?, ?, '[]', NULL, '2026-12-09T10:00:00Z')",
+        f"INSERT {'OR IGNORE ' if ignore else ''}INTO {ADMISSIONS} (id, submission_id, payload_hash, practice_item_id, "
+        "measurement_key, door, decision, refusal_reason, refusal_reveal_ids_json, seen_reveal_ids_json, "
+        "seen_check_ids_json, door_primed, door_auto_primed, door_exposed, reveal_watermark, admitted_at) "
+        "VALUES (?, ?, ?, 'item_a', 'followup_task:t1', 'desktop_practice', ?, ?, '[]', '[]', '[]', 0, 0, 0, NULL, "
+        "'2026-12-09T10:00:00Z')",
         (admission_id, submission, payload, decision, reason))
 
 
@@ -82,8 +84,8 @@ def test_the_receipts_are_append_only_and_keyed_by_submission_words_and_measurem
         with pytest.raises(sqlite3.IntegrityError, match="append-only"):
             connection.execute(f"DELETE FROM {ADMISSIONS}")
         insert = (f"INSERT INTO {DISPOSITIONS} (id, admission_id, disposition, attempt_id, refusal_reason, "
-                  "late_reveal_ids_json, late_decisive, decided_at) VALUES (?, ?, ?, ?, ?, '[]', 0, "
-                  "'2026-12-09T10:01:00Z')")
+                  "late_reveal_ids_json, late_check_ids_json, late_decisive, decided_at) VALUES (?, ?, ?, ?, ?, '[]', "
+                  "'[]', 0, '2026-12-09T10:01:00Z')")
         connection.execute(insert, ("dis_1", "adm_1", "attempt_recorded", "att_1", None))
         with pytest.raises(sqlite3.IntegrityError):  # one disposition per admission
             connection.execute(insert, ("dis_2", "adm_1", "refused_at_application", None, "cold_check_primed"))

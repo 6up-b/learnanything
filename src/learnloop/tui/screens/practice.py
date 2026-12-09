@@ -285,9 +285,11 @@ class PracticeScreen(Screen):
 
         result = committed_submission_result(self.state.repository, self.submission_id)
         if result is None:
-            result = complete_empty_stuck_attempt(
-                self.state.vault, self.state.repository, self._draft()
-            )
+            from learnloop.attempts import cold_outcomes
+
+            # A live submission: what its decisions make of a cold measurement is recorded.
+            with cold_outcomes.track(self.state.repository):
+                result = complete_empty_stuck_attempt(self.state.vault, self.state.repository, self._draft())
         if self.probe_presentation_id is None:
             self.submitting = True
             # The feedback screen runs the post-attempt pipeline (no model).

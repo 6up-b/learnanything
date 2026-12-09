@@ -21,5 +21,14 @@ class EligibilityRefused(AttemptValidationError):
         self.decision = decision
         self.stage = stage
 
+    def __reduce__(self) -> tuple[Any, ...]:
+        # The keyword-only fields would be lost by the default reduction (positional args only), so a refusal sent
+        # to another process (a worker's result) could not be rebuilt.
+        return _rebuild, (str(self), self.decision, self.stage)
+
+
+def _rebuild(message: str, decision: Any, stage: str) -> EligibilityRefused:
+    return EligibilityRefused(message, decision=decision, stage=stage)
+
 
 __all__ = ["AttemptValidationError", "EligibilityRefused"]
