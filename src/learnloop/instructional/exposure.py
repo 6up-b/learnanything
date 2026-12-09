@@ -1,4 +1,4 @@
-"""Independent-check eligibility: the exposure rule (spec_source_practice_and_probes_v1 §5.4).
+"""Independent-check eligibility: the exposure rule.
 
 A candidate offered for the ``discriminate`` or ``retention`` intent, or used to
 fulfil an intervention need, must be unexposed: none of
@@ -18,7 +18,7 @@ fulfil an intervention need, must be unexposed: none of
 
 Rules 2-5 count within the cold retrieval delay. Its only model call is rule
 4's judge, served from the ledger once written. ``practice`` never needs any
-of this. The same function runs again when a check is served (§5.4).
+of this. The same function runs again when a check is served.
 """
 from __future__ import annotations
 
@@ -97,8 +97,8 @@ def studied_worked_examples(repository: Repository, extraction_ids: Sequence[str
                             since: str) -> list[tuple[str, str, str, str]]:
     """Worked-example blocks shown to the learner, or in sections they read,
     since ``since``: ``(extraction_id, span_id, text, studied_at)``, where
-    ``studied_at`` is the latest exposure or reading-progress stamp (S5's
-    time since the related exposure, router §15.2's covariate)."""
+    ``studied_at`` is the latest exposure or reading-progress stamp (the
+    intervention outcomes' time since the related exposure, a router covariate)."""
 
     found: dict[tuple[str, str], str] = {}
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
@@ -169,7 +169,7 @@ def independent_check_eligibility(
             # A routine full-answer display counts by its coverage, the one
             # definition every reader uses (``learnloop.reveal_coverage``):
             # from the renewal grace before this window, and never invisible
-            # when stamped after now (UX Phase 4 round 4).
+            # when stamped after now.
             reveals = rows_shown(connection, ("id", "practice_item_id"), knowledge=connection_knowledge(connection),
                                  items=family, since=since,
                                  since_inclusive=True, routine_from=routine_window_start(since))
@@ -197,7 +197,7 @@ def independent_check_eligibility(
             result["reasons"].append("seen_in_proposal")
             result["inputs"]["impression_ids"] = [row["id"] for row in earlier]
             # When, not only how long before this check: a delivery later
-            # measures the age at its own instant (Codex third pass F13).
+            # measures the age at its own instant.
             latest = max(str(row["created_at"]) for row in earlier)
             result["inputs"]["impression_at"] = latest
             result["inputs"]["seconds_since_impression"] = _seconds_since(now, latest)
@@ -210,7 +210,7 @@ def independent_check_eligibility(
     elif verdict == "unjudged":
         # A studied worked example nobody could judge (the judge unavailable or
         # over budget) may be a near-copy: unknown equivalence excludes every
-        # independent intent until a verdict resolves it (Codex re-review F4).
+        # independent intent until a verdict resolves it.
         result["reasons"].append("worked_example_unjudged")
     elif verdict == "related" and intent in ("retention", "need"):
         result["reasons"].append("related_worked_example")
@@ -224,7 +224,7 @@ def independent_check_eligibility(
 
 
 #: What a learner is told when a candidate is served as practice because it no
-#: longer stands as an independent check (§5.4): one honest label per reason.
+#: longer stands as an independent check: one honest label per reason.
 _PRACTICE_LABELS = (
     ("worked_example_unjudged", "LearnLoop couldn't yet check whether a worked example you studied gives this one away"),
     ("equivalent_worked_example", "you studied a worked example almost identical to this one"),
@@ -309,10 +309,10 @@ def _worked_example_rule(vault: LoadedVault, repository: Repository, candidate: 
             raise AIInvalidOutput("The equivalence judge did not judge every example")
         return value
 
-    with service_spend(vault, repository):  # the service's daily cap (F2)
+    with service_spend(vault, repository):  # the service's daily cap
         outcome = _judge_equivalence(vault, repository, prompt, refs, candidate, text, judge_client, validate)
     result = _equivalence_result(refs, outcome)
-    # When the related exposure happened (S5's covariate, Codex re-review F11):
+    # When the related exposure happened (the intervention outcomes' covariate):
     # the latest study of an example judged equivalent or related, or of any
     # shortlisted example while none could be judged.
     verdicts = {key: str(row["verdict"]) for key, row in (outcome.rows or {}).items()}
@@ -355,7 +355,7 @@ def _equivalence_result(refs, outcome) -> dict[str, Any]:
 
 def apply_dominance(entries: list[dict[str, Any]], eligibility: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
     """A ``related``-labelled candidate never goes ahead of an unlabelled one whose
-    robust value interval overlaps its own (a documented tie-break, decision-value §6.4)."""
+    robust value interval overlaps its own (a documented tie-break)."""
 
     def interval(entry: Mapping[str, Any]) -> tuple[float, float]:
         low = float(entry.get("value_minutes_lcb") or 0.0)

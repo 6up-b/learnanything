@@ -1,10 +1,10 @@
-"""Owner-run batch work over textbook exercises (spec_source_practice_and_probes_v1 §7.2).
+"""CLI batch work over textbook exercises.
 
-* ``harvest``: for facets ``coverage_report`` lists as thin (and, from S2a on,
-  facets with open rival hypotheses), the exercise arm's judged candidates are
+* ``harvest``: for facets ``coverage_report`` lists as thin (and, when the caller
+  passes them, facets with open rival hypotheses), the exercise arm's judged candidates are
   imported with the verifier ladder run BEFORE writing. Bounded by money
   (``--max-cost-usd``) and by the judge's picks; there is no count of
-  exercises. DL1's new-material admission bounds what reaches the learner.
+  exercises. The daily plan's new-material admission bounds what reaches the learner.
 * ``verify``: the ladder over exercise imports whose CURRENT content is not
   verified (historical Reader imports and items edited since their last check
   included), each result a ``reference_key_checks`` row bound to the content
@@ -15,7 +15,7 @@ plan carries numerical estimates of calls, tokens and dollars) and a money cap
 that is ENFORCED, not just checked between targets: one envelope for
 ``--max-cost-usd`` is shared by every paid request the command makes (the
 rerank, each import's solution match, authoring, ladder and family judge),
-and each request reserves its estimate before it is sent (Codex review F2).
+and each request reserves its estimate before it is sent.
 The service's daily cap applies inside it. Codex routes are
 ``estimated_only``: never refused by money, their estimated tokens and
 dollars reported.
@@ -193,7 +193,7 @@ def harvest(vault: LoadedVault, repository: Repository, *, dry_run: bool, max_co
     started = utc_now_iso(clock)
     envelope = batch_envelope("--max-cost-usd", max_cost_usd)
     # The batch cap and the service's shared daily cap bound every request,
-    # the reranks included (Codex re-review F2).
+    # the reranks included.
     with spend_envelopes(envelope), service_spend(vault, repository, clock=clock):
         for target in targets:
             if envelope.remaining() <= 0 or envelope.report()["refused_requests"]:

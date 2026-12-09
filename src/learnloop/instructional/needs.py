@@ -1,8 +1,8 @@
-"""Source-first fulfilment of intervention needs (spec_source_practice_and_probes_v1 §8.5; S2b).
+"""Source-first fulfilment of intervention needs.
 
 When the follow-up chooser finds no suitable item it records an intervention
-need, and the generation lane authors one. S2b adds one step before
-generating, in the two adapters that fulfil needs today (the primed-retry
+need, and the generation lane authors one. This module adds one step before
+generating, in the two adapters that fulfil needs (the primed-retry
 handler and ``learnloop generate-diagnostics``): try the learner's own
 textbook exercises first ("retrieval first, generation on demand").
 
@@ -25,7 +25,7 @@ textbook exercises first ("retrieval first, generation on demand").
    evaluable candidate leave the need to generation, the stronger-instrument
    path.
 4. A written item fulfils the need; otherwise generation proceeds exactly as
-   today. Nothing ever falls back to an EIG-ordered exercise.
+   it would without this step. Nothing ever falls back to an EIG-ordered exercise.
 
 An algorithm successor (``mvp-0.19``): vaults below the tag never run it, and
 ``source_service.source_first_needs = false`` leaves the lane byte-identical.
@@ -100,7 +100,7 @@ def fulfil_need_from_sources(
 ) -> dict[str, Any]:
     """Try the sources for one need; ``{"outcome": fulfilled | stale | generate, ...}``.
 
-    ``generate`` means the adapter proceeds exactly as today.
+    ``generate`` means the adapter generates, as it would without the sources.
     """
 
     if path not in PATHS:
@@ -128,7 +128,7 @@ def fulfil_need_from_sources(
             return {"outcome": "generate", "intent": intent, "verdict": "abstain",
                     "reason": f"decision unpriced: {decision['unavailable']}"}
     clients_by_role = dict(clients or {})
-    # The same switch-aware wiring every other caller uses (F15): a phase
+    # The same switch-aware wiring every other caller uses: a phase
     # switched off is off here too, and the need goes to generation.
     switched_off = disabled_reason(vault, "exercise_arm",
                                    *(("discriminating_search",) if intent == "discriminate" else ()))
@@ -169,7 +169,7 @@ def fulfil_need_from_sources(
 
     while True:
         # The search (and each import below) runs under the service's shared
-        # daily cap (Codex re-review F2).
+        # daily cap.
         with service_spend(vault, repository, clock=clock), rank_listener(forecast):
             result = find_practice(vault, repository, query or "practice", constraints, origin="api",
                                    caller={"kind": "need", "ref": str(need["id"])},
@@ -189,7 +189,7 @@ def fulfil_need_from_sources(
             valuation = result.get("valuation") or {}
             sections = valuation.get("problems") or []
             # Each screened exercise's persisted screen goes to its import: its
-            # profiles and rubric links are what the chooser's gate reads (F3).
+            # profiles and rubric links are what the chooser's gate reads.
             screens = {str(entry["ref"]): str(entry["screen_judgment_id"]) for section in sections
                        for group in (section.get("groups") or {}).values() for entry in group
                        if entry.get("screen_judgment_id")}
@@ -239,7 +239,7 @@ def fulfil_need_from_sources(
                     str(need["id"]), status="fulfilled",
                     blocked_reason=f"source_exercise:{outcome['practice_item_id']}", clock=clock)
                 # The retrieval provenance the follow-up re-checks at serving
-                # (§5.4): rule 4's shortlist scope, the intent and the proposal.
+                # (the exposure rule): rule 4's shortlist scope, the intent and the proposal.
                 scope = teaching_scope(vault, repository, [str(need["learning_object_id"])], item_bound=False)
                 with repository.connection() as connection:
                     validation = dict((import_row(connection, outcome["import_id"]) or {}).get("validation") or {})
@@ -251,8 +251,8 @@ def fulfil_need_from_sources(
                         "import_id": outcome["import_id"], "tries": tries, **receipt}
             vault = load_vault(vault.root)
         # Nothing on this page passed: a search that stopped with candidates
-        # left resumes from its cursor before the need goes to generation
-        # (Codex re-review F5). Exhaustion, a refused budget and the
+        # left resumes from its cursor before the need goes to generation.
+        # Exhaustion, a refused budget and the
         # perfect-information stop end it.
         paging = result.get("paging") or {}
         receipt["paging"] = paging.get("outcome")
@@ -270,8 +270,8 @@ def live_repair_class(repository: Repository, *, attempt_id: str, factor_id: str
     The repair the attempt's diagnosis selected (``repair_selection.selected``,
     what a guided redo and a repair episode run), else the factor's latest
     live decision receipt when it names exactly one repair class
-    (``causal_probe_decision_receipts.repair_class_ids``, spec §8.5 step 3).
-    S2b only logs it beside the valuation's named action; it never changes it."""
+    (``causal_probe_decision_receipts.repair_class_ids``).
+    The source-first step only logs it beside the valuation's named action; it never changes it."""
 
     from learnloop.diagnosis.guided_redo import diagnosis_receipt, selected_repair
 

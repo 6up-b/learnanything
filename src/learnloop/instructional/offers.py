@@ -1,12 +1,12 @@
-"""The tutor's "Practice this" offer (spec_source_practice_and_probes_v1 §6.2).
+"""The tutor's "Practice this" offer.
 
 After every tutor answer a practice request is prepared from the learner's
 question and the answer's classified facets. It is pure and makes no model
 call: the frontend runs it through ``find_practice`` once the answer is on
 screen, so the answer waits for nothing, and the server re-derives the caller
 context from the question event when it runs (the frontend cannot change the
-policy, G2). A proposal reaches the learner only through an existing serving
-path (SC1).
+policy). A proposal reaches the learner only through an existing serving
+path.
 """
 from __future__ import annotations
 
@@ -26,8 +26,8 @@ def practice_request_for_answer(vault: LoadedVault, event: Mapping[str, Any], *,
                                 exercise_arm: bool = False) -> dict[str, Any] | None:
     """The practice request for one answered tutor question, or None.
 
-    ``exercise_arm`` adds ``kinds = both`` once S1's source-exercise arm is on;
-    before that the request names no ``kinds``.
+    ``exercise_arm`` (the source-exercise arm is on) adds ``kinds = both``;
+    without it the request names no ``kinds``.
     """
 
     if event.get("answer_status") not in (None, "answered"):

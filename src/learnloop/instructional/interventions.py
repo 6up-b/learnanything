@@ -1,11 +1,11 @@
-"""Retrieval in the evidence loop: the intervention records (spec_source_practice_and_probes_v1 §11; S5).
+"""Retrieval in the evidence loop: the intervention records.
 
 A ``retrieval_interventions`` row is written only when a retrieved asset is
 SHOWN or SERVED, never when it is merely retrieved:
 
 * a tutor answer citing retrieved (or pinned) spans; a passage offer opened;
 * a comparison shown;
-* a remediation passage delivered (ranked by S3's provider);
+* a remediation passage delivered (ranked by ``remediation_passage_provider``);
 * a proposal picked (an item, or a textbook exercise to import);
 * a need fulfilled from the sources and served.
 
@@ -88,7 +88,7 @@ def record_intervention(vault: LoadedVault, repository: Repository, *, kind: str
 
 def _pick_delivery(proposal_id: str, practice_item_id: str | None,
                    import_id: str | None) -> Callable[[Any], str | None]:
-    """One delivery per picked proposal candidate (Codex re-review F10)."""
+    """One delivery per picked proposal candidate."""
 
     def find(connection: Any) -> str | None:
         for row in stored_interventions(connection, proposal_id=proposal_id):
@@ -113,7 +113,7 @@ def _revision_ids(repository: Repository, extraction_ids: Sequence[str]) -> dict
 
 def _check_entry(valuation: Mapping[str, Any] | None, ref: str) -> dict[str, Any] | None:
     """The valued check (or valued candidate) for ``ref`` in a proposal's
-    valuation receipt: the calibration fields (§11.4)."""
+    valuation receipt: the calibration fields."""
 
     for section in (valuation or {}).get("problems") or ():
         valued = list((section.get("groups") or {}).get("valued") or ())
@@ -132,8 +132,8 @@ def _check_entry(valuation: Mapping[str, Any] | None, ref: str) -> dict[str, Any
                         "expected_minutes": field("expected_minutes"),
                         "predicted_outcomes": field("predicted_outcomes"),
                         "likelihood_basis": listed.get("likelihood_basis"),
-                        # What calibration replays the observation against
-                        # (§11.4; Codex re-review F11): the problem's prior and
+                        # What calibration replays the observation against:
+                        # the problem's prior and
                         # state, the check's member-0 likelihood, EVSI and the
                         # decision's action before and after each outcome.
                         "prior": problem.get("prior"), "state_hash": problem.get("state_hash"),
@@ -178,7 +178,7 @@ def _exposure_moments(verdict: Mapping[str, Any]) -> list[datetime]:
 
 def seconds_since_related_exposure(verdicts: Sequence[Mapping[str, Any] | None], *, now: str) -> float | None:
     """Seconds from the most recent related exposure any verdict records to
-    ``now`` (the delivery), or None when none records one (Codex third pass F13)."""
+    ``now`` (the delivery), or None when none records one."""
 
     moments = [moment for verdict in verdicts if verdict for moment in _exposure_moments(verdict)]
     delivered = parse_utc(now)
@@ -195,7 +195,7 @@ def record_pick(vault: LoadedVault, repository: Repository, *, proposal_id: str,
     textbook exercise (``source_exercise``, with the item it became).
 
     Called after the serving path succeeded. ``router_decision_id`` is the
-    decision that path returned (R1's row for the block that served it); the
+    decision that path returned (the decision log's row for the block that served it); the
     current decision is never inferred from a "latest matching row"."""
 
     if not interventions_active(vault):
@@ -232,11 +232,11 @@ def record_pick(vault: LoadedVault, repository: Repository, *, proposal_id: str,
             assets["import_id"] = import_id
         facets = list(constraints.get("facet_ids") or (entry.get("provisional") or {}).get("facets") or [])
         kind = "source_exercise"
-    # The time since the most recent related exposure (router §15.2's
+    # The time since the most recent related exposure (a router
     # covariate): a related worked example studied, or an earlier impression
-    # of the question, as the eligibility rule recorded them (re-review F11),
+    # of the question, as the eligibility rule recorded them,
     # measured at THIS delivery from when each exposure happened, never as
-    # the age a verdict computed at its own check time (third pass F13).
+    # the age a verdict computed at its own check time.
     delivered = utc_now_iso(clock)
     since = seconds_since_related_exposure((serve_verdict, valuation_time), now=delivered)
     return record_intervention(
@@ -362,7 +362,7 @@ def record_need_served(vault: LoadedVault, repository: Repository, need: Mapping
         session_id=session_id, attempt_id=need.get("attempt_id"))
 
 
-# -- the report (§11.3) -------------------------------------------------------------------
+# -- the report ---------------------------------------------------------------------------
 
 
 def _wilson(successes: int, n: int, z: float = 1.96) -> list[float] | None:

@@ -1,21 +1,22 @@
-"""``find_practice`` for real callers (spec_source_practice_and_probes_v1 §6).
+"""``find_practice`` for real callers.
 
-The tutor's "Practice this", the daily plan's learner picks, DL3's box and the
-Reader's boxes all propose through one function, with one receipt table. This
-module adds what a real caller needs around Phase 5b's ``find_practice``:
+The tutor's "Practice this", the daily plan's learner picks, the daily loop's
+practice box and the Reader's boxes all propose through one function, with one
+receipt table. This module adds what a real caller needs around the practice
+index's ``find_practice``:
 
 * the caller context, derived on the server (never from the request), which
   enforces what the context forbids: during a cold administration nothing is
   proposed, and an item-bound tutor context never proposes its own item;
 * the injected arms and valuer (``practice_index`` never imports the service);
 * impressions: what a surface actually rendered, recorded apart from what was
-  merely retrieved (§6.5);
+  merely retrieved;
 * the pick link: a picked proposal appends the ``practised`` usage signal at the
-  pick, not only through the 72-hour attempt join (§6.3).
+  pick, not only through the 72-hour attempt join.
 
 Nothing here serves. A proposal becomes practice only through an existing
 serving path: ``plan_learner_pick``, the open-list pick, the post-attempt
-follow-up path, DL2's "Check once" or the quick check's pool (SC1).
+follow-up path, "Check once" or the quick check's pool.
 """
 from __future__ import annotations
 
@@ -86,7 +87,7 @@ def propose_practice(vault: LoadedVault, repository: Repository, query: str,
         constraints = PracticeConstraints.from_mapping(constraints)
     notes: list[dict[str, Any]] = []
     if constraints.target_hypotheses:
-        # One reference contract (F13): aliases canonical, a named gap passed
+        # One reference contract: aliases canonical, a named gap passed
         # on as what it names; refs naming nothing usable are reported.
         from dataclasses import asdict, replace
 
@@ -101,7 +102,7 @@ def propose_practice(vault: LoadedVault, repository: Repository, query: str,
     caller_block = None if caller is None else {"kind": caller.kind, "ref": caller.ref}
     # The whole operation (the query embedding, every rerank page, the arm's
     # search, the valuation's judges) runs under the service's shared daily
-    # cap (Codex re-review F2).
+    # cap.
     with service_spend(vault, repository, clock=clock):
         result = find_practice(vault, repository, query, constraints, origin=origin, embedder=embedder,
                                rerank_client=rerank_client, clock=clock, caller=caller_block, **injected)
@@ -115,14 +116,14 @@ def propose_practice(vault: LoadedVault, repository: Repository, query: str,
 
 def continuation_cursor(repository: Repository, proposal_id: str, *, caller: CallerContext | None, query: str,
                         intent: str) -> dict[str, Any]:
-    """The stored cursor that resumes an earlier search (Codex re-review F5).
+    """The stored cursor that resumes an earlier search.
 
     A continuation continues the same request for the same caller: the
     proposal must belong to this caller, for the same query and intent, and
     its paging must have stopped with candidates left (ValueError, or
     PolicyRefused for another caller's search). The cursor is also bound to
     every normalized constraint, which ``find_practice`` checks
-    (``ContinuationMismatch``; Codex third pass F12): a changed filter is a
+    (``ContinuationMismatch``): a changed filter is a
     new search, and carried exercises are readmitted as the arm sees them now."""
 
     from learnloop.practice_index.query_vectors import normalize_query, query_id
@@ -192,7 +193,7 @@ def record_proposal_impressions(vault: LoadedVault, repository: Repository, *, p
             impression_id = "imp_" + new_ulid()
             if wanted[0] == "item":
                 item = vault.practice_items.get(wanted[1])
-                # The question as the offer shows it (method-explicit-3 F4/F5).
+                # The question as the offer shows it.
                 prompt = (fit_presented_prompt(item.prompt, item.required_method, SHOWN_PROMPT_CHARS, _shown)
                           if item is not None else "")
                 shown = {"prompt": prompt, "rationale": entry.get("rationale")}
@@ -228,8 +229,8 @@ def refuse_protected_pick(repository: Repository, practice_item_id: str, *,
     """A pick of an item reserved for a goal's held-out exam, or (with the
     vault) of an item made from held-out material, is refused before anything
     is recorded or served (ValueError), however old the proposal: the
-    reservation or the mark may postdate it (exam protection, 2026-10-13, and
-    Codex review F1; the one exam predicate, ``content.sources.exam_material``).
+    reservation or the mark may postdate it (the one exam predicate,
+    ``content.sources.exam_material``).
     The held-out-material refusal follows ``goals.held_out_selection``."""
 
     if exam_reserved(repository, practice_item_id):
@@ -250,7 +251,7 @@ def record_proposal_selection(repository: Repository, *, proposal_id: str, pract
     (:func:`refuse_protected_pick`).
 
     A pick of a ``discriminate`` or ``retention`` proposal re-checks
-    independence (§5.4): if the candidate was exposed since it was valued,
+    independence (the exposure rule): if the candidate was exposed since it was valued,
     the pick still proceeds, as practice, with the independent label dropped
     and the reason shown. Nothing here says the item was delivered: that is
     :func:`record_proposal_delivery`, after the serving path succeeded."""
@@ -277,9 +278,9 @@ def record_proposal_delivery(vault: LoadedVault, repository: Repository, selecti
                              session_id: str | None = None, router_decision_id: str | None = None,
                              exercise: Mapping[str, Any] | None = None, import_id: str | None = None,
                              clock: Clock | None = None) -> str | None:
-    """S5: the picked proposal was delivered (shown and served), after the
+    """The picked proposal was delivered (shown and served), after the
     serving path succeeded. ``router_decision_id`` is the exact decision the
-    serving path returned (R1's row for the block that served it), never a
+    serving path returned (the decision log's row for the block that served it), never a
     "latest matching row" lookup; ``exercise`` and ``import_id`` name the
     textbook exercise an imported item came from."""
 
@@ -328,11 +329,11 @@ _DURATION_SAMPLES = (1.0, 2.0, 10.0)
 def duration_response(estimator: Any, item_id: str, mode: str) -> dict[str, float] | None:
     """The injected minutes estimator's evidence for a not-yet-authored item
     of ``mode``, as plain data the import job evaluates the AUTHORED draft
-    against (Codex third pass F7: minutes computed with ``expected_minutes=None``
-    let a 20-minute draft pass a five-minute bound as 3.5).
+    against (minutes computed with ``expected_minutes=None`` would let a
+    20-minute draft pass a five-minute bound as 3.5).
 
-    The plan's estimate is affine in the item's authored duration (DL1 §6.4:
-    the mode's median shrunk toward the authored prior, plus feedback), so
+    The plan's estimate is affine in the item's authored duration (the
+    mode's median shrunk toward the authored prior, plus feedback), so
     the response is ``minutes = at_zero + per_authored_minute * expected``,
     and ``fallback_minutes`` when the draft authors none. Sampled through the
     estimator itself, never re-derived; a response that is not affine (a
@@ -358,13 +359,13 @@ def duration_response(estimator: Any, item_id: str, mode: str) -> dict[str, floa
 def interactive_import_request(vault: LoadedVault, repository: Repository, proposal_id: str,
                                entry: Mapping[str, Any], *, estimator: Any | None = None) -> dict[str, Any]:
     """What a learner's pick of a textbook exercise was proposed for, as plain
-    data the import job validates the authored draft against (Codex re-review F7).
+    data the import job validates the authored draft against.
 
     The proposal's own constraints and intent (its receipt), the estimator's
     duration evidence per practice mode when the request bounded minutes (the
     job cannot import the plan's estimator; :func:`duration_response`), and,
     for a ``discriminate`` proposal, the exercise's persisted screen, whose
-    profiles and rubric links the item gets (§8.4). A learner's pick is
+    profiles and rubric links the item gets. A learner's pick is
     written whatever the validation says (learner authority); a failed
     validation is the correction shown, and the item is then served as
     practice, never as an independent check."""
@@ -427,10 +428,10 @@ def imported_exercise_selection(repository: Repository, *, proposal_id: str, imp
     must have come from this proposal and written this item (ValueError).
 
     A pick of a ``discriminate`` or ``retention`` proposal is re-checked at
-    serving exactly as an existing item's is (§5.4; Codex re-review F7): the
+    serving exactly as an existing item's is (the exposure rule): the
     impression made by the originating proposal does not count against it,
     anything else since does. A draft that failed its validation against the
-    proposal (§8.1) is served as practice too, with its correction."""
+    proposal is served as practice too, with its correction."""
 
     from learnloop.db.stores.source_service import import_row
 

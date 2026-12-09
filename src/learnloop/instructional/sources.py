@@ -1,4 +1,4 @@
-"""Passages and comparisons for real callers (spec_source_practice_and_probes_v1 §9.5).
+"""Passages and comparisons for real callers.
 
 * :func:`tutor_intent_for`: the tutor's grounding asks for ``remediate`` when
   the item's learning object has an active misconception (practice and
@@ -7,7 +7,7 @@
 * :func:`remediation_passage_provider`: the repair overlay's passages, ranked
   and verified by ``find_sources(intent="remediate")`` instead of the first
   linked span per facet; at most one per role. When verification cannot run,
-  ``prescribe_remediation`` keeps today's choice. Kill switch
+  ``prescribe_remediation`` keeps its first-linked-span choice. Kill switch
   ``source_service.remediation_passages``.
 * :func:`propose_sources` and :func:`propose_comparison`: ``find_sources`` and
   ``compare_sources`` under a server-derived caller (the RPCs, the tutor's
@@ -100,7 +100,7 @@ def remediation_passage_provider(vault: LoadedVault, repository: Repository, *, 
         else misconception.get("learning_object_id")
     from learnloop.source_retrieval.find_sources import find_sources
 
-    with service_spend(vault, repository):  # the shared daily cap (Codex re-review F2)
+    with service_spend(vault, repository):  # the shared daily cap
         hits = find_sources(
             vault, repository, "", policy="assisted_practice" if item is not None else "reading",
             intent="remediate", scope="teaching", learning_object_ids=[lo_id] if lo_id else [], item=item,
@@ -120,13 +120,13 @@ def propose_sources(vault: LoadedVault, repository: Repository, query: str, *, c
     if intent == "remediate" and misconceptions is None:
         misconceptions = resolve_misconceptions(repository, kwargs.get("target_hypotheses") or (), item=item)
     # Retrieval, its embeddings and rewrite, and verification all run under the
-    # service's shared daily cap (Codex re-review F2).
+    # service's shared daily cap.
     with service_spend(vault, repository, clock=kwargs.get("clock")):
         hits = find_sources_for_caller(vault, repository, query, caller=caller, intent=intent, item=item,
                                        misconceptions=misconceptions or (), **kwargs)
     if hits.manifest.get("delegated_to") == "compare_sources":
         # ``intent="compare"`` carries the whole comparison on its manifest:
-        # RW4d's whole-comparison rule, as on compare_sources (follow-ups Nov 1).
+        # the kept comparisons' whole-comparison rule, as on compare_sources.
         refuse_withheld_comparison(vault, repository, hits.manifest.get("comparison_id"), caller=caller,
                                    current=hits.manifest.get("comparison"))
     return hits
@@ -136,12 +136,12 @@ def propose_comparison(vault: LoadedVault, repository: Repository, query: str, *
                        **kwargs: Any) -> Comparison:
     _require(vault, "compare")
     # The whole comparison (its retrieval, verification and the comparison
-    # call), not only its last call, is under the daily cap (re-review F2).
+    # call), not only its last call, is under the daily cap.
     with service_spend(vault, repository, clock=kwargs.get("clock")):
         return compare_sources(vault, repository, query, caller=caller, **kwargs)
 
 
-#: The refusal of a comparison withheld whole, in RW4d's words (the library's
+#: The refusal of a comparison withheld whole, in the kept comparisons' words (the library's
 #: ``comparison_withheld``), so every surface says the same.
 COMPARISON_WITHHELD_MESSAGE = ("Part of this comparison is held out for an exam now (or its sources can't be "
                                "checked), so it isn't shown.")
@@ -149,10 +149,10 @@ COMPARISON_WITHHELD_MESSAGE = ("Part of this comparison is held out for an exam 
 
 def current_contributors(caller: CallerContext | None,
                          current: Comparison | Mapping[str, Any] | None) -> tuple[list[str], list[Any]]:
-    """What the call acting now brings to a comparison, beyond what is stored
-    (Codex review F1): the tutor question it was asked for, and its anchor,
+    """What the call acting now brings to a comparison, beyond what is stored:
+    the tutor question it was asked for, and its anchor,
     dropped pins and unverified sources. A reused comparison's stored row
-    names another call's; RW4d's rule reads both."""
+    names another call's; the whole-comparison rule reads both."""
 
     questions = [str(caller.ref)] if caller is not None and caller.kind == "tutor" and caller.ref else []
     if current is None:
@@ -167,16 +167,16 @@ def current_contributors(caller: CallerContext | None,
 def refuse_withheld_comparison(vault: LoadedVault, repository: Repository, comparison_id: str | None, *,
                                caller: CallerContext | None = None,
                                current: Comparison | Mapping[str, Any] | None = None) -> None:
-    """RW4d's whole-comparison rule on the direct ``compare_sources`` RPC and the
-    tutor's tool run (Reader follow-ups Nov 1; RW4d's queued follow-up). Raises
+    """The kept comparisons' whole-comparison rule on the direct ``compare_sources`` RPC and the
+    tutor's tool run. Raises
     ``PolicyRefused("comparison_withheld")`` when any passage that contributed
     to the stored comparison (its sources, counterparts, dropped pins, the tutor
     question it was asked for) is exam or held out now, or its provenance cannot
-    be read: RW4d's own helper decides (``reader.source_objects.withheld_comparisons``,
+    be read: the kept comparisons' own helper decides (``reader.source_objects.withheld_comparisons``,
     failing closed), never a copy of it. Nothing compared (no comparison id: too
     few sources, or a failed call) has nothing to withhold.
 
-    ``caller`` and ``current`` are this call's (Codex review F1): a comparison
+    ``caller`` and ``current`` are this call's: a comparison
     the service REUSED stores another call's provenance, so this call's own
     question, anchor, dropped pins and unverified sources are read with it,
     before any response is built."""

@@ -1,11 +1,11 @@
-"""The typed tool interface (spec_source_practice_and_probes_v1 §10; S4).
+"""The typed tool interface.
 
 Five tools, each with a strict argument model (``extra="forbid"``) and a
 published JSON schema. None has a policy field: the dispatcher derives the
-policy from the caller on the server (§5.2, SC2), refuses everything during a
+policy from the caller on the server, refuses everything during a
 cold administration, drops unknown ids (and records what it dropped), runs the
-operation under that caller and returns compact records a model may read
-(§5.3): never an expected answer, rubric, hint, profile answer or solution
+operation under that caller and returns compact records a model may read:
+never an expected answer, rubric, hint, profile answer or solution
 block, and nothing that reproduces the bound item's answer.
 
 Receipts (``source_tool_calls``, append-only): a validated request writes a
@@ -15,8 +15,8 @@ when a model wrote it); running it writes a ``run`` row naming the request.
 cannot change between a tutor's answer and the run (it can only narrow, when
 a cold administration opened since).
 
-Tools propose; serving paths serve (SC1). Nothing here writes attempts,
-evidence, mastery, FSRS, scheduler state or plan items (G1).
+Tools propose; serving paths serve. Nothing here writes attempts,
+evidence, mastery, FSRS, scheduler state or plan items.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ from learnloop.vault.models import LoadedVault
 from learnloop.vault.required_method import fit_presented_prompt, presented_prompt
 
 TOOL_REQUEST_TASK = "source_tool_request"
-#: Callers whose requests are recorded in ``source_tool_calls`` (§10.4).
+#: Callers whose requests are recorded in ``source_tool_calls``.
 RECORDED_CALLERS = ("tutor", "router", "agent", "teacher")
 #: Callers whose requests a model wrote (a ``judgment_ledger`` row each).
 MODEL_CALLERS = ("tutor", "router", "teacher")
@@ -63,7 +63,7 @@ EAGER_TOOLS = frozenset({"find_practice", "find_sources", "find_facets", "practi
 PROMPT_CHARS = 400
 STATEMENT_CHARS = 1200
 PASSAGE_CHARS = 900
-#: The published reference kinds: the valuation's own contract (F13).
+#: The published reference kinds: the valuation's own contract.
 HYPOTHESIS_KINDS = REFERENCE_KINDS
 
 
@@ -198,7 +198,7 @@ def drop_unknown_ids(vault: LoadedVault, repository: Repository,
         for ref in values["target_hypotheses"]:
             kind, ref_id = HYPOTHESIS_ALIASES.get(ref["kind"], ref["kind"]), ref["id"]
             if kind == "named_gap":
-                # A named gap is passed on as the hypothesis it names (F13).
+                # A named gap is passed on as the hypothesis it names.
                 target, reason = named_gap_target(repository, ref_id)
                 if target is None:
                     dropped.append({"field": "target_hypotheses", "id": ref_id, "why": str(reason)})
@@ -224,7 +224,7 @@ def drop_unknown_ids(vault: LoadedVault, repository: Repository,
     return type(args).model_validate(values), dropped
 
 
-# -- model-reader views (§5.3) -----------------------------------------------------------
+# -- model-reader views ------------------------------------------------------------------
 
 
 def _clip(text: Any, limit: int) -> str:
@@ -233,7 +233,7 @@ def _clip(text: Any, limit: int) -> str:
 
 
 class _Withhold:
-    """Drops any record whose text reproduces the bound item's answer (G3)."""
+    """Drops any record whose text reproduces the bound item's answer."""
 
     def __init__(self, vault: LoadedVault, caller: CallerContext) -> None:
         item = vault.practice_items.get(caller.item_id) if caller.item_id else None
@@ -255,7 +255,7 @@ def _practice_view(vault: LoadedVault, result: Mapping[str, Any], withhold: _Wit
     items = []
     for entry in result.get("items") or ():
         item = vault.practice_items.get(entry["practice_item_id"])
-        # Method-explicit-3 review F2: the answer filter reads the question
+        # The answer filter reads the question
         # as it is rendered (the statement and the instruction from the
         # required method), never the stored statement alone: a protected
         # answer that only the rendered method name carries is withheld too.
@@ -268,8 +268,8 @@ def _practice_view(vault: LoadedVault, result: Mapping[str, Any], withhold: _Wit
         items.append({
             "practice_item_id": item.id, "learning_object_id": item.learning_object_id,
             "facet_ids": list(entry.get("facet_ids") or ()), "practice_mode": item.practice_mode,
-            # The question as presented (round 3: a required method's
-            # instruction rendered after the statement). Review F5: only the
+            # The question as presented (a required method's
+            # instruction rendered after the statement). Only the
             # statement is shortened, so a long stem never clips the
             # instruction away.
             "prompt": fit_presented_prompt(item.prompt, item.required_method, PROMPT_CHARS, _clip),
@@ -301,7 +301,7 @@ def _practice_view(vault: LoadedVault, result: Mapping[str, Any], withhold: _Wit
                           "unjudged_exercises": paging.get("unjudged_exercises")}
         if paging.get("cursor") is not None:
             # The continuation is the stored proposal, not a cursor the model
-            # could edit (Codex re-review F5).
+            # could edit.
             view["paging"]["continue_from"] = result.get("proposal_id")
     return view
 
@@ -314,7 +314,7 @@ def _passage(hit: Mapping[str, Any]) -> dict[str, Any]:
 
 def _model_withheld(vault: LoadedVault, repository: Repository,
                     keys: Sequence[tuple[str, str]], withhold: _Withhold) -> dict[tuple[str, str], str]:
-    """Solution regions and assessment-lane spans, for every caller (§5.3, SC3):
+    """Solution regions and assessment-lane spans, for every caller:
     a bound item's answer filter is not the only thing a model must not read."""
 
     withheld = model_reader_withheld(vault, repository, keys)
@@ -441,7 +441,7 @@ def execute_tool(vault: LoadedVault, repository: Repository, name: str, args: _A
                                       clock=clock, cursor=cursor,
                                       **{key: injected[key] for key in ("exercise_arm", "valuer", "estimator")
                                          if key in injected})
-        except ContinuationMismatch as exc:  # another filter is a new search (Codex third pass F12)
+        except ContinuationMismatch as exc:  # another filter is a new search
             raise ToolArgumentsInvalid("continuation_invalid", str(exc)) from exc
         view = _practice_view(vault, result, withhold)
         out.update(result=view, result_ref=result.get("proposal_id"), model=result.get("rerank_model"),
@@ -471,7 +471,7 @@ def execute_tool(vault: LoadedVault, repository: Repository, name: str, args: _A
                                         verify_client=client.get("source_rerank"),
                                         embedder=injected.get("embedder"), clock=clock,
                                         withhold=_lane_rule(vault, repository, withhold))
-        # RW4d's whole-comparison rule before any of it is shown or read by a
+        # The kept comparisons' whole-comparison rule before any of it is shown or read by a
         # model: a protected contributor withholds it whole (the run is
         # recorded failed with the refusal's code). The view's per-passage
         # filtering below stays for everything else.
@@ -605,7 +605,7 @@ def run_requested_tool(vault: LoadedVault, repository: Repository, request_id: s
 def run_tool(vault: LoadedVault, repository: Repository, name: str, arguments: Mapping[str, Any], *,
              caller: CallerContext, injections: Mapping[str, Any] | None = None,
              clients: Mapping[str, Any] | None = None, clock: Clock | None = None) -> dict[str, Any]:
-    """The dispatcher (§10.1): request row, then the run under the same caller."""
+    """The dispatcher: request row, then the run under the same caller."""
 
     request = request_tool(vault, repository, name, arguments, caller=caller, clock=clock)
     if request["status"] == "refused":
@@ -619,7 +619,7 @@ def run_tool(vault: LoadedVault, repository: Repository, name: str, arguments: M
     return {**result, "dropped": request["dropped"]}
 
 
-# -- the tutor's requests (§10.3) ---------------------------------------------------------
+# -- the tutor's requests ----------------------------------------------------------------
 
 
 def tutor_tools_active(vault: LoadedVault) -> bool:

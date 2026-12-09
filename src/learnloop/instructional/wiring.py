@@ -1,4 +1,4 @@
-"""What the adapters inject into ``find_practice`` and the tutor (SC12).
+"""What the adapters inject into ``find_practice`` and the tutor.
 
 ``practice_index``, ``source_retrieval`` and the domain packages never import
 the service; the sidecar and the CLI call these helpers and pass the callables
@@ -16,9 +16,9 @@ def find_practice_injections(vault: LoadedVault, *, estimator: Any | None = None
                              judge_client: Any | None = None) -> dict[str, Any]:
     """Keyword arguments for ``find_practice`` under the service's switches.
 
-    Every caller goes through here (the RPCs, the tutor, S2b's need step, the
-    owner-run harvest), so a phase's kill switch removes its callable for all
-    of them (Codex review F15). ``estimator`` is the daily plan's minutes
+    Every caller goes through here (the RPCs, the tutor, the need step, the
+    harvest batch), so a phase's kill switch removes its callable for all
+    of them. ``estimator`` is the daily plan's minutes
     estimator, built by the adapter (the service never imports the plan);
     ``screen_client`` and ``judge_client`` are injected test or route clients
     for the discrimination screen and the equivalence judge."""

@@ -1,4 +1,4 @@
-"""The source-exercise arm of ``find_practice`` (spec_source_practice_and_probes_v1 §7.1).
+"""The source-exercise arm of ``find_practice``.
 
 Textbook exercises become practice candidates before anyone imports them:
 
@@ -14,7 +14,7 @@ Textbook exercises become practice candidates before anyone imports them:
 * proposals carry the exercise's own statement, source, page and revision.
 
 It is injected into ``find_practice`` by the adapters (``practice_index``
-never imports the service, SC12). Worked examples are not practice
+never imports the service). Worked examples are not practice
 candidates: their solution sits beside them, so they are passages
 (``find_sources(intent="worked_example")``), never independent checks.
 """
@@ -36,9 +36,9 @@ from learnloop.db.stores.source_service import exercise_key as _store_exercise_k
 from learnloop.ingest.locators import parse_block_span
 from learnloop.source_retrieval.corpus import Scope, teaching_scope
 from learnloop.source_retrieval.search import POOL_HYBRID_RRF, SpanSearch, search_spans
-# Reader RW4b fix round 5 (R2): the exercise regions and their one statement
-# reader live with the exam predicate in ``content.sources`` so S1's import
-# worker, its selection and the Reader all read a statement one way.
+# The exercise regions and their one statement
+# reader live with the exam predicate in ``content.sources`` so the source-exercise
+# import worker, its selection and the Reader all read a statement one way.
 from learnloop.content.sources.exercise_statements import (  # noqa: F401 - re-exported
     PAGE_FURNITURE,
     ExerciseRegion,
@@ -166,13 +166,13 @@ def exercise_candidates(vault: LoadedVault, repository: Repository, query: str, 
     """Up to ``pool_size`` exercise regions for the request (a prompt-size bound).
 
     ``exclude_keys`` are regions already judged in an earlier page (resumable
-    paging, §8.3.4), as exercise keys (``srcex:...``) or region tuples; they
+    paging), as exercise keys (``srcex:...``) or region tuples; they
     are dropped before the pool is cut, so a continuation reaches the next
     regions instead of re-reading the first pool.
 
     ``readmit`` (a continuation's carried exercise records) searches nothing:
     it returns the records this arm would still admit now, as it records them
-    now, and counts why the others are dropped (Codex third pass F12).
+    now, and counts why the others are dropped.
     """
 
     lo_ids = list(getattr(constraints, "learning_object_ids", ()) or ())
@@ -183,7 +183,7 @@ def exercise_candidates(vault: LoadedVault, repository: Repository, query: str, 
     if not scope.extractions:
         pool.dropped["no_scope"] = 1
         return pool
-    # The whole fused order, paged by list exhaustion (§8.3.4): never a
+    # The whole fused order, paged by list exhaustion: never a
     # dense_plus_bm25 pool, which stays cut to its dense top and extras.
     search: SpanSearch = search_spans(
         vault, repository, query, scope, limit=max(pool_size * 4, 40), deep=True,
