@@ -1,6 +1,6 @@
-"""Reader RW5d P2b: the ``manim`` tier's program, ``ManimFigureV1``, and its declared-function checks.
+"""The ``manim`` tier's program, ``ManimFigureV1``, and its declared-function checks.
 
-A Manim figure (spec_reader_show_me_figures_v1 §9b.1, §9b.3, §9b.4) is the
+A Manim figure is the
 concept animation pipeline's scene contract (``ManimAnimation``: the scene
 code, its class, a title and the narration) plus what code can check:
 
@@ -18,8 +18,8 @@ code, its class, a title and the narration) plus what code can check:
 declared top-level ``def``s and the module constants they read, with imports
 limited to ``math`` and ``numpy``; a function that needs anything else (a
 Manim name, ``self``, an undeclared helper, an import of its own) is **not
-checkable**: its claims are dropped from the check list, never failed
-(G-SM26). The extracted module never names ``manim``: the checks run in a
+checkable**: its claims are dropped from the check list, never failed.
+The extracted module never names ``manim``: the checks run in a
 separate sandboxed ``python`` (:mod:`learnloop.content.authoring.pf_sandbox`,
 the concept pipeline's bubblewrap profile with rlimits), and the grammar
 oracle compares in this process (:func:`check_claims`).
@@ -57,11 +57,11 @@ MAX_NARRATION = 4_000
 #: keep (operational): the declared-function check's sandbox wall clock and memory.
 FUNCTION_CHECK_SECONDS = 30
 FUNCTION_CHECK_MEMORY_MB = 1024
-#: keep (machine safety, Codex review F2): the most grammar-expression steps
+#: keep (machine safety): the most grammar-expression steps
 #: the claim oracle may take over one figure's claims, metered as they run
 #: (``grammar.Meter``): the sketch verifier's cap, reused.
 MAX_CLAIM_WORK = SKETCH_MAX_CLAIM_WORK
-#: keep (machine safety, Codex review F2): the wall clock of one figure's
+#: keep (machine safety): the wall clock of one figure's
 #: whole check (the sandboxed run and the oracle), as the sketch verifier's
 #: (``sketch.SKETCH_VERIFY_SECONDS``); past it the claims fail as too slow.
 CHECK_SECONDS = 60.0
@@ -79,7 +79,7 @@ SAFE_BUILTINS = frozenset({"abs", "min", "max", "round", "pow", "float", "int", 
                            "enumerate", "zip", "list", "tuple", "bool", "True", "False", "None"})
 #: Manim's plotting entry points a ``plotted_from`` entry may name the function
 #: in, each with the keyword of its function argument (else the first
-#: positional one). Only that argument counts (Codex review F5): a name in
+#: positional one). Only that argument counts: a name in
 #: ``x_range`` or a colour is not the curve's function.
 PLOT_FUNCTION_ARGS: dict[str, str] = {
     "plot": "function", "plot_parametric_curve": "function", "plot_polar_graph": "r_func",
@@ -260,7 +260,7 @@ def parse_figure(output: Any) -> ManimFigure:
     narration = str(getattr(output, "narration_md", "") or "").strip()[:MAX_NARRATION]
     functions, claims, plotted, declared_problems = parse_declared(getattr(output, "declared_json", ""))
     problems += declared_problems
-    # The free-text label rule (spec §9b.4, P2b ruling R2): a title or
+    # The free-text label rule (:mod:`.labels`): a title or
     # narration that reads like a check label is a problem in code's words
     # (the repair call's); one that still does is refused as any invalid
     # answer is (the transcript is the video's text alternative, so it is not
@@ -343,8 +343,8 @@ _SCALAR_BUILTINS = frozenset({"abs", "min", "max", "round", "pow", "float", "int
 
 
 def module_bindings(tree: ast.Module) -> Counter[str]:
-    """How many times each name is bound in the module's own scope (Codex
-    review F4): assignments (augmented included), deletions, defs, classes,
+    """How many times each name is bound in the module's own scope:
+    assignments (augmented included), deletions, defs, classes,
     imports and loop or ``with`` targets at module level, outside any def,
     lambda or class body; a name declared ``global`` anywhere counts twice
     (any function may rebind it)."""
@@ -388,8 +388,8 @@ def _root_name(node: ast.AST) -> str | None:
 
 
 def _mutated_names(tree: ast.Module) -> set[str]:
-    """Names whose object is mutated somewhere in the scene, in any scope
-    (Codex review F4): an item or attribute assigned, augmented or deleted
+    """Names whose object is mutated somewhere in the scene, in any scope:
+    an item or attribute assigned, augmented or deleted
     (``A[0] = 1``, ``A.x += 1``, ``del A[0]``), or a method called on it
     (``A.fill(0)``, ``L.append(1)``) or written through ``out=A``."""
 
@@ -432,7 +432,7 @@ def _passed_names(tree: ast.Module, skip: Sequence[ast.AST]) -> set[str]:
 def _immutable_value(node: ast.AST, aliases: Mapping[str, str], immutable: set[str]) -> bool:
     """A constant's value can't be a mutable object: literals, arithmetic,
     tuples, ``math`` (or ``numpy`` scalar names, never calls), scalar
-    builtins and other immutable constants (Codex review F4)."""
+    builtins and other immutable constants."""
 
     for child in ast.walk(node):
         if isinstance(child, (ast.List, ast.Dict, ast.Set, ast.ListComp, ast.SetComp, ast.DictComp,
@@ -456,7 +456,7 @@ def extract_functions(scene_code: str, functions: Sequence[Function]) -> Extract
     """The checkable part of the scene (module docstring). Never raises for
     model code: what can't be extracted is dropped with a reason.
 
-    Codex review F4: a module constant is kept only when the scene can't
+    A module constant is kept only when the scene can't
     change what the declared functions read through it: bound once in the
     module's scope (no ``A += 1``, no rebinding, never ``global``), never
     mutated in any scope (no item or attribute assigned, no method called on
@@ -663,7 +663,7 @@ class CheckReport:
     checks: list[dict[str, Any]] = field(default_factory=list)
     #: Failed claims, in code's words (sent back to the author).
     failures: list[str] = field(default_factory=list)
-    #: Claims dropped because their function is not checkable (G-SM26), with why.
+    #: Claims dropped because their function is not checkable, with why.
     not_checkable: list[dict[str, str]] = field(default_factory=list)
     plotted: list[str] = field(default_factory=list)
 
@@ -682,7 +682,7 @@ def _value(entry: Mapping[str, Any]) -> float | None:
 
 
 def _close(value: float, expected: float) -> bool:
-    """The sketch tier's tolerance (spec §9b.4: same tolerances)."""
+    """The sketch tier's tolerance (both tiers check claims to the same tolerance)."""
 
     return math.isfinite(expected) and abs(value - expected) <= CLAIM_REL_TOL * max(1.0, abs(expected))
 
@@ -724,8 +724,8 @@ def _draws_from(argument: ast.AST, function: str) -> bool:
 
 
 def plotted_from_ok(scene_code: str, function: str) -> bool:
-    """``function`` supplies a Manim plot call's curve (spec §9b.1,
-    AST-checked; Codex review F5): it is that call's function argument
+    """``function`` supplies a Manim plot call's curve (AST-checked): it is
+    that call's function argument
     (:data:`PLOT_FUNCTION_ARGS`), by name or inside a lambda that calls it,
     and the name there resolves to the module's ``def``: bound once in the
     module and not rebound in any def, lambda or class around the call.
@@ -763,7 +763,7 @@ class ClaimWorkExceeded(Exception):
 
 
 class _ClaimBudget(G.Meter):
-    """The oracle's limits (Codex review F2), the sketch verifier's pattern:
+    """The oracle's limits, the sketch verifier's pattern:
     every node the grammar evaluates for a claim is charged as it runs
     (:data:`MAX_CLAIM_WORK`), and every :data:`_TICK_WORK` steps the clock is
     read against the deadline of the whole check (:data:`CHECK_SECONDS`)
@@ -806,7 +806,7 @@ def check_claims(figure: ManimFigure, *, runner: FunctionRunner | None = None,
     doesn't parse, a value off the expression, a non-finite value or a failed
     run is a failure (the figure gets its second attempt, then isn't shown).
 
-    Codex review F2: the whole check has one deadline (:data:`CHECK_SECONDS`)
+    The whole check has one deadline (:data:`CHECK_SECONDS`)
     and the oracle a metered work cap (:data:`MAX_CLAIM_WORK`); a claim set
     past either fails as too costly to check. ``interrupt`` is called now and
     then while the oracle runs (it may raise to stop the check)."""

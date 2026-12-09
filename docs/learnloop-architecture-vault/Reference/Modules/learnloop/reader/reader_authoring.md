@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.reader_authoring` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: P3 slice 3, step 8 -- learner Q+A authoring, formulation coach, and in-review maintenance (spec_p3_reader_integration §9, design B step 8).
+`learnloop.reader.reader_authoring` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Learner Q+A authoring, formulation coach, and in-review maintenance.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,36 +46,36 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/reader_authoring.py](../../../../../../src/learnloop/reader/reader_authoring.py) |
-| Source lines | 651 |
+| Source lines | 650 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class AuthoringError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 55) — Domain error for the reader-authoring service.
-- `author_qa(repository: Repository, *, question: str, answer: str, source_id: str | None=None, revision_id: str | None=None, annotation_id: str | None=None, subject_id: str | None=None, depth_preset: str='remember_key_ideas', client_idempotency_key: str | None=None, family_title: str | None=None, root: Path | None=None, learning_object_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 83) — Persist a learner-authored Q+A card + pinned surface under an explicit commitment, in ONE confirmation (§9.1).
-- `reader_practice_item_id(commitment_id: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 199) — The stable practice-item id of a reader question's card (its commitment's).
-- `adopt_reference_questions(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 290) — Adopt reference-only reader questions whose passage an active LO now cites.
-- `mint_ai_sibling(repository: Repository, *, family_id: str, predecessor_card_version_id: str, question: str, answer: str, scheduler_algorithm_version: str='fsrs6', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 415) — Mint a NON-learner-authored sibling for transfer (§9.1 last line).
-- `coach_lint(*, question: str, answer: str, level: str='expert') -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 461) — Non-blocking formulation lint (§9.2).
-- `record_coach_response(repository: Repository, *, commitment_id: str | None, level: str, response: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 498) — Record the learner's accept/edit/dismiss of a coach suggestion for corpus analysis (§9.2) -- NOT a live learned policy.
-- `maintain(repository: Repository, *, action: str, lineage_id: str | None=None, from_card_version_id: str | None=None, to_card_version_id: str | None=None, prev_contract: Mapping[str, Any] | None=None, new_contract: Mapping[str, Any] | None=None, into_lineage_id: str | None=None, merged_card_version_id: str | None=None, split_card_version_id: str | None=None, forked_card_version_id: str | None=None, commitment_id: str | None=None, policy: str | None=None, bounds: Mapping[str, Any] | None=None, reviewed_edges: Any=(), scheduler_algorithm_version: str='fsrs6', root: Path | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 534) — In-review maintenance verbs (§9.3), each routed through the LANDED P1 lineage classifier / commitment machinery.
+- `class AuthoringError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 54) — Domain error for the reader-authoring service.
+- `author_qa(repository: Repository, *, question: str, answer: str, source_id: str | None=None, revision_id: str | None=None, annotation_id: str | None=None, subject_id: str | None=None, depth_preset: str='remember_key_ideas', client_idempotency_key: str | None=None, family_title: str | None=None, root: Path | None=None, learning_object_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 82) — Persist a learner-authored Q+A card + pinned surface under an explicit commitment, in ONE confirmation.
+- `reader_practice_item_id(commitment_id: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 198) — The stable practice-item id of a reader question's card (its commitment's).
+- `adopt_reference_questions(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 289) — Adopt reference-only reader questions whose passage an active LO now cites.
+- `mint_ai_sibling(repository: Repository, *, family_id: str, predecessor_card_version_id: str, question: str, answer: str, scheduler_algorithm_version: str='fsrs6', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 414) — Mint a NON-learner-authored sibling for transfer.
+- `coach_lint(*, question: str, answer: str, level: str='expert') -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 460) — Non-blocking formulation lint.
+- `record_coach_response(repository: Repository, *, commitment_id: str | None, level: str, response: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 497) — Record the learner's accept/edit/dismiss of a coach suggestion for corpus analysis -- NOT a live learned policy.
+- `maintain(repository: Repository, *, action: str, lineage_id: str | None=None, from_card_version_id: str | None=None, to_card_version_id: str | None=None, prev_contract: Mapping[str, Any] | None=None, new_contract: Mapping[str, Any] | None=None, into_lineage_id: str | None=None, merged_card_version_id: str | None=None, split_card_version_id: str | None=None, forked_card_version_id: str | None=None, commitment_id: str | None=None, policy: str | None=None, bounds: Mapping[str, Any] | None=None, reviewed_edges: Any=(), scheduler_algorithm_version: str='fsrs6', root: Path | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 533) — In-review maintenance verbs, each routed through the existing card lineage classifier / commitment machinery.
 
 ### Module constants
 
-- `AUTHORING_SCHEMA_VERSION` ([src/learnloop/reader/reader_authoring.py](../../../../../../src/learnloop/reader/reader_authoring.py), line 51)
-- `COACH_LEVELS` ([src/learnloop/reader/reader_authoring.py](../../../../../../src/learnloop/reader/reader_authoring.py), line 52)
-- `MAINTENANCE_ACTIONS` ([src/learnloop/reader/reader_authoring.py](../../../../../../src/learnloop/reader/reader_authoring.py), line 531)
+- `AUTHORING_SCHEMA_VERSION` ([src/learnloop/reader/reader_authoring.py](../../../../../../src/learnloop/reader/reader_authoring.py), line 50)
+- `COACH_LEVELS` ([src/learnloop/reader/reader_authoring.py](../../../../../../src/learnloop/reader/reader_authoring.py), line 51)
+- `MAINTENANCE_ACTIONS` ([src/learnloop/reader/reader_authoring.py](../../../../../../src/learnloop/reader/reader_authoring.py), line 530)
 
 ## Internal implementation anchors
 
-- `_learner_card_contract(*, question: str, answer: str, target_ref: str | None, authorship: str, source_id: str | None, revision_id: str | None, annotation_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 59) — The card contract preserving the learner's EXACT surface (§9.1).
-- `_span_anchor(repository: Repository, subject_id: str | None) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 172) — ``span:<extraction>/<span>`` (the reader's subject for a passage) -> ids.
-- `_practice_learning_object(vault: LoadedVault, repository: Repository, *, learning_object_id: str | None, anchor: tuple[str, str] | None) -> str | None` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 182) — The active Learning Object a written question is filed under: the learner's explicit choice, else the first (sorted) active LO whose provenance cites the passage's section -- the same span->LO resolution tutor promotions use.
-- `_adopt_into_practice(root: Path, repository: Repository, *, commitment_id: str, question: str, answer: str, subject_id: str | None, source_id: str | None, learning_object_id: str | None, clock: Clock | None, mechanism: str='reader_author_qa') -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 206)
-- `_retire_adopted_items(root: Path, repository: Repository, *, commitment_id: str, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 354) — Retire the practice items a reader question (``reader_authored_qa`` commitment) was adopted into.
-- `_requested_by_another_commitment(repository: Repository, practice_item_id: str, *, commitment_id: str) -> bool` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 385) — True when a different, unretired commitment's head still targets the item.
+- `_learner_card_contract(*, question: str, answer: str, target_ref: str | None, authorship: str, source_id: str | None, revision_id: str | None, annotation_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 58) — The card contract preserving the learner's EXACT surface.
+- `_span_anchor(repository: Repository, subject_id: str | None) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 171) — ``span:<extraction>/<span>`` (the reader's subject for a passage) -> ids.
+- `_practice_learning_object(vault: LoadedVault, repository: Repository, *, learning_object_id: str | None, anchor: tuple[str, str] | None) -> str | None` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 181) — The active Learning Object a written question is filed under: the learner's explicit choice, else the first (sorted) active LO whose provenance cites the passage's section -- the same span->LO resolution tutor promotions use.
+- `_adopt_into_practice(root: Path, repository: Repository, *, commitment_id: str, question: str, answer: str, subject_id: str | None, source_id: str | None, learning_object_id: str | None, clock: Clock | None, mechanism: str='reader_author_qa') -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 205)
+- `_retire_adopted_items(root: Path, repository: Repository, *, commitment_id: str, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 353) — Retire the practice items a reader question (``reader_authored_qa`` commitment) was adopted into.
+- `_requested_by_another_commitment(repository: Repository, practice_item_id: str, *, commitment_id: str) -> bool` ([source](../../../../../../src/learnloop/reader/reader_authoring.py), line 384) — True when a different, unretired commitment's head still targets the item.
 
 ## Who imports or calls it
 

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.reader_restoration` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: P3 slice 3, step 10 -- post-cold reader restoration (spec_p3_reader_integration §11, design B step 10).
+`learnloop.reader.reader_restoration` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Post-cold reader restoration.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,26 +46,26 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/reader_restoration.py](../../../../../../src/learnloop/reader/reader_restoration.py) |
-| Source lines | 179 |
+| Source lines | 178 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ReaderRestorationError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_restoration.py), line 44) — Domain error for the reader-restoration service.
-- `restore(repository: Repository, *, source_id: str, extraction_id: str | None=None, run_id: str | None=None, idempotency_key: str | None=None, clock: Clock | None=None, exposure_fields: Mapping[str, Any] | None=None, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_restoration.py), line 53) — Restore source + annotations after a closed cold observation (§11).
-- `restore_before_response(repository: Repository, *, extraction_id: str, span_id: str, cold_surface_id: str | None=None, cold_administration_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_restoration.py), line 152) — Opening restoration material BEFORE the cold response (§11, §15.6): appends a contamination/feedback exposure event and removes cold eligibility.
+- `class ReaderRestorationError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_restoration.py), line 43) — Domain error for the reader-restoration service.
+- `restore(repository: Repository, *, source_id: str, extraction_id: str | None=None, run_id: str | None=None, idempotency_key: str | None=None, clock: Clock | None=None, exposure_fields: Mapping[str, Any] | None=None, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_restoration.py), line 52) — Restore source + annotations after a closed cold observation.
+- `restore_before_response(repository: Repository, *, extraction_id: str, span_id: str, cold_surface_id: str | None=None, cold_administration_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_restoration.py), line 151) — Opening restoration material BEFORE the cold response: appends a contamination/feedback exposure event and removes cold eligibility.
 
 ### Module constants
 
-- `RESTORATION_SCHEMA_VERSION` ([src/learnloop/reader/reader_restoration.py](../../../../../../src/learnloop/reader/reader_restoration.py), line 37)
-- `_ATTACHABLE` ([src/learnloop/reader/reader_restoration.py](../../../../../../src/learnloop/reader/reader_restoration.py), line 40)
-- `_REVIEW` ([src/learnloop/reader/reader_restoration.py](../../../../../../src/learnloop/reader/reader_restoration.py), line 41)
+- `RESTORATION_SCHEMA_VERSION` ([src/learnloop/reader/reader_restoration.py](../../../../../../src/learnloop/reader/reader_restoration.py), line 36)
+- `_ATTACHABLE` ([src/learnloop/reader/reader_restoration.py](../../../../../../src/learnloop/reader/reader_restoration.py), line 39)
+- `_REVIEW` ([src/learnloop/reader/reader_restoration.py](../../../../../../src/learnloop/reader/reader_restoration.py), line 40)
 
 ## Internal implementation anchors
 
-- `_annotation_provenance(head: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/reader/reader_restoration.py), line 48)
+- `_annotation_provenance(head: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/reader/reader_restoration.py), line 47)
 
 ## Who imports or calls it
 

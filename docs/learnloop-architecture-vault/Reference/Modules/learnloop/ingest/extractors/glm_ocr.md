@@ -46,38 +46,38 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py) |
-| Source lines | 1576 |
+| Source lines | 1575 |
 | Owning package | [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class GlmOcrExtractionError(RuntimeError)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 127) — GLM-OCR could not read the document (transport, provider or shape).
-- `class GlmOcrConsentRequired(GlmOcrExtractionError)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 131) — A hosted run was attempted without the whole-file OK.
-- `glm_api_key(config: dict | None=None) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 138) — The z.ai key from the environment the app loaded (shell, vault .env, machine settings.env): the configured variable first, then the aliases.
-- `is_loopback_url(url: str) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 150)
-- `local_available(config: dict | None=None) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 164) — Whether the self-hosted server accepts connections: a TCP connect only, no upload and no inference.
-- `selected_backend(config: dict | None=None, *, local_only: bool=False, probe: bool=True) -> str | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 185) — Which GLM-OCR backend can run now, or None.
-- `estimate(pages: int | None, config: dict | None=None, *, backend: str='api') -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 211) — A planning estimate for previews: pages x ESTIMATED_TOKENS_PER_PAGE at the configured price (local runs cost nothing).
-- `class GlmOcrDocumentExtractor` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 278)
-  - `__init__(self, *, config: dict[str, Any] | None=None, backend: str | None=None)` (line 281; internal)
-  - `version(self) -> str` (line 296; public)
-  - `model_versions(self) -> dict[str, str]` (line 299; public)
-  - `leaves_this_computer(self) -> bool` (line 305; public) — Whether reading sends the document off this computer: always for z.ai, and for a self-hosted server not on a loopback address.
-  - `extract(self, raw_bytes: bytes, context: ExtractionContext) -> DocumentIR` (line 311; public)
-  - `_window(self, raw: bytes, mime: str, reader: Any, pages: list[int], *, total_pages: int, context: ExtractionContext, asset: str | None=None) -> list[tuple[dict, list[int]]]` (line 359; internal)
-  - `_api_payload(self, body: bytes, mime: str, page_range: tuple[int, int] | None) -> dict[str, Any]` (line 394; internal) — The hosted request for one file (a PDF window, or an image).
-  - `recognise_image(self, raw: bytes, *, upload_allowed: bool, interrupt=None) -> str` (line 409; public) — One PNG or JPG image read by GLM-OCR's pipeline, through the same request (admission, receipt, retries, errors) as a document's: its text as GLM-OCR returns it (:func:`recognised_text`), nothing rewritten.
-  - `_answer(self, payload: dict, pages: list[int], context: ExtractionContext) -> dict` (line 427; internal) — One window's answer, read before the next window is paid for: a layout LearnLoop can't read stops the run here, not after the book.
-  - `_checkpoint_key(self, asset: str, pages: list[int]) -> str` (line 435; internal)
-  - `_endpoint(self) -> str` (line 442; internal)
-  - `_request(self, payload: dict, page_count: int, *, interrupt=None) -> dict` (line 453; internal)
-  - `_record_usage(self, receipt: dict, result: dict, page_count: int) -> None` (line 535; internal)
-- `is_glm_document(raw: bytes) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 577)
-- `is_image_document(raw: bytes) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 585)
-- `recognised_text(regions: list[dict]) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1371) — One image's regions as the text GLM-OCR recognised: each region's content in reading order, trimmed, a blank line between regions.
-- `responses_to_ir(results: list[tuple[dict, list[int]]], *, sizes: list[tuple[float, float]], outline: list[dict], version: str, text_layer: PageTextLayer | None=None) -> DocumentIR` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1387) — Map GLM-OCR responses (each with the zero-based pages it covers) to the IR.
+- `class GlmOcrExtractionError(RuntimeError)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 126) — GLM-OCR could not read the document (transport, provider or shape).
+- `class GlmOcrConsentRequired(GlmOcrExtractionError)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 130) — A hosted run was attempted without the whole-file OK.
+- `glm_api_key(config: dict | None=None) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 137) — The z.ai key from the environment the app loaded (shell, vault .env, machine settings.env): the configured variable first, then the aliases.
+- `is_loopback_url(url: str) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 149)
+- `local_available(config: dict | None=None) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 163) — Whether the self-hosted server accepts connections: a TCP connect only, no upload and no inference.
+- `selected_backend(config: dict | None=None, *, local_only: bool=False, probe: bool=True) -> str | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 184) — Which GLM-OCR backend can run now, or None.
+- `estimate(pages: int | None, config: dict | None=None, *, backend: str='api') -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 210) — A planning estimate for previews: pages x ESTIMATED_TOKENS_PER_PAGE at the configured price (local runs cost nothing).
+- `class GlmOcrDocumentExtractor` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 277)
+  - `__init__(self, *, config: dict[str, Any] | None=None, backend: str | None=None)` (line 280; internal)
+  - `version(self) -> str` (line 295; public)
+  - `model_versions(self) -> dict[str, str]` (line 298; public)
+  - `leaves_this_computer(self) -> bool` (line 304; public) — Whether reading sends the document off this computer: always for z.ai, and for a self-hosted server not on a loopback address.
+  - `extract(self, raw_bytes: bytes, context: ExtractionContext) -> DocumentIR` (line 310; public)
+  - `_window(self, raw: bytes, mime: str, reader: Any, pages: list[int], *, total_pages: int, context: ExtractionContext, asset: str | None=None) -> list[tuple[dict, list[int]]]` (line 358; internal)
+  - `_api_payload(self, body: bytes, mime: str, page_range: tuple[int, int] | None) -> dict[str, Any]` (line 393; internal) — The hosted request for one file (a PDF window, or an image).
+  - `recognise_image(self, raw: bytes, *, upload_allowed: bool, interrupt=None) -> str` (line 408; public) — One PNG or JPG image read by GLM-OCR's pipeline, through the same request (admission, receipt, retries, errors) as a document's: its text as GLM-OCR returns it (:func:`recognised_text`), nothing rewritten.
+  - `_answer(self, payload: dict, pages: list[int], context: ExtractionContext) -> dict` (line 426; internal) — One window's answer, read before the next window is paid for: a layout LearnLoop can't read stops the run here, not after the book.
+  - `_checkpoint_key(self, asset: str, pages: list[int]) -> str` (line 434; internal)
+  - `_endpoint(self) -> str` (line 441; internal)
+  - `_request(self, payload: dict, page_count: int, *, interrupt=None) -> dict` (line 452; internal)
+  - `_record_usage(self, receipt: dict, result: dict, page_count: int) -> None` (line 534; internal)
+- `is_glm_document(raw: bytes) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 576)
+- `is_image_document(raw: bytes) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 584)
+- `recognised_text(regions: list[dict]) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1370) — One image's regions as the text GLM-OCR recognised: each region's content in reading order, trimmed, a blank line between regions.
+- `responses_to_ir(results: list[tuple[dict, list[int]]], *, sizes: list[tuple[float, float]], outline: list[dict], version: str, text_layer: PageTextLayer | None=None) -> DocumentIR` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1386) — Map GLM-OCR responses (each with the zero-based pages it covers) to the IR.
 
 ### Module constants
 
@@ -89,45 +89,45 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `MAX_PAGES_PER_REQUEST` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 99)
 - `ESTIMATED_TOKENS_PER_PAGE` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 107)
 - `LOCAL_RENDER_SCALE` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 109)
-- `MAP_VERSION` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 117)
-- `LAYOUT_MODEL` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 118)
-- `RECOGNITION_MODEL` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 119)
-- `UNAVAILABLE_MESSAGE` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 120)
-- `CONSENT_MESSAGE` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 121)
-- `KEY_ENV_ALIASES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 122)
-- `_MAX_ATTEMPTS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 123)
-- `_MAX_RETRY_AFTER_SECONDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 124)
-- `_PROBES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 160)
-- `_PROBE_TTL_SECONDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 161)
-- `_TITLE_LEVELS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 830)
-- `_BLOCK_TYPES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 832)
-- `_MARKDOWN_HEADING` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 843)
-- `_MARKDOWN_IMAGE` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 844)
-- `_WRAPPER_TAGS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 879)
-- `_WRAPPER_OPEN` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 880)
-- `_WRAPPER_CLOSE_END` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 884)
-- `_ENVIRONMENT_WORDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 906)
-- `_SPLIT_LABEL` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 913)
-- `_KIND_AFTER` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 917)
-- `_ENUMERATOR` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 919)
-- `_LABEL_STEP` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 922)
-- `_TEXT_COMMANDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 986)
-- `_LATEX_COMMAND` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 990)
-- `_SPAN_WORD` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 991)
-- `_MATHS_WORDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 992)
-- `_PROSE_SHORT` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 997)
-- `_AMOUNT` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1015)
-- `_MATHS_MARK` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1111)
-- `_CODE_TOKENS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1112)
-- `_CODE_CALL` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1113)
-- `_PROSE_PAIR` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1114)
-- `_CODE_LINES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1115)
-- `_TITLE_PREFIX` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1150)
-- `_TITLE_MARKUP` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1155)
-- `_NON_ALNUM` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1156)
-- `_STRAY_LT` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1279)
-- `_LABEL_TYPES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1367)
-- `_PROSE_TYPES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1368)
+- `MAP_VERSION` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 116)
+- `LAYOUT_MODEL` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 117)
+- `RECOGNITION_MODEL` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 118)
+- `UNAVAILABLE_MESSAGE` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 119)
+- `CONSENT_MESSAGE` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 120)
+- `KEY_ENV_ALIASES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 121)
+- `_MAX_ATTEMPTS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 122)
+- `_MAX_RETRY_AFTER_SECONDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 123)
+- `_PROBES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 159)
+- `_PROBE_TTL_SECONDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 160)
+- `_TITLE_LEVELS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 829)
+- `_BLOCK_TYPES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 831)
+- `_MARKDOWN_HEADING` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 842)
+- `_MARKDOWN_IMAGE` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 843)
+- `_WRAPPER_TAGS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 878)
+- `_WRAPPER_OPEN` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 879)
+- `_WRAPPER_CLOSE_END` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 883)
+- `_ENVIRONMENT_WORDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 905)
+- `_SPLIT_LABEL` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 912)
+- `_KIND_AFTER` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 916)
+- `_ENUMERATOR` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 918)
+- `_LABEL_STEP` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 921)
+- `_TEXT_COMMANDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 985)
+- `_LATEX_COMMAND` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 989)
+- `_SPAN_WORD` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 990)
+- `_MATHS_WORDS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 991)
+- `_PROSE_SHORT` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 996)
+- `_AMOUNT` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1014)
+- `_MATHS_MARK` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1110)
+- `_CODE_TOKENS` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1111)
+- `_CODE_CALL` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1112)
+- `_PROSE_PAIR` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1113)
+- `_CODE_LINES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1114)
+- `_TITLE_PREFIX` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1149)
+- `_TITLE_MARKUP` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1154)
+- `_NON_ALNUM` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1155)
+- `_STRAY_LT` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1278)
+- `_LABEL_TYPES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1366)
+- `_PROSE_TYPES` ([src/learnloop/ingest/extractors/glm_ocr.py](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1367)
 
 ### Explicit exports
 
@@ -154,43 +154,43 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _NoRedirect(HTTPRedirectHandler)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 231)
-- `_open(request: Request, timeout: float)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 237)
-- `_provider_error(exc: HTTPError, secret: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 241) — The provider's own error code/message, short and without the key.
-- `_retry_after(exc: HTTPError, attempt: int) -> float` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 265)
-- `_mime(raw: bytes) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 567)
-- `_data_uri(mime: str, raw: bytes) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 589)
-- `_pdf_pages(raw: bytes) -> tuple[Any, list[tuple[float, float]]]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 593) — The reader and each page's displayed size in PDF points (crop box, width and height swapped for a quarter-turn rotation): the space the Reader's PDF view (pdfium's page size) draws block boxes in.
-- `_image_size(raw: bytes) -> tuple[float, float]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 617)
-- `_pdf_subset(reader: Any, pages: list[int]) -> bytes` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 627)
-- `_render_pages(raw: bytes, pages: list[int]) -> list[str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 641) — PNG data URIs of the selected pages for the self-hosted server, rendered in a pdfium worker process (pdfium is not thread-safe, and the Reader renders with it in this one).
-- `_layout_value(result: dict) -> Any` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 666)
-- `_is_region(value: Any) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 683)
-- `_page_regions(result: dict, count: int, page_ids: list[int] | None=None) -> tuple[list[list[dict]], str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 687) — Per-page region lists for one request's ``count`` pages, and the name of the response shape seen (kept in extraction health).
-- `_saved_window_reader(pages: list[int])` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 739) — Read a saved window answer back: one this mapping can no longer read is a stale checkpoint (``ValueError``), discarded and asked for again.
-- `_validated(result: dict, pages: list[int]) -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 755) — Raise unless ``result`` holds a readable layout for exactly ``pages``.
-- `_page_dimensions(result: dict) -> list[dict]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 768)
-- `_bbox(region: dict, target: tuple[float, float], page: dict) -> list[float] | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 773) — Region box -> PDF points (or image pixels), top-left origin.
-- `_positive(value: Any) -> float | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 819)
-- `_labels(region: dict) -> tuple[str, str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 847)
-- `_block_type_and_heading(region: dict, text: str) -> tuple[str, int | None, str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 853) — (IR block type, heading level as the answer marks it or None, text) for one region's unwrapped text.
-- `_unwrap_html(text: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 887) — The text inside the HTML wrappers the hosted service puts around titles and captions (``<div align="center">...</div>``, on every doc_title and figure_title seen).
-- `_number(text: str) -> tuple[int, ...]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 925)
-- `_join_split_labels(blocks: list[tuple[str, str]]) -> list[str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 929) — The texts of the Text and SectionHeader blocks, (type, text) in reading order, with each label's number the recognition model split ("1.
-- `_prose_words(span: str) -> int` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1000) — How many ordinary words a would-be inline maths span holds ("1, one worth", "5 and pays", "10 if "): words outside \text{...} and environment names, other than the usual operator names.
-- `_closing_dollars(text: str, start: int, size: int) -> int | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1018) — Where the run of ``size`` unescaped dollars closing the maths opened before ``start`` begins, or None.
-- `_is_amount(text: str, end: int, closer: int | None, spaced: bool, paired: bool) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1043) — Whether the dollar ending at ``end``, before a number, is an amount rather than maths it would open, closed at ``closer`` (None: nothing closes it).
-- `_escape_currency(text: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1064) — Escape the dollars of amounts ("$1000", "$5 and $10", "$ 18,000") so remark-math never pairs them as maths, and keep real maths, padded or not ("$ \infty $", "$10^{100}$", "$1/(j^2 + k)$", "$2^{n}$", "$ 2 \leq j $").
-- `_holds_code(text: str) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1124) — Whether an ``algorithm`` region holds code (Blitzstein's R) rather than a boxed definition or result ("1.6 notation: ...").
-- `_title_keys(title: str) -> tuple[str, str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1159) — A heading's or bookmark's text for matching: letters and digits only, with and without its numbering ("2.1.
-- `_numbering_depth(title: str) -> int | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1167) — How deep a heading's own numbering puts it: "2." 1, "2.1." 2, "2.1.1" 3, "1A" 2, "A.1" 2, "Chapter 3" 1; None when unnumbered.
-- `class _Headings` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1184) — Each heading's depth, since the service marks every heading but the document title "##": the PDF's outline when a bookmark names it (within two pages), else its numbering ("2.1." under "2."), else one level under the last heading so placed.
-- `_equation_text(text: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1252)
-- `_table_cells(cells: Any) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1261) — The older flat shape's table cells, as HTML for the Markdown converter.
-- `class _TableParser(HTMLParser)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1286)
-- `_table_markdown(text: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1322) — HTML tables -> GFM: the Reader renders GFM tables but never raw HTML.
-- `_region_order(region: dict) -> tuple[int, int]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1359)
-- `_heading_units(headings: list[dict[str, Any]], blocks: list[DocumentBlock]) -> list[DocumentUnit]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1525) — Units at detected headings, split by block (several headings can share a page); the text before the first heading belongs to the first unit.
+- `class _NoRedirect(HTTPRedirectHandler)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 230)
+- `_open(request: Request, timeout: float)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 236)
+- `_provider_error(exc: HTTPError, secret: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 240) — The provider's own error code/message, short and without the key.
+- `_retry_after(exc: HTTPError, attempt: int) -> float` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 264)
+- `_mime(raw: bytes) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 566)
+- `_data_uri(mime: str, raw: bytes) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 588)
+- `_pdf_pages(raw: bytes) -> tuple[Any, list[tuple[float, float]]]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 592) — The reader and each page's displayed size in PDF points (crop box, width and height swapped for a quarter-turn rotation): the space the Reader's PDF view (pdfium's page size) draws block boxes in.
+- `_image_size(raw: bytes) -> tuple[float, float]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 616)
+- `_pdf_subset(reader: Any, pages: list[int]) -> bytes` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 626)
+- `_render_pages(raw: bytes, pages: list[int]) -> list[str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 640) — PNG data URIs of the selected pages for the self-hosted server, rendered in a pdfium worker process (pdfium is not thread-safe, and the Reader renders with it in this one).
+- `_layout_value(result: dict) -> Any` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 665)
+- `_is_region(value: Any) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 682)
+- `_page_regions(result: dict, count: int, page_ids: list[int] | None=None) -> tuple[list[list[dict]], str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 686) — Per-page region lists for one request's ``count`` pages, and the name of the response shape seen (kept in extraction health).
+- `_saved_window_reader(pages: list[int])` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 738) — Read a saved window answer back: one this mapping can no longer read is a stale checkpoint (``ValueError``), discarded and asked for again.
+- `_validated(result: dict, pages: list[int]) -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 754) — Raise unless ``result`` holds a readable layout for exactly ``pages``.
+- `_page_dimensions(result: dict) -> list[dict]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 767)
+- `_bbox(region: dict, target: tuple[float, float], page: dict) -> list[float] | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 772) — Region box -> PDF points (or image pixels), top-left origin.
+- `_positive(value: Any) -> float | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 818)
+- `_labels(region: dict) -> tuple[str, str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 846)
+- `_block_type_and_heading(region: dict, text: str) -> tuple[str, int | None, str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 852) — (IR block type, heading level as the answer marks it or None, text) for one region's unwrapped text.
+- `_unwrap_html(text: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 886) — The text inside the HTML wrappers the hosted service puts around titles and captions (``<div align="center">...</div>``, on every doc_title and figure_title seen).
+- `_number(text: str) -> tuple[int, ...]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 924)
+- `_join_split_labels(blocks: list[tuple[str, str]]) -> list[str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 928) — The texts of the Text and SectionHeader blocks, (type, text) in reading order, with each label's number the recognition model split ("1.
+- `_prose_words(span: str) -> int` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 999) — How many ordinary words a would-be inline maths span holds ("1, one worth", "5 and pays", "10 if "): words outside \text{...} and environment names, other than the usual operator names.
+- `_closing_dollars(text: str, start: int, size: int) -> int | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1017) — Where the run of ``size`` unescaped dollars closing the maths opened before ``start`` begins, or None.
+- `_is_amount(text: str, end: int, closer: int | None, spaced: bool, paired: bool) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1042) — Whether the dollar ending at ``end``, before a number, is an amount rather than maths it would open, closed at ``closer`` (None: nothing closes it).
+- `_escape_currency(text: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1063) — Escape the dollars of amounts ("$1000", "$5 and $10", "$ 18,000") so remark-math never pairs them as maths, and keep real maths, padded or not ("$ \infty $", "$10^{100}$", "$1/(j^2 + k)$", "$2^{n}$", "$ 2 \leq j $").
+- `_holds_code(text: str) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1123) — Whether an ``algorithm`` region holds code (Blitzstein's R) rather than a boxed definition or result ("1.6 notation: ...").
+- `_title_keys(title: str) -> tuple[str, str]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1158) — A heading's or bookmark's text for matching: letters and digits only, with and without its numbering ("2.1.
+- `_numbering_depth(title: str) -> int | None` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1166) — How deep a heading's own numbering puts it: "2." 1, "2.1." 2, "2.1.1" 3, "1A" 2, "A.1" 2, "Chapter 3" 1; None when unnumbered.
+- `class _Headings` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1183) — Each heading's depth, since the service marks every heading but the document title "##": the PDF's outline when a bookmark names it (within two pages), else its numbering ("2.1." under "2."), else one level under the last heading so placed.
+- `_equation_text(text: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1251)
+- `_table_cells(cells: Any) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1260) — The older flat shape's table cells, as HTML for the Markdown converter.
+- `class _TableParser(HTMLParser)` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1285)
+- `_table_markdown(text: str) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1321) — HTML tables -> GFM: the Reader renders GFM tables but never raw HTML.
+- `_region_order(region: dict) -> tuple[int, int]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1358)
+- `_heading_units(headings: list[dict[str, Any]], blocks: list[DocumentBlock]) -> list[DocumentUnit]` ([source](../../../../../../../src/learnloop/ingest/extractors/glm_ocr.py), line 1524) — Units at detected headings, split by block (several headings can share a page); the text before the first heading belongs to the first unit.
 
 ## Who imports or calls it
 

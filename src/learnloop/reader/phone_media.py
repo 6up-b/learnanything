@@ -1,6 +1,6 @@
-"""Mobile v2 stage V4: what of a reading, a page or a stored image the phone may be sent (spec §2.3, §3.3).
+"""What of a reading, a page or a stored image the phone may be sent.
 
-One predicate for every phone path, so they can't disagree (Codex review of V4, F3 and F10):
+One predicate for every phone path, so they can't disagree:
 
 * :func:`phone_withheld`: what exam material covers of one reading (the phone's text, its guide, its Ask
   history, and the pages below);
@@ -28,7 +28,7 @@ from learnloop.scheduling.device_eligibility import image_kind
 
 LOG = logging.getLogger(__name__)
 
-#: The largest stored image served (the upload cap of a capture, mobile spec §4.4). A ``keep`` bound.
+#: The largest stored image served (the upload cap of a capture). A ``keep`` bound.
 MAX_ASSET_BYTES = 20 * 1024 * 1024
 
 
@@ -126,7 +126,7 @@ def _reader_source_ok(repository: Any, source_id: Any) -> bool:
 def page_refusal(vault: Any, repository: Any, digest: str, page: int) -> MediaRefusal | None:
     """Why page ``page`` (zero-based) of the stored PDF ``digest`` is not served to the phone, or None.
 
-    Every reading of the file decides (F3): one held out whole, or holding a passage on that page, withholds the
+    Every reading of the file decides: one held out whole, or holding a passage on that page, withholds the
     page whichever URL named it; a book opted out of the Reader serves nothing; and only a page some reading
     covers is served (an answer key at the back of a book read only in part is not known to be safe). The file
     must be on this computer and the renderer installed."""

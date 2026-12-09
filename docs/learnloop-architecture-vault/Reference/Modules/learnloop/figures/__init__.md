@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Reader workbench RW5a: explorable figures (spec_reader_workbench_v1 §8; UX §4.7, W11).
+`learnloop.figures` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Explorable figures.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.source_roles` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Instructional roles as source-object proposals (reader workbench RW4e; spec_reader_workbench_v1 §7.9).
+`learnloop.reader.source_roles` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Instructional roles as source-object proposals.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,31 +46,31 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py) |
-| Source lines | 515 |
+| Source lines | 514 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class RoleProposal(WireModel)` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 105)
-- `clean_roles(value: Any) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 114) — A judge's ``roles`` read tolerantly: each well-formed ``{role, confidence}`` from the vocabulary, once, in order; anything else (a missing field, a string, an unknown role or confidence) is dropped, so a malformed roles field never fails the judge's main output.
-- `tolerate_roles(data: Any) -> Any` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 135) — A ``mode="before"`` model validator's body: the judgment's ``roles`` replaced by :func:`clean_roles` of it (``[]`` when missing).
-- `tolerate_malformed_roles(data: Any) -> Any` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 151) — The cue judge's ``mode="before"`` validator (fix round 4): a ``roles`` array RW3b's schema (``list[RoleProposal]``) accepts passes unchanged, duplicates and order kept, so a valid answer is returned and stored as the base returned and stored it; only a missing or malformed field…
-- `class TolerantRoles(WireModel)` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 172) — A judgment whose ``roles`` field is read with :func:`tolerate_roles`.
-  - `_tolerate_roles(cls, data: Any) -> Any` (line 177; internal)
-- `on_demand_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 189) — The judges' role proposals are written (``roles.on_demand_enabled``).
-- `positive_filter_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 195) — Proposals are read by filters and groupings (``roles.positive_filter_enabled``).
-- `batch_max_cost_usd(vault: Any) -> float` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 201)
-- `object_type_for(role: str) -> str` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 205)
-- `propose_roles(vault: Any, repository: Repository, claims: Sequence[Mapping[str, Any]], *, judge: str, prompt_version: str, model: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 249) — Write each ``{extraction_id, span_id, role, confidence, ledger_id}`` as a proposal (one object per passage and role; a second judge's agreement a version).
-- `claims_from_judgments(refs: Mapping[str, Key], judgments: Mapping[str, Any], ledger_ids: Mapping[Key, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 330) — The role claims of a listwise judge's judgments (``ref -> judgment``, each with a ``roles`` field), in the pool's order.
-- `class RoleLabel` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 351) — One visible role proposal on one passage of a current reading.
-  - `low(self) -> bool` (line 365; public)
-  - `as_dict(self) -> dict[str, Any]` (line 368; public)
-- `role_proposals(vault: Any, repository: Repository, *, extraction_ids: Iterable[str] | None=None, roles: Iterable[str] | None=None) -> list[RoleLabel]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 381) — The visible RW4e role proposals (one per object and citation), oldest first: head versions ``proposed`` or ``reviewed`` with an ``authorial_role``, on the reading each citation resolves to now (the one alias authority), without any object ``hidden_source_objects`` hides.
-- `role_keys(vault: Any, repository: Repository, extraction_ids: Iterable[str], roles: Iterable[str]) -> tuple[set[Key], set[Key]]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 454) — Passages a visible proposal gives one of ``roles``: ``(confident, low)``, a passage with any confident proposal never in ``low``.
-- `best_roles(vault: Any, repository: Repository, keys: Iterable[Key]) -> dict[Key, RoleLabel]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 466) — Each passage's best visible proposal: the best confidence (``low`` only when nothing better exists), then the most judges, then the vocabulary's order.
+- `class RoleProposal(WireModel)` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 104)
+- `clean_roles(value: Any) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 113) — A judge's ``roles`` read tolerantly: each well-formed ``{role, confidence}`` from the vocabulary, once, in order; anything else (a missing field, a string, an unknown role or confidence) is dropped, so a malformed roles field never fails the judge's main output.
+- `tolerate_roles(data: Any) -> Any` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 134) — A ``mode="before"`` model validator's body: the judgment's ``roles`` replaced by :func:`clean_roles` of it (``[]`` when missing).
+- `tolerate_malformed_roles(data: Any) -> Any` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 150) — The cue judge's ``mode="before"`` validator: a ``roles`` array the judge's schema (``list[RoleProposal]``) accepts passes unchanged, duplicates and order kept, so a valid answer is returned and stored exactly as the schema alone would; only a missing or malformed field (one the…
+- `class TolerantRoles(WireModel)` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 171) — A judgment whose ``roles`` field is read with :func:`tolerate_roles`.
+  - `_tolerate_roles(cls, data: Any) -> Any` (line 176; internal)
+- `on_demand_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 188) — The judges' role proposals are written (``roles.on_demand_enabled``).
+- `positive_filter_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 194) — Proposals are read by filters and groupings (``roles.positive_filter_enabled``).
+- `batch_max_cost_usd(vault: Any) -> float` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 200)
+- `object_type_for(role: str) -> str` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 204)
+- `propose_roles(vault: Any, repository: Repository, claims: Sequence[Mapping[str, Any]], *, judge: str, prompt_version: str, model: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 248) — Write each ``{extraction_id, span_id, role, confidence, ledger_id}`` as a proposal (one object per passage and role; a second judge's agreement a version).
+- `claims_from_judgments(refs: Mapping[str, Key], judgments: Mapping[str, Any], ledger_ids: Mapping[Key, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 329) — The role claims of a listwise judge's judgments (``ref -> judgment``, each with a ``roles`` field), in the pool's order.
+- `class RoleLabel` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 350) — One visible role proposal on one passage of a current reading.
+  - `low(self) -> bool` (line 364; public)
+  - `as_dict(self) -> dict[str, Any]` (line 367; public)
+- `role_proposals(vault: Any, repository: Repository, *, extraction_ids: Iterable[str] | None=None, roles: Iterable[str] | None=None) -> list[RoleLabel]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 380) — The visible instructional-role proposals (one per object and citation), oldest first: head versions ``proposed`` or ``reviewed`` with an ``authorial_role``, on the reading each citation resolves to now (the one alias authority), without any object ``hidden_source_objects`` hides.
+- `role_keys(vault: Any, repository: Repository, extraction_ids: Iterable[str], roles: Iterable[str]) -> tuple[set[Key], set[Key]]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 453) — Passages a visible proposal gives one of ``roles``: ``(confident, low)``, a passage with any confident proposal never in ``low``.
+- `best_roles(vault: Any, repository: Repository, keys: Iterable[Key]) -> dict[Key, RoleLabel]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 465) — Each passage's best visible proposal: the best confidence (``low`` only when nothing better exists), then the most judges, then the vocabulary's order.
 
 ### Module constants
 
@@ -79,16 +79,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `JUDGE_ORGANIZER` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 70)
 - `JUDGE_CUE` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 71)
 - `JUDGE_LABELLER` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 72)
-- `JUDGE_COVERAGE` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 76)
-- `JUDGES` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 77)
-- `PROPOSAL_KIND` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 79)
-- `PROPOSAL_KIND_SQL` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 81)
-- `OBJECT_TYPE_FOR_ROLE` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 84)
-- `MODEL_LABEL` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 88)
-- `ROLE_GROUPS` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 91)
-- `_CONFIDENCE_RANK` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 100)
-- `_BASE_ROLES` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 147)
-- `_MISSING` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 148)
+- `JUDGE_COVERAGE` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 75)
+- `JUDGES` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 76)
+- `PROPOSAL_KIND` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 78)
+- `PROPOSAL_KIND_SQL` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 80)
+- `OBJECT_TYPE_FOR_ROLE` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 83)
+- `MODEL_LABEL` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 87)
+- `ROLE_GROUPS` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 90)
+- `_CONFIDENCE_RANK` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 99)
+- `_BASE_ROLES` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 146)
+- `_MISSING` ([src/learnloop/reader/source_roles.py](../../../../../../src/learnloop/reader/source_roles.py), line 147)
 
 ### Explicit exports
 
@@ -124,9 +124,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_settings(vault: Any) -> Any` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 185)
-- `_existing(repository: Repository, revision_ids: Iterable[str]) -> dict[tuple[Any, ...], dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 213) — Role proposals already on these revisions, keyed ``(revision, span, block hash, role)``: each head's object id, status and judges.
-- `_content(text: Any) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 373)
+- `_settings(vault: Any) -> Any` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 184)
+- `_existing(repository: Repository, revision_ids: Iterable[str]) -> dict[tuple[Any, ...], dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 212) — Role proposals already on these revisions, keyed ``(revision, span, block hash, role)``: each head's object id, status and judges.
+- `_content(text: Any) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/reader/source_roles.py), line 372)
 
 ## Who imports or calls it
 

@@ -1,6 +1,6 @@
-"""Reader workbench RW6a: the reader session (spec_reader_workbench_v1 §9.1).
+"""The reader session.
 
-A **visit** is one opened source on the reader envelope: RW1a's
+A **visit** is one opened source on the reader envelope: the
 ``reader_view_opened`` / ``reader_view_closed`` pair for one ``visit_id``
 (the Reader's funnel, ``screens/reader/useReaderVisit.ts``). It ends at its
 close, else at the last event that carries its ``visit_id``, else at its open.
@@ -12,8 +12,8 @@ wrap-up offer is about the book the learner just left.
 
 Functional core, one read: :func:`visits_from_events` and
 :func:`group_sessions` are pure over event rows; :func:`load_visits` reads the
-envelope once. Nothing here writes. W1 tier 1: salience only, and never read
-by anything that writes evidence (an import-linter contract, G50).
+envelope once. Nothing here writes. Salience only, and never read
+by anything that writes evidence (an import-linter contract).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from typing import Any
 
 from learnloop.clock import parse_utc
 
-#: Visits less than this apart are one session (spec §9.1; a definition, not a setting).
+#: Visits less than this apart are one session (a definition, not a setting).
 SESSION_GAP = timedelta(minutes=30)
 
 ENVELOPE_KINDS: tuple[str, ...] = ("reader_view_opened", "reader_view_closed")

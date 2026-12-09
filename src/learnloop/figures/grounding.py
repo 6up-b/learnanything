@@ -40,14 +40,14 @@ class SourceContext:
     #: Every sent span's text (for quote verification).
     span_texts: dict[str, str] = field(default_factory=dict)
     figure_span: str | None = None
-    #: RW5d: every ``(extraction_id, span_id)`` sent from retrieved passages
+    #: Every ``(extraction_id, span_id)`` sent from retrieved passages
     #: (their neighbours too), rechecked for held-out material on every delivery.
     keys: list[tuple[str, str]] = field(default_factory=list)
 
 
 @dataclass
 class Grounding:
-    """Where a request's source text comes from (spec §8.3): ``anchor`` (the
+    """Where a request's source text comes from: ``anchor`` (the
     learner chose the passage), ``retrieved`` (found in their books for the
     goal) or ``none`` (nothing found: an illustration that quotes nothing)."""
 
@@ -97,8 +97,8 @@ def source_context(vault: Any, repository: Repository, request: FigureRequest) -
 
 
 def passages_context(vault: Any, repository: Repository, grounding: Grounding) -> SourceContext:
-    """RW5d: the retrieved passages as the author is sent them (spec §8.2,
-    §8.3): each kept block with the paragraphs around it (held-out ones left
+    """The retrieved passages as the author is sent them: each kept block
+    with the paragraphs around it (held-out ones left
     out), keyed ``extraction_id:span_id`` so a quote is verified against the
     right block of the right book. Nothing for ``none``."""
 
@@ -179,8 +179,8 @@ def _passage_ref(hit: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _with_sources(repository: Repository, passages: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Each passage with its source's id and title (Codex review F8: the
-    Reader's citation chips peek in this book and open another as a detour,
+    """Each passage with its source's id and title (the Reader's citation
+    chips peek in this book and open another as a detour,
     which needs the source). Read from the stored extraction; a passage whose
     source cannot be read keeps what it had."""
 
@@ -206,7 +206,7 @@ def _with_sources(repository: Repository, passages: Sequence[Mapping[str, Any]])
 
 def ground(vault: Any, repository: Repository, request: FigureRequest, *, find: FindSources | None = None
            ) -> Grounding:
-    """A request's grounding (spec §8.3). With a passage, the anchor. With
+    """A request's grounding. With a passage, the anchor. With
     fixed keys (a tutor goal's cited spans, a revision's), those still allowed
     now. Otherwise the sources service's verified retrieval for the goal,
     under the caller's derived policy (exam material is withheld inside it),

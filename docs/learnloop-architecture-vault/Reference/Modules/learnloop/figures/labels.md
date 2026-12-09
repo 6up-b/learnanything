@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.labels` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Reader RW5d: the figures' code-owned label words, and the free-text label rule (spec §9b.4).
+`learnloop.figures.labels` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The figures' code-owned label words, and the free-text label rule.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,57 +47,57 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py) |
-| Source lines | 320 |
+| Source lines | 317 |
 | Owning package | [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `fold(text: Any) -> str` ([source](../../../../../../src/learnloop/figures/labels.py), line 130) — Text as the rule reads it: NFKC, case-folded, separators as `` · ``, single spaces.
-- `label_like(text: Any) -> str | None` ([source](../../../../../../src/learnloop/figures/labels.py), line 194) — The label-like phrase ``text`` contains (folded), or None.
-- `label_problems(fields: Iterable[tuple[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/figures/labels.py), line 214) — Code's words for every field whose text reads like a check label (the repair call's problems).
-- `strip_lines(text: Any) -> str` ([source](../../../../../../src/learnloop/figures/labels.py), line 227) — Stored ``text`` as it is presented (Codex review F3, Nov 1b): each label-like line replaced by :data:`LINE_WITHHELD`, so the cut is never silent; :data:`TEXT_WITHHELD` when it still reads like a label across its lines.
-- `json_fields(name: str, raw: Any) -> list[tuple[str, Any]]` ([source](../../../../../../src/learnloop/figures/labels.py), line 252) — The free text of a figure answer's JSON (a spec, a sketch or a rich brief: they share these keys): what it shows and its assumptions.
-- `strip_json(raw: Any) -> Any` ([source](../../../../../../src/learnloop/figures/labels.py), line 266) — ``raw`` without its label-like free text: what it shows is emptied and a label-like assumption is dropped.
+- `fold(text: Any) -> str` ([source](../../../../../../src/learnloop/figures/labels.py), line 127) — Text as the rule reads it: NFKC, case-folded, separators as `` · ``, single spaces.
+- `label_like(text: Any) -> str | None` ([source](../../../../../../src/learnloop/figures/labels.py), line 191) — The label-like phrase ``text`` contains (folded), or None.
+- `label_problems(fields: Iterable[tuple[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/figures/labels.py), line 211) — Code's words for every field whose text reads like a check label (the repair call's problems).
+- `strip_lines(text: Any) -> str` ([source](../../../../../../src/learnloop/figures/labels.py), line 224) — Stored ``text`` as it is presented: each label-like line replaced by :data:`LINE_WITHHELD`, so the cut is never silent; :data:`TEXT_WITHHELD` when it still reads like a label across its lines.
+- `json_fields(name: str, raw: Any) -> list[tuple[str, Any]]` ([source](../../../../../../src/learnloop/figures/labels.py), line 249) — The free text of a figure answer's JSON (a spec, a sketch or a rich brief: they share these keys): what it shows and its assumptions.
+- `strip_json(raw: Any) -> Any` ([source](../../../../../../src/learnloop/figures/labels.py), line 263) — ``raw`` without its label-like free text: what it shows is emptied and a label-like assumption is dropped.
 
 ### Module constants
 
-- `CHECKED` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 71)
-- `CHECKS_LEAD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 73)
-- `ILLUSTRATIVE_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 77)
-- `BOOK_CHECKED_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 80)
-- `REST_ILLUSTRATION_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 81)
-- `DERIVED_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 82)
-- `NOT_FROM_BOOKS_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 84)
-- `SKETCH_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 86)
-- `SKETCH_UNCHECKED_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 87)
-- `SKETCH_NOT_FROM_BOOKS_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 88)
-- `MANIM_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 90)
-- `MANIM_UNCHECKED_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 91)
-- `MANIM_NOT_FROM_BOOKS_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 92)
-- `MANIM_NOT_COVERED` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 94)
-- `CODE_OWNED_LABELS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 97)
-- `CHECK_LABEL_WORDS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 102)
-- `CHECK_GLYPHS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 105)
-- `MIN_SEGMENT_WORDS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 108)
-- `SOURCE_CLAIM_VERBS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 114)
-- `SOURCE_NOUNS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 116)
-- `REASON_WITHHELD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 119)
-- `LINE_WITHHELD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 122)
-- `TEXT_WITHHELD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 124)
-- `_SEPARATORS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 126)
-- `_SPACES` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 127)
-- `LABEL_PHRASES` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 154)
-- `_PHRASE` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 155)
-- `_WORD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 156)
-- `_LEARNLOOP` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 157)
-- `_BADGE` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 158)
-- `_NOUN` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 165)
-- `_SOURCE_CLAIM` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 166)
-- `_LINE_LEAD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 174)
-- `_EMPHASIS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 175)
-- `_LINK` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 178)
+- `CHECKED` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 68)
+- `CHECKS_LEAD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 70)
+- `ILLUSTRATIVE_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 74)
+- `BOOK_CHECKED_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 77)
+- `REST_ILLUSTRATION_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 78)
+- `DERIVED_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 79)
+- `NOT_FROM_BOOKS_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 81)
+- `SKETCH_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 83)
+- `SKETCH_UNCHECKED_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 84)
+- `SKETCH_NOT_FROM_BOOKS_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 85)
+- `MANIM_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 87)
+- `MANIM_UNCHECKED_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 88)
+- `MANIM_NOT_FROM_BOOKS_LABEL` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 89)
+- `MANIM_NOT_COVERED` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 91)
+- `CODE_OWNED_LABELS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 94)
+- `CHECK_LABEL_WORDS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 99)
+- `CHECK_GLYPHS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 102)
+- `MIN_SEGMENT_WORDS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 105)
+- `SOURCE_CLAIM_VERBS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 111)
+- `SOURCE_NOUNS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 113)
+- `REASON_WITHHELD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 116)
+- `LINE_WITHHELD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 119)
+- `TEXT_WITHHELD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 121)
+- `_SEPARATORS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 123)
+- `_SPACES` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 124)
+- `LABEL_PHRASES` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 151)
+- `_PHRASE` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 152)
+- `_WORD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 153)
+- `_LEARNLOOP` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 154)
+- `_BADGE` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 155)
+- `_NOUN` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 162)
+- `_SOURCE_CLAIM` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 163)
+- `_LINE_LEAD` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 171)
+- `_EMPHASIS` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 172)
+- `_LINK` ([src/learnloop/figures/labels.py](../../../../../../src/learnloop/figures/labels.py), line 175)
 
 ### Explicit exports
 
@@ -136,10 +136,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_label_phrases() -> tuple[str, ...]` ([source](../../../../../../src/learnloop/figures/labels.py), line 137)
-- `_lines(text: Any) -> list[str]` ([source](../../../../../../src/learnloop/figures/labels.py), line 181) — Each line of ``text`` as the rule reads it, split at its original line breaks before spaces collapse, without its Markdown lead, emphasis, code spans and link targets.
-- `_assumption_text(item: Any) -> Any` ([source](../../../../../../src/learnloop/figures/labels.py), line 240)
-- `_object(raw: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/labels.py), line 244)
+- `_label_phrases() -> tuple[str, ...]` ([source](../../../../../../src/learnloop/figures/labels.py), line 134)
+- `_lines(text: Any) -> list[str]` ([source](../../../../../../src/learnloop/figures/labels.py), line 178) — Each line of ``text`` as the rule reads it, split at its original line breaks before spaces collapse, without its Markdown lead, emphasis, code spans and link targets.
+- `_assumption_text(item: Any) -> Any` ([source](../../../../../../src/learnloop/figures/labels.py), line 237)
+- `_object(raw: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/labels.py), line 241)
 
 ## Who imports or calls it
 

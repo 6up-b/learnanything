@@ -1,4 +1,4 @@
-"""Trivial IR for non-PDF sources (spec_source_ingestion_v2 §2.3).
+"""Trivial IR for non-PDF sources.
 
 HTML/text files and YouTube captions get honest, geometry-free ExtractionRuns:
 HTML/textfile units come from headings, YouTube units from time ranges. This is

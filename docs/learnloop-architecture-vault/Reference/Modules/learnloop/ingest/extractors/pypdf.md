@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.ex
 
 ## Why this module exists
 
-`learnloop.ingest.extractors.pypdf` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Lightweight native-text PDF fallback (spec_source_ingestion_v2 §2.9).
+`learnloop.ingest.extractors.pypdf` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Lightweight native-text PDF fallback.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

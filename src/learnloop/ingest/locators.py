@@ -1,4 +1,4 @@
-"""Locator schemes (spec_source_ingestion_v2 §2.4). Back-compat is permanent.
+"""Locator schemes. Back-compat is permanent.
 
 New extractions cite ``block_span_v1`` (``span:<extraction_id>/<span_id>``). Three
 legacy shapes are today unnamed bare strings pattern-matched by shape and MUST
@@ -33,7 +33,7 @@ _ARXIV_LABEL_RE = re.compile(r"^[a-z]{2,12}:[0-9]+(?:\.[0-9]+)*$", re.IGNORECASE
 
 
 def format_block_span(extraction_id: str, span_id: str) -> str:
-    """Build a ``block_span_v1`` locator (§2.4)."""
+    """Build a ``block_span_v1`` locator."""
 
     return f"span:{extraction_id}/{span_id}"
 

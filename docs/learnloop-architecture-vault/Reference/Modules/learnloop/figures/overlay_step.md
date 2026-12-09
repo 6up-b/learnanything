@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.overlay_step` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Companion "Test My Step" learner overlay for Show Me / Marimo figures (WB3 DA8).
+`learnloop.figures.overlay_step` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Companion "Test My Step" learner overlay for Show Me / Marimo figures.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

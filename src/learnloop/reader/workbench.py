@@ -1,4 +1,4 @@
-"""Reader workbench RW2a: the resumable scratchpad (spec_reader_workbench_v1 §5.1, §5.4, §5.7).
+"""The Reader workbench: the resumable scratchpad.
 
 A problem is worked in steps, beside the source in the Reader or full width on
 the practice screen. This module is the workbench's state and its one rule
@@ -8,7 +8,7 @@ is the adapter around it, and it submits through the ordinary attempt path.
 Functional core, imperative shell:
 
 * the pure part decides the default book visibility for an entry
-  (:func:`default_book_visible`, UX S7 / D9), folds the append-only step rows
+  (:func:`default_book_visible`), folds the append-only step rows
   into the work as it stands (:func:`live_steps`), composes the answer a submit
   sends (:func:`compose_answer`), and states what the attempt will record
   (:func:`record_line`);
@@ -16,8 +16,8 @@ Functional core, imperative shell:
   salience-only ``reader_action_invoked`` event (payload ``event``) for every
   lifecycle change, so no new event kind and no new reveal kind exist.
 
-**What a session records** (§5.4; confirmed against
-``resolve_attempt_activity_policy``). The only evidence a session produces is
+**What a session records** (as ``resolve_attempt_activity_policy`` decides).
+The only evidence a session produces is
 its submitted attempt. In the Reader the book counts as one hint-equivalent
 from the first step written with it shown, or from its first showing after a
 step (``source_shown_at``); flipping it before the first step is free. Every
@@ -34,7 +34,7 @@ carried hints and nothing else new: any of them makes the attempt assisted
 holds this, not the client: every submit for the item, the answer box's
 included, records at least what its open problems hold (:func:`held_hints`,
 the larger of that and what the client sent, never their sum), and an
-independent attempt type becomes the assisted one (review F2). It is graded
+independent attempt type becomes the assisted one. It is graded
 against the assessment contract the session showed
 (``assessment_contract_version_id``), and answers the serve it was opened
 from (``scheduler_candidate_id``, ``plan_presentation_id``), kept across a
@@ -65,7 +65,7 @@ from learnloop.substrate.activities import log_interaction_event
 WORKBENCH_VERSION = "rw2a-scratchpad-v1"
 
 ORIGINS: tuple[str, ...] = ("reader", "practice", "plan")
-#: How a session was opened (spec §5.7): it sets the default book visibility.
+#: How a session was opened: it sets the default book visibility.
 ENTRIES: tuple[str, ...] = (
     "work_through", "resume", "check_me", "practice_this", "path_exercise",
     "discriminating_problem", "practice_screen", "plan",
@@ -79,7 +79,7 @@ STEP_OPS: tuple[str, ...] = ("add", "edit", "delete", "restore")
 #: Entries that open WITH the book: working through the book's own problem,
 #: resuming, and the Guide's exercise. The entries that exist to test ("check
 #: me", "practice this question", "a short problem instead", plan items) open
-#: without it (UX S7, D9). Off the Reader there is no source pane at all.
+#: without it. Off the Reader there is no source pane at all.
 BOOK_OPEN_ENTRIES: frozenset[str] = frozenset({"work_through", "resume", "path_exercise"})
 
 #: ``practice_attempts.entry_surface`` for a workbench submit.
@@ -91,15 +91,15 @@ SERVER_WORKBENCH_EVENTS: tuple[str, ...] = (
     "workbench_opened", "workbench_resumed", "workbench_left", "workbench_closed",
     "workbench_reopened", "workbench_bound", "book_visibility_changed",
 )
-#: RW2b's payload ``event`` values on ``reader_action_invoked``: the rung the
-#: ladder suggested when Help opened (the Reader's fallback progression reads
-#: it) and the header's help style. Salience only, like RW2a's.
+#: The help payload ``event`` values on ``reader_action_invoked``: the rung
+#: the ladder suggested when Help opened (the Reader's fallback progression
+#: reads it) and the header's help style. Salience only, like the lifecycle ones.
 HELP_WORKBENCH_EVENTS: tuple[str, ...] = ("workbench_help_offered", "help_style_changed")
 SUBJECT_TYPE = store.SUBJECT_TYPE
-#: Astra batch review: the answer box's draft keys handed into a session.
+#: The answer box's draft keys handed into a session.
 DRAFT_HANDOFF_EVENT = store.DRAFT_HANDOFF_EVENT
 
-#: The submit line before an empty "stuck" answer (spec §5.1, UX §5.10).
+#: The submit line before an empty "stuck" answer.
 STUCK_NOTE = "Submitting now records 'stuck' — that's fine"
 OWN_ATTEMPT_LINE = "your own attempt"
 
@@ -122,7 +122,7 @@ class WorkbenchError(ValueError):
 # ---------------------------------------------------------------------------
 
 def workbench_enabled(vault: Any) -> bool:
-    """RW2a's kill switch (``workbench.enabled``, default on)."""
+    """The workbench's kill switch (``workbench.enabled``, default on)."""
 
     section = getattr(vault.config, "workbench", None)
     return bool(getattr(section, "enabled", True))
@@ -138,7 +138,7 @@ def open_session_days(vault: Any) -> int:
 # ---------------------------------------------------------------------------
 
 def default_book_visible(entry: str, origin: str) -> bool:
-    """Whether a new session starts with the book shown (UX S7, D9)."""
+    """Whether a new session starts with the book shown."""
 
     return origin == "reader" and entry in BOOK_OPEN_ENTRIES
 
@@ -206,7 +206,7 @@ def live_steps(rows: Sequence[Mapping[str, Any]], *, include_deleted: bool = Fal
 
 
 def compose_answer(steps: Iterable[Mapping[str, Any]]) -> ComposedAnswer:
-    """The answer a submit sends (spec §5.1): the live ``step`` bodies in
+    """The answer a submit sends: the live ``step`` bodies in
     order, stuck steps and tombstones left out. With no ordinary step, the
     stuck text is the existing written "I'm stuck" answer, and nothing at all
     is the existing empty one (scored 0 with no model call)."""
@@ -238,14 +238,14 @@ def book_hints(session: Mapping[str, Any]) -> int:
 def carried_hints(session: Mapping[str, Any]) -> int:
     """The answer box's authored hints the learner revealed before working in
     steps: the answer box's reveal index on the way back, so nothing else
-    is ever added to it (orchestrator fix F15)."""
+    is ever added to it."""
 
     return max(0, int(session.get("carried_hints") or 0))
 
 
 def earlier_opened(session: Mapping[str, Any]) -> bool:
     """Whether the answer box's draft carried an earlier attempt's opened help
-    onto this problem (migration 221; Reader CA2 §7.3, Q2): its own
+    onto this problem (migration 221): its own
     component, one hint-equivalent like the book, never an authored reveal."""
 
     return bool(session.get("earlier_opened_at"))
@@ -262,7 +262,7 @@ def session_hints(session: Mapping[str, Any]) -> int:
 
 
 def _help_parts(fold: WorkbenchFold) -> list[str]:
-    """The workbench's own assists in plain words (UX §5.5, §5.9; G62)."""
+    """The workbench's own assists in plain words."""
 
     parts: list[str] = []
     if fold.checks:
@@ -280,19 +280,19 @@ def record_line(
     *, counted: bool, visible: bool, question_hints: int, composed: ComposedAnswer, carried: int = 0,
     help_fold: WorkbenchFold | None = None, earlier: int = 0,
 ) -> dict[str, Any]:
-    """What the attempt will record, stated before Submit (spec §5.1, G62).
+    """What the attempt will record, stated before Submit.
 
-    Every assist the submit counts is named here: in RW2a the book, the
-    answer box's hints shown before steps, and the tutor questions the
-    existing fold adds; from RW2b each shown check and hint of the problem
-    (``help_fold``, the very count the submit reads), and worked help as
-    *practice with help ◌* through ``primed``. It never promises a later
-    check. With no workbench help the line and its keys are RW2a's.
+    Every assist the submit counts is named here: the book, the answer box's
+    hints shown before steps, the tutor questions the existing fold adds,
+    each shown check and hint of the problem (``help_fold``, the very count
+    the submit reads), and worked help as *practice with help ◌* through
+    ``primed``. It never promises a later check. With no workbench help the
+    line carries no help keys.
     """
 
     question_hints = max(0, int(question_hints or 0))
     carried = max(0, int(carried or 0))
-    # Orchestrator fix F1/F15: an earlier attempt's help opened before
+    # An earlier attempt's help opened before
     # Submit is its own component (one per attempt), named as itself.
     earlier = 1 if earlier else 0
     fold = help_fold if help_fold is not None and not help_fold.empty else None
@@ -326,7 +326,7 @@ def record_line(
             "carried_hints": carried, "earlier_hints": earlier, "own_attempt": False, "line": line,
             "footer": footer,
             "stuck_note": STUCK_NOTE if composed.empty_stuck else None,
-            # RW2b: the problem's own assists (only when it has any).
+            # The problem's own assists (only when it has any).
             "help": {"checks": fold.checks, "by_level": list(fold.by_level), "worked": fold.worked,
                      "primed": fold.primed},
         }
@@ -424,10 +424,10 @@ def resumable_session(
 
 def _record_book_exposure(repository: Any, session: Mapping[str, Any], clock: Clock | None = None,
                           *, exposure_fields: Mapping[str, Any] | None = None) -> list[str]:
-    """The book shown beside the problem exposes its anchored spans (spec §5.4,
-    G10): one ``source_exposure_events`` row per span, context ``reader``, as
-    opening the source records today. Nothing without a Reader anchor.
-    ``exposure_fields``: RO0 row 4's columns (``router_objective.exposure.fields``)."""
+    """The book shown beside the problem exposes its anchored spans: one
+    ``source_exposure_events`` row per span, context ``reader``, as opening
+    the source records. Nothing without a Reader anchor.
+    ``exposure_fields``: the exposure row's extra columns (``router_objective.exposure.fields``)."""
 
     extraction_id = session.get("extraction_id")
     spans = _spans(session)
@@ -469,7 +469,7 @@ SERVE_COLUMNS: tuple[str, ...] = ("scheduler_candidate_id", "plan_presentation_i
 
 
 def _serve_changes(serve: Mapping[str, str | None] | None) -> dict[str, Any]:
-    """The serve a request names, to store on the session (review F13, F15).
+    """The serve a request names, to store on the session.
 
     A serve is one pair: a request names none (``None``: the rail, the ``✎``
     mark, a resume that knows nothing of the serve), which keeps the pair the
@@ -485,8 +485,8 @@ def _serve_changes(serve: Mapping[str, str | None] | None) -> dict[str, Any]:
 
 def held_parts_on(connection: Any, practice_item_id: str) -> tuple[tuple[tuple[int, int, tuple[str, ...]], ...], bool]:
     """The help each of the item's open problems holds, read on
-    ``connection`` (a submit's own write transaction may pass its connection:
-    RW2b fix round 1, F1), kept in its parts (fix round 5, items 4-5):
+    ``connection`` (a submit's own write transaction may pass its connection),
+    kept in its parts:
     ``(book, carried, assist_ids)``, where ``book`` is 1 when the problem
     counted the book, ``carried`` the answer-box hints carried into its steps
     (authored reveals a client may send too) and ``assist_ids`` the ids of
@@ -497,7 +497,7 @@ def held_parts_on(connection: Any, practice_item_id: str) -> tuple[tuple[tuple[i
     sessions = store.sessions_where(
         connection, column="practice_item_id", value=practice_item_id, statuses=("open",),
     )
-    # RW2b: the problem's shown checks and hints count too, so a submit
+    # The problem's shown checks and hints count too, so a submit
     # from the answer box records the help the open problem holds.
     folds = {session["id"]: assists_store.workbench_fold(connection, workbench_session_id=session["id"],
                                                          practice_item_id=practice_item_id)
@@ -519,7 +519,7 @@ def held_on(connection: Any, practice_item_id: str) -> tuple[int, bool]:
 
 
 def held_hints(repository: Any, practice_item_id: str) -> int:
-    """The hint-equivalents the item's open problems hold (review F2): the
+    """The hint-equivalents the item's open problems hold: the
     book one counted and the answer-box hints it carried. Every submit for the
     item folds this in (the larger of it and what the client sent), so the
     record never depends on a client having restored it first, and nothing
@@ -543,7 +543,7 @@ def held_earlier(repository: Any, practice_item_id: str) -> bool:
 
 def held_primed(repository: Any, practice_item_id: str) -> bool:
     """Whether an open problem of the item showed worked help (a level 4-5
-    hint): every submit for the item is then primed (RW2b, §5.4)."""
+    hint): every submit for the item is then primed."""
 
     with repository.connection() as connection:
         return held_on(connection, practice_item_id)[1]
@@ -573,11 +573,11 @@ def _resume_existing(
     the session takes the new ``origin`` (so the submit records the surface it
     is sent from); into the Reader it gains the Reader's anchors when it had
     none and opens with the book only if no step was written yet (the
-    entry's default, UX S7), so work written without the book stays the
+    entry's default), so work written without the book stays the
     learner's own until they choose to show it; out of the Reader there is no
     book. The book once counted, and the carried hints, stay counted.
     "Check me" always opens with the book hidden, on any surface it comes
-    from (UX S7), keeping whatever the book already counted. A serve the
+    from, keeping whatever the book already counted. A serve the
     resume names (its scheduler offer, its plan presentation) replaces the
     pair kept, both identifiers together; a resume that names none keeps it.
     """
@@ -588,7 +588,7 @@ def _resume_existing(
     if carried_book and not existing.get("source_shown_at"):
         changes["source_shown_at"] = now
     if carried_earlier and not existing.get("earlier_opened_at"):
-        # Its own component (F1): a resume never folds it into the
+        # Its own component: a resume never folds it into the
         # authored reveals' maximum above.
         changes["earlier_opened_at"] = now
     changes.update(_serve_changes(serve))
@@ -612,7 +612,7 @@ def _resume_existing(
         changes["origin"] = origin
     if entry == "check_me" and (changes.get("source_visible", existing["source_visible"])):
         # A check is the learner's own retrieval: the book starts hidden even
-        # on a problem left with it open (review F14).
+        # on a problem left with it open.
         changes["source_visible"] = 0
         changes["source_hidden_at"] = now
         becomes_visible = False
@@ -662,7 +662,7 @@ def open_session(
     (``earlier_opened_at``), never into ``carried``.
     ``draft_submission_ids``: the answer box's draft keys handed in
     (:func:`record_draft_handoff`), recorded in the same transaction as the
-    open, so no problem is exposed without them (Codex review F4).
+    open, so no problem is exposed without them.
     """
 
     if origin not in ORIGINS:
@@ -788,7 +788,7 @@ def resume_session(
 
 def record_draft_handoff(repository: Any, session_id: str, submission_ids: Iterable[str],
                          clock: Clock | None = None) -> list[str]:
-    """Astra batch review (Medium): the practice screen handed its answer
+    """The practice screen handed its answer
     box's draft (keyed by ``submission_ids``, the draft's retry keys) into
     this unfinished problem. Recorded once per key on the session's
     salience-only events, so the transcript and the per-attempt Ask budget
@@ -828,7 +828,7 @@ def attempt_identities(repository: Any, *, practice_item_id: str | None, submiss
                        workbench_session_id: str | None) -> tuple[frozenset[str], frozenset[str]]:
     """Every identity of the one attempt in progress that ``submission_id``
     and ``workbench_session_id`` name: ``(submission ids, workbench ids)``
-    (Astra batch review, Medium; ``tutor_qa.AttemptAliases`` carries them).
+    (``tutor_qa.AttemptAliases`` carries them).
 
     The practice screen hands its answer box's draft into Work in Steps
     (:func:`record_draft_handoff`); a workbench resumed in the Reader asks
@@ -836,7 +836,7 @@ def attempt_identities(repository: Any, *, practice_item_id: str | None, submiss
     identity brings the others it was handed with: a workbench brings the
     draft keys handed into it, a draft key the workbenches of the item it was
     handed into (the steps left for the answer box again), until nothing new
-    joins. A handoff that cannot be read raises (Codex review F4): it is
+    joins. A handoff that cannot be read raises: it is
     never read as no handoff, which would give the attempt a fresh paid
     allowance."""
 
@@ -880,7 +880,7 @@ def save_step(
     body_md: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Save one change to the work, as typed (spec §5.1).
+    """Save one change to the work, as typed.
 
     ``add`` writes a new step after ``after_step_id`` (or at the end); ``edit``
     a new version superseding the newest version of the step's chain;
@@ -950,7 +950,7 @@ def save_step(
 def set_book(repository: Any, session_id: str, visible: bool, *, clock: Clock | None = None,
              exposure_fields: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """Show or hide the book (``Ctrl+Shift+B``). Before the first step this is
-    free; after it, a showing counts the book from then on (spec §5.4)."""
+    free; after it, a showing counts the book from then on."""
 
     now = utc_now_iso(clock)
     with repository.atomic():
@@ -1007,7 +1007,7 @@ def leave(repository: Any, session_id: str, *, clock: Clock | None = None) -> di
 
 
 def abandon(repository: Any, session_id: str, *, clock: Clock | None = None) -> dict[str, Any]:
-    """Close the problem at once, steps kept; reversible by :func:`reopen` (UX S13)."""
+    """Close the problem at once, steps kept; reversible by :func:`reopen`."""
 
     now = utc_now_iso(clock)
     with repository.atomic():
@@ -1052,17 +1052,17 @@ def import_request(session: Mapping[str, Any]) -> dict[str, Any] | None:
     return value if isinstance(value, dict) else None
 
 
-# -- Reader RW4b: a textbook exercise the learner picked ("use this one") ------------------------------
+# -- a textbook exercise the learner picked in the Reader ("use this one") ------------------------------
 
 #: The record a problem opened from a textbook exercise the learner picked in
-#: the Reader keeps inside its stored import request (Reader RW4b, spec §7.4;
-#: Codex review F2): the proposal it came from (None for the fallback's), the
+#: the Reader keeps inside its stored import request: the proposal it came
+#: from (None for the fallback's), the
 #: exercise's region, the exposure the server read when it was chosen and when
 #: it was admitted, and ``admitted_at``, set only once the learner pick of the
 #: item the import wrote was delivered. Durable, so a restart or a resume
 #: elsewhere still owes (and never repeats) that pick; no new column.
 EXERCISE_PICK_KEY = "reader_exercise"
-#: The payload ``event`` RW4b adds on ``reader_action_invoked`` (salience only).
+#: The payload ``event`` an admitted exercise adds on ``reader_action_invoked`` (salience only).
 EXERCISE_WORKBENCH_EVENTS: tuple[str, ...] = ("workbench_exercise_admitted",)
 
 
@@ -1085,7 +1085,7 @@ def exercise_pick_due(session: Mapping[str, Any]) -> bool:
 
 
 #: The stored import request of a textbook exercise picked from a
-#: ``find_practice`` proposal (the sources service's import, S1).
+#: ``find_practice`` proposal (the sources service's import).
 SOURCE_EXERCISE_KIND = "source_exercise"
 
 
@@ -1109,8 +1109,8 @@ def exercise_request_region(request: Mapping[str, Any] | None) -> tuple[str, lis
 
 
 def statement_cleared(vault: Any, repository: Any, session: Mapping[str, Any]) -> bool:
-    """Whether a problem's statement may be shown now (Reader RW4b fix round
-    5, R2): every problem but a picked textbook exercise, and a picked one
+    """Whether a problem's statement may be shown now: every problem but a
+    picked textbook exercise, and a picked one
     only while the one statement reader still reads its region (not exam or
     held-out material now, the predicate readable). The one gate every
     statement-bearing workbench response passes."""
@@ -1122,8 +1122,8 @@ def statement_cleared(vault: Any, repository: Any, session: Mapping[str, Any]) -
 
 
 def record_admission_stage(repository: Any, session_id: str, stage: Mapping[str, Any]) -> dict[str, Any]:
-    """Keep a step of a picked exercise's admission on the problem (fix round
-    5, R1): ``picked`` (the learner pick made, with its serve and practice
+    """Keep a step of a picked exercise's admission on the problem:
+    ``picked`` (the learner pick made, with its serve and practice
     session) and ``served``. A retry after a failure completes only what is
     missing; nothing here marks the pick admitted."""
 
@@ -1151,7 +1151,7 @@ def admit_exercise_pick(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Record that the learner pick of the exercise's item was made and served
-    for THIS problem, in one transaction (RW4b fix round 4, R1): the pick's
+    for THIS problem, in one transaction: the pick's
     serve (its scheduler offer and plan presentation) stored on this problem,
     the practice session it was made in, the exposure read again at that
     moment, and ``admitted_at``. Idempotent: a problem admitted already, one
@@ -1199,8 +1199,7 @@ def mark_import(
         session = _require(connection, session_id)
         # A bound import keeps its binding, and a problem opened on an item
         # ("none") never becomes an import: its item binding is fixed for
-        # good, which the hints report relies on (adaptive hints H0, review
-        # round 5).
+        # good, which the hints report relies on.
         if session["import_status"] in ("bound", "none"):
             return session
         changes: dict[str, Any] = {"import_status": status, "updated_at": now,
@@ -1218,7 +1217,7 @@ def ensure_contract(
     problem keeps the contract it was opened (or bound) with. ``subject_id``
     is recorded with it (``contract_subject_id``): the subject a submit then
     would record, so the field's signals for an unsubmitted session keep the
-    subject the learner was working in (RW2d re-review F3)."""
+    subject the learner was working in."""
 
     with repository.atomic():
         connection = repository.connection()
@@ -1233,7 +1232,7 @@ def ensure_contract(
 
 
 def bind(repository: Any, session_id: str, practice_item_id: str, *, clock: Clock | None = None) -> dict[str, Any]:
-    """Bind the session to the item its import made (UX S2)."""
+    """Bind the session to the item its import made."""
 
     now = utc_now_iso(clock)
     with repository.atomic():
@@ -1273,33 +1272,33 @@ class SubmissionPlan:
     #: counts it (``practice._earlier_opened_hint``), never the client's count.
     earlier_hints: int = 0
     assessment_contract_version_id: str | None = None
-    #: The serve the session was opened from (review F13).
+    #: The serve the session was opened from.
     scheduler_candidate_id: str | None = None
     plan_presentation_id: str | None = None
-    #: RW2b: the problem's shown checks and hints (``help_assists``), the
-    #: same count the record line names (G62).
+    #: The problem's shown checks and hints (``help_assists``), the
+    #: same count the record line names.
     help: WorkbenchFold = WorkbenchFold()
 
     @property
     def hints_used(self) -> int:
         """The session's hint-equivalents: the book's, the carried hints, an
         earlier attempt's opened help, and each shown check and level 1-3
-        hint (§5.4)."""
+        hint."""
 
         return self.book_hints + self.carried_hints + self.earlier_hints + self.help.hints
 
     @property
     def client_hints(self) -> int:
-        """What the submit sends as the client's count: the session's RW2a
+        """What the submit sends as the client's count: the session's own
         counts only (the book's, the carried hints). Its shown checks and
-        hints are the server's, added by the held fold exactly once (RW2b fix
-        round 4, item 4: ``learnloop.attempts.hint_fold.combine_held``)."""
+        hints are the server's, added by the held fold exactly once
+        (``learnloop.attempts.hint_fold.combine_held``)."""
 
         return self.book_hints + self.carried_hints
 
     @property
     def primed(self) -> bool:
-        """Worked help (a shown level 4-5 hint) primes the attempt (§5.4)."""
+        """Worked help (a shown level 4-5 hint) primes the attempt."""
 
         return self.help.primed
 
@@ -1353,7 +1352,7 @@ def help_fold(repository: Any, session_id: str) -> WorkbenchFold:
 
 def set_help_style(repository: Any, session_id: str, help_style: str | None, *,
                    clock: Clock | None = None) -> dict[str, Any]:
-    """The workbench header's help style for this problem (D31): one of the
+    """The workbench header's help style for this problem: one of the
     three styles, or None to follow the stored preference again. A stated
     preference the chooser weighs, never a block."""
 
@@ -1374,7 +1373,7 @@ def set_help_style(repository: Any, session_id: str, help_style: str | None, *,
 
 def log_help_offered(repository: Any, session_id: str, *, about_step_id: str | None, offered_level: int,
                      kind: str, chooser: str, suggestion_id: str | None, clock: Clock | None = None) -> str:
-    """The rung the ladder suggested when Help opened (§5.5): the Reader's
+    """The rung the ladder suggested when Help opened: the Reader's
     fallback progression reads it ("one rung above the last offered")."""
 
     with repository.connection() as connection:
@@ -1421,15 +1420,15 @@ def session_view(
 ) -> dict[str, Any]:
     """Everything the workbench shows for one session (snake_case; the
     adapter camel-cases it). ``server_hints``: the answer box's hints the
-    hint service showed that the problem's submit will fold (H2b fix round
-    3, ruling R1: its practice session and item, since the item's last
-    attempt there), named in the record line with the client's; ``carried_hints`` stays the client's
+    hint service showed that the problem's submit will fold (its practice
+    session and item, since the item's last attempt there), named in the
+    record line with the client's; ``carried_hints`` stays the client's
     own count, which the answer box restores on the way back (the answer
     box folds the service's rows itself, so neither is counted twice).
     ``earlier``: the earlier attempt's opened help the submit will add
     (the caller's server-side read; default: this problem's own), named in
     the record line as itself; ``earlier_opened`` tells the answer box the
-    opening is counted, apart from its authored reveals (fix F15)."""
+    opening is counted, apart from its authored reveals."""
 
     with repository.connection() as connection:
         session = _require(connection, session_id)
@@ -1482,7 +1481,7 @@ def session_view(
 
 
 def _print_region(session: Mapping[str, Any]) -> dict[str, Any]:
-    """Reader CA1 (§12.4): the learner-drawn sub-box a problem opened from a
+    """The learner-drawn sub-box a problem opened from a
     region selection was imported with, so its crop is the learner's before
     the import binds it; present only when there is one."""
 
@@ -1515,7 +1514,7 @@ def _summary(session: Mapping[str, Any], rows: Sequence[Mapping[str, Any]], *, n
         "span_ids": _spans(session),
         "import_status": session["import_status"],
         "source_visible": bool(session["source_visible"]),
-        # The book this problem counted: the answer box counts it too (review F2).
+        # The book this problem counted: the answer box counts it too.
         "book_counted": book_counted(session),
         "step_count": len(live_steps(rows)),
         "created_at": session["created_at"],
@@ -1546,14 +1545,14 @@ def sessions_for_item(repository: Any, practice_item_id: str, *, now: datetime |
 def sessions_for_source(repository: Any, extraction_id: str, *, now: datetime | None = None,
                         open_days: int = 30) -> list[dict[str, Any]]:
     """The problems worked on a source and not submitted: the ``✎`` marks, the
-    rail, and RW6a's recap (open sessions past ``open_days`` are
+    rail, and the reading recap (open sessions past ``open_days`` are
     ``unfinished``, shown without alarm and never closed)."""
 
     return _listed(repository, column="extraction_id", value=extraction_id, now=now, open_days=open_days)
 
 
 def open_problems(repository: Any, *, now: datetime | None = None, open_days: int = 30) -> list[dict[str, Any]]:
-    """UX Phase 3 (spec ux_learnloop_v1 §7.1, §10 3.3): the open problems on
+    """The open problems on
     every source, newest first, for Today's "Pick up a thread". A pure read."""
 
     with repository.connection() as connection:

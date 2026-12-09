@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.ingest.locators` exists within [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] to own the behavior summarized by its module contract: Locator schemes (spec_source_ingestion_v2 §2.4).
+`learnloop.ingest.locators` exists within [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] to own the behavior summarized by its module contract: Locator schemes.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,7 +53,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `format_block_span(extraction_id: str, span_id: str) -> str` ([source](../../../../../../src/learnloop/ingest/locators.py), line 35) — Build a ``block_span_v1`` locator (§2.4).
+- `format_block_span(extraction_id: str, span_id: str) -> str` ([source](../../../../../../src/learnloop/ingest/locators.py), line 35) — Build a ``block_span_v1`` locator.
 - `parse_block_span(locator: str) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/ingest/locators.py), line 41) — Return ``(extraction_id, span_id)`` for a ``block_span_v1`` locator.
 - `detect_locator_scheme(locator: str) -> str | None` ([source](../../../../../../src/learnloop/ingest/locators.py), line 50) — Shape-detect the declared scheme of a (legacy or new) locator ref.
 

@@ -1,19 +1,19 @@
-"""Local-first capture spine + outbox drain (spec §5.3, §13.3, §15.2; design B step 4).
+"""Local-first capture spine + outbox drain.
 
 ``capture`` is THE one local transaction: it resolves the selection into a
 sub-block anchor, appends the annotation/version/anchor rows, appends the typed
 interaction event, and writes ONE durable ``reader_capture_outbox`` row -- all in a
 single SQLite transaction (``repository.capture_local_transaction``). The model/job
 call happens strictly AFTER commit. A client idempotency key dedupes retries to
-exactly one annotation version, one interaction event, and one outbox row (§15.2).
+exactly one annotation version, one interaction event, and one outbox row.
 
 A crash between capture-commit and drain leaves the outbox row ``pending`` and the
-annotation already safe and editable (§13.3 last row: never acknowledge a capture
+annotation already safe and editable (never acknowledge a capture
 that can vanish). ``drain_outbox`` converts pending rows into their target work
 idempotently; it is safe to re-run after a crash and never duplicates.
 
-Reading/telemetry interaction events are salience-only (§8.2): they can never enter
-the evidence pipeline. The reader is fully usable with the drain worker down (§1.1.1).
+Reading/telemetry interaction events are salience-only: they can never enter
+the evidence pipeline. The reader is fully usable with the drain worker down.
 """
 
 from __future__ import annotations
@@ -29,8 +29,8 @@ from learnloop.curriculum import commitments as cmt
 from learnloop.reader import reader_requests as rr
 from learnloop.attempts.salience_firewall import salience_payload
 
-# action -> (annotation_type, capture_kind). Slice 1 captures are annotation /
-# flashcard-intent / question-intent; slice 2 adds the nine-preset palette below.
+# action -> (annotation_type, capture_kind). The plain captures are annotation /
+# flashcard-intent / question-intent; the nine-preset palette's actions follow.
 _ACTION_MAP: dict[str, tuple[str, str]] = {
     "annotate": ("highlight", "annotation"),
     "highlight": ("highlight", "annotation"),
@@ -40,7 +40,7 @@ _ACTION_MAP: dict[str, tuple[str, str]] = {
     "disposition": ("disposition", "annotation"),
     "flashcard_intent": ("interpretation", "flashcard_intent"),
     "question_intent": ("question", "question_intent"),
-    # P3 slice 2 nine-preset palette actions (§5.2):
+    # The nine-preset palette's actions:
     "ask": ("question", "question_intent"),
     "worked_example": ("interpretation", "flashcard_intent"),
     "alt_explanation": ("interpretation", "annotation"),
@@ -54,12 +54,12 @@ _ACTION_MAP: dict[str, tuple[str, str]] = {
 
 
 class _Preset(NamedTuple):
-    """A palette preset (§5.2): the local-capture action + its commit/synthesis wiring.
+    """A palette preset: the local-capture action + its commit/synthesis wiring.
 
-    ``commit_action`` is a P1 commit-class action (§5.5) or None; Ask and Mark NEVER
-    create commitments (§15.2). ``enqueue_synth`` gates whether the outbox drain
-    enqueues a demand-paged synthesis request (§6). ``suppress`` marks
-    not_worth_remembering, which suppresses proposals and creates no commitment (§5.6).
+    ``commit_action`` is a commit-class action or None; Ask and Mark NEVER
+    create commitments. ``enqueue_synth`` gates whether the outbox drain
+    enqueues a demand-paged synthesis request. ``suppress`` marks
+    not_worth_remembering, which suppresses proposals and creates no commitment.
     """
 
     annotation_action: str
@@ -69,10 +69,10 @@ class _Preset(NamedTuple):
     suppress: bool = False
 
 
-# The three visible primitives / nine presets (§5.2). Ask=1-4, Practice/Commit=5-7,
-# Mark/Disposition=8-9. Only the three commit presets are P1 commit-class.
+# The three visible primitives / nine presets. Ask=1-4, Practice/Commit=5-7,
+# Mark/Disposition=8-9. Only the three commit presets are commit-class.
 PRESETS: dict[str, _Preset] = {
-    # Ask (1-4): never a commitment (§15.2); semantic work is demand-paged.
+    # Ask (1-4): never a commitment; semantic work is demand-paged.
     "ask": _Preset("ask", None, None, enqueue_synth=True),
     "worked_example": _Preset("worked_example", None, None, enqueue_synth=True),
     "alt_explanation": _Preset("alt_explanation", None, None, enqueue_synth=True),
@@ -81,7 +81,7 @@ PRESETS: dict[str, _Preset] = {
     "test_me_later": _Preset("test_me_later", "test_me_later", "keep_in_touch", enqueue_synth=True),
     "help_me_remember": _Preset("help_me_remember", "help_me_remember", "remember_key_ideas", enqueue_synth=True),
     "connect_it": _Preset("connect_it", "help_me_remember", "remember_key_ideas", enqueue_synth=True),
-    # Mark/Disposition (8-9): never a commitment (§15.2).
+    # Mark/Disposition (8-9): never a commitment.
     "mark_confusing": _Preset("mark_confusing", None, None, enqueue_synth=True),
     "not_worth_remembering": _Preset("not_worth_remembering", None, None, enqueue_synth=False, suppress=True),
 }
@@ -258,10 +258,10 @@ def invoke_preset(
     subject_id: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """The three-action / nine-preset palette (§5.2). Runs the local-first capture
-    transaction, creates a P1 commitment ONLY for a commit preset (§5.5), and marks
+    """The three-action / nine-preset palette. Runs the local-first capture
+    transaction, creates a commitment ONLY for a commit preset, and marks
     the outbox row for demand-paged synthesis where semantic work is needed. Ask and
-    Mark never create commitments (§15.2). Idempotent on ``client_idempotency_key``."""
+    Mark never create commitments. Idempotent on ``client_idempotency_key``."""
 
     spec = PRESETS.get(preset)
     if spec is None:
@@ -285,9 +285,9 @@ def invoke_preset(
             "receipt": "acknowledged",
         }
 
-    # Step 4 of the capture (§5.3): create/extend a commitment ONLY for a commit
+    # Create/extend a commitment ONLY for a commit
     # preset -- BEFORE the local capture, idempotent on the same client key so a crash
-    # leaves at most one commitment and one annotation, both resumable (§15.2).
+    # leaves at most one commitment and one annotation, both resumable.
     commitment_id: str | None = None
     arc: dict[str, Any] | None = None
     if spec.commit_action is not None:
@@ -310,7 +310,7 @@ def invoke_preset(
             clock=clock,
         )
         commitment_id = commitment.id
-        # §10.2 / Journey 2 step 3: a commit produces a durable, immediately visible
+        # A commit produces a durable, immediately visible
         # arc bound to the commitment. Idempotent: a retry that returns the existing
         # commitment reuses its already-created arc rather than minting a second.
         existing_arcs = repository.arcs_for_commitment(commitment_id)
@@ -358,17 +358,17 @@ REVERTED_CAPTURE_REASON = rr.REVERTED_CAPTURE_REASON
 
 
 def _default_convert(repository: Repository, row: Mapping[str, Any]) -> str | None:
-    """Idempotent outbox conversion (§5.3 step 6 seam). The durable target (the
+    """Idempotent outbox conversion (the drain's seam). The durable target (the
     annotation/commitment) already exists from the capture transaction. For a preset
-    that needs semantic work, enqueue a demand-paged synthesis request (§6) -- the
+    that needs semantic work, enqueue a demand-paged synthesis request -- the
     ONLY place the reading path touches a model, and off the hot path. Idempotent on
-    the canonical request key: a re-drain after a crash never double-enqueues (§15.2).
+    the canonical request key: a re-drain after a crash never double-enqueues.
 
     One write transaction reads whether the capture was reverted, enqueues, and
     records the request as this row's target, so a revert racing the drain
     either lands first (nothing is enqueued) or waits and then finds the
-    request this capture holds (Codex re-review of RW1b, F14). A request a
-    revert cancelled is revived: this capture still wants it (F15)."""
+    request this capture holds. A request a
+    revert cancelled is revived: this capture still wants it."""
 
     payload = _loads(row.get("payload_json"))
     if payload.get("enqueue_synth") and row.get("source_id") and row.get("revision_id") \
@@ -386,7 +386,7 @@ def _default_convert(repository: Repository, row: Mapping[str, Any]) -> str | No
 def _enqueue_for(repository: Repository, row: Mapping[str, Any], payload: Mapping[str, Any]) -> str:
     # The capture's instructions (its learner text, what the model is asked
     # to do) are part of its request's identity: captures asking different
-    # things never share or revive one request (Codex final verify, F16).
+    # things never share or revive one request.
     instructions = rr.annotation_instructions(repository, row.get("annotation_id"))
     result = rr.enqueue_request(
         repository,
@@ -431,7 +431,7 @@ def drain_outbox(
 ) -> dict[str, Any]:
     """Drain pending outbox rows idempotently. Safe to re-run after a crash: a row
     already ``done`` is never reprocessed, and ``draining`` -> ``done`` transitions
-    are keyed by the durable row so nothing is lost or duplicated (§15.2)."""
+    are keyed by the durable row so nothing is lost or duplicated."""
 
     drained: list[str] = []
     failed: list[str] = []

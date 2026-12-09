@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.phone_media` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Mobile v2 stage V4: what of a reading, a page or a stored image the phone may be sent (spec §2.3, §3.3).
+`learnloop.reader.phone_media` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: What of a reading, a page or a stored image the phone may be sent.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

@@ -1,27 +1,25 @@
-"""Reader workbench RW6a: the session's formative records (spec_reader_workbench_v1
-§9.1, ``ReaderObservationV1``; restored rows 58 and 68; gate G50).
+"""The Reader session's formative records (``ReaderObservationV1``).
 
-One record per tier-2 signal of a reader session (W1), in the shape the
-dialogue sketched (round 2 §6), restricted to routing: ``kind``,
+One record per tier-2 (routing) signal of a reader session, restricted to
+routing: ``kind``,
 ``source_event_ids``, ``span_ids``, ``item_id`` and ``step_id`` where they
 apply, ``facet_candidates`` (the item's facets, or the Learning Objects of the
 spans), ``observed`` (a short typed field, never prose), ``hypotheses`` (gap
 ids learner-text gaps named from it), ``assistance`` (level, reveal) and
 ``authority: "routing_only"``. No second model compiles them: verdicts and
 levels are copied from their rows, and the learner's words stay with
-learner-text gaps (the compiler, W13), so a record never carries them.
+learner-text gaps (the compiler), so a record never carries them.
 
-**What exists today.** RW1a's reconnect *still unclear* is the only tier-2
-row on ``main``. RW1b's missed next-step, why-step and assumption answers
-(``reader_authored_questions`` with a selection scope, those question styles
-and a ``partly`` / ``no`` self-check) and RW5a's missed predictions
-(``figure_predictions``) have their reads here, and those read nothing until
-the phases write rows. RW2b's ``check_questionable``, ``hint_taken``,
-``doesnt_connect`` and ``discriminate_answer`` come with ``help_assists``.
+**What is read.** A reconnect's *still unclear* answer; the missed
+next-step, why-step and assumption answers (``reader_authored_questions``
+with a selection scope, those question styles and a ``partly`` / ``no``
+self-check); and missed figure predictions (``figure_predictions``). The
+kinds ``check_questionable``, ``hint_taken``, ``doesnt_connect`` and
+``discriminate_answer`` are declared, but nothing here produces them.
 
 **Never evidence.** The numbers stay with the estimator, which never reads
-these records (W1): an import-linter contract keeps every package that writes
-evidence from importing this module (G50). Pure reads; nothing here writes.
+these records: an import-linter contract keeps every package that writes
+evidence from importing this module. Pure reads; nothing here writes.
 """
 
 from __future__ import annotations
@@ -38,12 +36,12 @@ from learnloop.reader.reader_sessions import ReaderSession
 ROUTING_ONLY = "routing_only"
 RECORD_VERSION = "reader-observation-v1"
 
-#: Every kind a record may carry (spec §9.1), in the spec's order.
+#: Every kind a record may carry.
 OBSERVATION_KINDS: tuple[str, ...] = (
     "still_unclear", "next_step_missed", "why_step_missed", "assumption_missed", "prediction_missed",
     "check_questionable", "hint_taken", "doesnt_connect", "discriminate_answer",
 )
-#: RW1b's question styles and the kind a missed answer becomes.
+#: The active-reading question styles and the kind a missed answer becomes.
 FORMATIVE_STYLE_KINDS: Mapping[str, str] = {
     "next_step": "next_step_missed",
     "why_step": "why_step_missed",
@@ -56,7 +54,7 @@ UNNAMED_GAP_KINDS: tuple[str, ...] = ("none", "unread")
 
 @dataclass(frozen=True)
 class ReaderObservationV1:
-    """One routing-only formative record (spec §9.1). Typed; no prose."""
+    """One routing-only formative record. Typed; no prose."""
 
     kind: str
     source_event_ids: tuple[str, ...]
@@ -134,7 +132,7 @@ def named_gaps(
     repository: Any, question_event_ids: Sequence[str], *, source_kind: str = "tutor_question",
 ) -> dict[str, list[dict[str, Any]]]:
     """Gaps learner-text gaps named from these reader questions, by question
-    (``source_kind = 'reader_formative'``: from RW1b's missed formative
+    (``source_kind = 'reader_formative'``: from active reading's missed formative
     answers, by authored question).
 
     Only rows that named something (``kind`` other than none / unread). Ids,
@@ -169,7 +167,7 @@ def still_unclear_observations(
     vault: Any, repository: Any, *, extraction_id: str, session: ReaderSession,
     exchanges: Sequence[Mapping[str, Any]] | None = None,
 ) -> list[ReaderObservationV1]:
-    """RW1a: each reconnect *still unclear* answer in the session, one record.
+    """Each reconnect *still unclear* answer in the session, one record.
 
     Its hypotheses are the gaps named from the follow-up the learner asked
     from the root after answering (the "still unclear…" text)."""
@@ -215,7 +213,7 @@ def still_unclear_observations(
 
 
 def formative_answers(repository: Any, *, extraction_id: str, session: ReaderSession) -> list[dict[str, Any]]:
-    """RW1b's answered next-step, why-step and assumption questions in the session."""
+    """The answered next-step, why-step and assumption questions in the session."""
 
     styles = tuple(FORMATIVE_STYLE_KINDS)
     marks = ", ".join("?" for _ in styles)
@@ -232,14 +230,14 @@ def formative_answers(repository: Any, *, extraction_id: str, session: ReaderSes
 def formative_answer_observations(
     repository: Any, *, extraction_id: str, session: ReaderSession, vault: Any | None = None,
 ) -> list[ReaderObservationV1]:
-    """RW1b: the missed (``partly`` / ``no``) formative answers, one record
+    """The missed (``partly`` / ``no``) formative answers, one record
     each, with the gaps learner-text gaps named from them as hypotheses."""
 
     records = []
     missed = [row for row in formative_answers(repository, extraction_id=extraction_id, session=session)
               if row["self_check"] in MISSED_SELF_CHECKS]
-    # The gaps learner-text gaps named from each missed answer (RW1b's
-    # reader_formative texts), as the record's hypotheses.
+    # The gaps learner-text gaps named from each missed answer (its
+    # reader_formative text), as the record's hypotheses.
     gaps = named_gaps(repository, [str(row["id"]) for row in missed], source_kind="reader_formative")
     for row in missed:
         spans = tuple(_span_list(row["anchor_span_ids_json"]) or _span_list(row["span_ids_json"]))
@@ -259,8 +257,8 @@ def formative_answer_observations(
 
 
 def prediction_observations(repository: Any, *, extraction_id: str, session: ReaderSession) -> list[ReaderObservationV1]:
-    """RW5a: missed figure predictions. ``figure_predictions`` does not exist
-    until RW5a's migration; the read then returns its missed rows."""
+    """Missed figure predictions. A vault without ``figure_predictions`` (an
+    older schema) reads none; otherwise its missed rows."""
 
     if not _has_table(repository, "figure_predictions"):
         return []

@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `handle_figure_rich(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/jobs.py), line 17) — figure_rich (Reader RW5d P2b): write, check, render and store one rich figure (a Manim animation) from the figure author's brief.
+- `handle_figure_rich(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/jobs.py), line 17) — figure_rich: write, check, render and store one rich figure (a Manim animation) from the figure author's brief.
 
 ## Internal implementation anchors
 

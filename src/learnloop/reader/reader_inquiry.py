@@ -1,7 +1,4 @@
-"""Reader workbench RW1a: inquiry status, reconnect, and reader activity.
-
-Spec: ``docs/specs/spec_reader_workbench_v1.md`` §4.1 and §4.3.
-
+"""The Reader's inquiry status, reconnect, and reader activity.
 * **An inquiry** is a root Ask exchange and its descendants (the branch links
   ride the ``reader_answer_submitted`` payload). Its **status** is the root's
   existing learner-owned ``question_events.resolution`` -- ``open``,
@@ -19,7 +16,7 @@ Spec: ``docs/specs/spec_reader_workbench_v1.md`` §4.1 and §4.3.
   payload ``event`` field (no new kind, so no table rebuild) and read by
   ``learnloop reader report``.
 
-Everything here is salience-only (W1 tier 1, P3 §8.2): the firewall stamps
+Everything here is salience-only: the firewall stamps
 every row ``authority_class = 'salience_only'``, no row reaches the evidence
 ingestion API, and nothing writes an attempt, observation, mastery or FSRS
 row. The status flip writes ``question_events.resolution`` and nothing else.
@@ -53,30 +50,28 @@ CLIENT_ACTION_EVENTS: tuple[str, ...] = (
     "reconnect_shown",    # the reconnect line appeared (inline or in the rail)
     "proactive_shown",    # another element LearnLoop started (a waiting quick check, ...)
     "back_to_reading",    # the first touch of the source after a usable result
-    "cue_shown",          # RW3a: a margin mark in the learner's view (once per visit; spec §11)
-    "tutor_offer_shown",  # RW1c: a button under a tutor answer appeared (its kind; spec §15)
-    "tutor_offer_pressed",  # RW1c: the learner pressed one (its kind, the tool call it runs, what it found)
-    "figure_opened",      # RW5a: an explorable figure expanded (its id; spec §11 events)
-    "figure_animated",    # RW5a: "play" (or a step under reduced motion) on a figure's parameter
-    # Reader CA5 (ux_reader_compare_ask_v1 §6.5 Records; salience only; CA5a's
-    # deferred events): a corresponding section peeked, or opened (go there).
-    # CA6 records the same two events from side by side's doors (one
-    # definition; the same payload keys as CA5's correspondenceEvents.ts).
+    "cue_shown",          # a margin mark in the learner's view (once per visit)
+    "tutor_offer_shown",  # a button under a tutor answer appeared (its kind)
+    "tutor_offer_pressed",  # the learner pressed one (its kind, the tool call it runs, what it found)
+    "figure_opened",      # an explorable figure expanded (its id)
+    "figure_animated",    # "play" (or a step under reduced motion) on a figure's parameter
+    # Salience only: a corresponding section peeked, or opened (go there).
+    # Side by side records the same two events from its doors (one
+    # definition; the same payload keys as correspondenceEvents.ts).
     "corresponding_section_peeked",
     "corresponding_section_opened",
-    # Reader workbench v2 (spec §13.1; salience only): Show me's figure in the companion set aside as "not useful".
+    # Salience only: Show me's figure in the companion set aside as "not useful".
     "figure_not_useful",
-    "sketch_paused",      # RW5d P2: the Worker watchdog paused a slow sketch (spec §6.6, §13.4)
-    "sketch_error",       # RW5d P2: a sketch call failed at the learner's settings (the kind, never the text)
-    # RW5d P2b (spec §13.4; salience only): the fuller version opened from its
+    "sketch_paused",      # the Worker watchdog paused a slow sketch
+    "sketch_error",       # a sketch call failed at the learner's settings (the kind, never the text)
+    # Salience only: the fuller version opened from its
     # quick figure's line, and the quick version opened back.
     "fuller_version_opened",
     "quick_version_opened",
-    # Reader CA6 (ux_reader_compare_ask_v1 §6.5 Records; salience only): side
-    # by side opened and closed (a session: its id and how long it was open,
-    # for §14's side-by-side minutes), follow along moving the following pane
-    # at a section crossing, and the learner taking that pane back to where it
-    # was (§14's undone follow-along moves: the pairing was wrong).
+    # Salience only: side by side opened and closed (a session: its id and
+    # how long it was open, for the side-by-side minutes), follow along moving
+    # the following pane at a section crossing, and the learner taking that
+    # pane back to where it was (an undone follow-along move: the pairing was wrong).
     "side_by_side_opened",
     "side_by_side_closed",
     "follow_along_moved",
@@ -87,7 +82,7 @@ SERVER_ACTION_EVENTS: tuple[str, ...] = (
     "inquiry_status_set",
     "reconnect_answered",
 )
-# RW1b's server-owned events (the sidecar's ``reader_intent`` handlers): the
+# The intent box's server-owned events (the sidecar's ``reader_intent`` handlers): the
 # intent box's routing (used or discarded) and its correction, and active
 # reading's request, self-check and reconstruct acts. Like every event outside
 # ``CLIENT_ACTION_EVENTS``, the UI cannot record them.
@@ -99,7 +94,7 @@ RW1B_SERVER_EVENTS: tuple[str, ...] = (
     "reconstruct_committed",
     "reconstruct_undone",
 )
-# RW4a's server-owned events (the sidecar's ``library_ask`` handlers): a
+# The library's server-owned events (the sidecar's ``library_ask`` handlers): a
 # library question asked, its organizer notes, a comparison opened and the
 # tutor asked about pinned passages (``learnloop.source_retrieval.library_ask.EVENTS``).
 RW4A_SERVER_EVENTS: tuple[str, ...] = (
@@ -108,7 +103,7 @@ RW4A_SERVER_EVENTS: tuple[str, ...] = (
     "compare_opened",
     "library_tutor_asked",
 )
-# RW5a's server-owned events (the sidecar's ``figures`` handlers): a figure
+# The figures' server-owned events (the sidecar's ``figures`` handlers): a figure
 # asked for, the region of a figure it was asked for, a "not right?" version
 # asked for, a prediction answered and its "what changed?" line written (ids,
 # kinds and whether it matched only, never the learner's words).
@@ -119,14 +114,14 @@ RW5A_SERVER_EVENTS: tuple[str, ...] = (
     "figure_predicted",
     "figure_explained",
 )
-# Reader RW5d P1's server-owned event (the sidecar's ``figure.request``): a
+# Show me's server-owned event (the sidecar's ``figure.request``): a
 # "show me" asked with words (how: its origin, whether it had a passage and
 # who wrote the goal; never the words themselves).
 RW5D_SERVER_EVENTS: tuple[str, ...] = (
     "show_me_requested",
-    # RW5d P2b: a rich build cancelled (``figure.rich_cancel``; its tier, never words).
+    # A rich build cancelled (``figure.rich_cancel``; its tier, never words).
     "rich_build_cancelled",
-    # RW5d P3: a figure going out on an attempt host (its id, the host and
+    # A figure going out on an attempt host (its id, the host and
     # whether it added a hint-equivalent), and a cold check's take step.
     "attempt_figure_opened",
     "figure_take_step",
@@ -152,29 +147,29 @@ ACTIVITY_FIELDS: frozenset[str] = frozenset({
     "root_exchange_id", "exchange_id", "placement", "element", "job_id", "job_kind",
     "status", "failure_reason", "latency_ms", "model", "prompt_version", "route",
     "active_seconds", "idle_seconds", "seconds_after",
-    # RW3a's mark impressions: which cue, its kind and the density in force.
+    # Mark impressions: which cue, its kind and the density in force.
     "cue_id", "cue_kind", "density",
-    # RW1b: the intention an action serves, how it was reached (the palette
+    # The intention an action serves, how it was reached (the palette
     # or the intent box) and an active-reading question's style.
     "intention", "entry", "style",
-    # RW1c: an offer's kind, the tutor's request it runs (a source_tool_calls
+    # An offer's kind, the tutor's request it runs (a source_tool_calls
     # id) and what the press found (shown, empty, failed, still looking).
     "offer_kind", "tool_call_id", "offer_result",
-    # RW5a: which figure, and the parameter a play or step swept.
+    # Which figure, and the parameter a play or step swept.
     "figure_id", "parameter",
-    # Reader CA5: the section a correspondence act starts from and the one it
+    # The section a correspondence act starts from and the one it
     # reaches (ids), and whether that one is judged or an unchecked search hit.
     "section_id", "target_source_id", "target_extraction_id", "target_section_id", "by",
-    # RW5d P2: a sketch error's kind (work_cap, memory_cap, error, scene, ...).
+    # A sketch error's kind (work_cap, memory_cap, error, scene, ...).
     "error_kind",
-    # Reader CA6: which pane leads (main or side) when follow along moves the
+    # Which pane leads (main or side) when follow along moves the
     # other; a side-by-side session's id and how many seconds it was open.
     "leader", "side_by_side_id", "seconds_open",
-    # RO0 rows 3 and 4 (spec_router_objective_v1 §4; dropped with [router_objective] receipts off): whether Ask was
+    # The router objective's receipt fields (dropped with [router_objective] receipts off): whether Ask was
     # available for this visit, who sent the learner here, and the plan's block and the session it belongs to.
     "ask_available", "initiator", "block_id", "session_id",
 })
-#: The RO0 fields above, a switch's to keep.
+#: The router objective's fields above, a switch's to keep.
 OBJECTIVE_ACTIVITY_FIELDS: frozenset[str] = frozenset({"ask_available", "initiator", "block_id", "session_id"})
 WAIT_ACTIVITY_FIELDS: tuple[str, ...] = ("scrolled", "selected", "typed")
 MAX_FIELD_CHARS = 200
@@ -386,15 +381,15 @@ def record_activity(
 ) -> list[str]:
     """Record a batch of Reader activity events; all-or-nothing validation.
 
-    ``device_surface`` (mobile v2 §3.4): the device surface the request came from
+    ``device_surface``: the device surface the request came from
     (``phone_reader``), set by the server from the request's origin and never from a
     payload (it is not an activity field, so a client's is dropped). The payload's own
     ``surface`` stays the Reader's view (text, pdf, watch). None (the desktop) writes no
-    key, so the desktop's rows are as before.
+    key, so the desktop's rows carry no surface.
 
-    RO0 (``config``, with ``[router_objective] receipts`` on): a visit says who initiated it and whether Ask was
-    available (rows 3 and 4), and an event its client stamped keeps that time as ``occurred_at`` beside the
-    server's ``received_at`` (row 5; the client batches, so the gap is real). Off, none of it is written.
+    ``config``, with ``[router_objective] receipts`` on: a visit says who initiated it and whether Ask was
+    available, and an event its client stamped keeps that time as ``occurred_at`` beside the
+    server's ``received_at`` (the client batches, so the gap is real). Off, none of it is written.
 
     Each entry is ``{kind, event?, payload}``: one of the existing reader kinds
     in ``CLIENT_ACTIVITY_KINDS``, or ``reader_action_invoked`` with an
@@ -419,7 +414,7 @@ def record_activity(
             for name in OBJECTIVE_ACTIVITY_FIELDS:
                 body.pop(name, None)
         elif kind == "reader_view_opened":
-            # Landing ruling R2: the visit's block and session as of its own time, not its batch's arrival.
+            # The visit's block and session as of its own time, not its batch's arrival.
             body.update(exposure.visit_fields(config, repository, body,
                                               at=times["occurred_at"] or times["received_at"]))
         ids.append(log_interaction_event(
@@ -436,7 +431,7 @@ def record_activity(
 
 
 def _event_times(entry: Mapping[str, Any], clock: Clock | None) -> dict[str, str | None]:
-    """RO0 row 5: the client's stamp, if it is a time at all, and when the server had it."""
+    """The client's stamp, if it is a time at all, and when the server had it."""
 
     stamped = entry.get("occurred_at") or entry.get("occurredAt")
     try:

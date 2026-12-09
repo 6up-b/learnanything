@@ -1,4 +1,4 @@
-"""Reader RW5d P5: figures ahead of need (spec_reader_show_me_figures_v1 §10b).
+"""Figures ahead of need.
 
 Rich figures take minutes; where LearnLoop already knows what comes next it
 can build them quietly before they are asked for. A composition layer:
@@ -6,20 +6,20 @@ nothing imports it back (the sidecar calls it). One pass per trigger::
 
     trigger -> candidates -> filters -> decide (Thompson) -> log -> builds under caps and power -> outcomes
 
-**Triggers** (:class:`Trigger`, spec §10b.2), each naming its candidates:
+**Triggers** (:class:`Trigger`), each naming its candidates:
 
 * ``plan``: the stored day plan's reading block's section (the plan never
   calls into figures; the trigger reads the stored plan);
 * ``section``: reading progress on a section: the next section in book order;
-* ``offer``: RW5b's explorable offers (the tutor's or the organizer's
+* ``offer``: explorable offers (the tutor's or the organizer's
   ``explorable: yes`` blocks, confirmed by their ledger rows): each block,
   anchor-only, exactly the input *make this explorable* sends;
-* ``lesson``: a TE1 lesson plan stored: each plan node not yet reached that
-  carries a planned ``visual`` (RW5d P4b's ``write_plan`` node): exactly the
+* ``lesson``: a lesson plan stored: each plan node not yet reached that
+  carries a planned ``visual`` (the ``write_plan`` node's): exactly the
   request the lesson's step will make (``teacher.visuals.figure_request``: the
   teacher's goal, the delivered passages as fixed grounding keys, no passage,
   grammar and sketch only), so the step reuses the prebuilt figure by its input
-  hash (landing ruling R5);
+  hash;
 * ``gap``: open misconceptions and learner-text gaps on topics the stored
   plan or an open lesson touches: one help figure per gap, on a passage that
   treats its topic (the topic's own provenance passages, no retrieval call),
@@ -42,7 +42,7 @@ author's whole context, neighbours included (:func:`item_protection`); a
 request already built; a request already decided whose horizon is open; a
 request already decided for this same trigger, whose horizon has closed. A plan
 that has ended offers nothing at all. A judge retry checks its passages again
-first (Codex review F1).
+first.
 
 **The decision** (:mod:`.prefetch_model`): one Thompson draw decides, the
 propensity is logged. So a candidate is drawn once for its trigger: drawn again
@@ -54,8 +54,7 @@ the ``keep`` caps (``figures.prefetch.max_daily_builds``,
 ``deferred_power``; the plan not the route or not answering: ``deferred_plan``.
 Every candidate decided is one ``figure_prefetch_decisions`` row. All three wait, they don't end the
 decision: while its horizon is open a later pass builds it once its condition clears, under every
-background guard and both caps, with no new draw (:func:`pending_builds`; a cap since follow-ups
-batch 7 (A)).
+background guard and both caps, with no new draw (:func:`pending_builds`).
 
 **Builds** run one at a time (:data:`PREFETCH_CONCURRENT_BUILDS`), each only
 while no foreground work is in flight (:mod:`.foreground`: a pressed figure,
@@ -64,11 +63,11 @@ a lesson turn, a tutor answer, grading), on mains, with the switch on, through
 under ``quiet()``; its gate holds on the switch and the power before every
 request). A later press of the same input reuses the figure by its input hash.
 
-**Outcomes** at the structural horizon (§10b.5): ``opened`` (a built figure
-was opened; a lesson's, delivered by the lesson's step: landing ruling R5), ``asked`` (none was built and the learner pressed for one on
+**Outcomes** at the structural horizon: ``opened`` (a built figure
+was opened; a lesson's, delivered by the lesson's step), ``asked`` (none was built and the learner pressed for one on
 this passage), ``neither``, ``void`` (the passage is withheld now). Set once.
 
-**Plan waits** (follow-ups batch 6 (D), Codex verify V2). A prebuild's rich job left waiting for
+**Plan waits**. A prebuild's rich job left waiting for
 the plan is asked again by a pass only when the pass's trigger says the learner just acted
 (``Trigger.learner_activity``): section progress, an offer from the learner's own question, a
 lesson's turn. Today's read does not count (a timer or background work refetches it, with nobody at
@@ -85,10 +84,10 @@ or passes over a ``figure_prebuild_stop``. A pass runs under one trace. Never re
 each pass appends any new one to ``plan_usage_pauses`` (idempotent by its
 hit time), the pause-risk model's data.
 
-Kill switch ``figures.prefetch_enabled`` (default on, Q21): off, no pass runs,
+Kill switch ``figures.prefetch_enabled`` (default on): off, no pass runs,
 nothing is read or written, nothing is called. Never evidence: a decision or
 outcome is about content and opening behaviour; unopened prebuilt figures
-record nothing about the learner (SM5, §11.4b).
+record nothing about the learner.
 """
 
 from __future__ import annotations
@@ -135,7 +134,7 @@ TRIGGER_KINDS = PM.TRIGGER_KINDS
 HORIZONS = {"plan": "plan_day_ended", "section": "section_read", "offer": "thread_closed",
             "lesson": "lesson_closed", "gap": "gap_closed"}
 
-# Bounds (spec §15: structural, operational, keep; none is a weight, margin or threshold).
+# Bounds (structural, operational, keep; none is a weight, margin or threshold).
 #: The section judge's output size: one idea per block.
 PREFETCH_SECTION_CANDIDATES = 3
 #: One background build at a time (the oomd history; RENDER_CONCURRENCY covers renders).
@@ -173,7 +172,7 @@ class Trigger:
     #: The hook that fired this knows the learner just acted (their reading moved, their question
     #: was answered, their lesson took a turn). Default False: a hook that doesn't say, a timer or
     #: a worker never counts. Only this lets a pass ask the plan again for a prebuild's wait
-    #: (follow-ups batch 6, Codex verify V2; module docstring, **Plan waits**).
+    #: (module docstring, **Plan waits**).
     learner_activity: bool = False
 
 
@@ -186,7 +185,7 @@ class Candidate:
     goal_text: str | None = None
     goal_author: str | None = None
     p_open_content: float | None = None
-    #: Landing ruling R5: a lesson's planned visual is grounded on the delivered passages, as the
+    #: A lesson's planned visual is grounded on the delivered passages, as the
     #: lesson's own request is (``extraction_id``/``span_ids`` then name the first book's of them,
     #: for the ledger's anchor); None for every other candidate (anchored on its passage).
     grounding_keys: tuple[tuple[str, str], ...] | None = None
@@ -235,7 +234,7 @@ class PrefetchEnv:
     foreground_wait_seconds: float = FOREGROUND_WAIT_SECONDS
     #: ``(rich job id) -> bool``: ask the plan again for a prebuild's rich job waiting for it,
     #: paced by ``rich.due_for_plan_retry`` (True: requeued). The sidecar runtime's requeue;
-    #: None: the pass retries nothing (follow-ups batch 6 (D)).
+    #: None: the pass retries nothing.
     retry_plan_wait: Callable[[str], bool] | None = None
 
     def now(self) -> datetime:
@@ -261,9 +260,8 @@ class PrefetchEnv:
 
     def loaded_now(self) -> "PrefetchEnv | None":
         """This environment over the vault configured now (:meth:`current_vault`), or None when
-        it can't be read (the caller fails closed). Codex re-review F1: every check made just
-        before a physical request reads the protection from this, never from the snapshot the
-        pass started with."""
+        it can't be read (the caller fails closed). Every check made just before a physical
+        request reads the protection from this, never from the snapshot the pass started with."""
 
         current = self.current_vault()
         if current is None:
@@ -280,7 +278,7 @@ class PassResult:
     closed: int = 0
     judge_calls: int = 0
     notes: list[str] = field(default_factory=list)
-    #: Prebuilds' rich jobs this pass asked the plan again for (follow-ups batch 6 (D)).
+    #: Prebuilds' rich jobs this pass asked the plan again for.
     plan_wait_retries: list[str] = field(default_factory=list)
 
 
@@ -291,7 +289,7 @@ def enabled(vault: Any) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# The items' own passages (spec §10b.2's second filter; Codex review F4)
+# The items' own passages
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -341,8 +339,8 @@ def context_spans(env: PrefetchEnv, candidate: "Candidate") -> list[str]:
 
 
 def protected(env: PrefetchEnv, candidate: "Candidate", protection: ItemProtection) -> bool:
-    """The candidate's whole author context touches an item's own passage (landing ruling R5:
-    a planned visual's, over each of its grounding passages and the paragraphs around them)."""
+    """The candidate's whole author context touches an item's own passage (for a planned
+    visual, over each of its grounding passages and the paragraphs around them)."""
 
     if not protection.available:
         return True
@@ -479,8 +477,7 @@ def _section_problem(output: PrefetchSectionOutputV1, ids: Sequence[str]) -> str
 def section_blocks(env: PrefetchEnv, extraction_id: str, section_id: str,
                    protection: ItemProtection | None = None) -> tuple[str, list[dict[str, Any]]] | None:
     """A section's label and its blocks the judge may read: exam and held-out spans removed, and
-    (Codex review F4) every passage of an item under a live administration or held open by the
-    stored plan."""
+    every passage of an item under a live administration or held open by the stored plan."""
 
     from learnloop.reader.reader_guidance import extraction_sections
 
@@ -600,7 +597,7 @@ def _cached_gap(repository: Repository, input_hash: str) -> tuple[str, float] | 
 
 def judge_gap(env: PrefetchEnv, gap: Mapping[str, Any], passage: Mapping[str, Any],
               result: PassResult | None = None) -> tuple[str, float]:
-    """The gap judge's goal and ``p_open`` for one gap on one passage. Codex review F13: the verdict
+    """The gap judge's goal and ``p_open`` for one gap on one passage. The verdict
     is a ``judgment_ledger`` row (task ``figure_prefetch_judge``, ``left_kind`` learner_gap, keyed
     by the input's hash and the prompt version, appended once), as the section judge's is."""
 
@@ -680,12 +677,12 @@ def _plan_record(env: PrefetchEnv, plan_id: str | None) -> Any:
 def next_section(env: PrefetchEnv, extraction_id: str, section_id: str) -> str | None:
     """The section to read after ``section_id`` whose spans are not withheld.
 
-    Follow-ups batch 6 (E): when the learner has an active reading path for this reading
-    (RW7b's ``plan_path``, the one the day plan follows: judged for the learner's current
+    When the learner has an active reading path for this reading
+    (``plan_path``, the one the day plan follows: judged for the learner's current
     state, their own choices on top), the next section the path plans (core or prerequisite,
     not held out) after this one in book order; a path held out for an exam plans nothing.
     Otherwise (reading paths off, no depth chosen, not judged, judged only for an older state,
-    or the path unreadable) the next section in book order, as before."""
+    or the path unreadable) the next section in book order."""
 
     from learnloop.reader.reader_guidance import extraction_sections
 
@@ -706,7 +703,7 @@ def next_section(env: PrefetchEnv, extraction_id: str, section_id: str) -> str |
 
 
 def _active_path(env: PrefetchEnv, extraction_id: str) -> Any | None:
-    """RW7b's reading path for this reading when it is followed now (``PlanPath.follows``), else
+    """The reading path for this reading when it is followed now (``PlanPath.follows``), else
     None (book order). Reads stored judgments only: never a model call."""
 
     from learnloop.source_retrieval import reading_paths as RP
@@ -715,15 +712,15 @@ def _active_path(env: PrefetchEnv, extraction_id: str) -> Any | None:
         if not RP.enabled(env.vault):
             return None
         path = RP.plan_path(env.vault, env.repository, extraction_id)
-    except Exception:  # noqa: BLE001 - an unreadable path leaves book order, as before RW7b
+    except Exception:  # noqa: BLE001 - an unreadable path leaves book order, as without reading paths
         return None
     return path if path.follows else None
 
 
 def planned_visual(node: Mapping[str, Any]) -> dict[str, Any] | None:
-    """A plan node's planned visual (spec §10.4: RW5d P4b's ``write_plan`` node ``visual``,
+    """A plan node's planned visual (the ``write_plan`` node's ``visual``,
     ``PlannedVisualV1``: the goal the teacher wrote and the delivered passages it rests on), as
-    ``{"goal": ..., "anchors": [...]}``, or None. Codex review F8: only a node that carries one is
+    ``{"goal": ..., "anchors": [...]}``, or None. Only a node that carries one is
     ever prebuilt (a node without one, or one that does not validate, names nothing)."""
 
     from learnloop.teacher.contracts import PlannedVisualV1
@@ -739,8 +736,8 @@ def planned_visual(node: Mapping[str, Any]) -> dict[str, Any] | None:
 
 
 def _lesson_candidates(env: PrefetchEnv, lesson_id: str) -> list[Candidate]:
-    """Landing ruling R5: each node not yet reached with a planned visual, as the request the
-    lesson's step will make for it (P4b's own builder, ``teacher.visuals.figure_request``, so the
+    """Each node not yet reached with a planned visual, as the request the
+    lesson's step will make for it (the step's own builder, ``teacher.visuals.figure_request``, so the
     goal and the grounding keys are byte for byte the step's and its input hash is the same)."""
 
     from learnloop.teacher import visuals as TV
@@ -760,7 +757,7 @@ def _lesson_candidates(env: PrefetchEnv, lesson_id: str) -> list[Candidate]:
         if not node_id or node_id in landed or visual is None:
             continue
         if any(alias not in state.book.passages for alias in visual["anchors"]):
-            continue  # the step would refuse it (P4b: anchors are delivered passages)
+            continue  # the step would refuse it (anchors must be delivered passages)
         request = TV.figure_request(state, {"goal": visual["goal"], "anchors": visual["anchors"], "node": node_id,
                                             "planned": True}, caller=None)
         keys = tuple((str(key[0]), str(key[1])) for key in request.grounding_keys or ())
@@ -846,14 +843,14 @@ def _gap_candidates(env: PrefetchEnv, *, call: bool, result: PassResult, open_ke
 
 def candidates(env: PrefetchEnv, trigger: Trigger, *, call: bool, result: PassResult,
                open_keys: set[str] | None = None) -> list[Candidate]:
-    """The trigger's candidates (spec §10b.2), before the filters. ``call`` False: no judge call
+    """The trigger's candidates, before the filters. ``call`` False: no judge call
     (cached judgments only)."""
 
     keys = open_keys or set()
     if trigger.kind == "plan":
         record = _plan_record(env, trigger.ref or None)
         if record is not None and _plan_ended(env, str(record.id)):
-            return []  # no longer next (spec §10b.5): no judge call, no decision, no build for it
+            return []  # no longer next: no judge call, no decision, no build for it
         reading = next((block.reading_target for block in (record.blocks if record is not None else ())
                         if block.is_reading and not block.withdrawn_path_reading), None)
         if reading is None or not reading.extraction_id or not reading.section_id:
@@ -929,7 +926,7 @@ def already_built(repository: Repository, candidate: Candidate) -> bool:
 
     goal = " ".join(str(candidate.goal_text or "").split()) or None
     if candidate.grounding_keys is not None:
-        # Landing ruling R5: a lesson's planned visual (no passage; its goal and grounding keys).
+        # A lesson's planned visual (no passage; its goal and grounding keys).
         keys = [list(key) for key in candidate.grounding_keys]
         with closing(connect(repository.sqlite_path, read_only=True)) as connection:
             rows = connection.execute(
@@ -953,8 +950,8 @@ def _key_list(raw: Any) -> list[list[str]]:
 
 
 def filter_candidates(env: PrefetchEnv, found: Iterable[Candidate], *, open_keys: set[str]) -> list[Candidate]:
-    """The code filters (spec §10b.2), before any build call; the build repeats the protection.
-    What a pass excludes is one ``figure_prefetch_filter`` record, by rule (S7)."""
+    """The code filters, before any build call; the build repeats the protection.
+    What a pass excludes is one ``figure_prefetch_filter`` record, by rule."""
 
     found = list(found)
     log = FR.FilterLog(found=len(found), trigger_kinds={candidate.trigger_kind for candidate in found})
@@ -1008,10 +1005,10 @@ def _filtered(env: PrefetchEnv, found: Sequence[Candidate], *, open_keys: set[st
         if candidate.grounding_keys is not None and keys_withheld(vault, env.repository,
                                                                   list(candidate.grounding_keys)) is not None:
             log.exclude(FR.FILTER_GROUNDING_WITHHELD, candidate)
-            continue  # landing ruling R5: every grounding passage of a planned visual
+            continue  # every grounding passage of a planned visual
         if protected(env, candidate, protection):
             log.exclude(FR.FILTER_ITEM_PROTECTED, candidate)
-            continue  # the author's whole context, its neighbours too (Codex review F4)
+            continue  # the author's whole context, its neighbours too
         if already_built(env.repository, candidate):
             log.exclude(FR.FILTER_ALREADY_BUILT, candidate)
             continue
@@ -1110,7 +1107,7 @@ def _rich_spawn(env: PrefetchEnv) -> Callable[[dict[str, Any]], str] | None:
 
 def decide_and_log(env: PrefetchEnv, kept: Sequence[Candidate], *, on_mains: bool, plan_wait: str | None,
                    result: PassResult) -> list[tuple[dict[str, Any], Candidate]]:
-    """Decide every kept candidate (spec §10b.3), apply the power, plan and cap conditions in
+    """Decide every kept candidate, apply the power, plan and cap conditions in
     sampled-EU order, and append one decision row each, with its ``figure_prebuild`` record in the
     same transaction. Returns the rows to build, in order."""
 
@@ -1207,11 +1204,11 @@ def _prebuild_records(rows: Sequence[Mapping[str, Any]], decided: Sequence[tuple
 
 def pending_builds(env: PrefetchEnv) -> list[tuple[dict[str, Any], Candidate]]:
     """Decisions to build that no build has served yet, while their horizon is open: the queue
-    yielded, the cap or the power or the plan went away mid-queue, or (Codex review F5; follow-ups
-    batch 7 (A)) the decision itself was deferred for the power, the plan or today's caps. A
+    yielded, the cap or the power or the plan went away mid-queue, or the decision itself was
+    deferred for the power, the plan or today's caps. A
     deferral is temporary: the row keeps what was decided then (immutable, its propensity the
     record), and its build, once it runs, sets its request (set once), so the deferred decision is
-    retried, never decided twice. Oldest first, a batch in its sampled-EU order (spec §10b.3)."""
+    retried, never decided twice. Oldest first, a batch in its sampled-EU order."""
 
     with closing(connect(env.repository.sqlite_path, read_only=True)) as connection:
         if not PL.has_tables(connection):
@@ -1227,7 +1224,7 @@ def pending_builds(env: PrefetchEnv) -> list[tuple[dict[str, Any], Candidate]]:
         if not anchor or not anchor.get("extraction_id") or not anchor.get("span_ids"):
             continue
         if row["trigger_kind"] == "lesson":
-            # Follow-ups batch 7 (A): a planned visual's request rests on grounding keys the row
+            # A planned visual's request rests on grounding keys the row
             # does not hold (its anchor names only the first book's). The step's own request again,
             # by the row's request key; a node reached or replanned since names nothing to build.
             lesson_id = str(row["trigger_ref"]).split(":", 1)[0]
@@ -1244,7 +1241,7 @@ def pending_builds(env: PrefetchEnv) -> list[tuple[dict[str, Any], Candidate]]:
 
 
 _BUILD_SLOTS = threading.BoundedSemaphore(PREFETCH_CONCURRENT_BUILDS)
-#: Codex review F6: the daily build cap is spent when a build STARTS (a resumed one included),
+#: The daily build cap is spent when a build STARTS (a resumed one included),
 #: atomically: the decisions whose build started today (their prefetch request rows, durable)
 #: and, in this process, the ones started and not (yet) stored (a build that failed before its
 #: row still spent its plan requests).
@@ -1279,8 +1276,8 @@ def reserve_build(env: PrefetchEnv, decision_id: str) -> bool:
 
 
 def rich_in_flight(env: PrefetchEnv) -> bool:
-    """A prebuild's durable rich job is queued or running (Codex review F7: background work is
-    one pipeline at a time, so nothing else starts until it ends)."""
+    """A prebuild's durable rich job is queued or running (background work is one pipeline at a
+    time, so nothing else starts until it ends)."""
 
     from learnloop.figures import rich as RICH
 
@@ -1305,7 +1302,7 @@ def _served_request(env: PrefetchEnv, connection: Any, decision_id: str) -> tupl
     One with neither served nothing: a rich-only build whose enqueue failed or whose sidecar stopped,
     or a request recorded against another request's pending job. Linking it would leave the
     decision naming a request no figure will ever name, so opening the figure would close it
-    ``neither`` (Codex verify V1). It stays unlinked and the row stays in the queue, so its build
+    ``neither``. It stays unlinked and the row stays in the queue, so its build
     is retried."""
 
     from learnloop.figures import rich as RICH
@@ -1328,7 +1325,7 @@ def _link(env: PrefetchEnv, decision_id: str) -> bool:
 
 def link_stored_requests(env: PrefetchEnv) -> int:
     """Link every open decision whose build stored its request and whose pass died before
-    :func:`_link` (Codex review F1). Returns how many it linked.
+    :func:`_link`. Returns how many it linked.
 
     Bookkeeping: no model call and no budget, so no build guard applies, and it comes before any
     horizon closes, or a figure the learner opened would close ``neither`` with no request to read
@@ -1372,7 +1369,7 @@ def run_builds(env: PrefetchEnv, queue: Sequence[tuple[dict[str, Any], Candidate
 
     def stop(position: int, rule: str, status: str = "deferred", *, rest: bool = True,
              error: BaseException | None = None, refusal: str | None = None) -> None:
-        # S9: each stop the notes name is also a figure_prebuild_stop record. A stop that ends the
+        # Each stop the notes name is also a figure_prebuild_stop record. A stop that ends the
         # queue leaves this row and the rest waiting (ids[position:]); the others concern this row.
         waiting = ids[position:] if rest else ids[position:position + 1]
         try:
@@ -1414,7 +1411,7 @@ def run_builds(env: PrefetchEnv, queue: Sequence[tuple[dict[str, Any], Candidate
             stop(position, FR.STOP_ITEM_PROTECTED, "excluded", rest=False)
             continue
         if already_built(env.repository, candidate) and not _build_started(env, str(row["id"])):
-            # Follow-ups batch 7 (A): the learner pressed for it while this waited. It needs no
+            # The learner pressed for it while this waited. It needs no
             # build, spends none of today's, and its horizon closes it ``asked`` (demand without
             # the cue): reusing it would turn the press into an observation of opening a prebuild.
             result.notes.append(f"{row['id']}: built already")
@@ -1429,7 +1426,7 @@ def run_builds(env: PrefetchEnv, queue: Sequence[tuple[dict[str, Any], Candidate
             stop(position, FR.STOP_DAILY_BUILDS)
             return
         if candidate.grounding_keys is not None:
-            # Landing ruling R5: the lesson step's own request (no passage, its grounding keys);
+            # The lesson step's own request (no passage, its grounding keys);
             # a lesson host is grammar and sketch only, so no rich job (the input hash is the step's).
             spawn = None
             request = FQ.FigureRequest(extraction_id=None, span_ids=[], origin="prefetch",
@@ -1479,7 +1476,7 @@ def _day_end(env: PrefetchEnv, local_date: str) -> datetime | None:
 
 
 def _session_end(connection: Any, extraction_id: str | None, created: datetime) -> datetime | None:
-    """The end of the reading session the offer was made in (RW6b's session digest of that
+    """The end of the reading session the offer was made in (the session digest of that
     source spanning the decision), or None while no such session has ended."""
 
     if not extraction_id or connection.execute(
@@ -1520,9 +1517,9 @@ def _plan_ended(env: PrefetchEnv, plan_id: str) -> bool:
 
 def horizon_at(env: PrefetchEnv, connection: Any, row: Mapping[str, Any], open_gaps: set[str] | None
                ) -> datetime | None:
-    """When the decision's structural horizon passed (spec §10b.5), or None while it is open.
+    """When the decision's structural horizon passed, or None while it is open.
 
-    Codex review F9: the instant itself, so an outcome reads only what happened before it.
+    The instant itself, so an outcome reads only what happened before it.
     plan: the plan's day ended, or it was completed or stopped; section: marked read; lesson:
     closed; offer: the reading session it was made in ended (its session digest), or its local
     day ended, whichever is first; gap: the next plan was built, or the gap is closed (first seen
@@ -1601,7 +1598,7 @@ def _opened(connection: Any, figure_ids: set[str], since: datetime, until: datet
 
 
 def _delivered(connection: Any, figure_ids: set[str], since: datetime, until: datetime) -> bool:
-    """Landing ruling R5: a lesson's step delivered the prebuilt figure (its own request reused it)
+    """A lesson's step delivered the prebuilt figure (its own request reused it)
     before the horizon: the lesson showed it, the lesson's equivalent of opening it."""
 
     if not figure_ids:
@@ -1638,7 +1635,7 @@ def _asked(connection: Any, row: Mapping[str, Any], since: datetime, until: date
 
 
 def close_horizons(env: PrefetchEnv, result: PassResult | None = None) -> int:
-    """Close every open decision whose horizon has passed, once (spec §10b.5)."""
+    """Close every open decision whose horizon has passed, once."""
 
     from learnloop.figures.learner_state import open_gap_statements
 
@@ -1716,25 +1713,25 @@ def _judge_admitted(env: PrefetchEnv) -> bool:
 
 
 def retry_plan_waits(env: PrefetchEnv, result: PassResult) -> None:
-    """Follow-ups batch 6 (D, P5 F17): ask the plan again for prebuilds' rich jobs left waiting
-    for it, from the pass itself, whether or not their source is open in the Reader.
+    """Ask the plan again for prebuilds' rich jobs left waiting for it, from the pass itself,
+    whether or not their source is open in the Reader.
 
-    A hidden rich-only prebuild that hit the plan's limit was retried only by the Reader's figure
-    reads of its source (``reader.figures``), and those end once the Reader stops polling: a
-    retry not yet due by then (``rich.due_for_plan_retry``'s interval) was lost. A pass whose
-    trigger carries learner activity (Codex verify V2: checked in ``run_trigger``, module
-    docstring) now retries every such job (every source) under the background guards: called,
+    The Reader's figure reads of a source (``reader.figures``) retry its hidden rich-only
+    prebuilds that hit the plan's limit, but those end once the Reader stops polling, so a retry
+    not yet due by then (``rich.due_for_plan_retry``'s interval) would be lost. A pass whose
+    trigger carries learner activity (checked in ``run_trigger``, module
+    docstring) retries every such job (every source) under the background guards: called,
     before the pass's own builds, only when the pass itself would build (on mains, the plan neither
     paused nor off the author route), then
     ``listing.prefetch_plan_waits`` on the vault as configured now (the switch, the rich tiers,
     mains, the passage not held out). Bounded: only jobs built for a decision whose horizon is
     still open (a closed decision's prebuild is no longer ahead of need), at most
     ``[figures.prefetch] max_daily_builds`` requeues per pass (a paced job is passed over, not
-    counted: Codex review F2), least recently asked first, and paced by the same per-job interval
+    counted), least recently asked first, and paced by the same per-job interval
     the Reader's retries use (one process-wide clock, so the two never double a request). A job
     whose saved context touches an item's own passage now (a live administration or the stored
     plan's open items: ``protection.item_passages``, the rule of ``item_protection``, the Reader's
-    reads and the worker) is not asked (Codex review F1, verify V1); the requeued job's own gate
+    reads and the worker) is not asked; the requeued job's own gate
     checks the switch, the power, the route, held-out material and those items' passages again
     before every request and before it stores."""
 
@@ -1756,11 +1753,11 @@ def retry_plan_waits(env: PrefetchEnv, result: PassResult) -> None:
     bound = max(0, int(current.vault.config.figures.prefetch.max_daily_builds))
     if bound == 0:
         return
-    # Codex review F1: every saved context is checked against the items' own passages now (a live
+    # Every saved context is checked against the items' own passages now (a live
     # administration, and the stored plan's open items, as ``run_builds`` checks a new build).
     waiting = FL.prefetch_plan_waits(current.vault, env.repository, None, request_ids=open_requests,
                                      clock=current.clock)
-    # Codex review F2: the bound counts requeues, not candidates. A job inside its retry interval
+    # The bound counts requeues, not candidates. A job inside its retry interval
     # declines without a request, so the scan goes on to the next; the least recently asked first,
     # so a job that keeps meeting the limit never holds the slot ahead of one not asked yet.
     for job_id in sorted(waiting, key=RICH.plan_retry_order):
@@ -1805,7 +1802,7 @@ def _run_trigger(env: PrefetchEnv, trigger: Trigger) -> PassResult:
             waiting = pending_builds(env)
             call = on_mains and plan_wait is None
             if call and not _judge_admitted(env):
-                # Codex review F7: the judge yields too (foreground work, or a background
+                # The judge yields too (foreground work, or a background
                 # animation still building): cached judgments only, the rest at the next trigger.
                 result.notes.append("judge waiting: foreground or background work in flight")
                 call = False
@@ -1817,9 +1814,9 @@ def _run_trigger(env: PrefetchEnv, trigger: Trigger) -> PassResult:
             kept = filter_candidates(env, found, open_keys=open_keys)
             queue = decide_and_log(env, kept, on_mains=on_mains, plan_wait=plan_wait, result=result)
         if on_mains and plan_wait is None:
-            # Follow-ups batch 6 (D): jobs left waiting before this pass, asked first, so a build
-            # of this pass that meets the plan's limit is not asked again at once. Codex verify V2:
-            # only a pass that follows the learner's own action asks; a worker's poll tick never.
+            # Jobs left waiting before this pass, asked first, so a build of this pass that meets
+            # the plan's limit is not asked again at once. Only a pass that follows the learner's
+            # own action asks; a worker's poll tick never.
             if trigger.learner_activity:
                 retry_plan_waits(env, result)
             run_builds(env, [*waiting, *queue], result)

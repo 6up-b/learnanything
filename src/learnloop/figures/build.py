@@ -1,4 +1,4 @@
-"""Building a figure: reuse it, or ask the author and store what passes (spec_reader_workbench_v1 §8; UX §4.7).
+"""Building a figure: reuse it, or ask the author and store what passes.
 
 :func:`build_figure` runs one request. It repeats :func:`~.request.check_request`, and every model request it makes
 passes one :class:`~learnloop.figure_admission.FiguresGate` over :func:`~.request.key_for` (the switches, the route,
@@ -101,7 +101,7 @@ TIER_LEDGER_TASK = "figure_tier"
 # ---------------------------------------------------------------------------
 
 def _unrecorded_occupant(vault: Any, connection: Any, input_hash: str) -> bool:
-    """Codex re-review F5: whether this input's reusable figure (its quick
+    """Whether this input's reusable figure (its quick
     figure, or a rich figure built with no quick one) is a marked row that
     keeps no record of what its author's learner state was read from."""
 
@@ -113,7 +113,7 @@ def _unrecorded_occupant(vault: Any, connection: Any, input_hash: str) -> bool:
 
 
 def _recorded_input_key(input_hash: str) -> str:
-    """Codex re-review F5: the key a fresh build of an input takes when that
+    """The key a fresh build of an input takes when that
     input's figure is a marked row with no record. Its dependencies are never
     inferred (a press whose learner state hashes the same may have read it from
     other sources: an identical statement from another gap), so the old row
@@ -124,17 +124,15 @@ def _recorded_input_key(input_hash: str) -> str:
     return content_key({"input_hash": input_hash, "learner_inputs": LEARNER_INPUTS_RECORDED})
 
 
-#: Codex re-review F5: names :func:`_recorded_input_key`'s keys (a version
-#: label, not a tunable).
+#: Names :func:`_recorded_input_key`'s keys (a version label, not a tunable).
 LEARNER_INPUTS_RECORDED = "recorded-v1"
 
 
 def _with_learner_inputs(report: Mapping[str, Any], request: "FigureRequest") -> dict[str, Any]:
     """A quick figure's report with what its author's learner state was read
-    from (follow-ups Nov 2: the record rich rows keep since learner data-relax
-    2, ``protection.LEARNER_STATE_INPUTS_KEY``; never shown or sent to a model), so
-    the figure is rechecked whenever it goes out. No learner state sent: the
-    report exactly as before."""
+    from (the same record rich rows keep, ``protection.LEARNER_STATE_INPUTS_KEY``;
+    never shown or sent to a model), so the figure is rechecked whenever it goes
+    out. No learner state sent: the report unchanged."""
 
     if not request.learner_state:
         return dict(report)
@@ -145,11 +143,11 @@ def _with_learner_inputs(report: Mapping[str, Any], request: "FigureRequest") ->
 # Build
 # ---------------------------------------------------------------------------
 
-#: The origin every reuse key names (RW5b Codex review F2). A figure of a
-#: block is the same figure whether the learner selected it or a library or
-#: tutor offer named it (the author is sent the same input), so it is built
-#: and paid for once; the row keeps its own ``origin``. RW5a's keys were all
-#: made under ``selection``, so they are unchanged.
+#: The origin every reuse key names. A figure of a block is the same figure
+#: whether the learner selected it or a library or tutor offer named it (the
+#: author is sent the same input), so it is built and paid for once; the row
+#: keeps its own ``origin``. Keys made before offers existed were all made
+#: under ``selection``, so they are unchanged.
 REUSE_ORIGIN = "selection"
 
 
@@ -157,32 +155,34 @@ def request_hash(request: FigureRequest, context: SourceContext, image_digest: s
                  advanced: bool = False, grounding: Grounding | None = None, sketch: bool = False,
                  tiers: Sequence[str] | None = None, rich_runtime: str | None = None,
                  learner_state: Mapping[str, Any] | None = None) -> str:
-    """The reuse key: the spec and prompt versions (RW5b's panels have their
-    own prompt version, so RW5a's hashes are unchanged while they are off)
-    and everything the author is sent (never the origin: :data:`REUSE_ORIGIN`).
+    """The reuse key: the spec and prompt versions (the advanced panels have
+    their own prompt version, so keys made without them are unchanged while
+    they are off) and everything the author is sent (never the origin:
+    :data:`REUSE_ORIGIN`). Each addition below is absent when its feature is
+    unused, so a figure stored before the feature existed keeps its key.
 
-    RW5d (spec §8.5): a show-me request's key also names the goal
-    (whitespace-normalized, case kept) and who wrote it, the grounding and the
-    kept passages' keys (their texts are the passage and around above); its
-    prompt version carries ``+show-me-v1``. A request with no goal and an
-    anchor hashes exactly as before migration 224 (G-SM4). A request with no
-    passage names its home (``extraction_id``, where the learner was
-    reading), so it lands and lists there.
+    A show-me request's key also names the goal (whitespace-normalized, case
+    kept) and who wrote it, the grounding and the kept passages' keys (their
+    texts are the passage and around above); its prompt version carries
+    ``+show-me-v1``. A request with no goal and an anchor hashes exactly as
+    an anchored request did before goals existed. A request with no passage
+    names its home (``extraction_id``, where the learner was reading), so it
+    lands and lists there.
 
-    RW5d P2 (spec §8.5): with the sketch tier on, the prompt version carries
-    ``+sketch-v1`` and the key names the tier versions (``sketch-v1`` and the
-    engine digest); off, it is exactly P1's.
+    With the sketch tier on, the prompt version carries ``+sketch-v1`` and
+    the key names the tier versions (``sketch-v1`` and the engine digest);
+    off, neither appears.
 
-    RW5d P2b (spec §8.5): with a rich tier on the menu, the prompt version
-    carries ``+rich-v1`` and the menu, and the key names ``tiers_allowed`` and
-    the rich tier versions (``manim-fig-v1``, the Manim version and the
-    sandbox profile); with none on the menu, it is exactly P2's. A revision
-    asking for a different kind of figure names it (Codex re-review F13).
+    With a rich tier on the menu, the prompt version carries ``+rich-v1`` and
+    the menu, and the key names ``tiers_allowed`` and the rich tier versions
+    (``manim-fig-v1``, the Manim version and the sandbox profile); with none
+    on the menu, neither appears. A revision asking for a different kind of
+    figure names it.
 
-    Learner data-relax 2: a non-empty ``learner_state`` (what the author is
-    sent about the learner) puts ``+learner-v1`` on the prompt version and
-    names the state's hash; None or empty, the key is exactly the
-    predecessor's (a learner with no state keeps today's keys and reuse)."""
+    A non-empty ``learner_state`` (what the author is sent about the learner)
+    puts ``+learner-v1`` on the prompt version and names the state's hash;
+    None or empty, it adds nothing (a learner with no state keeps the keys
+    and reuse made before learner states were sent)."""
 
     show_me = show_me_input(request)
     learner = bool(learner_state)
@@ -196,11 +196,11 @@ def request_hash(request: FigureRequest, context: SourceContext, image_digest: s
         "supersedes_id": request.supersedes_id, "revision_note": request.revision_note,
     }
     if request.source_check_id:
-        # RW5c (Codex review F3): a rebuild asks afresh, even after a certification
-        # bump. Absent otherwise: every other key is unchanged.
+        # A rebuild asks afresh, even after a certification bump. Absent
+        # otherwise: every other key is unchanged.
         key["source_check_id"] = request.source_check_id
     if request.different_kind:
-        # Codex re-review F13: "try a different kind of figure" is routed (and
+        # "Try a different kind of figure" is routed (and
         # prompted) apart from the ordinary correction with the same note, so
         # it is its own input: never that correction's pending job or its
         # stored animation. Absent otherwise: every other key is unchanged.
@@ -228,14 +228,14 @@ def request_hash(request: FigureRequest, context: SourceContext, image_digest: s
 def _reusable(vault: Any, repository: Repository, connection: Any, input_hash: str,
               other_hash: str | Sequence[str], recorded: Collection[str] = ()) -> tuple[dict[str, Any], str] | None:
     """The figure a build reuses: this input's under the current prompt
-    version, else (Codex review F2) a SHOWN one of the same input under the
-    other prompt version when it can be drawn now. RW5a's figures are drawable
-    with the panels on, and a panels-era figure with none of the new kinds is
-    drawable with them off; so switching the panels never pays again for a
+    version, else a SHOWN one of the same input under the other prompt
+    version when it can be drawn now. Figures made without the panels are
+    drawable with them on, and a panels figure with none of the panels' kinds
+    is drawable with them off; so switching the panels never pays again for a
     figure already on the page. Another version's "can't draw this yet" is
     never reused: it was that prompt's verdict (the panels may draw it now).
     Nor is a rich figure whose author's learner state was read from something
-    protected now (Codex re-review F2).
+    protected now.
 
     With the figure, which key it was found under (``records.REUSE_MATCHES``; ``recorded`` names the other
     settings' recorded-inputs keys among ``other_hash``)."""
@@ -243,19 +243,19 @@ def _reusable(vault: Any, repository: Repository, connection: Any, input_hash: s
     found = store.reusable(connection, input_hash, SPEC_VERSIONS)
     if found is not None:
         return found, "this_setting"
-    # RW5d P2b: a rich figure built with no quick figure is this input's own
-    # figure (its fuller version is reached through the quick one instead).
+    # A rich figure built with no quick figure is this input's own figure
+    # (its fuller version is reached through the quick one instead).
     rich_only = store.reusable(connection, input_hash, RICH_SPEC_VERSIONS) if rich_tiers_enabled(vault) else None
     if (rich_only is not None and not rich_only.get("fuller_of_id") and drawable_now(vault, rich_only)
             and learner_state_withheld(vault, repository, rich_only) is None):
         return rich_only, "rich_only"
-    # RW5d P2: the same input under the other settings of the panels and of
-    # the sketch tier; only a shown figure that can be drawn now.
+    # The same input under the other settings of the panels and of the
+    # sketch tier; only a shown figure that can be drawn now.
     for other_key in ([other_hash] if isinstance(other_hash, str) else list(other_hash)):
         other = store.reusable(connection, other_key, SPEC_VERSIONS)
         if (other is not None and other["verification"] in store.SHOWN and drawable_now(vault, other)
                 and not source_rejected(vault, repository, other)
-                and not _learner_inputs_unrecorded(other)):  # Codex re-review F5: withheld, never reused
+                and not _learner_inputs_unrecorded(other)):  # unrecorded learner inputs: withheld, never reused
             return other, "recorded_inputs_twin" if other_key in recorded else "other_setting"
     return None
 
@@ -266,14 +266,14 @@ class BuildOutcome:
     view: dict[str, Any] | None
     reused: bool
     author_calls: int = 0
-    #: RW5d P2b: a rich build with no quick figure (its pending line): the
-    #: request, where it lands, the job and its phase.
+    #: A rich build with no quick figure (its pending line): the request,
+    #: where it lands, the job and its phase.
     rich: dict[str, Any] | None = None
     reuse_match: str | None = None
 
 
 #: ``(payload, origin) -> job id``: starts a rich job on the sidecar's durable
-#: queue (RW5d P2b); unset, no rich tier is offered.
+#: queue; unset, no rich tier is offered.
 SpawnRich = Callable[[dict[str, Any]], str]
 
 
@@ -292,8 +292,8 @@ def _author_context(request: FigureRequest, context: SourceContext, image_digest
         if image_digest else None,
     }
     if show_me_input(request):
-        # RW5d: the goal, labelled with who wrote it, and where the passages
-        # come from (spec §8.2); a request with no passage says so.
+        # The goal, labelled with who wrote it, and where the passages come
+        # from; a request with no passage says so.
         if not anchored(request):
             payload["request"] = "what the learner asked to see (no passage selected)"
         if request.goal_text is not None:
@@ -301,9 +301,9 @@ def _author_context(request: FigureRequest, context: SourceContext, image_digest
         payload["grounding"] = (grounding or Grounding("anchor")).mode
     if previous is not None:
         if rich_row(previous):
-            # RW5d P2b (spec §8.5): "try a different kind of figure" on an
-            # animation: what it showed, never its program (the tier choice
-            # runs again with the note).
+            # "Try a different kind of figure" on an animation: what it
+            # showed, never its program (the tier choice runs again with the
+            # note).
             try:
                 program = json.loads(previous.get("spec_json") or "{}")
             except (TypeError, ValueError):
@@ -314,7 +314,7 @@ def _author_context(request: FigureRequest, context: SourceContext, image_digest
                                           "verification": previous.get("verification"),
                                           "learner_asks_for_a_different_kind": True}
         elif sketch_row(previous):
-            # RW5d P2: an earlier sketch goes back as its program.
+            # An earlier sketch goes back as its program.
             payload["earlier_version"] = {"sketch_json": previous.get("spec_json") or "",
                                           "verification": previous.get("verification")}
         else:
@@ -324,7 +324,7 @@ def _author_context(request: FigureRequest, context: SourceContext, image_digest
     if problems:
         payload["problems_with_the_last_attempt"] = list(problems)[:12]
     if request.learner_state:
-        # Learner data-relax 2: where the learner stands on the passage's
+        # Where the learner stands on the passage's
         # topics (protected work never in it); absent with none.
         payload["learner_state"] = request.learner_state
     return payload
@@ -340,9 +340,9 @@ def build_figure(vault: Any, repository: Repository, request: FigureRequest, *, 
     vault; unset, the vault is reloaded from disk): the build's
     :class:`~learnloop.figure_admission.FiguresGate` compares it with the
     start before every physical request and before the row is stored.
-    ``find`` (RW5d) is the grounding retrieval (the sources service's, unset).
-    ``spawn_rich`` (RW5d P2b) starts a rich job on the durable queue; unset,
-    no rich tier is on the author's menu.
+    ``find`` is the grounding retrieval (the sources service's, unset).
+    ``spawn_rich`` starts a rich job on the durable queue; unset, no rich
+    tier is on the author's menu.
 
     ``cancelled`` (the press's cancel) is asked by the gate at the same
     moments, as a hold: once it answers True the build sends no further
@@ -360,17 +360,17 @@ def build_figure(vault: Any, repository: Repository, request: FigureRequest, *, 
         try:
             request = check_request(vault, repository, request)
             if lesson_hosted(request) and not RICH.rich_on_menu(LESSON_TIERS):
-                # RW5d P4b: a lesson's tiers name no rich one, so no rich job is
-                # started from a lesson, whatever the caller passed.
+                # A lesson's tiers name no rich one, so no rich job is started
+                # from a lesson, whatever the caller passed.
                 spawn_rich = None
             request.rich_spawnable = spawn_rich is not None
-            # One gate for the whole request (Codex review F1): grounding's rewrite,
-            # embedding and verification calls, the reuse lookup and the author are
-            # each admitted against the configuration as it is NOW (``live_vault``),
+            # One gate for the whole request: grounding's rewrite, embedding and
+            # verification calls, the reuse lookup and the author are each
+            # admitted against the configuration as it is NOW (``live_vault``),
             # so switching figures or show me off stops the request wherever it is.
-            # RW5d P5: a background build also holds on the switch, mains power and
-            # foreground work, and (Codex review F2) on the figure author's route
-            # being the plan as configured NOW: a prebuild is never metered.
+            # A background build also holds on the switch, mains power and
+            # foreground work, and on the figure author's route being the plan as
+            # configured NOW: a prebuild is never metered.
             hold = _prefetch_build_hold(author_client) if request.origin == "prefetch" else None
             if cancelled is not None:
                 hold = _cancel_hold(cancelled, hold)
@@ -432,7 +432,7 @@ def _record_request(repository: Repository, request: FigureRequest, note: _Reque
                      type(exc).__name__)
 
 
-#: RW5d P5 (Codex review F2): a prebuild whose figure author is not the plan now.
+#: A prebuild whose figure author is not the plan now.
 PREFETCH_AUTHOR_NOT_PLAN = ("Not built ahead of need: the figure author is not the ChatGPT plan now, and a figure "
                             "built ahead of need is never metered.")
 
@@ -469,8 +469,8 @@ def _build(vault: Any, repository: Repository, request: FigureRequest, *, gate: 
            spawn_rich: SpawnRich | None = None, note: _RequestNote | None = None) -> BuildOutcome:
     note = note if note is not None else _RequestNote()
     grounding = ground(vault, repository, request, find=find)
-    # Rechecked against the live configuration (G-SM2; Codex review F1): the
-    # switches as they are now, after grounding's calls.
+    # Rechecked against the live configuration: the switches as they are now,
+    # after grounding's calls.
     gate.check("grounding")
     context = source_context(vault, repository, request) if anchored(request) else \
         passages_context(vault, repository, grounding)
@@ -502,7 +502,7 @@ def _build(vault: Any, repository: Repository, request: FigureRequest, *, gate: 
     # The plain one stays in the alternates below, which read figures stored before the panels.
     advanced = True
     sketch = sketch_ready(vault)
-    # RW5d P2b: the menu (spec §7.2): a rich tier only with a way to start its job.
+    # The tier menu: a rich tier only with a way to start its job.
     host = "lesson" if lesson_hosted(request) else "attempt" if attempt_hosted(request) else None
     menu, note.absent = RICH.tier_menu(RICH.menu_facts(vault, sketch=sketch, spawner=spawn_rich is not None,
                                                        host=host))
@@ -510,18 +510,17 @@ def _build(vault: Any, repository: Repository, request: FigureRequest, *, gate: 
     request.tiers_allowed = menu
     tiers = menu if R.rich_menu(menu) is not None else None
     runtime = RICH.runtime_digest(vault) if tiers is not None and "manim" in tiers else None
-    # Learner data-relax 2: the learner's state on the passage's topics
-    # (None with the switch off or nothing to say: everything below is then
-    # the predecessor's byte for byte).
+    # The learner's state on the passage's topics (None with the switch off
+    # or nothing to say: everything below is then byte for byte what it is
+    # without learner state).
     read = _learner_state(vault, repository, request, context, grounding)
     request.learner_state = read.state if read is not None else None
     request.learner_state_inputs = read.inputs if read is not None and read.state else None
     learner = request.learner_state
     input_hash = request_hash(request, context, digest, advanced=advanced, grounding=grounding, sketch=sketch,
                               tiers=tiers, rich_runtime=runtime, learner_state=learner)
-    # The same input under the other settings (RW5b's panels, RW5d P2's
-    # sketch tier, RW5d P2b's rich menu): a shown figure drawable now is never
-    # paid for again.
+    # The same input under the other settings (the panels, the sketch tier,
+    # the rich menu): a shown figure drawable now is never paid for again.
     other_hash = [request_hash(request, context, digest, advanced=a, grounding=grounding, sketch=k, tiers=t,
                                rich_runtime=runtime, learner_state=learner)
                   for a, k, t in ((not advanced, sketch, tiers), (advanced, not sketch, None),
@@ -529,7 +528,7 @@ def _build(vault: Any, repository: Repository, request: FigureRequest, *, gate: 
                                   (not advanced, sketch, None)) if (a, k, t) != (advanced, sketch, tiers)]
     recorded: set[str] = set()
     if learner:
-        # Codex final verify F6: a fresh figure built for a marked row with no
+        # A fresh figure built for a marked row with no
         # record sits under that setting's recorded-inputs key, so each other
         # setting's key is followed by its recorded one (``_reusable``'s
         # shown, drawable-now and never-unrecorded checks apply unchanged).
@@ -537,7 +536,7 @@ def _build(vault: Any, repository: Repository, request: FigureRequest, *, gate: 
         other_hash = [key for plain in other_hash for key in (plain, _recorded_input_key(plain))]
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         if learner and _unrecorded_occupant(vault, connection, input_hash):
-            # Codex re-review F5: a marked row with no record holds this
+            # A marked row with no record holds this
             # input; it is never reused nor given dependencies inferred from
             # this press: a fresh build keeps its own (one hop: it records).
             input_hash = _recorded_input_key(input_hash)
@@ -548,7 +547,7 @@ def _build(vault: Any, repository: Repository, request: FigureRequest, *, gate: 
         return _reused(vault, repository, reused[0], request=request, grounding=grounding, clock=clock, gate=gate)
     pending = _rich_pending(vault, repository, request, input_hash)
     if pending is not None:
-        # RW5d P2b: this input's rich figure is being built with no quick one:
+        # This input's rich figure is being built with no quick one:
         # the same pending line, no second call. The request is recorded (what
         # was asked; no figure named yet, as a rich-only request's own row).
         gate.check("reuse")
@@ -560,16 +559,16 @@ def _build(vault: Any, repository: Repository, request: FigureRequest, *, gate: 
             raise FigureRefused(STORAGE_BUSY, "LearnLoop couldn't record this request just now (the vault is "
                                               "busy). Try again: nothing is built twice.") from exc
         return pending
-    # One build per input at a time (Codex review F7): an identical request
-    # made while one runs waits for it and takes its figure, with no call.
+    # One build per input at a time: an identical request made while one runs
+    # waits for it and takes its figure, with no call.
     with _building(repository, input_hash):
         with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-            # Reread inside the lock (fix round 2, F7): a build that committed
+            # Reread inside the lock: a build that committed
             # between the reads above left `reused` empty but `seen` naming
             # its row, so only this read can tell its figure is reusable.
             reused = _reusable(vault, repository, connection, input_hash, other_hash, recorded)
             latest = store.latest_for_input(connection, input_hash, SPEC_VERSIONS)
-            # Codex review F7: a stored rich failure (a rich-only build that
+            # A stored rich failure (a rich-only build that
             # used both attempts) starts the next generation too, so "try
             # again" asks the author, and then the rich author, afresh.
             generation = store.builds_for_input(connection, input_hash, ALL_SPEC_VERSIONS)
@@ -589,7 +588,7 @@ def _build(vault: Any, repository: Repository, request: FigureRequest, *, gate: 
         note.request_id = request_id
         gate.subject = ("figure_request", request_id)
         if previous is not None and rich_row(previous) and not request.different_kind:
-            # RW5d P2b (spec §8.5, Codex review F11): "not right?" on an
+            # "Not right?" on an
             # animation goes to the rich author with the note and the earlier
             # program, never back to the tier choice.
             return _rich_revision(vault, repository, request, context, grounding, previous=previous,
@@ -605,10 +604,10 @@ def _build(vault: Any, repository: Repository, request: FigureRequest, *, gate: 
 
 def _learner_state(vault: Any, repository: Repository, request: FigureRequest, context: SourceContext,
                    grounding: Grounding) -> Any:
-    """Learner data-relax 2: what the author is told about the learner on
-    the passage's topics and what it was read from
-    (:func:`.learner_state.read_learner_state`), or None (switched off or no
-    topics; an empty or unreadable state: the predecessor's build)."""
+    """What the author is told about the learner on the passage's topics and
+    what it was read from (:func:`.learner_state.read_learner_state`), or
+    None (switched off or no topics; an empty or unreadable state: the build
+    without learner state)."""
 
     from learnloop.figures import learner_state as LS
 
@@ -641,7 +640,7 @@ def _rich_pending(vault: Any, repository: Repository, request: FigureRequest, in
 
 
 def retry_rich_job(vault: Any, repository: Repository, job_id: str) -> str:
-    """Codex review F9: the error code of a rich job that ended with no row
+    """The error code of a rich job that ended with no row
     and may be requeued (failed, not waiting for the plan, never cancelled),
     or :class:`FigureRefused`. The requeued job is the same build (its
     payload and request identity), so a paid answer is recovered, not paid
@@ -695,8 +694,8 @@ def _building(repository: Repository, input_hash: str) -> Iterator[None]:
 
 def _request_row(request: FigureRequest, grounding: Grounding, *, figure_id: str | None,
                  clock: Clock | None) -> dict[str, Any]:
-    """The ``figure_requests`` row of one request (RW5d, spec §13.1): what was
-    asked, as normalized, and what the server derived."""
+    """The ``figure_requests`` row of one request: what was asked, as
+    normalized, and what the server derived."""
 
     from learnloop.source_retrieval.policy import CallerContext, derive_policy
 
@@ -728,11 +727,11 @@ def _reused(vault: Any, repository: Repository, row: Mapping[str, Any], *, reque
             grounding: Grounding | None = None, clock: Clock | None = None,
             gate: FiguresGate | None = None, match: str | None = None) -> BuildOutcome:
     if gate is not None:
-        # The live configuration, as for every other step (Codex review F1).
+        # The live configuration, as for every other step.
         gate.check("reuse")
     if request is not None:
-        # RW5d: a reused figure's request is recorded too (what was asked, and
-        # that it took this figure). Required (Codex review F7): a request
+        # A reused figure's request is recorded too (what was asked, and
+        # that it took this figure). Required: a request
         # that cannot be recorded fails, retryably; its retry reuses this same
         # figure, so nothing is built or paid for twice.
         try:
@@ -742,7 +741,7 @@ def _reused(vault: Any, repository: Repository, row: Mapping[str, Any], *, reque
         except sqlite3.Error as exc:
             raise FigureRefused(STORAGE_BUSY, "LearnLoop couldn't record this request just now (the vault is "
                                               "busy). Try again: the figure is kept, so nothing is built twice.") from exc
-    # Delivered where THIS request lands (Codex review F3): a goal-only figure
+    # Delivered where THIS request lands: a goal-only figure
     # reused from another paragraph of the same book opens at this request's
     # home, not at the first request's.
     home = request.reading_at if request is not None and not anchored(request) else None
@@ -752,9 +751,10 @@ def _reused(vault: Any, repository: Repository, row: Mapping[str, Any], *, reque
 
 def _step_three(vault: Any, repository: Repository, compiled: S.CompiledFigure, context: SourceContext,
                 request: FigureRequest, grounding: Grounding | None, gate: FiguresGate) -> SC.Check | None:
-    """RW5c's check of a spec that passed steps 1-2, or None with the switch off.
-    Whatever goes wrong in it is a closed reason, never ``checked`` and never a
-    failed build (G23f); a switch change stops the build as at every other step."""
+    """The source check of a spec that passed verification, or None with the
+    switch off. Whatever goes wrong in it is a closed reason, never ``checked``
+    and never a failed build; a switch change stops the build as at every
+    other step."""
 
     if not SC.enabled(vault):
         return None
@@ -991,8 +991,8 @@ def _store_quick(vault: Any, repository: Repository, request: FigureRequest, con
     row: dict[str, Any] = {
         "id": figure_id, "extraction_id": request.extraction_id, "span_ids": request.span_ids,
         "region": request.region, "asset_id": asset_id,
-        # Everything the author was sent, for every later held-out recheck (F1);
-        # RW5d: retrieved passages (any source) by their keys.
+        # Everything the author was sent, for every later held-out recheck;
+        # retrieved passages (any source) by their keys.
         "input_span_ids": [] if context.keys else list(dict.fromkeys(
             [*context.span_texts, *([asset_id] if asset_id else [])])),
         "input_span_keys": list(dict.fromkeys(context.keys)),
@@ -1017,8 +1017,8 @@ def _store_quick(vault: Any, repository: Repository, request: FigureRequest, con
         row["kind"] = compiled.spec.kind
         report.outcome = V.ILLUSTRATIVE
         if compiled.spec.kind == "reconstructed":
-            # RW5a checks no source match (§8.3 step 3 is RW5c's): a
-            # reconstruction is an illustration, and says why.
+            # Verification checks no source match (that is the source
+            # check's): a reconstruction is an illustration, and says why.
             report.reason = RECONSTRUCTION_REASON
         report_dict = report.as_dict()
         report_dict["assumptions"] = assumptions
@@ -1031,7 +1031,7 @@ def _store_quick(vault: Any, repository: Repository, request: FigureRequest, con
     row.setdefault("verification_report", report.as_dict())
     row["verification_report"] = _with_learner_inputs(row["verification_report"], request)
     if rich_spawn is not None and row["verification"] in store.SHOWN:
-        # Codex review F8: the rich job's intent commits with the quick figure.
+        # The rich job's intent commits with the quick figure.
         row["verification_report"] = rich_spawn.with_intent(row["verification_report"], asked["id"], figure_id)
     try:
         with repository.atomic():
@@ -1045,7 +1045,7 @@ def _store_quick(vault: Any, repository: Repository, request: FigureRequest, con
             if (sketch or v3) and verdict is not None:
                 _append_tier(connection, figure_id, input_hash, verdict, author, prompt_version, row["created_at"])
             if source_check is not None and row["verification"] in store.SHOWN:
-                # RW5c (F6, G23i): the check row and its verdict, in this transaction.
+                # The check row and its verdict, in this transaction.
                 SC.record(connection, figure_id, source_check, trigger="build", created_at=row["created_at"])
     except sqlite3.IntegrityError:
         # Another process stored this input's figure first (the reuse index):
@@ -1070,8 +1070,8 @@ _RICH_SPAWN_GUARD = threading.Lock()
 
 def ensure_rich_job(repository: Repository, spawn: SpawnRich, payload: dict[str, Any]) -> str | None:
     """Start a quick figure's rich job unless it already has one (in any
-    state: a cancelled one stays cancelled) or a stored fuller version
-    (Codex review F8). One process-wide lock makes the check and the enqueue
+    state: a cancelled one stays cancelled) or a stored fuller version.
+    One process-wide lock makes the check and the enqueue
     one step, so the build that stored the figure and a reader recovering its
     intent never start two jobs. Returns the job's id (None: nothing to start)."""
 
@@ -1088,7 +1088,7 @@ def ensure_rich_job(repository: Repository, spawn: SpawnRich, payload: dict[str,
 
 
 def resume_rich_intents(vault: Any, repository: Repository, extraction_id: str, spawn: SpawnRich | None) -> int:
-    """Codex review F8: start the rich job of every shown quick figure of this
+    """Start the rich job of every shown quick figure of this
     source whose intent committed but whose job was never enqueued (the
     sidecar stopped between the two, or the enqueue failed). The recovered
     job belongs to no action (no grant: it waits for the plan when it is
@@ -1106,10 +1106,10 @@ def resume_rich_intents(vault: Any, repository: Repository, extraction_id: str, 
         if row.get("verification") not in store.SHOWN or not isinstance(intent, dict) or rich_row(row):
             continue
         if intent.get("build_mode") == "prefetch":
-            # RW5d P5 (Codex review F3): a prebuild's intent stays a prebuild
-            # when recovered: every P5 admission condition holds (the switch,
-            # the power, foreground work, the plan route; the worker checks
-            # them again), so with figures ahead of need off nothing starts.
+            # A prebuild's intent stays a prebuild when recovered: every
+            # background admission condition holds (the switch, the power,
+            # foreground work, the plan route; the worker checks them again),
+            # so with figures ahead of need off nothing starts.
             from learnloop.figures.power import background_hold
 
             if background_hold(vault) is not None:
@@ -1128,7 +1128,7 @@ def resume_rich_intents(vault: Any, repository: Repository, extraction_id: str, 
 
 
 class _RichSpawn:
-    """RW5d P2b (spec §8.6): starting the rich job of a rich status, after
+    """Starting the rich job of a rich status, after
     the quick figure is stored (:meth:`after_quick`) or with none
     (:meth:`only`). The job's payload carries what the rich author is sent
     (the author's context, the brief) and what its row needs (the input's
@@ -1159,7 +1159,7 @@ class _RichSpawn:
 
     def payload(self, request_row_id: str, fast_figure_id: str | None) -> dict[str, Any]:
         request = self.request
-        # The author's context keeps its request_id (Codex review F7): the
+        # The author's context keeps its request_id: the
         # input and its retry generation, so the rich prompt (and its paid
         # checkpoint) is the same across a crash and new after "try again".
         author_context = _author_context(request, self.context, self.digest, None, (), request_id=self.request_id,
@@ -1174,7 +1174,7 @@ class _RichSpawn:
             "home": None if anchored(request) else dict(request.reading_at or {}),
         }
         if attempt_hosted(request):
-            # RW5d P3 ruling R1: never reached (an attempt host's build has no
+            # Never reached (an attempt host's build has no
             # rich spawner); if it were, the worker refuses the job before any
             # request (``rich.attempt_hosted_job``).
             base["attempt_hosted"] = True
@@ -1188,14 +1188,14 @@ class _RichSpawn:
                    "generation": self.generation,
                    "quick_dropped": self.quick_dropped, **self.extra}
         if "learner_state" in author_context:
-            # Learner data-relax 2 (Codex review F2): what the saved state was
+            # What the saved state was
             # read from goes with the job (and the quick figure's intent), so
             # the job checks it again before it sends the state.
             payload["learner_state_inputs"] = request.learner_state_inputs
         return payload
 
     def with_intent(self, report: Mapping[str, Any], request_row_id: str, figure_id: str) -> dict[str, Any]:
-        """The quick figure's report with its rich job's intent (Codex review F8)."""
+        """The quick figure's report with its rich job's intent."""
 
         return {**dict(report), RICH_INTENT_KEY: self.payload(request_row_id, figure_id)}
 
@@ -1215,9 +1215,9 @@ class _RichSpawn:
     def only(self, vault: Any, repository: Repository, asked: dict[str, Any], *, gate: FiguresGate,
              clock: Clock | None) -> BuildOutcome:
         """No quick figure: the request is recorded with the author's tier
-        receipt (Codex review F10: the judgment is the request's, whatever the
-        job does next; the figure, once stored, is named by the request) and
-        the rich job started; the pending line shows."""
+        receipt (the judgment is the request's, whatever the job does next;
+        the figure, once stored, is named by the request) and the rich job
+        started; the pending line shows."""
 
         gate.check("store")
         with repository.atomic():
@@ -1239,7 +1239,7 @@ def _rich_revision(vault: Any, repository: Repository, request: FigureRequest, c
                    grounding: Grounding, *, previous: Mapping[str, Any], input_hash: str, digest: str | None,
                    asset_id: str | None, generation: int, request_id: str, spawn_rich: SpawnRich | None,
                    gate: FiguresGate, clock: Clock | None) -> BuildOutcome:
-    """RW5d P2b (spec §8.5, Codex review F11): "not right?" on a Manim
+    """"Not right?" on a Manim
     figure. The learner's note and the earlier program (its scene, declared
     functions and claims, and what it showed) go to ``figure_rich_author``
     on a rich job; the new version is checked, rendered and stored like any
@@ -1280,7 +1280,7 @@ def _rich_revision(vault: Any, repository: Repository, request: FigureRequest, c
 
 
 def _inherited_extra(repository: Repository, previous: Mapping[str, Any]) -> dict[str, Any]:
-    """Codex review F4: a rich revision's job payload carries what the learner
+    """A rich revision's job payload carries what the learner
     states its earlier versions' authors were sent were read from
     (:func:`inherited_learner_inputs`); absent when none was sent, so every
     other revision's payload is exactly as before."""
@@ -1291,10 +1291,10 @@ def _inherited_extra(repository: Repository, previous: Mapping[str, Any]) -> dic
 
 def _append_tier(connection: Any, figure_id: str, input_hash: str, verdict: tuple[str, str], author: R.FigureRoute,
                  prompt_version: str, created_at: str, *, left_kind: str = "interactive_figure") -> None:
-    """The tier judgment's receipt (spec §8.4): the author's status, its reason
+    """The tier judgment's receipt: the author's status, its reason
     (``why_not_spec`` or the unsupported reason), the model and prompt.
-    ``left_kind`` ``figure_request`` (RW5d P2b, Codex review F10): a
-    rich-only build's receipt, against its request."""
+    ``left_kind`` ``figure_request``: a rich-only build's receipt, against
+    its request."""
 
     append_judgment(connection, task=TIER_LEDGER_TASK, left_kind=left_kind, left_id=figure_id,
                     judge="llm", input_hash=input_hash, verdict=verdict[0], judge_model=author.model,
@@ -1306,7 +1306,7 @@ def _store_sketch(vault: Any, repository: Repository, request: FigureRequest, co
                   versions: int, asset_id: str | None, input_hash: str, prompt_version: str, figure_id: str,
                   asked: dict[str, Any], clock: Clock | None, gate: FiguresGate, grounding: Grounding,
                   verdict: tuple[str, str] | None, rich_spawn: "_RichSpawn | None" = None) -> BuildOutcome:
-    """Store a sketch build (RW5d P2): shown (``illustrative``, its check lines)
+    """Store a sketch build: shown (``illustrative``, its check lines)
     when verification passed, else ``failed`` with the reason (never shown)."""
 
     from learnloop.figures.sketch_engine import ENGINE_SHA256, ENGINE_VERSION
@@ -1339,7 +1339,7 @@ def _store_sketch(vault: Any, repository: Repository, request: FigureRequest, co
     row["verification_report"] = _with_learner_inputs(row["verification_report"], request)
     gate.check("store")
     if rich_spawn is not None and row["verification"] in store.SHOWN:
-        # Codex review F8: the rich job's intent commits with the quick figure.
+        # The rich job's intent commits with the quick figure.
         row["verification_report"] = rich_spawn.with_intent(row["verification_report"], asked["id"], figure_id)
     try:
         with repository.atomic():
@@ -1378,7 +1378,7 @@ def _sketch_assumptions(compiled: K.CompiledSketch, span_texts: Mapping[str, str
 
 
 def revision_request(repository: Repository, base: Mapping[str, Any], note: str) -> FigureRequest:
-    """"Not right?" on a stored figure: the same input with the note. RW5d: a
+    """"Not right?" on a stored figure: the same input with the note. A
     show-me figure keeps its goal (and who wrote it), its home and its
     grounding (its passages, or none: nothing is retrieved again)."""
 
@@ -1391,7 +1391,7 @@ def revision_request(repository: Repository, base: Mapping[str, Any], note: str)
         fixed = base.get("grounding")
     return FigureRequest(
         extraction_id=base["extraction_id"], span_ids=list(base.get("span_ids") or ()), region=base.get("region"),
-        # RW5d P5: "not right?" on a prebuilt figure is the learner's request on its passage.
+        # "Not right?" on a prebuilt figure is the learner's request on its passage.
         origin="selection" if base["origin"] == "prefetch" else base["origin"], supersedes_id=base["id"],
         revision_note=note,
         goal_text=base.get("goal_text"), goal_author=asked.get("goal_author") if base.get("goal_text") else None,
@@ -1400,7 +1400,7 @@ def revision_request(repository: Repository, base: Mapping[str, Any], note: str)
 
 
 def rebuild_request(vault: Any, repository: Repository, base: Mapping[str, Any]) -> FigureRequest:
-    """*Rebuild* of a figure whose stated claim differs (§6.6, Codex review F3):
+    """*Rebuild* of a figure whose stated claim differs from the source:
     a new version through the revision path, never a reuse of the rejected row.
     No note from the learner; the difference is code's text, sent as the first
     attempt's problems, and the check row it answers joins the reuse key."""
@@ -1433,7 +1433,7 @@ def build_prefetch_figure(vault: Any, repository: Repository, request: FigureReq
                           author_client: Any | None = None, clock: Clock | None = None,
                           live_vault: Callable[[], Any] | None = None, find: FindSources | None = None,
                           spawn_rich: SpawnRich | None = None) -> BuildOutcome:
-    """RW5d P5: one background build for the prefetch service (spec §10b),
+    """One background build for the prefetch service,
     under ``quiet()``: no offer, no grant (plan down: it waits). Origin
     ``prefetch``; everything else is :func:`build_figure`'s."""
 
@@ -1450,7 +1450,7 @@ def build_prefetch_figure(vault: Any, repository: Repository, request: FigureReq
 
 
 def rich_revision_retry(vault: Any, repository: Repository, job_id: str) -> FigureRequest | None:
-    """Codex re-review F14: "try again" on a correction of an animation whose
+    """"Try again" on a correction of an animation whose
     job stored a failure (the line :func:`rich_pending` lists): the same
     correction (the figure it corrects, the learner's note), built afresh.
     Its input is the same, and the stored failure starts the next generation,

@@ -1,4 +1,4 @@
-"""Document extractor providers returning the LearnLoop IR (§2.9).
+"""Document extractor providers returning the LearnLoop IR.
 
 Downstream code imports from here; it never imports marker/pypdf classes directly.
 """
@@ -158,7 +158,7 @@ def pdf_extractor_for(
 
 
 def _selected_pdf_extractor(config: dict | None = None, *, local_only: bool = False) -> DocumentExtractor:
-    """Select the document extractor (§2.9) for a PDF, PNG or JPG.
+    """Select the document extractor for a PDF, PNG or JPG.
 
     ``config["engine"]`` decides. ``"auto"`` (or absent) prefers GLM-OCR's
     complete layout + recognition pipeline (z.ai when a key is set, or a
@@ -242,7 +242,7 @@ def extract_with_fallback(
     raw_bytes: bytes, extractor: DocumentExtractor, config: dict, context: ExtractionContext
 ):
     """Run ``extractor``; under ``engine = "auto"`` a runtime failure degrades
-    to the next local extractor with a health flag naming why (§2.9).
+    to the next local extractor with a health flag naming why.
 
     GLM-OCR failing falls back to local Marker, else pypdf (never to hosted
     Marker, which would need its own upload OK); Marker failing falls back to

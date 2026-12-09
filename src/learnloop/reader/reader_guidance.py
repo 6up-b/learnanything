@@ -6,7 +6,7 @@ why a reviewed check matters and rank restorative passages, but it never invents
 an extra boundary question.  ``reader.present_question`` remains the only path
 that opens an instructional administration.
 
-This keeps the P3 owner-placement contract intact while still allowing the Guide
+This keeps the owner-placement contract intact while still allowing the Guide
 to react to an active goal and unresolved misunderstandings.
 """
 
@@ -78,7 +78,7 @@ def _learner_signal(repository: Repository, learning_object_id: str,
     """Return a local ranking boost and a learner-facing, non-numeric reason.
 
     The misconception statement is read through the diagnosis overlay: under
-    the Slice 1 split a blind-graded event stores only the grader's
+    the blind-grading split (grader and diagnoser apart) a blind-graded event stores only the grader's
     localization, and the statement comes from the attempt's live diagnosis.
     Until that diagnosis completes (or if it fails) the reason names the error
     type. The overlay changes no grader-owned field, so the ranking is the
@@ -120,7 +120,7 @@ def _refs_for(vault: LoadedVault, item: Any, learning_object: Any) -> Iterable[S
 def _placement_item_id(placement: dict[str, Any], blueprint_spec: dict[str, Any]) -> str | None:
     """Resolve the explicitly placed surface, with a legacy blueprint fallback.
 
-    Early P2 fixtures recorded only section + pattern.  Their reviewed blueprint
+    Early placement fixtures recorded only section + pattern.  Their reviewed blueprint
     still pins familiar exemplars, so the first reviewed familiar exemplar is a
     deterministic compatibility surface.  We never search or rank arbitrary
     source questions here.
@@ -183,7 +183,7 @@ def _placement_section(
     ]
     if len(matches) == 1:
         return matches[0]
-    # Legacy P2 placement artifacts used a chapter-local section slug.  A
+    # Legacy placement artifacts used a chapter-local section slug.  A
     # one-section extraction is unambiguous even when that slug predates IR ids.
     return sections[0] if len(sections) == 1 else None
 
@@ -268,7 +268,7 @@ def build_guide_plan(vault: LoadedVault, repository: Repository, *, extraction_i
 def _pending_diagnoses(repository: Repository, sections: list[dict[str, Any]]) -> list[str]:
     """Attempts whose pending live diagnosis can still change a shown reason.
 
-    Under the Slice 1 split a ``recent_misunderstanding`` reason names the
+    Under the blind-grading split a ``recent_misunderstanding`` reason names the
     error type until the attempt's diagnosis lands and the overlay supplies
     the statement. The Reader re-reads the plan while this list is non-empty,
     so the Guide catches up without a reopen. A joint-graded vault, a failed
@@ -411,7 +411,7 @@ def _reviewed_placement_questions(
     source_revs: set[str],
     section_rows: list[dict[str, Any]],
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
-    """One owner-reviewed question per section, from static reviewed placements (P3 §5.1 / P2 §7.6).
+    """One owner-reviewed question per section, from static reviewed placements.
 
     Also returns one goal candidate per placed question for the plan's goal context.
     """
@@ -473,7 +473,7 @@ def _reviewed_placement_questions(
             "learning_object_id": learning_object.id,
             "learning_object_title": learning_object.title,
             # The question as every answering surface shows it: a required
-            # method's instruction rendered after the statement (round 3).
+            # method's instruction rendered after the statement.
             "prompt": presented_prompt(item.prompt, item.required_method),
             "reason": question_reason,
             "learner_signal": signal,
@@ -502,8 +502,7 @@ def held_out_sections(
     (``jobs._refuse_held_out_reader_material`` over the same blocks), so no
     check is authored for it. A check authored before the mark is withheld
     here too: the guide plan never lists it, so the Reader's one check-offer
-    rule (``checkOffer.ts``) finds no check and never offers it
-    (reading-hardening landing).
+    rule (``checkOffer.ts``) finds no check and never offers it.
     """
 
     material = surface_material(vault_or_sets, repository, "reader_guidance")

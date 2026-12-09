@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.reader_capture` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Local-first capture spine + outbox drain (spec §5.3, §13.3, §15.2; design B step 4).
+`learnloop.reader.reader_capture` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Local-first capture spine + outbox drain.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `class CaptureError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 90) — Domain error for the capture spine.
 - `capture(repository: Repository, *, source_id: str, revision_id: str, extraction_id: str, action: str, client_idempotency_key: str, raw_selection: Mapping[str, Any] | None=None, render_view_id: str | None=None, learner_text: str='', what_i_think_is_going_on: str | None=None, privacy_locality: str='local_private', session_id: str | None=None, commitment_id: str | None=None, enqueue_synth: bool=False, preset: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 132) — One local-first capture.
-- `invoke_preset(repository: Repository, *, preset: str, source_id: str, revision_id: str, extraction_id: str, client_idempotency_key: str, raw_selection: Mapping[str, Any] | None=None, render_view_id: str | None=None, learner_text: str='', what_i_think_is_going_on: str | None=None, session_id: str | None=None, subject_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 245) — The three-action / nine-preset palette (§5.2).
+- `invoke_preset(repository: Repository, *, preset: str, source_id: str, revision_id: str, extraction_id: str, client_idempotency_key: str, raw_selection: Mapping[str, Any] | None=None, render_view_id: str | None=None, learner_text: str='', what_i_think_is_going_on: str | None=None, session_id: str | None=None, subject_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 245) — The three-action / nine-preset palette.
 - `drain_outbox(repository: Repository, *, limit: int=100, convert: Callable[[Repository, Mapping[str, Any]], str | None]=_default_convert, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 425) — Drain pending outbox rows idempotently.
 - `outbox_status(repository: Repository, *, client_idempotency_key: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 451)
 
@@ -67,10 +67,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `class _Preset(NamedTuple)` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 56) — A palette preset (§5.2): the local-capture action + its commit/synthesis wiring.
+- `class _Preset(NamedTuple)` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 56) — A palette preset: the local-capture action + its commit/synthesis wiring.
 - `_selection_surface(raw_selection: Mapping[str, Any] | None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 94) — Return the learner-visible selection while retaining source-owned anchors.
 - `_anchor_from_translation(*, source_id: str, revision_id: str, extraction_id: str, render_view_id: str | None, translation: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 114)
-- `_default_convert(repository: Repository, row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 360) — Idempotent outbox conversion (§5.3 step 6 seam).
+- `_default_convert(repository: Repository, row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 360) — Idempotent outbox conversion (the drain's seam).
 - `_enqueue_for(repository: Repository, row: Mapping[str, Any], payload: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 386)
 - `_loads(value: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_capture.py), line 413)
 

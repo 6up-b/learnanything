@@ -1,4 +1,4 @@
-"""The page's own reading of a book's block (spec_reader_rw5c_checked_labels_v1 §5.2, §5.3).
+"""The page's own reading of a book's block.
 
 The Reader shows a block with ``MarkdownMath``: its markdown pipeline finds the math
 elements, and KaTeX renders each. So the only reading that cannot disagree with the page
@@ -29,7 +29,7 @@ delimiter, every other setting at its default, ``macros`` a new object each time
 definition in one segment or block never reaches another (a test pins this), and one
 loaded engine can parse every segment of a check.
 
-**The cost** (review file): loading takes about 35 ms in a process that has already
+**The cost** (measured): loading takes about 35 ms in a process that has already
 compiled the module (about 120 ms for that once), a segment under a millisecond and a block
 about one. A check opens one :class:`Trees` at build or recheck time, never on a Reader read.
 """
@@ -45,8 +45,8 @@ _ENGINE_DIR = Path(__file__).resolve().parents[3] / "apps" / "learnloop-tauri" /
 #: The tracked artifact; ``engine.lock.json``'s ``variants.book-math.output`` records the same digest.
 KATEX_ENGINE_PATH = _ENGINE_DIR / "book-math-engine.wasm"
 KATEX_ENGINE_SHA256 = "880bf1c86af1de2017c5119235d846e1ab4a1637c9bb46f094ec8e9360f8f2b2"
-#: keep (deterministic work cap, compiled in): the variant's interrupt ticks per call. Measured
-#: (review file): the longest block of the coverage corpus, 5,879 characters, fits; a
+#: keep (deterministic work cap, compiled in): the variant's interrupt ticks per call. Measured:
+#: the longest block of the coverage corpus, 5,879 characters, fits; a
 #: call at the cap is well under a second, inside wasmtime's backstops.
 BOOK_MATH_TICKS_PER_CALL = 512
 #: The vendored parser, text under its MIT licence (``katex/LICENSE``): byte for byte
@@ -110,7 +110,7 @@ class Trees:
     def _open(self) -> Any:
         if self._engine is None:
             try:
-                # Imported here: the sidecar's start imports neither wasmtime nor the engine (RW5d P2).
+                # Imported here: the sidecar's start imports neither wasmtime nor the engine.
                 from learnloop.figures import sketch_engine as SE
 
                 texts = [program.read_bytes() for program, _digest in self._programs]

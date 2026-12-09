@@ -1,7 +1,6 @@
-"""`learnloop reader report`: the Reader's workflow funnel (RW1a; spec §4.1, §15).
+"""`learnloop reader report`: the Reader's workflow funnel.
 
-Reports **workflows, with denominators**, not only counts, as the reader
-workbench spec and the UX document's §9.2 ask:
+Reports **workflows, with denominators**, not only counts:
 
 * **selection -> action -> usable result -> back to reading**: selections;
   actions by kind; for model-backed actions, queued, completed, failed (with
@@ -13,21 +12,21 @@ workbench spec and the UX document's §9.2 ask:
 * **detours**: the return rate (detours opened in the window that end back at
   their origin, each counted once however often it is walked back to) and the
   detour cost (minutes away, model wait separated);
-* **proactive load**: LearnLoop-started elements per reading hour (RW3a's
+* **proactive load**: LearnLoop-started elements per reading hour (the
   margin marks included);
-* **cues** (RW3a): marks shown, open, check-me and not-relevant rates against
+* **cues**: marks shown, open, check-me and not-relevant rates against
   marks shown, marks per reading hour (the interruption burden) and the
   learner's density and per-book choices;
 * **waiting behaviour**: the share of model waits during which the learner
   scrolled, selected or typed;
 * **visits**: visits, active minutes, time to the first action;
-* **intent box** (RW1b): routings used and discarded (speculative ones apart),
+* **intent box**: routings used and discarded (speculative ones apart),
   fallbacks by reason, the learner's corrections counted on used routings
   only, and actions by intention (palette and box alike);
-* **active reading** (RW1b): the selection questions by style, answered,
+* **active reading**: the selection questions by style, answered,
   their self-checks and the missed answers sent to learner-text gaps.
 
-Reports with noise floors, never thresholds (R6). Read-only: the database is
+Reports with noise floors, never thresholds. Read-only: the database is
 opened read-only and never migrated; no model is called; no learner text (no
 question, answer or quote) is read into the report.
 """
@@ -96,7 +95,7 @@ HOLDOUT_MIN_PER_ARM = 2
 
 
 def _holdout_estimate(units: list[dict[str, Any]]) -> dict[str, Any]:
-    """Shown vs held-out discovered cues (Codex review F11).
+    """Shown vs held-out discovered cues.
 
     The experimental unit is the **randomized link**: the holdout draws once
     per link, so a link's repeated impressions (visits) are one unit, exposed
@@ -110,7 +109,7 @@ def _holdout_estimate(units: list[dict[str, Any]]) -> dict[str, Any]:
     estimate, so a repeated outcome never makes a sample. When an outcome
     attempt counts in both arms the arms are not independent, and the interval
     (which adds the arms' variances) is withheld with a plain reason: the
-    effect is then a point estimate only (Codex verify F19). Density, spacing
+    effect is then a point estimate only. Density, spacing
     and restored-line suppressions never reach here (not a holdout)."""
 
     arms: dict[str, dict[str, Any]] = {"shown": {}, "held_out": {}}
@@ -152,7 +151,7 @@ def _holdout_estimate(units: list[dict[str, Any]]) -> dict[str, Any]:
         if shared:
             # The arms' variances add only for independent arms; an attempt
             # counted in both makes them covary, and this analysis has no
-            # covariance term (Codex verify F19). So no interval is given
+            # covariance term. So no interval is given
             # rather than a wrong one, and the effect is named for what it is.
             out["effect_label"] = "point estimate only"
             out["interval_withheld"] = (
@@ -199,9 +198,10 @@ def _holdout_units(connection: Any, rows: list[dict[str, Any]]) -> list[dict[str
 
 
 def _discovered_cues(connection: Any, in_window: Any) -> dict[str, Any] | None:
-    """RW3b's impressions (``reader_cue_impressions``): reasons, kinds,
-    responses against marks shown, the share of new-application marks, and the
-    holdout's estimate. None when there are none (the report is as before)."""
+    """The discovered cues' impressions (``reader_cue_impressions``): reasons,
+    kinds, responses against marks shown, the share of new-application marks,
+    and the holdout's estimate. None when there are none (the report then has
+    no such block)."""
 
     if connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='reader_cue_impressions'").fetchone() is None:
@@ -229,7 +229,7 @@ def _discovered_cues(connection: Any, in_window: Any) -> dict[str, Any] | None:
 
 
 def _reading_paths(connection: Any, in_window: Any) -> dict[str, Any]:
-    """RW7a (spec §15's reading-path row): judged section labels by kind, the
+    """Reading paths: judged section labels by kind, the
     learner's overrides by the label they overrode ("enrichment:read_anyway",
     "core:skip"), and the Guide's depth choices. Counts only."""
 
@@ -252,14 +252,14 @@ def _reading_paths(connection: Any, in_window: Any) -> dict[str, Any]:
     }
 
 
-#: The skip rows §15's outcome row reads: a "skip it" on a section the path
+#: The skip rows the reading-path outcome reads: a "skip it" on a section the path
 #: labelled one the plan would serve (core, prerequisite).
 _SKIPPED_PLANNED_LABELS = ("core", "prerequisite")
 
 
 def _skipped_core(connection: Any, in_window: Any,
                   section_los: Mapping[str, Mapping[str, Sequence[str]]]) -> dict[str, Any]:
-    """RW7b (spec §15's reading-path row, Codex review F4): misses on LOs
+    """Misses on LOs
     whose core section was skipped. Each "skip it" (in the window) on a core
     or prerequisite section is joined, through ``section_los`` (the vault's
     section-to-LO map, ``reading_paths.skipped_section_learning_objects``),
@@ -318,7 +318,7 @@ def _skipped_core(connection: Any, in_window: Any,
 
 
 def _role_counts(versions: list[dict[str, Any]]) -> dict[str, Any]:
-    """RW4e's proposals: one per object (its head's status), by role and
+    """Instructional-role proposals: one per object (its head's status), by role and
     confidence; every version by judge; agreement between judges."""
 
     heads: dict[str, dict[str, Any]] = {}
@@ -357,32 +357,30 @@ def build_reader_report(
     """Compute the report from the ledgers (pure read).
 
     ``reading_paths_enabled`` is the vault's ``reading_paths.enabled`` (the
-    CLI passes it): off, the report has no ``reading_paths`` key at all and
-    is the report the base before RW7a gives, whatever the path tables hold
-    (orchestrator fix round, ruling 2).
+    CLI passes it): off, the report has no ``reading_paths`` key at all,
+    whatever the path tables hold.
 
-    ``figures_enabled`` is the vault's ``figures.enabled`` (RW5a): only while
-    it is on does the report read the figure tables and carry its
-    ``figures`` block, so with figures off it is the report of before RW5a
-    (fix round 3; the CLI passes the switch). ``figure_offers_enabled``
-    (RW5b; the CLI passes ``figures.enabled``) adds the figures built from
-    an offer, by origin; off, the block is RW5a's. ``figure_show_me_enabled``
-    (RW5d P1; the CLI passes ``figures.enabled``) adds ``show_me``: requests with a
+    ``figures_enabled`` is the vault's ``figures.enabled``: only while it is
+    on does the report read the figure tables and carry its ``figures``
+    block, so with figures off the report has no figure keys (the CLI passes
+    the switch). Each flag below adds to that block, and off adds nothing:
+    ``figure_offers_enabled`` (the CLI passes ``figures.enabled``) adds the
+    figures built from an offer, by origin. ``figure_show_me_enabled`` (the
+    CLI passes ``figures.enabled``) adds ``show_me``: requests with a
     goal by origin and anchoring, the grounding mix, abstentions ("not from
     your books"), unsupported kinds and the "not right?" rate of show-me
-    figures (counts only, never the words); off, the block is RW5b's.
-    ``figure_sketch_enabled`` (RW5d P2; the CLI passes ``figures.enabled``) adds
-    ``tiers``: figures by tier and verification, the author's tier verdicts
-    (the ``figure_tier`` receipts), its ``why_not_spec`` reasons counted (so
-    grammar erosion is visible, R3), and sketch pauses and errors in the
-    desktop; off, the block is P1's. ``figure_rich_enabled`` (RW5d P2b,
-    ``figures.rich_tiers_enabled``) adds ``tiers`` too, with ``rich``: rich
+    figures (counts only, never the words). ``figure_sketch_enabled`` (the
+    CLI passes ``figures.enabled``) adds ``tiers``: figures by tier and
+    verification, the author's tier verdicts (the ``figure_tier`` receipts),
+    its ``why_not_spec`` reasons counted (so grammar erosion is visible), and
+    sketch pauses and errors in the desktop. ``figure_rich_enabled``
+    (``figures.rich_tiers_enabled``) adds ``tiers`` too, with ``rich``: rich
     figures by tier and verification, how many followed a quick figure,
     the median build latency per rich tier (request to stored row), the
     author's ``why_this_tier`` reasons by verdict, fuller and quick versions
-    opened and rich builds cancelled; off, the block is P2's.
+    opened and rich builds cancelled.
 
-    ``skipped_section_los`` (RW7b, §15's reading-path row): the vault's map
+    ``skipped_section_los``: the vault's map
     of skipped sections to their LOs (the CLI passes
     ``reading_paths.skipped_section_learning_objects``); given, and with
     ``reading_paths_enabled``, the reading-path block gains
@@ -417,7 +415,7 @@ def build_reader_report(
             str(row["id"]): str(row["resolution"] or "open")
             for row in connection.execute("SELECT id, resolution FROM question_events WHERE context = 'reader'")
         }
-        # Reader workbench RW3b: the impressions table (absent: as before).
+        # The discovered cues' impressions table (absent: no block).
         discovered_cues = _discovered_cues(connection, in_window)
         checks = [
             dict(row)
@@ -443,9 +441,9 @@ def build_reader_report(
                 "SELECT created_at FROM learner_text_gap_jobs WHERE source_kind = 'reader_formative'"
             ) if in_window(row["created_at"])
         ] if has_gap_jobs else []
-        # RW5a: figures (migration 216), counted from their rows: by
-        # verification, unsupported requests by kind (RW5b's order and the
-        # deferred generated-code figures read it), versions, predictions.
+        # Figures (migration 216), counted from their rows: by
+        # verification, unsupported requests by kind (the counts that decide which
+        # new kinds of figure are worth building), versions, predictions.
         has_figures = figures_enabled and connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'interactive_figures'"
         ).fetchone() is not None
@@ -461,7 +459,7 @@ def build_reader_report(
                 "ORDER BY created_at, id"
             ) if in_window(row["created_at"])
         ] if has_figures else []
-        # RW5d P2: the tier mix, the author's tier verdicts and its reasons.
+        # The tier mix, the author's tier verdicts and its reasons.
         tier_rows = [
             {"tier": row["tier"], "verification": shown_verification(row["verification"])}
             for row in connection.execute(
@@ -475,7 +473,7 @@ def build_reader_report(
                 "ORDER BY created_at, id")
             if in_window(row["created_at"])
         ] if has_figures and (figure_sketch_enabled or figure_rich_enabled) else []
-        # RW5d P2b: rich figures, the quick figure each followed, and their build latency.
+        # Rich figures, the quick figure each followed, and their build latency.
         rich_rows = [
             {"tier": row["tier"], "verification": shown_verification(row["verification"]),
              "followed": row["fuller_of_id"] is not None, "requested_at": row["requested_at"],
@@ -487,7 +485,7 @@ def build_reader_report(
             if in_window(row["created_at"])
         ] if has_figures and figure_rich_enabled and connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'figure_requests'").fetchone() else []
-        # RW5d P1: what "show me" asked (migration 224) and what it built.
+        # What "show me" asked (migration 224) and what it built.
         has_requests = has_figures and figure_show_me_enabled and connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'figure_requests'").fetchone() is not None
         show_me_requests = [
@@ -512,7 +510,7 @@ def build_reader_report(
                 "SELECT matched, explanation_text, created_at FROM figure_predictions ORDER BY created_at, id"
             ) if in_window(row["created_at"])
         ] if has_figures else []
-        # RW4a: library asks (migration 209), counted from their rows; the
+        # Library asks (migration 209), counted from their rows; the
         # organizer's lines are counted, never quoted.
         has_asks = connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'library_asks'"
@@ -522,13 +520,13 @@ def build_reader_report(
              "organizer": json.loads(row["organizer_json"] or "{}"), "compared": row["comparison_id"] is not None,
              "tutor": row["question_event_id"] is not None}
             for row in connection.execute(
-                # The learner's asks (RW4d's keep of a tutor comparison records
-                # a row with caller 'tutor'; it is counted under comparisons).
+                # The learner's asks (keeping a tutor comparison records a row
+                # with caller 'tutor'; it is counted under comparisons).
                 "SELECT entry, personalized, organizer_json, comparison_id, question_event_id, created_at "
                 "FROM library_asks WHERE caller = 'learner' ORDER BY created_at, id"
             ) if in_window(row["created_at"])
         ] if has_asks else []
-        # RW4e: instructional-role proposals (source_objects marked
+        # Instructional-role proposals (source_objects marked
         # kind = instructional_role), counted by role, judge and confidence
         # (labels only: a proposal copies no text).
         reading_paths = _reading_paths(connection, in_window) if reading_paths_enabled else None
@@ -547,7 +545,7 @@ def build_reader_report(
                 "ORDER BY source_object_id, version_ordinal")
             if in_window(row["created_at"])
         ]
-        # RW4d: kept comparisons, counted from kept_json (ids and labels; the
+        # Kept comparisons, counted from kept_json (ids and labels; the
         # takes are counted, never quoted).
         kept_comparisons = [
             {"caller": row["caller"], "kept": json.loads(row["kept_json"]), "live": row["kept_at"] is not None}
@@ -676,18 +674,18 @@ def build_reader_report(
         if started is not None and when is not None and visit not in first_action:
             first_action[visit] = (when - started).total_seconds()
 
-    # -- the intent box and active reading (RW1b) -----------------------------
+    # -- the intent box and active reading ------------------------------------
     routed = actions("intent_routed")
     used = [e for e in routed if e["payload"].get("used") is True]
     # The correction denominator: used routings the Decider chose (a fallback
     # that ran Ask is used, but has no routing to correct). Every executed
-    # routing, Enter-only included, reports its use (RW1b review F12).
+    # routing, Enter-only included, reports its use.
     used_ids = {str(e["payload"].get("routing_id")) for e in used if e["payload"].get("status") == "routed"}
     corrections = actions("intent_corrected")
     intent_jobs = [c for c in completions if c["payload"].get("job_kind") == "intent_routing"]
     styles = ("next_step", "why_step", "assumptions", "reconstruct")
 
-    # -- the tutor that looks things up (RW1c; spec §15's Tutor and sources row)
+    # -- the tutor that looks things up
     by_answer = {a["id"]: a for a in answers}
 
     def root_of(exchange_id: str) -> str:
@@ -795,7 +793,7 @@ def build_reader_report(
                 str(c["payload"].get("failure_reason") or "unknown")
                 for c in intent_jobs if c["payload"].get("status") == "failed"
             )),
-            # Routing error, counted on used routings only (spec §4.2).
+            # Routing error, counted on used routings only.
             "corrected": _share(
                 sum(1 for e in corrections if str(e["payload"].get("routing_id")) in used_ids), len(used_ids)
             ),
@@ -814,7 +812,7 @@ def build_reader_report(
             },
             "formative_texts_queued": len(formative_texts),
         },
-        # RW4a (spec §15's Library row): asks by entry, the organizer's notes and
+        # Library asks by entry, the organizer's notes and
         # the lines it dropped for citing another passage, and what the
         # learner went on to (compare, the tutor). Counts only.
         "library": {
@@ -826,7 +824,7 @@ def build_reader_report(
             "compared": _share(sum(1 for a in library_asks if a["compared"]), len(library_asks)),
             "tutor_asked": _share(sum(1 for a in library_asks if a["tutor"]), len(library_asks)),
         },
-        # RW4d: comparisons kept (as proposals), by caller; removed; the
+        # Comparisons kept (as proposals), by caller; removed; the
         # learner's takes; kept relations by coarse type and by fine label.
         "comparisons": {
             "kept": sum(1 for k in kept_comparisons if k["live"]),
@@ -838,14 +836,14 @@ def build_reader_report(
             "relations_by_label": dict(Counter(rel.get("fine") for k in kept_comparisons if k["live"]
                                                for rel in k["kept"].get("relations") or ())),
         },
-        # RW4e: role proposals by role, by judge and by confidence; agreement
+        # Role proposals by role, by judge and by confidence; agreement
         # (passages two or more judges proposed the same role for).
         "roles": _role_counts(role_versions),
-        # RW7a: reading-path labels by kind, overrides ("read it anyway" on
+        # Reading-path labels by kind, overrides ("read it anyway" on
         # enrichment, "skip it" on core) and depth choices. Counts only.
-        # Absent while reading_paths.enabled is off (the base report).
+        # Absent while reading_paths.enabled is off.
         **({"reading_paths": reading_paths} if reading_paths_enabled else {}),
-        # RW1c: answers by mode, abstentions and excerpts dropped by quote
+        # The looked-up tutor's answers by mode, abstentions and excerpts dropped by quote
         # verification (a proxy for unsupported content), "another way" and
         # "that didn't help" rates with whether the inquiry was resolved after,
         # and the buttons shown and pressed by kind. Counts only.
@@ -864,7 +862,7 @@ def build_reader_report(
             "offers": {"shown": dict(offers_shown), "pressed": dict(offers_pressed),
                        "press_results": dict(press_results)},
         },
-        # RW5a (spec §8.1): figures built by verification, unsupported requests
+        # Figures built by verification, unsupported requests
         # by kind, "not right?" versions, region requests, and predictions
         # (missed, and with a "what changed?" line). Counts only.
         "figures": {
@@ -886,7 +884,7 @@ def build_reader_report(
     if not figures_enabled:
         del report["figures"]
     elif figure_offers_enabled:
-        # RW5b: figures built from an offer ("make this explorable" on the
+        # Figures built from an offer ("make this explorable" on the
         # organizer's or the tutor's judgment), by origin and verification.
         report["figures"]["offered"] = {
             origin: dict(Counter(row["verification"] for row in figure_rows if row["origin"] == origin
@@ -900,7 +898,7 @@ def build_reader_report(
             "joint": sum(1 for row in show_me_requests if row["anchored"]),
             "goal_by": dict(Counter(str(row["goal_author"] or "none") for row in show_me_requests)),
             "grounding": dict(Counter(row["grounding"] for row in show_me_requests)),
-            # RW1c's abstention: built anyway, labelled "not from your books".
+            # Abstention: built anyway, labelled "not from your books".
             "abstentions": sum(1 for row in show_me_requests if row["grounding"] == "none"),
             "built": dict(Counter(row["verification"] for row in built)),
             "unsupported_by_kind": dict(Counter(str(row["unsupported_kind"] or "unknown") for row in built
@@ -928,8 +926,8 @@ def build_reader_report(
 
 def _rich_tier_rows(rich_rows: Sequence[Mapping[str, Any]], tier_verdicts: Sequence[Mapping[str, Any]],
                     actions: Any) -> dict[str, Any]:
-    """RW5d P2b's report rows (spec §8.4: the tier mix, failures, build latency
-    and ``why_this_tier`` by kind, so a tier doing worse is visible)."""
+    """The rich tiers' report rows (the tier mix, failures, build latency and
+    ``why_this_tier`` by kind, so a tier doing worse is visible)."""
 
     from statistics import median
 

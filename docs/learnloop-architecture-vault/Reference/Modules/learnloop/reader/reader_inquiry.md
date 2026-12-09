@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.reader_inquiry` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Reader workbench RW1a: inquiry status, reconnect, and reader activity.
+`learnloop.reader.reader_inquiry` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: The Reader's inquiry status, reconnect, and reader activity.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,39 +46,39 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py) |
-| Source lines | 466 |
+| Source lines | 461 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class InquiryError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 184) — A refused inquiry or activity request (nothing was written).
-- `resolve_inquiry_root(repository: Repository, *, extraction_id: str, exchange_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 192) — The root exchange of the inquiry ``exchange_id`` belongs to.
-- `set_inquiry_status(repository: Repository, *, extraction_id: str, exchange_id: str, resolution: str, trigger: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 219) — Set an inquiry's status on its root question (open | resolved | dismissed).
-- `answer_reconnect(repository: Repository, *, extraction_id: str, exchange_id: str, answer: str, via: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 270) — Record the learner's answer to the reconnect line.
-- `record_activity(repository: Repository, events: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, config: Any=None, device_surface: str | None=None) -> list[str]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 379) — Record a batch of Reader activity events; all-or-nothing validation.
+- `class InquiryError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 179) — A refused inquiry or activity request (nothing was written).
+- `resolve_inquiry_root(repository: Repository, *, extraction_id: str, exchange_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 187) — The root exchange of the inquiry ``exchange_id`` belongs to.
+- `set_inquiry_status(repository: Repository, *, extraction_id: str, exchange_id: str, resolution: str, trigger: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 214) — Set an inquiry's status on its root question (open | resolved | dismissed).
+- `answer_reconnect(repository: Repository, *, extraction_id: str, exchange_id: str, answer: str, via: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 265) — Record the learner's answer to the reconnect line.
+- `record_activity(repository: Repository, events: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, config: Any=None, device_surface: str | None=None) -> list[str]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 374) — Record a batch of Reader activity events; all-or-nothing validation.
 
 ### Module constants
 
-- `RESOLUTIONS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 42)
-- `STATUS_TRIGGERS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 43)
-- `RECONNECT_ANSWERS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 44)
-- `RECONNECT_PLACEMENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 45)
-- `CLIENT_ACTION_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 49)
-- `SERVER_ACTION_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 86)
-- `RW1B_SERVER_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 94)
-- `RW4A_SERVER_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 105)
-- `RW5A_SERVER_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 115)
-- `RW5D_SERVER_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 125)
-- `INQUIRY_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 134)
-- `CLIENT_ACTIVITY_KINDS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 137)
-- `ACTIVITY_FIELDS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 148)
-- `OBJECTIVE_ACTIVITY_FIELDS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 178)
-- `WAIT_ACTIVITY_FIELDS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 179)
-- `MAX_FIELD_CHARS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 180)
-- `MAX_EVENTS_PER_CALL` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 181)
-- `_CAMEL` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 326)
+- `RESOLUTIONS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 39)
+- `STATUS_TRIGGERS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 40)
+- `RECONNECT_ANSWERS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 41)
+- `RECONNECT_PLACEMENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 42)
+- `CLIENT_ACTION_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 46)
+- `SERVER_ACTION_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 81)
+- `RW1B_SERVER_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 89)
+- `RW4A_SERVER_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 100)
+- `RW5A_SERVER_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 110)
+- `RW5D_SERVER_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 120)
+- `INQUIRY_EVENTS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 129)
+- `CLIENT_ACTIVITY_KINDS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 132)
+- `ACTIVITY_FIELDS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 143)
+- `OBJECTIVE_ACTIVITY_FIELDS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 173)
+- `WAIT_ACTIVITY_FIELDS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 174)
+- `MAX_FIELD_CHARS` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 175)
+- `MAX_EVENTS_PER_CALL` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 176)
+- `_CAMEL` ([src/learnloop/reader/reader_inquiry.py](../../../../../../src/learnloop/reader/reader_inquiry.py), line 321)
 
 ### Explicit exports
 
@@ -102,11 +102,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_snake(key: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 329)
-- `_clean_value(value: Any) -> Any` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 333)
-- `_clean_payload(payload: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 343)
-- `_validate(entry: Mapping[str, Any]) -> tuple[str, str | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 362)
-- `_event_times(entry: Mapping[str, Any], clock: Clock | None) -> dict[str, str | None]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 438) — RO0 row 5: the client's stamp, if it is a time at all, and when the server had it.
+- `_snake(key: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 324)
+- `_clean_value(value: Any) -> Any` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 328)
+- `_clean_payload(payload: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 338)
+- `_validate(entry: Mapping[str, Any]) -> tuple[str, str | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 357)
+- `_event_times(entry: Mapping[str, Any], clock: Clock | None) -> dict[str, str | None]` ([source](../../../../../../src/learnloop/reader/reader_inquiry.py), line 433) — The client's stamp, if it is a time at all, and when the server had it.
 
 ## Who imports or calls it
 

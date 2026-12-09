@@ -87,7 +87,7 @@ MAX_SECTION_CHARS = 24_000
 
 QUESTION_ACTIONS = ("answered", "dismissed")
 
-# RW1a: the reconnect line's passage-scoped check (spec_reader_workbench_v1 §4.1).
+# The reconnect line's passage-scoped check.
 # The passage is the inquiry's anchor plus a little context on each side,
 # inside the anchor's section (the producer never reads past it).
 INQUIRY_PROMPT_VERSION = READING_PASSAGE_CHECK_PROMPT_VERSION
@@ -97,7 +97,7 @@ MAX_PASSAGE_CHARS = 8_000
 INQUIRY_ACTIONS = ("answered", "self_checked", "dismissed")
 SELF_CHECKS = ("matches", "partly", "no")
 
-# The passage check's paid call (W10; Codex review F1-F3). Its receipts are
+# The passage check's paid call. Its receipts are
 # owned by this kind (the daily count reads them); its reuse key is claimed
 # durably before the call (judgment_work_claims, the shared work-claim table)
 # so two workers never pay for, or land, two checks for one inquiry.
@@ -117,7 +117,7 @@ PASSAGE_CHECK_ROUTE = "canonical_ingest"
 #: The price a metered passage check is held to (unset: refused before sending).
 PASSAGE_CHECK_PRICE_SETTING = "reader_inquiry.metered_price_per_million"
 PASSAGE_CHECK_PURPOSE = "reading_quick_check"
-# The learner's own verdict after comparing answers (W10: every learner-card
+# The learner's own verdict after comparing answers (every learner-card
 # verdict appends to judgment_ledger).
 SELF_CHECK_TASK = "reader_quick_check_self_check"
 
@@ -130,7 +130,7 @@ class PassageCheckRefused(ReaderQuickCheckError):
     """The spend framework refused the passage check before anything was sent.
 
     ``reason`` is ``capped`` (today's checks are used) or ``spend_refused``.
-    A ``spend_refused`` names its ``refusal`` (re-review F15): ``no_price`` (a
+    A ``spend_refused`` names its ``refusal``: ``no_price`` (a
     metered route with no owner price) or ``over_cap`` (the estimate is over
     the per-check cap), so the learner is told the right one."""
 
@@ -146,7 +146,7 @@ class InquiryCheckHeld(ReaderQuickCheckError):
 
 @dataclass(frozen=True)
 class PassageCheckSpend:
-    """Admission settings of one passage check (``[reader_inquiry]``, W10).
+    """Admission settings of one passage check (``[reader_inquiry]``).
 
     ``max_checks_per_day`` counts the check's root receipts since UTC midnight
     (failed calls included, a truncation retry too; None: no daily count). A
@@ -220,7 +220,7 @@ def request_passage_check(
     client: StructuredTransport, context: ReadingQuickCheckContext, *,
     prompt_override: str | None = None, check: Callable | None = None, timeout_seconds: float | None = None,
 ) -> ReadingQuickCheck:
-    """Author one passage-scoped quick check (RW1a) through the shared transport.
+    """Author one passage-scoped quick check through the shared transport.
 
     The same operation and contract as the section check (only the prompt says
     "passage"), but the passage is untrusted source text: the request is an
@@ -256,7 +256,7 @@ def _admitted_passage_check(
     per-check cap. Every receipt (owner ``PASSAGE_CHECK_RECEIPT_OWNER``) is
     written before its request, so a failed call still counts toward the day.
 
-    The daily count is reserved atomically (re-review F2): the root receipt is
+    The daily count is reserved atomically: the root receipt is
     written in the same write transaction that counts the day's receipts, so
     two workers (different inquiries, one slot left) can never both read
     spare capacity and both send. The count up front is only a fast path
@@ -436,7 +436,7 @@ def _send_passage_check(
             if isinstance(event.get("cost"), (int, float)):
                 totals["cost"] = (totals["cost"] or 0.0) + float(event["cost"])
             if subscription:
-                # estimated_only (Slice A §5 rule 6): from reported usage (the
+                # estimated_only: from reported usage (the
                 # root sums its physical requests), else the planned estimate.
                 basis = (
                     {"input_tokens": totals["input"], "output_tokens": totals["output"]}
@@ -573,7 +573,7 @@ def author_quick_check(
 def passage_view(
     repository: Repository, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...]
 ) -> dict[str, Any]:
-    """The bounded view of one inquiry's root passage (RW1a): its anchor spans
+    """The bounded view of one inquiry's root passage: its anchor spans
     and up to ``PASSAGE_BLOCKS_BEFORE``/``AFTER`` neighbours, inside the anchor's
     guide section (the same section derivation as the guide plan).
 
@@ -626,7 +626,7 @@ def author_inquiry_quick_check(
     owner: str | None = None,
     owner_ended: Callable[[str], bool] | None = None,
 ) -> dict[str, Any]:
-    """Author + persist the reconnect line's quick check for one inquiry (RW1a).
+    """Author + persist the reconnect line's quick check for one inquiry.
 
     One check per (``inquiry_root_event_id``, prompt version): any existing
     row is reused, a dismissed one included, and the key is claimed durably
@@ -634,13 +634,13 @@ def author_inquiry_quick_check(
     another owner raises ``InquiryCheckHeld`` with no call made; an expired
     one, or the same owner's after a crash, is taken over). A claim whose
     owner has ended is taken over at once, before its lease runs out, when
-    ``owner_ended(holder)`` says so (re-review F13: the job that claimed it
+    ``owner_ended(holder)`` says so (the job that claimed it
     is terminal, so it will never land or release it). The row lands
     only while the claim still holds, and the database refuses a second row
     for the key, so a late completion never replaces the check the learner
-    saw. The call is admitted through ``spend`` first (W10; default: no
+    saw. The call is admitted through ``spend`` first (default: no
     price, so a metered route is refused) and sent as an isolated turn.
-    Formative only (W1 tier 2): the row is the record, answering it writes no
+    Formative only: the row is the record, answering it writes no
     attempt. Span citations are validated against the passage before
     anything is persisted."""
 
@@ -779,17 +779,17 @@ def record_inquiry_action(
     self_check: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Record the learner's act on an inquiry-scoped quick check (RW1a).
+    """Record the learner's act on an inquiry-scoped quick check.
 
     ``answered`` stamps their response (the expected answer is then shown
     beside it); ``self_checked`` records their own verdict -- matches, partly
     or no -- in ``self_check`` and, in the same transaction, appends it to
-    ``judgment_ledger`` as a ``learner_card`` verdict on (question, response)
-    (W10): a changed verdict supersedes the previous one, so the history stays
+    ``judgment_ledger`` as a ``learner_card`` verdict on (question, response):
+    a changed verdict supersedes the previous one, so the history stays
     auditable for later calibration, and repeating a verdict appends nothing.
     ``dismissed`` is the durable "don't bring this back". Formative only: no
-    attempt, observation, mastery or FSRS row. A "partly" or "no" becomes
-    reader_formative learner text in RW1b, not here."""
+    attempt, observation, mastery or FSRS row. Whether a "partly" or "no"
+    becomes learner text is ``reader_formative``'s, not this module's."""
 
     if action not in INQUIRY_ACTIONS:
         raise ReaderQuickCheckError(f"unknown question action: {action!r}")
@@ -914,7 +914,7 @@ def escalate(
     """Escalate an authored quick check into a real PracticeItem.
 
     A learner-authority write (no review gate — the learner collecting a
-    prompt is the authority, per the Matuschak reader-control slice), but the
+    prompt is the authority, the reader-control principle), but the
     provenance stays honest: ``origin="codex_proposal"`` with the question's
     span refs, so the card never masquerades as human-authored."""
 
@@ -1002,14 +1002,14 @@ def escalate(
 
 
 # ---------------------------------------------------------------------------
-# RW1b: active reading on a selection (spec_reader_workbench_v1 §4.2, §4.3)
+# Active reading on a selection
 # ---------------------------------------------------------------------------
 
 #: The selection scope's prompt version (part of its reuse key).
 SELECTION_PROMPT_VERSION = READING_ACTIVE_PROMPT_VERSION
 SELECTION_STYLES = ACTIVE_QUESTION_STYLES
 #: The styles whose missed answer is a formative record and learner text
-#: (spec §4.2 "Missed answers are learner text"); reconstruct is escalated.
+#: (missed answers are learner text); reconstruct is escalated.
 FORMATIVE_STYLES = ("next_step", "why_step", "assumptions")
 MISSED_SELF_CHECKS = ("partly", "no")
 SELECTION_ACTIONS = ("answered", "self_checked", "dismissed")
@@ -1024,7 +1024,7 @@ MAX_SELECTION_CHARS = 10_000
 
 def selection_item_id(question_id: str) -> str:
     """The practice item an active-reading question escalates into, named by
-    the question (RW1b review F5): the item file is written before the
+    the question: the item file is written before the
     question is linked to it, so a retry after a crash between the two
     rewrites the same item instead of leaving a second one outside the
     question's commitment and undo."""
@@ -1044,7 +1044,7 @@ def selection_claim_key(extraction_id: str, anchor_span_ids: list[str] | tuple[s
 def selection_view(
     repository: Repository, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], style: str
 ) -> dict[str, Any]:
-    """The bounded view of one selection (RW1b): the selected blocks in reading
+    """The bounded view of one selection: the selected blocks in reading
     order inside the first one's guide section, one block of context before
     them and the book's next ``FOLD_BLOCKS`` blocks after them (the ones the
     Reader folds for the next step).
@@ -1103,7 +1103,7 @@ def selection_view(
 
 
 def folded_span_ids(repository: Repository, *, extraction_id: str, anchor_span_ids: list[str]) -> list[str]:
-    """The book's next blocks after a selection, the ones that fold (G4's fold)."""
+    """The book's next blocks after a selection, the ones the Reader folds."""
 
     try:
         view = selection_view(repository, extraction_id=extraction_id, anchor_span_ids=anchor_span_ids,
@@ -1116,8 +1116,8 @@ def folded_span_ids(repository: Repository, *, extraction_id: str, anchor_span_i
 def request_active_question(client: StructuredTransport, context: ReadingActiveContext, *,
                             prompt_override: str | None = None, check: Callable | None = None,
                             timeout_seconds: float | None = None) -> ReadingActiveCheck:
-    """Author one selection-scoped question (RW1b) as an isolated turn (the
-    passage is untrusted source text, as for RW1a's passage check)."""
+    """Author one selection-scoped question as an isolated turn (the
+    passage is untrusted source text, as for the inquiry's passage check)."""
 
     return execute_structured_operation(
         client,
@@ -1135,7 +1135,7 @@ def _expected_answer(view: dict[str, Any], result: ReadingActiveCheck) -> tuple[
     by code: the next step is the book's following block(s) verbatim; a
     reconstruction is the selected derivation verbatim; a why-step or
     assumption answer is the book's only when the model's ``source_quote`` is
-    found in the passage, otherwise it is the model's, labelled so (W2)."""
+    found in the passage, otherwise it is the model's, labelled so."""
 
     style = view["style"]
     if style == "next_step":
@@ -1190,14 +1190,14 @@ def author_selection_question(
     owner: str | None = None,
     owner_ended: Callable[[str], bool] | None = None,
 ) -> dict[str, Any]:
-    """Author + persist one active-reading question on a selection (RW1b).
+    """Author + persist one active-reading question on a selection.
 
     One question per (extraction, anchor spans, style, prompt version), which
     the database keeps unique (migration 208): an existing row is reused, a
     dismissed one included, and the key is claimed durably before the model
-    call, exactly as RW1a's inquiry check is. The call is admitted under the
+    call, exactly as the inquiry check is. The call is admitted under the
     quick-check producer's caps (``[reader_inquiry]``) and sent as an isolated
-    turn. Formative only (W1 tier 2): answering it writes no attempt."""
+    turn. Formative only: answering it writes no attempt."""
 
     if style not in SELECTION_STYLES:
         raise ReaderQuickCheckError(f"unknown question style: {style!r}")
@@ -1303,7 +1303,7 @@ def record_selection_action(
     self_check: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """The learner's act on an active-reading question (RW1b).
+    """The learner's act on an active-reading question.
 
     ``answered`` stamps their answer (or none: "show me" reveals the book's
     lines without one), after which the expected answer is shown beside it;

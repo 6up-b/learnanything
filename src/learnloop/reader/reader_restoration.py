@@ -1,7 +1,6 @@
-"""P3 slice 3, step 10 -- post-cold reader restoration (spec_p3_reader_integration
-§11, design B step 10).
+"""Post-cold reader restoration.
 
-Restoration is an INSTRUCTIONAL EVENT AFTER MEASUREMENT (§11). After a cold
+Restoration is an INSTRUCTIONAL EVENT AFTER MEASUREMENT. After a cold
 administration is submitted and its measurement segment closes, the reader restores:
 
   1. the cited source blocks (criterion/facet/card provenance -> source);
@@ -12,14 +11,14 @@ administration is submitted and its measurement segment closes, the reader resto
   6. edit/commit/Ask WITHOUT changing the closed observation.
 
 A ``needs_reanchor``/``orphaned`` annotation is shown as its quote/context in an
-"anchor needs review" panel, never falsely attached to uncertain text (§11). When
-present it composes the LANDED P2 golden-path restoration seam
+"anchor needs review" panel, never falsely attached to uncertain text. When
+present it composes the golden-path restoration seam
 (``golden_path_restoration.restore``) for the boundary diff + neighborhoods.
 
 Opening restoration material BEFORE the response (:func:`restore_before_response`)
-appends a contamination/feedback exposure event and removes cold eligibility (§11,
-§15.6) -- the learner is never trapped in a cold task to protect a metric. All reader
-events recorded here are salience-only (firewall §C) and cannot mutate the observation.
+appends a contamination/feedback exposure event and removes cold eligibility
+-- the learner is never trapped in a cold task to protect a metric. All reader
+events recorded here are salience-only (the salience firewall) and cannot mutate the observation.
 """
 
 from __future__ import annotations
@@ -61,9 +60,9 @@ def restore(
     exposure_fields: Mapping[str, Any] | None = None,
     vault: Any = None,
 ) -> dict[str, Any]:
-    """Restore source + annotations after a closed cold observation (§11).
+    """Restore source + annotations after a closed cold observation.
 
-    Composes the P2 golden-path restoration (boundary diff + source neighborhoods)
+    Composes the golden-path restoration (boundary diff + source neighborhoods)
     when ``run_id`` is given, then overlays the reader's annotation heads with anchor
     statuses and provenance labels. Records a ``reader_restoration`` exposure but
     appends NOTHING to the measurement substrate (cannot mutate the observation)."""
@@ -100,7 +99,7 @@ def restore(
             "span_id": first.get("span_id"),
         }
         if status in _REVIEW:
-            # §11: show quote/context, never attach to uncertain text.
+            # Show quote/context, never attach to uncertain text.
             entry["reason"] = "anchor_needs_review"
             anchor_needs_review.append(entry)
             continue
@@ -119,7 +118,7 @@ def restore(
         restored.append(entry)
 
     # Record the reader restoration as a salience-only event; it cannot mutate the
-    # closed observation (§11).
+    # closed observation.
     event_id = log_interaction_event(
         repository,
         kind="reader_source_restored",
@@ -158,9 +157,9 @@ def restore_before_response(
     cold_administration_id: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Opening restoration material BEFORE the cold response (§11, §15.6): appends a
+    """Opening restoration material BEFORE the cold response: appends a
     contamination/feedback exposure event and removes cold eligibility. Delegates to
-    the landed P2 ``reader_dialogue.restore_source`` seam, which burns eligibility
+    the ``reader_dialogue.restore_source`` seam, which burns eligibility
     when a cold administration is open. The learner is never trapped in the task."""
 
     try:

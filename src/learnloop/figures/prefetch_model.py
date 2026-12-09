@@ -1,4 +1,4 @@
-"""Reader RW5d P5: the prefetch decision model (spec_reader_show_me_figures_v1 §10b.3, §10b.5, §15).
+"""The prefetch decision model.
 
 Whether to build a candidate figure ahead of need is a learned decision,
 never a threshold. For a candidate ``i``::
@@ -39,7 +39,7 @@ never a threshold. For a candidate ``i``::
   pause probability is a logistic in the standardized day's plan load
   (:meth:`PausePosterior.load`: the day's requests with the known tokens in
   them, a request with no reported tokens counting as one measured average
-  request; Codex review F14), priors centre -3 and slope 1.5, each sd 2, basis
+  request), priors centre -3 and slope 1.5, each sd 2, basis
   ``legacy`` (debt), filtered from ``plan_usage_pauses`` and the days' loads;
   a build's expected requests are measured (:class:`Incremental`: the author
   calls per authored request, plus the rich calls per rich job times the
@@ -48,8 +48,8 @@ never a threshold. For a candidate ``i``::
   pauses, times the measured call latency; from ``prefetch_decision_v2`` both
   read foreground calls only, the pre-builder's own judge and build calls
   left out). Nothing measured: no cost.
-* ``u.minute``: one learner minute, the unit both terms are in (LP §6: an
-  owner preference, not fitted). It scales both terms alike, so the sign of
+* ``u.minute``: one learner minute, the unit both terms are in (a stated
+  preference, not fitted). It scales both terms alike, so the sign of
   EU (the decision) never depends on it; stored values are minutes.
 * **Thompson sampling.** One draw of every coefficient from the posterior
   decides; the logged propensity is the share of :data:`POSTERIOR_DRAWS`
@@ -57,9 +57,9 @@ never a threshold. For a candidate ``i``::
   margin: the posterior's own uncertainty explores.
 
 Pure numerics over rows the caller read: no vault, repository, model client
-or clock. Posteriors are never stored (spec §13.2b): recomputed at decision
+or clock. Posteriors are never stored: recomputed at decision
 time from the ledger, a pure read over a few hundred rows. Predicts opening
-behaviour, never knowledge; outside the learner model (SM8), never evidence.
+behaviour, never knowledge; outside the learner model, never evidence.
 """
 
 from __future__ import annotations
@@ -86,11 +86,11 @@ TRIGGER_KINDS: tuple[str, ...] = ("plan", "section", "offer", "lesson", "gap")
 RICH_TIERS: tuple[str, ...] = ("manim",)
 QUICK_TIERS: tuple[str, ...] = ("grammar", "sketch")
 
-# -- the seeded priors (spec §15's learn rows; each registered in params/parameter_registry.py) ----------
+# -- the seeded priors (each registered in params/parameter_registry.py) ----------
 #: alpha (judge-trust slope): the identity map as the centre, basis llm_content.
 ALPHA_PRIOR_MEAN = 1.0
 ALPHA_PRIOR_SD = 1.0
-#: beta_kind's shared level: no population data, so LP §3.0's widest un-sourced prior, basis legacy (debt).
+#: beta_kind's shared level: no population data, so the widest un-sourced prior, basis legacy (debt).
 KIND_PRIOR_MEAN = 0.0
 KIND_PRIOR_SD = 1.5
 #: The a-priori grid of the pooling scales (tau for the per-trigger deviations, sigma for the
@@ -101,7 +101,7 @@ PAUSE_INTERCEPT_PRIOR_MEAN = -3.0
 PAUSE_INTERCEPT_PRIOR_SD = 2.0
 PAUSE_SLOPE_PRIOR_MEAN = 1.5
 PAUSE_SLOPE_PRIOR_SD = 2.0
-#: keep (numerical): Monte Carlo resolution of the logged propensity (spec §15: 64).
+#: keep (numerical): Monte Carlo resolution of the logged propensity.
 POSTERIOR_DRAWS = 64
 #: Clip of the judge's probability before its logit (numerical: a stated 0 or 1 stays finite).
 P_CONTENT_CLIP = 1e-4
@@ -180,7 +180,7 @@ class OpenPosterior:
         return h
 
     def summary(self) -> dict[str, Any]:
-        """Prior to posterior on alpha and beta_kind (LP §3.3 contraction), for the report."""
+        """Prior to posterior on alpha and beta_kind (the posterior's contraction), for the report."""
 
         mean = sum(w * m for w, m in zip(self.weights, self.means, strict=True))
         second = sum(w * (c + np.outer(m, m)) for w, m, c in zip(self.weights, self.means, self.covs, strict=True))
@@ -293,8 +293,8 @@ class PausePosterior:
 
 
 def plan_load(day: PlanDay | Mapping[str, Any], per_request: float | None = None) -> float:
-    """A day's plan load in requests, with the known tokens in it (spec §10b.3: "the day's plan
-    requests, plus tokens where known"; Codex review F14). Tokens are reported for some routes
+    """A day's plan load in requests, with the known tokens in it ("the day's plan requests, plus
+    tokens where known"). Tokens are reported for some routes
     only, so missingness is explicit: a request that reported its tokens counts as its tokens
     over the measured mean tokens per reporting request (``per_request``), and a request that
     reported none counts as one average request. With no tokens ever reported the load is the
@@ -480,7 +480,7 @@ def waits(latencies: Mapping[str, Sequence[float]], pressed_tiers: Sequence[str]
 
 @dataclass(frozen=True)
 class Incremental:
-    """What one prebuild adds to the plan's load, measured (Codex review F14): the figure author's
+    """What one prebuild adds to the plan's load, measured: the figure author's
     calls per authored request (a repair is a second call), and the rich author's calls per
     rich job. None: not measured yet, so the structural minimum, one call."""
 

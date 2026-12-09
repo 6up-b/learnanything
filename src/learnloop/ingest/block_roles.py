@@ -1,4 +1,4 @@
-"""Deterministic block-role hints (spec_source_ingestion_v2 §2.6).
+"""Deterministic block-role hints.
 
 Annotate likely pedagogical roles from headings and block context — external to
 any marker processor. These are *hints*, not semantic truth; they shrink
@@ -127,7 +127,7 @@ def classify_block_role(
     section_path: list[str] | None,
     text: str,
 ) -> str:
-    """Return the most likely pedagogical role for a block (§2.6)."""
+    """Return the most likely pedagogical role for a block."""
 
     native = _BLOCK_TYPE_ROLES.get((block_type or "").replace(" ", "").lower())
     if native is not None:
@@ -154,7 +154,7 @@ def classify_block_role(
 
 # --- numbered environments and references to them -------------------------
 #
-# Tutor delivery fixes (2026-10-13): "by Theorem 3.2", "as in Example 1.4.13"
+# "By Theorem 3.2", "as in Example 1.4.13"
 # or "Equation (3.4)" in a passage the tutor reads is resolved to the numbered
 # block of the same extraction. The vocabulary is the lead words above, less
 # the two that are not numbered environments of their own (a proof or a
@@ -186,7 +186,7 @@ _EQUATION_TAG_RE = re.compile(rf"\\tag\*?\{{\s*(?P<number>{_NUMBER})\s*\}}")
 _EQUATION_END_RE = re.compile(rf"\(\s*(?P<number>{_NUMBER})\s*\)\s*(?:\$\$|\\\]|\$)?\s*$")
 _EQUATION_BLOCK_TYPES = frozenset({"equation", "equationnumber", "math"})
 # A table-of-contents line names a label without being it. Only strong
-# evidence counts (Codex review F6): a TableOfContents block, leader dots
+# evidence counts: a TableOfContents block, leader dots
 # ("Theorem 3.2 .......... 45"), or a page number in its own column (after a
 # tab, a run of spaces or a table cell). A statement that merely ends in a
 # number ("Theorem 3.2. The derivative of a constant is 0", Axler's "1.31 a
@@ -324,7 +324,7 @@ def numbered_references(text: str) -> list[NumberedReference]:
 
 # --- figure numbers -------------------------------------------------------
 #
-# Reader CA1 (the Astra redesign): a figure's role for an exercise is the
+# A figure's role for an exercise is the
 # import author's structured output (``exercise_authoring._figure_roles``),
 # never read from the statement's words. The figure numbers a text names are
 # only a cross-check on it: a statement that names "Figure 1" never gets a
@@ -344,7 +344,7 @@ def figure_numbers(text: str | None) -> set[str]:
 
 # --- what a figure's recorded role means -------------------------------------
 #
-# Reader CA1 (the Astra redesign; Sol verify of 788241756): the import's
+# The import's
 # figure-role validation (``exercise_authoring._figure_roles``) and the
 # print's overlap rule (``reader.as_printed.shows_unsafe``) read ONE
 # predicate, so a refusal the validator adds can't silently fall out of the
@@ -358,7 +358,7 @@ FIGURE_REJECTED_NUMBER_MISMATCH = "figure_number_mismatch"
 #: Whether each rejection makes the figure unsafe content. A figure another
 #: item calls its answer is an answer. A figure whose number contradicts the
 #: statement's is not the problem's input and may be anything; in the case
-#: that found the rule (F5: "Use Figure 1" with only Figure 2 selected) it
+#: that found the rule ("Use Figure 1" with only Figure 2 selected) it
 #: was the completed answer, so it counts as unsafe (the cost is only a
 #: withheld free crop where it overlaps the problem).
 FIGURE_REJECTION_UNSAFE: dict[str, bool] = {

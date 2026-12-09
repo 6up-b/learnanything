@@ -1,4 +1,4 @@
-"""The sketch engine's sidecar runner (spec_reader_show_me_figures_v1 §9.2-9.4; RW5d P2).
+"""The sketch engine's sidecar runner.
 
 The same ``sketch-engine.wasm`` the desktop runs in its Web Worker (QuickJS-ng
 compiled to WebAssembly by ``apps/learnloop-tauri/sketch-engine/build.py``
@@ -26,7 +26,7 @@ fuel per call (:data:`WASM_FUEL_PER_CALL`), a store memory limit
 (:data:`WASM_MEMORY_BYTES`) and an epoch deadline (:data:`CALL_SECONDS`, or
 less when the caller's own :attr:`SketchEngine.deadline` comes sooner).
 
-**Timeouts are per store** (Codex review F7). Every store compiled from one
+**Timeouts are per store**. Every store compiled from one
 cached ``wasmtime.Engine`` shares that engine's epoch, so the epoch is a
 shared clock (:class:`_EpochClock`, one tick every
 :data:`EPOCH_TICK_SECONDS` while any instance is open) and each call's deadline is
@@ -47,13 +47,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-#: The tracked artifact (G8 allows it as an application asset).
+#: The tracked artifact (the public-tip guard allows it as an application asset).
 ENGINE_PATH = (Path(__file__).resolve().parents[3] / "apps" / "learnloop-tauri" / "src" / "screens" / "reader"
                / "figures" / "sketch" / "sketch-engine.wasm")
 LOCK_PATH = Path(__file__).resolve().parents[3] / "apps" / "learnloop-tauri" / "sketch-engine" / "engine.lock.json"
 #: The pinned digest of the artifact (``engine.lock.json``'s ``output.sha256``;
 #: a test keeps the two equal). A stored sketch records the digest it was
-#: verified under; a different one re-verifies it (spec §8.5).
+#: verified under; a different one re-verifies it.
 ENGINE_SHA256 = "7fc7671506ec276c1c4e338afafb86b0d1ff3b397f901813b62715d7e274cbfe"
 #: The runtime version a figure records beside the digest.
 ENGINE_VERSION = "sketch-engine-v1"
@@ -62,7 +62,7 @@ ENGINE_VERSION = "sketch-engine-v1"
 SKETCH_MEMORY_BYTES = 67_108_864  # 64 MiB
 #: keep (deterministic work cap): interrupt ticks per entry-point call, each
 #: tick QuickJS's 10,000 interrupt polls (function calls and loop back-edges);
-#: compiled in. Measured on carson (review file): one call at the cap takes
+#: compiled in. Measured on carson: one call at the cap takes
 #: about one frame (``SKETCH_FRAME_MS``) in the desktop's engine.
 SKETCH_FUEL_PER_CALL = 16
 #: keep (deterministic work cap): ticks for writing one result as JSON (its
@@ -123,7 +123,7 @@ def artifact_digest(path: Path = ENGINE_PATH) -> str:
 
 
 class _EpochClock:
-    """The shared epoch of one ``wasmtime.Engine`` as a clock (Codex review F7).
+    """The shared epoch of one ``wasmtime.Engine`` as a clock.
 
     A thread advances the engine's epoch every :data:`EPOCH_TICK_SECONDS`
     while at least one :class:`SketchEngine` of it is open; each call sets
@@ -277,7 +277,7 @@ class SketchEngine:
                                                      "sk_load", "sk_init", "sk_step", "sk_view", "sk_probes",
                                                      "sk_unload")}
         self.broken = False
-        #: The loaded program's text: every init reloads it (fix round 4).
+        #: The loaded program's text: every init reloads it.
         self._code: bytes | None = None
         # The engine's epoch clock runs while this instance is open (one
         # thread start per engine, not per call); close() releases it.
@@ -384,9 +384,9 @@ class SketchEngine:
         return self.entry_points
 
     def init(self, params: Mapping[str, float], seed: int) -> None:
-        """Start a run. The program is loaded afresh first (the independent
-        sandbox review, finding 1: a program counting its own starts was
-        verified on its later starts while the desktop draws its first), so
+        """Start a run. The program is loaded afresh first (otherwise a
+        program counting its own starts would be verified on its later starts
+        while the desktop draws its first), so
         every run, in verification, grading and the desktop alike, is "a
         freshly loaded program, init, then its own calls"."""
 
@@ -444,8 +444,8 @@ def _label(name: str) -> str:
 
 
 def _canonical(value: Any) -> Any:
-    """-0.0 as 0.0, everywhere in an input (Astra round 2: the desktop's
-    JSON.stringify writes -0 as 0, so the sidecar must too)."""
+    """-0.0 as 0.0, everywhere in an input (the desktop's JSON.stringify
+    writes -0 as 0, so the sidecar must too)."""
 
     if isinstance(value, float):
         return 0.0 if value == 0 else value

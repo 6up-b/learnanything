@@ -1,19 +1,19 @@
-"""``InteractiveFigureSpecV1``: the declarative figure (spec_reader_workbench_v1 §8.2).
+"""``InteractiveFigureSpecV1``: the declarative figure.
 
 The figure author writes this JSON; :func:`parse_spec` validates it (the strict
 schema, the caps, every expression through :mod:`.grammar` with its names
 resolved) and :func:`evaluate_figure` turns a compiled spec and parameter
 values into the panels' data, the shape the Reader's renderer draws and the
-unit the golden corpus pins in both evaluators (G22).
+unit the golden corpus pins in both evaluators.
 
-Panels (RW5a): ``function_plot`` (series over ``x``, markers, shaded areas
+Basic panels: ``function_plot`` (series over ``x``, markers, shaded areas
 under a series between two bounds whose values are linked integral
 readouts), ``pmf_bars`` (series over the integers ``k``, a highlighted range
 whose sum is its readout), ``linear_map_2d`` (the unit square and its image
 under a 2x2 matrix) and ``readout`` (a labelled value, which may use
 ``integral()`` and ``sum()``).
 
-RW5b's panels (§8.7; the same grammar, the same evaluators): ``heatmap_2d`` (an expression over a
+The advanced panels (the same grammar, the same evaluators): ``heatmap_2d`` (an expression over a
 grid of ``x`` and ``y``, with contour levels), ``vector_field_2d`` (``u``
 and ``v`` over a grid, with an optional heat map under the arrows),
 ``trajectory_2d`` (a 2-D system integrated by fixed-step RK4, written in the
@@ -51,9 +51,9 @@ SPEC_VERSION = "ifs-v1"
 # them without importing the build.
 SKETCH_VERSION = "sketch-v1"
 MANIM_FIG_VERSION = "manim-fig-v1"
-#: RW5d P2: the spec versions a stored figure may have (a grammar spec or a sketch).
+#: The spec versions a stored figure may have (a grammar spec or a sketch).
 SPEC_VERSIONS = (SPEC_VERSION, SKETCH_VERSION)
-#: RW5d P2b: a rich figure's versions (a Manim figure); listed under its quick
+#: A rich figure's versions (a Manim figure); listed under its quick
 #: figure when it follows one (``fuller_of_id``), else on its own line.
 RICH_SPEC_VERSIONS = (MANIM_FIG_VERSION,)
 ALL_SPEC_VERSIONS = SPEC_VERSIONS + RICH_SPEC_VERSIONS
@@ -75,12 +75,12 @@ MAX_TEXT = 400
 MAX_LABEL = 80
 MAX_QUOTE = 600
 MAX_STEPS = 10_000
-#: The widest a function plot's x range may be (fix round 4): its samples are
+#: The widest a function plot's x range may be: its samples are
 #: computed from it, and the renderer pads it.
 MAX_DOMAIN_SPAN = 1e12
-#: RW5b (§8.7): the advanced panels.
+#: The advanced panels.
 ADVANCED_KINDS = ("heatmap_2d", "vector_field_2d", "trajectory_2d", "iterate_2d")
-#: Code-owned caps on computation (W4): a grid's cells per axis (cells + 1
+#: Code-owned caps on computation: a grid's cells per axis (cells + 1
 #: samples), a trajectory's RK4 steps, a map's iterations and contour levels.
 MAX_HEATMAP_CELLS = 40
 DEFAULT_HEATMAP_CELLS = 40
@@ -91,7 +91,7 @@ DEFAULT_TRAJECTORY_STEPS = 400
 MAX_ITERATIONS = 500
 DEFAULT_ITERATIONS = 50
 MAX_CONTOURS = 8
-#: The most expression nodes one evaluation of the figure's RW5b panels may
+#: The most expression nodes one evaluation of the figure's advanced panels may
 #: visit (points x the expanded nodes of each point expression, a sum's body
 #: counted once per term): what keeps a slider live and verification bounded.
 MAX_PANEL_WORK = 250_000
@@ -103,7 +103,7 @@ ESCAPE_MARGIN = 0.25
 STOP_LEFT = "left_plot"
 STOP_NOT_FINITE = "not_finite"
 STOP_OUTSIDE = "starts_outside"
-#: The answers a ``direction`` prediction offers (UX W11).
+#: The answers a ``direction`` prediction offers.
 DIRECTIONS = ("rises", "falls", "same")
 DIRECTION_LABELS = {"rises": "it rises", "falls": "it falls", "same": "it stays the same"}
 #: Relative slack under which a change counts as "stays the same".
@@ -375,7 +375,7 @@ def expanded_free(node: G.Node, definitions: Mapping[str, G.Node], bound: frozen
                   _seen: tuple[str, ...] = ()) -> set[str]:
     """The variables and parameters ``node`` needs, definitions expanded
     where they are used (a bound variable reaches a definition's body).
-    Iterative (fix round 4)."""
+    Iterative, so deep nesting cannot exhaust the recursion limit."""
 
     found: set[str] = set()
     stack: list[tuple[G.Node, frozenset[str], tuple[str, ...]]] = [(node, frozenset(bound), tuple(_seen))]
@@ -404,7 +404,7 @@ class _Compiler:
         self.problems: list[str] = []
         self.definitions: dict[str, G.Node] = {}
         self.params = {parameter.name for parameter in spec.parameters}
-        #: RW5b: the expression steps one evaluation of the panels takes.
+        #: The expression steps one evaluation of the advanced panels takes.
         self.work = 0
 
     def problem(self, text: str) -> None:
@@ -535,13 +535,13 @@ class _Compiler:
             if not (math.isfinite(axis.min) and math.isfinite(axis.max) and axis.min < axis.max):
                 self.problem(f"{where}: its range must be finite with min below max")
             elif isinstance(panel, FunctionPlot) and axis.max - axis.min > MAX_DOMAIN_SPAN:
-                # Its samples (min + span * i / SAMPLES) must not overflow (fix round 4).
+                # Its samples (min + span * i / SAMPLES) must not overflow.
                 self.problem(f"{where}: its range may span at most {MAX_DOMAIN_SPAN:g}")
             if isinstance(panel, PmfBars) and math.isfinite(axis.min) and math.isfinite(axis.max):
                 if axis.min != math.floor(axis.min) or axis.max != math.floor(axis.max):
                     self.problem(f"{where}: k's range must be whole numbers")
                 elif abs(axis.min) > G.MAX_SAFE_INTEGER or abs(axis.max) > G.MAX_SAFE_INTEGER:
-                    # Past it k + 1 == k in a double (fix round 2).
+                    # Past it k + 1 == k in a double.
                     self.problem(f"{where}: k's range must lie within ±{G.MAX_SAFE_INTEGER}")
                 elif axis.max - axis.min + 1 > MAX_BARS:
                     self.problem(f"{where}: at most {MAX_BARS} bars")
@@ -573,7 +573,7 @@ class _Compiler:
             nodes["expr"] = self.expr(f"{where} {panel.label!r}", panel.expr, set(self.params))
         return CompiledPanel(panel.kind, panel, nodes)
 
-    # -- RW5b's panels -------------------------------------------------------
+    # -- the advanced panels -------------------------------------------------
     def _window(self, where: str, axes: Sequence[Any]) -> None:
         for axis in axes:
             if not (math.isfinite(axis.min) and math.isfinite(axis.max) and axis.min < axis.max):
@@ -586,7 +586,7 @@ class _Compiler:
 
     def point_expr(self, where: str, source: str, allowed: set[str], ranges: Mapping[str, tuple[float, float]]
                    ) -> G.Node | None:
-        """A per-point expression of a RW5b panel: resolved as any other, then
+        """A per-point expression of an advanced panel: resolved as any other, then
         no ``integral`` (its cost has no small bound) and every ``sum``'s
         bounds countable (a number, a parameter or the grid's own axis)."""
 
@@ -696,7 +696,7 @@ ADVANCED_MODELS = (Heatmap2D, VectorField2D, Trajectory2D, Iterate2D)
 
 
 def advanced_expressions(panel: Any) -> list[str]:
-    """Every expression of a RW5b panel."""
+    """Every expression of an advanced panel."""
 
     if isinstance(panel, Heatmap2D):
         return [panel.expr, *panel.contours]
@@ -769,7 +769,7 @@ def expression_work(node: G.Node, definitions: Mapping[str, G.Node], parameters:
 
 
 def advanced_kinds(spec: InteractiveFigureSpecV1 | Mapping[str, Any]) -> list[str]:
-    """The RW5b panel kinds a spec (or its JSON mapping) uses, in order."""
+    """The advanced panel kinds a spec (or its JSON mapping) uses, in order."""
 
     panels = spec.panels if isinstance(spec, InteractiveFigureSpecV1) else (spec.get("panels") or [])
     kinds = [panel.kind if not isinstance(panel, Mapping) else panel.get("kind") for panel in panels]
@@ -779,7 +779,7 @@ def advanced_kinds(spec: InteractiveFigureSpecV1 | Mapping[str, Any]) -> list[st
 def parse_spec(raw: str | Mapping[str, Any], *, advanced: bool = True) -> CompiledFigure:
     """A spec from its JSON (or mapping), validated and compiled, or :class:`SpecError`.
 
-    ``advanced``: False refuses RW5b's panels (a contract that does not name
+    ``advanced``: False refuses the advanced panels (a contract that does not name
     them)."""
 
     try:
@@ -803,7 +803,7 @@ def parse_spec(raw: str | Mapping[str, Any], *, advanced: bool = True) -> Compil
         return _Compiler(spec).compile()
     except RecursionError as exc:
         # A safety net only: the iterative passes and the expanded-depth cap
-        # keep compilation inside the limit (fix round 4).
+        # keep compilation inside the limit.
         raise SpecError(["an expression nests too deeply to check"]) from exc
 
 
@@ -886,7 +886,7 @@ def parse_author_spec(raw: Any, *, advanced: bool = True) -> tuple[CompiledFigur
 # ---------------------------------------------------------------------------
 
 def _num(value: float) -> float | None:
-    """A shown value: None when not finite, never -0 (fix round 3)."""
+    """A shown value: None when not finite, never -0."""
 
     return G.canonical(value) if math.isfinite(value) else None
 
@@ -901,7 +901,7 @@ def plot_xs(axis: Axis) -> list[float]:
 
 def bar_ks(axis: Axis) -> list[float]:
     """The bars' k values: counted from the support's start, at most
-    :data:`MAX_BARS` of them (fix round 2; validation refuses more)."""
+    :data:`MAX_BARS` of them (validation refuses more)."""
 
     low = int(axis.min)
     return [float(low + index) for index in range(max(0, min(int(axis.max) - low + 1, MAX_BARS)))]
@@ -951,12 +951,12 @@ def highlight_value(compiled: CompiledFigure, panel: CompiledPanel, env: Mapping
 
 def derived_bounds(compiled: CompiledFigure, panel_index: int, kind: str, index: int, env: Mapping[str, float]
                    ) -> dict[str, Any]:
-    """The bounds a derived label states (RW5c §7.2, Codex review F2): the ones
+    """The bounds a derived label states: the ones
     the evaluator used, whatever the author's bound expressions say. ``from`` and
     ``to`` are a shade's or highlight's clamped bounds (a highlight's and a sum's
     also as the ``integers`` they run over) or a readout's evaluated ones;
     ``clipped`` says a clamp moved a bound. Twin of ``derivedBounds`` in
-    figureSpec.ts; G22's extension pins the pair."""
+    figureSpec.ts; the golden corpus pins the pair."""
 
     panel = compiled.panels[panel_index]
     defs = compiled.definitions
@@ -1036,7 +1036,7 @@ def evaluate_panel(compiled: CompiledFigure, panel: CompiledPanel, env: Mapping[
             "value": _num(_value(panel.nodes["expr"], env, defs))}
 
 
-# -- RW5b's panels (identical, operation for operation, in figureSpec.ts) ------
+# -- the advanced panels (identical, operation for operation, in figureSpec.ts)
 
 def grid_points(axis: Any, cells: int) -> list[float]:
     """``cells + 1`` samples from ``axis.min`` to ``axis.max``."""

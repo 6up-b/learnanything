@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.sketch` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: ``SketchProgramV1`` and its ``Scene``: the sketch tier's data (spec_reader_show_me_figures_v1 §9.1; RW5d P2).
+`learnloop.figures.sketch` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: ``SketchProgramV1`` and its ``Scene``: the sketch tier's data.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -76,19 +76,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `round_half_up(value: float) -> int` ([source](../../../../../../src/learnloop/figures/sketch.py), line 257) — JavaScript's ``Math.round`` (a tie goes up), exactly: the desktop and the sidecar compute the same steps from the same program (Python's ``round`` sends a tie to the even neighbour).
 - `tick_steps(total: int) -> list[int]` ([source](../../../../../../src/learnloop/figures/sketch.py), line 266) — The steps *play* reads from 0 to ``total``: every ``ceil(total / SKETCH_PLAY_TICKS)`` steps, and ``total`` itself.
 - `sample_steps(compiled: CompiledSketch) -> list[int]` ([source](../../../../../../src/learnloop/figures/sketch.py), line 276) — The step indices verification checks (``SKETCH_TIME_SAMPLES`` from 0 to t_max; only 0 without a clock).
-- `prediction_step(compiled: CompiledSketch, index: int) -> int` ([source](../../../../../../src/learnloop/figures/sketch.py), line 287) — The clock step a prediction is graded at (Codex review F5): ``run_to`` the step nearest that time (at least 1, at most ``t_max``'s; a tie goes up, as the desktop's ``Math.round``); a parameter change ``t_max``'s step with a clock, 0 without.
-- `read_steps(compiled: CompiledSketch) -> list[int]` ([source](../../../../../../src/learnloop/figures/sketch.py), line 301) — **The read schedule** (Astra sandbox review, finding 1): the only steps at which any run of this sketch, in either host, calls ``view()`` and then ``probes()``, each exactly once per run.
+- `prediction_step(compiled: CompiledSketch, index: int) -> int` ([source](../../../../../../src/learnloop/figures/sketch.py), line 287) — The clock step a prediction is graded at: ``run_to`` the step nearest that time (at least 1, at most ``t_max``'s; a tie goes up, as the desktop's ``Math.round``); a parameter change ``t_max``'s step with a clock, 0 without.
+- `read_steps(compiled: CompiledSketch) -> list[int]` ([source](../../../../../../src/learnloop/figures/sketch.py), line 301) — **The read schedule**: the only steps at which any run of this sketch, in either host, calls ``view()`` and then ``probes()``, each exactly once per run.
 - `control_value(parameter: S.Parameter, raw: float) -> float` ([source](../../../../../../src/learnloop/figures/sketch.py), line 324) — The value the desktop's slider and field set for ``raw`` (its ``clampStep``): within [min, max], on min plus a whole number of steps, to 12 significant digits.
 - `expression_steps(node: G.Node, ranges: Mapping[str, tuple[float, float]]) -> int` ([source](../../../../../../src/learnloop/figures/sketch.py), line 349) — The most nodes one evaluation of ``node`` visits: a sum's body once per term (its bounds' widest reach, or :data:`.grammar.MAX_SUM_TERMS` when code can't tell), an integral's body once per integrand evaluation the grammar allows.
 - `claim_entry_work(program: SketchProgramV1, claim: Claim, nodes: Mapping[str, G.Node], shape: str='series', var_reach: tuple[float, float] | None=None) -> int` ([source](../../../../../../src/learnloop/figures/sketch.py), line 384) — The most expression steps checking one entry of a claim's probe takes: one evaluation for ``equals`` and ``distribution``, twelve RK4 stages of ``dx`` and ``dy`` per path step for ``follows`` (the run and the half-step run), one step for an invariant.
-- `canonical_numbers(value: Any) -> Any` ([source](../../../../../../src/learnloop/figures/sketch.py), line 438) — ``value`` with every ``-0.0`` made ``0.0`` (the sandbox review verify, Astra round 2).
+- `canonical_numbers(value: Any) -> Any` ([source](../../../../../../src/learnloop/figures/sketch.py), line 438) — ``value`` with every ``-0.0`` made ``0.0``.
 - `parse_sketch(raw: str | Mapping[str, Any]) -> CompiledSketch` ([source](../../../../../../src/learnloop/figures/sketch.py), line 457) — Validate a program (step 1's static half).
 - `parse_author_sketch(raw: Any) -> tuple[CompiledSketch, list[str]]` ([source](../../../../../../src/learnloop/figures/sketch.py), line 638) — :func:`parse_sketch` for an author's answer (:func:`.spec.parse_salvaging_predictions`).
 - `scene_problems(scene: Any, *, parameters: Sequence[str]=()) -> list[str]` ([source](../../../../../../src/learnloop/figures/sketch.py), line 680) — Why a ``view()`` result can't be drawn (none: drawable).
 - `probe_problems(values: Any, probes: Mapping[str, Probe]) -> list[str]` ([source](../../../../../../src/learnloop/figures/sketch.py), line 823) — Why a ``probes()`` result does not match the declared probes (every declared one present, of its shape, every number finite; undeclared names are ignored, never shown).
 - `probe_numbers(value: Any, shape: str) -> list[float]` ([source](../../../../../../src/learnloop/figures/sketch.py), line 852) — A validated probe's values as one list (a pairs probe's y values).
 - `element_index(scene: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]` ([source](../../../../../../src/learnloop/figures/sketch.py), line 862)
-- `sketch_ready(vault: Any) -> bool` ([source](../../../../../../src/learnloop/figures/sketch.py), line 866) — The sketch tier as offered on this machine: figures on, and the engine present with its pinned digest (spec §7.2: an unavailable tier is left out of the author's menu).
+- `sketch_ready(vault: Any) -> bool` ([source](../../../../../../src/learnloop/figures/sketch.py), line 866) — The sketch tier as offered on this machine: figures on, and the engine present with its pinned digest (an unavailable tier is left out of the author's menu).
 
 ### Module constants
 

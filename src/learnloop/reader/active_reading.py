@@ -1,7 +1,6 @@
-"""Reader workbench RW1b: active reading's acts that write more than the question row
-(spec_reader_workbench_v1 §4.2).
+"""Active reading's acts that write more than the question row.
 
-* **A missed answer is learner text** (W1 tier 2). A next-step, why-step or
+* **A missed answer is learner text** (a routing signal). A next-step, why-step or
   assumption answer the learner marks *partly* or *no* is queued for
   learner-text gaps as a ``reader_formative`` text (:func:`queue_formative`),
   so the pipeline can name what was missing exactly as it does for reader
@@ -11,17 +10,17 @@
   escalated through the quick check's own escalation into an ordinary
   practice item, and one ``test_me_later`` commitment on that item is added,
   dated ``RECONSTRUCT_DAYS`` ahead (``due_hint``), so the daily loop's "Check
-  once" (DL2, when it lands) serves it as a delayed, cold rebuild.
+  once" serves it as a delayed, cold rebuild.
   :func:`reconstruct_commit` is idempotent, and crash-idempotent too: the
   item is named by the question, so a retry after any interrupted write
-  finishes the same item and commitment (Codex review F5).
+  finishes the same item and commitment.
   :func:`reconstruct_undo` retires both, as a capture's undo does, and an
-  undone reconstruction stays undone (:class:`ReconstructUndone`, F6; open
-  question 6's default: a second try is not offered).
+  undone reconstruction stays undone (:class:`ReconstructUndone`: a second
+  try is not offered).
 * **A self-check and its learner text are one write** (:func:`record_action`):
   a missed self-check and its ``reader_formative`` job commit together, so a
   stop between them can't leave a recorded miss that never reaches
-  learner-text gaps (F7); the backlog sweep recovers older ones.
+  learner-text gaps; the backlog sweep recovers older ones.
 """
 
 from __future__ import annotations
@@ -37,13 +36,13 @@ from learnloop.diagnosis.text_gaps.jobs import enqueue_reader_formative
 from learnloop.reader import reader_quick_check as RQC
 
 #: "In a few days": the commitment's due hint (a display and timing default
-#: that DL2's dated check reads; never a learning threshold).
+#: that the dated "Check once" reads; never a learning threshold).
 RECONSTRUCT_DAYS = 3
 RECONSTRUCT_REASON = "reader_reconstruct"
 
 
 class ActiveReadingError(ValueError):
-    """Domain error for RW1b's active-reading acts."""
+    """Domain error for active-reading acts."""
 
 
 class ReconstructUndone(ActiveReadingError):
@@ -63,7 +62,7 @@ def record_action(
     self_check: str | None = None, clock: Clock | None = None,
 ) -> tuple[dict[str, Any], str | None]:
     """The learner's act on an active-reading question and, for a missed
-    self-check, its learner-text job, in one transaction (F7). Returns the
+    self-check, its learner-text job, in one transaction. Returns the
     row and the job id (or None). The caller wakes the worker after it."""
 
     with repository.atomic():

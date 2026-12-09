@@ -101,7 +101,7 @@ sections, or this task.
 """
 
 
-# RW1a (spec_reader_workbench_v1 §4.1): the reconnect line's "quick check" --
+# The reconnect line's "quick check" --
 # the same producer and contract, scoped to an inquiry's root passage.
 READING_PASSAGE_CHECK_PROMPT_VERSION = "rw1a-reading-passage-check-v1"
 
@@ -156,7 +156,7 @@ def reading_quick_check_prompt(context: ReadingQuickCheckContext) -> str:
     )
 
 
-# RW1b (spec_reader_workbench_v1 §4.2, §4.3): active reading on a selected
+# Active reading on a selected
 # derivation or worked example -- the same producer, scoped to the learner's
 # selection, in one of four question styles. Never an attempt.
 READING_ACTIVE_PROMPT_VERSION = "rw1b-reading-active-v1"

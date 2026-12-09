@@ -1,4 +1,4 @@
-"""Reader RW5d P5: the power condition of background figure work (spec_reader_show_me_figures_v1 §10b.4).
+"""The power condition of background figure work.
 
 :func:`power_state` answers one question, whether this machine is on mains
 power now, failing closed: anything it cannot establish counts as **on
@@ -17,9 +17,9 @@ next admission check (pressed builds are never affected: the learner asked).
 * Anything else, or any read that fails: on battery.
 
 The two process probes (``powerprofilesctl get``, ``pmset -g batt``) answer for
-:data:`PROBE_CACHE_SECONDS` (follow-ups batch 6 (C): a Reader figures read and
-every prefetch pass call :func:`power_state`, and each call started the probe,
-30 process starts in one smoke run). On Linux the profile's answer is also
+:data:`PROBE_CACHE_SECONDS` (a Reader figures read and every prefetch pass call
+:func:`power_state`, so probing on every call starts dozens of processes in one
+session). On Linux the profile's answer is also
 dropped the moment the power-supply inventory reads differently (a supply
 plugged or unplugged, a battery's status changing): the sysfs files are read on
 every call, so the condition they carry is never stale, and the profile is
@@ -132,7 +132,7 @@ def linux_power_state(root: Path = SYSFS_ROOT, *, profile: Callable[[], str | No
     call read from sysfs: any supply's type, scope, online flag or status reading differently
     starts the probe again."""
 
-    # Codex review F12: only a complete inventory establishes anything. No
+    # Only a complete inventory establishes anything. No
     # sysfs directory, an unreadable one, or a supply whose type can't be read
     # is unknown (fail closed: on battery); an empty, readable directory is a
     # machine with no power supply listed at all (a desktop): mains.
@@ -276,8 +276,8 @@ YIELDED = "Waiting for what you are doing now to finish (figures ahead of need y
 
 def background_hold(vault: Any, *, wait_foreground: float = 0.0) -> str | None:
     """Why a background (prefetch) build may not make its next request now, or None:
-    the switch, the power, then foreground work in flight (Codex review F7: a
-    prebuild's every request yields to the learner; ``wait_foreground`` seconds
+    the switch, the power, then foreground work in flight (a prebuild's every
+    request yields to the learner; ``wait_foreground`` seconds
     it may wait for that work to end first, as the durable rich job does)."""
 
     from learnloop.figure_admission import hold_reason

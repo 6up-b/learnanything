@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.ex
 
 ## Why this module exists
 
-`learnloop.ingest.extractors.marker` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Marker adapter (spec_source_ingestion_v2 §2.3/§2.8/§2.9).
+`learnloop.ingest.extractors.marker` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Marker adapter.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,11 +53,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class MarkerUnavailableError(RuntimeError)` ([source](../../../../../../../src/learnloop/ingest/extractors/marker.py), line 62) — Raised when marker is requested but not importable (§2.9 explicit fallback).
+- `class MarkerUnavailableError(RuntimeError)` ([source](../../../../../../../src/learnloop/ingest/extractors/marker.py), line 62) — Raised when marker is requested but not importable (callers fall back explicitly).
 - `marker_available() -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/marker.py), line 66)
 - `marker_package_version() -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/marker.py), line 70)
-- `chunk_output_to_ir(*, blocks: list[Any], metadata: dict[str, Any] | None=None, page_info: dict[Any, Any] | None=None, extractor_version: str, document_title: str | None=None, embedded_outline: list[dict[str, Any]] | None=None) -> DocumentIR` ([source](../../../../../../../src/learnloop/ingest/extractors/marker.py), line 164) — Pure marker ``ChunkOutput`` → :class:`DocumentIR` mapping (§2.3).
-- `class MarkerDocumentExtractor` ([source](../../../../../../../src/learnloop/ingest/extractors/marker.py), line 350) — High-fidelity local OCR/layout/math/table/figure extractor (§2.9).
+- `chunk_output_to_ir(*, blocks: list[Any], metadata: dict[str, Any] | None=None, page_info: dict[Any, Any] | None=None, extractor_version: str, document_title: str | None=None, embedded_outline: list[dict[str, Any]] | None=None) -> DocumentIR` ([source](../../../../../../../src/learnloop/ingest/extractors/marker.py), line 164) — Pure marker ``ChunkOutput`` → :class:`DocumentIR` mapping.
+- `class MarkerDocumentExtractor` ([source](../../../../../../../src/learnloop/ingest/extractors/marker.py), line 350) — High-fidelity local OCR/layout/math/table/figure extractor.
   - `__init__(self, *, config: dict[str, Any] | None=None) -> None` (line 366; internal)
   - `version(self) -> str` (line 369; public)
   - `model_versions(self) -> dict[str, str]` (line 372; public)

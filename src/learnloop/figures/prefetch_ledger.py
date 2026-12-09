@@ -1,4 +1,4 @@
-"""Reader RW5d P5: the prefetch ledger's reads (spec_reader_show_me_figures_v1 §10b.3, §10b.5, §10b.6, §13.2b).
+"""The prefetch ledger's reads.
 
 The decision model (:mod:`.prefetch_model`) is recomputed from the ledger at
 decision time; this module reads what it needs, by SQL, from a connection:
@@ -6,7 +6,7 @@ decision time; this module reads what it needs, by SQL, from a connection:
 * the closed, built decisions (``figure_prefetch_decisions`` with an outcome
   ``opened`` or ``neither`` and a request) in time order: the opening model's
   observations; ``asked`` rows are demand without the cue, reported, never
-  used in the decision (R11);
+  used in the decision;
 * the plan days (``model_call_receipts`` on a plan provider, by local day:
   requests and known tokens) and the pauses (``plan_usage_pauses``): the
   pause-risk model's data, and the foreground minutes pauses blocked
@@ -44,8 +44,8 @@ from learnloop.figures import prefetch_model as PM
 DECISIONS_TABLE = "figure_prefetch_decisions"
 PAUSES_TABLE = "plan_usage_pauses"
 #: Decisions whose Thompson draw said build: ``build``, and the temporary deferrals (the power, the
-#: plan, today's caps), retried while their horizon is open (Codex review F5; a cap since follow-ups
-#: batch 7 (A), rechecked before any request). Once built, any of them is an observation of opening
+#: plan, today's caps), retried while their horizon is open (a cap is rechecked before any request).
+#: Once built, any of them is an observation of opening
 #: (the draw built it and the cue was there).
 BUILD_DECISIONS = ("build", "deferred_power", "deferred_plan", "capped")
 #: The report's names for the deferrals, a decision's verdict to its key under ``skipped``/``resumed``.
@@ -143,7 +143,7 @@ def plan_receipts(connection: Any, plan_providers: Iterable[str]) -> list[dict[s
 #: The figure calls' receipt purposes (``model_call_receipts.purpose``, the route's task).
 AUTHOR_PURPOSE = "figure_author"
 RICH_AUTHOR_PURPOSE = "figure_rich_author"
-#: The prefetch judge runs in the background only (spec §10b.2): every call of it is the pre-builder's.
+#: The prefetch judge runs in the background only: every call of it is the pre-builder's.
 JUDGE_PURPOSE = "figure_prefetch_judge"
 
 
@@ -388,7 +388,7 @@ def waits(connection: Any, *, pressed_only: bool = False) -> PM.Waits:
 
 
 def incremental(connection: Any) -> PM.Incremental:
-    """The measured calls a build makes (Codex review F14): the figure author's calls per authored
+    """The measured calls a build makes: the figure author's calls per authored
     request (its receipts per ``figure:<request>`` owner) and the rich author's per rich job (per
     ``figure_rich:<request>`` owner). Unmeasured: None (the structural minimum, one call)."""
 
@@ -431,7 +431,7 @@ def load_model(connection: Any, plan_providers: Iterable[str], *, now: datetime,
 # -- the caps ------------------------------------------------------------------------------------------
 
 def started_today(connection: Any, *, today: str, offset: timedelta = timedelta(0)) -> set[str]:
-    """The decisions whose build started today (Codex review F6: the cap counts work when it
+    """The decisions whose build started today (the cap counts work when it
     starts, a resumed decision of an earlier day included): their prefetch requests stored today."""
 
     if not _table(connection, "figure_requests"):
@@ -448,8 +448,7 @@ def builds_today(connection: Any, *, today: str, offset: timedelta = timedelta(0
 
 def render_minutes_left(vault: Any, sqlite_path: Any, *, now: datetime | None = None) -> float:
     """``figures.prefetch.max_daily_render_minutes`` less today's background render minutes
-    (Codex review F6: the rich worker checks it when a prebuild's rich job starts and before
-    each of its requests)."""
+    (the rich worker checks it when a prebuild's rich job starts and before each of its requests)."""
 
     from contextlib import closing
 
@@ -507,7 +506,7 @@ def _built_at(connection: Any, row: Mapping[str, Any]) -> datetime | None:
 def report_block(connection: Any, *, since: datetime | None = None,
                  plan_providers: Iterable[str] = (), now: datetime | None = None,
                  pressed_waits: bool = True) -> dict[str, Any]:
-    """``learnloop reader report``'s ``prefetch`` block (spec §10b.6), read as the decisions read
+    """``learnloop reader report``'s ``prefetch`` block, read as the decisions read
     the ledger now (``pressed_waits``, :func:`load_model`)."""
 
     current = now or datetime.now(UTC)
@@ -544,7 +543,7 @@ def report_block(connection: Any, *, since: datetime | None = None,
         **({"blocked_basis": dict(model.blocked_basis)} if model.blocked_basis is not None else {}),
         "pauses": {"count": len(pause_rows), "with_prebuilds_earlier_that_day": with_prebuilds,
                    "without_prebuilds": len(pause_rows) - with_prebuilds},
-        # Follow-ups batch 7 (A): a deferred decision is built later or not at all, so it is one or
+        # A deferred decision is built later or not at all, so it is one or
         # the other, never both: ``skipped`` has no build (yet), ``resumed`` was built after it waited.
         "skipped": {name: sum(1 for row in rows if row["decision"] == verdict and not row.get("request_id"))
                     for verdict, name in DEFERRALS.items()},
@@ -559,7 +558,7 @@ def add_report_block(report: dict[str, Any], sqlite_path: Any, *, since: str | N
                      plan_providers: Iterable[str] = (), now: datetime | None = None,
                      pressed_waits: bool = True) -> dict[str, Any]:
     """Put :func:`report_block` under the reader report's ``figures`` (``learnloop reader report``
-    calls it only with ``figures.prefetch_enabled`` on, so off the report is P2b's)."""
+    calls it only with ``figures.prefetch_enabled`` on, so with it off the report has no such block)."""
 
     from contextlib import closing
 

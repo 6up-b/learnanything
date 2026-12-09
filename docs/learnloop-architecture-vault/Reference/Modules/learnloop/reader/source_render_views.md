@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.source_render_views` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Source render views + display<->source-block crosswalk (spec §3.1-3.3, design B step 1).
+`learnloop.reader.source_render_views` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Source render views + display<->source-block crosswalk.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,36 +46,36 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py) |
-| Source lines | 247 |
+| Source lines | 246 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `page_renders_block_type(block_type: str | None) -> bool` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 63) — Whether the page gives a block of this type to its markdown: never furniture, and never a type it has not met.
-- `page_renders_source(canonical_uri: str | None) -> bool` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 69) — Whether a source's page is markdown: a source on the watch surface shows its transcript as plain text.
-- `sanitize_source_text(text: str) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 76) — Neutralize script execution / external embeds / local-file refs in untrusted source text (§3.3).
-- `build_crosswalk(ir: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 101) — One display node per source block (1:1), with disposable display offsets.
-- `resolve_or_create_render_view(repository: Repository, *, revision_id: str | None=None, extraction_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 125) — Lazy + idempotent render-view resolution keyed on ``request_hash``.
-- `render_payload(repository: Repository, render_view_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 185) — The reader render payload: sanitized display nodes + per-block health + the six authority layers (§3.1).
+- `page_renders_block_type(block_type: str | None) -> bool` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 62) — Whether the page gives a block of this type to its markdown: never furniture, and never a type it has not met.
+- `page_renders_source(canonical_uri: str | None) -> bool` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 68) — Whether a source's page is markdown: a source on the watch surface shows its transcript as plain text.
+- `sanitize_source_text(text: str) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 75) — Neutralize script execution / external embeds / local-file refs in untrusted source text.
+- `build_crosswalk(ir: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 100) — One display node per source block (1:1), with disposable display offsets.
+- `resolve_or_create_render_view(repository: Repository, *, revision_id: str | None=None, extraction_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 124) — Lazy + idempotent render-view resolution keyed on ``request_hash``.
+- `render_payload(repository: Repository, render_view_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 184) — The reader render payload: sanitized display nodes + per-block health + the six authority layers.
 
 ### Module constants
 
-- `RENDER_SCHEMA_VERSION` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 28)
-- `RENDERER` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 29)
-- `AUTHORITY_LAYERS` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 32)
-- `_SCRIPT_RE` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 41)
-- `_EMBED_RE` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 42)
-- `_JS_URI_RE` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 43)
-- `_FILE_URI_RE` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 44)
-- `BLOCK_POLICY_PATH` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 47)
+- `RENDER_SCHEMA_VERSION` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 27)
+- `RENDERER` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 28)
+- `AUTHORITY_LAYERS` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 31)
+- `_SCRIPT_RE` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 40)
+- `_EMBED_RE` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 41)
+- `_JS_URI_RE` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 42)
+- `_FILE_URI_RE` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 43)
+- `BLOCK_POLICY_PATH` ([src/learnloop/reader/source_render_views.py](../../../../../../src/learnloop/reader/source_render_views.py), line 46)
 
 ## Internal implementation anchors
 
-- `_block_policy() -> tuple[frozenset[str], re.Pattern[str] | None]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 51) — The types known to reach the page's markdown, and the pattern of a source whose page is plain text.
-- `_request_hash(*, revision_id: str, extraction_id: str, renderer_version: str) -> str` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 96)
-- `_loads_list(value: str | None) -> list[Any]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 238)
+- `_block_policy() -> tuple[frozenset[str], re.Pattern[str] | None]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 50) — The types known to reach the page's markdown, and the pattern of a source whose page is plain text.
+- `_request_hash(*, revision_id: str, extraction_id: str, renderer_version: str) -> str` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 95)
+- `_loads_list(value: str | None) -> list[Any]` ([source](../../../../../../src/learnloop/reader/source_render_views.py), line 237)
 
 ## Who imports or calls it
 

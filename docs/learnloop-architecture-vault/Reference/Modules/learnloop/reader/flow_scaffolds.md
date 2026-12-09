@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.flow_scaffolds` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: In-text flow scaffolds: PaperWeaver bridges, Scim facets, Fluid peeks & CiteSee badges (WB3 FI2–FI4).
+`learnloop.reader.flow_scaffolds` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: In-text flow scaffolds: PaperWeaver bridges, Scim facets, Fluid peeks & CiteSee badges.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

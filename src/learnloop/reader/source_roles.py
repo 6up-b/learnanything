@@ -1,20 +1,20 @@
-"""Instructional roles as source-object proposals (reader workbench RW4e; spec_reader_workbench_v1 §7.9).
+"""Instructional roles as source-object proposals.
 
 Ingest gives each block one deterministic ``role_hint`` (definition, theorem,
 worked example, exercise, solution, ...), and that hint stays the authority
-for **exclusion** (§7.1, G44): T6's item-bound scopes keep exercise and
+for **exclusion**: item-bound scopes keep exercise and
 solution blocks out of practice and feedback contexts, and nothing here
 changes that. Finer roles (counterexample, contrast, intuition, prerequisite,
 alternative treatment, application, ...) need judgment, so they accumulate
-from judgments the Reader already makes: the library organizer (RW4a) and the
-cue judge (RW3b) each propose a passage's roles at no extra call, and the
+from judgments the Reader already makes: the library organizer and the
+cue judge each propose a passage's roles at no extra call, and the
 owner-run batch labeller (``learnloop reader label-roles``) labels a whole
 source when the index is wanted now.
 
-Each role on each passage is one ``source_objects`` proposal (P3 §7), written
+Each role on each passage is one ``source_objects`` proposal, written
 through :mod:`learnloop.reader.source_objects`'s proposal path:
 
-* ``object_type`` mapped by §3.4 item 14 (:func:`object_type_for`),
+* ``object_type`` mapped from the role (:func:`object_type_for`),
   ``authorial_role`` the role, ``authorship = 'ai'``, ``status = 'proposed'``,
   the reading's ``revision_id``;
 * ``content_json``: the confidence, the judge, its ledger id, the prompt
@@ -29,13 +29,13 @@ through :mod:`learnloop.reader.source_objects`'s proposal path:
 Exam protection: before anything is written, the one exam predicate
 (``exam_material(...).withheld``) is asked about every passage; exam and
 held-out passages are never proposed (an unreadable predicate proposes
-nothing). Every reader here leaves out the objects RW4d's
+nothing). Every reader here leaves out the objects
 ``hidden_source_objects`` hides (exam or held out **now**, fail closed), so a
 proposal on a withheld passage is never returned by any filter or grouping.
 
 Used positively only, and only while ``roles.positive_filter_enabled`` is on
 (:func:`role_proposals`, :func:`role_keys`, :func:`best_roles`): the sources
-service's ``roles`` filter and intent lists, RW3b's contrast list and the
+service's ``roles`` filter and intent lists, the cue judge's contrast list and the
 library answer's grouping. A proposal never admits a block into an item-bound
 scope and never removes one from an exclusion. Proposals are labels on
 sources: never a concept edge, a learning-object change, evidence or mastery.
@@ -59,7 +59,7 @@ from learnloop.db.repositories import Repository
 from learnloop.db.stores.source_block_fts import block_content_hashes, existing_spans, extraction_source_ids
 from learnloop.reader import source_objects as SO
 
-#: The instructional roles a judge may propose (§7.9), one vocabulary for
+#: The instructional roles a judge may propose, one vocabulary for
 #: every judge.
 ROLES: tuple[str, ...] = (
     "definition", "theorem", "explanation", "intuition", "worked_example", "exercise", "figure",
@@ -70,23 +70,22 @@ CONFIDENCES: tuple[str, ...] = ("high", "medium", "low")
 JUDGE_ORGANIZER = "library_organizer"
 JUDGE_CUE = "passage_cue_judge"
 JUDGE_LABELLER = "role_labeller"
-#: Curriculum C0a (spec_deliverable_curriculum_v1 §6.2): the coverage judge
-#: reads each candidate section's passages and proposes their roles at no
+#: The coverage judge reads each candidate section's passages and proposes their roles at no
 #: extra call.
 JUDGE_COVERAGE = "section_coverage_judge"
 JUDGES: tuple[str, ...] = (JUDGE_ORGANIZER, JUDGE_CUE, JUDGE_LABELLER, JUDGE_COVERAGE)
-#: ``content_json.kind`` of an RW4e proposal.
+#: ``content_json.kind`` of an instructional-role proposal.
 PROPOSAL_KIND = "instructional_role"
-#: The ids of RW4e's proposal objects (any version marked ``kind``), for SQL.
+#: The ids of instructional-role proposal objects (any version marked ``kind``), for SQL.
 PROPOSAL_KIND_SQL = ("SELECT source_object_id FROM source_object_versions "
                      "WHERE json_extract(content_json, '$.kind') = 'instructional_role'")
-#: §3.4 item 14: the finer role lives in ``authorial_role``; the type is mapped.
+#: The finer role lives in ``authorial_role``; the type is mapped.
 OBJECT_TYPE_FOR_ROLE: dict[str, str] = {
     "worked_example": "worked_example", "exercise": "problem", "definition": "definition", "theorem": "claim",
 }
-#: What the Reader calls a passage with a proposed role (UX §4.5).
+#: What the Reader calls a passage with a proposed role.
 MODEL_LABEL = "model's label"
-#: Library answer groups for a proposed role (§7.3; the dialogue's Foundation,
+#: Library answer groups for a proposed role (the dialogue's Foundation,
 #: Explanation and finer views, Prerequisite, Application).
 ROLE_GROUPS: dict[str, str] = {
     "definition": "Foundation", "theorem": "Foundation",
@@ -149,11 +148,11 @@ _MISSING = object()
 
 
 def tolerate_malformed_roles(data: Any) -> Any:
-    """The cue judge's ``mode="before"`` validator (fix round 4): a ``roles``
-    array RW3b's schema (``list[RoleProposal]``) accepts passes unchanged,
-    duplicates and order kept, so a valid answer is returned and stored as
-    the base returned and stored it; only a missing or malformed field (one
-    the base would have rejected, failing the whole answer) reads as ``[]``.
+    """The cue judge's ``mode="before"`` validator: a ``roles`` array the
+    judge's schema (``list[RoleProposal]``) accepts passes unchanged,
+    duplicates and order kept, so a valid answer is returned and stored
+    exactly as the schema alone would; only a missing or malformed field (one
+    the schema alone would reject, failing the whole answer) reads as ``[]``.
     Deduplication belongs to the proposals alone (:func:`claims_from_judgments`,
     written only while ``on_demand_enabled`` is on)."""
 
@@ -281,8 +280,8 @@ def propose_roles(vault: Any, repository: Repository, claims: Sequence[Mapping[s
     runs = {extraction_id: repository.get_extraction_run(extraction_id) for extraction_id in {k[0] for k in keys}}
     revisions = {extraction_id: str((run or {}).get("revision_id") or "") for extraction_id, run in runs.items()}
     # One BEGIN IMMEDIATE transaction for the identity lookup, each status
-    # check and every object and version written (Codex review of RW4e,
-    # F1): a concurrent judge or a learner's review lands wholly before or
+    # check and every object and version written: a concurrent judge or a
+    # learner's review lands wholly before or
     # after, so two judges make one object (their agreement) and a review
     # is never buried under a later proposal.
     with repository.atomic():
@@ -380,7 +379,7 @@ def _content(text: Any) -> Mapping[str, Any]:
 
 def role_proposals(vault: Any, repository: Repository, *, extraction_ids: Iterable[str] | None = None,
                    roles: Iterable[str] | None = None) -> list[RoleLabel]:
-    """The visible RW4e role proposals (one per object and citation), oldest
+    """The visible instructional-role proposals (one per object and citation), oldest
     first: head versions ``proposed`` or ``reviewed`` with an ``authorial_role``, on
     the reading each citation resolves to now (the one alias authority),
     without any object ``hidden_source_objects`` hides. Empty while

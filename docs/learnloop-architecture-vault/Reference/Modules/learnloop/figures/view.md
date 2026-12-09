@@ -54,40 +54,40 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `rich_row(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 66) — RW5d P2b: a stored rich figure (a Manim figure).
-- `shown_row(row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 76) — The row as RW5a may show it: nothing in RW5a produces "verified", and a stored one (from a build before the owner's scope decision of 2026-10-21) is shown as the illustration RW5a's rules make it.
-- `sketch_row(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 106) — RW5d P2: a stored sketch.
-- `sketch_off_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 112) — RW5d P2: a shown sketch where the sealed engine can't run (or figures are off) is the unsupported-kind state ("can't draw this yet"); its program never goes out.
-- `rich_off_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 124) — RW5d P2b: a shown rich figure while ``figures.rich_tiers_enabled`` is off is the unsupported-kind state ("can't show this kind here"); its program and video never go out.
+- `rich_row(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 67) — A stored rich figure (a Manim figure).
+- `shown_row(row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 77) — The row as it may be shown: no build produces "verified" any more, and a stored one (from an early build) is shown as the illustration the current rules make it.
+- `sketch_row(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 107) — A stored sketch.
+- `sketch_off_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 113) — A shown sketch where the sealed engine can't run (or figures are off) is the unsupported-kind state ("can't draw this yet"); its program never goes out.
+- `rich_off_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 125) — A shown rich figure while ``figures.rich_tiers_enabled`` is off is the unsupported-kind state ("can't show this kind here"); its program and video never go out.
 - `reverify_hash(spec_json: str, engine_sha256: str, verifier_version: str | None=None) -> str` ([source](../../../../../../src/learnloop/figures/view.py), line 149)
 - `sketch_reverification_pending(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 200) — A shown sketch made under another engine or verifier that this process has not verified again yet: its stored check lines are stale and only :func:`sketch_rechecked` with ``run`` (which may write a verdict) can replace them.
-- `sketch_rechecked(row: Mapping[str, Any], repository: Repository | None=None, *, run: bool=True) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 217) — Spec §8.5, engine upgrades: a shown sketch verified under another engine, or (Codex review F11, round 3) by another verifier version (:data:`.sketch_verify.VERIFIER_REPORT_VERSION`: a report made before a verification fix may carry a check line the fixed verifier would not give)…
-- `worded_row(row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 271) — Spec §9b.4 when a stored figure is presented (Reader follow-ups Nov 1b, Codex review F3): a figure stored before the free-text label rule (or by any path that skipped it) is shown, listed and reused without its label-like text, as :mod:`.labels` rules for an answer that still vi…
-- `available_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 306) — The chain's first step after :func:`shown_row`: a tier that is off, or that this machine can't run, shown as "can't draw this yet" with its program withheld.
-- `drawable_now(vault: Any, row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 313) — A stored figure that can be drawn as configured now (:func:`available_row` leaves it as it is).
-- `property_checks(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/figures/view.py), line 319) — The closed keys of the checks a shown figure passed (§8.3 steps 1-2).
-- `figure_view(vault: Any, repository: Repository, row: Mapping[str, Any], *, versions: int=1, home: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 402) — A figure as the Reader shows it.
-- `source_rejected(vault: Any, repository: Repository, row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 559) — RW5c (§6.6): the figure's newest check, at the current certification version and with the switch on, proved a stated claim different.
-- `redelivered_view(vault: Any, repository: Repository, view: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 645) — A figure view kept since its build (a finished job's result, read again through ``reader.figure_job``) as it may go out now (follow-ups Nov 2): its fuller version is rebuilt from the current rows (:func:`fuller_state`), so a fuller version whose learner inputs became protected s…
-- `fuller_state(vault: Any, repository: Repository, row: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/view.py), line 680) — RW5d P2b (spec §6.8, §8.6): the fuller version of a quick figure, or None when it has none: ``ready`` (with the rich figure's view), ``failed`` (code's reason; the quick version stays), ``pending`` (the job's phase), ``waiting_for_plan`` or ``cancelled``.
+- `sketch_rechecked(row: Mapping[str, Any], repository: Repository | None=None, *, run: bool=True) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 217) — Engine upgrades: a shown sketch verified under another engine, or by another verifier version (:data:`.sketch_verify.VERIFIER_REPORT_VERSION`: a report made before a verification fix may carry a check line the fixed verifier would not give), is verified again by code (no model c…
+- `worded_row(row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 270) — The free-text label rule, applied when a stored figure is presented: a figure stored before the rule existed (or by any path that skipped it) is shown, listed and reused without its label-like text, as :mod:`.labels` rules for an answer that still violates after its repair call:…
+- `available_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 305) — The chain's first step after :func:`shown_row`: a tier that is off, or that this machine can't run, shown as "can't draw this yet" with its program withheld.
+- `drawable_now(vault: Any, row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 312) — A stored figure that can be drawn as configured now (:func:`available_row` leaves it as it is).
+- `property_checks(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/figures/view.py), line 318) — The closed keys of the checks a shown figure passed (verification's property checks).
+- `figure_view(vault: Any, repository: Repository, row: Mapping[str, Any], *, versions: int=1, home: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 401) — A figure as the Reader shows it.
+- `source_rejected(vault: Any, repository: Repository, row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 559) — The figure's newest source check, at the current certification version and with the switch on, proved a stated claim different.
+- `redelivered_view(vault: Any, repository: Repository, view: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 645) — A figure view kept since its build (a finished job's result, read again through ``reader.figure_job``) as it may go out now: its fuller version is rebuilt from the current rows (:func:`fuller_state`), so a fuller version whose learner inputs became protected since, or that was s…
+- `fuller_state(vault: Any, repository: Repository, row: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/view.py), line 680) — The fuller version of a quick figure, or None when it has none: ``ready`` (with the rich figure's view), ``failed`` (code's reason; the quick version stays), ``pending`` (the job's phase), ``waiting_for_plan`` or ``cancelled``.
 
 ### Module constants
 
 - `NOT_FROM_BOOKS_LABEL` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 47)
 - `LEDGER_TASK` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 48)
-- `RECONSTRUCTION_REASON` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 51)
-- `LABELS` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 54)
-- `SKETCH_LABEL` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 58)
-- `SKETCH_UNCHECKED_LABEL` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 59)
-- `SKETCH_NOT_FROM_BOOKS_LABEL` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 60)
-- `SKETCH_OFF_KIND` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 62)
-- `ENGINE_CHANGED_REASON` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 63)
-- `PROPERTY_CHECKS` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 91)
-- `_RECHECKED` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 141)
-- `_RECHECKED_GUARD` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 142)
+- `RECONSTRUCTION_REASON` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 52)
+- `LABELS` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 55)
+- `SKETCH_LABEL` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 59)
+- `SKETCH_UNCHECKED_LABEL` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 60)
+- `SKETCH_NOT_FROM_BOOKS_LABEL` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 61)
+- `SKETCH_OFF_KIND` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 63)
+- `ENGINE_CHANGED_REASON` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 64)
+- `PROPERTY_CHECKS` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 92)
+- `_RECHECKED` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 142)
+- `_RECHECKED_GUARD` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 143)
 - `REVERIFY_VERSION` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 146)
-- `LABEL_CODES` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 335)
-- `_CODE_LABELS` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 337)
+- `LABEL_CODES` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 334)
+- `_CODE_LABELS` ([src/learnloop/figures/view.py](../../../../../../src/learnloop/figures/view.py), line 336)
 
 ### Explicit exports
 
@@ -124,22 +124,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_advanced_kinds(row: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/figures/view.py), line 95) — The RW5b panel kinds a stored figure's spec uses (none when it has no spec).
+- `_advanced_kinds(row: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/figures/view.py), line 96) — The advanced panel kinds a stored figure's spec uses (none when it has no spec).
 - `_stored_verifier(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/figures/view.py), line 156) — The verifier report version a stored row's report was made by (None: before the version existed).
-- `_record_reverification(repository: Repository | None, row: Mapping[str, Any], cached: Mapping[str, Any], engine_sha256: str) -> None` ([source](../../../../../../src/learnloop/figures/view.py), line 164) — Codex review F8: an engine re-verification is a verifier verdict, so it is appended to ``judgment_ledger`` (task ``figure_verified``, judge ``verifier``) before the figure is delivered, superseding the figure's last verdict on that question.
-- `_label_code(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/figures/view.py), line 346)
-- `_label(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/figures/view.py), line 368)
-- `_prediction_view(found: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/view.py), line 379)
-- `_anchor_span(row: Mapping[str, Any], asked: Mapping[str, Any] | None, home: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/figures/view.py), line 390) — Where a figure shows: under the selection's last block; a region's figure (no selected text) under the region's block (Codex review F2); RW5d: a figure with no passage under the passage the learner was reading (``home``, else its own request's reading position).
+- `_record_reverification(repository: Repository | None, row: Mapping[str, Any], cached: Mapping[str, Any], engine_sha256: str) -> None` ([source](../../../../../../src/learnloop/figures/view.py), line 164) — An engine re-verification is a verifier verdict, so it is appended to ``judgment_ledger`` (task ``figure_verified``, judge ``verifier``) before the figure is delivered, superseding the figure's last verdict on that question.
+- `_label_code(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/figures/view.py), line 345)
+- `_label(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/figures/view.py), line 367)
+- `_prediction_view(found: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/view.py), line 378)
+- `_anchor_span(row: Mapping[str, Any], asked: Mapping[str, Any] | None, home: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/figures/view.py), line 389) — Where a figure shows: under the selection's last block; a region's figure (no selected text) under the region's block; a figure with no passage under the passage the learner was reading (``home``, else its own request's reading position).
 - `_sketch_view(vault: Any, repository: Repository, row: Mapping[str, Any], view: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 484) — A shown sketch as the Reader draws it: the program (its code runs in the desktop's sealed engine), the code-owned check lines and the *not covered* line, and its predictions (answers never sent first).
-- `_manim_view(row: Mapping[str, Any], view: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 534) — A shown Manim figure (RW5d P2b, spec §6.8): the content-addressed video (played over ``llmedia://``), its title and transcript, the code-owned check lines and *the video itself is not checked frame by frame*.
+- `_manim_view(row: Mapping[str, Any], view: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 534) — A shown Manim figure: the content-addressed video (played over ``llmedia://``), its title and transcript, the code-owned check lines and *the video itself is not checked frame by frame*.
 - `_source_rejected_row(vault: Any, repository: Repository, row: Mapping[str, Any]) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 570)
-- `_source_check_view(vault: Any, repository: Repository, row: Mapping[str, Any], compiled: S.CompiledFigure, view: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/figures/view.py), line 578) — RW5c (§7.4): a shown grammar figure's ``elements`` and ``source_check``, read from the ledger as the switch is now (absent with it off: the view is RW5a/RW5d's key for key).
+- `_source_check_view(vault: Any, repository: Repository, row: Mapping[str, Any], compiled: S.CompiledFigure, view: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/figures/view.py), line 578) — A shown grammar figure's ``elements`` and ``source_check``, read from the ledger as the switch is now (absent with it off: the view is key for key the one without the source check).
 - `_coded_answer(answered: Mapping[str, Any], by_label: Mapping[str, str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 609) — An answered area prediction under code-owned labels: its stored answers (shade labels, kept as they were) go out as the shades' element ids.
 - `_code_owned_labels(vault: Any, repository: Repository, row: Mapping[str, Any], compiled: S.CompiledFigure) -> dict[str, str] | None` ([source](../../../../../../src/learnloop/figures/view.py), line 617) — Model label -> element id while this figure's labels are code-owned, else None.
 - `_presented_row(vault: Any, repository: Repository, row: Mapping[str, Any], *, reverify: bool=True) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/view.py), line 629) — A stored row as :func:`figure_view` presents it under the switches now.
-- `_prefetch_intent_refused(vault: Any, repository: Repository, intent: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 733) — Landing ruling R1: whether background admission refuses a prebuild's unqueued rich intent now: figures ahead of need off, this machine not on mains, or its input held out.
-- `_figure_request(repository: Repository, row: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/view.py), line 746) — The ``figure_requests`` row a figure was built for (RW5d), or None (RW5a/b rows before 224).
+- `_prefetch_intent_refused(vault: Any, repository: Repository, intent: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 733) — Whether background admission refuses a prebuild's unqueued rich intent now: figures ahead of need off, this machine not on mains, or its input held out.
+- `_figure_request(repository: Repository, row: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/view.py), line 746) — The ``figure_requests`` row a figure was built for, or None (rows stored before requests were recorded).
 - `_prebuilt_pressed(repository: Repository, row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/figures/view.py), line 755)
 
 ## Who imports or calls it

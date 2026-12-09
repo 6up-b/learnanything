@@ -178,8 +178,8 @@ def _with_quick(brief: RICH.RichBrief, output: Any, *, sketch: bool, grounded: b
 
 
 def _free_text(output: Any, status: str) -> list[tuple[str, Any]]:
-    """The author's model-written free text the label rule reads (spec
-    §9b.4): the tier reason, and what each figure it carries shows and
+    """The author's model-written free text the label rule reads
+    (:mod:`.labels`): the tier reason, and what each figure it carries shows and
     assumes (a rich status's quick figure and brief included)."""
 
     if status == "unsupported":
@@ -196,8 +196,8 @@ def _free_text(output: Any, status: str) -> list[tuple[str, Any]]:
 
 
 def _without_label_text(output: Any) -> Any:
-    """The author's answer with its label-like free text left out (spec
-    §9b.4): a tier reason in code's words, a figure's or brief's label-like
+    """The author's answer with its label-like free text left out: a tier
+    reason in code's words, a figure's or brief's label-like
     ``demonstrates`` emptied and label-like assumptions dropped."""
 
     update: dict[str, Any] = {}
@@ -219,7 +219,7 @@ def _without_label_text(output: Any) -> Any:
 
 
 def _ungrounded(raw: Any) -> Any:
-    """RW5d (spec §8.3 step 3): with nothing from the learner's books, the
+    """With nothing from the learner's books, the
     figure is an illustration that quotes nothing, whatever the author wrote:
     code forces ``kind`` illustrative and drops every source claim and quote
     (there is no passage to verify them against)."""
@@ -245,7 +245,7 @@ def _ungrounded(raw: Any) -> Any:
 
 
 def _ungrounded_sketch(raw: Any) -> Any:
-    """RW5d P2 + §8.3 step 3: a sketch built with nothing from the learner's
+    """A sketch built with nothing from the learner's
     books quotes nothing, whatever the author wrote."""
 
     try:

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.ex
 
 ## Why this module exists
 
-`learnloop.ingest.extractors.normalizers` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Trivial IR for non-PDF sources (spec_source_ingestion_v2 §2.3).
+`learnloop.ingest.extractors.normalizers` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Trivial IR for non-PDF sources.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.learner_state` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: What the figure author is told about the learner (learner data-relax 2).
+`learnloop.figures.learner_state` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: What the figure author is told about the learner.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,39 +47,39 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py) |
-| Source lines | 464 |
+| Source lines | 465 |
 | Owning package | [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 102) — ``figures.author_learner_state`` under ``figures.enabled``.
-- `excerpt(text: Any, limit: int) -> str` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 108)
-- `anchored_learning_objects(vault: Any, repository: Any, *, extraction_id: str | None, span_ids: Sequence[str], keys: Sequence[tuple[str, str]]=()) -> list[str]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 113) — The passage's learning objects (``reader_tutor.passage_learning_objects``): the anchor's spans on ``extraction_id``, then each grounding key's (a request with no passage: its kept passages, else where the learner was reading).
-- `inputs_reason(past: Any, inputs: Inputs) -> str | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 291) — Why anything these inputs name is protected now, or None: the shared protection's leakage rule on their answers and items (``PastWork.evidence_reason``), each learner question's own check (``PastWork.question_reason``) and the passages they were written beside (``PastWork.source…
-- `class LearnerStateRead` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 318) — One read: the ``state`` the author is sent (None: nothing to say, or unreadable) and the ``inputs`` behind what it shows (``Inputs.as_json``: the answers, items, questions and passages a later sender checks again, :func:`inputs_withheld`).
-- `read_learner_state(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> LearnerStateRead` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 328) — The author's ``learner_state`` for these topics (module docstring) and what it was read from.
-- `open_gap_statements(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 379) — RW5d P5 (spec §10b.2, the gap trigger): the open misconceptions and learner-text gaps on these topics, each with its id, topic and statement, read exactly as the figure author's state reads them (through ``learner_protection``: a statement written from protected work is left out…
-- `learner_state(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 409) — The state alone (:func:`read_learner_state`).
-- `inputs_withheld(vault: Any, repository: Any, inputs: Any) -> str | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 420) — Why a saved state (its :class:`LearnerStateRead` ``inputs``) may not be sent now, or None: anything it was read from is protected now (:func:`inputs_reason`, against the vault and the database as they are now), or its inputs cannot be read (fail closed).
-- `state_hash(state: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 438) — The reuse key's name for a non-empty state (None for none).
+- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 103) — ``figures.author_learner_state`` under ``figures.enabled``.
+- `excerpt(text: Any, limit: int) -> str` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 109)
+- `anchored_learning_objects(vault: Any, repository: Any, *, extraction_id: str | None, span_ids: Sequence[str], keys: Sequence[tuple[str, str]]=()) -> list[str]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 114) — The passage's learning objects (``reader_tutor.passage_learning_objects``): the anchor's spans on ``extraction_id``, then each grounding key's (a request with no passage: its kept passages, else where the learner was reading).
+- `inputs_reason(past: Any, inputs: Inputs) -> str | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 292) — Why anything these inputs name is protected now, or None: the shared protection's leakage rule on their answers and items (``PastWork.evidence_reason``), each learner question's own check (``PastWork.question_reason``) and the passages they were written beside (``PastWork.source…
+- `class LearnerStateRead` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 319) — One read: the ``state`` the author is sent (None: nothing to say, or unreadable) and the ``inputs`` behind what it shows (``Inputs.as_json``: the answers, items, questions and passages a later sender checks again, :func:`inputs_withheld`).
+- `read_learner_state(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> LearnerStateRead` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 329) — The author's ``learner_state`` for these topics (module docstring) and what it was read from.
+- `open_gap_statements(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 380) — The prefetch gap trigger's candidates: the open misconceptions and learner-text gaps on these topics, each with its id, topic and statement, read exactly as the figure author's state reads them (through ``learner_protection``: a statement written from protected work is left out;…
+- `learner_state(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 410) — The state alone (:func:`read_learner_state`).
+- `inputs_withheld(vault: Any, repository: Any, inputs: Any) -> str | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 421) — Why a saved state (its :class:`LearnerStateRead` ``inputs``) may not be sent now, or None: anything it was read from is protected now (:func:`inputs_reason`, against the vault and the database as they are now), or its inputs cannot be read (fail closed).
+- `state_hash(state: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 439) — The reuse key's name for a non-empty state (None for none).
 
 ### Module constants
 
-- `_LOG` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 70)
-- `MAX_TOPICS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 74)
-- `MAX_STATEMENTS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 76)
-- `STATEMENT_CHARS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 78)
-- `RECENT_ANSWERS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 81)
-- `ANSWER_CHARS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 83)
-- `QUESTION_CHARS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 85)
-- `ATTEMPTS_SCANNED` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 87)
-- `STATUS_WORDS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 90)
-- `WRITTEN_BY_DIAGNOSIS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 97)
-- `WRITTEN_BY_GAP_READING` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 98)
-- `WRITTEN_BY_LEARNER` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 99)
-- `INPUTS_UNKNOWN` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 417)
+- `_LOG` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 71)
+- `MAX_TOPICS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 75)
+- `MAX_STATEMENTS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 77)
+- `STATEMENT_CHARS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 79)
+- `RECENT_ANSWERS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 82)
+- `ANSWER_CHARS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 84)
+- `QUESTION_CHARS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 86)
+- `ATTEMPTS_SCANNED` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 88)
+- `STATUS_WORDS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 91)
+- `WRITTEN_BY_DIAGNOSIS` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 98)
+- `WRITTEN_BY_GAP_READING` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 99)
+- `WRITTEN_BY_LEARNER` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 100)
+- `INPUTS_UNKNOWN` ([src/learnloop/figures/learner_state.py](../../../../../../src/learnloop/figures/learner_state.py), line 418)
 
 ### Explicit exports
 
@@ -107,14 +107,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _AnswerText` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 141) — The text rule (``learner_protection.TextRule``) once the shared protection has passed: the question as graded (the pinned contract's) and the learner's own answer, both shortened.
-- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 163)
-- `_marks(values: Sequence[Any]) -> str` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 168)
-- `_named(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 172)
-- `_misconception_statements(connection: Any, repository: Any, past: Any, rule: _AnswerText, los: Sequence[str], titles: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 185)
-- `_gap_inputs(connection: Any, row: Mapping[str, Any]) -> Inputs | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 212) — What a gap's words were written from and beside: its answer and item, and its write-time record's answers, items, questions and passages (a reading-derived gap has no answer or item: its record names the passage and topics; Codex review F1).
-- `_gap_statements(connection: Any, past: Any, rule: _AnswerText, los: Sequence[str], titles: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 229)
-- `_recent_answers(connection: Any, past: Any, rule: _AnswerText, los: Sequence[str], titles: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 262)
+- `class _AnswerText` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 142) — The text rule (``learner_protection.TextRule``) once the shared protection has passed: the question as graded (the pinned contract's) and the learner's own answer, both shortened.
+- `_table(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 164)
+- `_marks(values: Sequence[Any]) -> str` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 169)
+- `_named(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 173)
+- `_misconception_statements(connection: Any, repository: Any, past: Any, rule: _AnswerText, los: Sequence[str], titles: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 186)
+- `_gap_inputs(connection: Any, row: Mapping[str, Any]) -> Inputs | None` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 213) — What a gap's words were written from and beside: its answer and item, and its write-time record's answers, items, questions and passages (a reading-derived gap has no answer or item: its record names the passage and topics).
+- `_gap_statements(connection: Any, past: Any, rule: _AnswerText, los: Sequence[str], titles: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 230)
+- `_recent_answers(connection: Any, past: Any, rule: _AnswerText, los: Sequence[str], titles: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/learner_state.py), line 263)
 
 ## Who imports or calls it
 

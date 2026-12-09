@@ -61,8 +61,8 @@ def _root(rows_by_id: Mapping[str, Mapping[str, Any]], row: Mapping[str, Any]) -
 
 def _listed(vault: Any, repository: Repository, extraction_id: str, withheld: list[str] | None = None
             ) -> list[tuple[Mapping[str, Any], int, list[dict[str, Any] | None]]]:
-    """The rows :func:`list_figures` presents, with no presentation (RW5d P4a,
-    Codex review F3): per version chain, the pick, the chain's length and its
+    """The rows :func:`list_figures` presents, with no presentation: per
+    version chain, the pick, the chain's length and its
     placements in this source. Read-only: nothing is verified or written; a
     chain left out because its pick is withheld now has the pick's id
     appended to ``withheld`` when given."""
@@ -73,12 +73,12 @@ def _listed(vault: Any, repository: Repository, extraction_id: str, withheld: li
         if not store.has_tables(connection):
             return []
         rows = store.figures_for_extraction(connection, extraction_id)
-    # RW5d P2b: a rich figure that follows a quick one is that figure's fuller
+    # A rich figure that follows a quick one is that figure's fuller
     # version (one line, two versions), never a line of its own.
     rows = [row for row in rows if row["spec_version"] in ALL_SPEC_VERSIONS and not row.get("fuller_of_id")]
     if any(row.get("origin") == "prefetch" for row in rows):
-        # RW5d P5: with figures ahead of need switched off, a prebuilt figure
-        # nobody pressed for is absent (rev 1 exactly).
+        # With figures ahead of need switched off, a prebuilt figure nobody
+        # pressed for is absent (the list is exactly what it is without prebuilding).
         rows = [row for row in rows if row.get("origin") != "prefetch" or _prebuilt_listed(vault, repository, row)]
     by_id = {row["id"]: row for row in rows}
     chains: dict[str, list[dict[str, Any]]] = {}
@@ -87,16 +87,16 @@ def _listed(vault: Any, repository: Repository, extraction_id: str, withheld: li
     picks: list[tuple[Mapping[str, Any], int, list[dict[str, Any] | None]]] = []
     for chain in chains.values():
         shown = [row for row in chain if row["verification"] in store.SHOWN]
-        # Codex review F5: with the panels off, the newest version that can
+        # With the panels off, the newest version that can
         # still be drawn, before one that would list as "can't draw this yet".
-        # RW5c: a version whose stated claim differs is not shown (the failed line only when nothing else is).
+        # A version whose stated claim differs is not shown (the failed line only when nothing else is).
         drawable = [row for row in shown if drawable_now(vault, row) and not source_rejected(vault, repository, row)]
         pick = (drawable or shown or chain)[-1]
         if row_withheld(vault, repository, pick) is not None:
             if withheld is not None:
                 withheld.append(str(pick["id"]))
             continue
-        # RW5d (Codex review F3): a figure with no passage is listed at every
+        # A figure with no passage is listed at every
         # paragraph of this source it was asked at (one view per placement),
         # each opening where that request was made.
         homes: list[dict[str, Any] | None] = [
@@ -111,13 +111,13 @@ def _listed(vault: Any, repository: Repository, extraction_id: str, withheld: li
 def _prebuilt_within_budget(vault: Any, repository: Repository, extraction_id: str,
                             picks: list[tuple[Mapping[str, Any], int, list[dict[str, Any] | None]]]
                             ) -> list[tuple[Mapping[str, Any], int, list[dict[str, Any] | None]]]:
-    """RW5d P5 (spec §6.9; Codex review F11): a prebuilt figure nobody pressed for takes its
+    """A prebuilt figure nobody pressed for takes its
     place in the Reader's cue budget (``[cues] density``, per section; cues off: none), the
     earliest built first; once pressed it is the learner's like any figure (never cut).
 
-    The count is not shared with that section's margin marks (follow-ups batch 6 (F), recorded
-    as not a small change): the marks are ``reader.guide_plan``'s, built from the Guide's plan
-    and, with RW3b's discovery on, merged and remembered for the taps (a write) on that read.
+    The count is not shared with that section's margin marks: the marks are
+    ``reader.guide_plan``'s, built from the Guide's plan
+    and, with discovery on, merged and remembered for the taps (a write) on that read.
     Sharing here would rebuild the Guide's plan and the merge on every ``reader.figures`` read
     (the Reader polls it while a prebuild is coming); sharing in the Reader needs a new
     "unpressed prebuilt" flag on the figure view (pressed is not in it) and a re-cut joining the
@@ -150,31 +150,31 @@ def _prebuilt_within_budget(vault: Any, repository: Repository, extraction_id: s
 
 
 def _prebuilt_listed(vault: Any, repository: Repository, row: Mapping[str, Any]) -> bool:
-    """RW5d P5: a prebuilt figure lists while figures ahead of need are on, or
+    """A prebuilt figure lists while figures ahead of need are on, or
     once a pressed request took it (then it is the learner's like any figure)."""
 
     from learnloop.figures.power import prefetch_switch
 
     if _prebuilt_pressed(repository, row):
         return True
-    # Codex review F10: unpressed, only a completed (shown) prebuild lists,
-    # never a failed or unsupported one (speculation is invisible until useful).
-    # RW5c: nor one rejected by its source check, whose only state is a failed line.
+    # Unpressed, only a completed (shown) prebuild lists,
+    # never a failed or unsupported one (speculation is invisible until useful),
+    # nor one rejected by its source check, whose only state is a failed line.
     return prefetch_switch(vault) and row.get("verification") in store.SHOWN and not source_rejected(vault, repository, row)
 
 
 def prefetch_pending(vault: Any, repository: Repository, extraction_id: str, *,
                      pass_running: bool = False) -> bool:
-    """RW5d P5 (Codex review F11): whether a prebuild for this source is coming now: the Reader
+    """Whether a prebuild for this source is coming now: the Reader
     then reads its figures again, paced, so a completed prebuild appears without a reopen.
-    False with figures ahead of need off (rev 1's payload).
+    False with figures ahead of need off.
 
-    Codex re-review F18: only active, admissible work counts, so the Reader never polls for
+    Only active, admissible work counts, so the Reader never polls for
     work no worker will do: nothing on battery (no background build runs there); a decision to
     build with no request yet only while a prefetch pass is running now (``pass_running``: the
     sidecar's drain thread, which builds the waiting decisions first; otherwise it waits for the
-    next trigger, which a read does not fire) and today's caps have room (follow-ups batch 7 (A):
-    the pass starts nothing past them); a prebuild's rich job only while it is queued or
+    next trigger, which a read does not fire) and today's caps have room (the pass starts
+    nothing past them); a prebuild's rich job only while it is queued or
     running (one waiting for the plan is asked again by the read, :func:`prefetch_plan_waits`,
     and is pending again once requeued)."""
 
@@ -208,19 +208,19 @@ def prefetch_pending(vault: Any, repository: Repository, extraction_id: str, *,
 
 def prefetch_plan_waits(vault: Any, repository: Repository, extraction_id: str | None,
                         *, request_ids: Collection[str] | None = None, clock: Clock | None = None) -> list[str]:
-    """RW5d P5 (Codex re-review F17): this source's speculative prebuild rich jobs waiting for
+    """This source's speculative prebuild rich jobs waiting for
     the plan, newest per input, whose retry is admissible now: figures ahead of need on, this
-    machine on mains, and the passage not held out. They list no line (Codex review F10), so the
+    machine on mains, and the passage not held out. They list no line, so the
     Reader's read asks the plan again for them here, paced as every plan wait is
     (``rich.due_for_plan_retry``); the requeued job's own gate checks the rest before any
     request. A newer job of the same input (a press, or a later prebuild) speaks for it.
 
-    Follow-ups batch 6 (D, P5 F17): ``extraction_id`` None reads every source (the prefetch
+    ``extraction_id`` None reads every source (the prefetch
     pass's own retries: its ``retry_plan_waits``), and
     ``request_ids``, when given, keeps only the jobs of those figure requests (the pass passes
     the requests of its decisions whose horizon is still open).
 
-    Follow-ups batch 6 Codex review F1, verify V1: a job whose saved context touches an item's own
+    A job whose saved context touches an item's own
     passage now (:func:`item_passages`: an item under a live administration, such as a cold check
     started after the job first met the limit, or one a later day plan selected) is not asked
     again, by the Reader's read as by the pass; unreadable protection asks none."""
@@ -278,13 +278,13 @@ def list_figures(vault: Any, repository: Repository, extraction_id: str) -> list
 
 def section_figures(vault: Any, repository: Repository, extraction_id: str,
                     section_of: Callable[[str], str | None]) -> dict[str, list[dict[str, Any]]]:
-    """RW5d P4a (spec §10.2): the kept figures of one reading by the section
+    """The kept figures of one reading by the section
     their anchor is in, for the correspondents read (figures follow the
     section). A read of what :func:`list_figures` lists (no copy, no
-    ``source_objects`` row, Q8): only what the Reader would list on that
+    ``source_objects`` row): only what the Reader would list on that
     reading now, held-out figures and figures switched off left out, and of
     those only the shown ones (verified or an illustration; never a failed or
-    unsupported line). Read-only (Codex review F3): the rows are presented as
+    unsupported line). Read-only: the rows are presented as
     the list presents them except that a sketch built under another engine is
     not re-verified here (opening it does that, and a figure that fails then
     is not shown). ``section_of`` maps an anchor span to its section (the
@@ -337,23 +337,23 @@ def _rich_line(request: FigureRequest, job: Mapping[str, Any], state: Mapping[st
 
 
 def rich_pending(vault: Any, repository: Repository, extraction_id: str) -> list[dict[str, Any]]:
-    """RW5d P2b (spec §6.8): the rich builds with no quick figure for this
+    """The rich builds with no quick figure for this
     source that have not ended (pending, or waiting for the plan), each as
     the pending line under its passage; empty while the rich tiers are off.
     A build whose passage is held out now is left out.
 
-    Codex review F9: a build that ended with no row (interrupted when
+    A build that ended with no row (interrupted when
     LearnLoop stopped, or stopped with code's reason) stays as a ``failed``
     line with that reason and its job (``figure.rich_retry`` requeues it),
     until a later build of the same input replaces it; a cancelled one is
     gone (the learner chose).
 
-    Codex re-review F14: a correction of an animation ("not right?") whose
+    A correction of an animation ("not right?") whose
     job stored a failure lists no line of its own (the earlier animation
     stays the chain's shown version), so it stays as a ``failed`` line with
     the stored reason (``figure.rich_retry`` asks again,
     :func:`rich_revision_retry`), until a later correction of the same
-    figure replaces it. Reader follow-ups Nov 1b (P2b ruling R1): such a
+    figure replaces it. Such a
     failure is found from the durable rows (the stored failure, its request,
     and that request's job over the whole queue), not only among the jobs
     the queue's recent window returns."""
@@ -374,9 +374,9 @@ def rich_pending(vault: Any, repository: Repository, extraction_id: str) -> list
         return stored
 
     def failed_corrections() -> list[dict[str, Any]]:
-        # P2b ruling R1: the stored failures of animation corrections, newest
-        # first, each with its job (by its request, over the whole queue).
-        # Codex review F4 (Nov 1b): only while that job is still the newest
+        # The stored failures of animation corrections, newest
+        # first, each with its job (by its request, over the whole queue),
+        # only while that job is still the newest
         # correction of the figure over the whole queue; a newer one (even a
         # cancelled one, which stores no row) speaks for it, as in the window.
         found = []
@@ -400,7 +400,7 @@ def rich_pending(vault: Any, repository: Repository, extraction_id: str) -> list
         if payload.get("fast_figure_id") or str(base.get("extraction_id") or "") != str(extraction_id):
             continue
         if payload.get("build_mode") == "prefetch":
-            # RW5d P5 (Codex review F10): a speculative rich-only prebuild is
+            # A speculative rich-only prebuild is
             # invisible until a figure exists (no building, waiting or failed
             # line, switch on or off); a press of the same input is its own
             # request with its own line.
@@ -435,7 +435,7 @@ def rich_pending(vault: Any, repository: Repository, extraction_id: str) -> list
 
 
 def _failed_correction(payload: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
-    """Codex re-review F14: the failure a correction job stored (its request's
+    """The failure a correction job stored (its request's
     row, ``failed``) while it is still the newest version of the figure it
     corrects: nothing supersedes it and no later correction of that figure
     was stored. None otherwise (it succeeded, stored nothing, or was replaced)."""
@@ -469,7 +469,7 @@ def shown_figure(vault: Any, repository: Repository, figure_id: str) -> tuple[di
     if row is None:
         raise FigureRefused("not_found", "That figure is no longer kept.")
     if row["verification"] not in store.SHOWN or row["spec_version"] not in SPEC_VERSIONS or not row.get("spec_json"):
-        # A rich figure (RW5d P2b) has no predictions and is shown through its view only.
+        # A rich figure has no predictions and is shown through its view only.
         raise FigureRefused("not_found", "That figure is not shown.")
     available = available_row(vault, row)
     if available is not row and available.get("unsupported_kind") == SKETCH_OFF_KIND:
@@ -477,7 +477,7 @@ def shown_figure(vault: Any, repository: Repository, figure_id: str) -> tuple[di
     if available is not row:
         raise FigureRefused("not_found", "That figure can't be drawn here.")
     if sketch_row(row):
-        # Codex review F9: the rechecked row is the one delivered and
+        # The rechecked row is the one delivered and
         # predicted on (its dropped predictions are this engine's).
         row = dict(sketch_rechecked(row, repository))
         if row.get("verification") not in store.SHOWN:

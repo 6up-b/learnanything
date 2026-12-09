@@ -1,4 +1,4 @@
-"""Reader RW5d P3: figures as a help kind inside attempts (spec_reader_show_me_figures_v1 §6.4, §11.2-§11.4).
+"""Figures as a help kind inside attempts.
 
 The pure reads the attempt hosts need; the writes are the sidecar's (the
 help row and its reveal are written in one transaction with the delivery,
@@ -9,15 +9,15 @@ as a hint's are, ``learnloop_sidecar.handlers.figures``):
   strings) and its readouts at their defaults as formatted:
   the text the existing overlap check reads against the item's key, so a
   figure that states the answer writes the ``tutor_answer`` reveal with basis
-  ``figure:<id>`` (§11.2 row 2).
+  ``figure:<id>``.
 * :func:`qualifying_figure`: the hint chooser's ``explore_figure``
-  precondition (§11.4): a shown figure that already exists whose place in the
+  precondition: a shown figure that already exists whose place in the
   books treats the item's learning object, that was not built from the
   item's own blocks (its exercise, solution or worked answer) and does not
   overlap the item's key, and that is not withheld now. No figure is ever
   built for a hint: the option costs no wait and no spend.
 * :func:`chain_root`: a figure and its "not right?" versions are one figure
-  for the once-per-attempt count (§11.4b).
+  for the once-per-attempt count.
 
 Nothing here writes evidence, and nothing that writes evidence imports this
 package (the ``evidence-never-reads-figures`` contract): a figure reaches an
@@ -38,10 +38,9 @@ from learnloop.db.repositories import Repository
 from learnloop.db.stores import figures as store
 from learnloop.figure_admission import help_kind_enabled
 
-#: The ladder level a figure's help row is written at (§11.2): one
-#: hint-equivalent in the fold, the level of ``explore_figure`` (§11.4). A
-#: structural identity (the hints spec's level 2, "where it stops holding"),
-#: never a weight.
+#: The ladder level a figure's help row is written at: one hint-equivalent
+#: in the fold, the level of ``explore_figure``. A structural identity (the
+#: hint ladder's level 2, "where it stops holding"), never a weight.
 FIGURE_LEVEL = 2
 #: The hint kind the chooser serves a figure as (``help_assists.hint_kind``).
 EXPLORE_FIGURE = "explore_figure"
@@ -49,18 +48,18 @@ EXPLORE_FIGURE = "explore_figure"
 #: scans for one that qualifies (a bound on a local read, never a weight,
 #: margin or threshold).
 QUALIFYING_SCAN = 200
-#: The CA2 vocabulary's dim line under the box, per host (§6.4).
+#: The dim line under the ask box, per host.
 COST_LINES: Mapping[str, str] = {
     "feedback": "show me is free here",
     "open": "a figure on this counts as a hint",
     "cold": "a figure on this makes this practice with help ◌",
 }
-#: The banner after a cold take step (§11.3).
+#: The banner after a cold take step.
 TAKE_STEP_BANNER = "Practice with help ◌ — you asked for a figure"
-#: The chooser's line label (§11.4).
+#: The chooser's line label.
 EXPLORE_LABEL = "a figure to explore"
 #: The coverage treatments that say a section is about a learning object
-#: (curriculum C0a's structural vocabulary; ``mentions`` and ``not_about`` do not).
+#: (the coverage judge's structural vocabulary; ``mentions`` and ``not_about`` do not).
 _TREATS = ("introduces", "develops", "applies")
 
 
@@ -74,11 +73,11 @@ def enabled(vault: Any) -> bool:
 # The figure's text, for the reveal check
 # ---------------------------------------------------------------------------
 
-#: The keys whose values are the figure's words (§11.2 row 2: what it
-#: demonstrates, its assumptions, labels, annotations, captions, prediction
-#: prompts and choices): its expressions, enums and span ids are not text.
-#: RW5d P3 ruling R1: attempt hosts are grammar and sketch only, so these and
-#: a sketch's literals are the scan; a rich (Manim) scene is never read.
+#: The keys whose values are the figure's words (what it demonstrates, its
+#: assumptions, labels, annotations, captions, prediction prompts and
+#: choices): its expressions, enums and span ids are not text. Attempt hosts
+#: are grammar and sketch only, so these and a sketch's literals are the
+#: scan; a rich (Manim) scene is never read.
 _TEXT_KEYS = frozenset({"demonstrates", "text", "label", "labels", "title", "caption", "annotation",
                         "annotations", "prompt", "choices", "note", "legend", "readout_label"})
 #: A string literal in a sketch's program (its drawn words; the sketch is
@@ -203,8 +202,8 @@ def _readouts(spec_json: str) -> list[str]:
 def reveal_text(row: Mapping[str, Any]) -> str:
     """A stored figure's words (:func:`_words`: what it demonstrates, its
     assumptions, labels, annotations, prompts; a sketch's drawn strings) and
-    a grammar figure's displayed values at the defaults as formatted (§11.2
-    row 2): the text the overlap check reads. Its goal and its verification
+    a grammar figure's displayed values at the defaults as formatted: the
+    text the overlap check reads. Its goal and its verification
     report are not the author's output."""
 
     raw = row.get("spec_json")
@@ -251,7 +250,7 @@ def chain_root(connection: Any, figure_id: str) -> str:
 
 def open_assist_for(connection: Any, figure_id: str) -> str | None:
     """The figure row of the open attempt a prediction on ``figure_id`` is
-    made under (Codex review F7, spec §11.2 "linked to the assist row"), or
+    made under (the prediction is linked to the assist row), or
     None: the newest figure row attached to no attempt yet, requested after
     its item's last attempt, whose figure is in the same chain (a "not
     right?" version or a fuller version is the same figure). Read where the
@@ -314,7 +313,7 @@ def _placed_keys(repository: Repository, row: Mapping[str, Any]) -> list[tuple[s
 
 class _SectionTopics:
     """The learning objects a passage's section treats: its provenance links
-    and (curriculum C0a) its coverage rows that say the section is about the
+    and its coverage rows that say the section is about the
     object, the learner's corrections standing over the judge. Cached per
     read."""
 
@@ -383,7 +382,7 @@ def _covered(repository: Repository, extraction_id: str, section_id: str) -> set
 def qualifying_figure(vault: Any, repository: Repository, item: Any, *,
                       exclude_roots: Sequence[str] = ()) -> dict[str, Any] | None:
     """The newest shown figure the chooser may offer for ``item`` as
-    ``explore_figure`` (§11.4), or None: its place in the books treats the
+    ``explore_figure``, or None: its place in the books treats the
     item's learning object; none of the passages it was placed at or built
     from is the item's own (``item_exclusions``: its exercise, solution or
     worked answer); its text does not overlap the item's key; it can be
@@ -413,12 +412,12 @@ def qualifying_figure(vault: Any, repository: Repository, item: Any, *,
         if figure_id in superseded or roots.get(figure_id) in excluded_roots:
             continue
         if FV.rich_row(row):
-            # Ruling R1: attempt hosts are grammar and sketch only.
+            # Attempt hosts are grammar and sketch only.
             continue
         if not FV.drawable_now(vault, row):
             continue
         if FV.source_rejected(vault, repository, row):
-            continue  # RW5c: a stated claim proved different is not shown
+            continue  # a stated claim proved different is not shown
         placed = _placed_keys(repository, row)
         if not any(item.learning_object_id in topics.treats(key[0], key[1]) for key in placed):
             continue
@@ -436,7 +435,7 @@ def qualifying_figure(vault: Any, repository: Repository, item: Any, *,
 
 
 def offer_view(row: Mapping[str, Any]) -> dict[str, Any]:
-    """What the chooser's served line carries (§11.4: one line that opens the figure)."""
+    """What the chooser's served line carries (one line that opens the figure)."""
 
     return {"figure_id": str(row["id"]), "label": EXPLORE_LABEL, "goal_text": row.get("goal_text"),
             "kind": row.get("kind"), "tier": row.get("tier") or "grammar"}

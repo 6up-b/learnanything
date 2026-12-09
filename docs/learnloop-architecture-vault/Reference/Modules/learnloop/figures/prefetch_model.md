@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.prefetch_model` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Reader RW5d P5: the prefetch decision model (spec_reader_show_me_figures_v1 §10b.3, §10b.5, §15).
+`learnloop.figures.prefetch_model` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The prefetch decision model.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class OpenPosterior` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 158) — A mixture over the pooling grid of Gaussian posteriors on the opening coefficients.
   - `_index(self, kind: str) -> int` (line 169; internal)
   - `features(self, trigger_kind: str, source: str | None, p_open_content: float | None) -> np.ndarray` (line 172; public)
-  - `summary(self) -> dict[str, Any]` (line 182; public) — Prior to posterior on alpha and beta_kind (LP §3.3 contraction), for the report.
+  - `summary(self) -> dict[str, Any]` (line 182; public) — Prior to posterior on alpha and beta_kind (the posterior's contraction), for the report.
   - `sample(self, rng: np.random.Generator) -> np.ndarray` (line 209; public)
 - `open_posterior(observations: Iterable[Observation]) -> OpenPosterior` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 226) — Filter the closed, built decisions (in the order given: time order) on every grid point.
 - `class PlanDay` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 249) — One past local day with plan activity: its load and whether a usage-limit pause was hit.
@@ -67,7 +67,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `standardized(self, load: float) -> float` (line 279; public)
   - `load(self, day: PlanDay) -> float` (line 282; public)
   - `summary(self) -> dict[str, Any]` (line 285; public)
-- `plan_load(day: PlanDay | Mapping[str, Any], per_request: float | None=None) -> float` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 295) — A day's plan load in requests, with the known tokens in it (spec §10b.3: "the day's plan requests, plus tokens where known"; Codex review F14).
+- `plan_load(day: PlanDay | Mapping[str, Any], per_request: float | None=None) -> float` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 295) — A day's plan load in requests, with the known tokens in it ("the day's plan requests, plus tokens where known").
 - `pause_posterior(days: Sequence[PlanDay]) -> PausePosterior` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 312)
 - `class WaitEstimate` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 333) — The quick tiers' W from pressed author calls with a prior (``prefetch_decision_v2``), and its basis.
   - `facts(self) -> dict[str, Any]` (line 347; public) — Numbers only (a decision record's ``wait_estimate``, the report's ``estimate_by_tier``).
@@ -78,7 +78,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `summary(self) -> dict[str, Any]` (line 425; public)
 - `lognormal_mean(minutes: Sequence[float]) -> float | None` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 437)
 - `waits(latencies: Mapping[str, Sequence[float]], pressed_tiers: Sequence[str], prefetch_tiers_by_kind: Mapping[str, Sequence[str]] | None=None, estimates: Mapping[str, WaitEstimate] | None=None) -> Waits` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 453) — The measured waits.
-- `class Incremental` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 482) — What one prebuild adds to the plan's load, measured (Codex review F14): the figure author's calls per authored request (a repair is a second call), and the rich author's calls per rich job.
+- `class Incremental` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 482) — What one prebuild adds to the plan's load, measured: the figure author's calls per authored request (a repair is a second call), and the rich author's calls per rich job.
   - `expected(self, rich_share: float) -> float` (line 490; public)
 - `class Candidate` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 495)
 - `class Decision` ([source](../../../../../../src/learnloop/figures/prefetch_model.py), line 511)

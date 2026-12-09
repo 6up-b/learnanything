@@ -54,15 +54,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class FigureRefused(Exception)` ([source](../../../../../../src/learnloop/figures/request.py), line 74) — A request the Reader may not make (``code``: ``figures_disabled``, ``exam_material``, ``not_found``, ``validation_error``, ``no_image_input``, ``region_unreadable``) or a route that cannot be called (``capped``, ``unpriced``, ``unrouted``, ``unavailable``, ``models_off``).
-  - `__init__(self, code: str, message: str) -> None` (line 80; internal)
-- `class FigureRequest` ([source](../../../../../../src/learnloop/figures/request.py), line 87)
-- `attempt_hosted(request: 'FigureRequest') -> bool` ([source](../../../../../../src/learnloop/figures/request.py), line 147) — RW5d P3: a request made on an attempt host (practice, feedback or the workbench: its verified host references name an item or attempt).
-- `lesson_hosted(request: 'FigureRequest') -> bool` ([source](../../../../../../src/learnloop/figures/request.py), line 154) — RW5d P4b: a lesson's visual (origin ``teacher``; its host is the lesson, so it has no reading position and no home: it shows in the lesson only).
-- `prediction_home(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/figures/request.py), line 161) — The extraction a figure's prediction is recorded under: its home, or (RW5d P3, an attempt host's figure with no home) the first book it was grounded in; None for a homeless illustration (its predictions are kept with no extraction: Codex review F9).
-- `anchored(request: 'FigureRequest') -> bool` ([source](../../../../../../src/learnloop/figures/request.py), line 173) — A request with a passage (a selection or a region).
-- `show_me_input(request: 'FigureRequest') -> bool` ([source](../../../../../../src/learnloop/figures/request.py), line 179) — RW5d: a request whose goal or grounding the author is sent (a goal, or no passage).
-- `build_key(vault: Any) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/figures/request.py), line 190) — What a build depends on, compared before every request it makes (:class:`~learnloop.figure_admission.FiguresGate`): the vault, the switch, the author route as configured, the day's cap and the price, the rich tiers and whether this machine offers Manim, and (learner data-relax 2…
+- `class FigureRefused(Exception)` ([source](../../../../../../src/learnloop/figures/request.py), line 73) — A request the Reader may not make (``code``: ``figures_disabled``, ``exam_material``, ``not_found``, ``validation_error``, ``no_image_input``, ``region_unreadable``) or a route that cannot be called (``capped``, ``unpriced``, ``unrouted``, ``unavailable``, ``models_off``).
+  - `__init__(self, code: str, message: str) -> None` (line 79; internal)
+- `class FigureRequest` ([source](../../../../../../src/learnloop/figures/request.py), line 86)
+- `attempt_hosted(request: 'FigureRequest') -> bool` ([source](../../../../../../src/learnloop/figures/request.py), line 146) — A request made on an attempt host (practice, feedback or the workbench: its verified host references name an item or attempt).
+- `lesson_hosted(request: 'FigureRequest') -> bool` ([source](../../../../../../src/learnloop/figures/request.py), line 153) — A lesson's visual (origin ``teacher``; its host is the lesson, so it has no reading position and no home: it shows in the lesson only).
+- `prediction_home(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/figures/request.py), line 160) — The extraction a figure's prediction is recorded under: its home, or (an attempt host's figure with no home) the first book it was grounded in; None for a homeless illustration (its predictions are kept with no extraction).
+- `anchored(request: 'FigureRequest') -> bool` ([source](../../../../../../src/learnloop/figures/request.py), line 172) — A request with a passage (a selection or a region).
+- `show_me_input(request: 'FigureRequest') -> bool` ([source](../../../../../../src/learnloop/figures/request.py), line 178) — A request whose goal or grounding the author is sent (a goal, or no passage).
+- `build_key(vault: Any) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/figures/request.py), line 190) — What a build depends on, compared before every request it makes (:class:`~learnloop.figure_admission.FiguresGate`): the vault, the switch, the author route as configured, the day's cap and the price, the rich tiers and whether this machine offers Manim, and whether the author is…
 - `offered(request: 'FigureRequest') -> bool` ([source](../../../../../../src/learnloop/figures/request.py), line 206) — A build an offer started (a "not right?" version of an offered figure is a revision, not an offer).
 - `key_for(request: 'FigureRequest')` ([source](../../../../../../src/learnloop/figures/request.py), line 213)
 - `check_request(vault: Any, repository: Repository, request: FigureRequest) -> FigureRequest` ([source](../../../../../../src/learnloop/figures/request.py), line 356) — Validate a request and refuse held-out material, on the request path, before any job or call (the handler's first step; the build repeats it).
@@ -72,13 +72,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `ORIGINS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 50)
 - `RESERVED_ORIGINS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 51)
 - `SERVICE_ORIGINS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 53)
-- `LESSON_TIERS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 57)
-- `ATTEMPT_HOST_TIERS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 63)
-- `OFFER_ORIGINS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 65)
-- `GOAL_AUTHORS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 68)
-- `GOAL_CHARS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 69)
-- `GROUNDINGS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 70)
-- `NOTE_CHARS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 71)
+- `LESSON_TIERS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 56)
+- `ATTEMPT_HOST_TIERS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 62)
+- `OFFER_ORIGINS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 64)
+- `GOAL_AUTHORS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 67)
+- `GOAL_CHARS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 68)
+- `GROUNDINGS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 69)
+- `NOTE_CHARS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 70)
 - `_PREFETCH_BUILD` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 238)
 - `PREFETCH_GOAL_AUTHORS` ([src/learnloop/figures/request.py](../../../../../../src/learnloop/figures/request.py), line 240)
 
@@ -112,7 +112,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_validated_request(vault: Any, repository: Repository, request: FigureRequest) -> FigureRequest` ([source](../../../../../../src/learnloop/figures/request.py), line 243)
-- `_validated_prefetch(vault: Any, request: FigureRequest) -> FigureRequest` ([source](../../../../../../src/learnloop/figures/request.py), line 323) — RW5d P5: a prefetch build's request, as the prefetch service made it: an anchor (a passage of a book), an optional goal by the prefetch judge or a lesson plan's teacher, never an attempt host, a region or a revision.
+- `_validated_prefetch(vault: Any, request: FigureRequest) -> FigureRequest` ([source](../../../../../../src/learnloop/figures/request.py), line 323) — A prefetch build's request, as the prefetch service made it: an anchor (a passage of a book), an optional goal by the prefetch judge or a lesson plan's teacher, never an attempt host, a region or a revision.
 
 ## Who imports or calls it
 

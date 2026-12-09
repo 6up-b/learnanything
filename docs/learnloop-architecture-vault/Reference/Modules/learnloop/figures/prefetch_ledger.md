@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.prefetch_ledger` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Reader RW5d P5: the prefetch ledger's reads (spec_reader_show_me_figures_v1 §10b.3, §10b.5, §10b.6, §13.2b).
+`learnloop.figures.prefetch_ledger` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The prefetch ledger's reads.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/figures/prefetch_ledger.py](../../../../../../src/learnloop/figures/prefetch_ledger.py) |
-| Source lines | 616 |
+| Source lines | 615 |
 | Owning package | [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -69,16 +69,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `blocked_minutes(connection: Any, plan_providers: Iterable[str], *, pressed_only: bool=False) -> float | None` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 263) — Measured foreground minutes a pause blocked, per pause: the pressed (non-background) plan calls that failed inside a pause's window, times the mean measured plan call latency.
 - `blocked_basis(connection: Any, plan_providers: Iterable[str], *, pressed_only: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 272) — :func:`blocked_minutes` and what it counted: ``minutes`` (None: no pause or no measured latency), ``refused`` (failed calls inside a pause window it counted), ``background_left_out`` (the pre-builder's own failed calls inside one, :func:`background_call`), ``latency_calls`` and…
 - `waits(connection: Any, *, pressed_only: bool=False) -> PM.Waits` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 340) — W_tier's measurements.
-- `incremental(connection: Any) -> PM.Incremental` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 390) — The measured calls a build makes (Codex review F14): the figure author's calls per authored request (its receipts per ``figure:<request>`` owner) and the rich author's per rich job (per ``figure_rich:<request>`` owner).
+- `incremental(connection: Any) -> PM.Incremental` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 390) — The measured calls a build makes: the figure author's calls per authored request (its receipts per ``figure:<request>`` owner) and the rich author's per rich job (per ``figure_rich:<request>`` owner).
 - `load_model(connection: Any, plan_providers: Iterable[str], *, now: datetime, offset: timedelta=timedelta(0), pressed_waits: bool=True) -> PM.Model` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 407) — The decision model from the ledger.
-- `started_today(connection: Any, *, today: str, offset: timedelta=timedelta(0)) -> set[str]` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 433) — The decisions whose build started today (Codex review F6: the cap counts work when it starts, a resumed decision of an earlier day included): their prefetch requests stored today.
+- `started_today(connection: Any, *, today: str, offset: timedelta=timedelta(0)) -> set[str]` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 433) — The decisions whose build started today (the cap counts work when it starts, a resumed decision of an earlier day included): their prefetch requests stored today.
 - `builds_today(connection: Any, *, today: str, offset: timedelta=timedelta(0)) -> int` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 445)
-- `render_minutes_left(vault: Any, sqlite_path: Any, *, now: datetime | None=None) -> float` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 449) — ``figures.prefetch.max_daily_render_minutes`` less today's background render minutes (Codex review F6: the rich worker checks it when a prebuild's rich job starts and before each of its requests).
-- `capacity_left(vault: Any, sqlite_path: Any, *, now: datetime | None=None) -> bool` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 466) — Today's ``figures.prefetch`` caps both have room (the durable count of started builds): what a pass would admit before it reserves a build.
-- `render_minutes_today(connection: Any, *, today: str, offset: timedelta=timedelta(0)) -> float` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 483) — Wall-clock minutes of today's background rich builds (a prebuild's rich figure: its request to its row).
-- `report_block(connection: Any, *, since: datetime | None=None, plan_providers: Iterable[str]=(), now: datetime | None=None, pressed_waits: bool=True) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 507) — ``learnloop reader report``'s ``prefetch`` block (spec §10b.6), read as the decisions read the ledger now (``pressed_waits``, :func:`load_model`).
-- `add_report_block(report: dict[str, Any], sqlite_path: Any, *, since: str | None=None, plan_providers: Iterable[str]=(), now: datetime | None=None, pressed_waits: bool=True) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 558) — Put :func:`report_block` under the reader report's ``figures`` (``learnloop reader report`` calls it only with ``figures.prefetch_enabled`` on, so off the report is P2b's).
-- `anchor_of(row: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 575)
+- `render_minutes_left(vault: Any, sqlite_path: Any, *, now: datetime | None=None) -> float` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 449) — ``figures.prefetch.max_daily_render_minutes`` less today's background render minutes (the rich worker checks it when a prebuild's rich job starts and before each of its requests).
+- `capacity_left(vault: Any, sqlite_path: Any, *, now: datetime | None=None) -> bool` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 465) — Today's ``figures.prefetch`` caps both have room (the durable count of started builds): what a pass would admit before it reserves a build.
+- `render_minutes_today(connection: Any, *, today: str, offset: timedelta=timedelta(0)) -> float` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 482) — Wall-clock minutes of today's background rich builds (a prebuild's rich figure: its request to its row).
+- `report_block(connection: Any, *, since: datetime | None=None, plan_providers: Iterable[str]=(), now: datetime | None=None, pressed_waits: bool=True) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 506) — ``learnloop reader report``'s ``prefetch`` block, read as the decisions read the ledger now (``pressed_waits``, :func:`load_model`).
+- `add_report_block(report: dict[str, Any], sqlite_path: Any, *, since: str | None=None, plan_providers: Iterable[str]=(), now: datetime | None=None, pressed_waits: bool=True) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 557) — Put :func:`report_block` under the reader report's ``figures`` (``learnloop reader report`` calls it only with ``figures.prefetch_enabled`` on, so with it off the report has no such block).
+- `anchor_of(row: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 574)
 
 ### Module constants
 
@@ -137,7 +137,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_tokens(row: Mapping[str, Any]) -> int | None` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 207) — A receipt's reported tokens, or None when the provider reported none (missing, not zero).
 - `_figures_by_request(connection: Any) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 317)
 - `_waited_tier(rows: list[dict[str, Any]]) -> str | None` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 330) — The tier a request's learner waited for: its rich figure's when one followed, else its own.
-- `_built_at(connection: Any, row: Mapping[str, Any]) -> datetime | None` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 498) — When a decision's build started (its request row), a resumed decision's later than its own row; the decision's time when that request can't be read.
+- `_built_at(connection: Any, row: Mapping[str, Any]) -> datetime | None` ([source](../../../../../../src/learnloop/figures/prefetch_ledger.py), line 497) — When a decision's build started (its request row), a resumed decision's later than its own row; the decision's time when that request can't be read.
 
 ## Who imports or calls it
 

@@ -1,7 +1,7 @@
-"""What the figure author is told about the learner (learner data-relax 2).
+"""What the figure author is told about the learner.
 
-Owner principle (2026-11-01): the learner's questions, answers and history
-are not private; include them wherever they help. A figure helps more when
+The learner's questions, answers and history are not private; they are
+included wherever they help. A figure helps more when
 its author knows where this learner stands on what the passage teaches, so
 with ``figures.author_learner_state`` on (:func:`enabled`) the author's
 context gains ``learner_state`` for the passage's topics
@@ -31,8 +31,8 @@ book passages of a reading-derived gap (an active-reading answer, a figure
 prediction: ``PastWork.source_reason``, so a passage now exam or held-out
 material withholds them) and the learner questions it came from
 (``PastWork.question_reason``); a gap with neither an answer, an item nor a
-complete record is left out (its inputs cannot be established; Codex review
-F1). When the protection cannot be read at all, no answer and no statement
+complete record is left out (its inputs cannot be established). When the
+protection cannot be read at all, no answer and no statement
 is sent. Only an item's graded question is read, never a reference answer,
 an answer key or a rubric.
 
@@ -40,12 +40,13 @@ an answer key or a rubric.
 answer, item, question and passage behind what the state shows, so a rich
 job that sends the saved state later (``figures.rich``) checks them again,
 against the protection as it is then, before each model call and before it
-stores anything (:func:`inputs_withheld`; Codex review F2).
+stores anything (:func:`inputs_withheld`).
 
-**Empty means the predecessor.** :func:`learner_state` returns None when there
+**Empty changes nothing.** :func:`learner_state` returns None when there
 is nothing to say (no statement, no answer, every topic new): the author's
-payload, prompt version and reuse key are then exactly the predecessor's, so
-a learner with no state keeps today's keys and reuse. With state, the reuse
+payload, prompt version and reuse key are then exactly what they are without
+learner state, so a learner with no state keeps the keys and reuse made
+before learner states were sent. With state, the reuse
 key names :func:`state_hash` (``figures.build.request_hash``).
 
 Read-only: nothing is written and no model is called. Figures stay help,
@@ -76,8 +77,8 @@ MAX_TOPICS = 4
 MAX_STATEMENTS = 6
 #: keep: prompt size. One statement's characters.
 STATEMENT_CHARS = 300
-#: keep: the owner's bound for this stage ("at most two recent answer
-#: excerpts on those LOs").
+#: keep: a stated bound, not tuned: at most two recent answer excerpts on
+#: those topics.
 RECENT_ANSWERS = 2
 #: keep: prompt size. One answer excerpt's characters.
 ANSWER_CHARS = 600
@@ -213,7 +214,7 @@ def _gap_inputs(connection: Any, row: Mapping[str, Any]) -> Inputs | None:
     """What a gap's words were written from and beside: its answer and item,
     and its write-time record's answers, items, questions and passages (a
     reading-derived gap has no answer or item: its record names the passage
-    and topics; Codex review F1). None when that cannot be established: an
+    and topics). None when that cannot be established: an
     incomplete record, or no answer, no item and no record at all."""
 
     own = Inputs.of(answers=[(row["attempt_id"], None)] if row.get("attempt_id") else (),
@@ -329,7 +330,7 @@ def read_learner_state(vault: Any, repository: Any, learning_object_ids: Iterabl
     """The author's ``learner_state`` for these topics (module docstring) and
     what it was read from. The state is None when there is nothing to say
     (no statement, no answer, every topic new) or it cannot be read (the
-    author is then sent the predecessor's payload)."""
+    author is then sent the payload without learner state)."""
 
     from learnloop.learner_protection import PastWork
     from learnloop.source_retrieval.reading_paths import lo_statuses
@@ -346,7 +347,7 @@ def read_learner_state(vault: Any, repository: Any, learning_object_ids: Iterabl
             rule = _AnswerText(past)
             if not past.withheld.available:
                 # Fail closed: with the protection unreadable no answer and no
-                # statement is sent, whatever it was written from (Codex review F1).
+                # statement is sent, whatever it was written from.
                 statements: list[dict[str, Any]] = []
                 answers: list[dict[str, Any]] = []
             else:
@@ -377,7 +378,7 @@ def read_learner_state(vault: Any, repository: Any, learning_object_ids: Iterabl
 
 
 def open_gap_statements(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> list[dict[str, Any]]:
-    """RW5d P5 (spec §10b.2, the gap trigger): the open misconceptions and
+    """The prefetch gap trigger's candidates: the open misconceptions and
     learner-text gaps on these topics, each with its id, topic and statement,
     read exactly as the figure author's state reads them (through
     ``learner_protection``: a statement written from protected work is left

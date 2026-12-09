@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.source_identity` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: One guard for every persisting Reader request that names passages (Reader CA6b fix round 5, structural).
+`learnloop.reader.source_identity` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: One guard for every persisting Reader request that names passages.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,29 +46,29 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/source_identity.py](../../../../../../src/learnloop/reader/source_identity.py) |
-| Source lines | 307 |
+| Source lines | 306 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class SpanExtractionMismatch(ValueError)` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 31) — The passages named are not the named reading's (or the reading is not the named source's or revision's).
-  - `__init__(self, message: str, *, extraction_id: str | None, reason: str, span_ids: Sequence[str]=()) -> None` (line 37; internal)
-  - `details(self) -> dict[str, Any]` (line 44; public)
-- `selection_span_ids(raw_selection: Mapping[str, Any] | None) -> list[str]` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 48) — The span ids a raw display selection names (its nodes, and a region's span).
-- `selection_readings(raw_selection: Mapping[str, Any] | None) -> list[str]` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 69) — Reader CA6b fix round 6: the readings a raw selection says its nodes are passages of (each node's ``extractionId``, and the selection's own).
-- `require_selection_provenance(repository: Any, *, extraction_id: str, raw_selection: Mapping[str, Any] | None, render_view_id: str | None) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 95) — Reader CA6b fix round 6 (verify finding 1): a selection's provenance is the request's reading.
-- `require_annotation_source(repository: Any, *, annotation_id: str | None, extraction_id: str) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 121) — Reader CA6b fix round 6 (verify finding 2): an annotation is re-anchored only onto a reading of its own source (an earlier or later reading, or another revision, of the same book), never onto another book's.
-- `subject_span_id(subject_id: str | None, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 149) — A preset's subject: a bare span id of the reading, or a ``span:{extraction}/{span}`` locator (one naming another reading is a mismatch on its own).
-- `require_source_identity(repository: Any, *, extraction_id: str, span_ids: Iterable[str | None]=(), source_id: str | None=None, revision_id: str | None=None) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 167) — Refuse (``SpanExtractionMismatch``) unless every span id is a block of ``extraction_id``, and the reading is ``revision_id``'s and ``source_id``'s when they are named.
-- `require_span_keys(repository: Any, keys: Iterable[str]) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 213) — Library pins: each ``extraction:span`` key's span is a block of the reading the key names.
-- `require_reading_span_keys(repository: Any, *, extraction_id: str, span_keys: Iterable[str] | None, span_ids: Iterable[str | None]=()) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 227) — Reader follow-ups Nov 1 (CA6b open item 1): the reading-only RPCs' passages, extraction-qualified.
-- `require_exchange_in_extraction(repository: Any, *, extraction_id: str, exchange_id: str | None) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 272) — A Reader exchange named with a reading must have been asked in it.
+- `class SpanExtractionMismatch(ValueError)` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 30) — The passages named are not the named reading's (or the reading is not the named source's or revision's).
+  - `__init__(self, message: str, *, extraction_id: str | None, reason: str, span_ids: Sequence[str]=()) -> None` (line 36; internal)
+  - `details(self) -> dict[str, Any]` (line 43; public)
+- `selection_span_ids(raw_selection: Mapping[str, Any] | None) -> list[str]` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 47) — The span ids a raw display selection names (its nodes, and a region's span).
+- `selection_readings(raw_selection: Mapping[str, Any] | None) -> list[str]` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 68) — The readings a raw selection says its nodes are passages of (each node's ``extractionId``, and the selection's own).
+- `require_selection_provenance(repository: Any, *, extraction_id: str, raw_selection: Mapping[str, Any] | None, render_view_id: str | None) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 94) — A selection's provenance is the request's reading.
+- `require_annotation_source(repository: Any, *, annotation_id: str | None, extraction_id: str) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 120) — An annotation is re-anchored only onto a reading of its own source (an earlier or later reading, or another revision, of the same book), never onto another book's.
+- `subject_span_id(subject_id: str | None, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 148) — A preset's subject: a bare span id of the reading, or a ``span:{extraction}/{span}`` locator (one naming another reading is a mismatch on its own).
+- `require_source_identity(repository: Any, *, extraction_id: str, span_ids: Iterable[str | None]=(), source_id: str | None=None, revision_id: str | None=None) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 166) — Refuse (``SpanExtractionMismatch``) unless every span id is a block of ``extraction_id``, and the reading is ``revision_id``'s and ``source_id``'s when they are named.
+- `require_span_keys(repository: Any, keys: Iterable[str]) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 212) — Library pins: each ``extraction:span`` key's span is a block of the reading the key names.
+- `require_reading_span_keys(repository: Any, *, extraction_id: str, span_keys: Iterable[str] | None, span_ids: Iterable[str | None]=()) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 226) — The reading-only RPCs' passages, extraction-qualified.
+- `require_exchange_in_extraction(repository: Any, *, extraction_id: str, exchange_id: str | None) -> None` ([source](../../../../../../src/learnloop/reader/source_identity.py), line 271) — A Reader exchange named with a reading must have been asked in it.
 
 ### Module constants
 
-- `MISMATCH_CODE` ([src/learnloop/reader/source_identity.py](../../../../../../src/learnloop/reader/source_identity.py), line 28)
+- `MISMATCH_CODE` ([src/learnloop/reader/source_identity.py](../../../../../../src/learnloop/reader/source_identity.py), line 27)
 
 ### Explicit exports
 

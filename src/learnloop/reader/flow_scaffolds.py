@@ -1,11 +1,11 @@
-"""In-text flow scaffolds: PaperWeaver bridges, Scim facets, Fluid peeks & CiteSee badges (WB3 FI2–FI4).
+"""In-text flow scaffolds: PaperWeaver bridges, Scim facets, Fluid peeks & CiteSee badges.
 
 All cached scaffolds are stored as append-only ``RECEIPT`` rows in
 ``source_section_scaffolds`` (migration 277) keyed by
 ``(extraction_id, section_id, kind, fingerprint)``.
 
-Standing invariants (spec_reader_workbench_v3_and_daily_adherence.md §1, §3.2–§3.4, §7):
-- Replay deterministic (L5): deterministic offline fallbacks require zero model
+Standing invariants:
+- Replay deterministic: deterministic offline fallbacks require zero model
   calls; cached LLM receipts replay from SQLite without re-calling models.
 - Strictly veil-aware: while an inline cold check is open (``check_veil_sets``),
   no veiled span excerpt, LO bridge reference, or Fluid peek reveals protected

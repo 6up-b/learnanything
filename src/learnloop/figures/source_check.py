@@ -1,8 +1,9 @@
-"""Reader RW5c P1: step 3, "matches the book's equation (checked)" (spec_reader_rw5c_checked_labels_v1 §4-§6, §10).
+"""Step 3 of a figure's checks: "matches the book's equation (checked)".
 
-After steps 1-2 (:mod:`.verify`, unchanged), wherever figures are on, code reads the book's equations (:mod:`.book_math`) from the healthy,
+After steps 1-2 (:mod:`.verify`'s structure and property checks), wherever figures are on, code reads the book's
+equations (:mod:`.book_math`) from the healthy,
 non-withheld blocks of the figure's own input spans, and a fixed harness in the
-PF-b sandbox (:mod:`.source_check_harness`) compares each definition drawn by
+sandbox (:mod:`.source_check_harness`) compares each definition drawn by
 bare reference with them, exactly, on the same domain, runs negative controls and
 checks the displayed values to the digits shown. No model writes any part of this:
 the author's quote can only point at a candidate, and the check makes no model call.
@@ -10,8 +11,8 @@ the author's quote can only point at a candidate, and the check makes no model c
 3a candidates (:func:`read_candidates`): every readable equation in the input spans.
 3b binding (:func:`binding_problem`): drawn by bare reference, identical names,
 exact literals and conditions, no construct sympy cannot reproduce.
-3c-3d the sandbox and the outcome per definition (§6.6's precedence).
-3e roles and labels (:mod:`.elements`, option B). 3f one ``figure_source_checks``
+3c-3d the sandbox and the outcome per definition (by a fixed precedence).
+3e roles and labels (:mod:`.elements`). 3f one ``figure_source_checks``
 row and its ``judgment_ledger`` verdict in one transaction (:func:`record`).
 
 Everything is a deterministic function of the stored spec, the source text, the
@@ -20,7 +21,7 @@ figure is rechecked by the same code with no model client (:func:`recheck`).
 
 "Checked" is a property of the figure's content, never evidence, mastery,
 certification or help weight: nothing that writes those reads this module
-(``evidence-never-reads-figures``; G23h).
+(``evidence-never-reads-figures``).
 """
 
 from __future__ import annotations
@@ -55,7 +56,7 @@ from learnloop.ids import new_ulid
 from learnloop.reader.source_render_views import page_renders_block_type, page_renders_source, sanitize_source_text
 
 #: The rules a check ran under (the reader's table, the harness, the display
-#: format). Bumping it rechecks stored figures, by code, at no paid cost (§10.4).
+#: format). Bumping it rechecks stored figures, by code, at no paid cost.
 #: 2: the reader refuses forms the page shows otherwise (\sqrt16 x and its class),
 #: so a "checked" stored under 1 is not delivered until code has read it again.
 #: 3: the reader reads KaTeX's own tree (\def and e^x^2 and their class).
@@ -70,15 +71,15 @@ LEDGER_TASK = "figure_source_check"
 CHECKED, DIFFERS, UNDECIDED, NOT_CHECKABLE = "checked", "differs", "undecided", "not_checkable"
 OUTCOMES = (CHECKED, DIFFERS, UNDECIDED, NOT_CHECKABLE)
 #: The reasons a definition or a figure is not ``checked``: closed keys the
-#: Reader words itself (``SOURCE_CHECK_COPY``); the report counts them (§12).
+#: Reader words itself (``SOURCE_CHECK_COPY``); the report counts them.
 REASONS = (*BM.REASONS, "block_health", "block_not_shown", "block_withheld", "control_accepted", "control_inconclusive", "differs",
            "display_disagrees", "domain", "inexact_condition", "inexact_construct", "names", "no_book_source",
            "no_proof", "no_readable_candidate", "not_bare", "parametric_breakpoint", "quote_across_blocks",
            "sandbox_failed", "sandbox_unavailable", "timeout")
-#: RW2b's runtime bounds (workbench/symbolic.py): not judgments (spec §15).
+#: The symbolic workbench's runtime bounds (workbench/symbolic.py): operational limits, not judgments.
 SANDBOX_LIMITS = pf_sandbox.SandboxLimits(cpu_seconds=20, wall_seconds=30)
 PER_CHECK_SECONDS = 5
-#: What a rejected figure says, in the frame's words (§6.6, Q4).
+#: What a rejected figure says, in the frame's words.
 REJECTED_REASON = "its definition differs from the book's equation it quotes"
 _UNICODE_MATH = re.compile("[\U0001d400-\U0001d7ff]")
 _RESULTS = ("equal", "different", "undecided")
@@ -101,7 +102,7 @@ def enabled(vault: Any) -> bool:
 
 
 def recheck_key(vault: Any) -> tuple[Any, ...]:
-    """A recheck's gate key (§6.7): it makes no model request, but stops at any switch change."""
+    """A recheck's gate key: it makes no model request, but stops at any switch change."""
 
     return (str(vault.root), figures_enabled(vault))
 
@@ -147,7 +148,7 @@ class Check:
 
 
 # ---------------------------------------------------------------------------
-# 3a: the candidates (§5)
+# 3a: the candidates
 # ---------------------------------------------------------------------------
 
 def input_spans(row: Mapping[str, Any]) -> list[tuple[str, str, str]]:
@@ -165,7 +166,7 @@ def input_spans(row: Mapping[str, Any]) -> list[tuple[str, str, str]]:
 
 def _health(repository: Any, extraction_id: str, block: Any, ir: Any, *, persist: bool) -> dict[str, Any]:
     """The block's health as ``reader.block_health`` computes it: stored when
-    computed, never assumed ok (``unknown`` is not ``ok``, §5.2)."""
+    computed, never assumed ok (``unknown`` is not ``ok``)."""
 
     found = repository.block_health(extraction_id, block.span_id)
     if found:
@@ -259,7 +260,7 @@ def read_candidates(vault: Any, repository: Any, spans: Sequence[tuple[str, str,
 
 
 # ---------------------------------------------------------------------------
-# 3b: the binding (§6.1)
+# 3b: the binding
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -321,7 +322,7 @@ def _bare_name(side: G.Node) -> bool:
 
 
 def binding_problem(node: G.Node) -> str | None:
-    """Why a definition's expansion cannot be checked (§6.1), as a closed reason."""
+    """Why a definition's expansion cannot be checked, as a closed reason."""
 
     for current in G.walk(node):
         if current.kind in ("integral", "sum"):
@@ -368,8 +369,8 @@ def _substitute(node: G.Node, name: str, replacement: G.Node) -> G.Node:
 
 
 def controls(node: G.Node, symbols: Sequence[str]) -> list[G.Node]:
-    """§6.5: ``d + 1``, ``2·d`` and ``d`` with each free symbol ``s`` replaced by
-    ``s + 1``: exact transformations, structural, tuning nothing."""
+    """The negative controls: ``d + 1``, ``2·d`` and ``d`` with each free symbol
+    ``s`` replaced by ``s + 1``: exact transformations, structural, tuning nothing."""
 
     one = G.Node("num", text="1", value=1.0)
     two = G.Node("num", text="2", value=2.0)
@@ -385,7 +386,7 @@ def _exact(value: float) -> str:
 
 
 def _assumptions(compiled: S.CompiledFigure, names: set[str], variable: str | None) -> dict[str, str]:
-    """§6.3 step 1: sign assumptions the sliders' ranges imply, so a proof holds across them."""
+    """Sign assumptions the sliders' ranges imply, so a proof holds across them."""
 
     signs = {}
     by_name = {parameter.name: parameter for parameter in compiled.parameters}
@@ -424,7 +425,7 @@ def _samples(compiled: S.CompiledFigure, drawn: Drawn) -> list[float]:
 def _display_payload(compiled: S.CompiledFigure, name: str, drawn: Drawn, grid: Sequence[Mapping[str, float]]
                      ) -> dict[str, Any]:
     """What the figure shows at every displayed sample of every grid point: the
-    evaluator's double formatted by the twin of ``formatValue`` (§6.4)."""
+    evaluator's double formatted by the twin of ``formatValue``."""
 
     node = G.Node("name", text=name)
     defs = compiled.definitions
@@ -446,7 +447,7 @@ def _display_payload(compiled: S.CompiledFigure, name: str, drawn: Drawn, grid: 
 
 
 # ---------------------------------------------------------------------------
-# 3d: the outcomes (§6.6)
+# 3d: the outcomes
 # ---------------------------------------------------------------------------
 
 def _squashed_map(text: str) -> tuple[str, list[int]]:
@@ -497,7 +498,7 @@ def _point_words(value: Any) -> str:
 
 
 def _witness_words(name: str, witness: Mapping[str, Any]) -> str:
-    """The difference, in code's words, for the second attempt and the ledger (§6.6)."""
+    """The difference, in code's words, for the second attempt and the ledger."""
 
     at = ", ".join(f"{key} = {_point_words(value)}" for key, value in sorted((witness.get("at") or {}).items()))
     if witness.get("kind") == "domain":
@@ -650,7 +651,7 @@ def _check(vault: Any, repository: Any, compiled: S.CompiledFigure, *, spans: Se
 
 
 def _across_blocks(quote: str, spans: Sequence[tuple[str, str, str]], repository: Any) -> bool:
-    """§5.3: a quote that spans two blocks is never one candidate's pointer."""
+    """A quote that spans two blocks is never one candidate's pointer."""
 
     documents: dict[str, list[str]] = {}
     for extraction_id, span_id, _key in spans:
@@ -663,7 +664,7 @@ def _across_blocks(quote: str, spans: Sequence[tuple[str, str, str]], repository
 
 def _difference_points(grid: Sequence[Mapping[str, float]], drawn: Drawn, compiled: S.CompiledFigure
                        ) -> list[dict[str, str]]:
-    """The exact points a difference is looked for at (§6.3 step 5): the grid
+    """The exact points a difference is looked for at: the grid
     crossed with the variable's displayed samples."""
 
     samples = _samples(compiled, drawn)
@@ -681,7 +682,7 @@ def _decide_definition(entry: dict[str, Any], name: str, pairs: Sequence[tuple[C
                        results: Mapping[tuple[str, str], Mapping[str, Any]], failure: str | None,
                        drawn: Sequence[Drawn], book: dict[str, E.BookLabel], book_elements: dict[str, str],
                        problems: list[str]) -> None:
-    """§6.6's precedence over this definition's pairs."""
+    """The outcome precedence over this definition's pairs."""
 
     if failure is not None:
         entry.update(outcome=NOT_CHECKABLE if failure == "sandbox_unavailable" else UNDECIDED, reason=failure)
@@ -745,7 +746,7 @@ def _decide_definition(entry: dict[str, Any], name: str, pairs: Sequence[tuple[C
 
 
 def _controls_verdict(answers: Any) -> str | None:
-    """§6.5: None when every control was refused. A control proved equal means the
+    """The controls' verdict: None when every control was refused. A control proved equal means the
     check is broken for this pair; an answer outside the closed results is inconclusive."""
 
     if not isinstance(answers, list) or not answers:
@@ -804,7 +805,7 @@ def _rationale(definitions: Sequence[Mapping[str, Any]], reasons: Mapping[str, i
 
 def record(connection: Any, figure_id: str, check: Check, *, trigger: str, created_at: str) -> str:
     """One ``figure_source_checks`` row and its ``judgment_ledger`` verdict, in the
-    caller's transaction (F6, G23i): either both commit or neither. A later check
+    caller's transaction: either both commit or neither. A later check
     supersedes the figure's newest earlier verdict on this question."""
 
     earlier = store.figure_verdicts(connection, LEDGER_TASK, figure_id)
@@ -824,20 +825,20 @@ def record(connection: Any, figure_id: str, check: Check, *, trigger: str, creat
 
 
 def failed_check(compiled: S.CompiledFigure) -> Check:
-    """A check that could not run: an honest row, certifying nothing (G23f)."""
+    """A check that could not run: an honest row, certifying nothing."""
 
     return _finished(compiled, [], [], {"sandbox_failed": 1}, UNDECIDED, "")
 
 
 def stored_problems(found: Mapping[str, Any]) -> list[str]:
-    """The difference a check row records, in code's words, for *rebuild*'s first attempt (§6.6)."""
+    """The difference a check row records, in code's words, for *rebuild*'s first attempt."""
 
     return [_witness_words(str(entry.get("name")), entry.get("witness") or {})
             for entry in found.get("definitions") or () if entry.get("outcome") == DIFFERS]
 
 
 def grammar_row(row: Mapping[str, Any]) -> bool:
-    """Only grammar-tier figures are checked (§11.1, N-a): sketch and ``manim``
+    """Only grammar-tier figures are checked: sketch and ``manim``
     keep *not checked against the book*."""
 
     return (row.get("tier") or "grammar") == "grammar" and row.get("spec_version") == S.SPEC_VERSION
@@ -866,9 +867,9 @@ _RECHECKING_GUARD = threading.Lock()
 def recheck(vault: Any, repository: Any, row: Mapping[str, Any], *, live_vault: Callable[[], Any] | None = None,
             clock: Clock | None = None, dry_run: bool = False, sandbox: Sandbox | None = None,
             sandbox_ready: Callable[[], bool] | None = None) -> Check | None:
-    """A stored grammar figure rechecked by code, with no model client (§10.4),
+    """A stored grammar figure rechecked by code, with no model client,
     admitted against the switch as it is now before the sandbox and before the
-    write (§6.7). ``dry_run`` reports and writes nothing, the block-health store
+    write. ``dry_run`` reports and writes nothing, the block-health store
     included. None: not a figure this checks, the switch changed, or another
     recheck of it is running here."""
 
@@ -903,7 +904,7 @@ def recheck(vault: Any, repository: Any, row: Mapping[str, Any], *, live_vault: 
 
 
 # ---------------------------------------------------------------------------
-# The n=1 instruments (§12): descriptive, never a decision rule
+# The n=1 instruments: descriptive, never a decision rule
 # ---------------------------------------------------------------------------
 
 def _shown_rows(connection: Any) -> list[dict[str, Any]]:
@@ -915,7 +916,7 @@ def coverage(vault: Any, repository: Any, *, dry_run: bool, withheld: Callable[[
              sandbox: Sandbox | None = None, clock: Clock | None = None) -> dict[str, Any]:
     """``reader figure-checks --recheck``: every stored grammar figure rechecked
     by code, with no model client; ``dry_run`` writes nothing. By outcome and
-    closed reason key, with what was checked (§12 item 1). Written rechecks only
+    closed reason key, with what was checked. Written rechecks only
     run for figures due one; a dry run looks at all of them."""
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
@@ -961,7 +962,7 @@ def _latency(durations: Sequence[int]) -> dict[str, int | None]:
 
 def _audit_entries(row: Mapping[str, Any], definitions: Sequence[Mapping[str, Any]],
                    elements: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Each element carrying the claim, for the owner's audit (§12 item 2): the
+    """Each element carrying the claim, for the owner's audit: the
     book's equation as read, its page and the figure's definition, rendered."""
 
     try:
@@ -989,7 +990,7 @@ def _audit_entries(row: Mapping[str, Any], definitions: Sequence[Mapping[str, An
 def audit(repository: Any, *, withheld: Callable[[Mapping[str, Any]], bool]) -> dict[str, Any]:
     """``reader figure-checks`` with no ``--recheck``: each element carrying the claim,
     from the ledger. A figure withheld now is left out, its equations with it: its
-    row keeps its stored ``verification`` when a source is held out later (§11.3)."""
+    row keeps its stored ``verification`` when a source is held out later."""
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         checks = store.latest_source_checks(connection, CERTIFICATION_VERSION)
@@ -1011,7 +1012,7 @@ def audit(repository: Any, *, withheld: Callable[[Mapping[str, Any]], bool]) -> 
 
 def report_block(connection: Any, *, since: str | None = None) -> dict[str, Any]:
     """The reader report's ``source_checks``: outcomes, reasons, elements, latency, and
-    opens and "not right?" notes for figures with a ``book`` element and without (§12 item 4)."""
+    opens and "not right?" notes for figures with a ``book`` element and without."""
 
     latest = store.latest_source_checks(connection, CERTIFICATION_VERSION)
     checks = [found for found in latest if since is None or str(found["created_at"]) >= since]
@@ -1050,7 +1051,7 @@ def report_block(connection: Any, *, since: str | None = None) -> dict[str, Any]
 
 def add_report_block(report: dict[str, Any], sqlite_path: Any, *, since: str | None = None) -> dict[str, Any]:
     """Put :func:`report_block` under the reader report's ``figures`` (``learnloop reader
-    report`` calls it only with the switch on, so off the report is as before: G23g)."""
+    report`` calls it only with the switch on, so with it off the report has no such block)."""
 
     with closing(connect(sqlite_path, read_only=True)) as connection:
         if store.has_source_checks(connection):

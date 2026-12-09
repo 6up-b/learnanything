@@ -1,22 +1,21 @@
-"""Reader CA1: the problem as printed (ux_reader_compare_ask_v1 §8; K15, C10).
+"""The problem as printed.
 
 A problem imported from a page shows *as printed*: a crop of only its own
 blocks from the page, so the learner can check the transcription against the
 book without leaving it; and *original page*, the whole page (before Submit
 it is the book left open, one hint-equivalent, which the practice screen
 counts in the existing book component of ``hints_used``: no new evidence
-meaning, spec §5.4). A card written from a phone photo shows *your photo*.
+meaning). A card written from a phone photo shows *your photo*.
 
 The rules held here, on the server:
 
-* **Only the problem's own blocks** (C10), **one crop per block**. Each
+* **Only the problem's own blocks**, **one crop per block**. Each
   retained region (a text block's box, or a figure's box clipped to the
   learner's selected sub-box) is its own crop, in reading order, never
-  merged with another (the Astra redesign, F6: a union rectangle can take in
-  pixels of a block or sub-box that was left out). A crop shows its
-  retained area whole and nothing else, so excluded content can reach it
-  only where boxes overlap. One rule settles that (Sol verify ruling,
-  2026-10-27; :func:`shows_unsafe`): when a retained area overlaps
+  merged with another (a union rectangle can take in pixels of a block or
+  sub-box that was left out). A crop shows its retained area whole and
+  nothing else, so excluded content can reach it only where boxes overlap.
+  One rule settles that (:func:`shows_unsafe`): when a retained area overlaps
   *unsafe* content (a block on the problem's pages excluded as a solution
   by span, role or heading, a figure the import recorded as unsafe by
   ``ingest.block_roles.figure_is_unsafe`` (an answer, worked, or a refused
@@ -30,28 +29,27 @@ The rules held here, on the server:
   tolerance constant. A
   block without a page or a box crops nothing, and a crop that cannot be
   made is reported as such, never replaced by the whole page; the original
-  page is still offered when the block's page is known (F5).
-* **Where the print comes from** (§8.4, §12.4): a ``canonical_exercise``
+  page is still offered when the block's page is known.
+* **Where the print comes from**: a ``canonical_exercise``
   (the sources service's import), or a Reader selection import
   (``reader.import_exercise`` and the workbench's "work through this": its
   ``learner_item_authored`` event marks it, its ``block_span_v1`` source
-  refs name the blocks, Codex review F4). A learner-drawn sub-box stored on
+  refs name the blocks). A learner-drawn sub-box stored on
   a source ref (``region``) is the crop shown for that block, clipped to the
   block's own box. Each ref of a selection import says whether that block
   is this item's own (``owned``), and only those are cropped; where that is
   not known (a selection-level edit, or an import written before the mark)
   no crop is free, and the original page (one hint before Submit) is still
-  offered (Codex re-review F9).
-* **Only the problem, never the solution** (Astra batch review; owner
-  2026-10-26: "i would hope that crop excludes the solution"). The free crop
-  is conservative by construction (the Astra redesign):
+  offered.
+* **Only the problem, never the solution.** The free crop is conservative by
+  construction:
 
   1. *Solution blocks leave.* A block on the import's book-solution spans,
      with a ``solution`` effective role, or (a text block) led by a
      "Solution" heading (:data:`_ANSWER_HEADING`) is never cropped and never
      outlined on the original page, whatever the marks say. A figure leaves
-     only by its span, its role, or its validated figure role (Sol verify 2:
-     a graph titled "Solution concentration ..." is input).
+     only by its span, its role, or its validated figure role (a graph
+     titled "Solution concentration ..." is input).
   2. *Text by containment.* Every own text block that remains must lie
      inside the statement: its whole text, less at most a leading label or
      heading ("Exercise 6.", "(a)": :func:`_is_label`), is a run of the
@@ -60,7 +58,7 @@ The rules held here, on the server:
      a block, other words before it, or a block the statement does not
      place mean doubt.
   3. *Coverage from what prints.* The printed text blocks must print the
-     whole statement between them; a dropped block supplies nothing (F3: a
+     whole statement between them; a dropped block supplies nothing (a
      part (b) inside a solution block never leaves part (a) printed alone).
 
   Any doubt gives no free crop at all (``NO_CROP``: "the crop isn't
@@ -68,11 +66,11 @@ The rules held here, on the server:
   page, one hint before Submit, is still offered. A guard that cannot be
   read fails closed the same way. No answer-leak test is needed: a block
   inside the statement shows nothing the prompt does not.
-* **Figures by role, not by words.** An import since the redesign records
+* **Figures by role, not by words.** A current import records
   each selected figure's role for the item, from the import author's
   structured output (``exercise_authoring._figure_roles``: ``stimulus``,
   ``answer``, ``worked``, ``unrelated``, validated), and owns a figure only
-  as a validated stimulus. An import before it recorded no role and owns
+  as a validated stimulus. An older import recorded no role and owns
   figures by its old marks (a single-exercise import: every block selected).
   One rule reads both, so an old mark is never trusted further than this:
   a solution block (rule 1) is never the problem's figure; in the free crop
@@ -82,13 +80,13 @@ The rules held here, on the server:
   learner's selected sub-box. A check on your own cannot open the page, so
   there an owned figure shows unless it is a solution block (the problem
   must stay answerable). The residual, an unmarked completed answer figure
-  owned by an old mark, is an owner question
+  owned by an old mark, is an open question
   (``docs/reviews/astra-batch1-fixes.md``, Redesign).
-* **The cold rule** (D46, spec G61). During a check on your own (a due
+* **The cold rule**. During a check on your own (a due
   "Check once", a cold follow-up, an active diagnostic presentation; the
-  caller reads which, F1) the view
+  caller reads which) the view
   carries no locator, page, label, link, photo or crop, except the
-  figure-only exception (§15 Q10): a figure the problem uses as input is
+  figure-only exception: a figure the problem uses as input is
   part of its stimulus, so it is cropped to the figure alone, with no
   caption, number, page or box, whether or not the text gives a free crop.
 * **A variant is not the book's problem.** An item varied from a textbook
@@ -98,7 +96,7 @@ The rules held here, on the server:
   has, so nothing is recorded; the original page records its exposure where
   it opens (``get_span_view``), as every source opening does.
 
-``practice.as_printed.enabled`` off: no view (every screen as before CA1).
+``practice.as_printed.enabled`` off: no view (no screen shows a print).
 """
 
 from __future__ import annotations
@@ -126,7 +124,7 @@ KIND_NONE = "none"
 FIGURE_LABEL = "the figure, as printed"
 PHOTO_LABEL = "your photo"
 NO_ORIGINAL = "the page image isn't available for this book · the transcription is above"
-#: F5: the page is known and readable, but no block has a box to crop.
+#: The page is known and readable, but no block has a box to crop.
 NO_CROP = "the crop isn't available for this problem · the original page is"
 
 Box = tuple[float, float, float, float]
@@ -169,10 +167,10 @@ def crop_boxes(
     """The crops of ``own`` (the problem's blocks), one per block in reading
     order, and the span ids that crop nothing (no page or no box).
     ``regions``: a learner-drawn sub-box per span (page, box), used in place
-    of that block's box, clipped to it (RW5a's rule; a region on another
-    page is ignored, one outside the block crops nothing).
+    of that block's box, clipped to it (as for figure regions; a region on
+    another page is ignored, one outside the block crops nothing).
 
-    Never merged (the Astra redesign, F6): a crop is exactly one retained
+    Never merged: a crop is exactly one retained
     region, so it can hold no pixel of a block or sub-box left out (a
     rectangle joining two regions could)."""
 
@@ -210,8 +208,8 @@ def shows_unsafe(
     regions: Mapping[str, tuple[int, Box]] | None = None,
 ) -> bool:
     """Whether a retained display area (a crop: a retained block's box, or
-    its selected sub-box) overlaps unsafe content (Sol verify ruling,
-    2026-10-27): the box of a block in ``unsafe`` that is not retained (a
+    its selected sub-box) overlaps unsafe content: the box of a block in
+    ``unsafe`` that is not retained (a
     book-solution span, a solution role, a heading-led solution, a figure
     ``figure_is_unsafe`` marks), or the rest of a sub-box-selected
     block's box. Then no free crop can be shown without it (``NO_CROP``).
@@ -255,22 +253,22 @@ def page_label(pdf_path: Any, page: int | None) -> str | None:
 
 @dataclass(frozen=True)
 class PrintedOrigin:
-    """Where an item's print is: its blocks on one extraction (§8.4)."""
+    """Where an item's print is: its blocks on one extraction."""
 
     extraction_id: str
     span_ids: tuple[str, ...]
     source_id: str | None = None
     label: str | None = None
     relation: str = "verbatim"
-    #: A learner-drawn sub-box per span (page, box), §12.4.
+    #: A learner-drawn sub-box per span (page, box).
     regions: Mapping[str, tuple[int, Box]] = field(default_factory=dict)
     #: The blocks that locate the original page, when they are more than
     #: ``span_ids`` (the crop's own blocks): a selection import names every
     #: block it was imported from here, and only this item's own in
     #: ``span_ids`` (empty when that can't be read: no free crop, the charged
-    #: page only; Codex re-review F9). None: ``span_ids``.
+    #: page only). None: ``span_ids``.
     page_span_ids: tuple[str, ...] | None = None
-    #: The figures a check on your own shows (§15 Q10), set by
+    #: The figures a check on your own shows, set by
     #: :func:`_problem_only`; None: the figures among ``span_ids``.
     figure_span_ids: tuple[str, ...] | None = None
     #: The unsafe blocks on the problem's pages (:func:`shows_unsafe`): solution
@@ -341,7 +339,7 @@ def _selection_origin(repository: Any, item: Any) -> PrintedOrigin | None:
         rows = [row for row in imports_for_item(connection, item.id) if row.get("caller") == "reader"]
     extraction_id: str | None = None
     spans: list[str] = []
-    #: Re-review F9: ``owned`` per block (absent: written before ownership was kept).
+    #: ``owned`` per block (absent: written before ownership was kept).
     ownership: dict[str, bool] = {}
     regions: dict[str, tuple[int, Box]] = {}
     source_id: str | None = None
@@ -367,9 +365,9 @@ def _selection_origin(repository: Any, item: Any) -> PrintedOrigin | None:
         return None
     if source_id is None and rows:
         source_id = rows[-1].get("source_id")
-    # Final verify F9: a free crop needs evidence that its blocks are this
+    # A free crop needs evidence that its blocks are this
     # item's alone. The import records it per block (``owned``; a figure's is
-    # its validated stimulus role, the Astra redesign); a Reader import
+    # its validated stimulus role); a Reader import
     # without it was written before that, and nothing durable says whether
     # the selection also held other exercises. Unknown is not unsplit: no
     # free crop, the original page (charged before Submit) still offered.
@@ -382,7 +380,7 @@ def _selection_origin(repository: Any, item: Any) -> PrintedOrigin | None:
 def _canonical_origin(item: Any) -> PrintedOrigin:
     """A ``canonical_exercise``: the sources service's exercise region names
     its blocks. A figure among them whose ref records a role the import
-    validated as not stimulus (the Astra redesign: ``owned`` false beside a
+    validated as not stimulus (``owned`` false beside a
     ``figure_role``) is not the problem's."""
 
     canonical = item.canonical_exercise
@@ -459,8 +457,8 @@ def _placement(block_text: str, statement: str) -> _Placement | None:
     share no run of words: the block is not the statement's, or the learner
     reworded it). The block may sit inside the statement, the statement
     inside the block, or the two overlap at an edge (a statement over several
-    blocks). Compared as the same characters without spaces (Codex re-review
-    of the Astra fixes, F3: a learner's edit that only moved spaces, "3 + 3"
+    blocks). Compared as the same characters without spaces (a learner's
+    edit that only moved spaces, "3 + 3"
     for "3+3", places the block, its edges too), each match starting and
     ending where a word does in both texts (no match inside a word: a lone
     "4" does not place itself in "24")."""
@@ -496,7 +494,7 @@ def _placement(block_text: str, statement: str) -> _Placement | None:
 
 def _covers(parts: Sequence[_Placement], statement: str) -> bool:
     """Whether the placed parts print the whole statement between them
-    (Codex re-review F3: never a partial print)."""
+    (never a partial print)."""
 
     length = len(_joined(_tokens(statement))[0])
     reach = 0
@@ -550,7 +548,7 @@ def _label_token(token: str) -> str | None:
 
 def _is_label(text: str) -> bool:
     """Whether words before a statement in its block are affirmatively a
-    label or heading (Codex re-review of the Astra fixes, F1): an exercise's
+    label or heading: an exercise's
     kind and number, an enumerator, a section mark, nothing else. "The answer
     is 4." is not, whatever a leak test says."""
 
@@ -565,8 +563,8 @@ def _contained(block_text: str, statement: str) -> tuple[bool, _Placement | None
     """Whether a text block lies inside the statement (rule 2 of the module
     docstring), and the part of the statement it prints. It does when the
     statement places it with no words after the statement in the block and,
-    before it, none or only a label or heading (:func:`_is_label`; Codex
-    re-review F1: "The answer is 4." is not one), or when the whole block is
+    before it, none or only a label or heading (:func:`_is_label`: "The
+    answer is 4." is not one), or when the whole block is
     a label (it prints no part of the statement). Anything else is doubt.
 
     The block is read as printed and, when it carries Unicode math, as the
@@ -582,7 +580,7 @@ def _contained(block_text: str, statement: str) -> tuple[bool, _Placement | None
 
 def _import_forms(block_text: str) -> list[str]:
     """The block's text, and the text an import made of it when it carries
-    Unicode math (CA1 landing finding): ``exercise_authoring`` passes each
+    Unicode math: ``exercise_authoring`` passes each
     part through ``unicode_math_to_latex`` ("exist ∈ such that" becomes
     "exist $\\in$ such that"), so a verbatim statement holds that form."""
 
@@ -689,11 +687,11 @@ def _problem_only(repository: Any, item: Any, origin: PrintedOrigin, *,
     free_figures = {span for span in figures if first_solution is None or blocks[span].ordinal < first_solution}
 
     def kept_regions(spans: Sequence[str]) -> dict[str, tuple[int, Box]]:
-        # Codex re-review F6: a kept block keeps the learner's sub-box, crop or no crop.
+        # A kept block keeps the learner's sub-box, crop or no crop.
         return {span: box for span, box in origin.regions.items() if span in spans}
 
     # Rules 2 and 3: every own text block inside the statement, and the
-    # blocks that print (never a dropped one, F3; a printed figure whose text
+    # blocks that print (never a dropped one; a printed figure whose text
     # the statement quotes counts) print all of it.
     statement = str(getattr(item, "prompt", "") or "")
     placed = [_contained(blocks[span].text, statement) for span in text]
@@ -801,7 +799,7 @@ def _overlaps_unsafe(repository: Any, origin: PrintedOrigin) -> bool:
 
 
 def _label(label: str | None) -> str | None:
-    """CA1 polish: an exercise label with no text is no label (the header
+    """An exercise label with no text is no label (the header
     then names the book and page only, no empty part)."""
 
     text = (label or "").strip()
@@ -813,7 +811,7 @@ def _none(reason: str, *, cold: bool) -> dict[str, Any]:
 
 
 def _page_only(repository: Any, origin: PrintedOrigin) -> tuple[int, str, list[str]] | None:
-    """F5: the first page of the problem's blocks and its blocks there, when
+    """The first page of the problem's blocks and its blocks there, when
     no crop can be made but the page is known (a pypdf extraction keeps a
     page and no box); None without a page."""
 
@@ -827,7 +825,7 @@ def _page_only(repository: Any, origin: PrintedOrigin) -> tuple[int, str, list[s
 
 def _page_without_crop(repository: Any, origin: PrintedOrigin, *, source_title: str | None,
                        cold: bool) -> dict[str, Any]:
-    """F5 and re-review F9: no crop can be made (no box, or the problem's own
+    """No crop can be made (no box, or the problem's own
     blocks are not known), but a known page of a readable original is still
     the book's page: offered (with its cost, where it opens), and the crop
     says honestly that it can't be made. Cold: nothing."""
@@ -864,8 +862,8 @@ def item_as_printed(
     origin: PrintedOrigin | None = None,
     roles: RoleReader | None = None,
 ) -> dict[str, Any]:
-    """The practice view of ``item`` as printed (K15). ``cold``: a check on
-    your own now (the caller reads it on the server, D46); ``photo``: the
+    """The practice view of ``item`` as printed. ``cold``: a check on
+    your own now (the caller reads it on the server); ``photo``: the
     capture the card was written from, when there is one; ``origin``: where
     its print is (read here when not given, :func:`printed_origin` with
     ``roles``)."""
@@ -878,7 +876,7 @@ def item_as_printed(
         if origin.relation != "verbatim":
             return _none("variant", cold=cold)
         if cold:
-            # Codex review F2: the problem's figures (:func:`_problem_only`),
+            # The problem's figures (:func:`_problem_only`),
             # whether or not the text gives a free crop (the problem needs its
             # input figure to be answered; the page cannot open now).
             figures = (printed_crops(repository, extraction_id=origin.extraction_id, span_ids=origin.stimulus,

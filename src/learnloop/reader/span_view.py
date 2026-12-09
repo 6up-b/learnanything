@@ -1,8 +1,8 @@
-"""Open-in-source span view (spec_source_ingestion_v2 §9.2).
+"""Open-in-source span view.
 
 Resolves a ``block_span_v1`` locator (``extraction_id`` + ``span_id``) to the
 geometry and text the read-only viewer renders, and records a
-``source_exposure`` event on EVERY view (§14). The viewer is minimal by design:
+``source_exposure`` event on EVERY view. The viewer is minimal by design:
 
 * PDF spans carry a page + bbox/polygon. When the pinned original is a readable
   local PDF, its requested page is rendered on demand (never persisted) and the
@@ -39,13 +39,13 @@ _VALID_CONTEXTS = {
     "registry_review",
     "library",
     "other",
-    # ING M8 (§9.2, §11): tutor-citation click-through, provenance-panel open, and
+    # Tutor-citation click-through, provenance-panel open, and
     # conflict-review span open all record exposure with their own discriminator.
     "tutor_citation",
     "provenance_panel",
     "conflict_review",
     "remediation",
-    # P3 reader (§3, §11): render-view open + post-cold reader restoration.
+    # The Reader: render-view open + post-cold reader restoration.
     "reader",
     "reader_restoration",
     # Coldness receipts v2 (migration 150): a prescribed remediation passage's
@@ -89,7 +89,7 @@ def build_span_view(
     exposure_fields: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Resolve a span to viewer geometry + text and record a source_exposure event.
-    ``exposure_fields``: RO0 row 4's columns (``router_objective.exposure.fields``)."""
+    ``exposure_fields``: the exposure row's extra columns (``router_objective.exposure.fields``)."""
 
     if context not in _VALID_CONTEXTS:
         context = "other"
@@ -197,8 +197,8 @@ def record_span_exposures(
 ) -> list[str]:
     """Record a ``source_exposure`` event for each of these spans, in one
     transaction: the passages a surface DISPLAYED, not only the one it was
-    asked for (Reader CA5a's peek shows a section's first blocks: Codex
-    review F2). The same ledger and row shape as :func:`build_span_view`'s,
+    asked for (a correspondence peek shows a section's first blocks). The
+    same ledger and row shape as :func:`build_span_view`'s,
     so the coldness receipt's exposure scan matches each span exactly."""
 
     if context not in _VALID_CONTEXTS:
@@ -266,7 +266,7 @@ def _original_pdf_path(
 # images: glm_text_layer.pdfium_worker). This lock keeps the Reader's own
 # renders one at a time whichever thread asks (a request, a view built in the
 # background), and every pdfium object is closed inside it rather than
-# whenever the garbage collector gets to it (docs/reviews/marker-pdfium-worker.md).
+# whenever the garbage collector gets to it.
 _PDFIUM_LOCK = threading.Lock()
 
 
@@ -320,7 +320,7 @@ _CROP_SCALE = 1.4
 def _local_pdf_block_crop(
     path: Path | None, page: int | None, bbox: list[float] | None
 ) -> tuple[str | None, list[float] | None]:
-    """Render an on-demand crop of one block's PDF region (spec §3.4). Derived from
+    """Render an on-demand crop of one block's PDF region. Derived from
     the pinned revision bytes + exact block geometry; NOT a new authoritative
     artifact and does not replace the source hash. bbox is in PDF-point space
     ([x0, y0, x1, y1], origin top-left) matching the page size before upscaling."""
@@ -357,7 +357,7 @@ def _local_pdf_block_crop(
 def _local_pdf_crops(
     path: Path | None, page: int | None, boxes: list[list[float]]
 ) -> tuple[list[str | None], list[float] | None]:
-    """Reader CA1: several crops of one PDF page, the page rendered once. Each
+    """Several crops of one PDF page, the page rendered once. Each
     box is in PDF-point space, as :func:`_local_pdf_block_crop`'s; a box that
     crops nothing gives None in its place (never the page)."""
 
@@ -424,10 +424,10 @@ def build_block_region(
     *,
     bbox: list[float] | None = None,
 ) -> dict[str, Any]:
-    """On-demand original-region crop for one block (spec §3.4). Falls back to the
+    """On-demand original-region crop for one block. Falls back to the
     whole page when no bbox is available, and records nothing (a pure read).
 
-    ``bbox`` (reader workbench RW5a, a region of a figure): crop only that box,
+    ``bbox`` (a region of a figure): crop only that box,
     in the block's own coordinate space and clipped to the block, with no
     page fallback (a region that cannot be cropped is ``no_region``)."""
 

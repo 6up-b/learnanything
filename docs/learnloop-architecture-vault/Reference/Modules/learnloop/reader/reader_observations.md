@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.reader_observations` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Reader workbench RW6a: the session's formative records (spec_reader_workbench_v1 §9.1, ``ReaderObservationV1``; restored rows 58 and 68; gate G50).
+`learnloop.reader.reader_observations` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: The Reader session's formative records (``ReaderObservationV1``).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,31 +46,31 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py) |
-| Source lines | 308 |
+| Source lines | 306 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ReaderObservationV1` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 58) — One routing-only formative record (spec §9.1).
-  - `__post_init__(self) -> None` (line 75; internal)
-  - `as_dict(self) -> dict[str, Any]` (line 81; public)
-- `named_gaps(repository: Any, question_event_ids: Sequence[str], *, source_kind: str='tutor_question') -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 133) — Gaps learner-text gaps named from these reader questions, by question (``source_kind = 'reader_formative'``: from RW1b's missed formative answers, by authored question).
-- `still_unclear_observations(vault: Any, repository: Any, *, extraction_id: str, session: ReaderSession, exchanges: Sequence[Mapping[str, Any]] | None=None) -> list[ReaderObservationV1]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 168) — RW1a: each reconnect *still unclear* answer in the session, one record.
-- `formative_answers(repository: Any, *, extraction_id: str, session: ReaderSession) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 217) — RW1b's answered next-step, why-step and assumption questions in the session.
-- `formative_answer_observations(repository: Any, *, extraction_id: str, session: ReaderSession, vault: Any | None=None) -> list[ReaderObservationV1]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 232) — RW1b: the missed (``partly`` / ``no``) formative answers, one record each, with the gaps learner-text gaps named from them as hypotheses.
-- `prediction_observations(repository: Any, *, extraction_id: str, session: ReaderSession) -> list[ReaderObservationV1]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 261) — RW5a: missed figure predictions.
-- `observations_for_session(vault: Any, repository: Any, *, extraction_id: str, session: ReaderSession, exchanges: Sequence[Mapping[str, Any]] | None=None) -> list[ReaderObservationV1]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 282) — Every formative record of one session, in time order (deterministic).
+- `class ReaderObservationV1` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 56) — One routing-only formative record.
+  - `__post_init__(self) -> None` (line 73; internal)
+  - `as_dict(self) -> dict[str, Any]` (line 79; public)
+- `named_gaps(repository: Any, question_event_ids: Sequence[str], *, source_kind: str='tutor_question') -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 131) — Gaps learner-text gaps named from these reader questions, by question (``source_kind = 'reader_formative'``: from active reading's missed formative answers, by authored question).
+- `still_unclear_observations(vault: Any, repository: Any, *, extraction_id: str, session: ReaderSession, exchanges: Sequence[Mapping[str, Any]] | None=None) -> list[ReaderObservationV1]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 166) — Each reconnect *still unclear* answer in the session, one record.
+- `formative_answers(repository: Any, *, extraction_id: str, session: ReaderSession) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 215) — The answered next-step, why-step and assumption questions in the session.
+- `formative_answer_observations(repository: Any, *, extraction_id: str, session: ReaderSession, vault: Any | None=None) -> list[ReaderObservationV1]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 230) — The missed (``partly`` / ``no``) formative answers, one record each, with the gaps learner-text gaps named from them as hypotheses.
+- `prediction_observations(repository: Any, *, extraction_id: str, session: ReaderSession) -> list[ReaderObservationV1]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 259) — Missed figure predictions.
+- `observations_for_session(vault: Any, repository: Any, *, extraction_id: str, session: ReaderSession, exchanges: Sequence[Mapping[str, Any]] | None=None) -> list[ReaderObservationV1]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 280) — Every formative record of one session, in time order (deterministic).
 
 ### Module constants
 
-- `ROUTING_ONLY` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 38)
-- `RECORD_VERSION` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 39)
-- `OBSERVATION_KINDS` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 42)
-- `FORMATIVE_STYLE_KINDS` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 47)
-- `MISSED_SELF_CHECKS` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 52)
-- `UNNAMED_GAP_KINDS` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 54)
+- `ROUTING_ONLY` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 36)
+- `RECORD_VERSION` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 37)
+- `OBSERVATION_KINDS` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 40)
+- `FORMATIVE_STYLE_KINDS` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 45)
+- `MISSED_SELF_CHECKS` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 50)
+- `UNNAMED_GAP_KINDS` ([src/learnloop/reader/reader_observations.py](../../../../../../src/learnloop/reader/reader_observations.py), line 52)
 
 ### Explicit exports
 
@@ -89,10 +89,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_payload(raw: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 99)
-- `_span_list(raw: Any) -> list[str]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 109)
-- `_has_table(repository: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 117)
-- `_span_learning_objects(vault: Any, repository: Any, extraction_id: str, span_ids: Sequence[str]) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 124)
+- `_payload(raw: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 97)
+- `_span_list(raw: Any) -> list[str]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 107)
+- `_has_table(repository: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 115)
+- `_span_learning_objects(vault: Any, repository: Any, extraction_id: str, span_ids: Sequence[str]) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/reader/reader_observations.py), line 122)
 
 ## Who imports or calls it
 

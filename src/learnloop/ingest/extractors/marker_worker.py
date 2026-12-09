@@ -1,4 +1,4 @@
-"""Marker, in a worker process of its own (docs/reviews/marker-pdfium-worker.md).
+"""Marker, in a worker process of its own.
 
 pdfium is not thread-safe (pypdfium2: "PDFium is inherently not
 thread-safe"). The Reader renders PDF pages with it in the sidecar's own
@@ -7,8 +7,7 @@ thread, and Marker is inside pdfium all through a reading: its PdfProvider
 opens the file with pypdfium2, pdftext reads every page's text layer with it,
 and its layout and OCR models look at pages pdfium rendered. Two threads in
 pdfium at once crash the whole process with a segmentation fault or an
-abort, which no Python handler contains (the GLM-OCR quality review's F1, and
-this stage's own test). One lock shared with the Reader would hold the Reader
+abort, which no Python handler contains. One lock shared with the Reader would hold the Reader
 off for a whole reading (minutes to hours) and could not reach the calls
 Marker and pdftext make into pdfium themselves. So a Marker reading runs in a
 worker process, as GLM-OCR's text layer does (``glm_text_layer.pdfium_worker``),

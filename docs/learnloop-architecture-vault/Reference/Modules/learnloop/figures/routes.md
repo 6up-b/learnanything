@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.routes` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The figure route: ``figure_author`` (spec_reader_workbench_v1 §8.5; W10).
+`learnloop.figures.routes` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The figure route: ``figure_author``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,71 +47,71 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py) |
-| Source lines | 650 |
+| Source lines | 649 |
 | Owning package | [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `models_off() -> bool` ([source](../../../../../../src/learnloop/figures/routes.py), line 80)
-- `class FigureAuthorOutputV1(WireModel)` ([source](../../../../../../src/learnloop/figures/routes.py), line 84)
-- `class FigureAuthorOutputV2(WireModel)` ([source](../../../../../../src/learnloop/figures/routes.py), line 95) — RW5d P2: the author's answer with the sketch tier on (spec §8.4).
-- `advanced_panels_text() -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 182)
-- `sketch_text() -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 279)
-- `class FigureAuthorOutputV3(WireModel)` ([source](../../../../../../src/learnloop/figures/routes.py), line 291) — RW5d P2b: the author's answer with a rich tier on the menu (spec §8.4): the medium chosen by what best explains the idea, with ``why_this_tier``.
-- `rich_status_text(tiers: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 335) — How the status names the medium (only the media on the menu).
-- `tier_menu_text(tiers: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 359) — The media the author may answer with (spec §8.4): one neutral sentence each, in order.
-- `rich_text(brief_max: int) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 366) — The rich brief's contract, with its length cap (``rich.RICH_BRIEF_MAX``, passed in by the build: the parameter registry names ``rich`` as the cap's owner, and this module must not import ``rich``).
-- `rich_menu(tiers: Sequence[str] | None) -> tuple[str, ...] | None` ([source](../../../../../../src/learnloop/figures/routes.py), line 392) — The menu when it includes a rich tier (V3), else None (V1/V2 exactly).
-- `author_instructions(*, advanced: bool=False, show_me: bool=False, sketch: bool=False, tiers: Sequence[str] | None=None, learner: bool=False, rich_brief_max: int | None=None) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 400) — ``rich_brief_max``: the rich brief's cap, required when ``tiers`` puts a rich tier on the menu.
-- `author_prompt_version(*, advanced: bool=False, show_me: bool=False, sketch: bool=False, tiers: Sequence[str] | None=None, learner: bool=False) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 435)
-- `author_prompt(context: dict[str, Any], *, advanced: bool=False, show_me: bool=False, sketch: bool=False, tiers: Sequence[str] | None=None, learner: bool=False, rich_brief_max: int | None=None) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 445)
-- `output_model(*, sketch: bool=False, tiers: Sequence[str] | None=None) -> type[WireModel]` ([source](../../../../../../src/learnloop/figures/routes.py), line 456) — The author's output contract: RW5b's V1 off, V2 with the sketch tier on, V3 (RW5d P2b) with a rich tier on the menu.
-- `class FigureUnavailable(Exception)` ([source](../../../../../../src/learnloop/figures/routes.py), line 465) — A figure route cannot be called (``reason``: ``models_off`` | ``unrouted`` | ``unpriced`` | ``capped`` | ``unavailable`` | ``no_image_input``); ``message`` is the learner's line.
-  - `__init__(self, reason: str, message: str) -> None` (line 470; internal)
-- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/figures/routes.py), line 476)
-- `class FigureRoute` ([source](../../../../../../src/learnloop/figures/routes.py), line 483) — The author route pinned for one request, with its call cap.
-  - `__init__(self, vault: Any, repository: Repository, task: str, *, client: Any | None, envelope: Any, owner_id: str, max_calls: int, max_retries: int=0) -> None` (line 492; internal)
-  - `bind_owner(self, owner_id: str) -> None` (line 507; public) — Name the request the calls' receipts belong to (known only once the input is hashed, after the route was asked whether it reads images).
-  - `subscription(self) -> bool` (line 516; public)
-  - `problem(self) -> FigureUnavailable | None` (line 519; public)
-  - `resolve(self) -> Any` (line 535; public)
-  - `reads_images(self) -> bool` (line 562; public)
-  - `ask(self, prompt: str, result_model: type[WireModel], *, images: tuple[tuple[str, bytes], ...]=(), metadata: dict[str, Any] | None=None) -> Any` (line 569; public)
-  - `model(self) -> str | None` (line 583; public)
-  - `saved(self, prompt: str, result_model: type[WireModel]) -> Any` (line 588; public) — The answer ``prompt`` was already paid for on this route, read only (``PaidCalls.saved_answer``).
-  - `ask_checked(self, prompt: str, result_model: type[WireModel], *, contract, admit, owed: str | None=None) -> Any` (line 595; public) — Use this route's remaining attempts for a shared correction, without an outer retry (``owed``: the saved first answer already failed that predicate, so the correction goes first, ``PaidCalls.call``).
+- `models_off() -> bool` ([source](../../../../../../src/learnloop/figures/routes.py), line 79)
+- `class FigureAuthorOutputV1(WireModel)` ([source](../../../../../../src/learnloop/figures/routes.py), line 83)
+- `class FigureAuthorOutputV2(WireModel)` ([source](../../../../../../src/learnloop/figures/routes.py), line 94) — RW5d P2: the author's answer with the sketch tier on (spec §8.4).
+- `advanced_panels_text() -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 181)
+- `sketch_text() -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 278)
+- `class FigureAuthorOutputV3(WireModel)` ([source](../../../../../../src/learnloop/figures/routes.py), line 290) — RW5d P2b: the author's answer with a rich tier on the menu (spec §8.4): the medium chosen by what best explains the idea, with ``why_this_tier``.
+- `rich_status_text(tiers: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 334) — How the status names the medium (only the media on the menu).
+- `tier_menu_text(tiers: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 358) — The media the author may answer with: one neutral sentence each, in order.
+- `rich_text(brief_max: int) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 365) — The rich brief's contract, with its length cap (``rich.RICH_BRIEF_MAX``, passed in by the build: the parameter registry names ``rich`` as the cap's owner, and this module must not import ``rich``).
+- `rich_menu(tiers: Sequence[str] | None) -> tuple[str, ...] | None` ([source](../../../../../../src/learnloop/figures/routes.py), line 391) — The menu when it includes a rich tier (V3), else None (V1/V2 exactly).
+- `author_instructions(*, advanced: bool=False, show_me: bool=False, sketch: bool=False, tiers: Sequence[str] | None=None, learner: bool=False, rich_brief_max: int | None=None) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 399) — ``rich_brief_max``: the rich brief's cap, required when ``tiers`` puts a rich tier on the menu.
+- `author_prompt_version(*, advanced: bool=False, show_me: bool=False, sketch: bool=False, tiers: Sequence[str] | None=None, learner: bool=False) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 434)
+- `author_prompt(context: dict[str, Any], *, advanced: bool=False, show_me: bool=False, sketch: bool=False, tiers: Sequence[str] | None=None, learner: bool=False, rich_brief_max: int | None=None) -> str` ([source](../../../../../../src/learnloop/figures/routes.py), line 444)
+- `output_model(*, sketch: bool=False, tiers: Sequence[str] | None=None) -> type[WireModel]` ([source](../../../../../../src/learnloop/figures/routes.py), line 455) — The author's output contract: V1 with the sketch tier off, V2 with it on, V3 with a rich tier on the menu.
+- `class FigureUnavailable(Exception)` ([source](../../../../../../src/learnloop/figures/routes.py), line 464) — A figure route cannot be called (``reason``: ``models_off`` | ``unrouted`` | ``unpriced`` | ``capped`` | ``unavailable`` | ``no_image_input``); ``message`` is the learner's line.
+  - `__init__(self, reason: str, message: str) -> None` (line 469; internal)
+- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/figures/routes.py), line 475)
+- `class FigureRoute` ([source](../../../../../../src/learnloop/figures/routes.py), line 482) — The author route pinned for one request, with its call cap.
+  - `__init__(self, vault: Any, repository: Repository, task: str, *, client: Any | None, envelope: Any, owner_id: str, max_calls: int, max_retries: int=0) -> None` (line 491; internal)
+  - `bind_owner(self, owner_id: str) -> None` (line 506; public) — Name the request the calls' receipts belong to (known only once the input is hashed, after the route was asked whether it reads images).
+  - `subscription(self) -> bool` (line 515; public)
+  - `problem(self) -> FigureUnavailable | None` (line 518; public)
+  - `resolve(self) -> Any` (line 534; public)
+  - `reads_images(self) -> bool` (line 561; public)
+  - `ask(self, prompt: str, result_model: type[WireModel], *, images: tuple[tuple[str, bytes], ...]=(), metadata: dict[str, Any] | None=None) -> Any` (line 568; public)
+  - `model(self) -> str | None` (line 582; public)
+  - `saved(self, prompt: str, result_model: type[WireModel]) -> Any` (line 587; public) — The answer ``prompt`` was already paid for on this route, read only (``PaidCalls.saved_answer``).
+  - `ask_checked(self, prompt: str, result_model: type[WireModel], *, contract, admit, owed: str | None=None) -> Any` (line 594; public) — Use this route's remaining attempts for a shared correction, without an outer retry (``owed``: the saved first answer already failed that predicate, so the correction goes first, ``PaidCalls.call``).
 
 ### Module constants
 
-- `AUTHOR_TASK` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 70)
-- `AUTHOR_PROMPT_VERSION` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 72)
-- `ENVELOPE` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 73)
-- `OWNER_KINDS` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 75)
-- `MODELS_ENV` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 76)
-- `MAX_AUTHOR_ATTEMPTS` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 77)
-- `GRAMMAR_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 111)
-- `SPEC_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 122)
-- `AUTHOR_INSTRUCTIONS` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 142)
-- `ADVANCED_PROMPT_VERSION` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 161)
-- `ADVANCED_PANELS_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 163)
-- `_UNSUPPORTED_V1` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 194)
-- `_UNSUPPORTED_V2` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 195)
-- `SHOW_ME_SUFFIX` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 202)
-- `SHOW_ME_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 204)
-- `SKETCH_SUFFIX` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 218)
-- `_STATUS_V1` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 221)
-- `_STATUS_V1_PANELS` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 226)
-- `STATUS_V2` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 229)
-- `SKETCH_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 237)
-- `RICH_SUFFIX` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 314)
-- `RICH_MEDIA` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 316)
-- `TIER_SENTENCES` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 320)
-- `RICH_CHOICE_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 329)
-- `RICH_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 349)
-- `LEARNER_SUFFIX` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 378)
-- `LEARNER_STATE_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 380)
+- `AUTHOR_TASK` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 69)
+- `AUTHOR_PROMPT_VERSION` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 71)
+- `ENVELOPE` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 72)
+- `OWNER_KINDS` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 74)
+- `MODELS_ENV` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 75)
+- `MAX_AUTHOR_ATTEMPTS` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 76)
+- `GRAMMAR_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 110)
+- `SPEC_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 121)
+- `AUTHOR_INSTRUCTIONS` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 141)
+- `ADVANCED_PROMPT_VERSION` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 160)
+- `ADVANCED_PANELS_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 162)
+- `_UNSUPPORTED_V1` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 193)
+- `_UNSUPPORTED_V2` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 194)
+- `SHOW_ME_SUFFIX` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 201)
+- `SHOW_ME_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 203)
+- `SKETCH_SUFFIX` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 217)
+- `_STATUS_V1` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 220)
+- `_STATUS_V1_PANELS` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 225)
+- `STATUS_V2` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 228)
+- `SKETCH_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 236)
+- `RICH_SUFFIX` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 313)
+- `RICH_MEDIA` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 315)
+- `TIER_SENTENCES` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 319)
+- `RICH_CHOICE_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 328)
+- `RICH_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 348)
+- `LEARNER_SUFFIX` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 377)
+- `LEARNER_STATE_TEXT` ([src/learnloop/figures/routes.py](../../../../../../src/learnloop/figures/routes.py), line 379)
 
 ### Explicit exports
 

@@ -1,7 +1,7 @@
-"""Reader RW5c: code-owned, element-scoped labels (spec_reader_rw5c_checked_labels_v1 §7, §8.2; G23d, G23e).
+"""Code-owned, element-scoped labels.
 
-The owner's answer to Q1 is **option B**: on a figure with a checked element,
-every label and every number in a label slot is code's. So no model string
+On a figure with a checked element, every label and every number in a label
+slot is code's. So no model string
 reaches a label slot of a figure that carries the claim, by construction, and
 no list of forbidden labels is needed.
 
@@ -9,12 +9,12 @@ no list of forbidden labels is needed.
   ``Text``-typed field of :class:`~learnloop.figures.spec.InteractiveFigureSpecV1`
   by type introspection, at any depth, for every panel kind. A new panel kind or
   field joins it by construction; a ``Label`` nobody mapped (:data:`LABEL_FIELDS`)
-  fails G23d's test, and until it is mapped it is still rewritten like any other,
+  fails a test, and until it is mapped it is still rewritten like any other,
   drawn as a bare ``◇`` (so it can never carry a model string to a slot).
 * :func:`element_map` gives each element a closed role: ``book`` (a bare
   reference to a checked definition with display agreement: the book's own
   left-hand side), ``derived`` (computed from a ``book`` element by a closed
-  template, over the bounds the evaluator used, §7.2), ``symbol`` (a slider of a
+  template, over the bounds the evaluator used), ``symbol`` (a slider of a
   checked definition's symbol: the book's own token, carrying no claim) or
   ``ai`` (code's own rendering of the element's expression, in the model's voice).
 * :func:`rewrite_spec` replaces every label in the delivered spec by its element
@@ -23,8 +23,8 @@ no list of forbidden labels is needed.
   every slot is drawn from the elements. The stored spec is never changed.
 
 The free text (``demonstrates``, assumptions, annotation text, prediction
-prompts) stays where RW5a puts it, in the model's voice outside the panels
-(§8.2, Q9): stripping numbers from it would be a deny-list.
+prompts) stays where the author puts it, in the model's voice outside the
+panels: stripping numbers from it would be a deny-list.
 """
 
 from __future__ import annotations
@@ -42,10 +42,10 @@ from learnloop.figures import book_math as BM
 from learnloop.figures import grammar as G
 from learnloop.figures import spec as S
 
-#: The closed roles (§7.2; ``symbol`` is a slider's token: it names, and carries no claim).
+#: The closed roles (``symbol`` is a slider's token: it names, and carries no claim).
 ROLES = ("book", "derived", "symbol", "ai")
 VOICES = ("source", "frame", "model")
-#: Every ``Label`` field of the schema and what it is. A new one fails G23d until it is added here.
+#: Every ``Label`` field of the schema and what it is. A new one fails a test until it is added here.
 LABEL_FIELDS: dict[tuple[str, str], str] = {
     ("Parameter", "label"): "parameter", ("Series", "label"): "series", ("Marker", "label"): "marker",
     ("Shade", "label"): "shade", ("Shade", "series"): "reference", ("Highlight", "label"): "highlight",
@@ -86,7 +86,7 @@ def _hints(model: type[BaseModel]) -> dict[str, Any]:
 
 def label_slots(model: BaseModel, path: tuple[Any, ...] = ()) -> Iterator[Slot]:
     """Every ``Label``- and ``Text``-typed field of ``model``, at any depth: one
-    walk by type introspection, never a list of element kinds (G23d)."""
+    walk by type introspection, never a list of element kinds."""
 
     hints = _hints(type(model))
     for name in type(model).model_fields:
@@ -318,7 +318,7 @@ class BookLabel:
     @property
     def operand(self) -> tuple[str, str]:
         """``lhs`` where a template writes an operator or words before it, as TeX and plain text: a
-        compound one is visibly whole (Astra A2: \\sum 1-F(k) beside the sum of all of 1-F(k))."""
+        compound one is visibly whole (\\sum 1-F(k) beside the sum of all of 1-F(k))."""
 
         if not self.compound:
             return self.lhs, self.plain
@@ -377,7 +377,7 @@ def _template(path: Sequence[Any], kind: str, panel: int, index: int, *, body_te
               variable: str, role: str, voice: str, compiled: S.CompiledFigure, env: Mapping[str, float],
               **extra: Any) -> dict[str, Any]:
     """A shade, a highlight or a bound readout: its words state the bounds the
-    evaluator used (F2) and name them losslessly (F9). The Reader rebuilds them
+    evaluator used and name them losslessly. The Reader rebuilds them
     from the same evaluation at every slider change; ``tex`` is the defaults'."""
 
     from learnloop.figures.display_format import js_string
@@ -390,8 +390,8 @@ def _template(path: Sequence[Any], kind: str, panel: int, index: int, *, body_te
 
 
 def template_words(template: Mapping[str, Any], bounds: Mapping[str, Any], number: Any) -> tuple[str, str]:
-    """The closed derived-label templates (§7.2), in TeX and in plain text.
-    Twin of ``derivedWords`` in the Reader (G22's extension pins the bounds)."""
+    """The closed derived-label templates, in TeX and in plain text.
+    Twin of ``derivedWords`` in the Reader (the golden corpus pins the bounds)."""
 
     kind = str(template["kind"])
     body_tex, body_plain, variable = str(template["body_tex"]), str(template["body_plain"]), str(template["variable"])
@@ -442,7 +442,7 @@ def _panel_tex(panel: S.CompiledPanel, definitions: Mapping[str, Any]) -> tuple[
 
 def element_map(compiled: S.CompiledFigure, book: Mapping[str, BookLabel],
                 book_elements: Mapping[str, str]) -> list[dict[str, Any]]:
-    """Every label-carrying element and its role (§7.2). ``book`` is the checked
+    """Every label-carrying element and its role. ``book`` is the checked
     definitions' labels; ``book_elements`` the element ids with display
     agreement and the definition each draws. No model text enters the result."""
 
@@ -537,7 +537,7 @@ def _slot_element_path(slot: Slot) -> tuple[Any, ...]:
 
 def rewrite_spec(spec_json: str, compiled: S.CompiledFigure) -> tuple[str, dict[str, str]]:
     """The delivered spec with every label replaced by its element id, references
-    too (§7.4, by construction: the walk reaches every ``Label``), and the map
+    too (by construction: the walk reaches every ``Label``), and the map
     from each model label a reference may name to its id. An empty optional label
     stays empty (nothing is drawn). The stored spec is never changed."""
 

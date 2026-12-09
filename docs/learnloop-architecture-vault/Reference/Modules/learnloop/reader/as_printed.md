@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.as_printed` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Reader CA1: the problem as printed (ux_reader_compare_ask_v1 §8; K15, C10).
+`learnloop.reader.as_printed` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: The problem as printed.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,42 +46,42 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py) |
-| Source lines | 930 |
+| Source lines | 928 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class CropBox` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 136) — One crop: one retained region (a block's box, or its selected sub-box) on one page.
-- `crop_boxes(own: Sequence[DocumentBlock], regions: Mapping[str, tuple[int, Box]] | None=None) -> tuple[list[CropBox], list[str]]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 165) — The crops of ``own`` (the problem's blocks), one per block in reading order, and the span ids that crop nothing (no page or no box).
-- `shows_unsafe(retained: Sequence[DocumentBlock], on_pages: Sequence[DocumentBlock], unsafe: Collection[str], regions: Mapping[str, tuple[int, Box]] | None=None) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 206) — Whether a retained display area (a crop: a retained block's box, or its selected sub-box) overlaps unsafe content (Sol verify ruling, 2026-10-27): the box of a block in ``unsafe`` that is not retained (a book-solution span, a solution role, a heading-led solution, a figure ``fig…
-- `page_label(pdf_path: Any, page: int | None) -> str | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 245) — The printed page label when the PDF carries page labels, else the page's position in the file (one-based); None without a page.
-- `class PrintedOrigin` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 257) — Where an item's print is: its blocks on one extraction (§8.4).
-  - `located_by(self) -> tuple[str, ...]` (line 282; public)
-  - `stimulus(self) -> tuple[str, ...]` (line 286; public) — The blocks a check on your own may crop figures from.
-- `region_for(value: Mapping[str, Any] | None, span_ids: Sequence[str]) -> dict[str, tuple[int, Box]]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 296) — A selection's ``region`` as :func:`crop_boxes` takes it (``ingest.ir.selection_region``).
-- `printed_origin(repository: Any, item: Any, *, roles: RoleReader | None=None) -> PrintedOrigin | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 710) — The item's print, or None (pasted text, a generated card, a photo card).
-- `printed_crops(repository: Any, *, extraction_id: str, span_ids: Sequence[str], render: bool, figure_only: bool=False, regions: Mapping[str, tuple[int, Box]] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 733) — The crops of these blocks (the multi-block form of ``reader.block_original_region``).
-- `item_as_printed(repository: Any, item: Any, *, enabled: bool, cold: bool, render: bool, source_title: str | None=None, photo: Mapping[str, Any] | None=None, origin: PrintedOrigin | None=None, roles: RoleReader | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 855) — The practice view of ``item`` as printed (K15).
+- `class CropBox` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 134) — One crop: one retained region (a block's box, or its selected sub-box) on one page.
+- `crop_boxes(own: Sequence[DocumentBlock], regions: Mapping[str, tuple[int, Box]] | None=None) -> tuple[list[CropBox], list[str]]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 163) — The crops of ``own`` (the problem's blocks), one per block in reading order, and the span ids that crop nothing (no page or no box).
+- `shows_unsafe(retained: Sequence[DocumentBlock], on_pages: Sequence[DocumentBlock], unsafe: Collection[str], regions: Mapping[str, tuple[int, Box]] | None=None) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 204) — Whether a retained display area (a crop: a retained block's box, or its selected sub-box) overlaps unsafe content: the box of a block in ``unsafe`` that is not retained (a book-solution span, a solution role, a heading-led solution, a figure ``figure_is_unsafe`` marks), or the r…
+- `page_label(pdf_path: Any, page: int | None) -> str | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 243) — The printed page label when the PDF carries page labels, else the page's position in the file (one-based); None without a page.
+- `class PrintedOrigin` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 255) — Where an item's print is: its blocks on one extraction.
+  - `located_by(self) -> tuple[str, ...]` (line 280; public)
+  - `stimulus(self) -> tuple[str, ...]` (line 284; public) — The blocks a check on your own may crop figures from.
+- `region_for(value: Mapping[str, Any] | None, span_ids: Sequence[str]) -> dict[str, tuple[int, Box]]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 294) — A selection's ``region`` as :func:`crop_boxes` takes it (``ingest.ir.selection_region``).
+- `printed_origin(repository: Any, item: Any, *, roles: RoleReader | None=None) -> PrintedOrigin | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 708) — The item's print, or None (pasted text, a generated card, a photo card).
+- `printed_crops(repository: Any, *, extraction_id: str, span_ids: Sequence[str], render: bool, figure_only: bool=False, regions: Mapping[str, tuple[int, Box]] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 731) — The crops of these blocks (the multi-block form of ``reader.block_original_region``).
+- `item_as_printed(repository: Any, item: Any, *, enabled: bool, cold: bool, render: bool, source_title: str | None=None, photo: Mapping[str, Any] | None=None, origin: PrintedOrigin | None=None, roles: RoleReader | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 853) — The practice view of ``item`` as printed.
 
 ### Module constants
 
-- `KIND_PAGE` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 121)
-- `KIND_FIGURE` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 122)
-- `KIND_PHOTO` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 123)
-- `KIND_NONE` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 124)
-- `FIGURE_LABEL` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 126)
-- `PHOTO_LABEL` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 127)
-- `NO_ORIGINAL` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 128)
-- `NO_CROP` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 130)
-- `_ANSWER_HEADING` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 405)
-- `_PART_BREAK` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 412)
-- `_LABEL_WORDS` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 512)
-- `_NUMBERED_ONLY` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 514)
-- `_LABEL_TOKEN` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 515)
-- `_ROMAN` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 520)
-- `_DASHES` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 521)
+- `KIND_PAGE` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 119)
+- `KIND_FIGURE` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 120)
+- `KIND_PHOTO` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 121)
+- `KIND_NONE` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 122)
+- `FIGURE_LABEL` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 124)
+- `PHOTO_LABEL` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 125)
+- `NO_ORIGINAL` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 126)
+- `NO_CROP` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 128)
+- `_ANSWER_HEADING` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 403)
+- `_PART_BREAK` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 410)
+- `_LABEL_WORDS` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 510)
+- `_NUMBERED_ONLY` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 512)
+- `_LABEL_TOKEN` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 513)
+- `_ROMAN` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 518)
+- `_DASHES` ([src/learnloop/reader/as_printed.py](../../../../../../src/learnloop/reader/as_printed.py), line 519)
 
 ### Explicit exports
 
@@ -106,35 +106,35 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_box(block: DocumentBlock) -> Box | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 144)
-- `_overlap(a: Box, b: Box) -> Box | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 159)
-- `_outside(outer: Box, inner: Box) -> list[Box]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 197) — ``outer`` less ``inner`` (inside it), as at most four rectangles.
-- `_pdf_path(repository: Any, extraction_id: str) -> Any` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 236)
-- `_region(value: Any) -> tuple[int, Box] | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 292)
-- `_ref_field(ref: Any, name: str) -> Any` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 302)
-- `_block_refs(item: Any) -> list[tuple[str, str, Any]]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 312) — The item's ``block_span_v1`` source refs: (extraction, span, ref).
-- `_selection_origin(repository: Any, item: Any) -> PrintedOrigin | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 327) — A Reader selection import (``reader.import_exercise``, the workbench's "work through this"): marked by its ``learner_item_authored`` event (the origin alone is shared with AI proposals over sources), its blocks named by its ``block_span_v1`` source refs, else by its import rows.
-- `_canonical_origin(item: Any) -> PrintedOrigin` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 382) — A ``canonical_exercise``: the sources service's exercise region names its blocks.
-- `_tokens(text: str | None) -> list[str]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 415)
-- `_joined(tokens: list[str]) -> tuple[str, list[int]]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 419) — The words run together without spaces, and where each word starts in that run (with its end): word boundaries, where a placement may begin or end.
-- `_words(tokens: list[str], offsets: list[int], start: int, end: int) -> str` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 430) — The words between two boundaries of :func:`_joined`.
-- `_occurrences(haystack: str, needle: str) -> list[int]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 436)
-- `class _Placement` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 445) — Where the statement places a block: the block's words before and after the statement's text in it, and the part of the statement it prints (``start``, ``end``: positions in the statement's words run together without spaces).
-- `_placement(block_text: str, statement: str) -> _Placement | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 457) — Where the statement places a block, or None when nothing does (they share no run of words: the block is not the statement's, or the learner reworded it).
-- `_covers(parts: Sequence[_Placement], statement: str) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 497) — Whether the placed parts print the whole statement between them (Codex re-review F3: never a partial print).
-- `_label_token(token: str) -> str | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 524) — ``"label"`` for a word a label may hold, ``"kind"`` for a kind that is one only with a number after it ("No.", "Q."), ``"number"`` for a number, else None.
-- `_is_label(text: str) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 551) — Whether words before a statement in its block are affirmatively a label or heading (Codex re-review of the Astra fixes, F1): an exercise's kind and number, an enumerator, a section mark, nothing else.
-- `_contained(block_text: str, statement: str) -> tuple[bool, _Placement | None]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 564) — Whether a text block lies inside the statement (rule 2 of the module docstring), and the part of the statement it prints.
-- `_import_forms(block_text: str) -> list[str]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 583) — The block's text, and the text an import made of it when it carries Unicode math (CA1 landing finding): ``exercise_authoring`` passes each part through ``unicode_math_to_latex`` ("exist ∈ such that" becomes "exist $\in$ such that"), so a verbatim statement holds that form.
-- `_answer_heading(text: str | None) -> str | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 597) — ``"solution"`` or ``"proof"`` when a heading of that kind starts the text's first line (:data:`_ANSWER_HEADING`), else None.
-- `_runs_into_solution(text: str | None) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 606) — Whether a solution or proof heading starts any part of a block's text.
-- `_solution_span_ids(connection: Any, item_id: str, extraction_id: str) -> set[str]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 612) — The book-solution blocks the item's import checks found (each import row's ``verification``: ``book_solution``, ``solution_search``).
-- `_problem_only(repository: Any, item: Any, origin: PrintedOrigin, *, roles: RoleReader | None=None) -> PrintedOrigin` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 629) — The origin narrowed to the problem (module docstring, "Only the problem, never the solution" and "Figures by role"): ``span_ids`` the free crop (empty: ``NO_CROP``), ``figure_span_ids`` the figures a check on your own shows, ``page_span_ids`` the original page's outline, none of…
-- `_overlaps_unsafe(repository: Any, origin: PrintedOrigin) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 787) — Whether the free crop would overlap unsafe content (:func:`shows_unsafe`); a read that fails says yes (fail closed: ``NO_CROP``, the page offered).
-- `_label(label: str | None) -> str | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 803) — CA1 polish: an exercise label with no text is no label (the header then names the book and page only, no empty part).
-- `_none(reason: str, *, cold: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 811)
-- `_page_only(repository: Any, origin: PrintedOrigin) -> tuple[int, str, list[str]] | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 815) — F5: the first page of the problem's blocks and its blocks there, when no crop can be made but the page is known (a pypdf extraction keeps a page and no box); None without a page.
-- `_page_without_crop(repository: Any, origin: PrintedOrigin, *, source_title: str | None, cold: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 828) — F5 and re-review F9: no crop can be made (no box, or the problem's own blocks are not known), but a known page of a readable original is still the book's page: offered (with its cost, where it opens), and the crop says honestly that it can't be made.
+- `_box(block: DocumentBlock) -> Box | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 142)
+- `_overlap(a: Box, b: Box) -> Box | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 157)
+- `_outside(outer: Box, inner: Box) -> list[Box]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 195) — ``outer`` less ``inner`` (inside it), as at most four rectangles.
+- `_pdf_path(repository: Any, extraction_id: str) -> Any` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 234)
+- `_region(value: Any) -> tuple[int, Box] | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 290)
+- `_ref_field(ref: Any, name: str) -> Any` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 300)
+- `_block_refs(item: Any) -> list[tuple[str, str, Any]]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 310) — The item's ``block_span_v1`` source refs: (extraction, span, ref).
+- `_selection_origin(repository: Any, item: Any) -> PrintedOrigin | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 325) — A Reader selection import (``reader.import_exercise``, the workbench's "work through this"): marked by its ``learner_item_authored`` event (the origin alone is shared with AI proposals over sources), its blocks named by its ``block_span_v1`` source refs, else by its import rows.
+- `_canonical_origin(item: Any) -> PrintedOrigin` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 380) — A ``canonical_exercise``: the sources service's exercise region names its blocks.
+- `_tokens(text: str | None) -> list[str]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 413)
+- `_joined(tokens: list[str]) -> tuple[str, list[int]]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 417) — The words run together without spaces, and where each word starts in that run (with its end): word boundaries, where a placement may begin or end.
+- `_words(tokens: list[str], offsets: list[int], start: int, end: int) -> str` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 428) — The words between two boundaries of :func:`_joined`.
+- `_occurrences(haystack: str, needle: str) -> list[int]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 434)
+- `class _Placement` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 443) — Where the statement places a block: the block's words before and after the statement's text in it, and the part of the statement it prints (``start``, ``end``: positions in the statement's words run together without spaces).
+- `_placement(block_text: str, statement: str) -> _Placement | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 455) — Where the statement places a block, or None when nothing does (they share no run of words: the block is not the statement's, or the learner reworded it).
+- `_covers(parts: Sequence[_Placement], statement: str) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 495) — Whether the placed parts print the whole statement between them (never a partial print).
+- `_label_token(token: str) -> str | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 522) — ``"label"`` for a word a label may hold, ``"kind"`` for a kind that is one only with a number after it ("No.", "Q."), ``"number"`` for a number, else None.
+- `_is_label(text: str) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 549) — Whether words before a statement in its block are affirmatively a label or heading: an exercise's kind and number, an enumerator, a section mark, nothing else.
+- `_contained(block_text: str, statement: str) -> tuple[bool, _Placement | None]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 562) — Whether a text block lies inside the statement (rule 2 of the module docstring), and the part of the statement it prints.
+- `_import_forms(block_text: str) -> list[str]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 581) — The block's text, and the text an import made of it when it carries Unicode math: ``exercise_authoring`` passes each part through ``unicode_math_to_latex`` ("exist ∈ such that" becomes "exist $\in$ such that"), so a verbatim statement holds that form.
+- `_answer_heading(text: str | None) -> str | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 595) — ``"solution"`` or ``"proof"`` when a heading of that kind starts the text's first line (:data:`_ANSWER_HEADING`), else None.
+- `_runs_into_solution(text: str | None) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 604) — Whether a solution or proof heading starts any part of a block's text.
+- `_solution_span_ids(connection: Any, item_id: str, extraction_id: str) -> set[str]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 610) — The book-solution blocks the item's import checks found (each import row's ``verification``: ``book_solution``, ``solution_search``).
+- `_problem_only(repository: Any, item: Any, origin: PrintedOrigin, *, roles: RoleReader | None=None) -> PrintedOrigin` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 627) — The origin narrowed to the problem (module docstring, "Only the problem, never the solution" and "Figures by role"): ``span_ids`` the free crop (empty: ``NO_CROP``), ``figure_span_ids`` the figures a check on your own shows, ``page_span_ids`` the original page's outline, none of…
+- `_overlaps_unsafe(repository: Any, origin: PrintedOrigin) -> bool` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 785) — Whether the free crop would overlap unsafe content (:func:`shows_unsafe`); a read that fails says yes (fail closed: ``NO_CROP``, the page offered).
+- `_label(label: str | None) -> str | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 801) — An exercise label with no text is no label (the header then names the book and page only, no empty part).
+- `_none(reason: str, *, cold: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 809)
+- `_page_only(repository: Any, origin: PrintedOrigin) -> tuple[int, str, list[str]] | None` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 813) — The first page of the problem's blocks and its blocks there, when no crop can be made but the page is known (a pypdf extraction keeps a page and no box); None without a page.
+- `_page_without_crop(repository: Any, origin: PrintedOrigin, *, source_title: str | None, cold: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/as_printed.py), line 826) — No crop can be made (no box, or the problem's own blocks are not known), but a known page of a readable original is still the book's page: offered (with its cost, where it opens), and the crop says honestly that it can't be made.
 
 ## Who imports or calls it
 

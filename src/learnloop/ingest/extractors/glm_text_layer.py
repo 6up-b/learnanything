@@ -1,7 +1,7 @@
 """A PDF's own text layer, for what GLM-OCR's answers never carry.
 
 The hosted layout service never returns footnote, page-header, page-footer,
-page-number or equation-number regions (39 of 39 live answers, 2026-10-14;
+page-number or equation-number regions (39 of 39 live answers;
 docs/reviews/glm-ocr-quality.md). A born-digital PDF still has them in its
 text layer. pdfium's text runs, placed in the Reader's coordinates (PDF
 points, top-left origin, the crop box after rotation, the same space as the
@@ -191,9 +191,9 @@ def read_text_layer(raw: bytes, pages: Sequence[int]) -> tuple[PageTextLayer | N
 # pdfium is not thread-safe (pypdfium2: "PDFium is inherently not
 # thread-safe"), and the Reader renders PDF pages with it in the sidecar's own
 # process (reader/span_view.py) while an import runs on the ingest drain's
-# thread. Two threads inside pdfium at once crashed the process with a
-# segmentation fault (docs/reviews/glm-ocr-quality-codex-review.md, F1), which
-# no Python exception handler contains. So the import never enters pdfium in
+# thread. Two threads inside pdfium at once crash the process with a
+# segmentation fault, which no Python exception handler contains. So the
+# import never enters pdfium in
 # this process: each reading starts one worker (``sys.executable``, the same
 # environment), hands it the file on stdin and reads JSON back. A crash, a
 # failure or a timeout stays in the worker.

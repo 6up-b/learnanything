@@ -1,4 +1,4 @@
-"""Verification before a figure shows (spec_reader_workbench_v1 §8.3 steps 1-2; G45).
+"""Verification before a figure shows: steps 1 and 2 of a figure's checks.
 
 Run in the sidecar, on the compiled spec, before anything is stored as shown:
 
@@ -16,7 +16,7 @@ Run in the sidecar, on the compiled spec, before anything is stored as shown:
    (:func:`independent_integral`: 10-point Gauss-Legendre on 200 panels per
    piece, split at the piecewise breakpoints of the series) within 1e-6.
 
-RW5b's panels (§8.7) pass the same two steps. Step 1 reads every value they
+The advanced panels pass the same two steps. Step 1 reads every value they
 show (a heat map's grid, a field's arrows and its heat map, a path's points)
 and their scales; a path that stops being finite or starts outside its plot
 at a grid point fails it (:func:`path_problems`: nothing garbage is drawn,
@@ -25,10 +25,9 @@ computation are the compiler's (:data:`spec.MAX_PANEL_WORK` and the grid,
 step and iteration maxima), so verification stays bounded.
 
 Step 3, the source match ("matches the book's equation (checked)"), is not
-here: the owner shipped RW5a with every figure an illustration (2026-10-21)
-and RW5c brought the claim back in :mod:`.source_check`, code-owned labels and
-all, with its own ledger. A reconstruction is stored ``illustrative`` like any
-other figure, whatever step 3 finds.
+here: it is :mod:`.source_check`, with its own code-owned labels and its own
+ledger, and verification never claims it. A reconstruction is stored
+``illustrative`` like any other figure, whatever step 3 finds.
 
 **Outcomes:** 1 and 2 pass: ``illustrative`` (labelled "not checked against the
 book"). 1 or 2 fails: ``failed``, never shown. A prediction code cannot
@@ -50,8 +49,8 @@ from learnloop.figures import spec as S
 ILLUSTRATIVE = "illustrative"
 FAILED = "failed"
 UNSUPPORTED = "unsupported"
-#: What RW5a stores (``verified``, in migration 216's CHECK, is RW5c's; nothing
-#: here produces it).
+#: What verification stores (``verified``, which the table's CHECK allows, is
+#: the source check's; nothing here produces it).
 OUTCOMES = (ILLUSTRATIVE, FAILED, UNSUPPORTED)
 
 DENSITY_TOLERANCE = 1e-3
@@ -129,7 +128,7 @@ def _leaves(value: Any, where: str, into: list[tuple[str, Any]]) -> None:
     """Every number (or None, a value that is not finite) the panel data
     holds, at any depth: the inputs and every derived value the renderer
     shows (a map's determinant and corners, a shaded area's bounds and value,
-    readouts), so a new field is checked without being listed (fix round 3).
+    readouts), so a new field is checked without being listed.
     A panel with no highlight holds ``highlight: None``, which is not a value."""
 
     if isinstance(value, dict):
@@ -158,12 +157,12 @@ RENDER_PADDING = 1.1
 def _extents(panel: Mapping[str, Any], where: str) -> list[tuple[str, Any]]:
     """The scales the renderer derives from a panel's values (its value
     range and its reach, padded), as values that must be finite: None when
-    one is not (fix round 3: [[1e200, 0], [0, 1e200]] has finite entries
-    and a determinant of 1e400)."""
+    one is not ([[1e200, 0], [0, 1e200]] has finite entries and a
+    determinant of 1e400)."""
 
     if panel["kind"] == "readout":
         # A percent readout is shown times 100 (FigurePanels.formatValue): the
-        # scaled number is displayed, so it must be finite too (fix round 5).
+        # scaled number is displayed, so it must be finite too.
         if panel.get("format") == "percent" and panel.get("value") is not None:
             scaled = panel["value"] * 100
             return [(f"{where} {panel['label']!r} as a percent", scaled if math.isfinite(scaled) else None)]
@@ -200,7 +199,7 @@ def _spread(numbers: Sequence[float], where: str) -> list[tuple[str, Any]]:
 
 
 def path_problems(data: Mapping[str, Any], point: Mapping[str, float]) -> list[str]:
-    """RW5b: a path that stops being finite, or starts outside its plot, at a
+    """A path that stops being finite, or starts outside its plot, at a
     grid point (one that leaves its padded plot is cut there and says so)."""
 
     problems = []
@@ -221,7 +220,7 @@ def structural(compiled: S.CompiledFigure, grid: Sequence[Mapping[str, float]]) 
         data = S.evaluate_figure(compiled, point)
         for where, value in _shown_values(data):
             # Every numeric leaf must be a finite number: None, NaN and
-            # infinity all fail (fix round 4).
+            # infinity all fail.
             if value is None or not math.isfinite(value):
                 problems.append(f"{where} is not finite at {_point(point)}")
                 break

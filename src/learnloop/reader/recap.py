@@ -1,5 +1,4 @@
-"""Reader workbench RW6a: "Last time here", the typed session summary and Wrap up
-(spec_reader_workbench_v1 §9.1; UX §4.8, S10, S11; gates G25, G31, G50).
+"""The Reader's "Last time here", the typed session summary and Wrap up.
 
 Everything here is a **pure read** over the ledgers the Reader already writes
 (``question_events``, ``reader_section_progress``, ``reader_authored_questions``,
@@ -11,21 +10,21 @@ source until the next session) and ``wrap_up_opened`` (ends the offer at the
 destination). No model is called and no evidence is read for anything but
 display.
 
-* :func:`session_summary` -- the typed per-session summary of §9.1
+* :func:`session_summary` -- the typed per-session summary
   (``ReaderSessionSummaryV1``): deterministic from the ledgers, so computed
-  twice it is identical (G25). It carries ids, kinds and verdicts, never the
+  twice it is identical. It carries ids, kinds and verdicts, never the
   learner's words (the summary is the class of data the router card is).
 * :func:`build_recap` -- the returning card for a source: continue at, Still
   open, Unfinished, Worth a second look, Since last time. Headings carry no
-  counts and nothing is overdue (UX U12); evidence status uses the well's
-  markers, never a percentage (W2).
+  counts and nothing is overdue; evidence status uses the well's
+  markers, never a percentage.
 * :func:`build_wrap_up` / :func:`wrap_up_offer` -- the three short lists and
   the one-line offer where the learner lands after leaving a source with
-  activity (S11). Wrap up's actions are the RPCs the same chips call
+  activity. Wrap up's actions are the RPCs the same chips call
   elsewhere; it writes nothing of its own.
 
-W1 tier 1 and 2: salience and routing only. An import-linter contract keeps
-everything that writes evidence from importing this module (G50).
+Salience and routing only. An import-linter contract keeps
+everything that writes evidence from importing this module.
 """
 
 from __future__ import annotations
@@ -53,12 +52,12 @@ RECAP_VERSION = "rw6a-recap-v1"
 SUMMARY_VERSION = "reader-session-summary-v1"
 WRAP_UP_VERSION = "rw6a-wrap-up-v1"
 
-#: Payload ``event`` values on ``reader_action_invoked`` (no new kind, §3.4 item 4).
+#: Payload ``event`` values on ``reader_action_invoked`` (no new event kind).
 CARD_EVENTS: tuple[str, ...] = ("recap_shown", "recap_dismissed")
 WRAP_UP_EVENTS: tuple[str, ...] = ("wrap_up_opened",)
 RECAP_EVENTS: tuple[str, ...] = CARD_EVENTS + WRAP_UP_EVENTS
 
-#: RW3a's tap events the summary lists (cues opened or marked not relevant).
+#: The cue tap events the summary lists (cues opened or marked not relevant).
 CUE_OPEN_EVENTS: tuple[str, ...] = ("cue_opened", "cue_check_me")
 CUE_NOT_RELEVANT_EVENT = "cue_not_relevant"
 CUE_NOT_RELEVANT_UNDONE = "cue_not_relevant_undone"
@@ -68,7 +67,7 @@ TITLE_CHARS = 80
 #: Before every ledger time: the start of a window that reads all history.
 _EPOCH = "1970-01-01T00:00:00Z"
 
-#: The markers of the well (UX §3.4), the only evidence words the card uses.
+#: The markers of the well, the only evidence words the card uses.
 MARK_WITH_HELP = "◌"
 MARK_DEMONSTRATED = "●"
 
@@ -82,7 +81,7 @@ class RecapError(ValueError):
 # ---------------------------------------------------------------------------
 
 def recap_enabled(vault: Any) -> bool:
-    """RW6a's card switch (``recap.enabled``, default on)."""
+    """The recap card's switch (``recap.enabled``, default on)."""
 
     return bool(getattr(getattr(vault.config, "recap", None), "enabled", True))
 
@@ -232,7 +231,7 @@ def _section_progress(repository: Any, extraction_id: str) -> list[dict[str, Any
 
 
 # ---------------------------------------------------------------------------
-# The typed per-session summary (§9.1; G25)
+# The typed per-session summary
 # ---------------------------------------------------------------------------
 
 def session_summary(
@@ -289,8 +288,8 @@ def session_summary(
             "session_id": row["id"],
             "practice_item_id": row["practice_item_id"],
             "status": row["status"],
-            # The ladder's levels arrive with RW2b; RW2a records the book and
-            # the answer box's carried hints.
+            # Always None: this summary reads the book and the answer box's
+            # carried hints, not the help ladder's levels (``help_assists``).
             "highest_help_level": None,
             "book_counted": WB.book_counted(row),
             "hints": WB.session_hints(row),
@@ -301,7 +300,7 @@ def session_summary(
             ),
         })
 
-    # Cues (RW3a): opened, and marked not relevant (undo taken into account).
+    # Cues: opened, and marked not relevant (undo taken into account).
     cue_events = [
         e for e in _action_events(repository, (*CUE_OPEN_EVENTS, CUE_NOT_RELEVANT_EVENT, CUE_NOT_RELEVANT_UNDONE))
         if e["payload"].get("extraction_id") == extraction_id and session.contains(e.get("created_at"))
@@ -370,8 +369,8 @@ def session_summary(
         "facets_touched": sorted(facets),
         "claims_needing_independent_check": _claims(vault, repository, session, worked, attempts),
         "observations": [r.as_dict() for r in observations],
-        # D34: an inquiry, a workbench session, a formative answer or a kept
-        # comparison (RW4d, absent). Scrolling, highlights and cue taps don't.
+        # What counts as activity: an inquiry, a workbench session, a formative
+        # answer or a kept comparison (absent). Scrolling, highlights and cue taps don't.
         "activity_sources": activity_sources,
         "activity": bool(activity_sources),
     }
@@ -420,8 +419,8 @@ def _claims(
 ) -> list[dict[str, Any]]:
     """Facets the session's work was assisted on, with no unassisted success since.
 
-    Assisted (§9.1): a source-visible attempt (the book counted) or one with
-    help. RW2b adds help level 3 or more through ``help_assists``. "Since"
+    Assisted: a source-visible attempt (the book counted) or one with help
+    (``hints_used`` above zero). "Since"
     starts with the session, so an own success in it answers the claim too.
     The success is read from the facet's Demonstrated curve (certification
     credit earned unassisted), the evidence system's own definition."""
@@ -447,12 +446,11 @@ def _claims(
     # an attempt on the facet's Demonstrated curve whose *effective* grading
     # (its latest epoch: a regrade replaces the attempt's credit) still banks
     # credit, without help or priming, made at or after the session's start.
-    # A success regraded to nothing answers nothing (review F3), and neither
-    # does embedded credit the embedded-share cap banks as nothing (round 2 F3).
+    # A success regraded to nothing answers nothing, and neither
+    # does embedded credit the embedded-share cap banks as nothing.
     # Whether it still banks is read on the current state: against the cell's
     # final totals, so a later correction elsewhere in the cell (the direct
-    # credit an embedded share leaned on, regraded away) takes it back too
-    # (round 3 F2).
+    # credit an embedded share leaned on, regraded away) takes it back too.
     curves = facet_evidence_timelines(vault, repository, sorted(assisted))
     answered = {facet for facet, points in curves.items() if _effective_success_since(points, session.started_at)}
     return [
@@ -480,7 +478,7 @@ def _effective_success_since(points: Sequence[Any], since: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Since last time (UX S10): what became demonstrated since the session ended
+# Since last time: what became demonstrated since the session ended
 # ---------------------------------------------------------------------------
 
 def _capabilities_at(points: Sequence[Any], moment: str) -> set[str]:
@@ -507,9 +505,9 @@ def demonstrated_since(
     (gradings, regrades and corrections written by that moment, novelty and
     discounts included) and reads each facet's capability credit from that
     Demonstrated curve, so a regrade counts when it landed and never rewrites
-    what an earlier attempt banked before it (round 2 F1). It is dated by the
+    what an earlier attempt banked before it. It is dated by the
     certifying attempt: the point after ``after`` at which the LO last went
-    from not demonstrated to demonstrated. Newest first; ties by id (review F1).
+    from not demonstrated to demonstrated. Newest first; ties by id.
     :class:`CertificationCrossings` holds the replays, so a reader asking
     several times over one ledger keeps one."""
 
@@ -659,7 +657,7 @@ def since_last_time(vault: Any, repository: Any, *, extraction_id: str, after: s
 
 
 def retired_checks(repository: Any, *, extraction_id: str, after: str) -> list[dict[str, Any]]:
-    """Checks retired since as no longer needed (RW6b's re-valuation writes
+    """Checks retired since as no longer needed (the reading re-valuation writes
     them: a ``retired`` commitment event whose detail names the reason
     ``no_longer_needed`` and this source), with how the question was answered
     (``answered_by``: a solve on ``solved_at``, or the rivals settled). A
@@ -687,7 +685,7 @@ def retired_checks(repository: Any, *, extraction_id: str, after: str) -> list[d
 
 
 # ---------------------------------------------------------------------------
-# The card (§9.1, UX §4.8, W12)
+# The card
 # ---------------------------------------------------------------------------
 
 def _dismissed(repository: Any, extraction_id: str, since: str) -> bool:
@@ -773,15 +771,15 @@ def build_recap(
         for e in open_roots if str(e["event_id"]) not in seen_roots
     ]
 
-    # Open problems and abandoned ones (§5.4: their steps stay learner work
-    # and appear here); an abandoned one says so and offers reopen (review F8).
+    # Open problems and abandoned ones (their steps stay learner work
+    # and appear here); an abandoned one says so and offers reopen.
     unfinished = []
     for summary in WB.sessions_for_source(repository, extraction_id, now=now, open_days=WB.open_session_days(vault)):
         if summary["status"] not in ("open", "abandoned"):
             continue
         row = WB.session_row(repository, summary["session_id"])
         if not WB.statement_cleared(vault, repository, row):
-            # Reader RW4b fix round 5 (R2): a picked exercise held out since
+            # A picked exercise held out since
             # is not named here (its title is its statement).
             continue
         carried = WB.carried_hints(row)
@@ -815,7 +813,7 @@ def build_recap(
 
 
 # ---------------------------------------------------------------------------
-# Wrap up (§9.1, UX §4.8, S11)
+# Wrap up
 # ---------------------------------------------------------------------------
 
 def _status_action(action: str, extraction_id: str, root_id: str, resolution: str, trigger: str) -> dict[str, Any]:
@@ -831,7 +829,7 @@ def build_wrap_up(
 
     With ``current_visit_id`` (the Reader) the session is the current one,
     running to ``now``; without it (the destination) the source's latest.
-    ``available`` is the activity rule (D34)."""
+    ``available`` is the activity rule."""
 
     sessions = RS.sessions_for_source(repository, extraction_id)
     if current_visit_id:
@@ -852,7 +850,7 @@ def build_wrap_up(
     # The session's inquiries are the ones it touched, plus any whose status
     # was set from the session's start to now -- so a resolve (or its undo)
     # from Wrap up, in the Reader or where the learner landed, moves a line
-    # between the lists instead of dropping it (review F4). The lists follow
+    # between the lists instead of dropping it. The lists follow
     # each inquiry's current status.
     roots = _inquiry_roots(rows_history)
     in_session = sorted(
@@ -883,7 +881,7 @@ def build_wrap_up(
          "span_ids": line["span_ids"],
          "actions": [
              _status_action("resolve", extraction_id, line["root_exchange_id"], "resolved", "chip"),
-             # The RW1a chip: the test_me_later preset on the root's anchor
+             # The revisit chip: the test_me_later preset on the root's anchor
              # (needs the open reading, so the Reader offers it).
              {"action": "revisit_once", "rpc": "reader.invoke_preset",
               "params": {"preset": "test_me_later", "span_ids": line["span_ids"]}, "where": "reader"},
@@ -899,7 +897,7 @@ def build_wrap_up(
             continue
         row = rows.get(line["session_id"]) or {}
         if row and not WB.statement_cleared(vault, repository, row):
-            continue  # Reader RW4b fix round 5 (R2): a held-out exercise is not named
+            continue  # a held-out exercise is not named (its title is its statement)
         worth.append({
             "kind": "with_help", "marker": MARK_WITH_HELP, "session_id": line["session_id"],
             "title": excerpt(str(row.get("stem_md") or "").splitlines()[0] if row.get("stem_md") else "", TITLE_CHARS),
@@ -933,7 +931,7 @@ def _source_id(repository: Any, extraction_id: str) -> str | None:
 
 
 def wrap_up_offer(vault: Any, repository: Any, *, now: datetime) -> dict[str, Any] | None:
-    """The offer where the learner lands (S11): the most recent reader session
+    """The offer where the learner lands: the most recent reader session
     had activity and no ``wrap_up_opened`` followed its start. A pure read."""
 
     sessions = RS.all_sessions(repository)
@@ -954,7 +952,7 @@ def wrap_up_offer(vault: Any, repository: Any, *, now: datetime) -> dict[str, An
 
 
 # ---------------------------------------------------------------------------
-# The three events (G31: the only writes)
+# The three events (the only writes)
 # ---------------------------------------------------------------------------
 
 def record_recap_event(

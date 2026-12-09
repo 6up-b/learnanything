@@ -1,4 +1,4 @@
-"""Deterministic cross-run span re-anchoring (spec_source_ingestion_v2 §2.4).
+"""Deterministic cross-run span re-anchoring.
 
 A new ExtractionRun over the same revision attempts to rebind each old span to a
 new one. An exact content-hash match wins **only** when it is unique within the
@@ -123,7 +123,7 @@ def _context_score(
 
 
 # ---------------------------------------------------------------------------
-# Sub-block (annotation-anchor) re-anchoring (spec_p3_reader_integration §4.4).
+# Sub-block (annotation-anchor) re-anchoring.
 #
 # On a new render of the SAME extraction only the crosswalk rebuilds -- source
 # anchors do not change. On a new extraction/revision: reuse the deterministic

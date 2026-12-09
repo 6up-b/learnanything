@@ -53,7 +53,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `block_content_hash(text: str) -> str` ([source](../../../../../../src/learnloop/ingest/ir.py), line 26) — Per-block content hash over the block's normalized text (§2.3).
+- `block_content_hash(text: str) -> str` ([source](../../../../../../src/learnloop/ingest/ir.py), line 26) — Per-block content hash over the block's normalized text.
 - `class DocumentBlock(BaseModel)` ([source](../../../../../../src/learnloop/ingest/ir.py), line 32) — A span-addressable block within one ExtractionRun (§2.3).
   - `build(cls, *, span_id: str, block_type: str, text: str, ordinal: int, extractor_block_id: str | None=None, role_hint: str | None=None, page: int | None=None, bbox: list[float] | None=None, polygon: list[list[float]] | None=None, section_path: list[str] | None=None, asset_ids: list[str] | None=None) -> DocumentBlock` (line 55; public)
 - `class DocumentUnit(BaseModel)` ([source](../../../../../../src/learnloop/ingest/ir.py), line 86) — A chapter/section with a stable id, label, and (paged) page range (§2.3).
@@ -64,11 +64,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class DocumentIR(BaseModel)` ([source](../../../../../../src/learnloop/ingest/ir.py), line 140) — The full extractor output: blocks, units, assets, and health (§2.3).
   - `block_by_span(self, span_id: str) -> DocumentBlock | None` (line 153; public)
   - `unit_blocks(self, unit_id: str) -> list[DocumentBlock]` (line 159; public)
-- `compose_extraction_runs(parent: DocumentIR, repair: DocumentIR) -> DocumentIR` ([source](../../../../../../src/learnloop/ingest/ir.py), line 167) — Deterministically compose a parent run with a targeted repair run (§2.3).
+- `compose_extraction_runs(parent: DocumentIR, repair: DocumentIR) -> DocumentIR` ([source](../../../../../../src/learnloop/ingest/ir.py), line 167) — Deterministically compose a parent run with a targeted repair run.
 - `is_figure_block(block: DocumentBlock) -> bool` ([source](../../../../../../src/learnloop/ingest/ir.py), line 260) — A figure (or picture/image) block, by its type or its role hint: the one test the Markdown rendering and the problem as printed share.
-- `page_region(value: object) -> tuple[int, tuple[float, float, float, float]] | None` ([source](../../../../../../src/learnloop/ingest/ir.py), line 268) — A box on one page, ``{page, bbox}`` (a learner-drawn region, Reader CA1 §12.4), normalised to ``(page, (left, top, right, bottom))``; None when malformed or empty.
+- `page_region(value: object) -> tuple[int, tuple[float, float, float, float]] | None` ([source](../../../../../../src/learnloop/ingest/ir.py), line 268) — A box on one page, ``{page, bbox}`` (a learner-drawn region), normalised to ``(page, (left, top, right, bottom))``; None when malformed or empty.
 - `selection_region(value: object, span_ids: Sequence[str]) -> dict[str, tuple[int, tuple[float, float, float, float]]]` ([source](../../../../../../src/learnloop/ingest/ir.py), line 290) — A selection's ``region`` (``spanId``/``span_id``, page, box) keyed by its span; nothing when it names a block outside ``span_ids`` or is malformed.
-- `render_ir_markdown(ir: DocumentIR, *, selected_unit_ids: Sequence[str] | None=None) -> str` ([source](../../../../../../src/learnloop/ingest/ir.py), line 353) — Deterministic markdown rendering of a Document IR (§2.3).
+- `render_ir_markdown(ir: DocumentIR, *, selected_unit_ids: Sequence[str] | None=None) -> str` ([source](../../../../../../src/learnloop/ingest/ir.py), line 353) — Deterministic markdown rendering of a Document IR.
 
 ### Module constants
 
