@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { PracticeScreen } from "./PracticeScreen";
+import { DEFERRED_COPY, PracticeScreen } from "./PracticeScreen";
 import { selectWithDraftFlush } from "../app/vaultTransition";
 import { setAlgoConfig } from "../app/algoConfig";
 import { findJargon } from "../copy/denyList";
@@ -381,8 +381,9 @@ it("offers I'm stuck inside a diagnostic check, keeping the measurement attempt 
   expect(callbacks.onFeedback).not.toHaveBeenCalled();
 });
 
-// UX audit part 4, UX-142 (retainer-r4 #32-34): "Checking your answer…", then Today, and the grade never shown.
-it("shows a deferred answer's grade when no next question in its diagnostic block comes", async () => {
+// UX audit part 4, UX-142 (retainer-r4 #32-34): "Checking your answer…", then Today with no word. The grade stays
+// withheld (only the server's block end reveals it), and the screen says so.
+function deferredProbe() {
   api.getProbeContract.mockResolvedValue({
     version: 1, active: true, presentationId: "pres-1", forcedAttemptType: "diagnostic_probe",
     observationNumber: 1, maximumObservations: 3,
@@ -392,16 +393,62 @@ it("shows a deferred answer's grade when no next question in its diagnostic bloc
     }
   });
   api.submitAttempt.mockResolvedValue({ attemptId: "att-probe", learningObjectId: "lo", probeEpisode: { feedbackDeferred: true } });
-  api.getNextProbeItem.mockResolvedValue({ active: false });
-  const callbacks = props();
+}
+
+async function submitDeferred(callbacks: ReturnType<typeof props>) {
   render(<PracticeScreen {...callbacks} />);
   const answer = await screen.findByRole("textbox", { name: "answer" });
   await waitFor(() => expect(api.getProbeContract).toHaveBeenCalled());
   fireEvent.change(answer, { target: { value: "(1, 0), stretched by three" } });
   fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
-  await waitFor(() => expect(callbacks.onFeedback).toHaveBeenCalledWith("att-probe"));
+  return screen.findByTestId("practice-deferred-wait");
+}
+
+it("UX-142: with no next question in the block, the grade stays withheld and the screen says so", async () => {
+  deferredProbe();
+  api.getNextProbeItem.mockResolvedValue({ active: false });
+  const callbacks = props();
+  const line = await submitDeferred(callbacks);
+  expect(line.textContent).toBe(DEFERRED_COPY.nothingNext);
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
   expect(callbacks.onBack).not.toHaveBeenCalled();
-  expect(callbacks.onContinueDiagnostic).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Back to Today" }));
+  expect(callbacks.onBack).toHaveBeenCalledOnce();
+});
+
+it("UX-142: when the next question cannot be read, nothing is revealed and Try again asks once more", async () => {
+  deferredProbe();
+  api.getNextProbeItem.mockRejectedValueOnce(new Error("database is busy"));
+  const callbacks = props();
+  const line = await submitDeferred(callbacks);
+  expect(line.textContent).toBe(DEFERRED_COPY.couldNotRead);
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
+  expect(callbacks.onError).not.toHaveBeenCalled();
+  api.getNextProbeItem.mockResolvedValueOnce({ active: true, practiceItemId: "next-probe" });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Try again" })); });
+  await waitFor(() => expect(callbacks.onContinueDiagnostic).toHaveBeenCalledWith("next-probe"));
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
+});
+
+it("UX-142: a router still deciding is not a missing question: nothing is revealed and Try again is offered", async () => {
+  deferredProbe();
+  api.getNextProbeItem.mockResolvedValue({ active: false, routerState: "pending" });
+  const callbacks = props();
+  render(<PracticeScreen {...callbacks} />);
+  const answer = await screen.findByRole("textbox", { name: "answer" });
+  await waitFor(() => expect(api.getProbeContract).toHaveBeenCalled());
+  fireEvent.change(answer, { target: { value: "(1, 0), stretched by three" } });
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+  } finally {
+    vi.useRealTimers();
+  }
+  expect((await screen.findByTestId("practice-deferred-wait")).textContent).toBe(DEFERRED_COPY.couldNotRead);
+  expect(api.getNextProbeItem.mock.calls.length).toBeGreaterThan(1);
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
 });
 
 // mvp-0.21 (value-of-information stopping): a check that asks while the next
