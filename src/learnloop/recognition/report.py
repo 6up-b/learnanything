@@ -1,12 +1,12 @@
-"""RE0 §4.2: the section of ``learnloop data-capture report`` that splits results by cue.
+"""The section of ``learnloop data-capture report`` that splits results by cue.
 
 ``method_selection`` results, the practice pool the memory forecast reads, and the goal-date reads' results (the exam
 answers and sittings the pool-to-goal transfer fits on, ``router_objective.goal_read``), each split by **uncued** against
 **cued** (:mod:`learnloop.recognition.cue`), with the attempts' active seconds beside them.
 
 **Observational.** Nothing here was randomized: which attempts were cued depends on what the router and the learner
-chose, so a difference between the columns is a description, never an effect, and no stage reads it (RE7 and RE8 may,
-once this has data). An attempt whose active seconds were not sent is **missing** and is counted so; a mean is over the
+chose, so a difference between the columns is a description, never an effect, and nothing serving reads it. An
+attempt whose active seconds were not sent is **missing** and is counted so; a mean is over the
 attempts that sent it and nothing is imputed from latency or from anything else (the two clocks are never blended).
 """
 

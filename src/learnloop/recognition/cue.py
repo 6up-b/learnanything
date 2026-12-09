@@ -1,11 +1,11 @@
-"""RE0 §4.2: the cue label, ``attempt_cue_v1(attempt, ledger)``.
+"""The cue label, ``attempt_cue_v1(attempt, ledger)``.
 
 Which cues were present when an attempt was made, so a result on "which idea does this problem need?" can be told
 apart from one where the block, the stem, a reading or a lesson gave the idea away. A pure function of the attempt and
 a :class:`CueLedger` (plain records, read once by :mod:`learnloop.recognition.ledger`): the same ledger gives the same
 label, and no table or migration backs it, so it works on every old attempt.
 
-The seven fields (the spec's table):
+The seven fields:
 
 * ``same_lo_before`` / ``same_concept_before``: the previous practice attempt in the session was on the same learning
   object / concept. The previous attempt is the latest earlier one with the same ``session_id``; an attempt with no
@@ -18,7 +18,7 @@ The seven fields (the spec's table):
   a read is not a delayed one).
 * ``method_stated``: the item's frozen required method (its assessment contract's), so the stem names the method.
 * ``followup_of_miss``: the attempt answered a follow-up bound to an earlier miss.
-* ``randomized_check``: the attempt answered one of RO5's randomized daily checks, the closest thing to an uncued
+* ``randomized_check``: the attempt answered one of the router objective's randomized daily checks, the closest thing to an uncued
   observation, which is why it is listed rather than excluded.
 
 **Uncued** is every field false and every field readable. A field the records cannot speak to (an old attempt with no
@@ -27,7 +27,7 @@ pinned contract) is listed in ``unreadable``; such an attempt with no known cue 
 ``unlabelled`` too.
 
 A leaf: the standard library only. Observational: nothing here estimates an effect, and nothing serving, scoring,
-scheduling, replay or adaptive difficulty reads it (spec §4.1; ``tests/test_re0_capture.py``).
+scheduling, replay or adaptive difficulty reads it (``tests/test_re0_capture.py``).
 """
 
 from __future__ import annotations
