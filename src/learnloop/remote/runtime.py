@@ -1,8 +1,8 @@
-"""Secondary attach: a second process on a vault the desktop owns (spec_mcp_frontend_c1 §3).
+"""Secondary attach: a second process on a vault the desktop owns.
 
-The mobile host's M1 pattern (``learnloop_mobile/host.py``: refuse unless the
+The mobile host's pattern (``learnloop_mobile/host.py``: refuse unless the
 schema is exactly this code's, then ``Repository.attach`` with no migration),
-extended with the read side of the mobile spec's PR-1 ``load_secondary``:
+extended with a read-only secondary load of the vault:
 
 * the vault's YAML is loaded read-only (``load_vault``); nothing runs that
   ``SidecarContext.load`` runs: no migration, no state sync, no canonical
@@ -103,7 +103,7 @@ def check_schema(sqlite_path: Path, *, vault_root: Path | None = None) -> None:
 
 
 def refuse_interrupted_activation(sqlite_path: Path) -> None:
-    """Refuse a vault whose activation did not commit (LP-min (a), re-review F2).
+    """Refuse a vault whose activation did not commit.
 
     A secondary process never completes it (the desktop or ``learnloop
     upgrade`` does), so it serves nothing meanwhile."""
@@ -147,7 +147,7 @@ class RemoteRuntime:
         """The loaded vault, reloaded when its files changed (at most every 2 s).
 
         Every request asks for it, so a journal left by an activation that did
-        not commit stops this process serving at once (re-review F2)."""
+        not commit stops this process serving at once."""
 
         refuse_interrupted_activation(self.sqlite_path)
         with self._lock:
@@ -175,7 +175,7 @@ class RemoteRuntime:
             return self._vault
 
     def forget_vault(self) -> None:
-        """Drop the cached vault (the writer fence refused a write computed from it, WF-R12): the next request
+        """Drop the cached vault (the writer fence refused a write computed from it): the next request
         loads the vault again at once, not after the fingerprint's window."""
 
         with self._lock:

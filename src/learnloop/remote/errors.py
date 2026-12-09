@@ -1,4 +1,4 @@
-"""Refusals a remote frontend may show the host verbatim (spec_mcp_frontend_c1 §4).
+"""Refusals a remote frontend may show the host verbatim.
 
 Only these carry their message to a chat host; any other exception is an
 internal failure, reported as one generic line (no internal text leaves).

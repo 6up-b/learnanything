@@ -1,6 +1,6 @@
-"""The MCP endpoint's persistent secret path (spec_mcp_frontend_c1 §3.2).
+"""The MCP endpoint's persistent secret path.
 
-C1 has no OAuth (deferred; recorded as a risk): the URL is the credential.
+There is no OAuth: the URL is the credential.
 The server answers only at ``/<token>/mcp``; every other path is a 404.
 
 The token lives in the vault's machine-local state,
@@ -115,7 +115,7 @@ def endpoint_path(token: str) -> str:
 # Chat shows a generated topic's id and a recurrence group's key as opaque
 # aliases (``learner_context.lo_alias`` / ``group_alias``): HMAC-SHA256 under a
 # per-vault secret kept beside the token, so a client cannot recompute one from
-# a guessed title or statement (Q13). Made by ``learnloop mcp serve`` (never by
+# a guessed title or statement. Made by ``learnloop mcp serve`` (never by
 # a read), never printed; rotating the token leaves it alone (aliases stay
 # stable for the hosts that hold them). Two first starts on one vault make it
 # once: the check and the install hold one lock, so a second start finds the
