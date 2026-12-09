@@ -1,4 +1,4 @@
-"""RO0 rows 9 and 13 (spec_router_objective_v1 §4): what the router believed at one decision.
+"""The router objective's decision receipt: what the router believed at one decision.
 
 Belief tables hold current values only, so this is the only record of the state a decision saw:
 
@@ -41,7 +41,8 @@ _ROUND_DIGITS = 5
 #: Numbers in an AD field or a VOI verdict are copied as they are (they are already rounded where they were made).
 AD_NOT_READ = "not_read_on_this_path"
 AD_UNAVAILABLE = "unavailable"
-#: The fields of a value-of-information verdict kept here; its whole forecast is in A1's ``upstream`` part.
+#: The fields of a value-of-information verdict kept here; its whole forecast is in the prefilter receipt's
+#: ``upstream`` part.
 _VOI_FIELDS: tuple[str, ...] = ("site", "learning_object_id", "decision", "reason", "subject_ref", "chosen_ref",
                                 "recommended_ref", "admitted", "forecast_version", "calibration_label")
 _ACTIVE_BASIS = "attempt_latency_plus_reader_active_seconds_when_they_happened"
@@ -267,7 +268,7 @@ _config_seen: tuple[Any, str] | None = None
 def _config_hash(config: Any) -> str:
     """The config's hash, once per loaded config: a large dump, read at every decision.
 
-    Provenance only (ledger H6-2): it hashes the live model's plain dump, so a retired config field moves it at a
+    Provenance only: it hashes the live model's plain dump, so a retired config field moves it at a
     fixed input, and nothing reads or compares it (``tests/test_config_digests_are_provenance.py``). A reader needs
     an explicit, pinned view first."""
 

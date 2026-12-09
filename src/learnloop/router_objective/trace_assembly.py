@@ -108,7 +108,7 @@ def candidate_row(ref: str, candidate: Any, *, titles: Mapping[str, str], valued
             terms.update(tail_serve.candidate_terms(numeric.residual, ref, valued.q))  # type: ignore[union-attr, arg-type]
     row: dict[str, Any] = {
         "label": label if label is not None else ref, "kind": action.kind if action is not None else None,
-        # The option's main topic, the one the LLM policy's forecasts are about (§8.9's binding).
+        # The option's main topic, the one the LLM policy's forecasts are about (the forecast binding).
         "main_lo": (action.item_los[0] if action is not None and action.item_los else None),
         "minutes": action.minutes if action is not None else None, "sensors": sensors, "terms": terms,
         "split": ({"learning": None, "information": valued.extra.get("information"),
@@ -129,7 +129,7 @@ def candidate_row(ref: str, candidate: Any, *, titles: Mapping[str, str], valued
 
 
 def _serving_switches(config: Any) -> dict[str, Any]:
-    """The trace's ``versions.serving_switches`` (landing ruling R8), or nothing below the batch's tag."""
+    """The trace's ``versions.serving_switches`` (the mvp-0.50 serving switches), or nothing below that tag."""
 
     from learnloop.router_objective_switches import followup_generator_switches
 
@@ -147,10 +147,10 @@ def _score_note(config: Any) -> str:
 
 
 def goal_dates(numeric: Any) -> dict[str, Any]:
-    """RO5 §9 item 3's sensor input: each active dated goal's uses with the memory model's frozen forecast at the
+    """The goal-date sensor input: each active dated goal's uses with the memory model's frozen forecast at the
     goal's date (``m⁰``, from the pre-action belief under the tail, the same number the policy comparison logs) and
-    the goal's absolute ``due_at``, for every dated goal the rollouts value, beyond the evaluation window too
-    (Codex review F7). A date past the tail's horizon has no forecast and says so."""
+    the goal's absolute ``due_at``, for every dated goal the rollouts value, beyond the evaluation window too.
+    A date past the tail's horizon has no forecast and says so."""
 
     inputs = numeric.inputs if numeric is not None else None
     if inputs is None:
@@ -169,7 +169,7 @@ def goal_dates(numeric: Any) -> dict[str, Any]:
 
 def _offer_trace(candidate: Any, valued: Any, action: Any, inputs: Any,
                  topic_by_lo: Mapping[str, Any], terms: Mapping[str, Any] | None) -> dict[str, Any]:
-    """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, "what the trace records"): for a lesson offer, its sensors
+    """What the trace records for a lesson offer: its sensors
     (``P(accept)`` with its posterior mean and sd and the priors version, the reason, AD's ``p̄`` for the target, the
     lesson curve's moments and version or ``placeholder``, the lesson-check mass posterior, the duration and its
     source), its terms (each branch's ``Q̄``, ``p``, the accepted branch's κ integral of the lesson's minutes, its
@@ -192,7 +192,7 @@ def _offer_trace(candidate: Any, valued: Any, action: Any, inputs: Any,
         "sensors": {
             "p_accept": {**dict(record.get("p_accept") or {}), "priors_version": record.get("priors_version"),
                          "updates": (record.get("model") or {}).get("updates"),
-                         # IH4: how many of those were requests with no offer on screen (only when any were).
+                         # How many of those were requests with no offer on screen (only when any were).
                          **({"unprompted_updates": (record.get("model") or {})["unprompted_updates"]}
                             if (record.get("model") or {}).get("unprompted_updates") else {})},
             "reason": record.get("reason"), "context": record.get("context"),
@@ -227,7 +227,7 @@ def _offer_trace(candidate: Any, valued: Any, action: Any, inputs: Any,
 
 
 def failure_rule_field(to_other: bool) -> dict[str, str]:
-    """IH5: the failure rule a decision was drawn under, logged only where it is not staged's (a record without the
+    """The failure rule a decision was drawn under, logged only where it is not staged's (a record without the
     key was drawn before the tag, or with the switch off, and replays under staged's rule: ``mix.recompute``)."""
 
     return {"failure_rule": mix.OTHER_POLICY_RULE} if to_other else {}
@@ -378,8 +378,8 @@ def decision_trace(*, support: Sequence[str], by_id: Mapping[str, Any], feasible
                      "card": card_version, "llm_schema": rq.LLM_POLICY_SCHEMA,
                      "goals": {goal_id: {"source": goal.get("source"), "contract": goal.get("contract_version_id")}
                                for goal_id, goal in ((numeric.sources if numeric is not None else {}).get("goals") or {}).items()},
-                     # The rollouts' review draw, named only when it serves (below its tag, or off, the trace keeps
-                     # the predecessor's bytes).
+                     # The rollouts' review draw, named only when it serves (below its tag, or off, the trace has
+                     # no such key, byte for byte).
                      **({"review_draw": ROL.REVIEW_DRAW_VERSION}
                         if served_switches is not None and served_switches.get("consistent_review_draw") else {}),
                      # AD's own predictive in the rollouts, named only when it serves.
@@ -397,11 +397,11 @@ def objective_trace(choice: Any, *, support: Sequence[str], by_id: Mapping[str, 
                     card_version: str | None, policy_card: Mapping[str, Any], contested: str | None,
                     read_carried_for: Callable[[], Sequence[Mapping[str, Any]]] | None) -> dict[str, Any]:
     """A block boundary's trace, from its choice (``choose.Choice``) and what the chooser read for it: the numeric
-    policy's answer, the two models' results, the weight, the mix's seed, the LLM's card (``policy_card``) and the IH2
-    contest's follow-up (``contested``). ``read_carried_for`` reads the carried valuations this trace records (None:
-    carries are off and none is read); it is called after the rows and the goal dates, where the decision has always
-    read them, because a carry thread may finish while the rows are built, and a value read earlier would leave it out
-    of this trace."""
+    policy's answer, the two models' results, the weight, the mix's seed, the LLM's card (``policy_card``) and the
+    follow-up a lesson offer contests (``contested``). ``read_carried_for`` reads the carried valuations this trace
+    records (None: carries are off and none is read); it is called after the rows and the goal dates, where the decision
+    has always read them, because a carry thread may finish while the rows are built, and a value read earlier would
+    leave it out of this trace."""
 
     drawn, coin = choice.drawn, choice.coin
     session_minutes = numeric.inputs.session_minutes if numeric is not None and numeric.inputs is not None else None

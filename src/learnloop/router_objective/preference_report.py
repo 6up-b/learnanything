@@ -1,5 +1,5 @@
-"""``learnloop data-capture report``'s section on what the learner said would help (instruct hand-off IH4,
-spec_instruct_handoff_v1 §7 items 4-5). Read-only, and nothing reads it back.
+"""``learnloop data-capture report``'s section on what the learner said would help. Read-only, and nothing reads it
+back.
 
 Everything here is **self-selected** (:data:`picks.DELAYED_LABEL`): the learner chose when to use the link and what to
 choose, and nothing after it is randomized, so no line estimates what following the learner does. A comparison of an
@@ -11,8 +11,8 @@ override with a router draw of the same kind is a description of two differently
   the plan's decisions since the first preference. The rest of those decisions said nothing: never agreement.
 * **Follow-through**: whether what the choice asked for happened (a question answered, a lesson opened on the topic, a
   reading read, the session stopped).
-* **Later cold results**: the first later unassisted, unprimed graded answer on the chosen topic (as RO5's picks read it),
-  per kind for overrides, agreements and no-draw preferences, and for the router's own draws of that kind.
+* **Later cold results**: the first later unassisted, unprimed graded answer on the chosen topic (as :mod:`picks` reads
+  it), per kind for overrides, agreements and no-draw preferences, and for the router's own draws of that kind.
 
 The same section reports where ``w_pref`` stands, from the latest trace, and what would move it.
 """

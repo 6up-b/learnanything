@@ -1,4 +1,4 @@
-"""RO4/RO5: the objective router's choice at a block boundary, as one pure function.
+"""The objective router's choice at a block boundary, as one pure function.
 
 ``choose(inputs)`` takes what the chooser read (each policy's answer or why it has none, the weight, the switches as
 they serve, the seed, the stop coin's rate with what the coin freezes) and returns what is served with everything the
@@ -51,7 +51,7 @@ PLAN_BLOCK = "plan_block"
 @dataclass(frozen=True)
 class OptionFacts:
     """What the rule sentence reads of one option in the support: the reason code the staged frame (or the boundary,
-    for an offer or IH2's contest) gave it, and the topic or section its sentence names."""
+    for an offer or a lesson offer's contest with a follow-up) gave it, and the topic or section its sentence names."""
 
     reason_code: str = ""
     topic: Any = None
@@ -77,7 +77,8 @@ class ChoiceInputs:
     #: The numeric policy's status (None: no answer of any kind) and its choice.
     numeric_status: str | None
     numeric_choice: str | None
-    #: ``w_i`` (the weight's posterior), where a failed policy's share goes (IH5), and the exploration floor.
+    #: ``w_i`` (the weight's posterior), where a failed policy's share goes (``failure_share_to_other_policy``), and the
+    #: exploration floor.
     w: float
     to_other_policy: bool
     epsilon: float
@@ -232,7 +233,8 @@ class PostMissInputs:
     #: The numeric policy's status and choice.
     numeric_status: str
     numeric_choice: str | None
-    #: ``w_i``, where a failed policy's share goes (IH5), the exploration floor, and the seed the draw reads.
+    #: ``w_i``, where a failed policy's share goes (``failure_share_to_other_policy``), the exploration floor, and the
+    #: seed the draw reads.
     w: float
     to_other_policy: bool
     epsilon: float

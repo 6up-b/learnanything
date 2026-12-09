@@ -1,15 +1,15 @@
-"""RO0 rows 7 and 8 (spec_router_objective_v1 §4): what a session had available, and how it ended.
+"""The router objective's session receipts: what a session had available, and how it ended.
 
-**Availability** (row 8) is stamped before the session's first block: minutes offered and their source, local time and
+**Availability** is stamped before the session's first block: minutes offered and their source, local time and
 time zone, device, and a nullable external window a later m1nty bridge may fill (no integration exists in this repo).
 Missing is recorded as missing (``minutes_source = 'missing'``), since it is the main confounder of session length and
 gone afterward. A later stop decision reads the row plus its own snapshot.
 
-**The end** (row 7) holds the plan, block and stop decision in force, marked ``explicit`` or ``inferred``. A process
+**The end** holds the plan, block and stop decision in force, marked ``explicit`` or ``inferred``. A process
 can't report its own crash, so a session that ended with no report is inferred at recovery (:func:`sweep_unreported`,
 when the next session starts). An offered stop the learner overrode is a ``stop_response`` row: the session goes on.
 A stop a device drew past work held for the desktop, taken while the plan stays open, is a ``stop_response`` row too,
-accepted (mobile v2 landing ruling R2), and the session's end is that accepted stop.
+accepted, and the session's end is that accepted stop.
 
 Never raises: a receipt never blocks a session.
 """
@@ -167,7 +167,7 @@ def record_end(vault: Any, repository: Any, session_id: str, *, reason: str | No
             plan = _session_plan(connection, session_id, clock)
             stated = reason if reason in CLIENT_END_REASONS else None
             in_force = _in_force(connection, plan)
-            # Landing ruling R2 (mobile v2, F8): a session that accepted its plan's pending stop (Done for
+            # A session that accepted its plan's pending stop (Done for
             # today on a stop drawn past held work) ended on that stop, although the plan stays open.
             accepted = _accepted_here(connection, session_id, in_force["stop_decision_id"])
             if accepted and stated == UNPROMPTED_STOP:
@@ -207,7 +207,7 @@ def record_stop_override(vault: Any, repository: Any, *, session_id: str | None,
 
 def record_stop_acceptance(vault: Any, repository: Any, *, session_id: str | None, plan_id: str,
                            stop_decision_id: str, via: str, clock: Clock | None = None) -> bool:
-    """Landing ruling R2 (mobile v2, F8): the learner took a stop a device was offered while the plan stays open
+    """The learner took a stop a device was offered while the plan stays open
     for work held for the desktop (*Done for today* on a pending stop). The response names that stop's decision;
     the session's end, when it comes, is the accepted stop. Once per stop while it stands accepted."""
 
@@ -236,7 +236,7 @@ def record_stop_acceptance(vault: Any, repository: Any, *, session_id: str | Non
 def sweep_unreported(vault: Any, repository: Any, *, trigger: str, clock: Clock | None = None) -> int:
     """Recovery: every session with an availability row that has ended with no end row gets one, inferred. A process
     can't report its own crash. A session another device replaced ended by the one-open-session rule, and says so.
-    Only sessions stamped since RO0: nothing is backfilled. Returns how many it wrote."""
+    Only sessions with an availability row: nothing is backfilled. Returns how many it wrote."""
 
     written = 0
     try:

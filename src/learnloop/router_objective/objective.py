@@ -1,5 +1,5 @@
-"""What the router's numeric policy optimizes (spec_router_objective_v1 §3): the terms of one path, their sum, and
-how a candidate's value is reported.
+"""What the router's numeric policy optimizes: the terms of one path, their sum, and how a candidate's value is
+reported.
 
 **The objective in plain words.** At a decision, each candidate action is valued as the cold performance it buys at
 the learner's valued uses of what they study, minus the attention it costs, up to one cutoff ``C`` shared by every
@@ -61,7 +61,7 @@ _LEDGER_FIELDS = ("crossed", "undated_action", "kappa_action", "tail_reward", "t
 
 @dataclass
 class _Ledger:
-    """Per draw: the terms of one path (§8.8's per-candidate terms)."""
+    """Per draw: the terms of one path (the trace's per-candidate terms)."""
 
     crossed: np.ndarray        # dated uses crossed during the action
     undated_action: np.ndarray  # undated uses during the action
@@ -70,7 +70,7 @@ class _Ledger:
     tail_cost: np.ndarray       # the tail's attention cost to C
     terminal_reward: np.ndarray  # valued uses past C (T_C's reward)
     terminal_cost: np.ndarray    # attention cost past C (T_C's cost)
-    #: RO6's landing ruling R7: the part of the undated uses' reward (inside ``undated_action``, ``tail_reward`` and
+    #: The part of the undated uses' reward (inside ``undated_action``, ``tail_reward`` and
     #: ``terminal_reward``) from the topics the model was told are unmeasured, on the same paths; not added to ``q``
     #: again (zero unless :class:`_Model` has ``unmeasured``)
     unmeasured: np.ndarray
@@ -108,7 +108,7 @@ class _Ledger:
 
 @dataclass(frozen=True)
 class Valued:
-    """One candidate's value (§8.8's terms)."""
+    """One candidate's value (the trace's terms)."""
 
     ref: str
     kind: str
@@ -168,7 +168,7 @@ def paired_standard_error(a: Valued, b: Valued) -> float:
 
 
 def numeric_choice(evaluation: Evaluation, support: Sequence[str]) -> tuple[str, dict[str, Any]]:
-    """``π_Q`` (§8.3): plain argmax of ``Q̄``; candidates within the paired precision of the maximum are broken
+    """``π_Q``: plain argmax of ``Q̄``; candidates within the paired precision of the maximum are broken
     by support order (staged's pick first). Returns the choice and the record of the tie rule."""
 
     rows = evaluation.by_ref()

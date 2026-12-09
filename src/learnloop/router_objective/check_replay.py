@@ -9,7 +9,7 @@ None and the decision is simply not replayable).
 
 What it holds (:func:`record`): the frozen :class:`types.Inputs`, every candidate :class:`types.Action` with its
 branches (an offer's declined branch, a probe's repair, a sequence's steps) as the decision valued them (``proposed``)
-and with each typed check turned back into the predecessor's ``(LO, days)`` pair (``old``), the numeric seed, the
+and with each typed check turned back into the untyped ``(LO, days)`` pair (``old``), the numeric seed, the
 final draw count with the first batch's and the ceiling, the rollout options, the clock the inputs were read at, the
 versions, and each check's delivery sensors as the offer recorded them. Only numbers, ids and version names: no
 question, answer or title.
@@ -97,7 +97,7 @@ def decode(value: Any) -> Any:
 
 
 def untyped(action: Action) -> Action:
-    """``action`` priced the predecessor's way: each typed check its ``(LO, days)`` pair, through every branch."""
+    """``action`` priced without the check credit: each typed check its ``(LO, days)`` pair, through every branch."""
 
     def back(part: Action | None) -> Action | None:
         if part is None:

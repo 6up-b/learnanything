@@ -16,20 +16,20 @@ import numpy as np
 
 from learnloop.router_objective.memory import sigmoid
 
-#: The follow-up batch's landing ruling R9 (:class:`AdLink`, :attr:`Inputs.ad_link`).
+#: AD's own predictive link in the rollouts (``ad_predictive_link``; :class:`AdLink`, :attr:`Inputs.ad_link`).
 AD_LINK_VERSION = "ad_predictive_link_v1"
 
 
 @dataclass(frozen=True)
 class AdLink:
-    """Landing ruling R9: AD's own predicted success ``F(η) = g + (1 − g − λ)·E_ε[σ(η − a·τ0·ε)]``
+    """AD's own predicted success ``F(η) = g + (1 − g − λ)·E_ε[σ(η − a·τ0·ε)]``
     (``adaptive_difficulty.model.residual_success``), with ``g = 0`` (a valued topic's unseen constructed item),
     lapse ``λ``, and ``ε`` integrated by AD's own Gauss-Hermite rule; the caller hands in AD's constants, so this
     module stays a leaf. With it the rollouts' ``η`` is AD's latent ability (practice's ``γ``, reading's dose and a
     lesson add where AD adds them), and wherever the rollouts read AD's predictive (an unpractised topic, a probe,
     the combiner's ``η`` input, which is ``logit p̄``) they read ``F(η)``, not ``σ(η)``.
 
-    Landing ruling R10: the rollouts start from AD's own latent posterior (``Topic.eta_latent``: its mean and
+    The rollouts start from AD's own latent posterior (``Topic.eta_latent``: its mean and
     variance, read through AD's read-only entry point); where only ``p̄`` and a variance exist, the mean is the inverse
     of the **variance-integrated** predictive (:meth:`p_integrated`), so the draws' predictive is ``p̄`` again."""
 
@@ -47,9 +47,9 @@ class AdLink:
 
     def quadrature(self, eta: np.ndarray, *, slope: bool = True) -> tuple[np.ndarray, np.ndarray | None]:
         """``F(η)`` and (``slope``) ``dF/dη`` from **one** evaluation of the quadrature's sigmoids, elementwise over
-        any array of ``η`` (router speed, item 1: a caller stacks every ``η`` it needs, the draws' and the belief's,
-        into one array). The same operations, in the same order, as :meth:`p` and :meth:`slope` each did alone, so
-        every element's bits are theirs."""
+        any array of ``η`` (a caller stacks every ``η`` it needs, the draws' and the belief's, into one array, so the
+        sigmoids are evaluated once). The same operations, in the same order, as :meth:`p` and :meth:`slope` each do
+        alone, so every element's bits are theirs."""
 
         with np.errstate(over="ignore"):  # σ of a far-left node is 0 (the log-space path covers what underflows)
             s = sigmoid(np.asarray(eta, dtype=np.float64)[..., None] - self._shift)
@@ -66,7 +66,7 @@ class AdLink:
 
     def p_integrated(self, mean: np.ndarray, variance: np.ndarray) -> np.ndarray:
         """``E[F(η)]`` for ``η ~ N(mean, variance)``: ``F`` with the residual's spread widened to
-        ``√(a²τ0² + variance)``, AD's own ``expected_success`` (R10). ``variance`` 0 is :meth:`p`."""
+        ``√(a²τ0² + variance)``, AD's own ``expected_success``. ``variance`` 0 is :meth:`p`."""
 
         mean = np.asarray(mean, dtype=np.float64)
         scale = np.sqrt(self.spread ** 2 + np.maximum(np.asarray(variance, dtype=np.float64), 0.0)) / self.spread
@@ -91,7 +91,7 @@ class AdLink:
 
     def logit_and_slope(self, eta: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """``logit F(η)`` (AD's predictive on the combiner's scale) and its derivative in ``η``, never clipped
-        (landing ruling R11: the combiner's own probability-logit, not FSRS's), the derivative the one of the
+        (the combiner's own probability-logit, not FSRS's clipped one), the derivative the one of the
         transformation applied, ``F'/F + F'/(1 − F)``. ``1 − F ≥ λ``, so ``log(1 − F)`` loses nothing computed
         directly; ``log F`` is direct while ``F`` is a normal float, and in log space (log-sum-exp over the
         quadrature) where it underflows (``η`` below about −700)."""
@@ -152,17 +152,17 @@ def _logsumexp(x: np.ndarray) -> np.ndarray:
 
 @dataclass(frozen=True)
 class LessonCurve:
-    """Teacher TE3a (spec_teacher_v1 rev 5 §14.2): AD's ``lesson`` dose curve per ``landed`` dose, as the decision
+    """AD's ``lesson`` dose curve per ``landed`` dose, as the decision
     read it (``readiness.decision_state_fields``' ``lesson_curve``): its two coefficients' posterior mean and
     covariance on :attr:`Learning.dose_scales`, their seeded prior's (``prior_mean``, ``prior_cov``; None: the
     posterior's, so nothing is learned), and each topic's position ``n`` on it (its lessons since its last graded
     attempt).
 
-    The objective values a lesson as RO4's placeholder plus what lessons have taught this curve beyond its prior
-    (Codex review F2): one dose's shift at the topic's position, ``Δμ(n) = Σ_m b_m'(n)·(μ_m − μ⁰_m)``, and the change
-    in that step's variance, ``Δv(n) = s(n)ᵀ(Σ − Σ⁰)s(n)`` (``s(n)`` the two scales' increments). So at the seeded
-    prior the lesson is the placeholder exactly, at fitted ``γ``, at the lesson's learned mass and at any position, and
-    no decision moves until lessons inform the curve."""
+    The objective values a lesson as the placeholder (AD's ``γ`` at the lesson's learned mass) plus what lessons have
+    taught this curve beyond its prior: one dose's shift at the topic's position, ``Δμ(n) = Σ_m b_m'(n)·(μ_m − μ⁰_m)``,
+    and the change in that step's variance, ``Δv(n) = s(n)ᵀ(Σ − Σ⁰)s(n)`` (``s(n)`` the two scales' increments). So at
+    the seeded prior the lesson is the placeholder exactly, at fitted ``γ``, at the lesson's learned mass and at any
+    position, and no decision moves until lessons inform the curve."""
 
     mean: tuple[float, float]
     cov: tuple[tuple[float, float], tuple[float, float]]

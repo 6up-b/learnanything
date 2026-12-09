@@ -1,9 +1,9 @@
-"""G2: the probe coin, the randomized share of probes the router asks while it cannot value them.
+"""The probe coin, the randomized share of probes the router asks while it cannot value them.
 
 At the probe router's tag (``algorithm_versions.probe_router_on``) a probe the router cannot value yet earns no
-information credit (the automatic lane decides before the probe is written; ``docs/reviews/refactor-g2-design.md``
-decision 1), so it is not an option of either policy: the mix decides over the rest of the post-miss support. So that
-the data which would teach the router to value probes keeps arriving (the owner's option f of 2026-11-20), the coin
+information credit (the automatic lane decides before the probe is written; decision 1 of
+:class:`diagnostic_payload.OwnerDecisions`), so it is not an option of either policy: the mix decides over the rest of
+the post-miss support. So that the data which would teach the router to value probes keeps arriving, the coin
 asks the probe, now and with the miss's feedback held, on a small randomized share of eligible misses:
 
 | Arm | Probability | Served |
@@ -17,8 +17,8 @@ comes from its own seed (:func:`seed_for`, never the mix's or the stop coin's), 
 ``policy_experiment_assignments`` (``assignments.PROBE_COIN``). A ``policy`` decision's ``μ`` is the mix's conditional
 distribution, exactly, since the coin is independent of it.
 
-**The share is the stop coin's rate.** The owner decided on 2026-11-23 that the share is derived from an existing
-randomized arm's rate, not a new constant; the orchestrator chose the stop coin (``router_objective.stop_coin``): the
+**The share is the stop coin's rate.** The share is derived from an existing randomized arm's rate, not a new
+constant, and that arm is the stop coin (``router_objective.stop_coin``): the
 same mechanism (a coin beside the mix, with an exact propensity, for an action the policies value below another) and
 the same family of declared prices for information. One config field now prices two arms: changing ``stop_coin`` moves
 the probe share with it, and ``0`` turns both off. :func:`share` is the one place the rate is read. Kept as

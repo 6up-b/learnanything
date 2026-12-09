@@ -1,4 +1,4 @@
-"""RO4 §8.3: the served distribution of the two policies' learned mix, exact and logged (G3).
+"""The served distribution of the two policies' learned mix, exact and logged.
 
 ```
 μ_i(a) = (1 − k·ε) · [ w_i·π_L^op(a) + (1 − w_i)·π_Q^op(a) ] + ε
@@ -10,16 +10,16 @@ policy's share. Where the share goes is the failure rule, logged on every decisi
 (``mixture.failure_rule``):
 
 * ``staged`` (mvp-0.54 and below, and the switch off; a record without the key): to ``staged``, so with both failed
-  ``μ = (1 − k·ε)·π_S + ε``, the floor kept (owner Q7);
-* ``other_policy`` (instruct hand-off IH5, mvp-0.55, ``spec_instruct_handoff_v1`` §7a): with one policy failed the
-  other takes the whole mix (``μ = (1 − k·ε)·π_other + ε``); with both failed staged keeps 1.0 as before.
+  ``μ = (1 − k·ε)·π_S + ε``, the floor kept even then;
+* ``other_policy`` (from mvp-0.55, ``failure_share_to_other_policy``): with one policy failed the
+  other takes the whole mix (``μ = (1 − k·ε)·π_other + ε``); with both failed staged takes 1.0, as under ``staged``.
 
 The logged probability is the distribution actually used, after redistribution.
 
-The draw is two-stage, as R2b's (``learnloop.router.mixture``): the first uniform picks the floor's uniform
-branch with probability ``k·ε``, else a component by its effective weight; the second picks a candidate from that
-component's distribution in support order. The marginal is ``μ``; :func:`recompute` gives it back from the
-logged values, and the seed reproduces the draw. A leaf: the standard library and R2b's mixture primitives.
+The draw is two-stage, as the router's model mixture's (``learnloop.router.mixture``): the first uniform picks the
+floor's uniform branch with probability ``k·ε``, else a component by its effective weight; the second picks a candidate
+from that component's distribution in support order. The marginal is ``μ``; :func:`recompute` gives it back from the
+logged values, and the seed reproduces the draw. A leaf: the standard library and the router mixture's primitives.
 """
 
 from __future__ import annotations
@@ -54,8 +54,8 @@ def failure_rule_name(to_other_policy: bool) -> str:
 def effective_weights(w: float, failed: Sequence[str] | set[str] | frozenset[str], *,
                       to_other_policy: bool = False) -> dict[str, float]:
     """``{staged, llm, numeric}``: ``w`` to the LLM policy and ``1 − w`` to the numeric one, each failed policy's
-    share moved to ``staged`` (failure redistribution as §8.3 wrote it). With ``to_other_policy`` (IH5, mvp-0.55,
-    spec_instruct_handoff_v1 §7a) a lone failure moves its share to the other policy, so that one takes 1.0; both
+    share moved to ``staged``. With ``to_other_policy`` (from mvp-0.55) a lone failure moves its share to the other
+    policy, so that one takes 1.0; both
     failed still moves both to ``staged``."""
 
     w = float(w)
@@ -141,12 +141,12 @@ def seed_for(boundary_key: str, decision_id: str) -> str:
 
 
 def recompute(record: Mapping[str, Any]) -> dict[str, float]:
-    """G3: ``μ`` over the support from a logged decision's own values (``support``, ``staged_ref``, ``epsilon``,
+    """``μ`` over the support from a logged decision's own values (``support``, ``staged_ref``, ``epsilon``,
     ``w``, ``failed``, ``llm_distribution``, ``numeric_choice``, and ``failure_rule`` when present)."""
 
     support = list(record["support"])
     failed = list(record.get("failed") or ())
-    # A record without ``failure_rule`` was drawn before IH5 (or with its switch off): staged's rule.
+    # A record without ``failure_rule`` was drawn below mvp-0.55 (or with its switch off): staged's rule.
     rule = record.get("failure_rule") or STAGED_RULE
     if rule not in FAILURE_RULES:
         raise ObjectiveMixError(f"unknown failure rule {rule!r}")

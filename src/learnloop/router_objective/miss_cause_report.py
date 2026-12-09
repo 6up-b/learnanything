@@ -1,7 +1,6 @@
-"""``learnloop data-capture report``'s slip-or-gap section (``docs/specs/spec_slip_vs_gap_v1.md`` §3, SG1 item 4).
-Read-only, and nothing reads it back.
+"""``learnloop data-capture report``'s slip-or-gap section. Read-only, and nothing reads it back.
 
-Over the router decisions whose lesson offer froze a miss-cause sensor (SG1, on the offer's record):
+Over the router decisions whose lesson offer froze a miss-cause sensor (:mod:`miss_cause`, on the offer's record):
 
 * **cause classes among offers**: the sensors' statuses, and the expected number of offers per cause class (the sum of
   each diagnosed offer's ``p_gap``, ``p_slip``, ``p_unknown``: a probability is never rounded into a class);

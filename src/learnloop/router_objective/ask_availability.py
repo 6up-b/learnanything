@@ -1,4 +1,4 @@
-"""RO0 row 3: whether Ask was available, per plan presentation and Reader visit.
+"""The router objective's Ask receipt: whether Ask was available, per plan presentation and Reader visit.
 
 ``plan_presentations`` is append-only with one row per block and item, so ``ask_available`` holds the state at the
 serve (:func:`at_serve`, the server's own rule). A later change, which only the screen sees (a diagnostic check's
@@ -34,7 +34,7 @@ def at_serve(vault: Any, practice_item_id: str) -> int | None:
 
 def serve_fields(vault: Any, connection: Any, practice_item_id: str) -> dict[str, Any]:
     """The presentation row's new column, on or off, at or below migration 243. Never raises: a keyed pick's serve
-    propagates its own failures, and a receipt's must not be one (landing ruling R1)."""
+    propagates its own failures, and a receipt's must not be one."""
 
     try:
         if not objective_receipts_on(vault.config):

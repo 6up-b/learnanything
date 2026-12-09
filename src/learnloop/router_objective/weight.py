@@ -1,4 +1,4 @@
-"""RO4 §8.7: learning the weight ``w`` between the two policies from one common return, frozen before the draw.
+"""Learning the weight ``w`` between the two policies from one common return, frozen before the draw.
 
 For decision ``i`` the uses ``𝒰_i`` (topic-days ``(L, d)`` in scope of any active goal or retention commitment at
 ``t_i``, ``d`` in ``(t_i, t_i + B]``, plus every dated use with its date in the window), their weights ``v_iu``,
@@ -15,7 +15,7 @@ checks the invariance). No action-specific model prediction enters it: ``π_Q`` 
 
 **What carries no score**: a window holding no valued use with ``r > 0`` (effort alone would favour whichever
 policy recommends less study); a decision where either policy fell back to the staged rule (its own report row);
-a decision where the policies agree (``d = 0``). Until RO5's randomized checks exist no window holds an ``r > 0``
+a decision where the policies agree (``d = 0``). Until randomized checks exist no window holds an ``r > 0``
 use, so **no score forms and ``w`` stays at its prior**, and the trace says so.
 
 **The posterior over Δ**: one global Gaussian, prior ``N(m₀, s₀²)`` with ``p₀ = (w₀ − ℓ_L)/(1 − ℓ_L − ℓ_Q)``,
@@ -108,7 +108,7 @@ def score(*, d_taken: float, mu_taken: float, uses: Sequence[Use], cost: float, 
 
 
 def carries_score(*, uses: Sequence[Use], failed: Sequence[str], d_taken: float, d_all: Mapping[str, float]) -> str | None:
-    """None when the decision carries a score, else why not (§8.7 "What carries no score")."""
+    """None when the decision carries a score, else why not (the module docstring's "What carries no score")."""
 
     if failed:
         return FALLBACK

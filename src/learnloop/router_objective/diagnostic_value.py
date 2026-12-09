@@ -1,4 +1,4 @@
-"""The successor's value of a post-miss probe (G2 design §2b): ask the probe, then act on its result, priced against
+"""The diagnostic value of a post-miss probe: ask the probe, then act on its result, priced against
 acting now without it, over the locked hypotheses, in the router objective's own terms. Served from the probe
 router's tag by one caller, the learner lane's decision (``daily_plan.learner_probe``); the comparison report and the
 tests call it too (``tests/test_diagnostic_probe_value.py`` keeps every other served module off it).
@@ -11,7 +11,8 @@ tests call it too (``tests/test_diagnostic_probe_value.py`` keeps every other se
 The repair policy sees the result, never the hypothesis, so ``Q(probe)`` is at most ``Σh p(h)·max_a Qpath(probe, a |
 h)`` (the record's ``clairvoyant``), reached only by a channel that separates every cause. ``a*(r)`` is chosen on
 each option's ``Q̄`` in the belief's own world (the rollouts' :meth:`_Model._belief_model`: believed parameters,
-noise of its own), as the predecessor's probe chooses its repair, so the choice never sees the true path's noise.
+noise of its own), as the rollouts' own probe (``_Model._probe``) chooses its repair, so the choice never sees the
+true path's noise.
 Each acting-now arm is ``Σh p(h)·Qpath(a | h)``, the same option with no probe before it.
 
 **Where each piece lives.** A path (:class:`objective._Ledger`) is the objective's terms, accrued by the rollouts'
@@ -53,7 +54,7 @@ POLICY_VERSION = "diagnostic_probe_value_v1"
 #: The acting-now arms' refs: ``act_now:none`` and ``act_now:<repair ref>``.
 ACT_NOW = "act_now:"
 NONE = "none"
-#: A repair's noise stream, the predecessor's probe repair's (rollouts ``_probe``): the same stream with and without
+#: A repair's noise stream, the rollouts' probe repair's (``_Model._probe``): the same stream with and without
 #: the probe before it, so the two arms differ by the probe and not by the repair's duration draw.
 REPAIR_STREAM = 2
 #: The offer's declined branch's stream, the rollouts' (``_Model.value``).

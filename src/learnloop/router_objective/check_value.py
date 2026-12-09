@@ -1,8 +1,8 @@
-"""The successor's value of a lesson's committed delayed checks (spec_teacher_v2 §7.4): a check happens only when the
+"""The value of a lesson's committed delayed checks with check credit: a check happens only when the
 simulated learner returns, costs its minutes on that session's clock, and is answered only as often as checks like it
 are answered cold. From ``mvp-0.62`` every rollout of a new decision runs here (the chooser's evaluator,
 ``daily_plan.objective_chooser._evaluator``; the diagnostic evaluator's offer branch); below the tag the rollouts
-price every decision, as before.
+price every decision.
 
 **What differs from the rollouts' own pricing** (:mod:`rollouts`, which prices every decision below the tag and refuses
 the typed checks this path reads). There a committed check (``Action.commitments``, ``(LO, days)``) is a full graded
@@ -13,8 +13,8 @@ its outcome from one of eight shared columns. Here a lesson's :class:`types.Chec
    ``theta:commit_delivery:<group>``, shared by the checks of one fitted group; an endpoint is its point mass, never a
    Beta with a zero shape), then its own Bernoulli (``noise:commit_delivery:<key>``). An undelivered check is no event
    at all: no dose, no information, no minutes;
-2. comes due at the action's sampled end plus its delay, as before, and waits for a simulated return on or after
-   that (the tail's own return mask); a check due on day 3.01 is answered on the first return from day 4 on;
+2. comes due at the action's sampled end plus its delay, as in the rollouts, and waits for a simulated return on or
+   after that (the tail's own return mask); a check due on day 3.01 is answered on the first return from day 4 on;
 3. on a return day, the due, delivered, unanswered checks are taken in due order (then key) while they fit the
    session's remaining remembered minutes, the plan's own admission rule for a "Check once" (a check that does not
    fit waits for a later return; nothing is answered for free);

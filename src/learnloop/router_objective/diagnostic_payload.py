@@ -8,8 +8,8 @@ probe is worth asking: there is no threshold, no margin and no score. A hypothes
 result: narrowing reweights it.
 
 The owner's open decisions that change how a payload is priced are :class:`OwnerDecisions`, an explicit input of the
-evaluator, never a constant inside it. :data:`DESIGN_RECOMMENDATIONS` holds the values the G2 design recommends,
-each marked pending the owner in the evaluator's record.
+evaluator, never a constant inside it. :data:`DESIGN_RECOMMENDATIONS` holds the values the probe-pricing design
+recommends, each marked pending the owner in the evaluator's record.
 """
 
 from __future__ import annotations
@@ -95,7 +95,7 @@ class RepairOption:
 
 @dataclass(frozen=True)
 class DiagnosticProbe:
-    """The diagnostic payload of one probe candidate (design §2a's table), as plain values.
+    """The diagnostic payload of one probe candidate, as plain values.
 
     ``source`` identifies the decision (attempt, factor, workflow or episode, candidate or item, origin, as-of time) as
     ``(name, value)`` pairs, for the record only. ``topic`` is the factor's learning object, the topic whose repair
@@ -174,9 +174,9 @@ class DiagnosticProbe:
 
 # -- the owner's open decisions ---------------------------------------------------------------------------------------
 
-#: Decision 1: a probe whose channel is missing (an unauthored FG1 probe) earns no diagnostic information credit; its
-#: burden and the repair it leads to are still priced. The alternative, a versioned generation-channel prior, does not
-#: exist in the code, so it is not an implementable value yet.
+#: Decision 1: a probe whose channel is missing (an unauthored generated probe) earns no diagnostic information credit;
+#: its burden and the repair it leads to are still priced. The alternative, a versioned generation-channel prior, does
+#: not exist in the code, so it is not an implementable value yet.
 NO_INFORMATION_CREDIT = "no_information_credit"
 #: Decision 2, a repair that covers the true hypothesis: the slip-or-gap slopes by that hypothesis's cause class
 #: (``CauseSplit``: ``γ_gap``, ``γ_slip``, and ``γ`` for unknown), the same seeded priors and fits the lesson and repair
@@ -191,14 +191,14 @@ PENDING = "pending the owner"
 
 @dataclass(frozen=True)
 class OwnerDecisions:
-    """The G2 design's owner decisions 1 to 3 as the evaluator's named inputs (decision 4, the launch tradeoff, is
-    decided from the comparison report and changes no pricing)."""
+    """The probe-pricing design's open decisions 1 to 3 as the evaluator's named inputs (decision 4, the launch
+    tradeoff, is decided from the comparison report and changes no pricing)."""
 
     unauthored_channel: str
     covered_repair_effect: str
     uncovered_repair_effect: str
     #: Decision 3: when WAIT is infeasible (no room to wait), acting now without a repair (no intervention) stays an
-    #: arm. False is the predecessor's shape: no room removes it and the probe is asked.
+    #: arm. False: no room removes it and the probe is asked.
     no_intervention_without_wait: bool
     status: str = PENDING
 
@@ -222,8 +222,8 @@ class OwnerDecisions:
         }
 
 
-#: The G2 design's recommendations (docs/reviews/refactor-g2-design.md §7), the values the tests and the comparison
-#: report use until the owner answers.
+#: The probe-pricing design's recommendations (docs/reviews/refactor-g2-design.md), the values the tests and the
+#: comparison report use until the owner answers.
 DESIGN_RECOMMENDATIONS = OwnerDecisions(
     unauthored_channel=NO_INFORMATION_CREDIT,
     covered_repair_effect=CAUSE_CLASS_SLOPES,

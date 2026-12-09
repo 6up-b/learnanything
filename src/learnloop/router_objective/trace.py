@@ -1,15 +1,14 @@
-"""RO4 §8.8: one decision's trace, each sensor, the objective and the output, and its plain-words reading.
+"""One decision's trace, each sensor, the objective and the output, and its plain-words reading.
 
-The owner's requirement (Nov 3 2026): "within logs we should be able to see each individual value within the action
-router (each sensor), the associated objective function and the ultimate output". :func:`assemble` builds the
-immutable ``router_objective_traces`` row (migration 246) from what the decision computed:
+The log shows every value inside the router at a decision: each sensor, the objective's terms and the final output.
+:func:`assemble` builds the immutable ``router_objective_traces`` row (migration 246) from what the decision computed:
 
 ```
 for each candidate:
   sensors     each value, model and prompt version, receipt id, whether it reached Q̄
   terms       crossed-date reward, undated reward, κ integral, E[V(x′)], T_C, Q̄, Q̄ − V, Q̄ − Q̄(stop), precision
   split       learning, information, return effect (display only; never added)
-  filter      if it was filtered: the gate and reason (A1's receipt, by id)
+  filter      if it was filtered: the gate and reason (the prefilter receipt, by id)
 policies:     π_L and its rationale, a_Q, availability, latency, spend, staged and Decider advice
 mixing:       posterior mean, sd and n, p_i, ℓ, w_i, weights after fallback, final μ, seed, chosen, which draw chose it
 evaluation:   𝒰_i, B_i, m⁰, C⁰, objective version
@@ -108,8 +107,8 @@ def explain(row: Mapping[str, Any]) -> list[str]:
                  f"which had a {_pct(mixing.get('propensity'))} chance of picking it.")
     w = mixing.get("w")
     if isinstance(w, (int, float)):
-        # RO4's open item 3 (landing ruling R5): the split in plain words, never the trace's weight note (an
-        # internal sentence naming stages and symbols; it stays in the trace and the report).
+        # The split in plain words, never the trace's weight note (an internal sentence naming stages and symbols;
+        # it stays in the trace and the report).
         lines.append(f"The language model's suggestion counts for {_pct(w)} and the estimate for {_pct(1 - w)}. "
                      f"{_split_sentence(mixing)}")
     numeric = policies.get("numeric") or {}
@@ -121,7 +120,7 @@ def explain(row: Mapping[str, Any]) -> list[str]:
         label = (candidates.get(llm["favoured"]) or {}).get("label") or llm["favoured"]
         lines.append(f"The language model preferred: {label}.")
     elif llm.get("status") not in (None, "answered"):
-        # IH5 (mvp-0.55): a lone failure's share goes to the other suggestion, not the usual rule.
+        # From mvp-0.55 a lone failure's share goes to the other suggestion, not the usual rule.
         if mixing.get("failure_rule") == "other_policy" and numeric.get("status") == "answered":
             lines.append("The language model did not answer in time, so the estimate took its share.")
         else:
@@ -165,13 +164,14 @@ def explain(row: Mapping[str, Any]) -> list[str]:
         offer = entry.get("offer") if isinstance(entry, Mapping) else None
         if not isinstance(offer, Mapping):
             continue
-        # Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson offer, in plain words.
+        # A lesson offer, in plain words.
         accept = ((offer.get("sensors") or {}).get("p_accept") or {}).get("mean")
         lines.append(f"A short lesson ({entry.get('label') or ref}) was one of the options. From how you've answered "
                      f"lesson suggestions so far, you'd start it about {_pct(accept)} of the time; its value counts "
                      "both what the lesson would teach and the block you'd do instead if you said not now.")
     if session.get("guard_crossed") and trace.get("stop_in_support"):
-        # Past the guard a stop was offered only if this support held one: an IH2 contest never does.
+        # Past the guard a stop was offered only if this support held one: a lesson offer's contest with a follow-up
+        # never does.
         lines.append("This session ran long, so stopping was offered among the options; you can keep going.")
     frontier = trace.get("frontier") or {}
     if frontier.get("display"):

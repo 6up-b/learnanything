@@ -1,4 +1,4 @@
-"""RO4 §8.4: the memory model the objective's rollouts read, vectorized over parameter draws.
+"""The memory model the objective's rollouts read, vectorized over parameter draws.
 
 ``P(perform_L | path)`` for a topic ``L`` combines two sensors on the logit scale:
 
@@ -14,7 +14,7 @@ AD's predictive as the baseline (``aA = 1``), FSRS's item memory moving it half 
 offset; each coefficient's prior variance 0.25. :func:`fit_combiner` is the posterior (a Laplace fit, damped
 Newton) on whatever (sensor, outcome) pairs exist; with none it is the prior, and the trace says so.
 
-At the follow-up batch's tag (landing ruling R6) the combiner is **monotone in ability by construction**
+From mvp-0.50, with ``monotone_combiner``, the combiner is **monotone in ability by construction**
 (:data:`FORM_MONOTONE`): ``η``'s two slopes (``aA`` unpractised, ``aA − aR`` practised) are log-normal, in the prior
 (moment-matched to the linear one) and in the fit, so no draw predicts lower performance for higher ability.
 
@@ -38,15 +38,15 @@ import numpy as np
 from learnloop.scheduling.fsrs import retrievability_array
 
 MEMORY_MODEL_VERSION = "fsrs_ad_logistic_v1"
-#: The follow-up batch's fit (item 2): the randomized checks' rows and the traces' sensors joined to resolved cold
-#: outcomes (``router_objective.combiner_data``), under the same prior and form.
+#: The fit on the randomized checks' rows and the traces' sensors joined to resolved cold outcomes
+#: (``combiner_trace_outcomes``; ``router_objective.combiner_data``), under the same prior and form.
 COMBINER_FIT_VERSION = "combiner_fit_v2:checks+trace_outcomes"
 #: The combiner's prior: (a0, aA, aR) means and variances (module docstring). A labelled seed.
 COMBINER_PRIOR_MEAN: tuple[float, float, float] = (0.0, 1.0, 0.5)
 COMBINER_PRIOR_VARIANCE: tuple[float, float, float] = (0.25, 0.25, 0.25)
 
-#: The combiner's parametrizations. ``linear_v1`` (RO4 to mvp-0.49): the Gaussian above on ``(a0, aA, aR)``.
-#: ``monotone_v1`` (the follow-up batch's landing ruling R6, at mvp-0.50): ``P(perform)`` cannot fall as ``η`` rises.
+#: The combiner's parametrizations. ``linear_v1`` (below mvp-0.50, or with ``monotone_combiner`` off): the Gaussian
+#: above on ``(a0, aA, aR)``. ``monotone_v1`` (from mvp-0.50): ``P(perform)`` cannot fall as ``η`` rises.
 #: ``η``'s slope is ``aA`` for an unpractised topic and ``aA − aR`` for a practised one, so both are kept positive:
 #: the parameters are ``(a0, log aA, log b)`` with ``b = aA − aR``, a diagonal Gaussian there (so each slope is
 #: log-normal), and ``aR = aA − b`` is derived (either sign: FSRS may move the forecast either way of AD's).
@@ -61,7 +61,7 @@ def _log_normal(mean: float, variance: float) -> tuple[float, float]:
     return math.log(mean) - s2 / 2.0, s2
 
 
-#: ``monotone_v1``'s labelled prior, moment-matched to ``linear_v1``'s: ``a0`` as before; ``aA`` log-normal with
+#: ``monotone_v1``'s labelled prior, moment-matched to ``linear_v1``'s: ``a0`` as in ``linear_v1``; ``aA`` log-normal with
 #: ``linear_v1``'s mean 1 and variance 0.25; ``b = aA − aR`` log-normal with ``linear_v1``'s mean 0.5 and variance
 #: 0.5 (the two independent variances of 0.25 add; sd 0.71). A seed by judgment, labelled, as the linear one.
 _AA = _log_normal(COMBINER_PRIOR_MEAN[1], COMBINER_PRIOR_VARIANCE[1])
@@ -93,8 +93,8 @@ class Combiner:
     variance: tuple[float, float, float] = COMBINER_PRIOR_VARIANCE
     n: int = 0
     source: str = "prior"
-    #: The follow-up batch (item 2): how many rows each source gave the fit (the randomized checks, the traces'
-    #: joined outcomes) and the join's counts; None before it, so the trace keeps its predecessor's bytes.
+    #: How many rows each source gave the fit (the randomized checks, the traces' joined outcomes) and the join's
+    #: counts; None without the trace outcomes, so such a trace has no such key, byte for byte.
     sources: Mapping[str, Any] | None = None
     form: str = FORM_LINEAR
 
@@ -106,7 +106,7 @@ class Combiner:
             out["sources"] = dict(self.sources)
             out["fit_version"] = COMBINER_FIT_VERSION
         if self.form != FORM_LINEAR:
-            # Landing ruling R6: the parameters' meaning, and the slopes' posterior means on their own scale.
+            # The parameters' meaning, and the slopes' posterior means on their own scale.
             point = self.at_mean().coefficients(np.zeros((1, 3)))[0]
             out["form"] = self.form
             out["coefficients_at_mean"] = {"a0": round(float(point[0]), 6), "aA": round(float(point[1]), 6),
@@ -136,7 +136,7 @@ class Combiner:
 
 
 def monotone_prior(**fields: Any) -> Combiner:
-    """Landing ruling R6's labelled prior (:data:`FORM_MONOTONE`)."""
+    """The monotone combiner's labelled prior (:data:`FORM_MONOTONE`)."""
 
     return Combiner(mean=MONOTONE_PRIOR_MEAN, variance=MONOTONE_PRIOR_VARIANCE, form=FORM_MONOTONE, **fields)
 
@@ -208,7 +208,7 @@ def fit_combiner(rows: Sequence[tuple[float, float | None, int]], prior: Combine
 
 
 def _fit_monotone(eta: np.ndarray, r: np.ndarray, practiced: np.ndarray, y: np.ndarray, prior: Combiner) -> Combiner:
-    """Landing ruling R6: the Laplace fit on :data:`FORM_MONOTONE`'s parameters ``θ = (a0, log aA, log b)``.
+    """The Laplace fit on :data:`FORM_MONOTONE`'s parameters ``θ = (a0, log aA, log b)``.
 
     ``logit P = a0 + aA·u + b·v`` with ``(u, v) = (logit R, η − logit R)`` for a practised row and ``(η, 0)`` for an
     unpractised one: :func:`perform`'s form with ``aR = aA − b``. Damped Newton on the log posterior (Fisher scoring
@@ -274,7 +274,7 @@ class Fsrs:
     weights: tuple[float, ...]
 
     # ``np.minimum(np.maximum(x, lo), hi)`` is ``np.clip(x, lo, hi)`` exactly, without its per-call overhead (the
-    # follow-up batch, item 3: the tail calls these on small arrays hundreds of thousands of times a decision).
+    # tail calls these on small arrays hundreds of thousands of times a decision).
 
     def _initial_difficulty(self, rating: np.ndarray) -> np.ndarray:
         w = self.weights

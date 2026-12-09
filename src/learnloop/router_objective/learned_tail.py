@@ -1,13 +1,14 @@
-"""RO6 (spec_router_objective_v1 §10): a learned tail. Pure: features, the fitted Q evaluation, the residual's
+"""A learned tail. Pure: features, the fitted Q evaluation, the residual's
 learned weight and the partial-history cross-check, each a function of numbers handed in.
 
-**Features** (§10, §4 row 9). Low-dimensional, numbers only (text goes to sensors, never here), the same function at
-serve time (over the frozen inputs and RO0's snapshot readers) and at fit time (over the trace and RO0's receipt):
+**Features**. Low-dimensional, numbers only (text goes to sensors, never here), the same function at
+serve time (over the frozen inputs and the decision snapshot's readers) and at fit time (over the trace and the
+decision's receipt):
 
 * the belief at the decision (:class:`Belief`): the session's load ``m/m̄``; days to go to the nearest active dated
   goal, as ``exp(−days/H)`` (0 with none; ``H`` the objective's own horizon); pending reports, ``log(1 + n)``; the
-  candidates' mastery, the mean ``sigmoid(logit mean)`` and the mean logit variance (RO0 row 9's numbers); the
-  cutoff's span ``(C − t)/H`` (at a backup's next state, the earlier decision's ``C``: Codex review F3);
+  candidates' mastery, the mean ``sigmoid(logit mean)`` and the mean logit variance (the receipt snapshot's
+  numbers); the cutoff's span ``(C − t)/H`` (at a backup's next state, the earlier decision's ``C``);
 * the candidate (:class:`ActionView`): stop, reading or probe (practice the baseline); its predicted minutes over
   ``m̄``; its topics' AD predictive (mean probability); their FSRS lag ``log(1 + elapsed/S)`` over practised topics
   (monotone in retrievability, free of the FSRS weights); stop and the minutes each times the session's load.
@@ -16,21 +17,21 @@ No intercept: with no discount the backup cancels any constant (``Σ_a′ π = 1
 data and irrelevant to every decision, which compares candidates at one state.
 
 **The fitted Q evaluation** (:func:`fit`). The logger's value is modelled as the tail's plus a residual,
-``Q̂(x, a) = Q_tail(x, a) + ρ(x, a)``, ``ρ = θᵀz(x, a)`` linear in the standardized features. The backup is §10's,
+``Q̂(x, a) = Q_tail(x, a) + ρ(x, a)``, ``ρ = θᵀz(x, a)`` linear in the standardized features. The backup is
 ``y_i = R_i + Σ_a′ π_ref(a′|x′_i)·Q̂(x′_i, a′)`` with ``π_ref`` the logger's exact served distribution at ``x′_i`` and
-§3.2's carried cutoff: the caller hands in ``Σ π_ref·Q_tail(x′, ·; C)`` evaluated at the decision's own cutoff ``C``
+the carried cutoff: the caller hands in ``Σ π_ref·Q_tail(x′, ·; C)`` evaluated at the decision's own cutoff ``C``
 on the next decision's rollouts (their value with the net value past ``C + H`` kept apart and taken off), and the
-next state's features with their cutoff span at ``C`` (Codex review F3). The
+next state's features with their cutoff span at ``C``. The
 estimate is FQE's fixed point under a Gaussian prior ``θ ~ N(0, s²)`` (``residual_prior_sd``, labelled), solved in
 closed form, ``(ZᵀZ − ZᵀZ̄′ + (σ²/s²)·I)·θ = Zᵀ(R + V̄_tail′ − Q_tail)``, with the noise ``σ²`` the Bellman residuals'
 mean square, refined until it settles. **Model class**: Bayesian linear regression (ridge) on fourteen features. One
 learner's log is hundreds of decisions a month, one long dependent trajectory; a deep net would fit noise and could
-not be read in a trace, where a linear residual's every coefficient and term can be (§8.4's "linear kernel first";
-the report's T7 for anything richer). It is **never accepted on its TD fit**: its share of the value is ``ŵ``.
+not be read in a trace, where a linear residual's every coefficient and term can be (a linear kernel first). It is
+**never accepted on its TD fit**: its share of the value is ``ŵ``.
 
 **The residual's weight** (:func:`residual_weight`). ``Ṽ = V_tail + ŵ·V_residual``. ``ŵ`` starts at zero and only
 randomized contrasts move it: at a stop-coin decision, ``Ĉ_i = (1[offer]/p − 1[present_next]/p)·Ĝ_i`` (``Ĝ`` the
-window's return observed through the randomized checks, §8.7's bracket), unbiased for the realized contrast between
+window's return observed through the randomized checks, the scores' bracket), unbiased for the realized contrast between
 offering stop and presenting the next block. Against it the frozen predicted contrasts of the tail ``ΔV_tail`` and of
 the residual ``ΔV_residual`` (stop minus the blocks at their logged shares). **Slope**: the regression
 ``Ĉ ≈ a·ΔV_tail + b·ΔV_residual`` with ``a`` flat (it absorbs the window being shorter than the cutoff) and
@@ -39,21 +40,21 @@ the residual ``ΔV_residual`` (stop minus the blocks at their logged shares). **
 approximation (one half with fewer than three). ``ŵ = clip(E[b], 0, 1) · P(rank > 0)``: the scale it has earned,
 times the chance its order is right. No promotion step, threshold or minimum sample: with no contrast ``ŵ = 0``.
 
-**Missing terms** (RO6's landing ruling R1, partial identification). A term of ``Ĝ`` whose measurement can be missing
+**Missing terms** (partial identification). A term of ``Ĝ`` whose measurement can be missing
 (an exam result not known as of the window's closure, a use no check could observe, a forced draw with no return) is
 carried as missing, never as zero, bounded by its structural range (performance in ``[0, 1]`` times its known
 weight; costs are always observed), so each ``Ĉ_i`` lies in an interval. The slope and rank that move ``ŵ`` are
 taken at the fill of the missing terms least favourable to the residual: the fill that minimizes ``E[b]`` within
-the bounds (Manski's worst-case bounds; landing ruling R13: the bound's estimator holds the noise at the unbounded
+the bounds (Manski's worst-case bounds; the bound's estimator holds the noise at the unbounded
 fit's value, so ``E[b]`` is linear in ``Ĉ`` and its exact minimum is at a vertex: each ``Ĉ_i`` at the end of its
 interval its coefficient in ``E[b]`` favours; the rank reads the same fill), and ``ŵ = clip(E[b]_lower, 0, 1) ·
 P(rank > 0 at that fill)``. With no missing term this is the estimate above exactly; as missingness shrinks the
 bound tightens by itself. No threshold, minimum sample or observation model. The estimate with the missing terms
 left out (the unbounded one) is kept beside it, shown only.
 
-**The measurable target** (RO6's landing ruling R7). The bound applies to terms whose observation is decided after
+**The measurable target**. The bound applies to terms whose observation is decided after
 the coin's draw. A use whose topic had no check support as of the draw (``r = 0`` in the latest check draw known
-then, read through RO1's availability predicate) is not a missing outcome but outside the measurable target: it is
+then, read through THE availability predicate) is not a missing outcome but outside the measurable target: it is
 left out of both arms' realized return and, where the value decomposes by term (the tail's rollouts keep each
 topic's share apart), out of the tail's predicted contrast too. That exclusion is a function only of what was known
 before randomization, so it cannot select on the arm. The residual's prediction cannot be restricted to the same
@@ -83,10 +84,10 @@ from learnloop.router_objective import types as OT
 FEATURES_VERSION = "ro6_belief_features_v2"
 FIT_VERSION = "ro6_fqe_ridge_v1"
 WEIGHT_VERSION = "ro6_residual_weight_slope_rank_v6"
-#: ``ŵ``'s bound (RO6's landing ruling R1): the least favourable fill of the missing terms, or none to fill
+#: ``ŵ``'s bound: the least favourable fill of the missing terms, or none to fill
 LEAST_FAVOURABLE = "least_favourable_fill"
 NO_BOUND = "none"
-#: R13: what the bound is, named in the trace and the report
+#: What the bound is, named in the trace and the report
 BOUND_DEFINITION = ("the slope's exact minimum over the missing terms' ranges for the estimator with the noise held "
                     "at the unbounded fit's noise (linear in the fills: a vertex, each term at the end its coefficient "
                     "favours); the rank at the same fill")
@@ -98,16 +99,16 @@ ACTION_FEATURES: tuple[str, ...] = ("stop", "reading", "probe", "minutes", "topi
                                     "minutes_x_load")
 NAMES: tuple[str, ...] = (*STATE_FEATURES, *ACTION_FEATURES)
 
-#: Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): at its tag with its switch on, the candidate features gain a ``lesson``
-#: indicator (a lesson offer), the features' own version, so RO6's generator version (and its fit) changes there once:
-#: a change point. Off, or below the tag, :data:`FEATURES_VERSION` and :data:`NAMES` exactly.
+#: With lesson offers on at their tag, the candidate features gain a ``lesson`` indicator (a lesson offer), the
+#: features' own version, so the learned tail's generator version (and its fit) changes there once: a change point.
+#: Off, or below the tag, :data:`FEATURES_VERSION` and :data:`NAMES` exactly.
 FEATURES_VERSION_LESSON = "ro6_belief_features_v3_lesson"
 LESSON_KIND = "lesson"
 NAMES_LESSON: tuple[str, ...] = (*NAMES, LESSON_KIND)
 
 
 def names_for(features_version: str | None) -> tuple[str, ...]:
-    """The feature names a features version reads (:data:`NAMES_LESSON` at TE3b's, else :data:`NAMES`)."""
+    """The feature names a features version reads (:data:`NAMES_LESSON` at the lesson version, else :data:`NAMES`)."""
 
     return NAMES_LESSON if features_version == FEATURES_VERSION_LESSON else NAMES
 
@@ -143,8 +144,8 @@ class Belief:
     pending_reports: float
     mastery_p: float
     mastery_var: float
-    #: ``(C − t)/H``: how far the value's cutoff lies from the state (Codex review F3: the backup evaluates the next
-    #: state at the earlier decision's cutoff, so the residual sees that cutoff too)
+    #: ``(C − t)/H``: how far the value's cutoff lies from the state (the backup evaluates the next state at the
+    #: earlier decision's cutoff, so the residual sees that cutoff too)
     cutoff_span: float = 1.0
 
     def as_tuple(self) -> tuple[float, ...]:
@@ -167,8 +168,8 @@ def belief(*, session_minutes: float | None, remembered: float | None, nearest_g
            horizon_days: float, pending_reports: int | float | None,
            mastery: Sequence[tuple[float, float]], topics: Sequence[TopicNumbers],
            cutoff_days: float | None = None) -> Belief:
-    """The state features. ``mastery``: RO0's snapshot of the candidates' LOs (logit mean, logit variance); with none
-    recorded, the topics' frozen belief numbers stand in (AD's predictive and its variance). ``cutoff_days``: the
+    """The state features. ``mastery``: the receipt snapshot of the candidates' LOs (logit mean, logit variance); with
+    none recorded, the topics' frozen belief numbers stand in (AD's predictive and its variance). ``cutoff_days``: the
     value's cutoff in days from the state (``C − t``; None: ``H``, the cutoff with no goal past the horizon)."""
 
     mbar = max(float(remembered or 0.0), 1.0)
@@ -215,7 +216,8 @@ def kind_group(kind: str | None) -> str:
 
 def vector(state: Belief, action: ActionView, *, remembered: float | None,
            features_version: str = FEATURES_VERSION) -> tuple[float, ...]:
-    """φ(x, a) in :func:`names_for` order (``features_version``: TE3b's adds the ``lesson`` indicator last)."""
+    """φ(x, a) in :func:`names_for` order (``features_version``: the lesson version adds the ``lesson`` indicator
+    last)."""
 
     mbar = max(float(remembered or 0.0), 1.0)
     group = kind_group(action.kind)
@@ -242,7 +244,7 @@ class Transition:
 
     ``phi``: φ(x_i, A_i) of the served action. ``next_phi``: ``Σ_a′ π_ref(a′|x′)·φ(x′, a′)``. ``reward``: ``R_i``
     over ``(t_i, t_{i+1}]``. ``q_taken``: ``Q_tail(x_i, A_i)``. ``next_v_tail``: ``Σ_a′ π_ref(a′|x′)·Q_tail(x′, a′)``
-    at the decision's own cutoff (§3.2)."""
+    at the decision's own cutoff."""
 
     decision_id: str
     generator: str
@@ -373,12 +375,12 @@ class Contrast:
     #: whether the coin forced its arm (offer stop or present the next block), and P(forced) (twice its rate)
     forced: bool = False
     forced_probability: float = 0.0
-    #: R1: the interval ``realized`` lies in with its window's missing terms at their bounds (None: no missing term,
+    #: the interval ``realized`` lies in with its window's missing terms at their bounds (None: no missing term,
     #: the interval is ``realized`` itself), and how many terms were missing
     realized_lo: float | None = None
     realized_hi: float | None = None
     missing: int = 0
-    #: R7: the window's terms no check could measure as of the draw, left out of ``realized`` (outside the target)
+    #: the window's terms no check could measure as of the draw, left out of ``realized`` (outside the target)
     excluded: int = 0
 
     @property
@@ -402,13 +404,13 @@ class WeightFit:
     prior_sd: float
     source: str
     version: str = WEIGHT_VERSION
-    #: R1: the bound used (:data:`LEAST_FAVOURABLE`, or :data:`NO_BOUND` with no missing term), the contrasts and
+    #: the bound used (:data:`LEAST_FAVOURABLE`, or :data:`NO_BOUND` with no missing term), the contrasts and
     #: terms missing, and the estimate with the missing terms left out beside it (shown only; never served)
     bound: str = NO_BOUND
     missing_contrasts: int = 0
     missing_terms: int = 0
     unbounded: Mapping[str, Any] | None = None
-    #: R7: the terms left out as unsupported at the draw (outside the measurable target), and where
+    #: the terms left out as unsupported at the draw (outside the measurable target), and where
     excluded_contrasts: int = 0
     excluded_terms: int = 0
 
@@ -459,10 +461,10 @@ def residual_weight(contrasts: Sequence[Contrast], *, prior_sd: float, at: str |
                     noise_dof: bool = False) -> WeightFit:
     """``ŵ`` from the randomized contrasts whose windows closed before ``at`` (no peeking; module docstring).
 
-    ``noise_dof`` (instruct hand-off IH4's ``w_pref``, whose every row has a draw, where RO6's cohort holds the coin's
-    ``policy`` arm at zero): the noise is read with the fit's degrees of freedom taken off, and with no more rows than
-    coefficients it is not read at all (a fit through the rows would report no noise and so drop the prior). Off, RO6's
-    estimate exactly."""
+    ``noise_dof`` (the preference weight ``w_pref``, whose every row has a draw, where the stop coin's cohort holds the
+    coin's ``policy`` arm at zero): the noise is read with the fit's degrees of freedom taken off, and with no more rows
+    than coefficients it is not read at all (a fit through the rows would report no noise and so drop the prior). Off,
+    the learned tail's estimate exactly."""
 
     cut = _parse(at) if at else None
     rows = [row for row in contrasts if cut is None or _parse(row.window_closes_at) < cut]
@@ -481,7 +483,7 @@ def residual_weight(contrasts: Sequence[Contrast], *, prior_sd: float, at: str |
     if not open_rows:
         estimate, source, bound = unbounded, "randomized_contrasts", NO_BOUND
     else:
-        # R1 and landing ruling R13: the fill least favourable to the residual, for the estimator the bound uses.
+        # The fill least favourable to the residual, for the estimator the bound uses.
         # The bound holds the noise scale at the unbounded fit's value, so E[b] is linear in Ĉ and its exact
         # minimum over the intervals is at a vertex: each open Ĉ_i at the end of its interval against the sign of
         # its coefficient in E[b]. The slope, its sd and the rank are read at that fill and that noise.
@@ -563,7 +565,7 @@ def coin_contrast(arm: str | None, rate: float) -> float:
 class CoinDraw:
     """One randomized stop-coin decision of the cohort (chosen on what was fixed before the coin: a frozen residual,
     stop in the support, a closed window) with its window's return: ``value`` the observed terms (None: no return at
-    all, and why), ``[value + lo, value + hi]`` with its ``missing`` terms at their bounds (RO6's landing ruling R1)."""
+    all, and why), ``[value + lo, value + hi]`` with its ``missing`` terms at their bounds."""
 
     decision_id: str
     decided_at: str
@@ -577,7 +579,7 @@ class CoinDraw:
     lo: float = 0.0
     hi: float = 0.0
     missing: int = 0
-    #: R7: the window's terms left out as unsupported at the draw (outside the measurable target)
+    #: the window's terms left out as unsupported at the draw (outside the measurable target)
     excluded: int = 0
 
 
@@ -587,7 +589,7 @@ UNIDENTIFIED = "unidentified"
 
 
 def coin_contrasts(draws: Sequence[CoinDraw]) -> tuple[list[Contrast], dict[str, Any]]:
-    """The randomized cohort's contrasts, every draw kept (Codex review of RO6, F1; RO6's landing ruling R1).
+    """The randomized cohort's contrasts, every draw kept.
 
     The cohort is chosen before the coin, and every draw stays: ``Ĉ_i = (1[offer]/p − 1[present_next]/p)·Ĝ_i``, the
     ``policy`` arm's zero whatever its return. A return that goes unobserved after the coin can go so for reasons tied
@@ -624,7 +626,7 @@ def coin_contrasts(draws: Sequence[CoinDraw]) -> tuple[list[Contrast], dict[str,
                               "missing": {"windows": sum(1 for entry in windows if entry["missing"]),
                                           "terms": sum(entry["missing"] for entry in windows),
                                           "by_window": windows},
-                              # R7: unsupported at the draw, outside the measurable target (forced windows)
+                              # unsupported at the draw, outside the measurable target (forced windows)
                               "excluded": {"windows": sum(1 for entry in windows if entry["excluded"]),
                                            "terms": sum(entry["excluded"] for entry in windows)},
                               "assumption": "no observation model: each missing term bounded by its structural range "
@@ -660,7 +662,7 @@ CALIBRATION_SUMMARY_VERSION = "ro6_calibration_summary_v1"
 
 
 def contrasts_hash(contrasts: Sequence[Contrast], record: Mapping[str, Any]) -> str:
-    """RO6's landing ruling R9: the hash of what calibrated ``ŵ`` (every contrast's realized value, interval,
+    """The hash of what calibrated ``ŵ`` (every contrast's realized value, interval,
     predictions, forcing, missing and excluded counts, and the cohort's status), exact (each float's ``repr``), so a
     trace's summary is checked against a recomputation from the ledger as of the trace's time."""
 
@@ -675,7 +677,7 @@ def contrasts_hash(contrasts: Sequence[Contrast], record: Mapping[str, Any]) -> 
 
 
 def calibration_summary(contrasts: Sequence[Contrast], record: Mapping[str, Any], *, at: str) -> dict[str, Any]:
-    """RO6's landing ruling R9: what a trace keeps of ``ŵ``'s calibration, of a size that does not grow with the
+    """What a trace keeps of ``ŵ``'s calibration, of a size that does not grow with the
     log: the contrasts' count and status, the cohort's counts by arm, the missing and excluded counts, the
     predictions' restriction counts and the hash of its inputs (:func:`contrasts_hash`), as of ``at``. ``ŵ`` itself,
     its bound slope and rank and the unbounded estimate are the trace's ``weight``. The per-window bounds recompute
@@ -744,7 +746,7 @@ def partial_history(rows: Sequence[WeightedRow], *, window_days: int,
     it they do not, and the effective sample size says so.
 
     ``rows`` are the windows that can be evaluated (closed, their return observed); ``sequence`` is the complete
-    sequence of logged decisions with their ratios (Codex review of RO6, F6: a decision inside an evaluated window
+    sequence of logged decisions with their ratios (a decision inside an evaluated window
     whose own window is still open is one of its factors). A window holding a decision whose ratio is unknown is
     censored ``incomplete_history``, never a product with a factor left out. With no ``sequence``, ``rows`` are
     their own sequence."""

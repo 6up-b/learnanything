@@ -1,16 +1,16 @@
-"""Instruct hand-off IH4 (spec_instruct_handoff_v1 §7): what the learner said would help, in the numeric policy.
+"""What the learner said would help, in the numeric policy.
 
-Two facts stay apart. "I would take this" is about acceptance: a request for a lesson updates TE1b's acceptance model
-(``router.lesson_suggestions``, its own offset). "This would help me" is a claim that has to be checked against outcomes,
-and that is this module.
+Two facts stay apart. "I would take this" is about acceptance: a request for a lesson updates the lesson suggestions'
+acceptance model (``router.lesson_suggestions``, its own offset). "This would help me" is a claim that has to be checked
+against outcomes, and that is this module.
 
 **The choice model** (:class:`ChoiceState`). ``P(chosen kind | the link was used here, decision features)``, in the
 acceptance model's form: per kind a Gaussian over the effects (:data:`TERMS`), AD's assumed-density step, predictions by
-the same Gaussian-sigmoid mean, normalized over the kinds a decision holds. Seeded (:data:`PRIORS_VERSION`): TE1b's width on
-every effect (``LS.PRIOR_SD``), each effect's centre 0 but the intercept's, which is where a kind's predictive is one in
-the six offered (structural, TE1b's own construction, ``LS._centre_for``), so with nothing on record every kind has the
-same probability, and a kind that was offered and passed over doesn't fall below one that was never offered. It is frozen
-in each ``plan_block`` trace as a sensor (``preference``).
+the same Gaussian-sigmoid mean, normalized over the kinds a decision holds. Seeded (:data:`PRIORS_VERSION`): the
+acceptance model's width on every effect (``LS.PRIOR_SD``), each effect's centre 0 but the intercept's, which is where a
+kind's predictive is one in the six offered (structural, the acceptance model's own construction, ``LS._centre_for``),
+so with nothing on record every kind has the same probability, and a kind that was offered and passed over doesn't fall
+below one that was never offered. It is frozen in each ``plan_block`` trace as a sensor (``preference``).
 
 **What each row contributes.** One observation per preference with frozen features: the offered kinds, chosen or not. A
 pick that agrees with the plan's own draw counts like any other choice among what was offered, since it says as much; it
@@ -24,19 +24,19 @@ with what was served, and the served action is never an implicit choice. Its lim
 more likely used when something feels wrong), so it under-represents what the learner would have accepted silently.
 
 **Entering the value.** ``Ṽ = V_tail + ŵ·V_residual + w_pref·V_pref``. ``V_pref`` is the frozen probability of each
-candidate's kind on the tail's own scale (:func:`scaled`): standardized over the decision's candidates and multiplied by the
-spread of their ``Q̄``. So ``w_pref`` is dimensionless, as ``ŵ`` is: at 1, one spread of the learner's model is worth one
-spread of the tail's, and the most the coefficient can do. That is what makes RO6's labelled prior on a share
-(``residual_weight_prior_sd``) and its clip to ``[0, 1]`` mean the same here, with no new number; read in raw probability
-they would claim that a preference could be worth a whole use, which nothing supports. ``w_pref`` is one
-coefficient, from :func:`learned_tail.residual_weight` with RO6's prior, slope, rank, clip and least favourable fill. Its
-data are the mix's own draws, never a pick: at a decision with a frozen sensor, with ``π`` the exact served distribution,
-``d(a) = V_pref(a) − Σ_b π(b)·V_pref(b)``, the served action's ``Ĉ = d(A)·Ĝ`` has
-``E[Ĉ | x] = Σ_a π(a)·d(a)·G(a)``. So under ``G(a) = c(x) + α·Q_tail(a) + b·V_pref(a)``, ``E[Ĉ | x] = α·Σπ·d·Q_tail +
-b·Σπ·d²``: the state's level ``c(x)`` cancels and ``b`` is ``residual_weight``'s slope, with no intercept. ``Ĝ`` is RO6's
-window return observed through the randomized checks, each term ``Y − m⁰``, a cold outcome less its frozen forecast
-(``scores.observed_returns``, with its missing terms bounded). The cohort is fixed before the draw (a frozen sensor with
-something on record, some spread under ``π``, a closed window).
+candidate's kind on the tail's own scale (:func:`scaled`): standardized over the decision's candidates and multiplied by
+the spread of their ``Q̄``. So ``w_pref`` is dimensionless, as ``ŵ`` is: at 1, one spread of the learner's model is
+worth one spread of the tail's, and the most the coefficient can do. That is what makes the learned tail's labelled
+prior on a share (``residual_weight_prior_sd``) and its clip to ``[0, 1]`` mean the same here, with no new number; read
+in raw probability they would claim that a preference could be worth a whole use, which nothing supports. ``w_pref`` is
+one coefficient, from :func:`learned_tail.residual_weight` with the learned tail's prior, slope, rank, clip and least
+favourable fill. Its data are the mix's own draws, never a pick: at a decision with a frozen sensor, with ``π`` the
+exact served distribution, ``d(a) = V_pref(a) − Σ_b π(b)·V_pref(b)``, the served action's ``Ĉ = d(A)·Ĝ`` has ``E[Ĉ | x]
+= Σ_a π(a)·d(a)·G(a)``. So under ``G(a) = c(x) + α·Q_tail(a) + b·V_pref(a)``, ``E[Ĉ | x] = α·Σπ·d·Q_tail + b·Σπ·d²``:
+the state's level ``c(x)`` cancels and ``b`` is ``residual_weight``'s slope, with no intercept. ``Ĝ`` is the learned
+tail's window return observed through the randomized checks, each term ``Y − m⁰``, a cold outcome less its frozen
+forecast (``scores.observed_returns``, with its missing terms bounded). The cohort is fixed before the draw (a frozen
+sensor with something on record, some spread under ``π``, a closed window).
 
 **What ``w_pref`` can and can't identify.** It is fitted only on rows that are not self-selected: ``learner_pick`` decisions
 have no trace and no propensity, so no pick is in its cohort, and a drawn decision the learner then overrode stays in it as
@@ -73,7 +73,7 @@ LOG = logging.getLogger(__name__)
 
 VERSION = "ih4_preference_value_v1"
 WEIGHT_VERSION = "ih4_w_pref_slope_rank_v1"
-#: The model's form and its features (a changed prior set is a new version, as TE1b's).
+#: The model's form and its features (a changed prior set is a new version, as the acceptance model's).
 CHOICE_VERSION = "choice_model_v1"
 PRIORS_VERSION = "choice_priors_v1"
 #: What a preference's ``offered_json`` froze for this model.
@@ -91,7 +91,7 @@ WORDS: Mapping[str, str] = {
     STOP: "Stop for today",
 }
 #: The effects, in order. Each is 0 at the reference (no time of day aside, a lesson fits in the minutes left, nothing
-#: missed), as TE1b's context.
+#: missed), as the acceptance model's context.
 TERMS: tuple[str, ...] = ("intercept", "hour_sin", "hour_cos", "minutes_short", "last_miss")
 _LESSON_SUBTYPE = OT.LESSON_OFFER_SUBTYPE
 
@@ -167,7 +167,8 @@ def features_at(connection: Any, config: Any, *, at: str, minutes_left: float | 
 
 def _prior() -> tuple[np.ndarray, np.ndarray]:
     """One kind's seeded Gaussian. At the reference ``h·θ`` has the intercept's and the time of day's variance
-    (``sin² + cos² = 1``), as TE1b's: its intercept is centred where a kind's predictive is ``1/len(KINDS)``."""
+    (``sin² + cos² = 1``), as the acceptance model's: its intercept is centred where a kind's predictive is
+    ``1/len(KINDS)``."""
 
     mean = np.zeros(len(TERMS), dtype=np.float64)
     mean[TERMS.index("intercept")] = LS._centre_for(1.0 / len(KINDS), 2.0 * LS.PRIOR_SD ** 2)
@@ -312,7 +313,7 @@ def contrast(*, decision_id: str, decided_at: str, window_closes_at: str, served
 
 def contrasts(connection: Any, config: Any, rows: Sequence[Any], *, at: str) -> tuple[list[LT.Contrast], dict[str, Any]]:
     """Every logged draw with a frozen sensor whose window closed before ``at`` (:class:`tail_data.Logged` rows: the mix's
-    draws only; a pick has no trace), with its missing terms bounded (RO6's landing ruling R1)."""
+    draws only; a pick has no trace), with its missing terms bounded."""
 
     eligible = [row for row in rows if frozen_values(row) is not None and row.q_tail is not None
                 and row.window_closes_at and str(row.window_closes_at) < at]
@@ -342,10 +343,10 @@ def contrasts(connection: Any, config: Any, rows: Sequence[Any], *, at: str) -> 
 
 
 def weight(connection: Any, config: Any, rows: Sequence[Any], *, at: str) -> tuple[LT.WeightFit, dict[str, Any]]:
-    """``w_pref`` as of ``at``: RO6's :func:`learned_tail.residual_weight` over :func:`contrasts`, at RO6's labelled prior
-    (``residual_weight_prior_sd``), with its clip to ``[0, 1]`` times ``P(rank > 0)``. The clip keeps a negative slope at
-    0 rather than steering against the learner, and a unit of probability worth at most one use's whole range. With no
-    contrast, exactly 0."""
+    """``w_pref`` as of ``at``: :func:`learned_tail.residual_weight` over :func:`contrasts`, at the learned tail's
+    labelled prior (``residual_weight_prior_sd``), with its clip to ``[0, 1]`` times ``P(rank > 0)``. The clip keeps a
+    negative slope at 0 rather than steering against the learner, and a unit of probability worth at most one use's
+    whole range. With no contrast, exactly 0."""
 
     found, record = contrasts(connection, config, rows, at=at)
     return fitted(found, prior_sd=float(config.router_objective.residual_weight_prior_sd), at=at), \
@@ -373,8 +374,8 @@ def _exact(value: float) -> str:
 def record(repository: Any, config: Any, *, kinds: Mapping[str, str], minutes_left: float | None, now_iso: str,
            fit: bool = True) -> dict[str, Any] | None:
     """A ``plan_block`` decision's sensor and ``w_pref``, or None with nothing to say (no preference with frozen features
-    known at ``now_iso``), so its trace and every value are the predecessor's. ``kinds``: each candidate's kind.
-    ``fit``: RO6's learned tail is on; off, ``w_pref`` is not fitted (0) and the sensor still freezes. Never raises: a
+    known at ``now_iso``), so its trace and every value are those without the sensor. ``kinds``: each candidate's kind.
+    ``fit``: the learned tail is on; off, ``w_pref`` is not fitted (0) and the sensor still freezes. Never raises: a
     failure leaves the policy as it was and the trace says why."""
 
     try:

@@ -1,12 +1,12 @@
-"""RO5 §9 item 3: the goal-date read, a stand-in in two stages, both versioned sensors.
+"""The goal-date read, a stand-in in two stages, both versioned sensors.
 
 A goal's date is observed at most once, so the read is:
 
-1. **the pool forecast at lag L, calibrated by the randomized checks** (§9 item 2): the memory model's forecast of
-   success on an unseen item of the topic (the traces' frozen ``m⁰`` at each check's own lag, from the newest trace
-   before the check's day) against the check's §6.2 label, through a Bayesian logistic recalibration
-   ``logit P = a + b·logit f`` (prior :data:`CALIBRATION_PRIOR_MEAN` / :data:`CALIBRATION_PRIOR_VARIANCE`, a labelled
-   seed: the forecast taken at its word, ``a = 0, b = 1``), the memory model's own Laplace fit;
+1. **the pool forecast at lag L, calibrated by the randomized checks**: the memory model's forecast of success on an
+   unseen item of the topic (the traces' frozen ``m⁰`` at each check's own lag, from the newest trace before the check's
+   day) against the check's label (AD's unassisted success), through a Bayesian logistic recalibration ``logit P = a +
+   b·logit f`` (prior :data:`CALIBRATION_PRIOR_MEAN` / :data:`CALIBRATION_PRIOR_VARIANCE`, a labelled seed: the forecast
+   taken at its word, ``a = 0, b = 1``), the memory model's own Laplace fit;
 2. **the pool-to-goal transfer**, a slope per goal type (``exam`` when the goal sits an exam, else ``dated``) with a
    wide prior (``logit G = α + β·logit P``, ``α ~ N(0, s²)``, ``β ~ N(1, s²)``, ``s = goal_transfer_prior_sd``), fitted
    on the imported exam results (``goals/exam_seeding``'s ``exam_evidence`` rows on the goal's date) and any sittings
@@ -64,8 +64,8 @@ def _traces(connection: Any) -> list[dict[str, Any]]:
         sensors = trace.get("goal_dates")
         out.append({"decision_id": decision_id, "local_date": local_date, "created_at": created_at,
                     "topics": {str(t["lo"]): t.get("m0") or [] for t in uses.get("topics") or ()},
-                    # Codex review F7: RO5's traces freeze every active dated goal's forecast (``goal_dates``),
-                    # beyond the evaluation window too; an older trace has only the window's dated uses.
+                    # A trace from mvp-0.48 freezes every active dated goal's forecast (``goal_dates``), beyond the
+                    # evaluation window too; an older trace has only the window's dated uses.
                     "dated": list((sensors or {}).get("uses") or ()) if sensors is not None
                     else list(uses.get("dated") or ())})
     return out
@@ -187,7 +187,7 @@ def transfer(connection: Any, goals: Sequence[Any], fit: Mapping[str, Any], *, p
 def read(connection: Any, vault: Any, *, now: str) -> dict[str, Any]:
     """Each active dated goal's read now, with both sensors' versions; and the ready reads, self-selected. The
     pool forecast at the goal's date is the newest trace's frozen ``goal_dates`` entry, written for every active
-    dated goal whatever its distance (Codex review F7), so a goal past the evaluation window is read too."""
+    dated goal whatever its distance, so a goal past the evaluation window is read too."""
 
     through = _parse(now).astimezone().date().isoformat()
     goals = [goal for goal in (getattr(vault, "goals", None) or ()) if getattr(goal, "due_at", None)]

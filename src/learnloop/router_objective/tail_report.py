@@ -1,6 +1,6 @@
-"""RO6 (spec_router_objective_v1 §10): the learned tail's section of ``learnloop router objective-report``.
+"""The learned tail's section of ``learnloop router objective-report``.
 
-It states the narrow claim and keeps §8.9's evaluations beside it (the report's other sections: forecast, action
+It states the narrow claim and keeps the report's other evaluations beside it (its other sections: forecast, action
 value, recommendation value, whole policy), never standing in for them:
 
 * **the claim**: the logger's value plus one small improvement step. A coin followed by the logger tests
@@ -10,7 +10,7 @@ value, recommendation value, whole policy), never standing in for them:
 * **the fits** as of now, one per generator version (its own transitions only), with their size, coefficients by
   feature, noise, conditioning and source; the change points between versions; the transitions censored by reason;
 * **ŵ's history** from the traces (each decision froze the ``ŵ`` it used, with its slope, rank and count), and ``ŵ``
-  as of now; with each, the missing terms (RO6's landing ruling R1: counted per window), the bound used and the
+  as of now; with each, the missing terms (counted per window), the bound used and the
   estimate with the missing terms left out beside it (shown only, never served);
 * **the residual's share** of ``Ṽ`` at each decision, and how often the residual moved the numeric policy's argmax;
 * **the partial-history cross-check** (importance weights of the improvement step near the logger) beside the fit's
@@ -64,7 +64,7 @@ def _history(connection: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         applied += 1
         previous = record.get("previous") if isinstance(record.get("previous"), Mapping) else {}
         if previous.get("elapsed_ms") is not None:
-            # The second valuation at the earlier decision's carried cutoff (Codex re-review F3).
+            # The second valuation at the earlier decision's carried cutoff.
             carried.append(int(previous["elapsed_ms"]))
         if previous.get("status"):
             previous_statuses[f"{previous.get('status')}:{previous.get('q_status', '-')}"] += 1
@@ -79,7 +79,7 @@ def _history(connection: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                                       "rank": weight.get("rank"), "p_rank": weight.get("p_rank"),
                                       "bound": weight.get("bound"), "missing_contrasts": missing.get("contrasts"),
                                       "missing_terms": missing.get("terms"),
-                                      # R10: the forced windows' missing terms by kind (the trace's summary)
+                                      # the forced windows' missing terms by kind (the trace's summary)
                                       "missing_by_reason": dict((((record.get("contrasts") or {}).get("missing")
                                                                   or {}).get("by_reason")) or {}),
                                       "w_hat_unbounded": unbounded.get("w_hat"),
@@ -91,7 +91,7 @@ def _history(connection: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
             if isinstance(v_tilde, (int, float)) and isinstance(v_res, (int, float)) and v_tilde:
                 shares.append(abs(float(w_hat or 0.0) * float(v_res)) / abs(float(v_tilde)))
         tie = ((trace.get("policies") or {}).get("numeric") or {}).get("tie") or {}
-        # (IH4: the residual's own move, before any shift by w_pref)
+        # (the residual's own move, before any shift by the preference weight w_pref)
         if tie.get("tail_argmax") is not None and tie.get("before_preferences_argmax", tie.get("argmax")) != tie.get("tail_argmax"):
             moved += 1
     history = [{"local_date": day, "decisions": len(rows), "w_hat_first": rows[0]["w_hat"], "w_hat_last": rows[-1]["w_hat"],

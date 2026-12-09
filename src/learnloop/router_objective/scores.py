@@ -1,20 +1,20 @@
-"""RO5 §9 item 2 into §8.7: each closed decision's comparison score ``D̂_i`` from the randomized checks, so ``w``
-can move off its prior (RO4's weight posterior, :mod:`learnloop.router_objective.weight`, unchanged).
+"""Each closed decision's comparison score ``D̂_i`` from the randomized checks, so the mix's weight ``w`` can move
+off its prior (the weight posterior, :mod:`learnloop.router_objective.weight`, reads the scores unchanged).
 
 For decision ``i`` (its trace frozen before the draw): the uses are its population's topic-days ``(L, d)``, ``d`` the
 ``B`` calendar days after the decision's local date, each weighted ``v = c_L`` with the frozen baseline ``m⁰_{L,d}``,
 plus each dated use in the window at ``ω``. A topic-day is observed when that day's randomized check of ``L``
-completed (§6.2's label is ``Y``); its observation probability is ``r = r_L(d) × the running completion rate``:
+completed (its label is ``Y``); its observation probability is ``r = r_L(d) × the running completion rate``:
 ``r_L(d)`` the day's exact assignment probability (``1/N_d``; the last earlier draw's on a day with no session, which
 counts toward the completion gap as an assigned, uncompleted check), the completion rate pooled over every check and
 never conditioned on the action; it is the rate as it stood when the window closed, so a closed score does not move
 with later completions. A dated use's ``Y`` is the imported result on the goal's date (the goal's own date, frozen
-with its ``due_at``: Codex review F6) with ``r = 1``; a date in the window with no import censors the score
-(``no_result``). The cost is the realized attention cost over the window on the objective's own clock (Codex review
-F4: attempts and Reader visits, ``price.activity_spans``; each session's ``κ0·((m + d)² − m²)/(2m̄)`` from the
+with its ``due_at``) with ``r = 1``; a date in the window with no import censors the score
+(``no_result``). The cost is the realized attention cost over the window on the objective's own clock
+(attempts and Reader visits, ``price.activity_spans``; each session's ``κ0·((m + d)² − m²)/(2m̄)`` from the
 minutes ``m`` it had when the window opened, at the day's ``κ0``) against the frozen ``C⁰``.
 
-What carries no score is RO4's rule (a fallback, agreement, no valued use with ``r > 0``) plus RO5's: a decision whose
+What carries no score: a fallback, agreement, no valued use with ``r > 0``, and a decision whose
 stop coin served something other than the mix's draw (``stop_coin_forced``). ``A_i`` is the mix's draw and ``μ_i``
 its exact distribution (the coin is independent of it).
 
@@ -60,11 +60,11 @@ class Detail:
 
 @dataclass(frozen=True)
 class Bounded:
-    """RO6's landing ruling R1: a window's return with its missing terms carried as missing. ``value`` is the
+    """A window's return with its missing terms carried as missing. ``value`` is the
     observed terms' bracket (the cost included: costs are always observed); the return lies in
     ``[value + lo, value + hi]``, the sums of the missing terms' bounds (:meth:`Term.bounds`). ``value`` None: no
     return at all (unbounded). ``reason``: the missing terms counted by reason (``dated_missing:n``,
-    ``no_check_support:n``). ``excluded`` (landing ruling R7): the undated uses whose topic had no check support as of
+    ``no_check_support:n``). ``excluded``: the undated uses whose topic had no check support as of
     the draw, outside the measurable target and left out of ``value`` and the bounds alike."""
 
     value: float | None
@@ -73,7 +73,7 @@ class Bounded:
     hi: float = 0.0
     missing: int = 0
     excluded: int = 0
-    #: R10: the missing terms by reason (the ledger's loss kinds and RO6's own)
+    #: the missing terms by reason (the ledger's loss kinds and the bounded return's own)
     by_reason: Mapping[str, int] = field(default_factory=dict)
 
 
@@ -104,12 +104,12 @@ class WindowSession:
 
 def _sessions(connection: Any, *, start: str, end: str, gap_minutes: float,
               lessons: bool = False) -> list[WindowSession]:
-    """The window's sessions on the objective's own clock (Codex review F4): the activity the serving price reads
+    """The window's sessions on the objective's own clock: the activity the serving price reads
     (``price.activity_spans``: attempts and Reader visits), split into sessions by the serving clock's own
-    construction (``price.session_components``, Codex re-review F4: a Reader interval spanning two attempts makes one
+    construction (``price.session_components``: a Reader interval spanning two attempts makes one
     session here as it does there), read from the serving clock's lookback before ``start`` so a session in progress
     at the decision carries the minutes it had then. Activity finished at or before ``start`` is carried, after it
-    (through ``end``) is the window's; a session's date is its first activity's. ``lessons`` (teacher TE3b): the
+    (through ``end``) is the window's; a session's date is its first activity's. ``lessons``: the
     lessons' active minutes too, as the serving clock reads them."""
 
     since = (_parse(start) - timedelta(days=P.LOOKBACK_DAYS)).strftime(_STAMP)
@@ -127,7 +127,7 @@ def _sessions(connection: Any, *, start: str, end: str, gap_minutes: float,
 
 def window_cost(connection: Any, *, start: str, end: str, gap_minutes: float,
                 prices: Mapping[str, tuple[float, float]], own: tuple[float, float], lessons: bool = False) -> float:
-    """``C_i``: the attention cost the objective charges (§8.6) over ``(start, end]``, integrated from each
+    """``C_i``: the attention cost the objective charges over ``(start, end]``, integrated from each
     session's minutes at the window's start, ``κ0·((m + d)² − m²)/(2m̄)``, at the ``(κ0, m̄)`` in force on the
     session's day (``own``, the decision's, on a day with no trace)."""
 
@@ -152,8 +152,8 @@ def goal_date(due_at: Any) -> str | None:
 
 
 def dated_use_date(trace: Mapping[str, Any], row: Mapping[str, Any], dated: Mapping[str, Any]) -> str:
-    """The calendar date a frozen dated use is scored on (Codex review F6): the goal's own date, frozen in the
-    trace with its ``due_at`` (the goal's sources, or the use's own ``due_at`` at RO5's tag), never one rebuilt
+    """The calendar date a frozen dated use is scored on: the goal's own date, frozen in the
+    trace with its ``due_at`` (the goal's sources, or the use's own ``due_at`` from mvp-0.48), never one rebuilt
     from truncated elapsed days; failing both, the decision's moment plus its exact delay."""
 
     own = goal_date(dated.get("due_at"))
@@ -178,7 +178,7 @@ def _price_rows(connection: Any) -> list[tuple[Any, Any, Any, Any]]:
 def _day_prices(connection: Any, closure: C.Closure | None = None,
                 rows: Sequence[tuple[Any, Any, Any, Any]] | None = None) -> dict[str, tuple[float, float]]:
     """``(κ0, m̄)`` in force each local date as of a window's ``closure``: the day's first trace's, every
-    price-source trace admitted through :meth:`checks.Closure.admits` on its created time (landing ruling R11: a
+    price-source trace admitted through :meth:`checks.Closure.admits` on its created time (a
     trace written after the window closed never prices it). ``rows``: :func:`_price_rows`, read once for many
     closures. No ``closure``: every trace (a test's read of the whole log)."""
 
@@ -193,7 +193,7 @@ def _day_prices(connection: Any, closure: C.Closure | None = None,
 
 def _exam_result(connection: Any, lo: str, on: str, closure: C.Closure | None = None) -> float | None:
     """A dated use's ``Y``: the imported results on the goal's date (``goals/exam_seeding``), their mean, each
-    admitted by the window's closure on its occurrence and its received time (landing ruling R1: an import after
+    admitted by the window's closure on its occurrence and its received time (an import after
     the window closed is not seen, and the use is censored ``no_result``, as one never imported)."""
 
     rows = [float(row[0]) for row in connection.execute(
@@ -205,10 +205,10 @@ def _exam_result(connection: Any, lo: str, on: str, closure: C.Closure | None = 
 
 def exam_result_known(connection: Any, config: Any, lo: str, on: str, at: str,
                       closure: C.Closure | None = None) -> float | None:
-    """RO6: a dated use's ``Y`` as known at ``at``: the results imported for the goal's date that THE availability
-    predicate (``learnloop.db.attempt_availability.attempt_time_sql``) admits by ``at``, their mean. ``closure`` (a closed
-    window's, RO6's landing ruling R4): each result is also admitted through :meth:`checks.Closure.admits` on its
-    occurrence and received time, as RO5's scores read it, so a closed window's return never moves with a later
+    """For the learned tail: a dated use's ``Y`` as known at ``at``: the results imported for the goal's date that THE
+    availability predicate (``learnloop.db.attempt_availability.attempt_time_sql``) admits by ``at``, their mean.
+    ``closure`` (a closed window's): each result is also admitted through :meth:`checks.Closure.admits` on its
+    occurrence and received time, as the scores read it, so a closed window's return never moves with a later
     import."""
 
     from learnloop.db.attempt_availability import attempt_time_sql
@@ -259,7 +259,7 @@ def score_decision(connection: Any, row: Mapping[str, Any], trace: Mapping[str, 
     return Detail(scored=W.Scored(**base, value=value), cost=cost, cost_baseline=c0, **counts)
 
 
-#: RO6's landing ruling R10: the classes of a window's terms (:func:`classify_window`)
+#: The classes of a window's terms (:func:`classify_window`)
 OBSERVED = "observed"
 DESIGN_ZERO = "design_zero"
 EXCLUDED_AT_DRAW = "excluded_at_draw"
@@ -275,11 +275,11 @@ RO6_DATED_RESULT = "dated_result"
 
 @dataclass(frozen=True)
 class Term:
-    """One term of a window's realized return and its class (RO6's landing ruling R10).
+    """One term of a window's realized return and its class.
 
     ``observed``: measured (a completed check with its label, a dated use's known result). ``design_zero``: the
     design's own randomization left it unmeasured (a topic the day's check draw did not take, with its logged ``r``):
-    inverse weighting covers it. ``excluded_at_draw`` (R7): no check support as of the coin's draw, outside the
+    inverse weighting covers it. ``excluded_at_draw``: no check support as of the coin's draw, outside the
     measurable target. ``missing``: its measurement was lost after the draw for a reason that is not the design's
     randomization (a drawn check skipped, unanswered, displaced, not administered, still open, or its grade carrying
     no label; a day with no draw; support lost after the draw; a dated result not known as of the closure)."""
@@ -298,7 +298,7 @@ class Term:
     assessment: str | None = None
 
     def bounds(self) -> tuple[float, float]:
-        """R1: a missing term's range in the bounded return: performance in ``[0, 1]`` times its weight, less its
+        """A missing term's range in the bounded return: performance in ``[0, 1]`` times its weight, less its
         baseline, inverse weighted as the observed term would have been (``1/r`` for a drawn check; a day with no
         draw also admits zero, the topic perhaps not drawn; unweighted where ``r = 0``)."""
 
@@ -315,12 +315,12 @@ def classify_window(connection: Any, row: Mapping[str, Any], trace: Mapping[str,
                     exam_result: Callable[[Any, str, str], float | None] | None = None,
                     support: Mapping[str, float] | None = None,
                     drawn: Callable[[str], bool] | None = None) -> list[Term]:
-    """RO6's landing ruling R10: THE classification of every term of one decision's window, observed, a design zero,
-    excluded at the draw (R7) or missing (:class:`Term`). Every reader of a window's return goes through it: RO5's
+    """THE classification of every term of one decision's window, observed, a design zero,
+    excluded at the draw or missing (:class:`Term`). Every reader of a window's return goes through it: the
     scores and the cross-check through :func:`window_uses`, the stop coin's bounded return through
     :func:`observed_return`.
 
-    Per topic-day ``(L, d)``: with ``support`` (the coin's draw's, R7), a topic with none is excluded. Else the day's
+    Per topic-day ``(L, d)``: with ``support`` (the coin's draw's), a topic with none is excluded. Else the day's
     slot for ``L`` (``resolved``, the ledger as of the closure): completed with a label is observed; any other status
     is missing under that status. With no slot: ``r = 0`` that day is missing (``no_check_support``: support lost
     after the draw); a day with no draw (``drawn(d)`` false: no session that day) is missing (``no_draw_day``);
@@ -372,14 +372,14 @@ def window_uses(connection: Any, row: Mapping[str, Any], trace: Mapping[str, Any
                 resolved: Mapping[tuple[str, str], C.Resolved], completion_rate: float | None,
                 r_lookup: Callable[[str], dict[str, float]],
                 exam_result: Callable[[Any, str, str], float | None] | None = None) -> tuple[list[W.Use], list[str]] | None:
-    """RO5's reading of one decision's window (its scores, the cross-check): the frozen uses with what the randomized
-    checks observed of them (and the completed assessments' keys), or None when a dated use in the window has no
-    imported result (``no_result``). Every term is classified by :func:`classify_window` (R10); here each undated
-    use's observation probability is ``r × the pooled completion rate``, RO5's estimator, unchanged.
+    """The scores' reading of one decision's window (its scores, the cross-check): the frozen uses with what the
+    randomized checks observed of them (and the completed assessments' keys), or None when a dated use in the window
+    has no imported result (``no_result``). Every term is classified by :func:`classify_window`; here each undated
+    use's observation probability is ``r × the pooled completion rate``, the scores' estimator.
 
-    ``exam_result(connection, lo, on)``: the dated use's imported result (:func:`score_decision` hands in RO5's
-    :func:`_exam_result` through its window's closure; RO6's return reader one that also applies THE availability
-    predicate, Codex review of RO6, F5)."""
+    ``exam_result(connection, lo, on)``: the dated use's imported result (:func:`score_decision` hands in
+    :func:`_exam_result` through its window's closure; the learned tail's return reader one that also applies THE
+    availability predicate)."""
 
     rate = float(completion_rate or 0.0)
     uses: list[W.Use] = []
@@ -422,12 +422,12 @@ def observed_return(connection: Any, row: Mapping[str, Any], trace: Mapping[str,
                     support: Mapping[str, float] | None = None,
                     drawn: Callable[[str], bool] | None = None,
                     lessons: bool = False) -> tuple[float | None, str | None] | Bounded:
-    """RO6 (§10): §8.7's bracket alone for one closed window, ``Σ_u v·(R/r)·(Y − m⁰) − (C − C⁰)``, with no action
+    """The score's bracket alone for one closed window, ``Σ_u v·(R/r)·(Y − m⁰) − (C − C⁰)``, with no action
     contrast: the observed return a randomized contrast multiplies (the stop coin's, or an importance ratio's).
     ``(None, reason)`` when a dated use has no result or no use has ``r > 0`` (effort alone is no return).
     ``exam_result``: as :func:`window_uses` (:func:`observed_returns` hands in the as-of reader).
 
-    ``complete`` (the stop coin's contrasts; RO6's landing ruling R1, superseding Codex re-review F1's reading): a
+    ``complete`` (the stop coin's contrasts): a
     :class:`Bounded` return, every term whose measurement can be missing carried as missing, never as zero. The
     observed terms are the bracket over the uses a check could observe (``r > 0``, the checks' exact assignment
     probabilities) with the dated uses whose result is known as of the window's closure, and the cost (always
@@ -435,13 +435,13 @@ def observed_return(connection: Any, row: Mapping[str, Any], trace: Mapping[str,
     its frozen baseline, :meth:`Term.bounds`): a dated use whose result is not known as of the closure
     (``dated_missing``) and a use no check could observe, ``r = 0`` (``no_check_support``).
 
-    ``support`` (``complete`` only; landing ruling R7): each topic's check support as of the coin's draw
+    ``support`` (``complete`` only): each topic's check support as of the coin's draw
     (:func:`checks.support_at`, or the decision's frozen snapshot). A use whose topic had none is outside the
     measurable target: left out of the return and its bounds (``excluded``), never a missing outcome, since the
     exclusion is fixed before randomization. A use whose topic had support at the draw and none on its day (support
     lost afterwards) stays a bounded missing term. None: no exclusion (an unknown support).
 
-    Landing ruling R10 (``complete``): every term is classified by :func:`classify_window`. The observed terms are
+    With ``complete``, every term is classified by :func:`classify_window`. The observed terms are
     inverse weighted by the design's own probability alone, ``v·(Y − m⁰)/r`` (a topic the day's draw did not take is
     the design's zero); a check that was drawn but not completed as of the closure (skipped, unanswered, displaced,
     not administered, open, no label), a day with no draw, support lost after the draw and a dated result not known
@@ -479,23 +479,22 @@ def observed_return(connection: Any, row: Mapping[str, Any], trace: Mapping[str,
                    by_reason=dict(sorted(counts.items())))
 
 
-#: RO6's missing terms of a bounded return (landing ruling R1; :func:`observed_return`'s ``complete``)
+#: The missing terms of a bounded return (:func:`observed_return`'s ``complete``)
 RO6_DATED_MISSING = "dated_missing"
 RO6_NO_CHECK_SUPPORT = "no_check_support"
 
 
 @dataclass(frozen=True)
 class AsOf:
-    """What one closed window's score reads, all as of one :class:`checks.Closure` (landing rulings R1, R11 of RO5;
-    R4 of RO6): the resolved checks, the completion rate in its ``r``, each day's assignment probabilities and each
-    day's price."""
+    """What one closed window's score reads, all as of one :class:`checks.Closure`: the resolved checks, the
+    completion rate in its ``r``, each day's assignment probabilities and each day's price."""
 
     closure: C.Closure
     resolved: Mapping[tuple[str, str], C.Resolved]
     rate: float | None
     r_lookup: Callable[[str], dict[str, float]]
     prices: Mapping[str, tuple[float, float]]
-    #: R10: whether a day had a check draw as of the closure (None: unknown, every day treated as drawn)
+    #: whether a day had a check draw as of the closure (None: unknown, every day treated as drawn)
     drawn: Callable[[str], bool] | None = None
 
 
@@ -533,7 +532,7 @@ def _context(connection: Any, *, at: str | None = None) -> Callable[[str], AsOf]
         return by_closure[cut]
 
     def support_at(decided_at: str) -> dict[str, float]:
-        """R7: each topic's check support as of a decision's draw, over the same snapshot."""
+        """Each topic's check support as of a decision's draw, over the same snapshot."""
 
         return C.support_at(connection, decided_at, days=ledger.days)[0]
 
@@ -542,7 +541,7 @@ def _context(connection: Any, *, at: str | None = None) -> Callable[[str], AsOf]
 
 
 def frozen_support(trace: Mapping[str, Any]) -> Mapping[str, float] | None:
-    """R7: the check support a decision froze at its draw (``residual.measurable.support``), or None."""
+    """The check support a decision froze at its draw (``residual.measurable.support``), or None."""
 
     residual = trace.get("residual") if isinstance(trace.get("residual"), Mapping) else {}
     measurable = residual.get("measurable") if isinstance(residual.get("measurable"), Mapping) else {}
@@ -552,14 +551,14 @@ def frozen_support(trace: Mapping[str, Any]) -> Mapping[str, float] | None:
 
 def observed_returns(connection: Any, config: Any, *, at: str, rows: Sequence[Mapping[str, Any]],
                      complete: bool = False) -> dict[str, Any]:
-    """RO6: :func:`observed_return` for each of ``rows`` (a trace's columns with its parsed ``trace``) whose window
-    closed before ``at``, keyed by decision id. Each reads as of its own window's closure, as :func:`scores` does
-    (RO6's landing ruling R4 on RO5's R1 and R11: the checks, the completion rate, the assignment probabilities and
-    the daily prices), and an imported result counts only once THE availability predicate admits it by ``at`` and the
-    closure admits it on its occurrence and received time (:func:`exam_result_known`; Codex review of RO6, F5; RO5's
-    landing ruling R10: an import that arrives after the window closed is never that window's).
+    """For the learned tail: :func:`observed_return` for each of ``rows`` (a trace's columns with its parsed
+    ``trace``) whose window closed before ``at``, keyed by decision id. Each reads as of its own window's closure, as
+    :func:`scores` does (the checks, the completion rate, the assignment probabilities and the daily prices), and an
+    imported result counts only once THE availability predicate admits it by ``at`` and the closure admits it on its
+    occurrence and received time (:func:`exam_result_known`: an import that arrives after the window closed is never
+    that window's).
     ``complete``: as :func:`observed_return` (the stop coin's contrasts: each value a :class:`Bounded`; else a
-    ``(value, reason)`` pair), with each decision's check support as of its draw (R7): the support it froze
+    ``(value, reason)`` pair), with each decision's check support as of its draw: the support it froze
     (:func:`frozen_support`), else :func:`checks.support_at` as of its moment."""
 
     closed = [row for row in rows if row.get("window_closes_at") and str(row["window_closes_at"]) < at]
@@ -589,8 +588,8 @@ def observed_returns(connection: Any, config: Any, *, at: str, rows: Sequence[Ma
 
 
 def _lessons_on(config: Any) -> bool:
-    """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the objective's clock counts lessons' active minutes (its tag and
-    switch: ``router_objective_switches.lesson_offers_on``); off, or below the tag, the predecessor's clock."""
+    """The objective's clock counts lessons' active minutes (the lesson offers' tag and switch:
+    ``router_objective_switches.lesson_offers_on``); off, or below the tag, the clock without lessons."""
 
     from learnloop.router_objective_switches import lesson_offers_on
 
@@ -598,8 +597,8 @@ def _lessons_on(config: Any) -> bool:
 
 
 def scores(connection: Any, config: Any, *, at: str) -> list[Detail]:
-    """Every decision's score from the traces whose windows closed before ``at`` (no peeking), RO5's checks the
-    observations. Each score reads as of its own window's closure (landing rulings R1, R11, :class:`checks.Closure`):
+    """Every decision's score from the traces whose windows closed before ``at`` (no peeking), the randomized checks
+    the observations. Each score reads as of its own window's closure (:class:`checks.Closure`):
     the checks it observes, the completion rate in its ``r``, the assignment probabilities, the dated uses' results
     and the daily prices its cost charges,
     every event through the one cutoff, so a closed score never moves with later data (a grade's later hold or
@@ -608,8 +607,8 @@ def scores(connection: Any, config: Any, *, at: str) -> list[Detail]:
     if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'router_objective_traces'"
                           ).fetchone() is None:
         return []
-    # Landing ruling R11: the daily prices a score charges stand as of its window's closure (built per closure from
-    # one read of the price-source traces); the activity they price stays on occurrence time (R10).
+    # The daily prices a score charges stand as of its window's closure (built per closure from one read of the
+    # price-source traces); the activity they price stays on occurrence time.
     as_of = _context(connection)
     gap = float(config.router_objective.session_gap_minutes)
     lessons = _lessons_on(config)

@@ -1,12 +1,12 @@
-"""RO0 row 11 (spec_router_objective_v1 §4): a goal's lifecycle, seen at load.
+"""The router objective's goal receipt: a goal's lifecycle, seen at load.
 
 A changed goal is a competing event, and an abandoned goal counts against a policy. Contract history covers versioned
 contract edits and has no pause or abandon class; status lives in the vault's YAML, which several writers and the
 learner's own editor change, so a change is detected at load: each goal is compared with its newest row here.
 
-A goal's first row is ``created``, stamped with the goal's own ``created_at`` (a goal older than RO0 is seen once and
-says when it really began). ``abandoned`` has no source yet: the YAML has no such status, and a removal says whether the
-goal was still active in its reason. YAML holds no reasons, so a reason names what was seen. Never raises.
+A goal's first row is ``created``, stamped with the goal's own ``created_at`` (a goal older than these receipts is seen
+once and says when it really began). ``abandoned`` has no source yet: the YAML has no such status, and a removal says
+whether the goal was still active in its reason. YAML holds no reasons, so a reason names what was seen. Never raises.
 """
 
 from __future__ import annotations

@@ -20,7 +20,7 @@ from learnloop.router_objective.ad_link import AdLink, LessonCurve
 from learnloop.router_objective.diagnostic_payload import DiagnosticProbe
 from learnloop.router_objective.memory import Combiner
 
-#: Action kinds (§8.1's table).
+#: Action kinds.
 REVIEW = "review"
 NEW_PRACTICE = "new_practice"
 READING = "reading"
@@ -29,8 +29,8 @@ REPAIR = "repair"
 TEACH_BACK = "teach_back"
 LESSON = "lesson"
 STOP = "stop"
-#: An ordered sequence of sub-actions (a mid-block alternative, §8.3): each step keeps its own kind, duration,
-#: observation and effect, valued one after another on the one clock (Codex review F5).
+#: An ordered sequence of sub-actions (a mid-block alternative): each step keeps its own kind, duration,
+#: observation and effect, valued one after another on the one clock.
 SEQUENCE = "sequence"
 PRACTICE_KINDS = frozenset({REVIEW, NEW_PRACTICE, REPAIR, TEACH_BACK})
 KINDS = frozenset({REVIEW, NEW_PRACTICE, READING, PROBE, REPAIR, TEACH_BACK, LESSON, STOP, SEQUENCE})
@@ -51,12 +51,12 @@ class Topic:
     difficulty: float = 5.0
     stability: float = 0.0
     elapsed_days: float = 0.0
-    #: ``c_L`` per day (§8.5): 0 for a topic not enrolled in any undated use.
+    #: ``c_L`` per day: 0 for a topic not enrolled in any undated use.
     undated_density: float = 0.0
     #: AD's reading-dose count on the LO (the dose curve's position).
     reading_count: float = 0.0
-    #: Landing ruling R10: AD's latent posterior of ``η`` at the LO's top point, ``(mean, variance)``, read only with
-    #: R9's link (``Inputs.ad_link``); None: reconstructed from ``eta_mean`` (``logit p̄``) and ``eta_var``.
+    #: AD's latent posterior of ``η`` at the LO's top point, ``(mean, variance)``, read only with AD's predictive
+    #: link (``Inputs.ad_link``); None: reconstructed from ``eta_mean`` (``logit p̄``) and ``eta_var``.
     eta_latent: tuple[float, float] | None = None
 
 
@@ -66,21 +66,21 @@ class DatedUse:
     lo: str
     #: days from the decision to the goal's date
     at_days: float
-    #: ``ω_{g,L}`` (§8.5)
+    #: ``ω_{g,L}``, the goal's weight on the topic
     weight: float
 
 
 @dataclass(frozen=True)
 class CauseSplit:
-    """Slip or gap SG2 (``docs/specs/spec_slip_vs_gap_v1.md`` §3): on a topic whose latest miss has a diagnosis, a
+    """Slip or gap: on a topic whose latest miss has a diagnosis, a
     lesson's and a repair's effect slope is the mixture over the miss's cause, ``p_gap·γ_gap + p_slip·γ_slip +
     p_unknown·γ``, instead of ``γ``.
 
-    ``gap`` and ``slip`` are ``γ_gap``'s and ``γ_slip``'s posterior (mean, variance), ``cov`` their covariance; ``weights``
-    each diagnosed topic's calibrated ``(p_gap, p_slip, p_unknown)``. A topic not in ``weights`` keeps ``γ`` exactly. The
-    joint posterior is drawn (Codex F7): ``γ_gap`` along ``γ``'s own stream (common random numbers), so where its
-    posterior is ``γ``'s a pure gap is the predecessor's value draw for draw; ``γ_slip`` as its regression on that draw
-    plus its residual on a stream of its own (at the seeded priors, independent of ``γ_gap``)."""
+    ``gap`` and ``slip`` are ``γ_gap``'s and ``γ_slip``'s posterior (mean, variance), ``cov`` their covariance;
+    ``weights`` each diagnosed topic's calibrated ``(p_gap, p_slip, p_unknown)``. A topic not in ``weights`` keeps ``γ``
+    exactly. The joint posterior is drawn: ``γ_gap`` along ``γ``'s own stream (common random numbers), so where its
+    posterior is ``γ``'s a pure gap is valued as with ``γ`` alone, draw for draw; ``γ_slip`` as its regression on that
+    draw plus its residual on a stream of its own (at the seeded priors, independent of ``γ_gap``)."""
 
     gap: tuple[float, float]
     slip: tuple[float, float]
@@ -97,8 +97,8 @@ class CauseSplit:
 @dataclass(frozen=True)
 class Learning:
     """AD's learning parameters (posterior mean, variance): ``γ`` per practice opportunity, the reading dose
-    curve's ``ḡ_1, ḡ_2`` on scales ``h_1, h_2``; from TE3a, AD's lesson curve (None: RO4's placeholder); from slip or
-    gap SG2, the lesson's and the repair's slope by the miss's cause (None: ``γ`` on every topic, the predecessor)."""
+    curve's ``ḡ_1, ḡ_2`` on scales ``h_1, h_2``; AD's lesson curve (None: the placeholder, ``γ`` at the lesson's
+    mass); the lesson's and the repair's slope by the miss's cause, slip or gap (None: ``γ`` on every topic)."""
 
     gamma: tuple[float, float] = (0.2, 0.01)
     gbar: tuple[tuple[float, float], tuple[float, float]] = ((0.10, 0.0049), (0.20, 0.01))
@@ -110,7 +110,7 @@ class Learning:
 
 @dataclass(frozen=True)
 class EffectSlope:
-    """``ΔG = α_v + β_v·f(a)`` (§8.4): each coefficient's posterior mean and variance."""
+    """``ΔG = α_v + β_v·f(a)``: each coefficient's posterior mean and variance."""
 
     alpha: tuple[float, float] = (0.0, 0.04)
     beta: tuple[float, float] = (0.2, 0.04)
@@ -120,7 +120,7 @@ class EffectSlope:
 
 @dataclass(frozen=True)
 class Price:
-    """The attention price at this decision (§8.6): ``κ(x) = κ0·x/m̄`` on session minutes."""
+    """The attention price at this decision: ``κ(x) = κ0·x/m̄`` on session minutes."""
 
     kappa0: float
     remembered: float
@@ -130,7 +130,7 @@ class Price:
 
 @dataclass(frozen=True)
 class CheckCommitment:
-    """One delayed check a lesson commits, as numbers only (spec_teacher_v2 §7.4): read by the check-credit rollout
+    """One delayed check a lesson commits, as numbers only: read by the check-credit rollout
     path (:mod:`check_value`), which every rollout of a decision at ``mvp-0.62`` or later runs; the rollouts refuse it.
 
     ``delivery`` is the posterior over the chance the check is answered cold, ``(alpha, beta)`` of a Beta, an endpoint
@@ -181,18 +181,18 @@ class Action:
     choosable: bool = True
     #: a :data:`SEQUENCE`'s ordered sub-actions (none of them a sequence, a stop or an offer)
     steps: tuple["Action", ...] = ()
-    #: Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the delayed checks a lesson commits, ``(LO, days after the
+    #: The delayed checks a lesson commits, ``(LO, days after the
     #: action's end)``: each is a graded attempt on its LO at the first session day at or past its date, so its
     #: information enters through ``E[V(x′)]`` (empty for every other action: the rollouts are unchanged)
     commitments: tuple[tuple[str, float], ...] = ()
-    #: IH2 (spec_instruct_handoff_v1 §5): an offer's declined branch when the decision says what follows a "Not now": the
-    #: follow-up it competes with, which stays available. None: the tail's next non-offer block, as RO4's interface.
+    #: An offer's declined branch when the decision says what follows a "Not now": the follow-up it competes with,
+    #: which stays available. None: the tail's next non-offer block.
     declined: "Action | None" = None
-    #: G2: a probe's diagnostic payload (locked hypotheses, channel, repair per hypothesis), priced only by
-    #: ``diagnostic_value.evaluate_probe``; the rollouts refuse it. None: the probe as before.
+    #: A probe's diagnostic payload (locked hypotheses, channel, repair per hypothesis), priced only by
+    #: ``diagnostic_value.evaluate_probe``; the rollouts refuse it. None: a plain probe, valued by the rollouts.
     diagnostic: DiagnosticProbe | None = None
     #: A lesson's committed checks as numbers (:class:`CheckCommitment`), priced only by ``check_value.evaluate``; the
-    #: rollouts refuse them. Empty: ``commitments`` (or nothing) as before.
+    #: rollouts refuse them. Empty: ``commitments`` (or nothing), priced by the rollouts.
     checks: tuple[CheckCommitment, ...] = ()
 
     def __post_init__(self) -> None:
@@ -228,9 +228,9 @@ class Inputs:
     fsrs_weights: tuple[float, ...]
     return_gaps_days: tuple[float, ...] = ()
     stop_accept: tuple[float, float] = (1.0, 1.0)
-    #: RO5 §9 item 1: the return model's slope ``b`` (posterior mean, variance): the gap after a session that
+    #: The return model's slope ``b`` (posterior mean, variance): the gap after a session that
     #: ended at ``x`` active minutes is the learner's own gap times ``exp(b·(x − m̄)/m̄)``. None: no return model
-    #: (RO4's: the same gaps after every session's end, the return effect zero by construction).
+    #: (the same gaps after every session's end, the return effect zero by construction).
     return_slope: tuple[float, float] | None = None
     combiner: Combiner = field(default_factory=Combiner)
     learning: Learning = field(default_factory=Learning)
@@ -239,12 +239,12 @@ class Inputs:
     reference_forecast: float | None = None
     #: the trace's sources (where each number came from)
     sources: Mapping[str, Any] = field(default_factory=dict)
-    #: Landing ruling R9: AD's own predictive (:class:`AdLink`). None: mvp-0.49's ``σ(η)`` on ``logit p̄``.
+    #: AD's own predictive link (:class:`AdLink`). None: ``σ(η)`` on ``logit p̄``, as below mvp-0.50.
     ad_link: AdLink | None = None
 
     @property
     def cutoff(self) -> float:
-        """``C`` in days from the decision (§3.2): carried through every rollout."""
+        """``C`` in days from the decision: carried through every rollout."""
 
         latest = max((use.at_days for use in self.dated), default=0.0)
         return max(float(self.horizon_days), latest)

@@ -1,8 +1,8 @@
-"""RO0 row 10 (spec_router_objective_v1 §4): how a cold check's target delay was chosen, and why one was not served.
+"""The router objective's cold-timing receipt: how a cold check's target delay was chosen, and why one was not served.
 
 The chain already holds the dates, states and picks: ``decision_measurement_events``,
 ``cold_measurement_opportunity_decisions`` (its ``decision`` is already typed), ``lesson_checks`` and commitments, whose
-provenance says ``dated_by``. This adds what RO5's lag calibration needs and they lack: the delay's inputs
+provenance says ``dated_by``. This adds what a calibration over check lags needs and they lack: the delay's inputs
 (:func:`delay_receipt`) and a type for each reason a measurement went unserved (:func:`non_service_type`). A type is
 kept beside the reason, which keeps its words. Nothing serving reads either.
 """

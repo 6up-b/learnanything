@@ -1,8 +1,8 @@
-"""RO5 §9 item 2: randomized cold checks, embedded by default.
+"""Randomized cold checks, embedded by default (the router objective's calibration).
 
 **The draw** (:func:`draw_day`). At the day's first plan decision, before any action draw and independent of every
 one (it reads only the date and the eligible set, never a decision), a seeded draw over the ``N_d`` valued topics
-that have an eligible item that day. Valued topics are §8.7's population: the active goals' scopes and the
+that have an eligible item that day. Valued topics are the scores' population: the active goals' scopes and the
 retention commitments (LOs with FSRS memory), each with its undated density. An eligible item is unseen (never
 attempted), unrevealed (no reveal row at all), unassisted so far (no help row), not exam-reserved, held out,
 protected or reserved by any routine exclusion, and servable. Then:
@@ -19,26 +19,26 @@ Same date, same eligible set: the same draw (the seed is the date's).
 
 **Serving** (:func:`place`). The frame administers the day's checks at the first boundary of the day's first
 session, BEFORE that boundary's decision, as their own block placed by the rules (``daily_plan.engine.
-_randomized_check_block``, Codex re-review F2), so whether a check is administered never depends on what any
+_randomized_check_block``), so whether a check is administered never depends on what any
 decision draws (a practice block, a reading or a stop); outside the two-policy mix and outside ``μ``. Its minutes
 come off the plan's as any block's (the policy's first block follows, with that much less room). It is an ordinary
 independent attempt under the existing evidence rules, with no label for the learner (its plan origin is
 :data:`ORIGIN`, shown to the learner as an ordinary item). Its administration is the ``item_planned`` receipt's
-``ro5_check`` entry, with the topic's sensors frozen at that moment for the combiner (§9 item 7).
+``ro5_check`` entry, with the topic's sensors frozen at that moment for the combiner.
 
 **Resolution** (:func:`resolve`, a read). Each slot is ``completed`` (the first attempt on the check's presentation,
-or on its item after it was planned, scored by §6.2's label: AD's unassisted success, so any help makes it a
+or on its item after it was planned, scored by AD's label: unassisted success, so any help makes it a
 non-success), ``excluded:<reason>`` (answered, but its grade carries no label as it stands now: held for review,
 a current grading epoch that assesses nothing, a quarantined interpretation, an attempt type AD does not read, no
-correctness, or a label AD censors; never read as a zero, Codex review F1; it counts as not completed in the
+correctness, or a label AD censors; never read as a zero; it counts as not completed in the
 completion rate, which is the rate of labelled completions), or not, with its reason:
 ``not_administered:no_session``, ``not_administered:no_practice_slot``
 (the day had a session but its first session placed no check: no eligible item of the topic in the plan's pool
-at any of its boundaries; the reason's name is kept from RO5's first build), ``displaced``, ``skipped``, ``not_answered``
-or ``not_answered:device_deferred`` (a phone's step left it for the desktop, mobile v2 §2.2). A day with no session
-counts toward the completion gap (§8.7): the running completion rate is completed checks over assigned checks
+at any of its boundaries; the name stays as stored rows carry it), ``displaced``, ``skipped``, ``not_answered``
+or ``not_answered:device_deferred`` (a phone's step left it for the desktop). A day with no session
+counts toward the completion gap: the running completion rate is completed checks over assigned checks
 plus the checks of every day with no session since the first draw. Every such read is as of one closure
-(:class:`Closure`, landing ruling R1): the check's (the end of a date) or a scored window's, every counted event
+(:class:`Closure`): the check's (the end of a date) or a scored window's, every counted event
 filtered by :meth:`Closure.admits` alone.
 
 A leaf apart from its reads: the standard library, the router's uniform and the vault's tables.
@@ -72,14 +72,14 @@ NO_PRACTICE_SLOT = "not_administered:no_practice_slot"
 DISPLACED = "displaced"
 SKIPPED = "skipped"
 NOT_ANSWERED = "not_answered"
-#: Mobile v2 §2.2: administered, left for the desktop by a phone's step (its ``item_device_deferred``
+#: Administered, left for the desktop by a phone's step (its ``item_device_deferred``
 #: receipt), and never answered by the day's end. Not completed, as ``not_answered`` is: its own name
 #: lets the completion term and the report see what the device held.
 DEVICE_DEFERRED = "not_answered:device_deferred"
 DEVICE_DEFERRED_EVENT = "item_device_deferred"
 OPEN = "open"
 COMPLETED = "completed"
-#: Answered, but its grade carries no label now (Codex review F1): the reason follows the prefix.
+#: Answered, but its grade carries no label now: the reason follows the prefix.
 EXCLUDED_PREFIX = "excluded:"
 EXCLUDED_TYPE = "excluded:attempt_type"
 EXCLUDED_UNASSESSED = "excluded:unassessed"
@@ -192,11 +192,11 @@ def day_record(connection: Any, local_date: str) -> dict[str, Any] | None:
 def draw_day(vault: Any, repository: Any, *, local_date: str, now_iso: str,
              topics: Mapping[str, float] | Any, eligible_items: Eligible,
              placeable: Any = None) -> dict[str, Any] | None:
-    """The day's draw, once (idempotent: a drawn day returns its record). None with checks off. ``topics``: §8.7's
+    """The day's draw, once (idempotent: a drawn day returns its record). None with checks off. ``topics``: the scores'
     population with each LO's undated density (``objective_inputs.population``), or a callable returning it (read
     only when the day is drawn); ``eligible_items``: the eligibility rule; ``placeable``: ``item_id -> bool``, whether
     the day's plan can serve the item (its pool, fixed before any of the day's action draws), or None for every
-    eligible item. Only placeable items are drawn (Codex re-review F2: a drawn check is then administered at the day's
+    eligible item. Only placeable items are drawn (a drawn check is then administered at the day's
     first session whatever happens after the draw, and ``r_L = k/N_d`` counts the topics that can be served); a topic
     with eligible items none of which the plan can serve has ``r_L = 0`` that day and raises no generation need."""
 
@@ -281,7 +281,7 @@ def place(vault: Any, repository: Any, *, local_date: str, session_id: str | Non
           planned: Iterable[str], chooser_items: Sequence[Any], lane: str | None,
           eligible_items: Eligible) -> list[Placement]:
     """The slots this boundary administers (before its decision): the day's undelivered checks, in the day's first
-    session only. ``chooser_items`` (none from the engine since Codex re-review F2) are never excluded.
+    session only. ``chooser_items`` (the engine passes none: checks are placed before the decision) are never excluded.
     An item no longer eligible is redrawn among the topic's eligible items in the plan's pool (its own uniform);
     with none, the slot waits for the next block."""
 
@@ -301,7 +301,7 @@ def place(vault: Any, repository: Any, *, local_date: str, session_id: str | Non
         done = administered(connection)
         slots = {row["unit_id"]: row for row in A.rows(connection, A.CHECK, unit_like=f"{day_unit(local_date)}:%")}
     by_id = {str(item.practice_item_id): item for item in pool}
-    # Codex review F2: the reserved item is eligible whatever the chooser picked. The chooser's items are never
+    # The reserved item is eligible whatever the chooser picked. The chooser's items are never
     # excluded here: had they been, a check whose drawn item the policy also chose would go unadministered, so the
     # assessment would depend on the action. A collision reclassifies that chooser slot as the check instead.
     taken = set(planned)
@@ -373,14 +373,14 @@ class Resolved:
     sensors: Mapping[str, Any] = field(default_factory=dict)
 
     def assessment_key(self) -> str:
-        """One completed check counts once however many decisions' windows hold it (§8.9)."""
+        """One completed check counts once however many decisions' windows hold it."""
 
         return self.attempt_id or self.assignment_id
 
 
 def _label(row: Mapping[str, Any], assisted: bool) -> float | None:
-    """§6.2's label: AD's unassisted success (help of any kind makes it a non-success, as RO2's resolver reads
-    it); None where AD excludes the attempt (no correctness): never read as a zero (Codex review F1)."""
+    """AD's label: unassisted success (help of any kind makes it a non-success, as AD's history resolver reads
+    it); None where AD excludes the attempt (no correctness): never read as a zero."""
 
     from learnloop.adaptive_difficulty import outcomes as O
 
@@ -428,7 +428,7 @@ def _quarantined(connection: Any, attempt_id: str) -> bool:
 
 
 def exclusion(connection: Any, attempt: Mapping[str, Any]) -> str | None:
-    """Why the check's answer carries no label as its grade stands NOW (Codex review F1), else None: the existing
+    """Why the check's answer carries no label as its grade stands NOW, else None: the existing
     assessment rules, read as AD's slot reads them. A grade held for review (THE predicate,
     ``held_grades.held_for_review_attempts``), a current grading epoch that assesses nothing (PF-c), a quarantined
     interpretation, an attempt type AD does not read, or no correctness is no observation; a regrade or a release
@@ -464,16 +464,16 @@ def _local_date(stamp: Any) -> str | None:
 
 @dataclass(frozen=True)
 class Closure:
-    """THE cutoff (landing ruling R1, Codex final verify F10). Every read that forms a check's completion, a
+    """THE cutoff. Every read that forms a check's completion, a
     completion rate or a comparison score reads as of one closure: the check's (:meth:`through`, the end of a local
     date) or the window's (:meth:`at`, its closing moment). :meth:`admits` is the one test every event it counts
     passes: the slots and the days drawn (their assignment rows), the sessions, the administrations (the
     ``item_planned`` receipts), the skips and displacements, the help shown and the answers, an answer on both its
-    occurrence time and its received time (RO1's availability predicate, ``learnloop.db.attempt_availability.available_at``:
+    occurrence time and its received time (THE availability predicate, ``learnloop.db.attempt_availability.available_at``:
     it counts at a cutoff only once it happened and was known). So a closed rate or score never moves with later
     activity.
 
-    Intended, and the one exception (Codex review F1): an answer's grade and its hold are read as they stand NOW. A
+    Intended, and the one exception: an answer's grade and its hold are read as they stand NOW. A
     hold placed or released, a regrade, a quarantine, or a current grading epoch that assesses nothing applies to every
     read, closed ones included: the assessment rules say what an answer measured, and a later correction of its grade
     is the truth about that answer, not later data about the learner.
@@ -576,7 +576,7 @@ class Ledger:
                         self.assists.setdefault(str(item_id), []).append(str(at))
 
     def _graded(self, attempt: Mapping[str, Any], assisted: bool) -> tuple[str | None, float | None]:
-        """The answer's exclusion and label, as its grade stands NOW (Codex review F1; :class:`Closure`)."""
+        """The answer's exclusion and label, as its grade stands NOW (:class:`Closure`)."""
 
         key = f"{attempt['id']}|{int(assisted)}"
         if key not in self._excluded:
@@ -641,7 +641,7 @@ class Ledger:
             answered = _moment(attempt["created_at"])
             assisted = any(planned_at <= _moment(at) <= answered for at in self.assists.get(item_id, ())
                            if closure.admits(at))
-            # Codex review F1: the answer is an observation only where the assessment rules give it a label now.
+            # The answer is an observation only where the assessment rules give it a label now.
             attempt = {key: value for key, value in attempt.items() if not key.startswith("ro5_")}
             excluded, label = self._graded(attempt, assisted)
             out.append(Resolved(**base, status=excluded or COMPLETED, outcome=label,
@@ -692,7 +692,7 @@ class Ledger:
 def resolve(connection: Any, *, through: str | None = None, closure: Closure | None = None,
             ledger: Ledger | None = None) -> list[Resolved]:
     """Every assigned slot as of its closure (``through`` a local date, its end; or ``closure``), with its status
-    (module docstring), every event read through :meth:`Closure.admits` (landing ruling R1): an assignment,
+    (module docstring), every event read through :meth:`Closure.admits`: an assignment,
     administration, skip, displacement or answer after the closure is not seen, so a historical read never moves with
     later activity (a grade's later hold or regrade still applies, as intended: :class:`Closure`)."""
 
@@ -702,8 +702,8 @@ def resolve(connection: Any, *, through: str | None = None, closure: Closure | N
 def completion(connection: Any, *, through: str | None = None, closure: Closure | None = None,
                ledger: Ledger | None = None) -> dict[str, Any]:
     """The running completion rate, pooled and never conditioned on an action: completed checks over the assigned
-    ones plus the expected checks of every day with no session since the first draw (§8.7's completion gap). Every
-    input stands as of the closure (landing ruling R1): the assignments, the drawn days that set the checks per day,
+    ones plus the expected checks of every day with no session since the first draw (the completion gap). Every
+    input stands as of the closure: the assignments, the drawn days that set the checks per day,
     the sessions and the answers (:func:`resolve`), so a rate read at a past cutoff never moves with later data."""
 
     return (ledger or Ledger(connection)).completion(_closure(through, closure))
@@ -720,9 +720,9 @@ def r_for(connection: Any, *, local_date: str, closure: Closure | None = None,
 
 def support_at(connection: Any, at: str, *, days: Sequence[Mapping[str, Any]] | None = None
                ) -> tuple[dict[str, float], str]:
-    """RO6's landing ruling R7: each topic's check support for the days after ``at``, as known at ``at`` (a stop
+    """Each topic's check support for the days after ``at``, as known at ``at`` (a stop
     coin's draw): ``r_L`` of the latest day drawn as of ``Closure.at(at)``, every draw admitted through
-    :meth:`Closure.admits` (RO1's availability predicate on its assignment row), the last draw standing for the days
+    :meth:`Closure.admits` (THE availability predicate on its assignment row), the last draw standing for the days
     after it, as :meth:`Ledger.r_for` reads a day not yet drawn. ``({}, "none")`` with no draw yet. ``days``: the day
     assignment rows (:attr:`Ledger.days`), read once for many moments."""
 

@@ -1,12 +1,12 @@
-"""Slip or gap (SG; ``docs/specs/spec_slip_vs_gap_v1.md``): what the router knows about a miss's cause, per topic.
+"""Slip or gap: what the router knows about a miss's cause, per topic.
 
-**SG1, the sensor** (:func:`sensor`). For a candidate topic with a missed cold check since its last lesson (instruct
-hand-off §7d's definition, the same rows ``lesson_suggestion.build_candidates`` reads: a cold attempt type, unprimed,
+**The sensor** (:func:`sensor`). For a candidate topic with a missed cold check since its last lesson (the lesson
+suggestions' definition, the same rows ``lesson_suggestion.build_candidates`` reads: a cold attempt type, unprimed,
 no hints, graded, not fully right, not classified as a lesson probe answered after its lesson showed text, after the
 topic's last lesson ended), read through THE availability predicate at the decision:
 
-* **which miss**: the latest such miss. No older miss is read past it (instruct hand-off's third review, M1): if its
-  diagnosis is still being written, or failed, the status says so;
+* **which miss**: the latest such miss. No older miss is read past it: if its diagnosis is still being written, or
+  failed, the status says so;
 * **the cause probabilities** ``p_gap``, ``p_slip``, ``p_unknown`` over the diagnosis's causal classes
   (``learner_state``, ``transient_execution``, ``unknown``; ``diagnosis.split.validation.CAUSAL_CAUSE_SCOPES``): a
   probe episode's posterior on that miss's factor where one is on record (each hypothesis's mass by its class, the
@@ -14,8 +14,8 @@ topic's last lesson ended), read through THE availability predicate at the decis
   ``diagnosis.forecast_receipts`` normalizes them (a cause with no weight takes the mean of the others) and averaged
   over the attempt's events;
 * **the learner's marks**: hypotheses the learner marked ``my_gap``, recorded beside the probabilities as their own
-  statement (their keys and classes, never their text), and never folded in (instruct hand-off IH4's line between
-  statements and evidence);
+  statement (their keys and classes, never their text), and never folded in (a learner's statement is not
+  evidence);
 * **the surprise** as stored on the attempt (``attempt_surprise``: Bayesian and predictive surprise, direction);
 * **the status**: ``diagnosed``, ``pending``, ``failed``, ``none`` (no diagnosis was queued or written) or
   ``not_applicable`` (one ran and found nothing to explain, or named no cause), so an absent diagnosis is visible
@@ -23,7 +23,7 @@ topic's last lesson ended), read through THE availability predicate at the decis
 
 Computed from the ledger, with no model call. Nothing here writes.
 
-**SG2, the value's inputs** (:func:`value_inputs`). The surprise calibrates ``p_gap``: ``logit p̃_gap = logit p_gap +
+**The value's inputs** (:func:`value_inputs`). The surprise calibrates ``p_gap``: ``logit p̃_gap = logit p_gap +
 β·s``, ``s`` the miss's Bayesian surprise standardized over the learner's own cold misses on record, ``β`` a learned
 coefficient with a seeded prior centred at 0 (:data:`BETA_PRIOR`), fitted (:func:`beta_fit`) on whether the topic's next
 cold check after a diagnosed miss came out not fully right, when nothing else happened on the topic in between (no
@@ -32,11 +32,11 @@ the sensor is the diagnosis's alone. The fit reads the diagnosis's prior weights
 check is often one of that episode's own probes, so the label would be inside the input). Those follow-ups are
 self-selected, which the record says (:data:`SELF_SELECTED`); nothing here enters the mix weight's scoring.
 
-The lesson's and the repair's effect slopes split by cause (:func:`cause_slopes`): ``γ_gap`` and ``γ_slip``, each with
-a seeded prior (``γ_gap``'s is ``γ``'s; ``γ_slip``'s is centred at 0 with ``γ``'s variance: the owner's default of Nov 9,
-spec §6), learned from the first later cold outcome after a lesson whose offer froze this sensor (a one-step Laplace
-update per lesson, in time order). No threshold anywhere: no probability cut-off, no surprise cut-off, no rule for
-slips (a static test reads this module for comparisons against fixed numbers).
+The lesson's and the repair's effect slopes split by cause (:func:`cause_slopes`): ``γ_gap`` and ``γ_slip``, each with a
+seeded prior (``γ_gap``'s is ``γ``'s; ``γ_slip``'s is centred at 0 with ``γ``'s variance: no prior claim that a lesson
+helps a slip), learned from the first later cold outcome after a lesson whose offer froze this sensor (a one-step
+Laplace update per lesson, in time order). No threshold anywhere: no probability cut-off, no surprise cut-off, no rule
+for slips (a static test reads this module for comparisons against fixed numbers).
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ CLASSES: tuple[str, ...] = (GAP, SLIP, UNKNOWN)
 #: The words a class is named by on the card and in the report.
 CLASS_WORDS = {GAP: "gap", SLIP: "slip", UNKNOWN: "unknown"}
 
-#: The statuses (spec §3, SG1 item 1).
+#: The statuses.
 DIAGNOSED = "diagnosed"
 PENDING = "pending"
 FAILED = "failed"
@@ -70,9 +70,9 @@ STATUSES: tuple[str, ...] = (DIAGNOSED, PENDING, FAILED, NONE, NOT_APPLICABLE)
 BASIS_POSTERIOR = "probe_posterior"
 BASIS_PRIOR = "diagnosis_prior_weights"
 
-#: Instruct hand-off §7d's definition of a miss: a cold check that was not fully right (``correctness < 1.0``, the
-#: predecessor's own definition, ``lesson_suggestion.missed_since``; a test pins the two equal). Not a threshold on
-#: the miss's size: any partial credit is a miss.
+#: The definition of a miss: a cold check that was not fully right (``correctness < 1.0``, the lesson suggestions'
+#: own definition, ``lesson_suggestion.missed_since``; a test pins the two equal). Not a threshold on the miss's size:
+#: any partial credit is a miss.
 FULLY_RIGHT = 1.0
 
 #: ``β``'s seeded prior (mean, variance) on the standardized surprise: centred at 0 (no effect until data move it),
@@ -146,7 +146,7 @@ def _lessons_ended(connection: Any, now_iso: str) -> dict[str, str]:
     out: dict[str, str] = {}
     if not _table(connection, "lessons"):
         return out
-    # A close after the decision is not known at it: the lesson then counts as open, ending at its opening (Codex F4).
+    # A close after the decision is not known at it: the lesson then counts as open, ending at its opening.
     for raw, ended in connection.execute(
             "SELECT learning_object_ids_json, CASE WHEN closed_at IS NOT NULL AND closed_at <= ? THEN closed_at "
             "ELSE opened_at END FROM lessons WHERE opened_at <= ?", (now_iso, now_iso)):
@@ -287,7 +287,7 @@ def probe_posterior(connection: Any, attempt_id: str, now_iso: str, effective: A
     differently (``diagnosis.probe_episodes.effective_posterior_reader``: ``(episode id, now_iso) -> (at, posterior)``
     or None). The stored posteriors are receipts that still hold an exposed answer recorded below mvp-0.61; for such
     an episode its effective posterior replaces them (source ``effective``). Passed in, because diagnosis imports this
-    package. None (and below the tag): the stored posteriors, as before."""
+    package. None (and below the tag): the stored posteriors."""
 
     if not (_table(connection, "probe_episodes") and _table(connection, "causal_hypotheses")):
         return None
@@ -356,7 +356,7 @@ def my_gap_marks(connection: Any, attempt_id: str, now_iso: str) -> list[dict[st
         return []
     out: list[dict[str, Any]] = []
     for key in sorted(marked):
-        # The class of the version the learner marked (Codex F4), else the episode's latest version known then.
+        # The class of the version the learner marked, else the episode's latest version known then.
         scope = None
         version_id = marked[key].get("hypothesis_version_id")
         if _table(connection, "causal_hypotheses"):
@@ -416,7 +416,7 @@ def record_for(connection: Any, miss: Mapping[str, Any], now_iso: str, effective
                       posterior_source=posterior["source"], posterior_at=posterior["at"])
     else:
         record["basis"] = BASIS_PRIOR
-    total = sum(p.values())  # renormalized, so a rounded sum never puts a class above 1 (Codex F6)
+    total = sum(p.values())  # renormalized, so a rounded sum never puts a class above 1
     p = {name: p[name] / total for name in CLASSES}
     record.update(p_gap=p[GAP], p_slip=p[SLIP], p_unknown=p[UNKNOWN])
     return record
@@ -424,7 +424,7 @@ def record_for(connection: Any, miss: Mapping[str, Any], now_iso: str, effective
 
 def sensor(connection: Any, config: Any, learning_object_ids: Iterable[str], now_iso: str,
            effective: Any = None) -> dict[str, dict[str, Any]]:
-    """SG1: per candidate topic with a missed cold check since its last lesson, its record (module docstring;
+    """Per candidate topic with a missed cold check since its last lesson, its record (module docstring;
     ``effective``: :func:`probe_posterior`'s)."""
 
     return {lo: record_for(connection, miss, now_iso, effective)
@@ -441,7 +441,7 @@ def mark(records: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def ledger_mark(connection: Any) -> list[Any]:
-    """SG2 (Codex F1): what ``β``'s and the cause slopes' fits read beyond a new attempt (which the boundary's ``as_of``
+    """What ``β``'s and the cause slopes' fits read beyond a new attempt (which the boundary's ``as_of``
     already names): the live diagnoses on record, the lessons' openings and closes, and the stored surprises, each as a
     count and the latest write. A diagnosis landing on any topic, or a lesson closing, starts a new job. Excluded from
     the numeric policy's seed like the rest of the sensor's mark."""
@@ -476,7 +476,7 @@ def surprise_reference(connection: Any, config: Any, now_iso: str) -> list[float
 
 
 def moments(reference: Sequence[float]) -> tuple[float, float] | None:
-    """The reference's mean and standard deviation, computed once per decision (Codex F8); None with no spread."""
+    """The reference's mean and standard deviation, computed once per decision; None with no spread."""
 
     if not reference:
         return None
@@ -516,13 +516,13 @@ def surprise_words(surprise: Mapping[str, Any] | None, reference: Sequence[float
     return (f"{direction}; it moved the model more than {below} of the {len(reference)} recorded missed checks did")
 
 
-# -- SG2: beta, the calibration and the cause slopes -----------------------------------------------------------
+# -- beta, the calibration and the cause slopes -----------------------------------------------------------
 
 
 def _between(connection: Any, config: Any, lo: str, after: str, before: str, after_id: str, before_id: str,
              now_iso: str) -> bool:
     """Whether anything happened on the topic strictly between two attempts: another attempt known at ``now_iso``
-    (RO1's availability predicate, landing ruling R1: an attempt imported later is not there yet; the window
+    (THE availability predicate: an attempt imported later is not there yet; the window
     itself stays by when the work happened), or a lesson opened."""
 
     from learnloop.db.attempt_availability import attempt_time_sql
@@ -627,7 +627,7 @@ def fit_beta(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             precision += p * (1.0 - p) * s * s
         return gradient, precision
 
-    # Damped Newton (Codex F5): the log posterior is concave, so a step is halved until it does not lower it; the
+    # Damped Newton: the log posterior is concave, so a step is halved until it does not lower it; the
     # curvature reported is the one at the returned coefficient.
     beta, converged = m0, not offsets
     current = log_posterior(beta)
@@ -660,7 +660,7 @@ def calibrated(record: Mapping[str, Any], beta: float, s: float) -> tuple[float,
     p_gap, p_slip, p_unknown = float(record["p_gap"]), float(record["p_slip"]), float(record["p_unknown"])
     shift = beta * s
     rest = p_slip + p_unknown
-    # No mass on one side (exactly, or by rounding of a sum: Codex F6) leaves nothing to move between them.
+    # No mass on one side (exactly, or by rounding of a sum) leaves nothing to move between them.
     if not shift or not rest or not 0.0 < p_gap < 1.0:
         return p_gap, p_slip, p_unknown
     calibrated_gap = _sigmoid(_logit(p_gap) + shift)
@@ -671,7 +671,7 @@ def calibrated(record: Mapping[str, Any], beta: float, s: float) -> tuple[float,
 def _offer_rows(connection: Any, config: Any, now_iso: str) -> list[dict[str, Any]]:
     """Lessons that ran from an offer whose card froze this sensor (diagnosed), closed by ``now_iso``, with the
     first qualifying cold outcome after their close (``lesson_weight.qualifying_outcomes``), counted only once that
-    outcome is known at the decision (THE availability predicate; Codex F3): until then the lesson is unresolved."""
+    outcome is known at the decision (THE availability predicate): until then the lesson is unresolved."""
 
     from learnloop.learner.lesson_weight import outcome_order, qualifying_outcomes
     from learnloop.db.attempt_availability import attempt_time_sql
@@ -719,7 +719,7 @@ def _offer_rows(connection: Any, config: Any, now_iso: str) -> list[dict[str, An
 
 def cause_slopes(connection: Any, gamma: tuple[float, float], now_iso: str, config: Any = None) -> dict[str, Any]:
     """``(γ_gap, γ_slip)``'s posterior. The seeded prior: ``γ_gap ~ N(γ̄, v)``, ``γ_slip ~ N(0, v)``, independent, with
-    ``(γ̄, v)`` the ``γ`` the decision reads (the owner's default, spec §6). Each lesson that ran from an offer that froze
+    ``(γ̄, v)`` the ``γ`` the decision reads (a seeded default). Each lesson that ran from an offer that froze
     a diagnosed sensor, with its first later qualifying cold outcome ``y`` (the grade, continuous), is one Laplace step
     (an extended Kalman update) on ``y ~ σ(logit p₀ + m·(p_gap·γ_gap + p_slip·γ_slip + p_unknown·γ̄))``, ``p₀`` the
     mastery model's predicted success the offer froze and ``m`` its lesson-check mass, in time order. With none, the
@@ -752,13 +752,13 @@ def cause_slopes(connection: Any, gamma: tuple[float, float], now_iso: str, conf
 
 def value_inputs(connection: Any, config: Any, records: Mapping[str, Mapping[str, Any]], gamma: tuple[float, float],
                  now_iso: str) -> tuple[dict[str, tuple[float, float, float]], dict[str, Any]]:
-    """SG2: each diagnosed topic's calibrated ``(p_gap, p_slip, p_unknown)`` and the record of how (``β``'s fit, each
+    """Each diagnosed topic's calibrated ``(p_gap, p_slip, p_unknown)`` and the record of how (``β``'s fit, each
     topic's ``s``, the cause slopes)."""
 
     diagnosed = {lo: record for lo, record in records.items() if record.get("status") == DIAGNOSED
                  and record.get("p_gap") is not None}
     if not diagnosed:
-        # Nothing to split: no fit is run on the decision path (Codex F8) and every topic keeps gamma.
+        # Nothing to split: no fit is run on the decision path and every topic keeps gamma.
         return {}, {"topics": {}, "fitted": False,
                     "why": "no candidate topic's latest miss has a diagnosis in force"}
     beta = beta_fit(connection, config, now_iso)

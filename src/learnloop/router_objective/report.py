@@ -1,4 +1,4 @@
-"""``learnloop data-capture report``'s RO0 section: coverage per row of spec §4, and bytes measured per day.
+"""``learnloop data-capture report``'s receipts section: coverage per receipt row, and bytes measured per day.
 
 Read-only. Size is measured, not assumed: each row's bytes are the lengths actually stored in its columns, and a new
 table's pages come from ``dbstat`` where this SQLite has it. A row's coverage counts only what came after its first
