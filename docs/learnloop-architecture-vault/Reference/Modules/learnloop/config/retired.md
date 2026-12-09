@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Configuration]], [[Archi
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/config/retired.py](../../../../../../src/learnloop/config/retired.py) |
-| Source lines | 291 |
+| Source lines | 321 |
 | Owning package | [[Reference/Modules/learnloop/config/_package|learnloop.config]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -58,9 +58,10 @@ The authoritative system-level explanation remains in [[Configuration]], [[Archi
 - `class KeepsRetiredFields(BaseModel)` ([source](../../../../../../src/learnloop/config/retired.py), line 173) — A config model some of whose fields arc C retired (:data:`RETIRED_FIELDS`).
   - `_remember_retired_values(cls, data: Any, handler: Any) -> Any` (line 184; internal)
 - `remembering(model: _Model, **values: Any) -> _Model` ([source](../../../../../../src/learnloop/config/retired.py), line 207) — ``model``, remembering ``values`` for its retired fields as if its input had set them: a built-in default that set one at construction before arc C (the ``recall_failure`` impact's ``lo_mastery_delta``).
-- `retired_value(model: BaseModel, name: str) -> Any` ([source](../../../../../../src/learnloop/config/retired.py), line 218) — A retired field's value as the model's input gave it (else its recorded default), for a predecessor tag's rule that still reads it below the tag that retired it: ``probe.block.family_redundancy_penalty`` below mvp-0.77 (the only such field).
-- `identity_dump(model: BaseModel) -> dict[str, Any]` ([source](../../../../../../src/learnloop/config/retired.py), line 229) — ``model.model_dump(mode="json")`` with every retired field under it put back, for a hash that is compared.
-- `identity_view(model: BaseModel, fields: tuple[str, ...]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/config/retired.py), line 241) — The named ``fields`` of :func:`identity_dump`: an explicit identity view of a flat config section.
+- `carry_retired_values(source: BaseModel, target: BaseModel, *, replaced: tuple[tuple[str, ...], ...]=()) -> None` ([source](../../../../../../src/learnloop/config/retired.py), line 218) — Give every model under ``target`` the retired values its counterpart under ``source`` remembers.
+- `retired_value(model: BaseModel, name: str) -> Any` ([source](../../../../../../src/learnloop/config/retired.py), line 248) — A retired field's value as the model's input gave it (else its recorded default), for a predecessor tag's rule that still reads it below the tag that retired it: ``probe.block.family_redundancy_penalty`` below mvp-0.77 (the only such field).
+- `identity_dump(model: BaseModel) -> dict[str, Any]` ([source](../../../../../../src/learnloop/config/retired.py), line 259) — ``model.model_dump(mode="json")`` with every retired field under it put back, for a hash that is compared.
+- `identity_view(model: BaseModel, fields: tuple[str, ...]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/config/retired.py), line 271) — The named ``fields`` of :func:`identity_dump`: an explicit identity view of a flat config section.
 
 ### Module constants
 
@@ -75,6 +76,7 @@ The authoritative system-level explanation remains in [[Configuration]], [[Archi
 - `RETIRED_FIELDS`
 - `KeepsRetiredFields`
 - `RetiredField`
+- `carry_retired_values`
 - `identity_dump`
 - `identity_view`
 - `remembering`
@@ -86,8 +88,9 @@ The authoritative system-level explanation remains in [[Configuration]], [[Archi
 - `_coerce(field: RetiredField, raw: Any) -> Any` ([source](../../../../../../src/learnloop/config/retired.py), line 153) — ``raw`` as the removed field read it (lax pydantic validation of its old type), JSON-safe.
 - `_given(data: Any, path: tuple[str, ...]) -> Any` ([source](../../../../../../src/learnloop/config/retired.py), line 165)
 - `_without_retired_keys(cls: type[BaseModel], data: Any) -> Any` ([source](../../../../../../src/learnloop/config/retired.py), line 194) — ``data`` without this model's retired keys where the model refuses unknown keys (there a vault that still sets a retired key would no longer load), and without those marked ``drop_from_input``.
-- `_put_back(model: BaseModel, dump: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/config/retired.py), line 258)
-- `_descend(value: Any, node: Any) -> None` ([source](../../../../../../src/learnloop/config/retired.py), line 278)
+- `_carry(source: Any, target: Any, path: tuple[str, ...], replaced: tuple[tuple[str, ...], ...]) -> None` ([source](../../../../../../src/learnloop/config/retired.py), line 231)
+- `_put_back(model: BaseModel, dump: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/config/retired.py), line 288)
+- `_descend(value: Any, node: Any) -> None` ([source](../../../../../../src/learnloop/config/retired.py), line 308)
 
 ## Who imports or calls it
 
@@ -104,6 +107,7 @@ The authoritative system-level explanation remains in [[Configuration]], [[Archi
 - [[Reference/Modules/learnloop/field/predictors|learnloop.field.predictors]] — imports `identity_dump`; statically calls `identity_dump`
 - [[Reference/Modules/learnloop/ops/embedding_compare|learnloop.ops.embedding_compare]] — imports `identity_dump`; statically calls `identity_dump`
 - [[Reference/Modules/learnloop/placement/predictor|learnloop.placement.predictor]] — imports `identity_dump`; statically calls `identity_dump`
+- [[Reference/Modules/learnloop/substrate/shadow_rebuild|learnloop.substrate.shadow_rebuild]] — imports `carry_retired_values`; statically calls `carry_retired_values`
 
 ## Dependencies
 
@@ -122,7 +126,7 @@ Use this module in context through:
 
 - [[Initialize a Vault]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/field|learnloop.cli.field]], [[Reference/Modules/learnloop/cli/success_head|learnloop.cli.success_head]], [[Reference/Modules/learnloop/config/schema|learnloop.config.schema]], [[Reference/Modules/learnloop/content/facet_identity/judge|learnloop.content.facet_identity.judge]], [[Reference/Modules/learnloop/content/synthesis/graph_nomination|learnloop.content.synthesis.graph_nomination]] and 5 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/field|learnloop.cli.field]], [[Reference/Modules/learnloop/cli/success_head|learnloop.cli.success_head]], [[Reference/Modules/learnloop/config/schema|learnloop.config.schema]], [[Reference/Modules/learnloop/content/facet_identity/judge|learnloop.content.facet_identity.judge]], [[Reference/Modules/learnloop/content/synthesis/graph_nomination|learnloop.content.synthesis.graph_nomination]] and 6 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -141,6 +145,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_config_setting_the_removed_switches_keeps_every_identity`
   - `test_a_config_setting_the_retired_figure_switches_keeps_every_identity`
   - `test_a_config_setting_todays_removed_switches_keeps_every_identity`
+  - `test_a_shadow_candidate_built_without_assignments_keeps_every_retired_value`
   - `test_a_vault_that_still_sets_a_removed_switch_loads_and_the_switch_reads_nothing`
   - `test_a_vault_that_still_sets_a_retired_figure_switch_loads_and_the_switch_reads_nothing`
   - `test_retired_fields_stay_off_the_models_and_out_of_every_other_dump`

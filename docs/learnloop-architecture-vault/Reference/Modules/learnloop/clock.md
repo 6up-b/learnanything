@@ -2419,6 +2419,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_forecast_report_resolves_it_on_the_first_cold_outcome`
 - [tests/test_teacher_te2log_report.py](../../../../../tests/test_teacher_te2log_report.py) — direct import
   - `test_the_pool_weights_trajectory_per_forecaster`
+- [tests/test_teacher_te5_grade_curves.py](../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
+  - `test_the_lesson_fit_reads_the_curves_the_upgrade_froze`
 - [tests/test_teacher_te5_review_recovery.py](../../../../../tests/test_teacher_te5_review_recovery.py) — direct import
   - `test_a_graded_answer_survives_a_crash_and_is_graded_once`
   - `test_an_answer_edited_after_a_stranded_one_is_graded_as_its_own_revision`

@@ -131,6 +131,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f9_a_formative_only_retention_question_reaches_a_valuation_problem`
 - [tests/test_retired_config_identities.py](../../../../../../tests/test_retired_config_identities.py) — direct import
   - `test_a_config_setting_the_removed_switches_keeps_every_identity`
+  - `test_a_shadow_candidate_built_without_assignments_keeps_every_retired_value`
   - `test_predictor_version_hashes_are_the_ones_recorded_before_arc_c`
 
 ## Modification guidance

@@ -361,6 +361,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reading_step_switch.py](../../../../../../tests/test_reading_step_switch.py) — direct import
   - `test_replay_never_reads_the_switch`
 - [tests/test_rebuild_closed_row_answer.py](../../../../../../tests/test_rebuild_closed_row_answer.py) — direct import
+  - `test_a_reconstructed_reading_stands_and_a_reopened_sibling_reaches_only_new_answers`
   - `test_a_regrade_reuses_the_original_capture`
   - `test_a_sibling_removed_from_the_vault_between_answers_rebuilds_to_live`
   - `test_an_attempt_applied_at_the_tag_without_its_capture_refuses_to_replay`
@@ -499,6 +500,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te5_grade_curves.py](../../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
   - `test_measured_difficulty_stays_off_at_the_curves_tag_and_an_edit_moves_no_curve`
   - `test_regrade_adds_a_curve_for_only_the_new_epoch`
+  - `test_the_lesson_fit_reads_the_curves_the_upgrade_froze`
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
   - `test_after_its_answer_it_is_closed_everywhere_and_stays_closed_after_sync_and_rebuild`
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import

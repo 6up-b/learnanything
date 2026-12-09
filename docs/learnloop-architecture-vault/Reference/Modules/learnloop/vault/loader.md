@@ -2254,6 +2254,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_dismiss_and_snooze_do_not_change_curriculum`
 - [tests/test_mastery_seed_replay.py](../../../../../../tests/test_mastery_seed_replay.py) — direct import
   - `test_a_reanchoring_claim_that_materializes_the_row_is_in_its_seed_and_never_applied_again`
+  - `test_a_reconstructed_seed_stands_and_a_later_starting_level_seeds_nothing`
   - `test_a_starting_level_changed_after_materialization_leaves_live_mastery_as_it_was`
   - `test_an_interrupted_materialization_leaves_neither_the_row_nor_its_record`
   - `test_the_golden_values_live_and_rebuilt`
@@ -2928,6 +2929,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_replay_never_reads_the_switch`
   - `test_the_reading_step_acts_wherever_the_plan_acts_behind_its_switch`
 - [tests/test_rebuild_closed_row_answer.py](../../../../../../tests/test_rebuild_closed_row_answer.py) — direct import
+  - `test_a_reconstructed_reading_stands_and_a_reopened_sibling_reaches_only_new_answers`
   - `test_a_regrade_reuses_the_original_capture`
   - `test_a_sibling_removed_from_the_vault_between_answers_rebuilds_to_live`
   - `test_a_sibling_retired_after_the_last_answer_rebuilds_to_live`
@@ -3746,6 +3748,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te5_grade_curves.py](../../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
   - `test_measured_difficulty_stays_off_at_the_curves_tag_and_an_edit_moves_no_curve`
   - `test_regrade_adds_a_curve_for_only_the_new_epoch`
+  - `test_the_lesson_fit_reads_the_curves_the_upgrade_froze`
 - [tests/test_teacher_te5_review_evidence.py](../../../../../../tests/test_teacher_te5_review_evidence.py) — direct import
   - `test_a_check_on_a_newly_added_topic_credits_that_topic`
   - `test_a_forecast_carries_one_probability_everywhere`

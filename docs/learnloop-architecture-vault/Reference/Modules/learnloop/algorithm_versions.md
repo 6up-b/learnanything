@@ -1120,6 +1120,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_successor_is_one_constant_after_the_router_followups_and_the_latest`
 - [tests/test_teacher_te5_grade_curves.py](../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
   - `test_regrade_adds_a_curve_for_only_the_new_epoch`
+  - `test_the_lesson_fit_reads_the_curves_the_upgrade_froze`
 - [tests/test_teacher_te6_delayed_evidence.py](../../../../../tests/test_teacher_te6_delayed_evidence.py) — direct import
   - `test_below_the_tag_a_generated_answer_moves_nothing`
 - [tests/test_teacher_te6_delayed_generated.py](../../../../../tests/test_teacher_te6_delayed_generated.py) — direct import

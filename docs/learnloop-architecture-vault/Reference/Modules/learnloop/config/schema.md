@@ -543,6 +543,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_config_setting_the_removed_switches_keeps_every_identity`
   - `test_a_config_setting_the_retired_figure_switches_keeps_every_identity`
   - `test_a_config_setting_todays_removed_switches_keeps_every_identity`
+  - `test_a_shadow_candidate_cannot_assign_a_retired_field`
   - `test_every_changed_default_is_still_the_default`
   - `test_retired_fields_stay_off_the_models_and_out_of_every_other_dump`
   - `test_the_difficulty_labels_retired_config_still_loads_and_only_an_identity_dump_shows_it`
