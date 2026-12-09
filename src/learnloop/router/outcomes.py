@@ -1,13 +1,13 @@
-"""Router R1: ``router_outcomes`` (DERIVED, one replayer) per logged decision.
+"""``router_outcomes`` (DERIVED, one replayer) per logged decision.
 
 The Pipeline plan's outcome (``docs/brainstorming/Pipeline Augmentation
 Plan.md``, "Outcome and cost contract"):
 
     S = alpha R_cold + (1 - alpha) R_next,   alpha = 0.75 (provisional)
 
-``alpha`` is labelled provisional (router objective RO5, spec §9 item 4), like
-the one-day coldness rule below: a declared weight until a learned coldness
-(router §15.2) reads the same covariates each outcome already records.
+``alpha`` is labelled provisional, like the one-day coldness rule below: a
+declared weight until a learned coldness reads the same covariates each
+outcome already records.
 
 * ``R_next``: success on the first fresh, unassisted, independently attempted
   item on the decision's learning object after the action. Fresh = a different
@@ -23,7 +23,7 @@ the one-day coldness rule below: a declared weight until a learned coldness
   a different session from that last attempt, and unassisted as above.
 
 The action is what the decision served and the learner answered, bound by the
-most exact receipt that exists (router R2a, ``router_outcomes_v2``; plan §5.4):
+most exact receipt that exists (``router_outcomes_v2``):
 
 1. **presentation** (``action_binding = presentation``): a ``plan_block``
    decision's block -> its ``plan_presentations`` in serving order -> the first
@@ -32,23 +32,23 @@ most exact receipt that exists (router R2a, ``router_outcomes_v2``; plan §5.4):
    block's first planned item. A presentation another decision placed (a
    follow-up a ``plan_interrupt`` decision inserted: its ``router_decision_id``
    names that decision) is that decision's action, not the block's. A
-   ``plan_interrupt`` decision (router R2c) that inserted its follow-up is
-   bound through the follow-up's own presentation: its block and item name
-   exactly one (Codex review F1);
+   ``plan_interrupt`` decision (a mid-block follow-up's restraint decision)
+   that inserted its follow-up is bound through the follow-up's own
+   presentation: its block and item name exactly one;
 2. **candidate** (``candidate``): a Today offer's head is taken when an attempt
    is bound to its scheduler candidate; a learner pick's when an attempt is
-   bound to the picked candidate (R1);
+   bound to the picked candidate;
 3. **session rule** (``session_rule``, the labelled fallback): the first
    attempt on the decision's chosen item at or after the decision in its
-   session (R1's rule), kept only for rows and clients with no receipt (a
-   ``plan_block`` row from before R2a, a ``staged_p2`` row, an attempt sent
-   with no presentation id: an older client or the TUI). It never takes an
-   attempt bound to a presentation: that attempt answered the step that
-   presentation names, which is not this decision's. R3 reports the mix and
-   may exclude it.
+   session, kept only for rows and clients with no receipt (a ``plan_block``
+   row from before presentations were recorded, a ``staged_p2`` row, an
+   attempt sent with no presentation id: an older client or the TUI). It never
+   takes an attempt bound to a presentation: that attempt answered the step
+   that presentation names, which is not this decision's. Each outcome records
+   its ``action_binding``, so an evaluation can report the mix and exclude it.
 
-An attempt on an unverified answer key is an outcome like any other (owner
-Q13); its ``reference_status`` is recorded beside R_next and R_cold. An
+An attempt on an unverified answer key is an outcome like any other; its
+``reference_status`` is recorded beside R_next and R_cold. An
 untaken head is
 ``overridden`` (a learner pick from the same offer), ``superseded`` (a later
 decision in its session), ``not_taken`` (its session ended) or ``open``. An
@@ -65,10 +65,10 @@ So a final ``S`` never moves. R_next is also ``not_applicable`` when the
 learning object has no other servable item (``no_other_servable_item``): it
 could never be observed, so it is not reported as pending forever.
 
-**Coldness is learned, not hard-coded** (owner decision D12, spec §15.2). The
-one-day R_cold rule above stays as a provisional label. Each outcome also
-records, for its R_next and R_cold attempts, the covariates a learned coldness
-is fitted from (R3): the time since the last exposure to the attempt's item,
+**Coldness is to be learned, not hard-coded.** The one-day R_cold rule above
+stays as a provisional label. Each outcome also records, for its R_next and
+R_cold attempts, the covariates a learned coldness is fitted from: the time
+since the last exposure to the attempt's item,
 its facets and its learning object (an attempt, a reveal, a tutor question or a
 reading of the source), the attempts in between (since the last exposure to
 the learning object), the FSRS-predicted retrievability at the attempt (the
@@ -78,8 +78,8 @@ same covariates, the answer and the rule's verdict for every later attempt the
 rule considered (at most ``COLDNESS_CANDIDATE_CAP``), so a learned coldness is
 not limited to the rule's own pick.
 
-**A lesson suggestion** (``lesson_suggestion``, teacher TE1b, spec_teacher_v1
-§15.1) serves no item: its outcome is intention-to-treat on the drawn
+**A lesson suggestion** (``lesson_suggestion``) serves no item: its outcome is
+intention-to-treat on the drawn
 candidate's learning object, shown or not, for the router's later
 doubly-robust estimate (``R_COLD_ITT_RULE``): ``R_cold`` is the first eligible
 cold retrieval on that LO at least one day after both the decision and the
@@ -92,10 +92,10 @@ the arm, and records ``R_cold`` on every LO of the decision's predeclared
 scope (the target and the candidates the card offered, or would have
 offered, beside it), marking the one the learner took: an accepted
 alternative's delayed check reaches its decision without replacing the ITT
-target (codex review F4). No switch is claimed from it; the effect among those who accepted is
+target. No switch is claimed from it; the effect among those who accepted is
 confounded and never reported.
 
-**Version 3** (``router_outcomes_v3``, data capture A4, mvp-0.44; every vault's,
+**Version 3** (``router_outcomes_v3``, from mvp-0.44; every vault's,
 :func:`outcome_version_for`):
 R_cold reads the one shared definition (:mod:`learnloop.delayed_completion`,
 adaptive difficulty's dose outcomes read it too). The delay runs since the last
@@ -108,15 +108,15 @@ neither: they stay separate. Version 2's R_cold (a help-assisted attempt is
 excluded) stays the derivation's default argument; no vault derives under it. Version only: certification, mastery, grading, FSRS and the
 projection read nothing here. Its reading exposures are frozen and LO-linked (a
 completed section, a passage view, a tutor exchange, a worked example, an in-passage
-question; Codex review F1): the caller's ``reader_exposures``
+question): the caller's ``reader_exposures``
 (``data_capture.reading_exposures.read``: the stored receipts plus the source activity
-not yet swept, so no answer depends on whether Today has run; landing ruling R1),
-whatever adaptive difficulty's forecast logging says (re-review F1), beside the
+not yet swept, so no answer depends on whether Today has run),
+whatever adaptive difficulty's forecast logging says, beside the
 LO-linked ``source_exposure_events``, so a reading the hour before an answer leaves it
 warm. It is required: version 3 refuses to derive without it, since a caller that forgot would quietly bring back the
 false cold label (fail closed).
 
-**A reading block, a follow-up that waits and a stop** (data capture A2, version 3):
+**A reading block, a follow-up that waits and a stop** (version 3):
 a decision with a frozen objective (``decision_objectives``) and no action of its
 own reads the lesson suggestion's intention-to-treat adapter: ``R_cold`` is the
 first eligible delayed retrieval on the objective's LO after the decision, ``S =
@@ -156,20 +156,20 @@ from learnloop.router.plan_log import LEARNER_PROBE_SURFACE, PROBE_CONTINUATION_
 
 OUTCOME_VERSION = "router_outcomes_v2"
 
-#: How an action attempt was bound (plan §5.4), most exact first.
+#: How an action attempt was bound, most exact first.
 BINDING_PRESENTATION = "presentation"
 BINDING_CANDIDATE = "candidate"
 BINDING_SESSION_RULE = "session_rule"
 
-#: The Pipeline plan's declared policy weight on durable retrieval. Provisional (router objective RO5, spec §9
-#: item 4), exactly as the one-day coldness rule (:data:`R_COLD_RULE`): a declared weight, not a measured one,
-#: until a learned coldness (router §15.2) is fitted on the covariates each outcome records for both its R_next
-#: and its R_cold attempts (``COVARIATE_NAMES``, ``coldness_candidates_json``); RO6's reward is the objective's
-#: ``R``, never ``S``.
+#: The Pipeline plan's declared policy weight on durable retrieval. Provisional, like the one-day coldness rule
+#: (:data:`R_COLD_RULE`): a declared weight, not a measured one, until a learned coldness is fitted on the
+#: covariates each outcome records for both its R_next and its R_cold attempts (``COVARIATE_NAMES``,
+#: ``coldness_candidates_json``). The router objective's learned tail is rewarded by the objective's ``R``,
+#: never ``S``.
 S_ALPHA = 0.75
 S_ALPHA_STATUS = "provisional"
-#: Router objective RO5's randomized check's plan origin (``router_objective.checks.ORIGIN``; repeated because the
-#: router leaf never imports the objective's package, a test pins the two equal).
+#: The router objective's randomized cold check's plan origin (``router_objective.checks.ORIGIN``; repeated because
+#: the router leaf never imports the objective's package, a test pins the two equal).
 _RANDOMIZED_CHECK_ORIGIN = "randomized_check"
 
 #: A frozen objective's arms with no action of their own (``data_capture.objectives``, where they are
@@ -192,7 +192,7 @@ _ATTEMPT_COLUMNS = (
     "plan_presentation_id, reference_status, probe_presentation_id"
 )
 
-#: The provisional R_cold rule's name (D12: a label until R3 fits coldness).
+#: The provisional R_cold rule's name (a label until a learned coldness is fitted).
 R_COLD_RULE = "provisional_one_day"
 #: Version 3's R_cold rule: the shared definition, its version in the name.
 R_COLD_RULE_V3 = DC.DELAYED_COMPLETION_VERSION
@@ -335,8 +335,8 @@ class _Ledger:
             )
         ]
         for row in attempts:
-            # mvp-0.17: a grade held for review is no scored outcome (still an
-            # exposure: the learner saw the item and answered it).
+            # From mvp-0.17 a grade held for review is no scored outcome (still
+            # an exposure: the learner saw the item and answered it).
             row["grade_held_for_review"] = row["id"] in held_attempt_ids
         self.by_id = {row["id"]: row for row in attempts}
         self.by_lo: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -406,7 +406,7 @@ class _Ledger:
         has_reveals: bool,
         item_learning_objects: Mapping[str, str],
     ) -> None:
-        """Every exposure to an item, a facet or a learning object (D12)."""
+        """Every exposure to an item, a facet or a learning object (the coldness covariates' inputs)."""
 
         item_lo: dict[str, str] = dict(item_learning_objects)
         for row in attempts:
@@ -486,7 +486,7 @@ class _Ledger:
         return None
 
     def covariates(self, attempt: Mapping[str, Any]) -> dict[str, Any]:
-        """The D12 coldness covariates of one attempt (its learning object's view)."""
+        """The coldness covariates of one attempt (its learning object's view)."""
 
         def since(entry: _Exposure | None) -> int | None:
             return None if entry is None else _seconds(attempt["created_at"], entry[0])
@@ -564,9 +564,9 @@ class _Ledger:
         return latest
 
 
-#: A follow-up's restraint decision (router R2c): ``plan_interrupt:<block>:<item>``.
+#: A follow-up's restraint decision: ``plan_interrupt:<block>:<item>``.
 _INTERRUPT_KIND = "plan_interrupt"
-#: Teacher TE1b's day draw (``learnloop.router.lesson_suggestions.DECISION_KIND``).
+#: The lesson suggestions' day draw (``learnloop.router.lesson_suggestions.DECISION_KIND``).
 _SUGGESTION_KIND = "lesson_suggestion"
 #: Its outcome rule's name: intention-to-treat R_cold on the drawn candidate's LO.
 R_COLD_ITT_RULE = "itt_one_day_after_decision"
@@ -592,9 +592,9 @@ def _presentation_is_the_decisions(decision: Mapping[str, Any], presentation: Ma
     presentation of its block and its chosen item. A ``plan_block``
     decision's is any presentation of its block except one another decision
     placed (an inserted follow-up names its ``plan_interrupt`` decision), and
-    except a randomized cold check the frame placed in it (router objective
-    RO5, spec §9 item 2: outside the mix, neither policy's action; its plan
-    origin says so, and only RO5's checks carry it)."""
+    except a randomized cold check the frame placed in it (the router
+    objective's daily check: outside the mix, neither policy's action; its plan
+    origin says so, and only those checks carry it)."""
 
     if decision.get("decision_kind") == _INTERRUPT_KIND:
         return str(presentation.get("practice_item_id")) == str(decision.get("chosen_practice_item_id"))
@@ -605,7 +605,7 @@ def _presentation_is_the_decisions(decision: Mapping[str, Any], presentation: Ma
 
 
 def _follow_binding(decision: Mapping[str, Any], bindings: Mapping[str, Mapping[str, Any]]) -> Mapping[str, Any]:
-    """FG1: a decision comes before its item, and its row stays immutable, so its action is
+    """A generated follow-up's decision comes before its item, and its row stays immutable, so its action is
     what the appended binding names. A wait is measured through its eventual binding."""
 
     bound = bindings.get(str(decision.get("id")), {}).get("item")
@@ -644,7 +644,7 @@ def _action_attempt(
             # An attempt with an exact receipt answered that presentation (a
             # step this decision's block did not serve: rule 1 already read
             # every presentation of its own). The fallback takes only an
-            # attempt sent with no presentation id (R2a review F3).
+            # attempt sent with no presentation id.
             continue
         return row, BINDING_SESSION_RULE
     return None, None
@@ -983,7 +983,7 @@ def _r_cold_itt(learning_object_id: str, start: str, ledger: _Ledger, pfc_states
 
 def _suggestion_scope(detail: Mapping[str, Any], target: str, start: str, ledger: _Ledger,
                       pfc_states: Mapping[str, str], taken: Mapping[str, Any] | None) -> list[dict[str, Any]]:
-    """R_cold on every LO of the decision's predeclared scope (codex review F4): the target and the
+    """R_cold on every LO of the decision's predeclared scope: the target and the
     candidates the card offered (or would have offered) beside it, fixed at the draw in both arms, so
     an accepted alternative's delayed check reaches its decision. A secondary record: the ITT outcome
     stays the drawn target's, and the scope entry the learner took is marked, never substituted."""
@@ -1096,9 +1096,9 @@ def _replacement_of(event: Mapping[str, Any]) -> str | None:
 def fold_measurement(objective: Mapping[str, Any], events: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """An objective's measurement as one plain record (this adapter's and the capture report's).
 
-    The state is the chronological fold of its events (Codex review F7): a check that came due and was
+    The state is the chronological fold of its events: a check that came due and was
     then replaced reads ``unavailable``, and a later offer makes it available again, however many times
-    (each offer and each loss is its own event, ``episode``; re-review F10). An answer is terminal.
+    (each offer and each loss is its own event, ``episode``). An answer is terminal.
     Unavailable with a replacement arranged reads ``scheduled``: the measurement's duty stands."""
 
     ordered = sorted(events, key=_event_instant)
@@ -1252,12 +1252,12 @@ def derive_router_outcomes(
     (``substrate.canonical_projection.pfc_assessments``); a nothing-assessed
     answer is never an outcome. ``held_attempt_ids``
     (``substrate.canonical_projection.held_for_review_attempts``) names the
-    grades the proofs route check holds for review (mvp-0.17): never an
+    grades the proofs route check holds for review (from mvp-0.17): never an
     outcome, and listed in ``coldness_candidates_json`` with no score. ``servable_items_by_lo``
     (:func:`servable_items_by_learning_object`) lets R_next be
     ``not_applicable`` where the learning object has no other item; without it
     an unobserved R_next stays ``pending``. ``retrievability_by_attempt`` maps
-    attempt id to its FSRS-predicted retrievability (D12; the replayer's fold,
+    attempt id to its FSRS-predicted retrievability (a coldness covariate; the replayer's fold,
     ``scheduling.review_log.predicted_retrievability_by_attempt``); without it
     that covariate is NULL. ``outcome_version``: :func:`outcome_version_for` of
     the vault's config (the default is version 2's rule). ``reader_exposures``
@@ -1292,16 +1292,16 @@ def derive_router_outcomes(
         connection, [block for row in decisions if (block := _decision_block(row)) is not None]
     )
     overridden = {row["parent_decision_id"] for row in decisions if row["decision_kind"] == "learner_pick"}
-    # IH3 (spec_instruct_handoff_v1 §6): a learner's chosen action ("Something else would help") overrides the
-    # decision whose drawn block was waiting, whatever its kind and whether or not it named an item (a lesson, a
-    # stop). Only these picks widen the rule, so every older decision's outcome is as it was.
+    # A learner's chosen action ("Something else would help") overrides the decision whose drawn block was
+    # waiting, whatever its kind and whether or not it named an item (a lesson, a stop). Only these picks widen
+    # the rule, so a decision no such pick names keeps the outcome the plain learner-pick rule gives it.
     overridden_by_choice = {row["parent_decision_id"] for row in decisions if row["decision_kind"] == "learner_pick"
                             and str(row["receipt_key"] or "").startswith(OVERRIDE_KEY_PREFIX)}
     # Decisions are ordered by (created_at, id): a later one in the same
     # session supersedes an offer whose head was never taken.
     last_in_session: dict[str, int] = {}
     for index, row in enumerate(decisions):
-        # A lesson suggestion (TE1b) serves no block: it never supersedes one.
+        # A lesson suggestion serves no block: it never supersedes one.
         if row["session_id"] and row["decision_kind"] != _SUGGESTION_KIND:
             last_in_session[row["session_id"]] = index
     ended = _ended_sessions(connection, set(last_in_session))

@@ -1,15 +1,15 @@
-"""Router R2b: the router's decisions as rows of the Decider agreement report.
+"""The router's decisions as rows of the Decider agreement report.
 
 ``learnloop decider agreement`` (the Decider migration's report,
 ``learnloop.ai.agreement``) reads ``judgment_ledger`` rows. The router never
-duplicates its answers there (plan §4: the report gets a router adapter
-instead): this module reads ``router_decisions`` and turns each decision both
+duplicates its answers there (the report gets this adapter instead): this
+module reads ``router_decisions`` and turns each decision both
 models answered into ledger-shaped rows, one per judge and question, so the
 report's pairing, agreement, confusion and fallback counts apply unchanged.
 
 * ``router_choose_block``: each model's argmax over the decision's options,
   with its distribution as ``probabilities`` (argmax agreement);
-* ``router_teach_first`` / ``router_will_pass_next`` (R2c sensors) and
+* ``router_teach_first`` / ``router_will_pass_next`` (the logged-only sensors) and
   ``router_intervene_now`` (the restraint): ``yes`` when P(yes) >= 0.5, with
   ``{"yes": p, "no": 1 - p}`` (P(yes) agreement by the same rule);
 * a model that did not answer is a Decider row with no answer

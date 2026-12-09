@@ -1,18 +1,17 @@
-"""Router R2b/R2c: the two models' requests and the strict parsing of their answers.
+"""The two models' requests and the strict parsing of their answers.
 
-docs/specs/plan_router_r2_v1.md §2 ("Both model requests"), spec_action_router_v1
-§6.3. Each model gets the same state: the learner-state card the decision
-stores (its text), the options (the top-k reversible candidates, ``stop for
-today`` when the plan offers it), the similar past decisions when the
-decision's inclusion coin says so (R2c), and the evidence ids the LLM may cite.
+Each model gets the same state: the learner-state card the decision stores
+(its text), the options (the top-k reversible candidates, ``stop for today``
+when the plan offers it), the similar past decisions when the decision's
+inclusion coin says so, and the evidence ids the LLM may cite.
 
 * **The Decider** (``router_qs_v1``) gets ``choose_block``, a typed
   :class:`~learnloop.ai.decisions.ChoiceQuestion` over the options.
-  ``router_qs_v2`` (R2c) adds the logged-only sensors, one
+  ``router_qs_v2`` adds the logged-only sensors, one
   :class:`~learnloop.ai.decisions.NoulQuestion` each: ``teach_first_<lo>``
   ("does the evidence show a misunderstanding to teach before more
   practice?") and ``will_pass_next_<lo>``, for at most three learning objects
-  of the options. A follow-up's restraint decision (R2c, ``plan_interrupt``) is
+  of the options. A follow-up's restraint decision (``plan_interrupt``) is
   its own request (``router_restraint_v1``): one ``intervene_now`` noul.
 * **The LLM** (``router_llm_v1`` / ``router_llm_v2`` / ``router_llm_restraint_v1``)
   gets the same questions as one structured answer: a probability for each
@@ -22,7 +21,7 @@ decision's inclusion coin says so (R2c), and the evidence ids the LLM may cite.
 **Parsing fails closed** (:class:`RouterResponseInvalid`): an option id that
 was not asked, a repeated id, a probability that is not a finite number in
 [0, 1], no mass at all, a sensor for a topic that was not asked. The caller
-then gives that model's weight to the staged rule (G7). The rationale is not
+then gives that model's weight to the staged rule. The rationale is not
 validated here: whether it is shown is the "why" guard's decision
 (:func:`learnloop.router.why.rationale_guard`), which checks its evidence ids
 against the card and the copy rules; a failed guard hides the text and keeps
@@ -61,7 +60,7 @@ RESTRAINT_QUESTION_SET = "router_restraint_v1"
 LLM_SCHEMA_V1 = "router_llm_v1"
 LLM_SCHEMA_V2 = "router_llm_v2"
 LLM_RESTRAINT_SCHEMA = "router_llm_restraint_v1"
-#: Sensors are asked for at most this many learning objects (spec §6.3).
+#: Sensors are asked for at most this many learning objects.
 MAX_SENSOR_LOS = 3
 MAX_RATIONALE_SENTENCES = 3
 CHOOSE_BLOCK = "choose_block"
@@ -111,8 +110,8 @@ def option_description(
 
 
 def lesson_offer_description(*, topic: str, why: str, est_minutes: float, p_accept: float | None) -> str:
-    """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the LLM policy's row for a lesson offer, one more option of its
-    existing request (no new request): the target, the reason, the minutes and ``P(accept)``. "Offer a lesson on
+    """The LLM policy's row for a lesson offer, one more option of its existing request (no new request): the
+    target, the reason, the minutes and ``P(accept)``. "Offer a lesson on
     Eigenvectors (about 15 min): your last two cold answers on it missed. The learner may decline (then the next
     block); predicted chance they start it: 42%." """
 
@@ -124,7 +123,7 @@ def lesson_offer_description(*, topic: str, why: str, est_minutes: float, p_acce
 
 
 STOP_DESCRIPTION = "Stop for today: today's useful time is nearly used."
-#: Router objective RO4 (§8.2): stop at a boundary with work left is an offer; the plan's minutes are a suggestion.
+#: Under the router objective, stop at a boundary with work left is an offer; the plan's minutes are a suggestion.
 STOP_OFFER_DESCRIPTION = ("Stop for today: end the session here (the plan's minutes are a suggestion; the learner "
                           "can keep going).")
 
@@ -345,13 +344,14 @@ class RouterLLMRestraintAnswer(_Wire):
     rationale: str
 
 
-# -- router objective RO4 (spec_router_objective_v1 §8.3): the LLM policy, router_llm_choice_v3 ---------
+# -- the router objective's LLM policy, router_llm_choice_v3 ---------
 
-#: The LLM policy's request schema; the older ``llm`` chooser (v1/v2) stops being served at RO4's tag.
+#: The LLM policy's request schema; from the router objective's tag (mvp-0.47) the ``llm`` chooser (v1/v2) is no
+#: longer served.
 LLM_POLICY_SCHEMA = "router_llm_choice_v3"
 LLM_POLICY_RESTRAINT_SCHEMA = "router_llm_restraint_v3"
 #: The policy's per-option forecasts: cold success on the option's main topic this many days after the block
-#: (RO2's lags, measurement points; nothing weights them).
+#: (the objective's forecast lags, measurement points; nothing weights them).
 POLICY_LAGS: tuple[int, ...] = (1, 7, 30)
 
 

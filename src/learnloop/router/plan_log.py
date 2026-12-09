@@ -1,15 +1,14 @@
-"""Router R1: daily-plan block decisions as ``plan_block`` router decisions.
+"""Daily-plan block decisions as ``plan_block`` router decisions.
 
-Owner decision 2026-10-12 (R1 merged after daily-loop DL1): DL1's engine hands
-every block decision and chooser stop ``_boundary`` makes to the loggers
-registered through ``register_plan_decision_logger``, on the block's own
-connection inside its transaction. :func:`log_plan_block_decision` is R1's
-logger. It writes one append-only ``router_decisions`` row of kind
-``plan_block`` and returns its id, which DL1 stores as the block's
+The daily plan's engine hands every block decision and chooser stop ``_boundary``
+makes to the loggers registered through ``register_plan_decision_logger``, on the
+block's own connection inside its transaction. :func:`log_plan_block_decision` is
+that logger. It writes one append-only ``router_decisions`` row of kind
+``plan_block`` and returns its id, which the plan stores as the block's
 ``decision_ref`` (on its row and its ``block_chosen`` receipt), so plan
 decisions get router decision ids.
 
-The row (spec_action_router_v1 §9; R1's DL1 checklist):
+The row:
 
 * **candidates**: the source's block candidates (lane, items, learning
   objects, minutes, planner value) with their feasibility, plus
@@ -22,14 +21,14 @@ The row (spec_action_router_v1 §9; R1's DL1 checklist):
   (no propensity); follow-ups the rules place are deterministic. A stop is
   ``stop_for_today``. A fallback names the chooser's refused pick in
   ``fallback`` (``Decision.fallback_from``) and its reason in the detail.
-  A pick from the full list (DL1's ``learner_pick``: a one-item block outside
-  the source's candidates) is chosen as ``pick:<item>``, a learner pick with
-  no propensity (R2a, G9).
+  A pick from the full list (the plan's ``learner_pick``: a one-item block
+  outside the source's candidates) is chosen as ``pick:<item>``, a learner pick
+  with no propensity.
 * **the action** an outcome follows is the block's first planned item
   (forced items first), attempted at or after the decision in its session.
 
-Router R2a (mvp-0.23, plan_router_r2_v1 §3.2): the router's chooser never
-writes rows. It hands its record to the container (``BlockChoice.router_record``),
+The staged chooser (from mvp-0.23) never writes rows. It hands its record to
+the container (``BlockChoice.router_record``),
 which passes it here with the decision, so the row and its payload commit or
 roll back with the block. With a record the row carries the chooser's ``mode``
 and ``policy`` (``staged`` / ``staged_v1``), the staged controller decision it
@@ -40,9 +39,9 @@ logged under ``exclusions_json.named.<constraint key>``, and each block
 candidate keeps the frame's annotations (its ladder rungs, whether serving it
 is reversible, its reason code).
 
-Not logged: a decision whose chooser already set its own ``decision_ref``
-(R1's compatibility rule; R2a's chooser never does), and every decision while
-``router.log_decisions`` is off. The insert runs in its own savepoint
+Not logged: a decision whose chooser already set its own ``decision_ref`` (a
+chooser that logs for itself keeps its row; the staged chooser never does), and
+every decision while ``router.log_decisions`` is off. The insert runs in its own savepoint
 (``append_router_decision``): a row the ledger refuses rolls back alone with a
 warning and the plan's block still commits, without a ``decision_ref``.
 
@@ -72,9 +71,9 @@ SURFACE = "daily_plan"
 MODE = "daily_plan"
 CONTINUE_REF = "continue_current"
 STOP_REF = STOP_FOR_TODAY
-#: A learner pick's candidate id (``pick:<practice item>``, DL1's learner_pick).
+#: A learner pick's candidate id (``pick:<practice item>``, the plan's learner_pick).
 PICK_PREFIX = "pick:"
-#: DL1's rule 2: a chooser whose choice cannot stand falls back to lane quota.
+#: A chooser whose choice cannot stand falls back to lane quota.
 FALLBACK_POLICY = "lane_quota_v1"
 #: A chooser's choices are probabilities within this of 1 are deterministic.
 _DETERMINISTIC_TOLERANCE = 1e-12
@@ -107,15 +106,15 @@ def _ledger_present(connection: Any) -> bool:
 
 
 def _surface(device: Mapping[str, Any] | None) -> str:
-    """Mobile v2 §2.2: a decision taken under a phone origin records its plan surface
-    (``phone_plan``); every other decision, the desktop's, keeps :data:`SURFACE`."""
+    """A decision taken under a phone origin records its plan surface (``phone_plan``);
+    every other decision, the desktop's, keeps :data:`SURFACE`."""
 
     return str((device or {}).get("surface") or SURFACE)
 
 
 def _device_inputs(device: Mapping[str, Any] | None) -> dict[str, Any]:
-    """The device rules a phone decision served under (``device_policy``), in its inputs as M2a's
-    queue offers name them. Nothing for the desktop, so its snapshot hash is unchanged."""
+    """The device rules a phone decision served under (``device_policy``), in its inputs as the
+    phone's queue offers name them. Nothing for the desktop, so its snapshot hash does not depend on the phone."""
 
     return {"device_policy": device.get("device_policy")} if device else {}
 
@@ -150,12 +149,12 @@ def build_plan_block_decision(decision: Any) -> dict[str, Any]:
     elif choice_id in feasible_ids:
         chosen_ref = choice_id
     elif picked:
-        # R2a (G9): a pick from the full list is its own one-item block, the
-        # learner's choice outside the source's candidates.
+        # A pick from the full list is its own one-item block, the learner's
+        # choice outside the source's candidates.
         chosen_ref = choice_id
     else:
         # Nothing feasible: the block is the requested or follow-up items the
-        # container places whatever is chosen (DL1's _boundary).
+        # container places whatever is chosen (the plan's ``_boundary``).
         origin = str(forced[0].get("origin")) if forced else "forced"
         chosen_ref = f"forced:{origin}"
     if learner_pick:
@@ -177,8 +176,8 @@ def build_plan_block_decision(decision: Any) -> dict[str, Any]:
         if ref == chosen_ref:
             return propensity
         if pi and not detail.get("fallback"):
-            # R2b: the mixture's exact distribution; a candidate outside its
-            # top-k support (or irreversible) has propensity 0.
+            # The mixture's exact distribution; a candidate outside its top-k
+            # support (or irreversible) has propensity 0.
             value = pi.get(ref)
             return float(value) if value is not None else 0.0
         # A deterministic choice puts no mass elsewhere; a sampled chooser that
@@ -201,7 +200,7 @@ def build_plan_block_decision(decision: Any) -> dict[str, Any]:
             "propensity": candidate_propensity(ref),
         }
         if row.get("annotations"):
-            # R2a: the staged frame's annotations (ladder rungs, reversibility,
+            # The staged frame's annotations (ladder rungs, reversibility,
             # reason code).
             entry["annotations"] = dict(row["annotations"])
         candidates.append(entry)
@@ -248,7 +247,7 @@ def build_plan_block_decision(decision: Any) -> dict[str, Any]:
     )
     named: dict[str, list[str]] = {"infeasible": excluded} if excluded else {}
     for item_id, reasons in sorted((frame.get("refused") or {}).items()):
-        # R2a: an item a named hard constraint refused never reached packing.
+        # An item a named hard constraint refused never reached packing.
         for reason in reasons or ():
             key = str(reason.get("constraint_key") or "unknown")
             ids = named.setdefault(key, [])
@@ -299,19 +298,19 @@ def build_plan_block_decision(decision: Any) -> dict[str, Any]:
     if detail.get("router"):
         row_detail["router"] = dict(detail["router"])
     if detail.get("lesson_offers"):
-        # Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the boundary's lesson offer (its sensors), or why there was
-        # none (a ceiling bind is logged here); absent below its tag.
+        # The boundary's lesson offer (its sensors), or why there was none (a ceiling bind is logged here); absent
+        # below the lesson offers' tag.
         row_detail["lesson_offers"] = dict(detail["lesson_offers"])
     if detail.get("lesson_offer"):
         # The drawn offer's card (its context and candidates as scored): the acceptance model replays from it.
         row_detail["lesson_offer"] = dict(detail["lesson_offer"])
     if detail.get("followup_contest"):
-        # IH2 (spec_instruct_handoff_v1 §5): the follow-ups a lesson offer competed with in this decision.
+        # The follow-ups a lesson offer competed with in this decision.
         row_detail["followup_contest"] = dict(detail["followup_contest"])
     if mixture:
-        # R2b: the draw's own record (support, staged pick, effective weights,
-        # epsilon, drawn component, uniforms), each model's status, latency,
-        # cost and error, the sensors' source, and similar decisions (R2c).
+        # The mixture draw's own record (support, staged pick, effective
+        # weights, epsilon, drawn component, uniforms), each model's status,
+        # latency, cost and error, the sensors' source, and similar decisions.
         row_detail["mixture"] = {key: value for key, value in mixture.items() if key != "pi"}
     if frame:
         # The frame's snapshot and constraint manifest; its refusals are the
@@ -358,7 +357,7 @@ def build_plan_block_decision(decision: Any) -> dict[str, Any]:
         "propensity": propensity,
         "propensity_kind": propensity_kind,
         "learner_pick": 1 if learner_pick else 0,
-        # R1: the chooser's refused pick on a container fallback; R2b: the
+        # The chooser's refused pick on a container fallback; otherwise the
         # models whose weight went to the rule (``decider`` | ``llm`` | ``both``).
         "fallback": container_fallback or router_record.get("fallback"),
         "card_hash": router_record.get("card_hash"),
@@ -368,7 +367,8 @@ def build_plan_block_decision(decision: Any) -> dict[str, Any]:
 
 
 def _model_columns(record: Mapping[str, Any]) -> dict[str, Any]:
-    """The R2b columns (reserved since R1, migration 181) from a router record."""
+    """The mixture's model columns (weights, distributions, sensor answers, models, similar decisions, latency,
+    cost; NULL while no model chooses, columns since migration 181) from a router record."""
 
     def dumped(key: str) -> str | None:
         value = record.get(key)
@@ -388,12 +388,12 @@ def _model_columns(record: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-#: R2b: the payload kinds the models' requests and raw answers are stored as.
+#: The payload kinds the models' requests and raw answers are stored as.
 MODEL_PAYLOAD_KINDS = ("decider_request", "decider_response", "llm_request", "llm_response")
 
 
 def _store_payloads(connection: Any, record: Mapping[str, Any], row: Mapping[str, Any]) -> None:
-    """R2b: both models' requests and raw answers, beside the decision (own savepoints)."""
+    """Both models' requests and raw answers, beside the decision (own savepoints)."""
 
     for kind in MODEL_PAYLOAD_KINDS:
         payload = (record.get("payloads") or {}).get(kind)
@@ -417,7 +417,7 @@ def _store_payloads(connection: Any, record: Mapping[str, Any], row: Mapping[str
 
 
 def _store_context_vector(connection: Any, record: Mapping[str, Any], row: Mapping[str, Any]) -> None:
-    """R2c: the decision's ``decision/context`` vector (computed at prefetch,
+    """The decision's ``decision/context`` vector (computed at prefetch,
     written after the decision, in its own savepoint; a cache replay never reads)."""
 
     vector = record.get("context_vector")
@@ -449,12 +449,12 @@ def _store_context_vector(connection: Any, record: Mapping[str, Any], row: Mappi
 
 
 def _store_card(connection: Any, decision: Any, row: Mapping[str, Any]) -> None:
-    """R2a: the learner-state card the chooser built, beside its decision.
+    """The learner-state card the chooser built, beside its decision.
 
     Written in the block's transaction (its own savepoint); payloads older than
     ``router.payload_retention_days`` are pruned on the way (the hash stays on
-    every row). R2b adds both models' requests and raw answers; R2c the
-    decision's context vector."""
+    every row). Both models' requests and raw answers and the decision's
+    context vector are stored beside it."""
 
     record: Mapping[str, Any] = getattr(decision, "router_record", None) or {}
     card = record.get("card")
@@ -490,7 +490,7 @@ def _store_card(connection: Any, decision: Any, row: Mapping[str, Any]) -> None:
 
 
 def log_plan_block_decision(connection: Any, decision: Any) -> str | None:
-    """DL1's plan-decision logger: write the ``plan_block`` row, return its id.
+    """The daily plan's decision logger: write the ``plan_block`` row, return its id.
 
     ``None`` (nothing written) while ``router.log_decisions`` is off, when the
     chooser already logged its own decision, when the ledger is absent, or when
@@ -512,18 +512,19 @@ def log_plan_block_decision(connection: Any, decision: Any) -> str | None:
     return None
 
 
-# -- router R2c: a mid-block follow-up's restraint decision -----------------------------
+# -- a mid-block follow-up's restraint decision -----------------------------
 
 INTERRUPT_KIND = "plan_interrupt"
 INSERT_REF = "insert_now"
 DECLINE_REF = "decline"
-#: Instruct hand-off IH2 (spec_instruct_handoff_v1 §5 item 3): a lesson offer among a ``plan_interrupt`` decision's arms
-#: (``plan_refs``'s prefix: this module is the router's leaf and imports no plan).
+#: A lesson offer among a ``plan_interrupt`` decision's arms (``plan_refs``'s prefix: this module is the router's leaf
+#: and imports no plan).
 OFFER_PREFIX = LESSON_OFFER_PREFIX
 
 
 def _offer_arm(mixture: Mapping[str, Any], candidate_propensity: Any, record: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """The offer's row among the decision's candidates, when its support holds one (none: the predecessor's rows)."""
+    """The offer's row among the decision's candidates, when its support holds one (otherwise none, and the
+    candidates are the follow-up's arms alone)."""
 
     offered = (record.get("lesson_offers") or {})
     return [{"ref": str(ref), "kind": "lesson_offer", "item_ids": [],
@@ -533,7 +534,7 @@ def _offer_arm(mixture: Mapping[str, Any], candidate_propensity: Any, record: Ma
 
 
 def _offer_detail(decision: Mapping[str, Any], record: Mapping[str, Any], chosen_ref: str) -> dict[str, Any]:
-    """IH2: what an offer among the arms adds to a ``plan_interrupt`` row: the offer's record (or why there was none),
+    """What an offer among the arms adds to a ``plan_interrupt`` row: the offer's record (or why there was none),
     and on a drawn offer its card and its own block (what the acceptance model and the card read back)."""
 
     out: dict[str, Any] = {}
@@ -546,7 +547,7 @@ def _offer_detail(decision: Mapping[str, Any], record: Mapping[str, Any], chosen
 
 
 def drawn_lesson_on(connection: Any, block_id: Any, key: str) -> str | None:
-    """IH2: the latest decision on this block and follow-up that drew a lesson, or None. A follow-up that lost to a
+    """The latest decision on this block and follow-up that drew a lesson, or None. A follow-up that lost to a
     lesson gets a new decision later: its receipt key and ``parent_decision_id`` name this one."""
 
     if not _ledger_present(connection):
@@ -559,7 +560,7 @@ def drawn_lesson_on(connection: Any, block_id: Any, key: str) -> str | None:
 
 
 def held_a_lesson(connection: Any, decision_id: str | None) -> bool:
-    """IH2: this decision's support held a lesson offer, so the lesson has already had its chance against what it drew."""
+    """This decision's support held a lesson offer, so the lesson has already had its chance against what it drew."""
 
     if not decision_id or not _ledger_present(connection):
         return False
@@ -578,7 +579,7 @@ def build_plan_interrupt_decision(decision: Mapping[str, Any]) -> dict[str, Any]
     ``continue_current``: it waits and opens the next block; ``decline``: a
     hard constraint refused it), the choice's propensity, the constraint
     engine's named refusals, whether waiting was feasible (``wait_feasible``:
-    the boundary keeps room for it; Codex review F8) and the router record
+    the boundary keeps room for it) and the router record
     (the mixture's draw, the card, the models' answers and payloads)."""
 
     record: Mapping[str, Any] = decision.get("router_record") or {}
@@ -593,7 +594,7 @@ def build_plan_interrupt_decision(decision: Mapping[str, Any]) -> dict[str, Any]
     else:
         propensity, propensity_kind = raw, "exact"
     # Waiting is infeasible when the boundary would have no room for the
-    # follow-up after the current block (Codex review F8): it joins now.
+    # follow-up after the current block: it joins now.
     wait_feasible = bool(decision.get("wait_feasible", True))
     feasible = {INSERT_REF: not refused, CONTINUE_REF: not refused and wait_feasible, DECLINE_REF: bool(refused)}
 
@@ -708,14 +709,14 @@ def log_plan_interrupt_decision(connection: Any, decision: Mapping[str, Any]) ->
     return str(row["id"])
 
 
-# -- FG1: a follow-up's itemless decision (spec_followup_generate_serve_v1 §5) ------------------
+# -- a generated follow-up's itemless decision ------------------
 
-#: The third arm of FG1's mixture: nothing is generated, and what was held is released.
+#: The third arm of the follow-up mixture: nothing is generated, and what was held is released.
 NO_INTERVENTION_REF = "no_intervention"
 
 
 def build_followup_decision(decision: Mapping[str, Any]) -> dict[str, Any]:
-    """FG1's ``plan_interrupt`` row: it names the workflow, since no item exists yet.
+    """A generated follow-up's ``plan_interrupt`` row: it names the workflow, since no item exists yet.
 
     The row stays immutable; a separate appended binding (``router_decision_bindings``)
     links it to the generated item and its presentations. ``no_intervention`` sits in
@@ -738,9 +739,8 @@ def build_followup_decision(decision: Mapping[str, Any]) -> dict[str, Any]:
         propensity, propensity_kind = raw, "exact"
     refused: Mapping[str, Any] = decision.get("refused") or {}
     wait_feasible = bool(decision.get("wait_feasible", True))
-    # Router objective RO5 (landing rulings R5 (1), R8): at its tag the objective's record names what it offered
-    # (the three arms, or ask-now alone with no room to wait). Below the tag the record carries none and FG1's
-    # three arms stand.
+    # When the router objective chose, its record names what it offered (the three arms, or ask-now alone with no
+    # room to wait). Without that record all three arms are offered.
     offered: Mapping[str, Any] = record.get("objective_followup") or {}
     no_intervention_offered = not offered or NO_INTERVENTION_REF in (offered.get("support") or ())
     continue_offered = not offered or CONTINUE_REF in (offered.get("support") or ())
@@ -824,7 +824,7 @@ def build_followup_decision(decision: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _followup_receipt_key(block_id: Any, workflow_id: Any, redraw_of: Any = None) -> str:
-    """``redraw_of`` (IH2): the lesson's decision this follow-up lost to; a later decision is a new receipt."""
+    """``redraw_of``: the lesson's decision this follow-up lost to; a later decision is a new receipt."""
 
     return f"{INTERRUPT_KIND}:{block_id or ''}:{workflow_id}" + (f":{redraw_of}" if redraw_of else "")
 
@@ -843,7 +843,7 @@ def existing_followup_decision(connection: Any, *, block_id: Any, workflow_id: s
 
 
 def log_followup_decision(connection: Any, decision: Mapping[str, Any]) -> str | None:
-    """Write one FG1 row on the caller's transaction, its card and payloads beside it."""
+    """Write one generated follow-up's row on the caller's transaction, its card and payloads beside it."""
 
     if not _logging_enabled(decision.get("config")) or not _ledger_present(connection):
         return None
@@ -955,8 +955,8 @@ def learner_probe_decision(connection: Any, factor_id: str) -> dict[str, Any] | 
 
 
 def automatic_probe_decision(connection: Any, factor_id: str) -> dict[str, Any] | None:
-    """The automatic lane's (FG1's) committed decision on this factor's probe, or None: ``id``, ``chosen_ref``,
-    ``propensity``. One factor gets one probe decision across the two lanes: the learner lane reads
+    """The automatic lane's (generate and serve) committed decision on this factor's probe, or None: ``id``,
+    ``chosen_ref``, ``propensity``. One factor gets one probe decision across the two lanes: the learner lane reads
     this one back instead of flipping a coin of its own. A hard refusal (``decline``) is no draw, so it is not one."""
 
     from learnloop.db.stores import followup_serve as workflows
