@@ -101,12 +101,18 @@ it("UX-161 re-walk: with no saved pairing, a spent link says so and sends the ph
   vi.unstubAllGlobals();
 });
 
-it("UX-161 re-walk: a revoked pairing opened from a spent link is sent to pair again, not offered the app", async () => {
+it("UX-161 re-walk: a stale saved pairing is offered, the app's refusal forgets it, and the page then offers only pairing", async () => {
+  // The token is there when the page opens: the page can only say one is saved.
   await saveCredential({ token: "revoked", deviceId: "dev", scope: "app" });
+  loadPage("#s=spent-secret");
+  await vi.waitFor(() => expect(openApp().hidden).toBe(false));
+  // Open LearnLoop: the app's first request is refused, and the app forgets the token.
   vi.stubGlobal("fetch", vi.fn(async () => new Response(
     JSON.stringify({ ok: false, error: { code: "unauthorized", message: "m", retryable: false } }), { status: 401 })));
   await expect(call("get_session", {})).rejects.toMatchObject({ code: "unauthorized" });
+  await expect(readCredential()).resolves.toBeNull();
   vi.unstubAllGlobals();
+  // Back on the same pairing link, nothing is offered but pairing, and the spent link says to pair again.
   vi.stubGlobal("fetch", spentLink());
   loadPage("#s=spent-secret");
   await new Promise((resolve) => setTimeout(resolve, 20));
@@ -114,5 +120,27 @@ it("UX-161 re-walk: a revoked pairing opened from a spent link is sent to pair a
   (document.getElementById("pair") as HTMLFormElement).requestSubmit();
   await vi.waitFor(() => expect(message()).toBe("This pairing link was already used or has run out. Run pair again on the desktop."));
   expect(openApp().hidden).toBe(true);
+  vi.unstubAllGlobals();
+});
+
+it("after a spent link is refused, the code the desktop shows next is what pairs, not the spent link again", async () => {
+  const sent: Array<Record<string, unknown>> = [];
+  vi.stubGlobal("fetch", vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body));
+    sent.push(body);
+    if (body.secret) return spentLink()();
+    return new Response(JSON.stringify({ token: "fresh", device_id: "dev2", scope: "app" }), { status: 200 });
+  }));
+  loadPage("#s=spent-secret");
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const pair = document.getElementById("pair") as HTMLFormElement;
+  pair.requestSubmit();
+  await vi.waitFor(() => expect(message()).toBe("This pairing link was already used or has run out. Run pair again on the desktop."));
+  (document.getElementById("code") as HTMLInputElement).value = "ABCD2345";
+  pair.requestSubmit();
+  await vi.waitFor(() => expect(message()).toBe("Paired. Keep this token private; it is shown only once."));
+  expect(sent).toHaveLength(2);
+  expect(sent[1]).toEqual({ device_label: "Phone", code: "ABCD2345" });
+  expect(new URL(link().href).hash).toContain("token=fresh");
   vi.unstubAllGlobals();
 });

@@ -116,6 +116,9 @@ document.getElementById("pair").addEventListener("submit", async (event) => {
       document.getElementById("open-app").hidden = true;
     }
   } catch (_) {
+    // A link the host called spent never pairs: forget it, so the code the desktop shows next is what Pair sends,
+    // and no further try with the dead link counts toward the host's lock.
+    if (refusal === "invalid_pairing" && usedSecret) secret = null;
     message.textContent = refusalWords(refusal, usedSecret);
     if (savedPairing) offerSavedPairing();
     button.disabled = false;
