@@ -1912,10 +1912,11 @@ describe("RD4b: pads in the desks", () => {
       expect(found).not.toBeNull();
       return found as HTMLElement;
     });
-    expect(diff.textContent).toContain("Copy the reply to “running pad”");
-    expect(diff.textContent).toContain("+ Because the factor cancels.");
-    fireEvent.click(screen.getByRole("button", { name: "accept" }));
-    await waitFor(() => expect(diff.textContent).toContain("Reply queued"));
+    expect(diff.textContent).toContain("Copy the reply into your pad “running pad”? It starts:");
+    expect(diff.textContent).toContain("Because the factor cancels.");
+    expect(diff.textContent).not.toContain("+ Because");
+    fireEvent.click(screen.getByRole("button", { name: "copy it into the pad" }));
+    await waitFor(() => expect(diff.textContent).toContain("The whole reply was copied into “running pad”."));
     await flush();
     const inserted = server.padBatches.flatMap((batch) => batch.ops).find((op) => op.op === "insert_block");
     expect(inserted).toMatchObject({ op: "insert_block", kind: "tutor_quote", provenance: "tutor", bodyMd: "Because the factor cancels." });

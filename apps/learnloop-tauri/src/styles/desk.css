@@ -488,7 +488,8 @@
 
 .desk-diff { margin-top: 8px; border: 1px solid #2f4a34; border-radius: 3px; font-size: 11.5px; }
 .desk-diff .head { padding: 5px 8px; color: var(--desk-t2); border-bottom: 1px solid #2f4a34; }
-.desk-diff .ins { padding: 1px 8px; color: #b8e6c0; background: rgba(60, 140, 80, .18); font-family: var(--desk-mono); white-space: pre-wrap; }
+.desk-diff .ins { padding: 1px 8px; color: #b8e6c0; background: rgba(60, 140, 80, .18); }
+.desk-diff .ins .md p { margin: 4px 0; }
 .desk-diff .acts { display: flex; gap: 10px; padding: 5px 8px; align-items: baseline; }
 .desk-diff .acts button { color: #f0c890; }
 .desk-diff .later, .desk-diff .done, .desk-diff.declined { color: var(--desk-t3); padding: 4px 8px; }

@@ -1,46 +1,59 @@
-// An answer's proposed change to a pad (spec §8.4): a previewed diff, the inserted lines in green, with
-// "accept" and "not this". The desks supply the proposals and the accept (writing blocks with
-// `provenance: tutor` into the desk's running pad); without a handler, accept says where it would land and
-// is not offered.
+// An answer's proposed change to a pad: what it would add, previewed in green, with a button that says
+// what it does and one that declines. The desks supply the proposals and the accept (writing blocks with
+// `provenance: tutor` into the desk's running pad); without a handler, the copy is not offered and the preview says
+// so. The preview is rendered as the reply itself is (Markdown and maths), never as raw text with diff marks: the
+// learner reads the reply, not its source.
 import { useState } from "react";
+import { MarkdownMath } from "../../../render/MarkdownMath";
+import { FitMath } from "../fitMath";
 
 export interface ProposedDiff {
   id: string;
   /** The pad it would change, by its title. */
   target: string;
-  /** "Put a check in your scratchpad as a cell", "Add this derivation to your pad". */
+  /** What accepting does, as a verb phrase: "Copy the reply". */
   label: string;
-  /** The lines it would insert. */
+  /** The first lines it would add. */
   lines: string[];
   onAccept?: () => Promise<void> | void;
   onDecline?: () => void;
 }
 
+export const DIFF_COPY = {
+  head: (label: string, target: string) => `◇ ${label} into your pad “${target}”? It starts:`,
+  accept: "copy it into the pad",
+  decline: "don't copy",
+  declined: "Not copied. Nothing was written.",
+  accepted: (target: string) => `The whole reply was copied into “${target}”.`,
+  failed: "Couldn’t add the reply. Open the running pad and try again.",
+  unavailable: "Copying to this pad is unavailable. Open a pad to write your own note.",
+} as const;
+
 export function DiffProposal({ proposal }: { proposal: ProposedDiff }) {
   const [state, setState] = useState<"open" | "accepting" | "accepted" | "declined" | "failed">("open");
-  if (state === "declined") return <div className="desk-diff declined" data-diff={proposal.id}>not this · nothing was written</div>;
+  if (state === "declined") return <div className="desk-diff declined" data-diff={proposal.id}>{DIFF_COPY.declined}</div>;
   return (
     <div className={`desk-diff ${state}`} data-diff={proposal.id}>
-      <div className="head">◇ {proposal.label} to “{proposal.target}” · preview of up to six nonblank lines</div>
-      <div className="lines">
-        {proposal.lines.map((line, index) => <div key={index} className="ins">+ {line}</div>)}
+      <div className="head">{DIFF_COPY.head(proposal.label, proposal.target)}</div>
+      <div className="lines ins">
+        <FitMath className="md"><MarkdownMath value={proposal.lines.join("\n")} /></FitMath>
       </div>
-      {state === "accepted" ? <div className="done">Reply queued for “{proposal.target}”.</div> : null}
-      {state === "failed" ? <div className="done">Couldn’t add the reply. Open the running pad and try again.</div> : null}
+      {state === "accepted" ? <div className="done">{DIFF_COPY.accepted(proposal.target)}</div> : null}
+      {state === "failed" ? <div className="done">{DIFF_COPY.failed}</div> : null}
       {state === "open" || state === "failed" ? (
         <div className="acts">
           {proposal.onAccept ? (
             <button type="button" onClick={() => {
               setState("accepting");
               void Promise.resolve(proposal.onAccept?.()).then(() => setState("accepted"), () => setState("failed"));
-            }}>accept</button>
+            }}>{DIFF_COPY.accept}</button>
           ) : (
-            <span className="later">Copying to this pad is unavailable. Open a pad to write your own note.</span>
+            <span className="later">{DIFF_COPY.unavailable}</span>
           )}
           <button type="button" onClick={() => {
             proposal.onDecline?.();
             setState("declined");
-          }}>not this</button>
+          }}>{DIFF_COPY.decline}</button>
         </div>
       ) : null}
     </div>
