@@ -7,6 +7,7 @@ import {
   answers, App, cacheSessionId, called, cleanup, describe, expect, fakeFetch, feedback, fireEvent, getAnswers, installFakeHost, it, item, render,
   screen, session, vi, waitFor, within
 } from "../test/fakeHost";
+import { writeQuestionDraft } from "../store/sessionCache";
 
 installFakeHost();
 
@@ -588,6 +589,49 @@ describe("the Today tab always opens the plan (F19)", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "End session" }));
     await waitFor(() => expect(called("end_session")).toHaveLength(1));
     expect(await screen.findByText(/Session finished/)).toBeTruthy();
+  });
+
+  // The review of the re-walk's fixes: an answer typed out of reach of the host is saved on the phone only. Closed and
+  // reopened, the app found an empty checkpoint, showed Today with no Resume, and End session cleared that answer
+  // without asking, because the question was decided by whether Resume was showing.
+  it("after the app is reopened, an answer saved only on this phone is offered again, and End session asks first", async () => {
+    cacheSessionId("s1");
+    answers.get_session = session();
+    answers.get_daily_plan = reply();
+    writeQuestionDraft({
+      sessionId: "s1", practiceItemId: "i1", answer: "Typed on the train", stuck: false, submissionId: "k1",
+      schedulerCandidateId: "cand_i1", sentInput: null, outcome: "none",
+      assist: { hintsUsed: 0, pageSeen: false, hintSeen: false, firstHintProgress: null, planPresentationId: "pp_i1" }
+    });
+    render(<App />);
+    expect(await screen.findByRole("button", { name: "Resume your answer" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "End session" }));
+    await screen.findByText("Your unsent answer isn't kept once the session ends.");
+    expect(called("end_session")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Back to your answer" }));
+    const editor = await screen.findByRole("textbox", { name: "Your answer" });
+    await waitFor(() => expect(editor.textContent).toBe("Typed on the train"));
+    expect(called("end_session")).toEqual([]);
+  });
+
+  it("End session asks from what the session holds, even where no Resume is showing", async () => {
+    // A half answer left behind, then Next served another question that was left empty: Today offers no Resume (the
+    // question it would reopen has nothing typed), but the first answer is still the session's.
+    await halfAnswer("Half an answer");
+    fireEvent.click(screen.getByRole("button", { name: "Back to Today" }));
+    answers.next_plan_item = reply({}, { step: itemStep("i2") });
+    answers.get_practice_item = item("i2");
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    await screen.findByText("Topic i2");
+    fireEvent.click(screen.getByRole("button", { name: "Back to Today" }));
+    fireEvent.click(await screen.findByRole("button", { name: "End session" }));
+    expect(screen.queryByRole("button", { name: "Resume your answer" })).toBeNull();
+    expect(await screen.findByText("Your unsent answer isn't kept once the session ends.")).toBeTruthy();
+    expect(called("end_session")).toEqual([]);
+    answers.get_practice_item = item("i1");
+    fireEvent.click(screen.getByRole("button", { name: "Back to your answer" }));
+    const editor = await screen.findByRole("textbox", { name: "Your answer" });
+    await waitFor(() => expect(editor.textContent).toBe("Half an answer"));
   });
 
   it("End session with nothing typed ends at once", async () => {

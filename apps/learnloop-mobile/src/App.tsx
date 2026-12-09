@@ -42,7 +42,8 @@ import {
   clearQuestionDrafts,
   pendingSubmit,
   readQuestionDraft,
-  rememberPendingSubmit
+  rememberPendingSubmit,
+  unsentDrafts
 } from "./store/sessionCache";
 
 /** A `keep` bound: the desktop's own token poll (`REVISION_POLL_MS`), while Today is on screen. */
@@ -132,6 +133,21 @@ function restoredFrom(snapshot: SessionSnapshot, practiceItemId: string): NonNul
   };
 }
 
+/**
+ * An unsent answer the session holds, from what is kept rather than what is on screen: this phone's own copy first
+ * (saved on every keystroke, also out of the host's reach), then the host's checkpoint. Null when there is none.
+ */
+function unsentAnswerOf(snapshot: SessionSnapshot): QuestionTarget | null {
+  const own = unsentDrafts(snapshot.sessionId)[0];
+  if (own) {
+    return { practiceItemId: own.practiceItemId, schedulerCandidateId: own.schedulerCandidateId,
+      planPresentationId: own.assist.planPresentationId ?? null, restored: restoredFrom(snapshot, own.practiceItemId) };
+  }
+  const itemId = snapshot.checkpoint?.currentPracticeItemId ?? null;
+  const restored = itemId ? restoredFrom(snapshot, itemId) : null;
+  return itemId && restored?.answer.trim() ? { practiceItemId: itemId, schedulerCandidateId: null, restored } : null;
+}
+
 /** UX fix stage 4 (F19): words typed for a question left for Today. Its own copy wins, as the question opens on it. */
 function draftWaits(sessionId: string, target: QuestionTarget): boolean {
   const own = readQuestionDraft(sessionId, target.practiceItemId);
@@ -175,7 +191,8 @@ function Phone({ credential }: { credential: Credential }) {
   const [display, setDisplay] = useState(false);
   // End session asked while an unsent answer waits behind "Resume your answer": the end clears the session's
   // checkpoint, so the words go with it; the learner says first whether to go back to them.
-  const [confirmEnd, setConfirmEnd] = useState(false);
+  // `target` is the answer "Back to your answer" opens; null when Resume already shows it.
+  const [confirmEnd, setConfirmEnd] = useState<{ readonly target: QuestionTarget | null } | null>(null);
   // A submit or a skip on its way: the question's own Back is disabled meanwhile, and so are the
   // frame's chevron and edge swipe, or its reply would land on whatever opened after (F1).
   const [questionBusy, setQuestionBusy] = useState(false);
@@ -309,7 +326,11 @@ function Phone({ credential }: { credential: Credential }) {
         return;
       }
       const next = await viewOfCheckpoint(snapshot);
-      if (!cancelled) setView(next);
+      if (cancelled) return;
+      setView(next);
+      // An answer saved only on this phone (typed out of the host's reach, so the checkpoint is empty) waits behind
+      // "Resume your answer" like one left by Back, instead of only in storage where nothing shows it.
+      if (next.name === "today") setParked(unsentAnswerOf(snapshot));
     })().catch(reportError);
     return () => {
       cancelled = true;
@@ -804,11 +825,21 @@ function Phone({ credential }: { credential: Credential }) {
   async function endSession(confirmed = false) {
     const open = sessionRef.current;
     if (!open) return;
-    if (!confirmed && resume) {
-      setConfirmEnd(true);
-      return;
+    if (!confirmed) {
+      if (resume) {
+        setConfirmEnd({ target: null });
+        return;
+      }
+      // Asked of what the session keeps, not of what Today shows: a fresh read of the checkpoint (the one held here
+      // may predate an answer sent since), and this phone's copies, which a read cannot see.
+      const fresh = await phone.getSession(open.sessionId).catch(() => null);
+      const target = unsentAnswerOf(fresh ?? { ...open, checkpoint: null });
+      if (target) {
+        setConfirmEnd({ target });
+        return;
+      }
     }
-    setConfirmEnd(false);
+    setConfirmEnd(null);
     setBusy(true);
     try {
       const summary = await phone.endSession(open.sessionId);
@@ -1048,12 +1079,14 @@ function Phone({ credential }: { credential: Credential }) {
         </Sheet>
       ) : null}
       {confirmEnd && session ? (
-        <Sheet title="End the session?" onClose={() => setConfirmEnd(false)} closeLabel="Cancel">
+        <Sheet title="End the session?" onClose={() => setConfirmEnd(null)} closeLabel="Cancel">
           <p>Your unsent answer isn't kept once the session ends.</p>
           <div className="actions">
             <button className="primary block" type="button" disabled={busy} onClick={() => {
-              setConfirmEnd(false);
-              resume?.();
+              const target = confirmEnd.target;
+              setConfirmEnd(null);
+              if (target) setView({ name: "question", target });
+              else resume?.();
             }}>Back to your answer</button>
             <div className="row">
               <button className="plain" type="button" disabled={busy} onClick={() => void endSession(true)}>End session</button>

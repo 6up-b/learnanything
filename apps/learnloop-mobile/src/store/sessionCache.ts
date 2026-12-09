@@ -117,6 +117,13 @@ export function readQuestionDraft(sessionId: string, practiceItemId: string): Qu
   return allDrafts()[draftId(sessionId, practiceItemId)] ?? null;
 }
 
+/** The session's answers this phone holds with words in them and not on their way to the host (never sent, or sent
+ *  and failed): what ending the session would throw away. */
+export function unsentDrafts(sessionId: string): QuestionDraft[] {
+  return Object.values(allDrafts()).filter((draft) => draft.sessionId === sessionId && draft.answer.trim()
+    && (draft.sentInput === null || draft.outcome === "failed"));
+}
+
 export function writeQuestionDraft(draft: QuestionDraft): void {
   writeDrafts({ ...allDrafts(), [draftId(draft.sessionId, draft.practiceItemId)]: draft });
 }
