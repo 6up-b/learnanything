@@ -131,6 +131,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `module`
 - [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]] — imports `module`; statically calls `hold`
 - [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]] — imports `module`; statically calls `hold`, `running_step`
+- [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]] — imports `ADMISSION_WAIT_S`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `acquire`, `running_step`
 - [[Reference/Modules/learnloop_sidecar/handlers/lesson|learnloop_sidecar.handlers.lesson]] — imports `module`
 
@@ -155,7 +156,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]], [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]], [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]], [[Reference/Modules/learnloop_sidecar/handlers/lesson|learnloop_sidecar.handlers.lesson]].
+Static participation evidence comes from [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]], [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]], [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]], [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] and 1 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -179,6 +180,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls3_7_a_discard_waits_out_no_step_it_cannot_overlap`
 - [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
   - `test_ls4_6_the_note_is_read_only_and_absent_while_a_step_holds_the_lock`
+- [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock`
+  - `test_ls5_7_an_item_file_that_keeps_changing_refuses_the_admission_with_nothing_written`
 
 ## Modification guidance
 

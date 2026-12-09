@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] · Root: [[Mo
 
 ## Why this module exists
 
-This module keeps yaml io behavior inside its owning package, [[Reference/Modules/learnloop/vault/_package|learnloop.vault]]. Its public surface centers on `read_yaml`, `read_yaml_data`, `write_yaml`, `write_yaml_atomic`, `yaml_to_string`, `yaml_from_string`, `read_markdown_with_frontmatter`, `read_markdown_frontmatter_data` and 1 more public symbols.
+This module keeps yaml io behavior inside its owning package, [[Reference/Modules/learnloop/vault/_package|learnloop.vault]]. Its public surface centers on `read_yaml`, `read_yaml_data`, `read_yaml_text`, `write_yaml`, `write_yaml_atomic`, `yaml_to_string`, `yaml_from_string`, `read_markdown_with_frontmatter` and 2 more public symbols.
 
 The authoritative system-level explanation remains in [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py) |
-| Source lines | 294 |
+| Source lines | 308 |
 | Owning package | [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -55,30 +55,31 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 
 - `read_yaml(path: Path) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 29) — Load a YAML mapping for editing.
 - `read_yaml_data(path: Path) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 45) — Load a YAML mapping as plain Python data, for callers that never write it back.
-- `write_yaml(path: Path, data: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 98)
-- `write_yaml_atomic(path: Path, data: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 105) — :func:`write_yaml` that never exposes a truncated file: a reader that opens ``path`` mid-write sees the old file or the new one, never an empty one (an empty source sets file reads as no exam material).
-- `yaml_to_string(data: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 130)
-- `yaml_from_string(text: str) -> Any` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 134) — Parse YAML text for editing (the round-trip loader ``read_yaml`` uses).
-- `read_markdown_with_frontmatter(path: Path) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 144)
-- `read_markdown_frontmatter_data(path: Path) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 157) — ``read_markdown_with_frontmatter`` for read-only callers; see ``read_yaml_data``.
-- `write_markdown_with_frontmatter(path: Path, metadata: dict[str, Any], body: str) -> None` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 176)
+- `read_yaml_text(text: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 66) — ``read_yaml_data`` over text already read: the same fast path and the same round-trip fallback, so a caller that hashed the bytes it read parses exactly those bytes (a second open of the file could find another revision).
+- `write_yaml(path: Path, data: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 112)
+- `write_yaml_atomic(path: Path, data: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 119) — :func:`write_yaml` that never exposes a truncated file: a reader that opens ``path`` mid-write sees the old file or the new one, never an empty one (an empty source sets file reads as no exam material).
+- `yaml_to_string(data: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 144)
+- `yaml_from_string(text: str) -> Any` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 148) — Parse YAML text for editing (the round-trip loader ``read_yaml`` uses).
+- `read_markdown_with_frontmatter(path: Path) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 158)
+- `read_markdown_frontmatter_data(path: Path) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 171) — ``read_markdown_with_frontmatter`` for read-only callers; see ``read_yaml_data``.
+- `write_markdown_with_frontmatter(path: Path, metadata: dict[str, Any], body: str) -> None` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 190)
 
 ### Module constants
 
-- `WIDE_EMITTER_WIDTH` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 67)
-- `_NEEDS_ROUND_TRIP` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 194)
-- `_TAG_OR_DIRECTIVE` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 199)
-- `_CANONICAL_INT` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 200)
-- `_TAG_PREFIX` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 201)
-- `_MERGE_OR_VALUE_KEY_TAGS` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 202)
+- `WIDE_EMITTER_WIDTH` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 81)
+- `_NEEDS_ROUND_TRIP` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 208)
+- `_TAG_OR_DIRECTIVE` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 213)
+- `_CANONICAL_INT` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 214)
+- `_TAG_PREFIX` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 215)
+- `_MERGE_OR_VALUE_KEY_TAGS` ([src/learnloop/vault/yaml_io.py](../../../../../../src/learnloop/vault/yaml_io.py), line 216)
 
 ## Internal implementation anchors
 
 - `_yaml() -> YAML` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 21)
-- `_dumped(data: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 70) — The YAML text for ``data``, guaranteed to read back.
-- `class _RoundTripOnly(Exception)` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 205) — The document uses a form only the round-trip loader reproduces exactly.
-- `_fast_load(text: str, loader: type | None=None) -> Any` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 209) — Parse ``text`` on the fast path, or return ``_NEEDS_ROUND_TRIP``.
-- `_build_fast_loader(base: type) -> type` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 221) — Subclass a PyYAML safe loader (C or pure Python) with round-trip scalar rules.
+- `_dumped(data: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 84) — The YAML text for ``data``, guaranteed to read back.
+- `class _RoundTripOnly(Exception)` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 219) — The document uses a form only the round-trip loader reproduces exactly.
+- `_fast_load(text: str, loader: type | None=None) -> Any` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 223) — Parse ``text`` on the fast path, or return ``_NEEDS_ROUND_TRIP``.
+- `_build_fast_loader(base: type) -> type` ([source](../../../../../../src/learnloop/vault/yaml_io.py), line 235) — Subclass a PyYAML safe loader (C or pure Python) with round-trip scalar rules.
 
 ## Who imports or calls it
 
@@ -107,6 +108,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop/sim/sweep|learnloop.sim.sweep]] — imports `read_yaml`; statically calls `read_yaml`
 - [[Reference/Modules/learnloop/source_retrieval/deliverables|learnloop.source_retrieval.deliverables]] — imports `read_yaml`, `yaml_to_string`; statically calls `read_yaml`, `yaml_to_string`
 - [[Reference/Modules/learnloop/substrate/families|learnloop.substrate.families]] — imports `read_yaml`, `yaml_to_string`; statically calls `read_yaml`, `yaml_to_string`
+- [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]] — imports `read_yaml_text`; statically calls `read_yaml_text`
 - [[Reference/Modules/learnloop/vault/copy_locators|learnloop.vault.copy_locators]] — imports `read_yaml`; statically calls `read_yaml`
 - [[Reference/Modules/learnloop/vault/loader|learnloop.vault.loader]] — imports `read_markdown_frontmatter_data`, `read_markdown_with_frontmatter`, `read_yaml_data`, `write_markdown_with_frontmatter`, `write_yaml`; statically calls `read_markdown_frontmatter_data`, `read_markdown_with_frontmatter`, `write_markdown_with_frontmatter`, `write_yaml`
 - [[Reference/Modules/learnloop/vault/writer|learnloop.vault.writer]] — imports `read_yaml`, `write_yaml`, `write_yaml_atomic`; statically calls `read_yaml`, `write_yaml`, `write_yaml_atomic`
@@ -134,7 +136,7 @@ Use this module in context through:
 
 - [[Initialize a Vault]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]], [[Reference/Modules/learnloop/cli/calibration|learnloop.cli.calibration]], [[Reference/Modules/learnloop/cli/runtime|learnloop.cli.runtime]], [[Reference/Modules/learnloop/content/facet_identity/actions|learnloop.content.facet_identity.actions]], [[Reference/Modules/learnloop/content/facet_identity/authority|learnloop.content.facet_identity.authority]] and 22 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]], [[Reference/Modules/learnloop/cli/calibration|learnloop.cli.calibration]], [[Reference/Modules/learnloop/cli/runtime|learnloop.cli.runtime]], [[Reference/Modules/learnloop/content/facet_identity/actions|learnloop.content.facet_identity.actions]], [[Reference/Modules/learnloop/content/facet_identity/authority|learnloop.content.facet_identity.authority]] and 23 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -389,6 +391,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_laddered_stems.py](../../../../../../tests/test_laddered_stems.py) — direct import
 - [tests/test_large_practice_flow.py](../../../../../../tests/test_large_practice_flow.py) — direct import
   - `test_many_open_text_practice_items_schedule_and_record_attempt`
+- [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_4_a_served_probe_is_shown_again_and_in_the_feed_with_the_question_its_first_serve_displayed`
+  - `test_ls5_8_a_duplicate_id_resolves_as_the_loader_resolves_it`
+  - `test_ls5_8_deleted_replaced_and_invalidated_items_are_retained_never_candidates_and_recover`
 - [tests/test_mcp_c1a_review.py](../../../../../../tests/test_mcp_c1a_review.py) — direct import
   - `test_a_check_reserved_while_passages_are_retrieved_withholds_them`
   - `test_an_unpinned_answer_shows_no_text_even_when_no_key_change_is_recorded`

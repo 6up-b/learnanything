@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py) |
-| Source lines | 620 |
+| Source lines | 622 |
 | Owning package | [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -61,10 +61,10 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - `delete_concept_edge(root: Path, edge_id: str) -> Path | None` ([source](../../../../../../src/learnloop/vault/writer.py), line 221)
 - `upsert_learning_object(root: Path, payload: LearningObject | dict[str, Any], *, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/writer.py), line 235)
 - `upsert_practice_item(root: Path, payload: PracticeItem | dict[str, Any], *, clock: Clock | None=None, loaded_vault: LoadedVault | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/writer.py), line 265)
-- `current_practice_item(root: Path, practice_item_id: str, *, loaded_vault: LoadedVault) -> PracticeItem | None` ([source](../../../../../../src/learnloop/vault/writer.py), line 310) — The item as written on disk now, parsed like the full loader.
-- `upsert_error_type(root: Path, payload: ErrorType | dict[str, Any], *, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/writer.py), line 323)
-- `upsert_facet(root: Path, payload: EvidenceFacet | dict[str, Any], *, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/writer.py), line 371) — Create or update a canonical facet in facets.yaml (knowledge-model §3.2).
-- `upsert_source_set(root: Path, payload: SourceSet | dict[str, Any], *, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/writer.py), line 428) — Create or update a source set in sources/source_sets.yaml (§4.3).
+- `current_practice_item(root: Path, practice_item_id: str, *, loaded_vault: LoadedVault) -> PracticeItem | None` ([source](../../../../../../src/learnloop/vault/writer.py), line 312) — The item as written on disk now, parsed like the full loader.
+- `upsert_error_type(root: Path, payload: ErrorType | dict[str, Any], *, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/writer.py), line 325)
+- `upsert_facet(root: Path, payload: EvidenceFacet | dict[str, Any], *, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/writer.py), line 373) — Create or update a canonical facet in facets.yaml (knowledge-model §3.2).
+- `upsert_source_set(root: Path, payload: SourceSet | dict[str, Any], *, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/writer.py), line 430) — Create or update a source set in sources/source_sets.yaml (§4.3).
 
 ### Module constants
 
@@ -73,24 +73,24 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - `LEARNING_OBJECT_ORDER` ([src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py), line 76)
 - `PRACTICE_ITEM_ORDER` ([src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py), line 96)
 - `ERROR_TYPE_ORDER` ([src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py), line 141)
-- `FACET_ORDER` ([src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py), line 350)
-- `SOURCE_SET_ORDER` ([src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py), line 417)
-- `_SCOPE_READING_FIELDS` ([src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py), line 497)
+- `FACET_ORDER` ([src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py), line 352)
+- `SOURCE_SET_ORDER` ([src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py), line 419)
+- `_SCOPE_READING_FIELDS` ([src/learnloop/vault/writer.py](../../../../../../src/learnloop/vault/writer.py), line 499)
 
 ## Internal implementation anchors
 
-- `_record_exam_qualification(sqlite_path: Path, source_ids: set[str], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/vault/writer.py), line 470) — Before a write ends these books' exam membership in the set, record their held-out signals whose role was not recorded (signals migration 204 backfilled) as exam material, so the change never releases protection they gave (``db.stores.held_out_signals``; Codex review of exam pro…
-- `_scope_key(member: Any) -> tuple[Any, ...] | None` ([source](../../../../../../src/learnloop/vault/writer.py), line 500)
-- `_without_reading(member: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 511)
-- `_keep_scope_readings(existing: Any, incoming: list[Any]) -> list[Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 515) — Seal and keep the reading each member's scope names (exam protection by extraction identity).
-- `_vault_paths(root: Path) -> VaultPaths` ([source](../../../../../../src/learnloop/vault/writer.py), line 555) — Paths for a registry edit; the rest of the vault does not need to be parsed.
-- `_payload(value: BaseModel | dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 562)
-- `_mapping(value: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 568)
-- `_read_yaml_or(path: Path, default: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 576)
-- `_merge_entity(existing: dict[str, Any], incoming: dict[str, Any], order: list[str], *, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 582)
-- `_list_index_by_id(items: list[Any], entity_id: str) -> int | None` ([source](../../../../../../src/learnloop/vault/writer.py), line 603)
-- `_locate_entity_path(root: Path, folder: str, entity_id: str) -> Path | None` ([source](../../../../../../src/learnloop/vault/writer.py), line 610)
-- `_ensure_subject_path(paths: VaultPaths, subject_id: str, target_path: Path) -> None` ([source](../../../../../../src/learnloop/vault/writer.py), line 615)
+- `_record_exam_qualification(sqlite_path: Path, source_ids: set[str], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/vault/writer.py), line 472) — Before a write ends these books' exam membership in the set, record their held-out signals whose role was not recorded (signals migration 204 backfilled) as exam material, so the change never releases protection they gave (``db.stores.held_out_signals``; Codex review of exam pro…
+- `_scope_key(member: Any) -> tuple[Any, ...] | None` ([source](../../../../../../src/learnloop/vault/writer.py), line 502)
+- `_without_reading(member: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 513)
+- `_keep_scope_readings(existing: Any, incoming: list[Any]) -> list[Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 517) — Seal and keep the reading each member's scope names (exam protection by extraction identity).
+- `_vault_paths(root: Path) -> VaultPaths` ([source](../../../../../../src/learnloop/vault/writer.py), line 557) — Paths for a registry edit; the rest of the vault does not need to be parsed.
+- `_payload(value: BaseModel | dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 564)
+- `_mapping(value: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 570)
+- `_read_yaml_or(path: Path, default: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 578)
+- `_merge_entity(existing: dict[str, Any], incoming: dict[str, Any], order: list[str], *, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/vault/writer.py), line 584)
+- `_list_index_by_id(items: list[Any], entity_id: str) -> int | None` ([source](../../../../../../src/learnloop/vault/writer.py), line 605)
+- `_locate_entity_path(root: Path, folder: str, entity_id: str) -> Path | None` ([source](../../../../../../src/learnloop/vault/writer.py), line 612)
+- `_ensure_subject_path(paths: VaultPaths, subject_id: str, target_path: Path) -> None` ([source](../../../../../../src/learnloop/vault/writer.py), line 617)
 
 ## Who imports or calls it
 
@@ -325,6 +325,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f10_the_cycle_is_rechecked_on_the_file_inside_the_lock`
   - `test_f16_a_removed_edge_reloads_once_and_bumps_nothing`
   - `test_f4_without_a_grounded_subject_only_the_anchors_are_judged_and_nothing_is_created`
+- [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_2_a_host_map_holding_another_revision_than_the_file_does_not_leak_into_the_step`
+  - `test_ls5_3_an_edited_items_old_key_stays_guarded_only_through_a_recorded_snapshot`
+  - `test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock`
+  - `test_ls5_7_learnloops_item_writes_replace_the_file_whole`
+  - `test_ls5_8_a_refresh_changes_neither_the_hosts_map_nor_item_state`
 - [tests/test_lesson_weight_facts_integration.py](../../../../../../tests/test_lesson_weight_facts_integration.py) — direct import
 - [tests/test_method_explicit_landing.py](../../../../../../tests/test_method_explicit_landing.py) — direct import
   - `test_a_check_recorded_on_main_still_verifies_and_the_fresh_check_label_needs_a_change`

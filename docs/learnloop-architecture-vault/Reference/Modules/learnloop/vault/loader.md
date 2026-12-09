@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] · Root: [[Mo
 
 ## Why this module exists
 
-This module keeps loader behavior inside its owning package, [[Reference/Modules/learnloop/vault/_package|learnloop.vault]]. Its public surface centers on `vault_loads_forbidden`, `content_files`, `content_digest`, `vault_content_fingerprint`, `SettledLoad`, `settled_load_vault`, `refuse_vault_below_floor`, `load_vault` and 5 more public symbols.
+This module keeps loader behavior inside its owning package, [[Reference/Modules/learnloop/vault/_package|learnloop.vault]]. Its public surface centers on `vault_loads_forbidden`, `content_files`, `content_digest`, `vault_content_fingerprint`, `SettledLoad`, `settled_load_vault`, `refuse_vault_below_floor`, `load_vault` and 7 more public symbols.
 
 The authoritative system-level explanation remains in [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,54 +46,56 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py) |
-| Source lines | 908 |
+| Source lines | 924 |
 | Owning package | [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `vault_loads_forbidden(reason: str | None) -> Iterator[None]` ([source](../../../../../../src/learnloop/vault/loader.py), line 92) — Refuse :func:`load_vault` in this context (``reason``), or allow it again (None).
-- `content_files(root: Path) -> dict[str, tuple[int, int]]` ([source](../../../../../../src/learnloop/vault/loader.py), line 122) — ``{relative path: (size, mtime_ns)}`` for every file :func:`load_vault` can read.
-- `content_digest(files: dict[str, tuple[int, int]]) -> str` ([source](../../../../../../src/learnloop/vault/loader.py), line 184) — One digest over path, size and mtime of ``files`` (:func:`content_files`), and its link entries.
-- `vault_content_fingerprint(root: Path) -> str` ([source](../../../../../../src/learnloop/vault/loader.py), line 191) — The vault's content fingerprint: path, size and mtime of the files the loader reads.
-- `class SettledLoad` ([source](../../../../../../src/learnloop/vault/loader.py), line 213) — A vault load checked against the files it was read from.
-  - `settled(self) -> bool` (line 230; public)
-- `settled_load_vault(root: Path, *, load: Callable[[Path], LoadedVault] | None=None, fingerprint: str | None=None, attempts: int=SETTLE_ATTEMPTS, pause_seconds: float=SETTLE_PAUSE_SECONDS) -> SettledLoad` ([source](../../../../../../src/learnloop/vault/loader.py), line 234) — Load the vault while another process may be writing it (a secondary's read).
-- `refuse_vault_below_floor(vault_root: Path) -> None` ([source](../../../../../../src/learnloop/vault/loader.py), line 294) — Raise :class:`learnloop.version_floor.BelowOldestSupported` when the vault at ``vault_root`` is below the oldest supported tag, reading only its ``learnloop.toml`` (no environment).
-- `load_vault(root: Path | None=None, *, read_yaml_file: YamlFileReader=read_yaml_data, load_environment: bool=True) -> LoadedVault` ([source](../../../../../../src/learnloop/vault/loader.py), line 312) — Parse every vault file into a ``LoadedVault``; problems become ``issues``.
-- `load_practice_item_file(path: Path, loaded: LoadedVault, *, issues: list[DoctorIssue] | None=None, read_yaml_file: YamlFileReader=read_yaml_data) -> PracticeItem | None` ([source](../../../../../../src/learnloop/vault/loader.py), line 699) — Parse one Practice Item through the canonical full-loader path.
-- `init_vault(root: Path, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/loader.py), line 761)
-- `add_subject(root: Path, subject_id: str, title: str, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/loader.py), line 811)
-- `add_note(root: Path, subject_id: str, note_id: str, title: str, body: str, *, source_type: str='learner_note', related_los: list[str] | None=None, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/loader.py), line 851)
-- `move_note(root: Path, note_id: str, subject_id: str, *, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/loader.py), line 887) — Make ``subject_id`` a note's only subject and file it in that subject's folder.
+- `vault_loads_forbidden(reason: str | None) -> Iterator[None]` ([source](../../../../../../src/learnloop/vault/loader.py), line 93) — Refuse :func:`load_vault` in this context (``reason``), or allow it again (None).
+- `content_files(root: Path) -> dict[str, tuple[int, int]]` ([source](../../../../../../src/learnloop/vault/loader.py), line 123) — ``{relative path: (size, mtime_ns)}`` for every file :func:`load_vault` can read.
+- `content_digest(files: dict[str, tuple[int, int]]) -> str` ([source](../../../../../../src/learnloop/vault/loader.py), line 185) — One digest over path, size and mtime of ``files`` (:func:`content_files`), and its link entries.
+- `vault_content_fingerprint(root: Path) -> str` ([source](../../../../../../src/learnloop/vault/loader.py), line 192) — The vault's content fingerprint: path, size and mtime of the files the loader reads.
+- `class SettledLoad` ([source](../../../../../../src/learnloop/vault/loader.py), line 214) — A vault load checked against the files it was read from.
+  - `settled(self) -> bool` (line 231; public)
+- `settled_load_vault(root: Path, *, load: Callable[[Path], LoadedVault] | None=None, fingerprint: str | None=None, attempts: int=SETTLE_ATTEMPTS, pause_seconds: float=SETTLE_PAUSE_SECONDS) -> SettledLoad` ([source](../../../../../../src/learnloop/vault/loader.py), line 235) — Load the vault while another process may be writing it (a secondary's read).
+- `refuse_vault_below_floor(vault_root: Path) -> None` ([source](../../../../../../src/learnloop/vault/loader.py), line 295) — Raise :class:`learnloop.version_floor.BelowOldestSupported` when the vault at ``vault_root`` is below the oldest supported tag, reading only its ``learnloop.toml`` (no environment).
+- `load_vault(root: Path | None=None, *, read_yaml_file: YamlFileReader=read_yaml_data, load_environment: bool=True) -> LoadedVault` ([source](../../../../../../src/learnloop/vault/loader.py), line 313) — Parse every vault file into a ``LoadedVault``; problems become ``issues``.
+- `load_concepts_file(path: Path) -> dict[str, Concept] | None` ([source](../../../../../../src/learnloop/vault/loader.py), line 700) — The concepts file as the full loader reads it, or None when it cannot be read.
+- `load_learning_object_file(path: Path, loaded: LoadedVault, *, issues: list[DoctorIssue] | None=None) -> LearningObject | None` ([source](../../../../../../src/learnloop/vault/loader.py), line 707) — Parse one Learning Object through the full loader's path (its facets canonicalized against ``loaded``).
+- `load_practice_item_file(path: Path, loaded: LoadedVault, *, issues: list[DoctorIssue] | None=None, read_yaml_file: YamlFileReader=read_yaml_data) -> PracticeItem | None` ([source](../../../../../../src/learnloop/vault/loader.py), line 715) — Parse one Practice Item through the canonical full-loader path.
+- `init_vault(root: Path, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/loader.py), line 777)
+- `add_subject(root: Path, subject_id: str, title: str, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/loader.py), line 827)
+- `add_note(root: Path, subject_id: str, note_id: str, title: str, body: str, *, source_type: str='learner_note', related_los: list[str] | None=None, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/loader.py), line 867)
+- `move_note(root: Path, note_id: str, subject_id: str, *, clock: Clock | None=None) -> Path` ([source](../../../../../../src/learnloop/vault/loader.py), line 903) — Make ``subject_id`` a note's only subject and file it in that subject's folder.
 
 ### Module constants
 
-- `T` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 52)
-- `_LOADS_FORBIDDEN` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 88)
-- `CONTENT_FINGERPRINT_TTL_SECONDS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 105)
-- `_CONTENT_SUFFIXES` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 108)
-- `_ROOT_SKIP_DIRS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 114)
-- `LINK_ENTRY_SUFFIX` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 119)
-- `SETTLE_ATTEMPTS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 208)
-- `SETTLE_PAUSE_SECONDS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 209)
-- `_MODALITY_RANK` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 594)
-- `DEFAULT_ERROR_TYPE_SEEDS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 727)
+- `T` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 53)
+- `_LOADS_FORBIDDEN` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 89)
+- `CONTENT_FINGERPRINT_TTL_SECONDS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 106)
+- `_CONTENT_SUFFIXES` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 109)
+- `_ROOT_SKIP_DIRS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 115)
+- `LINK_ENTRY_SUFFIX` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 120)
+- `SETTLE_ATTEMPTS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 209)
+- `SETTLE_PAUSE_SECONDS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 210)
+- `_MODALITY_RANK` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 595)
+- `DEFAULT_ERROR_TYPE_SEEDS` ([src/learnloop/vault/loader.py](../../../../../../src/learnloop/vault/loader.py), line 743)
 
 ## Internal implementation anchors
 
-- `_load_yaml_model(path: Path, model: type[T], issues: list[DoctorIssue], read_yaml_file: YamlFileReader=read_yaml_data) -> T | None` ([source](../../../../../../src/learnloop/vault/loader.py), line 56)
-- `_load_markdown_model(path: Path, model: type[T], issues: list[DoctorIssue]) -> tuple[T | None, str]` ([source](../../../../../../src/learnloop/vault/loader.py), line 71)
-- `_source_sets_caught_empty(root: Path, vault: LoadedVault, files: dict[str, tuple[int, int]]) -> bool` ([source](../../../../../../src/learnloop/vault/loader.py), line 273) — The source-sets file is empty: a writer truncated it to rewrite it.
-- `_load_subject_dir(subject_dir: Path, loaded: LoadedVault, read_yaml_file: YamlFileReader) -> None` ([source](../../../../../../src/learnloop/vault/loader.py), line 414)
-- `_load_note(path: Path, root: Path, folder_subject: str, issues: list[DoctorIssue]) -> Note | None` ([source](../../../../../../src/learnloop/vault/loader.py), line 466)
-- `_validate_loaded_vault(loaded: LoadedVault) -> None` ([source](../../../../../../src/learnloop/vault/loader.py), line 485)
-- `_facet_aliases(facets_file: EvidenceFacetsFile) -> dict[str, str]` ([source](../../../../../../src/learnloop/vault/loader.py), line 528)
-- `_canonicalized_practice_item_facets(loaded: LoadedVault, item: PracticeItem) -> PracticeItem` ([source](../../../../../../src/learnloop/vault/loader.py), line 537)
-- `_collapsed_alias_targets(targets: list[Any], canonical: Any) -> list[Any]` ([source](../../../../../../src/learnloop/vault/loader.py), line 597) — Criterion targets with aliases resolved, one per canonical (facet, capability).
-- `_collapsed_alias_components(values: list[Any], canonical: Any) -> list[Any]` ([source](../../../../../../src/learnloop/vault/loader.py), line 629) — Recipe components with aliases resolved, one per canonical (facet, capability).
-- `_canonicalized_learning_object_facets(loaded: LoadedVault, learning_object: LearningObject) -> LearningObject` ([source](../../../../../../src/learnloop/vault/loader.py), line 658) — Recipe components name canonical facets: an alias resolves at load.
+- `_load_yaml_model(path: Path, model: type[T], issues: list[DoctorIssue], read_yaml_file: YamlFileReader=read_yaml_data) -> T | None` ([source](../../../../../../src/learnloop/vault/loader.py), line 57)
+- `_load_markdown_model(path: Path, model: type[T], issues: list[DoctorIssue]) -> tuple[T | None, str]` ([source](../../../../../../src/learnloop/vault/loader.py), line 72)
+- `_source_sets_caught_empty(root: Path, vault: LoadedVault, files: dict[str, tuple[int, int]]) -> bool` ([source](../../../../../../src/learnloop/vault/loader.py), line 274) — The source-sets file is empty: a writer truncated it to rewrite it.
+- `_load_subject_dir(subject_dir: Path, loaded: LoadedVault, read_yaml_file: YamlFileReader) -> None` ([source](../../../../../../src/learnloop/vault/loader.py), line 415)
+- `_load_note(path: Path, root: Path, folder_subject: str, issues: list[DoctorIssue]) -> Note | None` ([source](../../../../../../src/learnloop/vault/loader.py), line 467)
+- `_validate_loaded_vault(loaded: LoadedVault) -> None` ([source](../../../../../../src/learnloop/vault/loader.py), line 486)
+- `_facet_aliases(facets_file: EvidenceFacetsFile) -> dict[str, str]` ([source](../../../../../../src/learnloop/vault/loader.py), line 529)
+- `_canonicalized_practice_item_facets(loaded: LoadedVault, item: PracticeItem) -> PracticeItem` ([source](../../../../../../src/learnloop/vault/loader.py), line 538)
+- `_collapsed_alias_targets(targets: list[Any], canonical: Any) -> list[Any]` ([source](../../../../../../src/learnloop/vault/loader.py), line 598) — Criterion targets with aliases resolved, one per canonical (facet, capability).
+- `_collapsed_alias_components(values: list[Any], canonical: Any) -> list[Any]` ([source](../../../../../../src/learnloop/vault/loader.py), line 630) — Recipe components with aliases resolved, one per canonical (facet, capability).
+- `_canonicalized_learning_object_facets(loaded: LoadedVault, learning_object: LearningObject) -> LearningObject` ([source](../../../../../../src/learnloop/vault/loader.py), line 659) — Recipe components name canonical facets: an alias resolves at load.
 
 ## Who imports or calls it
 
@@ -194,10 +196,9 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop/source_retrieval/section_coverage|learnloop.source_retrieval.section_coverage]] — imports `settled_load_vault`; statically calls `settled_load_vault`
 - [[Reference/Modules/learnloop/source_retrieval/vault_notes|learnloop.source_retrieval.vault_notes]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/substrate/families|learnloop.substrate.families]] — imports `load_vault`; statically calls `load_vault`
-- [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `load_vault`; statically calls `load_vault`
-- [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `load_vault`; statically calls `load_vault`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `load_vault`; statically calls `load_vault`
-- [[Reference/Modules/learnloop/teacher/topics|learnloop.teacher.topics]] — imports `load_vault`; statically calls `load_vault`
+- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `load_practice_item_file`; statically calls `load_practice_item_file`
+- [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]] — imports `SETTLE_ATTEMPTS`, `SETTLE_PAUSE_SECONDS`, `load_concepts_file`, `load_learning_object_file`, `load_practice_item_file`; statically calls `load_concepts_file`, `load_learning_object_file`, `load_practice_item_file`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `load_learning_object_file`; statically calls `load_learning_object_file`
 - [[Reference/Modules/learnloop/tui/state|learnloop.tui.state]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/tutor/promotions|learnloop.tutor.promotions]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `add_note`; statically calls `add_note`
@@ -231,7 +232,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop/migration_coordinator|learnloop.migration_coordinator]] — imports `migrate_vault`; calls `migrate_vault`
 - [[Reference/Modules/learnloop/vault/facet_fingerprint|learnloop.vault.facet_fingerprint]] — imports `semantic_fingerprint`; calls `semantic_fingerprint`
 - [[Reference/Modules/learnloop/vault/lifecycle|learnloop.vault.lifecycle]] — imports `learner_text_gap_creations`, `learner_text_gap_edge_in_effect`; calls `learner_text_gap_creations`, `learner_text_gap_edge_in_effect`
-- [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `ActivityFamily`, `ConceptGraph`, `ConceptsFile`, `DefaultRubric`, `DoctorIssue`, `ErrorTypesFile`, `EvidenceFacetsFile`, `GoalsFile`, `LearningObject`, `LoadedVault`, `Note`, `PracticeItem`, `RelationsFile`, `SourceSetsFile`, `Subject`, `SubjectMetadata`, `recipe_components`; calls `ConceptGraph`, `DoctorIssue`, `LoadedVault`, `Subject`, `recipe_components`
+- [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `ActivityFamily`, `Concept`, `ConceptGraph`, `ConceptsFile`, `DefaultRubric`, `DoctorIssue`, `ErrorTypesFile`, `EvidenceFacetsFile`, `GoalsFile`, `LearningObject`, `LoadedVault`, `Note`, `PracticeItem`, `RelationsFile`, `SourceSetsFile`, `Subject`, `SubjectMetadata`, `recipe_components`; calls `ConceptGraph`, `DoctorIssue`, `LoadedVault`, `Subject`, `recipe_components`
 - [[Reference/Modules/learnloop/vault/paths|learnloop.vault.paths]] — imports `VaultPaths`, `find_vault_root`; calls `VaultPaths`, `find_vault_root`
 - [[Reference/Modules/learnloop/vault/yaml_io|learnloop.vault.yaml_io]] — imports `read_markdown_frontmatter_data`, `read_markdown_with_frontmatter`, `read_yaml_data`, `write_markdown_with_frontmatter`, `write_yaml`; calls `read_markdown_frontmatter_data`, `read_markdown_with_frontmatter`, `write_markdown_with_frontmatter`, `write_yaml`
 - [[Reference/Modules/learnloop/version_floor|learnloop.version_floor]] — imports `refuse_below_floor`; calls `refuse_below_floor`
@@ -247,7 +248,7 @@ Use this module in context through:
 
 - [[Initialize a Vault]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]], [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]], [[Reference/Modules/learnloop/attempts/measurement_corrections|learnloop.attempts.measurement_corrections]], [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]], [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]] and 101 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]], [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]], [[Reference/Modules/learnloop/attempts/measurement_corrections|learnloop.attempts.measurement_corrections]], [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]], [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]] and 100 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -2227,6 +2228,17 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
   - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
 - [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
+- [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_1_an_item_written_by_another_process_during_the_teachers_request_is_guarded_and_accounted`
+  - `test_ls5_2_a_host_map_holding_another_revision_than_the_file_does_not_leak_into_the_step`
+  - `test_ls5_2_an_item_written_before_the_step_and_not_adopted_by_the_host_is_guarded`
+  - `test_ls5_3_an_item_edited_by_another_process_is_guarded_by_its_new_revision`
+  - `test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock`
+  - `test_ls5_8_a_duplicate_id_resolves_as_the_loader_resolves_it`
+  - `test_ls5_8_a_refresh_changes_neither_the_hosts_map_nor_item_state`
+  - `test_ls5_8_a_retained_revision_is_accounted_by_a_later_display`
+  - `test_ls5_9_a_step_that_completes_a_topic_mints_a_check_and_closes_never_reloads_the_vault`
+  - `test_ls5_9_a_topics_creation_reconciles_no_item_state`
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_check_is_stamped_under_the_writer_lock`
   - `test_a_floor_bound_update_at_the_cap_with_equal_numbers_is_applied`

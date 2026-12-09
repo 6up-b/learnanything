@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/substrate/state_sync.py](../../../../../../src/learnloop/substrate/state_sync.py) |
-| Source lines | 299 |
+| Source lines | 303 |
 | Owning package | [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,12 +59,12 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
   - `as_dict(self) -> dict[str, int]` (line 22; public)
 - `practice_item_activatable(item_id: str, item, *, review_parked: set[str], measurement_superseded: set[str], state=None, generated_probe_closed: frozenset[str]=frozenset()) -> bool` ([source](../../../../../../src/learnloop/substrate/state_sync.py), line 31) — The one lifecycle gate shared by full and incremental vault sync.
 - `reconcile_practice_item_state(repository: Repository, item_id: str, item, *, state: PracticeItemState | None, review_parked: set[str], measurement_superseded: set[str], content_hash: str | None=None, generated_probe_closed: frozenset[str] | None=None, clock: Clock | None=None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/substrate/state_sync.py), line 66) — Bring one item's ``active`` flag and content hash in line with its YAML.
-- `sync_vault_state(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> StateSyncResult` ([source](../../../../../../src/learnloop/substrate/state_sync.py), line 146) — Reconcile YAML-owned entities with derived SQLite rows.
+- `sync_vault_state(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None, practice_items: bool=True) -> StateSyncResult` ([source](../../../../../../src/learnloop/substrate/state_sync.py), line 146) — Reconcile YAML-owned entities with derived SQLite rows.
 
 ## Internal implementation anchors
 
-- `_enter_initial_probes(vault: LoadedVault, repository: Repository, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/substrate/state_sync.py), line 252) — Open initial diagnostic episodes (probe redesign §5/§10).
-- `_has_active_local_item(vault: LoadedVault, repository: Repository, learning_object_id: str) -> bool` ([source](../../../../../../src/learnloop/substrate/state_sync.py), line 291)
+- `_enter_initial_probes(vault: LoadedVault, repository: Repository, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/substrate/state_sync.py), line 256) — Open initial diagnostic episodes (probe redesign §5/§10).
+- `_has_active_local_item(vault: LoadedVault, repository: Repository, learning_object_id: str) -> bool` ([source](../../../../../../src/learnloop/substrate/state_sync.py), line 295)
 
 ## Who imports or calls it
 
@@ -314,6 +314,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_learner_text_gaps_composition.py](../../../../../../tests/test_learner_text_gaps_composition.py) — direct import
 - [tests/test_learner_text_gaps_review.py](../../../../../../tests/test_learner_text_gaps_review.py) — direct import
   - `test_f13_the_pipeline_switched_off_queues_exactly_as_the_predecessor_version`
+- [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_9_a_topics_creation_reconciles_no_item_state`
 - [tests/test_lesson_weight_facts_integration.py](../../../../../../tests/test_lesson_weight_facts_integration.py) — direct import
 - [tests/test_lp_claim_fixes.py](../../../../../../tests/test_lp_claim_fixes.py) — direct import
 - [tests/test_mastery_seed_replay.py](../../../../../../tests/test_mastery_seed_replay.py) — direct import
