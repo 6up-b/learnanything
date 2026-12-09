@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.deliverables` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Deliverable curriculum C0b: the deliverable and its scope, in the learner's own words (spec_deliverable_curriculum_v1 §5, §6.5, §9.1, §12).
+`learnloop.source_retrieval.deliverables` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The deliverable curriculum: the deliverable and its scope, in the learner's own words.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,22 +47,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py) |
-| Source lines | 1710 |
+| Source lines | 1711 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class DeliverableError(ValueError)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 142) — A request the deliverable cannot answer (``code`` names it for the sidecar).
-  - `__init__(self, code: str, message: str) -> None` (line 145; internal)
-- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 150)
-- `models_off() -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 154)
-- `class RouteUnavailable(Exception)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 167) — A route cannot run (``reason``: models_off | unrouted | unpriced | capped | unavailable | failed); ``message`` is the learner's line.
-  - `__init__(self, reason: str, message: str) -> None` (line 171; internal)
-- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 182) — The curriculum's one daily cap (``curriculum.max_daily_cost_usd``) over its routes (C0a's coverage judge, C0b's two and, since C2b, the note link judge).
-- `capped_message(vault: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 192)
-- `class ChatRoute` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 213) — One C0b route's pinned plan for one call (RW7a's ``JudgeRoute`` shape).
+- `class DeliverableError(ValueError)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 143) — A request the deliverable cannot answer (``code`` names it for the sidecar).
+  - `__init__(self, code: str, message: str) -> None` (line 146; internal)
+- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 151)
+- `models_off() -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 155)
+- `class RouteUnavailable(Exception)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 168) — A route cannot run (``reason``: models_off | unrouted | unpriced | capped | unavailable | failed); ``message`` is the learner's line.
+  - `__init__(self, reason: str, message: str) -> None` (line 172; internal)
+- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 183) — The curriculum's one daily cap (``curriculum.max_daily_cost_usd``) over its routes (the coverage judge, the scope resolver, the path judge and the note link judge).
+- `capped_message(vault: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 193)
+- `class ChatRoute` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 214) — One curriculum route's pinned plan for one call (the reading paths' ``JudgeRoute`` shape).
   - `__init__(self, vault: Any, repository: Repository, task: str, *, client: Any | None, envelope: Any | None, label: str, plan_only: bool=False, subscription_only: bool=False) -> None` (line 226; internal)
   - `_subscription_only_refusal(self) -> RouteUnavailable` (line 241; internal)
   - `plan_only_problem(self) -> RouteUnavailable | None` (line 245; public) — With ``plan_only``, why the planned route may not be asked (None: it may).
@@ -73,78 +73,78 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `admission_problem(vault: Any, repository: Repository, task: str, *, client: Any | None=None, clock: Clock | None=None) -> RouteUnavailable | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 339) — Whether a call on ``task`` would be refused now, before any call.
 - `recover_publications(vault_root: Path | str, repository: Repository) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 424) — Finish or drop every unfinished publication (see the journal above).
 - `goal_of(vault: Any, goal_id: str) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 522)
-- `kind_of(goal: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 531) — How the deliverable is shown (§5.1; shown, never stored): an exam, a quest or a project.
+- `kind_of(goal: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 531) — How the deliverable is shown (shown, never stored): an exam, a quest or a project.
 - `create_deliverable(vault: Any, repository: Repository, sentence: str, *, due_at: str | None=None, exam: bool=False, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 540) — A new learner goal from the learner's sentence, and the sentence as its first scope input.
-- `scope_for(vault: Any, repository: Repository, learning_object_ids: Sequence[str]) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 580) — The goal's ``facet_scope`` for the resolved LOs (§5.3).
+- `scope_for(vault: Any, repository: Repository, learning_object_ids: Sequence[str]) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 580) — The goal's ``facet_scope`` for the resolved LOs.
 - `write_facet_scope(vault: Any, repository: Repository, goal_id: str, learning_object_ids: Sequence[str], *, clock: Clock | None=None) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 605) — The goal's ``facet_scope`` from the resolved LOs, under the vault mutation lock (no receipt; :func:`resolve` and :func:`decide_unmatched` publish with theirs).
-- `scope_library(vault: Any, repository: Repository) -> SC.Library` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 653) — The library a scope input reads (C3, §9.1): C0a's teaching library plus the readings of ``syllabus`` sources (``SCOPE_READABLE_ROLES``), with exam and held-out material, readings held back and every other non-teaching role left out exactly as C0a leaves them.
-- `syllabus_extractions(vault: Any, repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 664) — The readings a ``syllabus`` member holds whole (whole-document scope inputs).
-- `syllabus_documents(vault: Any, repository: Repository) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 670) — The syllabi the learner may attach whole as a scope input (C3, §5.2; Codex review F5): every reading a ``syllabus`` member holds whole that the scope library reads now (exam material, a reading held back or an unreadable predicate: none).
-- `whole_document_spans(vault: Any, repository: Repository, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 691) — Every readable span of a syllabus, in reading order (§5.2: "a whole short document").
-- `passage_texts(vault: Any, repository: Repository, extraction_id: str, span_ids: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 712) — A passage's text, read through the exam predicate now (§9.1, G-C2).
-- `add_input(vault: Any, repository: Repository, goal_id: str, kind: str, *, text: str | None=None, extraction_id: str | None=None, span_ids: Sequence[str]=(), context: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 741) — One scope input (append-only).
-- `depth_of(repository: Repository, goal_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 769) — The deliverable's depth: its newest ``depth`` input (None: ask once, §5.4).
-- `class NeededTopic(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 783)
-- `class UnmatchedPhrase(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 789)
-- `class ScopeResolutionV1(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 795)
-- `topic_records(vault: Any, *, statement_chars: int=STATEMENT_CHARS, withheld: Callable[[str], bool] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 833) — The vault's active LOs as compact records (§5.3): never their items.
-- `catalog_screen(vault: Any, repository: Repository) -> Callable[[str], bool]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 864) — The topic catalog's screen: a record whose words reproduce a question kept for an exam or held out (``reserved_text.quotes_reserved``, the one predicate the lesson's guards and display read) never reaches the resolver, whichever topic the request is about.
-- `class ScopePrompt` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 879)
-- `exam_units_in_scope(vault: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 909) — C3's kill switch (``curriculum.exam_units_in_scope``): off, the resolver reads C0b's prompt.
-- `deliverable_subjects(vault: Any, repository: Repository, goal_id: str, inputs: Sequence[Mapping[str, Any]]) -> frozenset[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 955) — The subjects a deliverable is about, from its own explicit context (§5.3: the past-papers mapping is "of this subject"; Codex review F1), first that names one: 1.
-- `past_paper_groups(vault: Any, repository: Repository, among: Iterable[str] | None=None) -> list[tuple[str, list[str]]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 997) — C2b (past papers option A, §5.3 as built): with the deliverable's subject ambiguous, each active subject's past-papers ids (:func:`past_paper_learning_objects` for that subject alone, so a unit counts only for its own subject), empty groups left out, in subject-id order.
-- `past_paper_learning_objects(vault: Any, repository: Repository, subjects: Iterable[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1033) — §9.2: the active LOs of ``subjects`` that practice-available exam and problem-set units of those subjects map to, by id.
-- `build_scope_prompt(vault: Any, repository: Repository, goal: Any, inputs: Sequence[Mapping[str, Any]]) -> ScopePrompt` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1089)
-- `validate_resolution(vault: Any, output: ScopeResolutionV1, *, sent: Collection[str] | None=None) -> tuple[list[dict[str, str]], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1142) — ``(needs, unmatched)``: every id an active LO the catalog sent (``sent``), each once (first phrase kept); every unmatched phrase with a title and a statement, each once.
-- `class ScopeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1177)
-- `latest_resolution(repository: Repository, goal_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1190)
-- `needed_learning_objects(vault: Any, repository: Repository, goal_id: str) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1197) — The deliverable's needed LOs with their phrases (the newest resolution), active ones only.
-- `passage_guard(vault: Any, repository: Repository, inputs: Sequence[Mapping[str, Any]], *, live_vault: Callable[[], Any] | None=None, prompt: ScopePrompt | None=None) -> SC.CoverageGuard | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1208) — C0a's :class:`SC.CoverageGuard` over the sections the passage inputs read (Codex review F1): protection is read again, from the vault as it is now (``live_vault``, the sidecar's generation-bound provider; else its files), before every physical request and before the receipt.
-- `resolve(vault: Any, repository: Repository, goal_id: str, *, client: Any | None=None, clock: Clock | None=None, live_vault: Callable[[], Any] | None=None) -> ScopeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1266) — One resolver call over the inputs in order (none when this state was resolved), the resolution row and its ledger verdict, then the goal's facet scope.
-- `decide_unmatched(vault: Any, repository: Repository, goal_id: str, phrase: str, decision: str, *, subject_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1347) — The learner's *add it* / *no* on an unmatched phrase (§5.3).
-- `also_about(vault: Any, repository: Repository, extraction_id: str, section_id: str, text: str, *, client: Any | None=None, clock: Clock | None=None, live_vault: Callable[[], Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1448) — Resolve the learner's words to one LO and write C0a's ``is_about`` correction.
-- `scope_view(vault: Any, repository: Repository, goal_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1513) — What the learner sees of the scope (§5.3): one line per topic with the phrase it answers, the phrases not in the library yet with their state, and the receipt on demand.
-- `deliverable_goals(vault: Any, repository: Repository) -> list[Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1557) — Active learner goals with a resolution (the deliverables), highest ``(priority, id)`` first.
-- `learning_objects_of(entries: Iterable[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1569)
-- `typed_goal_key(text: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1582)
-- `resolve_typed_goal(vault: Any, repository: Repository, text: str, *, client: Any | None=None, clock: Clock | None=None) -> ScopeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1586) — C0b's resolver on a lesson's typed goal alone (§11.5): one call returns the needed LOs, each with the phrase it answers, and the phrases it could not match with a proposed title and statement; ids are validated.
-- `create_lesson_topic(vault: Any, repository: Repository, *, lesson_id: str, phrase: str, title: str, statement: str, subject_id: str, anchors: Sequence[Mapping[str, Any]]=(), clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1638) — A typed lesson goal's phrase the learner said *yes* to: ``create_goal_lo`` with ``mechanism = teacher_goal_v1`` (``origin = codex_proposal``, the anchors in ``source_refs``, none: unsourced), the lesson's id as its goal id; undoable; the daily cap shared with text-gap creations,…
-- `typed_goal_subject(vault: Any, needs: Sequence[Mapping[str, Any]]) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1656) — The subject a typed goal's new topic joins (:func:`_subject_for`'s rule).
+- `scope_library(vault: Any, repository: Repository) -> SC.Library` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 653) — The library a scope input reads: the coverage's teaching library plus the readings of ``syllabus`` sources (``SCOPE_READABLE_ROLES``), with exam and held-out material, readings held back and every other non-teaching role left out exactly as the coverage leaves them.
+- `syllabus_extractions(vault: Any, repository: Repository) -> frozenset[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 665) — The readings a ``syllabus`` member holds whole (whole-document scope inputs).
+- `syllabus_documents(vault: Any, repository: Repository) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 671) — The syllabi the learner may attach whole as a scope input: every reading a ``syllabus`` member holds whole that the scope library reads now (exam material, a reading held back or an unreadable predicate: none).
+- `whole_document_spans(vault: Any, repository: Repository, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 692) — Every readable span of a syllabus, in reading order (a whole short document).
+- `passage_texts(vault: Any, repository: Repository, extraction_id: str, span_ids: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 713) — A passage's text, read through the exam predicate now.
+- `add_input(vault: Any, repository: Repository, goal_id: str, kind: str, *, text: str | None=None, extraction_id: str | None=None, span_ids: Sequence[str]=(), context: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 742) — One scope input (append-only).
+- `depth_of(repository: Repository, goal_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 770) — The deliverable's depth: its newest ``depth`` input (None: ask once).
+- `class NeededTopic(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 784)
+- `class UnmatchedPhrase(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 790)
+- `class ScopeResolutionV1(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 796)
+- `topic_records(vault: Any, *, statement_chars: int=STATEMENT_CHARS, withheld: Callable[[str], bool] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 834) — The vault's active LOs as compact records: never their items.
+- `catalog_screen(vault: Any, repository: Repository) -> Callable[[str], bool]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 865) — The topic catalog's screen: a record whose words reproduce a question kept for an exam or held out (``reserved_text.quotes_reserved``, the one predicate the lesson's guards and display read) never reaches the resolver, whichever topic the request is about.
+- `class ScopePrompt` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 880)
+- `exam_units_in_scope(vault: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 910) — The past papers' kill switch (``curriculum.exam_units_in_scope``): off, the resolver's prompt has no past papers.
+- `deliverable_subjects(vault: Any, repository: Repository, goal_id: str, inputs: Sequence[Mapping[str, Any]]) -> frozenset[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 956) — The subjects a deliverable is about, from its own explicit context (the past-papers mapping is "of this subject"), first that names one: 1.
+- `past_paper_groups(vault: Any, repository: Repository, among: Iterable[str] | None=None) -> list[tuple[str, list[str]]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 998) — With the deliverable's subject ambiguous, each active subject's past-papers ids (:func:`past_paper_learning_objects` for that subject alone, so a unit counts only for its own subject), empty groups left out, in subject-id order.
+- `past_paper_learning_objects(vault: Any, repository: Repository, subjects: Iterable[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1034) — The active LOs of ``subjects`` that practice-available exam and problem-set units of those subjects map to, by id.
+- `build_scope_prompt(vault: Any, repository: Repository, goal: Any, inputs: Sequence[Mapping[str, Any]]) -> ScopePrompt` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1090)
+- `validate_resolution(vault: Any, output: ScopeResolutionV1, *, sent: Collection[str] | None=None) -> tuple[list[dict[str, str]], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1143) — ``(needs, unmatched)``: every id an active LO the catalog sent (``sent``), each once (first phrase kept); every unmatched phrase with a title and a statement, each once.
+- `class ScopeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1178)
+- `latest_resolution(repository: Repository, goal_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1191)
+- `needed_learning_objects(vault: Any, repository: Repository, goal_id: str) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1198) — The deliverable's needed LOs with their phrases (the newest resolution), active ones only.
+- `passage_guard(vault: Any, repository: Repository, inputs: Sequence[Mapping[str, Any]], *, live_vault: Callable[[], Any] | None=None, prompt: ScopePrompt | None=None) -> SC.CoverageGuard | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1209) — The coverage's :class:`SC.CoverageGuard` over the sections the passage inputs read: protection is read again, from the vault as it is now (``live_vault``, the sidecar's generation-bound provider; else its files), before every physical request and before the receipt.
+- `resolve(vault: Any, repository: Repository, goal_id: str, *, client: Any | None=None, clock: Clock | None=None, live_vault: Callable[[], Any] | None=None) -> ScopeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1267) — One resolver call over the inputs in order (none when this state was resolved), the resolution row and its ledger verdict, then the goal's facet scope.
+- `decide_unmatched(vault: Any, repository: Repository, goal_id: str, phrase: str, decision: str, *, subject_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1348) — The learner's *add it* / *no* on an unmatched phrase.
+- `also_about(vault: Any, repository: Repository, extraction_id: str, section_id: str, text: str, *, client: Any | None=None, clock: Clock | None=None, live_vault: Callable[[], Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1449) — Resolve the learner's words to one LO and write the coverage's ``is_about`` correction.
+- `scope_view(vault: Any, repository: Repository, goal_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1514) — What the learner sees of the scope: one line per topic with the phrase it answers, the phrases not in the library yet with their state, and the receipt on demand.
+- `deliverable_goals(vault: Any, repository: Repository) -> list[Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1558) — Active learner goals with a resolution (the deliverables), highest ``(priority, id)`` first.
+- `learning_objects_of(entries: Iterable[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1570)
+- `typed_goal_key(text: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1583)
+- `resolve_typed_goal(vault: Any, repository: Repository, text: str, *, client: Any | None=None, clock: Clock | None=None) -> ScopeResult` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1587) — The scope resolver on a lesson's typed goal alone: one call returns the needed LOs, each with the phrase it answers, and the phrases it could not match with a proposed title and statement; ids are validated.
+- `create_lesson_topic(vault: Any, repository: Repository, *, lesson_id: str, phrase: str, title: str, statement: str, subject_id: str, anchors: Sequence[Mapping[str, Any]]=(), clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1639) — A typed lesson goal's phrase the learner said *yes* to: ``create_goal_lo`` with ``mechanism = teacher_goal_v1`` (``origin = codex_proposal``, the anchors in ``source_refs``, none: unsourced), the lesson's id as its goal id; undoable; the daily cap shared with text-gap creations,…
+- `typed_goal_subject(vault: Any, needs: Sequence[Mapping[str, Any]]) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1657) — The subject a typed goal's new topic joins (:func:`_subject_for`'s rule).
 
 ### Module constants
 
 - `SCOPE_ROUTE` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 93)
 - `PATH_ROUTE` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 94)
-- `OWNER_KINDS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 96)
-- `SCOPE_PROMPT_VERSION` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 97)
-- `SCOPE_PAST_PAPERS_PROMPT_VERSION` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 100)
-- `SCOPE_PAST_PAPERS_GROUPED_PROMPT_VERSION` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 105)
-- `SCOPE_READABLE_ROLES` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 107)
-- `PAST_PAPER_ROLES` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 111)
-- `DECISION_VERSION` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 112)
-- `SCOPE_LEDGER_TASK` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 113)
-- `MODELS_ENV` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 116)
-- `INPUT_KINDS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 118)
-- `SCOPE_KINDS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 120)
-- `DEPTHS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 121)
-- `EXAM_REFUSAL` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 122)
-- `INPUT_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 128)
-- `PHRASE_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 130)
-- `STATEMENT_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 132)
-- `PROPOSAL_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 134)
-- `_CHARS_PER_TOKEN` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 136)
-- `_OVERHEAD_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 137)
-- `_CAPS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 139)
-- `ADMISSION_REASONS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 178)
-- `PLAN_ONLY_REASON` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 199)
-- `SUBSCRIPTION_ONLY_REASON` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 210)
-- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 801)
-- `_PAST_PAPERS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 811)
-- `_PAST_PAPERS_GROUPED` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 817)
-- `_ALSO_ABOUT` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 825)
-- `PROTECTION_UNAVAILABLE` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 860)
-- `SUPERSEDED_MESSAGE` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1186)
-- `TYPED_GOAL_PREFIX` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1579)
+- `OWNER_KINDS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 97)
+- `SCOPE_PROMPT_VERSION` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 98)
+- `SCOPE_PAST_PAPERS_PROMPT_VERSION` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 101)
+- `SCOPE_PAST_PAPERS_GROUPED_PROMPT_VERSION` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 106)
+- `SCOPE_READABLE_ROLES` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 108)
+- `PAST_PAPER_ROLES` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 112)
+- `DECISION_VERSION` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 113)
+- `SCOPE_LEDGER_TASK` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 114)
+- `MODELS_ENV` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 117)
+- `INPUT_KINDS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 119)
+- `SCOPE_KINDS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 121)
+- `DEPTHS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 122)
+- `EXAM_REFUSAL` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 123)
+- `INPUT_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 129)
+- `PHRASE_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 131)
+- `STATEMENT_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 133)
+- `PROPOSAL_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 135)
+- `_CHARS_PER_TOKEN` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 137)
+- `_OVERHEAD_CHARS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 138)
+- `_CAPS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 140)
+- `ADMISSION_REASONS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 179)
+- `PLAN_ONLY_REASON` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 200)
+- `SUBSCRIPTION_ONLY_REASON` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 211)
+- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 802)
+- `_PAST_PAPERS` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 812)
+- `_PAST_PAPERS_GROUPED` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 818)
+- `_ALSO_ABOUT` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 826)
+- `PROTECTION_UNAVAILABLE` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 861)
+- `SUPERSEDED_MESSAGE` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1187)
+- `TYPED_GOAL_PREFIX` ([src/learnloop/source_retrieval/deliverables.py](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1580)
 
 ### Explicit exports
 
@@ -200,27 +200,27 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_one_line(text: Any, limit: int=PHRASE_CHARS) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 158)
-- `_is_plan_type(profile_type: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 202)
+- `_one_line(text: Any, limit: int=PHRASE_CHARS) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 159)
+- `_is_plan_type(profile_type: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 203)
 - `_write_goals(path: Path, data: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 353) — Publish ``goals.yaml`` whole (a temporary file, then an atomic replace).
 - `_journal_dir(root: Path | str) -> Path` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 380)
 - `_journal_write(root: Path | str, entry: Mapping[str, Any]) -> Path` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 384)
 - `_goal_entry_update(vault_root: Path | str, goal_id: str, *, scope: Mapping[str, Any] | None=None, append: Mapping[str, Any] | None=None, now: str) -> None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 397) — goals.yaml: one goal's facet scope replaced, or a new goal appended (validated).
 - `_goal_revision(vault_root: Path | str, goal_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 465) — The goal's facet scope and ``updated_at`` as goals.yaml has them now (None: no such goal).
 - `_scope_key(scope: Any) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 479) — A facet scope compared by content (key order and list order are not edits).
-- `_finish_scope(vault_root: Path | str, entry: Mapping[str, Any], receipt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 488) — Finish one stopped scope publication without overwriting a later learner edit (F15).
+- `_finish_scope(vault_root: Path | str, entry: Mapping[str, Any], receipt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 488) — Finish one stopped scope publication without overwriting a later learner edit.
 - `_normalize_due(due_at: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 511)
-- `_publish(vault: Any, repository: Repository, goal_id: str, row: dict[str, Any], ledger: Mapping[str, Any], *, now: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 619) — One resolution receipt and the goal's scope, journalled (Codex review F8).
+- `_publish(vault: Any, repository: Repository, goal_id: str, row: dict[str, Any], ledger: Mapping[str, Any], *, now: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 619) — One resolution receipt and the goal's scope, journalled.
 - `_input_row(goal_id: str, kind: str, text: str | None, *, now: str, extraction_id: str | None=None, span_ids: Sequence[str]=(), context: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 646)
-- `_bounded_topics(vault: Any, budget_chars: int, withheld: Callable[[str], bool]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 896) — Every active LO's record within the prompt bound: statements are clipped, then dropped, before an LO is ever left out (an LO left out could not be chosen).
-- `_source_of_extractions(repository: Repository, extraction_ids: Iterable[str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 915) — ``{extraction id: source id}`` for the readings named (unknown ones are absent).
-- `_set_subjects_by_source(vault: Any) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 936) — ``{source id: the subjects of the source sets holding it}``.
-- `_active_subjects(vault: Any, learning_object_ids: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 946)
-- `_subject_name(vault: Any, subject_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 991)
-- `_learning_object_refs(vault: Any, learning_object: Any) -> list[Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1018) — The LO's own source refs and its canonical facets' (Reader's mapping, ``reader_progression.learning_objects_for_section``; Codex review F2).
-- `_superseded_ledger(goal_id: str, prompt: ScopePrompt, needs: Any, unmatched: Any, model: str, now: str, head: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1257)
-- `_first_subject(vault: Any, title: str, *, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1415) — A library with no subject yet (no book's questions built so far) gets its first one when the learner says *add it*, named after the topic: there is nothing to choose between, and without it the refusal left *add it* doing nothing (UX journey audit UX-7, beginner-1 #54).
-- `_subject_for(vault: Any, needs: Sequence[Mapping[str, Any]]) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1430) — The subject a new topic joins: the one most of the needed LOs share (ties by id); None when they name none (the learner then chooses).
+- `_bounded_topics(vault: Any, budget_chars: int, withheld: Callable[[str], bool]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 897) — Every active LO's record within the prompt bound: statements are clipped, then dropped, before an LO is ever left out (an LO left out could not be chosen).
+- `_source_of_extractions(repository: Repository, extraction_ids: Iterable[str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 916) — ``{extraction id: source id}`` for the readings named (unknown ones are absent).
+- `_set_subjects_by_source(vault: Any) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 937) — ``{source id: the subjects of the source sets holding it}``.
+- `_active_subjects(vault: Any, learning_object_ids: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 947)
+- `_subject_name(vault: Any, subject_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 992)
+- `_learning_object_refs(vault: Any, learning_object: Any) -> list[Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1019) — The LO's own source refs and its canonical facets' (the Reader's mapping, ``reader_progression.learning_objects_for_section``).
+- `_superseded_ledger(goal_id: str, prompt: ScopePrompt, needs: Any, unmatched: Any, model: str, now: str, head: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1258)
+- `_first_subject(vault: Any, title: str, *, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1416) — A library with no subject yet (no book's questions built so far) gets its first one when the learner says *add it*, named after the topic: there is nothing to choose between, and without it the refusal would leave *add it* doing nothing.
+- `_subject_for(vault: Any, needs: Sequence[Mapping[str, Any]]) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/deliverables.py), line 1431) — The subject a new topic joins: the one most of the needed LOs share (ties by id); None when they name none (the learner then chooses).
 
 ## Who imports or calls it
 

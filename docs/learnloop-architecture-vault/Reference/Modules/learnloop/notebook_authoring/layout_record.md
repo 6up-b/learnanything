@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook
 
 ## Why this module exists
 
-`learnloop.notebook_authoring.layout_record` exists within [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] to own the behavior summarized by its module contract: A layout run's record and the checks that read it (spec §11.5 layer 1: the layout lint).
+`learnloop.notebook_authoring.layout_record` exists within [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] to own the behavior summarized by its module contract: A layout run's record and the checks that read it (the layout lint).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

@@ -55,11 +55,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `queue_source_vectors(ctx: JobContext, extraction_id: str, *, title: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 20) — Queue the source-block embedding backfill a completed extraction owes.
-- `queue_coverage_on_extract(ctx: JobContext, config: Any, extraction_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 69) — Deliverable curriculum C0b (spec §6.3): a completed extraction queues one ``curriculum_coverage_on_extract`` job, which judges the already-covered LOs again so the new reading's sections join their coverage (quiet: the plan only).
-- `queue_contextual_indexes(ctx: JobContext, config: Any, extraction_id: str, *, title: str | None=None) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 101) — Local contextual retrieval P1a/P1b (spec §4.1, §8): a completed extraction queues the local index job and the Voyage fallback backfill.
+- `queue_coverage_on_extract(ctx: JobContext, config: Any, extraction_id: str) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 69) — Coverage on extract: a completed extraction queues one ``curriculum_coverage_on_extract`` job, which judges the already-covered LOs again so the new reading's sections join their coverage (quiet: the plan only).
+- `queue_contextual_indexes(ctx: JobContext, config: Any, extraction_id: str, *, title: str | None=None) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 101) — Local contextual retrieval: a completed extraction queues the local index job and the Voyage fallback backfill.
 - `handle_local_source_index(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 161) — local_source_index: index every owed window in one 9B worker batch.
 - `handle_source_fallback_backfill(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 187) — source_fallback_backfill: the Voyage fallback space's windows for one source (capped, receipted; an aggregate report, never block text).
-- `handle_curriculum_coverage_on_extract(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 225) — curriculum_coverage_on_extract: judge the covered LOs again after an extraction (C0b, §6.3).
+- `handle_curriculum_coverage_on_extract(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 225) — curriculum_coverage_on_extract: judge the covered LOs again after an extraction.
 - `handle_source_embedding_backfill(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 242) — source_embedding_backfill: embed a source's current extraction's blocks.
 
 ### Module constants
@@ -69,7 +69,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_source_vectors_failure(status: str, report: Mapping[str, Any]) -> IngestRunnerError` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 287) — The workflow failure for an unsuccessful source backfill (Codex review F4).
+- `_source_vectors_failure(status: str, report: Mapping[str, Any]) -> IngestRunnerError` ([source](../../../../../../src/learnloop/source_retrieval/jobs.py), line 287) — The workflow failure for an unsuccessful source backfill.
 
 ## Who imports or calls it
 

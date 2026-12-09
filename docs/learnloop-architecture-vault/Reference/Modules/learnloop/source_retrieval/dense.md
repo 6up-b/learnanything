@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class DenseIndex` ([source](../../../../../../src/learnloop/source_retrieval/dense.py), line 63)
-  - `ready(self) -> bool` (line 76; public) — Every block in scope has a vector (the Phase 1 complete-index rule).
+  - `ready(self) -> bool` (line 76; public) — Every block in scope has a vector (the complete-index rule).
   - `usable(self) -> bool` (line 82; public)
   - `describe(self) -> dict[str, Any]` (line 85; public)
   - `rank(self, query: np.ndarray, *, limit: int, allow: Callable[[str], bool] | None=None) -> list[tuple[str, float]]` (line 90; public) — ``(record_id, score)`` best first; ``allow`` filters after centring.

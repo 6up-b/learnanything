@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.note_gaps` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Deliverable curriculum C5: notes as learner text (spec_deliverable_curriculum_v1 §10.2, §10.4, §12 C5).
+`learnloop.source_retrieval.note_gaps` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The deliverable curriculum's notes as learner text.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,31 +47,31 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py) |
-| Source lines | 329 |
+| Source lines | 328 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class NoteWithheld(Exception)` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 54) — The note is linked to protected material (an exam unit, a held-back reading): it is not read for gaps.
-- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 59) — The opt-in, the notes and the gap pipeline all on.
-- `class LinkedNote` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 72) — One linked note's current snapshot and everything it is linked to now.
-- `linked_notes(vault: Any, repository: Repository) -> list[LinkedNote]` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 84) — Every note linked now, by the snapshot its links show, oldest link first.
-- `linked_note_ids(vault: Any, repository: Repository) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 111) — The snapshots the gap queue may read now (:func:`linked_notes`).
-- `note_text(vault: Any, repository: Repository, note_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 171) — What the gap pipeline reads for one linked snapshot, or None: switched off, the note is no longer linked (hidden, unlinked, or a newer snapshot shows), or it is gone.
-- `payload(*, text: str, learning_object_ids: Sequence[str], subject_id: str | None, context: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 251) — What a note's reading sends (its text, topics, subject and context), in one canonical form: the request gate compares the prepared request's with what the note's links build now (Codex re-review F3).
-- `refusal(vault: Any, repository: Repository, note_id: str, *, prepared: str | None=None, passages: Sequence[tuple[str, str | None, str | None]]=(), sources: Sequence[tuple[str, Sequence[str]]]=()) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 285) — Why the snapshot ``note_id`` may not be read for gaps now, or None when it may (Codex review F3: the note reading's request gate asks before every request and before the gap row is written).
+- `class NoteWithheld(Exception)` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 53) — The note is linked to protected material (an exam unit, a held-back reading): it is not read for gaps.
+- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 58) — The opt-in, the notes and the gap pipeline all on.
+- `class LinkedNote` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 71) — One linked note's current snapshot and everything it is linked to now.
+- `linked_notes(vault: Any, repository: Repository) -> list[LinkedNote]` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 83) — Every note linked now, by the snapshot its links show, oldest link first.
+- `linked_note_ids(vault: Any, repository: Repository) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 110) — The snapshots the gap queue may read now (:func:`linked_notes`).
+- `note_text(vault: Any, repository: Repository, note_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 170) — What the gap pipeline reads for one linked snapshot, or None: switched off, the note is no longer linked (hidden, unlinked, or a newer snapshot shows), or it is gone.
+- `payload(*, text: str, learning_object_ids: Sequence[str], subject_id: str | None, context: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 250) — What a note's reading sends (its text, topics, subject and context), in one canonical form: the request gate compares the prepared request's with what the note's links build now.
+- `refusal(vault: Any, repository: Repository, note_id: str, *, prepared: str | None=None, passages: Sequence[tuple[str, str | None, str | None]]=(), sources: Sequence[tuple[str, Sequence[str]]]=()) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 284) — Why the snapshot ``note_id`` may not be read for gaps now, or None when it may (the note reading's request gate asks before every request and before the gap row is written).
 
 ### Module constants
 
-- `SOURCE_KIND` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 46)
-- `STATEMENT_CHARS` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 49)
-- `LEAD_CHARS` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 51)
-- `OFF` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 278)
-- `PROTECTED` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 279)
-- `UNLINKED` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 280)
-- `CHANGED` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 281)
+- `SOURCE_KIND` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 45)
+- `STATEMENT_CHARS` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 48)
+- `LEAD_CHARS` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 50)
+- `OFF` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 277)
+- `PROTECTED` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 278)
+- `UNLINKED` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 279)
+- `CHANGED` ([src/learnloop/source_retrieval/note_gaps.py](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 280)
 
 ### Explicit exports
 
@@ -89,10 +89,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_one_line(text: Any, limit: int) -> str` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 117)
-- `_section_lead(vault: Any, repository: Repository, library: SC.Library, passage: tuple[str, str | None, str | None]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 121) — A linked passage's section, its title and first blocks, protection read now.
-- `_section_spans(library: SC.Library, passage: tuple[str, str | None, str | None]) -> tuple[str, tuple[str, ...]]` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 148) — Every span a linked passage's lead may carry text from (Codex review C2b round 5 F2): the passage's own span and every span of its section (its title's header and every block :func:`SC.peek` may supply; a ref keeps no section id).
-- `_sources_out(library: SC.Library, sources: Sequence[tuple[str, Sequence[str]]]) -> None` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 261) — Raise :class:`NoteWithheld` when any of ``sources`` is protected material now (a reading named with no spans: when any part of it is).
+- `_one_line(text: Any, limit: int) -> str` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 116)
+- `_section_lead(vault: Any, repository: Repository, library: SC.Library, passage: tuple[str, str | None, str | None]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 120) — A linked passage's section, its title and first blocks, protection read now.
+- `_section_spans(library: SC.Library, passage: tuple[str, str | None, str | None]) -> tuple[str, tuple[str, ...]]` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 147) — Every span a linked passage's lead may carry text from: the passage's own span and every span of its section (its title's header and every block :func:`SC.peek` may supply; a ref keeps no section id).
+- `_sources_out(library: SC.Library, sources: Sequence[tuple[str, Sequence[str]]]) -> None` ([source](../../../../../../src/learnloop/source_retrieval/note_gaps.py), line 260) — Raise :class:`NoteWithheld` when any of ``sources`` is protected material now (a reading named with no spans: when any part of it is).
 
 ## Who imports or calls it
 

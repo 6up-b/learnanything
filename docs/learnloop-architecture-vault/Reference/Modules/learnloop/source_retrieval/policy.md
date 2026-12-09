@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.policy` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Retrieval policies: what a caller's context may receive (spec_source_practice_and_probes_v1 §5).
+`learnloop.source_retrieval.policy` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Retrieval policies: what a caller's context may receive.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,13 +54,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class PolicyRefused(ValueError)` ([source](../../../../../../src/learnloop/source_retrieval/policy.py), line 31) — A request the caller's context does not allow (G2).
+- `class PolicyRefused(ValueError)` ([source](../../../../../../src/learnloop/source_retrieval/policy.py), line 31) — A request the caller's context does not allow.
   - `__init__(self, code: str, message: str) -> None` (line 34; internal)
 - `class CallerContext` ([source](../../../../../../src/learnloop/source_retrieval/policy.py), line 40) — Where a call comes from, built on the server (never from arguments).
   - `as_dict(self) -> dict[str, Any]` (line 62; public)
   - `from_dict(cls, value: Mapping[str, Any]) -> 'CallerContext'` (line 69; public)
-- `derive_policy(caller: CallerContext) -> tuple[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/policy.py), line 80) — ``(policy, how it was derived)`` for ``caller`` (§5.2).
-- `assert_policy(caller: CallerContext, requested: str | None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/policy.py), line 98) — The derived policy; a requested policy that differs is refused (G2).
+- `derive_policy(caller: CallerContext) -> tuple[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/policy.py), line 80) — ``(policy, how it was derived)`` for ``caller``.
+- `assert_policy(caller: CallerContext, requested: str | None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/policy.py), line 98) — The derived policy; a requested policy that differs is refused.
 
 ### Module constants
 

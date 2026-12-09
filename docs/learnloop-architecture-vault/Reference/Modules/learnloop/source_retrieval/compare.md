@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.compare` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: ``compare_sources``: syntopic retrieval as a first-class operation (spec_source_practice_and_probes_v1 §9.4).
+`learnloop.source_retrieval.compare` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: ``compare_sources``: syntopic retrieval as a first-class operation.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,34 +47,34 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py) |
-| Source lines | 897 |
+| Source lines | 896 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Contribution(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 140)
-- `class PairRelation(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 147)
-- `class SourceComparison(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 156) — Per-source contributions and pairwise relations; deliberately no consensus field.
-- `class PointCell(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 164)
-- `class ComparisonPoint(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 171)
-- `class SourceComparisonV2(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 179) — Reader CA4: points, each with per-source cells and its pairs' relations; deliberately no consensus field.
-- `class Comparison` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 187)
-  - `as_dict(self) -> dict[str, Any]` (line 204; public)
-- `compare_sources(vault: LoadedVault, repository: Repository, query: str, *, caller: CallerContext, facet_ids: Sequence[str]=(), requested_perspectives: Sequence[str]=(), pinned_span_ids: Sequence[Any]=(), pinned_span_keys: Sequence[Any]=(), anchor_span_keys: Sequence[Any]=(), source_ids: Sequence[str]=(), by_point: bool=False, policy: str | None=None, deadline: float | None=None, client: Any | None=None, verify_client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, withhold: Callable[[Sequence[Any]], Mapping[tuple[str, str], str]] | None=None) -> Comparison` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 238) — ``withhold`` is a caller's own rule from candidate passages (anything with ``extraction_id`` and ``span_id``) to the reason it may not be read: they leave the pins, the anchor and the candidates before any verification or comparison model sees them.
+- `class Contribution(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 139)
+- `class PairRelation(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 146)
+- `class SourceComparison(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 155) — Per-source contributions and pairwise relations; deliberately no consensus field.
+- `class PointCell(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 163)
+- `class ComparisonPoint(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 170)
+- `class SourceComparisonV2(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 178) — Reader CA4: points, each with per-source cells and its pairs' relations; deliberately no consensus field.
+- `class Comparison` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 186)
+  - `as_dict(self) -> dict[str, Any]` (line 203; public)
+- `compare_sources(vault: LoadedVault, repository: Repository, query: str, *, caller: CallerContext, facet_ids: Sequence[str]=(), requested_perspectives: Sequence[str]=(), pinned_span_ids: Sequence[Any]=(), pinned_span_keys: Sequence[Any]=(), anchor_span_keys: Sequence[Any]=(), source_ids: Sequence[str]=(), by_point: bool=False, policy: str | None=None, deadline: float | None=None, client: Any | None=None, verify_client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, withhold: Callable[[Sequence[Any]], Mapping[tuple[str, str], str]] | None=None) -> Comparison` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 237) — ``withhold`` is a caller's own rule from candidate passages (anything with ``extraction_id`` and ``span_id``) to the reason it may not be read: they leave the pins, the anchor and the candidates before any verification or comparison model sees them.
 
 ### Module constants
 
-- `COMPARE_PROMPT_VERSION` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 99)
-- `COMPARE_PROMPT_VERSION_V2` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 101)
-- `KEYS_PER_SOURCE` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 106)
-- `VERIFY_PAGE` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 107)
-- `PASSAGE_CHARS` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 108)
-- `NO_SUCH_PASSAGE` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 111)
-- `RELATIONS` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 112)
-- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 113)
-- `_INSTRUCTIONS_V2` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 125)
+- `COMPARE_PROMPT_VERSION` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 98)
+- `COMPARE_PROMPT_VERSION_V2` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 100)
+- `KEYS_PER_SOURCE` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 105)
+- `VERIFY_PAGE` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 106)
+- `PASSAGE_CHARS` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 107)
+- `NO_SUCH_PASSAGE` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 110)
+- `RELATIONS` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 111)
+- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 112)
+- `_INSTRUCTIONS_V2` ([src/learnloop/source_retrieval/compare.py](../../../../../../src/learnloop/source_retrieval/compare.py), line 124)
 
 ### Explicit exports
 
@@ -92,18 +92,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_normalized(text: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 216)
-- `_quote_in(quote: str, passage: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 220)
-- `_by_source(scope: Scope) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 224)
-- `_pin_reason(scope: Scope, key: tuple[str, str], *, policy: str, item: Any) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 231)
-- `_compare_sources(vault: LoadedVault, repository: Repository, query: str, *, caller: CallerContext, facet_ids: Sequence[str], requested_perspectives: Sequence[str], pinned_span_ids: Sequence[Any], pinned_span_keys: Sequence[Any], anchor_span_keys: Sequence[Any]=(), source_ids: Sequence[str]=(), by_point: bool=False, policy: str | None=None, deadline: float | None=None, client: Any | None, verify_client: Any | None, embedder: Any | None, clock: Clock | None, withhold: Callable[[Sequence[Any]], Mapping[tuple[str, str], str]] | None=None) -> Comparison` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 285)
-- `_cell_holders(repository: Repository, refs: Mapping[str, SpanHit], anchor: SpanHit | None, anchor_blocks: Sequence[tuple[str, str]]) -> dict[str, list[tuple[str, str, str]]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 714) — Per ref, the blocks of its passage as ``(extraction, span, text)`` (an anchor of several blocks is all of them, in order), so a quoted cell names the block that holds its quote.
-- `_verified_points(answer: SourceComparisonV2, refs: Mapping[str, SpanHit], passages: Mapping[str, str], holders: Mapping[str, list[tuple[str, str, str]]], requested: list[str], dropped: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 730) — The v2 output as it may be shown (K13): every quoted cell's quote is in its own source's passage (else ``not_addressed``, listed as dropped); every compared source has a cell on every point; a relation stands only between two quoted cells of its point with both quotes verified (…
-- `_ordered_keys(values: Sequence[Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 820) — ``_span_keys`` in the given order (an anchor's first block names it).
-- `_anchor_hit(repository: Repository, scope: Scope, keys: Sequence[tuple[str, str]]) -> tuple[SpanHit, list[tuple[str, str]]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 829) — The anchor as one passage: its blocks of the first block's extraction, in the learner's order, joined (cut to the prompt bound as any passage), and those blocks (the first names the passage).
-- `_also_in(vault: LoadedVault, repository: Repository, query: str, scope: Scope, others: Mapping[str, list[str]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 849) — The other books with a keyword passage on the question (CA3, Q13): one unchecked hit each, exam material withheld, never sent to a model.
-- `_entry(hit: SpanHit, ref: str, anchor: SpanHit | None, anchor_blocks: Sequence[tuple[str, str]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 868)
-- `_source_entry(hit: SpanHit, ref: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 880)
+- `_normalized(text: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 215)
+- `_quote_in(quote: str, passage: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 219)
+- `_by_source(scope: Scope) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 223)
+- `_pin_reason(scope: Scope, key: tuple[str, str], *, policy: str, item: Any) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 230)
+- `_compare_sources(vault: LoadedVault, repository: Repository, query: str, *, caller: CallerContext, facet_ids: Sequence[str], requested_perspectives: Sequence[str], pinned_span_ids: Sequence[Any], pinned_span_keys: Sequence[Any], anchor_span_keys: Sequence[Any]=(), source_ids: Sequence[str]=(), by_point: bool=False, policy: str | None=None, deadline: float | None=None, client: Any | None, verify_client: Any | None, embedder: Any | None, clock: Clock | None, withhold: Callable[[Sequence[Any]], Mapping[tuple[str, str], str]] | None=None) -> Comparison` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 284)
+- `_cell_holders(repository: Repository, refs: Mapping[str, SpanHit], anchor: SpanHit | None, anchor_blocks: Sequence[tuple[str, str]]) -> dict[str, list[tuple[str, str, str]]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 713) — Per ref, the blocks of its passage as ``(extraction, span, text)`` (an anchor of several blocks is all of them, in order), so a quoted cell names the block that holds its quote.
+- `_verified_points(answer: SourceComparisonV2, refs: Mapping[str, SpanHit], passages: Mapping[str, str], holders: Mapping[str, list[tuple[str, str, str]]], requested: list[str], dropped: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 729) — The v2 output as it may be shown: every quoted cell's quote is in its own source's passage (else ``not_addressed``, listed as dropped); every compared source has a cell on every point; a relation stands only between two quoted cells of its point with both quotes verified (one pe…
+- `_ordered_keys(values: Sequence[Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 819) — ``_span_keys`` in the given order (an anchor's first block names it).
+- `_anchor_hit(repository: Repository, scope: Scope, keys: Sequence[tuple[str, str]]) -> tuple[SpanHit, list[tuple[str, str]]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 828) — The anchor as one passage: its blocks of the first block's extraction, in the learner's order, joined (cut to the prompt bound as any passage), and those blocks (the first names the passage).
+- `_also_in(vault: LoadedVault, repository: Repository, query: str, scope: Scope, others: Mapping[str, list[str]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 848) — The other books with a keyword passage on the question: one unchecked hit each, exam material withheld, never sent to a model.
+- `_entry(hit: SpanHit, ref: str, anchor: SpanHit | None, anchor_blocks: Sequence[tuple[str, str]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 867)
+- `_source_entry(hit: SpanHit, ref: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/compare.py), line 879)
 
 ## Who imports or calls it
 

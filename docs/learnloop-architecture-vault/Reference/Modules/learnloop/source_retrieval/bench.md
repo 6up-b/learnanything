@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.bench` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Shared pieces of T6's two compare-harness suites (``source_retrieval``, ``b4``).
+`learnloop.source_retrieval.bench` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Shared pieces of source retrieval's two compare-harness suites (``source_retrieval``, ``b4``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `read_only_repository(vault: LoadedVault) -> Repository` ([source](../../../../../../src/learnloop/source_retrieval/bench.py), line 115) — A read-only handle; planning never migrates, so an old schema is refused.
 - `stable_key(*parts: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/bench.py), line 130)
 - `clip(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/source_retrieval/bench.py), line 134)
-- `role_budget(vault: LoadedVault, role: str) -> int` ([source](../../../../../../src/learnloop/source_retrieval/bench.py), line 139) — A T6 role's output budget under the shared policy (for dry-run plans).
+- `role_budget(vault: LoadedVault, role: str) -> int` ([source](../../../../../../src/learnloop/source_retrieval/bench.py), line 139) — A source-retrieval role's output budget under the shared policy (for dry-run plans).
 - `question_prompt(version: str, seeds: Mapping[str, str | tuple[str, str]], instructions: str=QUESTION_INSTRUCTIONS) -> str` ([source](../../../../../../src/learnloop/source_retrieval/bench.py), line 145) — A writer prompt: single passages, or pairs (``(a, b)``) for compositional questions.
 - `label_prompt(version: str, pass_index: int, question: str, candidates: Mapping[str, Mapping[str, Any]]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/bench.py), line 160)
 - `plan_question_calls(seed_texts: Sequence[str | tuple[str, str]], version: str, batch: int, output_tokens: int, instructions: str=QUESTION_INSTRUCTIONS) -> dict[str, int]` ([source](../../../../../../src/learnloop/source_retrieval/bench.py), line 170)

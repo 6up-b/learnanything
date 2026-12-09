@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.goal_lens_choices` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The learner's choices on a section for one goal (Reader workbench v2 §12.5): *read it anyway* on a section the goal lens dims (skippable, or needed only deeper), or ``none``, clearing it.
+`learnloop.source_retrieval.goal_lens_choices` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The learner's choices on a section for one goal: *read it anyway* on a section the goal lens dims (skippable, or needed only deeper), or ``none``, clearing it.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

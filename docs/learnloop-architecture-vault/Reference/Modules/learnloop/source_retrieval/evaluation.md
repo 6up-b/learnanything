@@ -47,68 +47,68 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py) |
-| Source lines | 1086 |
+| Source lines | 1084 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Seed` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 166)
-  - `seed_id(self) -> str` (line 174; public)
-  - `keys(self) -> list[tuple[str, str]]` (line 179; public)
-  - `writer_text(self) -> str | tuple[str, str]` (line 183; public)
-- `class LoggedQuestion` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 188)
-- `class TutorQuestion` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 197) — How the tutor would be asked one benchmark question (review F5).
-  - `describe(self) -> dict[str, Any]` (line 212; public)
-- `class EvalData` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 218)
-  - `seeds_of(self, qtype: str) -> list[Seed]` (line 227; public)
-- `type_counts(generated: int) -> dict[str, int]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 252) — Generated questions per type: an even split, the remainder to the first types.
-- `verification_metrics(pool: Sequence[str], picks: Sequence[str], pick_at_most: int, labels: Mapping[str, Sequence[str | None]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 348) — How good the picked spans are, against the labels of the whole pool.
-- `summarize_verification(per_question: Sequence[Mapping[str, Any]], systems: Sequence[str], comparisons: Sequence[tuple[str, str]]=VERIFY_COMPARISONS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 381) — Per verification system: what the tutor would get, and paired differences.
-- `class SourceRetrievalSuite` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 419)
-  - `load(self, vault: LoadedVault, request: Any) -> EvalData` (line 425; public)
-  - `passage_bound(vault: LoadedVault, scope: Scope) -> int` (line 450; public) — The most characters one judged passage can have here: the passage budget, or the scope's longest block when that is shorter.
-  - `plan(self, vault: LoadedVault, data: EvalData, request: Any) -> dict[str, Any]` (line 468; public)
-  - `verify_pool_bound(system: str, config: Any) -> int` (line 521; public) — Most candidates a verification system's tutor pool can hold: the dense (or fused) top ``tutor_candidate_pool``, and for ``pool_verify`` at most ``pool_keyword_extras`` more from each widening list (BM25 and the LOs' linked spans; a spare dense hit that stays counts as its list's…
-  - `label_pool_bound(cls, systems: Sequence[str], config: Any) -> int` (line 531; public) — Upper bound on one question's labelled candidates: each display system's top 10, plus the tutor pools (the teaching scope's, so no overlap with the library's lists is assumed; dense_verify's pool is the dense part of pool_verify's).
-  - `run(self, data: EvalData, request: Any, ctx: Any) -> dict[str, Any]` (line 547; public)
-  - `_rankings(self, vault: LoadedVault, repository: Repository, scope: Scope, text: str, systems: Iterable[str], index: Any, vectors: dict[str, Any], rewrite: Rewrite | None) -> dict[str, list[str]]` (line 802; internal)
-  - `_passage_question(self, vault: LoadedVault, repository: Repository, keys: Sequence[tuple[str, str]]) -> TutorQuestion` (line 839; internal) — A generated (or reader) question: a library question about its passages' LOs.
-  - `_logged_question(self, vault: LoadedVault, repository: Repository, entry: LoggedQuestion) -> TutorQuestion` (line 852; internal) — A logged question in the context the learner asked it (review F5).
-  - `_tutor_scope(self, vault: LoadedVault, repository: Repository, question: Mapping[str, Any]) -> Scope` (line 863; internal) — The teaching scope this question's tutor pools search (review F8).
-  - `_verify_pools(self, vault: LoadedVault, repository: Repository, question: Mapping[str, Any], systems: Sequence[str], vectors: Mapping[str, Any], rewrites: Mapping[str, Rewrite], pool_modes: dict[str, dict[str, int]]) -> dict[str, TutorPool]` (line 871; internal) — The pools each verification system judges: the tutor's own construction (``tutor_pool``) for this question's context, on vectors already paid for.
-  - `_verify(self, ctx: Any, vault: LoadedVault, text: str, hits: Sequence[SpanHit], context: str | None=None) -> tuple[Any, float]` (line 901; internal) — The production verification under the harness's budget, price and receipts.
-  - `_blocks(self, repository: Repository, keys: list[str], *, complete: bool=True) -> dict[str, str]` (line 927; internal)
-  - `markdown_lines(self, results: dict[str, Any]) -> list[str]` (line 938; public)
-- `verdict_blocks(comparisons: Sequence[tuple[str, str]], coverage: Mapping[str, Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1047) — Comparisons whose verdict is blocked: a verification system with a verification that did not run (review F4), or a dense-only system whose pool fell back on some question (review F8).
+- `class Seed` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 164)
+  - `seed_id(self) -> str` (line 172; public)
+  - `keys(self) -> list[tuple[str, str]]` (line 177; public)
+  - `writer_text(self) -> str | tuple[str, str]` (line 181; public)
+- `class LoggedQuestion` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 186)
+- `class TutorQuestion` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 195) — How the tutor would be asked one benchmark question.
+  - `describe(self) -> dict[str, Any]` (line 210; public)
+- `class EvalData` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 216)
+  - `seeds_of(self, qtype: str) -> list[Seed]` (line 225; public)
+- `type_counts(generated: int) -> dict[str, int]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 250) — Generated questions per type: an even split, the remainder to the first types.
+- `verification_metrics(pool: Sequence[str], picks: Sequence[str], pick_at_most: int, labels: Mapping[str, Sequence[str | None]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 346) — How good the picked spans are, against the labels of the whole pool.
+- `summarize_verification(per_question: Sequence[Mapping[str, Any]], systems: Sequence[str], comparisons: Sequence[tuple[str, str]]=VERIFY_COMPARISONS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 379) — Per verification system: what the tutor would get, and paired differences.
+- `class SourceRetrievalSuite` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 417)
+  - `load(self, vault: LoadedVault, request: Any) -> EvalData` (line 423; public)
+  - `passage_bound(vault: LoadedVault, scope: Scope) -> int` (line 448; public) — The most characters one judged passage can have here: the passage budget, or the scope's longest block when that is shorter.
+  - `plan(self, vault: LoadedVault, data: EvalData, request: Any) -> dict[str, Any]` (line 466; public)
+  - `verify_pool_bound(system: str, config: Any) -> int` (line 519; public) — Most candidates a verification system's tutor pool can hold: the dense (or fused) top ``tutor_candidate_pool``, and for ``pool_verify`` at most ``pool_keyword_extras`` more from each widening list (BM25 and the LOs' linked spans; a spare dense hit that stays counts as its list's…
+  - `label_pool_bound(cls, systems: Sequence[str], config: Any) -> int` (line 529; public) — Upper bound on one question's labelled candidates: each display system's top 10, plus the tutor pools (the teaching scope's, so no overlap with the library's lists is assumed; dense_verify's pool is the dense part of pool_verify's).
+  - `run(self, data: EvalData, request: Any, ctx: Any) -> dict[str, Any]` (line 545; public)
+  - `_rankings(self, vault: LoadedVault, repository: Repository, scope: Scope, text: str, systems: Iterable[str], index: Any, vectors: dict[str, Any], rewrite: Rewrite | None) -> dict[str, list[str]]` (line 800; internal)
+  - `_passage_question(self, vault: LoadedVault, repository: Repository, keys: Sequence[tuple[str, str]]) -> TutorQuestion` (line 837; internal) — A generated (or reader) question: a library question about its passages' LOs.
+  - `_logged_question(self, vault: LoadedVault, repository: Repository, entry: LoggedQuestion) -> TutorQuestion` (line 850; internal) — A logged question in the context the learner asked it.
+  - `_tutor_scope(self, vault: LoadedVault, repository: Repository, question: Mapping[str, Any]) -> Scope` (line 861; internal) — The teaching scope this question's tutor pools search.
+  - `_verify_pools(self, vault: LoadedVault, repository: Repository, question: Mapping[str, Any], systems: Sequence[str], vectors: Mapping[str, Any], rewrites: Mapping[str, Rewrite], pool_modes: dict[str, dict[str, int]]) -> dict[str, TutorPool]` (line 869; internal) — The pools each verification system judges: the tutor's own construction (``tutor_pool``) for this question's context, on vectors already paid for.
+  - `_verify(self, ctx: Any, vault: LoadedVault, text: str, hits: Sequence[SpanHit], context: str | None=None) -> tuple[Any, float]` (line 899; internal) — The production verification under the harness's budget, price and receipts.
+  - `_blocks(self, repository: Repository, keys: list[str], *, complete: bool=True) -> dict[str, str]` (line 925; internal)
+  - `markdown_lines(self, results: dict[str, Any]) -> list[str]` (line 936; public)
+- `verdict_blocks(comparisons: Sequence[tuple[str, str]], coverage: Mapping[str, Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1045) — Comparisons whose verdict is blocked: a verification system with a verification that did not run, or a dense-only system whose pool fell back on some question.
 
 ### Module constants
 
-- `DISPLAY_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 118)
-- `VERIFY_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 119)
-- `SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 120)
-- `DENSE_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 121)
-- `DENSE_ONLY_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 123)
-- `REWRITE_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 124)
-- `QUERY_TYPES` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 125)
-- `LOGGED_TYPE` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 126)
-- `DEFAULT_QUESTIONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 127)
-- `QUESTION_PROMPT_VERSION` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 128)
-- `TYPE_PROMPT_VERSIONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 129)
-- `LABEL_PROMPT_VERSIONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 135)
-- `QUESTION_BATCH` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 136)
-- `LABEL_BATCH` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 137)
-- `SEED_MIN_CHARS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 138)
-- `SEED_CHARS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 139)
-- `PAIR_MIN_DISTANCE` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 141)
-- `EMBED_BATCH` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 142)
-- `COMPARISONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 143)
-- `TYPE_COMPARISONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 150)
-- `VERIFY_COMPARISONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 153)
-- `VERIFY_METRICS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 155)
-- `VERIFY_POOLS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 158)
-- `GENERATED_CONTEXT` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 162)
+- `DISPLAY_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 116)
+- `VERIFY_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 117)
+- `SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 118)
+- `DENSE_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 119)
+- `DENSE_ONLY_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 121)
+- `REWRITE_SYSTEMS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 122)
+- `QUERY_TYPES` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 123)
+- `LOGGED_TYPE` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 124)
+- `DEFAULT_QUESTIONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 125)
+- `QUESTION_PROMPT_VERSION` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 126)
+- `TYPE_PROMPT_VERSIONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 127)
+- `LABEL_PROMPT_VERSIONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 133)
+- `QUESTION_BATCH` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 134)
+- `LABEL_BATCH` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 135)
+- `SEED_MIN_CHARS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 136)
+- `SEED_CHARS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 137)
+- `PAIR_MIN_DISTANCE` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 139)
+- `EMBED_BATCH` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 140)
+- `COMPARISONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 141)
+- `TYPE_COMPARISONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 148)
+- `VERIFY_COMPARISONS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 151)
+- `VERIFY_METRICS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 153)
+- `VERIFY_POOLS` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 156)
+- `GENERATED_CONTEXT` ([src/learnloop/source_retrieval/evaluation.py](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 160)
 
 ### Explicit exports
 
@@ -130,17 +130,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _Block` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 232)
-- `_candidate_blocks(repository: Repository, scope: Scope) -> list[_Block]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 239)
-- `_seeds(repository: Repository, scope: Scope, counts: Mapping[str, int]) -> list[Seed]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 259) — Disjoint seeds per type.
-- `_logged(repository: Repository, scope: Scope, count: int | None=None) -> list[LoggedQuestion]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 308) — Every distinct logged learner question (``count`` None: all of them).
-- `_dcg(gains: Sequence[float]) -> float` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 332)
-- `_gains(labels: Mapping[str, Sequence[str | None]]) -> tuple[dict[str, float], set[str]] | None` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 336)
-- `_stats(values: Sequence[float]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 372)
-- `_fmt(value: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1011)
-- `_count(values: Iterable[str]) -> dict[str, int]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1015)
-- `_split(per_question: list[dict[str, Any]], systems: list[str], key: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1022)
-- `_by_type(per_question: list[dict[str, Any]], systems: list[str], verifying: list[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1030) — Every metric within each query type (generated types, then logged).
+- `class _Block` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 230)
+- `_candidate_blocks(repository: Repository, scope: Scope) -> list[_Block]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 237)
+- `_seeds(repository: Repository, scope: Scope, counts: Mapping[str, int]) -> list[Seed]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 257) — Disjoint seeds per type.
+- `_logged(repository: Repository, scope: Scope, count: int | None=None) -> list[LoggedQuestion]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 306) — Every distinct logged learner question (``count`` None: all of them).
+- `_dcg(gains: Sequence[float]) -> float` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 330)
+- `_gains(labels: Mapping[str, Sequence[str | None]]) -> tuple[dict[str, float], set[str]] | None` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 334)
+- `_stats(values: Sequence[float]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 370)
+- `_fmt(value: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1009)
+- `_count(values: Iterable[str]) -> dict[str, int]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1013)
+- `_split(per_question: list[dict[str, Any]], systems: list[str], key: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1020)
+- `_by_type(per_question: list[dict[str, Any]], systems: list[str], verifying: list[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/evaluation.py), line 1028) — Every metric within each query type (generated types, then logged).
 
 ## Who imports or calls it
 

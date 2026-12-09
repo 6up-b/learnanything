@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook
 
 ## Why this module exists
 
-`learnloop.notebook_authoring.layout_check` exists within [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] to own the behavior summarized by its module contract: Run one notebook revision with a browser page as its frame and lint the rendered layout: ``learnloop notebook check PATH --scope layout`` (spec §11.5 layer 1).
+`learnloop.notebook_authoring.layout_check` exists within [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] to own the behavior summarized by its module contract: Run one notebook revision with a browser page as its frame and lint the rendered layout: ``learnloop notebook check PATH --scope layout``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

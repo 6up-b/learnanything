@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.spaces` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The source-space resolver: the ONE new seam in ``search_spans`` (spec_local_contextual_retrieval_v1 §5).
+`learnloop.source_retrieval.spaces` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The source-space resolver: the ONE seam through which contextual spaces enter ``search_spans``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,22 +54,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class LocalQueryEncoder` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 67) — The protocol a P1c teacher session or a P2 student implements.
+- `class LocalQueryEncoder` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 67) — The protocol a 9B teacher session or a query student implements.
   - `encode(self, texts: Sequence[str], *, deadline: float | None=None) -> list[Sequence[float]]` (line 72; public)
 - `resolver_active(config: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 112) — The resolver runs only when a new space is switched on (else today's path, untouched).
-- `query_kind(*, roles: Sequence[str], context_text: str | None, rewritten: bool) -> str` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 119) — The query kind from existing features (§5.2): a role filter, a selection present (deictic), the conceptual rewrite, else a lookup.
+- `query_kind(*, roles: Sequence[str], context_text: str | None, rewritten: bool) -> str` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 119) — The query kind from existing features: a role filter, a selection present (deictic), the conceptual rewrite, else a lookup.
 - `class SpaceState` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 131)
   - `usable(self) -> bool` (line 148; public)
-  - `list_key(self) -> str` (line 152; public) — The list's immutable identity in the fusion model (Codex review F12).
+  - `list_key(self) -> str` (line 152; public) — The list's immutable identity in the fusion model.
   - `describe(self) -> dict[str, Any]` (line 157; public)
 - `class Resolution` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 165)
   - `contributing(self) -> list[str]` (line 194; public)
   - `queried(self) -> list[str]` (line 197; public) — The identities of the lists whose query answered (set by :func:`meaning_lists`).
-  - `coverage(self) -> str` (line 203; public) — ``ready`` when every embeddable extraction in scope has a contributor that answered (Codex review F6: an assigned space whose query failed does not cover anything).
+  - `coverage(self) -> str` (line 203; public) — ``ready`` when every embeddable extraction in scope has a contributor that answered (an assigned space whose query failed does not cover anything).
   - `describe(self) -> dict[str, Any]` (line 214; public)
 - `resolve_source_spaces(vault: LoadedVault, repository: Repository, scope: Scope, *, consumer: str, query_kind: str, deadline: float | None, qwen_index: Any, posteriors: Mapping[str, Mapping[str, Any]] | None=None, receipt_id: str='') -> Resolution` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 321) — The available spaces and their weights for one query, with every reason.
 - `meaning_lists(vault: LoadedVault, repository: Repository, resolution: Resolution, texts: Mapping[str, str], *, qwen_index: Any, qwen_vectors: Callable[[], tuple[dict[str, np.ndarray], dict[str, Any]]], depth: Callable[[str], int], permit: Callable[[str], bool], owner_id: str, deadline: float | None, budget: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 448) — Each contributing space's ranking per query text, and the fused lists.
-- `space_ranks(per_space: Mapping[str, Mapping[str, Sequence[str]]], key: str='query', *, identities: Mapping[str, str] | None=None) -> dict[str, dict[str, int]]` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 584) — ``{record id: {list identity: rank}}`` in each space's ``key`` list (the fusion model's features); ``identities`` maps a space name to its list identity (Codex review F12), else the name is used.
+- `space_ranks(per_space: Mapping[str, Mapping[str, Sequence[str]]], key: str='query', *, identities: Mapping[str, str] | None=None) -> dict[str, dict[str, int]]` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 584) — ``{record id: {list identity: rank}}`` in each space's ``key`` list (the fusion model's features); ``identities`` maps a space name to its list identity, else the name is used.
 
 ### Module constants
 
@@ -109,7 +109,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_contextual_vectors(read: Callable[[str, Mapping[str, Sequence[tuple[str, int]]]], dict[str, np.ndarray]], space_id: str, windows: Mapping[str, Sequence[Any]]) -> tuple[dict[str, dict[str, np.ndarray]], int]` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 234)
 - `_local_states(vault: LoadedVault, repository: Repository, windows: Mapping[tuple[str, str], Sequence[Any]], known: Mapping[str, Mapping[str, Any]], *, deadline: float | None=None, share: float=0.0) -> dict[str, SpaceState]` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 251)
 - `_voyage_state(vault: LoadedVault, repository: Repository, windows: Mapping[tuple[str, str], Sequence[Any]]) -> SpaceState` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 301)
-- `_rank(vectors: Mapping[str, Mapping[str, np.ndarray]], extraction_ids: Sequence[str], query: np.ndarray, *, limit: int, allow: Callable[[str], bool]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 419) — Plain cosine over a contextual space's covered blocks (E1's transform), ties by record id.
+- `_rank(vectors: Mapping[str, Mapping[str, np.ndarray]], extraction_ids: Sequence[str], query: np.ndarray, *, limit: int, allow: Callable[[str], bool]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/spaces.py), line 419) — Plain cosine over a contextual space's covered blocks (experiment E1's transform), ties by record id.
 
 ## Who imports or calls it
 

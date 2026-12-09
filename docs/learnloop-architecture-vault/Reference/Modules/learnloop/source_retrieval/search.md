@@ -47,31 +47,31 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py) |
-| Source lines | 607 |
+| Source lines | 606 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class SpanHit` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 87)
-  - `key(self) -> SpanKey` (line 104; public)
-  - `record_id(self) -> str` (line 108; public)
-  - `section(self) -> str | None` (line 112; public)
-- `class SpanSearch` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 117)
-  - `basis(self) -> str` (line 155; public) — Which kinds of evidence ranked the hits: keyword, meaning, rewrite.
-  - `describe(self) -> dict[str, Any]` (line 169; public)
-- `dense_plus_bm25(lists: Mapping[str, Sequence[str]], *, dense_k: int, extras_m: int, rrf_k: int, widening: Sequence[str]=('keyword',)) -> tuple[list[str], dict[str, str], dict[str, dict[str, int]]]` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 197) — The dense top ``dense_k`` then each widening list's top ``extras_m`` not already in the pool (deduplicated), in that order.
-- `role_filter(vault: LoadedVault, repository: Repository, scope: Scope, roles: Sequence[str], *, eligible: Eligibility | None=None) -> tuple[set[SpanKey], dict[str, int]]` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 232) — The spans the ``roles`` positive filter permits in ``scope``, and its basis.
-- `search_spans(vault: LoadedVault, repository: Repository, query: str, scope: Scope, *, limit: int=40, deep: bool=True, rewrite: bool | None=None, context_text: str | None=None, include_substring: bool=False, prefix_last: bool=False, extra_lists: Mapping[str, Sequence[SpanKey]] | None=None, embedder: Any | None=None, rewrite_client: Any | None=None, query_vectors: Mapping[str, np.ndarray] | None=None, rewritten: Rewrite | None=None, owner_id: str='', deadline: float | None=None, budget: SpendBudget | None=None, pool: str | None=None, pool_dense: int | None=None, pool_extras: int | None=None, roles: Sequence[str]=(), list_depth: int | Mapping[str, int]=LIST_DEPTH, eligible: Eligibility | None=None, consumer: str | None=None) -> SpanSearch` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 274) — Hybrid retrieval over ``scope``; never raises for a paid step's failure.
+- `class SpanHit` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 86)
+  - `key(self) -> SpanKey` (line 103; public)
+  - `record_id(self) -> str` (line 107; public)
+  - `section(self) -> str | None` (line 111; public)
+- `class SpanSearch` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 116)
+  - `basis(self) -> str` (line 154; public) — Which kinds of evidence ranked the hits: keyword, meaning, rewrite.
+  - `describe(self) -> dict[str, Any]` (line 168; public)
+- `dense_plus_bm25(lists: Mapping[str, Sequence[str]], *, dense_k: int, extras_m: int, rrf_k: int, widening: Sequence[str]=('keyword',)) -> tuple[list[str], dict[str, str], dict[str, dict[str, int]]]` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 196) — The dense top ``dense_k`` then each widening list's top ``extras_m`` not already in the pool (deduplicated), in that order.
+- `role_filter(vault: LoadedVault, repository: Repository, scope: Scope, roles: Sequence[str], *, eligible: Eligibility | None=None) -> tuple[set[SpanKey], dict[str, int]]` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 231) — The spans the ``roles`` positive filter permits in ``scope``, and its basis.
+- `search_spans(vault: LoadedVault, repository: Repository, query: str, scope: Scope, *, limit: int=40, deep: bool=True, rewrite: bool | None=None, context_text: str | None=None, include_substring: bool=False, prefix_last: bool=False, extra_lists: Mapping[str, Sequence[SpanKey]] | None=None, embedder: Any | None=None, rewrite_client: Any | None=None, query_vectors: Mapping[str, np.ndarray] | None=None, rewritten: Rewrite | None=None, owner_id: str='', deadline: float | None=None, budget: SpendBudget | None=None, pool: str | None=None, pool_dense: int | None=None, pool_extras: int | None=None, roles: Sequence[str]=(), list_depth: int | Mapping[str, int]=LIST_DEPTH, eligible: Eligibility | None=None, consumer: str | None=None) -> SpanSearch` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 273) — Hybrid retrieval over ``scope``; never raises for a paid step's failure.
 
 ### Module constants
 
-- `LIST_DEPTH` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 75)
-- `POOL_HYBRID_RRF` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 78)
-- `POOL_DENSE_PLUS_BM25` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 79)
-- `POOL_MODES` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 80)
-- `_NON_WIDENING` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 83)
+- `LIST_DEPTH` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 74)
+- `POOL_HYBRID_RRF` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 77)
+- `POOL_DENSE_PLUS_BM25` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 78)
+- `POOL_MODES` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 79)
+- `_NON_WIDENING` ([src/learnloop/source_retrieval/search.py](../../../../../../src/learnloop/source_retrieval/search.py), line 82)
 
 ### Explicit exports
 
@@ -90,10 +90,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_hit(block: BlockRow, scope: Scope, ranks: Mapping[str, int], titles: Mapping[str, str], pool_role: str | None=None) -> SpanHit` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 182)
-- `_ms(started: float) -> int` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 193)
-- `_resolved_meaning(vault: LoadedVault, repository: Repository, scope: Scope, result: SpanSearch, lists: dict[str, list[SpanKey]], *, index: DenseIndex, retrieval_text: str, rewrite_result: Rewrite | None, keep: Any, depth: Any, embedder: Any, owner_id: str, budget: SpendBudget | None, deadline: float | None, query_vectors: Mapping[str, np.ndarray] | None, consumer: str, kind: str) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 518) — The meaning lists through the space resolver (spec §5): each contributing space ranks its own extractions, the rankings fuse by rank.
-- `_log_delivery(vault: LoadedVault, repository: Repository, result: SpanSearch, resolution: Any, *, owner_id: str) -> None` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 577) — The query receipt of one resolved search, with its candidates' ranks (never fails the search).
+- `_hit(block: BlockRow, scope: Scope, ranks: Mapping[str, int], titles: Mapping[str, str], pool_role: str | None=None) -> SpanHit` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 181)
+- `_ms(started: float) -> int` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 192)
+- `_resolved_meaning(vault: LoadedVault, repository: Repository, scope: Scope, result: SpanSearch, lists: dict[str, list[SpanKey]], *, index: DenseIndex, retrieval_text: str, rewrite_result: Rewrite | None, keep: Any, depth: Any, embedder: Any, owner_id: str, budget: SpendBudget | None, deadline: float | None, query_vectors: Mapping[str, np.ndarray] | None, consumer: str, kind: str) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 517) — The meaning lists through the space resolver: each contributing space ranks its own extractions, the rankings fuse by rank.
+- `_log_delivery(vault: LoadedVault, repository: Repository, result: SpanSearch, resolution: Any, *, owner_id: str) -> None` ([source](../../../../../../src/learnloop/source_retrieval/search.py), line 576) — The query receipt of one resolved search, with its candidates' ranks (never fails the search).
 
 ## Who imports or calls it
 
