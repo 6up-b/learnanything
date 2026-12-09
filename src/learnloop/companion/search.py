@@ -1,4 +1,4 @@
-"""Search in context (spec §9.3): the groups found by the learner's words, at once.
+"""Search in context: the groups found by the learner's words, at once.
 
 This module holds the groups read from the workbench's own tables and the exchanges: **sources in
 your library** (titles, with the desks each is open on), **your pads** (standing block text, ink
@@ -10,7 +10,7 @@ come from their own services, composed by the sidecar (so nothing here reaches t
 
 Every group is bounded (:data:`GROUP_ROWS` rows, and whether more exist) and read on a read-only
 connection. Each row names what to open as a ``ContentRef`` (``ref``) plus an optional ``target``
-(a span or a pad block), as every workbench result does (§3.4). Nothing here is evidence or writes.
+(a span or a pad block), as every workbench result does. Nothing here is evidence or writes.
 """
 from __future__ import annotations
 
@@ -166,7 +166,7 @@ def pads_group(connection: Any, words: str, desk_id: str | None) -> dict[str, An
         "ORDER BY v.created_at DESC, v.block_id LIMIT ?"), (_like(words), GROUP_ROWS + 1))
     rows = [{"pad_id": row["pad_id"], "block_id": row["block_id"], "pad_title": row["title"],
              "kind": row["kind"], "provenance": row["provenance"],
-             # Transcribed ink is the learner's handwriting, labelled as such (spec §9.3).
+             # Transcribed ink is the learner's handwriting, labelled as such.
              "handwriting": row["provenance"] == "ink_transcription",
              "snippet": snippet(row["body_md"], words), "on_this_desk": desk_id is not None
              and row["home_desk_id"] == desk_id, "created_at": row["created_at"],
@@ -212,7 +212,7 @@ def _parent(payload_json: Any) -> str | None:
 
 
 def threads_group(connection: Any, words: str, source_ids: SourceIds) -> dict[str, Any]:
-    """Reader exchanges whose question or answer holds the words, each with its thread (§7.8)."""
+    """Reader exchanges whose question or answer holds the words, each with its thread."""
 
     like = _like(words)
     found = _rows(connection, (
