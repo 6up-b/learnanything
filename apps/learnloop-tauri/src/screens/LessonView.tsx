@@ -44,7 +44,7 @@
 // listed, and each part nothing in their books covers is offered once ("Not in your books yet: … Add it as a
 // topic?"); a topic added that way is taught from LearnLoop's model.
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { api } from "../api/client";
 import { poller } from "../api/poller";
 import { createLessonActivity, type LessonActivityTracker } from "./lessonActivity";
@@ -193,6 +193,9 @@ export function delayedCheckLines(checks: ReadonlyArray<Pick<LessonDelayedCheckD
     return label ? `${label}: ${words}` : words;
   });
 }
+
+/** Beside a lesson's reply box: how to send from the keyboard. */
+export const REPLY_KEYS = "↵ sends · shift+↵ new line";
 
 /** A lesson opened with lessons switched off: it can be read and closed, nothing more. */
 export const READ_ONLY_LINE = "Lessons are switched off: you can read this lesson or close it.";
@@ -908,6 +911,16 @@ export function LessonView({
                    text, "reply", (lost) => setReply((box) => (box.trim() ? box : lost)));
   }, [lessonId, reply, sendStep]);
 
+  /** Enter sends the reply and Shift+Enter starts a new line, as the tutor's and the companion's boxes do; Send's own
+   *  rule (nothing while a step runs, while the lesson is held, or with no words) applies, and then Enter types a
+   *  new line as before. A key that finishes a composed character never sends. */
+  const replyKey = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    if (busy || held || !reply.trim()) return;
+    event.preventDefault();
+    void send();
+  };
+
   const submitCheck = useCallback(async () => {
     if (!lessonId || !openCheck || !answer.trim()) return;
     await sendStep({ action: "answer_check", lessonId, checkRef: openCheck.checkRef, answer: answer.trim(),
@@ -1119,6 +1132,12 @@ export function LessonView({
           <Faint style={{ display: "block", marginTop: 4 }}>On your own: no notes or help for this one.</Faint>
           <textarea aria-label="Your answer to the question" value={probeAnswer}
                     onChange={(e) => setProbeAnswer(e.target.value)} style={{ width: "100%", minHeight: 70, marginTop: 6 }} />
+          {/* Submit stays where it is: the confidence row, which appears once the answer has words, comes after it. */}
+          <button type="button" data-testid="lesson-probe-submit" disabled={busy || held || !probeAnswer.trim()}
+                  className={windowed ? undefined : "plain-action primary"}
+                  onClick={() => void submitProbe()} style={{ marginTop: 8 }}>
+            Submit answer
+          </button>
           {probeAnswer.trim() ? (
             <div data-testid="lesson-probe-tap" className={windowed ? undefined : "ls-taps"}
                  style={windowed ? { display: "flex", gap: 6, alignItems: "center", marginTop: 6 } : undefined}>
@@ -1129,11 +1148,6 @@ export function LessonView({
               ))}
             </div>
           ) : null}
-          <button type="button" data-testid="lesson-probe-submit" disabled={busy || held || !probeAnswer.trim()}
-                  className={windowed ? undefined : "plain-action primary"}
-                  onClick={() => void submitProbe()} style={{ marginTop: 8 }}>
-            Submit answer
-          </button>
         </section>
       ) : null}
     </>
@@ -1348,6 +1362,12 @@ export function LessonView({
                   <textarea aria-label="Your thinking (optional)"
                             placeholder="Your thinking (optional): the teacher can use it; only your answer is graded."
                             value={thinking} onChange={(e) => setThinking(e.target.value)} style={{ minHeight: 40, marginTop: 6 }} />
+                  <div className="ls-row">
+                    <button type="button" className={answerIsPrimary ? "plain-action primary" : "plain-action"} disabled={busy || held || !answer.trim()}
+                            onClick={() => void submitCheck()}>
+                      Submit answer
+                    </button>
+                  </div>
                   {answer.trim() ? (
                     <div data-testid="lesson-tap" className="ls-taps">
                       <Faint>How sure are you?</Faint>
@@ -1356,12 +1376,6 @@ export function LessonView({
                       ))}
                     </div>
                   ) : null}
-                  <div className="ls-row">
-                    <button type="button" className={answerIsPrimary ? "plain-action primary" : "plain-action"} disabled={busy || held || !answer.trim()}
-                            onClick={() => void submitCheck()}>
-                      Submit answer
-                    </button>
-                  </div>
                 </section>
               ) : null}
               {predicting && !readOnly && view?.openPrediction ? (
@@ -1378,10 +1392,11 @@ export function LessonView({
                 <section className="ls-reply">
                   <textarea aria-label="Reply to the teacher"
                             placeholder={openCheck ? "Ask for help with the check…" : "Reply, or ask about this step…"}
-                            value={reply} onChange={(e) => setReply(e.target.value)} style={{ minHeight: 54 }} />
+                            value={reply} onChange={(e) => setReply(e.target.value)} onKeyDown={replyKey} style={{ minHeight: 54 }} />
                   <div className="ls-row" style={{ marginTop: 0 }}>
                     <button type="button" className={sendIsPrimary ? "plain-action primary" : "plain-action"}
                             disabled={busy || held || !reply.trim()} onClick={() => void send()}>Send</button>
+                    <span data-testid="lesson-reply-keys" style={{ color: COLOR.textFaint, fontSize: 12 }}>{REPLY_KEYS}</span>
                   </div>
                 </section>
               ) : null}
@@ -1487,6 +1502,9 @@ export function LessonView({
               )}
               <textarea aria-label="Your thinking (optional)" placeholder="Your thinking is optional. The teacher can use it. Only your answer is graded."
                         value={thinking} onChange={(e) => setThinking(e.target.value)} style={{ width: "100%", minHeight: 40, marginTop: 6 }} />
+              <button type="button" disabled={busy || held || !answer.trim()} onClick={() => void submitCheck()} style={{ marginTop: 8 }}>
+                Submit answer
+              </button>
               {answer.trim() ? (
                 <div data-testid="lesson-tap" style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 6 }}>
                   <Faint>How sure are you?</Faint>
@@ -1495,9 +1513,6 @@ export function LessonView({
                   ))}
                 </div>
               ) : null}
-              <button type="button" disabled={busy || held || !answer.trim()} onClick={() => void submitCheck()} style={{ marginTop: 8 }}>
-                Submit answer
-              </button>
             </section>
           ) : null}
           {view && !view.closed && !readOnly && view.openPrediction ? (
@@ -1512,8 +1527,10 @@ export function LessonView({
           {view && !view.closed && !readOnly && !probeOpen && !probeWaiting ? (
             <section style={{ marginTop: 14 }}>
               <textarea aria-label="Reply to the teacher" placeholder={openCheck ? "ask for help with the check…" : "reply…"}
-                        value={reply} onChange={(e) => setReply(e.target.value)} style={{ width: "100%", minHeight: 50 }} />
+                        value={reply} onChange={(e) => setReply(e.target.value)} onKeyDown={replyKey}
+                        style={{ width: "100%", minHeight: 50 }} />
               <button type="button" disabled={busy || held || !reply.trim()} onClick={() => void send()}>Send</button>
+              <span data-testid="lesson-reply-keys" style={{ color: COLOR.textFaint, fontSize: 12, marginLeft: 8 }}>{REPLY_KEYS}</span>
             </section>
           ) : null}
         </article>
