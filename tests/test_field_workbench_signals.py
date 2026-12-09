@@ -38,7 +38,7 @@ from learnloop.vault.loader import load_vault
 
 from tests.owner_vaults import owner_vault, working_vault_params
 from tests.helpers import NOW, create_placement_vault, set_algorithm_version
-from tests.assumed_known_helpers import LOW_Q, _answer, _at, _decisions, _queue, _snapshot
+from tests.assumed_known_helpers import FAST_TRACK, LOW_Q, _answer, _at, _decisions, _queue, _snapshot
 from tests.quick_check_helpers import _answer_target, _progress, _start
 from tests.workbench_help_fakes import call, help_rows, run_job
 
@@ -560,7 +560,7 @@ def test_on_the_derivation_is_the_predecessors_plus_the_workbench_rows(tmp_path)
 
 @pytest.mark.parametrize("seed", [_stuck_on_diag, _early_help_on_diag], ids=["stuck_step", "early_help"])
 def test_a_workbench_signal_withholds_fast_track_and_the_receipt_says_the_old_rule_fired(tmp_path, seed):
-    paths, vault, repository = _vault(tmp_path, version=TAG)
+    paths, vault, repository = _vault(tmp_path, version=TAG, toml=FAST_TRACK)
     seed(paths)
     _two_clean_answers(vault, repository)
     assert reconcile_fast_track(vault, repository, clock=_at(20)) == []
@@ -578,7 +578,7 @@ def test_a_workbench_signal_withholds_fast_track_and_the_receipt_says_the_old_ru
     assert len(_receipts(paths)) == 1
 
     # Control: switched off, the old rule fires and no receipt is written.
-    off_paths, off_vault, off_repository = _vault(tmp_path, "off", toml=LOW_Q + OFF, version=TAG)
+    off_paths, off_vault, off_repository = _vault(tmp_path, "off", toml=FAST_TRACK + OFF, version=TAG)
     seed(off_paths)
     _two_clean_answers(off_vault, off_repository)
     assert [d["source"] for d in reconcile_fast_track(off_vault, off_repository, clock=_at(20))] == ["fast_track"]
@@ -605,7 +605,7 @@ def test_a_stuck_step_teaches_the_lo_first_and_the_candidate_records_the_old_val
 
 
 def test_a_quick_check_split_records_the_predecessors_verdict(tmp_path):
-    paths, vault, repository = _vault(tmp_path, version=TAG)
+    paths, vault, repository = _vault(tmp_path, version=TAG, toml=FAST_TRACK)
     _stuck_on_diag(paths)
     session_id, progress = _start(vault, repository, ["lo_diag"], minutes=3)
     _answer_target(vault, repository, session_id, progress, 4)

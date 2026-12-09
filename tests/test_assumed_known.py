@@ -26,13 +26,7 @@ from learnloop.substrate.state_sync import sync_vault_state
 from learnloop.vault.loader import load_vault
 
 from tests.helpers import NOW
-from tests.assumed_known_helpers import LOW_Q, _answer, _at, _decisions, _queue, _setup, _snapshot
-
-#: Two clean answers carried P(known) over 0.51 when the label's hard items moved mastery further than b = 0 does
-#: (no item term since the second floor: 0.49 after two). A sharper observation (0.5 instead of 1.0) restores that, so
-#: the fast-track tests keep their two-answer premise: after one answer P(known) is 0.497 (and min_correct binds),
-#: after two 0.63.
-FAST_TRACK = LOW_Q + "[mastery]\nbase_observation_variance = 0.5\n"
+from tests.assumed_known_helpers import FAST_TRACK, LOW_Q, _answer, _at, _decisions, _queue, _setup, _snapshot
 
 def _served(queue) -> list[str]:
     return [scheduled.practice_item_id for scheduled in queue]

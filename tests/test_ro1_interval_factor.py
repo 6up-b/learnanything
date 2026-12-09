@@ -29,6 +29,21 @@ TAG = PROBE_ROUTER_ALGORITHM_VERSION
 PREDECESSOR = FOLLOWUP_SERVE_ALGORITHM_VERSION
 OFF = "[scheduler.surprise]\nremove_interval_factor = false\n"
 
+
+@pytest.fixture(scope="module", autouse=True)
+def _graded_without_ad_forecast():
+    """Grade with no adaptive-difficulty forecast, so surprise is scored against mastery (the recorded fallback), as
+    it was at both tags compared here when they were the head (below the label's retirement, mvp-0.71). Since the
+    second version floor a grade at any tag reads AD's grade-time forecast, which differs across these tags; the
+    comparisons are about the interval factor, and with the forecast left out they compare what they always did."""
+
+    import learnloop.attempts.attempts as attempts_module
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(attempts_module, "with_grade_forecast", lambda vault, repository, attempt, **_: attempt)
+        yield
+
+
 def test_the_gate_is_the_tag_and_the_switch(tmp_path):
     assert INTERVAL_FACTOR_ALGORITHM_VERSION == "mvp-0.46"
     on, _ = _vault(tmp_path / "on", INTERVAL_FACTOR_ALGORITHM_VERSION)

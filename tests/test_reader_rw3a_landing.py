@@ -20,16 +20,23 @@ import sqlite3
 import pytest
 
 import learnloop_sidecar.handlers  # noqa: F401 - registers the RPCs
-from learnloop.algorithm_versions import ROUTER_STAGED_FRAME_ALGORITHM_VERSION
+from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION, ROUTER_STAGED_FRAME_ALGORITHM_VERSION
 from learnloop.db.connection import connect
 from learnloop.db.stores.source_service import interventions
 from learnloop.router.outcomes import derive_router_outcomes
 
 from tests.reader_rw3a_landing_helpers import CASES, _call, _counts, _picked, _world
 
+def _version(case: str) -> str:
+    # A new pick block needs an open plan without the checked item. At this tag the items are valued without their
+    # difficulty labels since the second version floor, and no budget gives such a plan (a small one closes at once,
+    # a larger one plans the checked item), so that case runs at the head, where the plan holds the other item.
+    return LATEST_ALGORITHM_VERSION if case == "new_pick_block" else ROUTER_STAGED_FRAME_ALGORITHM_VERSION
+
+
 @pytest.mark.parametrize("case", sorted(CASES))
 def test_check_me_goes_through_the_plan_path_and_is_logged_once(tmp_path, monkeypatch, case):
-    paths, ctx = _world(tmp_path, monkeypatch, version=ROUTER_STAGED_FRAME_ALGORITHM_VERSION)
+    paths, ctx = _world(tmp_path, monkeypatch, version=_version(case))
     _session_id, check, result, before = _picked(ctx, paths, CASES[case])
     step = result["step"]
     assert step["kind"] == "item" and step["practiceItemId"] == check["practiceItemId"]
