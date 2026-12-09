@@ -1,14 +1,14 @@
-"""Reader workbench RW2c: a worked example that takes your route (spec_reader_workbench_v1 §5.10, G40).
+"""Reader workbench: a worked example that takes your route.
 
 "A worked example using CDF-first derivation… the learner should not have to
-restart." The retrieval is the sources spec's: ``find_sources(intent=
+restart." The retrieval is the source service's: ``find_sources(intent=
 "worked_example", item=…, learner_work_md=<the learner's steps>)`` under the
 workbench's caller context, derived on the server, so its policy is
 ``assisted_practice`` for the item (no exercise or solution block of the
 item, nothing linked to it, no passage reproducing its answer, no exam or
 held-out material; a cold administration retrieves nothing). Its listwise
 verification judges each candidate ``follows_learner_route``,
-``worked_example`` or ``unrelated`` (its §9.2). This module adds only the
+``worked_example`` or ``unrelated``. This module adds only the
 Reader's part:
 
 * **the query**: after a hint, the hint's own text (the writer wrote it from
@@ -25,8 +25,8 @@ Reader's part:
   route" when no passage follows the learner's), the passage one click away
   in the book, and "another passage" when the draw had options.
 
-**Before the sources spec's S3** (no ``worked_example`` intent, or the source
-service or retrieval switched off) the example is absent, not approximated:
+**Without the source service's ``worked_example`` intent** (``s3_available``:
+the service or retrieval switched off) the example is absent, not approximated:
 nothing is searched and "Show me a similar example" is not offered.
 
 **Inside the workbench's limits.** A search is one of the workbench's own
@@ -34,7 +34,7 @@ calls: its ``help_assists`` row (``assist_kind = 'example'``) is written
 BEFORE the search, in the transaction that checks
 ``workbench.max_calls_per_session``, and its metered calls are charged to
 ``workbench.max_daily_cost_usd`` as well as the source service's envelope.
-The row is counted by nothing (like the bridge, §5.4: the book being open
+The row is counted by nothing (like the bridge: the book being open
 already counts, and peeking the passage counts through the book's own rule).
 """
 
@@ -57,7 +57,7 @@ from learnloop.workbench import passage_draw as passage_draw_module
 
 KIND = "example"
 TRIGGERS = ("after_hint", "show_me")
-#: The lowest hint level after which the example is looked for (§5.10).
+#: The lowest hint level after which the example is looked for.
 MIN_HINT_LEVEL = 3
 #: Passages asked for (the verification's pick bound).
 LIMIT = 4
@@ -69,7 +69,7 @@ WORK_CHARS = 3000
 
 
 def s3_available(vault: Any) -> tuple[bool, str | None]:
-    """Whether the sources spec's ``worked_example`` intent can run here."""
+    """Whether the source service's ``worked_example`` intent can run here."""
 
     try:
         from learnloop.source_retrieval import find_sources as fs
@@ -89,7 +89,7 @@ def examples_enabled(vault: Any) -> bool:
 
 
 def available(vault: Any) -> bool:
-    """The switch is on and the sources spec's S3 can serve the intent."""
+    """The switch is on and the source service can serve the intent."""
 
     return examples_enabled(vault) and s3_available(vault)[0]
 
@@ -111,7 +111,7 @@ def _label(hit: Mapping[str, Any]) -> str:
 
 def _default_find(vault: Any, repository: Repository, query: str, *, caller: Any, learner_work_md: str,
                   owner_id: str) -> Any:
-    """The sources spec's search under the caller's derived policy and the
+    """The source service's search under the caller's derived policy and the
     service's own daily cap (``propose_sources``)."""
 
     from learnloop.instructional.sources import propose_sources
@@ -177,11 +177,11 @@ def example_for(
     """Look for the example; write the row prepared (``shown = 0``). Returns
     ``{status: ready | none | absent | unavailable, assist_id, line, ...}``.
     ``cancelled``: the job's cancel flag, read again before the row takes its
-    place among the problem's calls and before the search (fix round 2, 1).
+    place among the problem's calls and before the search.
     ``verdicts``: on "show me", the step verdicts the search was asked
     against (the workbench's context); after a hint, the hint's own are
     copied. Kept on the row so its unaided progress can tell an edit of a
-    step already valid then from progress (fix round 3, M1)."""
+    step already valid then from progress."""
 
     from learnloop.workbench.check import session_calls_on
 
@@ -189,7 +189,7 @@ def example_for(
         raise ValueError(f"trigger must be one of {', '.join(TRIGGERS)}")
     ok, reason = s3_available(vault)
     if not ok:
-        # Absent, not approximated (G40): nothing searched, nothing written.
+        # Absent, not approximated: nothing searched, nothing written.
         return {"status": "absent", "reason": reason}
     numbers = {step.chain_id: step.number for step in steps}
     about = next((step for step in steps if step.chain_id == about_step_id), None)
@@ -221,7 +221,7 @@ def example_for(
         "about_step_id": about.chain_id if about is not None else None,
         # The work it was searched against, identity only (ids and content
         # hashes, never the text): what its unaided progress is measured from
-        # (``hints.report_workbench.workbench_unaided_progress``; review F4).
+        # (``hints.report_workbench.workbench_unaided_progress``).
         "step_snapshot_json": json.dumps([{"chain_id": step.chain_id, "step_id": step.step_id,
                                            "number": step.number, "hash": step.content_hash}
                                           for step in steps], sort_keys=True),
@@ -276,7 +276,7 @@ def example_for(
         "body_md": line,
         "placement_json": json.dumps({**placement, "status": "found", "span_id": chosen["span_id"],
                                       "extraction_id": chosen["extraction_id"], "label": chosen["label"],
-                                      # The book it is in (review F1: another book opens there).
+                                      # The book it is in (a passage in another book opens there).
                                       "source_id": chosen.get("source_id"),
                                       "verdict": chosen["verdict"], "role": "worked_example",
                                       "step_number": numbers.get(about.chain_id) if about is not None else None},
@@ -294,7 +294,7 @@ def example_for(
 
 
 def _verdicts_json(hint: Mapping[str, Any] | None, verdicts: Sequence[Mapping[str, Any]] | None) -> str | None:
-    """The verdicts an example row keeps (fix round 3, M1): after a hint, a
+    """The verdicts an example row keeps: after a hint, a
     copy of the hint's record as stored (read through the one accessor); on
     "show me", the workbench context's; None when neither is on record."""
 
@@ -323,8 +323,7 @@ def _metered(vault: Any) -> bool:
 def example_view(row: Mapping[str, Any], *, passage_draw: bool = False) -> dict[str, Any]:
     """What the workbench shows of a shown example (no passage text: the
     passage opens in the book). ``passage_draw``: the CURRENT
-    ``workbench.passage_draw_enabled``; its draw fields only while on (fix
-    round 2, 3)."""
+    ``workbench.passage_draw_enabled``; its draw fields only while on."""
 
     placement = json.loads(row.get("placement_json") or "{}")
     view = {"assist_id": row["id"], "line": row.get("body_md") or "", "span_id": placement.get("span_id"),

@@ -1,11 +1,11 @@
-"""Reader workbench RW2c: what helps this learner, a replayable read (spec_reader_workbench_v1 §5.10, G39).
+"""Reader workbench: what helps this learner, a replayable read.
 
 ``help_outcomes(repository, facet_ids, as_of, item_facets=...)`` is a pure
 function over rows that already exist. It opens the database read-only, reads
 only what was stamped at or before ``as_of``, calls no model, reads no clock
 and returns its lists in a fixed order, so the same ledgers and the same
 ``as_of`` give the same result (computed twice in the tests). It needs no
-table, so no replayer (§11: "RW2c's help outcomes are pure reads").
+table, so no replayer.
 
 **What it reads.**
 
@@ -13,30 +13,31 @@ table, so no replayer (§11: "RW2c's help outcomes are pure reads").
   hints (kind, strategy slug, level; a hint the learner picked, "a smaller
   step" or "the book's way", is a hint like any other), bridges and worked
   examples (the passage's role), comparisons. A passage ``learner_pick`` row
-  (RW2c's "another passage") is the learner choosing among a draw's options,
+  (the passage draw's "another passage") is the learner choosing among a draw's options,
   not a help kind of its own; it still counts as further help after another
-  help (review F3).
+  help.
 * **For hints, the hint service's own per-hint outcome**: the replies
   ("doesn't connect", ``judgment_ledger`` task ``hint_fit``) and unaided
   next progress as the service defines it for this surface
   (:func:`learnloop.hints.report_workbench.workbench_unaided_progress`:
   measured to the next valid step against the work at delivery, further help
-  of any kind in between, unknown kept unknown; review F4). The same
+  of any kind in between, unknown kept unknown). The same
   definition gives a passage's continuation.
-* **For retrieval-supported help, the sources spec's S5 outcomes**
-  (``R_next``, ``R_cold`` and its censoring) instead of a second derivation,
-  read AS THEY STOOD at ``as_of`` through S5's own historical read
+* **For retrieval-supported help, the retrieval intervention outcomes**
+  (``retrieval_intervention_outcomes``, ``s5`` in this module's names:
+  ``R_next``, ``R_cold`` and its censoring) instead of a second derivation,
+  read AS THEY STOOD at ``as_of`` through their own historical read
   (:func:`learnloop.substrate.intervention_outcomes.outcomes_as_of`: inputs
   written by then, the grades as they stood then, expiry judged at
-  ``as_of``; fix round 2, 5), never today's persisted rows:
-  a workbench passage an S5 record names by its assist id takes its later
-  outcome from that record, and the record is not counted again on its own
-  (review F10); every other S5 record is its own help. An outcome whose
+  ``as_of``), never the persisted rows of now:
+  a workbench passage an intervention record names by its assist id takes its later
+  outcome from that record, and the record is not counted again on its own;
+  every other intervention record is its own help. An outcome whose
   attempt is after ``as_of`` reads as pending, and a vault without those
   tables reads them as absent.
-* Attempts (``practice_attempts``) **as graded at ``as_of``** (review F6): an
+* Attempts (``practice_attempts``) **as graded at ``as_of``**: an
   attempt whose grading changed after ``as_of`` is read from the grading
-  epoch standing then (``grading_epochs``, and RW6a's as-of hold), never from
+  epoch standing then (``grading_epochs``, and the evidence timeline's as-of hold), never from
   its current correctness; the workbench's submitted problems and the
   diagnoser's typed causes (``attempt_diagnoses``, completed and live).
 
@@ -50,8 +51,8 @@ table, so no replayer (§11: "RW2c's help outcomes are pure reads").
 * ``attempt``: the grade of the attempt the help belonged to, when submitted;
 * ``later_independent``: the next attempt on the same facet with no hint and
   not primed, after both the help's attempt and the help itself (help shown
-  after its attempt, a comparison, gets no credit for what came before it;
-  review F5): ``pass`` / ``fail`` / ``ungraded`` / ``held``, and how many
+  after its attempt, a comparison, gets no credit for what came before it):
+  ``pass`` / ``fail`` / ``ungraded`` / ``held``, and how many
   have no later observation yet (``pending``);
 * ``doesnt_connect``: the replies by shortcut.
 
@@ -60,7 +61,7 @@ guesses on first questionable steps (labelled guesses) and the diagnoser's
 causes at Submit (``causal_class``, the ``operation`` slug and the registry
 match's id; the diagnoser is the authority), with counts and dates.
 
-**Associations only** (§5.10): labelled "what preceded recovery for you",
+**Associations only**: labelled "what preceded recovery for you",
 never "what works". :func:`lines_for` gives the hint writer and the chooser
 typed lines (kinds, levels, counts, outcomes and step ids, never text), so no
 line can carry the item's answer or its reference solution.
@@ -88,7 +89,7 @@ CAUSES_LABEL = "the diagnoser's causes at Submit"
 #: A correctness at or above this is a correct (or passing) attempt: the
 #: attempt window's own "correct" (``instructional.policy.WINDOW_CLOSING_CORRECTNESS``).
 CORRECT = 0.999
-#: S5's report threshold for its next-attempt success (``intervention_outcomes.SUCCESS_CORRECTNESS``).
+#: The intervention outcomes' threshold for next-attempt success (``intervention_outcomes.SUCCESS_CORRECTNESS``).
 S5_SUCCESS = 0.5
 #: How many help lines the writer and chooser are given per request, and how
 #: many per facet (a prompt-size bound; the most observed come first).
@@ -97,8 +98,7 @@ MAX_LINES_PER_FACET = 3
 #: A strategy is a writer's slug; anything else is not carried (leak control).
 _SLUG = re.compile(r"^[a-z][a-z0-9_]{0,47}$")
 _HELP_KINDS = ("hint", "bridge", "example", "compare_methods")
-#: Reader RW5d P3 (spec_reader_show_me_figures_v1 §11.4): a figure opened
-#: during an attempt is a help kind too, on the workbench and on the answer
+#: A figure opened during an attempt is a help kind too, on the workbench and on the answer
 #: box (its continuation is the workbench's only; elsewhere it has none),
 #: while ``figures.help_kind_enabled`` is on.
 FIGURE_KIND = "figure"
@@ -245,7 +245,7 @@ def _help_key(row: Mapping[str, Any]) -> tuple[str, str | None, str | None]:
 
 
 #: Passage kinds whose ``learner_pick`` rows are a choice among a draw's
-#: options ("another passage"), not a help kind of their own (review F3).
+#: options ("another passage"), not a help kind of their own.
 _PASSAGE_KINDS = ("bridge", "example")
 
 
@@ -263,14 +263,14 @@ def _after(value: Any, cutoff: datetime) -> bool:
 def _grades_at(connection: sqlite3.Connection, attempts: Mapping[str, Mapping[str, Any]], cutoff: datetime,
                vault: Any | None) -> dict[str, tuple[Any, bool]]:
     """``(correctness, held)`` of each attempt as the grading ledger stood at
-    the cutoff (review F6), with the shared grading-history machinery.
+    the cutoff, with the shared grading-history machinery.
 
     An attempt with no grading row and no blind grade record written (or
     superseded) after the cutoff has the same current epoch then as now: its
-    stored correctness and today's held predicate
+    stored correctness and the current held predicate
     (:func:`learnloop.held_grades.held_for_review_attempts`). Otherwise the
     rows standing at the cutoff are read (a row superseded later still stood
-    then; a row written later had not happened), exactly as RW6a's
+    then; a row written later had not happened), exactly as
     ``facet_evidence_timeline.snapshot_as_of`` reads them: the current epoch
     among them (:func:`learnloop.grading_epochs.current_epoch`) gives the
     score (its points summed, as the score is summed) over the item's rubric
@@ -278,7 +278,8 @@ def _grades_at(connection: sqlite3.Connection, attempts: Mapping[str, Mapping[st
     or no rubric to divide by, is ungraded. The hold at the cutoff is the
     route rule over the blind records written by then and that epoch's
     assessed criteria (``outcome_contract.grade_is_held``), or replay's
-    unrecorded-contract hold decided from that epoch as RW6a decides it."""
+    unrecorded-contract hold decided from that epoch as the evidence
+    timeline decides it."""
 
     from types import SimpleNamespace
 
@@ -361,8 +362,8 @@ def help_outcomes(
     ``vault``: for an attempt regraded after ``as_of``, the item's rubric
     maximum its grade at ``as_of`` is read against (without it such an
     attempt reads as ungraded at ``as_of``, never as its later grade).
-    RW5d P3: figure rows are read while ``figures.help_kind_enabled`` is on
-    (with no vault, whenever they exist); off, the read is RW2c's exactly."""
+    Figure rows are read while ``figures.help_kind_enabled`` is on
+    (with no vault, whenever they exist); off, the read has no figure kind."""
 
     from learnloop.figure_admission import help_kind_enabled
 
@@ -399,15 +400,15 @@ def help_outcomes(
             "evidence_facets_json FROM practice_attempts")}
         attempts = {key: value for key, value in attempts.items()
                     if value["_at"] is not None and value["_at"] <= cutoff}
-        # Each attempt's grade and hold AS OF the cutoff (review F6): a later
+        # Each attempt's grade and hold AS OF the cutoff: a later
         # regrade or adjudication never changes what this read says of T.
         graded = _grades_at(connection, attempts, cutoff, vault)
         for attempt_id, (correctness, _held) in graded.items():
             attempts[attempt_id] = {**attempts[attempt_id], "correctness": correctness}
         held = {attempt_id for attempt_id, (_correctness, is_held) in graded.items() if is_held}
-        # Fix round 2 (5): S5's outcomes AS THEY STOOD at the cutoff, from
-        # S5's own historical read (inputs written by then, the grades above,
-        # expiry judged at the cutoff), never today's persisted rows.
+        # The intervention outcomes AS THEY STOOD at the cutoff, from
+        # their own historical read (inputs written by then, the grades above,
+        # expiry judged at the cutoff), never the persisted rows of now.
         s5_outcomes = _s5_outcomes_at(connection, vault, cutoff, graded)
 
         def attempt_facets(attempt: Mapping[str, Any]) -> set[str]:
@@ -454,15 +455,15 @@ def help_outcomes(
             by_session: dict[str, list[dict[str, Any]]] = defaultdict(list)
             for row in rows:
                 by_session[str(row["workbench_session_id"])].append(row)
-            # The hint service's per-help outcome (review F4): one definition,
-            # read here, never derived again (C13). Map structure only (node
+            # The hint service's per-help outcome: one definition,
+            # read here, never derived again. Map structure only (node
             # ids), for the next hint's placement; nothing of it is returned.
             from learnloop.hints import report_adaptive
             from learnloop.hints.report_workbench import workbench_unaided_progress
 
             maps = report_adaptive.map_paths(connection, (row.get("map_id") for row in rows))
-            # S5 records that name a workbench passage by its assist id (review
-            # F10): that record's later outcome is the passage's.
+            # Intervention records that name a workbench passage by its assist
+            # id: that record's later outcome is the passage's.
             linked, counted = _s5_links(connection, {str(row["id"]) for row in rows
                                                      if row["assist_kind"] in _PASSAGE_KINDS}, cutoff,
                                         s5_outcomes if s5_outcomes is not None else {})
@@ -488,7 +489,7 @@ def help_outcomes(
                             goes[facet].guess_last[guess] = max(
                                 filter(None, (goes[facet].guess_last.get(guess), _day(row["_at"]))))
                     continue
-                # Review F3: only a passage pick ("another passage") is not a
+                # Only a passage pick ("another passage") is not a
                 # help kind of its own; a hint the learner picked is a hint.
                 if row["assist_kind"] not in help_kinds or _passage_pick(row):
                     continue
@@ -496,7 +497,7 @@ def help_outcomes(
                 session_id = str(row["workbench_session_id"])
                 attempt_id = row.get("attempt_id") or session_attempt.get(session_id)
                 attempt = attempts.get(str(attempt_id)) if attempt_id else None
-                # RW5d P3: an answer-box figure has no later check to continue to.
+                # An answer-box figure has no later check to continue to.
                 continuation = (workbench_unaided_progress(row, by_session[session_id], maps=maps)
                                 if row["assist_kind"] != "compare_methods" and row.get("surface") == "workbench"
                                 else None)
@@ -514,11 +515,11 @@ def help_outcomes(
                         target.continuation[continuation] += 1
                     target.attempt[attempt_grade(attempt_id)] += 1
                     if s5_linked:
-                        # S5 is the authority on what followed (its R_cold
-                        # with censoring), not a second derivation (F10).
+                        # The intervention outcome is the authority on what
+                        # followed (its R_cold with censoring), not a second derivation.
                         target.later_independent[_s5_cold(s5, attempts)] += 1
                     else:
-                        # Review F5: never before the help itself was shown
+                        # Never before the help itself was shown
                         # (help after its attempt, a comparison opened later,
                         # gets no credit for what came between).
                         anchor = max(attempt["_at"], row["_at"]) if attempt is not None else row["_at"]
@@ -529,10 +530,10 @@ def help_outcomes(
             sources["help_assists"] = "absent"
             linked, counted = {}, set()
 
-        # -- the sources spec's S5 records (retrieval-supported help) -----------------------
+        # -- the retrieval intervention records (retrieval-supported help) -----------------
         if s5_outcomes is not None:
-            # Without the vault S5 cannot judge its targets or exposures:
-            # its outcomes are unknown, never guessed (fix round 2, 5).
+            # Without the vault the outcomes cannot judge their targets or
+            # exposures: they are unknown, never guessed.
             sources["retrieval_intervention_outcomes"] = "read" if vault is not None else "read_without_vault"
             outcomes = s5_outcomes
             for row in _rows(connection, "SELECT id, created_at, kind, assets_json, targets_json "
@@ -540,7 +541,7 @@ def help_outcomes(
                 at = _when(row["created_at"])
                 if at is None or at > cutoff or str(row["id"]) in counted:
                     # A record that names a workbench passage is that passage's
-                    # outcome, counted once, with it (review F10).
+                    # outcome, counted once, with it.
                     continue
                 targets = _loads(row["targets_json"], {})
                 facets = {str(value) for value in targets.get("facets") or ()}
@@ -588,10 +589,10 @@ def help_outcomes(
 
 def _s5_outcomes_at(connection: sqlite3.Connection, vault: Any | None, cutoff: datetime,
                     graded: Mapping[str, tuple[Any, bool]]) -> Mapping[str, Any] | None:
-    """S5's outcomes at ``cutoff`` by intervention id (fix round 2, 5), from
-    the sources spec's own historical read
+    """The intervention outcomes at ``cutoff`` by intervention id, from
+    their own historical read
     (:func:`learnloop.substrate.intervention_outcomes.outcomes_as_of`) over the
-    grades as they stood then; None when S5's tables are absent. Without a
+    grades as they stood then; None when their tables are absent. Without a
     vault every record reads :data:`UNJUDGED` (unknown, never a guess)."""
 
     if not (_table(connection, "retrieval_interventions") and _table(connection, "retrieval_intervention_outcomes")):
@@ -603,7 +604,7 @@ def _s5_outcomes_at(connection: sqlite3.Connection, vault: Any | None, cutoff: d
     return outcomes_as_of(vault, connection, cutoff, grades=graded)
 
 
-#: An S5 outcome that could not be judged (no vault given).
+#: An intervention outcome that could not be judged (no vault given).
 UNJUDGED: Mapping[str, Any] = {"unjudged": True}
 
 
@@ -622,13 +623,13 @@ class _Unjudged(Mapping[str, Any]):
 
 def _s5_links(connection: sqlite3.Connection, assist_ids: set[str], cutoff: datetime,
               outcomes: Mapping[str, Any]) -> tuple[dict[str, Mapping[str, Any] | None], set[str]]:
-    """The S5 records that name a workbench passage BY ITS ASSIST ID (the
+    """The intervention records that name a workbench passage BY ITS ASSIST ID (the
     record's ``caller_ref``, or ``assets.help_assist_id``; never a match on
     time, item or spans), written by ``cutoff``: ``({assist id: its outcome
     row or None}, {those records' ids})``. Neither the bridge nor the worked
-    example writes such a record today; when the sources spec's S5 records a
-    workbench passage (Reader §18 item 5 copies the draw's propensity and seed
-    into it), this is where its outcome becomes the passage's (review F10)."""
+    example writes such a record yet; if one ever records a workbench passage
+    (with the draw's propensity and seed in its reserved fields), this is
+    where its outcome becomes the passage's."""
 
     if not assist_ids or not (_table(connection, "retrieval_interventions")
                               and _table(connection, "retrieval_intervention_outcomes")):
