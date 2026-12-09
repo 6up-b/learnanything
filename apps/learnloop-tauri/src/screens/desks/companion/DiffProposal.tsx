@@ -13,8 +13,8 @@ export interface ProposedDiff {
   target: string;
   /** What accepting does, as a verb phrase: "Copy the reply". */
   label: string;
-  /** The first lines it would add. */
-  lines: string[];
+  /** The start of what it would add, as Markdown. */
+  preview: string;
   onAccept?: () => Promise<void> | void;
   onDecline?: () => void;
 }
@@ -36,7 +36,7 @@ export function DiffProposal({ proposal }: { proposal: ProposedDiff }) {
     <div className={`desk-diff ${state}`} data-diff={proposal.id}>
       <div className="head">{DIFF_COPY.head(proposal.label, proposal.target)}</div>
       <div className="lines ins">
-        <FitMath className="md"><MarkdownMath value={proposal.lines.join("\n")} /></FitMath>
+        <FitMath className="md"><MarkdownMath value={proposal.preview} /></FitMath>
       </div>
       {state === "accepted" ? <div className="done">{DIFF_COPY.accepted(proposal.target)}</div> : null}
       {state === "failed" ? <div className="done">{DIFF_COPY.failed}</div> : null}

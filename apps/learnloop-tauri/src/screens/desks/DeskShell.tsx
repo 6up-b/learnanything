@@ -122,6 +122,7 @@ import { LIVE_PEN_API } from "./pen/live";
 import { InkCache } from "./pen/inkCache";
 import { PadsHostContext, PendingFigures, localDay, type PadStackHandle, type PadsApi, type PadsHost, type SourcePiece } from "./pads/host";
 import type { ProposedDiff } from "./companion/DiffProposal";
+import { answerPreview } from "./companion/answerPreview";
 import { Companion, type CompanionHandle } from "./companion/Companion";
 import { NotebookBridgeContext, type NotebookBridgeHost } from "./notebook/NotebookFrame";
 import type { BridgeMessage } from "./notebook/bridge";
@@ -3198,14 +3199,13 @@ export function DeskShell({
     const answer = exchange.answer;
     const known = runningPadOf(exchange.deskId);
     if (!answer || (!known && deskPadIds(exchange.deskId).length === 0)) return [];
-    const lines = answer.answerMd.split("\n").map((line) => line.trim()).filter(Boolean).slice(0, 6);
     return [{
       id: `${exchange.requestId}:running`,
       target: known ? padName(store.pads[known]?.pad) : "running pad",
       // "the reply": the preview line says it shows only the first lines, and the header holds two lines at the
       // companion's laptop width with the pad's whole name ("running pad").
       label: "Copy the reply",
-      lines,
+      preview: answerPreview(answer.answerMd),
       onAccept: async () => {
         if (!runningPadOf(exchange.deskId)) await Promise.all(deskPadIds(exchange.deskId).map((padId) => store.loadPad(padId)));
         const padId = runningPadOf(exchange.deskId);

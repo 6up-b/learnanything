@@ -130,7 +130,7 @@ describe("the history", () => {
 
 describe("a proposed diff (pads arrive next)", () => {
   it("previews the reply's first lines rendered as the reply is, with no diff marks; without a pad to write to it says so; don't copy declines", () => {
-    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Copy the reply", lines: ["Using the example:", "- **A:** It rains."] }} />);
+    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Copy the reply", preview: "Using the example:\n- **A:** It rains." }} />);
     // The preview goes through the same Markdown and maths rendering as the reply above it, as one piece.
     const preview = document.querySelector("[data-diff] [data-markdown]")!;
     expect(preview.textContent).toBe("Using the example:\n- **A:** It rains.");
@@ -144,7 +144,7 @@ describe("a proposed diff (pads arrive next)", () => {
 
   it("with a pad, copying writes and says where it went (UX-154)", async () => {
     const onAccept = vi.fn(async () => undefined);
-    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Copy the reply", lines: ["a line"], onAccept }} />);
+    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Copy the reply", preview: "a line", onAccept }} />);
     fireEvent.click(screen.getByRole("button", { name: "copy it into the pad" }));
     await act(async () => {
       await Promise.resolve();
