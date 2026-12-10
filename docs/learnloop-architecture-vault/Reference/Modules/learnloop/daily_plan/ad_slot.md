@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.ad_slot` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: The plan's side of AD's slot draw (spec_adaptive_difficulty_v1 §6.1, §10.2; AD2+AD3, switch ``selection``).
+`learnloop.daily_plan.ad_slot` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: The plan's side of AD's slot draw (switch ``selection``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class AdUnavailable(RuntimeError)` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 72) — AD cannot decide this slot safely (the held-out predicate, the guard or the facts): the plan serves its planned item as the incumbent does.
-- `class SlotNotAdmitted(AdUnavailable)` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 77) — The slot's own item is no longer in the plan's admitted pool (the facts' ``slot_admitted``): AD refuses the slot and the incumbent's own handling decides (the compose fix round 3).
+- `class SlotNotAdmitted(AdUnavailable)` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 77) — The slot's own item is no longer in the plan's admitted pool (the facts' ``slot_admitted``): AD refuses the slot and the incumbent's own handling decides.
 - `class SlotSession` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 83) — Phase 1's result: what AD hands the plan (``inputs``), and the view phase 3 reuses.
 - `take_guard_denials() -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 95) — What AD's guard refused in this context since the last call, as codes only (verb, table, reader, entry): the plan's record of an AD phase it found unavailable names them.
 - `open_slot(vault: Any, repository: Any, *, slot_item_id: str) -> SlotSession` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 154) — Phase 1 for a slot: the slot item and its never-attempted visible siblings at its capability.
@@ -86,7 +86,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_unavailable(code: str) -> AdUnavailable` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 91)
 - `_guarded(run: Any) -> Any` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 107) — Run an AD phase; any failure becomes :class:`AdUnavailable` carrying only a code, raised OUTSIDE the ``except`` clause (no cause, no context, no inner frames: the final round's codec).
-- `_estimator(vault: Any, repository: Any, view: Any) -> Any` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 123) — AD's candidate estimates (Codex verify F28): the plan's estimator rule on duration evidence read through the slot's material view, so a withheld answer's latency never moves a candidate's estimate or its block-budget check.
+- `_estimator(vault: Any, repository: Any, view: Any) -> Any` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 123) — AD's candidate estimates: the plan's estimator rule on duration evidence read through the slot's material view, so a withheld answer's latency never moves a candidate's estimate or its block-budget check.
 - `_inputs(vault: Any, repository: Any, view: Any, items: Sequence[Any], *, slot_visible: bool=True) -> SlotInputs` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 139)
 - `_request(vault: Any, repository: Any, view: Any, facts: SlotFacts, session: SlotSession) -> Any` ([source](../../../../../../src/learnloop/daily_plan/ad_slot.py), line 209)
 

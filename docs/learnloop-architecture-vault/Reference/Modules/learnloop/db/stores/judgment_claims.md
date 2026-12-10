@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.judgment_claims` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Work claims of the shared "same or different?" judge (Slice 2 T1, migration 176).
+`learnloop.db.stores.judgment_claims` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Work claims of the shared "same or different?" judge (migration 176).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/judgment_claims.py](../../../../../../../src/learnloop/db/stores/judgment_claims.py) |
-| Source lines | 238 |
+| Source lines | 237 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -57,13 +57,13 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `claim_heartbeat(repository: Any, claim: Any, *, lease_seconds: int, interval: float) -> Iterator[None]` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 30) — Renew a claim's ``key``, ``owner`` and ``epoch`` on wall time until exit or loss.
 - `claim_work(connection: sqlite3.Connection, *, claim_key: str, task: str, producer: str, prompt_version: str | None, input_hash: str, owner: str, now: str, lease_seconds: int, rerun: bool=False) -> tuple[str, int | None]` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 75) — Claim one question; returns (``claimed``, epoch), (``held``, None) or (``done``, None).
-- `holds_claim(connection: sqlite3.Connection, *, claim_key: str, owner: str, epoch: int, now: str | None=None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 122) — True while this worker's lease (owner and epoch) is the claim's current one; with ``now``, also only while that lease has not expired (a lapsed lease is no one's until it is re-claimed, so its holder's late commit is fenced out; hints H1 fix round 2, M3).
+- `holds_claim(connection: sqlite3.Connection, *, claim_key: str, owner: str, epoch: int, now: str | None=None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 122) — True while this worker's lease (owner and epoch) is the claim's current one; with ``now``, also only while that lease has not expired (a lapsed lease is no one's until it is re-claimed, so its holder's late commit is fenced out).
 - `complete_claim(connection: sqlite3.Connection, *, claim_key: str, owner: str, epoch: int, judgment_id: str, now: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 141) — Mark the question answered; False (and no change) when fenced out.
 - `lease_holder(connection: sqlite3.Connection, *, claim_key: str) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 155) — The owner of the claim's live or lapsed lease (None unless it is leased).
 - `take_over_claim(connection: sqlite3.Connection, *, claim_key: str, from_owner: str, owner: str, now: str, lease_seconds: int) -> int | None` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 164) — Take a lease from ``from_owner`` before it expires, when the caller knows that owner has ended (its job finished without completing or releasing the claim).
-- `renew_claim(connection: sqlite3.Connection, *, claim_key: str, owner: str, epoch: int, now: str, lease_seconds: int) -> bool` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 191) — Extend a live lease (a heartbeat); False (and no change) when it is no longer this worker's or has already expired: a lapsed lease is never revived, because another worker may have judged it free (hints H1 fix round 2, M3).
-- `live_lease(connection: sqlite3.Connection, *, claim_key: str, now: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 212) — True when someone holds an unexpired lease on the claim (read-only).
-- `release_claim(connection: sqlite3.Connection, *, claim_key: str, owner: str, epoch: int, now: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 224) — Give an unanswered claim back (a failed or refused call) so another run may take it.
+- `renew_claim(connection: sqlite3.Connection, *, claim_key: str, owner: str, epoch: int, now: str, lease_seconds: int) -> bool` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 191) — Extend a live lease (a heartbeat); False (and no change) when it is no longer this worker's or has already expired: a lapsed lease is never revived, because another worker may have judged it free.
+- `live_lease(connection: sqlite3.Connection, *, claim_key: str, now: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 211) — True when someone holds an unexpired lease on the claim (read-only).
+- `release_claim(connection: sqlite3.Connection, *, claim_key: str, owner: str, epoch: int, now: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/judgment_claims.py), line 223) — Give an unanswered claim back (a failed or refused call) so another run may take it.
 
 ### Explicit exports
 

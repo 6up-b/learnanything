@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_
 
 ## Why this module exists
 
-`learnloop.daily_plan.adherence.ignition` exists within [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] to own the behavior summarized by its module contract: Zero-decision System-1 launch surface & 60–90s Ignition Step (WB3 DA1, DA5).
+`learnloop.daily_plan.adherence.ignition` exists within [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] to own the behavior summarized by its module contract: Zero-decision System-1 launch surface & 60–90s Ignition Step.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

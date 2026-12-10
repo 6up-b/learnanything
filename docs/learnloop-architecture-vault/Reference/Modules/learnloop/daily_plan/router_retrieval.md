@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.router_retrieval` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Router R2c: similar past decisions (``decision/context`` embeddings, spec §5).
+`learnloop.daily_plan.router_retrieval` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Similar past decisions (``decision/context`` embeddings).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `content_hash(text: str) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_retrieval.py), line 105)
 - `decision_context_records(connection: Any) -> list[Any]` ([source](../../../../../../src/learnloop/daily_plan/router_retrieval.py), line 110) — The ``decision/context`` records of every ``plan_block`` decision whose card is stored.
 - `include_coin(boundary_key: str, rate: float) -> tuple[float, bool]` ([source](../../../../../../src/learnloop/daily_plan/router_retrieval.py), line 137) — The decision's inclusion coin: ``(u, u < rate)``, seeded by its boundary key.
-- `similar_decisions(connection: Any, *, query: Sequence[float], model_id: str, decision_time: str, session_id: str | None, plan_id: str | None, limit: int, vault: Any=None, repository: Any=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_retrieval.py), line 215) — The top ``limit`` matured similar decisions (G5), each with the line shown to the models.
+- `similar_decisions(connection: Any, *, query: Sequence[float], model_id: str, decision_time: str, session_id: str | None, plan_id: str | None, limit: int, vault: Any=None, repository: Any=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_retrieval.py), line 215) — The top ``limit`` matured similar decisions, each with the line shown to the models.
 - `prepare(*, vault: Any, repository: Any, embedding_client: Any, card_json: Mapping[str, Any] | None, boundary_key: str, decision_time: str, session_id: str | None, plan_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_retrieval.py), line 281) — The prefetch's retrieval: embed the context, retrieve, flip the coin.
 - `backfill(vault: Any, repository: Any, *, caps: Any, dry_run: bool, limit: int | None=None, batch_size: int=32, price_per_million: float | None=None, client_factory: Any=None, cancelled: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/router_retrieval.py), line 357) — Embed the ``decision/context`` of every logged decision that has no vector yet.
 

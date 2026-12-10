@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.lesson_suggestion` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Teacher TE1b: Today's lesson suggestion card (spec_teacher_v1 §15.1, §19).
+`learnloop.daily_plan.lesson_suggestion` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Today's lesson suggestion card.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/lesson_suggestion.py](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py) |
-| Source lines | 818 |
+| Source lines | 819 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,23 +57,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `reason_words(entry: Mapping[str, Any] | LS.Candidate, *, as_of: str | None=None) -> str` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 86) — A candidate's reason in plain words.
 - `class SuggestionError(ValueError)` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 105)
   - `__init__(self, code: str, message: str) -> None` (line 106; internal)
-- `suggestions_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 111) — TE1b's suggestions are on: the router and its log, and lessons.
-- `offers_in_objective(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 123) — Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the objective serves the day's offers as plan blocks, so Today's open draws no card (``lesson_offer.offers_on``).
-- `suggestions_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 132) — Today may draw a suggestion card at its open: TE1b's suggestions on (:func:`suggestions_enabled`), and only where the objective does not serve the plan (TE3b, §15.1a: TE1b exactly there).
-- `missed_since(cold: Sequence[Mapping[str, Any]], last_lesson: str | None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 163) — The owner's decision 4 (Nov 9, spec_instruct_handoff_v1 §8): a cold check since the topic's last lesson ended (or ever, with none) that was not fully right; the latest one's ``created_at`` (for the words, :func:`reason_words`), None when there is none.
+- `suggestions_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 111) — The lesson suggestions are on: the router and its log, and lessons.
+- `offers_in_objective(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 123) — The objective serves the day's offers as plan blocks, so Today's open draws no card (``lesson_offer.offers_on``).
+- `suggestions_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 132) — Today may draw a suggestion card at its open: the suggestions on (:func:`suggestions_enabled`), and only where the objective does not serve the plan (there the offers take the card's place).
+- `missed_since(cold: Sequence[Mapping[str, Any]], last_lesson: str | None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 163) — A cold check since the topic's last lesson ended (or ever, with none) that was not fully right; the latest one's ``created_at`` (for the words, :func:`reason_words`), None when there is none.
 - `build_candidates(vault: Any, repository: Any, *, now_iso: str) -> tuple[list[LS.Candidate], dict[str, list[str]]]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 213) — The ``instruct(lesson)`` candidates (without decline days) and why other LOs were left out.
 - `card_view(connection: Any, decision: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 392) — The card a decision shows while it is unanswered; None when it showed none or was answered.
 - `reservation_problem(vault: Any, repository: Any, view: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 460) — Why a pending card's reserved lesson can no longer open on the current vault, or None.
 - `draw_inputs(config: Any, state: LS.AcceptanceState, context: LS.Context, scored: Sequence[LS.ScoredCandidate]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 535) — What the day's draw seed hashes with the day (``LS.seed_for``) and its row stores as ``snapshot_hash``: a byte that moves here at a fixed input draws a different card (``tests/test_identity_pins.py``).
 - `today_suggestion(vault: Any, repository: Any, *, clock: Clock | None=None, session_id: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 549) — Today's suggestion card, drawing the day's decision on the first call; None when there is none.
-- `respond(vault: Any, repository: Any, *, decision_id: str, response: str, candidate_ref: str | None=None, session_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 661) — Record the learner's one response to a shown card; a Start or an alternative names its lesson id.
-- `offer_card_view(block: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 754) — Teacher TE3b: a plan block's offer card (the step's and the plan view's), from the card its decision drew: "Learn *X* now?
+- `respond(vault: Any, repository: Any, *, decision_id: str, response: str, candidate_ref: str | None=None, session_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 662) — Record the learner's one response to a shown card; a Start or an alternative names its lesson id.
+- `offer_card_view(block: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 755) — A plan block's offer card (the step's and the plan view's), from the card its decision drew: "Learn *X* now?
 
 ### Module constants
 
 - `REASON_WORDS` ([src/learnloop/daily_plan/lesson_suggestion.py](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 68)
 - `WHY_LABEL` ([src/learnloop/daily_plan/lesson_suggestion.py](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 78)
-- `RESUME_LESSON_CLOSED` ([src/learnloop/daily_plan/lesson_suggestion.py](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 735)
+- `RESUME_LESSON_CLOSED` ([src/learnloop/daily_plan/lesson_suggestion.py](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 736)
 
 ### Explicit exports
 
@@ -100,22 +100,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_goal_learning_objects(vault: Any) -> set[str]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 144)
 - `_cold(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 157)
 - `_predicted(vault: Any, repository: Any, learning_object_id: str, now_iso: str) -> float | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 176) — The mastery model's predicted unassisted success on the LO (its own prior while it has no evidence): the number the lesson brief shows (``teacher.brief.lo_prediction``; a test pins the two equal).
-- `_band_positions(vault: Any, repository: Any, learning_object_ids: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 194) — Adaptive difficulty's prediction against the practice band per LO (``below_band``; codex review F6): AD's posterior, never the mastery model.
-- `_resume_candidates(vault: Any, repository: Any, *, now_iso: str) -> list[LS.Candidate]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 286) — Teacher v2 TE8a (spec_teacher_v2 §8.3 D): one ``resume`` candidate per open lesson, oldest first, offered to pick up where it was left (its Start reopens that lesson, never a new one), and only for an open lesson: its topics stay out of the new candidates above.
+- `_band_positions(vault: Any, repository: Any, learning_object_ids: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 194) — Adaptive difficulty's prediction against the practice band per LO (``below_band``): AD's posterior, never the mastery model.
+- `_resume_candidates(vault: Any, repository: Any, *, now_iso: str) -> list[LS.Candidate]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 286) — One ``resume`` candidate per open lesson, oldest first, offered to pick up where it was left (its Start reopens that lesson, never a new one), and only for an open lesson: its topics stay out of the new candidates above.
 - `_shown(decision: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 316)
 - `_model(connection: Any, *, with_offers: bool) -> tuple[LS.AcceptanceState, list[dict[str, Any]], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 320) — The daily draw's acceptance model, its decisions and responses.
 - `_days(now: datetime, at: str | None) -> float | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 333)
 - `_context(env: PlanEnv, decisions: Sequence[Mapping[str, Any]]) -> LS.Context` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 338)
 - `_sweep_ignored(connection: Any, decisions: Sequence[Mapping[str, Any]], *, config: Any, today: str, now_iso: str) -> int` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 354) — Record each earlier day's shown card left unanswered as ``ignored`` (its day has ended).
 - `_card_entry(entry: Mapping[str, Any], *, as_of: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 385)
-- `_pending_from_earlier_day(connection: Any, decisions: Sequence[Mapping[str, Any]], *, today: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 425) — The newest earlier day's Start whose lesson never opened, as its card (codex re-review F2).
+- `_pending_from_earlier_day(connection: Any, decisions: Sequence[Mapping[str, Any]], *, today: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 425) — The newest earlier day's Start whose lesson never opened, as its card.
 - `_protection_readable(vault: Any, repository: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 443) — The exam material can be checked: what a lesson's opening needs before its brief (``teacher.brief.protection_state`` is None otherwise and the opening refuses; read here without importing the teacher; a test pins the two equal).
 - `_expire(connection: Any, view: Mapping[str, Any], problem: str, *, now_iso: str) -> None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 476) — Let an unopenable reservation go: an ``expired`` row on its decision (nothing deleted).
-- `_recovered(vault: Any, repository: Any, *, today: str, now_iso: str) -> tuple[bool, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 488) — Today's card before any draw: ``(True, card)`` when the day already has its decision or an earlier day's Start still waits to open (validated first; R2), else ``(False, None)`` (draw).
-- `_target(vault: Any, scored: Sequence[LS.ScoredCandidate], seed: str) -> LS.Target` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 516) — The day's target, drawn the router's way (spec §15.1, codex re-review F5).
-- `_withdraw_stale_resume(connection: Any, decision: Mapping[str, Any], chosen: Mapping[str, Any], offer_block: str | None, *, now_iso: str) -> None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 738) — TE8a: a resume card whose lesson is no longer open, taken back: an ``expired`` row naming why (never read as the learner's answer by the acceptance model or the decline recovery), and an offer's block ended ``withdrawn``.
-- `_release(connection: Any, decision: Mapping[str, Any], *, session_id: str | None, now_iso: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 770) — Let a pending card's reservation go (the learner's "Not now" on it); idempotent.
-- `_response_view(row: Mapping[str, Any], chosen: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 793)
+- `_recovered(vault: Any, repository: Any, *, today: str, now_iso: str) -> tuple[bool, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 488) — Today's card before any draw: ``(True, card)`` when the day already has its decision or an earlier day's Start still waits to open (validated first), else ``(False, None)`` (draw).
+- `_target(vault: Any, scored: Sequence[LS.ScoredCandidate], seed: str) -> LS.Target` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 516) — The day's target, drawn the router's way.
+- `_withdraw_stale_resume(connection: Any, decision: Mapping[str, Any], chosen: Mapping[str, Any], offer_block: str | None, *, now_iso: str) -> None` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 739) — A resume card whose lesson is no longer open, taken back: an ``expired`` row naming why (never read as the learner's answer by the acceptance model or the decline recovery), and an offer's block ended ``withdrawn``.
+- `_release(connection: Any, decision: Mapping[str, Any], *, session_id: str | None, now_iso: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 771) — Let a pending card's reservation go (the learner's "Not now" on it); idempotent.
+- `_response_view(row: Mapping[str, Any], chosen: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_suggestion.py), line 794)
 
 ## Who imports or calls it
 

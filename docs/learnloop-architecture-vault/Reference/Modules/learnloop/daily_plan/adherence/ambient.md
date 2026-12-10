@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_
 
 ## Why this module exists
 
-`learnloop.daily_plan.adherence.ambient` exists within [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] to own the behavior summarized by its module contract: Anti-habituation single-thread ambient peripheral status (WB3 DA3).
+`learnloop.daily_plan.adherence.ambient` exists within [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] to own the behavior summarized by its module contract: Anti-habituation single-thread ambient peripheral status.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

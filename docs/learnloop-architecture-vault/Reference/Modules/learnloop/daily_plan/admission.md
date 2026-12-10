@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.admission` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: New-material pace (``spec_daily_loop_v1.md`` §6.3, Q11).
+`learnloop.daily_plan.admission` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: New-material pace.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,10 +60,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `admitted_minutes(self) -> float` (line 68; public)
   - `as_dict(self) -> dict[str, Any]` (line 71; public)
 - `class ReviewItem` ([source](../../../../../../src/learnloop/daily_plan/admission.py), line 100) — One item with memory state, for the review-load projection.
-- `projected_review_load(items: Sequence[ReviewItem], *, now: datetime, horizon_days: int) -> float` ([source](../../../../../../src/learnloop/daily_plan/admission.py), line 109) — L: mean daily review minutes over the horizon (§6.3).
+- `projected_review_load(items: Sequence[ReviewItem], *, now: datetime, horizon_days: int) -> float` ([source](../../../../../../src/learnloop/daily_plan/admission.py), line 109) — L: mean daily review minutes over the horizon.
 - `new_item_daily_cost(est_minutes: float, *, reviews: int, horizon_days: int) -> float` ([source](../../../../../../src/learnloop/daily_plan/admission.py), line 138)
 - `admit_new_material(candidates: Sequence[NewCandidate], *, review_load_per_day: float, m: float, load_ceiling: float, horizon_days: int, reviews_per_new_item: int, cap_per_day: int, floor_per_day: int, planned_today: int, enabled: bool=True, reentry: bool=False, override: str | None=None, ceiling_basis: str='plan_minutes') -> Admission` ([source](../../../../../../src/learnloop/daily_plan/admission.py), line 142) — Admit new material for one plan (or one "more new material" extension).
-- `more_new_tradeoff(candidates: Sequence[NewCandidate], *, reviews_per_new_item: int, horizon_days: int) -> float` ([source](../../../../../../src/learnloop/daily_plan/admission.py), line 222) — "adds about N min/day of reviews for two weeks" (§6.3).
+- `more_new_tradeoff(candidates: Sequence[NewCandidate], *, reviews_per_new_item: int, horizon_days: int) -> float` ([source](../../../../../../src/learnloop/daily_plan/admission.py), line 222) — "adds about N min/day of reviews for two weeks".
 - `class AdmissionContext` ([source](../../../../../../src/learnloop/daily_plan/admission.py), line 234) — What the engine hands the admission (kept for the plan's receipt).
 
 ### Module constants

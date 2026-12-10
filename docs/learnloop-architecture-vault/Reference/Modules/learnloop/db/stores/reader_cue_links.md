@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.reader_cue_links` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench RW3b: ``passage_links`` and ``reader_cue_impressions`` (migration 215).
+`learnloop.db.stores.reader_cue_links` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench: ``passage_links`` and ``reader_cue_impressions`` (migration 215).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `insert_link(connection: sqlite3.Connection, row: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/reader_cue_links.py), line 40) — Insert one pick; an identical (extraction, target, state, span) row already there is kept (the same paid answer recorded twice) and its id returned.
 - `links_for_extraction(connection: sqlite3.Connection, extraction_id: str, state_keys: Iterable[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reader_cue_links.py), line 63) — The links on one extraction, optionally only those of these target states.
 - `link_by_id(connection: sqlite3.Connection, link_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reader_cue_links.py), line 79)
-- `links_with_roles(connection: sqlite3.Connection, extraction_ids: Iterable[str], roles: Iterable[str]) -> set[tuple[str, str]]` ([source](../../../../../../../src/learnloop/db/stores/reader_cue_links.py), line 85) — Spans RW3b's own judge proposed one of ``roles`` for (positive use only).
+- `links_with_roles(connection: sqlite3.Connection, extraction_ids: Iterable[str], roles: Iterable[str]) -> set[tuple[str, str]]` ([source](../../../../../../../src/learnloop/db/stores/reader_cue_links.py), line 85) — Spans the cue judge proposed one of ``roles`` for (positive use only).
 - `judged_left_ids(connection: sqlite3.Connection, task: str, left_kind: str, left_ids: Iterable[str]) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/reader_cue_links.py), line 104) — Which target states the cue judge already judged (a verdict row exists, picks or not), so a source open never pays for them twice.
 - `insert_impression(connection: sqlite3.Connection, row: Mapping[str, Any]) -> tuple[dict[str, Any], bool]` ([source](../../../../../../../src/learnloop/db/stores/reader_cue_links.py), line 124) — Record one (visit, cue) impression; the first one of a visit stands.
 - `impression_for(connection: sqlite3.Connection, visit_id: str, cue_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reader_cue_links.py), line 142)

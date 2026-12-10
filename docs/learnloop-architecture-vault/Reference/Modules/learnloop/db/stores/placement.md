@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.placement` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL writer for learner-field F2 placement tables (migrations 172-173).
+`learnloop.db.stores.placement` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL writer for the learner field's placement tables (migrations 172-173).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

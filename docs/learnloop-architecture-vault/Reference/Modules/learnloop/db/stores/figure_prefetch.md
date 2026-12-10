@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.figure_prefetch` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader RW5d P5: the prefetch ledgers' writes (migration 237; spec_reader_show_me_figures_v1 §13.2b).
+`learnloop.db.stores.figure_prefetch` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The figure prefetch ledgers' writes (migration 237).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

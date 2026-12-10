@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.session_ownership` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Mobile PR-4: atomic session operations and ownership (migration 226).
+`learnloop.db.stores.session_ownership` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Atomic session operations and ownership (migration 226).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,12 +59,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `__init__(self, code: str, message: str, details: Mapping[str, Any] | None=None) -> None` (line 52; internal)
 - `class SessionOwnershipStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/session_ownership.py), line 70) — Repository methods for session ownership; every write is one transaction.
   - `device_label(self, device_id: str | None) -> str` (line 75; public) — The label the learner gave a device; ``desktop`` for NULL.
-  - `session_owner_snapshot(self, session: Mapping[str, Any]) -> dict[str, Any]` (line 84; public) — What a client shows about a session another device holds (§6.5): its owner, its current item, and whether a draft exists, with the draft's first line.
+  - `session_owner_snapshot(self, session: Mapping[str, Any]) -> dict[str, Any]` (line 84; public) — What a client shows about a session another device holds: its owner, its current item, and whether a draft exists, with the draft's first line.
   - `session_handoffs(self, session_id: str) -> list[dict[str, Any]]` (line 104; public)
   - `require_session_owner(self, session_id: str, device_id: str | None, *, require_open: bool=True, expected_generation: int | None=None) -> dict[str, Any]` (line 119; public) — The session row, if ``device_id`` owns it; ``session_moved`` otherwise.
-  - `start_session_exclusive(self, fields: Mapping[str, Any], owner_device_id: str | None, replace: str | None=None, *, settle_checkpoint: Callable[[dict[str, Any]], None] | None=None, clock: Clock | None=None) -> str` (line 160; public) — Start the one open session for ``owner_device_id`` (§6.5, PR-4).
-  - `adopt_session(self, session_id: str, owner_device_id: str | None, expected_generation: int, *, current_item_ineligible: Callable[[str], bool] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 245; public) — Move an open session to ``owner_device_id`` (§6.5, PR-4).
-  - `end_session_owned(self, session_id: str, device_id: str | None, *, clear: Callable[[str], Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 317; public) — End a session its owner ends, in one transaction (§6.5, PR-4).
+  - `start_session_exclusive(self, fields: Mapping[str, Any], owner_device_id: str | None, replace: str | None=None, *, settle_checkpoint: Callable[[dict[str, Any]], None] | None=None, clock: Clock | None=None) -> str` (line 160; public) — Start the one open session for ``owner_device_id``.
+  - `adopt_session(self, session_id: str, owner_device_id: str | None, expected_generation: int, *, current_item_ineligible: Callable[[str], bool] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 245; public) — Move an open session to ``owner_device_id``.
+  - `end_session_owned(self, session_id: str, device_id: str | None, *, clear: Callable[[str], Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 317; public) — End a session its owner ends, in one transaction.
   - `_record_handoff(self, *, session_id: str, kind: str, from_device_id: str | None, to_device_id: str | None, generation: int, checkpoint: Mapping[str, Any] | None, at: str) -> str` (line 341; internal)
 
 ### Module constants

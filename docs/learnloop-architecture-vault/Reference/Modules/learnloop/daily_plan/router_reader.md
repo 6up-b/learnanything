@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.router_reader` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Reader workbench RW6b part 2: reader activity for the router's learner-state card (spec_reader_workbench_v1 §9.2; router spec §4).
+`learnloop.daily_plan.router_reader` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Reader activity for the router's learner-state card.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,32 +46,32 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py) |
-| Source lines | 724 |
+| Source lines | 722 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `reader_activity_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 103) — The section's switches: ``digest.enabled`` (RW6b part 2) and ``reader_inquiry.enabled`` (the sessions and inquiries are RW1a's).
-- `narrative_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 112) — ``digest.narrative_enabled`` (under ``digest.enabled``): off, no saved narrative reaches the section (Codex review F4).
-- `reader_activity_for_card(vault: Any, repository: Any, learning_object_ids: Sequence[str], as_of: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 636) — ``ReaderActivityV1`` for these LOs, read strictly before ``as_of`` (a pure read; None when switched off).
-- `for_card(activity: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 695) — The card's copy (``evidence_sections.reader_activity``), or None when there is nothing to say (the card is then the predecessor's, byte for byte).
+- `reader_activity_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 102) — The section's switches: ``digest.enabled`` (the reader digest) and ``reader_inquiry.enabled`` (the sessions and inquiries).
+- `narrative_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 111) — ``digest.narrative_enabled`` (under ``digest.enabled``): off, no saved narrative reaches the section.
+- `reader_activity_for_card(vault: Any, repository: Any, learning_object_ids: Sequence[str], as_of: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 635) — ``ReaderActivityV1`` for these LOs, read strictly before ``as_of`` (a pure read; None when switched off).
+- `for_card(activity: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 693) — The card's copy (``evidence_sections.reader_activity``), or None when there is nothing to say (the card is then what it is without the section, byte for byte).
 
 ### Module constants
 
-- `LOG` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 72)
-- `ACTIVITY_VERSION` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 74)
-- `AUTHORITY` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 76)
-- `EXCERPT_CHARS` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 78)
-- `NARRATIVE_LEDGER_TASK` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 81)
-- `NARRATIVE_LEDGER_LEFT` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 82)
-- `SECTIONS` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 84)
-- `CARD_SECTION` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 89)
-- `CARD_LIST_LIMIT` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 94)
-- `_LIST_SECTIONS` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 95)
-- `_NEWEST_LAST` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 97)
-- `_EPISODE_OPEN` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 100)
+- `LOG` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 71)
+- `ACTIVITY_VERSION` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 73)
+- `AUTHORITY` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 75)
+- `EXCERPT_CHARS` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 77)
+- `NARRATIVE_LEDGER_TASK` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 80)
+- `NARRATIVE_LEDGER_LEFT` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 81)
+- `SECTIONS` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 83)
+- `CARD_SECTION` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 88)
+- `CARD_LIST_LIMIT` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 93)
+- `_LIST_SECTIONS` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 94)
+- `_NEWEST_LAST` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 96)
+- `_EPISODE_OPEN` ([src/learnloop/daily_plan/router_reader.py](../../../../../../src/learnloop/daily_plan/router_reader.py), line 99)
 
 ### Explicit exports
 
@@ -89,33 +89,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_ids(values: Iterable[Any]) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 121)
-- `_before(value: Any, cutoff: datetime | None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 125)
-- `_excerpt(text: Any) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 130)
-- `_facets_of(vault: Any, lo_ids: Sequence[str]) -> set[str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 135) — The LOs' facets (canonical): their own facet union and the evidence facets of their practice items (an item's facets are what a claim or a formative record names).
-- `_item_lo(vault: Any, item_id: Any) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 157)
-- `_touches(summary: Mapping[str, Any], lo_ids: set[str], facets: set[str]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 162)
-- `_record_in_scope(record: Mapping[str, Any], scope: set[str]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 167)
-- `_days(start: Any, cutoff: datetime | None) -> int | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 171)
-- `_inquiry_tree(history: Sequence[Mapping[str, Any]], cutoff: datetime | None) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 181) — Per root exchange: the root's event, its exchange count and depth (exchanges strictly before ``cutoff``).
-- `_status_events(repository: Any) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 201) — Each inquiry root's ``inquiry_status_set`` events, oldest first.
-- `_resolution_as_of(root: Mapping[str, Any], events: Sequence[Mapping[str, Any]], cutoff: datetime | None) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 219) — The inquiry's status as it stood at ``cutoff`` (Codex review F5): the last status event before it; before its first event, that event's previous status.
-- `_open_inquiries(vault: Any, repository: Any, rows: Sequence[Mapping[str, Any]], lo_ids: set[str], cutoff: datetime | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 234)
-- `_assisted_only(vault: Any, repository: Any, rows: Sequence[Mapping[str, Any]], facets: set[str], lo_ids: set[str], cutoff: datetime | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 288)
-- `_due_hint(repository: Any, commitment_id: str, cutoff: datetime | None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 331)
-- `_line_los(line: Mapping[str, Any]) -> set[str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 337)
-- `_pending_followups(repository: Any, rows: Sequence[Mapping[str, Any]], lo_ids: set[str], cutoff: datetime | None, as_of: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 345)
-- `_gap_reversals(repository: Any, gap_ids: Sequence[str], cutoff: datetime | None) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 381) — The learner's reversals of these named gaps made before ``cutoff``.
-- `_episode_open(repository: Any, episode_id: str, cutoff: datetime | None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 400) — A probe episode open at ``cutoff``: created before it and not closed before it (its ``completed_at``, else its last update, is the close).
-- `_open_hypotheses(repository: Any, rows: Sequence[Mapping[str, Any]], lo_ids: set[str], cutoff: datetime | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 415) — Open hypotheses as they stood at ``cutoff`` (Codex review F8): a named gap the learner reversed is left out (it is kept, with its reversal, in the card's own open problems); a rival explanation lists only its targets still open (a probe episode closed by then, or a reversed gap,…
-- `_prediction_los(vault: Any, repository: Any, rows: Sequence[Mapping[str, Any]]) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 481) — Each missed figure prediction's LOs, through its figure's passages (Codex review F6: a prediction record names no facet or span of its own).
-- `_prediction_events(summary: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 519) — The source events of the summary's missed figure predictions (both lists that carry one: missed predictions and formative records).
-- `_predicts_on(summary: Mapping[str, Any], prediction_los: Mapping[str, set[str]], lo_ids: set[str]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 529) — Whether a missed prediction of the session resolves, through its figure's passages, to one of these LOs (final verify F6).
-- `_records(rows: Sequence[Mapping[str, Any]], scope: set[str], key: str, prediction_los: Mapping[str, set[str]] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 536)
-- `_kept_comparisons(vault: Any, repository: Any, lo_ids: Sequence[str], as_of: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 553)
-- `_candidate_actions(repository: Any, rows: Sequence[Mapping[str, Any]], pending: Sequence[Mapping[str, Any]], lo_ids: set[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 563)
-- `_narrated_at(repository: Any, digest_ids: Sequence[str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 603) — When each digest's narrative was kept: its ``judgment_ledger`` verdict (the narrative columns carry no time of their own).
-- `_narrative(repository: Any, rows: Sequence[Mapping[str, Any]], cutoff: datetime | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 618)
+- `_ids(values: Iterable[Any]) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 120)
+- `_before(value: Any, cutoff: datetime | None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 124)
+- `_excerpt(text: Any) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 129)
+- `_facets_of(vault: Any, lo_ids: Sequence[str]) -> set[str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 134) — The LOs' facets (canonical): their own facet union and the evidence facets of their practice items (an item's facets are what a claim or a formative record names).
+- `_item_lo(vault: Any, item_id: Any) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 156)
+- `_touches(summary: Mapping[str, Any], lo_ids: set[str], facets: set[str]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 161)
+- `_record_in_scope(record: Mapping[str, Any], scope: set[str]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 166)
+- `_days(start: Any, cutoff: datetime | None) -> int | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 170)
+- `_inquiry_tree(history: Sequence[Mapping[str, Any]], cutoff: datetime | None) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 180) — Per root exchange: the root's event, its exchange count and depth (exchanges strictly before ``cutoff``).
+- `_status_events(repository: Any) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 200) — Each inquiry root's ``inquiry_status_set`` events, oldest first.
+- `_resolution_as_of(root: Mapping[str, Any], events: Sequence[Mapping[str, Any]], cutoff: datetime | None) -> str` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 218) — The inquiry's status as it stood at ``cutoff``: the last status event before it; before its first event, that event's previous status.
+- `_open_inquiries(vault: Any, repository: Any, rows: Sequence[Mapping[str, Any]], lo_ids: set[str], cutoff: datetime | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 233)
+- `_assisted_only(vault: Any, repository: Any, rows: Sequence[Mapping[str, Any]], facets: set[str], lo_ids: set[str], cutoff: datetime | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 287)
+- `_due_hint(repository: Any, commitment_id: str, cutoff: datetime | None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 330)
+- `_line_los(line: Mapping[str, Any]) -> set[str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 336)
+- `_pending_followups(repository: Any, rows: Sequence[Mapping[str, Any]], lo_ids: set[str], cutoff: datetime | None, as_of: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 344)
+- `_gap_reversals(repository: Any, gap_ids: Sequence[str], cutoff: datetime | None) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 380) — The learner's reversals of these named gaps made before ``cutoff``.
+- `_episode_open(repository: Any, episode_id: str, cutoff: datetime | None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 399) — A probe episode open at ``cutoff``: created before it and not closed before it (its ``completed_at``, else its last update, is the close).
+- `_open_hypotheses(repository: Any, rows: Sequence[Mapping[str, Any]], lo_ids: set[str], cutoff: datetime | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 414) — Open hypotheses as they stood at ``cutoff``: a named gap the learner reversed is left out (it is kept, with its reversal, in the card's own open problems); a rival explanation lists only its targets still open (a probe episode closed by then, or a reversed gap, is settled), and…
+- `_prediction_los(vault: Any, repository: Any, rows: Sequence[Mapping[str, Any]]) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 480) — Each missed figure prediction's LOs, through its figure's passages (a prediction record names no facet or span of its own).
+- `_prediction_events(summary: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 518) — The source events of the summary's missed figure predictions (both lists that carry one: missed predictions and formative records).
+- `_predicts_on(summary: Mapping[str, Any], prediction_los: Mapping[str, set[str]], lo_ids: set[str]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 528) — Whether a missed prediction of the session resolves, through its figure's passages, to one of these LOs.
+- `_records(rows: Sequence[Mapping[str, Any]], scope: set[str], key: str, prediction_los: Mapping[str, set[str]] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 535)
+- `_kept_comparisons(vault: Any, repository: Any, lo_ids: Sequence[str], as_of: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 552)
+- `_candidate_actions(repository: Any, rows: Sequence[Mapping[str, Any]], pending: Sequence[Mapping[str, Any]], lo_ids: set[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 562)
+- `_narrated_at(repository: Any, digest_ids: Sequence[str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 602) — When each digest's narrative was kept: its ``judgment_ledger`` verdict (the narrative columns carry no time of their own).
+- `_narrative(repository: Any, rows: Sequence[Mapping[str, Any]], cutoff: datetime | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/router_reader.py), line 617)
 
 ## Who imports or calls it
 

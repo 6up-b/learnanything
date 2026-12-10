@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.headline` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: The optional Today headline (``spec_daily_loop_v1.md`` §6.7, D7).
+`learnloop.daily_plan.headline` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: The optional Today headline.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,8 +55,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `classify_learning_objects(vault: Any, repository: Any, *, now: datetime | None=None, learning_object_ids: Iterable[str] | None=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/daily_plan/headline.py), line 50) — Each active LO in exactly one headline class.
-- `expected_recall_today(vault: Any, repository: Any, *, now: datetime, excluded_item_ids: Iterable[str]=()) -> tuple[float | None, int]` ([source](../../../../../../src/learnloop/daily_plan/headline.py), line 125) — Mean FSRS retrievability now over items with memory state, and their count; ``excluded_item_ids`` (DL2: intent) are left out.
-- `intent_exclusions(vault: Any, repository: Any, *, now: datetime) -> tuple[frozenset[str], frozenset[str]]` ([source](../../../../../../src/learnloop/daily_plan/headline.py), line 149) — ``(excluded LO ids, excluded item ids)`` by resolved intent (F10); both empty when intent changes nothing.
+- `expected_recall_today(vault: Any, repository: Any, *, now: datetime, excluded_item_ids: Iterable[str]=()) -> tuple[float | None, int]` ([source](../../../../../../src/learnloop/daily_plan/headline.py), line 125) — Mean FSRS retrievability now over items with memory state, and their count; ``excluded_item_ids`` (excluded by intent) are left out.
+- `intent_exclusions(vault: Any, repository: Any, *, now: datetime) -> tuple[frozenset[str], frozenset[str]]` ([source](../../../../../../src/learnloop/daily_plan/headline.py), line 149) — ``(excluded LO ids, excluded item ids)`` by resolved intent; both empty when intent changes nothing.
 - `today_headline(vault: Any, repository: Any, *, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/headline.py), line 177)
 
 ### Module constants

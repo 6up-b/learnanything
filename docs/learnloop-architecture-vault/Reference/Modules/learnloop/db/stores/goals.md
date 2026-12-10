@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Public API
 
-- `class StaleContractHead(Exception)` ([source](../../../../../../../src/learnloop/db/stores/goals.py), line 17) — The predecessor a successor was built against is no longer the head (L3, §3.4).
+- `class StaleContractHead(Exception)` ([source](../../../../../../../src/learnloop/db/stores/goals.py), line 17) — The predecessor a successor was built against is no longer the head.
   - `__init__(self, goal_id: str, *, expected: str | None, actual: str | None)` (line 22; internal)
 - `class GoalStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/goals.py), line 57)
   - `insert_forecast(self, values: Mapping[str, Any]) -> dict[str, Any]` (line 61; public)

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.reentry` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Goal-optional re-entry (``spec_daily_loop_v1.md`` §7, P6, Q13).
+`learnloop.daily_plan.reentry` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Goal-optional re-entry.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,11 +55,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class ReentryGap` ([source](../../../../../../src/learnloop/daily_plan/reentry.py), line 33)
-- `reentry_gap(repository: Any, *, now: datetime, threshold_days: int, stale_open_before: str | None=None) -> ReentryGap` ([source](../../../../../../src/learnloop/daily_plan/reentry.py), line 40) — The break since the last real activity (F1).
+- `reentry_gap(repository: Any, *, now: datetime, threshold_days: int, stale_open_before: str | None=None) -> ReentryGap` ([source](../../../../../../src/learnloop/daily_plan/reentry.py), line 40) — The break since the last real activity.
 - `retrievability(stability: float | None, last_review: str | None, at: datetime, weights: Any) -> float | None` ([source](../../../../../../src/learnloop/daily_plan/reentry.py), line 64)
 - `class ReentryPanel` ([source](../../../../../../src/learnloop/daily_plan/reentry.py), line 75)
   - `as_dict(self) -> dict[str, Any]` (line 84; public)
-- `reentry_panel(vault: Any, repository: Any, *, now: datetime, gap: ReentryGap, goal: Any | None=None, top_n: int=3, clock: Any | None=None, intent: Any=None) -> ReentryPanel` ([source](../../../../../../src/learnloop/daily_plan/reentry.py), line 95) — Solid and slipped LOs since the last real activity (§7).
+- `reentry_panel(vault: Any, repository: Any, *, now: datetime, gap: ReentryGap, goal: Any | None=None, top_n: int=3, clock: Any | None=None, intent: Any=None) -> ReentryPanel` ([source](../../../../../../src/learnloop/daily_plan/reentry.py), line 95) — Solid and slipped LOs since the last real activity.
 
 ### Module constants
 

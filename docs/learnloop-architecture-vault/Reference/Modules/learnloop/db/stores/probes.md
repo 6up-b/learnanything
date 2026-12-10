@@ -48,20 +48,20 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/probes.py](../../../../../../../src/learnloop/db/stores/probes.py) |
-| Source lines | 2176 |
+| Source lines | 2175 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ProbeEpisodeRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 27) — One first-class diagnostic episode (probe redesign spec §5.1).
-- `class ProbeStateSegmentRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 55) — A learner-state segment boundary event (probe redesign spec §5.1).
+- `class ProbeEpisodeRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 27) — One first-class diagnostic episode.
+- `class ProbeStateSegmentRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 55) — A learner-state segment boundary event.
 - `class ProbeFamilyTemplateRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 68)
 - `class ProbeInstrumentCardRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 79)
 - `class ProbeItemFamilyLinkRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 93)
 - `class ProbeGenerationNeedRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 105)
-- `class ProbeCalibrationSessionRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 117) — A learner-initiated calibration session (probe redesign spec §5.9).
+- `class ProbeCalibrationSessionRecord` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 117) — A learner-initiated calibration session.
 - `class ProbeStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/probes.py), line 273)
   - `probe_state(self, learning_object_id: str) -> ProbeStateRecord | None` (line 275; public)
   - `upsert_probe_state(self, *, learning_object_id: str, status: str, algorithm_version: str, probe_phase_id: str | None=None, hypothesis_set_id: str | None=None, probe_attempts_completed: int=0, probe_attempts_target: int=3, families_converged: list[str] | None=None, entered_at: str | None=None, completed_at: str | None=None, clock: Clock | None=None) -> None` (line 283; public)
@@ -80,21 +80,21 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `probe_presentation(self, presentation_id: str) -> ProbePresentationRecord | None` (line 659; public)
   - `probe_presentations_for_episode(self, probe_episode_id: str) -> list[ProbePresentationRecord]` (line 666; public)
   - `active_probe_presentation(self, probe_episode_id: str, practice_item_id: str | None=None) -> ProbePresentationRecord | None` (line 674; public) — The most recent committed-but-unconsumed presentation for an episode.
-  - `active_probe_presentation_for_item(self, practice_item_id: str) -> ProbePresentationRecord | None` (line 695; public) — The latest committed-but-unconsumed diagnostic presentation of an item, in any episode (Reader CA1: the item is being measured on your own, so nothing may locate it).
+  - `active_probe_presentation_for_item(self, practice_item_id: str) -> ProbePresentationRecord | None` (line 695; public) — The latest committed-but-unconsumed diagnostic presentation of an item, in any episode (the item is being measured on your own, so nothing may locate it).
   - `mark_probe_presentation_served(self, presentation_id: str, *, clock: Clock | None=None) -> None` (line 711; public)
   - `consume_probe_presentation(self, presentation_id: str, *, clock: Clock | None=None) -> bool` (line 724; public) — Atomically move a presentation to `submitted`; False if not consumable.
   - `end_probe_presentation(self, presentation_id: str, *, end_reason: str, clock: Clock | None=None) -> None` (line 740; public)
   - `insert_probe_observation(self, *, attempt_id: str, posterior_before: Mapping[str, float], posterior_after: Mapping[str, float], entropy_before: float, entropy_after: float, realized_information_gain: float, independent_evidence_discount: float | None=None, contamination: Mapping[str, Any] | None=None, grader_channel: Mapping[str, Any] | None=None, updates_belief: bool=True, eligible_for_completion: bool=False, features: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 757; public)
-  - `qualifying_probe_observation_count(self) -> int` (line 807; public) — Qualifying diagnostic observations across the whole vault (§5.9 time-to-first-ordinary-practice ceiling), held ones excluded (review F3).
+  - `qualifying_probe_observation_count(self) -> int` (line 807; public) — Qualifying diagnostic observations across the whole vault (for the time-to-first-ordinary-practice ceiling), held ones excluded.
   - `qualifying_probe_observation_attempt_ids(self, session_id: str | None=None) -> list[str]` (line 825; public) — The attempts of the observations :meth:`qualifying_probe_observation_count` (vault-wide) or ``qualifying_probe_observation_count_for_session`` (``session_id``) count, as recorded (held ones excluded): what a tag-aware reader (``probe_episodes.effective_qualifying_total``) reads…
-  - `ordinary_practice_attempt_count(self) -> int` (line 843; public) — Attempts recorded outside the diagnostic/exam channels (§5.9): the signal that ordinary practice has started in this vault.
+  - `ordinary_practice_attempt_count(self) -> int` (line 843; public) — Attempts recorded outside the diagnostic/exam channels: the signal that ordinary practice has started in this vault.
   - `probe_observation_for_attempt(self, attempt_id: str) -> ProbeObservationRecord | None` (line 857; public) — One observation AS RECORDED (its receipt): existence checks and the grader-agreement regrade check read it.
   - `probe_observation_attempt_ids(self) -> list[str]` (line 868; public) — Every attempt with an observation, oldest observation first (the upgrade to mvp-0.79 asks each whether a later grading revision replaced its grade).
   - `list_probe_episodes(self, *, statuses: tuple[str, ...] | None=None) -> list[ProbeEpisodeRecord]` (line 876; public) — All episodes, oldest first, optionally filtered by status.
   - `upsert_probe_family_template(self, *, family_id: str, version: int, status: str, template: Mapping[str, Any], schema_hash: str, clock: Clock | None=None) -> None` (line 892; public)
   - `probe_family_template(self, family_id: str, version: int) -> ProbeFamilyTemplateRecord | None` (line 915; public)
   - `latest_probe_family_template(self, family_id: str, *, statuses: tuple[str, ...]=('provisional', 'trusted')) -> ProbeFamilyTemplateRecord | None` (line 923; public)
-  - `update_probe_family_template_status(self, family_id: str, version: int, *, status: str, clock: Clock | None=None) -> None` (line 938; public) — Lifecycle transition for one family version (§9.7, Checkpoint 4.7).
+  - `update_probe_family_template_status(self, family_id: str, version: int, *, status: str, clock: Clock | None=None) -> None` (line 938; public) — Lifecycle transition for one family version.
   - `all_probe_family_templates(self) -> list[ProbeFamilyTemplateRecord]` (line 957; public)
   - `insert_probe_family_lifecycle_event(self, *, probe_family_template_id: str, probe_family_template_version: int, from_status: str, to_status: str, reason: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 964; public)
   - `probe_family_lifecycle_events(self, probe_family_template_id: str, probe_family_template_version: int | None=None) -> list[dict[str, Any]]` (line 997; public)
@@ -107,7 +107,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `upsert_probe_family_calibration(self, *, probe_family_template_id: str, probe_family_template_version: int, evidence_source: str, parameter_posterior: Mapping[str, Any], sample_size: int, effective_sample_size: float | None=None, generator_version: str | None=None, grader_version: str | None=None, clock: Clock | None=None) -> None` (line 1133; public)
   - `probe_family_calibration(self, probe_family_template_id: str, probe_family_template_version: int, *, evidence_source: str, generator_version: str | None=None, grader_version: str | None=None) -> dict[str, Any] | None` (line 1198; public)
   - `probe_family_calibrations_for_family(self, probe_family_template_id: str, probe_family_template_version: int) -> list[dict[str, Any]]` (line 1230; public) — Every calibration row for one family version, all evidence sources.
-  - `upsert_probe_item_calibration(self, *, practice_item_id: str, probe_family_template_id: str, probe_family_template_version: int, evidence_source: str, parameter_posterior: Mapping[str, Any], sample_size: int, effective_sample_size: float | None=None, grader_version: str | None=None, clock: Clock | None=None) -> None` (line 1251; public) — Item-instance residual layer under the family posterior (§9.7).
+  - `upsert_probe_item_calibration(self, *, practice_item_id: str, probe_family_template_id: str, probe_family_template_version: int, evidence_source: str, parameter_posterior: Mapping[str, Any], sample_size: int, effective_sample_size: float | None=None, grader_version: str | None=None, clock: Clock | None=None) -> None` (line 1251; public) — Item-instance residual layer under the family posterior.
   - `probe_item_calibration(self, practice_item_id: str, probe_family_template_id: str, probe_family_template_version: int, *, evidence_source: str, grader_version: str | None=None) -> dict[str, Any] | None` (line 1318; public)
   - `insert_probe_regrade_check(self, *, attempt_id: str, probe_family_template_id: str, probe_family_template_version: int, original_outcome: str, regrade_outcome: str, grader_version: str | None=None, clock: Clock | None=None) -> str` (line 1352; public)
   - `probe_regrade_checks(self, probe_family_template_id: str | None=None, probe_family_template_version: int | None=None) -> list[dict[str, Any]]` (line 1388; public)
@@ -125,24 +125,24 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `end_probe_calibration_session(self, calibration_id: str, *, status: str, clock: Clock | None=None) -> None` (line 1667; public)
   - `list_all_probe_presentations(self) -> list[dict[str, Any]]` (line 1682; public)
   - `list_all_probe_instrument_cards(self) -> list[dict[str, Any]]` (line 1689; public)
-  - `ensure_diagnostic_pack(self, *, pack_slug: str, blueprint_version_id: str, content_hash: str, clock: Clock | None=None) -> dict[str, Any]` (line 1701; public) — Register/return the stable diagnostic pack row.
-  - `register_diagnostic_pack_card(self, *, pack_id: str, card_slug: str, coverage_json: str, content_hash: str, instrument_ref: str | None=None, clock: Clock | None=None) -> str` (line 1745; public) — Register a candidate diagnostic-purpose card.
-  - `set_diagnostic_pack_card_admission(self, *, pack_id: str, card_slug: str, admission_status: str, detail_json: str | None=None, author: str='owner', clock: Clock | None=None) -> None` (line 1780; public)
-  - `transition_diagnostic_pack(self, *, pack_id: str, status: str, kind: str, detail_json: str | None=None, author: str='owner', clock: Clock | None=None) -> None` (line 1808; public)
-  - `diagnostic_pack(self, pack_id: str) -> dict[str, Any] | None` (line 1834; public)
-  - `diagnostic_packs_for_blueprint(self, blueprint_version_id: str) -> list[dict[str, Any]]` (line 1841; public)
-  - `diagnostic_pack_cards_for(self, pack_id: str) -> list[dict[str, Any]]` (line 1849; public)
-  - `diagnostic_pack_events_for(self, pack_id: str) -> list[dict[str, Any]]` (line 1857; public)
-  - `pin_diagnostic_pack(self, *, run_id: str, pack_id: str, goal_contract_version_id: str, visible_cap: int, probe_episode_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 1865; public) — Pin exactly one reviewed pack to a run at diagnostic entry (§5.2).
-  - `diagnostic_pack_pin_for_run(self, run_id: str) -> dict[str, Any] | None` (line 1902; public)
-  - `insert_persona_realism_run(self, values: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 1911; public) — Append one blinded B2 matcher result.
-  - `persona_realism_run_rows(self, *, generator_family: str | None=None, persona_source: str | None=None, persona_corpus_hash: str | None=None) -> list[dict[str, Any]]` (line 1962; public)
-  - `latest_persona_realism_run(self, *, generator_family: str | None=None, persona_source: str | None=None, persona_corpus_hash: str | None=None) -> dict[str, Any] | None` (line 1992; public)
-  - `real_attempt_trace_rows(self, *, limit: int=500) -> list[dict[str, Any]]` (line 2006; public) — Recent non-empty real learner traces for B2, newest first.
-  - `insert_diagnostic_eval_run(self, values: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 2030; public)
-  - `insert_diagnostic_eval_case(self, values: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 2071; public)
-  - `diagnostic_eval_run_rows(self) -> list[dict[str, Any]]` (line 2140; public)
-  - `diagnostic_eval_case_rows(self, *, run_id: str | None=None, licensed_only: bool=False) -> list[dict[str, Any]]` (line 2150; public)
+  - `ensure_diagnostic_pack(self, *, pack_slug: str, blueprint_version_id: str, content_hash: str, clock: Clock | None=None) -> dict[str, Any]` (line 1700; public) — Register/return the stable diagnostic pack row.
+  - `register_diagnostic_pack_card(self, *, pack_id: str, card_slug: str, coverage_json: str, content_hash: str, instrument_ref: str | None=None, clock: Clock | None=None) -> str` (line 1744; public) — Register a candidate diagnostic-purpose card.
+  - `set_diagnostic_pack_card_admission(self, *, pack_id: str, card_slug: str, admission_status: str, detail_json: str | None=None, author: str='owner', clock: Clock | None=None) -> None` (line 1779; public)
+  - `transition_diagnostic_pack(self, *, pack_id: str, status: str, kind: str, detail_json: str | None=None, author: str='owner', clock: Clock | None=None) -> None` (line 1807; public)
+  - `diagnostic_pack(self, pack_id: str) -> dict[str, Any] | None` (line 1833; public)
+  - `diagnostic_packs_for_blueprint(self, blueprint_version_id: str) -> list[dict[str, Any]]` (line 1840; public)
+  - `diagnostic_pack_cards_for(self, pack_id: str) -> list[dict[str, Any]]` (line 1848; public)
+  - `diagnostic_pack_events_for(self, pack_id: str) -> list[dict[str, Any]]` (line 1856; public)
+  - `pin_diagnostic_pack(self, *, run_id: str, pack_id: str, goal_contract_version_id: str, visible_cap: int, probe_episode_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 1864; public) — Pin exactly one reviewed pack to a run at diagnostic entry.
+  - `diagnostic_pack_pin_for_run(self, run_id: str) -> dict[str, Any] | None` (line 1901; public)
+  - `insert_persona_realism_run(self, values: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 1910; public) — Append one blinded matcher result.
+  - `persona_realism_run_rows(self, *, generator_family: str | None=None, persona_source: str | None=None, persona_corpus_hash: str | None=None) -> list[dict[str, Any]]` (line 1961; public)
+  - `latest_persona_realism_run(self, *, generator_family: str | None=None, persona_source: str | None=None, persona_corpus_hash: str | None=None) -> dict[str, Any] | None` (line 1991; public)
+  - `real_attempt_trace_rows(self, *, limit: int=500) -> list[dict[str, Any]]` (line 2005; public) — Recent non-empty real learner traces for the blinded matcher, newest first.
+  - `insert_diagnostic_eval_run(self, values: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 2029; public)
+  - `insert_diagnostic_eval_case(self, values: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 2070; public)
+  - `diagnostic_eval_run_rows(self) -> list[dict[str, Any]]` (line 2139; public)
+  - `diagnostic_eval_case_rows(self, *, run_id: str | None=None, licensed_only: bool=False) -> list[dict[str, Any]]` (line 2149; public)
 
 ## Internal implementation anchors
 

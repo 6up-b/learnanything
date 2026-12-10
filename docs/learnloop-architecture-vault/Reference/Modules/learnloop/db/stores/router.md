@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.router` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL writer for router R1's tables (migration 181).
+`learnloop.db.stores.router` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL writer for the router's decision tables (migration 181).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,12 +59,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `append_router_decision(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 132) — Append one decision inside the caller's transaction, never failing it.
 - `record_learner_pick(connection: sqlite3.Connection, *, scheduler_candidate_id: str, practice_item_id: str, session_id: str, entry_surface: str, submission_id: str | None, created_at: str) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 163) — Log a learner pick that overrides a logged Today offer's choice.
 - `preferences_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 274) — The preference ledger exists (a vault below migration 251, or a historical copy, has none).
-- `insert_learner_preference(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 282) — Append one preference (IH3); a repeated ``id`` is a no-op (returns False), so a retry of the same act writes once.
+- `insert_learner_preference(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 282) — Append one preference; a repeated ``id`` is a no-op (returns False), so a retry of the same act writes once.
 - `learner_preference(connection: sqlite3.Connection, preference_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 296)
-- `learner_preference_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 301) — Every preference, oldest first (IH4's reader).
-- `recent_learner_preferences(connection: sqlite3.Connection, *, at: str, limit: int) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 310) — The newest ``limit`` preferences known at ``at``, oldest first (the LLM card's read, IH4).
+- `learner_preference_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 301) — Every preference, oldest first (the preference models' reader).
+- `recent_learner_preferences(connection: sqlite3.Connection, *, at: str, limit: int) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 310) — The newest ``limit`` preferences known at ``at``, oldest first (the LLM card's read).
 - `router_payloads_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 321)
-- `append_router_payload(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 327) — Store one decision payload (router R2a: its learner-state card) inside the caller's transaction, never failing it: a refused row rolls back alone with a warning.
+- `append_router_payload(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 327) — Store one decision payload (its learner-state card) inside the caller's transaction, never failing it: a refused row rolls back alone with a warning.
 - `prune_router_payloads(connection: sqlite3.Connection, *, before: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 352) — Delete payloads stored before ``before`` (``router.payload_retention_days``).
 - `router_payload(connection: sqlite3.Connection, decision_id: str, kind: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 363)
 - `replace_router_outcomes(connection: sqlite3.Connection, rows: Iterable[Mapping[str, Any]]) -> int` ([source](../../../../../../../src/learnloop/db/stores/router.py), line 372) — Replace the derived outcome cache whole (its one replayer only).

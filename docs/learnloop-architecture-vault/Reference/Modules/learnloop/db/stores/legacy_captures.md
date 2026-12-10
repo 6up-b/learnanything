@@ -86,7 +86,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `class _Verdict` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 199)
 - `_output(text: Any) -> Any` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 205)
 - `class _Certifier` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 212)
-- `_payload_state(connection: Any, verdict: _Verdict) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 453) — The request a certified write was sent, from its one producing call's kept prompt (EP2's ``exact``); else ``missing``: no historical request is rebuilt from today's content.
+- `_payload_state(connection: Any, verdict: _Verdict) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 453) — The request a certified write was sent, from its one producing call's kept prompt (the manifest's ``exact``); else ``missing``: no historical request is rebuilt from today's content.
 - `_proven_dependencies(verdict: _Verdict, evidence: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/legacy_captures.py), line 465) — For a certified write, one node per item and topic it read, whose revision is the certified row itself: a copy of it inherits those revisions as it inherits an at-tag capture's (``input_capture.capture_context``).
 
 ## Who imports or calls it

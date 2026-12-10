@@ -56,8 +56,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ## Public API
 
 - `class FacetRecallState` ([source](../../../../../../../src/learnloop/db/stores/facet_projection.py), line 165)
-- `class CanonicalFacetRecallState` ([source](../../../../../../../src/learnloop/db/stores/facet_projection.py), line 185) — Canonical shared facet belief (KM2 §7.1), keyed on the post-merge facet id and observed capability.
-- `class FacetCapabilityEvidence` ([source](../../../../../../../src/learnloop/db/stores/facet_projection.py), line 208) — Capability-sliced certification ledger (KM2 §7.1).
+- `class CanonicalFacetRecallState` ([source](../../../../../../../src/learnloop/db/stores/facet_projection.py), line 185) — Canonical shared facet belief, keyed on the post-merge facet id and observed capability.
+- `class FacetCapabilityEvidence` ([source](../../../../../../../src/learnloop/db/stores/facet_projection.py), line 208) — Capability-sliced certification ledger.
 - `class FacetProjectionStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/facet_projection.py), line 350)
   - `facet_ids_with_recall_evidence(self) -> set[str]` (line 352; public) — Facet ids with legacy per-LO recall evidence (mvp-0.6 first-touch lock).
   - `facet_recall_state(self, learning_object_id: str, facet_id: str, practice_item_id: str | None=None) -> FacetRecallState | None` (line 367; public)
@@ -66,17 +66,17 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `facet_capability_evidence(self, facet_id: str, capability: str) -> FacetCapabilityEvidence | None` (line 430; public)
   - `facet_capability_evidence_all(self) -> list[FacetCapabilityEvidence]` (line 440; public)
   - `facet_capability_evidence_for_facet(self, facet_id: str) -> list[FacetCapabilityEvidence]` (line 447; public)
-  - `facet_independence_evidence(self, facet_id: str) -> tuple[int, float]` (line 457; public) — (#distinct direct surface/correlation groups, independent mass) for the independence-gated lock trigger (§3.4).
-  - `canonical_observation_ledger(self) -> list[dict[str, Any]]` (line 475; public) — Every graded attempt in global chronological order with its non-superseded grading evidence (KM2 projection input).
-  - `canonical_observation_ledger_v2(self, *, order: AttemptOrder=LEGACY_ORDER) -> list[dict[str, Any]]` (line 495; public) — P0.3 (§4.3) authoritative-events ledger.
+  - `facet_independence_evidence(self, facet_id: str) -> tuple[int, float]` (line 457; public) — (#distinct direct surface/correlation groups, independent mass) for the independence-gated lock trigger.
+  - `canonical_observation_ledger(self) -> list[dict[str, Any]]` (line 475; public) — Every graded attempt in global chronological order with its non-superseded grading evidence (a projection input).
+  - `canonical_observation_ledger_v2(self, *, order: AttemptOrder=LEGACY_ORDER) -> list[dict[str, Any]]` (line 495; public) — The authoritative-events ledger.
   - `replace_canonical_facet_state(self, *, recall_rows: Iterable[Mapping[str, Any]], capability_rows: Iterable[Mapping[str, Any]], algorithm_version: str, clock: Clock | None=None) -> None` (line 511; public) — Make the canonical belief cache equal a derived projection.
-  - `replace_capability_residual_state(self, *, rows: Iterable[Mapping[str, Any]], algorithm_version: str, clock: Clock | None=None) -> None` (line 599; public) — Make the derived capability-residual activation state equal a projection (§4.2).
+  - `replace_capability_residual_state(self, *, rows: Iterable[Mapping[str, Any]], algorithm_version: str, clock: Clock | None=None) -> None` (line 599; public) — Make the derived capability-residual activation state equal a projection.
   - `capability_residual_states(self) -> list[dict[str, Any]]` (line 646; public)
   - `capability_residual_state(self, facet_id: str, capability: str) -> dict[str, Any] | None` (line 653; public)
   - `identifiability_watermark(self, subject_id: str) -> dict[str, Any] | None` (line 665; public)
   - `upsert_identifiability_watermark(self, *, subject_id: str, registry_hash: str, finding_count: int, clock: Clock | None=None) -> None` (line 680; public)
   - `facet_merge_map(self, *, include_in_flight: bool=False) -> dict[str, str]` (line 706; public) — The settled merge map, retired facet -> survivor.
-  - `resolve_facet_merge(self, facet_id: str, merge_map: Mapping[str, str] | None=None) -> str` (line 723; public) — Resolve a facet id transitively to its terminal survivor (§7.1).
+  - `resolve_facet_merge(self, facet_id: str, merge_map: Mapping[str, str] | None=None) -> str` (line 723; public) — Resolve a facet id transitively to its terminal survivor.
   - `insert_facet_merge(self, *, retired_facet_id: str, surviving_facet_id: str, proposal_item_id: str | None=None, rationale: str | None=None, clock: Clock | None=None) -> None` (line 729; public) — Record a pre-lock reviewed merge; reject a row that creates a cycle.
   - `facet_recall_states(self, learning_object_id: str | None=None) -> list[FacetRecallState]` (line 769; public)
   - `facet_uncertainty_state(self, learning_object_id: str, facet_id: str) -> FacetUncertaintyState | None` (line 786; public)

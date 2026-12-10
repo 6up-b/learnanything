@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ## Public API
 
 - `load_canonical_observation_ledger(connection: sqlite3.Connection, *, order: AttemptOrder=LEGACY_ORDER) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/observation_ledger.py), line 31) — Load attempts plus live grading evidence in two queries.
-- `load_authoritative_observation_ledger(connection: sqlite3.Connection, *, order: AttemptOrder=LEGACY_ORDER) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/observation_ledger.py), line 123) — Load the P0 authoritative ledger with a fixed six-query budget.
+- `load_authoritative_observation_ledger(connection: sqlite3.Connection, *, order: AttemptOrder=LEGACY_ORDER) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/observation_ledger.py), line 123) — Load the authoritative ledger with a fixed six-query budget.
 - `load_effective_assessment_contracts(connection: sqlite3.Connection, source_version_ids: Iterable[str], *, projection_version: str) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/observation_ledger.py), line 260) — Resolve immutable contract snapshots for a replay in one bulk query.
 
 ### Module constants

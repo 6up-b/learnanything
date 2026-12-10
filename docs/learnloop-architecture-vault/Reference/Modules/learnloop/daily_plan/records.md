@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/records.py](../../../../../../src/learnloop/daily_plan/records.py) |
-| Source lines | 565 |
+| Source lines | 566 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,11 +62,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `state(self) -> str` (line 91; public)
 - `class PlannedBlock` ([source](../../../../../../src/learnloop/daily_plan/records.py), line 122)
   - `is_reading(self) -> bool` (line 154; public)
-  - `is_lesson_offer(self) -> bool` (line 158; public) — Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the block is a lesson offer's card (no items, no reading); it ends with the learner's answer (or ``ignored``).
-  - `interrupts(self) -> bool` (line 165; public) — IH2 (spec_instruct_handoff_v1 §5 item 3): a lesson offer drawn after a miss with questions left in the block below it: it comes first while it is open, and the block resumes after its answer.
-  - `followups_lost(self) -> tuple[str, ...]` (line 172; public) — IH2: the follow-ups this offer's draw beat: they wait while it is open, then a later decision has them.
-  - `withdrawn_path_reading(self) -> bool` (line 180; public) — A path reading taken back unread (RW7b F1): a path switch turned off, or curriculum C1's fresh choice moved the plan's reading, before it was read.
-  - `deferred_followups(self) -> set[str]` (line 187; public) — Follow-ups the restraint let wait for the next block (R2c).
+  - `is_lesson_offer(self) -> bool` (line 158; public) — The block is a lesson offer's card (no items, no reading); it ends with the learner's answer (or ``ignored``).
+  - `interrupts(self) -> bool` (line 165; public) — A lesson offer drawn after a miss with questions left in the block below it: it comes first while it is open, and the block resumes after its answer.
+  - `followups_lost(self) -> tuple[str, ...]` (line 172; public) — The follow-ups this offer's draw beat: they wait while it is open, then a later decision has them.
+  - `withdrawn_path_reading(self) -> bool` (line 180; public) — A path reading taken back unread: a path switch turned off, or the deliverable path's fresh choice moved the plan's reading, before it was read.
+  - `deferred_followups(self) -> set[str]` (line 187; public) — Follow-ups the restraint let wait for the next block.
   - `reading_target(self) -> ReadingTarget | None` (line 193; public)
   - `est_minutes(self) -> float` (line 206; public)
   - `finished(self) -> bool` (line 218; public)
@@ -86,20 +86,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `minutes_planned(self) -> float` (line 293; public)
   - `minutes_left(self) -> float` (line 296; public)
   - `current_block(self) -> PlannedBlock | None` (line 299; public)
-  - `block_below_offer(self) -> PlannedBlock | None` (line 309; public) — IH2: the unfinished block an open offer interrupted, or None.
-  - `followups_lost_to_open_offer(self) -> set[str]` (line 315; public) — IH2: what an unanswered offer's draw beat.
+  - `block_below_offer(self) -> PlannedBlock | None` (line 309; public) — The unfinished block an open offer interrupted, or None.
+  - `followups_lost_to_open_offer(self) -> set[str]` (line 315; public) — What an unanswered offer's draw beat.
   - `open_lesson_offer(self) -> PlannedBlock | None` (line 320; public)
   - `open_lesson_offers(self) -> list[PlannedBlock]` (line 323; public) — Every unanswered offer's block.
-  - `next_ordinal(self) -> int` (line 328; public)
-  - `refused_followups(self) -> set[str]` (line 331; public) — Follow-ups a hard constraint refused in this plan (R2c): never placed again in it.
-  - `planned_ids(self) -> set[str]` (line 338; public) — Items this plan has taken (displaced items go back to the pool).
-  - `ad_deferrals(self) -> dict[str, dict[str, Any]]` (line 343; public) — Adaptive difficulty's active deferrals (spec §6.1 step 0), folded from the plan's own events: an item displaced with ``ad_ineligible`` joins, a later boundary that re-read its checks and cleared it (``block_chosen`` detail ``ad_deferrals.cleared``) releases it.
-  - `exclusion_ids(self) -> set[str]` (line 361; public) — What a pool source never offers this plan whatever the switches say: its planned and skipped items.
-  - `item_count(self) -> int` (line 372; public)
-  - `ledger(self) -> tuple[dict[str, float], dict[str, float]]` (line 375; public) — (allotment, spent) per lane, §6.2 / §6.8 rule 1.
-  - `lane_left(self) -> dict[str, float]` (line 432; public)
-- `assemble(plan_rows: Sequence[Mapping[str, Any]], block_rows: Sequence[Mapping[str, Any]], event_rows: Sequence[Mapping[str, Any]]) -> list[PlanRecord]` ([source](../../../../../../src/learnloop/daily_plan/records.py), line 437) — Fold persisted rows into records (events in ordinal order).
-- `day_items(records: Iterable[PlanRecord]) -> list[PlannedItem]` ([source](../../../../../../src/learnloop/daily_plan/records.py), line 544)
+  - `next_ordinal(self) -> int` (line 329; public)
+  - `refused_followups(self) -> set[str]` (line 332; public) — Follow-ups a hard constraint refused in this plan: never placed again in it.
+  - `planned_ids(self) -> set[str]` (line 339; public) — Items this plan has taken (displaced items go back to the pool).
+  - `ad_deferrals(self) -> dict[str, dict[str, Any]]` (line 344; public) — Adaptive difficulty's active deferrals, folded from the plan's own events: an item displaced with ``ad_ineligible`` joins, a later boundary that re-read its checks and cleared it (``block_chosen`` detail ``ad_deferrals.cleared``) releases it.
+  - `exclusion_ids(self) -> set[str]` (line 362; public) — What a pool source never offers this plan whatever the switches say: its planned and skipped items.
+  - `item_count(self) -> int` (line 373; public)
+  - `ledger(self) -> tuple[dict[str, float], dict[str, float]]` (line 376; public) — (allotment, spent) per lane.
+  - `lane_left(self) -> dict[str, float]` (line 433; public)
+- `assemble(plan_rows: Sequence[Mapping[str, Any]], block_rows: Sequence[Mapping[str, Any]], event_rows: Sequence[Mapping[str, Any]]) -> list[PlanRecord]` ([source](../../../../../../src/learnloop/daily_plan/records.py), line 438) — Fold persisted rows into records (events in ordinal order).
+- `day_items(records: Iterable[PlanRecord]) -> list[PlannedItem]` ([source](../../../../../../src/learnloop/daily_plan/records.py), line 545)
 
 ### Module constants
 
@@ -139,7 +139,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_apply_event(block: PlannedBlock, by_item: dict[str, PlannedItem], event: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/daily_plan/records.py), line 477)
+- `_apply_event(block: PlannedBlock, by_item: dict[str, PlannedItem], event: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/daily_plan/records.py), line 478)
 
 ## Who imports or calls it
 

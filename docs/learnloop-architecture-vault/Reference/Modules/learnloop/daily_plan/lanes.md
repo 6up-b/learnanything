@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.lanes` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Lanes (``spec_daily_loop_v1.md`` §6.1) and the ``legacy_lanes_v1`` source (§6.8).
+`learnloop.daily_plan.lanes` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Lanes and the ``legacy_lanes_v1`` source.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class ScheduledCheck` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 85) — A fixed-date cold check the plan serves in the maintain lane (§6.1 rule 1).
+- `class ScheduledCheck` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 85) — A fixed-date cold check the plan serves in the maintain lane (rule 1).
 - `register_scheduled_check_provider(provider: ScheduledCheckProvider) -> None` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 100)
 - `unregister_scheduled_check_provider(provider: ScheduledCheckProvider) -> None` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 105)
 - `scheduled_checks(vault: Any, repository: Any, item_ids: Sequence[str]) -> dict[str, ScheduledCheck]` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 110)
@@ -63,10 +63,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `order_rank(self) -> int` (line 153; public) — The rank the plan orders by: ``plan_rank`` when set, else ``rank``.
   - `as_dict(self) -> dict[str, Any]` (line 158; public)
 - `is_followup(scheduled: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 175)
-- `classify_item(scheduled: Any, *, rank: int, state: Any, requested: bool, now: datetime, est_minutes: float, check: ScheduledCheck | None, probe_slot_available: bool, deadline: bool=False, open_problem: bool | None=None, probe_value: Mapping[str, Any] | None=None, due_override: bool | None=None, intent_push: bool=False) -> PoolItem` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 182) — §6.1: the first lane that matches, in order.
-- `classify_pool(scheduled_items: Sequence[Any], *, item_states: Mapping[str, Any], requested_ids: Iterable[str], now: datetime, estimate: Callable[[str], float], checks: Mapping[str, ScheduledCheck], probe_cap_left: int, deadline_learning_object_ids: Iterable[str]=(), open_problem_learning_object_ids: Iterable[str] | None=None, project_probe_admission: Callable[[Sequence[tuple[Any, float]]], Sequence[tuple[str, Mapping[str, Any]]]] | None=None, is_due: Callable[[str, Any], bool] | None=None, push_ids: Iterable[str]=()) -> list[PoolItem]` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 298) — Classify the scheduler's ranked list, in rank order (§6.1).
-- `reentry_order(pool: Sequence[PoolItem], tiers: Mapping[str, int] | None=None) -> list[PoolItem]` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 405) — §7: assumed-known checks that came due, then intent tier (Master, Learn and goals with deadlines; then Keep; then uncommitted), then rank.
-- `class LegacyLanesSource` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 493) — ``legacy_lanes_v1``: deterministic block candidates from the lanes (§6.8).
+- `classify_item(scheduled: Any, *, rank: int, state: Any, requested: bool, now: datetime, est_minutes: float, check: ScheduledCheck | None, probe_slot_available: bool, deadline: bool=False, open_problem: bool | None=None, probe_value: Mapping[str, Any] | None=None, due_override: bool | None=None, intent_push: bool=False) -> PoolItem` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 182) — The first lane that matches, in order.
+- `classify_pool(scheduled_items: Sequence[Any], *, item_states: Mapping[str, Any], requested_ids: Iterable[str], now: datetime, estimate: Callable[[str], float], checks: Mapping[str, ScheduledCheck], probe_cap_left: int, deadline_learning_object_ids: Iterable[str]=(), open_problem_learning_object_ids: Iterable[str] | None=None, project_probe_admission: Callable[[Sequence[tuple[Any, float]]], Sequence[tuple[str, Mapping[str, Any]]]] | None=None, is_due: Callable[[str, Any], bool] | None=None, push_ids: Iterable[str]=()) -> list[PoolItem]` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 298) — Classify the scheduler's ranked list, in rank order.
+- `reentry_order(pool: Sequence[PoolItem], tiers: Mapping[str, int] | None=None) -> list[PoolItem]` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 405) — Re-entry order: assumed-known checks that came due, then intent tier (Master, Learn and goals with deadlines; then Keep; then uncommitted), then rank.
+- `class LegacyLanesSource` ([source](../../../../../../src/learnloop/daily_plan/lanes.py), line 493) — ``legacy_lanes_v1``: deterministic block candidates from the lanes.
   - `lane_items(self, lane: str) -> list[PoolItem]` (line 522; public)
   - `candidates(self, state: PlanState) -> list[BlockCandidate]` (line 530; public)
   - `_reading_candidate(self, limit: float) -> BlockCandidate | None` (line 580; internal)

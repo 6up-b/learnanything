@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.pf` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: SQL for PF-b candidates, solution skeletons and item fingerprints (migration 174).
+`learnloop.db.stores.pf` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: SQL for generated candidates, solution skeletons and item fingerprints (migration 174).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -64,7 +64,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `skeletons_for_hashes(connection: sqlite3.Connection, content_hashes: Iterable[str]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/db/stores/pf.py), line 93) — Every persisted skeleton per content hash, in a stable order.
 - `replace_item_fingerprints(connection: sqlite3.Connection, rows: Iterable[Mapping[str, Any]]) -> tuple[int, int]` ([source](../../../../../../../src/learnloop/db/stores/pf.py), line 112) — DERIVED replacement: clear, then insert the deterministic rows.
 - `item_fingerprints(connection: sqlite3.Connection, item_ids: Iterable[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/pf.py), line 128)
-- `candidate_verdicts(connection: sqlite3.Connection, candidate_ids: Iterable[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/pf.py), line 146) — The latest ledgered verdicts per PF candidate (Slice 2 §5.8: reports read the ledger).
+- `candidate_verdicts(connection: sqlite3.Connection, candidate_ids: Iterable[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/pf.py), line 146) — The latest ledgered verdicts per generated candidate (reports read the ledger).
 - `verdict_verified(verdicts: Mapping[str, Any], generation_path: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/pf.py), line 192) — The path's complete reference contract passed and no current check failed.
 - `verdict_survived(verdicts: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/pf.py), line 206) — No filter failed and the last filter (freshness) passed.
 - `verdict_panel(verdicts: Mapping[str, Any]) -> tuple[int, int] | None` ([source](../../../../../../../src/learnloop/db/stores/pf.py), line 212) — (agreeing, total) panel solves recorded with the panel filter verdicts.

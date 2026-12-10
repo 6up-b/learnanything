@@ -77,7 +77,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `list_attempts_by_learning_object(self, learning_object_id: str, *, order: AttemptOrder=LEGACY_ORDER) -> list[dict[str, Any]]` (line 584; public) — The learning object's attempts in the ledger's order (``order``): the order replay applies them in.
   - `learning_object_ids_with_attempts(self) -> list[str]` (line 601; public)
   - `list_attempt_history(self, *, order: AttemptOrder=LEGACY_ORDER) -> list[dict[str, Any]]` (line 612; public) — Every attempt (in the ledger's order, ``order``) with its posterior delta, if recorded.
-  - `count_attempts_with_error_type(self, practice_item_id: str, error_type: str) -> int` (line 656; public) — Attempts on an item carrying ``error_type`` — the §12.4 promotion signal.
+  - `count_attempts_with_error_type(self, practice_item_id: str, error_type: str) -> int` (line 656; public) — Attempts on an item carrying ``error_type`` — the promotion signal.
   - `insert_grading_evidence(self, attempt_id: str, evidence_rows: Iterable[Mapping[str, Any]]) -> None` (line 669; public)
   - `fetch_grading_evidence(self, attempt_id: str, *, include_superseded: bool=False) -> list[GradingEvidenceRecord]` (line 675; public)
   - `insert_grading_clarification(self, row: Mapping[str, Any], *, clock: Clock | None=None) -> str | None` (line 695; public) — Append one clarification request; None when the attempt already has one.
@@ -86,11 +86,11 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `grading_clarifications_awaiting_regrade(self, *, limit: int | None=None) -> list[sqlite3.Row]` (line 758; public) — Clarifications whose answer landed but whose re-grade has not resolved.
   - `insert_grading_clarification_response(self, row: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 788; public)
   - `stamp_grading_clarification_outcome(self, clarification_id: str, *, outcome: str, resolved_grading_revision: int | None) -> None` (line 812; public) — Stamp the regrade result onto an already-recorded answer.
-  - `attempts_pending_clarification_review(self) -> list[str]` (line 837; public) — Attempts whose grade advertises a pending clarification (Meas §3.A8).
-  - `clarification_rate_counts(self) -> dict[str, int]` (line 850; public) — Counts for §3.A8's revert criterion.
-  - `insert_trace_exercised_facets(self, attempt_id: str, rows: Iterable[Mapping[str, Any]], *, clock: Clock | None=None) -> int` (line 901; public) — Append A6 trace observations for one attempt; returns rows written.
+  - `attempts_pending_clarification_review(self) -> list[str]` (line 837; public) — Attempts whose grade advertises a pending clarification.
+  - `clarification_rate_counts(self) -> dict[str, int]` (line 850; public) — Counts for the clarification channel's revert criterion.
+  - `insert_trace_exercised_facets(self, attempt_id: str, rows: Iterable[Mapping[str, Any]], *, clock: Clock | None=None) -> int` (line 901; public) — Append trace observations for one attempt; returns rows written.
   - `trace_exercised_facets(self, attempt_id: str) -> list[dict[str, Any]]` (line 951; public)
-  - `all_trace_exercised_facets(self) -> dict[str, list[dict[str, Any]]]` (line 963; public) — Every A6 observation, grouped by attempt.
+  - `all_trace_exercised_facets(self) -> dict[str, list[dict[str, Any]]]` (line 963; public) — Every trace observation, grouped by attempt.
   - `list_grading_evidence_history(self, *, include_superseded: bool=False) -> list[GradingEvidenceRecord]` (line 979; public) — Every grading-evidence row in stable replay order.
   - `find_attempt_id_by_evidence_agent_run(self, *, practice_item_id: str, agent_run_id: str, attempt_type: str | None=None) -> str | None` (line 1001; public) — Latest attempt on an item whose grading evidence carries ``agent_run_id``.
   - `supersede_self_grade_rows(self, attempt_id: str, *, superseded_by_evidence_id: str, clock: Clock | None=None) -> int` (line 1035; public)
@@ -101,7 +101,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `clean_attempt_ids_since(self, learning_object_id: str, *, since: str, until: str, min_correctness: float) -> list[str]` (line 1196; public) — The attempts :meth:`count_clean_attempts_since` would count.
   - `insert_attempt_surprise(self, surprise: Mapping[str, Any]) -> None` (line 1221; public)
   - `latest_attempt_surprise(self, attempt_id: str) -> dict[str, Any] | None` (line 1226; public)
-  - `attempt_innovation_samples(self) -> list[dict[str, Any]]` (line 1234; public) — Per-attempt rows for the difficulty-miscalibration monitor (spec §7.4).
+  - `attempt_innovation_samples(self) -> list[dict[str, Any]]` (line 1234; public) — Per-attempt rows for the difficulty-miscalibration monitor.
   - `attempt_surprise_gate_records(self, attempt_ids: Iterable[str] | None=None) -> dict[str, tuple[Any, Any, Any]]` (line 1266; public) — The follow-up gate's records on these attempts' surprise rows (every row with ``None``), as stored (``triggered_actions_json``, ``suppressed_actions_json``, ``gate_diagnostics_json``): what replay carries, since it never runs the gate.
   - `restore_attempt_surprise_gate_record(self, attempt_id: str, record: Sequence[Any]) -> bool` (line 1288; public) — Put a carried gate record back on the replayed surprise row, byte for byte.
   - `update_attempt_surprise_actions(self, attempt_id: str, *, triggered_actions: list[str] | None=None, suppressed_actions: list[str] | None=None, gate_diagnostics: Mapping[str, Any] | None=None) -> bool` (line 1301; public)
@@ -115,7 +115,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `practice_attempt_outcomes_for_items(self, item_ids: list[str]) -> list[dict[str, Any]]` (line 1537; public) — Time-ordered attempt outcomes for a set of practice items.
   - `grading_correction_count_between(self, started_at: str, ended_at: str) -> int` (line 1570; public) — Count grading epochs after the original grade in a time window.
   - `attempt_count(self) -> int` (line 1598; public) — Every attempt ever served — the "questions served" denominator.
-  - `ensure_assessment_contract_version(self, *, practice_item_id: str, contract_hash: str, contract_json: str, schema_version: int, clock: Clock | None=None, forecast_item_snapshot: tuple[str, str] | None=None) -> str` (line 1612; public) — Content-addressed assessment-contract snapshot (§5.2), idempotent.
+  - `ensure_assessment_contract_version(self, *, practice_item_id: str, contract_hash: str, contract_json: str, schema_version: int, clock: Clock | None=None, forecast_item_snapshot: tuple[str, str] | None=None) -> str` (line 1612; public) — Content-addressed assessment-contract snapshot, idempotent.
   - `fetch_assessment_contract_version(self, version_id: str) -> dict[str, Any] | None` (line 1670; public)
   - `fetch_assessment_contract_versions(self, version_ids: Iterable[str]) -> dict[str, dict[str, Any]]` (line 1682; public) — Bulk-load content-addressed assessment contracts by id.
   - `assessment_contract_versions_for_practice_item(self, practice_item_id: str) -> list[dict[str, Any]]` (line 1703; public) — Immutable contract snapshots ever presented for one PracticeItem.
@@ -160,7 +160,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Internal implementation anchors
 
-- `_required_observation_scope(row: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/attempts.py), line 85) — An A6 observation's scope, which the caller must state (Meas §3.A6).
+- `_required_observation_scope(row: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/attempts.py), line 85) — A trace observation's scope, which the caller must state.
 - `_grading_evidence(row: sqlite3.Row) -> GradingEvidenceRecord` ([source](../../../../../../../src/learnloop/db/stores/attempts.py), line 97)
 - `_decode_certification_cold_probe_outcome(row: sqlite3.Row) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/attempts.py), line 129)
 - `_decode_attempt_feedback_metadata(row: sqlite3.Row) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/attempts.py), line 146)

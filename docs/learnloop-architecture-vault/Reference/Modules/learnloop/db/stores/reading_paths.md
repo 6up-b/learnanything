@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.reading_paths` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench RW7a's tables (migration 217): ``reader_path_sections`` and ``reader_path_depths`` (WORKFLOW, append-only by trigger; display only).
+`learnloop.db.stores.reading_paths` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench reading-path tables (migration 217): ``reader_path_sections`` and ``reader_path_depths`` (WORKFLOW, append-only by trigger; display only).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

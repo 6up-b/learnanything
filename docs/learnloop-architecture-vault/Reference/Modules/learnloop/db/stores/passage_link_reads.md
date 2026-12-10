@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.passage_link_reads` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: A read of the cue judge's ``passage_links`` (migration 215) shared by the scratchpads' proposals and the menus' promoted rows (spec §9.1, §10.6: "from the same machinery"): the other passages a link ties to the same learner problem as these passages.
+`learnloop.db.stores.passage_link_reads` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: A read of the cue judge's ``passage_links`` (migration 215) shared by the scratchpads' proposals and the menus' promoted rows ("from the same machinery"): the other passages a link ties to the same learner problem as these passages.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

@@ -58,8 +58,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `class PracticeItemState` ([source](../../../../../../src/learnloop/db/records.py), line 78)
 - `class MasteryState` ([source](../../../../../../src/learnloop/db/records.py), line 91)
 - `class ProbeStateRecord` ([source](../../../../../../src/learnloop/db/records.py), line 102)
-- `class ProbePresentationRecord` ([source](../../../../../../src/learnloop/db/records.py), line 117) — A durable committed probe assignment (probe redesign spec §5.1).
-- `class ProbeObservationRecord` ([source](../../../../../../src/learnloop/db/records.py), line 148) — The grading result + posterior transition for one consumed presentation (§5.1).
+- `class ProbePresentationRecord` ([source](../../../../../../src/learnloop/db/records.py), line 117) — A durable committed probe assignment.
+- `class ProbeObservationRecord` ([source](../../../../../../src/learnloop/db/records.py), line 148) — The grading result + posterior transition for one consumed presentation.
 - `class FacetUncertaintyState` ([source](../../../../../../src/learnloop/db/records.py), line 402)
 
 ### Module constants

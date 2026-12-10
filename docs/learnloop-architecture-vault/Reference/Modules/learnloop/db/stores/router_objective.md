@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.router_objective` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: RO0's append-only records (migration 243; spec_router_objective_v1 §4).
+`learnloop.db.stores.router_objective` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The router objective's append-only receipts (migration 243).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,17 +56,17 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ## Public API
 
 - `table_present(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 41)
-- `split_receipt(table: str, row: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 92) — ``row`` as its predecessor wrote it (RO0's fields out), and RO0's fields on it that hold a value.
-- `fill_receipt(connection: sqlite3.Connection, table: str, key: Any, values: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 100) — RO0's fields on a row just inserted without them, in their own savepoint, or False: nothing to write, or refused, with a warning, and the row stands with them null.
+- `split_receipt(table: str, row: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 92) — ``row`` as written without the receipt fields, and the receipt fields on it that hold a value.
+- `fill_receipt(connection: sqlite3.Connection, table: str, key: Any, values: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 100) — The receipt fields on a row just inserted without them, in their own savepoint, or False: nothing to write, or refused, with a warning, and the row stands with them null.
 - `insert_session_receipt(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 122) — One session receipt, or False: refused (a warning), or that session already has one of this kind.
 - `session_receipt(connection: sqlite3.Connection, session_id: str, kind: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 128)
 - `insert_decision_state(connection: sqlite3.Connection, row: Mapping[str, Any], content: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 136) — One decision's state, compressed, or False (a warning) when refused.
 - `decision_state(connection: sqlite3.Connection, decision_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 145) — One decision's receipt with its state decompressed (read-only), or None.
-- `insert_trace(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 165) — RO4 §8.8: one decision's trace (migration 246), in its own savepoint; False (a warning) when refused.
+- `insert_trace(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 165) — One decision's trace (migration 246), in its own savepoint; False (a warning) when refused.
 - `trace(connection: sqlite3.Connection, decision_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 173) — One decision's trace with its JSON decoded (read-only), or None.
 - `traces(connection: sqlite3.Connection, *, since: str | None=None, limit: int | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 187) — The traces' columns (not their JSON), oldest first.
 - `insert_goal_event(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 205)
-- `insert_assignment(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 218) — One RO5 assignment, in its own savepoint; False (a warning) when refused.
+- `insert_assignment(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 218) — One randomized-arm assignment, in its own savepoint; False (a warning) when refused.
 - `latest_goal_events(connection: sqlite3.Connection) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_objective.py), line 226) — Each goal's newest lifecycle row, what the next load compares its YAML against.
 
 ### Module constants

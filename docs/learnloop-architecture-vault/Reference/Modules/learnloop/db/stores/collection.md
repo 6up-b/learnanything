@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ## Public API
 
 - `class CollectionStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/collection.py), line 53)
-  - `finalize_scheduler_offer(self, slate_id: str | None, candidate_ids: list[str], *, entry_surface: str='desktop_queue', router_decision: Mapping[str, Any] | None=None, decision_receipt: Callable[[Any], Any] | None=None) -> None` (line 54; public) — Publish the offer; router R1's decision row commits with it.
+  - `finalize_scheduler_offer(self, slate_id: str | None, candidate_ids: list[str], *, entry_surface: str='desktop_queue', router_decision: Mapping[str, Any] | None=None, decision_receipt: Callable[[Any], Any] | None=None) -> None` (line 54; public) — Publish the offer; the router's decision row commits with it.
   - `record_false_remediation(self, *, attempt_id: str, value: bool, evidence_refs: list[dict[str, str]], author_kind: str, verifier_version: str) -> str` (line 93; public)
   - `scheduler_offer_open(self, *, scheduler_candidate_id: str, session_id: str, practice_item_id: str) -> bool` (line 110; public) — Whether an offer is still an unanswered offer of this item in this session: the check :meth:`bind_submission_offer` makes, read-only.
   - `scheduler_offer_answered(self, *, scheduler_candidate_id: str, session_id: str, practice_item_id: str) -> bool` (line 117; public) — Whether an offer is a real offer of this item in this session that an attempt has already answered (stale, not foreign): read-only.

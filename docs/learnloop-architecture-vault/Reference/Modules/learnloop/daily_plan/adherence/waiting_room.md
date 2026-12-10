@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_
 
 ## Why this module exists
 
-`learnloop.daily_plan.adherence.waiting_room` exists within [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] to own the behavior summarized by its module contract: The phone's 2-minute waiting room (WB3 DA3): which of today's planned questions it offers, decided here.
+`learnloop.daily_plan.adherence.waiting_room` exists within [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] to own the behavior summarized by its module contract: The phone's 2-minute waiting room: which of today's planned questions it offers, decided here.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

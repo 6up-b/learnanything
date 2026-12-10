@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.plan_presentations` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL writer for router R2a's ``plan_presentations`` (migration 202).
+`learnloop.db.stores.plan_presentations` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL writer for the router's ``plan_presentations`` (migration 202).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `presentation_by_id(connection: sqlite3.Connection, presentation_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/plan_presentations.py), line 64)
 - `bindable_presentation(connection: sqlite3.Connection, presentation_id: str | None, *, practice_item_id: str, attempt_id: str | None=None) -> tuple[str | None, str | None]` ([source](../../../../../../../src/learnloop/db/stores/plan_presentations.py), line 69) — ``(presentation id, None)`` when an attempt on ``practice_item_id`` may bind to it, else ``(None, why)``: unknown, another item's, or already answered by another attempt (``attempt_id``'s own row, a retried write, does not count).
 - `presentations_for_blocks(connection: sqlite3.Connection, block_ids: Iterable[str]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/db/stores/plan_presentations.py), line 100) — Each block's presentations in serving order (``served_at``, then id).
-- `presentations_for_controller_decision(connection: sqlite3.Connection, controller_decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/plan_presentations.py), line 120) — Presentations of every block whose router decision named the staged controller decision, in serving order (plan §5.3).
+- `presentations_for_controller_decision(connection: sqlite3.Connection, controller_decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/plan_presentations.py), line 120) — Presentations of every block whose router decision named the staged controller decision, in serving order.
 
 ### Module constants
 

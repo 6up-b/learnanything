@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.types` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: The block-chooser interface (``spec_daily_loop_v1.md`` §6.8).
+`learnloop.daily_plan.types` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: The block-chooser interface.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,26 +47,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/types.py](../../../../../../src/learnloop/daily_plan/types.py) |
-| Source lines | 251 |
+| Source lines | 250 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class IntentView` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 63) — An LO's intent as the chooser may read it (§5).
-- `class PlanState` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 78) — Everything a chooser may read (§6.8).
-- `class ReadingTarget` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 108) — A reading block's section (§6.10).
-  - `as_dict(self) -> dict[str, Any]` (line 125; public)
-- `class BlockCandidate` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 133)
-  - `log_row(self) -> dict[str, Any]` (line 159; public)
-- `class BlockSource(Protocol)` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 174)
-  - `candidates(self, state: PlanState) -> list[BlockCandidate]` (line 177; public)
-- `class BlockChoice` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 181)
-- `class BlockChooser(Protocol)` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 207)
-  - `choose(self, state: PlanState, feasible: Sequence[BlockCandidate]) -> BlockChoice` (line 210; public)
-- `class DecisionPending(Exception)` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 213) — Router R2b: a chooser that may not wait (a read, a prefetch) found the decision's models still out.
-  - `__init__(self, key: str='') -> None` (line 218; internal)
+- `class IntentView` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 63) — An LO's intent as the chooser may read it.
+- `class PlanState` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 77) — Everything a chooser may read.
+- `class ReadingTarget` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 107) — A reading block's section.
+  - `as_dict(self) -> dict[str, Any]` (line 124; public)
+- `class BlockCandidate` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 132)
+  - `log_row(self) -> dict[str, Any]` (line 158; public)
+- `class BlockSource(Protocol)` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 173)
+  - `candidates(self, state: PlanState) -> list[BlockCandidate]` (line 176; public)
+- `class BlockChoice` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 180)
+- `class BlockChooser(Protocol)` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 206)
+  - `choose(self, state: PlanState, feasible: Sequence[BlockCandidate]) -> BlockChoice` (line 209; public)
+- `class DecisionPending(Exception)` ([source](../../../../../../src/learnloop/daily_plan/types.py), line 212) — A chooser that may not wait (a read, a prefetch) found the decision's models still out.
+  - `__init__(self, key: str='') -> None` (line 217; internal)
 
 ### Module constants
 

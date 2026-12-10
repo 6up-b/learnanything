@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.measurement` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: A2: outcomes for reading, wait and stop arms: the objective frozen, the measurement arranged.
+`learnloop.daily_plan.measurement` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Outcomes for reading, wait and stop arms: the objective frozen, the measurement arranged.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -134,7 +134,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_window_opens(now: datetime) -> datetime` ([source](../../../../../../src/learnloop/daily_plan/measurement.py), line 203) — When an answer can first be a delayed retrieval of a decision taken at ``now``: the outcome contract's delay.
 - `_due_iso(now: datetime, days: float) -> str` ([source](../../../../../../src/learnloop/daily_plan/measurement.py), line 209) — The check's date.
 - `_pending_checks(serving: Any, item_ids: set[str]) -> list[Any]` ([source](../../../../../../src/learnloop/daily_plan/measurement.py), line 219) — The pending checks on any item of the objective's LO.
-- `_measures_objective(check: Any, item_ids: set[str]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/measurement.py), line 228) — Every answer that could satisfy this check is on the objective's LO, so it may be shared (landing review F11).
+- `_measures_objective(check: Any, item_ids: set[str]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/measurement.py), line 228) — Every answer that could satisfy this check is on the objective's LO, so it may be shared.
 - `class _Arrangement` ([source](../../../../../../src/learnloop/daily_plan/measurement.py), line 235)
 - `_arrange(vault: Any, repository: Any, frozen: FrozenObjective, *, decision_id: str, exclude: Iterable[str], clock: Clock | None) -> _Arrangement` ([source](../../../../../../src/learnloop/daily_plan/measurement.py), line 245) — The check that measures ``frozen``, on the decision's transaction (its savepoint).
 - `_new_check(vault: Any, repository: Any, lo: str, lo_items: Sequence[Any], *, exclude: Iterable[str], decision_id: str, idempotency_key: str, now: datetime, clock: Clock | None) -> _Arrangement` ([source](../../../../../../src/learnloop/daily_plan/measurement.py), line 276)

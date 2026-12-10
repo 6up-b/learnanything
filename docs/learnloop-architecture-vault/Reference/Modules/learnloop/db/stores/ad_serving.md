@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.ad_serving` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Adaptive difficulty AD2+AD3's tables: the only SQL writer of migration 214.
+`learnloop.db.stores.ad_serving` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Adaptive difficulty's tables: the only SQL writer of migration 214.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,7 +62,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `selection(connection: sqlite3.Connection, selection_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/ad_serving.py), line 88)
 - `selection_by_key(connection: sqlite3.Connection, decision_key: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/ad_serving.py), line 93)
 - `selections(connection: sqlite3.Connection, *, kind: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_serving.py), line 98)
-- `commissions_in_draw_order(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_serving.py), line 105) — Every commission draw in its total draw order, ``(created_at, rowid)``: timestamps carry whole seconds, so two draws of one second are ordered by insertion (Codex verify F16).
+- `commissions_in_draw_order(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_serving.py), line 105) — Every commission draw in its total draw order, ``(created_at, rowid)``: timestamps carry whole seconds, so two draws of one second are ordered by insertion.
 - `commission_batch_id(selection_id: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/ad_serving.py), line 133)
 - `open_commissions(connection: sqlite3.Connection, *, now: str | None=None, landed: Any=None, rows: Any=None, proposal_visible: Any=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_serving.py), line 137) — Commission draws still open at ``now`` (default: the current UTC time).
 - `commission_expires_at(connection: sqlite3.Connection, row: Mapping[str, Any], *, proposal_visible: Any=None) -> Any` ([source](../../../../../../../src/learnloop/db/stores/ad_serving.py), line 199) — When an unlanded commission expires (an aware ``datetime``), or None while it cannot.

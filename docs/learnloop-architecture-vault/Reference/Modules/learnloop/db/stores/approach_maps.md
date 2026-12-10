@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.approach_maps` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Adaptive hints H1: ``approach_maps`` (migration 211).
+`learnloop.db.stores.approach_maps` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Adaptive hints: ``approach_maps`` (migration 211).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,9 +60,9 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `latest_map(connection: sqlite3.Connection, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/approach_maps.py), line 61) — The item's newest version, of any revision.
 - `current_map(connection: sqlite3.Connection, practice_item_id: str, *, practice_item_hash: str, structure_hash: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/approach_maps.py), line 71) — The newest version built for this item revision and these item-side seeds.
 - `next_version(connection: sqlite3.Connection, practice_item_id: str) -> tuple[int, str | None]` ([source](../../../../../../../src/learnloop/db/stores/approach_maps.py), line 84) — The version a new row of the item takes, and the row it supersedes.
-- `family_template(connection: sqlite3.Connection, family_id: str, *, exclude_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/approach_maps.py), line 96) — The family's newest map of another item (a sibling's builder's template, §4.3).
+- `family_template(connection: sqlite3.Connection, family_id: str, *, exclude_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/approach_maps.py), line 96) — The family's newest map of another item (a sibling's builder's template).
 - `map_row(connection: sqlite3.Connection, map_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/approach_maps.py), line 108)
-- `map_exists(connection: sqlite3.Connection, map_id: str | None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/approach_maps.py), line 114) — Whether ``map_id`` names a stored map: the code check that stands in for a foreign key from ``help_assists.map_id`` (H0 friction note 1).
+- `map_exists(connection: sqlite3.Connection, map_id: str | None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/approach_maps.py), line 114) — Whether ``map_id`` names a stored map: the code check that stands in for a foreign key from ``help_assists.map_id``.
 - `all_maps(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/approach_maps.py), line 123) — Every stored version, oldest first (the report).
 
 ### Module constants

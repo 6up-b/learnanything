@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.estimates` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Time estimates (``spec_daily_loop_v1.md`` §6.4, Q12).
+`learnloop.daily_plan.estimates` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Time estimates.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -66,7 +66,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `estimate(self, item_id: str, practice_mode: str | None, expected_minutes: float | None) -> ItemEstimate` (line 118; public)
   - `item_minutes(self, vault: Any, item_id: str) -> float` (line 138; public) — The item's planning estimate, as the plan stores it (4 decimals).
   - `reading_minutes(self, words_left: int) -> float` (line 149; public) — A reading block's estimate, as the plan stores it (4 decimals).
-- `reading_minutes(words_left: int, words_per_minute: int) -> float` ([source](../../../../../../src/learnloop/daily_plan/estimates.py), line 155) — A reading block's estimate: the section's words left / reading pace (§6.4).
+- `reading_minutes(words_left: int, words_per_minute: int) -> float` ([source](../../../../../../src/learnloop/daily_plan/estimates.py), line 155) — A reading block's estimate: the section's words left / reading pace.
 - `load_duration_evidence(repository: Any, *, latency_cap_minutes: float, attempt_rows: Any=None, event_visible: Any=None, event_rows: Any=None) -> DurationEvidence` ([source](../../../../../../src/learnloop/daily_plan/estimates.py), line 161) — Read own latencies (by item and by mode) and plan feedback dwell.
 
 ### Module constants

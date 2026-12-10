@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.library_asks` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench RW4a: ``library_asks`` (migration 209).
+`learnloop.db.stores.library_asks` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench: ``library_asks`` (migration 209).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,12 +58,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `insert_ask(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 25)
 - `update_ask(connection: sqlite3.Connection, ask_id: str, **columns: Any) -> None` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 39)
 - `ask_row(connection: sqlite3.Connection, ask_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 48)
-- `kept_row(connection: sqlite3.Connection, ask_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 60) — RW4d: the ask's caller, comparison and keep state.
-- `kept_asks(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 74) — RW4d: every ask whose comparison is kept now (``kept_at`` set), newest first.
-- `asks_with_keeps(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 83) — RW4d: every ask that has kept a comparison (``kept_json`` set), live or removed since (a removal keeps its snapshot in ``kept_json``'s history).
-- `fork_ask(connection: sqlite3.Connection, ask_id: str, *, new_id: str, created_at: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 92) — RW4d: a copy of an ask (its question, anchor, caller, manifests and notes) under a new id, with no comparison, keep or tutor exchange: a second comparison of a question whose first is kept gets its own row.
-- `asks_for_comparison(connection: sqlite3.Connection, comparison_id: str, *, caller: str) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 105) — RW4d: the asks of ``caller`` that refer to a comparison, oldest first.
-- `asks_referencing_comparison(connection: sqlite3.Connection, comparison_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 113) — RW4d fix round 5: every ask that refers to a comparison, oldest first: the asks showing it now (``comparison_id``) and every ask whose keep record names it (its live keep, a removal's snapshot, a contributor).
+- `kept_row(connection: sqlite3.Connection, ask_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 60) — The ask's caller, comparison and keep state.
+- `kept_asks(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 74) — Every ask whose comparison is kept now (``kept_at`` set), newest first.
+- `asks_with_keeps(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 83) — Every ask that has kept a comparison (``kept_json`` set), live or removed since (a removal keeps its snapshot in ``kept_json``'s history).
+- `fork_ask(connection: sqlite3.Connection, ask_id: str, *, new_id: str, created_at: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 92) — A copy of an ask (its question, anchor, caller, manifests and notes) under a new id, with no comparison, keep or tutor exchange: a second comparison of a question whose first is kept gets its own row.
+- `asks_for_comparison(connection: sqlite3.Connection, comparison_id: str, *, caller: str) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 105) — The asks of ``caller`` that refer to a comparison, oldest first.
+- `asks_referencing_comparison(connection: sqlite3.Connection, comparison_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 113) — Every ask that refers to a comparison, oldest first: the asks showing it now (``comparison_id``) and every ask whose keep record names it (its live keep, a removal's snapshot, a contributor).
 - `notes_for_ledger_ids(connection: sqlite3.Connection, ledger_ids: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/library_asks.py), line 125) — The validated organizer notes an earlier ask stored for these ledger rows.
 
 ### Module constants

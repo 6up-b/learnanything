@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `numeric_seed(identity: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/daily_plan/objective_seeds.py), line 27) — The numeric policy's random seed for one boundary (router speed stage 2, landing ruling R2): derived from the boundary identity the prefetch key hashes, less ``SEED_NEUTRAL_SWITCHES`` in its switch snapshot.
+- `numeric_seed(identity: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/daily_plan/objective_seeds.py), line 27) — The numeric policy's random seed for one boundary: derived from the boundary identity the prefetch key hashes, less ``SEED_NEUTRAL_SWITCHES`` in its switch snapshot.
 - `mix_seed(runtime: Any, boundary_key: str, decision_id: str) -> str` ([source](../../../../../../src/learnloop/daily_plan/objective_seeds.py), line 92) — The seed of one decision's mix (and of its stop coin): the runtime's own when it pins one, else ``mix.seed_for(boundary_key, decision_id)``.
 
 ### Explicit exports

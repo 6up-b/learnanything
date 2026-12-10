@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.daily_plans` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL writer for daily-loop DL1 plan rows (migration 180; built as 174).
+`learnloop.db.stores.daily_plans` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL writer for daily plan rows (migration 180).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `insert_plan(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 50)
 - `update_plan(connection: sqlite3.Connection, plan_id: str, **fields: Any) -> None` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 62)
-- `abandon_open_plans_before(connection: sqlite3.Connection, local_date: str, *, now: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 78) — An open plan from an earlier day is abandoned (§6.10): progress is kept elsewhere.
+- `abandon_open_plans_before(connection: sqlite3.Connection, local_date: str, *, now: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 78) — An open plan from an earlier day is abandoned: progress is kept elsewhere.
 - `insert_plan_block(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 92)
 - `next_plan_ordinal(connection: sqlite3.Connection, plan_id: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 113) — The plan's next block ordinal, as the database holds it now.
 - `append_block_event(connection: sqlite3.Connection, *, event_id: str, block_id: str, kind: str, detail: Mapping[str, Any] | None, created_at: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 121)
@@ -69,9 +69,9 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `deferred_followup_decision(connection: sqlite3.Connection, plan_id: str, practice_item_id: str) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 196) — The decision that last let this follow-up wait for the next block (its ``followup_deferred`` event), or None.
 - `block_events_for(connection: sqlite3.Connection, block_ids: Iterable[str]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 209)
 - `daily_plan_tables_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 227)
-- `open_learner_state_hypotheses(connection: sqlite3.Connection, learning_object_ids: Iterable[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 240) — The unresolved causal hypotheses: THE resolution predicate (owner decision 2026-10-12).
-- `open_workbench_since(connection: sqlite3.Connection, started_at: str, *, origin: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 296) — IH6 (spec_instruct_handoff_v1 §7b): the newest workbench problem a practice session that started at ``started_at`` holds open, or None.
-- `open_diagnosed_problem_learning_object_ids(connection: sqlite3.Connection) -> frozenset[str]` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 319) — LOs with an open diagnosed problem: what "repair" means (owner decision 2026-10-12).
+- `open_learner_state_hypotheses(connection: sqlite3.Connection, learning_object_ids: Iterable[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 240) — The unresolved causal hypotheses: THE resolution predicate.
+- `open_workbench_since(connection: sqlite3.Connection, started_at: str, *, origin: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 296) — The newest workbench problem a practice session that started at ``started_at`` holds open, or None.
+- `open_diagnosed_problem_learning_object_ids(connection: sqlite3.Connection) -> frozenset[str]` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 319) — LOs with an open diagnosed problem: what "repair" means.
 - `plan_served_origins(connection: sqlite3.Connection) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/db/stores/daily_plans.py), line 347) — Every plan ``item_served`` receipt, by practice item, oldest first.
 
 ### Module constants

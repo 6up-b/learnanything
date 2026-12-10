@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_
 
 ## Why this module exists
 
-`learnloop.daily_plan.adherence.wrap_up` exists within [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] to own the behavior summarized by its module contract: Zero-Sigh whole-library retention wrap-up & Peak-End receipts (WB3 DA5).
+`learnloop.daily_plan.adherence.wrap_up` exists within [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] to own the behavior summarized by its module contract: Zero-Sigh whole-library retention wrap-up & Peak-End receipts.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

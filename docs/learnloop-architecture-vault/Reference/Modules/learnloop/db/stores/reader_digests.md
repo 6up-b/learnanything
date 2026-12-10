@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.reader_digests` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench RW6b: ``reader_session_digests`` (migration 227).
+`learnloop.db.stores.reader_digests` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench: ``reader_session_digests`` (migration 227).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,8 +56,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `insert_digest(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/reader_digests.py), line 34)
 - `update_digest(connection: sqlite3.Connection, digest_id: str, **columns: Any) -> None` ([source](../../../../../../../src/learnloop/db/stores/reader_digests.py), line 48)
-- `set_narrative(connection: sqlite3.Connection, digest_id: str, *, narrative_md: str | None, cited_event_ids: Sequence[str] | None, model: str, prompt_version: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/reader_digests.py), line 74) — Write the session's narrative once (RW6b part 2): True when written.
-- `without_narrative(row: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reader_digests.py), line 92) — A decoded digest row without its narrative (part 1's comparisons).
+- `set_narrative(connection: sqlite3.Connection, digest_id: str, *, narrative_md: str | None, cited_event_ids: Sequence[str] | None, model: str, prompt_version: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/reader_digests.py), line 74) — Write the session's narrative once: True when written.
+- `without_narrative(row: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reader_digests.py), line 92) — A decoded digest row without its narrative (the follow-up planner's comparisons).
 - `digest(connection: sqlite3.Connection, digest_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reader_digests.py), line 109)
 - `digest_for_session(connection: sqlite3.Connection, extraction_id: str, session_key: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reader_digests.py), line 114)
 - `digests(connection: sqlite3.Connection, *, extraction_id: str | None=None, ended_after: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reader_digests.py), line 121)

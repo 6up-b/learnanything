@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `wal_reset_bug_fixed(version: tuple[int, int, int] | None=None) -> bool` ([source](../../../../../../src/learnloop/db/connection.py), line 61) — Whether ``version`` (default: the linked SQLite) has the WAL-reset fix.
 - `wal_unavailable_reason(version: tuple[int, int, int] | None=None) -> str | None` ([source](../../../../../../src/learnloop/db/connection.py), line 74) — Why WAL must not be enabled with ``version``, or ``None`` when it may be.
 - `connect(sqlite_path: Path, *, read_only: bool=False) -> sqlite3.Connection` ([source](../../../../../../src/learnloop/db/connection.py), line 90) — Open a configured SQLite connection.
-- `reused_connections() -> Iterator[None]` ([source](../../../../../../src/learnloop/db/connection.py), line 151) — Router speed stage 2, item 4: inside, every :func:`connect` made **on the thread that opened the scope** hands out a connection of this scope's pool instead of opening one (SQLite parses the whole schema at a connection's first statement: about 2 ms here, hundreds of times in on…
+- `reused_connections() -> Iterator[None]` ([source](../../../../../../src/learnloop/db/connection.py), line 151) — Inside, every :func:`connect` made **on the thread that opened the scope** hands out a connection of this scope's pool instead of opening one (SQLite parses the whole schema at a connection's first statement: about 2 ms here, hundreds of times in one objective job).
 
 ### Module constants
 

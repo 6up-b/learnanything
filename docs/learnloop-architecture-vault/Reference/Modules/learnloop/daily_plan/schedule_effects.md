@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.schedule_effects` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: What a schedule change does to serving: the upgrade's report (router objective RO1, spec §5.5).
+`learnloop.daily_plan.schedule_effects` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: What a schedule change does to serving: the upgrade's report.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class ServingSchedule` ([source](../../../../../../src/learnloop/daily_plan/schedule_effects.py), line 31) — What serving reads of the item schedule at one instant (codex review F2, F3).
+- `class ServingSchedule` ([source](../../../../../../src/learnloop/daily_plan/schedule_effects.py), line 31) — What serving reads of the item schedule at one instant.
 - `serving_schedule(vault: Any, repository: Any, *, as_of: datetime) -> ServingSchedule` ([source](../../../../../../src/learnloop/daily_plan/schedule_effects.py), line 45) — Serving's read of ``repository``'s schedule at ``as_of`` (a shadow rebuild's observer).
 - `schedule_effects(before: Mapping[tuple[Any, ...], Mapping[str, Any]], after: Mapping[tuple[Any, ...], Mapping[str, Any]], *, as_of: datetime, horizon_days: int, serving_before: ServingSchedule, serving_after: ServingSchedule) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/schedule_effects.py), line 82) — What a schedule change does to serving, from the two schedule snapshots and serving's reads.
 

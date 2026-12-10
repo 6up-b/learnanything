@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.check_inputs` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: What a lesson offer's committed check needs from the vault before the router can price it (spec_teacher_v2 §7.4): whether a question exists for it now, and how long one check takes.
+`learnloop.daily_plan.check_inputs` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: What a lesson offer's committed check needs from the vault before the router can price it: whether a question exists for it now, and how long one check takes.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -83,7 +83,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_evidence_as_of(vault: Any, repository: Any, as_of: str) -> Any` ([source](../../../../../../src/learnloop/daily_plan/check_inputs.py), line 65) — The estimator's duration evidence recorded by ``as_of``: the attempts known by then (the attempt ledger's availability rule) and the plan events written by then, read through the estimator's own explicit inputs.
-- `_generated_pricing(vault: Any, eligible: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/check_inputs.py), line 161) — Teacher v2 TE8a: what the offer prices about a generated question, said explicitly (at the open-lessons tag; {} below it): where no vault item can be allocated the lesson's check would be generated (teacher TE6), a regime this offer does not price, so the offer prices no check a…
+- `_generated_pricing(vault: Any, eligible: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/check_inputs.py), line 161) — What the offer prices about a generated question, said explicitly (at the open-lessons tag; {} below it): where no vault item can be allocated the lesson's check would be generated, a regime this offer does not price, so the offer prices no check at all (``lesson_offer.typed_che…
 
 ## Who imports or calls it
 

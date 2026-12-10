@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.ad_receipts` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Adaptive difficulty AD1's receipts: the only SQL writer of migration 213's tables.
+`learnloop.db.stores.ad_receipts` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Adaptive difficulty's receipts: the only SQL writer of migration 213's tables.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,37 +48,37 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py) |
-| Source lines | 278 |
+| Source lines | 277 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `has_table(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 67)
-- `insert_serve_inputs(connection: sqlite3.Connection, row: Mapping[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 76) — Append one serve-input receipt; None when its receipt key already exists.
-- `serve_inputs(connection: sqlite3.Connection, *, practice_item_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 106) — Every serve-input receipt (decoded), oldest first; ``[]`` without the table.
-- `reading_opportunity_exists(connection: sqlite3.Connection, *, opportunity_key: str | None=None, identity: tuple[str, str, str, str, str] | None=None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 121)
-- `source_recorded(connection: sqlite3.Connection, *, kind: str, subkind: str, source_table: str, source_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 135) — Whether an earlier sweep already recorded this source row (for any LO).
-- `insert_reading_opportunity(connection: sqlite3.Connection, row: Mapping[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 145) — Append one opportunity; None when its key or its (kind, source, LO) exists.
-- `reading_opportunities(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 166) — Every opportunity (decoded), in replay order: by source write time.
-- `latest_source_written_at(connection: sqlite3.Connection) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 180)
-- `insert_item_snapshot(connection: sqlite3.Connection, *, content_hash_value: str, practice_item_id: str, item_json: str, created_at: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 187) — The served revision in ``practice_item_snapshots`` (migration 164), once per hash.
-- `content_hash(content: Any) -> str` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 201)
-- `insert_payload(connection: sqlite3.Connection, *, owner_key: str, forecaster: str, kind: str, content: Any, created_at: str) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 205) — Store one raw request or response (once per owner and kind).
-- `insert_history_draw(connection: sqlite3.Connection, row: Mapping[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 218) — Append one ``ad_history_forecast_draws`` row (once per draw key); the caller owns the transaction.
-- `prune_payloads(connection: sqlite3.Connection, *, before: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 234) — Delete payloads stored before ``before`` (``router.payload_retention_days``).
-- `payloads(connection: sqlite3.Connection, owner_keys: Iterable[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 243)
+- `has_table(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 66)
+- `insert_serve_inputs(connection: sqlite3.Connection, row: Mapping[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 75) — Append one serve-input receipt; None when its receipt key already exists.
+- `serve_inputs(connection: sqlite3.Connection, *, practice_item_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 105) — Every serve-input receipt (decoded), oldest first; ``[]`` without the table.
+- `reading_opportunity_exists(connection: sqlite3.Connection, *, opportunity_key: str | None=None, identity: tuple[str, str, str, str, str] | None=None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 120)
+- `source_recorded(connection: sqlite3.Connection, *, kind: str, subkind: str, source_table: str, source_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 134) — Whether an earlier sweep already recorded this source row (for any LO).
+- `insert_reading_opportunity(connection: sqlite3.Connection, row: Mapping[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 144) — Append one opportunity; None when its key or its (kind, source, LO) exists.
+- `reading_opportunities(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 165) — Every opportunity (decoded), in replay order: by source write time.
+- `latest_source_written_at(connection: sqlite3.Connection) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 179)
+- `insert_item_snapshot(connection: sqlite3.Connection, *, content_hash_value: str, practice_item_id: str, item_json: str, created_at: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 186) — The served revision in ``practice_item_snapshots`` (migration 164), once per hash.
+- `content_hash(content: Any) -> str` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 200)
+- `insert_payload(connection: sqlite3.Connection, *, owner_key: str, forecaster: str, kind: str, content: Any, created_at: str) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 204) — Store one raw request or response (once per owner and kind).
+- `insert_history_draw(connection: sqlite3.Connection, row: Mapping[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 217) — Append one ``ad_history_forecast_draws`` row (once per draw key); the caller owns the transaction.
+- `prune_payloads(connection: sqlite3.Connection, *, before: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 233) — Delete payloads stored before ``before`` (``router.payload_retention_days``).
+- `payloads(connection: sqlite3.Connection, owner_keys: Iterable[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 242)
 
 ### Module constants
 
-- `SERVE_INPUTS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 28)
-- `READING` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 29)
-- `PAYLOADS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 30)
-- `HISTORY_DRAWS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 32)
-- `HISTORY_DRAW_COLUMNS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 33)
-- `SERVE_INPUT_COLUMNS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 39)
-- `READING_COLUMNS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 47)
+- `SERVE_INPUTS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 27)
+- `READING` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 28)
+- `PAYLOADS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 29)
+- `HISTORY_DRAWS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 31)
+- `HISTORY_DRAW_COLUMNS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 32)
+- `SERVE_INPUT_COLUMNS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 38)
+- `READING_COLUMNS` ([src/learnloop/db/stores/ad_receipts.py](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 46)
 
 ### Explicit exports
 
@@ -106,9 +106,9 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Internal implementation anchors
 
-- `_dumps(value: Any) -> str` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 54)
-- `_loads(value: Any, default: Any) -> Any` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 58)
-- `_decode_serve_inputs(row: sqlite3.Row) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 97)
+- `_dumps(value: Any) -> str` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 53)
+- `_loads(value: Any, default: Any) -> Any` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 57)
+- `_decode_serve_inputs(row: sqlite3.Row) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/ad_receipts.py), line 96)
 
 ## Who imports or calls it
 

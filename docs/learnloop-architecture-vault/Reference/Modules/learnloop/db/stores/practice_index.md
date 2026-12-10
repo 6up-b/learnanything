@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.practice_index` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: SQL for the practice index (Slice 2 §5.9): paid outputs and receipts only.
+`learnloop.db.stores.practice_index` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: SQL for the practice index: paid outputs and receipts only.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -74,7 +74,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `judgments_by_ids(connection: sqlite3.Connection, ids: Collection[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 302)
 - `judgments_for_task(connection: sqlite3.Connection, task: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 318)
 - `attempts_after(connection: sqlite3.Connection, *, practice_item_ids: Collection[str], since: str, until: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 326) — Attempts on these items in [since, until], oldest first (usage join).
-- `items_revealed_between(connection: sqlite3.Connection, *, since: str, until: str, exclude_ids: Iterable[str] | None=None) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 340) — Items whose answer the reveal ledger recorded in (since, until]; a routine full-answer display by its coverage instead: from the renewal grace before ``since``, and also when stamped after ``until`` (the clock went back), ``learnloop.reveal_coverage`` (UX Phase 4 round 4).
+- `items_revealed_between(connection: sqlite3.Connection, *, since: str, until: str, exclude_ids: Iterable[str] | None=None) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 340) — Items whose answer the reveal ledger recorded in (since, until]; a routine full-answer display by its coverage instead: from the renewal grace before ``since``, and also when stamped after ``until`` (the clock went back), ``learnloop.reveal_coverage``.
 - `stored_vector_hashes(connection: sqlite3.Connection, *, record_kind: str, field: str, model_id: str, task_prefix: str) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/db/stores/practice_index.py), line 360) — Content hashes stored per record for one recipe view (completeness checks).
 
 ### Module constants

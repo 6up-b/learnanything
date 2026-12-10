@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.diagnoses` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Slice 1 M2 persistence: blind grades, diagnoses, card taps and the job queue.
+`learnloop.db.stores.diagnoses` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Diagnosis persistence: blind grades, diagnoses, card taps and the job queue.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -97,7 +97,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `release_post_attempt_job(self, job_id: str, *, epoch: int, not_before: str | None, last_error: str | None=None, refund_attempt: bool=False, clock: Clock | None=None) -> bool` (line 872; public) — Return a leased job to the queue (backoff, or provider not ready).
   - `requeue_post_attempt_job(self, job_id: str, *, clock: Clock | None=None) -> bool` (line 896; public) — Owner retry: a settled job runs again with a fresh attempt count.
   - `pending_live_diagnoses_for_session(self, session_id: str) -> list[str]` (line 911; public) — Attempts of this session whose LIVE diagnosis is queued or running.
-  - `live_diagnosis_jobs_for_session(self, session_id: str) -> list[dict[str, Any]]` (line 928; public) — Every LIVE diagnose job of this session's attempts, any state (E7 population).
+  - `live_diagnosis_jobs_for_session(self, session_id: str) -> list[dict[str, Any]]` (line 928; public) — Every LIVE diagnose job of this session's attempts, any state.
   - `post_attempt_job_counts(self) -> dict[str, dict[str, int]]` (line 944; public)
 - `latest_blind_grade_rows(connection: Any) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/diagnoses.py), line 962) — attempt id -> its latest blind record, on the caller's connection (one ordered scan; a caller can read it in the same snapshot as other rows).
 

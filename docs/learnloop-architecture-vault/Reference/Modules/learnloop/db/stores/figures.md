@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.figures` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench RW5a: ``interactive_figures`` and ``figure_predictions`` (migration 216); Reader RW5d P1: ``figure_requests`` and the rebuilt ``interactive_figures`` (migration 224).
+`learnloop.db.stores.figures` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Figures: ``interactive_figures`` and ``figure_predictions`` (migration 216); ``figure_requests`` and the rebuilt ``interactive_figures`` (migration 224).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,33 +55,33 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Public API
 
-- `shown_verification(verification: str | None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 47) — A stored verification as RW5a shows and counts it: ``verified`` (never written by RW5a or RW5c, whose result is its own ledger's) is an illustration.
+- `shown_verification(verification: str | None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 47) — A stored verification as the figure view shows and counts it: ``verified`` (never written by the build or the source check, whose result is its own ledger's) is an illustration.
 - `insert_source_check(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 62) — One ``figure_source_checks`` row (RAW_LEDGER, append-only by trigger), in the caller's transaction, with its judgment.
 - `has_source_checks(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 89)
-- `latest_source_check(connection: sqlite3.Connection, figure_id: str, certification_version: int) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 94) — The newest check of a figure at this certification version (the shown state, §10.2).
+- `latest_source_check(connection: sqlite3.Connection, figure_id: str, certification_version: int) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 94) — The newest check of a figure at this certification version (the shown state).
 - `source_checks(connection: sqlite3.Connection, figure_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 106) — Every check of a figure, oldest first.
-- `latest_source_checks(connection: sqlite3.Connection, certification_version: int) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 116) — The newest check of each figure at this certification version (the report, §12).
+- `latest_source_checks(connection: sqlite3.Connection, certification_version: int) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 116) — The newest check of each figure at this certification version (the report).
 - `has_tables(connection: sqlite3.Connection) -> bool` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 129)
 - `insert_figure(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 136)
 - `figure(connection: sqlite3.Connection, figure_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 169)
-- `insert_request(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 174) — One ``figure_requests`` row (RW5d): what was asked, before the figure.
+- `insert_request(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 174) — One ``figure_requests`` row: what was asked, before the figure.
 - `set_request_figure(connection: sqlite3.Connection, request_id: str, figure_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 196) — Name the figure a request built or reused, once (the trigger refuses any other update).
 - `request(connection: sqlite3.Connection, request_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 217)
 - `requests(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 222) — Every figure request, oldest first (the Reader report's show-me block).
 - `figures_for_extraction(connection: sqlite3.Connection, extraction_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 230)
-- `shown_figures(connection: sqlite3.Connection, spec_versions: tuple[str, ...], *, limit: int) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 237) — Reader RW5d P3: the newest shown figures of the given spec versions (a quick figure's own row, never a fuller version's), newest first, at most ``limit``: what the hint chooser's ``explore_figure`` precondition scans (the figure help module checks each).
+- `shown_figures(connection: sqlite3.Connection, spec_versions: tuple[str, ...], *, limit: int) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 237) — The newest shown figures of the given spec versions (a quick figure's own row, never a fuller version's), newest first, at most ``limit``: what the hint chooser's ``explore_figure`` precondition scans (the figure help module checks each).
 - `reusable(connection: sqlite3.Connection, input_hash: str, spec_version: str | tuple[str, ...]) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 260) — The newest figure built from the same input under the same spec version(s) that is shown or recorded as unsupported (a failed build is retried, so it is never reused).
 - `latest_for_input(connection: sqlite3.Connection, input_hash: str, spec_version: str | tuple[str, ...]) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 274) — The newest figure stored for this input under this spec version, whatever its verification.
 - `builds_for_input(connection: sqlite3.Connection, input_hash: str, spec_version: str | tuple[str, ...]) -> int` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 285) — How many figures were stored for this input: a build's retry generation (a stored failure starts the next one; a crash before the row does not).
-- `fuller_rows(connection: sqlite3.Connection, figure_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 295) — RW5d P2b: the rich figures stored as the fuller version of ``figure_id``, oldest first.
+- `fuller_rows(connection: sqlite3.Connection, figure_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 295) — The rich figures stored as the fuller version of ``figure_id``, oldest first.
 - `superseding(connection: sqlite3.Connection, figure_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 304)
 - `insert_prediction(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 311)
 - `prediction(connection: sqlite3.Connection, prediction_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 330)
 - `prediction_for(connection: sqlite3.Connection, figure_id: str, index: int) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 335)
 - `predictions_for_figure(connection: sqlite3.Connection, figure_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 341)
-- `set_explanation(connection: sqlite3.Connection, prediction_id: str, text: str, *, at: str | None=None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 348) — Set "what changed?" once, with when (``explained_at``, RW5d P3); False when it was already set (the trigger refuses any other update).
+- `set_explanation(connection: sqlite3.Connection, prediction_id: str, text: str, *, at: str | None=None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 348) — Set "what changed?" once, with when (``explained_at``); False when it was already set (the trigger refuses any other update).
 - `missed_prediction_ids(connection: sqlite3.Connection) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 359) — Every missed prediction with an answer, oldest first (the formative backlog).
-- `figure_verdicts(connection: sqlite3.Connection, task: str, figure_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 369) — RW5d P2 (Codex review F8): a figure's ``judgment_ledger`` verdicts for one task in the order they were appended (the build's, then any engine re-verification).
+- `figure_verdicts(connection: sqlite3.Connection, task: str, figure_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 369) — A figure's ``judgment_ledger`` verdicts for one task in the order they were appended (the build's, then any engine re-verification).
 
 ### Module constants
 
@@ -134,7 +134,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `_source_check(row: sqlite3.Row | tuple | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 79)
 - `_figure(row: sqlite3.Row | tuple | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 155)
 - `_request(row: sqlite3.Row | tuple | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 204)
-- `_versions(spec_version: str | tuple[str, ...]) -> tuple[tuple[str, ...], str]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 252) — RW5d P2: one input may be answered under either spec version (a grammar spec or a sketch), so lookups take one version or several.
+- `_versions(spec_version: str | tuple[str, ...]) -> tuple[tuple[str, ...], str]` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 252) — One input may be answered under either spec version (a grammar spec or a sketch), so lookups take one version or several.
 - `_prediction(row: sqlite3.Row | tuple | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/figures.py), line 321)
 
 ## Who imports or calls it

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.policy` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Which source/chooser pair serves Today (router R2a, plan_router_r2_v1 §3.2).
+`learnloop.daily_plan.policy` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Which source/chooser pair serves Today.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,9 +56,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `router_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/policy.py), line 32) — The router composes Today: the plan serves and the router's kill switch (``router.enabled``) is on.
 - `mixture_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/policy.py), line 39) — The model mixture chooses Today's blocks: the router composes Today and ``router.mode`` is ``mixture``.
-- `objective_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/policy.py), line 46) — Router objective RO4 (spec §8): the objective chooses Today's blocks: the mixture serves and the vault is at RO4's tag with ``[router_objective] enabled``.
+- `objective_active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/daily_plan/policy.py), line 46) — The objective chooses Today's blocks: the mixture serves and the vault is at the objective's tag with ``[router_objective] enabled``.
 - `policy_for(vault: Any, repository: Any, *, session_id: str | None=None, clock: Any=None, runtime: Any=None, serve: bool=False, start_only: bool=False) -> PlanPolicy` ([source](../../../../../../src/learnloop/daily_plan/policy.py), line 55) — Today's source/chooser pair for one plan env (one RPC).
-- `prefetch_can_start(vault: Any, *, runtime: Any=None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/policy.py), line 130) — Spec_instruct_handoff_v1 §3a: a boundary's objective job has something to ask: the objective chooses Today and a model is set up.
+- `prefetch_can_start(vault: Any, *, runtime: Any=None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/policy.py), line 130) — A boundary's objective job has something to ask: the objective chooses Today and a model is set up.
 
 ### Explicit exports
 
@@ -72,7 +72,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_lesson_offer_builder(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop/daily_plan/policy.py), line 142) — Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the boundary's lesson offer, at TE3b's tag with its switch on (``router_objective_switches.lesson_offers_on``); None (the predecessor's boundary exactly) otherwise.
+- `_lesson_offer_builder(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop/daily_plan/policy.py), line 142) — The boundary's lesson offer, at the lesson offers' tag with their switch on (``router_objective_switches.lesson_offers_on``); None (the boundary exactly as without offers) otherwise.
 
 ## Who imports or calls it
 

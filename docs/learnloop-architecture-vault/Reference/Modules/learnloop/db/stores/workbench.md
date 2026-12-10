@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.workbench` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench RW2a: ``workbench_sessions`` and ``workbench_steps`` (migration 207).
+`learnloop.db.stores.workbench` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Reader workbench: ``workbench_sessions`` and ``workbench_steps`` (migration 207).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -65,7 +65,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `open_session_for_selection(connection: sqlite3.Connection, *, extraction_id: str, span_ids_json: str, stem_md: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/workbench.py), line 130)
 - `session_for_attempt(connection: sqlite3.Connection, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/workbench.py), line 140)
 - `sessions_where(connection: sqlite3.Connection, *, column: str, value: str, statuses: Iterable[str]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/workbench.py), line 146)
-- `open_sessions(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/workbench.py), line 160) — UX Phase 3 (Today's threads): every open problem worked on a source, newest first.
+- `open_sessions(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/workbench.py), line 160) — Today's threads: every open problem worked on a source, newest first.
 - `steps_for_session(connection: sqlite3.Connection, session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/workbench.py), line 171)
 - `steps_for_sessions(connection: sqlite3.Connection, session_ids: Iterable[str]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/db/stores/workbench.py), line 178)
 - `step_by_key(connection: sqlite3.Connection, session_id: str, key: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/workbench.py), line 192)

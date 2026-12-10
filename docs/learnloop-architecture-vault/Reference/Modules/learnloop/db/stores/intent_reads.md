@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.intent_reads` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Read-only queries for daily-loop DL2's intent resolution (spec §5.3).
+`learnloop.db.stores.intent_reads` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Read-only queries for intent resolution.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `versions_for(connection: sqlite3.Connection, commitment_ids: list[str]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/intent_reads.py), line 52)
 - `head_targets_for(connection: sqlite3.Connection, version_ids: list[str]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/intent_reads.py), line 74)
 - `events_for(connection: sqlite3.Connection, commitment_ids: list[str]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/intent_reads.py), line 95)
-- `attempts_for_anchor(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/intent_reads.py), line 116) — Every attempt's FSRS-eligibility inputs, newest last per item (§5.3 anchor).
+- `attempts_for_anchor(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/intent_reads.py), line 116) — Every attempt's FSRS-eligibility inputs, newest last per item (the recall-target anchor).
 - `attempts_since(connection: sqlite3.Connection, item_ids: list[str], since: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/intent_reads.py), line 129) — Attempts on these items at or after ``since`` (a check's date), oldest first, with what decides whether one was on your own (primed, hints).
 - `surprise_factors(connection: sqlite3.Connection) -> dict[str, float]` ([source](../../../../../../../src/learnloop/db/stores/intent_reads.py), line 155) — Each attempt's recorded FSRS interval factor (the fixture reproduction test).
 

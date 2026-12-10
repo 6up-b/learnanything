@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.router_suggestions` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL for teacher TE1b's lesson suggestions (migration 236; spec_teacher_v1 §15.1, §18.1).
+`learnloop.db.stores.router_suggestions` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: The only SQL for the lesson suggestions (migration 236).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,10 +60,10 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `decision_for_day(connection: sqlite3.Connection, day: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 54)
 - `decision(connection: sqlite3.Connection, decision_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 62)
 - `decisions(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 69) — Every lesson-suggestion decision, oldest first.
-- `offer_decisions(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 100) — Every drawn lesson offer (a ``plan_block`` or, from IH2, ``plan_interrupt`` decision naming one), oldest first; none below TE3b's tag.
+- `offer_decisions(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 100) — Every drawn lesson offer (a ``plan_block`` or, with the follow-up contest, ``plan_interrupt`` decision naming one), oldest first; none below the lesson offers' tag.
 - `offer_decision(connection: sqlite3.Connection, decision_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 109)
 - `offer_drawn_since(connection: sqlite3.Connection, decision_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 116) — A lesson offer was drawn after this decision.
-- `all_decisions(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 126) — TE1b's daily decisions and TE3b's drawn offers together, oldest first (identical to :func:`decisions` while no offer was ever drawn).
+- `all_decisions(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 126) — The daily suggestion decisions and the drawn offers together, oldest first (identical to :func:`decisions` while no offer was ever drawn).
 - `responses(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 137) — Every learner response (never a release), in response order.
 - `releases(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 146) — Every reservation let go (``released`` or ``expired``), in order.
 - `response_for(connection: sqlite3.Connection, decision_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 155) — The decision's one learner response (never its release).
@@ -71,9 +71,9 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `response_for_lesson(connection: sqlite3.Connection, lesson_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 175)
 - `insert_response(connection: sqlite3.Connection, *, decision_id: str, response: str, candidate_ref: str, learning_object_ids: Sequence[str], responded_at: str, lesson_id: str | None=None, session_id: str | None=None, detail: Mapping[str, Any] | None=None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 182) — Append the decision's one response (or its one release); a second of either is a no-op (False).
 - `lesson_exists(connection: sqlite3.Connection, lesson_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 210)
-- `lesson_open(connection: sqlite3.Connection, lesson_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 214) — Teacher v2 TE8a: the lesson exists and has not closed (a resume card's Start).
+- `lesson_open(connection: sqlite3.Connection, lesson_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 214) — The lesson exists and has not closed (a resume card's Start).
 - `open_lesson_learning_objects(connection: sqlite3.Connection) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 221) — The LOs of every lesson still open.
-- `open_lessons(connection: sqlite3.Connection) -> list[tuple[str, list[str]]]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 232) — Teacher v2 TE8a: every lesson still open, oldest first: ``(lesson id, its LOs)``.
+- `open_lessons(connection: sqlite3.Connection) -> list[tuple[str, list[str]]]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 232) — Every lesson still open, oldest first: ``(lesson id, its LOs)``.
 - `last_lesson_opened_by_learning_object(connection: sqlite3.Connection) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 241) — Per LO, when the latest lesson on it opened.
 - `last_lesson_ended_by_learning_object(connection: sqlite3.Connection) -> dict[str, str]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 253) — Per LO, when the last lesson on it ended: the latest ``closed_at`` (``opened_at`` for one still open, which the candidates leave out anyway).
 - `attempts_classified_by(connection: sqlite3.Connection, source: str) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 267) — The attempts with an activity classification written by ``source`` (e.g.
@@ -122,7 +122,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ## Internal implementation anchors
 
 - `_decision(row: sqlite3.Row | Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 46)
-- `_offer_decision(row: sqlite3.Row | Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 84) — A drawn lesson offer in the shape of a shown TE1b decision (its context, its card, its day), so the acceptance model, the decline recovery, the ceiling and a pending Start read both alike.
+- `_offer_decision(row: sqlite3.Row | Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/router_suggestions.py), line 84) — A drawn lesson offer in the shape of a shown suggestion decision (its context, its card, its day), so the acceptance model, the decline recovery, the ceiling and a pending Start read both alike.
 
 ## Who imports or calls it
 

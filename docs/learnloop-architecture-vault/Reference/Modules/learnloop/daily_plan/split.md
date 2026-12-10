@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.split` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: The split (``spec_daily_loop_v1.md`` §6.2, P3): rule ``split_v1``.
+`learnloop.daily_plan.split` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: The split: rule ``split_v1``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,12 +62,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `line(self) -> str` (line 66; public)
   - `as_dict(self) -> dict[str, Any]` (line 69; public)
 - `display_lane_minutes(minutes: Mapping[str, float]) -> dict[str, int]` ([source](../../../../../../src/learnloop/daily_plan/split.py), line 83) — Whole minutes per lane whose sum is the rounded total (largest remainder).
-- `split_line(budget: float, display: Mapping[str, int]) -> str` ([source](../../../../../../src/learnloop/daily_plan/split.py), line 106) — "25 min · maintain 13 · repair 4 · new 4 · push 4" (§6.2; zero lanes omitted).
+- `split_line(budget: float, display: Mapping[str, int]) -> str` ([source](../../../../../../src/learnloop/daily_plan/split.py), line 106) — "25 min · maintain 13 · repair 4 · new 4 · push 4" (zero lanes omitted).
 - `split_v1(*, budget: float, requested_minutes: float, loads: Mapping[str, float], admitted_new_minutes: float, push_candidates: bool, repair_max_share: float, maintain_max_share: float, lanes_allowed: Sequence[str]=LANES, new_first: bool=False) -> Split` ([source](../../../../../../src/learnloop/daily_plan/split.py), line 121) — Compute the split.
-- `class LaneLedger` ([source](../../../../../../src/learnloop/daily_plan/split.py), line 232) — The container's lane accounting at one block boundary (§6.8 rule 1).
+- `class LaneLedger` ([source](../../../../../../src/learnloop/daily_plan/split.py), line 232) — The container's lane accounting at one block boundary.
   - `left(self, lane: str) -> float` (line 238; public)
   - `lefts(self, lanes: Sequence[str]=LANES) -> dict[str, float]` (line 241; public)
-- `redistribute(lane_left: Mapping[str, float], *, has_candidate: Callable[[str, float], bool], new_room: float, lanes_allowed: Sequence[str]=LANES) -> tuple[dict[str, float], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/daily_plan/split.py), line 245) — §6.8 rule 1: released lane minutes flow on before every choice.
+- `redistribute(lane_left: Mapping[str, float], *, has_candidate: Callable[[str, float], bool], new_room: float, lanes_allowed: Sequence[str]=LANES) -> tuple[dict[str, float], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/daily_plan/split.py), line 245) — Released lane minutes flow on before every choice.
 
 ### Module constants
 

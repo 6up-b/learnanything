@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.deliverables` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Deliverable curriculum C0b's tables (migration 228): ``deliverable_scope_inputs`` (RAW_LEDGER), ``deliverable_scope_resolutions`` and ``deliverable_path_sections`` (WORKFLOW).
+`learnloop.db.stores.deliverables` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Deliverable curriculum tables (migration 228): ``deliverable_scope_inputs`` (RAW_LEDGER), ``deliverable_scope_resolutions`` and ``deliverable_path_sections`` (WORKFLOW).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

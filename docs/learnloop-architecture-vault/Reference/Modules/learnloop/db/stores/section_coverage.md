@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.section_coverage` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Deliverable curriculum C0a's table (migration 222): ``section_coverage`` (WORKFLOW, append-only by trigger; display and retrieval context only).
+`learnloop.db.stores.section_coverage` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Deliverable curriculum table (migration 222): ``section_coverage`` (WORKFLOW, append-only by trigger; display and retrieval context only).
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

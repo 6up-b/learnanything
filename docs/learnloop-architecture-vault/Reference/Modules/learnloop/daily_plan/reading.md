@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.reading` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Reading blocks (``spec_daily_loop_v1.md`` §6.10, Q5): as-you-read, no pre-questions in DL1.
+`learnloop.daily_plan.reading` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Reading blocks: as-you-read, no pre-questions.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,17 +47,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/reading.py](../../../../../../src/learnloop/daily_plan/reading.py) |
-| Source lines | 307 |
+| Source lines | 306 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `as_you_read_extraction_ids(repository: Any) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 48) — Extractions of sources whose applied synthesis brief is ``as_you_read``.
-- `next_reading_target(repository: Any, *, extraction_ids: list[str] | None=None, from_furthest: bool=True, exam: Any=None, section_filter: SectionFilter | None=None) -> ReadingTarget | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 87) — The as-you-read section to continue: the most recently progressed source's next unfinished section, else the newest import's first unfinished one.
-- `next_listed_reading_target(repository: Any, steps: Sequence[tuple[str, str]], *, from_furthest: bool=True, exam: Any=None, allowed: Callable[[str], bool] | None=None) -> tuple[ReadingTarget | None, int | None]` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 220) — Curriculum C1 (spec_deliverable_curriculum_v1 §7.6): the first unfinished section of ``steps`` (``(extraction_id, section_id)`` in the deliverable path's order, across books), with the predecessor's rules run first on each candidate: * ``exam`` (the one exam predicate, as :func:…
-- `section_start_span(repository: Any, extraction_id: str, section_id: str) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 290) — The section's first readable span: where the reader opens a reading step.
+- `as_you_read_extraction_ids(repository: Any) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 47) — Extractions of sources whose applied synthesis brief is ``as_you_read``.
+- `next_reading_target(repository: Any, *, extraction_ids: list[str] | None=None, from_furthest: bool=True, exam: Any=None, section_filter: SectionFilter | None=None) -> ReadingTarget | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 86) — The as-you-read section to continue: the most recently progressed source's next unfinished section, else the newest import's first unfinished one.
+- `next_listed_reading_target(repository: Any, steps: Sequence[tuple[str, str]], *, from_furthest: bool=True, exam: Any=None, allowed: Callable[[str], bool] | None=None) -> tuple[ReadingTarget | None, int | None]` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 219) — The first unfinished section of ``steps`` (``(extraction_id, section_id)`` in the deliverable path's order, across books), with the per-book rules run first on each candidate: * ``exam`` (the one exam predicate, as :func:`next_reading_target` reads it): an exam extraction offers…
+- `section_start_span(repository: Any, extraction_id: str, section_id: str) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 289) — The section's first readable span: where the reader opens a reading step.
 
 ### Explicit exports
 
@@ -71,12 +71,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_section_words(ir: Any, span_ids: list[str]) -> int` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 77)
-- `_desc(value: str) -> str` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 143)
-- `_first_unfinished(repository: Any, extraction_id: str, progress: dict[str, dict[str, Any]], *, from_furthest: bool=True, exam: Any=None, plannable: Callable[[str], bool] | None=None) -> ReadingTarget | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 148)
-- `_unfinished_target(ir: Any, source_id: str, extraction_id: str, section: dict[str, Any], row: dict[str, Any] | None) -> ReadingTarget | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 193) — The section as a reading step, or None when it is finished (completed, no words, or nothing left to read): DL1's rule, shared by every order.
-- `_listed_book(repository: Any, extraction_id: str, *, from_furthest: bool, exam: Any) -> tuple[Any, str, dict[str, dict[str, Any]], dict[str, dict[str, Any]]] | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 260) — One book's readable sections for :func:`next_listed_reading_target`, by id, after the exam filter and (U4's order on) the front-matter rule, with its progress rows.
-- `_has_progress(row: dict[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 286)
+- `_section_words(ir: Any, span_ids: list[str]) -> int` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 76)
+- `_desc(value: str) -> str` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 142)
+- `_first_unfinished(repository: Any, extraction_id: str, progress: dict[str, dict[str, Any]], *, from_furthest: bool=True, exam: Any=None, plannable: Callable[[str], bool] | None=None) -> ReadingTarget | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 147)
+- `_unfinished_target(ir: Any, source_id: str, extraction_id: str, section: dict[str, Any], row: dict[str, Any] | None) -> ReadingTarget | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 192) — The section as a reading step, or None when it is finished (completed, no words, or nothing left to read): one rule, shared by every order.
+- `_listed_book(repository: Any, extraction_id: str, *, from_furthest: bool, exam: Any) -> tuple[Any, str, dict[str, dict[str, Any]], dict[str, dict[str, Any]]] | None` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 259) — One book's readable sections for :func:`next_listed_reading_target`, by id, after the exam filter and (the furthest-read order on) the front-matter rule, with its progress rows.
+- `_has_progress(row: dict[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/reading.py), line 285)
 
 ## Who imports or calls it
 

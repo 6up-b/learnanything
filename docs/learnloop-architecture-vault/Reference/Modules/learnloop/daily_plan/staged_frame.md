@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] · 
 
 ## Why this module exists
 
-`learnloop.daily_plan.staged_frame` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: Router R2a: the staged frame on Today (``staged_frame_v1``) and its chooser (``staged_v1``).
+`learnloop.daily_plan.staged_frame` exists within [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] to own the behavior summarized by its module contract: The staged frame on Today (``staged_frame_v1``) and its chooser (``staged_v1``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,38 +47,38 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py) |
-| Source lines | 482 |
+| Source lines | 481 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `reason_code(lane: str, items: Sequence[PoolItem], *, reading: bool=False, path_label: str | None=None) -> str` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 111) — The plain-"why" code of a block (:data:`learnloop.router.why.SENTENCES`).
-- `class FrameMaterial` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 154) — What the constraint engine and the ladder read, for the items evaluated so far.
-- `class StagedFrame` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 174) — The frame's material for one plan env (one RPC): built at the first boundary from one bounded snapshot over the pool, rebuilt over the union only when a later pool holds an item it has not evaluated (a follow-up that appeared mid-plan).
-  - `__init__(self, vault: Any, repository: Any, *, clock: Any=None, item_states: Any=None) -> None` (line 181; internal) — ``item_states``: a reader of the item states the frame's constraints read in place of the repository's (adaptive difficulty passes its material view's, fix round 12); None reads the repository, as the plan does.
-  - `material(self, pool: Iterable[PoolItem]) -> FrameMaterial` (line 194; public)
-  - `_cold_items(self) -> frozenset[str]` (line 204; internal) — Items an open cold follow-up holds (``instructional.policy.cold_administration_open``'s rule).
-  - `_block(self, item: PoolItem, role: str) -> Any` (line 216; internal)
-  - `_build(self, pool: Sequence[PoolItem]) -> FrameMaterial` (line 227; internal) — Mandatory feasibility first (``frame_constraints.evaluate_mandatory``, the evaluation the "Check once" gate shares: R2a review F2's fail-closed rules), then the annotations (open cold checks, the ladder), each read on its own.
-  - `_ladder(self, snapshot: Any, pool: Sequence[PoolItem], reserved_items: frozenset[str]) -> dict[str, dict[str, Any]]` (line 275; internal) — Each LO's eligible P4 rungs from per-LO signals (annotation only, Q1).
-- `class StagedFrameSource` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 335) — ``staged_frame_v1``: DL1's packing over the staged-feasible pool, annotated.
-  - `candidates(self, state: PlanState) -> list[BlockCandidate]` (line 345; public)
-  - `_annotate(self, candidate: BlockCandidate) -> dict[str, Any]` (line 348; internal)
-  - `decision_record(self) -> dict[str, Any]` (line 376; public)
-- `class StagedFrameFactory` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 390) — ``PlanPolicy.make_source`` for the staged frame: one :class:`StagedFrame` per env.
-  - `__call__(self, context: Any) -> StagedFrameSource` (line 395; internal)
-- `class StagedChooser` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 421) — ``staged_v1``: lane_quota_v1 over the staged-feasible candidates (Q1), deterministic, with the plain "why" and the stored learner-state card.
-  - `choose(self, state: PlanState, feasible: Sequence[BlockCandidate]) -> BlockChoice` (line 428; public)
+- `reason_code(lane: str, items: Sequence[PoolItem], *, reading: bool=False, path_label: str | None=None) -> str` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 110) — The plain-"why" code of a block (:data:`learnloop.router.why.SENTENCES`).
+- `class FrameMaterial` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 153) — What the constraint engine and the ladder read, for the items evaluated so far.
+- `class StagedFrame` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 173) — The frame's material for one plan env (one RPC): built at the first boundary from one bounded snapshot over the pool, rebuilt over the union only when a later pool holds an item it has not evaluated (a follow-up that appeared mid-plan).
+  - `__init__(self, vault: Any, repository: Any, *, clock: Any=None, item_states: Any=None) -> None` (line 180; internal) — ``item_states``: a reader of the item states the frame's constraints read in place of the repository's (adaptive difficulty passes its material view's); None reads the repository, as the plan does.
+  - `material(self, pool: Iterable[PoolItem]) -> FrameMaterial` (line 193; public)
+  - `_cold_items(self) -> frozenset[str]` (line 203; internal) — Items an open cold follow-up holds (``instructional.policy.cold_administration_open``'s rule).
+  - `_block(self, item: PoolItem, role: str) -> Any` (line 215; internal)
+  - `_build(self, pool: Sequence[PoolItem]) -> FrameMaterial` (line 226; internal) — Mandatory feasibility first (``frame_constraints.evaluate_mandatory``, the evaluation the "Check once" gate shares: its fail-closed rules), then the annotations (open cold checks, the ladder), each read on its own.
+  - `_ladder(self, snapshot: Any, pool: Sequence[PoolItem], reserved_items: frozenset[str]) -> dict[str, dict[str, Any]]` (line 274; internal) — Each LO's eligible staged-controller rungs from per-LO signals (annotation only).
+- `class StagedFrameSource` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 334) — ``staged_frame_v1``: the lane packing over the staged-feasible pool, annotated.
+  - `candidates(self, state: PlanState) -> list[BlockCandidate]` (line 344; public)
+  - `_annotate(self, candidate: BlockCandidate) -> dict[str, Any]` (line 347; internal)
+  - `decision_record(self) -> dict[str, Any]` (line 375; public)
+- `class StagedFrameFactory` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 389) — ``PlanPolicy.make_source`` for the staged frame: one :class:`StagedFrame` per env.
+  - `__call__(self, context: Any) -> StagedFrameSource` (line 394; internal)
+- `class StagedChooser` ([source](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 420) — ``staged_v1``: lane_quota_v1 over the staged-feasible candidates, deterministic, with the plain "why" and the stored learner-state card.
+  - `choose(self, state: PlanState, feasible: Sequence[BlockCandidate]) -> BlockChoice` (line 427; public)
 
 ### Module constants
 
-- `_LOG` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 88)
-- `SOURCE_NAME` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 90)
-- `CHOOSER_NAME` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 91)
-- `MODE` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 92)
-- `_FALL_THROUGH_RULES` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 108)
+- `_LOG` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 87)
+- `SOURCE_NAME` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 89)
+- `CHOOSER_NAME` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 90)
+- `MODE` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 91)
+- `_FALL_THROUGH_RULES` ([src/learnloop/daily_plan/staged_frame.py](../../../../../../src/learnloop/daily_plan/staged_frame.py), line 107)
 
 ### Explicit exports
 

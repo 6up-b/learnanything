@@ -55,12 +55,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Public API
 
-- `available_at_reads_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/db/attempt_availability.py), line 30) — §5.3: True when decision-time attempt reads use the availability time.
-- `self_report_not_validated_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/db/attempt_availability.py), line 37) — §5.4: True when a learner's pick is not counted as validated evidence.
+- `available_at_reads_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/db/attempt_availability.py), line 30) — True when decision-time attempt reads use the availability time.
+- `self_report_not_validated_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/db/attempt_availability.py), line 37) — True when a learner's pick is not counted as validated evidence.
 - `available_at(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/db/attempt_availability.py), line 44) — ``coalesce(received_at, created_at)``: when the attempt became known to the system.
 - `attempt_time_sql(config: Any, *, alias: str | None=None) -> str` ([source](../../../../../../src/learnloop/db/attempt_availability.py), line 57) — THE availability predicate's SQL form: the expression a decision-time read of ``practice_attempts`` compares its time cutoff with (``<expr> < ?``, ``<expr> <= ?``).
 - `known_at(row: Mapping[str, Any], config: Any) -> str | None` ([source](../../../../../../src/learnloop/db/attempt_availability.py), line 76) — THE availability predicate over a loaded ``practice_attempts`` row: the time a decision-time cutoff compares with.
-- `validated_resolution_ids(ids: Iterable[Any], config: Any) -> list[Any]` ([source](../../../../../../src/learnloop/db/attempt_availability.py), line 87) — The resolution ids that count as validated evidence: all of them with the switch off; otherwise all but a learner's own reports (§5.4).
+- `validated_resolution_ids(ids: Iterable[Any], config: Any) -> list[Any]` ([source](../../../../../../src/learnloop/db/attempt_availability.py), line 87) — The resolution ids that count as validated evidence: all of them with the switch off; otherwise all but a learner's own reports.
 
 ### Module constants
 
