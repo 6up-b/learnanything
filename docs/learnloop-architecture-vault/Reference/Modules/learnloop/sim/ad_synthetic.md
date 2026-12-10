@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py) |
-| Source lines | 1295 |
+| Source lines | 1350 |
 | Owning package | [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] |
 | Architecture layer | `simulation` |
 | Refactor status | `EVALUATION` |
@@ -122,12 +122,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `band_hit_rate(self, arm: str, lo: str) -> float` (line 813; public)
 - `related_topics(*, flow: str, proposal_kind: str, n: int=200, seed: str='g-ad3-7', own: int=15, chunk: int=50) -> RelatedResult` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 818) — G-AD3-7: 15 answers on cluster 1's A (``practice``) or 5 sections read on it (``reading``), then its never-seen mates B and C, then cluster 2's A, each up to 15 own answers; under ``@subject`` (the 36-point mixture with the proposal) and ``@subject_uniform``, common random numbe…
 - `wrong_proposal_shrinks(*, proposal_kind: str, n: int=200, seed: str='g-ad3-7:shrink', chunk: int=25, first_attempts: int=200) -> dict[str, np.ndarray]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 886) — 70 clusters of three (210 LOs): 15 answers on one LO, then one first attempt on each never-seen LO in a fixed shuffled order at a fixed mid-ladder point.
-- `hyperparameters_learned(point: P.HyperPoint, *, seeds: int=25, answers: int=300, seed: str='g-ad3-6') -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 984) — G-AD3-6: per seed, the posterior weight on the generating point and its grid neighbours (Chebyshev distance 1) after 300 first-surface answers over the 12 LOs of the cluster vault (correct proposal), the truth drawn from the model at that point (amendment A9: every LO's coordina…
-- `true_curve(c: tuple[float, float], n: float) -> float` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1056)
-- `class ReaderResult` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1062) — Per reader: the fitted coefficient moments, the offers, visits and the prequential log.
-- `readers(*, scenario: str, n: int=200, los: int=1250, windows: int=4, floor: float=0.1, seed: str='g-ad3-11', reading_only: bool=False, rise: float | None=None, verdicts: str | None=None, arms: Sequence[str]=('on',)) -> ReaderResult` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1077) — Synthetic readers working through ``los`` LOs, one facet each, ``windows`` windows per LO.
-- `fitted_useful_dose(result: ReaderResult, kind: str, reader: int, *, draws: int=400, seed: str='ad-dose-v1') -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1212) — The report's useful dose for one reader (``dose_report.useful_dose``): posterior draws of the kind's coefficients and of ``γ``, the kind's minutes by NNLS on the reader's visits.
-- `true_useful_dose(curve: tuple[float, float], minutes: float, *, gamma: float=0.2, practice_minutes: float=PRACTICE_MINUTES) -> int` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1240) — ``n*`` of a true curve: the largest dose whose own event still adds at least one more practice question's gain per minute (both at the band's centre, warmth 0).
+- `registered_truth_normals(rng: np.random.Generator, seeds: int, names: Sequence[str]) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 991) — Standard normals for the truth bank's coordinates ``names``, drawn as G-AD3-6's registered figures drew them.
+- `class HyperparameterTruth` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1014) — G-AD3-6's synthetic vault and learners at one grid point, and the generator positioned after their draws.
+- `hyperparameter_truth(point: P.HyperPoint, *, seeds: int=25, seed: str='g-ad3-6') -> HyperparameterTruth` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1026) — The truth G-AD3-6 starts from: the cluster vault (correct proposal), every LO's coordinates created in LO order, and each learner drawn from the model's joint prior at ``point`` (:func:`registered_truth_normals`).
+- `hyperparameters_learned(point: P.HyperPoint, *, seeds: int=25, answers: int=300, seed: str='g-ad3-6') -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1045) — G-AD3-6: per seed, the posterior weight on the generating point and its grid neighbours (Chebyshev distance 1) after 300 first-surface answers over the 12 LOs of the cluster vault (correct proposal), the truth drawn from the model at that point (amendment A9: every LO's coordina…
+- `true_curve(c: tuple[float, float], n: float) -> float` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1107)
+- `class ReaderResult` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1113) — Per reader: the fitted coefficient moments, the offers, visits and the prequential log.
+- `readers(*, scenario: str, n: int=200, los: int=1250, windows: int=4, floor: float=0.1, seed: str='g-ad3-11', reading_only: bool=False, rise: float | None=None, verdicts: str | None=None, arms: Sequence[str]=('on',)) -> ReaderResult` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1128) — Synthetic readers working through ``los`` LOs, one facet each, ``windows`` windows per LO.
+- `fitted_useful_dose(result: ReaderResult, kind: str, reader: int, *, draws: int=400, seed: str='ad-dose-v1') -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1263) — The report's useful dose for one reader (``dose_report.useful_dose``): posterior draws of the kind's coefficients and of ``γ``, the kind's minutes by NNLS on the reader's visits.
+- `true_useful_dose(curve: tuple[float, float], minutes: float, *, gamma: float=0.2, practice_minutes: float=PRACTICE_MINUTES) -> int` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1291) — ``n*`` of a true curve: the largest dose whose own event still adds at least one more practice question's gain per minute (both at the band's centre, warmth 0).
 
 ### Module constants
 
@@ -137,12 +140,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `TRIVIAL` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 60)
 - `BETA` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 61)
 - `WAYPOINT_SLUGS` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 62)
-- `KINDS` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1047)
-- `MINUTES` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1048)
-- `PRACTICE_MINUTES` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1049)
-- `BASE_CURVES` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1050)
-- `DOWNTURN` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1052)
-- `OFFER_KIND` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1053)
+- `REGISTERED_TRUTH_EXTRA` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 988)
+- `KINDS` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1098)
+- `MINUTES` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1099)
+- `PRACTICE_MINUTES` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1100)
+- `BASE_CURVES` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1101)
+- `DOWNTURN` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1103)
+- `OFFER_KIND` ([src/learnloop/sim/ad_synthetic.py](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1104)
 
 ### Explicit exports
 
@@ -153,10 +157,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `CensoringResult`
 - `Cluster`
 - `DOWNTURN`
+- `HyperparameterTruth`
 - `Incumbent`
 - `KINDS`
 - `MINUTES`
 - `Pool`
+- `REGISTERED_TRUTH_EXTRA`
 - `ReaderResult`
 - `RecoveryResult`
 - `RelatedResult`
@@ -170,12 +176,14 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `draw_truth`
 - `feature_time_correlation`
 - `fitted_useful_dose`
+- `hyperparameter_truth`
 - `hyperparameters_learned`
 - `own_answers_before_band`
 - `pool_points`
 - `proposal`
 - `readers`
 - `recovery`
+- `registered_truth_normals`
 - `related_topics`
 - `rng_for`
 - `sample_category`
@@ -195,8 +203,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_join(a: StepLog, b: StepLog) -> StepLog` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 837)
 - `_related_chunk(vault: Cluster, flow: str, proposal_kind: str, n: int, seed: str, start: int, own: int) -> dict[str, list[StepLog]]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 844)
 - `_last_needed(order: Sequence[str], couplings: Mapping[str, Mapping[str, float]]) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 967) — After which LO's first attempt each LO's coordinates are read no more (exact marginalization: no later observation, and every LO that couples to it exists).
-- `_chebyshev(a: P.HyperPoint, b: P.HyperPoint) -> int` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1037)
-- `_predict_reference(view: View, spec: ItemSpec) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1235)
+- `_chebyshev(a: P.HyperPoint, b: P.HyperPoint) -> int` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1088)
+- `_predict_reference(view: View, spec: ItemSpec) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 1286)
 
 ## Who imports or calls it
 
@@ -238,11 +246,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/test_ad23_sim.py](../../../../../../tests/test_ad23_sim.py) — imports consumer [[Reference/Modules/learnloop/sim/ad_gates|learnloop.sim.ad_gates]]
-- [tests/test_ad23_sim_smoke.py](../../../../../../tests/test_ad23_sim_smoke.py) — imports consumer [[Reference/Modules/learnloop/sim/ad_gates|learnloop.sim.ad_gates]]
-- [tests/test_ad_memory_simulation.py](../../../../../../tests/test_ad_memory_simulation.py) — imports consumer [[Reference/Modules/learnloop/sim/ad_memory_synthetic|learnloop.sim.ad_memory_synthetic]]
+- [tests/test_ad3_6_registered_truth.py](../../../../../../tests/test_ad3_6_registered_truth.py) — direct import
+  - `test_a_bank_that_no_longer_starts_as_registered_is_refused`
+  - `test_the_first_learners_and_the_next_draw_are_the_registered_ones`
+  - `test_the_truth_bank_has_the_registered_coordinates_in_order`
 
 ## Modification guidance
 

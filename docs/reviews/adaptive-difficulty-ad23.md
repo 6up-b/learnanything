@@ -826,6 +826,20 @@ The other decisions of the same day (F8 accepted as built, F5's commission expir
 verify's F11, the history fallback) are recorded with their tests and gate in
 `adaptive-difficulty-ad23-codex-review.md`, "Final verify and the owner's decisions".
 
+### 3.5 Note (2026-12-10): G-AD3-6's truth draw kept on its registered stream
+
+Not an amendment: no registered value, scenario, seed, threshold or pass condition changed, and §3.1's G-AD3-6 result
+(fails at 24 of 36 points) stands as reported. When the version floor removed the difficulty label's weight
+`alpha:z_llm` from every bank (`c43fa1ab42`, 2026-12-08), G-AD3-6's truth, drawn as one block of `seeds × d` normals
+over the bank's coordinates, became one column narrower, which moved every later draw on its generator. The weight is
+read by nothing in this simulation (no item carries the signal; its prior is independent), so the model was unchanged
+but the synthetic learners were not: four pass-set points failed and `1.5/0.25/0.5` passed its strict xfail on the
+arc-close gate. `ad_synthetic.registered_truth_normals` now draws the registered width and drops that coordinate's
+column at its place in the shared order, which reproduces the registered realization's figures exactly (13 points
+compared to four decimals; the test: 12 passed, 24 xfailed). `tests/test_ad3_6_registered_truth.py` pins the
+coordinates and a small part of the realization in the landing gate. Diagnosis, bisect and the open owner question
+(whether a per-point strict pin of one realization should be re-registered): `ad3-6-arc-close-regression-2026-12-10.md`.
+
 ## 4. Deviations (each recorded; the conservative option where the spec and the code disagree)
 
 1. **Eligible attempt types** add `hinted_attempt` and `dont_know` to §5.6's four (the practice screen
