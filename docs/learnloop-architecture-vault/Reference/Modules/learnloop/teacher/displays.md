@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.displays` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: What a lesson displayed to the learner, read from its journal (teacher TE6's screen inputs; teacher v2 TE8a).
+`learnloop.teacher.displays` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: What a lesson displayed to the learner, read from its journal (the generated delayed check's screen inputs).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,22 +47,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/displays.py](../../../../../../src/learnloop/teacher/displays.py) |
-| Source lines | 185 |
+| Source lines | 187 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `stored_turn(entry: Mapping[str, Any]) -> TeacherTurnV2` ([source](../../../../../../src/learnloop/teacher/displays.py), line 33) — A journalled teacher turn, parsed with the capabilities that admitted it.
-- `turn_texts(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 44) — Every learner-facing text of a turn, by field (review F3): the message and its choices, a prediction, a check, plan statements (the map) and a close's recap.
-- `displayed_texts(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, extra: Sequence[str]=()) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 68) — Everything the lesson displayed to the learner so far (module docstring), and ``extra``.
-- `taught(shown: Sequence[str], passages: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 91) — What the lesson showed, its words and the passages they cited (a later question's answer is measured against them).
-- `served_probe_items(turns: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 101) — Every probe item the lesson ever put in front of the learner (served, whatever became of it after: answered, or retired unanswered), in id order.
-- `screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], passages: Mapping[str, Any], minted: Sequence[str], recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 109) — TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited passages and recap, its own check items and the vault items it showed.
-- `book(turns: Sequence[Mapping[str, Any]]) -> SourceBook` ([source](../../../../../../src/learnloop/teacher/displays.py), line 144) — The lesson's source book: the passages its opening delivered and those its reads added since.
-- `minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 155) — The lesson's own check items, by check.
-- `screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 162) — TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the caller's write transaction, so no turn is appended…
+- `stored_turn(entry: Mapping[str, Any]) -> TeacherTurnV2` ([source](../../../../../../src/learnloop/teacher/displays.py), line 34) — A journalled teacher turn, parsed with the capabilities that admitted it.
+- `turn_texts(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 45) — Every learner-facing text of a turn, by field: the message and its choices, a prediction, a check, plan statements (the map) and a close's recap.
+- `displayed_texts(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, extra: Sequence[str]=()) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 69) — Everything the lesson displayed to the learner so far (module docstring), and ``extra``.
+- `taught(shown: Sequence[str], passages: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 92) — What the lesson showed, its words and the passages they cited (a later question's answer is measured against them).
+- `served_probe_items(turns: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 102) — Every probe item the lesson ever put in front of the learner (served, whatever became of it after: answered, or retired unanswered), in id order.
+- `screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], passages: Mapping[str, Any], minted: Sequence[str], recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 110) — What a generated delayed check is screened against: everything the lesson displayed with its cited passages and recap, its own check items and the vault items it showed.
+- `book(turns: Sequence[Mapping[str, Any]]) -> SourceBook` ([source](../../../../../../src/learnloop/teacher/displays.py), line 145) — The lesson's source book: the passages its opening delivered and those its reads added since.
+- `minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 156) — The lesson's own check items, by check.
+- `screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 163) — Everything the lesson has displayed by now as the delayed check's screen reads it (``delayed_generated.Exposure``), and the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the caller's write transaction, so no turn is a…
 
 ### Explicit exports
 

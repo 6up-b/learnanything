@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.diagnosed_sources` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Instruct hand-off IH7 (spec_instruct_handoff_v1 §7c): the sections a lesson opened after a miss also reads.
+`learnloop.teacher.diagnosed_sources` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The sections a lesson opened after a miss also reads.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `settle(self, library: Any, rendered: Sequence[Mapping[str, Any]]) -> dict[str, Any]` (line 140; public) — The record once the brief rendered the sections: what was added whole, what the outline holds and why.
   - `brief_entry(self) -> dict[str, Any] | None` (line 162; public) — What the teacher is told: each section, the statement that found it, and where it is listed instead.
 - `follow(vault: Any, repository: Any, library: Any, *, origin: str, origin_ref: str | None, learning_object_ids: Sequence[str], in_hand: Collection[tuple[str, str]], preference_ref: str | None=None, at: str | None=None) -> Follow | None` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 406) — The sections a lesson opened from this origin also reads, or None when the lesson is not one that applies (a learner's own start: nothing to say, so no record).
-- `consumed_preference(record: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 509) — The request a lesson's opening consumes (review 3, m3): one its record accepted and no earlier lesson used.
+- `consumed_preference(record: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 509) — The request a lesson's opening consumes: one its record accepted and no earlier lesson used.
 
 ### Module constants
 
@@ -110,11 +110,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_miss(connection: Any, config: Any, learning_object_ids: Sequence[str], decided_at: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 226) — The latest attempt on the lesson's topics known at the offer's decision (THE availability predicate: a backdated import that arrived later was not what the offer was made on).
 - `_why_no_diagnosis(connection: Any, attempt_id: str) -> str` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 244) — Pending, failed, superseded or absent: the one plain reason the attempt has no diagnosis in force.
 - `_statements(vault: Any, repository: Any, connection: Any, past: Any, attempt: Mapping[str, Any]) -> list[Confusion]` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 266) — The miss's hypotheses, then its learner-text gaps, each passed through the shared protection.
-- `_asked_lesson(connection: Any, preference_id: str, learning_object_ids: Sequence[str]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 314) — The learner's "learn this" (IH3's ``router_learner_preferences`` row) when it names a lesson on exactly these topics, else None: the client names the preference, and the ledger is what says it was a request for this lesson.
+- `_asked_lesson(connection: Any, preference_id: str, learning_object_ids: Sequence[str]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 314) — The learner's "learn this" (its ``router_learner_preferences`` row) when it names a lesson on exactly these topics, else None: the client names the preference, and the ledger is what says it was a request for this lesson.
 - `_lesson_that_used(connection: Any, preference_id: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 330) — The lesson whose opening already consumed this request (its open turn names it in ``refs.preference``), or None.
 - `_not_a_miss(connection: Any, attempt_id: str) -> bool` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 341) — No live diagnosis was ever queued or written for the attempt (a correct answer has none), or the one that ran found none needed.
 - `_attempt(row: Sequence[Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 355)
-- `_asked_miss(connection: Any, repository: Any, config: Any, preference: Mapping[str, Any], learning_object_ids: Sequence[str], at: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None, list[dict[str, str]]]` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 359) — The owner's decision 2 (Nov 9): the miss behind a lesson the learner asked for, as ``(attempt, live diagnosis, why none, passed over)``.
+- `_asked_miss(connection: Any, repository: Any, config: Any, preference: Mapping[str, Any], learning_object_ids: Sequence[str], at: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None, list[dict[str, str]]]` ([source](../../../../../../src/learnloop/teacher/diagnosed_sources.py), line 359) — The miss behind a lesson the learner asked for, as ``(attempt, live diagnosis, why none, passed over)``.
 
 ## Who imports or calls it
 

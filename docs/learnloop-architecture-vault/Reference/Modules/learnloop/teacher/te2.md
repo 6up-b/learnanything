@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.te2` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Teacher TE2's switch, prompt and turn shape (spec_teacher_v1 rev 5 §9, §11.3, §11.5, §11.7, §11.8, §18.3).
+`learnloop.teacher.te2` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The TE2 lesson shape: its switch, prompt and turn shape.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,12 +60,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `goal_paragraph() -> str` ([source](../../../../../../src/learnloop/teacher/te2.py), line 76)
 - `instructions(text: str, te2: bool, goal_topics: bool=False) -> str` ([source](../../../../../../src/learnloop/teacher/te2.py), line 80)
 - `prompt_version(base: str, te2: bool, goal_topics: bool=False) -> str` ([source](../../../../../../src/learnloop/teacher/te2.py), line 85)
-- `doctrine_family(doctrine: str, te2: bool, goal_topics: bool=False) -> str` ([source](../../../../../../src/learnloop/teacher/te2.py), line 90) — §12.2: a turn under the TE2 paragraph is a different forecaster (its own λ posterior).
+- `doctrine_family(doctrine: str, te2: bool, goal_topics: bool=False) -> str` ([source](../../../../../../src/learnloop/teacher/te2.py), line 90) — A turn under the TE2 paragraph is a different forecaster (its own λ posterior).
 - `turn_model(base: type[TeacherTurnV1], te2: bool, goal_topics: bool=False) -> type[TeacherTurnV1]` ([source](../../../../../../src/learnloop/teacher/te2.py), line 105) — The turn's strict schema: ``base`` off; with ``serve_probe`` and ``propose_gap`` on.
-- `stored_turn(data: Mapping[str, Any] | None) -> TeacherTurnV1` ([source](../../../../../../src/learnloop/teacher/te2.py), line 120) — A stored accepted turn read back: TE1's widest shape when it validates (so a TE1 turn reads back exactly as before), else TE2's widest (a turn holding a TE2 request).
+- `stored_turn(data: Mapping[str, Any] | None) -> TeacherTurnV1` ([source](../../../../../../src/learnloop/teacher/te2.py), line 120) — A stored accepted turn read back: TE1's widest shape when it validates (so a TE1 turn reads back in its own shape), else TE2's widest (a turn holding a TE2 request).
 - `learner_ref(entry: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/teacher/te2.py), line 130) — How the transcript names a learner's turn (``propose_gap``'s ``ref``).
 - `delayed_check_words(vault: Any, repository: Any, learning_object_id: str, *, withheld: Any, attempted: set[str]) -> str` ([source](../../../../../../src/learnloop/teacher/te2.py), line 141) — Whether a delayed check could be committed on the LO now: an unseen, unrevealed, unwithheld question exists (the delayed checks' own candidate rule, before this lesson shows anything), or none yet.
-- `where_you_left_off(vault: Any, repository: Any, learning_object_ids: Sequence[str], *, exclude: str | None, notes_check: Any=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/te2.py), line 152) — The newest earlier lesson on these LOs with a stored plan: its latest plan version, labelled "where you left off" (§11.8).
+- `where_you_left_off(vault: Any, repository: Any, learning_object_ids: Sequence[str], *, exclude: str | None, notes_check: Any=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/te2.py), line 152) — The newest earlier lesson on these LOs with a stored plan: its latest plan version, labelled "where you left off".
 
 ### Module constants
 

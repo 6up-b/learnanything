@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.vault.required_method` exists within [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] to own the behavior summarized by its module contract: Fact-phrased rubric criteria and required methods (owner rule, 2026-10-13).
+`learnloop.vault.required_method` exists within [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] to own the behavior summarized by its module contract: Fact-phrased rubric criteria and required methods.
 
 The authoritative system-level explanation remains in [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/vault/required_method.py](../../../../../../src/learnloop/vault/required_method.py) |
-| Source lines | 875 |
+| Source lines | 874 |
 | Owning package | [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -56,8 +56,8 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - `required_method_instruction(name: str) -> str` ([source](../../../../../../src/learnloop/vault/required_method.py), line 112) — The explicit instruction for ``name`` ("Use {name} in your answer.").
 - `method_instruction(method: Any) -> str | None` ([source](../../../../../../src/learnloop/vault/required_method.py), line 141) — The instruction a required method renders ("Use {name} in your answer."), or None without one.
 - `presented_prompt(prompt: Any, method: Any) -> str` ([source](../../../../../../src/learnloop/vault/required_method.py), line 159) — The question as presented: the stored statement, verbatim, then the instruction rendered from ``method`` as its own final paragraph.
-- `fit_presented_prompt(prompt: Any, method: Any, limit: int, clip: Callable[[str, int], str]) -> str` ([source](../../../../../../src/learnloop/vault/required_method.py), line 180) — :func:`presented_prompt` on one line within ``limit`` characters, the instruction always whole (method-explicit-3 review F5).
-- `answered_prompt(item: Any, contract: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/vault/required_method.py), line 203) — The question an answer was given, as a reader of that answer is shown it (method-explicit-3 review F3): exam review, adjudication, the diagnoser and its history, review exports.
+- `fit_presented_prompt(prompt: Any, method: Any, limit: int, clip: Callable[[str, int], str]) -> str` ([source](../../../../../../src/learnloop/vault/required_method.py), line 180) — :func:`presented_prompt` on one line within ``limit`` characters, the instruction always whole.
+- `answered_prompt(item: Any, contract: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/vault/required_method.py), line 203) — The question an answer was given, as a reader of that answer is shown it: exam review, adjudication, the diagnoser and its history, review exports.
 - `answered_question(item: Any, contract: Mapping[str, Any] | None) -> tuple[str | None, Any]` ([source](../../../../../../src/learnloop/vault/required_method.py), line 227) — The (statement, required method) pair :func:`answered_prompt` renders, for a surface that shortens the question (:func:`fit_presented_prompt` keeps the instruction whole): the contract's frozen pair for a method-explicit answer, else the item's current pair; ``(None, None)`` whe…
 - `is_source_statement(item: Any) -> bool` ([source](../../../../../../src/learnloop/vault/required_method.py), line 243) — Is ``item``'s prompt a source-authored statement that is never rewritten?
 - `same_statement(left: Any, right: Any) -> bool` ([source](../../../../../../src/learnloop/vault/required_method.py), line 265) — Are two statements the same text, whitespace aside?
@@ -79,8 +79,8 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - `best_target(name: Any, targets: Sequence[MethodTarget]) -> MethodTarget | None` ([source](../../../../../../src/learnloop/vault/required_method.py), line 628) — The target a proposed method name names (:func:`names_match`; the one sharing most tokens first), or None.
 - `normalize_required_method(payload: dict[str, Any], targets: Sequence[MethodTarget], *, source_statement: bool=False, rubric_criterion_ids: Sequence[str] | None=None, judge_source: SourceJudge | None=None) -> list[str]` ([source](../../../../../../src/learnloop/vault/required_method.py), line 652) — Hold a written item's ``required_method`` FIELD to the rule, in place.
 - `inherit_required_method(payload: dict[str, Any], parent: Any) -> list[str]` ([source](../../../../../../src/learnloop/vault/required_method.py), line 729) — A variant that keeps its parent's rubric verbatim keeps its required method.
-- `class RequiredMethodProblem` ([source](../../../../../../src/learnloop/vault/required_method.py), line 759)
-- `required_method_problems(item: Any, rubric: Any) -> list[RequiredMethodProblem]` ([source](../../../../../../src/learnloop/vault/required_method.py), line 769) — What doctor reports for one item under the rule.
+- `class RequiredMethodProblem` ([source](../../../../../../src/learnloop/vault/required_method.py), line 758)
+- `required_method_problems(item: Any, rubric: Any) -> list[RequiredMethodProblem]` ([source](../../../../../../src/learnloop/vault/required_method.py), line 768) — What doctor reports for one item under the rule.
 
 ### Module constants
 

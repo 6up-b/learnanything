@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.vault.scope_seal` exists within [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] to own the behavior summarized by its module contract: The seal binding a source-set member's scope to the reading it names (exam protection by extraction identity, docs/reviews/exam-protection-identity.md).
+`learnloop.vault.scope_seal` exists within [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] to own the behavior summarized by its module contract: The seal binding a source-set member's scope to the reading it names (exam protection by extraction identity).
 
 The authoritative system-level explanation remains in [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 

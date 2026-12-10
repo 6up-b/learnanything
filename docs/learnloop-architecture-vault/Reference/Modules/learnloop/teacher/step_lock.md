@@ -59,12 +59,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `as_dict(self) -> dict[str, Any]` (line 92; public)
 - `class LessonBusy(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 97) — Another holder kept the lock past the wait: a step runs (``holder``), or shared holders kept a step out.
   - `__init__(self, message: str, *, holder: Holder | None) -> None` (line 100; internal)
-- `class StepLockUnavailable(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 105) — The lock file cannot be created or opened: every holder is refused (§7.6).
+- `class StepLockUnavailable(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 105) — The lock file cannot be created or opened: every holder is refused.
 - `class StepWaitCancelled(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 109) — A waiting acquire was told to stop (its context closed) before it got the lock.
-- `class LockOrderViolation(RuntimeError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 113) — The lesson lock was asked for out of order (§7.3), or again on a thread that holds it, without its token.
+- `class LockOrderViolation(RuntimeError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 113) — The lesson lock was asked for out of order, or again on a thread that holds it, without its token.
 - `lock_path(sqlite_path: Path | str) -> Path` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 117) — One lock per database file, however its path is spelled (a relative path, a symlink).
-- `background_capable() -> bool` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 123) — Whether lesson steps may run in the background here (§7.6): only with cross-process ``flock``.
-- `check_order(repository: Any | None) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 132) — Refuse to take the lesson lock inside a transaction of ``repository``, inside the vault mutation lock or inside the completion lock: those are taken after it, never before (§7.3).
+- `background_capable() -> bool` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 123) — Whether lesson steps may run in the background here: only with cross-process ``flock``.
+- `check_order(repository: Any | None) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 132) — Refuse to take the lesson lock inside a transaction of ``repository``, inside the vault mutation lock or inside the completion lock: those are taken after it, never before.
 - `class StepToken` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 159) — The lock, held: handed from the admitting request to its work and passed to internal calls.
   - `held(self) -> bool` (line 175; public)
   - `covers(self, path: Path, mode: str) -> bool` (line 178; public) — Whether this token already holds what ``mode`` on ``path`` needs (exclusive covers shared).
@@ -122,7 +122,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_in_transaction(repository: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 144) — This thread is inside ``repository.atomic()``, or the connection it pinned holds an open transaction (read through the repository's per-thread pin, which has no public reader beside ``in_atomic``).
-- `class _LiveTokens` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 218) — Every token not yet released, in this process, whichever thread holds it now (review fix: a token handed to another thread and released there no longer counts as held by the thread that acquired it).
+- `class _LiveTokens` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 218) — Every token not yet released, in this process, whichever thread holds it now (a token handed to another thread and released there does not count as held by the thread that acquired it).
 - `_admission_gate(path: Path) -> threading.Lock` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 376)
 - `_flock(descriptor: int, path: Path, mode: str, *, deadline: float | None, cancelled: Callable[[], bool] | None) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 400)
 - `_holder_record(mode: str, kind: str, lesson_id: str | None, request_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 418)

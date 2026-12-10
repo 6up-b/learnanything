@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.legacy_turns` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The lesson contracts (spec_teacher_v1 §8): the brief, the teacher's turn, the receipt, and the actions.
+`learnloop.teacher.legacy_turns` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The lesson contracts: the brief, the teacher's turn, the receipt, and the actions.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,56 +47,56 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py) |
-| Source lines | 325 |
+| Source lines | 324 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class CriterionV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 58) — One rubric criterion, named by the fact it establishes (owner rule 2026-10-13).
-- `class PredictionV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 66) — A nudge before a step (§10 item 7): it arrives open and need not be answerable.
-- `class CheckV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 74) — A check after a step (§8.2): answerable from the lesson, applied, its solution committed first.
-- `class PlanNodeV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 87)
-- `class ActionRequestV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 95) — One requested action (§9).
-- `class TeacherTurnV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 122) — One model turn (§8.2).
-- `class PlannedVisualV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 139) — A plan node's planned visual (spec §10.4): the goal written from the brief (which quantity the learner gets to move, which stays fixed, what to watch) and the delivered passages it rests on.
-- `class TeacherVisualV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 147) — A turn's visual (spec §6.5): either ``planned_node`` (the node whose planned visual this step shows, so it is the identical request), or a ``goal`` with the passages it rests on.
-- `class PlanNodeVisualsV1(PlanNodeV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 156)
-- `class ActionRequestVisualsV1(ActionRequestV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 160)
-- `class TeacherTurnVisualsV1(TeacherTurnV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 164) — One model turn with ``teacher.visuals`` on: TE1's turn plus the optional ``visual``.
-- `class PlanNodeEpisodesV1(PlanNodeV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 183)
-- `class ActionRequestEpisodesV1(ActionRequestV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 188) — TE1's request plus ``note_detour`` (§11.7): its node is ``node``, its belief in the hypothesis ``p``.
-- `class TeacherTurnEpisodesV1(TeacherTurnV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 199) — One model turn with ``teacher.episode_log`` on: TE1's turn plus ``note_detour`` and ``p_held``.
-- `class PlanNodeVisualsEpisodesV1(PlanNodeVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 205)
-- `class ActionRequestVisualsEpisodesV1(ActionRequestVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 209)
-- `class TeacherTurnVisualsEpisodesV1(TeacherTurnVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 216) — Both switches on: the visuals turn plus ``note_detour`` and ``p_held`` (the widest stored shape).
-- `class ActionRequestTE2V1(_TE2Fields, ActionRequestV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 250)
-- `class TeacherTurnTE2V1(TeacherTurnV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 254)
-- `class ActionRequestTE2EpisodesV1(_TE2Fields, ActionRequestEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 258)
-- `class TeacherTurnTE2EpisodesV1(TeacherTurnV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 262)
-- `class ActionRequestTE2VisualsV1(_TE2Fields, ActionRequestVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 266)
-- `class TeacherTurnTE2VisualsV1(TeacherTurnVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 270)
-- `class ActionRequestTE2VisualsEpisodesV1(_TE2Fields, ActionRequestVisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 274)
-- `class TeacherTurnTE2VisualsEpisodesV1(TeacherTurnVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 278) — Every switch on: the widest stored shape.
+- `class CriterionV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 57) — One rubric criterion, named by the fact it establishes (owner rule 2026-10-13).
+- `class PredictionV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 65) — A nudge before a step (§10 item 7): it arrives open and need not be answerable.
+- `class CheckV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 73) — A check after a step (§8.2): answerable from the lesson, applied, its solution committed first.
+- `class PlanNodeV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 86)
+- `class ActionRequestV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 94) — One requested action (§9).
+- `class TeacherTurnV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 121) — One model turn (§8.2).
+- `class PlannedVisualV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 138) — A plan node's planned visual (spec §10.4): the goal written from the brief (which quantity the learner gets to move, which stays fixed, what to watch) and the delivered passages it rests on.
+- `class TeacherVisualV1(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 146) — A turn's visual (spec §6.5): either ``planned_node`` (the node whose planned visual this step shows, so it is the identical request), or a ``goal`` with the passages it rests on.
+- `class PlanNodeVisualsV1(PlanNodeV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 155)
+- `class ActionRequestVisualsV1(ActionRequestV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 159)
+- `class TeacherTurnVisualsV1(TeacherTurnV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 163) — One model turn with ``teacher.visuals`` on: TE1's turn plus the optional ``visual``.
+- `class PlanNodeEpisodesV1(PlanNodeV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 182)
+- `class ActionRequestEpisodesV1(ActionRequestV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 187) — TE1's request plus ``note_detour`` (§11.7): its node is ``node``, its belief in the hypothesis ``p``.
+- `class TeacherTurnEpisodesV1(TeacherTurnV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 198) — One model turn with ``teacher.episode_log`` on: TE1's turn plus ``note_detour`` and ``p_held``.
+- `class PlanNodeVisualsEpisodesV1(PlanNodeVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 204)
+- `class ActionRequestVisualsEpisodesV1(ActionRequestVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 208)
+- `class TeacherTurnVisualsEpisodesV1(TeacherTurnVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 215) — Both switches on: the visuals turn plus ``note_detour`` and ``p_held`` (the widest stored shape).
+- `class ActionRequestTE2V1(_TE2Fields, ActionRequestV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 249)
+- `class TeacherTurnTE2V1(TeacherTurnV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 253)
+- `class ActionRequestTE2EpisodesV1(_TE2Fields, ActionRequestEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 257)
+- `class TeacherTurnTE2EpisodesV1(TeacherTurnV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 261)
+- `class ActionRequestTE2VisualsV1(_TE2Fields, ActionRequestVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 265)
+- `class TeacherTurnTE2VisualsV1(TeacherTurnVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 269)
+- `class ActionRequestTE2VisualsEpisodesV1(_TE2Fields, ActionRequestVisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 273)
+- `class TeacherTurnTE2VisualsEpisodesV1(TeacherTurnVisualsV1)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 277) — Every switch on: the widest stored shape.
 
 ### Module constants
 
-- `BRIEF_VERSION` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 37)
-- `TURN_VERSION` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 38)
-- `RECEIPT_VERSION` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 39)
-- `PROMPT_VERSION` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 41)
-- `ACTIONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 43)
-- `READ_ACTIONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 47)
-- `CLOSE_REASONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 48)
-- `TEACHER_CLOSE_REASONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 54)
-- `FORECAST_KINDS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 55)
-- `VISUAL_ANCHORS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 136)
-- `DETOUR_REPAIRS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 174)
-- `EPISODE_ACTIONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 176)
-- `TE2_ACTIONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 226)
-- `GAP_KINDS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 227)
-- `MAX_READINGS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 229)
+- `BRIEF_VERSION` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 36)
+- `TURN_VERSION` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 37)
+- `RECEIPT_VERSION` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 38)
+- `PROMPT_VERSION` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 40)
+- `ACTIONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 42)
+- `READ_ACTIONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 46)
+- `CLOSE_REASONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 47)
+- `TEACHER_CLOSE_REASONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 53)
+- `FORECAST_KINDS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 54)
+- `VISUAL_ANCHORS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 135)
+- `DETOUR_REPAIRS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 173)
+- `EPISODE_ACTIONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 175)
+- `TE2_ACTIONS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 225)
+- `GAP_KINDS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 226)
+- `MAX_READINGS` ([src/learnloop/teacher/legacy_turns.py](../../../../../../src/learnloop/teacher/legacy_turns.py), line 228)
 
 ### Explicit exports
 
@@ -145,7 +145,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _TE2Fields(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 240) — ``serve_probe {node, readings, p}`` (``p``: the teacher's forecast of a right answer) and ``propose_gap {ref, gap_kind, gap}`` (``ref``: the learner's turn, as the transcript names it).
+- `class _TE2Fields(WireModel)` ([source](../../../../../../src/learnloop/teacher/legacy_turns.py), line 239) — ``serve_probe {node, readings, p}`` (``p``: the teacher's forecast of a right answer) and ``propose_gap {ref, gap_kind, gap}`` (``ref``: the learner's turn, as the transcript names it).
 
 ## Who imports or calls it
 

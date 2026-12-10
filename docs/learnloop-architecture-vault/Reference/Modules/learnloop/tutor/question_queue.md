@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.tutor.question_queue` exists within [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] to own the behavior summarized by its module contract: The outstanding-question queue (spec_andymatusnotes: "a queue of outstanding questions ...
+`learnloop.tutor.question_queue` exists within [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] to own the behavior summarized by its module contract: The outstanding-question queue: a natural place for questions which came up but remained unanswered.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,29 +47,29 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py) |
-| Source lines | 284 |
+| Source lines | 283 |
 | Owning package | [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class QuestionQueueError(ValueError)` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 28) — Invalid queue operation (unknown event id or resolution state).
-- `list_question_queue(repository: Repository, *, vault: LoadedVault | None=None, resolution: str | None='open', limit: int | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 32) — Queue rows, newest first, each carrying its promotion (if any).
-- `count_open_questions(repository: Repository) -> int` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 261)
-- `set_question_resolution(repository: Repository, *, question_event_id: str, resolution: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 265) — Move one question to ``open``/``resolved``/``dismissed``; returns the row.
+- `class QuestionQueueError(ValueError)` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 27) — Invalid queue operation (unknown event id or resolution state).
+- `list_question_queue(repository: Repository, *, vault: LoadedVault | None=None, resolution: str | None='open', limit: int | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 31) — Queue rows, newest first, each carrying its promotion (if any).
+- `count_open_questions(repository: Repository) -> int` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 260)
+- `set_question_resolution(repository: Repository, *, question_event_id: str, resolution: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 264) — Move one question to ``open``/``resolved``/``dismissed``; returns the row.
 
 ### Module constants
 
-- `RESOLUTIONS` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 25)
-- `_FILE_ADDRESS` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 96)
-- `_RELATION_LABEL` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 98)
+- `RESOLUTIONS` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 24)
+- `_FILE_ADDRESS` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 95)
+- `_RELATION_LABEL` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 97)
 
 ## Internal implementation anchors
 
-- `_place_label(repository: Repository, label: str | None) -> str | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 101) — A passage's label as a place the learner knows, named as the Library names its source.
-- `_source_citation(repository: Repository, event: dict[str, Any], *, vault: LoadedVault | None) -> dict[str, str | None] | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 120) — :func:`_teaching_span`, its label named as a place the learner knows.
-- `_teaching_span(repository: Repository, event: dict[str, Any], *, vault: LoadedVault | None) -> dict[str, str | None] | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 134) — Best canonical teaching span for an outstanding question.
+- `_place_label(repository: Repository, label: str | None) -> str | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 100) — A passage's label as a place the learner knows, named as the Library names its source.
+- `_source_citation(repository: Repository, event: dict[str, Any], *, vault: LoadedVault | None) -> dict[str, str | None] | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 119) — :func:`_teaching_span`, its label named as a place the learner knows.
+- `_teaching_span(repository: Repository, event: dict[str, Any], *, vault: LoadedVault | None) -> dict[str, str | None] | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 133) — Best canonical teaching span for an outstanding question.
 
 ## Who imports or calls it
 

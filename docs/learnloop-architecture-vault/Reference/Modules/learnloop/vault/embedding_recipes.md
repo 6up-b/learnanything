@@ -46,46 +46,46 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/vault/embedding_recipes.py](../../../../../../src/learnloop/vault/embedding_recipes.py) |
-| Source lines | 367 |
+| Source lines | 368 |
 | Owning package | [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class EmbeddingRecord` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 42)
-- `class EmbeddingRecipe` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 51)
-  - `name(self) -> str` (line 59; public)
-  - `content_hash(self, text: str) -> str` (line 62; public)
-  - `records(self, loaded: LoadedVault) -> Iterator[EmbeddingRecord]` (line 71; public)
-  - `record(self, record_id: str, text: str) -> EmbeddingRecord` (line 77; public) — One record of this recipe's text, hashed exactly as a backfill would.
-- `facet_definition_text(facet: Any) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 100) — Canonical ``facet/definition`` text of a facet model or proposal payload.
-- `concept_definition_text(concept: Any) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 122) — Canonical ``concept/definition`` text: the LLM-written definition, not a bare label.
-- `learning_object_statement_text(learning_object: Any, concept: Any=None) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 138) — Canonical ``learning_object/statement`` text: title, concept and statement.
-- `repair_record_id(text: str) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 160) — A repair text's record id: its own digest, so one text is one record.
-- `facet_content_hash(facet: EvidenceFacet) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 196) — Content address of a facet's authored meaning, excluding its provenance.
-- `facet_dossier_candidates(loaded: LoadedVault) -> dict[str, list[object]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 210) — Every persisted dossier per non-retired facet's current revision, oldest first.
-- `select_recipes(selectors: Iterable[str] | None=None, *, registry: Mapping[str, EmbeddingRecipe] | None=None) -> tuple[EmbeddingRecipe, ...]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 328) — Recipes named ``kind/field``, or every field of a bare ``kind``.
-- `embedding_records(loaded: LoadedVault, recipes: Iterable[str] | None=None, *, registry: Mapping[str, EmbeddingRecipe] | None=None) -> list[EmbeddingRecord]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 360)
+- `class EmbeddingRecord` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 43)
+- `class EmbeddingRecipe` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 52)
+  - `name(self) -> str` (line 60; public)
+  - `content_hash(self, text: str) -> str` (line 63; public)
+  - `records(self, loaded: LoadedVault) -> Iterator[EmbeddingRecord]` (line 72; public)
+  - `record(self, record_id: str, text: str) -> EmbeddingRecord` (line 78; public) — One record of this recipe's text, hashed exactly as a backfill would.
+- `facet_definition_text(facet: Any) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 101) — Canonical ``facet/definition`` text of a facet model or proposal payload.
+- `concept_definition_text(concept: Any) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 123) — Canonical ``concept/definition`` text: the LLM-written definition, not a bare label.
+- `learning_object_statement_text(learning_object: Any, concept: Any=None) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 139) — Canonical ``learning_object/statement`` text: title, concept and statement.
+- `repair_record_id(text: str) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 161) — A repair text's record id: its own digest, so one text is one record.
+- `facet_content_hash(facet: EvidenceFacet) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 197) — Content address of a facet's authored meaning, excluding its provenance.
+- `facet_dossier_candidates(loaded: LoadedVault) -> dict[str, list[object]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 211) — Every persisted dossier per non-retired facet's current revision, oldest first.
+- `select_recipes(selectors: Iterable[str] | None=None, *, registry: Mapping[str, EmbeddingRecipe] | None=None) -> tuple[EmbeddingRecipe, ...]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 329) — Recipes named ``kind/field``, or every field of a bare ``kind``.
+- `embedding_records(loaded: LoadedVault, recipes: Iterable[str] | None=None, *, registry: Mapping[str, EmbeddingRecipe] | None=None) -> list[EmbeddingRecord]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 361)
 
 ### Module constants
 
-- `DOSSIER_FIELDS` ([src/learnloop/vault/embedding_recipes.py](../../../../../../src/learnloop/vault/embedding_recipes.py), line 207)
-- `EMBEDDING_RECIPES` ([src/learnloop/vault/embedding_recipes.py](../../../../../../src/learnloop/vault/embedding_recipes.py), line 273)
+- `DOSSIER_FIELDS` ([src/learnloop/vault/embedding_recipes.py](../../../../../../src/learnloop/vault/embedding_recipes.py), line 208)
+- `EMBEDDING_RECIPES` ([src/learnloop/vault/embedding_recipes.py](../../../../../../src/learnloop/vault/embedding_recipes.py), line 274)
 
 ## Internal implementation anchors
 
-- `_value(source: Any, name: str) -> Any` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 86)
-- `_text(source: Any, name: str) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 90)
-- `_texts(source: Any, name: str) -> list[str]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 95)
-- `_learning_object_statements(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 153)
-- `_facet_definitions(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 165)
-- `_concept_definitions(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 172)
-- `_facet_repairs(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 177)
-- `_item_stems(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 190)
-- `_dossier_field(field: str) -> Callable[[LoadedVault], Iterator[tuple[str, str]]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 223)
-- `_item_skeletons(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 236) — PF-b's persisted LLM skeletons for each item's CURRENT text (Slice 2 §5.4).
-- `_registry(*recipes: EmbeddingRecipe) -> Mapping[str, EmbeddingRecipe]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 266)
+- `_value(source: Any, name: str) -> Any` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 87)
+- `_text(source: Any, name: str) -> str` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 91)
+- `_texts(source: Any, name: str) -> list[str]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 96)
+- `_learning_object_statements(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 154)
+- `_facet_definitions(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 166)
+- `_concept_definitions(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 173)
+- `_facet_repairs(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 178)
+- `_item_stems(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 191)
+- `_dossier_field(field: str) -> Callable[[LoadedVault], Iterator[tuple[str, str]]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 224)
+- `_item_skeletons(loaded: LoadedVault) -> Iterator[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 237) — Problem-family generation's persisted LLM skeletons for each item's CURRENT text.
+- `_registry(*recipes: EmbeddingRecipe) -> Mapping[str, EmbeddingRecipe]` ([source](../../../../../../src/learnloop/vault/embedding_recipes.py), line 267)
 
 ## Who imports or calls it
 

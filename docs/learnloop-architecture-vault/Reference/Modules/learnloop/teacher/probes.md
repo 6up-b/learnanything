@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.probes` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Teacher TE2: probes inside a lesson (spec_teacher_v1 rev 5 §11.3, §9 ``serve_probe``, §9.1, §11.9, §18.2).
+`learnloop.teacher.probes` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Probes inside a lesson.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,54 +47,54 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py) |
-| Source lines | 671 |
+| Source lines | 672 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `held_serving(held: bool) -> Iterator[None]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 66) — Reads made for a desk window (``held``): a ready probe is not served (no first-serve claim, no question).
-- `serving_held() -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 76)
-- `class Probe` ([source](../../../../../../src/learnloop/teacher/probes.py), line 82) — One probe of a lesson, read back from its ledger.
-  - `unanswered(self) -> bool` (line 99; public)
-- `probes(turns: Sequence[Mapping[str, Any]]) -> list[Probe]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 103) — Every probe of a lesson, in request order, with its current status.
-- `unanswered(turns: Sequence[Mapping[str, Any]]) -> Probe | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 133)
-- `open_probe(turns: Sequence[Mapping[str, Any]]) -> Probe | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 137) — The probe being answered (served, no answer yet): the teacher is silent until its grade is back.
-- `contract_problem(vault: Any, state: Any, turn_obj: Any, index: int, request: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 148) — A correctable problem with a ``serve_probe`` request, named by location (never by text), or None.
-- `logged_fields(turn_obj: Any) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 173) — ``(location, text)`` of a TE2 request's words a ledger entry or a row keeps: a probe's readings and node, a gap's words and ref.
-- `request(vault: Any, repository: Any, state: Any, turn_obj: Any, req: Any, *, append: Callable[..., Any], effect_refs: Mapping[str, Any] | None, family: str, prompt: str, doctrine: str, model: str | None, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 190) — The probe's request: the ledger entry, the forecast receipt (before any serve), the generation job and the episode row, in the caller's transaction.
-- `pending_request(repository: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any] | None, Probe | None]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 250) — The lesson and its probe on ``node_id`` (the worker's read), or Nones.
-- `record_ready(vault: Any, repository: Any, *, lesson_id: str, node_id: str, item_id: str, receipt: Mapping[str, Any], clock: Clock | None=None, terminal: Callable[[Any], Any] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 257) — The generated question is admitted: its ``probe_ready`` entry with the admission receipt.
-- `record_refused(vault: Any, repository: Any, *, lesson_id: str, node_id: str, reason: str, clock: Clock | None=None, terminal: Callable[[Any], Any] | None=None, check: str | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 286) — No question passed: the ``probe_refused`` entry and its episode closed ``refused`` with the reason.
-- `reconcile_lock_failures(vault: Any, repository: Any, lesson_id: str, turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 318) — LS2 review fix: a probe whose generation job ended ``failed`` because the lesson lock could not be opened is still ``preparing`` (nothing could be written into the lesson then).
-- `serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, account: Callable[..., list[dict[str, Any]]] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 359) — The question the screen may show now: a served probe again (the same administration), or a ready one served now (FG1's atomic first-serve claim, surface ``lesson``, and its ``probe_served`` entry, before any text leaves).
-- `served_question(turns: Sequence[Mapping[str, Any]], probe_ref: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 420) — The question a probe's first serve displayed (recorded on its ``probe_served`` row), or None for a row written before the question was recorded.
-- `retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], probe: Probe, *, reason: str, clock: Clock | None=None, on_retired: Callable[[Any, str], None] | None=None) -> None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 431) — Retire an unanswered probe unused ("Teach it anyway", the lesson's close, an unservable item): its queued job is skipped, a generated item retired (FG1's ledger: no door opens it again), a ``probe_retired`` entry, and its episode closed ``retired``.
-- `class StaleProbe(ValueError)` ([source](../../../../../../src/learnloop/teacher/probes.py), line 457) — The prepared answer lost its probe before it could commit.
-- `record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None, tap: int | None, grading_client: Any, grading_source: str, clock: Clock | None=None, taught: Sequence[str]=(), account: Callable[..., list[dict[str, Any]]] | None=None, on_answer: Callable[[Any, str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 476) — The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried into the attempt's activity class), the item retired (never se…
-- `finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, account: Callable[..., list[dict[str, Any]]] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 622) — The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is not (an interrupted write before Codex review F3's one transaction) is finished from the stored attempt, so its result reaches the feed and the teacher (``probe_result`` is…
-- `transcript_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 639) — A probe step as the teacher reads it (TE2 lessons only), or None: never the question's key or rubric.
+- `held_serving(held: bool) -> Iterator[None]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 67) — Reads made for a desk window (``held``): a ready probe is not served (no first-serve claim, no question).
+- `serving_held() -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 77)
+- `class Probe` ([source](../../../../../../src/learnloop/teacher/probes.py), line 83) — One probe of a lesson, read back from its ledger.
+  - `unanswered(self) -> bool` (line 100; public)
+- `probes(turns: Sequence[Mapping[str, Any]]) -> list[Probe]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 104) — Every probe of a lesson, in request order, with its current status.
+- `unanswered(turns: Sequence[Mapping[str, Any]]) -> Probe | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 134)
+- `open_probe(turns: Sequence[Mapping[str, Any]]) -> Probe | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 138) — The probe being answered (served, no answer yet): the teacher is silent until its grade is back.
+- `contract_problem(vault: Any, state: Any, turn_obj: Any, index: int, request: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 149) — A correctable problem with a ``serve_probe`` request, named by location (never by text), or None.
+- `logged_fields(turn_obj: Any) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 174) — ``(location, text)`` of a probe or gap request's words a ledger entry or a row keeps: a probe's readings and node, a gap's words and ref.
+- `request(vault: Any, repository: Any, state: Any, turn_obj: Any, req: Any, *, append: Callable[..., Any], effect_refs: Mapping[str, Any] | None, family: str, prompt: str, doctrine: str, model: str | None, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 191) — The probe's request: the ledger entry, the forecast receipt (before any serve), the generation job and the episode row, in the caller's transaction.
+- `pending_request(repository: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any] | None, Probe | None]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 251) — The lesson and its probe on ``node_id`` (the worker's read), or Nones.
+- `record_ready(vault: Any, repository: Any, *, lesson_id: str, node_id: str, item_id: str, receipt: Mapping[str, Any], clock: Clock | None=None, terminal: Callable[[Any], Any] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 258) — The generated question is admitted: its ``probe_ready`` entry with the admission receipt.
+- `record_refused(vault: Any, repository: Any, *, lesson_id: str, node_id: str, reason: str, clock: Clock | None=None, terminal: Callable[[Any], Any] | None=None, check: str | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 287) — No question passed: the ``probe_refused`` entry and its episode closed ``refused`` with the reason.
+- `reconcile_lock_failures(vault: Any, repository: Any, lesson_id: str, turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 319) — A probe whose generation job ended ``failed`` because the lesson lock could not be opened is still ``preparing`` (nothing could be written into the lesson then).
+- `serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, account: Callable[..., list[dict[str, Any]]] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 360) — The question the screen may show now: a served probe again (the same administration), or a ready one served now (follow-up generation's atomic first-serve claim, surface ``lesson``, and its ``probe_served`` entry, before any text leaves).
+- `served_question(turns: Sequence[Mapping[str, Any]], probe_ref: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 421) — The question a probe's first serve displayed (recorded on its ``probe_served`` row), or None for a row written before the question was recorded.
+- `retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], probe: Probe, *, reason: str, clock: Clock | None=None, on_retired: Callable[[Any, str], None] | None=None) -> None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 432) — Retire an unanswered probe unused ("Teach it anyway", the lesson's close, an unservable item): its queued job is skipped, a generated item retired (follow-up generation's ledger: no door opens it again), a ``probe_retired`` entry, and its episode closed ``retired``.
+- `class StaleProbe(ValueError)` ([source](../../../../../../src/learnloop/teacher/probes.py), line 458) — The prepared answer lost its probe before it could commit.
+- `record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None, tap: int | None, grading_client: Any, grading_source: str, clock: Clock | None=None, taught: Sequence[str]=(), account: Callable[..., list[dict[str, Any]]] | None=None, on_answer: Callable[[Any, str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 477) — The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried into the attempt's activity class), the item retired (never se…
+- `finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, account: Callable[..., list[dict[str, Any]]] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 623) — The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is not (an interrupted write left by a version that wrote the two in separate transactions) is finished from the stored attempt, so its result reaches the feed and the teacher…
+- `transcript_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 640) — A probe step as the teacher reads it (TE2 lessons only), or None: never the question's key or rubric.
 
 ### Module constants
 
-- `REQUEST` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 41)
-- `READY` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 42)
-- `REFUSED` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 43)
-- `SERVED` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 44)
-- `ANSWER` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 45)
-- `RESULT` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 46)
-- `RETIRED` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 47)
-- `REFUSAL_REASONS` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 49)
-- `ATTEMPT_TYPE` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 51)
-- `ENTRY_SURFACE` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 52)
-- `EVIDENCE_ORIGIN` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 53)
-- `PREPARING` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 55)
-- `WAITING` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 58)
-- `WAITING_FOR_STEP` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 60)
-- `_HELD` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 62)
-- `NOT_PREPARED` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 78)
-- `LOCK_UNAVAILABLE_ERROR` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 315)
+- `REQUEST` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 42)
+- `READY` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 43)
+- `REFUSED` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 44)
+- `SERVED` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 45)
+- `ANSWER` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 46)
+- `RESULT` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 47)
+- `RETIRED` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 48)
+- `REFUSAL_REASONS` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 50)
+- `ATTEMPT_TYPE` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 52)
+- `ENTRY_SURFACE` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 53)
+- `EVIDENCE_ORIGIN` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 54)
+- `PREPARING` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 56)
+- `WAITING` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 59)
+- `WAITING_FOR_STEP` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 61)
+- `_HELD` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 63)
+- `NOT_PREPARED` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 79)
+- `LOCK_UNAVAILABLE_ERROR` ([src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py), line 316)
 
 ### Explicit exports
 
@@ -130,10 +130,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_probe_of(connection: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any] | None, Probe | None]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 242)
-- `_close_episode(repository: Any, lesson_id: str, probe: Probe, *, closed_at: str, reason: str, outcome: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 342) — Close the probe's own episode row (opened by its request), once.
-- `_current(connection: Any, lesson_id: str, ref: str) -> Probe | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 461)
-- `_stored_feedback(repository: Any, attempt_id: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 465) — The grader's feedback an already-recorded attempt was shown with (its saved completion), or None.
+- `_probe_of(connection: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any] | None, Probe | None]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 243)
+- `_close_episode(repository: Any, lesson_id: str, probe: Probe, *, closed_at: str, reason: str, outcome: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 343) — Close the probe's own episode row (opened by its request), once.
+- `_current(connection: Any, lesson_id: str, ref: str) -> Probe | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 462)
+- `_stored_feedback(repository: Any, attempt_id: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 466) — The grader's feedback an already-recorded attempt was shown with (its saved completion), or None.
 
 ## Who imports or calls it
 
