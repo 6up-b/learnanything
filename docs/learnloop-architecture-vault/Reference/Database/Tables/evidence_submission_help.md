@@ -34,7 +34,7 @@ tags:
 Gives evidence submission help a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `submission_id`, `help_id`, `help_kind`, making the operational relationship explicit. ^table-purpose
 
 > [!quote] Migration design note
-> evidence_submission_help (RAW_LEDGER, append-only, new): the help a submission had taken when it became final, by row id, so an application can attach exactly these rows and a later answer can count what came after. Written with its record in one capture and never later: once a record has its declared number of rows no row can be added.
+> evidence_submission_help (RAW_LEDGER, append-only, new): the help a submission had taken when it became final, by row id, so an application can attach exactly these rows and a later answer can count what came after. Written with its record in one capture and never later: each row takes a distinct ordinal below its record's help_row_count, so once the declared rows exist no row can be added, and checking it costs one lookup of the record per row.
 
 It belongs to the **operations** navigation family. The family context lives in [[Database Catalog#Operations]]. Its persistence behavior follows [[Table Roles#Raw Ledger]].
 
@@ -53,6 +53,7 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | Column | SQLite type | Required | Default | Key | Operational reading |
 |---|---|---:|---|---|---|
 | `submission_id` | `TEXT` | yes | — | PRIMARY KEY; FK → [[Reference/Database/Tables/evidence_submissions\|evidence_submissions.id]] | Stored value |
+| `ordinal` | `INTEGER` | yes | — | — | Stored value |
 | `help_kind` | `TEXT` | yes | — | PRIMARY KEY | Stored value |
 | `help_id` | `TEXT` | yes | — | PRIMARY KEY | Stored value |
 | `counted_as` | `TEXT` | yes | — | — | Stored value |
@@ -66,6 +67,7 @@ Declared SQLite foreign keys:
 Indexes and uniqueness:
 
 - `idx_evidence_submission_help_row` on `help_kind`, `help_id`.
+- `sqlite_autoindex_evidence_submission_help_2` on `submission_id`, `ordinal` (unique).
 - `sqlite_autoindex_evidence_submission_help_1` on `submission_id`, `help_kind`, `help_id` (unique).
 
 Database triggers:
@@ -120,10 +122,12 @@ Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when c
 ```sql
 CREATE TABLE evidence_submission_help (
   submission_id TEXT NOT NULL REFERENCES evidence_submissions(id),
+  ordinal INTEGER NOT NULL CHECK (ordinal >= 0),
   help_kind TEXT NOT NULL CHECK (help_kind IN ('help_assist', 'question_event')),
   help_id TEXT NOT NULL,
   counted_as TEXT NOT NULL CHECK (counted_as IN ('hint', 'worked', 'held', 'primed', 'none')),
-  PRIMARY KEY (submission_id, help_kind, help_id)
+  PRIMARY KEY (submission_id, help_kind, help_id),
+  UNIQUE (submission_id, ordinal)
 );
 ```
 

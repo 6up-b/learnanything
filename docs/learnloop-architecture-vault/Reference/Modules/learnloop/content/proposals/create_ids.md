@@ -106,6 +106,7 @@ No test imports this module directly. These tests exercise a direct production c
 
 - [tests/ad23_contract_helpers.py](../../../../../../../tests/ad23_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
 - [tests/ad_denial_log_helpers.py](../../../../../../../tests/ad_denial_log_helpers.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../../tests/lesson_steps_ls6b_helpers.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
 - [tests/test_ad1_outside_and_cli.py](../../../../../../../tests/test_ad1_outside_and_cli.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
 - [tests/test_ad3_monitoring.py](../../../../../../../tests/test_ad3_monitoring.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
 - [tests/test_ad3_relatedness.py](../../../../../../../tests/test_ad3_relatedness.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
@@ -115,7 +116,6 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_attempt_chain_records.py](../../../../../../../tests/test_attempt_chain_records.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
 - [tests/test_authoring_create_ids.py](../../../../../../../tests/test_authoring_create_ids.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
 - [tests/test_auto_build_spend_report.py](../../../../../../../tests/test_auto_build_spend_report.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
-- [tests/test_calibration_import_rebuild.py](../../../../../../../tests/test_calibration_import_rebuild.py) — imports consumer [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]]
 
 ## Modification guidance
 

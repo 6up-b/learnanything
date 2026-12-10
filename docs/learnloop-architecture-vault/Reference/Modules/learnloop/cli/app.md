@@ -296,6 +296,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — direct import
 - [tests/ad_denial_log_helpers.py](../../../../../../tests/ad_denial_log_helpers.py) — direct import
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_ad1_outside_and_cli.py](../../../../../../tests/test_ad1_outside_and_cli.py) — direct import
   - `test_ad_backfill_dry_run_plans_and_writes_nothing`
   - `test_ad_data_check_is_read_only_and_reports_the_tables`

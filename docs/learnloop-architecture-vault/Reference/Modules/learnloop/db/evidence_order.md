@@ -86,12 +86,17 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]] — imports `module`; statically calls `hide`
 - [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]] — imports `module`; statically calls `cutoff`
-- [[Reference/Modules/learnloop/db/stores/evidence_submissions|learnloop.db.stores.evidence_submissions]] — imports `module`
+- [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]] — imports `module`; statically calls `hide`
 - [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; statically calls `hide`
 - [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]] — imports `module`; statically calls `hide`
 - [[Reference/Modules/learnloop/db/stores/reader|learnloop.db.stores.reader]] — imports `module`; statically calls `hide`
 - [[Reference/Modules/learnloop/db/stores/reveal_verdicts|learnloop.db.stores.reveal_verdicts]] — imports `module`; statically calls `hide`
+
+### Repository tooling consumers
+
+- [scripts/reveal_stored_collect.py](../../../../../../scripts/reveal_stored_collect.py); calls `hide`
 
 ## Dependencies
 
@@ -111,7 +116,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]], [[Reference/Modules/learnloop/db/stores/evidence_submissions|learnloop.db.stores.evidence_submissions]], [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]], [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]], [[Reference/Modules/learnloop/db/stores/reader|learnloop.db.stores.reader]] and 1 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]], [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]], [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]], [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]], [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]] and 2 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -119,7 +124,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_lesson_steps_ls6b_inertness.py](../../../../../../tests/test_lesson_steps_ls6b_inertness.py) — direct import
-  - `test_a_shadow_write_that_fails_changes_neither_the_answer_nor_any_existing_table`
+  - `test_an_interrupt_rolls_the_capture_back_and_leaves_the_connection_usable`
   - `test_the_proof_detects_a_capture_that_writes_an_existing_table`
 - [tests/test_lesson_steps_ls6b_order.py](../../../../../../tests/test_lesson_steps_ls6b_order.py) — direct import
   - `test_a_display_committed_by_another_process_during_a_capture_lands_wholly_after_it`

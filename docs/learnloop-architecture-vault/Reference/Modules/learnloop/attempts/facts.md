@@ -47,53 +47,53 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py) |
-| Source lines | 572 |
+| Source lines | 574 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class FieldCoverage` ([source](../../../../../../src/learnloop/attempts/facts.py), line 71) — How one fact was captured: its coverage, the stored source it was read from, the source rows, and why.
-  - `__post_init__(self) -> None` (line 80; internal)
-- `class HelpFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 86) — One ``help_assists`` row: an assist requested on the attempt's item under its submission, shown or not, attached to the attempt or not.
-- `class QuestionFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 107) — One ``question_events`` row bound to the attempt: a question to the tutor during it.
-- `class RevealFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 120) — One ``reveal_events`` row on the attempt's item between the item's previous attempt and this one: how much of the answer a surface displayed, and when.
-- `class AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 136) — What happened around one attempt, as stored (module docstring).
-  - `bound_presentation(self) -> bool` (line 173; public) — The attempt answers a recorded plan presentation (adaptive difficulty's ``bound_presentation``).
-  - `coverage_of(self, field_name: str) -> FieldCoverage | None` (line 178; public)
-  - `assists(self, kind: str, *, shown: bool | None=None) -> tuple[HelpFact, ...]` (line 184; public) — The help rows of one ``assist_kind`` (``check``, ``figure``, ``hint``...), optionally only the shown ones.
-  - `shown_before(self) -> tuple[RevealFact, ...]` (line 189; public)
-  - `shown_during(self) -> tuple[RevealFact, ...]` (line 192; public)
-- `submitted_facts(*, attempt_type: Any, hints_used: Any=0, primed: Any=False, correctness: Any=None, first_hint_progress: str | None=None, declared_dont_know: Any=False, declared_stuck: Any=False, attempt_id: str | None=None, practice_item_id: str | None=None, learning_object_id: str | None=None) -> AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 214) — The submitted values alone, verbatim, with every detail source ``not_read``: what a reader holding an attempt row (or a draft) knows.
-- `facts_from_draft(draft: Any) -> AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 237) — The facts of a submission before it has an attempt id: the draft's own fields (an ``attempts.attempts.AttemptDraft`` or anything with its field names), no database read, every stored detail ``not_read``.
-- `class FactReader(Protocol)` ([source](../../../../../../src/learnloop/attempts/facts.py), line 272) — Where :func:`collect_facts` reads: a connection, and the caller's visibility over the rows it reads.
-  - `connection(self) -> Any` (line 276; public)
-  - `visible(self, table: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]` (line 278; public)
-- `class ConnectionReader` ([source](../../../../../../src/learnloop/attempts/facts.py), line 282) — Every row is visible: the caller's own connection, as the readers outside adaptive difficulty read.
-  - `visible(self, table: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]` (line 287; public)
-- `class FilteredReader` ([source](../../../../../../src/learnloop/attempts/facts.py), line 292) — Rows filtered by a view with adaptive difficulty's material view's shape (``filter(connection, table, rows)``): what it withholds (an item held out for an exam, a revision cut from held-out material, and every attempt, help row, question and reveal that names one) is never read…
-  - `visible(self, table: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]` (line 300; public)
-- `collect_facts(reader: FactReader, attempt_ids: Iterable[str], cutoff: Cutoff) -> dict[str, AttemptFacts]` ([source](../../../../../../src/learnloop/attempts/facts.py), line 343) — The facts of each stored attempt the reader shows and the cutoff admits, by attempt id, in the order asked.
+- `class FieldCoverage` ([source](../../../../../../src/learnloop/attempts/facts.py), line 72) — How one fact was captured: its coverage, the stored source it was read from, the source rows, and why.
+  - `__post_init__(self) -> None` (line 81; internal)
+- `class HelpFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 87) — One ``help_assists`` row: an assist requested on the attempt's item under its submission, shown or not, attached to the attempt or not.
+- `class QuestionFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 108) — One ``question_events`` row bound to the attempt: a question to the tutor during it.
+- `class RevealFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 121) — One ``reveal_events`` row on the attempt's item between the item's previous attempt and this one: how much of the answer a surface displayed, and when.
+- `class AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 137) — What happened around one attempt, as stored (module docstring).
+  - `bound_presentation(self) -> bool` (line 174; public) — The attempt answers a recorded plan presentation (adaptive difficulty's ``bound_presentation``).
+  - `coverage_of(self, field_name: str) -> FieldCoverage | None` (line 179; public)
+  - `assists(self, kind: str, *, shown: bool | None=None) -> tuple[HelpFact, ...]` (line 185; public) — The help rows of one ``assist_kind`` (``check``, ``figure``, ``hint``...), optionally only the shown ones.
+  - `shown_before(self) -> tuple[RevealFact, ...]` (line 190; public)
+  - `shown_during(self) -> tuple[RevealFact, ...]` (line 193; public)
+- `submitted_facts(*, attempt_type: Any, hints_used: Any=0, primed: Any=False, correctness: Any=None, first_hint_progress: str | None=None, declared_dont_know: Any=False, declared_stuck: Any=False, attempt_id: str | None=None, practice_item_id: str | None=None, learning_object_id: str | None=None) -> AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 215) — The submitted values alone, verbatim, with every detail source ``not_read``: what a reader holding an attempt row (or a draft) knows.
+- `facts_from_draft(draft: Any) -> AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 238) — The facts of a submission before it has an attempt id: the draft's own fields (an ``attempts.attempts.AttemptDraft`` or anything with its field names), no database read, every stored detail ``not_read``.
+- `class FactReader(Protocol)` ([source](../../../../../../src/learnloop/attempts/facts.py), line 273) — Where :func:`collect_facts` reads: a connection, and the caller's visibility over the rows it reads.
+  - `connection(self) -> Any` (line 277; public)
+  - `visible(self, table: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]` (line 279; public)
+- `class ConnectionReader` ([source](../../../../../../src/learnloop/attempts/facts.py), line 283) — Every row is visible: the caller's own connection, as the readers outside adaptive difficulty read.
+  - `visible(self, table: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]` (line 288; public)
+- `class FilteredReader` ([source](../../../../../../src/learnloop/attempts/facts.py), line 293) — Rows filtered by a view with adaptive difficulty's material view's shape (``filter(connection, table, rows)``): what it withholds (an item held out for an exam, a revision cut from held-out material, and every attempt, help row, question and reveal that names one) is never read…
+  - `visible(self, table: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]` (line 301; public)
+- `collect_facts(reader: FactReader, attempt_ids: Iterable[str], cutoff: Cutoff) -> dict[str, AttemptFacts]` ([source](../../../../../../src/learnloop/attempts/facts.py), line 345) — The facts of each stored attempt the reader shows and the cutoff admits, by attempt id, in the order asked.
 
 ### Module constants
 
-- `PRESENT` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 42)
-- `COUNT_ONLY` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 45)
-- `PARTIAL` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 48)
-- `ABSENT` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 50)
-- `NOT_READ` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 52)
-- `COVERAGES` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 53)
-- `DETAIL_FULL` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 56)
-- `DETAIL_COUNTS_ONLY` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 57)
-- `BEFORE_SERVE` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 61)
-- `DURING` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 62)
-- `POSITION_UNKNOWN` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 63)
-- `_COUNTED_KINDS` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 67)
-- `_SUBMITTED_SOURCES` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 198)
-- `_DETAIL_SOURCES` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 203)
-- `_SUBMITTED_COVERAGE` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 210)
-- `_CHUNK` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 304)
+- `PRESENT` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 43)
+- `COUNT_ONLY` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 46)
+- `PARTIAL` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 49)
+- `ABSENT` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 51)
+- `NOT_READ` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 53)
+- `COVERAGES` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 54)
+- `DETAIL_FULL` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 57)
+- `DETAIL_COUNTS_ONLY` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 58)
+- `BEFORE_SERVE` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 62)
+- `DURING` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 63)
+- `POSITION_UNKNOWN` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 64)
+- `_COUNTED_KINDS` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 68)
+- `_SUBMITTED_SOURCES` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 199)
+- `_DETAIL_SOURCES` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 204)
+- `_SUBMITTED_COVERAGE` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 211)
+- `_CHUNK` ([src/learnloop/attempts/facts.py](../../../../../../src/learnloop/attempts/facts.py), line 305)
 
 ### Explicit exports
 
@@ -124,16 +124,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_replace(facts: AttemptFacts, **changes: Any) -> AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 263)
-- `_tables(connection: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/attempts/facts.py), line 307)
-- `_select(reader: FactReader, table: str, where: str, values: Sequence[Any], order: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/facts.py), line 312) — ``SELECT *`` (every column, so the reader's visibility rule sees every reference) in chunks of ids.
-- `_instant(value: Any) -> datetime | None` ([source](../../../../../../src/learnloop/attempts/facts.py), line 326)
-- `_known_by(value: Any, known_at: datetime | None) -> bool` ([source](../../../../../../src/learnloop/attempts/facts.py), line 335) — Under historical corrections, a time at or before the cutoff's known time; an unreadable one is not (fails closed, as the cutoff's own ``as_known_at`` rule).
-- `_facts(row: Mapping[str, Any], *, tables: frozenset[str], help_rows: list[dict[str, Any]], question_rows: list[dict[str, Any]], reveal_rows: list[dict[str, Any]], previous_at: str | None, served: Mapping[str, Any], then: bool, known_at: datetime | None) -> AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 424)
-- `_help_fact(row: Mapping[str, Any], attempt_id: str, *, then: bool, known_at: datetime | None) -> HelpFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 499)
-- `_help_coverage(row: Mapping[str, Any], hints: tuple[HelpFact, ...], tables: frozenset[str], *, then: bool) -> FieldCoverage` ([source](../../../../../../src/learnloop/attempts/facts.py), line 515)
-- `_question_fact(row: Mapping[str, Any]) -> QuestionFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 538)
-- `_reveal_facts(row: Mapping[str, Any], reveal_rows: list[dict[str, Any]], previous_at: str | None, presented_at: Any, *, then: bool, known_at: datetime | None) -> tuple[RevealFact, ...]` ([source](../../../../../../src/learnloop/attempts/facts.py), line 546)
+- `_replace(facts: AttemptFacts, **changes: Any) -> AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 264)
+- `_tables(connection: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/attempts/facts.py), line 308)
+- `_select(reader: FactReader, table: str, where: str, values: Sequence[Any], order: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/facts.py), line 313) — ``SELECT *`` (every column, so the reader's visibility rule sees every reference) in chunks of ids.
+- `_instant(value: Any) -> datetime | None` ([source](../../../../../../src/learnloop/attempts/facts.py), line 328)
+- `_known_by(value: Any, known_at: datetime | None) -> bool` ([source](../../../../../../src/learnloop/attempts/facts.py), line 337) — Under historical corrections, a time at or before the cutoff's known time; an unreadable one is not (fails closed, as the cutoff's own ``as_known_at`` rule).
+- `_facts(row: Mapping[str, Any], *, tables: frozenset[str], help_rows: list[dict[str, Any]], question_rows: list[dict[str, Any]], reveal_rows: list[dict[str, Any]], previous_at: str | None, served: Mapping[str, Any], then: bool, known_at: datetime | None) -> AttemptFacts` ([source](../../../../../../src/learnloop/attempts/facts.py), line 426)
+- `_help_fact(row: Mapping[str, Any], attempt_id: str, *, then: bool, known_at: datetime | None) -> HelpFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 501)
+- `_help_coverage(row: Mapping[str, Any], hints: tuple[HelpFact, ...], tables: frozenset[str], *, then: bool) -> FieldCoverage` ([source](../../../../../../src/learnloop/attempts/facts.py), line 517)
+- `_question_fact(row: Mapping[str, Any]) -> QuestionFact` ([source](../../../../../../src/learnloop/attempts/facts.py), line 540)
+- `_reveal_facts(row: Mapping[str, Any], reveal_rows: list[dict[str, Any]], previous_at: str | None, presented_at: Any, *, then: bool, known_at: datetime | None) -> tuple[RevealFact, ...]` ([source](../../../../../../src/learnloop/attempts/facts.py), line 548)
 
 ## Who imports or calls it
 
@@ -154,6 +154,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `parse_utc`; calls `parse_utc`
 - [[Reference/Modules/learnloop/db/evidence_cutoff|learnloop.db.evidence_cutoff]] — imports `CORRECTIONS_THEN`, `Cutoff`
+- [[Reference/Modules/learnloop/db/evidence_order|learnloop.db.evidence_order]] — imports `module`; calls `hide`
 
 ### Platform and third-party dependencies
 

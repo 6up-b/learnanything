@@ -741,10 +741,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_a_schema_repairs_answer_is_captured_with_its_operation`
 - [tests/test_lesson_steps_ls6a_census.py](../../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import
   - `test_the_export_carries_the_cold_submission_receipts_without_words_and_never_a_boundary_debt`
+- [tests/test_lesson_steps_ls6b_inertness.py](../../../../../../tests/test_lesson_steps_ls6b_inertness.py) — direct import
 - [tests/test_lesson_steps_ls6b_order.py](../../../../../../tests/test_lesson_steps_ls6b_order.py) — direct import
+  - `test_a_help_rows_membership_check_costs_the_same_however_many_rows_its_record_has`
   - `test_backups_the_snapshot_and_the_jsonl_keep_places_and_records_and_a_rebuild_clears_none`
   - `test_each_of_the_six_lookups_is_an_index_read_over_a_large_unplaced_population`
   - `test_every_store_places_its_row_on_any_connection_inside_a_transaction_or_alone`
+  - `test_the_two_anchors_a_capture_reads_are_bounded_index_lookups`
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_a_long_exercise_opens_on_its_complete_statement_not_the_cards_preview`

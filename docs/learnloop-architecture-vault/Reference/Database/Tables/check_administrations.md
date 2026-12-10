@@ -121,6 +121,7 @@ None found by exact static reference scan.
 
 - `tests/check_door_helpers.py`
 - `tests/inline_hold_helpers.py`
+- `tests/lesson_steps_ls6b_helpers.py`
 - `tests/reader_rd7a_migration_helpers.py`
 - `tests/test_architecture.py`
 - `tests/test_compare_table_quotes_and_provenance.py`

@@ -212,6 +212,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_check_door_scope.py](../../../../../../tests/test_check_door_scope.py) — direct import
   - `test_a_release_caused_by_a_sibling_under_the_same_learning_object_survives_the_holds_lapse`
 - [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import

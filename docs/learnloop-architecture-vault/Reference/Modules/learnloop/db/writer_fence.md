@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/writer_fence.py](../../../../../../src/learnloop/db/writer_fence.py) |
-| Source lines | 454 |
+| Source lines | 455 |
 | Owning package | [[Reference/Modules/learnloop/db/_package|learnloop.db]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -79,8 +79,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `recorded_tag(connection: sqlite3.Connection) -> str | None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 348) — The database's tag, or None while no fence-aware activation has set it (or before migration 275).
 - `advance(connection: sqlite3.Connection, *, predecessor: str, target: str, recorded_at: str) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 358) — Move the database's tag from ``predecessor`` to ``target`` inside the activation's transaction (it commits with the activation's state and never before it), or raise :class:`FenceMismatch` when the database is at any other tag: a vault no fence-aware activation touched has no ro…
 - `require_current(connection: sqlite3.Connection) -> None` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 388) — Refuse with :class:`WriterFenceRefusal` when the fence would refuse a write on this connection now: the triggers' own rule, asked as a statement.
-- `would_refuse(connection: sqlite3.Connection) -> bool` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 407) — Whether the fence would refuse a write on this connection now (the triggers' own rule, asked as a statement), without raising and without counting a refusal: for an optional write that must be skipped, never fail its unit of work, when the process is stale.
-- `is_refusal(error: BaseException) -> bool` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 419) — Whether ``error`` is the fence's refusal of a write (nothing of the write was saved; a retry after the process reloads the vault runs under the vault's tag).
+- `allows_optional_write(connection: sqlite3.Connection) -> bool` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 407) — Whether a write that may be skipped (one no decision depends on) may go ahead on this connection: True only when the triggers' own rule, asked as a statement, answers that the fence would not refuse.
+- `is_refusal(error: BaseException) -> bool` ([source](../../../../../../src/learnloop/db/writer_fence.py), line 420) — Whether ``error`` is the fence's refusal of a write (nothing of the write was saved; a retry after the process reloads the vault runs under the vault's tag).
 
 ### Module constants
 
@@ -102,6 +102,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 `__all__` declares:
 
 - `GUARDED`
+- `allows_optional_write`
 - `GUARD_CONDITIONS`
 - `MARKER_FUNCTION`
 - `REFUSAL`
@@ -126,7 +127,6 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `require_current`
 - `restored_scope`
 - `scoped`
-- `would_refuse`
 - `writing_under`
 
 ## Internal implementation anchors
@@ -140,7 +140,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]] — imports `module`; statically calls `would_refuse`
+- [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]] — imports `module`; statically calls `allows_optional_write`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `module`
 - [[Reference/Modules/learnloop/content/pipeline/jobs|learnloop.content.pipeline.jobs]] — imports `module`
 - [[Reference/Modules/learnloop/daily_plan/probe_continuation|learnloop.daily_plan.probe_continuation]] — imports `require_current`; statically calls `require_current`
@@ -212,7 +212,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_a_fence_refusal_whose_retry_advice_cannot_be_read_keeps_its_input_state`
 - [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
 - [tests/test_lesson_steps_ls6b_inertness.py](../../../../../../tests/test_lesson_steps_ls6b_inertness.py) — direct import
-  - `test_a_stale_process_skips_its_shadow_writes_and_raises_no_refusal_of_its_own`
+  - `test_a_stale_process_skips_its_capture_and_raises_no_refusal`
+  - `test_an_interrupted_fence_check_skips_and_an_unfenced_door_raises_nothing`
+  - `test_without_the_fence_check_the_stale_capture_would_meet_the_refusal`
 - [tests/test_mcp_tools.py](../../../../../../tests/test_mcp_tools.py) — direct import
   - `test_a_write_the_writer_fence_refused_is_recorded_and_says_try_again`
 - [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import

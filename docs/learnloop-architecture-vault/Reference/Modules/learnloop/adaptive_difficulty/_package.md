@@ -153,7 +153,7 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/_package|learnloop]] — 39 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 34 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 32 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 28 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 29 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 20 static module edges
 - [[Reference/Modules/learnloop/field/_package|learnloop.field]] — 7 static module edges
 - [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] — 7 static module edges
@@ -205,7 +205,7 @@ flowchart LR
     center -->|39| n_learnloop
     center -->|34| n_learnloop_db_stores
     center -->|32| n_learnloop_ai
-    center -->|28| n_learnloop_db
+    center -->|29| n_learnloop_db
     n_learnloop_daily_plan -->|21| center
     center -->|20| n_learnloop_scheduling
     n_learnloop_sim -->|16| center

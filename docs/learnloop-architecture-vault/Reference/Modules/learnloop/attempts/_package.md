@@ -104,7 +104,7 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/attempts/effective_observation|learnloop.attempts.effective_observation]] | [[Reference/Modules/learnloop/attempts/effective_observation#^module-purpose|purpose]] | `ACTIVE` | 4 | 4 |
 | [[Reference/Modules/learnloop/attempts/errors|learnloop.attempts.errors]] | [[Reference/Modules/learnloop/attempts/errors#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/attempts/evidence|learnloop.attempts.evidence]] | [[Reference/Modules/learnloop/attempts/evidence#^module-purpose|purpose]] | `ACTIVE` | 9 | 5 |
-| [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]] | [[Reference/Modules/learnloop/attempts/evidence_capture#^module-purpose|purpose]] | `ACTIVE` | 5 | 3 |
+| [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]] | [[Reference/Modules/learnloop/attempts/evidence_capture#^module-purpose|purpose]] | `ACTIVE` | 4 | 3 |
 | [[Reference/Modules/learnloop/attempts/fact_predicates|learnloop.attempts.fact_predicates]] | [[Reference/Modules/learnloop/attempts/fact_predicates#^module-purpose|purpose]] | `ACTIVE` | 6 | 2 |
 | [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]] | [[Reference/Modules/learnloop/attempts/facts#^module-purpose|purpose]] | `ACTIVE` | 7 | 3 |
 | [[Reference/Modules/learnloop/attempts/given_points|learnloop.attempts.given_points]] | [[Reference/Modules/learnloop/attempts/given_points#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
@@ -119,7 +119,7 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/attempts/input_capture|learnloop.attempts.input_capture]] | [[Reference/Modules/learnloop/attempts/input_capture#^module-purpose|purpose]] | `ACTIVE` | 6 | 4 |
 | [[Reference/Modules/learnloop/attempts/lifecycle_inputs|learnloop.attempts.lifecycle_inputs]] | [[Reference/Modules/learnloop/attempts/lifecycle_inputs#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/attempts/measurement_corrections|learnloop.attempts.measurement_corrections]] | [[Reference/Modules/learnloop/attempts/measurement_corrections#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
-| [[Reference/Modules/learnloop/attempts/observations|learnloop.attempts.observations]] | [[Reference/Modules/learnloop/attempts/observations#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
+| [[Reference/Modules/learnloop/attempts/observations|learnloop.attempts.observations]] | [[Reference/Modules/learnloop/attempts/observations#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/attempts/outcome_schemas|learnloop.attempts.outcome_schemas]] | [[Reference/Modules/learnloop/attempts/outcome_schemas#^module-purpose|purpose]] | `ACTIVE` | 6 | 6 |
 | [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] | [[Reference/Modules/learnloop/attempts/paid_grades#^module-purpose|purpose]] | `ACTIVE` | 7 | 0 |
 | [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]] | [[Reference/Modules/learnloop/attempts/paid_results#^module-purpose|purpose]] | `ACTIVE` | 9 | 2 |
@@ -143,9 +143,9 @@ For system intent, use [[Learning System]].
 - [[Reference/Modules/learnloop/_package|learnloop]] — 71 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 30 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 28 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 26 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 28 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 22 static module edges
-- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 18 static module edges
+- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 19 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 16 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 14 static module edges
 - [[Reference/Modules/learnloop/config/_package|learnloop.config]] — 6 static module edges
@@ -221,7 +221,7 @@ flowchart LR
     n_learnloop_sidecar_handlers -->|39| center
     center -->|30| n_learnloop_db_stores
     center -->|28| n_learnloop_ai
-    center -->|26| n_learnloop_db
+    center -->|28| n_learnloop_db
     n_learnloop_learner -->|5| center
     center -->|16| n_learnloop_learner
     n_learnloop_teacher -->|21| center

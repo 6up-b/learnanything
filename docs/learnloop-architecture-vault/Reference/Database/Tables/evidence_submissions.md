@@ -79,6 +79,7 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `time_anchor_at` | `TEXT` | no | — | — | Timestamp (ISO-8601 UTC text) |
 | `last_attempt_id` | `TEXT` | no | — | — | Application-validated soft reference |
 | `last_attempt_at` | `TEXT` | no | — | — | Timestamp (ISO-8601 UTC text) |
+| `anchors_json` | `TEXT` | yes | — | — | JSON-encoded structured payload |
 | `finalized_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
 
 ## Relationships and access paths
@@ -128,7 +129,6 @@ None found by exact static reference scan.
 - `tests/lesson_steps_ls6b_helpers.py`
 - `tests/test_architecture.py`
 - `tests/test_lesson_steps_ls6b_census.py`
-- `tests/test_lesson_steps_ls6b_inertness.py`
 - `tests/test_lesson_steps_ls6b_order.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
@@ -175,6 +175,7 @@ CREATE TABLE evidence_submissions (
   time_anchor_at TEXT,
   last_attempt_id TEXT,
   last_attempt_at TEXT,
+  anchors_json TEXT NOT NULL CHECK (json_valid(anchors_json) AND json_type(anchors_json) = 'object'),
   finalized_at TEXT NOT NULL,
   UNIQUE (source, submission_key, revision_hash),
   CHECK ((time_anchor_attempt_id IS NULL) = (time_anchor_at IS NULL)),

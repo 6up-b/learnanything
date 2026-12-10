@@ -102,6 +102,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_daily_loop_start_minutes.py](../../../../../../tests/test_daily_loop_start_minutes.py) — direct import
   - `test_tui_esc_keeps_the_list_and_an_ungraded_next_returns_to_it`
   - `test_tui_next_opens_the_head_of_the_live_queue`

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/observations.py](../../../../../../src/learnloop/attempts/observations.py) |
-| Source lines | 177 |
+| Source lines | 176 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -63,7 +63,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_emit_attempt(vault: LoadedVault, repository: Repository, *, emits: dict[str, Any], practice_item_id: str, response: dict[str, Any], clock: Clock | None) -> AttemptResult` ([source](../../../../../../src/learnloop/attempts/observations.py), line 146)
+- `_emit_attempt(vault: LoadedVault, repository: Repository, *, emits: dict[str, Any], practice_item_id: str, response: dict[str, Any], clock: Clock | None) -> AttemptResult` ([source](../../../../../../src/learnloop/attempts/observations.py), line 145)
 
 ## Who imports or calls it
 
@@ -76,7 +76,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `AttemptDraft`, `AttemptResult`, `SelfGradeInput`, `complete_self_graded_attempt`, `historical_writer`; calls `AttemptDraft`, `SelfGradeInput`, `complete_self_graded_attempt`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `AttemptDraft`, `AttemptResult`, `SelfGradeInput`, `complete_self_graded_attempt`; calls `AttemptDraft`, `SelfGradeInput`, `complete_self_graded_attempt`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
@@ -99,6 +99,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_observation_templates.py](../../../../../../tests/test_observation_templates.py) — direct import
   - `test_ambiguous_emitting_binding_lands_pending`
   - `test_emitting_template_creates_attempt_through_attempt_service`
