@@ -16,6 +16,7 @@ an hour's margin either side of the limit.
 
 from __future__ import annotations
 
+import json
 import multiprocessing
 import traceback
 from datetime import UTC, datetime, timedelta
@@ -397,9 +398,18 @@ def test_a_closed_session_s_end_reads_its_own_length(tmp_path):
     assert ended - started == timedelta(minutes=15)
 
 
-def test_the_end_receipt_of_a_closed_session_records_its_last_activity(tmp_path):
+def _end_receipt(repository: Repository, session_id: str) -> dict:
+    with repository.connection() as connection:
+        [end] = [dict(row) for row in connection.execute(
+            "SELECT * FROM session_receipts WHERE session_id = ? AND kind = ?", (session_id, session_receipts.END))]
+    end["detail"] = json.loads(end.pop("detail_json"))
+    return end
+
+
+def test_the_end_receipt_of_a_closed_session_records_an_abandoned_session_at_its_last_activity(tmp_path):
     """The router objective's receipts: the next start's sweep records the closed session's end where the learner
-    stopped, as the end of a session a start replaced (a rule, stated by the server)."""
+    stopped, as a session nobody ended (inferred), never as one a start replaced, although its checkpoint was kept
+    as a ``replace`` handoff."""
 
     paths, repository = _vault(tmp_path)
     ctx = _desktop(paths)
@@ -410,8 +420,47 @@ def test_the_end_receipt_of_a_closed_session_records_its_last_activity(tmp_path)
 
     _call(ctx, "start_session", {"availableMinutes": 25})
 
-    with repository.connection() as connection:
-        [end] = [dict(row) for row in connection.execute(
-            "SELECT * FROM session_receipts WHERE session_id = ? AND kind = ?", (session_id, session_receipts.END))]
+    end = _end_receipt(repository, session_id)
+    assert end["ended_at"] == last_activity
+    assert (end["end_reason"], end["end_basis"]) == (session_receipts.APP_CLOSED, session_receipts.INFERRED)
+    assert end["detail"] == {"recovered_by": "start_session", "idle_limit": True}
+
+
+@pytest.mark.parametrize("idle", [timedelta(minutes=10), SESSION_IDLE_LIMIT - timedelta(hours=1)],
+                         ids=["just_left", "just_under_the_limit"])
+def test_a_session_another_device_started_fresh_over_is_still_recorded_as_replaced(tmp_path, idle):
+    paths, repository = _vault(tmp_path)
+    ctx = _desktop(paths)
+    session_id = _desktop_session(ctx, repository, idle=idle, length=timedelta(minutes=15))
+    last_activity = repository.fetch_session_checkpoint(session_id)["updated_at"]
+
+    with ctx.acting_as(RequestOrigin(device_id=PHONE)):
+        _call(ctx, "start_session", {"availableMinutes": 10, "replace": session_id})
+
+    end = _end_receipt(repository, session_id)
     assert end["ended_at"] == last_activity
     assert (end["end_reason"], end["end_basis"]) == (session_receipts.RULE, session_receipts.EXPLICIT)
+    assert end["detail"] == {"recovered_by": "start_session", "replaced": True}
+
+
+def test_a_replace_handoff_exactly_the_limit_after_the_end_is_a_start_fresh(tmp_path):
+    """The boundary the sweep reads: the limit leaves open a session idle exactly the limit, so only a start fresh
+    can have replaced it; one second later only the idle limit can have."""
+
+    from learnloop.router_objective.sessions import _replace_handoffs
+
+    _paths, repository = _vault(tmp_path)
+    found = {}
+    for name, offset in (("at", SESSION_IDLE_LIMIT), ("after", SESSION_IDLE_LIMIT + timedelta(seconds=1))):
+        session_id = repository.create_session(clock=_at(T0))
+        with repository.connection() as connection:
+            connection.execute("UPDATE sessions SET ended_at = ? WHERE id = ?", (_iso(T0), session_id))
+            connection.execute(
+                "INSERT INTO session_handoffs (id, session_id, kind, from_device_id, to_device_id, generation, "
+                "checkpoint_json, at) VALUES (?, ?, 'replace', NULL, NULL, 0, NULL, ?)",
+                (f"sho_{name}", session_id, _iso(T0 + offset)),
+            )
+            connection.commit()
+            found[name] = _replace_handoffs(connection, session_id, _iso(T0))
+
+    assert found == {"at": (True, False), "after": (False, True)}
