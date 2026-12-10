@@ -1,4 +1,4 @@
-"""Append-only authoring corrections for attempted assessment contracts (§5.7).
+"""Append-only authoring corrections for attempted assessment contracts.
 
 An attempted PracticeItem is an immutable historical surface. Correcting its
 measurement contract mints a sibling PracticeItem and contract snapshot, then

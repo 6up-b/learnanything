@@ -12,7 +12,7 @@ they send is an ORDINARY attempt at the standard attempt mass:
   (``learnloop.field.signals``). Text on a choice item never takes the
   option-letter shortcut: the grader reads it;
 * empty, it is scored 0 by a deterministic grade, with no model call (there
-  is nothing to grade) and, by owner decision 2026-10-12, no error tag: no
+  is nothing to grade) and no error tag: no
   attribution and no error event.
 
 Nothing here is ``dont_know``: there is no separate weight. Every surface
@@ -23,7 +23,7 @@ offers the control; replay never asks whether it is offered (the persisted
 This module is a leaf: wire model, prompt text, the activity gate, the
 reading's ``judgment_ledger`` verdict (task ``stuck_reading``, written in the
 grading transaction) and a read-only view of stuck answers for the later
-learner-text-gaps stage (every stuck answer, :func:`stuck_answers`, or one
+  learner-text gap pipeline (every stuck answer, :func:`stuck_answers`, or one
 by its id, :func:`stuck_answer`).
 """
 
@@ -50,7 +50,7 @@ STUCK_PROMPT_VERSION_SUFFIX = "+stuck-v1"
 STUCK_READING_KEY = "stuck_reading"
 STUCK_READING_VERSION = "stuck-reading-v1"
 #: ``judgment_ledger.task`` of the grader's classification of a stuck answer
-#: (review F6): one single-record verdict per grading, ``left`` = the
+#: one single-record verdict per grading, ``left`` = the
 #: attempt, the verdict the verified reading as JSON. A regrade appends a
 #: superseding one. :func:`stuck_answers` reads the current one back.
 STUCK_READING_JUDGMENT_TASK = "stuck_reading"
@@ -403,12 +403,12 @@ def _seconds_between(start: str | None, end: str | None) -> float | None:
 
 
 def stuck_answer_summary(connection: Any) -> dict[str, Any]:
-    """Aggregate-only owner view: what to watch after mvp-0.13 goes live.
+    """Aggregate-only view of stuck answers: what to watch while mvp-0.13 serves.
 
     * the share of stuck answers that contain text (versus empty "I'm stuck");
     * how many the grader read as describing confusion;
     * the grading wait on a stuck answer with text: the wall time of its
-      blind grading run (the learner waits for it, P7). An empty one makes no
+      blind grading run (the learner waits for it). An empty one makes no
       call and is recorded at once.
 
     No learner text and no model output leaves this function.

@@ -101,7 +101,7 @@ def restorable(repository: Any, operation: Operation, request_now: Callable[[Map
     retry pays for the new request, and the old row is never restored. A retained row of the unchanged request
     stays as it is (a crash before validation, or a call still in flight): it is not restorable, unless the door
     says ``retained``: a door whose call cannot be in flight elsewhere (a lesson's grade, under the lesson lock) and
-    whose validation is pure validates such a row again and never asks again (lesson steps spec §8.1)."""
+    whose validation is pure validates such a row again and never asks again."""
 
     found = None
     wanted = (RETAINED, VALIDATED) if retained else (VALIDATED,)
@@ -147,7 +147,7 @@ def validated(repository: Any, paid: Paid | None) -> Paid | None:
 
 def reject(repository: Any, paid: Paid | None, *, reason: str) -> None:
     """The door's validation refused the response: kept as evidence, never restored. The retry asks again; how
-    often a client retries is the client's (a deterministic refusal is refused again, as before results were kept)."""
+    often a client retries is the client's (a deterministic refusal is refused again)."""
 
     if paid is not None:
         _move(repository, paid, REJECTED, reason=reason)

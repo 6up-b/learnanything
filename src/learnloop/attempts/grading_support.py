@@ -1,13 +1,13 @@
-"""PF-c grading support for the learner-blind grader (Slice 2 §5.5, at S1.1).
+"""The valid-alternative gate: grading support for the learner-blind grader.
 
 The blind grader is still the measurement; this module changes what it is
 asked and adds deterministic guards around what it returns. It never gives the
-grader learner history (S1): every input here is item-side or the current
+grader learner history: every input here is item-side or the current
 answer.
 
 * **Verified reference first.** The reference policy tells the grader whether
-  an authored reference exists. The vault has no verified-reference store yet
-  (PF-b builds it); authored references are labelled ``authored`` honestly.
+  an authored reference exists. The vault has no verified-reference store
+  (problem-family generation would build it); authored references are labelled ``authored`` honestly.
 * **Valid-alternative path.** A deterministic check of the answer's concluding
   line against the reference (``final_answer_check``) is computed before the
   call. When the final answer verifies, the grader re-derives the learner's own
@@ -19,7 +19,7 @@ answer.
   only add to it. Each unverified criterion is also persisted as such: its
   grading-evidence row carries the ``negative_evidence_blocked`` attribution
   ``valid_alternative_unverified`` (live grades and regrades alike).
-  Owner decision 2026-10-12: an unverified criterion is UNASSESSED
+  An unverified criterion is UNASSESSED
   everywhere - no credit and no failure. Each record names the rule it was
   written under (the row block's and the support's
   ``unverified_interpretation``), so a record from before the rule replays as
@@ -30,9 +30,9 @@ answer.
   diagnosis (``assessed_shortfall``). ``manual_review_recommended`` and the
   reason stay as a non-blocking log: nothing waits on a review. The reason is
   the attempt's only when it is the grade's sole review concern
-  (``gated_review_reason``, review F7): a concern the grade carries without
+  (``gated_review_reason``): a concern the grade carries without
   the gate stays its reason, and blocking.
-* **Own-route rules (mvp-0.20, route-check-in-grader).** The grader is told to
+* **Own-route rules (mvp-0.20).** The grader is told to
   grade every criterion on the learner's own route (a criterion phrased in
   one method is met by any valid method that establishes the same fact), to
   mark a criterion down only by quoting the failing step verbatim, and to say
@@ -40,7 +40,7 @@ answer.
   reference policy as ``route_rules``). One deterministic rule then reads
   only the grader's output (:func:`apply_route_rule`). On a route the grader
   reads as divergent (``route_check.divergent_route``) these are unverified,
-  so unassessed (P1: marked down only on a located error): a mark-down with
+  so unassessed (marked down only on a located error): a mark-down with
   no verbatim quote in the learner's words (the answer, or the learner's
   clarification reply), and a mark-down the grader itself declared it could
   not verify. A grade that leaves a criterion out is refused at validation.
@@ -51,21 +51,21 @@ answer.
   mark-downs. Each ruled grade's route verdict is appended to
   ``judgment_ledger`` (task ``own_route_rule``; a regrade supersedes it, as
   ``not_checked`` when the rule did not run over the new grade). It
-  replaced mvp-0.17's separate item reading, re-derivation call and gate
-  (owner decision 2026-10-13): one grading call.
-* **Required methods (method-explicit successor, ``own-route-v2``).** Owner
-  rule 2026-10-13: criteria name facts, and an item whose target IS a method
+  replaced mvp-0.17's separate item reading, re-derivation call and gate:
+  one grading call.
+* **Required methods (method-explicit successor, ``own-route-v2``).**
+  Criteria name facts, and an item whose target IS a method
   records it as ``PracticeItem.required_method`` and is presented with the
   instruction rendered from that field ("Use {method} in your answer.", after
-  the statement, on every surface and in the grader's question; round 3). The policy then carries the
+  the statement, on every surface and in the grader's question). The policy then carries the
   ``required_method`` (name and criterion ids) the answer's assessment
-  contract froze when the item was presented (review F1: a method added or
+  contract froze when the item was presented (a method added or
   changed later never reaches that answer, at grading or at a regrade), only
   when the prompt the learner answered requires it, and the prompt adds
   :data:`REQUIRED_METHOD_RULES`: a criterion tied to the required method is
   graded on USE of that method. On a route the grader reads as divergent, a
   mark-down of such a criterion stays assessed with no quoted wrong step (the
-  route is the evidence): neither PF-c's gate nor the unlocated rule
+  route is the evidence): neither the valid-alternative gate nor the unlocated rule
   unassesses it (the grader's own "cannot verify" still does). Every other
   criterion keeps the own-route rules.
 * **Solve-first without a reference.** The grader writes its own expected
@@ -122,15 +122,15 @@ from learnloop.substrate.canonical_projection import (
 )
 from learnloop.vault.models import LoadedVault, PracticeItem, Rubric
 
-#: PF-c prompt identity (Slice 2 §5.5) and its calibration identity (§4.3), so
+#: The valid-alternative gate's prompt identity and its calibration identity, so
 #: calibration never pools the mvp-2.0 and mvp-2.1 blind graders.
 REFERENCE_POLICY_PROMPT_VERSION = "mvp-2.1-blind-reference-policy"
 REFERENCE_POLICY_CALIBRATION_PROMPT_VERSION = "grading_prompt_v2_1_blind_reference_policy"
 GRADING_SUPPORT_VERSION = "pf-c-grading-support-v1"
 #: The manual-review reason, and the per-criterion block reason persisted in
 #: ``grading_evidence.attribution_json`` (one value, read by the projection).
-#: As a review reason it is a non-blocking log (owner decision 2026-10-12),
-#: recorded only when it is the grade's sole review concern (review F7).
+#: As a review reason it is a non-blocking log,
+#: recorded only when it is the grade's sole review concern.
 UNVERIFIED_REVIEW_REASON = UNVERIFIED_CRITERION_BLOCK
 #: How every learner-facing surface shows an unverified criterion: not
 #: assessed, never as lost points.
@@ -160,11 +160,11 @@ REFERENCE_POLICY_RULES = (
     "Grade in ONE careful pass."
 )
 
-#: mvp-0.20 (route-check-in-grader): the own-route rules' identity. It is the
+#: mvp-0.20: the own-route rules' identity. It is the
 #: reference policy's ``route_rules`` value, and its suffix names both the
 #: prompt (``mvp-2.1-blind-reference-policy+own-route-v1``) and the
 #: calibration identity, so calibration never pools these grades with the
-#: rules-free grader's (S1 section 4.3).
+#: rules-free grader's.
 ROUTE_RULES_VERSION = "own-route-v1"
 ROUTE_RULES_SUFFIX = f"+{ROUTE_RULES_VERSION}"
 ROUTE_RULES = (
@@ -186,7 +186,7 @@ ROUTE_RULES = (
     "mark-down on a divergent route that quotes nothing from the answer is "
     "recorded as not assessed."
 )
-#: The method-explicit successor's rules (owner rule 2026-10-13): the own-route
+#: The method-explicit successor's rules: the own-route
 #: rules plus :data:`REQUIRED_METHOD_RULES`. Its suffix names the prompt
 #: (``...+own-route-v2``) and the calibration identity, whether or not the
 #: graded item has a required method (the prompt's rules are the same).
@@ -250,7 +250,7 @@ class _ItemRequiredMethod:
 
 #: Read the required method from the item as it is now (the gold-set harness
 #: and callers that grade the item as currently stated). The live doors pass
-#: the method frozen with the answer's assessment contract instead (review F1).
+#: the method frozen with the answer's assessment contract instead.
 ITEM_REQUIRED_METHOD: Any = _ItemRequiredMethod()
 
 
@@ -265,11 +265,11 @@ def required_method_policy(
     ``required_method`` is the method the answer is graded under: the one its
     assessment contract froze when the item was presented (``None``: the
     presented item required none, and an answer never acquires one from
-    content changed later; review F1), or, by default, the item's current one.
+    content changed later), or, by default, the item's current one.
     Only criteria of the rubric being graded are listed (an unknown id is
     doctor's ``required_method:unknown_criterion``, never graded).
 
-    The field is the ONE authority (redesign 2026-10-14): nothing here reads
+    The field is the ONE authority: nothing here reads
     the prompt. Whether the statement requires the method was settled when
     the field was written (a one-time, ledgered judgment on a source
     statement), and the contract froze the result with the statement the
@@ -370,7 +370,7 @@ def reference_policy(
     rubric_criterion_ids: Sequence[str] | None = None,
     required_method: Mapping[str, Any] | None | Any = ITEM_REQUIRED_METHOD,
 ) -> dict[str, Any]:
-    """The PF-c policy block for one answer (item-side + this answer only).
+    """The valid-alternative gate's policy block for one answer (item-side + this answer only).
 
     ``route_rules`` (mvp-0.20) adds the own-route rules' identity: the prompt
     then carries :data:`ROUTE_RULES` and the server applies
@@ -448,7 +448,7 @@ def weightless_remainder(maxima: Mapping[str, float], unverified: set[str] | fro
     criterion with points was unverified would score as if it had earned
     them, and would not be held because something was "assessed". So they join
     the unverified criteria and the grade is what nothing assessed makes it:
-    held when nothing validated the answer, PF-c's verified answer otherwise.
+    held when nothing validated the answer, the gate's verified answer otherwise.
     """
 
     rest = {cid for cid in maxima if cid not in unverified}
@@ -524,7 +524,7 @@ def apply_valid_alternative_gate(
 
 
 def _named_criteria(attribution: BlindErrorAttribution, rubric_ids: Sequence[str] | set[str]) -> set[str]:
-    """The rubric criteria an attribution names (held-grade-evidence F1).
+    """The rubric criteria an attribution names.
 
     Only ids of this rubric count: a blank or unknown id (``[""]``, a
     criterion ``target_ref`` with no id) names no criterion. Validation drops
@@ -538,7 +538,7 @@ def _named_criteria(attribution: BlindErrorAttribution, rubric_ids: Sequence[str
 
 
 def _located_in_force(attribution: BlindErrorAttribution, texts: Sequence[str]) -> bool:
-    """A concrete error in the learner's words, still in force (P1).
+    """A concrete error in the learner's words, still in force.
 
     ``texts`` are the learner's own words this grade read: the answer and,
     on a clarification regrade, the learner's reply (never the question).
@@ -563,17 +563,17 @@ class RouteRuleOutcome:
     #: refuses the grade: an ordinary grade reports every criterion).
     unlocated: tuple[str, ...] = ()
     #: Marked down on a divergent route although the grader itself declared
-    #: it could not verify the criterion (``unverified_criterion_ids``,
-    #: review F2): its quote, if any, does not make the mark-down a located
+    #: it could not verify the criterion (``unverified_criterion_ids``): its
+    #: quote, if any, does not make the mark-down a located
     #: error.
     declared: tuple[str, ...] = ()
-    #: Every unverified criterion after PF-c's gate and this rule.
+    #: Every unverified criterion after the valid-alternative gate and this rule.
     unverified: tuple[str, ...] = ()
     #: Criteria worth no points that were the only ones left assessed
     #: (:func:`weightless_remainder`): unverified with the rest.
     weightless: tuple[str, ...] = ()
     #: Marked-down criteria that stay assessed only because a quote occurs in
-    #: the learner's clarification reply (review F3), not in the answer.
+    #: the learner's clarification reply, not in the answer.
     clarification_located: tuple[str, ...] = ()
     #: The item's required-method criteria marked down on the divergent route
     #: with no located quote: they stay assessed, the route is the evidence
@@ -600,10 +600,10 @@ def apply_route_rule(
     clarification_answer_md: str | None = None,
     method_criterion_ids: Sequence[str] = (),
 ) -> RouteRuleOutcome:
-    """P1 on the grader's own output: no located error, no mark-down.
+    """No located error, no mark-down, read from the grader's own output.
 
-    ``proposal`` is the blind proposal after PF-c's gate and
-    ``unverified_before`` the criteria PF-c recorded unverified. On a route
+    ``proposal`` is the blind proposal after the valid-alternative gate and
+    ``unverified_before`` the criteria the gate recorded unverified. On a route
     the grader reads as divergent (``divergent_route``), whose conclusion is
     not shown to differ from the reference and whose grade carries no fatal
     error, every criterion below full points is unverified, so unassessed (no
@@ -612,13 +612,13 @@ def apply_route_rule(
     * no attribution in force locates it with a quote that occurs verbatim in
       the learner's words (**unlocated**). The learner's words are the answer
       and, on a clarification regrade, the learner's reply
-      (``clarification_answer_md``, review F3; never the machine's question).
+      (``clarification_answer_md``; never the machine's question).
       A fabricated quote locates nothing. A criterion the grader omitted is
       unlocated too, though validation refuses such a grade (an ordinary
       grade reports every criterion), so nothing of it is stored; or
     * the grader itself declared it could not verify it
-      (``declared_unverified``, the grader's ``unverified_criterion_ids``,
-      review F2), quote or not (**declared**). PF-c reads that declaration
+      (``declared_unverified``, the grader's ``unverified_criterion_ids``),
+      quote or not (**declared**). The gate reads that declaration
       only on a verified final answer; this rule reads it on a divergent
       route.
 
@@ -629,7 +629,7 @@ def apply_route_rule(
 
     Once the rule unassesses a mark-down, attributions on unverified criteria
     and attributions that name no criterion and locate nothing are the
-    grader's interpretation (PF-c's rescoping), so an unlocated claim never
+    grader's interpretation (the gate's rescoping), so an unlocated claim never
     keeps the attempt a measured failure on its own. Points are left as the
     grader awarded them; the evidence rows of unassessed criteria say why
     they are not assessed. Anything else leaves the proposal unchanged.
@@ -685,7 +685,7 @@ def apply_route_rule(
     folded = weightless_remainder(maxima, unverified)
     weightless = tuple(cid for cid in maxima if cid in folded)
     unverified |= folded
-    # PF-c's "nothing assessed schedules as correct" rests on a verified final
+    # The gate's "nothing assessed schedules as correct" rests on a verified final
     # answer; without one an all-unassessed grade rests on nothing.
     held = not (set(maxima) - unverified) and final_answer_status != MATCHES_REFERENCE
     evidence = []
@@ -731,19 +731,19 @@ def apply_route_rule(
     )
 
 
-#: ``judgment_ledger.task`` of one attempt's own-route verdict (review F4):
+#: ``judgment_ledger.task`` of one attempt's own-route verdict:
 #: the grader's route reading and what the rule made of it, appended in the
-#: transaction that records the grade (standard rule 6). Left = the attempt;
+#: transaction that records the grade. Left = the attempt;
 #: a regrade's verdict supersedes the attempt's current one. It replaces the
 #: ledger rows mvp-0.17's separate check wrote (task ``proof_route_check``)
 #: and needs no model call of its own.
 ROUTE_RULE_JUDGMENT_TASK = "own_route_rule"
 #: mvp-0.17's per-attempt verdict task. Nothing writes a checked one any
 #: more; a grade that replaces the one it described supersedes it as not
-#: checked (review F5).
+#: checked.
 LEGACY_ROUTE_CHECK_JUDGMENT_TASK = "proof_route_check"
 #: The verdict a grade the rule did not run over writes when it replaces a
-#: grade that has a current route verdict (review F5): the attempt's current
+#: grade that has a current route verdict: the attempt's current
 #: verdict then describes its current grade.
 NOT_CHECKED_VERDICT = {"status": "not_checked"}
 
@@ -768,7 +768,7 @@ def record_route_rule_judgment(
     input_hash: str,
     created_at: str,
 ) -> str | None:
-    """Append the grade's own-route verdict to ``judgment_ledger`` (review F4).
+    """Append the grade's own-route verdict to ``judgment_ledger``.
 
     Called inside the transaction that records a grade and (for a blind
     grade) its blind record, live and on every regrade, blind or joint, so
@@ -778,9 +778,9 @@ def record_route_rule_judgment(
 
     * The rule ran over this grade (``status = checked`` on its record): its
       verdict is appended and supersedes the attempt's current one.
-    * It did not (the kill switch, a version without the rules, PF-c off, a
+    * It did not (the kill switch, a version without the rules, the gate off, a
       joint grade): when the attempt has a current verdict, a ``not_checked``
-      verdict supersedes it (review F5), so the ledger never keeps a verdict
+      verdict supersedes it, so the ledger never keeps a verdict
       current for a grade that was replaced. Nothing otherwise.
 
     mvp-0.17's verdict (task ``proof_route_check``) is superseded as not
@@ -851,8 +851,7 @@ def record_route_rule_judgment(
 def revalidated_support(
     grading_support: Mapping[str, Any], record: Mapping[str, Any], rubric: Rubric,
 ) -> dict[str, Any]:
-    """``assessed_shortfall`` recomputed over the VALIDATED grade
-    (held-grade-evidence F1).
+    """``assessed_shortfall`` recomputed over the VALIDATED grade.
 
     The rule runs on the raw proposal; validation then drops what it cannot
     keep (an unknown or blank criterion id, an attribution it rejects). When
@@ -921,7 +920,7 @@ def criterion_outcomes(proposal: BlindGradingProposal, rubric: Rubric) -> dict[s
 
 
 def sample_fingerprint(proposal: BlindGradingProposal, rubric: Rubric) -> str:
-    """§4.4 split-mode fingerprint: (abstained, anchor, criterion outcomes)."""
+    """Split-mode fingerprint: (abstained, anchor, criterion outcomes)."""
 
     identity = {
         "abstained": _abstained(proposal),
@@ -968,8 +967,8 @@ def modal_sample(
 # -- grade-uncertainty signal (shadow) -----------------------------------------
 
 def family_key(vault: LoadedVault, item: PracticeItem) -> str:
-    """The family a variant belongs to: PF-a's ``family_id`` once it exists,
-    else the independent-surface group (one code path, augmentation §8)."""
+    """The family a variant belongs to: the problem family's ``family_id`` once it exists,
+    else the independent-surface group (one code path)."""
 
     family = getattr(item, "family_id", None)
     if family:
@@ -1018,8 +1017,8 @@ class BlindGradingRun:
     prompt_version: str
     grading_support: dict[str, Any] = field(default_factory=dict)
     samples: int = 1
-    #: The modal proposal as the grader returned it, before the PF-c gate
-    #: forced its review flag and rescoped its attributions (review F7).
+    #: The modal proposal as the grader returned it, before the valid-alternative gate
+    #: forced its review flag and rescoped its attributions.
     ungated_proposal: BlindGradingProposal | None = None
     #: ``mvp-0.13``: the winning sample's reading of a stuck answer (None for
     #: an ordinary answer). The caller verifies and records it.
@@ -1035,17 +1034,17 @@ def gated_review_reason(
     learner_answer_md: str,
     rubric: Rubric,
 ) -> str | None:
-    """The attempt's manual-review reason when the PF-c gate applied, else None.
+    """The attempt's manual-review reason when the valid-alternative gate applied, else None.
 
     The gate's reason is informational, so it is the attempt's reason only when
-    it is the grade's SOLE review concern (review F7). The gated proposal cannot
+    it is the grade's SOLE review concern. The gated proposal cannot
     say whether it is: the gate forces ``manual_review_recommended`` and
     rescopes attributions, so its validated reason is always the gate's. The
     grade's own concerns are read from the grader's proposal as returned,
     validated the same way. Any reason found there (the grader's own
     recommendation, low confidence, an unknown target, a pending
     clarification...) stays the attempt's reason: a blocking review, which
-    retention reads as an unresolved grade. The PF-c state itself is on the
+    retention reads as an unresolved grade. The gate's state itself is on the
     evidence rows and the blind record, whichever reason is recorded.
     """
 
@@ -1065,7 +1064,7 @@ def gated_review_reason(
         return own
     # mvp-0.20: a grade the own-route rule held for review (nothing assessed,
     # nothing validated) is a real review; an unverified criterion alone is
-    # PF-c's non-blocking log.
+    # the gate's non-blocking log.
     rule = run.grading_support.get(ROUTE_RULE_SUPPORT_KEY) or {}
     if rule.get("applied") and rule.get("held_for_review"):
         return HELD_REVIEW_REASON
@@ -1080,7 +1079,7 @@ def request_blind_grading_run(
     sample_count: int = 1,
     captured_prompt: str | None = None,
 ) -> BlindGradingRun:
-    """k isolated blind grading calls (k=1 by default), modal choice, PF-c gate."""
+    """k isolated blind grading calls (k=1 by default), modal choice, the valid-alternative gate."""
 
     if sample_count < 1:
         raise ValueError("sample_count must be at least 1")
@@ -1093,7 +1092,7 @@ def request_blind_grading_run(
     readings: list[StuckReading | None] = []
     for _ in range(sample_count):
         # Each sample is one logical call: admitted against a command's caps
-        # when one installed a guard (review F5); a no-op otherwise.
+    # when one installed a guard; a no-op otherwise.
         with admit_grading_call("blind_grading", prompt):
             result = execute_structured_operation(
                 client,
@@ -1149,8 +1148,8 @@ def request_blind_grading_run(
         )
         if gate.applied:
             support["assessed_shortfall"] = gate.assessed_shortfall
-            # The interpretation its unverified criteria are recorded under
-            # (review F5): a record without it predates the unassessed rule.
+            # The interpretation its unverified criteria are recorded under: a
+            # record without it predates the unassessed rule.
             support[UNVERIFIED_INTERPRETATION_KEY] = UNASSESSED_INTERPRETATION
         if policy.get("route_rules"):
             # mvp-0.20: the own-route rule over the grader's own output.
@@ -1162,9 +1161,9 @@ def request_blind_grading_run(
                 final_answer_status=final_status,
                 divergent_route=divergent,
                 unverified_before=gate.unverified_criterion_ids,
-                # Review F2: the grader's own "cannot verify" reaches the rule.
+                # The grader's own "cannot verify" reaches the rule.
                 declared_unverified=declared[winner],
-                # Review F3: the learner's clarification reply is the
+                # The learner's clarification reply is the
                 # learner's words too; the machine's question is not.
                 clarification_answer_md=(context.clarification_exchange or {}).get("answer_md"),
                 method_criterion_ids=method_ids,
@@ -1193,9 +1192,9 @@ def request_blind_grading_run(
                 )
             if rule.applied:
                 proposal = rule.proposal
-                # PF-c's keys over both rules, so every reader of
+                # The gate's keys over both rules, so every reader of
                 # ``unverified_criterion_ids``, ``valid_alternative_gate_applied``
-                # and ``assessed_shortfall`` treats this outcome as PF-c's.
+                # and ``assessed_shortfall`` treats this outcome as the gate's.
                 support.update(
                     unverified_criterion_ids=list(rule.unverified),
                     valid_alternative_gate_applied=True,

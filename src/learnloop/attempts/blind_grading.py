@@ -1,18 +1,18 @@
-"""The learner-blind grading contract (Slice 1 §4).
+"""The learner-blind grading contract.
 
 The blind grader MEASURES one answer: score, criteria, where the work first
 went wrong, the minimal repaired trace and the local error type. It never
 explains why across time; that is the diagnoser's job, and the diagnoser may
 read history precisely because every grade it reads was produced blind.
 
-Blindness is structural (standing constraint S1). :class:`BlindGradingContext`
+Blindness is structural. :class:`BlindGradingContext`
 has no field that can hold a prior trace, grade, diagnosis, hypothesis,
 registry entry or retrieval result, so no configuration value can put learner
 history back into the grading prompt. Item-side material stays: prompt,
 reference, rubric, trace contract, taxonomy, facet registry, discrimination
 profiles, verifier observations and the current attempt's own clarification.
 
-Validation reuses :func:`validate_codex_grading_proposal` through the §4.2
+Validation reuses :func:`validate_codex_grading_proposal` through the blind
 mapping (:func:`to_grading_proposal`), so the blind grade obeys exactly the
 scoring, anchoring, repair-splice and passed-facet rules the joint grade does.
 """
@@ -61,14 +61,14 @@ from learnloop.attempts.stuck import (
 )
 from learnloop.vault.models import LoadedVault, PracticeItem, Rubric
 
-#: §4.3. A new prompt identity: the task text carries no causal instruction.
+#: A new prompt identity: the task text carries no causal instruction.
 BLIND_GRADING_PROMPT_VERSION = "mvp-2.0-blind-local-grader"
-#: §4.3 calibration identity, so calibration never pools joint and blind graders
+#: The calibration identity, so calibration never pools joint and blind graders
 #: (``attempts/grader_calibration.py`` stamps its own pair into
-#: ``raw_grade_events``; these are the blind values M2 stamps there).
+#: ``raw_grade_events``; these are the blind values a blind grade stamps there).
 BLIND_CALIBRATION_PROMPT_VERSION = "grading_prompt_v2_blind"
 BLIND_GRADER_OUTPUT_SCHEMA_VERSION = "blind_grading_proposal_v1"
-#: §10: the grader-mode label a blind grade's receipts carry.
+#: The grader-mode label a blind grade's receipts carry.
 GRADER_MODE_BLIND = "blind"
 
 
@@ -89,7 +89,7 @@ VALIDITY_SCOPES: tuple[str, ...] = (
 #: Validity scopes that gate negative evidence and manual review, carried into
 #: the joint vocabulary's ``cause_scope`` unchanged. ``valid_measurement``
 #: asserts nothing causal, so it maps to the joint ``unknown`` (the diagnoser,
-#: not the grader, owns ``causal_class``; §4.2).
+#: not the grader, owns ``causal_class``).
 _SCOPE_FOR_VALIDITY = {
     "valid_measurement": "unknown",
     "item_contract": "item_contract",
@@ -102,10 +102,10 @@ _BLIND_REPAIR_PRACTICE_MODE = "repaired_trace"
 
 @dataclass(frozen=True)
 class BlindGradingContext:
-    """Today's grading context WITHOUT ``diagnostic_history`` (§4.1).
+    """The grading context WITHOUT ``diagnostic_history``.
 
     A new type rather than an empty list: there is no field here that learner
-    history could be written into, so S1 cannot be undone by configuration.
+    history could be written into, so blindness cannot be undone by configuration.
     """
 
     attempt_id: str
@@ -124,15 +124,15 @@ class BlindGradingContext:
     clarification_exchange: dict[str, str] | None = None
     error_hunt_solution: str | None = None
     verifier_observations: list[dict[str, Any]] = field(default_factory=list)
-    #: PF-c (spec_embedding_consumers_v1 §5.5): the reference policy for this
+    #: The valid-alternative gate's reference policy for this
     #: answer - whether a reference exists and what the deterministic
     #: final-answer check found. Item-side plus this answer only. ``None`` is
-    #: the mvp-2.0 blind prompt, rendered and hashed exactly as M1 did.
+    #: the mvp-2.0 blind prompt, rendered and hashed as without a policy.
     reference_policy: dict[str, Any] | None = None
     #: ``mvp-0.13``: how the answer was asked for, when it was not the plain
     #: answer box (``attempts.stuck.stuck_answer_prompt()`` for "I'm stuck").
     #: Item-side presentation of THIS answer, never history. ``None`` renders
-    #: and hashes exactly as before.
+    #: and hashes as for the plain answer box.
     answer_prompt: dict[str, Any] | None = None
 
 
@@ -238,7 +238,7 @@ def blind_grading_context(
 ) -> BlindGradingContext:
     """Build the blind context from the item contract and this answer only.
 
-    ``verifier_observations`` are the C2 instruments over this answer, supplied
+    ``verifier_observations`` are the verifier instruments over this answer, supplied
     by the caller (they are item-side: they read nothing but the answer and
     the reference).
     """
@@ -407,7 +407,7 @@ _BLIND_TASK = (
 
 
 def blind_prompt_version(context: BlindGradingContext) -> str:
-    """mvp-2.0 without a reference policy; mvp-2.1 (PF-c) with one, plus
+    """mvp-2.0 without a reference policy; mvp-2.1 (the valid-alternative gate) with one, plus
     ``+own-route-v1`` when the policy carries the own-route rules (mvp-0.20)
     or ``+own-route-v2`` when it carries the method-explicit successor's;
     any of them with the ``+stuck-v1`` suffix when the answer came from "I'm
@@ -431,7 +431,7 @@ def blind_prompt_version(context: BlindGradingContext) -> str:
 
 
 def blind_grading_prompt(context: BlindGradingContext) -> str:
-    """Render the blind grading request (§4.3; PF-c rules when a policy is
+    """Render the blind grading request (the gate's rules when a policy is
     set, and the own-route rules when it carries them; the stuck-prompt rules
     when the answer came from "I'm stuck")."""
 
@@ -461,12 +461,12 @@ def request_blind_grading_proposal(
 
     Always an isolated turn: structural blindness is meaningless if the
     grader can read prior grades and diagnoses from the vault, so a
-    transport that cannot isolate the turn refuses it. With a PF-c
+    transport that cannot isolate the turn refuses it. With a
     reference policy the wire model adds the solve-first answer, the route
     check and the unverified criteria; :func:`request_blind_grading_run`
     keeps them, this returns the shared blind shape.
 
-    ``capture`` reads the shared blind shape (lesson steps spec §8.1): it is bound to what this returns.
+    ``capture`` reads the shared blind shape: it is bound to what this returns.
     """
 
     prompt = captured_prompt if captured_prompt is not None else blind_grading_prompt(context)
@@ -508,7 +508,7 @@ def _cause_scope_for(validity_scope: str) -> str:
 
 
 def taxonomy_misconception_prior(vault: LoadedVault, error_type: str) -> bool:
-    """O2: at grade time ``is_misconception`` is the taxonomy prior only."""
+    """At grade time ``is_misconception`` is the taxonomy prior only."""
 
     taxonomy = vault.error_types.get(error_type)
     return bool(taxonomy.is_misconception) if taxonomy is not None else False
@@ -519,7 +519,7 @@ def to_grading_proposal(
     *,
     vault: LoadedVault | None = None,
 ) -> GradingProposal:
-    """The §4.2 mapping onto the joint shape, with every causal field empty.
+    """The mapping onto the joint shape, with every causal field empty.
 
     ``local_analysis_md`` becomes ``diagnosis_md`` (so the facet-grounding
     check reads it), each repaired trace becomes a structural-only repair
@@ -593,7 +593,7 @@ def to_grading_proposal(
 class ValidatedBlindGrade:
     """A validated blind grade plus the blind-only fields the joint shape lacks.
 
-    ``grade`` is the validated joint-shape grade (the measurement M2 applies);
+    ``grade`` is the validated joint-shape grade (the measurement the attempt step applies);
     ``validity_scopes`` and ``repaired_trace_ids`` align with
     ``grade.error_attributions`` and ``repaired_traces`` by index.
     """
@@ -684,7 +684,7 @@ def validate_blind_grading_proposal(
     learner_answer_md: str | None = None,
     rubric: Rubric | None = None,
 ) -> ValidatedBlindGrade:
-    """Validate through the joint validator, minus causal fields (§3).
+    """Validate through the joint validator, minus causal fields.
 
     Raises :class:`~learnloop.attempts.grading.GradingValidationError` on the
     same conditions as a joint grade, plus a duplicate or dangling repaired

@@ -54,8 +54,8 @@ REVEAL_SOURCE_KINDS = ("tutor_answer", "repair_display", "guided_redo", "source_
 #: shown on a feedback screen.
 POST_ATTEMPT_REVEAL_KINDS = serve_eligibility.POST_ATTEMPT_REVEAL_KINDS
 
-#: The basis of the full answer the desktop's plain feedback shows (UX Phase 4,
-#: Codex review F1), one per exposure (``feedback_full_answer:desktop:<display>``,
+#: The basis of the full answer the desktop's plain feedback shows,
+#: one per exposure (``feedback_full_answer:desktop:<display>``,
 #: :func:`record_feedback_answer_display_reveal`), and of the full answer a
 #: plain self-grade shows, one per draft retry key
 #: (:func:`record_self_grade_disclosure_reveal`).
@@ -63,17 +63,17 @@ FEEDBACK_FULL_ANSWER_BASIS = "feedback_full_answer"
 SELF_GRADE_DISCLOSURE_BASIS = serve_eligibility.SELF_GRADE_DISCLOSURE_BASIS
 
 #: The ROUTINE full-answer displays: the plain surface shows the expected
-#: answer on every feedback and every plain self-grade (spec §7.5), not as an
+#: answer on every feedback and every plain self-grade, not as an
 #: exception a learner asked for. An ``answer_display`` row whose basis starts
 #: with one of these counts against a production within
 #: :data:`ROUTINE_ANSWER_DISPLAY_COVERAGE` of its stamp (the horizon plus the
 #: renewal grace), whatever attempts came between. The one definition every
-#: reader uses lives in :mod:`learnloop.reveal_coverage` (round 4).
+#: reader uses lives in :mod:`learnloop.reveal_coverage`.
 ROUTINE_ANSWER_DISPLAY_BASES = ROUTINE_DISPLAY_BASES
 
 #: How long a routine display counts after the last moment it was on screen:
 #: the cold retrieval delay (``diagnosis.remediation.COLD_RETRIEVAL_DELAY``,
-#: pinned equal by a test). Why a horizon (Codex review F1): without one, a
+#: pinned equal by a test). Why a horizon: without one, a
 #: display shown on every feedback would prime EVERY later attempt on the item
 #: and make every later production on its learning object not independent,
 #: forever. A retry or an unaided answer while the answer is fresh is caught; a
@@ -81,7 +81,7 @@ ROUTINE_ANSWER_DISPLAY_BASES = ROUTINE_DISPLAY_BASES
 #: the answer. Every other reveal keeps its window exactly.
 ROUTINE_ANSWER_DISPLAY_HORIZON = ROUTINE_DISPLAY_HORIZON
 
-#: The renewal grace (round 3, F1) and the coverage a row stamped s has,
+#: The renewal grace and the coverage a row stamped s has,
 #: [s, s + horizon + grace]: the screens show the answer only while a
 #: committed row stamped at most the grace ago exists, so every read within
 #: the horizon after any moment the answer was on screen falls inside some
@@ -106,9 +106,8 @@ def routine_display_lapsed_before(at: str | None) -> str | None:
 #: The disclosure identity (its encoding version, the parse, the trace hash
 #: and the comparison) is the eligibility decision's, so the exemption it
 #: grants has one definition for submit and for a "Check once" at its
-#: attempt (``serve_eligibility.attributable_disclosure_ids``; orchestrator
-#: ruling R2). Re-exported here, where the writers and readers have always
-#: found it.
+#: attempt (``serve_eligibility.attributable_disclosure_ids``). Re-exported
+#: here, where the writers and readers have always found it.
 trace_hash = serve_eligibility.trace_hash
 DISCLOSURE_IDENTITY_VERSION = serve_eligibility.DISCLOSURE_IDENTITY_VERSION
 _DISCLOSURE_PREFIX = serve_eligibility.DISCLOSURE_PREFIX
@@ -128,7 +127,7 @@ def disclosure_basis(submission_id: str, frozen_hash: str, display_id: str | Non
     """The basis of a plain self-grade's disclosure row: a versioned, canonical
     JSON identity (its retry key, the hash of the trace it froze and, for a
     display row, the display id). Unambiguous whatever a key contains: each
-    field is parsed and compared on its own (round 5, F1-2), never by prefix."""
+    field is parsed and compared on its own, never by prefix."""
 
     identity = {
         "v": DISCLOSURE_IDENTITY_VERSION,
@@ -140,8 +139,7 @@ def disclosure_basis(submission_id: str, frozen_hash: str, display_id: str | Non
 
 
 #: The practice envelope's key, in a session checkpoint, for the trace a plain
-#: self-grade froze before showing a full answer (UX Phase 4, Codex review F1;
-#: no schema change).
+#: self-grade froze before showing a full answer (no schema change).
 SELF_GRADE_DISCLOSURE_CHECKPOINT_KEY = "selfGradeDisclosure"
 
 
@@ -295,7 +293,7 @@ def record_reveal_strict(
 ) -> str | None:
     """:func:`record_reveal` for a caller whose action must not stand without
     its reveal: a failed write raises (inside the caller's transaction, so the
-    action rolls back with it). Adaptive hints H2a (review round 2, V4): a
+    action rolls back with it). Adaptive hints: a
     hint is shown in the same transaction as its ``tutor_answer`` reveal."""
 
     if amount <= 0:
@@ -358,14 +356,14 @@ def production_admissibility(
     A routine full-answer display (:func:`is_routine_answer_display`) counts by
     its coverage instead (:mod:`learnloop.reveal_coverage`): stamped within
     :data:`ROUTINE_ANSWER_DISPLAY_COVERAGE` before the production, also before
-    ``since`` (round 3), and also when stamped after this reader's own clock,
-    since the clock went back after it was written (round 4, F1-3: a row is
+    ``since``, and also when stamped after this reader's own clock,
+    since the clock went back after it was written (a row is
     never invisible for that). A display stamped after the production and no
     later than now came after it and does not count. The one exception is the
     production's own self-grade disclosure: when ``production_id`` names the
     attempt that committed exactly the trace a disclosure froze (its retry key
     and trace hash, compared field by field: :func:`is_own_disclosure`),
-    never by timestamp or prefix (rounds 4 and 5, F1-2).
+    never by timestamp or prefix.
 
     ``read_at`` stands in for this reader's clock in that rule: a stored production judged later passes a
     persisted instant (when its own record was written), so the same database gives the same verdict whenever it is
@@ -435,8 +433,8 @@ def _production_reveals(
 
         def counts(row: Mapping[str, Any]) -> bool:
             created_at = str(row.get("created_at") or "")
-            # Routine displays by their coverage: also before ``since`` (round 3),
-            # and stamped after this reader's clock (round 4: the clock went back).
+            # Routine displays by their coverage: also before ``since``,
+            # and stamped after this reader's clock (the clock went back).
             seen = (created_at <= produced_at and (since is None or created_at > since)) or (
                 is_routine_answer_display(row) and (created_at <= produced_at or created_at > max(produced_at, now_iso))
             )
@@ -554,7 +552,7 @@ def record_answer_display_reveal(
     the TUI's worked answer after an empty stuck answer (which never lapses)
     and a plain self-grade's committed disclosure. Once per basis, not per
     attempt, so a routine display that lapses never stands in for one that
-    does not (Codex re-review F1). The plain feedback screen, which shows the
+    does not. The plain feedback screen, which shows the
     answer on every visit, charges each visit instead
     (:func:`record_feedback_answer_display_reveal`). Best effort, like every
     writer here: a failure is logged and the screen still shows the answer.
@@ -607,7 +605,7 @@ def _record_routine_display(
     clock: Clock | None,
 ) -> DisplayReceipt:
     """Write one routine display row, or find it already written; raise
-    :class:`DisplayNotRecorded` on any failure (round 3 F1).
+    :class:`DisplayNotRecorded` on any failure.
 
     Unlike the best-effort writers above, the screen gates the full answer on
     this row (it shows the answer only while a committed row covers it), so
@@ -656,7 +654,7 @@ def record_feedback_answer_display_reveal(
     """Record one display of the full answer on a feedback screen.
 
     The plain surface's feedback shows the expected answer on every visit, and
-    it shows it only while a committed row covers it (round 3 F1): the desktop
+    it shows it only while a committed row covers it: the desktop
     writes a row under a new ``display_id`` before the answer first appears,
     whenever it comes back after its row's grace ran out, and at least every
     renewal interval while it stays on screen and in use
@@ -687,7 +685,7 @@ def record_self_grade_disclosure_display(
     learning_object_id: str | None = None,
     clock: Clock | None = None,
 ) -> DisplayReceipt:
-    """Record one display of the key on a pending plain self-grade (round 3 F1).
+    """Record one display of the key on a pending plain self-grade.
 
     Written while the draft is still pending, so every other production (an
     attempt in another window, an unaided answer on the learning object) is
@@ -737,7 +735,7 @@ def record_self_grade_disclosure_reveal(
     it counts within :data:`ROUTINE_ANSWER_DISPLAY_COVERAGE`, and never against
     the draft's own commit (:func:`is_own_disclosure`). While the draft is
     pending, the key's display rows (:func:`record_self_grade_disclosure_display`)
-    already count against every other production (round 3 F1). Idempotent per
+    already count against every other production. Idempotent per
     retry key; best effort, like every writer here.
     """
 

@@ -2,10 +2,10 @@
 
 The practice door's grading calls (each blind sample, each joint sample) run
 inside :func:`admit_grading_call`. Nothing is installed by default, so the
-desktop, TUI and sidecar doors behave exactly as before. A COMMAND that grades
+desktop, TUI and sidecar doors behave as if it did not exist. A COMMAND that grades
 (``learnloop attempt``) installs a guard with :func:`grading_admission`: the
 guard is a context manager factory ``guard(purpose, prompt)`` that admits the
-call against the command's caps before it is sent (Slice A §5.6; the Phase 1
+call against the command's caps before it is sent (the
 spend framework, ``learnloop.ai.spend``) and meters it afterwards. A refusal
 raises before anything is sent.
 """

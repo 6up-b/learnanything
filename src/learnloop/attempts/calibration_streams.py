@@ -1,6 +1,6 @@
-"""The three calibration streams + retrospective bootstrap (§4.7).
+"""The three calibration streams + retrospective bootstrap.
 
-Never conflated (U-020): error-intake (MNAR, never a denominator), the stratified
+Never conflated: error-intake (MNAR, never a denominator), the stratified
 calibration stream (logged inclusion probabilities, IPW-reweighted), and
 adjudicated anchors (authority-grade single datapoints under bounded trust). All
 three append to ``calibration_stream_samples`` with their stream tag; the
@@ -20,7 +20,7 @@ from learnloop.ids import new_ulid
 from learnloop.substrate.activities import canonical_json
 from learnloop.attempts.grade_classifier import bucket_confidence, length_bucket_for_text
 
-# Stratified calibration-stream design (§4.7). Registered heuristic decision
+# Stratified calibration-stream design. Registered heuristic decision
 # parameters. Every attempt keeps a KNOWN NONZERO inclusion probability so IPW
 # recovers unbiased confusion estimates -- no stratum is ever dropped to zero.
 CALIBRATION_BASE_INCLUSION_PROBABILITY = 0.05  # decision parameter: heuristic
@@ -30,12 +30,12 @@ OVERSAMPLE_PARTIAL_BOUNDARY = 5.0  # decision parameter: heuristic
 
 # The MNAR error-intake tap has an unknown selection probability; a nominal
 # positive value is stored (CHECK inclusion_probability > 0) and documented as
-# NON-denominator -- it never feeds a confusion count (§4.7, §9.1).
+# NON-denominator -- it never feeds a confusion count.
 ERROR_INTAKE_NOMINAL_INCLUSION = 1.0  # decision parameter: heuristic (non-denominator)
 
 
 def _partial_credit_boundary(correctness: float | None) -> bool:
-    """A partial-credit-boundary attempt for stratification (§4.7, §10 param 8):
+    """A partial-credit-boundary attempt for stratification:
     an outcome strictly between full and zero credit."""
 
     if correctness is None:
@@ -61,7 +61,7 @@ def stratum_for(
 
 
 def inclusion_probability_for(stratum: Mapping[str, Any]) -> float:
-    """The stratified inclusion probability (§4.7). Oversample low-confidence,
+    """The stratified inclusion probability. Oversample low-confidence,
     high-influence, and partial-credit-boundary strata; cap at 1.0; never 0."""
 
     p = CALIBRATION_BASE_INCLUSION_PROBABILITY
@@ -78,7 +78,7 @@ def should_sample(
     stratum: Mapping[str, Any], *, key: str, frame_id: str
 ) -> tuple[bool, float]:
     """Deterministic stratified draw keyed on (frame_id, key) so the frame is
-    reproducible (§4.7 'the sampling frame and probabilities are logged')."""
+    reproducible ('the sampling frame and probabilities are logged')."""
 
     p = inclusion_probability_for(stratum)
     rng = random.Random(f"{frame_id}:{key}")
@@ -109,12 +109,12 @@ def build_bootstrap_frame(
     frame_id: str | None = None,
     clock: Clock | None = None,
 ) -> BootstrapFrame:
-    """Draw a stratified sample over existing attempt history (§4.7 bootstrap).
+    """Draw a stratified sample over existing attempt history (the bootstrap).
 
     Read-only over history + append-only sample rows: writes one
     ``calibration_stream_samples`` row (stream='calibration') per SELECTED attempt
     with a shared ``sampling_frame_id`` and its logged inclusion probability, so the
-    batch composes with the ongoing stream. The actual owner adjudication happens
+    batch composes with the ongoing stream. The actual adjudication happens
     later (those become adjudicated_anchor samples + the first denominator counts)."""
 
     frame = BootstrapFrame(frame_id=frame_id or new_ulid())
@@ -172,7 +172,7 @@ def record_error_intake_sample(
     stratum: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Tap a misgraded/ambiguous affect signal into the error-intake stream (§4.7).
+    """Tap a misgraded/ambiguous affect signal into the error-intake stream.
     MNAR by construction -- never a calibration denominator."""
 
     return repository.insert_calibration_stream_sample(
@@ -198,7 +198,7 @@ def record_adjudicated_anchor_sample(
     stratum: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Log an adjudicated anchor (§4.7): authority-grade single datapoint,
+    """Log an adjudicated anchor: authority-grade single datapoint,
     inclusion_probability = 1.0."""
 
     return repository.insert_calibration_stream_sample(

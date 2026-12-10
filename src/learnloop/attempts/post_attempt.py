@@ -10,10 +10,10 @@ they declare and the arguments they can supply — never in which steps exist:
    diagnostic block defers it to the block-end hook;
 4. intervention/causal follow-up evaluation
    (``followups.evaluate_attempt_intervention_followup``, which also runs the
-   re-probe trigger and the P2 causal hooks), committed together with the
+   re-probe trigger and the causal hooks), committed together with the
    attempt's completion.
 
-Slice 1 M2 (spec §7.2, §11): for a BLIND-graded attempt this is the sync part
+For a BLIND-graded attempt this is the sync part
 only. Normalization and every diagnosis-dependent hook move to the diagnosis
 worker; the grade-keyed hooks still run here, and the last sync step,
 committed with the completion mark, enqueues the attempt's ``diagnose`` job
@@ -70,7 +70,7 @@ class PostAttemptOutcome:
     attempt_id: str
     followup: FollowupDecision | None
     notes: tuple[str, ...] = field(default_factory=tuple)
-    #: FG1: the durable workflow that owns this attempt's intervention, if any.
+    #: The durable follow-up workflow that owns this attempt's intervention, if any.
     workflow_id: str | None = None
 
     @property
@@ -78,7 +78,7 @@ class PostAttemptOutcome:
         """Did the follow-up evaluation insert queue work or mint a need?"""
 
         if self.workflow_id is not None:
-            # FG1 §3.1: a workflow counts against an exam sitting's cap when it opens,
+            # A workflow counts against an exam sitting's cap when it opens,
             # before any generation, so later jobs cannot get around it.
             return True
         decision = self.followup
@@ -103,9 +103,9 @@ def run_post_attempt_pipeline(
 ) -> PostAttemptOutcome:
     """Complete one applied attempt; a completed attempt is not completed again.
 
-    ``followup_surface`` names the door's surface for FG1: only a surface with the
-    pending and skip UI can give a miss to a durable workflow (spec §3.1). The
-    workflow then owns the attempt, with the predecessor's insertion withheld under a
+    ``followup_surface`` names the door's surface for the follow-up workflow: only a surface with the
+    pending and skip UI can give a miss to a durable workflow. The
+    workflow then owns the attempt, with the ordinary insertion withheld under a
     typed suppression, and commits with the completion.
 
     ``result`` is the :class:`learnloop.attempts.attempts.AttemptResult` the
@@ -147,10 +147,10 @@ def run_post_attempt_pipeline(
             from learnloop.held_grades import attempt_grade_held
             from learnloop.outcome_contract import GRADE_HELD_FOR_REVIEW
 
-            # A grade held for review (re-review F9) schedules nothing,
+            # A grade held for review schedules nothing,
             # follow-ups included, until it is settled. THE held predicate
-            # over the ledger (held-grade-evidence F5): an owner
-            # adjudication's evidence revision releases it, as on replay.
+            # over the ledger: an adjudication's evidence revision releases it,
+            # as on replay.
             if attempt_grade_held(repository, result.attempt_id):
                 suppress_insertion_reason = GRADE_HELD_FOR_REVIEW
         deferred = _defers_to_block_end(repository, result, applied_episode)
@@ -187,7 +187,7 @@ def run_post_attempt_pipeline(
                 # A diagnostic block still measuring is diagnosed at block end
                 # (``probe_blocks``), exactly as it is normalized there today.
                 enqueue_post_attempt_diagnosis(vault, repository, attempt_id=result.attempt_id, clock=clock)
-            # FG1: both handoffs commit with the completion, since a completed attempt is
+            # Both handoffs commit with the completion, since a completed attempt is
             # never completed again and a crash after it would strand them. An answer to a
             # generated probe settles its workflow and releases what it held.
             from learnloop.followup_serve.gates import hypothesis_marks_on
@@ -198,7 +198,7 @@ def run_post_attempt_pipeline(
                            attempt_id=result.attempt_id, clock=clock,
                            link_exposures=hypothesis_marks_on(vault.config))
             if workflow is not None and not blind:
-                # An attempt without a blind grade has no live diagnosis job (spec §3.1):
+                # An attempt without a blind grade has no live diagnosis job:
                 # selection uses what normalization has already written.
                 enqueue_workflow(repository, str(workflow["id"]), clock=clock)
             repository.complete_attempt_work(
@@ -228,7 +228,7 @@ def _open_followup_workflow(
     applied_episode: Any,
     clock: Clock | None,
 ) -> dict[str, Any] | None:
-    """FG1: the workflow that owns this miss, or None (the predecessor's path).
+    """The follow-up workflow that owns this miss, or None (the ordinary follow-up path).
 
     An exam sitting records eligibility here, inside its cap, before any generation,
     and shows no follow-up between answers; a block that just closed releases its
@@ -261,7 +261,7 @@ def _applied_probe_episode_id(
     Saved completion work records it at apply time. Attempts without completion
     work are completed in the same call that applied them, so the episode open
     now is still that episode. An unanswered opening episode placement ignores
-    is no episode for this purpose (owner decision 2026-10-12): the attempt is
+    is no episode for this purpose: the attempt is
     ordinary new material, so its feedback is never deferred to that episode.
     """
 

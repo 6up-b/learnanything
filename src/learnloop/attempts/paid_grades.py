@@ -4,7 +4,7 @@ request capture. The request itself is rendered beside the renderers (``grading_
 module imports nothing that imports the attempt step.
 
 Every door keeps its result only at the capture tag (``learnloop.ai.input_capture.enabled``): below it nothing is
-kept, as before. A door's operation is what its retry names.
+kept. A door's operation is what its retry names.
 """
 
 from __future__ import annotations

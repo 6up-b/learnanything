@@ -1,4 +1,4 @@
-"""Attempt trace — the criterion DAG per attempt (KM §9.6, generalizing the
+"""Attempt trace — the criterion DAG per attempt (generalizing the
 longform trace to every multi-facet item).
 
 For one graded attempt this reconstructs, per assessable branch of the criterion
@@ -6,14 +6,14 @@ dependency DAG:
 
 * **demonstrated** work — an assessable criterion that passed;
 * the **first localized error** on each branch — the earliest failed criterion
-  whose dependencies all passed (§5.3);
+  whose dependencies all passed;
 * dependent descendants shown as **not judged** — a criterion downstream of a
   failure is unassessable, and MUST render as *not judged*, never *wrong*.
 
 Pure/derived read over persisted rows: the criterion DAG comes from the item's
 resolved rubric (``depends_on``), outcomes from the attempt's non-superseded
 grading evidence, and the branch classification from
-``localize_criterion_outcomes`` — the same localization the KM2 canonical
+``localize_criterion_outcomes`` — the same localization the canonical
 projection folds. Nothing is written.
 """
 

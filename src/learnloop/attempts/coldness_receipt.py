@@ -1,10 +1,10 @@
 """Explicit coldness administration receipts for delayed retrieval lanes.
 
-"Cold" used to be an inference: the §6.2 preconditions (chronology, surface
-group difference, unprimed + ``hints_used == 0``, the +1-day ``not_before``)
-enforced coldness but never RECORDED it, so a cold verification's claim to be
-cold rested on the absence of counter-evidence nobody had scanned for. This
-module turns coldness into positive recorded evidence:
+The cold preconditions (chronology, surface group difference, unprimed +
+``hints_used == 0``, the +1-day ``not_before``) enforce coldness but do not
+RECORD it, so a cold verification's claim to be cold would rest on the absence
+of counter-evidence nobody scanned for. This module turns coldness into
+positive recorded evidence:
 
 * eight dimensions, each ``pass | fail | unknown`` with evidence —
   ``retrieval_delay``, ``exposure_isolation``, ``surface_novelty``,
@@ -27,14 +27,14 @@ Two stages per follow-up task: an ``administration`` snapshot when the cold
 item's detail is served while its task is active (window state, surface
 eligibility, selection basis, render-time exposure scan — idempotent per
 task), and a ``final`` receipt when the terminal disposition lands. Refusal
-dispositions (§4.3) get a final receipt with partial evidence too. Failure to
+dispositions get a final receipt with partial evidence too. Failure to
 CONSTRUCT a receipt records one with ``unknown`` dimensions rather than
 silently falling back to the pre-receipt behavior.
 
 v2 (telemetry adoption) closes the two channels that had writers nobody was
 reading and splits the blinding claim:
 
-* ``remediation_passages_render`` -> the prescribe RPC now records passage
+* ``remediation_passages_render`` -> the prescribe RPC records passage
   DELIVERY (``source_exposure_events.context = 'remediation_delivery'``,
   migration 150). A prescription DELIVERED inside the interval is a typed
   exposure (``soft``, or ``hard`` when the delivered span is one the cold item
@@ -43,7 +43,7 @@ reading and splits the blinding claim:
   prescribed-through-an-uninstrumented-path are the same silence. On-screen
   dwell remains unobserved and remains declared.
 * ``feedback_screen_reopens`` -> ``attempt_feedback_metadata`` has counted
-  every ``get_feedback`` since migration 010; the scan now consumes it. A
+  every ``get_feedback`` since migration 010; the scan consumes it. A
   reopen re-reveals that attempt's graded answer, feedback and repair
   suggestions, so a reopen on the cold surface is ``hard`` and one on the
   source/related attempts is ``soft``. Only the LAST reopen is timestamped, so
@@ -51,10 +51,10 @@ reading and splits the blinding claim:
 * ``verification_blinding`` -> the two halves are recorded separately.
   ``run_separation`` compares the source attempt's grading ``agent_run`` (the
   run that also authored the repair suggestions) with the cold attempt's;
-  ``context_blinding`` reads the cold grading call's Phase-C receipt
+  ``context_blinding`` reads the cold grading call's grading-context receipt
   (migration 144) for the prior-attempt traces it was given. The dimension
   passes only when BOTH halves pass, so a self-graded pair — where no model
-  identity exists at all — stays ``unknown`` exactly as before.
+  identity exists at all — stays ``unknown``.
 
 v3 (migration 151) makes the denominator and freshness claim auditable too:
 
@@ -75,7 +75,7 @@ some OTHER ledger — a tutor answer landed as a ``question_events`` row with
 ``leak_suspected``, but a repair suggestion rendered on the feedback screen, a
 guided redo, or a source re-read spent their answer budget and left the receipt
 claiming isolation. ``reveal_events`` is the one ledger every revealing surface
-writes to, so the scan now asks it directly, for the cold item AND for its
+writes to, so the scan asks it directly, for the cold item AND for its
 learning object:
 
 * a reveal row on the COLD ITEM is that item's own answer exposed —
@@ -102,7 +102,7 @@ Semantics are prospective-only: verifications recorded before this module keep
 their meaning, and consumers distinguish eras by receipt presence and
 ``receipt_version``. Earlier receipts are not reinterpreted under v3 coverage
 — the ``telemetry_coverage_version`` on the row says which channels were
-observable when it was written. The existing enforcement (the §6.2 guards)
+observable when it was written. The existing enforcement (the cold-lane guards)
 stays; this is the recorded line-item layer above it, plus exactly two NEW
 hard-fail causes
 (applied by ``causal_cold_verification.record_cold_verification_from_task``): the
@@ -265,9 +265,9 @@ KNOWN_UNOBSERVED_CHANNELS = (
     # overlap), never a measurement of what the learner took from it. Presence
     # of a row is strong evidence; its magnitude is a declaration.
     "reveal_amount_is_declared_not_measured",
-    # v4: a revealing surface that never writes to the ledger is invisible to
+    # A revealing surface that never writes to the ledger is invisible to
     # it. The scan's clear result is "no reveal RECORDED", and a channel added
-    # without a ledger write would go unseen exactly as before migration 154.
+    # without a ledger write would go unseen.
     "reveal_channels_without_a_ledger_writer",
     # Anything outside the app entirely.
     "off_app_exposure",
@@ -532,7 +532,7 @@ def _scan_exposures(
         item_id = str(event.get("practice_item_id") or "")
         if cold_item_id and item_id == cold_item_id:
             # The reply's reveal verdict the scan may know decides, by whether it gave the answer away; with none
-            # (pending, no answer from the Decider, or below the tag), the stored 0.8 flag, as before.
+            # (pending, no answer from the Decider, or below the tag), the stored 0.8 flag.
             gave_away = gave_away_by_verdict(repository, display_id=str(event.get("id") or ""),
                                              practice_item_id=cold_item_id, knowledge=known)
             kind = "hard" if (event.get("leak_suspected") if gave_away is None else gave_away) else "soft"
@@ -1287,7 +1287,7 @@ def _diagnosis_run_ids(repository: Repository, attempt_id: str | None) -> list[s
 def _diagnoser_saw_source(
     repository: Repository, *, source_attempt_id: str | None, cold_attempt_id: str | None
 ) -> bool | None:
-    """Informational (§10): did the cold attempt's diagnosis context include the
+    """Informational: did the cold attempt's diagnosis context include the
     repair chain's source attempt? Expected true; it never enters the verdict,
     because cold verification certifies from the BLIND grade."""
 
@@ -1319,13 +1319,13 @@ def _context_blinding(
 ) -> dict[str, Any]:
     """Half two: was the cold grading call given repair/diagnosis context?
 
-    Answered from the Phase-C receipt (migration 144), which records what the
+    Answered from the grading-context receipt (migration 144), which records what the
     grading call was actually handed: the grader provider/model, the prompt
-    version, and the prior-attempt ids whose raw traces were attached as C4
+    version, and the prior-attempt ids whose raw traces were attached as learner
     history. The joint grader was handed those traces WITHOUT their diagnoses
     by contract, so a receipt naming no prior attempt from this repair
     chain is positive evidence of blinding. No receipt (self-graded, manual, or
-    a pre-Stage-7 attempt) is ``unknown``, never a pass.
+    an attempt graded before the receipt existed) is ``unknown``, never a pass.
     """
 
     evidence: dict[str, Any] = {
@@ -1359,7 +1359,7 @@ def _context_blinding(
         return evidence
     history_ids = [str(value) for value in receipt.get("c4_history_attempt_ids") or []]
     saw_source = bool(source_attempt_id) and source_attempt_id in history_ids
-    # §10: null reads as joint, so an attempt graded before the column existed
+    # Null reads as joint, so an attempt graded before the column existed
     # can never pass vacuously on a blind assumption.
     blind = str(receipt.get("grader_mode") or "joint") == "blind" and not history_ids
     evidence.update(
@@ -1374,8 +1374,8 @@ def _context_blinding(
         }
     )
     if blind:
-        # Slice 1 §10: a blind grader's context is structurally free of
-        # history (C4 has no field to go into). Joint receipts are unchanged.
+        # A blind grader's context is structurally free of
+        # history (learner history has no field to go into). Joint receipts are unchanged.
         evidence.update(
             {
                 "grader_mode": "blind",
@@ -1420,7 +1420,7 @@ def _verification_blinding(
             diagnosis_receipt_present = False
     source_identity = _grading_identity(repository, source_attempt_id)
     cold_identity = _grading_identity(repository, cold_attempt_id)
-    # Slice 1 §10: in a split vault the source attempt's repairs come from its
+    # In a split vault the source attempt's repairs come from its
     # DIAGNOSIS run, so separation also requires the cold grading run to differ
     # from every diagnosis run of the source attempt. Joint attempts have none.
     diagnosis_runs = _diagnosis_run_ids(repository, source_attempt_id)
@@ -1628,7 +1628,7 @@ def repair_surface_hard_contamination(
     to ``until``, read through :func:`_hard_contamination` (the item's answer
     revealed, or its surface group administered, since the primed attempt).
 
-    The cold-retry reschedule (``mvp-0.38``, Codex review F1) picks a fresh
+    The cold-retry reschedule (``mvp-0.38``) picks a fresh
     retry that keeps the episode's primed source attempt, so a surface the
     learner answered in between is already unusable when chosen; this lets it
     skip such a surface instead of spending an answer on a measurement the
@@ -1889,8 +1889,8 @@ def _apply_episode_reveal_budget(
     """Downgrade the repair-effect CLAIM when the episode overspent its reveals.
 
     The cold task carries what the episode had spent from
-    ``remediation.EPISODE_REVEAL_BUDGET`` at scheduling time (slice 2). Nothing
-    consumed it: an episode that had handed the learner most of the answer could
+    ``remediation.EPISODE_REVEAL_BUDGET`` at scheduling time. Nothing
+    else consumes it: an episode that had handed the learner most of the answer could
     still schedule a retry and, if the retry happened to land clean, claim its
     repair had been verified.
 

@@ -1,4 +1,4 @@
-"""Whether a lesson's generated delayed check can still be taken cold (teacher TE6; spec_teacher_v2 §7.2 step 4).
+"""Whether a lesson's generated delayed check can still be taken cold.
 
 The one exposure rule, read by the serving doors (``scheduling.lesson_delayed``) and by the answer's own transaction
 (``attempts.attempts.apply_attempt``): a check's topic counts as shown once an answer was shown on its item or its

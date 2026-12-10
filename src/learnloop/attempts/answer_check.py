@@ -1,9 +1,9 @@
 """Deterministic answer checks shared by grading support and grader probes.
 
-Moved from ``diagnosis.offline_review.probes`` (Slice 1 M1) so the blind
-grader's PF-c valid-alternative gate (``attempts.grading_support``) can use
+They live here, not in ``diagnosis.offline_review.probes``, so the blind
+grader's valid-alternative gate (``attempts.grading_support``) can use
 them without the attempts domain importing the diagnosis domain. The probes
-module re-exports every name it used, unchanged.
+module re-exports every name it uses.
 
 * :func:`asserted_conclusion` - the answer a text's concluding line asserts;
 * :func:`check_relations` - a deliberately narrow exact checker of every
@@ -658,7 +658,7 @@ def _asserted_answer(text: str, declared: str) -> str | None:
 def final_answer_check(learner_answer_md: str, expected_answer: Any) -> dict[str, Any]:
     """Deterministic: does the answer's concluding line equal the reference?
 
-    PF-c (spec_embedding_consumers_v1 §5.5) uses this as the "final answer
+    The valid-alternative gate uses this as the "final answer
     verifies" signal of the valid-alternative path. It never reads the model's
     word: the concluding line's assertion is parsed and compared by exact text,
     exact arithmetic, then SymPy. ``matches_reference`` / ``differs`` /

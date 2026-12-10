@@ -1,8 +1,6 @@
-"""A6 opportunistic trace evidence — the elicitation boundary and the reports.
+"""Opportunistic trace evidence — the elicitation boundary and the reports.
 
-Spec: ``spec_measurement_efficiency_v1.md`` §3.A6; implementation plan item 6.2.
-
-A6 has two halves with very different costs, and conflating them is how the item
+Trace evidence has two halves with very different costs, and conflating them is how the item
 goes wrong:
 
 * **Reporting** — the grader already reads the whole natural-language trace, so
@@ -10,9 +8,9 @@ goes wrong:
   Zero learner cost. That half lives on the grading path
   (``learnloop.attempts.ai_contracts.ExercisedFacetObservation`` ->
   ``grading._validated_exercised_facets`` -> ``attempts._record_exercised_facets``
-  -> ``trace_exercised_facets``) and is what discharges A1 guard 1.
+  -> ``trace_exercised_facets``) and is what discharges the supporting-credit license.
 * **Eliciting** — asking the learner to write one more line so there is more
-  trace to read. This costs learner time, and standing constraint 10 makes that
+  trace to read. This costs learner time, and the burden rule makes that
   a first-class regression: an instrument that raises information per question
   but raises annoyance faster is a regression, and
   ``problems_to_first_unassisted_success`` is the metric that catches it.
@@ -23,7 +21,7 @@ first's revert criterion.
 **The elicitation discriminator already existed: ``trace_contract``.** A worked
 derivation is self-documenting — the steps *are* the explanation, and demanding
 prose beside them produces filler and pollutes the trace. The genuinely
-ambiguous cases are the three the spec names: a correct answer with skipped
+ambiguous cases are three: a correct answer with skipped
 steps, a choice among methods, and an applicability judgment. All three are
 items whose *answer underdetermines the reasoning*, which is exactly what "no
 reliable decomposition, or a rung whose whole content is a judgment" means in
@@ -82,7 +80,7 @@ class ElicitationDecision:
 #: "Why this method?" is one line and enormously informative; "explain each
 #: algebra step" is annoying and tells you nothing.
 _DECISION_POINT_PROMPT = "Optional, one line: why this approach rather than another?"
-#: UX Phase 4 (usability round 1, m13): "what made this case fit?" sat under
+#: "What made this case fit?" sat under
 #: questions that are not about a case; display copy only, the grader reads the
 #: learner's line and never this prompt.
 _APPLICABILITY_PROMPT = "Optional, one line: what told you this idea applies here?"
@@ -96,10 +94,9 @@ _APPLICABILITY_PROMPT = "Optional, one line: what told you this idea applies her
 #: crosses the RPC boundary as its own submission field
 #: (``submit_attempt.explanationMd``); this module is the only place that knows
 #: how the two are joined, via the :func:`compose_learner_trace` /
-#: :func:`volunteered_explanation` inverse pair below. It used to be duplicated
-#: as a literal in ``PracticeScreen.tsx`` with a comment asking two languages to
-#: stay in sync by hand, which is a synchronization requirement no test could
-#: state and no reviewer could see break.
+#: :func:`volunteered_explanation` inverse pair below, so no client keeps a
+#: literal copy in sync by hand (a synchronization requirement no test could
+#: state and no reviewer could see break).
 #:
 #: Nothing branches on its absence, per rule 3: an answer without it is an
 #: answer, not a decline, not a skip, not a failure.
@@ -144,7 +141,7 @@ def learner_answer_part(trace_md: str | None) -> str:
     """The learner's answer inside a composed trace, without the volunteered
     line: the other half of :func:`volunteered_explanation`'s inverse.
 
-    Read path only (UX Phase 4: feedback shows the learner's own answer beside
+    Read path only (feedback shows the learner's own answer beside
     a full answer, and the volunteered line apart from it). A trace with no
     line is returned byte-identically, as :func:`compose_learner_trace` wrote it.
     """
@@ -267,13 +264,13 @@ def _field(row: Any, key: str) -> Any:
     return getattr(row, key, None)
 
 
-# -- Reports: A6's revert criterion, and A1 guard 1's typed record --------------
+# -- Reports: the revert criterion, and the supporting-credit license's typed record --
 
 
 def trace_evidence_report(repository) -> dict[str, Any]:
-    """Concentration + volume of A6 observations, and unexercised supporting mass.
+    """Concentration + volume of trace observations, and unexercised supporting mass.
 
-    A6's revert criterion has two arms and this report measures the second:
+    The revert criterion has two arms and this report measures the second:
     "``problems_to_first_unassisted_success`` rises" is the scoreboard's job, and
     "opportunistic credit concentrates on a few facets, which indicates the
     grader is pattern-matching the vocabulary rather than reading the work" is
@@ -288,7 +285,7 @@ def trace_evidence_report(repository) -> dict[str, Any]:
     single row, which would be the confident wrongness the whole program exists
     to prevent.
 
-    ``unexercised_supporting_mass`` is A1 guard 1's typed record read back: mass
+    ``unexercised_supporting_mass`` is the supporting-credit license's typed record read back: mass
     that supporting targets would have earned had the trace shown their facets
     exercised. A cell accumulating it is an item claiming to consume a facet it
     never touches, which is an authoring defect the author can see and fix.
@@ -319,7 +316,7 @@ def trace_evidence_report(repository) -> dict[str, Any]:
             {
                 "facet_id": cell.facet_id,
                 "capability": cell.capability,
-                # The typed marker §3.A1 guard 1 asks for, carried on the record
+                # The typed marker the supporting-credit license asks for, carried on the record
                 # rather than only implied by a nonzero float.
                 "reason": UNEXERCISED_SUPPORTING_TARGET,
                 "unexercised_supporting_mass": mass,

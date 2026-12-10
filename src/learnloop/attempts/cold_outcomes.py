@@ -3,9 +3,9 @@
 A **cold submission** is a submission whose first decision, at a live grading door before grading, names a cold
 measurement: the due cold follow-up task the decision answers (``serve_eligibility.COLD_FOLLOWUP_TASK_KINDS``), or a
 ready generated delayed check on the item. Its measurement key is ``followup_task:<id>`` or
-``lesson_delayed:<lesson>:<node>:<purpose>``. None of this changes what is admitted: every eligibility decision is taken
-exactly as before, and a refusal stays a refusal. It records them, so the cold answers lost to exposure that lands while
-an answer is graded can be counted.
+``lesson_delayed:<lesson>:<node>:<purpose>``. None of this changes what is admitted: every eligibility decision is
+taken as it would be untracked, and a refusal stays a refusal. It records them, so the cold answers lost to exposure
+that lands while an answer is graded can be counted.
 
 Only the live entry points (the agent doors every practice surface submits through, and the live doors' empty stuck
 answer) run inside :func:`track`; the grading functions they share with historical writers (an observation import, a

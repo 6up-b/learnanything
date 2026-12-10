@@ -78,7 +78,7 @@ def request_grading_proposal(
     from learnloop.attempts.ai_contracts import StuckGradingProposal
     from learnloop.attempts.grading_admission import admit_grading_call
 
-    # mvp-0.13 (review F3): a stuck answer's joint grade carries the reading.
+    # mvp-0.13: a stuck answer's joint grade carries the reading.
     # A legacy endpoint adapter never sees the prompt, so it cannot read it.
     result_model: type[GradingProposal] = (
         StuckGradingProposal
@@ -86,8 +86,8 @@ def request_grading_proposal(
         else GradingProposal
     )
     prompt = captured_prompt if captured_prompt is not None else grading_prompt(context)
-    # Admitted against a command's caps when one installed a guard (review
-    # F5, ``learnloop attempt``); a no-op on every other door.
+    # Admitted against a command's caps when one installed a guard
+    # (``learnloop attempt``); a no-op on every other door.
     with admit_grading_call("grading", prompt):
         return execute_structured_operation(
             client,
@@ -107,18 +107,18 @@ def request_vault_grading_proposal(
     captured_prompt: str | None = None,
     capture: Any = None,
 ) -> GradingProposal:
-    """The grading call of every grader outside the practice door (Slice 1 §4.1).
+    """The grading call of every grader outside the practice door.
 
     Teach-back, exams, the probe audit, the taxonomy regrade and the teacher's
     checks and probes come through here. They use the learner-blind contract
     in an ISOLATED turn: an empty history field is not blindness while the
     agent can read prior grades and diagnoses from the vault, so the transport
-    must confine the turn (it refuses otherwise). The result is the §4.2
+    must confine the turn (it refuses otherwise). The result is the blind
     mapping onto the joint shape with every causal field empty and no repair
     suggestion (instructional repairs come from the diagnoser, which does not
     run for these graders).
 
-    ``capture`` (a paid answer's capture, ``learnloop.db.stores.model_calls.PaidCapture``, lesson steps spec §8.1):
+    ``capture`` (a paid answer's capture, ``learnloop.db.stores.model_calls.PaidCapture``):
     bound to the proposal this returns, it is written in the transaction that finishes the call's receipt.
     """
 
@@ -164,12 +164,12 @@ def vault_grading_run_identity(context: GradingContext) -> dict[str, str]:
 
 
 def vault_grading_calibration_identity() -> tuple[str, str]:
-    """The §4.3 calibration identity of :func:`request_vault_grading_proposal`'s grade.
+    """The calibration identity of :func:`request_vault_grading_proposal`'s grade.
 
-    That call grades with the mvp-2.0 blind prompt (no PF-c reference policy),
+    That call grades with the mvp-2.0 blind prompt (no reference policy),
     so its raw grade and its calibration lookups use the blind pair and never
-    pool with the joint grader's (review F11): a joint grade, stored history
-    now, carries ``None``.
+    pool with the joint grader's: a joint grade, stored history
+    only, carries ``None``.
     """
 
     from learnloop.attempts.blind_grading import (
@@ -285,7 +285,7 @@ def resolve_quote_anchor(
     return QuoteAnchorResolution(None, None, "unanchored_quote")
 
 
-# The grader contract (§10.1): the builtins are the nine mechanism taxonomy
+# The grader contract: the builtins are the nine mechanism taxonomy
 # values. Legacy names a grader or a stored row may still carry resolve through
 # ``map_legacy_error_type``; the grader emits (and the validator accepts) the
 # mechanism vocabulary directly.
@@ -324,7 +324,7 @@ def deterministic_recognition_grade(
     letters; returns None (defer to the model grader) otherwise. Grading a
     constrained selection by string comparison costs nothing and has no grader
     confusion, but certification still reads it through the calibration channel
-    like any grade (an exemption is an open owner question, decided with the
+    like any grade (an exemption is an open question, decided with the
     certification bar: a correct pick on a guessable item would otherwise certify
     in one attempt).
     """
@@ -384,7 +384,7 @@ class ValidatedErrorAttribution:
     severity: float
     evidence: str
     is_misconception: bool = False
-    # spec §2.1: passed through, not enforced (None for legacy providers).
+    # Passed through, not enforced (None for legacy providers).
     misconception_statement: str | None = None
     misconception_consistent_answer: str | None = None
     target_evidence_families: list[str] | None = None
@@ -397,7 +397,7 @@ class ValidatedErrorAttribution:
     first_divergence: dict[str, Any] | None = None
     model_reported_localization_confidence: float | None = None
     model_reported_causal_confidence: float | None = None
-    # Aug C3: harness-owned agreement across independent diagnosis calls.
+    # Harness-owned agreement across independent diagnosis calls.
     # This is never a GradingProposal field, so the model cannot award itself
     # support.  The attempt service attaches it after proposal validation.
     diagnostic_sample_support: float | None = None
@@ -405,7 +405,7 @@ class ValidatedErrorAttribution:
     candidate_causes: list[dict[str, Any]] | None = None
     postdictive_claims: list[dict[str, Any]] | None = None
     soft_postdictive_claims: list[str] | None = None
-    # Meas §3.A3 / §10: why this attribution's facet targets were cleared, when
+    # Why this attribution's facet targets were cleared, when
     # they were. An emptied target list is indistinguishable from a list the
     # grader never filled, and the projection's single-target fallback reads that
     # silence as "attribute the whole failure to the criterion's own target" —
@@ -417,11 +417,11 @@ class ValidatedErrorAttribution:
 
 @dataclass(frozen=True)
 class ValidatedExercisedFacet:
-    """One accepted A6 trace observation (Meas §3.A6).
+    """One accepted trace observation.
 
     ``observation_scope`` is derived, never reported: ``declared`` when the facet
     is already in the item's contract (the grader confirming what the item meant
-    to measure) and ``opportunistic`` when it is not. A6's revert criterion —
+    to measure) and ``opportunistic`` when it is not. The channel's revert criterion —
     "opportunistic credit concentrates on a few facets" — is a statement about
     the second population only, so the two must stay separable.
     """
@@ -446,14 +446,14 @@ class ValidatedCodexGrade:
     attribution_audit_events: list[dict[str, Any]] | None = None
     exercised_facets: list[ValidatedExercisedFacet] | None = None
     clarification: dict[str, Any] | None = None
-    # Meas §3.A5: which authored candidate profile the trace matched, or the
+    # Which authored candidate profile the trace matched, or the
     # first-class rejection. Always present on a graded attempt (the harness
     # supplies the `no_profiles_offered` arm itself), because the revert
     # criterion needs a denominator that includes the items nobody profiled.
     discrimination_profile_match: dict[str, Any] | None = None
-    # Meas §3.A3: what the learner repaired in a worked solution, and — on the
+    # What the learner repaired in a worked solution, and — on the
     # clean rotation — whether a facet write was suppressed. `None` on every item
-    # that is not an error hunt, so the A3 population stays countable.
+    # that is not an error hunt, so the error-hunt population stays countable.
     error_hunt: dict[str, Any] | None = None
 
 
@@ -470,7 +470,7 @@ def _criterion_outcome_state(
     rubric: Rubric,
     criterion_points: Mapping[str, float],
 ) -> tuple[set[str], set[str]]:
-    """Raw, dependency-localized criterion outcomes used by the P0 firewall."""
+    """Raw, dependency-localized criterion outcomes used by the passed-facet firewall."""
 
     outcomes = [
         CriterionOutcome(
@@ -711,7 +711,7 @@ def build_grading_context(
         if assessment_contract is not None
         else item.prompt
     )
-    # Method-explicit items (round 3): the grader is sent the question as the
+    # Method-explicit items: the grader is sent the question as the
     # learner was shown it, the statement then the instruction rendered from
     # the required method the contract froze (the item's own field when there
     # is no contract: the item is presented as it is now). The statement is
@@ -746,12 +746,12 @@ def build_grading_context(
         ),
         error_taxonomy=_grading_error_taxonomy(vault),
         facet_registry=_grading_facet_registry(vault, item),
-        # Meas §3.A5: the item's authored candidate causes, as a PRIOR. Empty for
+        # The item's authored candidate causes, as a PRIOR. Empty for
         # an item that authors none, and the prompt's profile paragraph is
         # conditioned on the list being non-empty, so a grader is never shown a
         # candidate set that does not exist.
         discrimination_profiles=profile_prior_payload(item_profiles(item)),
-        # Meas §3.A3: the worked solution the learner was asked to repair. The
+        # The worked solution the learner was asked to repair. The
         # plants are deliberately withheld — see the field's note on
         # ``learnloop.attempts.ai_contracts.GradingContext``.
         error_hunt_solution=(
@@ -761,13 +761,13 @@ def build_grading_context(
 
 
 def _grading_facet_registry(vault: LoadedVault, item: PracticeItem) -> list[dict[str, str]]:
-    """Facets A6 may report as exercised, with the claim each one names.
+    """Facets the trace-observation channel may report as exercised, with the claim each one names.
 
     Scoped to the item's learning object: the union of every facet its
     blueprints reference, which is the set whose cells the LO's contract can
     actually close. Offering the grader the whole subject vocabulary would be
     unbounded token cost per grading call and an invitation to pattern-match,
-    which is exactly the behaviour A6's revert criterion watches for.
+    which is exactly the behaviour the channel's revert criterion watches for.
 
     The claim text travels with the id because a bare slug is not enough to
     decide whether a trace exercises a facet — the whole point of the channel is
@@ -839,7 +839,7 @@ def grading_context_hash(context: GradingContext) -> str:
     }
     if context.answer_prompt is not None:
         # mvp-0.13: only a stuck answer's context hashes the prompt it was
-        # asked with; every other context hashes exactly as before.
+    # asked with; every other context hashes as it would without the reading.
         payload["answer_prompt"] = context.answer_prompt
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
@@ -1142,7 +1142,7 @@ def validate_codex_grading_proposal(
 
         resolution_status = attribution.resolution_status
         if resolution_status is None:
-            # Compatibility for stored/provider payloads predating P0b. New
+            # Compatibility for stored/provider payloads predating the explicit field. New
             # strict-schema responses always carry the explicit field.
             resolution_status = (
                 "resolved"
@@ -1295,7 +1295,7 @@ def validate_codex_grading_proposal(
             "answer_reveal_budget",
             "repaired_trace",
             "verification_request",
-            # Eliciting repair. Same nullable discipline as the P1 structural
+            # Eliciting repair. Same nullable discipline as the structural
             # fields: absent means the grader proposed a spliced repair (or no
             # structure at all), and an absent field must not materialize as a
             # null the feedback screen then has to interpret.
@@ -1527,7 +1527,7 @@ def validate_codex_grading_proposal(
         proposal, validated_evidence, validated_errors, rubric
     )
     if clarification is not None and manual_review_reason is None:
-        # Meas §3.A8: the grade is `provisional_pending_clarification` until the
+        # The grade is `provisional_pending_clarification` until the
         # learner answers or the question times out. There is no separate grade
         # -state column and adding one would put the state where the existing
         # review surfaces cannot see it; `manual_review_reason` is already how
@@ -1538,14 +1538,14 @@ def validate_codex_grading_proposal(
         # needs a human is not made less so by also asking the learner.
         manual_review_reason = PROVISIONAL_PENDING_CLARIFICATION
 
-    # Meas §3.A5. Always resolved, never conditional on the item authoring
+    # Discrimination profiles. Always resolved, never conditional on the item authoring
     # profiles: the harness supplies the `no_profiles_offered` arm itself, and a
     # rejection rate whose denominator silently excluded unprofiled items would
     # be measuring authoring coverage rather than the diagnostician's behaviour.
     profile_match = validate_profile_match(item, proposal)
-    # Meas §3.A3. `None` for every item that is not an error hunt.
+    # Error hunts. `None` for every item that is not an error hunt.
     hunt = validate_error_hunt_report(item, proposal)
-    # §10: "a clean-solution error-hunt on which the learner reports an error
+    # "A clean-solution error-hunt on which the learner reports an error
     # writes a misconception candidate, not a facet failure." Runs AFTER the
     # passed-facet firewall above, deliberately: the two guards block different
     # writes for different reasons (that one protects a facet the learner
@@ -1580,7 +1580,7 @@ def validate_codex_grading_proposal(
     )
 
 
-#: Meas §3.A6 revert criterion: "opportunistic credit concentrates on a few
+#: The trace-observation revert criterion: "opportunistic credit concentrates on a few
 #: facets, which indicates the grader is pattern-matching the vocabulary rather
 #: than reading the work." A per-attempt cap is the cheap half of that watch —
 #: an attempt reporting a dozen exercised facets is describing the syllabus, not
@@ -1598,10 +1598,10 @@ def _validated_exercised_facets(
     rubric: Rubric,
     proposal: Any,
 ) -> list[ValidatedExercisedFacet]:
-    """Accept A6 trace observations that name a registered facet with a citation.
+    """Accept trace observations that name a registered facet with a citation.
 
     Deliberately *stricter* than the attribution channel's known-facet set. An
-    attribution target must already be in the item's contract; an A6 observation
+    attribution target must already be in the item's contract; a trace observation
     is by definition allowed to name a facet the item never declared — that is
     the whole channel. The gate that replaces it is registry membership: the
     facet must exist in the vault's canonical vocabulary, because crediting an
@@ -1614,7 +1614,7 @@ def _validated_exercised_facets(
     measurement for a cosmetic one — and it is not a missing-vocabulary signal
     either: the grader is handed ``context.facet_registry`` and told to pick from
     it, so naming something outside is a model error against a closed list, not
-    the vocabulary failing to name what the learner did. A5's note store exists
+    the vocabulary failing to name what the learner did. The missing-vocabulary note store exists
     for the latter and would be diluted by the former.
     """
 
@@ -1659,7 +1659,7 @@ def _validated_exercised_facets(
 
 
 #: The `manual_review_reason` tag that means "this grade is provisional until a
-#: clarification resolves or times out" (Meas §3.A8's `provisional_pending_clarification`
+#: clarification resolves or times out" (the `provisional_pending_clarification`
 #: grade state). Joins the existing string vocabulary in that field rather than
 #: introducing a second state channel the review surfaces cannot see.
 PROVISIONAL_PENDING_CLARIFICATION = "provisional_pending_clarification"
@@ -1679,26 +1679,26 @@ def _validated_clarification(
 ) -> dict[str, Any] | None:
     """Accept a clarification request only against a grade that is already unsure.
 
-    §3.A8's bound, and the one that keeps the channel from becoming an
+    The channel's bound, and the one that keeps the channel from becoming an
     interrogation: *never on a confident grade*. Three licensing signals, each
     recorded as the ``trigger`` so the rate can later be decomposed by which kind
     of uncertainty is actually driving it:
 
     * ``hedged_criterion`` — the named criterion carries
       ``learner_confidence='hedged'`` **and the grade on it is not confident**.
-      That conjunction is §10's line ("a confidently-graded criterion never
+      That conjunction is the rule ("a confidently-graded criterion never
       triggers a clarification") and it is not redundant:
       ``learner_confidence`` describes how confident the *learner* sounded, not
       how sure the *grader* is, so on its own it would license a question about
       a criterion awarded full credit at grader confidence 0.99 — an
-      interrogation, which is exactly what §3.A8's bound forbids. "Not
+      interrogation, which is exactly what the bound forbids. "Not
       confident" is read two ways, either of which suffices: overall grader
       confidence below the shared hedge threshold, or the criterion itself short
       of full credit (a partially-credited step is a grade with something left
       unresolved, which is the "correct answer possibly reached by invalid
-      reasoning" shape A8 exists for);
+      reasoning" shape clarification exists for);
     * ``abstained_attribution`` — some attribution is ``abstained`` with a
-      reason (the case A8 exists for: an abstention repairable by one question);
+      reason (the case clarification exists for: an abstention repairable by one question);
     * ``low_grader_confidence`` — overall grader confidence below the shared
       0.40 hedge threshold.
 
@@ -1808,12 +1808,12 @@ def causal_attribution_audit_report(repository: Any) -> dict[str, Any]:
                 "criterion_target_fill_count": 0,
                 "firewall_trigger_count": 0,
                 "judgment_fill_counts": {},
-                # Meas §3.A5. The profile channel is a fill/abstention channel of
+                # Discrimination profiles. The profile channel is a fill/abstention channel of
                 # exactly the kind this report already watches, so it is grouped
                 # by the same (prompt_version, model) key rather than reported
                 # somewhere else — `no_profile_applies` is this channel's
-                # abstention arm, and standing constraint 2 says watch both tails
-                # of it. `discrimination_profile_rejection_rate` computes the rate
+                # abstention arm, and both tails of such a channel are watched.
+                # `discrimination_profile_rejection_rate` computes the rate
                 # itself off the durable store; these are the raw counts, visible
                 # from the CLI a reader already runs.
                 "discrimination_profile_counts": {},
@@ -1839,7 +1839,7 @@ def causal_attribution_audit_report(repository: Any) -> dict[str, Any]:
         # `rebuild-derived-state` re-derives the payload from the persisted grade,
         # which carries no profile report (there is no provider on the replay
         # path), so a payload-sourced count would silently zero itself on the next
-        # rebuild — exactly the failure migration 141 called out for A6's raw log.
+        # rebuild — exactly the failure migration 141 called out for the trace observations' raw log.
         # The debug payload keeps its per-attempt copy for readability; this is
         # the one that has to survive.
         profile_row = repository.discrimination_profile_match(str(attempt["id"]))
@@ -1849,7 +1849,7 @@ def causal_attribution_audit_report(repository: Any) -> dict[str, Any]:
             tally[arm] = int(tally.get(arm) or 0) + 1
     # Present every arm on every group, at zero when unseen: a tail that vanishes
     # from the report when it is empty cannot be watched, and "collapsed toward
-    # zero" is precisely the tail §3.A5 asks readers to watch.
+    # zero" is precisely the tail the profiles' watch reads.
     from learnloop.diagnosis.discrimination_profiles import ProfileMatchOutcome
 
     for group in groups.values():

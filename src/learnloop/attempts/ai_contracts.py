@@ -108,7 +108,7 @@ class RepairVerificationRequest(WireModel):
 
 
 class ErrorAttribution(WireModel):
-    # Aug C1: checkable artifact before causal structure.  The top-level
+    # Checkable artifact before causal structure.  The top-level
     # GradingProposal also places repair_suggestions immediately after prose;
     # within the suggestion this field therefore precedes every causal label.
     # (ErrorAttribution itself contains no repair artifact.)
@@ -116,7 +116,7 @@ class ErrorAttribution(WireModel):
     severity: float | None = Field(default=None, ge=0.0, le=1.0)
     evidence: str
     is_misconception: bool = False
-    # spec §2.1 (G1): required when is_misconception=True, but not enforced here so
+    # Required when is_misconception=True, but not enforced here so
     # legacy providers that omit it still validate — the belief in learner-model
     # terms, and what a holder of the belief would answer on this item.
     misconception_statement: str | None = None
@@ -157,7 +157,7 @@ ELICITING_REVEAL_BUDGET_DEFAULT = 0.05
 
 
 class RepairSuggestion(WireModel):
-    # Aug C1 field order is causal under autoregressive decoding: emit the
+    # Field order is causal under autoregressive decoding: emit the
     # checkable edit before inventing the causal story that explains it.
     repaired_trace: RepairedTrace | None = None
     verification_request: RepairVerificationRequest | None = None
@@ -166,8 +166,8 @@ class RepairSuggestion(WireModel):
     rationale: str
     target_evidence_families: list[str] = Field(default_factory=list)
     target_criterion_ids: list[str] = Field(default_factory=list)
-    # P1 structural repair fields. They remain nullable so older/self grading
-    # can keep producing the P0 shape without fabricating structure.
+    # Structural repair fields. They remain nullable so older/self grading
+    # can keep producing the plain shape without fabricating structure.
     operator: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*$")
     target_refs: list[AttributionTargetRef] = Field(default_factory=list)
     preserve_refs: list[AttributionTargetRef] = Field(default_factory=list)
@@ -369,7 +369,7 @@ class GradingContext:
     diagnostic_history: list[dict[str, Any]] = field(default_factory=list)
     #: ``mvp-0.13``: how this answer was asked for when it was not the plain
     #: answer box (``attempts.stuck.stuck_answer_prompt()`` for "I'm stuck").
-    #: ``None`` renders and hashes exactly as before (review F3: the joint
+    #: ``None`` renders and hashes as for the plain answer box (the joint
     #: grader reads a stuck answer too when the split is switched off).
     answer_prompt: dict[str, Any] | None = None
 
@@ -612,7 +612,7 @@ def grading_prompt(context: GradingContext) -> str:
 
     An answer written after "I'm stuck" (``context.answer_prompt``) adds the
     stuck rules to the task and ``+stuck-v1`` to the version; every other
-    answer renders exactly as before.
+    answer renders as it would without the stuck rules.
     """
 
     task = _JOINT_TASK if context.answer_prompt is None else f"{_JOINT_TASK} {STUCK_PROMPT_RULES}"

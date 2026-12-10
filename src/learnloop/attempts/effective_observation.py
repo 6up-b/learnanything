@@ -1,4 +1,4 @@
-"""Reliability-aware EffectiveObservation (spec_p0_measurement_correctness §4.3).
+"""Reliability-aware EffectiveObservation.
 
 Canonical certification (and the mastery reliability path) consume an
 ``EffectiveObservation``, not raw attempt columns. For a coarse outcome
@@ -15,11 +15,11 @@ distribution ``p(z) = P(Z | E)``::
     negative_mass    = effective_mass * (1 - E[true_score_fraction])
 
 ``E[true_score_fraction] = sum_z P(Z|E) * score_fraction[z]`` from the bound outcome
-schema. The posterior spread ALREADY hedges the mass split (P4.2 revision): a
+schema. The posterior spread ALREADY hedges the mass split: a
 0.8/0.1/0.1 posterior banks 0.85 positive / 0.15 negative, so multiplying the mass
-by the certainty LCB as well double-counted the same aleatoric uncertainty and made
+by the certainty LCB as well would double-count the same aleatoric uncertainty and make
 Demonstrated effectively unreachable under the permanent heuristic prior. The mass
-discount is now only the EPISTEMIC part — how far model uncertainty (the Dirichlet
+discount is only the EPISTEMIC part — how far model uncertainty (the Dirichlet
 ensemble spread) degrades the interpretive certainty below its point value. It
 tends to 1 as calibration data accumulates and stays 1 for deterministic grades,
 while a genuinely noisy grader keeps paying through the posterior split itself.
@@ -44,7 +44,7 @@ from learnloop.diagnosis import robust_composition as rc
 
 # The projection-algorithm version the shared certainty context is derived under.
 # Kept in sync with grade_resolution.PROJECTION_ALGORITHM_VERSION (asserted in the
-# H1 regression test); duplicated here to avoid a circular import.
+# shared-certainty regression test); duplicated here to avoid a circular import.
 SHARED_CERTAINTY_PROJECTION_VERSION = "grade_interpretation_v1"
 
 
@@ -57,7 +57,7 @@ def shared_certainty_lcb(
     projection_algorithm_version: str = SHARED_CERTAINTY_PROJECTION_VERSION,
     quantile: float | None = None,
 ) -> float:
-    """THE one canonical certainty LCB (spec §4.3 final ¶).
+    """THE one canonical certainty LCB.
 
     Both the mastery path (``grade_resolution.response_certainty_lcb``) and the
     certification path (``build_effective_observation``) compute the certainty
@@ -67,7 +67,7 @@ def shared_certainty_lcb(
     -- those inputs are what made the two paths diverge), so the value is a pure
     function of the pinned model + emission + posterior + registered params.
 
-    ``quantile`` is the ensemble percentile the bound reads (P4: a fitted policy
+    ``quantile`` is the ensemble percentile the bound reads (a fitted policy
     knob, ``fitted_params.resolve_grader_channel_prior``); ``None`` keeps the
     robust-composition default.
     """
@@ -92,7 +92,7 @@ def shared_certainty_lcb(
 
 
 def _certainty(posterior: Mapping[str, float]) -> float:
-    """1 - H(p)/log(K): 0 for uniform, 1 for a point mass (§4.3)."""
+    """1 - H(p)/log(K): 0 for uniform, 1 for a point mass."""
 
     k = len(posterior)
     if k <= 1:
@@ -146,7 +146,7 @@ class EffectiveObservation:
         The ratio strips the aleatoric component (already priced into the
         positive/negative split via ``expected_true_score_fraction``) out of the
         LCB: a cold-but-consistent channel scores ~0.9, a data-backed channel ~1,
-        and a uniform/empty posterior (certainty 0) scores 0 so the §4.3
+        and a uniform/empty posterior (certainty 0) scores 0 so the
         zero-mass invariants hold unchanged.
         """
 
@@ -196,7 +196,7 @@ def effective_observation_from_posterior(
 ) -> EffectiveObservation:
     """Build an EffectiveObservation from an already-computed posterior + LCB.
 
-    Pure/unit-testable core (§9.2). A uniform posterior yields certainty 0 (its LCB
+    Pure/unit-testable core. A uniform posterior yields certainty 0 (its LCB
     is <= its point certainty, also 0) and thus zero mass."""
 
     posterior = {z: max(0.0, float(p)) for z, p in posterior.items()}
@@ -299,11 +299,11 @@ def build_effective_observation(
     unassessable: bool = False,
     references: EffectiveObservationReferences | None = None,
 ) -> EffectiveObservation:
-    """Assemble the EffectiveObservation for a P0.2 calibrated interpretation.
+    """Assemble the EffectiveObservation for a calibrated interpretation.
 
     ``interpretation`` is the active ``grade_interpretations`` row (or None for a
-    legacy observation with no P0.2 row -- falls to the compatibility branch: zero
-    reliable mass, never a silent full-credit, §4.3). The certainty LCB is drawn
+    legacy observation with no interpretation row -- falls to the compatibility branch: zero
+    reliable mass, never a silent full-credit). The certainty LCB is drawn
     from the resolved model's Dirichlet ensemble seeded on the interpretation's
     pinned ``calibration_model_hash`` (byte-stable). Whole-ledger callers pass a
     bulk ``references`` snapshot; standalone callers retain the point-lookup
@@ -337,7 +337,7 @@ def build_effective_observation(
     )
 
     # Resolve the calibration status from the persisted model row (heuristic ->
-    # calibrated wording gate, §9.3). Fallback models are heuristic.
+    # calibrated wording gate). Fallback models are heuristic.
     model_row = (
         references.calibration_models_by_hash.get(model_hash)
         if references is not None and model_hash
@@ -349,8 +349,8 @@ def build_effective_observation(
 
     stored = interpretation.get("shared_certainty_lcb")
     if stored is not None:
-        # H1: consume the ONE certainty LCB persisted at interpretation time from
-        # the pooled resolved model (spec §4.3 final ¶); mastery reads the same.
+        # Consume the ONE certainty LCB persisted at interpretation time from
+        # the pooled resolved model; mastery reads the same.
         certainty_lcb_value = max(0.0, min(1.0, float(stored)))
     else:
         certainty_lcb_value = _certainty_lcb_for_interpretation(
@@ -386,7 +386,7 @@ def _certainty_lcb_for_interpretation(
     references: EffectiveObservationReferences | None = None,
 ) -> float:
     """Fallback recompute of the shared certainty LCB for a row that predates the
-    persisted ``shared_certainty_lcb`` column (H1, spec §4.3 final ¶).
+    persisted ``shared_certainty_lcb`` column.
 
     Reconstructs the POOLED resolved-model alpha by summing the contributing
     models' Dirichlet rows (persisted in ``reference_prior_ids_json``) -- the same
@@ -431,7 +431,7 @@ def _certainty_lcb_for_interpretation(
             else {}
         )
     if not pooled:
-        # No persisted model row (should not happen post-P0.2); conservative bound.
+        # No persisted model row (should not happen for an interpretation row); conservative bound.
         return _certainty(posterior)
 
     raw_grade_event_id = str(interpretation["raw_grade_event_id"])

@@ -1,9 +1,8 @@
-"""Derived per-attempt-type evidence factors (Fable's-take item 3).
+"""Derived per-attempt-type evidence factors.
 
-One config-owned primitive (``EvidenceConfig``) replaces the three former
-module tables (``ATTEMPT_TYPE_FACTORS``, ``ATTEMPT_TYPE_COVERAGE_FACTORS``,
-``PRACTICE_MODE_COVERAGE_DEFAULTS``). Reliability and coverage factors are
-derived here so they can no longer drift apart for the same attempt mode.
+One config-owned primitive (``EvidenceConfig``) is the source. Reliability and
+coverage factors are both derived here so they cannot drift apart for the same
+attempt mode.
 """
 
 from __future__ import annotations

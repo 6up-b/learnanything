@@ -1,4 +1,4 @@
-"""The grade's decision records (refactor B7, ADR-017): what the grader decided, and when a hold first applied.
+"""The grade's decision records (ADR-017): what the grader decided, and when a hold first applied.
 
 A ``grade`` record goes with every live grade. The grade application's core
 (``attempts.grade_application``) returns it with its result, built by
@@ -136,7 +136,7 @@ def grade_record(
         "session_id": _code(session_id),
     }
     if fsrs:
-        # The review as of the grade (B8): rating before and after the hint cap, elapsed days, state before and
+        # The review as of the grade: rating before and after the hint cap, elapsed days, state before and
         # after, interval and factor, due time, or why none applied. Numbers and codes only; anything else is dropped.
         facts["fsrs"] = {str(key): value for key, value in fsrs.items()
                          if value is None or isinstance(value, (bool, int)) or provenance.is_code(value)

@@ -35,8 +35,8 @@ class AttemptCompletionBusy(RuntimeError):
 
 
 def held_by_this_thread() -> bool:
-    """This thread holds a completion lock (any database): the lesson lock's order check (``teacher.step_lock``,
-    lesson steps §7.3) refuses to start here."""
+    """This thread holds a completion lock (any database): the lesson lock's order check (``teacher.step_lock``)
+    refuses to start here."""
 
     return bool(getattr(_held, "paths", set()))
 

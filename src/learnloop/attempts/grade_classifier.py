@@ -1,10 +1,10 @@
-"""Deterministic, versioned rich-grade -> observed class G classifier (§3.1, §4.1
-step 4), plus the confidence/length bucketing (§3.2).
+"""Deterministic, versioned rich-grade -> observed class G classifier (the grade
+pipeline's step 4), plus the confidence/length bucketing.
 
 Pure + deterministic + snapshotted: the classifier version is pinned on the raw
 grade event and echoed on the administration so selection and update never resolve
 different classes. Unclassifiable output maps to ``other`` PLUS a review flag; it
-never silently maps to success/failure (§3.1). Changing a threshold mints a ``_v2``
+never silently maps to success/failure. Changing a threshold mints a ``_v2``
 version and forces a card successor rather than a retroactive re-classification.
 """
 
@@ -14,19 +14,19 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Mapping
 
-# Versioned classifier contracts (§3, §10 param 9). Structural version pins, not
+# Versioned classifier contracts. Structural version pins, not
 # tunable knobs, but registered so a bump is auditable and triggers the
 # card-successor rule.
 RESPONSE_CLASSIFIER_VERSION = "grade_classifier_response_v1"
 CRITERION_CLASSIFIER_VERSION = "grade_classifier_criterion_v1"
 
-# Confidence-bucket boundaries (§3.2). Registered heuristic decision parameters;
+# Confidence-bucket boundaries. Registered heuristic decision parameters;
 # boundaries at 0.40 and 0.80.
 CONFIDENCE_LOW_MAX = 0.40  # decision parameter: heuristic
 CONFIDENCE_MEDIUM_MAX = 0.80  # decision parameter: heuristic
 CONFIDENCE_BUCKETS = ("unknown", "low", "medium", "high")
 
-# Response-length bucket boundaries in Unicode words (§3.2). Registered heuristic
+# Response-length bucket boundaries in Unicode words. Registered heuristic
 # decision parameters. Buckets: 0, 1-50, 51-200, 201+.
 LENGTH_BUCKET_SMALL_MAX = 50  # decision parameter: heuristic
 LENGTH_BUCKET_MEDIUM_MAX = 200  # decision parameter: heuristic
@@ -34,8 +34,8 @@ LENGTH_BUCKETS = ("0", "1-50", "51-200", "201+")
 
 
 def bucket_confidence(value: float | None) -> str:
-    """Map a raw numeric grader confidence to its bucket (§3.2). The raw number is
-    stored but only this bucket may affect interpretation (§9.1)."""
+    """Map a raw numeric grader confidence to its bucket. The raw number is
+    stored but only this bucket may affect interpretation."""
 
     if value is None:
         return "unknown"
@@ -47,8 +47,8 @@ def bucket_confidence(value: float | None) -> str:
 
 
 def exact_word_count(text: str | None) -> int:
-    """Exact Unicode word count = whitespace-split length over NFC-normalized text
-    (§3.2). Stable definition so calibration residuals are reproducible."""
+    """Exact Unicode word count = whitespace-split length over NFC-normalized text.
+    Stable definition so calibration residuals are reproducible."""
 
     if not text:
         return 0
@@ -108,7 +108,7 @@ def classify_response(
     signature_matched: bool = False,
     malformed: bool = False,
 ) -> ResponseClassification:
-    """Map a rich rubric grade to the coarse observed class G (§3.1, §4.1 step 4).
+    """Map a rich rubric grade to the coarse observed class G.
 
     - ``success`` when ``rubric_score == max_points`` and no fatal error;
     - ``partial_success`` (or the schema's ``signature_error`` slot when it has
@@ -155,7 +155,7 @@ def classify_criteria(
     criterion_max: Mapping[str, float],
 ) -> dict[str, str]:
     """Map each criterion's ``points_awarded / criterion.points`` onto
-    full/partial/none, and unassessable when max is missing/zero (§3.1)."""
+    full/partial/none, and unassessable when max is missing/zero."""
 
     result: dict[str, str] = {}
     for cid, max_pts in criterion_max.items():

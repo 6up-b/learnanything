@@ -160,21 +160,21 @@ def regrade_attempt(
 ) -> "ValidatedCodexGrade":
     """Re-grade one attempt, superseding its evidence and replaying the LO.
 
-    ``clarification_exchange`` is Meas §3.A8's resolution path: the question and
+    ``clarification_exchange`` is the clarification's resolution path: the question and
     the learner's answer travel in the grading context (and therefore in
     ``grading_context_hash``, so the resolved grade is attributable to the
     exchange that produced it) rather than being spliced into the learner's
     answer text. Everything else about the regrade is unchanged, deliberately —
-    A8 resolves a grade through the door that already exists rather than
+    a clarification resolves a grade through the door that already exists rather than
     building a second grading path whose semantics could drift."""
     if attempt.get("attempt_type") == "exam_evidence" and repository.is_score_only_exam_import(attempt["id"]):
         raise GradingValidationError("A score-only exam import has no learner answer to regrade")
     item = vault.practice_items[attempt["practice_item_id"]]
     learning_object = vault.learning_objects[attempt["learning_object_id"]]
-    # Method-explicit items (re-review F1): the answer is regraded under the
+    # Method-explicit items: the answer is regraded under the
     # assessment contract its method was frozen with, statement and rubric
     # included, and the new rows cite that contract so replay reads the same
-    # criteria. Every other regrade reads the item as it is now (§7.3a).
+    # criteria. Every other regrade reads the item as it is now.
     graded_contract = attempt_graded_contract(repository, attempt["id"])
     reads_contract = regrade_reads_contract(vault, item, graded_contract)
     rubric = graded_contract.rubric() if reads_contract else resolved_rubric(vault, item)
@@ -203,8 +203,8 @@ def regrade_attempt(
         if not graded_criteria:
             graded_criteria = core_criteria(rubric)
         context = restrict_grading_context_to_criteria(context, item, rubric, graded_criteria)
-    # Slice 1 §4.1/§6.3: every NEW grading execution is learner-blind and
-    # runs as an isolated turn (review F2). A practice attempt is regraded
+    # Every NEW grading execution is learner-blind and
+    # runs as an isolated turn. A practice attempt is regraded
     # through the practice door's blind contract: its new grade appends a
     # blind record (superseding the previous one, if any) and queues its
     # diagnosis in the publication transaction, so a joint or self-graded
@@ -219,7 +219,7 @@ def regrade_attempt(
 
         # mvp-0.13: a stuck answer is regraded under the same stuck rules, so
         # its new blind record carries a fresh reading (the confusion signal
-        # follows the current record). Method-explicit items (review F1): the
+    # follows the current record). Method-explicit items: the
         # answer is regraded under the required method its assessment
         # contract froze, never one the item gained afterwards.
         blind_plan = _blind_grading_plan(
@@ -227,7 +227,7 @@ def regrade_attempt(
             required_method=graded_contract.required_method if graded_contract is not None else None,
         )
     if blind_plan is None and attempt.get("declared_stuck"):
-        # mvp-0.13 (review F3): a stuck answer is regraded under the stuck
+    # mvp-0.13: a stuck answer is regraded under the stuck
         # rules outside the practice door too.
         from learnloop.attempts.stuck import stuck_answer_prompt
 
@@ -270,7 +270,7 @@ def regrade_attempt(
     )
     fresh_run = fresh_proposal = None
     blind_record: dict | None = None
-    # mvp-0.13 (review F6): a regrade of a stuck answer re-reads it; that
+    # mvp-0.13: a regrade of a stuck answer re-reads it; that
     # reading is a new judgment superseding the attempt's current one.
     stuck_judgment: dict | None = None
     unverified: set[str] = set()
@@ -311,7 +311,7 @@ def regrade_attempt(
                     rubric=rubric,
                 )
                 validated = validated_blind.grade
-                # held-grade-evidence F1: the shortfall over the grade validation kept.
+                # The shortfall over the grade validation kept.
                 run = replace(
                     run,
                     grading_support=revalidated_support(run.grading_support, validated_blind.as_record(), rubric),
@@ -337,11 +337,11 @@ def regrade_attempt(
                         "prompt_version": run.prompt_version,
                         "input_hash": blind_plan.context_hash,
                     }
-                # PF-c: a criterion the gate recorded unverified is unassessed
-                # (owner decision 2026-10-12), exactly as on the live grade: its
+                # Unverified criteria: a criterion the gate recorded unverified is unassessed,
+                # exactly as on the live grade: its
                 # row is stamped with the block, the grade excludes it below, and
                 # replay leaves it out of the facet evidence. The informational
-                # reason is recorded only as the grade's sole concern (review F7).
+                # reason is recorded only as the grade's sole concern.
                 unverified = {str(value) for value in run.grading_support.get("unverified_criterion_ids") or ()}
                 from learnloop.outcome_contract import grade_held_for_review
 
@@ -469,7 +469,7 @@ def regrade_attempt(
             }
         )
     try:
-        # One publication (review F4): the grading revision, the attempt's
+        # One publication: the grading revision, the attempt's
         # grade, the superseding blind record (which retires the old
         # diagnosis and queues the re-diagnosis in the same transaction) and
         # the replayed projection commit together or not at all. The blind
@@ -494,7 +494,7 @@ def regrade_attempt(
                 first_new_evidence_id=first_new_evidence_id,
                 new_score=new_score,
                 rubric=rubric,
-                # Review F13, F19: the grade binds to the content it was
+                # The grade binds to the content it was
                 # read against. A regrade under the frozen contract read the
                 # presented content, so the revision it graded binds (the
                 # one its contract recorded; a dispute recorded since
@@ -506,7 +506,7 @@ def regrade_attempt(
                 blind_record=blind_record,
                 prior_blind=prior_blind,
                 blind_context_hash=blind_plan.context_hash if blind_plan is not None else None,
-                # Review F11: a regrade outside the practice door (teach-back)
+                # A regrade outside the practice door (teach-back)
                 # writes no blind record; its replay takes the identity of the
                 # grade it just produced, and stamps it for later rebuilds.
                 grader_identity_overrides=(
@@ -520,10 +520,10 @@ def regrade_attempt(
             )
             from learnloop.attempts.grading_support import record_route_rule_judgment
 
-            # mvp-0.20 (review F4): the regrade's route verdict supersedes
+            # mvp-0.20: the regrade's route verdict supersedes
             # the attempt's current one, in the publication transaction.
-            # Review F5: every successful regrade calls it, so a grade the
-            # rule did not run over (PF-c off, a teach-back's vault-door
+            # Every successful regrade calls it, so a grade the
+            # rule did not run over (the gate off, a teach-back's vault-door
             # grade) supersedes a current verdict as not checked.
             record_route_rule_judgment(
                 repository.connection(),
@@ -623,19 +623,19 @@ def _publish_regrade(
         error_type=primary_error_type,
         clock=clock,
     )
-    # C3 (canonical sources §7.3a): the new grade is bound to the content it
+    # The answer-key binding: the new grade is bound to the content it
     # was read against: if that content's key is not verified, the grade
     # certifies nothing; the attempt's status is lowered (never raised)
     # before the replay below reads it. Usually that is the item as it is
-    # now. A method-explicit regrade (re-review F1) read the presented
+    # now. A method-explicit regrade read the presented
     # content its contract froze (``bind_frozen``): the revision it graded
-    # binds instead (review F13), the one the contract recorded (F19): an
+    # binds instead, the one the contract recorded: an
     # unverified revision made since never lowers the grade, and a later
     # dispute of the revision graded does.
     connection = repository.connection()
-    # The key identities (method-explicit-3 re-review F1): whether the
+    # The key identities: whether the
     # revision graded has a method, and the legacy identity a contract
-    # frozen before that review recorded for it.
+    # frozen before the hash named the method recorded for it.
     graded_contents, graded_revision, legacy_contents = (
         bind_frozen.graded_reference_contents(vault, item, connection, attempt=attempt)
         if bind_frozen is not None
@@ -673,7 +673,7 @@ def _publish_regrade(
             queue_diagnosis=True,
             clock=clock,
         )
-    # TE2 landing ruling R1: a probe answer's grade event and interpretation are written by its submission only
+    # A probe answer's grade event and interpretation are written by its submission only
     # (replay never re-mints them), so the regrade publishes the replacement grade's own, under the identity that
     # produced it (the new blind record's calibration identity, else the vault door's), before the replay below
     # reads it. An ordinary practice answer's new grade is appended by its replay under that same identity (to its
@@ -722,7 +722,7 @@ def _publish_regrade(
                 attempt["id"],
                 exc_info=True,
             )
-    # Q9 (diagnosis input provenance): the replay below re-mints this
+    # Diagnosis input provenance: the replay below re-mints this
     # attempt's error events; the new ones record the ids they replace.
     replaced_event_ids = [str(event["id"]) for event in repository.raw_error_events_for_attempt(attempt["id"])]
     replay_learning_object(
@@ -755,7 +755,7 @@ def _publish_regrade(
         reminted=[str(event["id"]) for event in repository.raw_error_events_for_attempt(attempt["id"])],
         clock=clock,
     )
-    # What this regrade's grader read (a regrade is never C4-augmented).
+    # What this regrade's grader read (a regrade is never augmented with history).
     from learnloop.attempts.input_capture import publish
 
     capture_id = publish(repository, captured, attempt_id=attempt["id"], request_id=agent_run_id, clock=clock)
@@ -766,8 +766,8 @@ def _publish_regrade(
     from learnloop.attempts.attempts import reproject_revised_probe_beliefs
 
     reproject_revised_probe_beliefs(vault, repository, attempt_id=attempt["id"], clock=clock)
-    # Refactor B7: the regrade's decision record, and its hold's when the new grade is held (THE predicate over the
-    # ledger, now that the replay above re-applied the attempt). Never raises.
+    # The regrade's decision record, and its hold's when the new grade is held (THE predicate over the
+    # ledger, as the replay above re-applied the attempt). Never raises.
     from learnloop.attempts import grade_records
 
     grade_records.write_grade_decision(repository, grade_records.grade_decision(

@@ -9,7 +9,7 @@ tag:
 * an attempt with no row that was not applied at the tag (one applied before the upgrade, or written outside the
   attempt pipeline) is read the predecessor's way, from the lifecycle as it stands at the replay. The mvp-0.66
   upgrade froze that reading for every attempt it found (``legacy_reconstructed``); the rows stay and are read as
-  recorded, and the upgrade's own code left with the second version floor.
+  recorded.
 """
 
 from __future__ import annotations

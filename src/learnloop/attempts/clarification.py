@@ -1,26 +1,24 @@
-"""A8 clarification channel — one question that resolves a hedged grade.
+"""The clarification channel — one question that resolves a hedged grade.
 
-Spec: ``spec_measurement_efficiency_v1.md`` §3.A8, authorized by the
-``spec_causal_attribution_v1.md`` §1 principle-8 amendment; implementation plan
-item 6.3. Store: migration 142.
+Store: migration 142.
 
 **This is not primarily a coverage win.** Three of the six regression shapes in
-augmentation §3 B1's eval set — notation typo over valid reasoning, missing
+the grading eval set — notation typo over valid reasoning, missing
 step, correct answer from invalid reasoning — are exactly this uncertainty, and
 no amount of machine effort resolves them because *the information is not in the
 machine's possession*.
 
-**The epistemic argument.** Today abstaining forfeits the measurement entirely,
-so there is standing pressure on the grader to fill in a guess — the disease
-P0–P2 exists to cure. If an abstention can be repaired by one question, honest
+**The epistemic argument.** Without it, abstaining forfeits the measurement entirely,
+so there is standing pressure on the grader to fill in a guess — the over-fill the
+abstention discipline exists to cure. If an abstention can be repaired by one question, honest
 uncertainty stops costing anything and the over-fill incentive drops at its
-source. A8 is a reinforcement of the abstention discipline, not an addition to
+source. Clarification is a reinforcement of the abstention discipline, not an addition to
 it.
 
-**Principle 8 is not weakened.** *Machine-resident* uncertainty — grader
+**Machine effort first is not weakened.** *Machine-resident* uncertainty — grader
 flakiness, a missing item contract, symbolic correctness the CAS could settle,
 an unmapped repair class — is still resolved with machine effort, never learner
-effort. What A8 buys is *learner-resident* uncertainty, which exists only in the
+effort. What clarification buys is *learner-resident* uncertainty, which exists only in the
 learner's head. The line is drawn at the licensing check in
 ``grading._validated_clarification``: a confident grade can never produce a
 question, and :func:`clarification_rate` is the standing watch on the boundary
@@ -55,10 +53,10 @@ from learnloop.vault.models import LoadedVault
 #: because the answer would be a reconstruction rather than a report.
 DEFAULT_CLARIFICATION_TTL_HOURS = 48
 
-#: §3.A8's revert criterion: "clarification rate exceeds a small fraction of
+#: The revert criterion: "clarification rate exceeds a small fraction of
 #: attempts — that is a grader problem or an item-contract problem masquerading
 #: as learner-resident uncertainty, and it must be fixed machine-side per the
-#: unamended half of principle 8." The threshold is the tripwire, not a cap: the
+#: unamended half of the machine-effort-first principle." The threshold is the tripwire, not a cap: the
 #: channel is never throttled by it, because throttling would hide the signal
 #: the threshold exists to surface.
 CLARIFICATION_RATE_WARN_THRESHOLD = 0.15
@@ -161,7 +159,7 @@ def record_clarification(
     """Persist an accepted clarification request; returns its id (or None).
 
     Returns None when the attempt already carries one — the schema's
-    ``UNIQUE(attempt_id)`` is §3.A8's "one question per attempt" bound, and a
+    ``UNIQUE(attempt_id)`` is the "one question per attempt" bound, and a
     second request is dropped rather than raised because losing a bonus question
     must never take a graded attempt down.
     """
@@ -302,7 +300,7 @@ def answer_clarification(
         }
 
     # `abstained` is first-class: a learner may answer and the grader may STILL
-    # be unable to name a cause. Recording that as unresolved is what stops A8
+    # be unable to name a cause. Recording that as unresolved is what stops the channel
     # from becoming a machine for manufacturing resolutions.
     still_abstaining = any(
         attribution.resolution_status == "abstained"
@@ -473,7 +471,7 @@ def expire_clarifications(
 
 
 def clarification_rate(repository: Repository) -> dict[str, Any]:
-    """§3.A8's revert criterion, as a metric with an explicit unavailable arm.
+    """The revert criterion, as a metric with an explicit unavailable arm.
 
     Denominator is model-graded attempts, not all attempts: a self-graded or
     deterministically graded attempt has no grader that could have asked, so

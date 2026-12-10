@@ -1,13 +1,13 @@
-"""Grade resolution pipeline + dual-write (spec_p0_measurement_correctness §4.1,
-§4.4). Implements the nine-step pipeline: append raw grade event, classify G,
-resolve the calibration model + parent mixture, append a calibrated interpretation
-with P(Z|E)/interval/certainty, run review-and-influence checks, and set the
-projection head -- WITHOUT touching any legacy posterior or certification (that is
-P0.3). The three legacy writers (practice attempts, probe submission, exam answer)
+"""Grade resolution pipeline + dual-write. Implements the nine-step pipeline:
+append raw grade event, classify G, resolve the calibration model + parent mixture,
+append a calibrated interpretation with P(Z|E)/interval/certainty, run
+review-and-influence checks, and set the projection head -- WITHOUT touching any
+legacy posterior or certification (the authority-propagation projection does). The
+three legacy writers (practice attempts, probe submission, exam answer)
 dual-write these append-only rows alongside their existing summary writes.
 
-Dual-write is fail-safe (§7.3): a resolution failure NEVER breaks the legacy path;
-it is swallowed by :func:`record_grade_dual_write` and recoverable by P0.3 replay.
+Dual-write is fail-safe: a resolution failure NEVER breaks the legacy path;
+it is swallowed by :func:`record_grade_dual_write` and recoverable by replay.
 """
 
 from __future__ import annotations
@@ -45,14 +45,14 @@ _LOGGER = logging.getLogger(__name__)
 PROJECTION_ALGORITHM_VERSION = "grade_interpretation_v1"
 
 # The existing 0.40 grader-confidence review threshold (grading.py), now a
-# registered heuristic decision parameter (§4.4). The influence tests, not this
+# registered heuristic decision parameter. The influence tests, not this
 # scalar alone, govern consequence.
 REVIEW_CONFIDENCE_THRESHOLD = 0.40  # decision parameter: heuristic
 
-# A leading-class posterior below this reads as fragile / high-influence (§4.4).
+# A leading-class posterior below this reads as fragile / high-influence.
 INFLUENCE_CERTAINTY_FLOOR = 0.50  # decision parameter: heuristic
 
-# Bounded trust for learner-clarification adjudications (§3.3/§4.4/§4.7).
+# Bounded trust for learner-clarification adjudications.
 BOUNDED_TRUST_WEIGHT_DEFAULT = 0.5  # decision parameter: heuristic
 
 
@@ -108,11 +108,11 @@ def resolve_grade(
     grader_output_schema_version: str | None = None,
     clock: Clock | None = None,
 ) -> GradeResolution:
-    """The §4.1 pipeline for one graded response. May raise; callers that dual-write
+    """The pipeline for one graded response. May raise; callers that dual-write
     from a legacy path use :func:`record_grade_dual_write` (guarded).
 
     ``grading_prompt_version`` / ``grader_output_schema_version`` are the
-    calibration identity (Slice 1 §4.3). They default to the joint grader's, so
+    calibration identity. They default to the joint grader's, so
     every existing caller stamps exactly what it did; the blind grader passes
     its own pair so calibration never pools joint and blind graders."""
 
@@ -158,7 +158,7 @@ def resolve_grade(
     raw_event_id = _append_raw_grade_event(
         repository, reading, administration_id=administration_id, observation_id=observation_id, clock=clock
     )
-    # Step 7: review + influence checks (§4.4): two graders of this response
+    # Step 7: review + influence checks: two graders of this response
     # that disagree on its class also send it to review.
     prior_events = repository.raw_grade_events_for_observation(observation_id)
     coarse_seen = {ev["observed_class"] for ev in prior_events}
@@ -193,7 +193,7 @@ def resolve_grade(
 
 @dataclass(frozen=True)
 class GradeReading:
-    """What one graded response reads as before anything is written (§4.1 steps 4-7).
+    """What one graded response reads as before anything is written (steps 4-7).
 
     ``raw_values`` are the raw grade event's columns but its administration and
     observation; ``review_flag`` is the response's own review signal
@@ -346,7 +346,7 @@ def read_grade(
     )
     certainty = gc.certainty(posterior)
 
-    # H1 (§4.3 final ¶): compute the ONE certainty LCB from the pooled resolved
+    # Compute the ONE certainty LCB from the pooled resolved
     # model and persist it. Both the mastery path (response_certainty_lcb) and the
     # certification path (EffectiveObservation) read this exact value, so they can
     # never disagree about grader trust.
@@ -359,7 +359,7 @@ def read_grade(
         quantile=resolve_grader_channel_prior(repository).lcb_quantile,
     )
 
-    # Step 7's own part (§4.4): the response's review signal and influence.
+    # Step 7's own part: the response's review signal and influence.
     review_flag = unclassifiable
     if grader_confidence is not None and grader_confidence < REVIEW_CONFIDENCE_THRESHOLD:
         review_flag = True
@@ -550,7 +550,7 @@ def record_replayed_grade(
 
     A rebuild re-applies every answer; minting a fresh observation each time
     grew history by one chain per answer per rebuild and moved the projection
-    off the copy an owner had adjudicated or flagged. Here the observation the
+    off the copy an adjudication or review flag was left on. Here the observation the
     ledger reads (the attempt's newest) is kept, and only what changed is
     appended to it:
 
@@ -575,7 +575,7 @@ def record_replayed_grade(
     administration_id = str(observation["administration_id"])
     try:
         _replay_grade(vault, repository, observation=observation, may_record_missing=may_record_missing, **kwargs)
-    except Exception as exc:  # noqa: BLE001 - fail-safe by design (§7.3)
+    except Exception as exc:  # noqa: BLE001 - fail-safe by design
         _record_dual_write_degradation(repository, {**kwargs, "administration_id": administration_id}, exc)
 
 
@@ -687,7 +687,7 @@ def response_certainty_lcb(
     clock: Clock | None = None,
 ) -> float:
     """The certainty LCB of this response's calibrated interpretation, computed
-    WITHOUT persisting anything (P0.3 §4.4 mastery wiring).
+    WITHOUT persisting anything (the mastery wiring).
 
     Mirrors the resolve_grade classification + model-resolution steps so mastery
     consumes the SAME certainty result certification consumes. Used to source the
@@ -726,7 +726,7 @@ def response_certainty_lcb(
     posterior = gc.posterior_over_true_class(
         resolved, observed_class=observed_class, confidence_bucket=confidence_bucket
     )
-    # H1 (§4.3 final ¶): the SAME shared helper certification persists, so mastery
+    # The SAME shared helper certification persists, so mastery
     # and certification consume an identical certainty LCB.
     return eo.shared_certainty_lcb(
         joint_alpha=resolved.joint_alpha,
@@ -871,7 +871,7 @@ def ensure_administration_identity(
     clock: Clock | None = None,
 ) -> tuple[str, str, str]:
     """Resolve (or reuse) the surface + administration and append the observation
-    for one response (§4.1 steps 1-2). Returns
+    for one response. Returns
     ``(surface_id, administration_id, observation_id)``."""
 
     resolved = resolve_legacy_item(vault, repository, item, purpose=purpose, clock=clock)
@@ -901,13 +901,13 @@ def record_grade_dual_write(
     repository: Repository,
     **kwargs: Any,
 ) -> GradeResolution | None:
-    """Fail-safe dual-write wrapper (§7.3). A resolution failure is swallowed so
-    the legacy summary path is never broken; P0.3 replay recovers the gap.
+    """Fail-safe dual-write wrapper. A resolution failure is swallowed so
+    the legacy summary path is never broken; replay recovers the gap.
 
     Identity is minted FIRST (steps 1-2) when the caller did not supply it, so a
     failure anywhere in the later pipeline always has an administration to anchor
     its degradation telemetry to -- the legacy practice path never passes ids, and
-    without this the whole failure slice was an invisible no-op (audit B2)."""
+    without this the whole failure slice was an invisible no-op)."""
 
     try:
         if (
@@ -929,12 +929,12 @@ def record_grade_dual_write(
                 administration_id=administration_id,
                 observation_id=observation_id,
             )
-    except Exception as exc:  # noqa: BLE001 - fail-safe by design (§7.3)
+    except Exception as exc:  # noqa: BLE001 - fail-safe by design
         _record_dual_write_degradation(repository, kwargs, exc)
         return None
     try:
         return resolve_grade(vault, repository, **kwargs)
-    except Exception as exc:  # noqa: BLE001 - fail-safe by design (§7.3)
+    except Exception as exc:  # noqa: BLE001 - fail-safe by design
         _record_dual_write_degradation(repository, kwargs, exc)
         return None
 
@@ -970,7 +970,7 @@ def _record_dual_write_degradation(
 
 
 # ---------------------------------------------------------------------------
-# Review, quarantine, adjudication (§4.4)
+# Review, quarantine, adjudication
 # ---------------------------------------------------------------------------
 
 def quarantine_observation(
@@ -981,7 +981,7 @@ def quarantine_observation(
     reason: str,
     clock: Clock | None = None,
 ) -> str | None:
-    """Immediately quarantine the observation's active interpretation (§4.4).
+    """Immediately quarantine the observation's active interpretation.
 
     Append-only: a NEW interpretation row (copying the head) with
     ``quarantine_state='quarantined'`` is appended and made the head; the prior
@@ -1041,10 +1041,10 @@ def flag_observation_for_review(
     detail: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> str | None:
-    """Queue the observation's active grade for review (§4.4), keeping its authority.
+    """Queue the observation's active grade for review, keeping its authority.
 
-    The intake for a grade someone asked to have looked at (UX Phase 4, Codex
-    review F3: a learner's "I think I was right" the regrade did not uphold).
+    The intake for a grade someone asked to have looked at (a learner's
+    "I think I was right" the regrade did not uphold).
     Append-only like :func:`quarantine_observation`: a NEW interpretation row
     copying the head with ``review_flag=1`` is appended and made the head; the
     prior row is never mutated. Unlike a quarantine it changes nothing the
@@ -1106,8 +1106,8 @@ def _leading_class(posterior: Mapping[str, float]) -> str | None:
     """The unique argmax of a class posterior; ``None`` on empty or tied.
 
     A tie is deliberately not broken: dict/set iteration order would decide the
-    winner nondeterministically, and ruling A only moves the directional ledger
-    on an unambiguous flip."""
+    winner nondeterministically, and the adjudicated-direction rule only moves the
+    directional ledger on an unambiguous flip."""
 
     if not posterior:
         return None
@@ -1116,7 +1116,7 @@ def _leading_class(posterior: Mapping[str, float]) -> str | None:
     return leaders[0] if len(leaders) == 1 else None
 
 
-# Ruling A (2026-07-27): grader_tier for adjudication-sourced grading_evidence
+# The adjudicated-direction rule: grader_tier for adjudication-sourced grading_evidence
 # revisions. Tiers 1 (self) and 3 (AI) are the existing occupants of the 0-4
 # CHECK range; 4 is the human/deterministic-authority slot, so an adjudicated
 # revision outranks every machine grade in the tier vocabulary without a new
@@ -1135,13 +1135,13 @@ def append_adjudication_evidence_revision(
     vault: "LoadedVault | None" = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Ruling A (2026-07-27): write the adjudicated DIRECTION into the ledger.
+    """The adjudicated-direction rule: write the adjudicated DIRECTION into the ledger.
 
     ``grading_evidence`` (non-superseded revisions) is the single directional
     authority for criterion outcomes; the interpretation channel carries
     confidence/mass only. An adjudication that flips the response class must
     therefore land as a superseding evidence revision through the same door the
-    regrade and A8-clarification paths use — otherwise the certainty channel
+    regrade and clarification paths use — otherwise the certainty channel
     says "we are now sure" while the ledger still says "full credit", and
     banked credit RISES on an adjudication that lowered the grade.
 
@@ -1152,7 +1152,7 @@ def append_adjudication_evidence_revision(
 
     Every read it decides on (the current epoch, its contract, the next
     grading revision) and the publication run in ONE ``BEGIN IMMEDIATE``
-    transaction (review F2): another regrade or adjudication of the attempt
+    transaction: another regrade or adjudication of the attempt
     commits wholly before it or after it, so two epochs never share a
     revision and the revision cites the contract of the grade it revises."""
 
@@ -1194,7 +1194,7 @@ def _append_adjudication_evidence_revision(
     # snapshot of the item whose rubric scales it, cited on its rows), as the
     # attempt's next grading revision; its correctness is the score over that
     # contract's maximum, exactly what replay computes. Without the vault it
-    # revises every live row under the contract they cite, as before
+    # revises every live row under the contract they cite, as for rows before
     # contracts: nothing names the item to snapshot.
     regrade_contracts = vault is not None
     snapshot_of: tuple[Any, Any] | None = None
@@ -1296,7 +1296,7 @@ def _append_adjudication_evidence_revision(
             }
         )
     # The revision, the attempt's grade and, for a verdict against the key,
-    # its C3 binding commit together, in the transaction the reads above ran
+    # its answer-key binding commit together, in the transaction the reads above ran
     # in (this scope is a savepoint of it).
     with repository.atomic():
         if snapshot_of is not None:
@@ -1350,13 +1350,13 @@ def _append_adjudication_evidence_revision(
 
 #: Adjudicator sources whose verdict is a comparison against the item's stored
 #: key. A human or expert verdict, or a learner's clarification, is not read
-#: from the key, so C3's binding does not apply to it.
+#: from the key, so the answer-key binding does not apply to it.
 KEY_BASED_ADJUDICATOR_SOURCES = frozenset({"deterministic_key"})
 
 
 def _bind_key_adjudication(repository: Repository, vault: "LoadedVault | None", attempt: Mapping[str, Any], *,
                            adjudicator_source: str, clock: Clock | None) -> None:
-    """C3 (canonical sources §7.3a, "Replacement grades"): a verdict against the
+    """Replacement grades: a verdict against the
     key binds like a regrade. Without the vault the item is unknown, so
     nothing is bound (every grade adjudication caller passes it)."""
 
@@ -1381,7 +1381,7 @@ def _stored_certainty(posterior: Mapping[str, float]) -> float:
     The row keeps two contracts every other interpretation keeps: ``certainty_discount`` is this value and
     ``shared_certainty_lcb`` (the trust-blended certainty) never exceeds it. No computed mass moves: certification
     reads ``min(c, c_LCB)`` (the epistemic factor clips at 1), which a blended value above ``c`` already gave
-    (modelling-paper-findings-triage.md, 17 and C6)."""
+    (modelling-paper-findings-triage.md)."""
 
     import json
 
@@ -1403,19 +1403,19 @@ def append_adjudication(
     vault: "LoadedVault | None" = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Append an adjudication + a NEW interpretation and repoint the head (§3.3/§4.4).
+    """Append an adjudication + a NEW interpretation and repoint the head.
 
     Adjudicated anchors carry authority: they narrow the credible interval (a
     deterministic/human anchor to a point). ``learner_clarification`` carries a
     bounded-trust weight < 1. Never overwrites prior rows.
 
-    Ruling A (2026-07-27): when the adjudicated leading class FLIPS the
+    The adjudicated-direction rule: when the adjudicated leading class FLIPS the
     response-level direction, this also writes a superseding
     ``grading_evidence`` revision (see
     :func:`append_adjudication_evidence_revision`), because the ledger — not
     the interpretation chain — is the directional authority. The returned dict
     carries the typed outcome under ``evidence_revision``. A held grade also
-    needs assessed rows when the owner confirms its provisional class, and a
+    needs assessed rows when an adjudication confirms its provisional class, and a
     ruling that confirms an earlier ruling's revised grade writes that grade
     again as its own, so replay keeps it as the head."""
 
@@ -1428,7 +1428,7 @@ def append_adjudication(
     trust = bounded_trust_weight
     if trust is None:
         trust = BOUNDED_TRUST_WEIGHT_DEFAULT if adjudicator_source == "learner_clarification" else 1.0
-    # Clamp trust to [0, 1] (audit F4): a caller-supplied weight can never grant
+    # Clamp trust to [0, 1]: a caller-supplied weight can never grant
     # more-than-full authority or negative anti-trust.
     trust = max(0.0, min(1.0, float(trust)))
 
@@ -1438,7 +1438,7 @@ def append_adjudication(
     base = {z: max(0.0, float(p)) for z, p in base.items()}
 
     if resolved_distribution is not None:
-        # M4: the resolved_distribution branch must apply the SAME bounded-trust
+        # The resolved_distribution branch must apply the SAME bounded-trust
         # blend + renormalization as the resolved_class branch -- a
         # learner_clarification distribution cannot be adopted verbatim with full
         # authority. Normalize the provided distribution, then blend it against the
@@ -1473,7 +1473,7 @@ def append_adjudication(
         "high": min(1.0, max(posterior.values()) + interval_width / 2),
         "width": interval_width,
     }
-    # M4 (audit F3/A3-5): the old blend was the vacuous ``trust*c + (1-trust)*c``.
+    # A plain ``trust*c + (1-trust)*c`` would be vacuous.
     # Blend the adjudicated posterior's certainty against the PRIOR head's certainty
     # by the trust weight, so a bounded-trust clarification reflects its incomplete
     # authority. A full-trust anchor is a deterministic authority -> certainty 1.
@@ -1497,7 +1497,7 @@ def append_adjudication(
             "certainty_discount": _stored_certainty(posterior),
             # An adjudicated anchor's certainty is deterministic authority, not a
             # calibration-ensemble draw: persist it as the shared LCB so
-            # EffectiveObservation never re-draws the grader Dirichlet (H1).
+            # EffectiveObservation never re-draws the grader Dirichlet.
             "shared_certainty_lcb": min(certainty_value, _stored_certainty(posterior)),
             "credible_interval_json": canonical_json(interval),
             "review_flag": 0,

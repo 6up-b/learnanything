@@ -1,9 +1,9 @@
 """What replay reads of a persisted grade where the evidence reading fixes (mvp-0.61) changed it.
 
 Replay (``attempts.replay_existing_attempt`` and the grade channel of ``apply_attempt``) re-applies each stored
-answer from what was recorded. Two of its readings were wrong for a grade that was replaced or that carried no
-reliability (refactor bug ledger K5-11, K5-12), and a request for a variant was read as a review of its source item
-live and on replay alike (K5-8); from the tag they read as below, and below it exactly as before.
+answer from what was recorded. Below the tag two of its readings are wrong for a grade that was replaced or that
+carried no reliability, and a request for a variant is read as a review of its source item live and on replay
+alike; from the tag they read as below.
 Each function takes the vault's config through ``vault`` and answers the predecessor's reading below the tag.
 """
 
@@ -31,7 +31,7 @@ def replayed_grader_confidence(vault: Any, stored: Any) -> float:
 
     A grader may answer exactly 0.0 (``blind_grading``): the grade then carries no reliability, live. Below the
     evidence reading fixes replay read that 0.0 as missing (``or 1.0``), so every rebuild or regrade replay gave the
-    grade full reliability and wrote 1.0 back to the attempt (K5-12). From the tag only a missing value (a legacy
+    grade full reliability and wrote 1.0 back to the attempt. From the tag only a missing value (a legacy
     NULL) falls back to 1.0. A 0.0 an earlier rebuild already wrote over on the attempt row is not read back."""
 
     if not evidence_reading_fixes_on(vault.config):
@@ -44,12 +44,12 @@ def replayed_grading_source(vault: Any, repository: Any, attempt: Mapping[str, A
 
     The feedback row records the source of the attempt's FIRST grade, and no regrade rewrites it, so below the
     evidence reading fixes a model regrade of a self-grade (the startup's deferred regrade) replayed as "self": no
-    channel variance, and "self" in the grade channel (K5-11). From the tag the source is the current grading
+    channel variance, and "self" in the grade channel. From the tag the source is the current grading
     epoch's: when the attempt has been graded more than once, a model run other than the first grade's wrote the
     current epoch (``current_rows``), and the recorded source is not a model's, the source is that run's
     (:func:`grading_source_for_run`). A recorded model source stands (a model regrade of a model grade stays on the
     model's lane, and a run's provider column can be a default rather than a name), and so does every other case:
-    the first grade still current, or a replacement no model run wrote (an owner's adjudication revises a grade
+    the first grade still current, or a replacement no model run wrote (an adjudication revises a grade
     without grading it again). The source is never invented: the current rows must name exactly one model run other
     than the first grade's, and that run must exist and be a grading run (:data:`GRADING_RUN_PURPOSES`); a missing,
     pruned or unrelated run, or two candidate runs, keep the recorded source."""
@@ -93,7 +93,7 @@ def replaced_exam_purpose(vault: Any, repository: Any, attempt_id: str, replayed
     when it writes none there.
 
     The exam path writes an exam answer's grade channel once, at the sitting (or not at all, for an import), so below
-    the evidence reading fixes a regrade's replacement never reached a channel (K5-11). From the tag the replay
+    the evidence reading fixes a regrade's replacement never reached a channel. From the tag the replay
     (``replayed``) of an exam answer graded more than once writes the replacement on the exam channel's
     administration (``grade_resolution.EXAM_GRADE_PURPOSE``), appended once like a practice regrade; an exam answer
     graded once is still the exam path's alone."""
@@ -111,7 +111,7 @@ def withholds_review_as_variant_request(vault: Any, repository: Any, attempt_id:
     A request is recorded as a ``self_report`` attempt on the source item (``content.authoring.rung_variants``): its
     belief write is the evidence the request is. Below the evidence reading fixes it was also an FSRS review of the
     source item, as any unprimed self-report is, which moved the item's forgetting clock, memory state and due date
-    although the learner answered nothing (refactor bug ledger K5-8). From the tag it leaves all three as they were,
+    although the learner answered nothing. From the tag it leaves all three as they were,
     live and on replay alike. The request is recognized by its row in ``rung_variant_requests`` naming the attempt
     (written before the attempt is applied), never by the answer text or the entry surface: the text is generated and
     older rows carry the surface ``unknown``. An attempt no request row names keeps the self-report's review."""

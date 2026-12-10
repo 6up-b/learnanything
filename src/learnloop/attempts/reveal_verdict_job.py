@@ -383,7 +383,8 @@ def _window(repository: Any, attempt: dict[str, Any]) -> tuple[str, str, str | N
 def _entries(repository: Any, attempt: dict[str, Any],
              graded_criteria: list[dict[str, Any]] | None) -> tuple[list[dict[str, Any]], bool]:
     """The feedback entries of :func:`help_reveals`, and whether any display in the window had a judgment input. With
-    none, the entries are exactly stage 1a's (its keys, in the verdicts' order): nothing recorded adds to them."""
+    none, the entries are exactly the count-only entries (their keys, in the verdicts' order): nothing recorded adds
+    to them."""
 
     item_id, submitted_at, since = _window(repository, attempt)
     with repository.connection() as connection:
@@ -446,7 +447,7 @@ def feedback_fields(repository: Any, attempt: dict[str, Any], *, debug_payload: 
                     graded_criteria: list[dict[str, Any]] | None) -> dict[str, Any]:
     """What feedback carries at the tag about tutor help: ``help_reveals``, and ``reveal_primed_by`` (what made the
     answer practice with help: the verdict, the count, or nothing) only when the window held a judgment input, so an
-    attempt with none serializes exactly as before."""
+    attempt with none serializes as it would without verdicts."""
 
     entries, any_input = _entries(repository, attempt, graded_criteria)
     fields: dict[str, Any] = {"help_reveals": entries}

@@ -1,4 +1,4 @@
-"""Grader identity + calibration model layer (spec_p0_measurement_correctness §3.2).
+"""Grader identity + calibration model layer.
 
 Immutable, versioned, asymmetric Dirichlet channel models over the JOINT emission
 ``E = (G, confidence_bucket)``. Marginalizing confidence yields the reported class
@@ -7,11 +7,11 @@ scope toward the fixed parent order ``global -> grader_identity -> outcome_schem
 -> domain -> length_bucket``; a missing child inherits the parent posterior (the
 Dirichlet alpha rows), never a point estimate. If no scoped model exists at all a
 wide global heuristic prior is returned with a recorded fallback reason -- never a
-crash, never the old 0.90 point channel (§4.1).
+crash, never the old 0.90 point channel.
 
 The heuristic priors seed from the existing symmetric 0.90/0.80 reliability means
 (``probe_families.GRADER_CHANNEL_RELIABILITY``) with a DELIBERATELY LOW Dirichlet
-concentration so their intervals are deliberately wide (§3.2, §5). Model rows never
+concentration so their intervals are deliberately wide. Model rows never
 mutate; activation/retirement/quarantine are measurement_events.
 """
 
@@ -31,13 +31,13 @@ from learnloop.attempts.outcome_schemas import (
 )
 from learnloop.diagnosis.probe_families import GRADER_CHANNEL_RELIABILITY
 
-# The Dirichlet concentration for heuristic priors (§3.2/§5): deliberately LOW so
+# The Dirichlet concentration for heuristic priors: deliberately LOW so
 # intervals are deliberately WIDE. Must pass the planted-misgrade sensitivity suite
 # before a model can be promoted to simulation_validated.
 PRIOR_CONCENTRATION = 2.0  # decision parameter: heuristic
 
 # Authored split of a class's confusion mass across the confidence-bucket columns
-# of the joint emission (§3.2/§5). Because this split is identical across true
+# of the joint emission. Because this split is identical across true
 # classes, it cancels in the heuristic-seed posterior -- so the raw confidence
 # bucket does not shift the seed interpretation, matching the current channel that
 # ignores grader_confidence entirely. A CALIBRATED model may break this symmetry.
@@ -49,7 +49,7 @@ CONFIDENCE_MASS_SPLIT: dict[str, float] = {  # decision parameter: heuristic
 }
 CONFIDENCE_BUCKETS = ("unknown", "low", "medium", "high")
 
-# Deterministic robustness ensemble (§4.2). Registered heuristic decision
+# Deterministic robustness ensemble. Registered heuristic decision
 # parameters; the planted-learner suite is the mechanism gate for promotion.
 ENSEMBLE_DRAWS = 128  # decision parameter: heuristic
 ROBUST_QUANTILE = 0.10  # decision parameter: heuristic
@@ -61,7 +61,7 @@ GRADER_OUTPUT_SCHEMA_VERSION = "grading_proposal_v1"
 CALIBRATION_ALGORITHM_VERSION = "grader_calibration_v1"
 
 # The two legacy policies -> a nominal reliability + provider identity used only to
-# seed heuristic grader-identity priors (§5). Symmetry preserved so the mean still
+# seed heuristic grader-identity priors. Symmetry preserved so the mean still
 # describes the char-test channel, while the machinery can now represent asymmetry.
 _HEURISTIC_POLICY_PROVIDERS = {
     "diagnostic_microprobe_v1": ("ai", "diagnostic_microprobe_v1"),
@@ -76,7 +76,7 @@ def grader_identity_hash(
     prompt_version: str | None,
     output_schema_version: str | None,
 ) -> str | None:
-    """32-char canonical hash of the grader identity tuple (§3.2). None when the
+    """32-char canonical hash of the grader identity tuple. None when the
     provider is absent (i.e. the global scope has no identity)."""
 
     if provider is None:
@@ -92,7 +92,7 @@ def grader_identity_hash(
 
 
 # ---------------------------------------------------------------------------
-# Heuristic alpha construction (§5)
+# Heuristic alpha construction
 # ---------------------------------------------------------------------------
 
 def symmetric_mean_confusion(
@@ -148,7 +148,7 @@ def model_content_hash(*, identity: Mapping[str, Any], scope: Mapping[str, Any],
 def seed_heuristic_priors(
     repository: Repository, *, clock: Clock | None = None
 ) -> dict[str, str]:
-    """Idempotently seed the heuristic global + grader-identity priors (§5).
+    """Idempotently seed the heuristic global + grader-identity priors.
 
     Content-addressed on ``content_hash``: a re-run mints nothing. Seeds one
     ``global`` prior per response outcome schema, plus ``grader_identity`` priors
@@ -160,7 +160,7 @@ def seed_heuristic_priors(
 
     response_schemas = [s for s in BUILTIN_SCHEMAS if s.kind == "response"]
     # Global schema prior: the per-policy channel means, floored by the fitted
-    # grader-channel prior knob (P4). The old bare 0.80 longform default implied
+    # grader-channel prior knob. A bare 0.80 longform default would imply
     # the grader mislabels 1 in 5 responses on the coarse 3-class schema — very
     # pessimistic, and permanent while nothing feeds calibration counts.
     from learnloop.params.fitted_params import resolve_grader_channel_prior
@@ -290,7 +290,7 @@ def seed_heuristic_priors(
 
 
 # ---------------------------------------------------------------------------
-# Resolution (§3.2, §4.1 step 5)
+# Resolution
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -344,12 +344,12 @@ def resolve_calibration_model(
     length_bucket: str | None = None,
     clock: Clock | None = None,
 ) -> ResolvedModel:
-    """Resolve the partial-pooling mixture for a context (§3.2). Walks the fixed
+    """Resolve the partial-pooling mixture for a context. Walks the fixed
     parent order and sums the present descendants' alphas onto the global prior."""
 
     # The global schema prior is the mandatory root. Seeding is content-addressed
     # and idempotent, so run it unconditionally: a retuned fitted channel knob
-    # (P4) mints a NEW prior row that latest-wins resolution below picks up even
+    # mints a NEW prior row that latest-wins resolution below picks up even
     # in vaults that were seeded under the old constants.
     seed_heuristic_priors(repository, clock=clock)
     globals_ = repository.find_calibration_models(
@@ -360,7 +360,7 @@ def resolve_calibration_model(
 
     if not globals_:
         # No scoped model at all -- synthesize a wide uniform heuristic prior and
-        # record the fallback (§4.1). Never crash, never restore the point channel.
+        # record the fallback. Never crash, never restore the point channel.
         return _uniform_fallback(repository, outcome_schema_id, outcome_schema_version)
 
     # Latest seeded global wins (rows are ordered created_at ASC): a retuned
@@ -461,7 +461,7 @@ def _uniform_fallback(
 
 
 # ---------------------------------------------------------------------------
-# Interpretation math (§4.2, §4.3)
+# Interpretation math
 # ---------------------------------------------------------------------------
 
 def posterior_over_true_class(
@@ -474,7 +474,7 @@ def posterior_over_true_class(
     """P(Z | E, context) conditioning on the observed emission E=(G, conf_bucket).
 
     Uses the mean generative channel P(E | Z); the raw numeric confidence is never
-    multiplied -- only the bucket selects the emission column (§9.1)."""
+    multiplied -- only the bucket selects the emission column."""
 
     emission = f"{observed_class}|{confidence_bucket}"
     classes = list(resolved.true_classes)
@@ -491,7 +491,7 @@ def posterior_over_true_class(
 
 
 def certainty(posterior: Mapping[str, float]) -> float:
-    """1 - H(p)/log(k): 0 for uniform, 1 for a point mass (§4.3)."""
+    """1 - H(p)/log(k): 0 for uniform, 1 for a point mass."""
 
     k = len(posterior)
     if k <= 1:
@@ -517,8 +517,8 @@ def credible_interval(
     prior: Mapping[str, float] | None = None,
     draws: int = ENSEMBLE_DRAWS,
 ) -> dict[str, float]:
-    """Deterministic Dirichlet ensemble interval on the leading-class posterior
-    (§4.2). Seeded by the model hash + emission so replay is byte-stable. Wider
+    """Deterministic Dirichlet ensemble interval on the leading-class posterior.
+    Seeded by the model hash + emission so replay is byte-stable. Wider
     with lower concentration -> the heuristic prior's deliberately wide interval."""
 
     posterior = posterior_over_true_class(
@@ -556,7 +556,7 @@ def credible_interval(
 
 
 # ---------------------------------------------------------------------------
-# Promotion guard (§3.2, §9.1) + denominator-source rule (§4.7, §9.1)
+# Promotion guard + denominator-source rule
 # ---------------------------------------------------------------------------
 
 class ModelPromotionError(ValueError):
@@ -564,7 +564,7 @@ class ModelPromotionError(ValueError):
 
 
 def validate_promotion(model: Mapping[str, Any], *, to_status: str) -> None:
-    """Enforce §3.2 promotion rules. Exploratory-EM rows cannot promote to
+    """Enforce the promotion rules. Exploratory-EM rows cannot promote to
     live_calibrated; live_calibrated requires an evidence manifest with adjudicated
     anchors + held-out scores. Raises :class:`ModelPromotionError` on refusal."""
 
@@ -583,7 +583,7 @@ def validate_promotion(model: Mapping[str, Any], *, to_status: str) -> None:
                 "live_calibrated requires held-out evaluation counts (§3.2)"
             )
     elif to_status == "simulation_validated":
-        # Simulation can promote only to simulation_validated (§6); it never
+        # Simulation can promote only to simulation_validated; it never
         # narrows authority. Exploratory-EM alone is not a mechanism check.
         planted = int(model.get("count_planted_sim", 0) or 0)
         if planted <= 0:
@@ -592,7 +592,7 @@ def validate_promotion(model: Mapping[str, Any], *, to_status: str) -> None:
             )
 
 
-# Only these provenances bear a calibration denominator (§4.7, §9.1). MNAR
+# Only these provenances bear a calibration denominator. MNAR
 # error-intake taps never change a confusion row.
 DENOMINATOR_BEARING_STREAMS = frozenset({"calibration", "adjudicated_anchor"})
 
@@ -600,9 +600,9 @@ DENOMINATOR_BEARING_STREAMS = frozenset({"calibration", "adjudicated_anchor"})
 def denominator_counts_from_samples(
     samples: Sequence[Mapping[str, Any]]
 ) -> dict[str, float]:
-    """IPW-reweighted denominator contribution per sample stream (§4.7). Only
+    """IPW-reweighted denominator contribution per sample stream. Only
     ``calibration`` and ``adjudicated_anchor`` contribute; ``error_intake``
-    contributes zero -- MNAR taps never change a confusion row (§9.1)."""
+    contributes zero -- MNAR taps never change a confusion row."""
 
     totals: dict[str, float] = {}
     for sample in samples:

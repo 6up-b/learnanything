@@ -1,10 +1,10 @@
-"""Adaptive hints H2a: the submit's fold of shown server hints, taken again at commit (spec §5, G-H2, G-H3).
+"""Adaptive hints: the submit's fold of shown server hints, taken again at commit.
 
 The submit paths (``submit_attempt``, ``submit_dont_know``) fold the hint
 service's shown ``help_assists`` rows into the attempt before grading: levels
 1-3 add one each to ``hints_used``, a level 4-5 row sets ``primed``. A second
 sidecar on the same vault can deliver a hint of the same submission after that
-read and before the attempt commits (review round 2, V1). The invariant: what
+read and before the attempt commits. The invariant: what
 an attempt commits equals the fold over this submission's rows shown at the
 moment it commits, and no row becomes shown for a submission after its attempt
 committed.
@@ -42,13 +42,13 @@ from learnloop.db.stores.help_assists import (
 #: ``book`` is 1 when the problem counted the book; ``carried`` the
 #: answer-box hints carried into its steps (authored reveals, which a client
 #: counts too); ``assist_ids`` the ids of its shown checks and level 1-3
-#: hints, which no client holds (RW2b fix round 5, items 4-5).
+#: hints, which no client holds.
 HeldPart = tuple[int, int, tuple[str, ...]]
 
 
 def _part(part: Any) -> HeldPart:
-    """A part as ``(book, carried, ids)`` (a two-number part from before
-    round 5 reads as ``(0, carried, n anonymous ids)``)."""
+    """A part as ``(book, carried, ids)`` (a two-number part from an older
+    client reads as ``(0, carried, n anonymous ids)``)."""
 
     if len(part) == 3:
         book, carried, ids = part
@@ -70,17 +70,17 @@ def combine_held(client_hints: int, parts: Any, *, authored_hints: int | None = 
                  union: Any = None, book: bool | None = None, carried: int | None = None,
                  client_book: bool = False) -> int:
     """The submit's count from the client's and the open problems' help
-    (RW2b fix round 10, one rule). ``union``, ``book`` and ``carried`` are the
+    (one rule). ``union``, ``book`` and ``carried`` are the
     components observed so far (:func:`held_components`; the refold passes
     the union of what it saw before grading and in its transaction).
 
-    (a) **No RW2b server assist** (the union of check and level 1-3 hint ids
-    over the open problems is empty): RW2a's count exactly, as at
-    ``7d4c5f4ce`` (``_held_assistance``): the larger of the client's
+    (a) **No workbench server assist** (the union of check and level 1-3 hint ids
+    over the open problems is empty): the client-side workbench count exactly
+    (``_held_assistance``): the larger of the client's
     ``hintsUsed`` and each problem's book plus carried hints. ``authoredHints``
     is ignored.
 
-    (b) **Otherwise** (fix round 11, the client floor): ``non_server`` is the
+    (b) **Otherwise** (the client floor): ``non_server`` is the
     larger of the client's ``hintsUsed`` and the client part plus the book
     when the book is not already inside it (with ``authoredHints``:
     ``max(authoredHints, carried) + book``; without, the legacy
@@ -95,7 +95,7 @@ def combine_held(client_hints: int, parts: Any, *, authored_hints: int | None = 
     ids = set(found_union) | set(union or ())
     if not ids:
         return max([client] + [part_book + part_carried for part_book, part_carried, _ids in parts])
-    # Fix round 12, item 2: a book the client holds (bookCounted) is its own
+    # A book the client holds (bookCounted) is its own
     # component, ORed into the book before the formula.
     has_book = bool(found_book if book is None else (book or found_book)) or bool(client_book)
     most_carried = max(found_carried, int(carried or 0))
@@ -115,7 +115,7 @@ class ServerHintFold:
     submission_id: str | None
     #: A client with no submission key folds the session's rows requested
     #: after this: the item's last attempt in this session (read again at
-    #: commit; ``help_assists.mark_shown`` closes the same window, round 3 W1).
+    #: commit; ``help_assists.mark_shown`` closes the same window).
     since: str | None
     #: The fold the submit read before grading.
     folded_hints: int
@@ -127,28 +127,28 @@ class ServerHintFold:
     #: The item's ``hint_policy.max_useful_hints`` (0: no clamp).
     max_useful_hints: int = 0
     #: ``submit_attempt`` clamps the total always; ``submit_dont_know`` only
-    #: when the fold adds a hint (its behaviour before H2a is unchanged).
+    #: when the fold adds a hint (its behaviour without a fold is unchanged).
     clamp_without_fold: bool = True
     #: An empty stuck answer's attempt type follows ``hints_used``
     #: (``stuck_attempt_type``): the item's allowed types and the probe flag.
     stuck_types: tuple[str, ...] | None = None
     stuck_probe: bool = False
-    #: A workbench submit (H2b fix round 3, ruling R1). Its attempt keeps its
+    #: A workbench submit. Its attempt keeps its
     #: own submission key (idempotency, receipts), but its fold is built with
-    #: ``submission_id=None``: the window above, the rule H2a already uses
+    #: ``submission_id=None``: the window above, the rule already used
     #: and verified for a keyless submit. So the answer box's hints carry
     #: into steps whatever key they were requested under, the attempt takes
     #: them in its own transaction (:func:`attach_keyless`), and an
     #: answer-box attempt that committed first starts the next window, so
-    #: nothing is counted twice (F10). Only the submit-time stamp reads it.
+    #: nothing is counted twice. Only the submit-time stamp reads it.
     window_fold: bool = False
-    #: When the submission reached the sidecar (H0's admission stamp; None
-    #: without a key or telemetry). Fix round 4, F12: the rows the attempt's
+    #: When the submission reached the sidecar (the hint service's admission stamp; None
+    #: without a key or telemetry). The rows the attempt's
     #: transactional refold takes are stamped with it where unstamped (a hint
     #: delivered during grading missed the submit-time stamp). No latency.
     submitted_at: str | None = None
-    #: Reader workbench RW2b (fix round 1, F1): the help the item's open
-    #: workbench problems hold (Reader §5.4's held rule: their book, carried
+    #: The help the item's open
+    #: workbench problems hold (the Reader's held rule: their book, carried
     #: hints, shown checks and hints; a workbench submit's own problem is one
     #: of them, still open until its attempt commits), read again inside the
     #: attempt's transaction by ``held_reader`` (the sidecar's callable: the
@@ -156,9 +156,9 @@ class ServerHintFold:
     #: grading is counted. With it, ``base_hints`` is
     #: ``combine_held(held_client_hints, held_parts, authored_hints=
     #: held_authored_hints) + held_extra_hints``, as ``_held_assistance``
-    #: computes it before grading (fix rounds 4 and 5, items 4-5: distinct
+    #: computes it before grading (distinct
     #: components add; only the same thing counted twice counts once).
-    #: None: as before RW2b.
+    #: None: no open workbench problem is read.
     held_reader: Callable[[Any], tuple[tuple[HeldPart, ...], bool]] | None = field(
         default=None, compare=False, repr=False)
     held_client_hints: int = 0
@@ -169,22 +169,22 @@ class ServerHintFold:
     held_primed: bool = False
     #: Each open problem's ``(book, carried, assist_ids)`` help (:func:`combine_held`).
     held_parts: tuple[Any, ...] = ()
-    #: Fix round 10: the components observed so far, never dropped by the
+    #: The components observed so far, never dropped by the
     #: refold: the union of server assist ids, the book, the largest carried.
     held_union: tuple[str, ...] = ()
     held_book: bool = False
     held_carried: int = 0
-    #: Fix round 12, item 1: the components above are KNOWN (set by the
+    #: The components above are KNOWN (set by the
     #: submit), even when empty: an empty snapshot is never read as legacy
     #: carried hints. False only for a fold built before the components existed.
     held_known: bool = False
-    #: Fix round 12, item 2: the client says the book counted (``bookCounted``).
+    #: The client says the book counted (``bookCounted``).
     held_client_book: bool = False
-    #: Fix round 14, item 1: the window's level 4-5 rows: they prime the
+    #: The window's level 4-5 rows: they prime the
     #: attempt (never counted) and it attaches them with the counted ones.
     held_worked: tuple[str, ...] = ()
-    #: The client's authored reveals, sent on their own (fix round 5); None
-    #: for an older client (round 4's rule).
+    #: The client's authored reveals, sent on their own; None
+    #: for an older client (then carried hints stand for them).
     held_authored_hints: int | None = None
     #: The item's allowed attempt types: held help makes an independent
     #: attempt the assisted type the answer box picks (``_held_assistance``);
@@ -225,12 +225,12 @@ def read_fold(connection: Any, *, practice_item_id: str, session_id: str,
               submission_id: str | None) -> tuple[int, bool, str | None]:
     """The fold over the rows shown now, and a keyless submit's window start
     (a vault without ``help_assists`` folds nothing). A keyed fold reads the
-    key's rows in any practice session (follow-ups Nov 2,
-    ``HELP_FOLD_ATTACH_ALGORITHM_VERSION``), and its attempt takes them in its
+    key's rows in any practice session (``HELP_FOLD_ATTACH_ALGORITHM_VERSION``),
+    and its attempt takes them in its
     own transaction (:func:`attach_keyed`). A keyless submit's
     window is the session's rows requested after the item's last attempt in
     this session: exactly the rows ``mark_shown`` stops showing once this
-    attempt commits (round 3, W1)."""
+    attempt commits."""
 
     exists = connection.execute(
         "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'help_assists'"
@@ -261,15 +261,15 @@ def refolded_draft(connection: Any, draft: Any) -> tuple[Any, ServerHintFold | N
     components = (tuple(fold.held_union), bool(fold.held_book), int(fold.held_carried))
     worked = tuple(fold.held_worked)
     if fold.held_reader is not None:
-        # RW2b (fix round 1, F1): the open problems' help, under the same
+        # The open problems' help, under the same
         # lock; only ever raised (a problem another process submitted in
-        # between keeps the count read before grading). Fix round 4, item 4:
+        # between keeps the count read before grading), by
         # the same rule as before grading (:func:`combine_held`).
         read = tuple(fold.held_reader(connection))
         now_parts, now_primed = read[0], read[1]
         now_worked = tuple(read[2]) if len(read) > 2 else ()
         now_parts = tuple(_part(part) for part in now_parts)
-        # Fix round 14, item 1: the worked rows seen now, with those seen
+        # The worked rows seen now, with those seen
         # before grading that no other attempt attached in between; primed
         # is derived from them (the window, not the problems' state).
         before_worked = set(fold.held_worked)
@@ -277,17 +277,17 @@ def refolded_draft(connection: Any, draft: Any) -> tuple[Any, ServerHintFold | N
         worked = tuple(sorted(set(now_worked) | (before_worked & kept_worked)))
         if fold.held_worked or now_worked:
             now_primed = bool(worked)
-        # Fix round 10 (c): the UNION of the ids seen before grading and now,
+        # The UNION of the ids seen before grading and now,
         # so no id already counted is dropped; the book and carried likewise.
         now_union, now_book, now_carried = held_components(now_parts)
         if not fold.held_union and not now_union:
-            # Fix round 11 (a): no RW2b server assist before grading or in the
-            # transaction: RW2a's PRE-GRADING count and type stand exactly, as
-            # at 7d4c5f4ce (only the H2b window fold below refolds).
+            # (a) no workbench server assist before grading or in the
+            # transaction: the client-side PRE-GRADING count and type stand exactly
+            # (only the workbench window fold below refolds).
             held = (fold.held_hints, bool(now_primed) if (fold.held_worked or now_worked)
                     else bool(now_primed) or bool(fold.held_primed), tuple(fold.held_parts))
         else:
-            # (b) with every component. Fix round 13 (H2b's R1 rule): the
+            # (b) with every component. The
             # window read now, with the ids seen before grading that no other
             # attempt attached in between (whichever commits first takes them).
             before = set(fold.held_union)
@@ -319,7 +319,7 @@ def refolded_draft(connection: Any, draft: Any) -> tuple[Any, ServerHintFold | N
 
 
 def attach_held(connection: Any, draft: Any, attempt_id: str) -> int:
-    """RW2b fix round 13: the attempt takes the workbench server assists it
+    """The attempt takes the workbench server assists it
     counted (its fold's union, as the refold left it), in its own write
     transaction, so no later attempt counts them again."""
 
@@ -331,16 +331,16 @@ def attach_held(connection: Any, draft: Any, attempt_id: str) -> int:
     ).fetchone()
     if exists is None:
         return 0
-    # Fix round 14, item 1: the worked (level 4-5) rows too: attached, never counted.
+    # The worked (level 4-5) rows too: attached, never counted.
     return attach_workbench_rows(connection, list(fold.held_union) + list(fold.held_worked), attempt_id,
                                  submitted_at=fold.submitted_at)
 
 
 def attach_keyless(connection: Any, draft: Any, attempt_id: str) -> int:
-    """A keyless submit's attempt takes the rows its fold counted (round 3b),
+    """A keyless submit's attempt takes the rows its fold counted,
     in its own write transaction after the attempt row exists: the window
     :func:`refolded_draft` read under the same lock. A keyed submit's rows are
-    attached by H0's attach, by key, as before. Returns how many it attached."""
+    attached by the hint service's attach, by key. Returns how many it attached."""
 
     fold: ServerHintFold | None = getattr(draft, "server_hint_fold", None)
     if fold is None or fold.submission_id is not None:
@@ -355,12 +355,12 @@ def attach_keyless(connection: Any, draft: Any, attempt_id: str) -> int:
 
 
 def attach_keyed(connection: Any, draft: Any, attempt_id: str) -> int:
-    """A keyed submit's attempt takes the rows its fold counted (follow-ups
-    Nov 2), in its own write transaction, as :func:`attach_keyless` does for
+    """A keyed submit's attempt takes the rows its fold counted,
+    in its own write transaction, as :func:`attach_keyless` does for
     a keyless one: the submission's rows of the item in any practice session
     (a hint shown before the session rolled over included), through the
     fold's own row definition, so the rows it attaches are exactly the rows
-    it counted. H0's attach by key still binds the submission's other rows
+    it counted. The hint service's attach by key still binds the submission's other rows
     after the commit. Returns how many it attached."""
 
     fold: ServerHintFold | None = getattr(draft, "server_hint_fold", None)

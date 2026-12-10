@@ -153,7 +153,7 @@ from learnloop.algorithm_versions import mastery_facts_recorded
 from learnloop.vault.hashes import practice_item_hash
 from learnloop.vault.models import LearningObject, LoadedVault, PracticeItem, Rubric
 
-# Per spec §"Attempt-type handling": a `dont_know` attempt is deterministically
+# A `dont_know` attempt is deterministically
 # attributed to a recall failure (score 0, no grading role invoked).
 DONT_KNOW_ERROR_TYPE = "recall_failure"
 SCAFFOLD_FAILURE_ERROR_TYPE = "scaffold_failure"
@@ -183,7 +183,7 @@ class AttemptDraft:
     attempt_type: str = "independent_attempt"
     hints_used: int = 0
     latency_seconds: int | None = None
-    # Recognition and effort RE0 (migration 252): seconds the learner was active on this attempt, on the router
+    # Recognition and effort (migration 252): seconds the learner was active on this attempt, on the router
     # objective's active clock and summed across resumes. Never blended with ``latency_seconds`` (elapsed time).
     # None: the surface sent no clock; reports count it as missing and never impute it. Only reports read it.
     active_seconds: int | None = None
@@ -192,16 +192,16 @@ class AttemptDraft:
     # canonical source was just re-read, so the mastery update applies an IRT
     # easiness shift and the attempt does not advance last_evidence_at.
     primed: bool = False
-    # Probe redesign §5.1: the committed presentation this submission consumes.
+    # The committed presentation this submission consumes.
     # Required for qualifying diagnostic observations; an invalid or already
     # consumed reference downgrades the attempt to incidental evidence.
     probe_presentation_id: str | None = None
-    # Router R2a: the daily-plan presentation this submission answers (the
+    # The daily-plan presentation this submission answers (the
     # plan step's ``presentation_id``). Attempt metadata, never evidence: it
     # binds the block's router decision to this attempt. A wrong or consumed
     # id is dropped at insert and the attempt records unbound.
     plan_presentation_id: str | None = None
-    # Probe redesign §7.1: the learner's committed answer confidence (1-5).
+    # The learner's committed answer confidence (1-5).
     # Logged-only observation feature — never consumed by grading or scheduling.
     answer_confidence: int | None = None
     # Immutable item/rubric contract captured when the item was presented. UI
@@ -228,14 +228,14 @@ class AttemptDraft:
     # reads it for confusion), a deterministic zero when empty. Persisted as
     # `practice_attempts.declared_stuck`; never combined with dont_know.
     declared_stuck: bool = False
-    # Meas §3.A6: the one line the learner volunteered at a decision point, as
+    # The one line the learner volunteered at a decision point, as
     # its OWN field rather than as text a client appended under an agreed
     # heading. `learner_answer_md` above still carries the composed trace — the
     # grader has to read one narrative, not two fields — but it is composed by
     # `trace_evidence.compose_learner_trace` on the way in, so no surface and no
     # consumer has to know the delimiter to write or detect a volunteered line.
     # None when nothing was volunteered; there is deliberately no value meaning
-    # "offered and declined" (rule 3).
+    # "offered and declined".
     elicited_explanation_md: str | None = None
     # Set by `auto_primed_draft` when `primed` was forced from the reveal ledger
     # rather than declared by the client: the summed exposure that triggered it.
@@ -248,18 +248,18 @@ class AttemptDraft:
     reveal_verdict_ids: tuple[str, ...] = ()
     reveal_given: bool = False
     reveal_watermark: int | None = None
-    # Canonical sources S1 (mvp-0.18, C3): the served item's answer-key status
+    # The answer-key gate (mvp-0.18): the served item's answer-key status
     # when the attempt was made (``practice_attempts.reference_status``). None
     # derives it at attempt time from the item's effective key status; replay
     # passes the stored value and never re-derives it.
     reference_status: str | None = None
-    # Adaptive hints H2a (review round 2, V1): how the submit folded the hint
+    # Adaptive hints: how the submit folded the hint
     # service's shown rows into ``hints_used`` / ``primed``. ``apply_attempt``
     # takes the fold again inside the attempt's write transaction, so a hint
     # another process delivered after the submit's read is counted, and the
     # values derived from the count are computed from the final one.
     server_hint_fold: ServerHintFold | None = None
-    # Adaptive difficulty AD1 (spec_adaptive_difficulty_v1 §12, §11.2): the
+    # Adaptive difficulty: the
     # optional "Felt: easy / about right / hard" tap, sent with the submit
     # (so it is always before feedback), and the practice screen's marker of
     # whether an answer had been started when the first hint was revealed
@@ -269,7 +269,7 @@ class AttemptDraft:
     # marker only when a hint was used); None everywhere else.
     difficulty_rating: str | None = None
     first_hint_progress: str | None = None
-    # Router objective RO1 (spec_router_objective_v1 §5.3, migration 244): when
+    # The router objective's availability time (migration 244): when
     # the attempt became known, set only by a writer whose ``created_at`` is not
     # its write time (exam seeding writes the exam's past instant). None
     # everywhere else: availability is then ``created_at``. Never read by
@@ -277,13 +277,13 @@ class AttemptDraft:
     received_at: str | None = None
 
 
-#: AD1's rating tap and first-hint progress vocabularies (migration 213 CHECKs).
+#: Adaptive difficulty's rating tap and first-hint progress vocabularies (migration 213 CHECKs).
 DIFFICULTY_RATINGS = frozenset({"easy", "about_right", "hard"})
 FIRST_HINT_PROGRESS = frozenset({"no_draft", "draft_started"})
 
 
 def _ad_logged_fields(config: Any, draft: AttemptDraft) -> dict[str, str | None]:
-    """The AD1 columns this attempt records: each only with its switch on.
+    """The adaptive-difficulty columns this attempt records: each only with its switch on.
 
     Read from config here (not from ``learnloop.adaptive_difficulty``): the
     attempt path imports nothing of AD's, and AD reads nothing it writes."""
@@ -301,7 +301,7 @@ def _ad_logged_fields(config: Any, draft: AttemptDraft) -> dict[str, str | None]
 
 @dataclass(frozen=True)
 class SelfGradeErrorAttribution:
-    """One learner-attributed error from the self-grade form (spec §"self-grade").
+    """One learner-attributed error from the self-grade form.
 
     Mirrors a Codex ``error_attribution``: ``error_type`` is resolved against the
     vault taxonomy for severity / misconception status. ``criterion_id`` records
@@ -330,11 +330,11 @@ class GradeAttribution:
     severity: float
     evidence: str | None = None
     is_misconception: bool = False
-    # spec §2.1: structured belief captured by the grader; persisted on the
-    # error event so the registry (Phase 2) and replay can read it losslessly.
+    # Structured belief captured by the grader; persisted on the
+    # error event so the misconception registry and replay can read it losslessly.
     misconception_statement: str | None = None
     misconception_consistent_answer: str | None = None
-    # spec §2.2: registry link written by normalization after persistence; carried
+    # Registry link written by normalization after persistence; carried
     # through replay (from the persisted error event) so the link survives rebuilds.
     misconception_id: str | None = None
     target_evidence_families: list[str] = field(default_factory=list)
@@ -347,13 +347,13 @@ class GradeAttribution:
     first_divergence: dict[str, Any] | None = None
     model_reported_localization_confidence: float | None = None
     model_reported_causal_confidence: float | None = None
-    # Aug C3 harness-owned agreement, attached after proposal validation.
+    # Harness-owned agreement, attached after proposal validation.
     diagnostic_sample_support: float | None = None
     facet_contrast: dict[str, Any] | None = None
     candidate_causes: list[dict[str, Any]] = field(default_factory=list)
     postdictive_claims: list[dict[str, Any]] = field(default_factory=list)
     soft_postdictive_claims: list[str] = field(default_factory=list)
-    # Meas §3.A3 / §10: a typed reason the facet targets were cleared, carried to
+    # A typed reason the facet targets were cleared, carried to
     # the observation ledger so an emptied list cannot be read as an unfilled one.
     facet_write_blocked: str | None = None
 
@@ -372,17 +372,17 @@ class ResolvedGrade:
     fatal_errors: list[str] = field(default_factory=list)
     diagnosis_md: str | None = None
     attribution_audit_events: list[dict[str, Any]] = field(default_factory=list)
-    # Meas §3.A6: facets the grader saw exercised in the trace. Carried on the
+    # Facets the grader saw exercised in the trace. Carried on the
     # resolved grade rather than written from the validator so the whole attempt
     # commits or none of it does, like every other grading side effect.
     exercised_facets: list[dict[str, Any]] = field(default_factory=list)
-    # Meas §3.A8: an accepted clarification request, if the grader made one.
+    # An accepted clarification request, if the grader made one.
     clarification: dict[str, Any] | None = None
-    # Meas §3.A5: the typed profile judgement, including the `no_profile_applies`
+    # The typed profile judgement, including the `no_profile_applies`
     # and `no_profiles_offered` arms. Carried rather than re-derived so the
     # recorded outcome is the one the grade was validated with.
     discrimination_profile_match: dict[str, Any] | None = None
-    # Meas §3.A3: the resolved error-hunt outcome, `None` off that instrument.
+    # The resolved error-hunt outcome, `None` off that instrument.
     error_hunt: dict[str, Any] | None = None
 
 
@@ -409,21 +409,21 @@ class AttemptResult:
     feedback_md: str | None = None
     repair_suggestions: list[dict[str, Any]] = field(default_factory=list)
     fatal_errors: list[str] = field(default_factory=list)
-    # IRT picture of the mastery update (spec §7.1); debug-only, excluded from as_dict.
+    # IRT picture of the mastery update; debug-only, excluded from as_dict.
     mastery_trace: MasteryObservationTrace | None = None
     debug_payload: dict[str, object] | None = None
-    # Meas §3.A6: carried to the write site in `apply_attempt`. Empty on every
+    # Carried to the write site in `apply_attempt`. Empty on every
     # non-model grading path (self, deterministic, replay) — a channel whose
     # whole premise is "the grader read the trace" has nothing to report when
     # no grader ran.
     exercised_facets: list[dict[str, Any]] = field(default_factory=list)
-    # Meas §3.A8: the accepted clarification request, carried to the same site.
+    # The accepted clarification request, carried to the same site.
     clarification: dict[str, Any] | None = None
-    # Meas §3.A5 / §3.A3: carried to the same write site as A6 and A8, for the
+    # Carried to the same write site as the exercised facets and the clarification, for the
     # same reason — the whole attempt commits or none of it does.
     discrimination_profile_match: dict[str, Any] | None = None
     error_hunt: dict[str, Any] | None = None
-    # §5.7 block-end hook payload when this attempt closed a diagnostic block:
+    # Block-end hook payload when this attempt closed a diagnostic block:
     # released feedback, open-set/completion outcome, and the route.
     probe_block_end: dict[str, Any] | None = None
 
@@ -484,7 +484,7 @@ class ApplyAttemptInput:
     replace_existing: bool = False
     record_probe_update: bool = True
     error_event_ids_override: list[str] | None = None
-    # Probe redesign §5.8: the grading provider that produced this grade.
+    # The grading provider that produced this grade.
     # Qualifying diagnostic observations require an approved provider; a
     # self-graded submission can never advance an episode.
     grading_source: str = "self"
@@ -497,26 +497,26 @@ class ApplyAttemptInput:
     # the learner is shown, not a provisional one.
     fallback_reason: str | None = None
     fallback_agent_run_id: str | None = None
-    # Slice 1 M2: ``"blind"`` when the learner-blind grader produced this grade
+    # ``"blind"`` when the learner-blind grader produced this grade
     # (its validated record is in ``blind_grade_records``); None is the joint
     # grader or no model. Replay reads it from that ledger, never from config.
     grader_mode: str | None = None
     # The calibration identity (prompt version, output schema version) the
-    # grade channel stamps; None keeps the joint grader's (§4.3).
+    # grade channel stamps; None keeps the joint grader's.
     grader_identity: tuple[str, str] | None = None
-    # PF-c: criteria the valid-alternative gate recorded as unverified. Their
+    # Criteria the valid-alternative gate recorded as unverified. Their
     # evidence rows are stamped with the unverified block, with or without an
-    # attribution. Owner decision 2026-10-12: they are UNASSESSED - the grade
+    # attribution. They are UNASSESSED - the grade
     # already excludes them (``assessed_rubric_score``) and the shared step
     # gives them no facet mass and no outcome. Replay reads them back from the
     # stamped rows, so live, regrade and replay apply one rule.
     unverified_criterion_ids: tuple[str, ...] = ()
-    # Q33 (``serve_eligibility``): a historical writer (exam seeding at the
+    # Historical writers (``serve_eligibility``): a historical writer (exam seeding at the
     # exam's instant, an exam's finish, a kept-state sim) counts only reveals
     # stamped at or before its clock's instant when auto-priming. Live
     # recording leaves it False (a row stamped after the clock still counts).
     reveal_window_bounded: bool = False
-    # mvp-0.17 (re-review F9): the route check left nothing assessed and
+    # mvp-0.17: the route check left nothing assessed and
     # nothing validated the answer, so the grade is the grader's own,
     # provisional and held for review. While no criterion is assessed the
     # attempt applies no FSRS review (the item's memory and due date stay as
@@ -539,7 +539,7 @@ class ApplyAttemptInput:
     # canonical facet projection) is bounded to the attempts before this one:
     # the ledger the live write saw.
     replay_ledger_position: tuple[str, str] | None = None
-    # Teacher TE2 (spec_teacher_v1 rev 5 §11.3): a lesson probe's topic-wide exposure, the reveal ledger's
+    # A lesson probe's topic-wide exposure, the reveal ledger's
     # reason (``production_admissibility``) when the lesson showed text on the probe's topic before the answer;
     # None when it is independent. Read only by :func:`_record_lesson_probe` (live, presentationless lesson
     # probes): the attempt's activity class. The class is a RAW_LEDGER row, so replay reads it back.
@@ -599,7 +599,7 @@ class AttemptApplication:
     mastery_state: MasteryState
     facet_recall_states: list[dict[str, Any]]
     facet_uncertainty_states: list[dict[str, Any]]
-    #: None when the grade is held (held-grade-evidence F10): no row is written.
+    #: None when the grade is held: no row is written.
     quality_state: dict[str, Any] | None
     ability_transition: dict[str, Any]
     attempt_debug_payload: dict[str, object]
@@ -632,8 +632,8 @@ class AttemptApplication:
 
 
 #: Delayed follow-up lanes whose defining claim is an UNASSISTED attempt: the
-#: repair-scoped cold retry (causal §6.2, migration 058) and the certification
-#: cold probe (measurement §5.7, migration 139). Named here rather than importing
+#: repair-scoped cold retry (migration 058) and the certification
+#: cold probe (migration 139). Named here rather than importing
 #: from either service, because this is the shared attempt validator and it must
 #: not depend on which lane happens to be loaded. One definition, in the
 #: eligibility decision (``learnloop.serve_eligibility``).
@@ -745,7 +745,7 @@ def _complete_attempt_with_agent_fallback(
             _finish_superseded_grading_run(repository, agent_run_id, meter, exc, clock=clock)
             raise
         except SpendLimitExceeded as exc:
-            # A command's caps refused a retry or a later sample (re-review F7).
+            # A command's caps refused a retry or a later sample.
             # That is the command's over-budget answer, never a grading failure to
             # cover with the self-grade: close the run (its tokens are recorded)
             # and let the command report it. It subclasses ValueError, so it is
@@ -838,9 +838,9 @@ def _finish_run_after_grading_error(
 
     A committed attempt means the model grade is authoritative and only a later
     annotation step failed, so the run completed. Otherwise the run failed, and
-    its tokens are still recorded: C3's cost ratio needs the calls a fallback
-    could not use in the numerator, or the augmented loop looks cheaper than it
-    is (A7).
+    its tokens are still recorded: the augmented loop's cost ratio needs the calls a
+    fallback could not use in the numerator, or the loop looks cheaper than it
+    is.
     """
 
     committed = repository.fetch_practice_attempt(attempt_id) is not None
@@ -909,7 +909,7 @@ def _try_deterministic_grade(
 
     Applies through the same proposal path as agent grades, with grading_source 'deterministic' and
     grader_confidence 1.0, which removes only mastery's grader-confidence factor: certification reads
-    the grade through the calibration channel like any grade (an exemption is an open owner question,
+    the grade through the calibration channel like any grade (an exemption is an open question,
     decided with the certification bar; a guessed pick would otherwise certify in one attempt). Runs
     before the runtime check: a constrained selection is gradable even when no agent is up. A
     declared-stuck answer (mvp-0.13) never takes it: it goes to the grader.
@@ -918,7 +918,7 @@ def _try_deterministic_grade(
     from learnloop.attempts.grading import deterministic_recognition_grade
 
     if draft.declared_stuck:
-        # mvp-0.13 (review F1): text written under "I'm stuck" is the
+        # mvp-0.13: text written under "I'm stuck" is the
         # learner's own words, not an option pick. "Confused about ..." must
         # never parse as option C; the grader reads it (and its confusion).
         return None
@@ -945,7 +945,7 @@ def _try_deterministic_grade(
 class GradingCallPlan:
     """The model grading one answer would send, computed with no call and no write.
 
-    Review F5: the paid command door (``learnloop attempt``) estimates and
+    The paid command door (``learnloop attempt``) estimates and
     admits these calls before sending them. ``kind`` is ``empty_stuck`` or
     ``deterministic`` (no call), or ``blind`` (``calls`` samples, each about
     ``estimated_input_tokens_per_call`` input tokens).
@@ -1124,7 +1124,7 @@ def complete_self_graded_attempt(
         per_criterion_attributions = []
         # A don't-know is deterministically attributed to recall_failure so it
         # writes an error event and feeds surprise / cross-LO propagation through
-        # the standard pipeline (spec §"Attempt-type handling").
+        # the standard pipeline.
         attribution_error_type = _dont_know_error_type(draft.hints_used)
     error_attributions = _self_grade_attributions(
         vault, fatal_errors, attribution_error_type, per_criterion_attributions
@@ -1166,7 +1166,7 @@ def complete_self_graded_attempt(
         ),
         clock=clock,
     )
-    # Durable-probe promotion (spec §12.4): a misconception the learner self-attached
+    # Durable-probe promotion: a misconception the learner self-attached
     # often enough becomes a candidate rubric fatal error, queued for review only.
     # Runs across every distinct attributed error (legacy single tag, fatal errors,
     # and the per-criterion picks); the promotion gate itself ignores non-misconceptions.
@@ -1195,7 +1195,7 @@ def complete_empty_stuck_attempt(
     self-grade regrade never picks it up), at the attempt type's standard
     evidence mass: there is no separate "don't know" weight.
 
-    Owner decision 2026-10-12: it is just a score of 0, with NO error tag. It
+    It is just a score of 0, with NO error tag. It
     writes no attribution (no ``retrieval_failure``, and no
     ``scaffold_failure`` after hints), so no error event: an empty answer says
     nothing about understanding beyond the learner being unable to write
@@ -1232,7 +1232,7 @@ def complete_empty_stuck_attempt(
                 rubric_score=calculate_rubric_score(rubric, criterion_points, []),
                 criterion_points=criterion_points,
                 evidence_rows=evidence_rows,
-                # Owner decision 2026-10-12: a bare 0, no error tag.
+                # A bare 0, no error tag.
                 error_attributions=[],
                 grader_confidence=1.0,
                 confidence=None,
@@ -1291,12 +1291,12 @@ def complete_codex_graded_attempt(
     if grader_mode == "blind":
         # The blind grade's repaired traces live in its blind record; the
         # instructional repairs (and guided redo) arrive with the diagnosis
-        # (§8). Persisting the traces here as repair suggestions would offer
+        # Persisting the traces here as repair suggestions would offer
         # a repair the diagnoser never chose.
         validated = replace(validated, repair_suggestions=[])
     unverified = tuple(dict.fromkeys(str(value) for value in unverified_criterion_ids))
     if unverified:
-        # PF-c: the attempt's grade is over the assessed criteria only. With
+        # Unverified criteria: the attempt's grade is over the assessed criteria only. With
         # nothing assessed and nothing validated (a hold: mvp-0.17's route
         # check, mvp-0.20's own-route rule) it is the grader's own.
         validated = replace(
@@ -1381,7 +1381,7 @@ def replay_existing_attempt(
     evidence = list(reading.rows)
     contract_version_id = reading.contract_version_id
     criterion_points = {row.criterion_id: row.points_awarded for row in evidence}
-    # PF-c: the live grade's unverified criteria, read back from the block its
+    # Unverified criteria: the live grade's unverified criteria, read back from the block its
     # evidence rows carry (never from config), so replay leaves them
     # unassessed exactly as the live grade did. Joint rows never carry it.
     from learnloop.substrate.canonical_projection import unassessed_evidence_row
@@ -1406,7 +1406,7 @@ def replay_existing_attempt(
         # mvp-0.13: what the learner sent was a stuck answer (persisted, never
         # inferred from an empty answer).
         declared_stuck=bool(attempt.get("declared_stuck")),
-        # AD1: what was recorded (logged only; nothing replay derives reads it).
+        # Adaptive difficulty: what was recorded (logged only; nothing replay derives reads it).
         difficulty_rating=attempt.get("difficulty_rating"),
         first_hint_progress=attempt.get("first_hint_progress"),
         # mvp-0.18: the answer-key status recorded at attempt time, never
@@ -1472,7 +1472,7 @@ def replay_existing_attempt(
             # a self/deterministic one through the raw fraction; from mvp-0.61 a
             # replacement grade under its own source (``replay_reading``).
             grading_source=replayed_grading_source(vault, repository, attempt, evidence),
-            # Slice 1 §6.3: a blind-graded attempt replays as blind (its
+            # A blind-graded attempt replays as blind (its
             # grade-channel identity, no in-transaction materialization unless
             # its stored diagnosis exists), whatever the config says today.
             grader_mode="blind" if blind_record is not None else None,
@@ -1543,7 +1543,7 @@ def current_epoch_reading(
         return CurrentEpochReading(rows=epoch.rows, contract_version_id=contract_version_id)
     score = int(attempt.get("rubric_score") or 0)
     if only_grade(repository.fetch_grading_evidence(attempt_id, include_superseded=True)):
-        # The attempt's only grade (one write: review F3), made before
+        # The attempt's only grade (one write), made before
         # contracts: the compatibility reading of the item it always had,
         # unless its score no longer fits today's maximum (never above 1).
         item = vault.practice_items.get(str(attempt.get("practice_item_id")))
@@ -1609,7 +1609,7 @@ def replay_grader_identity(
     A practice attempt graded blind carries it in its blind record. Graders
     outside the practice door (teach-back, exams) write no blind record, but
     they grade blind too: their raw grade event carries the blind identity
-    they were calibrated under, so replay reads it there (review F11).
+    they were calibrated under, so replay reads it there.
     Anything else was graded jointly (None), so joint history replays exactly
     as it was graded: it is recognized by the missing blind record and blind
     stamp, never by config.
@@ -1723,7 +1723,7 @@ def _diagnostic_augmentation_setting(
     """Read the optional forward-compatible config block.
 
     ``LearnLoopConfig`` permits extra blocks so a vault can temporarily step
-    C3 back to one sample while a revert is investigated without teaching the
+    the blind grader back to one sample while a revert is investigated without teaching the
     core config model a permanent experiment flag.  The shipped default is the
     active rung (k=3).
     """
@@ -1743,7 +1743,7 @@ def _diagnostic_augmentation_setting(
 
 @dataclass(frozen=True)
 class _BlindGradingPlan:
-    """What a practice grading call is shown (§4.1, PF-c)."""
+    """What a practice grading call is shown (the blind context and the reference policy)."""
 
     context: Any  # BlindGradingContext
     prompt_version: str
@@ -1757,7 +1757,7 @@ _CURRENT_ITEM_METHOD: Any = object()
 
 
 def _graded_required_method(item: PracticeItem, contract: dict[str, Any] | None) -> dict[str, Any] | None:
-    """The required method an answer is graded under (review F1).
+    """The required method an answer is graded under.
 
     The one its assessment contract froze when the item was presented; a
     contract without one (the presented item required none, or the contract
@@ -1774,8 +1774,7 @@ def _graded_required_method(item: PracticeItem, contract: dict[str, Any] | None)
 
 def _attempt_time_revision(connection: Any, attempt: Mapping[str, Any] | None,
                            practice_item_id: str) -> dict[str, Any] | None:
-    """The item revision the attempt's selection recorded, or None
-    (method-explicit-3 review F8).
+    """The item revision the attempt's selection recorded, or None.
 
     The attempt's scheduler candidate (the attempt row's, else its
     submission intent's or probe presentation's) has a ``decision_features``
@@ -1838,7 +1837,7 @@ def _attempt_time_revision(connection: Any, attempt: Mapping[str, Any] | None,
 
 @dataclass(frozen=True)
 class GradedContract:
-    """The assessment contract a recorded attempt was graded under (review F1)."""
+    """The assessment contract a recorded attempt was graded under."""
 
     version_id: str
     contract: dict[str, Any]
@@ -1858,20 +1857,20 @@ class GradedContract:
         self, vault: LoadedVault, item: PracticeItem, connection: Any,
         attempt: Mapping[str, Any] | None = None,
     ) -> tuple[list[str], str, dict[str, str]]:
-        """The answer-key revision(s) a regrade under this contract graded (review F13, F19).
+        """The answer-key revision(s) a regrade under this contract graded.
 
         A key check binds one revision of an item: its
         ``reference_content_hash`` (statement, expected answer, the item's
-        OWN rubric, inline or inherited, and its required method:
-        method-explicit-3 review F1). A method-explicit contract records
-        that hash when it is frozen (review F19), and the regrade binds
+        OWN rubric, inline or inherited, and its required method). A
+        method-explicit contract records
+        that hash when it is frozen, and the regrade binds
         exactly that revision: ``([hash], "frozen")``.
 
-        **One rule for a method contract** (method-explicit-3 final verify):
+        **One rule for a method contract**:
         its binding is established only by a hash recorded with its key
-        identity (every contract frozen from now on), or by rebuilding the
+        identity (every contract frozen since contracts record it), or by rebuilding the
         revision graded from a rubric the item is known to have had. A
-        method contract this branch froze earlier, whose hash may be the
+        method contract frozen before contracts recorded their key identity,
         legacy identity (no method), and whose revision no rebuild
         reproduces, is AMBIGUOUS: ``([its hash], "ambiguous_method")``.
         So is a historical one (no recorded hash) that no rebuild reproduces
@@ -1879,8 +1878,8 @@ class GradedContract:
         verifies or disputes an ambiguous binding (a check of the question
         with its method cleared shares its hash): it needs a fresh check,
         and the grade is lowered whatever any check says
-        (``source_service.bind_replacement_grade``). Only vaults that ran
-        this unmerged branch have such contracts.
+        (``source_service.bind_replacement_grade``). Only vaults that froze
+        method contracts before the key identity was recorded have such contracts.
 
         A historical contract (frozen before it recorded the hash) froze the
         statement, the expected answer and the required method verbatim and
@@ -1893,7 +1892,7 @@ class GradedContract:
         reproduces the frozen rubric hash.
 
         **Whether the revision graded may have inherited a default**
-        (method-explicit-3 review F8) is established from that revision's
+        is established from that revision's
         own provenance, never from an unrelated one:
 
         * the attempt-time revision, when the attempt's selection recorded it
@@ -1917,7 +1916,7 @@ class GradedContract:
           revision had one), else all of them: ``(hashes, "ambiguous")``,
           bound fail closed (any unverified one lowers the grade);
         * the revision graded may have inherited a default that today's
-          default does not reproduce (round 3, F13/F19 reopened): the default
+          default does not reproduce: the default
           the answer was graded under cannot be recovered, so the revision
           graded may be the inherited one under a default nobody can check,
           whatever else matches. ``(hashes, "ambiguous_default")``, the
@@ -1929,10 +1928,10 @@ class GradedContract:
           when the frozen statement or answer differs from it:
           ``(hashes, "unresolved")``, bound fail closed.
 
-        **Legacy identities** (method-explicit-3 re-review F1). The third
+        **Legacy identities**. The third
         value maps a returned method revision to its legacy identity: its
         hash without the method, the identity contracts and checks carried
-        before review F1, whose checks still bind it
+        before the hash named the method, whose checks still bind it
         (``source_service.applicable_checks``). A recorded hash without its
         key identity is established by a rebuild: one that reproduces it
         with the method binds it as recorded; one that reproduces it without
@@ -1947,7 +1946,7 @@ class GradedContract:
         )
 
         frozen = {"prompt": self.contract.get("prompt"), "expected_answer": self.contract.get("expected_answer"),
-                  # The method the learner was presented, not today's (F1).
+                  # The method the learner was presented, not today's.
                   "required_method": self.required_method}
         base = item.model_dump(mode="json")
         legacy: dict[str, str] = {}
@@ -2004,8 +2003,8 @@ class GradedContract:
         if isinstance(recorded, str) and recorded:
             if self.required_method is None or self.contract.get(KEY_IDENTITY_FIELD) == KEY_IDENTITY:
                 return [recorded], "frozen", {}
-            # Frozen by this branch before contracts recorded their key
-            # identity: the hash names the method (since review F1) or not
+            # Frozen before contracts recorded their key
+            # identity: the hash names the method or not
             # (the legacy identity). Only a rebuild tells which.
             seen: list[str] = []
             for rubric in rubrics:
@@ -2042,7 +2041,7 @@ class GradedContract:
         # A revision of the graded question is known to have inherited a
         # default (the current item or a snapshot with the frozen statement
         # and answer and no rubric of its own, or a key check of exactly that
-        # revision): the inherited revision may be the one graded (F8).
+        # revision): the inherited revision may be the one graded.
         inheritance_possible = any(data.get("grading_rubric") is None
                                    for data in (base, *snapshots) if same_question(data)) \
             or (inherited is not None and is_checked(inherited))
@@ -2109,7 +2108,7 @@ def attempt_graded_contract(repository: Repository, attempt_id: str) -> GradedCo
 
 
 def regrade_reads_contract(vault: LoadedVault, item: PracticeItem, graded: GradedContract | None) -> bool:
-    """Does a regrade grade the answer under its assessment contract (re-review F1)?
+    """Does a regrade grade the answer under its assessment contract?
 
     Only for a method-explicit item: its contract froze a required method, or
     the item has one now. The method,
@@ -2117,7 +2116,7 @@ def regrade_reads_contract(vault: LoadedVault, item: PracticeItem, graded: Grade
     are one contract, so the regrade reads all three from it: mixing the
     frozen method with today's statement would drop a requirement the
     learner was given (or enforce one they never saw). Every other regrade
-    reads the item as it is now, as before (canonical sources §7.3a).
+    reads the item as it is now.
     """
 
     if graded is None:
@@ -2135,8 +2134,8 @@ def _blind_grading_plan(
 ) -> _BlindGradingPlan:
     """The learner-blind context for one answer: item side + this answer only.
 
-    C2 verifier observations read only the answer and the reference, so they
-    stay; C4 history has no field to go into (S1). PF-c's reference policy is
+    Verifier observations read only the answer and the reference, so they
+    stay; learner history has no field to go into. The valid-alternative gate's reference policy is
     attached unless ``diagnosis.grading_support`` is off (its kill switch,
     which restores the mvp-2.0 blind prompt exactly). ``stuck`` (mvp-0.13)
     tells the grader the answer came from "I'm stuck" and asks for its
@@ -2145,7 +2144,7 @@ def _blind_grading_plan(
     the own-route rules (``own-route-v2``, mvp-0.20 and the method-explicit
     successor), which change the scoring rules, so they also name the
     calibration identity (``+own-route-v2``), and the ``required_method`` the
-    answer is graded under (review F1): the doors pass the one frozen with its assessment contract
+    answer is graded under: the doors pass the one frozen with its assessment contract
     (:func:`_graded_required_method`); left out, it is the item's current one.
     """
 
@@ -2244,7 +2243,7 @@ def _complete_blind_graded_attempt(
 
     Raises on an unavailable provider or an invalid output, so both doors
     keep their fallback/required semantics. The diagnosis is NOT run
-    here: the post-attempt pipeline enqueues it (§11).
+    here: the post-attempt pipeline enqueues it.
     """
 
     from learnloop.attempts.blind_grading import (
@@ -2275,8 +2274,8 @@ def _complete_blind_graded_attempt(
             learner_answer_md=draft.learner_answer_md,
             rubric=rubric,
         )
-        # PF-c's informational reason, unless the grade carries a review
-        # concern of its own (review F7).
+        # The valid-alternative gate's informational reason, unless the grade carries a review
+        # concern of its own.
         review_override = gated_review_reason(
             run,
             attempt_id=attempt_id,
@@ -2290,7 +2289,7 @@ def _complete_blind_graded_attempt(
         raise AttemptValidationError(str(exc)) from exc
     kept = paid_results.validated(repository, kept)
     record = validated.as_record()
-    # held-grade-evidence F1: the shortfall over the grade validation kept.
+    # The shortfall over the grade validation kept.
     support = revalidated_support(run.grading_support, record, rubric)
     family = family_key(vault, item)
     prior_fractions: list[float] = []
@@ -2354,7 +2353,7 @@ def _complete_blind_graded_attempt(
         )
         input_capture.record_published_grade(repository, captured, attempt_id=result.attempt_id, request_id=agent_run_id,
                                              clock=clock, operation=paid_grades.practice_operation(vault, draft))
-        # mvp-0.20 (review F4): the grader's route verdict and the rule's
+        # mvp-0.20: the grader's route verdict and the rule's
         # outcome, a ledger verdict in the same transaction (no model call).
         record_route_rule_judgment(
             repository.connection(),
@@ -2366,7 +2365,7 @@ def _complete_blind_graded_attempt(
             created_at=utc_now_iso(clock),
         )
         if STUCK_READING_KEY in record:
-            # Review F6: the reading is the grader's classification verdict,
+            # The reading is the grader's classification verdict,
             # appended in the same transaction as the grade and its record.
             record_stuck_reading_judgment(
                 repository.connection(),
@@ -2403,9 +2402,9 @@ def _record_blind_grading_receipt(
     client: AIProviderClient,
     clock: Clock | None,
 ) -> None:
-    """The grading-context receipt, with ``grader_mode='blind'`` (§10).
+    """The grading-context receipt, with ``grader_mode='blind'``.
 
-    C4 history is structurally empty, which is what cold-verification blinding
+    Learner history is structurally empty, which is what cold-verification blinding
     reads. Telemetry: a failure here never turns a committed grade into one.
     """
 
@@ -2484,9 +2483,9 @@ def submit_eligibility_inputs(
 ) -> serve_eligibility.EligibilityInputs:
     """The eligibility decision's inputs for a submission (the shell around
     ``serve_eligibility``): the ledger, the item's last attempt and its open
-    follow-up tasks, with the draft's own disclosure exempt (rounds 4 and 5,
-    F1-2: exactly the trace it froze; the one exemption,
-    ``serve_eligibility.attributable_disclosure_ids``, orchestrator ruling R2)."""
+    follow-up tasks, with the draft's own disclosure exempt (exactly the trace
+    it froze; the one exemption,
+    ``serve_eligibility.attributable_disclosure_ids``)."""
 
     return serve_eligibility.gather(
         repository,
@@ -2519,21 +2518,21 @@ def reveal_total_for_submission(
     after the most recent prior attempt on the item, because anything earlier
     was already absorbed into that attempt's evidence. A post-attempt display
     linked to that attempt (``POST_ATTEMPT_REVEAL_KINDS``: the worked answer
-    after an empty stuck answer, re-review F8) came after it, so it counts
+    after an empty stuck answer) came after it, so it counts
     even when stamped in the attempt's own second.
 
     A routine full-answer display (the plain surface's feedback and
     self-grade, ``reveal_ledger.ROUTINE_ANSWER_DISPLAY_BASES``) counts by its
-    coverage instead (UX Phase 4, Codex review F1, round 3): within the cold
+    coverage instead: within the cold
     retrieval delay plus the screens' renewal grace before the submission,
     whatever attempts came between, since a full answer can stay on screen
     across them, and also when stamped after now (the clock went back after it
     was written). The submitting draft's own self-grade disclosure is exempt
     only for exactly the trace it froze: rows whose structured identity has
     its retry key AND the hash of the trace submitted, each compared for
-    equality (rounds 4 and 5, F1-2; ``reveal_ledger.is_own_disclosure``).
+    equality (``reveal_ledger.is_own_disclosure``).
 
-    ``until`` bounds the window at a historical writer's instant (Q33): rows
+    ``until`` bounds the window at a historical writer's instant: rows
     stamped after it do not count, and the window starts at the last attempt
     at or before it. The computation is the eligibility decision's
     (``serve_eligibility.submit_exposure``), the same one every serve path
@@ -2569,7 +2568,7 @@ def auto_primed_draft(
     reveal an answer are exactly the ones that never set it. Reading the
     persisted ledger instead of a client flag is what closes that hole.
 
-    ``window_bounded`` (Q33): a historical writer (exam seeding, an exam's
+    ``window_bounded``: a historical writer (exam seeding, an exam's
     finish, a kept-state sim) writes at its clock's instant, so it counts only
     reveals stamped at or before it.
 
@@ -2627,7 +2626,7 @@ def submit_decision_and_inputs(repository: Repository, draft: AttemptDraft, *, c
         auto_primed=draft.auto_primed_reveal_total is not None, hints_used=draft.hints_used,
         attempt_type=draft.attempt_type, knowledge=decision_knowledge(repository, draft))
     inputs = serve_eligibility.with_pending_writes(inputs, retimed)
-    # Codex review F4: worked help taken first (a shown level 4-5 rung, which
+    # Worked help taken first (a shown level 4-5 rung, which
     # primes without a hint) is help taken too, read from the persisted fold.
     fold = draft.server_hint_fold
     worked = fold is not None and bool(fold.folded_primed or fold.held_primed or fold.held_worked)
@@ -2646,7 +2645,7 @@ def validate_attempt_draft(
     """Submit's validation of ``draft`` (read-only), raising
     :class:`AttemptValidationError` exactly as the completion doors would, so
     a door that asks the learner for an answer can ask it first (the CLI's
-    attempt, §12.9). Returns the draft as submit would record it (primed
+    attempt). Returns the draft as submit would record it (primed
     forced from the ledger). ``retimed_tasks``: re-times a serve would
     persist, for a dry run that persists nothing."""
 
@@ -2681,7 +2680,7 @@ def _resolve_attempt_target(
         raise AttemptValidationError(f"{item.id} references missing Learning Object {item.learning_object_id}")
     # "dont_know" is a universal escape hatch: a learner can always declare they
     # don't know an item regardless of its configured attempt_types_allowed. It
-    # is graded deterministically (all criteria zeroed) rather than via Codex, so
+    # is graded deterministically (all criteria zeroed) rather than by the grader, so
     # it never depends on the item's allowed content attempt types.
     # "exam_evidence" is likewise exempt: it is an import path (exam seeding),
     # not a learner-chosen mode, and replay must be able to re-apply seeded
@@ -2700,7 +2699,7 @@ def _resolve_attempt_target(
     exempt_attempt_types = {"dont_know", "exam_evidence", "exam_attempt", "self_report"}
     if draft.attempt_type == "teach_back" and (replay or item.practice_mode == "teach_back"):
         exempt_attempt_types.add("teach_back")
-    # Probe redesign §12: an active diagnostic episode forces the recording
+    # An active diagnostic episode forces the recording
     # attempt type to diagnostic_probe on whatever item was committed, so the
     # type is exempt whenever the submission consumes a presentation (and at
     # replay, where a recorded attempt must always re-apply).
@@ -2745,7 +2744,7 @@ def _resolve_attempt_target(
         # ledger window has already moved past it, so this is skipped.
         draft, _reveal_total = auto_primed_draft(repository, draft, clock=clock, window_bounded=window_bounded)
         # Both delayed lanes are COLD by definition: the repair-scoped
-        # `cold_retry` (§6.2) and the §5.7 certification probe, whose whole claim
+    # `cold_retry` and the certification probe, whose whole claim
         # is "unassisted performance on a held-out surface two-to-three weeks
         # later". A primed or hinted attempt cannot make that claim, so the guard
         # is on the lane class, not on one kind. The question is the one every
@@ -2774,10 +2773,10 @@ def _dual_write_grade_channel(
     *,
     clock: Clock | None = None,
 ) -> None:
-    """P0.2 dual-write (spec_p0_measurement_correctness §4.1, §7.2): append a raw
+    """Grade dual-write: append a raw
     grade event + calibrated interpretation alongside the legacy attempt summary.
 
-    Fail-safe: never raises into the legacy path (§7.3). Ordinary practice attempts
+    Fail-safe: never raises into the legacy path. Ordinary practice attempts
     only -- diagnostic-probe attempts (record_probe_update) and exam attempts are
     dual-written by their own entry points (probe_episodes / exam_session).
 
@@ -2794,7 +2793,7 @@ def _dual_write_grade_channel(
         if attempt_type == "diagnostic_probe":
             return
         purpose: str | None = "practice"
-        if "exam" in attempt_type:  # K5-11: from mvp-0.61 a replaced exam answer's replay reaches the exam channel
+        if "exam" in attempt_type:  # from mvp-0.61 a replaced exam answer's replay reaches the exam channel
             purpose = replaced_exam_purpose(vault, repository, application.result.attempt_id, attempt.replace_existing)
             if purpose is None:
                 return
@@ -2815,7 +2814,7 @@ def _dual_write_grade_channel(
         )
         criterion_points = grade.criterion_points
         if attempt.unverified_criterion_ids:
-            # PF-c: an unassessed criterion has no observed class (it reads
+            # An unassessed criterion has no observed class (it reads
             # ``unassessable``), as it has no outcome anywhere else.
             unassessed = set(attempt.unverified_criterion_ids)
             criterion_points = {
@@ -2868,10 +2867,10 @@ def _dual_write_grade_channel(
             logging.getLogger(__name__).warning("answer %s was saved without its grade record (the grade channel's "
                                                 "write failed); run `learnloop doctor --fix-state` to record it",
                                                 application.result.attempt_id)
-    except Exception:  # noqa: BLE001 - fail-safe dual-write (§7.3)
+    except Exception:  # noqa: BLE001 - fail-safe dual-write
         # record_grade_dual_write anchors its own degradation telemetry; this outer
         # guard only catches failures BEFORE it is reached (item/rubric lookup).
-        # Never silent: degradation is visible, recoverable debt (audit B2).
+        # Never silent: degradation is visible, recoverable debt.
         logging.getLogger(__name__).warning(
             "grade dual-write channel degraded before resolution for answer %s (item %s); "
             "`learnloop doctor` reports it and `learnloop doctor --fix-state` records it",
@@ -2889,18 +2888,18 @@ def _record_lesson_probe(
     *,
     clock: Clock | None = None,
 ) -> None:
-    """Teacher TE2 (spec_teacher_v1 rev 5 §11.3): a lesson probe's answer, which has no probe presentation, as
+    """A lesson probe's answer, which has no probe presentation, as
     evidence from the first serve. Two facts a presentation's answer gets from the probe-episode path, written
-    here before this attempt's canonical projection reads them (Codex review F1, F2):
+    here before this attempt's canonical projection reads them:
 
     - its activity class: a pure diagnostic, or an instructional one when the lesson had shown text on the
       probe's topic first (``attempt.diagnostic_exposure``); so an exposed answer counts as assisted and is no
       qualifying cold outcome (``learner.lesson_weight.qualifying_outcomes``);
     - its calibrated grade interpretation on a diagnostic administration (the probe path's dual-write, without
-      an instrument), without which the projection gives the answer zero reliable mass (P0.3 §4.3).
+      an instrument), without which the projection gives the answer zero reliable mass.
 
     Live only: both are RAW_LEDGER rows, so replay reads them back and folds the same. Every other
-    presentationless ``diagnostic_probe`` answer (FG1d's incidental case) is unchanged."""
+    presentationless ``diagnostic_probe`` answer (an incidental one) is unchanged."""
 
     from learnloop.causal_activity_policy import (
         LESSON_PROBE_EVIDENCE_ORIGIN,
@@ -2950,7 +2949,7 @@ def publish_regraded_probe_grade(
     held: bool,
     clock: Clock | None = None,
 ) -> bool:
-    """A regrade's probe grade under the replacement grade's identity (TE2 landing ruling R1): the attempts
+    """A regrade's probe grade under the replacement grade's identity: the attempts
     package's door to :func:`learnloop.diagnosis.probe_evidence.dual_write_regraded_probe_grade` (the probe
     dual-writes live there, and this module already reads them), so the regrade adds no cross-package edge."""
 
@@ -2986,7 +2985,7 @@ def _signature_matched(attempt: ApplyAttemptInput) -> bool:
     """``raw_grade_events.signature_matched`` for this grade.
 
     Joint grades keep the grader's misconception flag. A blind grade has no
-    causal judgement (O2), so the pre-registered discrimination-profile match
+    causal judgement, so the pre-registered discrimination-profile match
     is the only signature it can report.
     """
 
@@ -3077,7 +3076,7 @@ def apply_attempt(
     events, ability transition audit, and debug trace.
     """
 
-    # Reading-signal firewall (§8.2, design §C.2): the evidence-ingestion chokepoint
+    # Reading-signal firewall: the evidence-ingestion chokepoint
     # hard-rejects any input carrying salience-only authority. Reading is never
     # evidence -- a salience signal can never reach the belief pipeline.
     from learnloop.attempts.salience_firewall import reject_salience
@@ -3111,12 +3110,12 @@ def apply_attempt(
         record_grade_forecast(vault, repository, attempt.grade_forecast)  # stored first: the grade reads the row
         result = _apply_attempt_in_transaction(vault, repository, attempt, clock=clock)
         if not attempt.replace_existing:
-            # Round 3b: a keyless attempt takes the hint rows it counted, so
-            # no later fold counts them again; follow-ups Nov 2: a keyed one
-            # too (H0's attach after the commit binds the key's other rows).
+            # A keyless attempt takes the hint rows it counted, so
+            # no later fold counts them again; a keyed one
+            # too (the hint attach after the commit binds the key's other rows).
             attach_keyless(repository.connection(), attempt.draft, result.attempt_id)
             attach_keyed(repository.connection(), attempt.draft, result.attempt_id)
-            # RW2b fix round 13: and the workbench server assists it counted.
+            # And the workbench server assists it counted.
             attach_held(repository.connection(), attempt.draft, result.attempt_id)
         if not attempt.replace_existing:
             _save_completion_work(vault, repository, attempt.draft, result, clock=clock)
@@ -3124,7 +3123,7 @@ def apply_attempt(
 
 
 def _refold_server_hints(vault: LoadedVault, repository: Repository, attempt: ApplyAttemptInput) -> ApplyAttemptInput:
-    """Adaptive hints H2a (review round 2, V1): the submit's fold of shown
+    """Adaptive hints: the submit's fold of shown
     server hints, taken again inside this ``BEGIN IMMEDIATE`` transaction.
 
     The submit read it before grading, and another sidecar may have delivered
@@ -3143,7 +3142,7 @@ def _refold_server_hints(vault: LoadedVault, repository: Repository, attempt: Ap
         return attempt
     draft, changed = refolded_draft(repository.connection(), attempt.draft)
     if changed is None:
-        # The count stands; the draft may carry the window read here (round 3b).
+        # The count stands; the draft may carry the window read here.
         return attempt if draft is attempt.draft else replace(attempt, draft=draft)
     grade = attempt.grade
     if (draft.attempt_type == "dont_know" or draft.declared_dont_know) and grade.error_attributions == (
@@ -3183,7 +3182,7 @@ def _apply_attempt_in_transaction(
     # Asked in the answer's own transaction: a delayed check whose topic was shown since its commitment is primed.
     attempt, delayed_exposure = delayed_check_exposure.primed_if_exposed(vault, repository, attempt, clock=clock)
 
-    # Rebuild equivalence (2026-10-25): replay recomputes this attempt with the
+    # Rebuild equivalence: replay recomputes this attempt with the
     # whole ledger on disk, so the canonical belief cache is first brought to
     # the attempts before it (the cache the live write read), and after the
     # write to the attempts through it (the cache the live write left).
@@ -3201,7 +3200,7 @@ def _apply_attempt_in_transaction(
     _stamp_observation_lineage(vault, repository, application, attempt, clock=clock)
     # The projection owns facet belief; the per-LO recall updates computed above
     # are never persisted. The per-LO facet uncertainty (a diagnostic posterior,
-    # not belief) is written from the facet-belief successor on (mvp-0.59, D-5),
+    # not belief) is written from the facet-belief successor on (mvp-0.59),
     # keyed by canonical facet id.
     if canonical_facet_uncertainty_on(vault):
         application = replace(
@@ -3220,26 +3219,26 @@ def _apply_attempt_in_transaction(
         cold_outcomes.record_applied(repository, application.result.attempt_id,
                                      delayed_exposed=delayed_exposure is not None, clock=clock)
     _dual_write_grade_channel(vault, repository, attempt, application, clock=clock)
-    # Teacher TE2: a lesson probe's class and interpretation, before the projection below reads them.
+    # A lesson probe's class and interpretation, before the projection below reads them.
     _record_lesson_probe(vault, repository, attempt, application, clock=clock)
     if delayed_exposure is not None:
         delayed_check_exposure.record(vault, repository, delayed_exposure, application.result.attempt_id, clock=clock)
-    # Meas §3.A6: append the grader's trace observations. After persistence
+    # Append the grader's trace observations. After persistence
     # because the FK needs the attempt row, and before `_project_canonical_belief`
-    # below because A1 guard 1 reads them to decide which supporting targets earn
+    # below because the supporting-credit license reads them to decide which supporting targets earn
     # anything — an observation written after the projection would first take
     # effect a rebuild later, silently.
     _record_exercised_facets(repository, application, clock=clock)
     _record_grading_clarification(repository, application, clock=clock)
-    # Meas §3.A5 / §3.A3 (migration 143). Same position and same reasoning as the
+    # Profile judgements and error-hunt outcomes (migration 143). Same position and same reasoning as the
     # two writers above: after persistence because both stores hold an
     # `attempt_id` foreign key, and before the canonical projection because the
-    # A3 clean-solution path may have suppressed a facet write whose absence the
+    # clean-solution path of an error hunt may have suppressed a facet write whose absence the
     # projection is about to observe.
     _record_discrimination_profile_match(repository, application, clock=clock)
     _record_error_hunt_outcome(repository, application, vault=vault, clock=clock)
 
-    # Measurement §5.7: the delayed cold probe's ground-truth label. Sits here,
+    # The delayed cold probe's ground-truth label. Sits here,
     # beside the repair-scoped cold retry and deliberately BEFORE
     # `_project_canonical_belief` below, because the certificate state it records
     # must be the one the probe was administered against — not the one this
@@ -3256,15 +3255,15 @@ def _apply_attempt_in_transaction(
         application.attempt_record,
         grading_source=application.result.grading_source,
         grading_agent_run_id=attempt.grading_agent_run_id,
-        # held-grade-evidence F3: a held grade abstains from the label.
+        # A held grade abstains from the label.
         grade_held_for_review=application.grade_held,
         clock=clock,
     )
     if attempt.draft.primed:
         # Priming IS the intervention, so the attempt is a repair activity
-        # (§7). A primed *probe* is also a diagnostic administration; both
+        #. A primed *probe* is also a diagnostic administration; both
         # writers append and the repository derives the most-contaminated
-        # class (§4.2).
+        # class.
         policy = classify_attempt_activity(
             attempt_type=attempt.draft.attempt_type,
             primed=True,
@@ -3346,7 +3345,7 @@ def _apply_attempt_in_transaction(
     if attempt.grader_mode == "blind" and (
         repository.live_causal_view(application.result.attempt_id) is None
     ):
-        # Slice 1 §7.1: a blind grade carries no candidate causes or
+        # A blind grade carries no candidate causes or
         # instructional repairs, so nothing causal is materialized here. The
         # diagnosis worker materializes from the diagnosis once it completes;
         # replay of a diagnosed attempt materializes here from the same stored
@@ -3377,7 +3376,7 @@ def _apply_attempt_in_transaction(
             ),
         )
     # Repair-lane bookkeeping runs AFTER `materialize_causal_episode` on purpose.
-    # The primed branch of `record_remediation_attempt` resolves the §6.2
+    # The primed branch of `record_remediation_attempt` resolves the
     # cold-verification context, whose misconception-kind fallback reads THIS
     # attempt's diagnosis receipt out of `attempt_debug_payloads` — a receipt
     # materialize has only just written. Running the remediation hook earlier
@@ -3414,9 +3413,9 @@ def _apply_attempt_in_transaction(
             hints_used=attempt.draft.hints_used,
             probe_presentation_id=application.attempt_record.get("probe_presentation_id"),
             grading_source=probe_grading_source,
-            # held-grade-evidence F11: a held probe answer moves no posterior.
+            # A held probe answer moves no posterior.
             grade_held_for_review=application.grade_held,
-            # TE2 landing ruling R1: the presentation's grade dual-write stamps the submission's identity.
+            # The presentation's grade dual-write stamps the submission's identity.
             grader_identity=attempt.grader_identity,
             clock=clock,
         )
@@ -3426,14 +3425,14 @@ def _apply_attempt_in_transaction(
             not attempt.replace_existing
             and application.attempt_record.get("probe_presentation_id") is not None
         ):
-            # FG1d: an answer on a presentation gets its calibrated grade
+            # An answer on a presentation gets its calibrated grade
             # interpretation from the probe-episode path just above
             # (`_dual_write_probe_grade`), after the projection this attempt
             # already ran. That projection read no interpretation and so gave
-            # the answer zero reliable mass (P0.3 §4.3), while replay, whose
+            # the answer zero reliable mass, while replay, whose
             # fold at this attempt reads the interpretation off the ledger,
-            # banks it. Answers count as evidence from the first serve
-            # (spec_followup_generate_serve_v1 §4.1), so the live cache is
+            # banks it. Answers count as evidence from the first serve,
+            # so the live cache is
             # brought to the replay's here, in the same transaction.
             _project_canonical_belief(vault, repository, clock=clock)
     if not attempt.replace_existing:
@@ -3456,7 +3455,7 @@ def _save_completion_work(
     read after this attempt's episode accounting, so an attempt that ended its
     episode records none, and a later resume cannot attach it to an episode
     opened afterwards. An unanswered opening episode placement ignores is not
-    recorded (owner decision 2026-10-12): the attempt is ordinary new material.
+    recorded: the attempt is ordinary new material.
     """
 
     if draft.awaits_completion:
@@ -3515,7 +3514,7 @@ def _validate_probe_presentation(
     *,
     clock: Clock | None = None,
 ) -> AttemptApplication:
-    """Pre-persist §5.4 validation: an invalid, mismatched, ended, or already
+    """Pre-persist validation: an invalid, mismatched, ended, or already
     consumed presentation reference is stripped so the attempt records as
     incidental evidence (and the unique presentation index never rejects the
     row). A retried submission of the same attempt keeps its link (idempotent)."""
@@ -3586,7 +3585,7 @@ def _stamp_observation_lineage(
     *,
     clock: Clock | None = None,
 ) -> None:
-    """Snapshot the assessment contract and stamp observation ids (KM §5.2).
+    """Snapshot the assessment contract and stamp observation ids.
 
     Only for freshly recorded grading evidence (not the replace/replay path,
     which reuses stored rows).
@@ -3756,11 +3755,11 @@ def _stamp_observation_lineage(
 
 
 def unverified_attribution_json() -> str:
-    """The persisted block of an unverified criterion (PF-c gate).
+    """The persisted block of an unverified criterion (the valid-alternative gate).
 
-    It names the interpretation it is written under (the unassessed rule,
-    owner decision 2026-10-12), so replay reads every row as it was written: a
-    row from before the rule carries no mark and keeps its M2 reading
+    It names the interpretation it is written under (the unassessed rule),
+    so replay reads every row as it was written: a
+    row from before the rule carries no mark and keeps its earlier reading
     (``canonical_projection.unassessed_evidence_row``).
     """
 
@@ -3833,7 +3832,7 @@ def _persist_attempt_application(
 
 
 def _discrimination_profile_telemetry(match) -> dict[str, Any]:
-    """A5's per-attempt tally, from the ONE implementation of the arm vocabulary.
+    """The discrimination-profile per-attempt tally, from the ONE implementation of the arm vocabulary.
 
     Imported lazily rather than at module scope because
     ``discrimination_profiles`` reaches back into grading, and a top-level import
@@ -3851,9 +3850,9 @@ def _record_discrimination_profile_match(
     *,
     clock: Clock | None = None,
 ) -> str | None:
-    """Persist the attempt's A5 judgement (Meas §3.A5, migration 143).
+    """Persist the attempt's discrimination-profile judgement (migration 143).
 
-    Written for every arm including ``no_profiles_offered``, because §3.A5's
+    Written for every arm including ``no_profiles_offered``, because the profiles'
     revert criterion is a RATE and a rate needs the cases where the question was
     not asked to be distinguishable from the cases where it was asked and
     declined.
@@ -3869,7 +3868,7 @@ def _record_discrimination_profile_match(
     never asked the question. The arm means "the diagnostician was offered no
     profiles", not "no diagnostician ran".
 
-    Failures are swallowed with a log line, matching the A5-note/A6/A8 writers: a
+    Failures are swallowed with a log line, matching the other side-channel writers: a
     diagnostic side channel must never be able to take a graded attempt down.
     """
 
@@ -3907,10 +3906,10 @@ def _record_error_hunt_outcome(
     vault: LoadedVault | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
-    """Persist the attempt's A3 outcome and mint the §10 misconception candidate.
+    """Persist the attempt's error-hunt outcome and mint its misconception candidate.
 
     The candidate write lives inside ``error_hunt.record_error_hunt_outcome``
-    rather than here, so the two halves of §10's line — "writes a misconception
+    rather than here, so the two halves of the rule — "writes a misconception
     candidate" and "not a facet failure" — are decided by the same module that
     suppressed the facet write, instead of one in the validator and one in the
     attempt pipeline.
@@ -3977,14 +3976,14 @@ def _record_exercised_facets(
     *,
     clock: Clock | None = None,
 ) -> int:
-    """Append the attempt's A6 trace observations (Meas §3.A6, migration 141).
+    """Append the attempt's trace observations (migration 141).
 
     Idempotent by the store's ``(attempt_id, facet_id, source)`` key, so a
     regrade re-reporting the same trace adds nothing and the first run's wording
     survives — the observation is a record of what the grader said it saw, and a
     record that can be rewritten afterwards is not evidence.
 
-    Failures are swallowed with a log line for the same reason the A5 note
+    Failures are swallowed with a log line for the same reason the profile
     writer swallows them: a bonus evidence channel must never be able to take a
     graded attempt down.
     """
@@ -4022,7 +4021,7 @@ def _record_grading_clarification(
 
     The grade is already recorded as `provisional_pending_clarification` by the
     validator (it sets `manual_review_reason`), so this only stores the question.
-    Swallowing failures is deliberate and matches the A5/A6 writers: a channel
+    Swallowing failures is deliberate and matches the other side-channel writers: a channel
     that exists to make abstention cheap must never make a graded attempt fail.
     """
 
@@ -4135,7 +4134,7 @@ def load_attempt_prior_state(
     mastery = repository.mastery_state(learning_object_id)
     mastery_seed = None if mastery is not None else seed_for_learning_object(vault, repository, learning_object_id, now_iso)
     mastery = mastery_seed.state if mastery_seed is not None else mastery
-    # KM2b: the belief priors this attempt reads come from the canonical shared
+    # The belief priors this attempt reads come from the canonical shared
     # state (folded through aliases + merges). One reader build per attempt.
     reader = CanonicalFacetStateReader(vault, repository)
 
@@ -4187,7 +4186,7 @@ def load_attempt_prior_state(
 
 def _attempt_reference_status(repository: Repository, item: PracticeItem,
                               draft: AttemptDraft, *, replay: bool) -> str:
-    """The attempt-time answer-key signal (canonical sources S1, C3).
+    """The attempt-time answer-key signal (the answer-key gate).
 
     Read from the served item's effective key status; ``not_applicable`` for
     items that are not exercise imports, and on replay unless the stored row
@@ -4422,7 +4421,7 @@ def _interpretation_variance(
             grader_output_schema_version=grader_identity[1] if grader_identity else None,
             clock=clock,
         )
-    except Exception:  # noqa: BLE001 - fail-safe reliability source (§7.3)
+    except Exception:  # noqa: BLE001 - fail-safe reliability source
         return 0.0
     return interpretation_variance
 
@@ -5567,7 +5566,7 @@ def _attempt_manual_review_reason(existing: str | None, draft: AttemptDraft) -> 
 
 def _dont_know_error_type(hints_used: int) -> str:
     legacy = SCAFFOLD_FAILURE_ERROR_TYPE if hints_used > 0 else DONT_KNOW_ERROR_TYPE
-    # KM4 §10.1: the deterministic attribution speaks the mechanism vocabulary
+    # The deterministic attribution speaks the mechanism vocabulary
     # (both recall_failure and scaffold_failure resolve to retrieval_failure).
     return map_legacy_error_type(legacy)
 
@@ -5854,7 +5853,7 @@ def assessed_rubric_score(
     unassessed_criterion_ids: Iterable[str],
     answer_validated: bool = True,
 ) -> int:
-    """The grade over the ASSESSED criteria only (PF-c, owner decision 2026-10-12).
+    """The grade over the ASSESSED criteria only.
 
     A criterion the valid-alternative gate recorded unverified was never
     exercised by the learner's route, so it is neither credit nor failure: it
@@ -5869,7 +5868,7 @@ def assessed_rubric_score(
     facet evidence; see ``grade_scope``). Assessed criteria worth no points
     are nothing assessed too: they carry no denominator to score over.
 
-    ``answer_validated = False`` (mvp-0.17, re-review F9): nothing validated
+    ``answer_validated = False`` (mvp-0.17): nothing validated
     the answer (no verified final answer, no criterion an independent check
     established), so an empty assessed set is not a verified answer. The
     grade is then the grader's own over every criterion, provisional and held

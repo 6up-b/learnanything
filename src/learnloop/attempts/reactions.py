@@ -1,8 +1,8 @@
-"""1-tap Metacognitive Friction Chips on attempts (``attempt_reactions``, WB3 DA7).
+"""1-tap Metacognitive Friction Chips on attempts (``attempt_reactions``).
 
 - Append-only ``attempt_reactions`` (``RAW_LEDGER``, migration 277):
   ``parroting | fuzzy_why | wall_of_text | already_solid``.
-- Rendered in plain words for ``TE0`` / Teacher / Companion LLM context
+- Rendered in plain words for Teacher / Companion LLM context
   (e.g., ``"answered right, marked: parroting"``).
 - ``parroting`` and ``fuzzy_why`` offer a 1-click return bridge to the item's anchored
   source passage + Companion ``c``.
@@ -186,7 +186,7 @@ def format_reactions_for_llm_context(
     *,
     attempt_correctness: float | None = None,
 ) -> str:
-    """Render attempt reactions in plain words for ``TE0`` / Teacher / Companion LLM context.
+    """Render attempt reactions in plain words for Teacher / Companion LLM context.
 
     Never emits numeric FSRS weights or grading instructions; strictly descriptive learner
     metacognition (e.g., ``"answered right, marked: parroting"``).

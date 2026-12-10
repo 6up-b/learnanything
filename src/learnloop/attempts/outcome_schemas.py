@@ -1,9 +1,9 @@
-"""Coarse outcome schemas (spec_p0_measurement_correctness §3.1).
+"""Coarse outcome schemas.
 
 Every card version names an immutable ``(outcome_schema_id, version)``. A schema
 holds 3 or 4 mutually exclusive true classes, the same observed-class vocabulary,
-and the class->score-fraction map ``EffectiveObservation`` (P0.3) reads. Business
-logic lives here; SQL is in ``db/repositories.py`` (§5). Schemas are seeded
+and the class->score-fraction map ``EffectiveObservation`` reads. Business
+logic lives here; SQL is in ``db/repositories.py``. Schemas are seeded
 idempotently by :func:`ensure_builtin_schemas`, content-addressed on the schema
 body so a re-run mints nothing new.
 """
@@ -17,14 +17,14 @@ from learnloop.clock import Clock
 from learnloop.db.repositories import Repository
 from learnloop.substrate.activities import canonical_hash, canonical_json
 
-# Builtin schema slugs (§3.1). Version numbers are structural (schema identity),
+# Builtin schema slugs. Version numbers are structural (schema identity),
 # not decision parameters.
 COARSE_RESPONSE_SLUG = "coarse_response_v1"
 COARSE_RESPONSE_UNANSWERED_SLUG = "coarse_response_unanswered_v1"
 SIGNATURE_ERROR_SLUG = "signature_error_v1"
 CRITERION_4CLASS_SLUG = "criterion_4class_v1"
 
-# The class->score-fraction maps (§3.1). The 0.5 partial fraction and the choice
+# The class->score-fraction maps. The 0.5 partial fraction and the choice
 # that unassessable/signature_error/unanswered contribute no score are decision
 # parameters used by EffectiveObservation to weight certification mass.
 PARTIAL_SUCCESS_SCORE_FRACTION = 0.5  # decision parameter: heuristic
@@ -91,7 +91,7 @@ BUILTIN_SCHEMAS: tuple[BuiltinSchema, ...] = (
         has_unanswered=True,
     ),
     # Misconception-recognizing variant: partial_success replaced by a
-    # card-declared signature_error slot (§3.1).
+    # card-declared signature_error slot.
     BuiltinSchema(
         slug=SIGNATURE_ERROR_SLUG,
         kind="response",
@@ -105,7 +105,7 @@ BUILTIN_SCHEMAS: tuple[BuiltinSchema, ...] = (
         },
         has_signature_error=True,
     ),
-    # Certification per-criterion 4-class schema (§3.1).
+    # Certification per-criterion 4-class schema.
     BuiltinSchema(
         slug=CRITERION_4CLASS_SLUG,
         kind="criterion",
@@ -125,7 +125,7 @@ BUILTIN_SCHEMAS: tuple[BuiltinSchema, ...] = (
 def ensure_builtin_schemas(
     repository: Repository, *, clock: Clock | None = None
 ) -> dict[str, str]:
-    """Idempotently seed the builtin outcome schemas (§3.1). Returns slug->version_id."""
+    """Idempotently seed the builtin outcome schemas. Returns slug->version_id."""
 
     result: dict[str, str] = {}
     for schema in BUILTIN_SCHEMAS:
