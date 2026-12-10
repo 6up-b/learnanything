@@ -88,6 +88,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `SessionOwnershipStoreMixin`
+- [[Reference/Modules/learnloop/router_objective/sessions|learnloop.router_objective.sessions]] — imports `SESSION_IDLE_LIMIT`
 - [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]] — imports `SessionOwnershipError`; statically calls `SessionOwnershipError`
 
 ## Dependencies
@@ -109,7 +110,7 @@ Use this module in context through:
 - [[Start a Learning Cycle]]
 - [[Continue a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]], [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]].
+Static participation evidence comes from [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]], [[Reference/Modules/learnloop/router_objective/sessions|learnloop.router_objective.sessions]], [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -118,6 +119,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_idle_session_limit.py](../../../../../../../tests/test_idle_session_limit.py) — direct import
   - `test_a_closed_session_s_end_reads_its_own_length`
   - `test_a_pending_self_grade_disclosure_is_settled_as_a_start_settles_one`
+  - `test_a_replace_handoff_exactly_the_limit_after_the_end_is_a_start_fresh`
+  - `test_a_session_another_device_started_fresh_over_is_still_recorded_as_replaced`
   - `test_a_session_idle_just_under_the_limit_stays_open_and_just_over_ends_at_its_last_activity`
   - `test_a_session_with_no_activity_ends_at_its_start`
   - `test_a_start_from_another_device_is_not_blocked_by_a_session_idle_past_the_limit`
@@ -127,7 +130,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_checkpoint_is_kept_as_a_handoff_as_starting_fresh_keeps_one`
   - `test_the_desktop_opens_on_today_instead_of_a_session_idle_past_the_limit`
   - `test_the_desktop_resumes_a_session_idle_under_the_limit`
-  - `test_the_end_receipt_of_a_closed_session_records_its_last_activity`
+  - `test_the_end_receipt_of_a_closed_session_records_an_abandoned_session_at_its_last_activity`
   - `test_the_idle_limit_and_a_start_end_a_session_at_the_same_instant`
   - `test_the_phone_does_not_resume_its_session_idle_past_the_limit`
   - `test_the_phone_resumes_its_session_idle_under_the_limit`

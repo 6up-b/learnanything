@@ -136,6 +136,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_bump_for_host_is_the_desktops_no_op`
   - `test_two_vaults_owe_separately_and_a_failed_retry_stays_owed`
 - [tests/test_idle_session_limit.py](../../../../../tests/test_idle_session_limit.py) — direct import
+  - `test_a_session_another_device_started_fresh_over_is_still_recorded_as_replaced`
   - `test_the_phone_does_not_resume_its_session_idle_past_the_limit`
   - `test_the_phone_resumes_its_session_idle_under_the_limit`
   - `test_the_phone_starts_without_being_asked_about_a_desktop_session_idle_past_the_limit`
