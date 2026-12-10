@@ -7,10 +7,10 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep ran in waves A to L over every file under `src/learnloop/`, and in wave M over `src/learnloop_sidecar`,
-`src/learnloop_mcp` and `src/learnloop_mobile`. Each wave is comment-only and is proved
-so, package by package, one commit per package and a separate commit for the regenerated vault notes (line numbers
-move).
+The sweep ran in waves A to L over every file under `src/learnloop/`, in wave M over `src/learnloop_sidecar`,
+`src/learnloop_mcp` and `src/learnloop_mobile`, and in wave N over the tracked files under `scripts/`. Each wave
+is comment-only and is proved so, package by package, one commit per package and a separate commit for the
+regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
 
@@ -1988,17 +1988,21 @@ with the wave whose section lists the strings:
   `db/stores/router.py`'s mechanism descriptions, trace sources), K (`offline_review/spot_check.py`'s adjudication
   rationale, the slice-named version ids). They need the playbook's check that nothing compares or hashes them.
 - CLI help (command docstrings and help strings): E (`cli`, 139 docstrings; `contamination`, `teacher`,
-  `experiments e1`, `embeddings`), M (`learnloop_mobile/cli.py`'s `report` command). A help-text change updates
-  `tests/cli_surface.json` only if a parameter changes.
+  `experiments e1`, `embeddings`), M (`learnloop_mobile/cli.py`'s `report` command), N (the `scripts/` module
+  docstrings argparse reads, whole or their first line or paragraph). A help-text change updates
+  `tests/cli_surface.json` only if a parameter changes (no script is in it).
 - Identifiers named for a stage, not stale as such: K (the slice-named version ids), M (the mobile allowlist's
-  `milestone` values `"M2"`, `"IH0"`, `"IH3"`).
+  `milestone` values `"M2"`, `"IH0"`, `"IH3"`), N (`visual_reference.py`'s `--stage rd1`..`rd10`, `vault_report.py`'s
+  `C3_KEYS`/`C4_KEYS` and "C3 keys set" labels, `rebuild_against_base.py`'s `_x1_history`).
 - Report, receipt, refusal and log text, free to change: B (`query_student.LABEL_ACQUISITION`), D
   (`router/first_delayed_success.py`'s "not joined yet"), E (`experiments/contextual_embeddings/pins.py`'s
   `price_source`), F (`field/item_content.py`, `field/evaluation.py`, `success_head_analysis.py`), G (`persona_gate.py`,
   `facet_identity/actions.py`'s `UNDO_LIMITS`, `patches.py`, `facet_candidates.py`, `source_append.py`), H
   (`placement/report.py`, `ops` messages), I (`scheduling/open_world_gate.py`, `attempts/coldness_receipt.py`,
   `adaptive_difficulty` report and log lines), J (`daily_plan` log, trace and receipt text), K (`diagnosis` error,
-  reason and report text), L (`teacher/report.py`'s "RO5's randomized checks").
+  reason and report text), L (`teacher/report.py`'s "RO5's randomized checks"), N (the desk harness's check labels,
+  `visual_reference.py`'s `Decided` reasons and state notes, `probe_router_report.py`, `refactor_measures.py` and
+  `adm0_simulation_report.py` report text).
 
 ### Where wave L stopped
 
@@ -2212,3 +2216,221 @@ and name a changed module, and the tests that walk the sidecar's source:
 
 The tooling (`manifest.py`, `mancheck.sh`, `extra2.py`, `repn.py`, `commit.sh`, the wave L scans, `runtests.sh`,
 `runseq.sh`, the block listings, the test lists and the logs) is in `~/.cache/learnloop-csweep/m/`.
+
+## Wave N
+
+Scope: the tracked files under `scripts/` (47 files: 38 Python files, about 19,000 lines; six `.mjs` files and a
+JSON file under `rd_retire/`; `ux_walk/README.md` and `ux_walk/fake_answers.json`), at base `a9b8e914e3`, one commit
+per group of related scripts. The method and proofs are wave M's (tooling copied to `~/.cache/learnloop-csweep/n/`,
+base moved to `a9b8e914e3`), with these changes for scripts:
+
+- a script's module docstring is often its `--help`. Before any edit, every place a script reads its own text was
+  listed: `argparse.ArgumentParser(description=__doc__)` reads the whole docstring in nine scripts
+  (`ad_surprise_kl`, `benchmark_sqlite_concurrency`, `check_credit_report`, `desk_harness/notebook`,
+  `desk_harness/visual_reference`, `offline_policy_readiness`, `reveal_adjudication_stored`, `s0_landing`,
+  `sanitize_migration_head_fixture`), its first line in six (`benchmark_chatgpt_plan_latency`, `desk_harness/run`,
+  `probe_router_report`, `rebuild_against_base`, `reveal_verdict_agreement`, `voi_cap_report`) and its first paragraph
+  in thirteen (`affected_tests`, `check_gate_partition`, `probe_router_copy_counts`, `refactor_measures`,
+  `table_review`, `vault_report`, and `ux_walk`'s `bridge`, `driver`, `make_vault`, `phone_proxy`, `replay`, `start`,
+  `stop`); `ux_walk/walk_client.py` raises its docstring as the `walk` command's help (and
+  `tests/test_ux_walk_harness.py` asserts "walk select" is in it), `ux_walk/route_check.py` prints its docstring on a
+  usage error, and `offline_policy_readiness.py` writes the sha256 of its own bytes into its report
+  (`script_sha256`), so any edit to that file changes a recorded value. No function docstring is read. None of these
+  read parts was changed; `helpcheck.py` (new) compares, per touched file, the part each `__doc__` use reads at the
+  base and in the commit;
+- `tests/cli_surface.json` names no script, and no test compares a script's comment or docstring beyond the
+  `walk_client` assertion above. `tests/test_sqlite_file_copies.py` counts copy calls in non-comment lines of
+  `scripts/`; no rewrite names a copy call;
+- there is no pydantic schema dump or sidecar manifest for `scripts/` (no script defines a model a schema reaches);
+  the proof (`proof.py`, unchanged) and `helpcheck.py` stand in for them;
+- `reflow.py` (new) rewraps one comment or docstring paragraph to 120 columns, keeping its indent, comment marker and
+  closing quotes. Its first use took line numbers read before earlier rewraps had shortened the file above them and
+  rewrapped code into a docstring in the work tree; the file was restored from git, the edits applied again, and every
+  reflow since runs bottom-up with each paragraph's line looked up just before it. Nothing of that reached a commit
+  (the proof would have refused it);
+- `commit.sh` (new) runs with `set -euo pipefail`: the proof and `ruff check` on the group's files, then commits only
+  those files.
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| desk harness (`desk_harness/run.py`, `visual_reference.py`, `notebook.py`) | 3 | 2 | 75 | 39 | 36 |
+| refactor tools (`refactor_measures`, `affected_tests`, `table_review`, `vault_report`, `owner_copy_io`, `rebuild_against_base`, `check_gate_partition`) | 7 | 6 | 30 | 16 | 14 |
+| reports, benchmarks and storage (`probe_router_report`, `probe_router_copy_counts`, `check_credit_report`, `voi_cap_report`, the two benchmarks, `s0_landing`, the two head-fixture scripts, the reveal scripts, `offline_policy_readiness`, `ad_surprise_kl`, `adm0_simulation_report`) | 15 | 4 | 40 | 14 | 26 |
+| `ux_walk` (13 Python files) | 13 | 0 | 23 | 0 | 23 |
+| all Python files | 38 | 12 | 168 | 69 | 99 |
+
+Blocks counted at the base by `blocks.py`'s rule, as in waves I to M; "kept" means the block's exact text is still in
+the file. A block counts as rewritten when any line of it changed, so a whole module docstring whose argparse-read
+first line was kept and whose later paragraph lost a citation counts once, as rewritten. Most kept blocks are
+argparse-read docstrings, `# noqa` directives, the vault's owner, and the stage vocabulary listed below. The six
+`.mjs` files, the README and the two JSON files were read and not changed.
+
+### What the ids named
+
+In the desk harness the runs were named for the stages that built them: `RD2` is now the overview run (`--only
+overview`), `RD4` the pads' run, `RD6` the goal run, `RD7` the checks' run, the display-math run is `--only latex`,
+and "the RD3/RD4/RD6 deep links' equivalents" became the equivalents of the mockup's companion, pad and goal-lens deep
+links. `RD5`, `RD9a`, `RD10` and `RW2` headings say what the run shows (the context menu, Teacher lessons as windows,
+video and following along, the workbench on a problem pad). Spec section numbers (`spec §13.4 rule 5`, `§21.1
+"Workbench (RW2a–d)"`, `§4.3's menu placement`, `spec §12.6.1 and P3 invariant 10`) went, the last as its reason ("a
+cold check names nothing that could cue the answer"); review finding ids (`VR-1`, `VR-3`..`VR-5`, `RD7-56 (b)`,
+`WB3V-14`) and dated owner decisions ("owner, 2026-11-24", "owner decision 2026-11-23", "the owner's decision on
+RD7-56", "the owner deferred the frame budget": now "no frame budget is set") went, keeping the rule. In the refactor
+tools, "step A6's two gates" are the two gates, "S0 and Z2" the refactor's opening and closing measurements, "K9.5b's
+static counts" static counts, "the A5+A6 landing gate's JUnit" a landing gate's JUnit at the same commit; "Empty since
+C6: C2 and C5 (the two J1 ran beside) have landed" says the list is empty while nothing that deletes modules is in
+flight; `owner_copy_io.py` lost its paragraph on where it was moved from; "the WB3T-X1 serve" in
+`rebuild_against_base.py` names the function that builds it (`_x1_history`); "design §2.1/§2.5", "test-suite audit
+§7", "the map's §1 sweep" and "(A2)" went. In the reports, `probe_router_report.py` lost "§5; G2 step 5", "design
+§2a/§2c/§4" and "G1 §2", and "the recorded journeys G1 timed" became "the recorded diagnosis journeys";
+`s0_landing.py` lost "Codex review F1/F2", "Codex re-review F8" (twice), "F7" and "S0 landing rehearsal";
+`benchmark_chatgpt_plan_latency.py` lost a note on a comparison removed with the Codex transport; and
+`sanitized_head_transcript.py` now says why the text exists (the tracked fixture holds no third-party text) instead
+of which stage replaced the old one.
+
+### Stale claims fixed
+
+- `desk_harness/run.py`, the companion run: "Pad marks' hover cards arrive with pads; this is the hover there is
+  now." Pads exist (the pads' run drives them); the plan sentence was deleted. Whether pad marks have hover cards was
+  not checked.
+- `desk_harness/visual_reference.py`, the lesson tab state: "ours the lesson itself (RD9b brings the notebook)". The
+  notebook in the lesson frame exists and `desk_harness/notebook.py` compares it with the same mockup state; the
+  comment now says the notebook in the frame is `notebook.py`'s to compare.
+- `desk_harness/run.py`, the checks step: "before WB3 the reading's guide that `p` pinned ... pushed the saved place
+  on to section 2 as a side effect, and this step depended on it" now gives the reason the step sets the saved place
+  itself.
+
+### What was kept, and why
+
+- Every program-read docstring part listed above, untouched (`helpcheck.py`: "same" for all 12 touched files).
+- `# noqa` and `# type: ignore` directives; ADR-007, ADR-014 and ADR-019; `mvp-` tags beside their behaviour
+  (`check_credit_report.py`'s "mvp-0.62 or later" and "pre-mvp-0.50 review draw", `voi_cap_report.py`'s "mvp-0.21");
+  migration and floor terms.
+- The vault's owner ("the owner's vaults", "owner vaults stay unreachable", the owner's Tailscale login and book
+  text); the causal orchestrator (`diagnosis/causal_orchestrator.py`, a module); the algorithm predecessor and
+  successor that `probe_router_report.py` compares.
+- Stage vocabulary the code keys on: `visual_reference.py`'s `--stage rd1`..`rd10` and the `(RDn)` labels on its
+  region groups, which map to those values; `notebook.py`'s "the rd9 stage"; `vault_report.py`'s C3, C4 and D7 (the
+  `C3_KEYS`/`C4_KEYS` constants and the report's "C3 keys set" lines); "the behaviour step" in
+  `probe_router_report.py`, the step the report is for; "S0" in `s0_landing.py`, the storage stage the tool lands.
+- `refactor_measures.py`'s `STAGE_COMMENT` and `STAGE_TEST_NAME` comments: they describe what the matchers count,
+  and their ids ("review F3", `_fix_round4`) are the patterns' examples.
+- Pointers to records and measurements: `affected_tests.py`'s commit `0a67c832e3` (the tree measured), the
+  `docs/reviews/...` file names, `table_review.py`'s example output path.
+- Dates that are examples (`ux_walk/driver.py`, `walk_client.py`, `make_vault.py`) or a fixture's "today"
+  (`desk_harness/run.py`'s 2026-11-23).
+- `ux_walk/make_vault.py`'s "Not built yet: a captured note and a finished lesson" (a coverage statement; not checked).
+- `rd_retire/*.mjs`: tools for one step of the Reader's retirement whose stage is their subject ("The proof of phase
+  2 step 1", "A record of the port, run once"); their template strings are text written into generated files. Not
+  changed.
+- `ux_walk/README.md`: documentation for the walk's user; its "owner" is that user and "landing gate" a gate's name.
+  Not changed.
+
+### Data strings left for the follow-up
+
+Module docstrings a program reads (argparse help unless noted), with the provenance they carry:
+
+- `scripts/affected_tests.py:1` and `scripts/check_gate_partition.py:1`: "(refactor step A6)".
+- `scripts/table_review.py:1`: "(refactor strategy v3 §2.5, step J1)".
+- `scripts/vault_report.py:1`: "(refactor strategy v3 §2.6 D1; steps C3, C4, D7)".
+- `scripts/refactor_measures.py:1`: "(docs/specs/refactor_strategy_v3.md §6)".
+- `scripts/probe_router_report.py:1`: "The report the owner reads before G2's behaviour step" (argparse reads this
+  first physical line only, which ends mid-sentence).
+- `scripts/probe_router_copy_counts.py:1-2`: "The probe router's landing on copies ... "What the orchestrator must run
+  on owner copies"".
+- `scripts/desk_harness/run.py:1`: "(docs/specs/spec_reader_workbench_v2.md §18.3)".
+- `scripts/desk_harness/visual_reference.py:1-26` (whole): "§4", "§4.2", "for each landed stage".
+- `scripts/desk_harness/notebook.py:1` (whole docstring read): the review file name `notebook-frame-b4-b5.md`.
+- `scripts/s0_landing.py:1-61` (whole): "`docs/specs/spec_storage_sync_v1.md` §7.1 step 6", "§7.1 step 4", "§7.1
+  step 5", "S1's `learnloop vault move`".
+- `scripts/sanitize_migration_head_fixture.py:1` (whole docstring read): "(storage S0, spec_storage_sync_v1 §7.2)";
+  line 21: "(the stage record lists the exact commands)".
+- `scripts/ux_walk/replay.py:1`: "(for example the same persona after the UX overhaul)".
+
+Strings the scripts print or write:
+
+- `scripts/desk_harness/run.py`: check labels citing `§13.4` (lines 898, 910, 1099, 1620) and `§10.3` (979); line
+  1574, "a reply is one lesson.turn, as on main; no Cancel on the wait in this stage".
+- `scripts/desk_harness/visual_reference.py`: the `Decided` reasons "(owner, 2026-11-24)" (80) and "(owner,
+  2026-12-03)" (84), written into the findings; the state notes "the check itself is RD7's" (1223), "(RD9b)" (1228,
+  the stale claim above, in the note's copy), "(spec §7.9)" (1234), "(§12.6.1)" (1246).
+- `scripts/probe_router_report.py:214`: "(owner decision 3)".
+- `scripts/refactor_measures.py:996` "Time to locate (§6)" and 1007 "On a scratch branch at Z2, make each §6 sample
+  change ... the strategy's §6".
+- `scripts/adm0_simulation_report.py:276`: "For the spec owner: correct §4.2's sign wording to match §4.4; ...".
+
+Hashed: `scripts/offline_policy_readiness.py` as a whole (its report records the sha256 of its bytes); it carries no
+provenance in its comments.
+
+### Tools for one stage
+
+Their names and purposes name the stage they serve; no file or function was renamed and none deleted. Listed so the
+owner can decide which are still wanted:
+
+- `adm0_simulation_report.py` (the ADM0 simulation's report);
+- `refactor_measures.py` (the refactor's before and after measures; `tests/test_structure_ratchets.py` and
+  `tests/test_ad_memory_fold.py` import it, so it is still used);
+- `table_review.py` (the refactor's table review list);
+- `vault_report.py` (what the owner's vaults hold that the refactor's removal steps C3, C4 and D7 and the version
+  floor touch);
+- `probe_router_report.py` and `probe_router_copy_counts.py` (the probe router's comparison before its behaviour step,
+  and its counts on owner copies);
+- `check_credit_report.py` (the check-credit activation audit);
+- `voi_cap_report.py` (the former count caps against value of information);
+- `rebuild_against_base.py` (a base export's rebuild against this checkout's on two recorded scenarios);
+- `reveal_verdict_agreement.py`, `reveal_adjudication_stored.py`, `reveal_stored_collect.py` (the reveal
+  adjudication's measurements);
+- `offline_policy_readiness.py`, `ad_surprise_kl.py` and their shared `owner_copy_io.py` (owner-copy experiments);
+- `benchmark_chatgpt_plan_latency.py`, `benchmark_sqlite_concurrency.py` (benchmarks behind the transport and the
+  WAL decision);
+- `s0_landing.py` (storage S0's owner-run landing); `sanitize_migration_head_fixture.py` and
+  `sanitized_head_transcript.py` (still the way the head fixture is rebuilt, per `CLAUDE.md`);
+- `rd_retire/*.mjs` and `standalone_only_cases.json` (the Reader screen's extraction into the scoped source, its
+  proof, the test port and the snapshot check);
+- `desk_harness/visual_reference.py`'s `--stage rd1`..`rd10` (the stages it compares against the mockup).
+
+### Slips, and how they were caught
+
+- The first `reflow.py` batch used stale line numbers (above); the file was restored from git before anything was
+  committed, and the proof passed on every file of every commit.
+- A rewrap left "(a" alone at a line end in `visual_reference.py`; seen in the diff and rewrapped narrower.
+- One rewritten comment in `run.py` was 122 characters; the length check on added lines caught it and it was
+  shortened. No line over 120 characters was added.
+- No code or data string changed in any commit: the proof and `helpcheck.py` held each time.
+
+### Where wave N stopped
+
+Done: every tracked file under `scripts/`. Commits: `50f5ca3f0d` desk harness, `5be7cf5af5` refactor tools,
+`ed0bf0494c` reports, benchmarks and storage, then this record. No vault note was regenerated (the landing does that).
+
+Proof (`python3 proof.py a9b8e914e3` over every changed file, after the third commit):
+
+    proof: 12/12 files comment/docstring-only vs a9b8e914e3
+
+The only files changed are those twelve `.py` files (`git diff --name-only a9b8e914e3 HEAD`: no non-Python file),
+so there is no non-Python proof to give. `helpcheck.py a9b8e914e3` over the same files: "same" for each (the part
+argparse reads is unchanged in all ten files that read one; `owner_copy_io.py` and `sanitized_head_transcript.py`
+read none).
+
+Tests, each run at most 20 files, `-n 2`, `-m "not arc_close"`, in a 4 GB scope, one at a time, on committed code
+with no edit during any run. The list is `scripts/affected_tests.py --base a9b8e914e3` (run under `env -i` with an
+empty home and config dir), plus the tests that import or load a touched script through another
+(`test_ad_memory_fold.py`, `test_probe_router_copy_counts.py`, `test_check_credit_report.py`,
+`test_check_credit_activation.py`, `test_ad_surprise_kl_script.py`, `test_offline_policy_readiness_script.py`,
+`test_reveal_adjudication_stored_script.py`), the tests that scan `scripts/` source (`test_coordinated_migrations.py`,
+`test_version_floor.py`, `test_sqlite_file_copies.py`), `test_cli_help_snapshot.py`, `test_public_tip_guards.py` and
+`test_ux_walk_harness.py`:
+
+- `test_affected_tests.py`, `test_probe_router_report.py`, `test_reader_dialogue.py`, `test_refactor_measures.py`,
+  `test_s0_landing.py`, `test_sqlite_file_copies.py`, `test_structure_ratchets.py`, `test_table_review.py`,
+  `test_test_layout.py`, `test_vault_report.py`, `test_ad_memory_fold.py`, `test_probe_router_copy_counts.py`,
+  `test_check_credit_report.py`, `test_check_credit_activation.py`, `test_ad_surprise_kl_script.py`,
+  `test_offline_policy_readiness_script.py`, `test_reveal_adjudication_stored_script.py`,
+  `test_cli_help_snapshot.py`, `test_public_tip_guards.py`, `test_coordinated_migrations.py`: "284 passed in 95.47s
+  (0:01:35)";
+- `test_version_floor.py`, `test_ux_walk_harness.py`: "121 passed, 2 skipped in 10.26s";
+- `ruff check` on each group's files: "All checks passed!"; `lint-imports --no-cache`: "Contracts: 56 kept, 0
+  broken."
+
+The tooling (`helpcheck.py`, `reflow.py`, `commit.sh`, `tally.py`, the edit specs, the block listings and the test
+logs) is in `~/.cache/learnloop-csweep/n/`.
