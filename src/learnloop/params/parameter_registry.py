@@ -1,11 +1,12 @@
-"""P0.5 calibration-status parameter registry (spec_p0_measurement_correctness §6).
+"""Calibration-status parameter registry.
 
-Definition-as-code: every production numeric value that meets the §6 decision
-test is declared once, in this git-reviewable module, keyed by its stable
+Definition-as-code: every production numeric value that meets the decision
+test (changing it can change evidence, a posterior, a certification or a served
+action) is declared once, in this git-reviewable module, keyed by its stable
 parameter path. The registry is machine-readable (`REGISTRY: dict[path, spec]`)
 and drives:
 
-  * the audit (§2 of the P0.5 design) -- a pydantic-tree walk of every
+  * the audit -- a pydantic-tree walk of every
     ``LearnLoopConfig`` numeric leaf plus an AST walk of the named module-level
     numeric constants; every item must classify as ``decision`` or
     ``structural`` or the audit fails;
@@ -18,9 +19,9 @@ and drives:
 Classification method: config leaves are covered by explicit ordered rules
 (exact path / prefix) so every *current* leaf resolves to decision or structural
 with a rationale, and a *future* unmatched numeric field fails the audit loudly
-(no open-ended allowlist -- §6). Module-level constants are declared explicitly.
+(no open-ended allowlist). Module-level constants are declared explicitly.
 
-Interpretation notes (U-022 v2; documented in the spec change log):
+Interpretation notes:
   * The single "sensitivity certificate" concept is split into two artifacts.
     COVERAGE (``sensitivity_certificate_id``) is descriptive and required for EVERY
     ``active`` decision parameter regardless of status -- it documents where in the
@@ -35,9 +36,9 @@ Interpretation notes (U-022 v2; documented in the spec change log):
   * ``dormant`` parameters need only bind-event logging, never a coverage
     certificate -- dormancy is the explicit alternative to sweeping.
   * ``dormant`` constraint parameters must declare a symbolic ``bind_site`` (the
-    guardrail expression P0.5 threads :func:`record_bind` through). The audit
-    fails a dormant constraint that declares no bind site -- "an unmonitored
-    guardrail is dead code" (§6).
+    guardrail expression :func:`record_bind` is threaded through). The audit
+    fails a dormant constraint that declares no bind site -- an unmonitored
+    guardrail is dead code.
 """
 
 from __future__ import annotations
@@ -66,7 +67,7 @@ Status = Literal["heuristic", "simulation_validated", "live_calibrated"]
 Lifecycle = Literal["active", "dormant", "deleted"]
 SourceOfValue = Literal["config", "module_constant", "model_artifact"]
 
-# The sim suites that can promote a heuristic decision parameter (§4.2/§6.3).
+# The sim suites that can promote a heuristic decision parameter.
 PLANTED_LEARNER_GATE = "sim/diagnostic_validation.py::planted_learner_suite"
 PLANTED_MISGRADE_GATE = "sim/grader_confusion.py::planted_misgrade_suite"
 
@@ -83,7 +84,7 @@ class ParameterSpec:
     default_lifecycle: Lifecycle = "active"
     source_of_value: SourceOfValue = "config"
     promotion_gate: str | None = None
-    # Symbolic guardrail site required for dormant constraint params (§4/§6).
+    # Symbolic guardrail site required for dormant constraint params.
     bind_site: str | None = None
     # Resolver reads the effective value from a resolution context; defaults to a
     # dotted-config-path lookup for config leaves and a module attribute lookup
@@ -112,77 +113,73 @@ MODULE_INVENTORY: dict[str, str] = {
     "grade_classifier": "src/learnloop/attempts/grade_classifier.py",
     "grade_resolution": "src/learnloop/attempts/grade_resolution.py",
     "grading": "src/learnloop/attempts/grading.py",
-    # P1 step 5 -- purpose-specific administration adapters (§3.10). The hot-path
+    # Purpose-specific administration adapters. The hot-path
     # gate is a bool (excluded from the numeric scan) but is registered structural.
     "administration_adapters": "src/learnloop/substrate/administration_adapters.py",
-    # P1 step 6 -- one familiarity namespace + familiarity_projection_v1 (§4.1/§4.2).
+    # One familiarity namespace + familiarity_projection_v1.
     "familiarity": "src/learnloop/learner/familiarity.py",
-    # P1 step 7 -- fixed/rotating surface mint/gate + durable pre-mint jobs (§5.2/§5.3).
+    # Fixed/rotating surface mint/gate + durable pre-mint jobs.
     "surface_mint": "src/learnloop/substrate/surface_mint.py",
-    # P1 step 8 -- one-edge depth-transition service; the U-018 structural gate (§5.7).
+    # One-edge depth-transition service; its structural live-activation gate.
     "depth_transition": "src/learnloop/curriculum/depth_transition.py",
-    # P2 DIAGNOSTIC track -- pre-authored diagnostic pack baseline cap (§5.2, design §E).
+    # Pre-authored diagnostic pack baseline cap.
     "diagnostic_pack": "src/learnloop/diagnosis/diagnostic_pack.py",
-    # The first evening, step 4: the reader-first-set design value.
+    # The reader-first-set design value (questions from the part of a section read).
     "section_generation": "src/learnloop/reader/section_generation.py",
-    # P2 DIAGNOSTIC track -- two-tier triage confidence buckets (§6.1, U-027, design §E).
-    # P2 step B.11 -- minimal bidirectional reader dialogue (U-033, §7.6).
+    # Two-tier triage confidence buckets.
+    # Minimal bidirectional reader dialogue.
     "reader_dialogue": "src/learnloop/reader/reader_dialogue.py",
-    # P2 ASSESSMENT + RESTORATION + MILESTONE track -- cold assessment + boundary
-    # diff knobs (§8.2/§8.4, design B.8-B.10/§E).
+    # Golden-path cold assessment + boundary diff knobs.
     "golden_path_assessment": "src/learnloop/curriculum/golden_path_assessment.py",
-    # P3 slice 1 -- reader integration (spec_p3 §3.4/§4.4/§8.2, design §E).
+    # Reader integration.
     "block_health": "src/learnloop/content/sources/block_health.py",
     "annotations": "src/learnloop/reader/annotations.py",
     "salience_firewall": "src/learnloop/attempts/salience_firewall.py",
-    # P3 slice 2 -- demand-paged synthesis request priority/window/token knobs (§6.3).
+    # Demand-paged synthesis request priority/window/token knobs.
     "reader_requests": "src/learnloop/reader/reader_requests.py",
-    # P4 steps 1-2 -- staged controller: snapshot, constraint engine, staged policy
-    # (spec_p4 §3/§4/§5, design §E).
+    # Staged controller: snapshot, constraint engine, staged policy.
     "controller_snapshot": "src/learnloop/scheduling/controller_snapshot.py",
     "constraint_engine": "src/learnloop/scheduling/constraint_engine.py",
     "staged_policy": "src/learnloop/scheduling/staged_policy.py",
-    # P4 step 3 -- robust EVSI + minutes loss table (spec_p4 §6, U-023, design §E).
+    # Robust EVSI + minutes loss table.
     "action_loss": "src/learnloop/scheduling/action_loss.py",
     "evsi": "src/learnloop/scheduling/evsi.py",
-    # EVSI calibration Part C -- the measured cost of an unresolved misconception
+    # The measured cost of an unresolved misconception
     # (Eedi population prior + heuristics it is shrunk from; docs/reviews/evsi-calibration.md).
     "unresolved_cost": "src/learnloop/scheduling/unresolved_cost.py",
     # mvp-0.21 -- four count caps lifted onto value of information. Its value
     # rule reads robust_composition's and evsi's heuristic decision parameters;
     # its own constants only shape estimates and receipts.
     "voi_stopping": "src/learnloop/diagnosis/voi_stopping.py",
-    # P4 step 4 -- dispersion/interleaving constraints + the single randomization
-    # layer (spec_p4 §9, U-024, design §E).
+    # Dispersion/interleaving constraints + the single randomization layer.
     "dispersion": "src/learnloop/scheduling/dispersion.py",
     "interleaving": "src/learnloop/scheduling/interleaving.py",
     "randomization_layer": "src/learnloop/scheduling/randomization_layer.py",
-    # P4 §14.2 step 3 -- commitment-scoped controller ownership (spec_p4 §14.2, design §A).
+    # Commitment-scoped controller ownership.
     "controller_ownership": "src/learnloop/scheduling/controller_ownership.py",
-    # P4 step 5 (descoped, U-026) -- the heuristic LLM-judged soft-kinship feature +
-    # its sim admission gate (spec_p4 §8, design §B step 5). Firewall: computed + logged,
+    # The heuristic LLM-judged soft-kinship feature + its sim admission gate.
+    # Firewall: computed + logged,
     # consulted by nothing until admitted.
     "kinship_feature": "src/learnloop/scheduling/kinship_feature.py",
-    # P4 step 6 (descoped, U-025) -- shadow predictive components (spec_p4 §7, design §B
-    # step 6). Zero authority; component-only promotion; time-boxed composed telemetry.
+    # Shadow predictive components. Zero authority; component-only promotion; time-boxed
+    # composed telemetry.
     "shadow_components": "src/learnloop/scheduling/shadow_components.py",
-    # Meas §3.A2-§3.A5 (implementation plan item 6.4) -- the four instrument
-    # classes. Every numeric constant in these four modules is a threshold on a
-    # REVERT criterion: the number that decides whether an instrument class is
-    # still earning its place. §3 requires those criteria to be measurable rather
+    # The four instrument classes (discrimination profiles, error hunts, contrast
+    # pairs, laddered stems). Every numeric constant in these four modules is a
+    # threshold on a REVERT criterion: the number that decides whether an
+    # instrument class is still earning its place. Those criteria must be measurable rather
     # than judged, which makes the thresholds decision parameters in the strict
     # sense -- they are the judgement, written down.
     "discrimination_profiles": "src/learnloop/diagnosis/discrimination_profiles.py",
     "contrast_pairs": "src/learnloop/diagnosis/contrast_pairs.py",
     "error_hunt": "src/learnloop/diagnosis/error_hunt.py",
     "laddered_stems": "src/learnloop/content/authoring/laddered_stems.py",
-    # Meas §3.A1/§3.A8 (implementation plan items 6.1 and 6.3). Same argument as
+    # Conjunctive items and the clarification channel. Same argument as
     # the four above: these constants ARE the judgement about when a channel is
     # still honest, so they are decision parameters rather than magic numbers.
     "conjunctive_items": "src/learnloop/content/authoring/conjunctive_items.py",
     "clarification": "src/learnloop/attempts/clarification.py",
-    # Local contextual retrieval P1 (spec_local_contextual_retrieval_v1 §9.5,
-    # §9.6): the local space's pins and guardrails, the window rule, the
+    # Local contextual retrieval: the local space's pins and guardrails, the window rule, the
     # fallback client's limits and the fusion core's numerical budgets. No
     # ranking weight or margin is a constant here: those are learned (fusion).
     "local_pins": "src/learnloop/local_embeddings/pins.py",
@@ -192,33 +189,32 @@ MODULE_INVENTORY: dict[str, str] = {
     "local_index": "src/learnloop/source_retrieval/local_index.py",
     "voyage_contextual": "src/learnloop/ai/providers/voyage_contextual.py",
     "retrieval_feedback": "src/learnloop/source_retrieval/feedback.py",
-    # Reader RW5d P1 (spec_reader_show_me_figures_v1 §8.3, §15): the figure
-    # switches' leaf module, home of the grounding-passage cap.
+    # Show me figures: the figure switches' leaf module, home of the
+    # grounding-passage cap.
     "figure_admission": "src/learnloop/figure_admission.py",
-    # Reader RW5d P2 (spec_reader_show_me_figures_v1 §9, §15): the sketch tier's
+    # Show me figures, the sketch tier: its
     # caps, numerical tolerances and sandbox limits, every one a `keep`
     # guardrail (no learner-model weight, margin or threshold).
     "figure_sketch": "src/learnloop/figures/sketch.py",
     "figure_sketch_engine": "src/learnloop/figures/sketch_engine.py",
     "figure_sketch_verify": "src/learnloop/figures/sketch_verify.py",
-    # Reader RW5d P2b (spec §9b, §15): the rich tiers' caps (the brief, the
+    # Show me figures, the rich tiers: their caps (the brief, the
     # rich calls, the declared-function checks), the plan-wait retry interval
     # and the Manim render sandbox's resource caps, every one a `keep`
     # guardrail (no learner-model weight, margin or threshold).
     "figure_rich": "src/learnloop/figures/rich.py",
     "figure_manim": "src/learnloop/figures/manim_figure.py",
-    # Reader follow-ups Nov 1b (spec §9b.4, P2b ruling R2): the free-text
-    # label rule's one structural bound (a `keep` wording guardrail).
+    # Figure labels: the free-text label rule's one structural bound (a `keep`
+    # wording guardrail).
     "figure_labels": "src/learnloop/figures/labels.py",
-    # Learner data-relax 2 (owner principle 2026-11-01): what the figure
-    # author is told about the learner; prompt-size bounds only, every one a
+    # What the figure author is told about the learner; prompt-size bounds only, every one a
     # `keep` (no learner-model weight, margin or threshold).
     "figure_learner_state": "src/learnloop/figures/learner_state.py",
-    # Reader RW5d P3 (spec §11.2, §11.4): figures as a help kind; a structural
+    # Figures as a help kind; a structural
     # ladder level and a read bound, every one a `keep` (no weight or margin).
     "figure_help": "src/learnloop/figures/help.py",
-    # Reader RW5d P5 (spec §10b, §15): figures ahead of need. The decision model's
-    # seeded, labelled priors (learn: data move them; LP §2 fields in each rationale),
+    # Figures ahead of need (prefetch). The decision model's
+    # seeded, labelled priors (learn: data move them; the treatment, basis and scale in each rationale),
     # the numerical resolution of its posterior, and the service's prompt, output and
     # queue bounds and the power probe's timeout, every one a `keep` guardrail. No
     # weight, margin or threshold decides a prebuild: the posterior EU does.
@@ -227,9 +223,9 @@ MODULE_INVENTORY: dict[str, str] = {
     "figure_power": "src/learnloop/figures/power.py",
     "figure_foreground": "src/learnloop/figures/foreground.py",
     "concept_animation": "src/learnloop/content/authoring/concept_animation.py",
-    # FG1 §8: the leakage gate's shingle order now also decides whether a probe stops, and its span cap.
+    # The leakage gate's shingle order also decides whether a generated probe stops, and its span cap.
     "practice_leakage": "src/learnloop/content/authoring/practice_leakage.py",
-    # Local contextual retrieval P2 (spec §7.1, §9.3, §9.6): the query student's pins and
+    # The local query student's pins and
     # guardrails, the decision core's computation budgets, the data and schedule budgets. No
     # quality margin or ranking weight is a constant: adoption, the screen's choice and whether
     # training continues are expected-utility decisions; the student's fusion weight is learned.
@@ -237,7 +233,7 @@ MODULE_INVENTORY: dict[str, str] = {
     "student_decision": "src/learnloop/local_embeddings/student_decision.py",
     "student_data": "src/learnloop/source_retrieval/student_data.py",
     "query_student": "src/learnloop/source_retrieval/query_student.py",
-    # Teacher TE1 (spec_teacher_v1 §12.1, §12.2, §18.4): the learned lesson-check weight's,
+    # The teacher's lessons: the learned lesson-check weight's,
     # the forecast pool's and the tap/hedge recalibration's seeded priors (each labelled with its
     # basis and width), the numerical resolution of their search, and the lesson's budgets and
     # its one contract guardrail. No weight, margin or threshold is a hand-set constant.
@@ -245,30 +241,30 @@ MODULE_INVENTORY: dict[str, str] = {
     "teacher_brief": "src/learnloop/teacher/brief.py",
     "teacher_service": "src/learnloop/teacher/service.py",
     "teacher_actions": "src/learnloop/teacher/actions.py",
-    # Teacher TE1b (spec_teacher_v1 §15.1, §18.4): the acceptance model's and the decline
+    # Lesson suggestions: the acceptance model's and the decline
     # recovery's seeded priors (basis legacy, labelled), the card's presentation bounds.
     "lesson_suggestions": "src/learnloop/router/lesson_suggestions.py",
-    # Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the lesson's duration's seeded priors (basis legacy, labelled)
+    # Lesson offers: the lesson's duration's seeded priors (basis legacy, labelled)
     # and the offer context's numerical resolution. The offer's value is the objective's; nothing is a margin.
     "lesson_offer": "src/learnloop/daily_plan/lesson_offer.py",
     # Data capture (docs/reviews/data-capture-a1-a6.md): no decision parameter of its own. The delay is
     # the outcome contract's, the floor the router's, the pitch and dates the teacher's.
     "data_capture_prefilter": "src/learnloop/data_capture/prefilter.py",
-    # Router objective RO0 (spec_router_objective_v1 §4): logging, no decision parameter of its own.
+    # The router objective's receipts: logging, no decision parameter of its own.
     "router_objective_decision_state": "src/learnloop/router_objective/decision_state.py",
     "router_objective_question_state": "src/learnloop/router_objective/question_state.py",
     "followup_run_jobs": "src/learnloop/followup_run/jobs.py",
     # The shared contract check for structured answers: its one recovery bound.
     "structured_contracts": "src/learnloop/ai/structured_contracts.py",
     "delayed_checks": "src/learnloop/delayed_checks.py",
-    # Router objective RO2 (spec_router_objective_v1 §6): the full-history forecaster, its card, its
+    # Adaptive difficulty's full-history forecaster, its card, its
     # resolver, its audit and its report (receipts and reports only; nothing serving reads them).
     "ad_history_card": "src/learnloop/adaptive_difficulty/history_card.py",
     "ad_history_forecast": "src/learnloop/adaptive_difficulty/history_forecast.py",
     "ad_history_resolve": "src/learnloop/adaptive_difficulty/history_resolve.py",
     "ad_history_audit": "src/learnloop/adaptive_difficulty/history_audit.py",
     "ad_scoring": "src/learnloop/adaptive_difficulty/scoring.py",
-    # Router objective RO4 (spec_router_objective_v1 §8): the value estimator, its memory model, the
+    # The router objective: the value estimator, its memory model, the
     # attention price and the weight's posterior. Every number is a labelled seed, a keep bound or numerical.
     "router_objective_memory": "src/learnloop/router_objective/memory.py",
     "router_objective_objective": "src/learnloop/router_objective/objective.py",
@@ -277,7 +273,7 @@ MODULE_INVENTORY: dict[str, str] = {
     "router_objective_types": "src/learnloop/router_objective/types.py",
     "router_objective_price": "src/learnloop/router_objective/price.py",
     "router_objective_weight": "src/learnloop/router_objective/weight.py",
-    # Router objective RO5 (spec_router_objective_v1 §9): the stop coin and κ0's posterior, the randomized checks,
+    # The objective's calibration arms: the stop coin and κ0's posterior, the randomized checks,
     # their scores, the goal-date read and the open picks. The arms' rates are config keys (declared prices for
     # information); the modules' numbers are labelled seeds or numerical resolution.
     "router_objective_stop_coin": "src/learnloop/router_objective/stop_coin.py",
@@ -285,13 +281,13 @@ MODULE_INVENTORY: dict[str, str] = {
     "router_objective_scores": "src/learnloop/router_objective/scores.py",
     "router_objective_goal_read": "src/learnloop/router_objective/goal_read.py",
     "router_objective_picks": "src/learnloop/router_objective/picks.py",
-    # Router objective RO6 (spec_router_objective_v1 §10): the learned tail (pure fit and weight, its data reads,
+    # The objective's learned tail (pure fit and weight, its data reads,
     # its serving step and its report). Its priors are config keys; the modules' numbers are numerical resolution.
     "router_objective_learned_tail": "src/learnloop/router_objective/learned_tail.py",
     "router_objective_tail_data": "src/learnloop/router_objective/tail_data.py",
     "router_objective_tail_serve": "src/learnloop/router_objective/tail_serve.py",
     "router_objective_tail_report": "src/learnloop/router_objective/tail_report.py",
-    # Router speed (the follow-up batch's item 2 join, made incremental): a keep bound and the resolver's flat curve.
+    # The combiner's trace-outcome join, made incremental: a keep bound and the resolver's flat curve.
     "router_objective_combiner_data": "src/learnloop/router_objective/combiner_data.py",
     # Router speed stage 2 (item 1): AD's section → LO map held across calls; a keep bound only.
     "ad_reading_cache": "src/learnloop/adaptive_difficulty/reading_cache.py",
@@ -336,7 +332,7 @@ def _reg_const(
     )
 
 
-# The leakage gate (ING M8, and FG1 §8's reserved-question check). Both keep.
+# The leakage gate (and the generated probes' reserved-question check). Both keep.
 _reg_const("practice_leakage:DEFAULT_SHINGLE_N", "constraint", kind="structural", owner="practice_leakage",
            rationale="keep: a protection bound, not a learner-model weight. Six contiguous words is the ingest gate's "
                      "existing order. A false match costs one question on one miss, a miss a leaked exam question, so "
@@ -347,7 +343,7 @@ _reg_const("practice_leakage:_SPAN_TEXT_CAP", "constraint", kind="structural", o
 _reg_const("practice_leakage:_SEMANTIC_RELATION_PRIORITY", "version", kind="structural", owner="practice_leakage",
            rationale="keep: an ordering of the source-link relations, an identity and not a weight.")
 
-# Local contextual retrieval P1 module constants (all keep: identities, guardrails, budgets).
+# Local contextual retrieval module constants (all keep: identities, guardrails, budgets).
 _reg_const("local_pins:MODEL_DIMENSIONS", "version", kind="structural", owner="local_pins",
            rationale="keep: the pinned model's output width (identity: a change is a new space).")
 _reg_const("local_pins:DOWNLOAD_FREE_DISK_GIB", "constraint", kind="structural", owner="local_pins",
@@ -419,7 +415,7 @@ _reg_const("voyage_contextual:MAX_INPUTS_PER_REQUEST", "constraint", kind="struc
 _reg_const("voyage_contextual:MAX_CHUNKS_PER_REQUEST", "constraint", kind="structural", owner="voyage_contextual",
            rationale="keep: Voyage's documented chunks per request (provider limit).")
 
-# Teacher TE1 module constants (spec_teacher_v1 §18.4: every number a seeded prior, a structural
+# The lesson weight's module constants (every number a seeded prior, a structural
 # form or keep). The priors are lp_priors_v1's; the data move them.
 _reg_const("lesson_weight:ETA0_PRIOR_MEAN", "prior", owner="lesson_weight",
            rationale="seeded prior, basis legacy: logit of the type's configured 0.5 (config evidence masses); "
@@ -442,7 +438,7 @@ _reg_const("lesson_weight:PRIOR_TERMS", "version", kind="structural", owner="les
                      "shifts these).")
 _reg_const("lesson_weight:POOL_GRID_POINTS", "numerical", kind="structural", owner="lesson_weight",
            rationale="keep: the pool weight's grid resolution (numerical resolution, spec §18.4).")
-# Teacher TE6 (mvp-0.80): the generated delayed checks' difficulty offset delta_gen.
+# The generated delayed checks' difficulty offset delta_gen (mvp-0.80).
 _reg_const("lesson_weight:SOURCE_OFFSET_PRIOR_SD", "prior", owner="lesson_weight",
            rationale="seeded prior width, basis simulation: N(0, 0.5^2) on the logit difficulty scale, centred on no "
                      "difference between a generated delayed check and the LO's own item parameters; the generated "
@@ -479,8 +475,8 @@ _reg_const("teacher_service:MAX_CONTRACT_FAILURES", "constraint", kind="structur
 _reg_const("teacher_actions:_HISTORY_TEXT_CHARS", "display", kind="structural", owner="teacher_actions",
            rationale="keep: how much of one past answer or tutor reply read_history returns (a prompt-size bound).")
 
-# Teacher TE1b module constants (spec_teacher_v1 §15.1, §18.4): seeded priors (basis legacy:
-# revision 3's defaults, 1.0 logit per effect, the recovery rate on a grid), learned from every
+# Lesson suggestion module constants: seeded priors (basis legacy:
+# the earlier defaults, 1.0 logit per effect, the recovery rate on a grid), learned from every
 # shown suggestion's response; presentation bounds kept.
 _reg_const("followup_run_jobs:LEASE_SECONDS", "numerical", kind="structural", owner="followup_run_jobs",
            rationale="a generation job's lease: one structured model call with its checks; a lapsed lease is reclaimed.")
@@ -504,7 +500,7 @@ _reg_const("router_objective_question_state:_WORKED_LEVEL", "constraint", kind="
            owner="router_objective_question_state",
            rationale="the help ladder's first worked level (levels 4 and 5 give the solution away, hints.writer): what "
            "the disclosure receipt calls a worked solution. Read by nothing that decides.")
-# Router objective RO2 (spec_router_objective_v1 §6): llm_history_v1 writes receipts only (A2, A12); its
+# Adaptive difficulty's full-history forecaster: llm_history_v1 writes receipts only; its
 # bounds are `keep` (work, prompt and spend bounds, never a judgement), its lags measurement points, its
 # calibration prior seeded and labelled (the audit's prior sweep reports its strength).
 _reg_const("ad_history_card:ROW_LIMITS", "operational", kind="structural", owner="ad_history_card",
@@ -589,7 +585,7 @@ _reg_const("lesson_offer:CONTEXT_RESOLUTION_DAYS", "numerical", kind="structural
                      "the last suggestion and since a Not now), so a prefetch and its serve minutes apart share one "
                      "boundary key; never a margin on the value.")
 
-# Local contextual retrieval P2 module constants (identities, guardrails, budgets, optimizer settings;
+# Local query student module constants (identities, guardrails, budgets, optimizer settings;
 # no quality margin or ranking weight: those are expected-utility decisions and learned fusion weights).
 _reg_const("student_pins:STUDENT_DIMENSIONS", "version", kind="structural", owner="student_pins",
            rationale="keep: the student's output width, the teacher space's (identity).")
@@ -678,13 +674,13 @@ _reg_const("voyage_contextual:MAX_TOKENS_PER_DOCUMENT", "constraint", kind="stru
 _reg_const("voyage_contextual:REQUEST_TIMEOUT_S", "constraint", kind="structural", owner="voyage_contextual",
            rationale="keep: one request's timeout when no retrieval time box applies (operational).")
 
-# Reader RW5d P1 (Codex review F9): the one new module constant (keep).
+# Figure admission: its one module constant (keep).
 _reg_const("figure_admission:GROUNDING_PASSAGES", "constraint", kind="structural", owner="figure_admission",
            rationale="keep: prompt size (spec_reader_show_me_figures_v1 §8.3, §15, owner-approved): at most three "
                      "passages ground a figure goal (retrieved, or a tutor answer's cited ones); more dilute the "
                      "author's context. A bound on what is sent, never a weight, margin or threshold.")
 
-# The first evening, step 4: a first set of questions from the part of a section read.
+# A first set of questions from the part of a section read.
 _reg_const("section_generation:READER_FIRST_SET_TARGET", "constraint", kind="structural", owner="section_generation",
            rationale="keep: the reader-first-set design value, not a new number: a topic is asked for "
                      "min(3 - its practice questions, 3), the section-seeding contract's existing target "
@@ -692,7 +688,7 @@ _reg_const("section_generation:READER_FIRST_SET_TARGET", "constraint", kind="str
                      "finish share it; a held or refused set is never topped up. A bound on what is commissioned, "
                      "never a weight, margin or threshold.")
 
-# Reader RW5d P3: figures as a help kind (all keep: a structural ladder level and a read bound).
+# Figures as a help kind (all keep: a structural ladder level and a read bound).
 _reg_const("figure_help:FIGURE_LEVEL", "version", kind="structural", owner="figure_help",
            rationale="keep: identity: the hints spec's ladder level 2 a figure's help row is written at (one "
                      "hint-equivalent in the fold, the level of explore_figure, spec §11.2, §11.4).")
@@ -700,7 +696,7 @@ _reg_const("figure_help:QUALIFYING_SCAN", "operational", kind="structural", owne
            rationale="keep: read size: the newest shown figures the chooser's precondition scans (a bound on a "
                      "local read, never a weight, margin or threshold).")
 
-# Learner data-relax 2: the figure author's learner state (all keep: prompt and read size).
+# The figure author's learner state (all keep: prompt and read size).
 _reg_const("figure_learner_state:MAX_TOPICS", "constraint", kind="structural", owner="figure_learner_state",
            rationale="keep: prompt size: the passage's topics described to the figure author (an anchor names one "
                      "or two). A bound on what is sent, never a weight, margin or threshold.")
@@ -718,8 +714,8 @@ _reg_const("figure_learner_state:QUESTION_CHARS", "constraint", kind="structural
 _reg_const("figure_learner_state:ATTEMPTS_SCANNED", "operational", kind="structural", owner="figure_learner_state",
            rationale="keep: read size: the newest attempts on the topics scanned for two unprotected answers.")
 
-# Reader RW5d P5 (spec §10b.3, §15): the prefetch decision model's priors, each with LP §2's
-# treatment (learn), prior_basis and prior_scale in its rationale; outside the learner model (SM8).
+# The figure prefetch decision model's priors, each with its
+# treatment (learn), prior_basis and prior_scale in its rationale; outside the learner model.
 _reg_const("figure_prefetch_model:ALPHA_PRIOR_MEAN", "prior", owner="figure_prefetch_model",
            rationale="treatment learn, prior_basis llm_content, prior_scale 1 (with ALPHA_PRIOR_SD): the judge-"
                      "trust slope's centre is the identity map (believe the judge's stated probability until "
@@ -786,8 +782,8 @@ _reg_const("figure_power:PROBE_CACHE_SECONDS", "operational", kind="structural",
                      "again (follow-ups batch 6 C: a bound on process starts, not a model parameter); a Linux "
                      "power-supply change in sysfs drops it at once, and a failed probe still reads as on battery.")
 
-# Reader RW5d P2: the sketch tier's module constants (all keep: caps, tolerances, sandbox limits, identities).
-# Reader RW5d P2b: the rich tiers' module constants (all keep: caps, guardrails, sandbox limits).
+# The figure sketch tier's module constants (all keep: caps, tolerances, sandbox limits, identities).
+# The figure rich tiers' module constants (all keep: caps, guardrails, sandbox limits).
 _reg_const("figure_rich:RICH_BRIEF_MAX", "constraint", kind="structural", owner="figure_rich",
            rationale="keep: prompt size for the rich call (spec §15: 1,500 characters).")
 _reg_const("figure_rich:MAX_RICH_ATTEMPTS", "constraint", kind="structural", owner="figure_rich",
@@ -832,7 +828,7 @@ _reg_const("concept_animation:RENDER_MEMORY_MAX", "operational", kind="structura
            rationale="keep (machine safety, RW5d P2b spec §15): a figure render's memory cap (4 GiB; oomd history).")
 _reg_const("concept_animation:RENDER_TASKS_MAX", "operational", kind="structural", owner="concept_animation",
            rationale="keep (machine safety, RW5d P2b): a figure render's task cap in its scope (fork bombs).")
-# Reader RW5d P2b, Codex review fixes (F2, F3): the declared-function check's work and clock, and the render's
+# Concept animation: the declared-function check's work and clock, and the render's
 # output and video caps. All keep: machine-safety bounds, never a weight, margin or threshold.
 _reg_const("concept_animation:RENDER_MAX_OUTPUT_BYTES", "operational", kind="structural", owner="concept_animation",
            rationale="keep (machine safety, Codex review F3): the most stdout+stderr one render may print; both pipes "
@@ -967,7 +963,7 @@ _reg_const("calibration_streams:ERROR_INTAKE_NOMINAL_INCLUSION", "prior",
            owner="calibration_streams", lifecycle="dormant",
            rationale="MNAR error-intake marker; never a calibration denominator (U-020).",
            bind_site="calibration_streams.error_intake (non-denominator marker)")
-# robust_composition (P0.3)
+# robust_composition
 _reg_const("robust_composition:ROBUST_DRAW_COUNT", "prior", owner="robust_composition",
            rationale="deterministic robust-ensemble draw count (§4.2).",
            gate=PLANTED_MISGRADE_GATE)
@@ -996,7 +992,7 @@ _reg_const("robust_composition:BURDEN_COST", "threshold", owner="robust_composit
            bind_site="robust_composition.evaluate_selection (stop rule)")
 _reg_const("robust_composition:VALUE_PER_NAT_MINUTES", "threshold", owner="robust_composition",
            rationale="nats->minutes value scale converting robust EIG into an EVSI (§4.2).")
-# grade_classifier (P0.2)
+# grade_classifier
 _reg_const("grade_classifier:CONFIDENCE_LOW_MAX", "threshold", owner="grade_classifier",
            rationale="grader-confidence bucket boundary consumed by the pinned joint channel.")
 _reg_const("grade_classifier:CONFIDENCE_MEDIUM_MAX", "threshold", owner="grade_classifier",
@@ -1005,7 +1001,7 @@ _reg_const("grade_classifier:LENGTH_BUCKET_SMALL_MAX", "threshold", owner="grade
            rationale="response-length bucket boundary (interpretation covariate).")
 _reg_const("grade_classifier:LENGTH_BUCKET_MEDIUM_MAX", "threshold", owner="grade_classifier",
            rationale="response-length bucket boundary (interpretation covariate).")
-# grade_resolution (P0.2)
+# grade_resolution
 _reg_const("grade_resolution:REVIEW_CONFIDENCE_THRESHOLD", "threshold", owner="grade_resolution",
            rationale="low grader-confidence review trigger (§4.4); heuristic until calibrated.")
 _reg_const("grade_resolution:INFLUENCE_CERTAINTY_FLOOR", "threshold", owner="grade_resolution",
@@ -1016,7 +1012,7 @@ _reg_const("grade_resolution:ADJUDICATION_GRADER_TIER", "constraint", kind="stru
            owner="grade_resolution", rationale="fixed provenance tier assigned to final "
            "adjudication records; an authority label, not a tunable decision parameter.")
 
-# familiarity (P1 step 6, spec_p1_shared_substrate §4.2/§4.3).
+# familiarity.
 # familiarity_projection_v1 is a deterministic monotone heuristic; every coefficient
 # / threshold that can change evidence or rotation is a registered decision param.
 _reg_const("familiarity:TIGHT_KINSHIP_THRESHOLD", "threshold", owner="familiarity",
@@ -1029,8 +1025,8 @@ _reg_const("familiarity:V1_COEFFICIENTS", "shaping_weight", owner="familiarity",
            rationale="§4.2 familiarity_projection_v1 per-feature warmth coefficients (monotone, "
            "non-negative); each is a heuristic decision weight the P4 kernel later supersedes.")
 
-# surface_mint (P1 step 7, spec_p1_shared_substrate §5.2/§5.3). Rotation cadence + spare
-# policy are provisional heuristics, not invariants (§10); rotation runs off the hot path.
+# surface_mint. Rotation cadence + spare
+# policy are provisional heuristics, not invariants; rotation runs off the hot path.
 _reg_const("surface_mint:ROTATION_CADENCE_ADMINISTRATIONS", "threshold", owner="surface_mint",
            rationale="§5.3 provisional rotation cadence (~2-3 administrations); a rotating "
            "surface rotates once warmth OR this exposure cadence is reached.")
@@ -1038,11 +1034,11 @@ _reg_const("surface_mint:SPARE_SURFACE_COUNT", "constraint", owner="surface_mint
            rationale="§5.3 retain one admitted next surface + at most one spare by default; "
            "never spend minting work on an inactive/retired card.")
 
-# Meas §3.A2-§3.A5 instrument classes (implementation plan item 6.4). These are
+# The four instrument classes. These are
 # the REVERT-criterion thresholds -- the line at which each instrument class stops
 # being worth its place in the pool. They are registered as decision parameters
-# rather than treated as constants because §3 is explicit that a rung kept on
-# judgement is what the spec forbids: the threshold IS the judgement, and it has
+# rather than treated as constants because a rung may not be kept on unstated
+# judgement: the threshold IS the judgement, and it has
 # to be visible, owned and promotable like every other one.
 _reg_const("discrimination_profiles:NO_PROFILE_APPLIES_FLOOR", "threshold",
            owner="discrimination_profiles",
@@ -1095,7 +1091,7 @@ _reg_const("laddered_stems:MIN_INDEPENDENCE_MARGIN", "threshold", owner="laddere
            "agreement before the independence claim is treated as holding. Zero would call a "
            "one-point difference a success.")
 
-# Meas §3.A1 conjunctive instruments (implementation plan item 6.1).
+# Conjunctive instruments.
 _reg_const("conjunctive_items:MIN_CONJUNCTIVE_CELLS", "constraint", owner="conjunctive_items",
            rationale="§3.A1: distinct primary cells at which an item counts as conjunctive. Two "
            "is the smallest number for which 'conjunction' means anything -- a definition, not a "
@@ -1107,7 +1103,7 @@ _reg_const("conjunctive_items:CONJUNCTIVE_STRENGTH_CEILING", "constraint",
            "is a capstone, and an unbounded term would let shape dominate every other selection "
            "component.")
 
-# Meas §3.A8 clarification channel (implementation plan item 6.3).
+# The clarification channel.
 _reg_const("clarification:DEFAULT_CLARIFICATION_TTL_HOURS", "constraint", owner="clarification",
            rationale="§3.A8: how long a clarification stays askable. Long enough to survive a day "
            "off, short enough that a grade does not sit provisional forever -- a stale question "
@@ -1122,7 +1118,7 @@ _reg_const("clarification:CLARIFICATION_RATE_MIN_ATTEMPTS", "threshold", owner="
            "handful of attempts is not a rate, and reporting one is the confident wrongness the "
            "scoreboard's availability arms exist to prevent.")
 
-# Meas §3.A6 opportunistic trace evidence (implementation plan item 6.2). Lives on
+# Opportunistic trace evidence. Lives on
 # the grading module because that is where the validator that applies it lives.
 _reg_const("grading:MAX_EXERCISED_FACETS_PER_ATTEMPT", "constraint", owner="grading",
            rationale="§3.A6 revert direction, cheap half: an attempt reporting a dozen exercised "
@@ -1141,13 +1137,13 @@ _reg_const("grading:FIREWALL_FRACTION_EPSILON", "constraint", kind="structural",
            owner="grading", rationale="floating-point tolerance for the full-credit firewall "
            "comparison; a numerical identity rather than a decision knob.")
 
-# depth_transition (P1 step 8, spec_p1_shared_substrate §5.7/§3.1.1/§10). Structural U-018
+# depth_transition. Structural live-activation
 # gate: OFF in the live product (a confirmed auto_within_envelope behaves as suggest_next).
 _reg_const("depth_transition:LIVE_ACTIVATION_ENABLED", "version", kind="structural",
            owner="depth_transition", rationale="U-018 structural gate for live "
            "auto_within_envelope activation; OFF = suggest_next until the auto-depth package ships.")
 
-# P2 DIAGNOSTIC track (spec_p2_narrow_golden_path §5, §6, U-027/U-028; design §E). The
+# The diagnostic pack and triage. The
 # baseline visible cap and triage confidence buckets are heuristic decision knobs; the
 # spec-schema versions are structural enums.
 _reg_const("diagnostic_pack:PACK_SPEC_SCHEMA_VERSION", "version", kind="structural",
@@ -1155,10 +1151,10 @@ _reg_const("diagnostic_pack:PACK_SPEC_SCHEMA_VERSION", "version", kind="structur
 _reg_const("diagnostic_pack:BASELINE_VISIBLE_CAP", "constraint", owner="diagnostic_pack",
            rationale="§5.2 visible-administration cap band (2-4); a requested cap is clamped "
            "into this band and the episode's robust stopping rules do the rest.")
-# P2 step B.11 -- reader routing prior (U-033, §7.6, design A.1). The prior is a
+# Reader routing prior. The prior is a
 # replay-derived decision AID that only reorders triage candidates inside the
-# U-027 channel and is superseded by the first cold observation; reader dialogue
-# ships DARK (reader_enabled=False default, §12.3.2), so both knobs are dormant
+# triage channel and is superseded by the first cold observation; reader dialogue
+# ships DARK (reader_enabled=False default), so both knobs are dormant
 # (bind-log, no coverage certificate) -- they bind only once the owner enables
 # the reader and before supersession.
 _reg_const("reader_dialogue:ROUTING_PRIOR_HALFLIFE_DAYS", "threshold", owner="reader_dialogue",
@@ -1187,13 +1183,12 @@ _reg_const("reader_dialogue:READER_QUESTION_DENSITY_TARGET", "operational", kind
            "reading question per major section); NEVER auto-inserted (no ask_now planner / "
            "density policy in this cut, U-017@v3) -- a review-time guideline, not a live knob.")
 
-# P2 ASSESSMENT + RESTORATION + MILESTONE track -- cold assessment + boundary diff
-# (§8.2/§8.4; design B.8-B.10/§E). The result-artifact schema version is a structural
+# Golden-path cold assessment + boundary diff. The result-artifact schema version is a structural
 # enum. The demonstrated-claim certainty floor is a display/decision-AID threshold: it
 # only shapes the boundary-diff CELL LABEL (demonstrated vs developing / calibrated vs
 # provisional wording) and NEVER a posterior, evidence mass, eligibility, or the
-# certification result -- those are the landed P0 pipeline's (certify_from_administration
-# + grade_resolution, already registered). Classified structural (fails the §6 decision
+# certification result -- those are the measurement pipeline's (certify_from_administration
+# + grade_resolution, already registered). Classified structural (fails the decision
 # test: changing it cannot change evidence/posterior/certification).
 _reg_const("golden_path_assessment:ASSESSMENT_SNAPSHOT_SCHEMA_VERSION", "version",
            kind="structural", owner="golden_path_assessment",
@@ -1205,7 +1200,7 @@ _reg_const("golden_path_assessment:DEMONSTRATED_CLAIM_CERTAINTY", "display",
            "`developing`/`provisional`. A decision-aid/display threshold only -- it never "
            "touches the P0 posterior, evidence mass, eligibility, or certification result.")
 
-# P3 slice 1 -- reader integration decision parameters (spec_p3 §3.4/§4.4/§8.2, §E).
+# Reader integration decision parameters.
 _reg_const("block_health:EQUATION_LOW_CONFIDENCE_THRESHOLD", "threshold", owner="block_health",
            rationale="§3.4 per-block health: equation blocks whose extractor confidence is "
            "below this cutoff are flagged equation_low_confidence -> region-crop fallback. "
@@ -1237,10 +1232,10 @@ _reg_const("salience_firewall:DWELL_SEGMENT_MAX", "constraint", owner="salience_
            rationale="§8.2 bounded visibility-segment cap: max dwell/visibility segments a client "
            "aggregates per window; bounds salience volume and forbids high-frequency timer ticks.",
            bind_site="salience_firewall.reject_salience (bounded segment aggregation)")
-# P3 slice 3 -- salience projector v1 depth-suggestion weights (§8.2, design B step 9).
+# Salience projector v1 depth-suggestion weights.
 # Structural, not a decision knob: these weight highlight/question/revisit counts into a
 # PROPOSAL-priority / depth-SUGGESTION reorder ONLY. The firewall proves there is no path
-# from any of them to mastery/posterior/readiness/certification (invariant 1.1.6), so they
+# from any of them to mastery/posterior/readiness/certification, so they
 # carry no measurement authority and never enter the sim decision-stability suite.
 _reg_const("salience_firewall:_DEPTH_SUGGEST_HIGHLIGHT_WEIGHT", "shaping_weight", kind="structural",
            owner="salience_firewall", rationale="salience-only depth-suggestion weight on highlight "
@@ -1252,7 +1247,7 @@ _reg_const("salience_firewall:_DEPTH_SUGGEST_REVISIT_WEIGHT", "shaping_weight", 
            owner="salience_firewall", rationale="salience-only depth-suggestion weight on revisit "
            "count; reorders proposals/suggests depth, never evidence.")
 
-# P3 slice 2 -- demand-paged synthesis request parameters (spec_p3 §6.3, §E).
+# Demand-paged synthesis request parameters.
 _reg_const("reader_requests:PRIORITY_BAND", "shaping_weight", owner="reader_requests",
            rationale="§6.3 interactive priority band placing reader background requests above bulk "
            "jobs, bounded so rapid scrolling cannot starve an explicitly running batch.")
@@ -1263,7 +1258,7 @@ _reg_const("reader_requests:TOKEN_CAP", "constraint", owner="reader_requests",
            rationale="§6.3 per-request token cap (visible): exceeding it keeps the local capture and "
            "offers local/manual handling -- it never silently expands scope or sends the whole source.")
 
-# P4 steps 1-2 -- staged controller (spec_p4 §3/§4/§5, design §E; registered at birth).
+# Staged controller (registered at birth).
 # Structural version pins (enums, not decision knobs).
 _reg_const("controller_snapshot:SNAPSHOT_SCHEMA_VERSION", "version", kind="structural",
            owner="controller_snapshot", rationale="ControllerSnapshot schema version pin; enum.")
@@ -1271,8 +1266,7 @@ _reg_const("constraint_engine:CONSTRAINT_MANIFEST_VERSION", "version", kind="str
            owner="constraint_engine", rationale="feasible-set constraint manifest schema version; enum.")
 _reg_const("staged_policy:STAGED_POLICY_VERSION", "version", kind="structural",
            owner="staged_policy", rationale="staged decision policy version pin; enum.")
-# Decision parameters (heuristic; each ships a sensitivity certificate when active,
-# design §E / standing rule 3).
+# Decision parameters (heuristic; each ships a sensitivity certificate when active).
 _reg_const("controller_snapshot:CONSERVATIVE_DURATION_MINUTES", "threshold",
            owner="controller_snapshot", rationale="conservative upper-bound minutes for a candidate "
            "of unknown duration, so the fatigue/budget constraint fails closed (§5).")
@@ -1288,15 +1282,15 @@ _reg_const("staged_policy:NEGATIVE_AFFECT_DOWNGRADE_THRESHOLD", "threshold", own
            rationale="repeated-negative-affect count that downgrades auto_within_envelope to "
            "suggest_next before an edge commits (U-011, §4.2).")
 # Dormant guardrail (constraint): fires only under budget pressure -> bind-logged, not
-# swept (U-022). Threaded through constraint_engine.feasible_set when it excludes.
+# swept. Threaded through constraint_engine.feasible_set when it excludes.
 _reg_const("constraint_engine:FATIGUE_BUDGET_SLACK_MINUTES", "constraint",
            owner="constraint_engine", lifecycle="dormant",
            rationale="minutes of slack the fatigue/budget feasibility constraint tolerates before "
            "excluding an over-budget candidate; a guardrail that only fires under budget pressure.",
            bind_site="constraint_engine.feasible_set (fatigue_budget exclusion)")
 
-# P4 step 3 -- robust EVSI + minutes loss table + goal-conditioned targets (spec_p4 §6,
-# U-023, design §E). Structural version pins (enums, not decision knobs).
+# Robust EVSI + minutes loss table + goal-conditioned targets. Structural version pins
+# (enums, not decision knobs).
 _reg_const("action_loss:LOSS_TABLE_VERSION", "version", kind="structural",
            owner="action_loss", rationale="minutes decision-loss table body schema version; enum.")
 _reg_const("evsi:EVSI_SCHEMA_VERSION", "version", kind="structural", owner="evsi",
@@ -1375,15 +1369,14 @@ _reg_const("evsi:PERTURBATION_DELTA", "threshold", owner="evsi",
            "test; reuses the standing ±0.15 robustness axis. A winner/action flip under it abstains.",
            gate=PLANTED_MISGRADE_GATE)
 
-# P4 step 4 -- dispersion/interleaving + the single randomization layer (spec_p4 §9,
-# U-024, design §E). Structural version pins.
+# Dispersion/interleaving + the single randomization layer. Structural version pins.
 _reg_const("dispersion:DISPERSION_POLICY_VERSION", "version", kind="structural",
            owner="dispersion", rationale="same-facet dispersion policy schema version; enum.")
 _reg_const("interleaving:INTERLEAVING_POLICY_VERSION", "version", kind="structural",
            owner="interleaving", rationale="stage-aware interleaving policy schema version; enum.")
 _reg_const("randomization_layer:RANDOMIZATION_LAYER_VERSION", "version", kind="structural",
            owner="randomization_layer", rationale="single randomization layer schema version; enum.")
-# Decision parameters (heuristic + experiment variants, §9.1/§9.3).
+# Decision parameters (heuristic + experiment variants).
 _reg_const("dispersion:DISPERSION_MIN_INTERVENING_ADMINISTRATIONS", "constraint",
            owner="dispersion", rationale="§9.1 minimum intervening administrations required between "
            "two fresh-evidence administrations on the same facet/near-kin; a registered heuristic + "
@@ -1395,7 +1388,7 @@ _reg_const("randomization_layer:EPSILON_TIE_MARGIN", "threshold", owner="randomi
            "candidates with a logged propensity; above it selection is deterministic and randomization "
            "is inert.")
 # Dormant guardrail: the propensity floor only binds when a design would spread the true
-# assignment probability too thin (bind-logged, not swept, U-022).
+# assignment probability too thin (bind-logged, not swept).
 _reg_const("randomization_layer:PROPENSITY_FLOOR", "constraint", owner="randomization_layer",
            lifecycle="dormant",
            rationale="§9.3 the true assignment probability below which a randomization variant's "
@@ -1403,12 +1396,12 @@ _reg_const("randomization_layer:PROPENSITY_FLOOR", "constraint", owner="randomiz
            "many variants for the floor, and never changes the logged 1/n (data capture A8).",
            bind_site="randomization_layer._uniform_propensity (thin-support flag)")
 
-# P4 §14.2 step 3 -- controller ownership's structural version pin (design §A).
+# Controller ownership's structural version pin.
 _reg_const("controller_ownership:OWNERSHIP_POLICY_VERSION", "version", kind="structural",
            owner="controller_ownership", rationale="commitment-scoped ownership arbitration "
            "schema version (design §A.2); enum, not a decision knob.")
 
-# P4 §15 step 11 -- the §12.2 short session. A decision parameter (heuristic; an active
+# The short session. A decision parameter (heuristic; an active
 # pool bound, not a reward weight -- it never orders anything, the within-block
 # robust-EVSI selector does).
 _reg_const("staged_policy:SHORT_SESSION_MAX_MINUTES", "threshold", owner="staged_policy",
@@ -1427,7 +1420,7 @@ _reg_const("kinship_feature:ADMISSION_MIN_DISCOUNT_SHIFT", "threshold", owner="k
            "A firewall gate on a shadow feature -- it orders nothing until admission.",
            gate=PLANTED_MISGRADE_GATE)
 
-# P4 step 6 (descoped, U-025) -- shadow predictive components. Two heuristics: the
+# Shadow predictive components. Two heuristics: the
 # component promotion margin (its promotion writer is gone; the entry stays because the
 # parameter manifest hash covers every registered entry) and the composed-selector
 # telemetry time-box, which state sync still applies. Neither orders a live action.
@@ -1441,7 +1434,7 @@ _reg_const("shadow_components:COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS", "thresh
            "selector telemetry retires after this horizon (secondary product, design §B step 6).")
 
 
-# Router objective RO4 (spec_router_objective_v1 §8.4, §8.6): the memory model's combiner prior is a labelled
+# The router objective's memory model: its combiner prior is a labelled
 # seed the Bayesian logistic fit moves; the rest are numerical resolution or structural units.
 _reg_const("router_objective_memory:COMBINER_PRIOR_MEAN", "prior", owner="router_objective_memory",
            rationale="seed (judgment, labelled; RO4 §8.4): the combiner's prior means (a0, aA, aR) = (0, 1, 0.5): AD's "
@@ -1464,7 +1457,7 @@ _reg_const("router_objective_price:GUARD_MULTIPLE", "constraint", kind="structur
 _reg_const("router_objective_price:LOOKBACK_DAYS", "numerical", kind="structural", owner="router_objective_price",
            rationale="structural (RO4 §8.6, named in RO5's Codex review F4): how far back the session clock reads "
                      "activity, the literal RO4's serving clock already used; the realized window cost reads the same.")
-# Router objective RO5 (spec_router_objective_v1 §9): a labelled recalibration prior and numerical resolution.
+# The objective's stop coin: a labelled recalibration prior and numerical resolution.
 _reg_const("router_objective_stop_coin:_TINY", "numerical", kind="structural", owner="router_objective_stop_coin",
            rationale="numerical: a choice probability kept inside (0, 1) before its log in κ0's likelihood.")
 _reg_const("router_objective_stop_coin:_REACH", "numerical", kind="structural", owner="router_objective_stop_coin",
@@ -1510,7 +1503,7 @@ _reg_const("router_objective_goal_read:CALIBRATION_PRIOR_MEAN", "prior", owner="
            "the forecast taken at its word; the randomized checks' Laplace fit moves it.")
 _reg_const("router_objective_goal_read:CALIBRATION_PRIOR_VARIANCE", "prior", owner="router_objective_goal_read",
            rationale="seed (judgment, labelled; RO5 §9 item 3): the recalibration prior's variance per coefficient, 1.")
-# Router objective RO6 (spec_router_objective_v1 §10): numerical resolution and a resource bound, no judgement.
+# The objective's learned tail: numerical resolution and a resource bound, no judgement.
 _reg_const("router_objective_learned_tail:_FIT_PASSES", "numerical", kind="structural",
            owner="router_objective_learned_tail",
            rationale="numerical: the most refinements of the plug-in noise variance in the fit and in w^'s slope.")
@@ -1568,13 +1561,13 @@ def _suffix(*suffixes: str) -> Callable[[str], bool]:
     return lambda p: any(p.endswith(suf) for suf in suffixes)
 
 
-# Structural inventories (§9.3) come first so they are never captured by a decision rule.
+# Structural inventories come first so they are never captured by a decision rule.
 _CONFIG_RULES: list[_ConfigRule] = [
     # --- structural: versions / schema ---
     _ConfigRule(_exact("schema_version"), "structural", "version",
                 "schema version int; enum, not a decision knob."),
-    # --- structural: operational / infra (no measurement authority, §9.3) ---
-    # Plan-first transport T1 (owner, 2026-10-21): which transport may serve,
+    # --- structural: operational / infra (no measurement authority) ---
+    # The plan-first transport: which transport may serve,
     # never what is measured. plan_fallback_profile names the OpenRouter
     # profile LearnLoop may OFFER while the ChatGPT plan is unavailable (used
     # only on the learner's choice).
@@ -1586,8 +1579,8 @@ _CONFIG_RULES: list[_ConfigRule] = [
                 "measurement authority."),
     _ConfigRule(_exact("embedding.dimensions"), "structural", "operational",
                 "Vector representation width; embeddings have no measurement authority."),
-    # Slice 1 M2: queue/wait/budget knobs of the asynchronous diagnoser. The
-    # diagnoser writes level-4 hypotheses only (S2), never evidence; these
+    # Queue/wait/budget knobs of the asynchronous diagnoser. The
+    # diagnoser writes level-4 hypotheses only, never evidence; these
     # bound latency and spend.
     _ConfigRule(_exact(
         "diagnosis.next_item_wait_seconds",
@@ -1599,7 +1592,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "diagnosis queue wait / retry / daily call cap / turn deadline / context token budget; no "
         "measurement authority (the diagnoser never writes evidence, S2)."),
-    # Slice 2 T1: live same-cause judge spend and latency bounds. The judge
+    # Live same-cause judge spend and latency bounds. The judge
     # writes judgment_ledger verdicts, never evidence.
     _ConfigRule(_exact(
         "recurrence.judge_max_pairs_per_attempt",
@@ -1621,7 +1614,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "learner-text gap judge pairs per text / turn deadline / per-text call and dollar caps / the live "
         "path's daily call cap / owner price for metered routes; spend and latency bounds, no measurement "
         "authority."),
-    # Reader workbench RW1a: the reconnect line's passage check (formative
+    # The reconnect line's passage check (formative
     # questions only; the learner's self-checks go to judgment_ledger, never
     # evidence).
     _ConfigRule(_exact(
@@ -1631,14 +1624,14 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "passage quick checks per UTC day / per-check dollar cap on a metered route / owner price for "
         "metered routes; spend bounds, no measurement authority."),
-    # Reader workbench RW2a: how long an untouched open problem waits before
+    # The scratchpad: how long an untouched open problem waits before
     # the recap calls it "unfinished" (a display limit; nothing is closed).
     _ConfigRule(_exact(
         "workbench.open_session_days",
     ), "structural", "operational",
         "days before an untouched open workbench problem shows as unfinished; a display limit, no "
         "measurement, scheduling or serving authority (nothing is closed automatically)."),
-    # Reader workbench RW2b: the workbench's own calls ("Check my work", the
+    # The workbench's own calls ("Check my work", the
     # bridge to the book) per problem, their metered spend a UTC day and the
     # owner's price for a metered check route (verdicts are help, recorded in
     # help_assists; a shown check reaches the attempt only through hints_used
@@ -1650,10 +1643,10 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "the workbench's own model calls per problem / their metered spend a UTC day / the owner's price "
         "for a metered check route; money bounds, no measurement authority (a check never grades)."),
-    # Reader workbench RW2b: the kill switches of "Check my work" and the help
-    # ladder and its parts (fix round 1, F11: booleans, so Inventory A's
+    # The kill switches of "Check my work" and the help
+    # ladder and its parts (booleans, so Inventory A's
     # numeric walk never reaches them; classified here so every new key has
-    # a rule). Off restores RW2a or drops the part; a shown check or hint
+    # a rule). Off leaves the plain scratchpad or drops the part; a shown check or hint
     # reaches the attempt only through hints_used / primed with their
     # existing meaning, so none changes a measurement.
     _ConfigRule(_exact(
@@ -1666,7 +1659,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switches for the workbench's checks and help ladder / the sandboxed symbolic checks / the "
         "discriminating question / the error-kind guess / the bridge to the book; on-off availability of "
         "help, no measurement, scheduling or serving authority."),
-    # Reader workbench RW2c (what helps this learner, spec §5.10): the kill
+    # What helps this learner: the kill
     # switches of the help-outcome lines (a pure read given to the hint writer
     # and chooser as context), the worked example in the learner's route,
     # "Compare with the book's method" (a reveal of an existing kind on the
@@ -1682,35 +1675,35 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switches for the help-outcome lines given to the hint writer and chooser / the worked example "
         "in the learner's route / compare methods after a correct Submit / the logged passage draw; context, "
         "display and learner picks, no measurement, scheduling or serving authority."),
-    # Reader workbench RW2d (spec §5.11, G41): the kill switch of the successor
-    # whose field derivation reads mid-work stuck steps and help before the
+    # The workbench signals: the kill switch of the
+    # field derivation that reads mid-work stuck steps and help before the
     # first step. A boolean (classified so every new key has a rule); the rows
     # it adds carry no outcome and no mass, so there is no weight to learn:
     # they only feed the field's existing fast-track blocking rule. Off
-    # restores the predecessor's derivation, serving and plans exactly.
+    # restores the derivation without them, and its serving and plans, exactly.
     _ConfigRule(_exact(
         "workbench.field_signals_enabled",
     ), "structural", "operational",
         "kill switch for RW2d's successor: workbench stuck steps and help before the first step as field "
         "signals that keep an LO out of fast-track and teach it first; zero-mass rows that never reach the "
         "record; off, the predecessor's derivation, Phase 6 serving and plans."),
-    # FG1c (spec_followup_generate_serve_v1 §7): the learner's marks on possible causes. A boolean
+    # The learner's marks on possible causes. A boolean
     # (classified so every new key has a rule). Marks are receipts and an attributed opinion, so
-    # there is no weight to learn until a later stage measures the sensor.
+    # there is no weight to learn until the sensor is measured.
     _ConfigRule(_exact(
         "followup.hypothesis_marks",
     ), "structural", "operational",
         "kill switch for the learner's marks on possible causes and the hypothesis-list exposure receipts; "
         "they reach the learner state card and the diagnoser's context as attributed opinion and move no "
         "probability; off, no marks UI, no rows, and every reply and context as it was."),
-    # Router objective RO0 (spec_router_objective_v1 §4): the receipts' kill switch. A boolean
+    # The router objective's receipts' kill switch. A boolean
     # (classified so every new key has a rule); it decides no plan, only whether a row is written.
     _ConfigRule(_exact(
         "router_objective.receipts",
     ), "structural", "operational",
         "kill switch for RO0's additive receipts and columns: off, nothing is written and nothing else changes. "
         "Nothing serving, scheduling, certification or replay reads what it writes."),
-    # Mobile PR-6 (Codex review F6): the kill switch of the phone's device rules.
+    # The kill switch of the phone's device rules.
     # A boolean; which items need a desktop is structural (their contract and
     # their parsed Markdown), never a weight.
     _ConfigRule(_exact(
@@ -1719,20 +1712,20 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switch for the phone's device rules (mobile PR-6): off, a phone request is served as the desktop is, "
         "with no queue exclusion, no desktop_only refusal and no refusal to adopt around a draft. Never read by "
         "a desktop request or by replay."),
-    # Teacher TE0 (spec_teacher_v1 §15.2): the kill switch of the confidence
+    # The kill switch of the confidence
     # events in model contexts and on the router card. A boolean (classified
     # so every new key has a rule); the events are context, never a weight,
     # and nothing that scores, schedules, projects or serves reads them. Off
-    # restores every reader's predecessor context exactly.
+    # restores every reader's context without them exactly.
     _ConfigRule(_exact(
         "teacher.confidence_events_enabled",
     ), "structural", "operational",
         "kill switch for TE0's confidence events (the tap and the grader's hedge read with the outcome) in the "
         "router card, the history-aware diagnoser, the hint writer and the tutor; context only, no "
         "measurement, scheduling or serving authority; off, every context is its predecessor's."),
-    # Router objective RO1 (mvp-0.46; spec_router_objective_v1 §5.5): the successor's three kill
-    # switches. Booleans (classified so every new key has a rule); RO1 adds no weight, margin or
-    # threshold, it removes one (the surprise factor's alpha_interval, f_min and f_max stay for older
+    # The router objective's mvp-0.46 changes: three kill
+    # switches. Booleans (classified so every new key has a rule); the changes add no weight, margin or
+    # threshold, and one removes one (the surprise factor's alpha_interval, f_min and f_max stay for older
     # versions and are inert at the tag with the switch on). Off restores mvp-0.45 exactly.
     _ConfigRule(_exact(
         "scheduler.surprise.remove_interval_factor",
@@ -1753,10 +1746,10 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switch for RO1's successor mvp-0.46: a learner's misconception pick (a learner_report:* "
         "resolution id) is not counted as validated evidence in the diagnoser's history; the factor's status "
         "and resolution ids are unchanged. Off, every resolution id counts, as the predecessor."),
-    # Router objective RO4 (mvp-0.47; spec_router_objective_v1 §8, §12): the successor's kill switches,
+    # The router objective (mvp-0.47): its kill switches,
     # its seeds and its keep bounds. No weight, margin or threshold is a hand-set constant: every seed is
     # a labelled prior a posterior moves (w through the Gaussian posterior over Δ, β_v through the effect
-    # slopes, p_accept through §4 row 7, κ0 re-centred daily) or a stated preference (c, ω, H, B), and
+    # slopes, p_accept through the offer receipts, κ0 re-centred daily) or a stated preference (c, ω, H, B), and
     # the bounds are numerical safeguards (keep).
     _ConfigRule(_exact(
         "router_objective.enabled", "router_objective.sensors_in_value",
@@ -1794,7 +1787,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "with declared minimum shares 0.1 each (prices for information), the Gaussian prior sd s0 = 0.01 over "
         "Δ that the scores move, the effect slope β_v ~ N(0.2, 0.04) (AD's alpha:z_v1) learned from "
         "randomized assignments, and p_accept ~ Beta(1, 1) updated from §4 row 7."),
-    # Router objective RO5 (mvp-0.48; spec_router_objective_v1 §9, §12): the arms are declared prices for
+    # The objective's calibration arms (mvp-0.48): declared prices for
     # information (an exact logged probability each, the report shows each arm's minutes), the calibration's
     # spreads are labelled seeds a posterior moves, and fitted_models is a kill switch.
     _ConfigRule(_exact(
@@ -1817,8 +1810,8 @@ _CONFIG_RULES: list[_ConfigRule] = [
     _ConfigRule(_exact("router_objective.fitted_models"), "structural", "operational",
         "kill switch for RO5's successor mvp-0.48 (§9 item 7): the rollouts read AD's fitted learning posterior "
         "and the combiner fed resolved randomized checks; off, RO4's priors."),
-    # Router objective RO6 (mvp-0.49; spec_router_objective_v1 §10): a kill switch and two labelled priors that
-    # the data move (no promotion step, threshold or minimum sample: owner, Nov 4).
+    # The objective's learned tail (mvp-0.49): a kill switch and two labelled priors that
+    # the data move (no promotion step, threshold or minimum sample).
     _ConfigRule(_exact("router_objective.learned_tail"), "structural", "operational",
         "kill switch for RO6's successor mvp-0.49 (§10): the numeric policy values each candidate with the learned "
         "tail's residual, V~ = V_tail + w^ * V_residual; off, mvp-0.48 exactly (nothing fitted, read or traced)."),
@@ -1829,7 +1822,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "prior sd on each standardized coefficient (0.01 use-equivalents, about one block's effect, as "
         "delta_prior_sd; its regularization, centred on no residual), and the residual's calibration slope w^'s "
         "prior sd (1.0, centred on zero, so w^ starts at zero); only randomized stop-coin contrasts move w^."),
-    # The router objective's follow-up batch (mvp-0.50; docs/reviews/router-followups-nov5.md): one kill switch per
+    # The router objective's mvp-0.50 changes (docs/reviews/router-followups-nov5.md): one kill switch per
     # part that changes serving; none is a decision parameter.
     _ConfigRule(_exact("router_objective.combiner_trace_outcomes"), "structural", "operational",
         "kill switch for the follow-up batch's successor mvp-0.50 (RO4 item 6): the memory combiner is also fitted "
@@ -1905,9 +1898,9 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "repair's effect slope split by the miss's cause (gamma_gap, gamma_slip with seeded priors, gamma_slip's centred "
         "at 0), p_gap calibrated by a learned surprise coefficient with a prior centred at 0, no threshold; off, "
         "mvp-0.56's numeric values."),
-    # Teacher TE1 (mvp-0.41; spec_teacher_v1 §18): the successor's kill switch
-    # and curriculum C4's brief switch (booleans, classified so every new key has
-    # a rule); the lesson-check mass is learned (§12.1, its seeded priors are the
+    # The teacher (mvp-0.41): its kill switch
+    # and the curriculum brief's switch (booleans, classified so every new key has
+    # a rule); the lesson-check mass is learned (its seeded priors are the
     # module constants of learner.lesson_weight), so no weight, margin or
     # threshold is added here. Off restores mvp-0.40 exactly.
     _ConfigRule(_exact(
@@ -1915,14 +1908,14 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "kill switch for teacher TE1's successor: lessons may open / curriculum C4's deliverable and notes in "
         "the brief. Operational only: the learned quantities move with the data, never with these."),
-    # Teacher TE2 (spec_teacher_v1 rev 5 §11.3, §11.5, §11.7, §11.8, §18.3, §18.4): the probes one lesson may
+    # The teacher's lesson probes: the probes one lesson may
     # ask for (keep: a burden guardrail, the teacher decides when to stop).
     _ConfigRule(_exact(
         "teacher.placement.max_probes",
     ), "structural", "operational",
         "keep: at most 8 generated single-use probes a TE2 lesson (a burden guardrail; the teacher decides when "
         "to stop, this only bounds it)."),
-    # Teacher TE2-log (spec_teacher_v1 §11.6, §11.9, §20): item 5's logging. A boolean
+    # The teacher's lesson logging. A boolean
     # (classified so every new key has a rule); it decides no lesson, only whether the
     # episode rows, the activity intervals and the node forecasts are written.
     _ConfigRule(_exact(
@@ -1932,10 +1925,9 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "lesson_node_held forecast and the receipt's episodes and minutes) and the turn fields that feed them "
         "(note_detour, p_held); off, nothing is written and lessons are TE1's exactly. Nothing serving, "
         "scheduling, certification or replay reads what it writes."),
-    # Reader RW5d P4b (spec_reader_show_me_figures_v1 §6.5, §10.4): the teacher's
-    # manipulatives. A boolean (classified so every new key has a rule): content and
+    # The teacher's manipulatives. A boolean (classified so every new key has a rule): content and
     # display only, no weight, margin or threshold; off, the teacher's prompt and turn
-    # schema are TE1's byte for byte and no lesson figure is built or shown.
+    # schema are byte for byte the ones without manipulatives and no lesson figure is built or shown.
     _ConfigRule(_exact(
         "teacher.visuals",
     ), "structural", "operational",
@@ -1958,13 +1950,13 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "default desired retention; RW6b's valuation replaces it); 3 and 7 days, basis legacy (RW6b's "
         "retention fallback and capture.test_me_later_days), used only while the LO has no FSRS state. "
         "Serving dates, never evidence."),
-    # Teacher TE1b (spec_teacher_v1 §15.1, §18.4): the anti-nagging ceiling (keep: never learned, each bind
+    # Lesson suggestions: the anti-nagging ceiling (keep: never learned, each bind
     # logged). How often a suggestion comes and how long a "Not now" lasts are learned (the module's seeded
     # priors); neither is a config value.
     _ConfigRule(_exact("router.lesson_suggestions.ceiling_per_day"), "structural", "constraint",
         "keep: an anti-nagging guardrail on shown suggestions a day (spec §18.4: never learned; a bind is logged "
         "on the decision as ceiling_bound, and a ceiling that binds often means the acceptance model is wrong)."),
-    # Reader workbench RW1b: the intent box's router (one Decider choice per
+    # The intent box's router (one Decider choice per
     # routing; verdicts go to judgment_ledger, never evidence): the typing
     # pause before a speculative routing, the routing's deadline and the
     # route's daily call cap (speculation stops at 80% of it).
@@ -1976,7 +1968,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "the typing pause before a speculative intent routing / its deadline / the route's daily Decider "
         "call cap; latency and spend bounds, no measurement authority (a routing only picks which palette "
         "action runs)."),
-    # Reader CA3: comparing from anywhere. The kill switch (a boolean,
+    # Comparing from anywhere. The kill switch (a boolean,
     # classified so every new key has a rule), and the ask box's reading of
     # named books (one Decider request per pressed Enter; verdicts go to
     # judgment_ledger, never evidence): its deadline and the route's daily
@@ -1990,9 +1982,9 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switch for comparing from anywhere (one comparison request for every door, an anchor without "
         "pins, named books that only narrow the scope) / the ask box's reading deadline / the route's daily "
         "Decider call cap; display, latency and spend bounds, no measurement, scheduling or serving authority."),
-    # Reader CA4: the table by point. The kill switch (a boolean, classified so
+    # The comparison table by point. The kill switch (a boolean, classified so
     # every new key has a rule) and the most views a comparison asks for and
-    # keeps: a stored-size bound labelled a `keep` guardrail (§12.2), never a
+    # keeps: a stored-size bound labelled a `keep` guardrail, never a
     # learned constant (the views only pick which display rows exist).
     _ConfigRule(_exact(
         "reader_compare.by_point",
@@ -2002,7 +1994,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "column, hide row, narrow cards, by book) / keep: the most requested views a comparison asks for and "
         "keeps (a stored-size bound); display and proposals only, no measurement, scheduling or serving "
         "authority."),
-    # Reader workbench RW4a: the library answer's organizer (one listwise call
+    # The library answer's organizer (one listwise call
     # per ask; notes are display, verdicts go to judgment_ledger, never
     # evidence): its metered spend a UTC day.
     _ConfigRule(_exact(
@@ -2010,12 +2002,12 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "the library answer's organizer's metered spend a UTC day; a money bound, no measurement "
         "authority (its notes are display only)."),
-    # Reader workbench RW6b part 1 (cold follow-ups, spec §9.3): two keep
+    # The Reader's cold follow-ups: two keep
     # guardrails. The valuation's own parameters (lambda, the burden, the
     # nat-to-minutes scale) are robust_composition's, read from there, and the
     # retention date is FSRS's (the practiced item's effective due, else the
-    # scheduler's own first interval for that attempt's rating), so the
-    # spec's followups.fallback_days is not a key at all.
+    # scheduler's own first interval for that attempt's rating), so there is
+    # no followups.fallback_days key at all.
     _ConfigRule(_exact(
         "followups.max_wait_days",
         "followups.max_daily_cost_usd",
@@ -2030,10 +2022,10 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "switches for cold follow-ups: formative records adding questions / background "
         "generation when nothing fits; test_me_later commitments the learner can undo, never evidence."),
-    # Reader workbench RW6b part 2 (spec §9.2): the session narrative (one
+    # The session narrative (one
     # background call per reader session, salience only, never evidence) and
     # the router card's "Reader activity" section (routing only, never
-    # evidence). The 120-word bound is the spec's structural bound in code
+    # evidence). The 120-word bound is a structural bound in code
     # (reader_digest.MAX_WORDS), not a key; the card's per-list bound
     # (router_reader.CARD_LIST_LIMIT) is a prompt-size bound, keep, not a key.
     _ConfigRule(_exact(
@@ -2050,12 +2042,12 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "keep: the narrative's metered spend a UTC day (the owner's spending authority; subscription calls are "
         "estimated_only) / the owner's price for a metered narrative route; money bounds, no measurement "
         "authority (a narrative never grades)."),
-    # Reader workbench RW1c: the Reader tutor's kill switches (booleans, so
+    # The Reader tutor's kill switches (booleans, so
     # Inventory A's numeric walk never reaches them; classified here so every
     # new key has a rule). Retrieval is context and display, the offers are
-    # learner picks; off restores today's selection-and-neighbours tutor and
+    # learner picks; off leaves the selection-and-neighbours tutor and
     # no buttons. A Reader question asked inside a workbench session bound to
-    # an item is stored on that item and practice session (Codex review F1),
+    # an item is stored on that item and practice session,
     # so it reaches the attempt only through the existing fields: the
     # submit's question hint-equivalents and tutor_answer / source_review
     # reveals on key overlap of everything it showed.
@@ -2066,8 +2058,8 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switches for the Reader tutor's retrieval, answer modes, abstention, another way and that "
         "didn't help / the offer buttons under its answers; context and display, no measurement, scheduling "
         "or serving authority."),
-    # Learner-blindness relax (owner direction 2026-11-01: blindness only
-    # where it matters, the grader; docs/reviews/learner-blindness-relax.md).
+    # Learner-blindness relax (blindness only where it matters, the grader;
+    # docs/reviews/learner-blindness-relax.md).
     # Three kill switches (booleans, classified so every new key has a rule)
     # and the diagnoser's prior-analysis arm (a string: a randomized
     # equipoise arm by default, recorded on each diagnosis receipt and read
@@ -2086,10 +2078,9 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "inquiry questions / the llm_v3 history card's answer excerpts / the diagnoser's prior-analysis arm "
         "(randomized by default, measured per arm); model context only, no measurement, scheduling or serving "
         "authority, never the grader."),
-    # Reader workbench RW4b: the kill switches of the textbook-exercise view and
+    # The kill switches of the textbook-exercise view and
     # of its retired fallback search (booleans, so Inventory A's numeric walk
-    # never reaches them; classified here so every new key has a rule, as
-    # RW2b's fix round 1 F11 did). The view only displays the sources
+    # never reaches them; classified here so every new key has a rule). The view only displays the sources
     # service's candidates and hands a learner's pick to its existing import
     # and pick paths, so neither changes a measurement.
     _ConfigRule(_exact(
@@ -2099,7 +2090,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switches for the Reader's view of textbook-exercise candidates / the learner-initiated fallback "
         "search; on-off availability of display and of the existing import path, no measurement, scheduling "
         "or serving authority."),
-    # Reader workbench RW3b: discovered cues. The switches are booleans
+    # Discovered cues. The switches are booleans
     # (classified so every new key has a rule); the holdout rate is the
     # display experiment's logged draw (a withheld cue is only not shown; its
     # seed and propensity are receipts, never evidence); the call cap and the
@@ -2121,10 +2112,10 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "cue judge's calls per source open / its calls per source per rolling 24 hours, over every open, counted from "
         "the durable receipts / its metered spend a UTC day; a display experiment and spend bounds, no "
         "measurement authority (cues are display only)."),
-    # Reader workbench RW4d: the kill switch of "Keep this comparison" (a
+    # The kill switch of "Keep this comparison" (a
     # boolean, so Inventory A's numeric walk never reaches it; classified here
-    # so every new key has a rule). Keep writes source-object proposals (P3
-    # §7) and the learner's own take; nothing reads them for grading,
+    # so every new key has a rule). Keep writes source-object proposals
+    # and the learner's own take; nothing reads them for grading,
     # scheduling, serving, replay or evidence, and nothing becomes a concept
     # edge, facet merge, prerequisite or LO change.
     _ConfigRule(_exact(
@@ -2133,7 +2124,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switch for keeping a source comparison as source-object proposals (with the learner's take, "
         "the kept-comparison mark and requested perspectives); proposals and display, no measurement, "
         "scheduling or serving authority."),
-    # Reader CA1: the problem as printed. The kill switch (a boolean,
+    # The problem as printed. The kill switch (a boolean,
     # classified so every new key has a rule): the crop of an imported
     # problem's own blocks, the original page (one hint-equivalent before
     # Submit, in the existing book component of hints_used: no new evidence
@@ -2145,7 +2136,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switch for the problem as printed (a crop of its own blocks), the original page link, the "
         "learner's photo and the transcription report; display and a maintenance notice, no measurement, "
         "scheduling or serving authority (the page's one hint-equivalent is the existing book count)."),
-    # Reader workbench RW4e: instructional roles. The switches are booleans
+    # Instructional roles. The switches are booleans
     # (classified so every new key has a rule): the judges' role proposals
     # (source-object proposals, never evidence) and their positive use in
     # retrieval, cue shortlists and library grouping (roles add, never
@@ -2162,7 +2153,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "the owner-run batch role labeller's metered spend per run, checked before each batch call; a spend "
         "bound, no measurement authority (role labels are source-object proposals)."),
-    # Reader workbench RW7a: reading paths in the Guide. The switch is a
+    # Reading paths in the Guide. The switch is a
     # boolean (classified so every new key has a rule): the Guide's path card
     # and its judge (display only; labels, overrides and the depth are read
     # by no plan, scheduling, projection or serving path); the judge's
@@ -2178,7 +2169,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "the reading-path judge's metered spend a UTC day, checked before the call; a spend bound, no "
         "measurement authority (path labels are display only)."),
-    # Deliverable curriculum C0a: section coverage and reader.correspondents.
+    # Section coverage and reader.correspondents.
     # The switch is a boolean (classified so every new key has a rule); the
     # two dollar caps are spend guardrails (`keep`: unapproved spend is the
     # realistic harm) and the prompt bound is the context window's, as
@@ -2201,18 +2192,18 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "keep: one coverage judgment's prompt bound (the context window), shared equally by the candidate "
         "sections' passages; a size bound, never a threshold on any score."),
-    # Reader CA5a (ux_reader_compare_ask_v1 §6.2, §13): "find this section in
+    # "Find this section in
     # my other books". A boolean (classified so every new key has a rule):
     # the Guide's pressed action over reader.correspondents' unchecked search
     # hits; navigation and display, with no weight, margin or threshold (the
-    # hits keep the search's own order and C0a's per-source bound).
+    # hits keep the search's own order and the section coverage's per-source bound).
     _ConfigRule(_exact(
         "reader.correspondence.enabled",
     ), "structural", "operational",
         "kill switch for Reader CA5a's find this section in my other books (the Guide's pressed action: "
         "unchecked search hits by book, peek, go there, compare, not about this); navigation and display, "
         "no measurement, scheduling or serving authority (no algorithm successor)."),
-    # Reader CA5 (ux_reader_compare_ask_v1 §6.2): the learner's off switch on
+    # The learner's off switch on
     # the Guide's "also in your books" line (hide everywhere, hide for these
     # books). A boolean and a list of source ids (classified so every new key
     # has a rule): preferences, with no weight, margin or threshold.
@@ -2222,21 +2213,21 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "the learner's own hide preferences for Reader CA5's also in your books line (everywhere / for these "
         "books); display only, no measurement, scheduling or serving authority (no algorithm successor)."),
-    # Deliverable curriculum C0b: the on-extract coverage job's switch (a
+    # The deliverable path: the on-extract coverage job's switch (a
     # boolean, classified so every new key has a rule). The scope resolver
-    # and the path judge add no number: they share the C0a caps above.
+    # and the path judge add no number: they share the section coverage caps above.
     _ConfigRule(_exact(
         "curriculum.coverage_on_extract",
     ), "structural", "operational",
         "kill switch for the background job a completed extraction queues to judge the already-covered LOs "
         "again (quiet: plan only); display and retrieval context only, no measurement, scheduling or serving "
         "authority (no algorithm successor)."),
-    # Deliverable curriculum C2 (spec §10, §12 C2; C2b: the vault's own notes):
+    # Note links (Pocket Notes and the vault's own notes):
     # notes in the learner's voice, linked. One boolean (classified so every
     # new key has a rule) and one `keep` bound: the notes one judgment reads (a
     # prompt bound). None is a model or decision parameter: links are display
     # and learner-voice records, never evidence, and which note discusses what
-    # is the model's judgment. (C2's tend adapter keys are gone; a legacy
+    # is the model's judgment. (The tend adapter keys are gone; a legacy
     # tend table under [notes] is ignored.)
     _ConfigRule(_exact(
         "notes.enabled",
@@ -2249,8 +2240,8 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "keep: the notes one note link judgment reads (a prompt bound); a size bound, never a threshold on "
         "any score."),
-    # Deliverable curriculum C5 (spec §10.2, §12 C5): notes as learner text. One
-    # boolean, the learner's opt-in (owner Q9: off by default): a linked note is
+    # Notes as learner text. One
+    # boolean, the learner's opt-in (off by default): a linked note is
     # then a tier-2 learner-text-gaps input, read like any other learner text. No
     # number: which gap a note names is the model's judgment.
     _ConfigRule(_exact(
@@ -2260,22 +2251,22 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "learner's own link, never a hidden one) is read for gaps on the ChatGPT plan only, as tier-2 learner "
         "text that steers hypotheses and suggestions; never mastery, evidence or grading (no algorithm "
         "successor)."),
-    # Reader CA6 (ux_reader_compare_ask_v1 §6.4, §13): side by side. A boolean
+    # Side by side. A boolean
     # (classified so every new key has a rule): two panes, follow along at
     # section crossings to the first judged correspondent in the API's order;
-    # no weight, margin or threshold (the narrow-window breakpoint is the
-    # spec's layout bound in the frontend, not a parameter of any decision).
+    # no weight, margin or threshold (the narrow-window breakpoint is a
+    # layout bound in the frontend, not a parameter of any decision).
     _ConfigRule(_exact(
         "reader.side_by_side.enabled",
     ), "structural", "operational",
         "kill switch for Reader CA6's side by side (two source panes, follow along at section crossings, "
         "exposure rows for the second pane's text); navigation and display, no measurement, scheduling or "
         "serving authority (no algorithm successor)."),
-    # Deliverable curriculum C3 (spec §9.2): the kill switch of the scope
+    # Exam scoping: the kill switch of the scope
     # resolver's past-papers input. A boolean (classified so every new key has
     # a rule); which topics count is the exam predicate's partition (held out
     # or not) and the LOs' own provenance, so no weight, margin or threshold
-    # is added. Off restores C0b's resolution byte for byte.
+    # is added. Off leaves the resolution without past papers byte for byte.
     _ConfigRule(_exact(
         "curriculum.exam_units_in_scope",
     ), "structural", "operational",
@@ -2283,7 +2274,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "practice-available exam and problem-set units map to are read by the deliverable scope resolver; "
         "held-out units contribute nothing. Off, C0b's resolution byte for byte. Scoping display and proposals "
         "only, no measurement, scheduling or serving authority (no algorithm successor)."),
-    # Reader CA2 (ux_reader_compare_ask_v1 §7, §13): the one Ask panel's
+    # The one Ask panel's
     # presentation switch. A boolean (classified so every new key has a rule).
     _ConfigRule(_exact(
         "ask.panel_enabled",
@@ -2291,18 +2282,18 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switch for Reader CA2's one Ask panel (docked in practice, inline per step, the help style as "
         "Ask's mode, the attempt's own thread, earlier on this question); off, the overlay and the Reader's "
         "per-source answer mode exactly as before."),
-    # Reader workbench RW5a: explorable figures. The kill switches (booleans,
+    # Explorable figures. The kill switches (booleans,
     # so Inventory A's numeric walk never reaches them; classified so every
     # new key has a rule) and the two routes' metered spend a UTC day and the
     # owner's price. Figures are content and their predictions formative:
-    # nothing in scoring, scheduling, projection or serving reads them (W1).
+    # nothing in scoring, scheduling, projection or serving reads them.
     _ConfigRule(_exact(
         "figures.enabled",
     ), "structural", "operational",
         "kill switch for explorable figures (with their predictions, regions, \"not right?\" versions, panels, "
         "offers, \"show me\", the sketch tier and the source check); on-off availability of content and "
         "formative records, no measurement, scheduling or serving authority."),
-    # Reader RW5d P2b: the rich tiers (a narrated Manim figure; JS behind its
+    # Show me figures, the rich tiers (a narrated Manim figure; JS behind its
     # build flag). A kill switch over content, and the learner's standing
     # opt-in for running AI-written animation code in the sandbox (a
     # permission and its date, not a number).
@@ -2314,7 +2305,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switch for RW5d's rich tiers (a narrated Manim animation built from the author's brief) / the "
         "learner's standing opt-in to render AI-written animation code in the sandbox and its date; on-off "
         "availability of content and a permission, no measurement, scheduling or serving authority."),
-    # Reader RW5d P3: figures as a help kind inside attempts. A kill switch over help content.
+    # Figures as a help kind inside attempts. A kill switch over help content.
     _ConfigRule(_exact(
         "figures.help_kind_enabled",
     ), "structural", "operational",
@@ -2322,14 +2313,14 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "its cost line, the cold take step, the chooser's explore_figure, figure in the help outcomes); a "
         "figure adds one hint-equivalent through the existing fold (hints_used's existing meaning), so this "
         "switch decides which help is offered, never a weight, margin or threshold."),
-    # Learner data-relax 2: the figure author's learner state. A kill switch over content.
+    # The figure author's learner state. A kill switch over content.
     _ConfigRule(_exact(
         "figures.author_learner_state",
     ), "structural", "operational",
         "kill switch for sending the figure author the learner's state on the passage's topics (status in words, "
         "open statements, two recent answers, protected work never); on-off availability of context for help "
         "content, no measurement, scheduling or serving authority."),
-    # Reader RW5d P5 (spec §10b.4, §15): figures ahead of need. A kill switch and two
+    # Figures ahead of need. A kill switch and two
     # `keep` caps (guardrails that cut the queue in EU order, never admit a candidate).
     _ConfigRule(_exact(
         "figures.prefetch_enabled",
@@ -2355,7 +2346,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "route; money bounds, no measurement authority (a figure never grades)."),
     # The notebook runtime (docs/reviews/notebook-na0.2.md, notebook-runtime-b1-b3.md): one sandboxed marimo server
     # per notebook session. Resource limits like the figure render's caps (RENDER_MEMORY_MAX above), every one a
-    # `keep` guardrail set from the NA0.2 measurements; none is a weight, margin or threshold of the learner model.
+    # `keep` guardrail set from those measurements; none is a weight, margin or threshold of the learner model.
     _ConfigRule(_exact(
         "notebooks.memory_max_mib",
         "notebooks.scratch_mib",
@@ -2371,9 +2362,9 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "keep (operational): minutes a session with no frame attached runs before it is stopped (10: resuming costs "
         "about a second, server start 0.37-0.42 s and a warm reload 0.5-0.6 s measured in NA0.2) / sessions running "
         "at once (6: six idle sessions held about 0.8 GB). Resource bounds, no measurement or serving authority."),
-    # UX Phase 2: the shell's kill switch (a string enum, so Inventory A's
+    # The shell's kill switch (a string enum, so Inventory A's
     # numeric walk never reaches it; classified here so every new key has a
-    # rule, Codex review of ux-phase2-shell F9). Only the app snapshot reads
+    # rule). Only the app snapshot reads
     # it; the desktop draws one shell or the other.
     _ConfigRule(_exact(
         "ui.shell",
@@ -2381,7 +2372,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "kill switch for the desktop shell (\"simple\": four places, Under the hood, notices, the palette's "
         "> prefix; \"classic\": the ten tabs as before); display only, read by the app snapshot alone, no "
         "measurement, scheduling, serving or replay authority (no algorithm successor)."),
-    # Adaptive hints H1: the approach-map builds' (and merges') metered spend a
+    # Adaptive hints, approach maps: the map builds' (and merges') metered spend a
     # UTC day (maps are stored help, read by no grading, scheduling, serving or
     # replay path; validation verdicts go to judgment_ledger, never evidence).
     _ConfigRule(_exact(
@@ -2389,7 +2380,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "the approach-map builds' and merges' metered spend a UTC day; a money bound, no measurement "
         "authority (maps are help, never evidence)."),
-    # Adaptive hints H2a: the hint writer's and chooser's metered spend a UTC
+    # Adaptive hints: the hint writer's and chooser's metered spend a UTC
     # day, and the chooser's time box (a shown hint reaches the attempt only
     # through hints_used / primed with their existing meaning; the choice and
     # its propensity go to help_assists and judgment_ledger, never evidence).
@@ -2400,7 +2391,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "the hint writer's and chooser's metered spend a UTC day / the chooser's time box before the "
         "fallback serves; money and latency bounds, no measurement authority (no constant decides which "
         "hint a learner gets, spec H3)."),
-    # Adaptive hints H2b: how long a hint is written before the practice
+    # Adaptive hints: how long a hint is written before the practice
     # screen's panel offers the item's own hint instead (a display cap; the
     # offer cancels the request first, so one hint is recorded either way).
     _ConfigRule(_exact(
@@ -2408,13 +2399,13 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "display",
         "seconds a hint is being written before the panel offers the item's own hint instead; a display "
         "cap, no measurement authority (no constant decides which hint a learner gets, spec H3)."),
-    # Adaptive difficulty AD1: the outside forecasters' and the feature
+    # Adaptive difficulty: the outside forecasters' and the feature
     # audit's metered spend a UTC day (receipts and judgments only: nothing
-    # serving, scoring, scheduling, evidence or certification reads them, A2).
+    # serving, scoring, scheduling, evidence or certification reads them).
     # The owner's price for a metered LLM route of these roles is null by
     # default, so the default-config audit never sees it as a numeric leaf;
-    # a configured price is one (Codex review F7).
-    # Router objective RO2: the llm_history_v1 card's size bound (keep; UTF-8 bytes, an upper bound on
+    # a configured price is one.
+    # The llm_history_v1 card's size bound (keep; UTF-8 bytes, an upper bound on
     # tokens): over it, entries are trimmed oldest first within each rung and the card says so.
     _ConfigRule(_exact("adaptive_difficulty.history_card_token_budget"), "structural", "operational",
         "keep: the full-history forecaster's card size bound in UTF-8 bytes (an upper bound on its tokens); a "
@@ -2426,12 +2417,12 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "the outside forecasters' and feature audit's metered spend a UTC day / the owner's price (USD per "
         "million tokens) for a metered LLM route of these roles; a money bound and its rate, no measurement "
         "authority (AD1 logs forecasts and audits, it decides nothing served)."),
-    # Adaptive difficulty AD2+AD3 (mvp-0.30): the selection rule's band and
+    # Adaptive difficulty's selection (mvp-0.30): the selection rule's band and
     # overlap intervals, overlap share, near-tie margin and calibrate trigger
-    # (D1, D6; pre-registered, docs/reviews/adaptive-difficulty-ad23.md §1.2)
+    # (pre-registered, docs/reviews/adaptive-difficulty-ad23.md §1.2)
     # decide which existing item a planned new-material slot serves, with
     # exact logged propensities; the readiness line's threshold labels a
-    # prediction. Never evidence, mastery, FSRS or certification (A2, A11).
+    # prediction. Never evidence, mastery, FSRS or certification.
     _ConfigRule(_exact(
         "adaptive_difficulty.practice_band", "adaptive_difficulty.overlap_band",
         "adaptive_difficulty.overlap_share", "adaptive_difficulty.near_tie_margin",
@@ -2440,7 +2431,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "AD's practice draw: the 70-80% band (D1), the acceptable-success overlap interval and its share "
         "(D6), the near-tie margin, the band-mode trigger and the 'likely ready' threshold; a serving draw "
         "with exact propensities and a labelled prediction, never evidence or certification (A2, A11)."),
-    # Adaptive difficulty AD2+AD3 (owner decision 2026-10-19): which historical
+    # Adaptive difficulty: which historical
     # attempts AD's replay reads. "current_content" (the default) reads an
     # attempt whose exact item revision was not saved against today's item
     # text; "exclude" leaves it out. AD's own key: field.legacy_fallback (the
@@ -2452,15 +2443,15 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "which historical attempts enter AD's replay: those without a saved item revision read against "
         "today's item text (current_content, the default) or left out (exclude); membership of AD's serving "
         "state only, never evidence, mastery, FSRS or certification (A2); field.legacy_fallback unchanged."),
-    # Teacher TE3a (mvp-0.52; spec_teacher_v1 rev 5 §14.2): the AD lesson opportunity's kill
-    # switch. Its curve's prior (adaptive_difficulty.priors.LESSON_PRIORS, ad_lesson_priors_v1) is derived, not
-    # chosen: centred and spread on RO4's placeholder (AD's gamma prior times the teacher's seeded lesson-check mass
-    # 0.5, basis legacy), shaped by AD's existing rule for a new kind's prior; the filter learns it.
+    # Adaptive difficulty's lesson opportunity (mvp-0.52): its kill switch. Its curve's prior
+    # (adaptive_difficulty.priors.LESSON_PRIORS, ad_lesson_priors_v1) is derived, not chosen: centred and spread on the
+    # router objective's placeholder (AD's gamma prior times the teacher's seeded lesson-check mass 0.5, basis legacy),
+    # shaped by AD's existing rule for a new kind's prior; the filter learns it.
     _ConfigRule(_exact("adaptive_difficulty.lesson_opportunities"), "structural", "operational",
         "kill switch for TE3a's AD successor: a closed lesson's landed or taught node raises AD's predicted level "
         "by its subkind's learned dose curve and the objective's lesson interface reads it; off, the predecessor "
         "exactly and RO4's placeholder (prediction only, never evidence: A2, A12)."),
-    # Adaptive difficulty AD2+AD3 (D21, outside the successor): the Reader's
+    # Adaptive difficulty (outside its versioned selection): the Reader's
     # randomized dose offers' floor per variant and daily friction budget. They
     # decide what the Reader may offer (an extra worked example or question),
     # never evidence; the propensities are logged before anything is shown.
@@ -2469,7 +2460,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "decision", "shaping_weight",
         "the dose arm's per-variant offer probability (D21's floor) and its offers a day (the friction "
         "budget); a randomized offer with exact logged propensities, never evidence (A12)."),
-    # Tutor delivery fixes (2026-10-13): the source text one tutor turn reads
+    # Tutor delivery: the source text one tutor turn reads
     # (a context-size bound) and one automatic source-block backfill's spend.
     _ConfigRule(_exact(
         "tutor_qa.context_token_budget",
@@ -2478,13 +2469,12 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "tutor context token budget / automatic source-block embedding backfill dollar cap; context and "
         "spend bounds, no measurement authority (delivery is context for one answer; vectors rank retrieval "
         "candidates only)."),
-    # Local contextual retrieval P1 (spec_local_contextual_retrieval_v1 §9.6):
-    # the local index batch wait, the fallback's per-run spend cap and its
+    # Local contextual retrieval: the local index batch wait, the fallback's per-run spend cap and its
     # published price. All keep: an operational default the owner tunes, the
     # owner's spending authority and a measured provider rate; none ranks.
-    # Local contextual retrieval P2 (spec §7.1, §9.6): the query process's idle exit (how long the
+    # The local query student: the query process's idle exit (how long the
     # student stays loaded, never ranking) and the generator's per-run money cap on a metered route
-    # (the owner's spending authority, Q8). Both keep.
+    # (the owner's spending authority). Both keep.
     _ConfigRule(_exact(
         "embedding.local.student_idle_minutes",
         "embedding.local.student_generator_max_cost_usd",
@@ -2559,12 +2549,12 @@ _CONFIG_RULES: list[_ConfigRule] = [
                 "structural", "numerical", "numerical clamp/epsilon; mathematical identity."),
     _ConfigRule(_exact("mastery.display_strong_threshold", "mastery.display_developing_threshold"),
                 "structural", "display", "display formatting threshold (§6 excluded)."),
-    # LP-min (a) (spec_learned_parameters_v1 §3.0b item 1): the one kill switch
-    # of the claim-fixes successor. A boolean with no weight behind it: the
+    # The one kill switch
+    # of the claim fixes. A boolean with no weight behind it: the
     # fixes are structural (a claim applied at its own time, a mean-only warm
     # merge whose variance floor is the state's own variance, a recency-first
-    # tie order), so there is no number to learn. Off restores the
-    # predecessor's claim seed, re-anchor, merge, ranking and replay exactly.
+    # tie order), so there is no number to learn. Off restores the claim seed,
+    # re-anchor, merge, ranking and replay without the fixes exactly.
     _ConfigRule(_exact("facet_diagnostic.canonical_belief_fixes"), "structural", "operational",
                 "kill switch for the facet-belief successor mvp-0.59: the canonical facet belief resets a failure "
                 "streak on a success, scales transfer-tier evidence by teach_back.transfer_evidence_multiplier and "
@@ -2605,7 +2595,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
     # FSRS admission gates (decision, source may be fitted).
     _ConfigRule(_exact("fitting.fsrs.min_reviews", "fitting.fsrs.min_elapsed_days"),
                 "decision", "threshold", "FSRS fit admission gate (calibration admission decision)."),
-    # Deletion-candidate shaping weights (sim-proven decision-inert, §9.1/§4).
+    # Deletion-candidate shaping weights (sim-proven decision-inert).
     _ConfigRule(_exact(
         "scheduler.forgetting_risk_weight", "scheduler.goal_frontier_weight",
         "scheduler.recent_error_weight", "scheduler.probe_eig_weight",
@@ -2630,14 +2620,14 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "recall_coverage.variance_floor_at_zero_coverage",
         "recall_coverage.variance_floor_at_full_coverage",
         "tutor_promotion.gap_need_ttl_days",
-        # Meas §3.A1 guard 2 (implementation plan item 6.1): the largest share of
+        # Conjunctive items' second guard: the largest share of
         # a cell's certification credit that may come from embedded (supporting-
         # role) observations. A cap in the strict sense -- it binds only where
         # conjunctive authoring has actually produced embedded credit, and it is
-        # what stops A1's throughput from arriving as positive smearing.
+        # what stops conjunctive items' throughput from arriving as positive smearing.
         "evidence.certification.max_embedded_credit_share",
-        # Meas §3.A6 (item 6.2): the per-session ceiling on asking the learner for
-        # a one-line justification. Standing constraint 10 makes annoyance a
+        # Opportunistic trace evidence: the per-session ceiling on asking the learner for
+        # a one-line justification. Annoyance is a
         # first-class regression, so this is the guardrail that stops elicitation
         # creeping, not a tuned throughput knob.
         "trace_evidence.max_elicitations_per_session",
@@ -2645,9 +2635,9 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "cap/floor/clamp/membership guardrail; inert in the nominal scenario but binds under "
         "distribution shift -> dormant-with-monitoring (bind-event logging).",
         lifecycle="dormant", bind_site="config guardrail expression (min/max/clamp)"),
-    # Aug Stage 7 C3/C4. Both change diagnostic decisions and learner/model
+    # Rung sampling. Both change diagnostic decisions and learner/model
     # burden, so neither may hide as an unregistered operational constant.
-    # ``sampling_enabled`` is the on/off half of the SAME C3 decision: it is what
+    # ``sampling_enabled`` is the on/off half of the SAME decision: it is what
     # a revert actually flips, and Inventory A's numeric-leaf walk skips booleans,
     # so leaving it unregistered would have hidden the rung's kill switch from the
     # audit that exists to enumerate rung decisions.
@@ -2662,11 +2652,11 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "C3 independent diagnosis-call switch/count and C4 same-surface history "
         "bound; each rung has a persisted hypothesis and revert criterion.",
     ),
-    # Slice 1 M2: what the history-aware diagnoser is shown and how often it
+    # What the history-aware diagnoser is shown and how often it
     # runs. Its output is a level-4 hypothesis that enters routing through the
     # existing causal machinery, so these are decisions with a revert path
     # (history_mode = "exact" with history_error_limit = 0 restores a
-    # history-free diagnoser, spec §5.5), never evidence weights.
+    # history-free diagnoser), never evidence weights.
     _ConfigRule(
         _exact(
             "diagnosis.history_error_limit",
@@ -2682,7 +2672,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "Slice 1 diagnoser context bounds, sampling and hybrid fusion; hypothesis-only "
         "(S2), reverted by history_mode/limits (spec §5.5, §12 rollback).",
     ),
-    # Learner field F2 (Slice A Phase 6): placement routing. These decide which
+    # Placement routing. These decide which
     # new LOs are assumed known (never evidence) and when the check is due.
     _ConfigRule(_exact(
         "placement.fast_track_min_correct", "placement.fast_track_q",
@@ -2696,10 +2686,10 @@ _CONFIG_RULES: list[_ConfigRule] = [
     _ConfigRule(_exact("placement.unevidenced_return"), "structural", "operational",
         "kill switch for mvp-0.56: an answered item with no due time, on an LO with no evidence, starts as learning "
         "under placement instead of never coming back; off (or below the tag) mvp-0.55's serving exactly."),
-    # Learner-text gaps (implementation_handoffs §4): the vault-wide shortlist
-    # breadth (judges decide, R4), the daily cap on created prerequisites, the
-    # created LO's delayed check and mvp-0.16's sooner-check delay. A priori,
-    # owner-accepted defaults; read from `learnloop gaps report`.
+    # Learner-text gaps: the vault-wide shortlist
+    # breadth (judges decide), the daily cap on created prerequisites, the
+    # created LO's delayed check and mvp-0.16's sooner-check delay. A priori
+    # defaults; read from `learnloop gaps report`.
     _ConfigRule(
         _exact("learner_text_gaps.top_k", "learner_text_gaps.max_creations_per_day"),
         "decision",
@@ -2715,10 +2705,10 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "learner-text gap check timing: a created prerequisite's one delayed check, and mvp-0.16's "
         "bound on how soon a gap brings a check forward (kill switch sooner_check_enabled).",
     ),
-    # Slice 2 T1 (mvp-0.12): which embedding-shortlisted pairs reach the
+    # Recurrence groups (mvp-0.12): which embedding-shortlisted pairs reach the
     # same-cause judge. Recall-oriented blocking only: the judge decides every
-    # pair it sees and nothing is merged or rejected by score (R4). Set from
-    # B3's recall on confirmed matches; reverted by recurrence.enabled = false.
+    # pair it sees and nothing is merged or rejected by score. Set from
+    # the measured recall on confirmed matches; reverted by recurrence.enabled = false.
     _ConfigRule(
         _exact("recurrence.top_k"),
         "decision",
@@ -2733,9 +2723,9 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "Slice 2 T1 per-model blocking cutoff from B3's recall on confirmed matches; never "
         "hand-set in code, never merges or rejects by score (R4).",
     ),
-    # Daily-loop DL1 (mvp-0.14): the finite plan. The split caps and the
+    # The daily plan (mvp-0.14): the finite plan. The split caps and the
     # new-material admission decide what Today serves (never evidence); they
-    # are a priori owner defaults (D2, Q11), versioned with daily_plan_v1.
+    # are a priori defaults, versioned with daily_plan_v1.
     _ConfigRule(_exact(
         "plan.repair_max_share", "plan.maintain_max_share", "plan.load_ceiling",
         "plan.max_new_items_per_day", "plan.min_new_items_per_day",
@@ -2750,8 +2740,8 @@ _CONFIG_RULES: list[_ConfigRule] = [
     ), "structural", "operational",
         "daily-plan budget size, duration-estimate winsorizing or reading pace; sizes the "
         "plan and its labels, no measurement authority."),
-    # Daily-loop DL2 (intent; the successor mvp-0.29, Codex re-review F2): the per-intent recall
-    # targets (Q8, owner defaults accepted 2026-10-12, checkpoint open) scale
+    # The intent control (mvp-0.29): the per-intent recall
+    # targets (a priori defaults) scale
     # an effective due at serving time only; due_at is still written at 0.90
     # and nothing reaches evidence. The "Check once" delay is a timing default.
     _ConfigRule(_prefix("intent.recall_targets."), "decision", "threshold",
@@ -2763,16 +2753,16 @@ _CONFIG_RULES: list[_ConfigRule] = [
     _ConfigRule(_exact("capture.test_me_later_days"), "decision", "threshold",
                 "how long a \"Check once\" waits before its one cold check when its commitment names no "
                 "due_hint (spec_daily_loop_v1 §5.2); a serving date, never evidence."),
-    # Router R2a (mvp-0.23): the learner-state card's size budget (D8) and how
+    # The router's learner-state card (mvp-0.23): its size budget and how
     # long its stored text is kept. Neither decides what is served (the staged
-    # frame's choice never reads the card in R2a) nor reaches evidence.
+    # frame's choice never reads the card) nor reaches evidence.
     _ConfigRule(_exact("router.card_token_budget", "router.payload_retention_days"), "structural", "operational",
                 "router learner-state card budget (D8: older successes, then excerpts, then attempts drop; "
                 "typed fields never) and the stored payload's retention; sizes a receipt, no measurement "
                 "or serving authority."),
-    # Router R2b + R2c (mvp-0.24): the model mixture's weights, support size
-    # and floor decide which block is served (never evidence); D1/D3 owner
-    # defaults, versioned with the successor; R3's switching rule moves them.
+    # The router's model mixture (mvp-0.24): its weights, support size
+    # and floor decide which block is served (never evidence); a priori
+    # defaults, versioned with the tag; a switching rule would move them.
     _ConfigRule(_exact(
         "router.weights.staged", "router.weights.decider", "router.weights.llm", "router.k", "router.epsilon_min",
         "router.similar_include_rate",
@@ -2787,7 +2777,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
         "daily guard and the similar-decision shortlist size; a fallback moves weight to the staged rule, "
         "no measurement authority."),
     # mvp-0.21 value-of-information stopping: the multi-family EVSI study's
-    # switches (docs/reviews/evsi-multisim.md §6.1, ranks 2 and 3; rank 1 is a
+    # switches (docs/reviews/evsi-multisim.md §6.1, its ranks 2 and 3; rank 1 is a
     # boolean). Heuristic until live voi_forecasts calibrate them.
     _ConfigRule(_exact("voi_stopping.robust_quantile"), "decision", "threshold",
                 "value-of-information gate's lower credible-set quantile (rank_feasible's robust EVSI, the "
@@ -2834,7 +2824,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
     # NOTE: this catch-all is FROZEN to a snapshot below (see _freeze_catchall_rule):
     # it classifies only the leaves it matched at freeze time, so a *future* field
     # added under one of these namespaces stays unclassified and fails the audit
-    # loudly rather than being silently swept into "threshold" (F6).
+    # loudly rather than being silently swept into "threshold".
     _ConfigRule(_prefix(
         "scheduler.", "goals.", "hypothesis.", "forecasts.", "mastery.",
         "probe.", "facet_diagnostic.", "misconceptions.", "practice_generation.",
@@ -2845,7 +2835,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
 ]
 
 # The catch-all decision-namespace rule (last rule) must not silently absorb future
-# fields (F6). We snapshot the paths it currently owns and rebind it to an explicit
+# fields. We snapshot the paths it currently owns and rebind it to an explicit
 # membership test, so a new numeric leaf under those namespaces is UNCLASSIFIED.
 _CATCHALL_RULE = _CONFIG_RULES[-1]
 
@@ -2916,7 +2906,7 @@ def _numeric_ast(node: ast.AST) -> bool:
 
 
 def module_numeric_constants() -> list[str]:
-    """Module-level UPPERCASE numeric constants across the §2.1 module inventory,
+    """Module-level UPPERCASE numeric constants across the module inventory,
     as ``module:CONSTANT`` paths."""
 
     found: list[str] = []
@@ -2941,7 +2931,7 @@ def module_numeric_constants() -> list[str]:
 
 def tagged_decision_constants() -> list[str]:
     """Module constants carrying the ``# decision parameter`` breadcrumb comment,
-    as ``module:CONSTANT`` paths (the drift cross-check surface of §2.3)."""
+    as ``module:CONSTANT`` paths (the drift cross-check surface)."""
 
     tagged: list[str] = []
     for module, rel in MODULE_INVENTORY.items():
@@ -3028,7 +3018,7 @@ def resolve_effective(spec: ParameterSpec, ctx: ResolutionContext) -> tuple[Any,
 
 def _freeze_catchall_rule() -> frozenset[str]:
     """Snapshot the config leaves the broad decision-namespace catch-all currently
-    owns, then rebind the rule to match only that explicit set (F6). Everything a
+    owns, then rebind the rule to match only that explicit set. Everything a
     prior rule already claims is excluded; a future field is left unclassified."""
 
     from dataclasses import replace as _dc_replace
@@ -3131,7 +3121,7 @@ def decision_specs() -> list[ParameterSpec]:
 def refresh(vault: LoadedVault, repository: Repository, *, clock: Clock | None = None) -> int:
     """Rebuild the per-vault ``parameter_registry`` projection from the code
     definition + resolved effective values. Idempotent. Implements the value-change
-    demotion rule (§6): if a previously-promoted value changed with no matching
+    demotion rule: if a previously-promoted value changed with no matching
     evidence, demote it to ``heuristic`` and clear its certificate link."""
 
     ctx = ResolutionContext(config=vault.config, default_config=LearnLoopConfig())
@@ -3160,15 +3150,15 @@ def refresh(vault: LoadedVault, repository: Repository, *, clock: Clock | None =
                 certs = repository.sensitivity_certificates_for_path(spec.path)
                 # (a) A value change outside the covered hash invalidates the COVERAGE
                 # certificate -- it is pending again until a re-sweep covers the new
-                # value (U-022 v2). Clear a stale coverage link.
+                # value. Clear a stale coverage link.
                 coverage_covers = bool(cert_id) and any(
                     c["id"] == cert_id and c["covered_value_hash"] == value_hash for c in certs
                 )
                 if not coverage_covers:
                     cert_id = None
                 # (b) A value change without matching PROMOTION EVIDENCE demotes status
-                # to heuristic (§6) and drops the sim/real-outcome/redundancy links it
-                # was standing on (F10b), else stale evidence keeps vouching for a value
+                # to heuristic and drops the sim/real-outcome/redundancy links it
+                # was standing on, else stale evidence keeps vouching for a value
                 # the sim no longer covers.
                 if status != "heuristic":
                     promotion_covers = bool(promotion_evidence_id) and any(
@@ -3229,7 +3219,7 @@ def set_promotion_evidence_id(
 
 
 # ---------------------------------------------------------------------------
-# Manifest freeze (§1.1c / §7).
+# Manifest freeze.
 # ---------------------------------------------------------------------------
 
 def freeze_manifest(
@@ -3243,12 +3233,12 @@ def freeze_manifest(
     parameters' effective value-hash/status/lifecycle/source. Idempotent per
     version (a second freeze is a no-op).
 
-    F7 caveat: :func:`resolve_effective` reads the *live* config, so every version's
+    Caveat: :func:`resolve_effective` reads the *live* config, so every version's
     manifest is captured from whatever config version is loaded at freeze time. We
     record that provenance explicitly as ``captured_from_config_version`` rather than
     pretend the values were resolved under the labelled ``algorithm_version``.
     Per-version value divergence (e.g. a value that legitimately differs between
-    mvp-0.6 and mvp-0.7) is NOT yet represented -- when it is, this field is where
+    mvp-0.6 and mvp-0.7) is NOT represented -- were it, this field is where
     the resolved-per-version values will diverge."""
 
     refresh(vault, repository, clock=clock)
@@ -3278,7 +3268,7 @@ def freeze_manifest(
 
 
 # ---------------------------------------------------------------------------
-# Bind-event logging (§4).
+# Bind-event logging.
 # ---------------------------------------------------------------------------
 
 def record_bind(
@@ -3289,7 +3279,7 @@ def record_bind(
     observation_ref: str | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Log that a dormant guardrail actually fired (§6). Callers thread this at the
+    """Log that a dormant guardrail actually fired. Callers thread this at the
     guardrail's bind site (the cap clamps / the floor lifts / the gate excludes)."""
 
     return repository.record_parameter_bind_event(
@@ -3298,7 +3288,7 @@ def record_bind(
 
 
 # ---------------------------------------------------------------------------
-# The audit (§2 / §9.6 / §9.7 item 5).
+# The audit.
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -3310,7 +3300,7 @@ class AuditReport:
     # evidence (or, for live_calibrated, no real-outcome manifest) -- always a failure.
     promotion_without_evidence: list[str] = field(default_factory=list)
     # active_pending_certificate: an active decision parameter with no valid COVERAGE
-    # certificate (U-022 v2). Enumerated DEBT, not a failure: a WARNING in the ordinary
+    # certificate. Enumerated DEBT, not a failure: a WARNING in the ordinary
     # audit, a FAILURE in the strict release gate (see ``release_clean``).
     active_pending_certificate: list[str] = field(default_factory=list)
     dormant_without_bind_monitoring: list[str] = field(default_factory=list)
@@ -3374,8 +3364,8 @@ def audit(vault: LoadedVault | None = None, repository: Repository | None = None
     # Inventory A: every config numeric leaf must be classified. REGISTRY is built
     # from the DEFAULT config, so a vault that adds dict keys (e.g. a custom
     # attempt-type evidence_mass) has leaves absent from REGISTRY; fall back to the
-    # classification rules for those (F10a). A leaf a rule covers passes; one no rule
-    # covers -- including a future field the frozen catch-all no longer absorbs (F6)
+    # classification rules for those. A leaf a rule covers passes; one no rule
+    # covers -- including a future field the frozen catch-all does not absorb
     # -- is reported unclassified.
     config = vault.config if vault is not None else LearnLoopConfig()
     for path in sorted(config_numeric_leaves(config).keys()):
@@ -3394,11 +3384,11 @@ def audit(vault: LoadedVault | None = None, repository: Repository | None = None
         if not spec.rationale or spec.default_status is None or spec.source_of_value is None:
             report.decision_without_metadata.append(spec.path)
 
-    # Comment <-> registration drift (§2.3): every constant carrying the
+    # Comment <-> registration drift: every constant carrying the
     # `# decision parameter` breadcrumb must have a matching registered spec (a
     # reworded/moved comment that orphans its tag surfaces here). A tag that the
     # code spec deliberately reclassifies structural (e.g. LAMBDA_TIME, fixed at
-    # 1 -- §9.2) is still registered, so it is not drift; a tag with NO spec is.
+    # 1) is still registered, so it is not drift; a tag with NO spec is.
     for path in tagged_decision_constants():
         if path not in REGISTRY:
             report.comment_registration_drift.append(path)
@@ -3419,7 +3409,7 @@ def audit(vault: LoadedVault | None = None, repository: Repository | None = None
             if not monitored:
                 report.dormant_without_bind_monitoring.append(spec.path)
 
-    # U-022 v2 two-artifact split (per-vault projection checks):
+    # The two-artifact split (per-vault projection checks):
     #  (a) COVERAGE: EVERY active decision parameter needs a valid coverage
     #      certificate (one covering its current value hash), regardless of status.
     #      Missing -> active_pending_certificate (enumerated debt: warning in the
@@ -3427,7 +3417,7 @@ def audit(vault: LoadedVault | None = None, repository: Repository | None = None
     #      make a coverage certificate invalid.
     #  (b) PROMOTION: a status above heuristic needs valid PROMOTION EVIDENCE (a
     #      decision_stable sim artifact covering the value); live_calibrated
-    #      additionally needs the activated real-outcome evidence manifest (§6).
+    #      additionally needs the activated real-outcome evidence manifest.
     #      Missing -> promotion_without_evidence (a failure).
     #  Dormant/deleted parameters need no coverage certificate -- dormancy is the
     #  explicit alternative to sweeping (bind-event logging covers them instead).

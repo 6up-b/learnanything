@@ -1,6 +1,6 @@
-"""P0.5 sensitivity certificates + promotion evidence (spec §6, U-022 v2, design §3).
+"""Sensitivity certificates + promotion evidence.
 
-The owner-approved v2 of U-022 splits the single "sensitivity certificate" concept
+The single "sensitivity certificate" concept is split
 into two artifacts, both sim-sweep-derived and both stored as rows in
 ``parameter_sensitivity_certificates`` (the referencing registry column names their
 role):
@@ -16,8 +16,8 @@ role):
 
   * **Promotion evidence** (normative) -- the gate for status promotion beyond
     ``heuristic``. Sim evidence (including the ``decision_stable`` refusal logic,
-    formerly F4, which lives HERE now) gates ``heuristic -> simulation_validated``;
-    the activated real-outcome evidence manifest gates ``-> live_calibrated`` (§6).
+    which lives HERE) gates ``heuristic -> simulation_validated``;
+    the activated real-outcome evidence manifest gates ``-> live_calibrated``.
     Produced by :func:`promotion_evidence_from_sweep_report` (it MAY wrap a coverage
     certificate), consumed by :func:`promote`.
 
@@ -132,7 +132,7 @@ def link_coverage_certificate(
     This never changes ``status``: a coverage certificate is descriptive. Even one
     whose sweep found the decision *flips* somewhere in the plausible range
     (``decision_stable=False`` / non-empty ``flip_points``) is a valid coverage
-    certificate -- documenting flip points is its purpose (U-022 v2). The only
+    certificate -- documenting flip points is its purpose. The only
     validity requirement is that it covers the entry's *current* effective value
     hash; a stale certificate (value moved) does not link."""
 
@@ -159,8 +159,8 @@ class PromotionEvidence:
     the ``parameter_sensitivity_certificates`` storage shape with coverage
     certificates (:meth:`as_entry`); the registry ``promotion_evidence_id`` column
     is what marks a row as *this* role. ``decision_stable`` is the normative content:
-    only a stable-in-range promotion evidence promotes (the refusal that used to live
-    in ``link_and_promote``). ``wraps_certificate_id`` records an optional coverage
+    only a stable-in-range promotion evidence promotes (:func:`promote` refuses the
+    rest). ``wraps_certificate_id`` records an optional coverage
     certificate this evidence was derived from."""
 
     path: str
@@ -219,7 +219,7 @@ def promotion_evidence_from_sweep_report(
 def promotion_evidence_from_certificate(
     certificate: Certificate, *, source: str = "sim"
 ) -> PromotionEvidence:
-    """Wrap a coverage certificate as promotion evidence (U-022 v2: promotion
+    """Wrap a coverage certificate as promotion evidence (promotion
     evidence MAY wrap a coverage certificate). The stability verdict carries over
     unchanged; :func:`promote` applies the normative refusal."""
 
@@ -266,13 +266,13 @@ def promote(
 ) -> PromotionOutcome:
     """Consume PROMOTION EVIDENCE and, when it covers the entry's current effective
     value AND proves the decision stable across the plausible range, promote status
-    to ``simulation_validated`` (never further -- §6; ``live_calibrated`` still
+    to ``simulation_validated`` (never further -- ``live_calibrated`` still
     requires an activated real-outcome evidence manifest).
 
     Evidence whose sweep found the decision *flips* somewhere in the plausible range
     (``decision_stable=False`` / non-empty ``flip_points``) does NOT discharge the
     calibration obligation for the covered value -- promoting on it would claim
-    validated authority a knife-edge value cannot support (§3.2/§6). It is refused
+    validated authority a knife-edge value cannot support. It is refused
     with a reason, not promoted. This is the normative gate; a coverage certificate
     with the same flip points is still perfectly valid coverage (rule (a))."""
 

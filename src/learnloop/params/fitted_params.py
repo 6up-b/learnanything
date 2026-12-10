@@ -1,4 +1,4 @@
-"""Resolution of fitted parameter sets (architecture_pivot.md Stage 1).
+"""Resolution of fitted parameter sets.
 
 Consumers resolve the active fitted set per operation — no in-process caching,
 so the long-running sidecar never serves stale parameters and replay is
@@ -18,12 +18,12 @@ from learnloop.scheduling.fsrs import FSRS6_DEFAULT_WEIGHTS
 FSRS_WEIGHTS_SCOPE = "fsrs_weights"
 FOLLOWUP_GATE_SCOPE = "followup_gate"
 GRADER_CHANNEL_SCOPE = "grader_channel_prior"
-# Causal-attribution P2 probe policy: the open-set prior weight, the EVSI
+# Causal-attribution probe policy: the open-set prior weight, the EVSI
 # thresholds `decide_probe` applies, and the cold-verification success cut.
 # Resolved (with pinned heuristic defaults and a lifecycle stamp) by
 # ``learnloop.diagnosis.causal_probe_coherence.resolve_causal_probe_parameters``.
 CAUSAL_PROBE_POLICY_SCOPE = "causal_probe_policy"
-# Measurement §5.7 delayed cold probe: the "+2-3 weeks" horizon, the window the
+# The certification delayed cold probe: the "+2-3 weeks" horizon, the window the
 # probe stays takeable for, and the correctness cut at which a probe counts as
 # the certificate having held. Resolved (with pinned heuristic defaults and a
 # lifecycle stamp that rides on every ground-truth row) by
@@ -34,7 +34,7 @@ CAUSAL_PROBE_POLICY_SCOPE = "causal_probe_policy"
 # `false_certification_rate` is what will eventually tune it.
 CERTIFICATION_COLD_PROBE_SCOPE = "certification_cold_probe"
 
-# Heuristic grade-channel prior policy knobs (measurement-correctness P4).
+# Heuristic grade-channel prior policy knobs.
 # ``reliability`` is the floor for the seeded symmetric-confusion identity share;
 # ``lcb_quantile`` is the percentile of the calibration Dirichlet ensemble the
 # shared certainty LCB reads. Both are decision parameters, not truths — a
