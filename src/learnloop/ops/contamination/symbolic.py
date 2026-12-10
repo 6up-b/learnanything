@@ -1,4 +1,4 @@
-"""Symbolic answer check for the tutor and reader reveal detectors (R2).
+"""Symbolic answer check for the tutor and reader reveal detectors.
 
 Embeddings are never the sole signal for answer equivalence, so a math answer
 also goes through this check: every math run in the model's text is compared

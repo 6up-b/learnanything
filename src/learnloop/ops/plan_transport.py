@@ -1,6 +1,6 @@
-"""Plan-first transport T1: the vault settings that still pin the Codex harness.
+"""The vault settings that still pin the Codex harness.
 
-Owner decision 2026-10-21: every serving route uses the tool-free ChatGPT
+Every serving route uses the tool-free ChatGPT
 plan, and a Codex (``codex_sdk`` / legacy ``http``) profile serves nothing
 (its transport is gone). A vault's ``learnloop.toml`` that names a
 Codex profile is not aliased silently at load (receipts and checkpoints key
@@ -54,7 +54,7 @@ def _plan_profile_for(config: LearnLoopConfig, name: str, task: str | None = Non
 
     A legacy ``routing.<task> = "codex"`` means that task's Codex tier
     (``LEGACY_CODEX_TASK_ROUTES``: medium for ingest, authoring and
-    animation), so it maps through that tier (review F5), never to the plain
+    animation), so it maps through that tier, never to the plain
     ``chatgpt`` profile's low effort.
     """
 
@@ -118,10 +118,10 @@ METERED_FALLBACK_CODE = "ai:plan_metered_fallback"
 
 
 def metered_fallback_message(config: LearnLoopConfig) -> str | None:
-    """Why ``ai.fallback_provider`` is not used while the ChatGPT plan serves, or ``None`` (review F1).
+    """Why ``ai.fallback_provider`` is not used while the ChatGPT plan serves, or ``None``.
 
-    A plan route never falls back silently to a metered profile (owner
-    2026-10-21: "ASK ... never fall back silently"): routing ignores the
+    A plan route never falls back silently to a metered profile (ask,
+    never fall back silently): routing ignores the
     setting for plan routes, and LearnLoop offers ``ai.plan_fallback_profile``
     instead, used only when the learner chooses it.
     """

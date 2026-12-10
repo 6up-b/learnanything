@@ -27,7 +27,7 @@ from learnloop.vault.paths import VaultPaths
 
 
 TASK_PREFIX = "retrieval-document"
-# Spec §9.1's published estimate, not a promise of the provider's invoice.
+# The published estimate, not a promise of the provider's invoice.
 PRICES_PER_MILLION = EMBEDDING_PRICES_PER_MILLION
 
 
@@ -131,9 +131,8 @@ def _estimate(records: list[EmbeddingRecord], calls: int, price: float | None) -
 class BackfillLockBusy(ValueError):
     """Another backfill holds the vault's advisory lock (nothing was sent).
 
-    A ``ValueError`` as before; its own type lets a queued job retry it rather
-    than read it as a configuration conflict (tutor delivery fixes, Codex
-    review F4)."""
+    A ``ValueError`` (callers catch it as one); its own type lets a queued job retry it rather
+    than read it as a configuration conflict."""
 
 
 @contextmanager
@@ -174,7 +173,7 @@ def backfill_embeddings(
     """Plan without data changes, or checkpoint successful batches before continuing.
 
     Caps apply to this invocation. A rerun plans only missing content hashes.
-    ``registry`` embeds a consumer's own declared recipe set (Slice 2 T4)
+    ``registry`` embeds a consumer's own declared recipe set (the contamination scan's)
     under the same switches, caps, receipts and lock.
     Unknown prices require a finite owner-supplied estimate; an unlimited cost
     cap is deliberately not an escape hatch. A read-only WAL reader can create
@@ -182,7 +181,7 @@ def backfill_embeddings(
     commits when checking already-paid work.
 
     ``records`` replaces the recipes' current records with explicit canonical
-    texts of a selected recipe (Slice 2 T8: the stem each graded attempt
+    texts of a selected recipe (the success head's: the stem each graded attempt
     showed, retired items included). Each must carry its recipe's content
     hash; retrieval consumers still read only current hashes.
     """
@@ -197,12 +196,12 @@ def backfill_embeddings(
     sqlite_path = VaultPaths(loaded.root, loaded.config).sqlite_path
     model_id = config.model
     price = price_per_million if price_per_million is not None else PRICES_PER_MILLION.get(model_id)
-    # Slice 1 S1.4a: hypothesis/misconception (and, for hybrid, attempt
+    # Hypothesis/misconception (and, for hybrid, attempt
     # divergence) records live in the database, not the vault files; the
     # diagnosis domain builds them and passes them in as ``extra_records``
     # (named ``extra_recipes``). An explicitly empty ``recipes`` selects no
     # vault recipe, so the default backfill is unchanged. Explicit ``records``
-    # (Slice 2 T8) replace the selected recipes' current records.
+    # (the success head's) replace the selected recipes' current records.
     selected = select_recipes(recipes, registry=registry) if recipes is None or len(recipes) else ()
     explicit = records is not None
     if explicit:
@@ -211,7 +210,7 @@ def backfill_embeddings(
         records = [record for recipe in selected for record in recipe.records(loaded)]
     records.extend(extra_records)
     db_selectors = list(extra_recipes)
-    # Slice 2 T5's content-addressed reuse covers every record above alike:
+    # The content-addressed reuse covers every record above alike:
     # explicit, extra (database-backed) and consumer-registry records all
     # carry a hash of their full input text, and the reuse lookup is keyed
     # by kind, field, hash, model and prefix, so it never crosses recipes.

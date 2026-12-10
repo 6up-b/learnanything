@@ -42,7 +42,7 @@ def _per_day(total: float, days: int) -> float | None:
 
 
 def prefilter_section(connection: sqlite3.Connection) -> dict[str, Any]:
-    """A1: receipts by decision kind against the decisions they cover, and what they cost."""
+    """Receipts by decision kind against the decisions they cover, and what they cost."""
 
     if not store.receipts_present(connection):
         return {"available": False, "reason": "this database predates migration 240"}
@@ -95,7 +95,7 @@ def prefilter_section(connection: sqlite3.Connection) -> dict[str, Any]:
 
 
 def measurement_section(connection: sqlite3.Connection) -> dict[str, Any]:
-    """A2: objectives by arm, and each arm's measurement states (censoring by treatment, visible)."""
+    """Objectives by arm, and each arm's measurement states (censoring by treatment, visible)."""
 
     if not store.objectives_present(connection):
         return {"available": False, "reason": "this database predates migration 240"}
@@ -126,7 +126,7 @@ def _row_count(connection: sqlite3.Connection, table: str) -> int:
 
 
 def outcome_section(connection: sqlite3.Connection, vault: Any, repository: Any) -> dict[str, Any]:
-    """A2, A4: the derived outcomes under the vault's outcome version, and A4's skip reasons.
+    """The derived outcomes under the vault's outcome version, and the skip reasons.
 
     ``r_cold_by_arm`` is one endpoint, the frozen objective's, for every arm of every decision that has
     one: a practice or insert arm reads the same record the reading, wait and stop arms do (its
@@ -179,7 +179,7 @@ def outcome_section(connection: sqlite3.Connection, vault: Any, repository: Any)
 
 def time_section(connection: sqlite3.Connection, vault: Any, repository: Any, *, as_of: str,
                  success_correctness: float) -> dict[str, Any]:
-    """A3: the first-delayed-success proxy."""
+    """The first-delayed-success proxy."""
 
     from learnloop.data_capture import reading_exposures
     from learnloop.router.first_delayed_success import summary, trajectories
@@ -193,7 +193,7 @@ def time_section(connection: sqlite3.Connection, vault: Any, repository: Any, *,
 
 
 def floor_and_pick_section(connection: sqlite3.Connection) -> dict[str, Any]:
-    """A5, A6, A8: the not_ready floor's draws, the delayed picks' ties, the thin supports."""
+    """The not_ready floor's draws, the delayed picks' ties, the thin supports."""
 
     not_ready = {"decisions": 0, "drawn": 0, "not_the_rules_pick": 0}
     for row in connection.execute(
@@ -484,7 +484,7 @@ def _position_rates(exposures: list[dict[str, Any]], latest: list[dict[str, Any]
 
 def hypothesis_marks_section(connection: sqlite3.Connection, vault: Any, repository: Any, *,
                              success_correctness: float) -> dict[str, Any]:
-    """FG1c (spec §7) and row 6 of the router objective's logging: the exposure table's coverage, and how far
+    """The learner's marks and the router objective's exposure logging: the exposure table's coverage, and how far
     the marks can be trusted, each labelled as conditional on being observed. It estimates no effect."""
 
     if not marks_store.present(connection):
@@ -514,11 +514,11 @@ def build_report(connection: sqlite3.Connection, vault: Any, repository: Any, *,
 
     from learnloop.router_objective import picks as ro5_picks
 
-    # Router objective RO5 (spec §9 item 6): the open picks' assignment, eligibility, gate reasons,
+    # The router objective's open picks: their assignment, eligibility, gate reasons,
     # administration, completion and intervening instruction, each apart; agreement labelled.
     extra: dict[str, Any] = {"open_picks": ro5_picks.section(connection)}
     if preferences_inform_router_on(vault.config):
-        # Instruct hand-off IH4 (spec §7 items 4-5): agreement, overrides, follow-through and later cold results, each
+        # The instruct hand-off's preferences: agreement, overrides, follow-through and later cold results, each
         # labelled self-selected; where w_pref stands and what would move it.
         from learnloop.router_objective import preference_report
 
@@ -526,7 +526,7 @@ def build_report(connection: sqlite3.Connection, vault: Any, repository: Any, *,
     from learnloop.router_objective_switches import miss_cause_sensor_on
 
     if miss_cause_sensor_on(vault.config):
-        # Slip or gap SG1 (spec §3 item 4): cause classes among offers, how often the lesson was drawn by class, later
+        # Slip or gap: cause classes among offers, how often the lesson was drawn by class, later
         # cold results by class (observational), and where beta and the cause slopes stand.
         from learnloop.router_objective import miss_cause_report
 
@@ -547,7 +547,7 @@ def build_report(connection: sqlite3.Connection, vault: Any, repository: Any, *,
             "switch_on": hypothesis_marks_on(vault.config),
             **hypothesis_marks_section(connection, vault, repository, success_correctness=success_correctness),
         },
-        # Recognition and effort RE0 (spec_recognition_and_effort_v1 §4): results by cue, observational; reports only.
+        # Recognition and effort: results by cue, observational; reports only.
         "recognition_and_effort": recognition_report.section(connection, vault, repository),
     }, **extra}
 

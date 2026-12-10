@@ -1,12 +1,13 @@
-"""Publish verified PF-b survivors into their family as ordinary items (Slice 2 §5.3).
+"""Publish verified problem-family survivors into their family as ordinary items.
 
-Publication is a content change, like writing a card (Slice A §0.3): the item
+Publication is a content change, like writing a card: the item
 is written through the ordinary vault writer, gets its own practice card
-(``resolve_legacy_item``; shared memory is Phase 3b's decision), joins its
+(``resolve_legacy_item``; whether siblings share memory is the family memory arms'
+question), joins its
 family through an append-only membership event, and enters the queue. It is
 gated by ``pf.generation_enabled`` and capped at ``pf.max_published_per_day``
-per UTC day. A candidate whose reference is unverified is never published
-(P9): this module refuses it, and SQL refuses a published row without a
+per UTC day. A candidate whose reference is unverified is never published:
+this module refuses it, and SQL refuses a published row without a
 verified reference.
 
 Mechanics follow the probe re-mint path (an existing deterministic mint): the
@@ -60,8 +61,8 @@ PF_TAG = "pf_generated"
 # Relations that keep the parent's trace contract: each needs a passing
 # checkpoint-preservation (structure) check.
 TRACE_RELATIONS = frozenset({"same_target", "isomorph"})
-#: Canonical sources (Codex review F11): PF's own verification of a published
-#: variant, as the reference-key status the C3 gate reads. The same reading as
+#: Problem-family generation's own verification of a published
+#: variant, as the reference-key status the unverified-key gate reads. The same reading as
 #: the import ladder: a passing symbolic check is ``checked``, panel agreement
 #: on a non-symbolic answer ``panel_agrees``, a quote-verified supported span
 #: ``book_solution``. Anything else records no check (the honest default).
@@ -80,8 +81,8 @@ class PublishRefused(ValueError):
 class VariantContradictsRequiredMethod(PublishRefused):
     """The one-time publication judgment found that the variant's stem
     prohibits or contradicts the parent's required method, while the
-    parent's rubric (copied verbatim) grades use of it (review F10; redesign
-    2026-10-14): rejected, so a later run regenerates the variant."""
+    parent's rubric (copied verbatim) grades use of it: rejected, so a later
+    run regenerates the variant."""
 
 
 class RequiredMethodUnjudged(PublishRefused):
@@ -139,8 +140,7 @@ def build_item_payload(vault: LoadedVault, parent: PracticeItem, row: dict[str, 
     missing one refuses too (:class:`RequiredMethodUnjudged`), and only a
     ``consistent`` stem is published, inheriting the parent's required method
     (its instruction is rendered from that field; the stem is stored as
-    generated, round 3). The stem's phrasing is never read here (redesign
-    2026-10-14).
+    generated). The stem's phrasing is never read here.
     """
 
     payload = json.loads(row["payload_json"])
@@ -186,16 +186,16 @@ def build_item_payload(vault: LoadedVault, parent: PracticeItem, row: dict[str, 
         "variant_relation": relation,
         "created_at": now_iso,
         "updated_at": now_iso,
-        # Canonical sources S1 (§7.4): a variant of a textbook exercise points at it.
+        # A variant of an imported textbook exercise points at it.
         **({"canonical_exercise": {**parent.canonical_exercise.model_dump(mode="json"), "relation": "variant_of"}}
            if getattr(parent, "canonical_exercise", None) is not None else {}),
     }
-    # Method-explicit items (owner rule 2026-10-13): the variant keeps the
+    # Method-explicit items: the variant keeps the
     # parent's rubric verbatim, so it keeps its required method too; its
     # stem is stored as generated and the instruction ("Use {method} in your
-    # answer.") is rendered from the field wherever it is shown (round 3).
+    # answer.") is rendered from the field wherever it is shown.
     # Whether the stem prohibits or contradicts the method was judged once
-    # at publication (redesign 2026-10-14; review F10): a contradicting or
+    # at publication: a contradicting or
     # unjudged stem is refused before the variant is built.
     method = getattr(parent, "required_method", None)
     if method is not None:
@@ -326,7 +326,7 @@ def _publish_locked(vault: LoadedVault, repository: Repository, candidate_id: st
         raise PublishRefused("The parent item or family no longer exists")
     method_verdict = None
     if getattr(parent, "required_method", None) is not None:
-        # The authoritative verdict (§5.8): read from the ledger, never from the stem.
+        # The authoritative verdict: read from the ledger, never from the stem.
         with repository.connection() as connection:
             method_verdict = variant_method_verdict(connection, row, parent)
     try:
@@ -367,7 +367,7 @@ def _publish_locked(vault: LoadedVault, repository: Repository, candidate_id: st
             created_at=now_iso,
         )
         # The variant's own verification, bound to the content it was
-        # published with, commits with the published mark (F11).
+        # published with, commits with the published mark.
         _record_variant_key_check(connection, item, row, now_iso=now_iso, decision_id=decision_id)
         update_candidate(connection, candidate_id, status="published", published_item_id=item_id,
                          published_at=now_iso, updated_at=now_iso)
@@ -381,11 +381,11 @@ def _publish_locked(vault: LoadedVault, repository: Repository, candidate_id: st
 
 def _record_variant_key_check(connection: Any, item: PracticeItem, row: Mapping[str, Any], *, now_iso: str,
                               decision_id: str | None = None) -> str | None:
-    """A published variant of a textbook exercise records PF's verification of
-    it as a reference-key check bound to its own content (idempotent).
+    """A published variant of a textbook exercise records its own verification
+    as a reference-key check bound to its own content (idempotent).
 
-    The variant carries ``canonical_exercise`` (``variant_of``), so the C3
-    gate reads it as an exercise import; without this row its key would read
+    The variant carries ``canonical_exercise`` (``variant_of``), so the
+    unverified-key gate reads it as an exercise import; without this row its key would read
     ``model_answer``. The parent's checks are never inherited: what is bound
     is this candidate's verification and this item's content hash."""
 
@@ -430,7 +430,7 @@ def _refuse_stale(repository: Repository, row: Mapping[str, Any], changed: list[
 
 
 def _refuse_contradiction(repository: Repository, row: Mapping[str, Any], reason: str, now_iso: str) -> None:
-    """Ledger the refusal and reject the candidate (re-review F10; regenerate to retry)."""
+    """Ledger the refusal and reject the candidate (regenerate to retry)."""
     with repository.connection() as connection:
         refusal_id = "pfmethod_" + content_key([row["id"], row["content_hash"], PUBLISH_POLICY_VERSION])
         if connection.execute("SELECT 1 FROM judgment_ledger WHERE id=?", (refusal_id,)).fetchone() is None:
@@ -447,7 +447,7 @@ def _refuse_contradiction(repository: Repository, row: Mapping[str, Any], reason
 
 
 def _check_ledger(row: dict[str, Any], verdicts: dict[str, Any]) -> None:
-    """Publication reads the authoritative verdicts (§5.8), never workflow JSON.
+    """Publication reads the authoritative verdicts, never workflow JSON.
 
     The ledger must show a verified reference, no failing filter, a passing
     freshness gate and structure check, and, for a relation that keeps the
@@ -476,8 +476,8 @@ def _initialize_scheduling(repository: Repository, item: PracticeItem, clock: Cl
 
 def judge_variant_stem(vault: LoadedVault, repository: Repository, row: Mapping[str, Any], method_judge: Any, *,
                        owner: tuple[str, str], clock: Clock | None = None, strict: bool = False) -> str | None:
-    """The one-time publication judgment of a variant's stem (redesign
-    2026-10-14): does it prohibit or contradict the parent's required method?
+    """The one-time publication judgment of a variant's stem: does it
+    prohibit or contradict the parent's required method?
 
     Made outside the vault mutation lock (it is a paid call), recorded in
     ``judgment_ledger`` once (an earlier verdict on the same stem and method
@@ -485,7 +485,7 @@ def judge_variant_stem(vault: LoadedVault, repository: Repository, row: Mapping[
     Returns the verdict, or None when the parent requires no method or no
     judgment could be made (no judge ready, a refusal or a failure).
 
-    ``strict`` (a PF run, review F17) lets a refusal or failure propagate so
+    ``strict`` (a generation run) lets a refusal or failure propagate so
     the run keeps its job retryable instead of completing with the variant
     unjudged; a cancellation always propagates.
     """
@@ -494,7 +494,7 @@ def judge_variant_stem(vault: LoadedVault, repository: Repository, row: Mapping[
     method = getattr(parent, "required_method", None)
     if method is None:
         return None
-    # Method-explicit-3 review F6: a verdict already ledgered is read before
+    # A verdict already ledgered is read before
     # any judge is resolved, so recovering a job whose every verdict is
     # recorded (a crash after the last judgment, before publication) never
     # depends on a judge being available; only a missing verdict needs one.
@@ -524,7 +524,7 @@ def judge_variant_stem(vault: LoadedVault, repository: Repository, row: Mapping[
 def publish_selected(vault: LoadedVault, repository: Repository, candidate_ids: list[str], *,
                      clock: Clock | None = None, method_judge: Any = None,
                      judge_owner: tuple[str, str] = PUBLISH_JUDGE_OWNER) -> tuple[LoadedVault, dict[str, Any]]:
-    """Publish in order while today's cap allows; the rest stay ``selected``.
+    """Publish in order while the day's cap allows; the rest stay ``selected``.
 
     A variant of a parent with a required method is judged once first
     (:func:`judge_variant_stem`, by ``method_judge``): ``contradicts`` is

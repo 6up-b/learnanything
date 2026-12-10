@@ -1,16 +1,16 @@
 """``learnloop doctor --fix-content``: repair vault content doctor can fix safely.
 
-One repair today: practice-item criteria whose ``depends_on`` names no
+One repair: practice-item criteria whose ``depends_on`` names no
 criterion of the same item (doctor ``criterion:unknown_dependency``).
-Study-map synthesis copied the model's ``depends_on`` verbatim until
-2026-10-13, and models often wrote facet or blueprint ids there. Grading
+Older study-map synthesis copied the model's ``depends_on`` verbatim, and
+models often wrote facet or blueprint ids there. Grading
 treats a dependency that names no criterion as passed, so those entries never
 gated anything; removing them changes no grade and no evidence. Each edited
 item's ``rubric_content_hash`` changes, so its next presentation snapshots a
 new assessment-contract version; attempts already graded keep the contract
 they were graded against.
 
-A criterion that names ITSELF is not repaired (Codex review F3). That entry
+A criterion that names ITSELF is not repaired. That entry
 does change grading: when the criterion fails, first-error localization finds
 a failed dependency (itself), so the failure is unassessable and contributes
 no evidence. Removing it would make such failures count from then on, which

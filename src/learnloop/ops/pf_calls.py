@@ -1,6 +1,6 @@
-"""Role-routed, spend-admitted, checkpointed model calls for PF-b (Slice A §5 rule 6).
+"""Role-routed, spend-admitted, checkpointed model calls for problem-family generation.
 
-Every paid PF role is its own route (Slice 2 §5.8). This module resolves each
+Every paid role is its own route. This module resolves each
 role to pinned clients, admits each physical request against the command's
 caps before it is sent, records receipts (``model_call_receipts`` with the caps
 in ``budget_json``), and checkpoints every validated result in
@@ -15,14 +15,14 @@ no physical-request bound, token and dollar caps recorded but not enforced, cost
 estimated from reported tokens and labelled ``estimated_only``. The call,
 candidate, pair and retry caps are shared across both billing classes.
 
-Reports (owner batch 2, 2026-10-12): ``billed`` sums the cost each provider
+Reports: ``billed`` sums the cost each provider
 reported per physical request (failed and truncated requests included) and is
 the headline; ``charged`` is cap accounting (each request reserves its input
 bound plus its full output budget, reconciled upward, never refunded), which
-overstated the owner's real B1 bill about 17x. Metered tokens are priced by one
+overstated one measured real bill about 17x. Metered tokens are priced by one
 owner rate (an upper bound) or by an input/output pair.
 
-Isolation: every PF role runs as an isolated, tool-free turn
+Isolation: every role runs as an isolated, tool-free turn
 (``ISOLATED_TURN``). A chat completion is isolated by construction; a Codex
 route starts its turn in an empty directory under LearnLoop's permission
 profile with the shell and every connector off, so a solver can never read a
@@ -88,11 +88,11 @@ ROLE_TASKS: dict[str, str] = {
     "selection": "pf_selection_judge",
     "pairwise": "pf_selection_judge",
     "grading": "grading",
-    # Canonical sources S1: the family judge for attaching an imported exercise.
+    # The exercise import: the family judge for attaching an imported exercise.
     "family_judge": "pf_family_judge",
 }
 LIST_ROLES = frozenset({"proposer", "panel"})
-# Roles the scaling check moves between tiers (Slice 2 §5.6): the generators
+# Roles the scaling check moves between tiers: the generators
 # and the judges. The verifiers (solver panel, reference verifier, span
 # support) stay fixed for comparability, and so does the parent skeleton:
 # it is an input both tiers' generators must share.
@@ -504,7 +504,7 @@ class PFCaller:
             except AIOutputTruncated:
                 # Never accepted: logged with the role and model, then retried
                 # once at double the budget (admitted as a retry), else failed.
-                # retry_invalid_output=False (B1): logged, never retried.
+                # retry_invalid_output=False: logged, never retried.
                 retry_cut = retry_invalid_output if retry_truncation is None else retry_truncation
                 retry = truncation.after_truncation(
                     allowed=retry_cut and self._shared_used("retries") < self.caps.max_retries)
@@ -545,7 +545,7 @@ class PFCaller:
         Embedding routes are always metered (never Codex) and never fall back.
         Unknown prices fail closed. ``client`` follows ``ai.embedding.EmbeddingClient``.
         ``estimated_tokens`` is the caller's upper bound for non-text inputs
-        (Slice 2 T6's B4 page images); text inputs are bounded by their bytes.
+        (page images); text inputs are bounded by their bytes.
         """
         tokens = (estimated_tokens if estimated_tokens is not None
                   else sum(len(text.encode("utf-8")) + 128 for text in texts))

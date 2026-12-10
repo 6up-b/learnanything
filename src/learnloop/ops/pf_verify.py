@@ -1,14 +1,14 @@
-"""Reference-key verification, extracted from PF-b (spec_source_practice_and_probes_v1 §7.3).
+"""Reference-key verification, shared by problem-family generation and the exercise import.
 
-PF-b's run class used to own three verification steps as private methods: the
-solver panel's independent solves, the equivalence judge's agreement with the
-key confirmed by an LLM-written sympy check in the bubblewrap sandbox, and the
-reference verifier's check that a quote-verified span supports the key. The
-canonical-sources track checks imported textbook exercises' answer keys with
-the same steps, so they live here, public, and the run class calls them.
+Three verification steps: the solver panel's independent solves, the
+equivalence judge's agreement with the key confirmed by an LLM-written sympy
+check in the bubblewrap sandbox, and the reference verifier's check that a
+quote-verified span supports the key. The exercise import checks imported
+textbook exercises' answer keys with the same steps as problem-family
+generation's run class, so they live here, public, and both call them.
 
-**PF's decisions are preserved.** :func:`agreement` returns the combined
-per-solve value PF decides on (``agree``: the LLM agreed AND, for a numeric
+**Problem-family decisions are preserved.** :func:`agreement` returns the combined
+per-solve value problem-family generation decides on (``agree``: the LLM agreed AND, for a numeric
 or symbolic answer, the sympy check confirmed it), with the same ledger rows in
 the same order. It also reports what that combined value hides, which the
 source-import ladder needs to label a key honestly:
@@ -23,8 +23,8 @@ source-import ladder needs to label a key honestly:
   ``sandbox_error`` (it failed or timed out) or ``sandbox_unavailable``;
 * ``per_solve``: the LLM verdict, the symbolic verdict and the combined value.
 
-``on_sandbox_unavailable="raise"`` (PF's) keeps today's behaviour: a missing
-sandbox raises :class:`SandboxUnavailable` (and PF refuses up front anyway).
+``on_sandbox_unavailable="raise"`` (problem-family generation's): a missing
+sandbox raises :class:`SandboxUnavailable` (and that run refuses up front anyway).
 ``"report"`` (the source-import ladder's) returns ``sandbox_unavailable``.
 """
 from __future__ import annotations
@@ -47,10 +47,9 @@ from learnloop.content.authoring.pf_sandbox import (
 )
 from learnloop.ops.pf_calls import CallResult, PFCaller, RoleClient
 
-#: Every verification role's output budget is its route's under main's shared
+#: Every verification role's output budget is its route's under the shared
 #: policy (``learnloop.ai.output_budget`` via ``PFCaller.call``, which retries a
-#: truncation once at double the budget); PF-b's per-role caps were retired on
-#: main (owner 2026-10-12) and the extraction keeps them retired.
+#: truncation once at double the budget), not a per-role cap.
 SYMBOLIC_KINDS = frozenset({"numeric", "symbolic"})
 SYMBOLIC_STATUSES = ("not_applicable", "confirmed", "rejected", "reference_unreadable", "degenerate_check",
                      "no_check_written", "sandbox_error", "sandbox_unavailable")
@@ -118,11 +117,11 @@ def agreement(env: VerifierEnv, subject_kind: str, subject_id: str, input_hash: 
               on_sandbox_unavailable: str = "raise", symbolic_reference: str | None = None) -> dict[str, Any]:
     """LLM agreement per solve, confirmed by the sandboxed sympy check where numeric/symbolic.
 
-    The combined ``agree`` and every ledger row are exactly PF-b's; the
+    The combined ``agree`` and every ledger row are exactly problem-family generation's; the
     separate model and symbolic results ride along (module docstring).
     ``symbolic_reference`` is what the sandboxed check compares the solves
     with, when it differs from the key the judge reads (the source-import
-    ladder passes a worked solution's final answer); None, PF's, is the key.
+    ladder passes a worked solution's final answer); None (problem-family generation's) is the key.
     """
 
     if on_sandbox_unavailable not in ("raise", "report"):
@@ -254,7 +253,7 @@ def span_support(env: VerifierEnv, *, subject_kind: str, subject_id: str, questi
     return {"supported": supported, "answer_supported": result.answer_supported,
             "rationale_supported": result.rationale_supported,
             # An executable what-if needs the execution check, which is not
-            # built: its reference stays unverified (§5.3).
+            # built: its reference stays unverified.
             "execution_check_required": executable, "model": call.model,
             "span_answer": result.span_answer}
 

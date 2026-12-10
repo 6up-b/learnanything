@@ -1,10 +1,10 @@
-"""Diversity scores for PF-b selection (Slice 2 §5.4 "Selection"); pure functions.
+"""Diversity scores for problem-family selection; pure functions.
 
 Survivors are ordered by maximal marginal relevance against administered history
 and each other, weighted by verifier strength, and the set's Vendi score is
 reported. The kernel here is lexical (word and bigram Jaccard with numbers
 masked, so a number swap counts as near-identical surface). It is the basis
-until B2 sets embedding blocking cutoffs; the report names the basis used. For
+while the ``b2`` benchmark has set no embedding blocking cutoffs; the report names the basis used. For
 ensemble families these scores are input to the selection judge, which picks;
 for generator families MMR order selects directly. Nothing here decides
 correctness or identity.

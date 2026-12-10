@@ -1,4 +1,4 @@
-"""PF-b pilot and scaling-check reports (Slice 2 §5.6), run through `learnloop eval`.
+"""Problem-family pilot and scaling-check reports, run through `learnloop eval`.
 
 Both read persisted pipeline state (``pf_candidates``), verdicts
 (``judgment_ledger``), receipts (``model_call_receipts``) and usage signals
@@ -77,7 +77,7 @@ def _rows(repository: Repository, round_id: str) -> list[dict[str, Any]]:
 
 
 def _verdicts(repository: Repository, rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Ledgered verdicts per candidate: the authority for every report metric (§5.8)."""
+    """Ledgered verdicts per candidate: the authority for every report metric."""
     with repository.connection() as connection:
         return store.candidate_verdicts(connection, [row["id"] for row in rows])
 
@@ -376,14 +376,14 @@ def pilot_report(vault: LoadedVault, *, round_id: str, output_dir: Path, judge: 
 
 
 def _recommend(report: dict[str, Any]) -> dict[str, Any]:
-    """A default path only from usable, agreed blind comparisons on shared families (§5.6).
+    """A default path only from usable, agreed blind comparisons on shared families.
 
     Each arm is compared with single-shot items of the same family and frozen
     inputs. Only pairs whose two passes agree count, only on families both
     arms were compared on, and each arm needs ``MIN_AGREED_PAIRS`` of them.
     Programs become the default only when their preference rate over
     single-shot clearly exceeds the ensemble's (Wilson intervals separate);
-    otherwise ensemble matches or beats them and is the default (§5.6).
+    otherwise ensemble matches or beats them and is the default.
     """
     arms = report.get("arms", {})
     comparison = report.get("blind_comparison") or {}
@@ -494,7 +494,7 @@ def scaling_report(vault: LoadedVault, *, round_id: str, output_dir: Path, judge
 
 
 def _judge_agreement(repository: Repository, vault: LoadedVault, rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Judge behaviour on this tier's own candidates, and usage signals (Slice 2 §5.6).
+    """Judge behaviour on this tier's own candidates, and usage signals.
 
     Both judge rates here are **descriptive only**, never judge accuracy or
     quality, and never rank a tier:
@@ -540,9 +540,9 @@ def _judge_agreement(repository: Repository, vault: LoadedVault, rows: list[dict
 
 
 def _labelled_judge_accuracy(repository: Repository) -> dict[str, Any]:
-    """Each tier's freshness judge against B2's independent labels, on identical pairs.
+    """Each tier's freshness judge against the ``b2`` benchmark's independent labels, on identical pairs.
 
-    Reads the B2 judge view's ledgered verdicts (``learnloop embeddings compare
+    Reads the ``b2`` judge view's ledgered verdicts (``learnloop embeddings compare
     --suite b2 --view judge --tier cheap|frontier``). A verdict counts only
     through its ``case_identity`` (benchmark revision, case id, both pair
     inputs and the label), and only identities both tiers judged are scored,

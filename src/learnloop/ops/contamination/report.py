@@ -1,4 +1,4 @@
-"""Slice 2 T4's report: shadow contamination flags with audited samples (§13).
+"""The contamination report: shadow contamination flags with audited samples.
 
 ``contamination_report`` scans persisted history, decides what it can, and
 reports flag rates, agreement with the lexical floor, proposals and samples.
@@ -8,10 +8,10 @@ reports flag rates, agreement with the lexical floor, proposals and samples.
   listed for the owner and are never executed (``proposals_executed`` is 0).
 * **No embedding call.** It reads stored vectors only; missing vectors degrade
   to the lexical floor and the symbolic check, and the report says where.
-* **Who decides** (R1, R4): the owner, then the symbolic verifier (a math match
+* **Who decides**: the owner, then the symbolic verifier (a math match
   linked to the item: the text works the item's own expression to its answer),
   then the LLM judge's first pass. No score decides anything.
-* **Noise floor** (R6): a bounded, deterministic sample of pairs per detector
+* **Noise floor**: a bounded, deterministic sample of pairs per detector
   is judged a second time under identical settings; the report gives the
   disagreement between the two passes beside the owner's audited verdicts, so
   a detector change can be told apart from judge variability.
@@ -191,7 +191,7 @@ def _noise_floor(
     scan: DetectorScan, requests: dict[tuple[str, str, str, str, str], JudgeRequest],
     repeats: dict[tuple[str, str, str, str, str], JudgeRequest], rows: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
-    """Run-to-run disagreement of the judge on its repeated pairs (R6)."""
+    """Run-to-run disagreement of the judge on its repeated pairs."""
 
     pairs = []
     sampled = [candidate for candidate in scan.candidates if candidate.question in repeats]
@@ -437,7 +437,7 @@ def contamination_report(
     requests, rows, pending = plan()
     budget = SpendBudget(caps, cancelled=cancelled, subscription=subscription and not migrated)
     # The up-front refusal covers every request that goes to the LLM judge
-    # first, under the budget it had before Tier 1 (review F6); a request the
+    # first, under the LLM judge's own budget; a request the
     # Decider judges first is admitted one at a time.
     upfront = budget if not migrated else SpendBudget(caps, cancelled=cancelled, subscription=subscription)
 

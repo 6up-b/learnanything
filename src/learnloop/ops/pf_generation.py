@@ -1,4 +1,4 @@
-"""PF-b: generate many, verify, filter, select, publish (Slice 2 §5.3-§5.4).
+"""Problem-family generation: generate many, verify, filter, select, publish.
 
 One durable job per (family, path, relation, round, tier) reuses the 078 mint
 pipeline (``surface_mint_requests``: idempotent key, fenced lease, lifecycle,
@@ -114,7 +114,7 @@ PATHS = ("generator", "ensemble", "source_anchored", "single_shot")
 RELATIONS = ("same_target", "isomorph", "near", "far")
 GENERATOR_VERSIONS = {"generator": "pf_generator_v1", "ensemble": "pf_ensemble_v1",
                       "source_anchored": "pf_source_anchored_v1", "single_shot": "pf_single_shot_v1"}
-# v2 (Codex review): span-support verification, a final isomorph needs a
+# v2: span-support verification, a final isomorph needs a
 # passing checkpoint-preservation check, and every filter verdict is ledgered.
 GATE_POLICY_VERSION = "pf_gate_v2"
 # Deterministic MMR selection (generator and source-anchored families).
@@ -126,8 +126,7 @@ FILTER_ORDER = (
 )
 NOT_APPLICABLE_FILTERS = ("closed_book", "figure_only", "provenance")
 # Every role's output budget is its route's under the shared policy
-# (learnloop.ai.output_budget via PFCaller; the per-role caps of 800 to 8,000
-# tokens are retired, owner 2026-10-12).
+# (learnloop.ai.output_budget via PFCaller), not a per-role cap.
 MIN_QUOTE_WORDS = 4
 #: The agreement report PF keeps on a candidate (``panel``), unchanged by the
 #: extraction to ``ops.pf_verify``.
@@ -139,7 +138,7 @@ LEASE_SECONDS = 3600
 
 
 class PFRefused(ValueError):
-    """A configuration the spec forbids (e.g. fewer than two distinct proposers)."""
+    """A configuration the pipeline refuses (e.g. fewer than two distinct proposers)."""
 
 
 @dataclass(frozen=True)
@@ -188,7 +187,7 @@ class Candidate:
 
 
 def _candidate_from_row(row: dict[str, Any]) -> Candidate:
-    """A persisted candidate as the run holds it (review F20: a resumed job)."""
+    """A persisted candidate as the run holds it (a resumed job)."""
 
     def loads(raw: Any) -> dict[str, Any]:
         return json.loads(raw) if raw else {}
@@ -205,8 +204,8 @@ def _candidate_from_row(row: dict[str, Any]) -> Candidate:
 
 
 #: The completion marker a finished selection writes into every survivor's
-#: ``selection_json``, in ONE transaction with the survivors' statuses (round
-#: 3, F22): ``selected_order`` is the exact order chosen (the judge's, else
+#: ``selection_json``, in ONE transaction with the survivors' statuses:
+#: ``selected_order`` is the exact order chosen (the judge's, else
 #: MMR's), and ``selection_complete`` says the whole selection was persisted.
 SELECTION_ORDER_KEY = "selected_order"
 SELECTION_COMPLETE_KEY = "selection_complete"
@@ -219,9 +218,9 @@ def selection_state(rows: list[Mapping[str, Any]]) -> dict[str, Any] | None:
       so the selection finished; a rerun resumes at the judgment and
       publication step with exactly that order;
     * ``{"stage": "selection"}``: some candidate carries a selection but none
-      the marker (persisted candidate by candidate before round 3, and
+      the marker (persisted candidate by candidate, as older runs did, and
       interrupted): the selection never finished, so a rerun finishes it
-      first (review F22), never taking the rows written so far for it;
+      first, never taking the rows written so far for it;
     * None: selection never started (a rerun runs the pipeline, from
       checkpoints).
     """
@@ -335,7 +334,7 @@ class _Context:
         self._method_judge: Any = None
 
     def method_judge(self) -> Any:
-        """The one-time required-method publication judge (redesign 2026-10-14),
+        """The one-time required-method publication judge,
         resolved on first use: ``clients["required_method_judge"]`` when
         injected, else the Decider via its route, else the LLM judge (a metered
         one at this run's owner price). Its requests are admitted under this
@@ -372,7 +371,7 @@ class _Context:
 
 
 class RequiredMethodJudgmentIncomplete(RuntimeError):
-    """A selected variant has no required-method verdict yet (review F17):
+    """A selected variant has no required-method verdict yet:
     the family's job stays retryable instead of completing."""
 
 
@@ -380,7 +379,7 @@ class _FamilyRun:
     def __init__(self, ctx: _Context, family: ActivityFamily, parent: PracticeItem, path: str,
                  planned_resume: Mapping[str, Any] | None = None) -> None:
         self.ctx = ctx
-        #: The resumable state the plan admitted this job under (round 3), or None.
+        #: The resumable state the plan admitted this job under, or None.
         self.planned_resume = planned_resume
         self.family = family
         self.parent = parent
@@ -467,7 +466,7 @@ class _FamilyRun:
         )
 
     def _persist_all(self, candidates: list[Candidate]) -> None:
-        """Persist ``candidates`` in ONE transaction: all of them or none (review F22)."""
+        """Persist ``candidates`` in ONE transaction: all of them or none."""
         now = utc_now_iso(self.ctx.clock)
         with self.ctx.repository.connection() as connection:
             for candidate in candidates:
@@ -493,7 +492,7 @@ class _FamilyRun:
             self._write(connection, candidate, now)
 
     def _record_filter(self, candidate: Candidate, filter_name: str, verdict: str, detail: Any) -> None:
-        """The authoritative filter verdict (§5.8): ledgered, idempotent, superseding.
+        """The authoritative filter verdict: ledgered, idempotent, superseding.
 
         ``pf_candidates.filters_json`` mirrors it as pipeline state only; every
         report reads filter verdicts from ``judgment_ledger`` (task ``pf_filter``).
@@ -571,9 +570,9 @@ class _FamilyRun:
     def _resume_after_selection(self) -> str | None:
         """Where a rerun of this job resumes, from its persisted candidates.
 
-        ``"judgment"`` (review F20): the selection's completion marker exists
+        ``"judgment"``: the selection's completion marker exists
         (:func:`selection_state`), so the job was left retryable after
-        selection (a required-method judgment could not be made, F17; a spend
+        selection (a required-method judgment could not be made; a spend
         refusal or a cancellation stopped it there; publication failed). Its
         candidates, filters, panel and selection are persisted: the rerun
         loads them and takes the selected order exactly as it was chosen,
@@ -582,7 +581,7 @@ class _FamilyRun:
         change the freshness and selection requests, so re-running the
         pipeline would miss their checkpoints and pay again.
 
-        ``"selection"`` (review F22): a selection was started but its marker
+        ``"selection"``: a selection was started but its marker
         never written (the rows of a selection persisted candidate by
         candidate, interrupted). Nothing was published from it, so the
         survivors are loaded back as survivors and the selection is finished
@@ -615,9 +614,9 @@ class _FamilyRun:
         try:
             self._judge_required_method()
         except RequiredMethodJudgmentIncomplete:
-            # Review F17: the variants judged so far publish now; the job
+            # The variants judged so far publish now; the job
             # stays retryable for the rest (below), and a rerun resumes here
-            # (F20) without any pipeline work.
+            # without any pipeline work.
             if self.ctx.options.publish:
                 self._publish()
             raise
@@ -649,10 +648,10 @@ class _FamilyRun:
             self._resolve_request("admitted" if selected else "rejected")
             self.report["status"] = "complete"
         except RequiredMethodJudgmentIncomplete as exc:
-            # Review F17: paid, verified variants are never stranded by a
+            # Paid, verified variants are never stranded by a
             # judgment that could not be made (a timeout, a failure, no judge
             # ready): the mint request is left ``failed``, which a rerun of
-            # the round reclaims, resuming at the judgment (F20) and asking
+            # the round reclaims, resuming at the judgment and asking
             # only the missing verdicts.
             self._summarize()
             self._resolve_request("failed", reason="required_method_unjudged")
@@ -735,8 +734,8 @@ class _FamilyRun:
             if entry.get("error"):
                 problems.append(f"seed {entry.get('seed')}: {entry['error']}")
             elif entry.get("self_check") is not True:
-                # The sandbox reports a check's answer as given (fix round 2,
-                # F4): anything but True, a non-boolean included, fails.
+                # The sandbox reports a check's answer as given: anything but
+                # True, a non-boolean included, fails.
                 said = "returned False" if entry.get("self_check") is False else "returned no True/False"
                 problems.append(f"seed {entry['seed']}: check(draw, draw['final_answer']) {said} "
                                 f"for final_answer {entry['draw'].get('final_answer')!r:.80}")
@@ -941,7 +940,7 @@ class _FamilyRun:
                 continue
             # Located through the shared parser (a locator, plain or namespaced
             # span ids); a quote it cannot place in a partly protected
-            # extraction or source is dropped (Codex review F4).
+            # extraction or source is dropped.
             if source_ref_protected(exam, ref, self.ctx.repository):
                 continue
             passages.append({"text": ref.quote.strip(), "label": ref.ref_type, "ref_id": ref.ref_id,
@@ -1191,9 +1190,9 @@ class _FamilyRun:
                    attribute: list[Candidate] | None = None) -> dict[str, Any]:
         """LLM agreement per solve, confirmed by the sandboxed sympy check where numeric/symbolic.
 
-        PF decides on the combined ``agree`` exactly as before the extraction,
-        and keeps the report it always kept (the separated model and symbolic
-        results are the source-import ladder's)."""
+        The run decides on the combined ``agree`` (``ops.pf_verify``), and
+        keeps its own report (the separated model and symbolic results are the
+        source-import ladder's)."""
         outcome = pf_verify.agreement(self._verifier(), subject_kind, subject_id, input_hash, stem,
                                       reference, solves, on_call=self._attributor(attribute))
         return {key: outcome[key] for key in PF_AGREEMENT_KEYS} | {
@@ -1345,7 +1344,7 @@ class _FamilyRun:
             judged = verdict.relation
             if judged in TRACE_RELATIONS and not verdict.checkpoint_sequence_preserved:
                 # The checkpoint sequence differs, so the candidate is at most
-                # near, whatever relation the judge named (§5.3 step 3).
+                # near, whatever relation the judge named.
                 judged = "near"
                 detail["checkpoints_differ"] = True
             if candidate.declared_relation == "isomorph" and judged != "isomorph":
@@ -1391,7 +1390,7 @@ class _FamilyRun:
                 basis = "exhaustive_lo"
             else:
                 # Large LO: suspects by exact symbolic keys always reach the judge;
-                # lexical top-k blocks the rest until B2 sets embedding cutoffs.
+                # lexical top-k blocks the rest while the ``b2`` benchmark has set no embedding cutoffs.
                 ranked = sorted(items, key=lambda item: (-similarity(candidate.payload["stem"], item.prompt), item.id))
                 chosen = sorted(suspects | {self.parent.id} | {item.id for item in ranked[:top_k]})
                 basis = "suspects_plus_lexical_top_k"
@@ -1512,7 +1511,7 @@ class _FamilyRun:
                 by_id[cid].selection["judge_model"] = call.model
         else:
             chosen = [entry["ref"] for entry in order[:self.slots]]
-            # Deterministic selection is a verdict too (§5.8): ledgered with its policy and input.
+            # Deterministic selection is a verdict too: ledgered with its policy and input.
             selection_input = content_key([MMR_SELECTION_POLICY, DIVERSITY_BASIS, self.slots,
                                            [[entry["ref"], entry.get("mmr_score")] for entry in order]])
             for rank, entry in enumerate(order):
@@ -1523,7 +1522,7 @@ class _FamilyRun:
                     rationale={"slots": self.slots, "offered": len(order), "basis": DIVERSITY_BASIS},
                 )
         self.selected_order = chosen
-        # Review F22: the complete selected order and its completion marker
+        # The complete selected order and its completion marker
         # are persisted with every survivor's status in ONE transaction, so a
         # rerun never mistakes a partly persisted selection for a finished one.
         for candidate in survivors:
@@ -1534,13 +1533,13 @@ class _FamilyRun:
 
     def _judge_required_method(self) -> None:
         """The one-time publication judgment of each selected variant of a parent
-        with a required method (redesign 2026-10-14; review F10): does its stem
+        with a required method: does its stem
         prohibit or contradict the method? Recorded once in ``judgment_ledger``
         whether or not the candidate is published today, so publication (now
         or from the backlog, which makes no model call) reads the verdict and
         refuses a contradicting stem before anything is appended.
 
-        Review F17: a spend refusal or a cancellation propagates (the run
+        A spend refusal or a cancellation propagates (the run
         releases the job, resumable); any other failure, or no judge ready,
         raises :class:`RequiredMethodJudgmentIncomplete` once every selected
         variant has been tried, so the job stays retryable until each has a
@@ -1629,7 +1628,7 @@ def _job_angle(family_id: str, path: str, relation: str, round_id: str, tier: st
 
 def _resumable_job(vault: LoadedVault, repository: Repository, family: ActivityFamily, parent: PracticeItem,
                    path: str, options: GenerationOptions, round_id: str, now_iso: str) -> dict[str, Any] | None:
-    """A job of this round whose selection already started, read-only (round 3, F17/F20/F22).
+    """A job of this round whose selection already started, read-only.
 
     Detected BEFORE any route is resolved or any budget planned, so a rerun
     is planned and admitted as its unfinished work only: the claimable
@@ -1671,7 +1670,7 @@ def _resumable_job(vault: LoadedVault, repository: Repository, family: ActivityF
                     connection, question="variant", subject_kind="pf_candidate", subject_id=str(row["id"]),
                     statement=stem, method=method.name) is None  # noqa: B023  called within this iteration, before the loop rebinds it
 
-            # Review F7 (method-explicit-3): the persisted inputs of the
+            # The persisted inputs of the
             # unfinished work, so the plan estimates THEM, never the parent's
             # stem in their place: the stems still to be judged and, for a
             # selection to finish, the survivors the selection judge is shown.
@@ -1701,7 +1700,7 @@ def _resumable_job(vault: LoadedVault, repository: Repository, family: ActivityF
 def _plan_resume(vault: LoadedVault, family: ActivityFamily, parent: PracticeItem, path: str,
                  options: GenerationOptions, roles: Mapping[str, list[RoleClient]],
                  resume: Mapping[str, Any]) -> dict[str, Any]:
-    """The plan of a resumable job: only its unfinished work (round 3, F17/F20/F22).
+    """The plan of a resumable job: only its unfinished work.
 
     At the judgment stage that is each selected variant's missing
     required-method judgment (a judgment already ledgered is reused) and the
@@ -1719,7 +1718,7 @@ def _plan_resume(vault: LoadedVault, family: ActivityFamily, parent: PracticeIte
                    "selected": len(resume.get("order") or ()), "missing_judgments": resume["missing_judgments"]},
     }
     method = getattr(parent, "required_method", None)
-    # Review F7 (method-explicit-3): each estimate reads the persisted input
+    # Each estimate reads the persisted input
     # it stands for (the stem still to be judged, the survivors the
     # selection judge is shown), never the parent's stem in its place, so a
     # long variant cannot pass admission and then exceed the token cap.
@@ -1728,7 +1727,7 @@ def _plan_resume(vault: LoadedVault, family: ActivityFamily, parent: PracticeIte
     if resume["stage"] == "selection":
         survivors = list(resume.get("survivor_inputs") or ())
         # Up to one judgment per slot, of the survivors not judged yet: the
-        # largest ESTIMATES (re-review F9; an estimate grows with the stem's
+        # largest ESTIMATES (an estimate grows with the stem's
         # UTF-8 bytes, not its characters), an upper bound whichever the
         # selection chooses.
         per_stem = sorted((planned_tokens("variant", entry["stem"], method.name)
@@ -1839,8 +1838,8 @@ def _plan_family(vault: LoadedVault, family: ActivityFamily, parent: PracticeIte
         }
     method = getattr(parent, "required_method", None)
     if method is not None and path != "single_shot":
-        # The one-time publication judgment of each selected variant
-        # (redesign 2026-10-14): the Decider via ai.routing.rubric_phrasing_judge,
+        # The one-time publication judgment of each selected variant:
+        # the Decider via ai.routing.rubric_phrasing_judge,
         # else the LLM judge; an upper bound, counted as metered.
         slots = options.select or pf.select_per_family
         per_call = planned_tokens("variant", stem_proxy, method.name)
@@ -1917,7 +1916,7 @@ def generate_practice(
     cancelled: Callable[[], bool] | None = None, clients: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Plan (and unless ``dry_run``, run) PF-b generation; aggregate-only report."""
+    """Plan (and unless ``dry_run``, run) problem-family generation; aggregate-only report."""
     if price_per_million is not None and (not math.isfinite(price_per_million) or price_per_million <= 0):
         raise ValueError("price_per_million must be finite and positive")
     if options.path not in (*PATHS, "auto"):
@@ -1977,7 +1976,7 @@ def generate_practice(
                 idea_statement="seed", retrieval_target="seed", created_at="", updated_at="")
             targets.append((placeholder, item))
     paths = {family.id: _resolve_path(vault, family, options.path) for family, _ in targets}
-    # Round 3 (F17/F20/F22): a job of this round left retryable after its
+    # A job of this round left retryable after its
     # selection started is found BEFORE any route is resolved or budget
     # planned, and planned as its unfinished work only (a missing judgment
     # alone fits max_calls = 1); only the other jobs need the pipeline's routes.
@@ -2096,7 +2095,7 @@ def _publish_slots(vault: LoadedVault, repository: Repository, clock: Clock | No
 
 
 def _results_by_model(repository: Repository, run_id: str) -> dict[str, Any]:
-    """Every PF report splits by model id (Slice 2 §13)."""
+    """Every problem-family report splits by model id."""
     with repository.connection() as connection:
         rows = connection.execute(
             "SELECT p.generation_path, p.proposer_model, p.status, COUNT(*) AS n FROM pf_candidates p "
@@ -2109,7 +2108,7 @@ def _results_by_model(repository: Repository, run_id: str) -> dict[str, Any]:
 
 
 def publish_backlog(vault: LoadedVault, *, clock: Clock | None = None) -> dict[str, Any]:
-    """Publish selected-but-capped candidates under today's cap; no model calls.
+    """Publish selected-but-capped candidates under the day's cap; no model calls.
 
     A variant of a parent with a required method is published only with the
     one-time judgment its run recorded at selection (a contradicting stem is

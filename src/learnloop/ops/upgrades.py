@@ -6,17 +6,16 @@ predecessor is the tag before it in ``SUCCESSOR_CHAIN``; the table starts at the
 ADR-019), so the first row's predecessor is the floor. The upgrade from below the floor is the code of the git tags
 ``version_floor.FLOOR_ROUTE`` names (``version_floor.upgrade_commands``).
 
-Every link activates the same way (playbook step 3), in ONE ``BEGIN IMMEDIATE`` transaction under the vault
-mutation lock: the predecessor's parameter manifest is frozen, the link's activation runs under the tag, the
+Every link activates the same way (``docs/algorithm-change-playbook.md``), in ONE ``BEGIN IMMEDIATE`` transaction under
+the vault mutation lock: the predecessor's parameter manifest is frozen, the link's activation runs under the tag, the
 registry is refreshed, the journal (``predecessor``, ``target``) is written durably beside the database, and the
-config's ``[algorithms] algorithm_version`` setting is published LAST by an atomic rename and read back from the
-renamed file; the commit follows. So the database never holds the
-successor's state under the predecessor's label, and a label without its database is always journalled: a death
-between the publication and the commit leaves the journal, and the next opener that may write completes the
-activation from it (``activation_journal`` runs :func:`complete_interrupted_activation`, which the CLI and the
-desktop sidecar install). A failure before the commit restores the predecessor's label and removes the journal,
-so the old config stays readable. Completion is read from the activation's own receipt, written in its
-transaction, so a re-run after a committed activation does nothing.
+config's ``[algorithms] algorithm_version`` setting is published LAST by an atomic rename and read back from the renamed
+file; the commit follows. So the database never holds the successor's state under the predecessor's label, and a label
+without its database is always journalled: a death between the publication and the commit leaves the journal, and the
+next opener that may write completes the activation from it (``activation_journal`` runs
+:func:`complete_interrupted_activation`, which the CLI and the desktop sidecar install). A failure before the commit
+restores the predecessor's label and removes the journal, so the old config stays readable. Completion is read from the
+activation's own receipt, written in its transaction, so a re-run after a committed activation does nothing.
 
 A vault at a tag behind ``--to`` walks the rows from its own tag, one activation per row.
 """
@@ -155,7 +154,7 @@ class Link:
 
 #: The upgrade table, oldest first: one row per successor from the floor up. A successor adds its row. When the floor
 #: rises, the rows at or below it go (ADR-019), and so does an activation only those rows used. One such activation
-#: stays for now, the capture tag's (:data:`legacy_diagnosis_inputs_then_projection`): the tests bring the
+#: stays, the capture tag's (:data:`legacy_diagnosis_inputs_then_projection`): the tests bring the
 #: migration-head fixture (at mvp-0.6) to the head through it (``tests/helpers.head_vault_at_latest``), and it goes
 #: when that fixture no longer needs it (``docs/reviews/refactor-floor-2-design.md`` §9).
 UPGRADES: tuple[Link, ...] = (

@@ -17,7 +17,7 @@ class StartupMaintenanceResult:
     codex_runtime: AIRuntimeReport
     deferred_regrades: DeferredRegradeResult
     ai_runtime: AIRuntimeReport | None = None
-    # Meas §3.A8: clarification requests whose window closed since last startup.
+    # Clarification requests whose window closed since last startup.
     expired_clarifications: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, object]:
@@ -35,13 +35,13 @@ def run_startup_maintenance(
     *,
     clock: Clock | None = None,
 ) -> StartupMaintenanceResult:
-    # Meas §3.A8: drain answers whose re-grade never ran (a provider outage
+    # Clarifications: drain answers whose re-grade never ran (a provider outage
     # between persisting the learner's words and grading them), then close the
     # window on questions nobody answered. Order matters: an answer that resolves
     # here must not first be expired out from under itself.
     from learnloop.attempts.clarification import resolve_awaiting_regrades
 
-    # Meas §3.A8: close the window on questions nobody answered, BEFORE the
+    # Clarifications: close the window on questions nobody answered, BEFORE the
     # deferred regrades below. This is the only sweep on the path — without it an
     # ignored question leaves `manual_review_reason = provisional_pending_clarification`
     # on the attempt forever, and `pending_clarification` correctly stops offering
@@ -52,20 +52,20 @@ def run_startup_maintenance(
     from learnloop.attempts.clarification import expire_clarifications
 
     expired = tuple(expire_clarifications(repository, clock=clock))
-    # ADR-017, strategy §3.7: router.payload_retention_days clears old decision records' facts and alternatives
+    # ADR-017: router.payload_retention_days clears old decision records' facts and alternatives
     # (the rows stay). Never raises, and nothing reads the payloads but ``why``.
     from learnloop.db.stores.provenance import prune_old_decision_payloads
 
     prune_old_decision_payloads(repository, retention_days=vault.config.router.payload_retention_days,
                                 now=clock.now() if clock is not None else None)
-    # Project understanding M1 (spec §3.2): capture new agent-trailer commits in
+    # Project understanding: capture new agent-trailer commits in
     # enrolled repos. Git only, never a model call; it writes only the
     # standalone project store and returns at once when nothing is enrolled.
-    # It cannot raise, so it can never break startup (gate G1).
+    # It cannot raise, so it can never break startup.
     auto_sweep(vault.root, vault.config, clock=clock, trigger="app_start")
     codex_runtime = runtime_for_provider(vault.root, vault.config, "codex")
     # Maintenance, not a feature the learner used: no OpenRouter offer
-    # (plan-first transport T1); a deferred regrade waits for the plan.
+    # (the plan-first transport); a deferred regrade waits for the plan.
     with plan_fallback_quiet():
         resolved = ready_client_for_task(vault.root, vault.config, "grading")
     provider_name, runtime, client = (

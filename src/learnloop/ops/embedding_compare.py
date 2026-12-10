@@ -1,8 +1,8 @@
-"""`learnloop embeddings compare`: the shared benchmark harness (Slice 2 §4, §5.5, §5.6).
+"""`learnloop embeddings compare`: the shared benchmark harness.
 
-PF builds it first. Every benchmark is a registered **suite** with the same
-contract, so later tracks add a suite rather than a harness: T1 adds B1/B3,
-T6 adds B4 (multimodal pages), and Slice 2 T6 reuses the B2 machinery.
+Every benchmark is a registered **suite** with the same
+contract, so a new benchmark adds a suite rather than a harness (the recurrence
+recall benchmarks, multimodal pages), and the keyword index reuses the ``b2`` machinery.
 
 Suite contract (``CompareSuite``):
 
@@ -13,8 +13,8 @@ Suite contract (``CompareSuite``):
 * ``plan(data, request) -> dict``: calls and tokens per role, no requests;
 * ``run(data, request, ctx) -> dict``: the aggregate-only report body.
 
-Shared services in ``CompareContext``: the PF caller (spend admission, receipts,
-checkpoints, ``judgment_ledger``), PF role clients, an embedding vector cache in
+Shared services in ``CompareContext``: the problem-family caller (spend admission, receipts,
+checkpoints, ``judgment_ledger``), its role clients, an embedding vector cache in
 the output directory (content-addressed, resumable, never in the vault) and
 metric helpers (ROC-AUC, recall-oriented blocking cutoffs, binary metrics).
 
@@ -24,7 +24,7 @@ Registered suites:
   negatives, MELD equivalences). Views: ``stem`` and ``skeleton`` embeddings
   (MRL dimension sweep, mean-centered cosine as retrieval uses), the symbolic
   ``fingerprint`` and the production ``judge``. It derives the recall-oriented
-  blocking cutoff per ``(model_id, record_kind, view, dims)`` (R4); cutoffs are
+  blocking cutoff per ``(model_id, record_kind, view, dims)``; cutoffs are
   never hand-set and are re-derived when the model changes.
 * ``valid_alternative`` — the per-family regression suite of canonical and
   valid-alternative traces (frontier-generated, CAS-checked), graded by the
@@ -76,14 +76,13 @@ HARNESS_VERSION = "embeddings-compare-v2"
 DEFAULT_TARGET_RECALL = 0.95
 EMBED_BATCH = 32
 # Every role's output budget is its route's under the shared policy
-# (learnloop.ai.output_budget via PFCaller; the hand-set caps are retired,
-# owner 2026-10-12).
+# (learnloop.ai.output_budget via PFCaller), not a hand-set cap.
 
 
 def va_trace_bytes(vault: LoadedVault) -> int:
     """A trace in the grading prompt is bounded by the writer's output (bytes upper-bound tokens)."""
     return 4 * output_budget(vault.config, ROLE_TASKS["valid_alternative"]) // 3
-# The published estimate for the default model (Slice 1 §9.1), not a quote.
+# The published estimate for the default model, not a quote.
 EMBEDDING_PRICES_PER_MILLION = {"qwen/qwen3-embedding-8b": 0.01}
 
 
@@ -102,7 +101,7 @@ class CompareRequest:
     max_cases: int | None = None
     alternatives: int = 2
     max_items: int = 20
-    # B1: the hypothesis writer's output budget per case (None: the shared
+    # The recall benchmark's hypothesis writer: its output budget per case (None: the shared
     # output-budget policy's for the writer's route). Part of the writer's
     # cache identity.
     writer_output_tokens: int | None = None
@@ -276,7 +275,7 @@ def roc_auc(scores: list[float], labels: list[bool]) -> float | None:
 
 
 def blocking_cutoff(scores: list[float], labels: list[bool], target_recall: float) -> dict[str, Any]:
-    """The highest cutoff whose recall on positives reaches the target (R4)."""
+    """The highest cutoff whose recall on positives reaches the target."""
     positives = sorted((score for score, label in zip(scores, labels, strict=True) if label), reverse=True)
     negatives = [score for score, label in zip(scores, labels, strict=True) if not label]
     if not positives:
@@ -732,7 +731,7 @@ def run_compare(
         "caps": caps.as_dict(), "price_per_million": price_per_million,
         "pricing": pricing_basis(price_per_million, input_price_per_million, output_price_per_million),
         "embedding_price_per_million": embedding_price_per_million,
-        # The config hash names the report files: with the fields arc C retired, a rerun at a
+        # The config hash names the report files: retired fields stay in its dump, so a rerun at a
         # fixed input still replaces its report (config/retired.py).
         "manifest": {"algorithm_version": vault.config.algorithms.algorithm_version,
                      "config_hash": content_key(identity_dump(vault.config)),
@@ -756,7 +755,7 @@ def run_compare(
                    for role in roles_plan}
         # subscription -> [calls, tokens, candidates, pairs]: every role's planned
         # candidates and pairs count against the shared caps at the dry run, as
-        # they are charged when the run admits each call (T6 follow-up review F3).
+        # they are charged when the run admits each call.
         totals = {False: [0, 0, 0, 0], True: [0, 0, 0, 0]}
         metered_llm_usd: float | None = 0.0
         for role, info in roles_plan.items():
@@ -829,8 +828,8 @@ def _usd(value: Any) -> str:
 
 
 def spend_lines(report: Mapping[str, Any]) -> list[str]:
-    """The bill first, then cap accounting (owner batch 2: in the owner's B1 run
-    "charged" overstated the provider's bill about 17x)."""
+    """The bill first, then cap accounting (in one measured run "charged"
+    overstated the provider's bill about 17x)."""
     usage = report.get("usage") or {}
     billed, charged = usage.get("billed") or {}, usage.get("charged") or {}
     if not billed and not charged:

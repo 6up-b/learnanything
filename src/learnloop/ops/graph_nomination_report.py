@@ -1,23 +1,23 @@
-"""Slice 2 T5 report (spec §13): nomination recall on doctor-found duplicates.
+"""Nomination report: nomination recall on doctor-found duplicates.
 
 The question: would the definition-embedding top-k have put in front of the
 deciding model the duplicates the lexical review passes already find? And what
-does it nominate that they miss? It is a report, not a threshold (R6): nothing
+does it nominate that they miss? It is a report, not a threshold: nothing
 here merges, aliases or sets a cutoff that any code path reads.
 
 * **Ground truth** (no vectors needed): the doctor's registry near-duplicate
-  facets (Jaccard), the D2 mint gate re-run over the registry (its ALIAS
+  facets (Jaccard), the facet mint gate re-run over the registry (its ALIAS
   verdicts), the doctor's concept merge candidates, and ``same`` verdicts in
   ``judgment_ledger`` for ``same_concept`` / ``duplicate_facet`` between two
   current registry records.
-* **Paid step**: the Phase 1 backfill of the three recipes the report reads
+* **Paid step**: the embedding backfill of the three recipes the report reads
   (``facet/definition``, ``concept/definition``, ``facet_repair/text``), under
   its caps. ``dry_run`` plans it with no client, migration or data change.
 * **Metrics** (stored vectors only): recall@k of each source, the cosine that
-  would keep 90/95/100% of those pairs (a candidate blocking cutoff per R4,
+  would keep 90/95/100% of those pairs (a candidate blocking cutoff,
   recorded, never applied), the all-pairs noise floor, embedding-only mutual
   nearest neighbours (what lexical misses; unjudged), the repair-equivalence
-  shadow over D2's pairs, and the ingest-time nomination records.
+  shadow over the mint gate's pairs, and the ingest-time nomination records.
 """
 
 from __future__ import annotations
@@ -220,7 +220,7 @@ def recall_block(
 
 
 def repair_shadow_block(loaded: LoadedVault, nominator: GraphNominator) -> dict[str, Any]:
-    """The repair-equivalence shadow over the D2 re-run's comparable pairs."""
+    """The repair-equivalence shadow over the mint gate re-run's comparable pairs."""
 
     payloads = [facet.model_dump(mode="json") for _id, facet in sorted(loaded.evidence_facets.items())]
     report = judge_facet_mints(payloads)

@@ -117,8 +117,8 @@ class DoctorReport:
     codex_runtime: AIRuntimeReport | None = None
     ai_runtime: AIRuntimeReport | None = None
     deprecated_table_row_counts: dict[str, int] = field(default_factory=dict)
-    #: Aggregate contract-cell reachability (spec_measurement_efficiency §5.8.2).
-    #: Aggregates only — §5.8's argument is stated in proportions, and the
+    #: Aggregate contract-cell reachability.
+    #: Aggregates only — the reachability argument is stated in proportions, and the
     #: per-cell commissioning queue is unbounded, so it lives behind
     #: ``learnloop contract-reachability`` instead of every ``doctor --json``.
     contract_reachability: dict[str, Any] | None = None
@@ -258,7 +258,7 @@ def run_doctor(root: Path, *, fix_state: bool = False, ai: bool = False, ai_prov
     _check_facet_contract_completeness(vault, issues)
     _check_blueprints_and_criteria(vault, issues)
     _check_required_methods(vault, issues)
-    # Slice 2 T5: a cosine column beside the lexical scores (stored vectors only).
+    # A cosine column beside the lexical scores (stored vectors only).
     nominator = review_nominator(vault)
     _check_concept_merge_candidates(vault, issues, nominator)
     _check_facet_merge_candidates(vault, issues, nominator)
@@ -327,7 +327,7 @@ def _check_model_routes(
 
 
 def _check_codex_pins(root: Path, config: LearnLoopConfig, issues: list[HealthIssue]) -> None:
-    """Plan-first transport T1: every learnloop.toml setting that still names a Codex profile.
+    """Every learnloop.toml setting that still names a Codex profile.
 
     Such a route reads unavailable; ``learnloop doctor --fix`` rewrites it to the ChatGPT-plan profile of the
     same tier. Settings written in the file only (never a code default).
@@ -361,7 +361,7 @@ def _check_chatgpt_plan_routes(root: Path, config: LearnLoopConfig, issues: list
     a model the signed-in account does not list (the list
     ``learnloop ai models chatgpt`` last fetched). The machine's sign-in and
     pause state is checked under ``doctor --ai`` (``machine_state``) only:
-    since plan-first transport T1 every vault uses the plan, so a signed-out
+    every vault uses the plan, so a signed-out
     machine is not a problem of each vault (``learnloop ai status chatgpt``
     and the desktop's "Continue with ChatGPT" report it).
     """
@@ -593,18 +593,18 @@ def _check_reread_state(
     again can leave behind.
 
     * an error when a book's current revision has no completed reading while
-      an older one has (the E1 state: the book shows no reading), fixed by
+      an older one has (the book shows no reading), fixed by
       ``--fix-state`` (the card's "Open the reading you had" does the same);
     * a warning for source-object citations whose text on the book's current
       reading differs from the reading they cite (or whose reading is unknown);
     * a warning for links (and YAML source refs) pinned to a reading that is
       no longer current and that do not resolve to the same text on it;
     * a warning for a re-read whose carry-over (progress, study map, notes)
-      failed or was interrupted (Codex review F7), finished by
+      failed or was interrupted, finished by
       ``--fix-state`` (the card's "Finish moving them" does the same);
     * a warning naming each book whose reading is held back whole until the
-      owner marks its exam material on it (``exam_material`` rule 4,
-      protection redesign): only the owner can mark it (the card's "Mark exam
+      owner marks its exam material on it (``exam_material``'s rule): only the
+      owner can mark it (the card's "Mark exam
       material on this reading"), so ``--fix-state`` never does.
     The citation and link warnings read through the one alias authority
     (``span_aliases``)."""
@@ -742,7 +742,7 @@ def _check_reread_state(
 
 
 def _check_source_block_fts(repository: Repository, issues: list[HealthIssue]) -> None:
-    """Slice 2 T6: the DERIVED keyword index matches the source blocks.
+    """The DERIVED keyword index matches the source blocks.
 
     The index is keyed by the blocks' implicit rowid; a table rebuild that
     renumbered rowids or dropped the triggers leaves stale or missing rows,
@@ -772,7 +772,7 @@ STALE_POST_ATTEMPT_JOB_HOURS = 24
 
 
 def _check_post_attempt_jobs(repository: Repository, issues: list[HealthIssue]) -> None:
-    """Slice 1 §11: failed and stale diagnosis/embedding jobs.
+    """Failed and stale diagnosis/embedding jobs.
 
     A failed diagnosis leaves the grade intact; it is reported so the owner can
     retry it (``learnloop diagnose retry --attempt <id>``). A stale job is one
@@ -856,7 +856,7 @@ def _load_config_for_doctor(root: Path, issues: list[HealthIssue]) -> LearnLoopC
 
 
 def _check_retired_config(root: Path, issues: list[HealthIssue]) -> None:
-    """Migration warning for retired config blocks (knowledge-model §8.3/§15).
+    """Migration warning for retired config blocks.
 
     ``[cross_lo_propagation]`` (and ``propagation_mean_floor_mass``) are retired:
     the LO-to-LO graph prior is now prerequisite-only, direction-respecting, and
@@ -938,7 +938,7 @@ def _check_retired_config(root: Path, issues: list[HealthIssue]) -> None:
         ("probe", "dialogue", "max_turns"),
         ("recall_coverage", "coverage_epsilon"),
         ("ingest", "budgets", "evidence_span_input_tokens"),
-        # Facet identity locks were removed (owner, 2026-10-12).
+        # Facets carry no identity locks.
         ("locks",),
         ("facet_identity", "merge_locked_facets"),
     )
@@ -1002,12 +1002,11 @@ def _check_retired_config(root: Path, issues: list[HealthIssue]) -> None:
 
 
 def _check_retired_keep_local(repository: Repository, database_tables: set[str], issues: list[HealthIssue]) -> None:
-    """The per-book "Keep this book on this computer" (spec ux_learnloop_v1
-    §6.6, migration 198's ``source_artifacts.keep_local``) is retired (owner,
-    2026-10-13: sending books to an AI is fine; the opt-out was not asked
-    for). The column stays and nothing consults it (generic ``SELECT *``
+    """The per-book "Keep this book on this computer" (migration 198's
+    ``source_artifacts.keep_local``) is retired: sending books to an AI is
+    fine, and the opt-out was not asked for. The column stays and nothing consults it (generic ``SELECT *``
     reads still fetch it; only this check looks at its value), so a book
-    that still has it set is named: its passages may now be sent to the AI
+    that still has it set is named: its passages may be sent to the AI
     the learner connected, under the connection's one OK."""
 
     if "source_artifacts" not in database_tables:
@@ -1417,11 +1416,11 @@ def _recover_apply_intents(
     *,
     fix_state: bool,
 ) -> None:
-    """Complete any write-ahead apply intent left mid-flight (§10.2 recovery), and report conflicted ones.
+    """Complete any write-ahead apply intent left mid-flight, and report conflicted ones.
 
     A pending intent means a proposal acceptance crashed between the durable DB
-    commit and the applied mark (the sidecar also recovers it at its next bind,
-    K3.5). Under ``--fix-state`` it is completed idempotently while holding the
+    commit and the applied mark (the sidecar also recovers it at its next bind).
+    Under ``--fix-state`` it is completed idempotently while holding the
     vault mutation lock; otherwise it is reported so a plain ``doctor`` run
     never silently mutates the vault. A conflicted intent (its files changed
     after it was written, so recovery kept the newer files) is always reported
@@ -1489,10 +1488,10 @@ def _recover_facet_identity_actions(
     *,
     fix_state: bool,
 ) -> None:
-    """Finish a facet merge, undo or Library save left mid-flight (facet identity, review F4).
+    """Finish a facet merge, undo or Library save left mid-flight (facet identity).
 
     A row left ``applying`` or ``undoing``, or a Library save's intent left
-    ``applying`` (Codex re-review 2, F7), is reconciled against facets.yaml
+    ``applying``, is reconciled against facets.yaml
     under ``--fix-state`` (holding the vault mutation lock); a plain run only
     reports it.
     """
@@ -1599,7 +1598,7 @@ def _check_source_sets(
     database_tables: set[str],
     issues: list[HealthIssue],
 ) -> None:
-    """Validate source-set membership (spec_source_ingestion_v2 §4.3).
+    """Validate source-set membership.
 
     Unknown roles are open strings → warnings; missing pins are errors;
     subject/source/revision/unit references must resolve. Membership owns
@@ -1756,7 +1755,7 @@ def _check_facet_belief_attempts(vault: LoadedVault, repository: Repository, iss
 
 
 def _check_projection_switches(vault: LoadedVault, repository: Repository, issues: list[HealthIssue]) -> None:
-    """Router objective RO1 (spec §5.5): persisted due dates were derived under a switch the config no longer says.
+    """Persisted due dates were derived under a switch the config no longer says.
 
     A switch change on the schedule is a projection change: live reviews follow the config at once, but the
     stored due dates of every other item keep the setting of the last whole-vault rebuild, whose receipt
@@ -1832,7 +1831,7 @@ def _check_invalid_proposals(repository: Repository, issues: list[HealthIssue]) 
 
 
 def _check_difficulty_calibration(vault: LoadedVault, repository: Repository, issues: list[HealthIssue]) -> None:
-    """Surface items whose IRT difficulty ``b`` looks miscalibrated (spec §7.4)."""
+    """Surface items whose IRT difficulty ``b`` looks miscalibrated."""
 
     if not repository.sqlite_path.exists():
         return
@@ -1953,7 +1952,7 @@ def _check_criterion_facet_maps(vault: LoadedVault, issues: list[HealthIssue]) -
 
 
 def _check_mvp07_canonical_state(vault: LoadedVault, repository: Repository, issues: list[HealthIssue]) -> None:
-    """Guard against mixed/inconsistent keying on an mvp-0.7 vault (KM §15).
+    """Guard against mixed/inconsistent keying on an mvp-0.7 vault.
 
     Canonical belief rows keyed on a facet that (after alias + merge resolution)
     is not registered signal a mixed or corrupted state: an error.
@@ -1988,7 +1987,7 @@ def _check_registered_facets(vault: LoadedVault, issues: list[HealthIssue]) -> N
     known = set(vault.evidence_facets)
 
     # Once any item declares evidence_facets, an empty registry is a real gap
-    # (knowledge-model §3.2).
+    #.
     if not known:
         facet_bearing = [item for item in vault.practice_items.values() if item.evidence_facets]
         if facet_bearing:
@@ -2031,7 +2030,7 @@ def _check_registered_facets(vault: LoadedVault, issues: list[HealthIssue]) -> N
 
 
 def _check_facet_contract_completeness(vault: LoadedVault, issues: list[HealthIssue]) -> None:
-    """Facet semantic-contract completeness (knowledge-model §3.2).
+    """Facet semantic-contract completeness.
 
     Every registered facet must carry ``claim`` and ``kind``.
     """
@@ -2053,7 +2052,7 @@ def _check_facet_contract_completeness(vault: LoadedVault, issues: list[HealthIs
 
 
 def _check_blueprints_and_criteria(vault: LoadedVault, issues: list[HealthIssue]) -> None:
-    """Validate LO blueprints and rubric criterion targets (§5.1/§7.2).
+    """Validate LO blueprints and rubric criterion targets.
 
     - blueprint recipe ids are unique within an LO;
     - blueprint/recipe facets are registered;
@@ -2113,16 +2112,16 @@ def _check_blueprints_and_criteria(vault: LoadedVault, issues: list[HealthIssue]
 
 
 def _check_instrument_contracts(vault: LoadedVault, issues: list[HealthIssue]) -> None:
-    """Meas §3.A2-§3.A5 contracts, checked on the VAULT (plan item 6.4).
+    """The instrument classes' contracts, checked on the VAULT.
 
-    Everything here is also enforced at authoring time by the §3.0 persona gate
-    and the A4 pair gate — but those run on generated proposals, and a
+    Everything here is also enforced at authoring time by the persona gate
+    and the contrast-pair gate — but those run on generated proposals, and a
     hand-edited YAML item never passes through either. The doctor is where a
     vault says whether its own content is coherent, so the same rules are asserted
     here against what actually shipped.
 
-    Every check keys on a field only an A2-A5 item carries, so a vault authored
-    before plan item 6.4 produces byte-identical doctor output.
+    Every check keys on a field only such an instrument item carries, so a vault
+    without them gets no finding from here.
     """
 
     from learnloop.learner.capability_mapping import is_valid_capability
@@ -2146,7 +2145,7 @@ def _check_instrument_contracts(vault: LoadedVault, issues: list[HealthIssue]) -
                 )
             elif counterpart.contrast_of != item.id:
                 # A one-directional pair is one item with a reference, and the
-                # §3.0 joint rule ("fail exactly one member") cannot be asked of it.
+                # persona gate's joint rule ("fail exactly one member") cannot be asked of it.
                 issues.append(
                     _issue(
                         "error",
@@ -2192,8 +2191,8 @@ def _check_instrument_contracts(vault: LoadedVault, issues: list[HealthIssue]) -
 
         # -- Servability: an authored instrument the surface cannot render ----
         # Keyed off whatever `unservable_reason` still answers, never off an
-        # instrument class: the error-hunt and laddered-stem arms retired when
-        # their renderer landed, so this warning is dormant and fires again only
+        # instrument class: the seam has no arms (error hunts and laddered stems
+        # render), so this warning is dormant and fires again only
         # if a future class ships ahead of its surface. That is when it matters —
         # without it the refusal is SILENT: the item exists, passes every gate,
         # and simply never appears, while `instrument-audit` reports
@@ -2211,7 +2210,7 @@ def _check_instrument_contracts(vault: LoadedVault, issues: list[HealthIssue]) -
                 )
             )
 
-        # -- A3 error hunts: registry-planted, repair-required, count-silent ----
+        # -- Error hunts: registry-planted, repair-required, count-silent -------
         if item.error_hunt is not None:
             if declares_error_count(item.prompt):
                 issues.append(
@@ -2263,7 +2262,7 @@ def _check_instrument_contracts(vault: LoadedVault, issues: list[HealthIssue]) -
                         )
                     )
 
-        # -- A5 discrimination profiles: distinct ids, and not blind ------------
+        # -- Discrimination profiles: distinct ids, and not blind ---------------
         seen_profiles: set[str] = set()
         expected = normalize(_instrument_expected_text(item))
         for profile in item.discrimination_profiles:
@@ -2302,7 +2301,7 @@ def _check_instrument_contracts(vault: LoadedVault, issues: list[HealthIssue]) -
 
 
 def _check_laddered_stems(vault: LoadedVault, issues: list[HealthIssue]) -> None:
-    """Meas §3.A2: a stem's parts must actually span the capability ladder.
+    """A laddered stem's parts must actually span the capability ladder.
 
     Scoped to items DECLARING ``laddered_stem``: ``shared_stimulus_id`` predates
     the instrument and is set by unrelated authoring paths, so keying on it here
@@ -2372,14 +2371,14 @@ def _instrument_expected_text(item: Any) -> str:
 
 
 def _check_required_methods(vault: LoadedVault, issues: list[HealthIssue]) -> None:
-    """Method-explicit items (owner rule 2026-10-13).
+    """Method-explicit items.
 
     Rubric criteria name the fact a step establishes; only an item whose
     target IS a method may require it (``required_method``). The field is the
-    one authority (redesign 2026-10-14): doctor checks its structure and never
+    one authority: doctor checks its structure and never
     decides anything from the prompt's phrasing, nor looks in the prompt for
     the instruction, which is rendered from the field wherever the item is
-    shown or sent (round 3). Errors: a source statement with no recorded
+    shown or sent. Errors: a source statement with no recorded
     decision (``required_method:undecided``), and a required method naming a
     criterion its rubric lacks (``required_method:unknown_criterion``). Warnings: a
     required method on a target the metadata does not read as a method
@@ -2532,7 +2531,7 @@ def _first_dependency_cycle(graph: dict[str, list[str]]) -> list[str] | None:
 
 
 def review_nominator(vault: LoadedVault) -> Any:
-    """Slice 2 T5 stored-vector nominator for the doctor's cosine columns, or None."""
+    """The stored-vector nominator for the doctor's cosine columns, or None."""
 
     from learnloop.content.synthesis.facet_doctor import review_nominator as _review
 
@@ -2540,7 +2539,7 @@ def review_nominator(vault: LoadedVault) -> Any:
 
 
 def _cosine_column(nominator: Any, recipe: str, left: str, right: str) -> tuple[dict[str, Any], str]:
-    """(details fields, message suffix) for the T5 cosine column; empty when off."""
+    """(details fields, message suffix) for the cosine column; empty when off."""
 
     if nominator is None:
         return {}, ""
@@ -2606,7 +2605,7 @@ def _check_facet_merge_candidates(vault: LoadedVault, issues: list[HealthIssue],
 
 
 def _check_registry_near_duplicate_facets(vault: LoadedVault, issues: list[HealthIssue], nominator: Any = None) -> None:
-    """Post-append near-duplicate facet pass over the whole registry (§14).
+    """Post-append near-duplicate facet pass over the whole registry.
 
     Emits merge-REVIEW warnings (never auto-merges); the same detection runs on the
     append completion path so a fresh near-duplicate surfaces immediately."""
@@ -2865,7 +2864,7 @@ def _facet_tokens(value: str) -> set[str]:
 def _check_pre_first_practice_identifiability(
     vault: LoadedVault, repository: Repository, issues: list[HealthIssue], *, fix_state: bool
 ) -> None:
-    """Pre-first-practice identifiability doctor check (knowledge-model §11.3).
+    """Pre-first-practice identifiability doctor check.
 
     Runs the seven-warning identifiability doctor over any subject whose registry
     changed since the last check (a persisted registry-hash watermark gates it),
@@ -2925,7 +2924,7 @@ def _check_pre_first_practice_identifiability(
             )
 
 
-#: Doctor code per non-reachable verdict (spec_measurement_efficiency §5.8.2).
+#: Doctor code per non-reachable verdict.
 _REACHABILITY_CODES: dict[str, str] = {
     "MISMATCH_ABOVE": "contract_cell:mismatch_above",
     "MISMATCH_BELOW": "contract_cell:mismatch_below",
@@ -2964,7 +2963,7 @@ _REACHABILITY_ACTION: dict[str, str] = {
 def _check_contract_cell_reachability(
     vault: LoadedVault, issues: list[HealthIssue]
 ) -> dict[str, Any] | None:
-    """Contract-cell reachability as a standing check (§5.8.2, plan item 3.1).
+    """Contract-cell reachability as a standing check.
 
     Pure static analysis — no attempts, no learner state, no provider calls. It
     answers "can *any* authored item observe this contract cell at the capability
@@ -2973,12 +2972,12 @@ def _check_contract_cell_reachability(
     impossible for 20 of 21 LOs, and 43 attempts were spent before anyone looked.
 
     Findings are **warnings**, one per (LO, verdict) group, matching the review
-    severity the identifiability doctor already uses (§11.3): an unreachable cell
+    severity the identifiability doctor already uses: an unreachable cell
     is valid content carrying an authoring obligation, not malformed content, and
     `error` here would hard-fail every legacy and mid-authoring vault. The CLI
     still exits non-zero on any issue, so the finding is not silent — it is just
-    not classified as a defect. The full per-cell commissioning queue (Stage 5.1's
-    input) is deliberately NOT inlined here; ``learnloop contract-reachability
+    not classified as a defect. The full per-cell commissioning queue
+    is deliberately NOT inlined here; ``learnloop contract-reachability
     --json`` reads the same function for that.
 
     Returns the aggregate summary for :class:`DoctorReport`, or ``None`` when the
@@ -3024,7 +3023,7 @@ def _check_contract_cell_reachability(
 
 
 def _check_contract_drift(vault, repository, issues: list[HealthIssue]) -> None:
-    """Surface goal terminal-contract drift (P0.4 §3): a confirmed goal whose live
+    """Surface goal terminal-contract drift: a confirmed goal whose live
     YAML draft fields diverge from the confirmed head. Never reconciles -- adoption
     requires an explicit ``contracts amend``."""
 

@@ -10,7 +10,7 @@ from learnloop.db.table_roles import role_for_table, user_table_names
 def existing_timestamp_fields(
     connection: sqlite3.Connection,
 ) -> dict[str, set[str]]:
-    # FTS5 shadow tables (Slice 2 T6) are storage of their registered virtual
+    # FTS5 shadow tables are storage of their registered virtual
     # table, not tables with their own role.
     existing: dict[str, set[str]] = {}
     for table in sorted(user_table_names(connection)):

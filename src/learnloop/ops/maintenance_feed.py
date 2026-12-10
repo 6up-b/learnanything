@@ -1,4 +1,4 @@
-"""Maintenance feed (source-ingestion §11).
+"""Maintenance feed.
 
 The core release ships the maintenance feed required to operate append safely. It
 is generated DETERMINISTICALLY from existing tables — no LLM. Every notice:
@@ -38,17 +38,17 @@ class NoticeType:
     default_severity: str
 
 
-# The §11 notice catalogue with declared aging policies.
+# The notice catalogue with declared aging policies.
 NOTICE_TYPES: dict[str, NoticeType] = {
     "update_available": NoticeType("update_available", "auto_resolution", "info"),
     "stale_links": NoticeType("stale_links", "auto_resolution", "warning"),
     "needs_reanchor_links": NoticeType("needs_reanchor_links", "auto_resolution", "warning"),
     "unit_needs_reinventory": NoticeType("unit_needs_reinventory", "auto_resolution", "warning"),
-    # K3.5: auto_resolution, not escalation (it was born action_needed, so escalation
+    # auto_resolution, not escalation (it is born action_needed, so escalation
     # raised nothing, and an escalation notice never clears): the sidecar finishes a
     # pending apply at its next bind, and the notice clears with it.
     "append_partially_complete": NoticeType("append_partially_complete", "auto_resolution", "action_needed"),
-    # K3.5: an apply whose target files changed after its intent; cleared when the owner settles it.
+    # An apply whose target files changed after its intent; cleared when the owner settles it.
     "apply_conflicted": NoticeType("apply_conflicted", "auto_resolution", "action_needed"),
     "open_conflict": NoticeType("open_conflict", "auto_resolution", "action_needed"),
     "missing_prerequisite_coverage": NoticeType("missing_prerequisite_coverage", "auto_expiry", "info"),
@@ -56,10 +56,10 @@ NOTICE_TYPES: dict[str, NoticeType] = {
     "taught_blueprint_without_assessment": NoticeType("taught_blueprint_without_assessment", "auto_expiry", "info"),
     "token_estimate_exceeded": NoticeType("token_estimate_exceeded", "auto_expiry", "info"),
     "lo_without_practice": NoticeType("lo_without_practice", "escalation", "warning"),
-    # ING M8 (§11): provenance-outcome associations, additive suggestions only.
+    # Provenance-outcome associations, additive suggestions only.
     "repeated_failure_despite_coverage": NoticeType("repeated_failure_despite_coverage", "auto_expiry", "info"),
     "needs_more_example_sources": NoticeType("needs_more_example_sources", "auto_expiry", "info"),
-    # Graph editor (§8/§12): direction-resolution + queued restructure requests.
+    # Graph editor: direction-resolution + queued restructure requests.
     "ambiguous_edge_direction": NoticeType("ambiguous_edge_direction", "auto_resolution", "warning"),
     "restructure_request": NoticeType("restructure_request", "auto_resolution", "action_needed"),
     # Diagnostic-probe supply: an open probe episode or pending replenishment
@@ -68,14 +68,14 @@ NOTICE_TYPES: dict[str, NoticeType] = {
     # Urgent because the measurement lane is stalled; auto-resolves when a
     # fresh surface appears (the empty-pool sweep also self-resolves it).
     "probe_pool_empty": NoticeType("probe_pool_empty", "auto_resolution", "action_needed"),
-    # Reader CA1 (ux_reader_compare_ask_v1 §8.2): the learner compared a
+    # The problem as printed: the learner compared a
     # textbook exercise with the page and the transcription differs. A
     # learner's report, held until the wording changes (the card reworded,
     # re-imported or gone) and then resolved; dismissing it is the owner's.
     "transcription_mismatch": NoticeType("transcription_mismatch", "auto_resolution", "action_needed"),
 }
 
-#: Reader CA1's learner report ("the transcription doesn't match the page").
+#: The as-printed learner report ("the transcription doesn't match the page").
 TRANSCRIPTION_MISMATCH = "transcription_mismatch"
 
 
@@ -97,12 +97,12 @@ def generate_maintenance_feed(
     *,
     clock: Clock | None = None,
 ) -> list[dict[str, Any]]:
-    """Regenerate the feed deterministically; return the live notices (§11)."""
+    """Regenerate the feed deterministically; return the live notices."""
 
     notices = _collect(vault, repository)
     seen_keys = {(n.notice_type, n.dedup_key) for n in notices}
     # An empty-pool notice on an LO whose episode placement ignores is held as
-    # it was, not resolved (owner decision 2026-10-12; the kill switch finds it).
+    # it was, not resolved (the kill switch finds it).
     from learnloop.diagnosis.diagnostic_surface_supply import (
         PROBE_POOL_EMPTY_NOTICE_TYPE,
         held_probe_pool_notice_keys,
@@ -128,7 +128,7 @@ def generate_maintenance_feed(
 
     # Aging: auto-resolution / auto-expiry clear a live notice whose condition no
     # longer holds; escalation raises severity after N snoozes.
-    # Reader CA1 (F8): a transcription report is the learner's record, never
+    # A transcription report is the learner's record, never
     # regenerated from a snapshot; it resolves by its own guarded rule.
     _resolve_reworded_transcription_reports(vault, repository, clock=clock)
     for live in repository.maintenance_notices(include_hidden=True):
@@ -207,7 +207,7 @@ def _open_conflict_notices(vault, repository) -> list[_Notice]:
 
 
 def _partial_append_notices(vault, repository) -> list[_Notice]:
-    """Outstanding proposal applies (K3.5); both refuse accepts until settled.
+    """Outstanding proposal applies; both refuse accepts until settled.
 
     A pending one survives a primary bind only when its recovery failed (the
     sidecar finishes it at every bind); its action re-runs that recovery. A
@@ -269,7 +269,7 @@ def _lo_without_practice_notices(vault, repository) -> list[_Notice]:
 
 
 def _taught_blueprint_without_assessment_notices(vault, repository) -> list[_Notice]:
-    """A taught blueprint with no assessment_alignment provenance (§11)."""
+    """A taught blueprint with no assessment_alignment provenance."""
 
     out: list[_Notice] = []
     for lo in vault.learning_objects.values():
@@ -288,7 +288,7 @@ def _taught_blueprint_without_assessment_notices(vault, repository) -> list[_Not
 
 
 def _source_outcome_notices(vault, repository) -> list[_Notice]:
-    """Provenance-outcome associations as additive suggestions (§11, ING M8).
+    """Provenance-outcome associations as additive suggestions.
 
     Report-only: dismissible auto-expiry notices, never source/curriculum writes."""
 
@@ -316,7 +316,7 @@ def _source_outcome_notices(vault, repository) -> list[_Notice]:
 
 
 def _graph_edit_notices(vault, repository) -> list[_Notice]:
-    """Graph-editor notices (§8/§12): ambiguous edge direction + queued
+    """Graph-editor notices: ambiguous edge direction + queued
     restructure requests. Both derive deterministically from
     existing state (edges, pending proposals, generation-needs)."""
 
@@ -375,7 +375,7 @@ def _probe_pool_empty_notices(vault, repository) -> list[_Notice]:
     return out
 
 
-# --- Reader CA1: the transcription doesn't match the page --------------------
+# --- The problem as printed: the transcription doesn't match the page --------
 
 
 def _prompt_sha256(prompt: str) -> str:
@@ -394,7 +394,7 @@ def report_transcription_mismatch(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """File the learner's report that an imported exercise's transcription
-    doesn't match the page (ux_reader_compare_ask_v1 §8.2).
+    doesn't match the page.
 
     One notice per item, keyed by the wording reported: every report adds the
     learner's text (when there is any) and counts, and a report on a notice
@@ -407,7 +407,7 @@ def report_transcription_mismatch(
     printed_origin``: ``extraction_id``, ``span_ids``, ``label``,
     ``relation``), or None.
 
-    Codex review F8: the read of the stored report, the append and the
+    The read of the stored report, the append and the
     reopening are one ``BEGIN IMMEDIATE`` transaction, so two reports (or a
     report and a feed refresh, which never rewrites a report's detail) can't
     lose one another's text or count."""
@@ -443,7 +443,7 @@ def report_transcription_mismatch(
             "practice_item_id": practice_item_id,
             "prompt_sha256": prompt_hash,
             # The wording reported, so Maintenance can show it beside the
-            # page and offer the fix (F7).
+            # page and offer the fix.
             "prompt": item.prompt,
             "extraction_id": origin.extraction_id,
             "span_ids": list(origin.span_ids),
@@ -481,7 +481,7 @@ def _resolve_reworded_transcription_reports(
 ) -> list[str]:
     """Resolve every live report whose item no longer has the wording reported
     (a reword, a re-import or the item gone). The feed never re-upserts a
-    report (its detail is the learner's, F8): each resolution is a guarded
+    report (its detail is the learner's): each resolution is a guarded
     update that holds only while the stored report is still the one read, so
     a report filed meanwhile (a new wording, a reopening) is never resolved."""
 

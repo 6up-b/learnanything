@@ -1,8 +1,8 @@
 """Model route health from call receipts (``learnloop doctor``).
 
-Every Decider call failed for weeks with nothing to show it (Decider v1.2
-review, ``docs/reviews/decider-v1-2.md``): the receipts held the failures,
-but nothing read them. This reads them. A *route* here is a call purpose
+Receipts hold every failure, but a route can fail for weeks with nothing to
+show it if nothing reads them (``docs/reviews/decider-v1-2.md`` records such a
+case for the Decider). This reads them. A *route* here is a call purpose
 (``learner_gap_kind``, ``router_decision``, ...) on one provider profile, as
 its root receipts record them: one purpose can run on two profiles at once
 (the probability arms ask the Decider and an LLM under ``llm_probability``),
@@ -12,7 +12,7 @@ completed or failed call named.
 For each route: its last completed call and the failures since then (with
 the last failure's error type, ``finish_reason``, e.g. ``http_404``, and the
 provider's redacted error text where a transport recorded one). There is no
-threshold (owner rule: no made-up constants). A route is flagged only when it
+threshold (no made-up constants). A route is flagged only when it
 has failed since its provider/model last changed and nothing has completed
 since then, or it never completed at all. Three things count as a change:
 the model its calls name, the profile now configured with another model (so

@@ -5,7 +5,7 @@ judged content (prompt, schema, model settings, judge revision): the request's
 checkpoint hash; its id (``ctj_`` + a hash of that checkpoint hash, the
 ordered pair and the pass) names one verdict on one pair. At mvp-0.22 a task
 the Decider judges first (Tier 1) also keys its checkpoint on the Decider's
-profile (that task's only: review F6), and its rows (the Decider's and an LLM
+profile (that task's only), and its rows (the Decider's and an LLM
 fallback's) carry the prompt's hash as ``input_hash``, so the two form a pair
 for ``learnloop decider agreement``. The id is also the paid-work checkpoint: a
 rerun never pays for a verdict it already has, while changed text, model
@@ -16,13 +16,13 @@ shared between pairs.
 
 Pass 1 decides. A bounded sample of pairs is judged a second time under the
 identical settings (pass 2) to measure the judge's run-to-run disagreement,
-the report's noise floor (R6); a repeat never decides anything. The judge sees
+the report's noise floor; a repeat never decides anything. The judge sees
 only the two texts it compares: never the lexical, symbolic or embedding
 signals, the learner's question, or anything about the learner.
 
 Metered routes (``openai_chat`` / ``openrouter``) keep the full cap set and a
-physical-request bound. A Codex route runs on the owner's subscription (Slice A
-§5 rule 6): no physical-request bound, token and dollar caps not enforced, cost
+physical-request bound. A Codex route runs on the owner's subscription: no
+physical-request bound, token and dollar caps not enforced, cost
 estimated from reported usage and recorded as ``estimated_only``; the
 candidate, pair, call and retry caps still apply.
 """
@@ -57,7 +57,7 @@ from learnloop.vault.models import LoadedVault
 PROMPT_VERSIONS = {"leak": "contamination-leak-v1", "reveal": "contamination-reveal-v1"}
 OPERATIONS = {"leak": "contamination_leak_judgment", "reveal": "contamination_reveal_judgment"}
 #: The judge's route; its output budget is the shared policy's
-#: (learnloop.ai.output_budget; the 1,024-token cap is retired, owner 2026-10-12).
+#: (learnloop.ai.output_budget), not a fixed cap.
 JUDGE_ROUTE = "contamination_judge"
 METERED_JUDGE_TYPES = frozenset({"openai_chat", "openrouter"})
 
@@ -170,7 +170,7 @@ def build_requests(
     ``deciders`` (:func:`decider_profiles`): a task the Decider judges first
     keys its requests on the Decider's profile too, so a verdict of the other
     judge is never reused for it; any other task's requests keep the keys
-    they had before Tier 1 (review F6)."""
+    they have without the Decider."""
 
     schema = ContaminationJudgment.model_json_schema()
     output_tokens = int(settings.get("output_tokens") or DEFAULT_OUTPUT_TOKENS)
@@ -396,7 +396,7 @@ def run_judgments(
                         right_kind=candidate.right_kind, right_id=candidate.right_id,
                         judge="llm", judge_model=model, prompt_version=current.prompt_version,
                         # A fallback pairs with the Decider's row on the prompt;
-                        # otherwise the checkpoint hash, as before Tier 1 (F6).
+                        # otherwise the checkpoint hash, as without the Decider.
                         input_hash=content_key({"prompt": current.prompt}) if decider_first else current.input_hash,
                         verdict=ledger_verdict(candidate.task, verdict.verdict),
                         rationale=json.dumps({

@@ -10,8 +10,8 @@ detector starts from the live lexical floor, unchanged, and widens the set of
 * **tutor_answer_leak** — every answered tutor turn bound to an item against
   that item's expected answer. The pair is already bound, so every one goes to
   the judge: a rank cut would let unrelated items with similar answers push a
-  known pair out (R4 allows only a benchmark-set blocking cutoff, and none
-  exists yet). The floor (its persisted leak flag, or a live reveal debit that
+  known pair out (only a benchmark-set blocking cutoff may cut, and none
+  exists). The floor (its persisted leak flag, or a live reveal debit that
   alone primes the next attempt), the symbolic check and the bound item's rank
   among all expected answers for the stored answer vector are recorded as
   signals, for evaluation;
@@ -23,7 +23,7 @@ detector starts from the live lexical floor, unchanged, and widens the set of
   a reserve that is no longer live stays in the report; only a live, still
   eligible reserve can be proposed for a burn.
 
-Shortlisting is by rank only (R4): no cosine cutoff is set here, and no score
+Shortlisting is by rank only: no cosine cutoff is set here, and no score
 decides anything. Ranks are competition ranks, so a tie at the k-th place is
 kept whole rather than broken by record id. An index without the complete
 current set of vectors, or a subject without its vector, degrades to the
@@ -380,7 +380,7 @@ def scan_tutor_answer_leak(loaded: LoadedVault, repository: Repository, vectors:
         floor_subjects += hit.floor
         # The pair is bound, so it is always judged; the rest are signals.
         hit.reasons.add("bound")
-        # Today's lexical rule flags even a pre-ledger turn the live path never
+        # The live lexical rule flags even a pre-ledger turn the live path never
         # debited; ``floor`` alone says whether the live path protected it.
         if hit.floor or overlap >= AUTO_PRIME_REVEAL_THRESHOLD:
             hit.reasons.add("lexical")

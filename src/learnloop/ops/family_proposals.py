@@ -6,8 +6,8 @@ contract can eliminate that billing window). Completed local verdicts are never
 paid for again. Different model settings or authored inputs get different keys.
 
 Metered judge routes (openai_chat/openrouter) must bound every physical request
-and keep the full cap set. A Codex route is billed to the owner's subscription
-(Slice A §5 rule 6): it runs without a physical-request bound, its token and
+and keep the full cap set. A Codex route is billed to the owner's subscription:
+it runs without a physical-request bound, its token and
 dollar caps are not enforced and an unknown price does not refuse it, while the
 candidate, pair, call and retry caps still apply. Its cost is estimated from
 reported token usage (else the input-plus-output estimate) and recorded on
@@ -55,8 +55,8 @@ from learnloop.vault.paths import VaultPaths
 
 
 PROMPT_VERSIONS = FAMILY_JUDGE_PROMPTS
-#: The judge's output budget is the shared policy's (learnloop.ai.output_budget;
-#: the 1,024-token cap is retired, owner 2026-10-12), resolved per pass.
+#: The judge's output budget is the shared policy's (learnloop.ai.output_budget),
+#: not a fixed cap, resolved per pass.
 JUDGE_ROUTE = "pf_family_judge"
 METERED_JUDGE_TYPES = frozenset({"openai_chat", "openrouter"})
 
@@ -159,7 +159,7 @@ def _pairs(vault: LoadedVault, items: list[PracticeItem], sqlite_path: Path) -> 
         if len(ids) <= vault.config.families.max_exhaustive_items:
             pairs.update(combinations(ids, 2))
             continue
-        # Reuse only a complete, current Phase 1 stem index. This command
+        # Reuse only a complete, current stem index. This command
         # never implicitly starts a second paid embedding job.
         from learnloop.db.stores.embedding_vectors import get_vector, retrieve
         from learnloop.vault.embedding_recipes import embedding_records
@@ -542,7 +542,7 @@ def propose_families(
 
 def _record_unusable(repository: Repository, current: PairPass, verdict: FamilyVerdict, *,
                      model: str, reason: str, run_id: str, attempt: int) -> None:
-    """Ledger a returned verdict that failed semantic admission (review F9).
+    """Ledger a returned verdict that failed semantic admission.
 
     It is stored as ``unusable`` under a fresh id. Grouping, the paid-work
     checkpoint and acceptance validation read only ``pfj_`` pass ids with a

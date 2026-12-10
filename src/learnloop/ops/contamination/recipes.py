@@ -1,10 +1,10 @@
-"""Declared embedding recipes for Slice 2 T4's contamination record kinds (R3).
+"""Declared embedding recipes for the contamination record kinds.
 
 Each record kind names the exact canonical or LLM-written text it embeds. Three
 are read from the vault database, so they live here rather than in the default
 vault-content registry (``learnloop.vault.embedding_recipes``): they are
 embedded only by ``learnloop contamination embed``, never by the default
-backfill. ``item/stem`` is the Phase 1 recipe itself, shared so one command
+backfill. ``item/stem`` is the vault-content registry's recipe itself, shared so one command
 embeds everything the report reads.
 
 No recipe reads a learner's question, response, grade or learner state: the
@@ -44,7 +44,7 @@ def read_only_repository(loaded: LoadedVault) -> Repository | None:
 
 
 def answered_question_events(repository: Repository) -> list[dict]:
-    """Answered tutor turns T4 scans: item-bound, or in the reader context."""
+    """Answered tutor turns the scan reads: item-bound, or in the reader context."""
 
     return [
         event for event in repository.question_events(answer_status="answered")
@@ -111,7 +111,7 @@ def _held_out_exam_spans(loaded: LoadedVault) -> Iterator[tuple[str, str]]:
         yield span.key, span.text
 
 
-#: Slice 2 T4 record kinds, plus the shared Phase 1 ``item/stem`` recipe.
+#: The contamination record kinds, plus the shared ``item/stem`` recipe.
 CONTAMINATION_RECIPES: Mapping[str, EmbeddingRecipe] = MappingProxyType({
     "item/stem": EMBEDDING_RECIPES["item/stem"],
     "item/expected_answer": EmbeddingRecipe(

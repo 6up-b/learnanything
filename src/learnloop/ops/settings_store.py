@@ -1,6 +1,6 @@
 """Persistence for the Settings tab.
 
-Two write paths, both new to the codebase (config was previously read-only):
+Two write paths:
 
 - ``apply_config_updates`` — comment-preserving structured edits to the
   per-vault ``learnloop.toml`` via tomlkit (needle replacement can't target
@@ -37,7 +37,7 @@ class SettingsStoreError(ValueError):
 # [ai.routing] task keys consumed by provider_for_task.
 USE_CASE_ROUTES: dict[str, tuple[str, ...]] = {
     "grading": ("grading",),
-    # Slice 1 M2: the history-aware diagnoser (unset: the grading route).
+    # The history-aware diagnoser (unset: the grading route).
     "diagnosis": ("diagnosis",),
     "ingest": ("canonical_ingest", "canonical_ingest_retry", "authoring"),
     "tutor": ("tutor_qa", "teach_back", "rung_variant"),
@@ -184,7 +184,7 @@ def copy_ai_settings(source_path: Path, target_path: Path) -> bool:
                 continue
             _flatten_into_updates(("ai", "providers", name), table, updates)
 
-    # The learner's one-time OK per provider (UX Phase 1, Q4) is the same
+    # The learner's one-time OK per provider is the same
     # person and machine sending to the same provider, so a library created
     # later inherits it with the routes it covers.
     consent = ai.get("consent")

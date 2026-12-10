@@ -1,4 +1,4 @@
-"""Slice 2 T4: contamination detectors as shadow flags (spec §7).
+"""Contamination detectors as shadow flags.
 
 The lexical floor in ``practice_leakage``, ``tutor_qa`` and ``reader_dialogue``
 keeps every live decision. This package widens what is checked, offline and on

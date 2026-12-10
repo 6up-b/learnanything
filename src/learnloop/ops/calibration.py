@@ -110,7 +110,7 @@ def _insert_bundle(
     *,
     clock: Clock | None = None,
 ) -> list[str]:
-    """Import a shipped grader-calibration bundle (warm priors, §grader cold start).
+    """Import a shipped grader-calibration bundle (warm priors for a grader's cold start).
 
     Grader reliability is a property of provider + model revision + prompt +
     schema — not of the vault — so a new vault should not relearn it from a
