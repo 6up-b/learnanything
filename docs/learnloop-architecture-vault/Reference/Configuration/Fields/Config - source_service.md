@@ -32,10 +32,10 @@ source_paths:
   - "tests/diagnosis_identity_helpers.py"
   - "tests/display_accounting_helpers.py"
   - "tests/due_queue_helpers.py"
+  - "tests/evidence_shadow_helpers.py"
   - "tests/facet_identity_ingest_helpers.py"
   - "tests/figures_fix_round2_helpers.py"
   - "tests/figures_switch_off_helpers.py"
-  - "tests/followup_serve_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/source-service"
@@ -91,10 +91,10 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/diagnosis_identity_helpers.py`
 - `tests/display_accounting_helpers.py`
 - `tests/due_queue_helpers.py`
+- `tests/evidence_shadow_helpers.py`
 - `tests/facet_identity_ingest_helpers.py`
 - `tests/figures_fix_round2_helpers.py`
 - `tests/figures_switch_off_helpers.py`
-- `tests/followup_serve_helpers.py`
 
 ## Extension and modification guidance
 

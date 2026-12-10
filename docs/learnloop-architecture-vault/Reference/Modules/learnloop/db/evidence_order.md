@@ -123,6 +123,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/evidence_shadow_helpers.py](../../../../../../tests/evidence_shadow_helpers.py) — direct import
 - [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_lesson_steps_ls6b_inertness.py](../../../../../../tests/test_lesson_steps_ls6b_inertness.py) — direct import
   - `test_an_interrupt_inside_the_capture_leaves_the_whole_answer_as_the_stub_does`

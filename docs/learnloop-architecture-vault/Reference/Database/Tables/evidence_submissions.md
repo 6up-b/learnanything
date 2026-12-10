@@ -125,6 +125,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/evidence_order_migration_helpers.py`
+- `tests/evidence_shadow_helpers.py`
 - `tests/lesson_steps_ls6b_census_helpers.py`
 - `tests/lesson_steps_ls6b_helpers.py`
 - `tests/test_architecture.py`
