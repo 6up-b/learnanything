@@ -1,4 +1,4 @@
-"""The live T1 step of a diagnose job, and the escalated repair (Slice 2 §3.2, §3.7).
+"""The live recurrence step of a diagnose job, and the escalated repair.
 
 Runs inside the diagnose job, after the diagnosis is persisted and BEFORE its
 post-diagnosis normalization, so holding-pen promotion and the K=3 count of
@@ -74,7 +74,7 @@ LOG = logging.getLogger(__name__)
 MODEL_CALL_OWNER_KIND = "attempt_diagnosis"
 #: Embedding requests one job may make for its own hypotheses (per-job budget).
 LIVE_EMBED_CALLS = 4
-#: Dry-run allowances (upper bounds) of one job's T1 work: one judge prompt,
+#: Dry-run allowances (upper bounds) of one job's recurrence work: one judge prompt,
 #: and the embedding tokens of the attempt's own hypotheses.
 PLANNED_JUDGE_PROMPT_TOKENS = 1_500
 PLANNED_EMBED_TOKENS_PER_JOB = 1_200
@@ -234,7 +234,7 @@ def default_live_judge_factory(vault: LoadedVault) -> ClientFactory:
     return lambda: default_judge_client(vault)
 
 
-# -- the escalated repair (§3.7) -------------------------------------------------------
+# -- the escalated repair -------------------------------------------------------
 
 
 def _attempt_classes(repository: Repository, attempt_id: str) -> dict[str, list[dict[str, Any]]]:
@@ -336,7 +336,7 @@ def record_escalation(
         # Only heads that still stand as a learner belief count (candidate or
         # validated, learner_state): a refuted cause ("That's wrong" retires
         # or demotes it) or an item/grader/session-scoped cause in the group
-        # is not a recurrence of the learner's belief (second review F8).
+        # is not a recurrence of the learner's belief.
         for row in repository.causal_hypotheses_with_statement(member_statement):
             other = str(row.get("attempt_id") or "")
             if other == attempt_id or other in earlier:
@@ -363,7 +363,7 @@ def record_escalation(
     generated: dict[str, Any] | None = None
     generation: dict[str, Any] = {"requested": False}
     if chosen is None and not escalation_card_enabled(vault):
-        # Nobody would see it: the card is switched off (second review F9).
+        # Nobody would see it: the card is switched off.
         generation = {"requested": False, "status": "card_disabled"}
     elif chosen is None:
         generated, generation = _request_repair(
@@ -373,10 +373,10 @@ def record_escalation(
         )
         if generation.get("status") == "lease_lost":
             # Another worker holds the job now and writes the receipt (with
-            # its own request); this one writes nothing (second review F7).
+            # its own request); this one writes nothing.
             return None
         if generated is not None:
-            # A repair like any other (second review F4): aimed at the
+            # A repair like any other: aimed at the
             # recurring cause, validated, shown first with its question.
             generated, validation = _as_repair_suggestion(
                 vault, repository, generated, attempt_id=attempt_id, diagnosis_id=str(diagnosis["id"]),
@@ -487,7 +487,7 @@ def _request_repair(
     attempt_id: str,
     heartbeat: Heartbeat | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    """Ask the diagnosis route for a repair with a new operator (§3.7), once."""
+    """Ask the diagnosis route for a repair with a new operator, once."""
 
     if not bool(getattr(vault.config.recurrence, "escalation_repair_enabled", True)):
         return None, {"requested": False, "status": "disabled"}

@@ -1,8 +1,8 @@
-"""The escalated repair as one of the attempt's repair suggestions (Slice 2 §3.7).
+"""The escalated repair as one of the attempt's repair suggestions.
 
 When a recurrence group reaches K and the diagnosis offered no repair with a
 new operator, the escalation writes one (``repair_source = generated``). That
-repair is a repair suggestion like any other (second review F4): it carries
+repair is a repair suggestion like any other: it carries
 its eliciting question, representation and practice mode, it was validated
 when it was written, and every surface that shows the attempt's repairs shows
 it FIRST, so the feedback screen's lead repair and its "one question,

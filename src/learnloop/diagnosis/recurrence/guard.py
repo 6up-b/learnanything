@@ -1,4 +1,4 @@
-"""The same-answer/different-cause guard (Slice 2 §3.6).
+"""The same-answer/different-cause guard.
 
 A standing regression suite of planted pairs: two hypotheses whose errors
 reach the SAME wrong answer through DIFFERENT causes (negatives), plus a few
@@ -10,31 +10,31 @@ verdicts go to ``judgment_ledger`` (task ``same_cause``, subject kind
 **The switch check.** The guard passes when every REQUIRED negative pair
 has a verdict from the CONFIGURED judge (its model AND reasoning effort,
 ``model@effort``) under the current prompt version and input, and none of
-that model's standing verdicts on them is ``same``. Since owner batch 2
-(2026-10-12) the check is advisory: ``learnloop upgrade --to mvp-0.12``
+that model's standing verdicts on them is ``same``. The check is advisory:
+``learnloop upgrade --to mvp-0.12``
 reports it and proceeds; with ``recurrence.require_guard = true`` any false
-merge blocks the switch again (§3.6). Verdicts from another model
+merge blocks the switch again. Verdicts from another model
 never count (a route change needs a rerun, which asks the new model: reuse is
 per producer), and ``--rerun`` asks the same model again, superseding its
 previous verdicts.
 
 The required suite is the built-in one (authored here: deterministic, no
-learner data) plus every case registered in ``recurrence_guard_cases``: an M1
-review run's planted ``same_answer_different_cause`` cases, registered the
+learner data) plus every case registered in ``recurrence_guard_cases``: an
+offline review run's planted ``same_answer_different_cause`` cases, registered the
 first time ``learnloop recurrence guard --from-run`` runs them, stay required
 for every later switch check.
 
-**The diagnoser path** (second review F2). Groups also merge through
+**The diagnoser path.** Groups also merge through
 validated diagnoser citations, at the judge's authority and without any
 judge call, so the judge's verdicts alone are not "zero false merges".
-``--from-run`` therefore also records, for each planted case, whether the M1
-diagnoser's validated citations linked the planted B answer to its A answer
+``--from-run`` therefore also records, for each planted case, whether the
+review run's diagnoser's validated citations linked the planted B answer to its A answer
 (a ``diagnoser`` row on the planted pair: ``same`` = a false merge through
 the citation path), and adds a judge case on the DIAGNOSER's own statement
-for the B answer (when M1's planted-cause judge found it named B), not only
+for the B answer (when the run's planted-cause judge found it named B), not only
 the authored ones. Only diagnoses in the vault's configured history mode under
-the current diagnosis prompt count. The switch needs at least one such M1
-case checked (S1.0's planted pairs are the standing suite, §3.6) and no false
+the current diagnosis prompt count. The switch needs at least one such run
+case checked (the planted pairs are the standing suite) and no false
 merge on either path.
 """
 
@@ -58,9 +58,9 @@ from learnloop.vault.models import LoadedVault
 
 GUARD_SUBJECT_KIND = "planted_hypothesis"
 GUARD_SUITE_VERSION = "same-answer-different-cause-v1"
-#: A planted case judged on the M1 diagnoser's own statement for the B answer.
+#: A planted case judged on the review run diagnoser's own statement for the B answer.
 DIAGNOSER_STATEMENT_SUFFIX = ":dx"
-#: Rationale ``source`` of a recorded M1 diagnoser link outcome.
+#: Rationale ``source`` of a recorded review-run diagnoser link outcome.
 DIAGNOSER_LINK_SOURCE = "m1_diagnoser_link"
 
 #: The guard judges with exactly the live kind, prompt and route; only the
@@ -164,7 +164,7 @@ BUILTIN_SUITE: tuple[PlantedPair, ...] = (
 
 @dataclass(frozen=True)
 class DiagnoserLink:
-    """Whether one M1 diagnosis of a planted B answer linked its A answer."""
+    """Whether one review-run diagnosis of a planted B answer linked its A answer."""
 
     case_id: str
     run_id: str
@@ -207,10 +207,10 @@ def _primary_learner_statement(proposal: Mapping[str, Any]) -> str | None:
 
 
 def read_m1_run(run_dir: Path, *, history_mode: str | None = None) -> M1Run:
-    """An M1 review run's planted same-answer/different-cause cases (Slice 1 S1.0).
+    """An offline review run's planted same-answer/different-cause cases.
 
     Per case: the authored A/B pair; the diagnoser-statement pair (authored A
-    against the B answer's diagnosis, in ``history_mode`` first, when M1's
+    against the B answer's diagnosis, in ``history_mode`` first, when the run's
     planted-cause judge said it named the target cause); and every completed
     diagnosis of the B answer with whether its citations linked an A answer.
     """
@@ -315,19 +315,19 @@ def read_m1_run(run_dir: Path, *, history_mode: str | None = None) -> M1Run:
 
 
 def suite_from_run(run_dir: Path, *, history_mode: str | None = None) -> list[PlantedPair]:
-    """Planted cases of an M1 review run (Slice 1 S1.0), as guard pairs."""
+    """Planted cases of an offline review run, as guard pairs."""
 
     return read_m1_run(run_dir, history_mode=history_mode).pairs
 
 
 def is_link_case(pair: PlantedPair) -> bool:
-    """An M1 case whose diagnoser citations are checked (not a statement pair)."""
+    """A review-run case whose diagnoser citations are checked (not a statement pair)."""
 
     return pair.source.startswith("m1:") and not pair.case_id.endswith(DIAGNOSER_STATEMENT_SUFFIX)
 
 
 def record_diagnoser_links(repository: Repository, links: Sequence[DiagnoserLink]) -> int:
-    """Append each M1 diagnosis's link outcome as a ``diagnoser`` verdict on the planted pair (idempotent)."""
+    """Append each review-run diagnosis's link outcome as a ``diagnoser`` verdict on the planted pair (idempotent)."""
 
     from learnloop.ai.execution import content_key
     from learnloop.db.stores.judgments import append_judgment
@@ -412,7 +412,7 @@ def register_suite(repository: Repository, cases: Sequence[PlantedPair]) -> int:
 
 def guard_suite(*, from_run: Path | None = None, repository: Repository | None = None,
                 history_mode: str | None = None) -> list[PlantedPair]:
-    """The built-in suite, the registered cases, and an M1 run's cases (deduplicated)."""
+    """The built-in suite, the registered cases, and a review run's cases (deduplicated)."""
 
     suite = list(BUILTIN_SUITE)
     if repository is not None:
@@ -435,7 +435,7 @@ def suite_hash(suite: Sequence[PlantedPair]) -> str:
 
 
 def _diagnoser_link_rows(repository: Repository, *, history_mode: str | None) -> dict[frozenset[str], list[dict[str, Any]]]:
-    """Recorded M1 diagnoser link outcomes under the CURRENT diagnosis prompt
+    """Recorded review-run diagnoser link outcomes under the CURRENT diagnosis prompt
     (and, given one, the configured history mode), by planted pair."""
 
     from learnloop.diagnosis.split.settings import DIAGNOSIS_PROMPT_VERSION
@@ -474,10 +474,10 @@ def guard_status(
 
     ``suite`` defaults to the REQUIRED suite (built-in plus registered cases).
     ``passed`` needs every negative judged by ``judge_model`` and none of its
-    standing (not superseded) verdicts ``same``, and no M1 diagnoser citation
+    standing (not superseded) verdicts ``same``, and no review-run diagnoser citation
     linking a planted B answer to its A answer (the citation merge path);
     without ``judge_model`` any model's verdicts count (a report, never the
-    switch check). ``switch_ready`` also needs at least one M1 case whose
+    switch check). ``switch_ready`` also needs at least one review-run case whose
     diagnoser link was checked under the current diagnosis prompt (in
     ``history_mode``, the vault's, when given). Positives only report recall.
     """
@@ -520,7 +520,7 @@ def guard_status(
             if found and found[-1]["verdict"] == "same":
                 recall_hits += 1
     negatives = sum(1 for pair in suite if pair.expected == "different")
-    # The citation merge path (second review F2): M1's diagnoser on the planted B answer.
+    # The citation merge path: the review run's diagnoser on the planted B answer.
     link_rows = _diagnoser_link_rows(repository, history_mode=history_mode)
     link_cases = [pair for pair in suite if pair.expected == "different" and is_link_case(pair)]
     diagnoser_false_merges: list[str] = []
@@ -577,7 +577,7 @@ def run_guard(
 ) -> dict[str, Any]:
     """Judge every required planted pair the configured judge has not judged.
 
-    ``from_run`` adds an M1 run's cases and (unless ``dry_run``) registers
+    ``from_run`` adds an offline review run's cases and (unless ``dry_run``) registers
     them as required. ``rerun`` asks the judge again on every pair and its
     verdicts supersede that model's earlier ones.
     """
@@ -652,7 +652,7 @@ def run_guard(
         report["status"] = "over_budget"
         return report
     # The run's cases are required from now on, judged or not, and its
-    # diagnoser link outcomes are recorded (no call: they are M1's).
+    # diagnoser link outcomes are recorded (no call: the review run made them).
     report["registered"] = register_suite(repository, suite)
     if m1 is not None:
         report["diagnoser_links_recorded"] = record_diagnoser_links(repository, m1.links)
@@ -683,7 +683,7 @@ def configured_judge_model(vault: LoadedVault) -> str | None:
 
     ``model@effort`` (:func:`~learnloop.diagnosis.recurrence.judging.producer_label`):
     Codex's low and medium tiers share a model, so the reasoning effort is
-    part of who judged (second review F10). None when the profile names no
+    part of who judged. None when the profile names no
     model.
     """
 

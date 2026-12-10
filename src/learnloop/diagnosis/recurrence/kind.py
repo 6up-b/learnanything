@@ -1,4 +1,4 @@
-"""The first match kind: hypothesis recurrence (task ``same_cause``, Slice 2 §3).
+"""The first match kind: hypothesis recurrence (task ``same_cause``).
 
 Subjects are concrete causal-hypothesis episodes (the current head of each
 episode, keyed by ``episode_key`` like their ``hypothesis/statement``
@@ -6,7 +6,7 @@ vectors). The judge reads the statement, its mechanism slug, where it was
 seen (learning object, facet) and the first-divergence quote the grader
 anchored, and decides whether two of them name the same underlying cause.
 
-Scope (Slice 1 §9.5): a candidate must come from an EARLIER attempt and share
+Scope: a candidate must come from an EARLIER attempt and share
 the query's target facet, or, when either has no facet, its learning object.
 """
 
@@ -160,7 +160,7 @@ def hypothesis_subjects(
 
 
 def compatible(query: Subject, candidate: Subject) -> bool:
-    """§9.5 blocking filter: earlier attempt, same facet (else same LO)."""
+    """Blocking filter: earlier attempt, same facet (else same LO)."""
 
     left, right = scope_of(query), scope_of(candidate)
     if left.attempt_id == right.attempt_id or right.attempt_order >= left.attempt_order:

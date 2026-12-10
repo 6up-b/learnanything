@@ -1,4 +1,4 @@
-"""The escalated repair (Slice 2 §3.7): a DIFFERENT operator and representation.
+"""The escalated repair: a DIFFERENT operator and representation.
 
 When a recurrence group reaches K, the card shows a repair that differs from
 the ones shown for the group's earlier answers. The diagnosis's own repairs

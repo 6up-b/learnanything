@@ -1,4 +1,4 @@
-"""``learnloop embeddings adjudicate --task same_cause --backlog`` (Slice 2 §3.1).
+"""``learnloop embeddings adjudicate --task same_cause --backlog``.
 
 Judges the blocked candidate pairs of the EXISTING hypothesis history once, so
 recurrence groups cover past mistakes and not only new ones. Steps:
@@ -48,8 +48,8 @@ from learnloop.substrate.recurrence_groups import refresh_recurrence_groups
 from learnloop.vault.models import LoadedVault
 MODEL_CALL_OWNER_KIND = "recurrence_backlog"
 #: The same-cause judge's output budget is the shared policy's
-#: (``learnloop.ai.output_budget``; the 600-token allowance is retired, owner
-#: 2026-10-12): ``ReviewSpend.output_limit(SAME_CAUSE_ROUTE)``, which a metered
+#: (``learnloop.ai.output_budget``, with no allowance of its own):
+#: ``ReviewSpend.output_limit(SAME_CAUSE_ROUTE)``, which a metered
 #: request is also held to.
 
 

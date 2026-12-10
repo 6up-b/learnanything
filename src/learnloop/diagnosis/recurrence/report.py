@@ -1,8 +1,8 @@
-"""The M3 signals report (Slice 2 §3.7), after ~2-4 weeks at ``mvp-0.12``.
+"""The recurrence signals report, run after ~2-4 weeks at ``mvp-0.12``.
 
 Reads only ledgers, receipts and the recurrence projection: no model and no
 embedding call. Every rate carries a Wilson interval and its n (no
-thresholds: the owner reads them at the M3 review).
+thresholds: the owner reads them).
 
 | Signal | Reevaluate if |
 |---|---|

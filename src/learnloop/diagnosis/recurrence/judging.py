@@ -2,10 +2,10 @@
 
 Candidate pairs come from hypothesis-embedding kNN over vectors already in
 ``embedding_vectors``: the top ``recurrence.top_k`` earlier, in-scope
-hypotheses of each query, and, when B3 has set one for the ranking model AND
+hypotheses of each query, and, when the B3 benchmark has set one for the ranking model AND
 it was measured on vectors of the stored width, recipe and prefix, only those
 at or above its blocking cutoff. The ranking model is ``embedding.model``
-once its backfill covers what any other stored model covers (Slice 1 §9.6);
+once its backfill covers what any other stored model covers;
 until then the previous model keeps ranking and the replacement's partial
 index is never used. A pair is skipped before ranking when it is already
 settled: same exact class, the same recurrence group, or a non-``unsure``
@@ -54,7 +54,7 @@ EMBED_BATCH = 32
 #: () -> what the enclosing command must keep for its remaining work.
 Reserve = Callable[[], SpendEstimate]
 #: () -> renew the enclosing diagnose job's lease; False once another worker
-#: holds it (second review F7). Called before every paid request.
+#: holds it. Called before every paid request.
 Heartbeat = Callable[[], bool]
 
 
@@ -90,7 +90,7 @@ def settled_class_pairs(repository: Repository) -> set[frozenset[str]]:
 
 
 def blocking_cutoff(vault: LoadedVault, model_id: str, *, dims: int | None) -> tuple[float | None, str, str | None]:
-    """(cutoff, basis, refusal): B3's entry for this model when it matches the stored vectors.
+    """(cutoff, basis, refusal): the B3 benchmark's entry for this model when it matches the stored vectors.
 
     Never a code default. An entry measured at another width, on another
     text recipe or prefix is refused (top-k alone blocks).
@@ -177,7 +177,7 @@ def producer_label(client: Any) -> str:
 
     Codex's low and medium tiers serve one model (``gpt-6.1-sol``) at
     different efforts: a guard pass or a reused verdict from one must not
-    count for the other (second review F10). The label is ``model@effort``
+    count for the other. The label is ``model@effort``
     (just ``model`` without an effort); it is what ``judgment_ledger.judge_model``
     stores for the judge's verdicts. The profile NAME is not part of it: it is
     a config alias (Codex clients do not even carry it), and two profiles with

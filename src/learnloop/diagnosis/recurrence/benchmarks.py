@@ -1,25 +1,24 @@
-"""Benchmarks B1 (Eedi 2024) and B3 (vault replay) for Slice 2 T1 (§3.3).
+"""Benchmarks B1 (Eedi 2024) and B3 (vault replay) for recurrence.
 
-Both are written to the shared harness contract Phase 5a builds for
+Both are written to the shared harness contract of
 ``learnloop embeddings compare`` (``ops/embedding_compare.CompareSuite``):
 ``name``, ``description``, ``load(vault, request)``, ``plan(vault, data,
 request)`` and ``run(data, request, ctx)``, with ``ctx.vectors(model, texts,
 dims=..., task_prefix=...)`` returning unit vectors by text from a vector
 cache in the output directory (never the vault).
 
-**Integration point.** Phase 5a's harness is not on this branch's base. Until
-it merges, :func:`run_bench` is a small local runner with the same contract
-(``learnloop recurrence bench``). The suites read 5a's actual request and
-context, not a look-alike: ``request.dims`` is a TUPLE of widths (an int is
-accepted too), there is no ``request.k`` (B1's k is its own constant), and
-B1's one LLM role is a registered PF role, :data:`B1_WRITER_ROLE`, routed to
-the ``diagnosis`` task. At merge, the composition root (``cli/embeddings.py``)
-calls ``register_suites(SUITES, role_tasks=ROLE_TASKS)`` with 5a's registries
-before ``run_compare``: the suites join 5a's ``SUITES`` and the writer role
-joins 5a's ``ROLE_TASKS``, so 5a's whole-plan admission prices it and
-``ctx.role(B1_WRITER_ROLE)`` resolves it. Calls then go through
-``ctx.caller.call`` (5a) or ``ctx.complete`` (the local runner).
-
+**Integration point.** The composition root (``cli/embeddings.py``) calls
+:func:`register_suites` with the harness's ``SUITES`` and ``ROLE_TASKS``
+before ``run_compare``: the suites join ``SUITES`` and the writer role joins
+``ROLE_TASKS``, so the harness's whole-plan admission prices it and
+``ctx.role(B1_WRITER_ROLE)`` resolves it. :func:`run_bench` is a small local
+runner with the same contract (``learnloop recurrence bench``). The suites
+read the harness's actual request and context, not a look-alike:
+``request.dims`` is a TUPLE of widths (an int is accepted too), there is no
+``request.k`` (B1's k is its own constant), and B1's one LLM role is a
+registered PF role, :data:`B1_WRITER_ROLE`, routed to the ``diagnosis`` task.
+Calls go through ``ctx.caller.call`` (the harness) or ``ctx.complete`` (the
+local runner).
 * **B1**: Eedi "Mining Misconceptions in Mathematics" (2024). The data needs
   a Kaggle login, so the owner downloads it; the loader reads ``train.csv``
   and ``misconception_mapping.csv`` next to a ``manifest.json`` (each source's
@@ -28,26 +27,26 @@ joins 5a's ``ROLE_TASKS``, so 5a's whole-plan admission prices it and
   LLM-written hypothesis (the Eedi efficiency-prize pattern, written on the
   diagnoser's route); the corpus is the misconception names. Methods: each
   embedding model (raw and mean-centred cosine), BM25 and a BM25 + embedding
-  hybrid (reciprocal rank). Metrics: recall@25 and MAP@25. Owner batch 2
-  (2026-10-12): hypotheses are cached in the output directory under the
+  hybrid (reciprocal rank). Metrics: recall@25 and MAP@25. Hypotheses are
+  cached in the output directory under the
   writer's identity (model, generation settings, output budget), so a rerun
   with another writer never reuses old text; the writer's output budget is
   ``writer_output_tokens``, by default the shared output-budget policy's for
   the writer's route (``learnloop.ai.output_budget``: ``ai.output_tokens``,
-  16,384, unless the route or profile says otherwise; owner 2026-10-12: never
-  cut the writer off early); a truncated or invalid output is a logged
+  16,384, unless the route or profile says otherwise, so the writer is never
+  cut off early); a truncated or invalid output is a logged
   failed case (not retried, not cached, a miss in the hypothesis view), and
   the suite renders its own Markdown table (``markdown_lines``).
 * **B3**: the vault's own labelled hypothesis pairs (owner verdicts imported
-  from M1, the same-cause judge, validated diagnoser citations, card taps),
+  from the offline review, the same-cause judge, validated diagnoser citations, card taps),
   re-scored under each candidate model: AUC, recall@k of confirmed matches
   under the production shortlist rule, the recall-oriented blocking cutoff and
   its judge load (this sets ``recurrence.blocking_cutoffs`` and ``top_k``),
   and merge precision/recall when the groups are replayed from a subset of
-  sources. Every label carries how its pair was nominated (second review F3):
+  sources. Every label carries how its pair was nominated:
   the same-cause judge only ever sees pairs the embedding shortlist chose, so
   its verdicts are reported apart and never measure the shortlist's recall,
-  set its top_k or cutoff, or grade the P6 replay (they would ratchet the
+  set its top_k or cutoff, or grade the union-rule replay (they would ratchet the
   cutoff up and top_k down run after run). No LLM call; embeddings only. It embeds the PRODUCTION recipe
   (the hypothesis text and task prefix the shortlist ranks) at the SERVING
   width (``embedding.dimensions``) by default, and every recommended cutoff
@@ -130,15 +129,15 @@ EMBEDDING_PRICES_PER_MILLION = {"qwen/qwen3-embedding-8b": 0.01}
 #: and without a config: the shared policy's code default. With a vault, the
 #: default is the policy's budget for the writer's route (``ai.output_tokens``,
 #: ``ai.route_output_tokens.diagnosis`` or the profile's ``max_tokens``).
-#: Owner batch 2: 300 truncated current writers (a reasoning model's
-#: reasoning tokens count against it; one model failed on its first call).
+#: 300 truncated current writers (a reasoning model's reasoning tokens count
+#: against it; one model failed on its first call).
 B1_DEFAULT_WRITER_OUTPUT_TOKENS = DEFAULT_OUTPUT_TOKENS
 #: The profile settings that change what the writer writes: part of every
 #: hypothesis cache key, with the model and the output budget.
 WRITER_SETTING_KEYS = ("type", "base_url", "reasoning_effort", "thinking", "response_format", "max_tokens")
 #: B3 reports a cutoff and top_k for every model, but RECOMMENDS a config line
 #: only once this many confirmed matches back it; below it the report says to
-#: keep top-k only (a reporting rule, not a decision threshold: R6).
+#: keep top-k only (a reporting rule, not a decision threshold).
 MIN_CONFIRMED_FOR_RECOMMENDATION = 30
 _TOKEN = re.compile(r"\w+")
 
@@ -148,7 +147,7 @@ _TOKEN = re.compile(r"\w+")
 
 @dataclass(frozen=True)
 class BenchRequest:
-    """The local runner's request: the fields of Phase 5a's ``CompareRequest``
+    """The local runner's request: the fields of the harness's ``CompareRequest``
     the suites read, with the same types (``dims`` is a tuple of widths)."""
 
     suite: str
@@ -313,12 +312,12 @@ class BenchContext:
 
 def _complete(ctx: Any, role: str, prompt: str, result_model: type[WireModel], purpose: str, prompt_version: str,
               output_tokens: int) -> tuple[Any, str | None]:
-    """Through the local context, or Phase 5a's PF caller (``ctx.role`` + ``ctx.caller.call``).
+    """Through the local context, or the harness's PF caller (``ctx.role`` + ``ctx.caller.call``).
 
     Returns the result and the resolved model when the caller reports one. An
     invalid output (truncated, malformed or blank) is not retried: the suite
     records the case as failed, and no retry reserves work the plan did not
-    admit (Codex review F2). Transport failures are still retried.
+    admit. Transport failures are still retried.
     """
 
     if hasattr(ctx, "complete"):
@@ -371,7 +370,7 @@ def _client_settings(client: Any) -> dict[str, Any]:
 
 
 def writer_identity(model: str | None, settings: Mapping[str, Any], output_tokens: int) -> dict[str, Any]:
-    """Who writes B1's hypotheses: part of every hypothesis cache key (owner batch 2).
+    """Who writes B1's hypotheses: part of every hypothesis cache key.
 
     A rerun with another model, another generation setting (reasoning effort,
     thinking, response format, endpoint, profile output cap) or another
@@ -427,7 +426,7 @@ def roc_auc(scores: Sequence[float], labels: Sequence[bool]) -> float | None:
 
 
 def blocking_cutoff(scores: Sequence[float], labels: Sequence[bool], target_recall: float) -> dict[str, Any]:
-    """The highest cutoff whose recall on confirmed matches reaches the target (R4)."""
+    """The highest cutoff whose recall on confirmed matches reaches the target."""
 
     positives = sorted((score for score, label in zip(scores, labels, strict=True) if label), reverse=True)
     negatives = [score for score, label in zip(scores, labels, strict=True) if not label]
@@ -525,11 +524,11 @@ class MisconceptionHypothesis(WireModel):
     @field_validator("misconception")
     @classmethod
     def _not_blank(cls, value: str) -> str:
-        """A blank hypothesis breaks the contract (Codex review F1).
+        """A blank hypothesis breaks the contract.
 
         Rejected where the provider's output is parsed, so it is invalid
         output (one failed case) and never checkpointed; a blank checkpoint
-        saved before this check no longer validates and is discarded. A
+        saved before this check does not validate and is discarded. A
         validator, not ``min_length``: the JSON schema, and with it every
         valid checkpoint's key, is unchanged.
         """
@@ -660,7 +659,7 @@ class B1Suite:
 
     def _cached_hypotheses(self, request: BenchRequest) -> dict[str, str]:
         """Cached hypotheses by key. Rows that name no writer (written before
-        owner batch 2) are ignored, never reused."""
+        the writer joined the key) are ignored, never reused."""
 
         path = self._hypothesis_cache(request)
         if not path.exists():
@@ -833,7 +832,7 @@ class B1Suite:
         return results
 
     def markdown_lines(self, results: Mapping[str, Any]) -> list[str]:
-        """The aggregate table the harness's Markdown report renders (owner batch 2)."""
+        """The aggregate table the harness's Markdown report renders."""
 
         return b1_markdown_lines(results)
 
@@ -919,7 +918,7 @@ class B3Suite:
     description = "Vault replay: re-scores the vault's labelled same-cause pairs under candidate models; sets T1's blocking cutoff."
 
     def markdown_lines(self, results: Mapping[str, Any]) -> list[str]:
-        """The aggregate table the harness's Markdown report renders (owner batch 2)."""
+        """The aggregate table the harness's Markdown report renders."""
 
         return b3_markdown_lines(results)
 
@@ -1016,7 +1015,7 @@ class B3Suite:
                 ranks.append(next((position for position, other in enumerate(ordered, start=1) if other.id == candidate.id), None))
             return ranks, out_of_scope
 
-        # Only labels the shortlist did not select measure it (second review F3).
+        # Only labels the shortlist did not select measure it.
         ranks, out_of_scope = positive_ranks(data.pairs)
         recall_at = {f"recall@{k}": rank_metrics(ranks, k)[f"recall@{k}"] for k in (1, 2, 3, 5, 10)}
         nominated_ranks, _nominated_out = positive_ranks(data.shortlist_pairs)
@@ -1107,15 +1106,15 @@ def _config_lines(provenance: Mapping[str, Any], cutoff: float | None, top_k: in
 
 
 def _merge_replay(build: Any) -> dict[str, Any]:
-    """Merge precision/recall when the union is replayed from a subset of sources (P6).
+    """Merge precision/recall when the union is replayed from a subset of sources.
 
     Labels are the owner's verdicts only, held out of every replay so they
-    never grade themselves. The same-cause judge's verdicts are never labels
-    (second review F3): the judge only sees pairs the citations did NOT
+    never grade themselves. The same-cause judge's verdicts are never labels:
+    the judge only sees pairs the citations did NOT
     settle, so citation recall graded by them is near zero by construction.
     The report names how the labelled pairs were nominated: owner labels on
-    pairs a diagnoser linked (M1's link review) favour ``exact_plus_citations``,
-    so P6 is decided only on labels nominated by neither component.
+    pairs a diagnoser linked (the offline review's link review) favour ``exact_plus_citations``,
+    so the union rule is decided only on labels nominated by neither component.
     """
 
     labels = [
@@ -1159,10 +1158,10 @@ SUITES: dict[str, Any] = {"b1": B1Suite(), "b3": B3Suite()}
 
 
 def register_suites(registry: dict[str, Any], *, role_tasks: dict[str, str] | None = None) -> dict[str, Any]:
-    """Register B1/B3 on Phase 5a's harness (call from the composition root).
+    """Register B1/B3 on the compare harness (call from the composition root).
 
-    ``role_tasks`` is 5a's ``pf_calls.ROLE_TASKS``: B1's writer role joins it,
-    so 5a's plan admission prices the role from its route and ``ctx.role``
+    ``role_tasks`` is the harness's ``pf_calls.ROLE_TASKS``: B1's writer role joins it,
+    so the harness's plan admission prices the role from its route and ``ctx.role``
     resolves it. Registration alone is not enough without it.
     """
 
@@ -1174,7 +1173,7 @@ def register_suites(registry: dict[str, Any], *, role_tasks: dict[str, str] | No
     return registry
 
 
-# -- the local runner (until Phase 5a merges) -----------------------------------------------
+# -- the local runner (``learnloop recurrence bench``) ---------------------------------------
 
 
 def run_bench(
@@ -1267,7 +1266,7 @@ def plan_admission(
     """The whole plan's estimate on ``spend``'s routes (no client built, nothing sent).
 
     Each LLM role is classified from its configured route (or the injected
-    client): a subscription route (Codex) counts its calls only and its cost
+    client): a subscription route counts its calls only and its cost
     is ``estimated_only``; a metered route counts its input-plus-output tokens
     at the owner's price, and an unknown price fails closed at admission.
     Embeddings are metered at the published or owner price (unknown: refused
