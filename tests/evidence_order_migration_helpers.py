@@ -14,7 +14,7 @@ EVIDENCE_ORDER_ADDED_OBJECTS = frozenset({
     RECORDS, f"sqlite_autoindex_{RECORDS}_1", f"sqlite_autoindex_{RECORDS}_2", f"idx_{RECORDS}_cutoff",
     f"idx_{RECORDS}_item", f"idx_{RECORDS}_measurement", f"{RECORDS}_no_update", f"{RECORDS}_no_delete",
     f"{RECORDS}_no_replace", f"writer_fence_{RECORDS}_insert",
-    HELP, f"sqlite_autoindex_{HELP}_1", f"idx_{HELP}_row", f"{HELP}_no_update", f"{HELP}_no_delete",
+    HELP, f"sqlite_autoindex_{HELP}_1", f"sqlite_autoindex_{HELP}_2", f"idx_{HELP}_row", f"{HELP}_no_update", f"{HELP}_no_delete",
     f"{HELP}_no_replace", f"{HELP}_closed",
     APPLICATIONS, f"sqlite_autoindex_{APPLICATIONS}_1", f"idx_{APPLICATIONS}_position", f"idx_{APPLICATIONS}_item",
     f"idx_{APPLICATIONS}_record", f"{APPLICATIONS}_no_update", f"{APPLICATIONS}_no_delete", f"{APPLICATIONS}_no_replace",

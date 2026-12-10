@@ -94,9 +94,9 @@ def _record(connection, record_id, *, key="k1", revision="r1", item="item_a", ow
         "owner_kind, payload_version, payload_json, binding_json, revision_hash, help_json, help_row_count, "
         "measurement_key, measurement_json, capture_version, interpretation, algorithm_version, exposure_cutoff, "
         "verdict_watermark, frontier_cutoff, legacy_position_anchor, time_anchor_attempt_id, time_anchor_at, "
-        "last_attempt_id, last_attempt_at, finalized_at) VALUES (?, 'practice_door', ?, 1, ?, NULL, NULL, ?, "
-        "'practice_door/1', '{}', '{}', ?, '{}', ?, NULL, '{}', 'submission-capture/1', ?, 'mvp-test', ?, 0, NULL, NULL, ?, ?, NULL, "
-        "NULL, '2026-12-10T10:00:00Z')",
+        "last_attempt_id, last_attempt_at, anchors_json, finalized_at) VALUES (?, 'practice_door', ?, 1, ?, NULL, "
+        "NULL, ?, 'practice_door/1', '{}', '{}', ?, '{}', ?, NULL, '{}', 'submission-capture/1', ?, 'mvp-test', ?, 0, "
+        "NULL, NULL, ?, ?, NULL, NULL, '{}', '2026-12-10T10:00:00Z')",
         (record_id, key, item, owner, revision, help_rows, interpretation, cutoff, *time_anchor))
 
 
@@ -132,11 +132,14 @@ def test_anchors_are_paired_and_places_are_never_negative(head):
 
 def test_help_membership_is_closed_at_capture(head):
     _record(head, "es_1", help_rows=1)
-    head.execute(f"INSERT INTO {HELP} VALUES ('es_1', 'help_assist', 'ha_1', 'hint')")
-    with pytest.raises(sqlite3.IntegrityError, match="closed"):  # never appended after the declared rows
-        head.execute(f"INSERT INTO {HELP} VALUES ('es_1', 'help_assist', 'ha_2', 'hint')")
+    columns = f"INSERT INTO {HELP} (submission_id, ordinal, help_kind, help_id, counted_as) VALUES "
+    head.execute(columns + "('es_1', 0, 'help_assist', 'ha_1', 'hint')")
+    with pytest.raises(sqlite3.IntegrityError, match="closed"):  # never an ordinal past the declared rows
+        head.execute(columns + "('es_1', 1, 'help_assist', 'ha_2', 'hint')")
+    with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"):  # never a second row at a taken ordinal
+        head.execute(columns + "('es_1', 0, 'help_assist', 'ha_2', 'hint')")
     with pytest.raises(sqlite3.IntegrityError, match="closed"):  # never without its record
-        head.execute(f"INSERT INTO {HELP} VALUES ('es_missing', 'help_assist', 'ha_3', 'hint')")
+        head.execute(columns + "('es_missing', 0, 'help_assist', 'ha_3', 'hint')")
     with pytest.raises(sqlite3.IntegrityError, match="append-only"):
         head.execute(f"DELETE FROM {HELP}")
 

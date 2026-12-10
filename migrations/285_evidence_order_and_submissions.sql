@@ -29,8 +29,9 @@ CREATE UNIQUE INDEX idx_source_exposure_events_evidence_seq ON source_exposure_e
 -- writes under (legacy: today's rules; historical: a bounded window at the writer's own instant; submit_order: as of
 -- this record), which is why the writer fence guards its insert. exposure_cutoff is the evidence order's maximum and
 -- verdict_watermark the largest reveal verdict seq, both read under the capture's write lock; the anchors are read in
--- the same transaction from the item's attempts and their applications (NULL: nothing to anchor to), each id paired
--- with its time. help_row_count closes the help membership at capture: the child rows can never outgrow it.
+-- the same transaction from the item's attempts and their applications, each id paired with its time; anchors_json
+-- says, per anchor, whether it was read or left unevaluated (NULL then means unknown, not "nothing to anchor to").
+-- help_row_count closes the help membership at capture: each help row takes an ordinal below it.
 -- Learner text is in payload_json; exported in the dataset JSONL with the other ledgers.
 CREATE TABLE evidence_submissions (
   id TEXT PRIMARY KEY NOT NULL,
@@ -61,6 +62,7 @@ CREATE TABLE evidence_submissions (
   time_anchor_at TEXT,
   last_attempt_id TEXT,
   last_attempt_at TEXT,
+  anchors_json TEXT NOT NULL CHECK (json_valid(anchors_json) AND json_type(anchors_json) = 'object'),
   finalized_at TEXT NOT NULL,
   UNIQUE (source, submission_key, revision_hash),
   CHECK ((time_anchor_attempt_id IS NULL) = (time_anchor_at IS NULL)),
@@ -89,13 +91,16 @@ BEGIN SELECT RAISE(ABORT, 'LearnLoop writer fence: this vault was upgraded while
 
 -- evidence_submission_help (RAW_LEDGER, append-only, new): the help a submission had taken when it became final, by
 -- row id, so an application can attach exactly these rows and a later answer can count what came after. Written with
--- its record in one capture and never later: once a record has its declared number of rows no row can be added.
+-- its record in one capture and never later: each row takes a distinct ordinal below its record's help_row_count, so
+-- once the declared rows exist no row can be added, and checking it costs one lookup of the record per row.
 CREATE TABLE evidence_submission_help (
   submission_id TEXT NOT NULL REFERENCES evidence_submissions(id),
+  ordinal INTEGER NOT NULL CHECK (ordinal >= 0),
   help_kind TEXT NOT NULL CHECK (help_kind IN ('help_assist', 'question_event')),
   help_id TEXT NOT NULL,
   counted_as TEXT NOT NULL CHECK (counted_as IN ('hint', 'worked', 'held', 'primed', 'none')),
-  PRIMARY KEY (submission_id, help_kind, help_id)
+  PRIMARY KEY (submission_id, help_kind, help_id),
+  UNIQUE (submission_id, ordinal)
 );
 CREATE INDEX idx_evidence_submission_help_row ON evidence_submission_help(help_kind, help_id);
 CREATE TRIGGER evidence_submission_help_no_update BEFORE UPDATE ON evidence_submission_help
@@ -107,9 +112,7 @@ WHEN EXISTS (SELECT 1 FROM evidence_submission_help WHERE submission_id = NEW.su
  AND help_kind = NEW.help_kind AND help_id = NEW.help_id)
 BEGIN SELECT RAISE(ABORT, 'evidence_submission_help identity is immutable'); END;
 CREATE TRIGGER evidence_submission_help_closed BEFORE INSERT ON evidence_submission_help
-WHEN NOT EXISTS (SELECT 1 FROM evidence_submissions WHERE id = NEW.submission_id)
- OR (SELECT COUNT(*) FROM evidence_submission_help WHERE submission_id = NEW.submission_id)
-    >= (SELECT help_row_count FROM evidence_submissions WHERE id = NEW.submission_id)
+WHEN NOT EXISTS (SELECT 1 FROM evidence_submissions WHERE id = NEW.submission_id AND NEW.ordinal < help_row_count)
 BEGIN SELECT RAISE(ABORT, 'evidence_submission_help membership is closed at capture'); END;
 
 -- evidence_submission_applications (RAW_LEDGER, append-only, new): which record an attempt or a causal report was
