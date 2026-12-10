@@ -1,4 +1,4 @@
-"""Facet identity (handoff §4): list a run's merges and absorbs, undo one, decide a held reword."""
+"""Facet identity: list a run's merges and absorbs, undo one, decide a held reword."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def undo_facet_identity_action(ctx: SidecarContext, params: FacetIdentityActionI
 
 @method("decide_facet_reword", FacetRewordDecisionInput)
 def decide_facet_reword(ctx: SidecarContext, params: FacetRewordDecisionInput) -> dict[str, Any]:
-    """The owner's one tap on a reword held for confirm (owner, 2026-10-13).
+    """The owner's one tap on a reword held for confirm.
 
     ``confirm`` applies it as the owner's manual authority (an owner verdict,
     the write through the facet-meaning chokepoint, and a one-tap undo);

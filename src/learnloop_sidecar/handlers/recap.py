@@ -1,21 +1,21 @@
-"""Reader workbench RW6a: "Last time here" and Wrap up (spec_reader_workbench_v1 §9.1).
+"""The Reader's "Last time here" and Wrap up.
 
 Four desktop RPCs over ``learnloop.reader.recap``:
 
 * ``reader.recap`` -- the returning card for a source (a pure read);
 * ``reader.recap_event`` -- the only write: one salience-only
   ``reader_action_invoked`` with payload ``event`` ``recap_shown``,
-  ``recap_dismissed`` or ``wrap_up_opened`` (G31);
+  ``recap_dismissed`` or ``wrap_up_opened``;
 * ``reader.wrap_up`` -- the session's three lists (a pure read);
 * ``reader.wrap_up_offer`` -- whether to offer it where the learner lands
-  after leaving a source (a pure read; UX S11).
+  after leaving a source (a pure read).
 
 Kill switches: ``recap.enabled`` (the card and its two events) and
 ``recap.wrap_up_enabled`` (Wrap up, its offer and ``wrap_up_opened``). Each
 RPC refuses before reading or writing anything while its switch is off, and
-all four refuse ``inquiry_disabled`` while RW1a's ``reader_inquiry.enabled``
-is off (the sessions and the chips are RW1a's).
-Desktop only (pinned in tests/test_mobile_allowlist.py; spec D20).
+all four refuse ``inquiry_disabled`` while ``reader_inquiry.enabled``
+is off (the sessions and the chips are the inquiry's).
+Desktop only (pinned in tests/test_mobile_allowlist.py).
 """
 
 from __future__ import annotations
@@ -46,9 +46,9 @@ def _require(ctx: SidecarContext, *, wrap_up: bool):
         raise SidecarError("recap_disabled", "\"Last time here\" is switched off (recap.enabled = false).")
     if not RD.reader_enabled(vault):
         raise SidecarError("reader_disabled", "The reader dialogue is disabled (tutor_qa.reader_enabled=False).")
-    # Sessions, inquiries and their chips are RW1a's: with its switch off the
+    # Sessions, inquiries and their chips are the inquiry's: with its switch off the
     # card's and Wrap up's actions could not run, and no visit is recorded, so
-    # there is no card, no Wrap up and no offer (review F10).
+    # there is no card, no Wrap up and no offer.
     if not RD.inquiry_enabled(vault):
         raise SidecarError("inquiry_disabled", "Reader inquiries are switched off (reader_inquiry.enabled = false).")
     return vault, repository
@@ -63,7 +63,7 @@ def _extraction(repository, extraction_id: str) -> str:
 
 class ReaderRecapInput(ParamsModel):
     extraction_id: str
-    # The Reader's visit (RW1a's envelope): the card is about the session
+    # The Reader's visit (the inquiry's envelope): the card is about the session
     # before the one this visit belongs to.
     visit_id: str | None = None
 
@@ -86,9 +86,9 @@ def reader_recap(ctx: SidecarContext, params: ReaderRecapInput) -> dict[str, Any
 
 
 def _narrative(ctx: SidecarContext, vault, repository, extraction_id: str, session: Any, now: datetime):
-    """RW6b part 2's narrative for the session the card or Wrap up is about
-    (spec §9.2; W14's states), or None: absent with ``digest.narrative_enabled``
-    off (part 1's payload exactly), and for a session still running."""
+    """The session narrative for the session the card or Wrap up is about,
+    or None: absent with ``digest.narrative_enabled``
+    off, and for a session still running."""
 
     if not RN.narrative_enabled(vault) or not isinstance(session, dict):
         return None
@@ -98,7 +98,7 @@ def _narrative(ctx: SidecarContext, vault, repository, extraction_id: str, sessi
 
 
 def _coming_up(vault, repository, extraction_id: str, now: datetime) -> dict[str, Any]:
-    """RW6b's "Coming up" (spec §9.1, §9.3; UX S15, D36): the source's
+    """The cold follow-ups' "Coming up": the source's
     scheduled checks as a dated timeline. Retirements are read by the card's
     "Since last time" (``checks_retired``), so only the pending ones here."""
 
@@ -146,9 +146,9 @@ def reader_wrap_up(ctx: SidecarContext, params: ReaderWrapUpInput) -> dict[str, 
     now = _now()
     result = RC.build_wrap_up(vault, repository, extraction_id=extraction_id, current_visit_id=params.visit_id,
                               now=now)
-    # Worth reinforcing, after RW6b: the checks coming up with their dates.
+    # Worth reinforcing: the checks coming up with their dates.
     result["coming_up"] = _coming_up(vault, repository, extraction_id, now)
-    # RW6b part 2: the narrative sits collapsed at the foot when the session has one.
+    # The narrative sits collapsed at the foot when the session has one.
     narrative = _narrative(ctx, vault, repository, extraction_id, result.get("session"), now)
     if narrative is not None:
         result["narrative"] = narrative

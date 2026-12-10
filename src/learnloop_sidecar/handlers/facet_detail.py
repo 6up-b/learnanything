@@ -1,12 +1,12 @@
-"""Graph/knowledge-map editor read RPCs (§3.4 facet history, §8 graphs, §9.6 UI).
+"""Graph/knowledge-map editor read RPCs.
 
 Pure reads composing existing services for the facet inspector, autocomplete
 pickers, and recipe-tree blast-radius preview:
 
 * ``get_facet_detail`` — the full facet contract + its version history
   (rewords and merges, each with its undo state) + blueprint membership +
-  evidence ledger for the FacetInspector panel. Facet identity locks were
-  removed (owner, 2026-10-12), so there is no lock block.
+  evidence ledger for the FacetInspector panel. Facets have no identity
+  locks, so there is no lock block.
 * ``list_facets`` — a lightweight id/title/kind/status list for facet
   autocomplete.
 * ``preview_blueprint_readiness`` — current-vs-proposed LO readiness for an
@@ -47,7 +47,7 @@ class FacetIdInput(ParamsModel):
 
 @method("get_facet_detail", FacetIdInput)
 def get_facet_detail(ctx: SidecarContext, params: FacetIdInput) -> dict[str, Any]:
-    """Facet contract + history + blueprint membership + evidence (§9.6).
+    """Facet contract + history + blueprint membership + evidence.
 
     The facet id is resolved canonically (aliases + terminal merges) before any
     lookup, so a retired-into-parent id still resolves to the surviving facet.
@@ -163,7 +163,7 @@ class PreviewBlueprintReadinessParams(ParamsModel):
 def preview_blueprint_readiness(
     ctx: SidecarContext, params: PreviewBlueprintReadinessParams
 ) -> dict[str, Any]:
-    """Current-vs-proposed LO readiness for an edited blueprint payload (§9.2).
+    """Current-vs-proposed LO readiness for an edited blueprint payload.
 
     Builds an in-memory hypothetical LO (deep copy of the loaded LO with its
     ``blueprints`` replaced, re-parsed through ``LearningObject``); the loaded
@@ -299,7 +299,7 @@ def _readiness_summary(readiness) -> dict[str, Any]:
 
 
 def _identifiability_warnings(vault, learning_object) -> list[str]:
-    """Identifiability findings that touch this LO's facet neighborhood (§11.3)."""
+    """Identifiability findings that touch this LO's facet neighborhood."""
 
     view = build_registry_view(vault)
     lo_facets = {

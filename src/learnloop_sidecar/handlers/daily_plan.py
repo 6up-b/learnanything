@@ -1,23 +1,23 @@
-"""Daily-loop DL1 RPCs: the finite plan (``spec_daily_loop_v1.md`` §6, §7, §12).
+"""The finite daily plan's RPCs.
 
 ``get_daily_plan``, ``set_plan_minutes``, ``next_plan_item``,
 ``plan_reading_ended``, ``plan_keep_going``, ``plan_more_new``,
-``plan_learner_pick``, ``get_today_headline``, ``plan_prefetch`` and IH3's ``plan_something_else_options`` and
-``plan_something_else``. While the plan is off (a
+``plan_learner_pick``, ``get_today_headline``, ``plan_prefetch`` and "Something else would help"'s
+``plan_something_else_options`` and ``plan_something_else``. While the plan is off (a
 pre-``mvp-0.14`` vault or ``plan.enabled = false``) every one of them answers
 ``enabled: false`` without building a queue or writing a row, and Today, Start
-and ``get_today_queue`` are mvp-0.13's (G1).
+and ``get_today_queue`` behave as at mvp-0.13.
 
-**The phone** (mobile v2 §2.2, owner decision D1, reversing M2a's "the phone shows the queue"):
+**The phone**:
 the same stored plan serves both devices, and the phone's door filters at the step
 (``PlanStepFilter``): the build, the router's support and every desktop reply are unchanged, and
-with no request origin nothing here differs from before. A phone request's boundary decisions
+with no request origin nothing here differs. A phone request's boundary decisions
 record the surface ``phone_plan`` and the device rules they served under. Plan writes that name a
-session check its owner (§5.6, :func:`refuse_moved_session`), and check it again inside every
+session check its owner (:func:`refuse_moved_session`), and check it again inside every
 transaction they commit (:class:`OwnerCheckedRepository`); a phone's write that names no open
 session is refused while another device owns one; reads never check. A by-id pick refuses what the
 phone's step filter holds (:func:`_refuse_held_pick`). The host's
-secondary attach runs none of the plan's background work (D6): the deliverable refresh, AD's
+secondary attach runs none of the plan's background work: the deliverable refresh, adaptive difficulty's
 preparation and the figure prefetch stay the desktop's.
 """
 
@@ -66,7 +66,7 @@ from learnloop_sidecar.request_origin import host_mutation
 from learnloop_sidecar.handlers.teach_back import filter_unready_teach_back_items
 from learnloop_sidecar.registry import method
 
-#: The DL1 RPCs (phone-allowed from mobile v2 stage V2, tests/test_mobile_allowlist.py).
+#: The daily plan's RPCs (phone-allowed, tests/test_mobile_allowlist.py).
 DAILY_PLAN_RPCS = (
     "get_daily_plan",
     "set_plan_minutes",
@@ -89,7 +89,7 @@ class PlanSessionInput(ParamsModel):
 class NextPlanItemInput(ParamsModel):
     session_id: str | None = None
     #: Record the step as served (the learner opened it). Without it this is
-    #: the prefetch made while feedback shows (§6.5).
+    #: the prefetch made while feedback shows.
     serve: bool = False
     skip_practice_item_id: str | None = None
 
@@ -152,13 +152,13 @@ class PlanLearnerPickInput(ParamsModel):
     #: is served with the plan build's candidate for the item.
     scheduler_candidate_id: str | None = None
     #: A ``find_practice`` proposal the learner picked this item from (canonical
-    #: sources S0): the pick appends the proposal's ``practised`` usage signal.
+    #: sources): the pick appends the proposal's ``practised`` usage signal.
     proposal_id: str | None = None
     #: The ``import_source_exercise`` import that wrote this item from a
     #: proposed textbook exercise (with ``proposal_id``): serving it delivers
     #: that exercise.
     source_exercise_import_id: str | None = None
-    #: Reader RW4b fix round 5 (R1): a caller that may retry the same pick (a
+    #: A caller that may retry the same pick (a
     #: picked exercise's admission) names it; the pick's receipt keeps it, and
     #: a pick already made under it is returned as made, recording nothing again.
     idempotency_key: str | None = Field(default=None, max_length=200)
@@ -175,7 +175,7 @@ def _env(ctx: SidecarContext, vault: Any, repository: Any, session_id: str | Non
         # the slate that ranked it. No offer is finalized: the learner sees one
         # block, not this list, so publishing it as "offered" (as the full
         # list does when it is shown) would be a false offer set for the field
-        # and router logging (review F5). The plan's own item_served receipt
+        # and router logging. The plan's own item_served receipt
         # records what was served. Where the router composes Today the list is
         # the scheduler's greedy order, without its seeded exploration
         # (plan_scheduler_session: staged plans are deterministic). The prefetch
@@ -190,8 +190,8 @@ def _env(ctx: SidecarContext, vault: Any, repository: Any, session_id: str | Non
             vault, queue, grading_provider_override=ctx.grading_provider_override
         )
 
-    # Router R2a: the staged frame composes Today at mvp-0.23 with the router
-    # on; otherwise DL1's pair exactly (daily_plan.policy, G8). Router R2b: at
+    # The staged frame composes Today at mvp-0.23 with the router
+    # on; otherwise the daily plan's own pair exactly (daily_plan.policy). At
     # the mixture's successor the models are asked off the hot path; a read
     # (``serve`` false) never waits on them, a serving step waits a few seconds.
     return PlanEnv(
@@ -205,10 +205,10 @@ def _env(ctx: SidecarContext, vault: Any, repository: Any, session_id: str | Non
 
 
 def _step_filter(ctx: SidecarContext, vault: Any, repository: Any, session_id: str | None) -> Any:
-    """Mobile v2 §2.2: the requesting device's step filter, from the request's origin (never a
-    parameter); None for the desktop. The PR-6 rules, the diagnostic check this session left for
-    the desktop, and a generated follow-up probe the phone may not open: every one below V3 (or
-    with ``phone_probes`` off), and from V3 on (owner decision D3) one already served on the
+    """The requesting device's step filter, from the request's origin (never a
+    parameter); None for the desktop. The device eligibility rules, the diagnostic check this session left for
+    the desktop, and a generated follow-up probe the phone may not open: every one below the probes' tag (or
+    with ``phone_probes`` off), and otherwise one already served on the
     desktop, whose single administration is the desktop's."""
 
     if ctx.request_origin is None:
@@ -236,9 +236,9 @@ def _step_filter(ctx: SidecarContext, vault: Any, repository: Any, session_id: s
 
 
 def phone_reading_check(ctx: SidecarContext, vault: Any, repository: Any) -> Any:
-    """Mobile v2 V4: which of the plan's reading blocks the phone's Reader takes (the host's ``phone_reader``),
-    or None (V3's phone, which leaves every reading for the desktop). A block is the phone's when its book opens
-    in the phone's Reader: the Reader on, the source not opted out of it, and nothing of its section withheld
+    """Which of the plan's reading blocks the phone's Reader takes (the host's ``phone_reader``),
+    or None (a phone without the Reader, which leaves every reading for the desktop). A block is the phone's when its
+    book opens in the phone's Reader: the Reader on, the source not opted out of it, and nothing of its section withheld
     from the phone (``phone_reader.phone_withheld``). Anything that can't be read leaves it for the desktop."""
 
     from learnloop_sidecar.request_origin import phone_reader_on
@@ -284,24 +284,24 @@ def _phone_reading_eligible(vault: Any, repository: Any, reading: Mapping[str, A
 def _require(ctx: SidecarContext, session_id: str | None, *, serve: bool = False,
              writes: bool = False) -> tuple[Any, Any, PlanEnv] | None:
     """``writes``: the call is a plan write naming a session, so the session's owner is checked
-    first (mobile v2 §5.6). A read never checks."""
+    first. A read never checks."""
 
     vault, repository = ctx.require_vault()
     if not plan_active(vault):
         return None
     check = refuse_moved_session(ctx, repository, session_id) if writes else None
     if not _secondary(ctx):
-        # Curriculum C1 (spec §7.6): the daily quiet re-judgment of the nearest
+        # The daily quiet re-judgment of the nearest
         # deliverable's stale path starts before the plan is built (background,
         # once a day; nothing here waits on it). Never on the phone host's
-        # secondary attach (mobile v2 D6): a background spender is the desktop's.
+        # secondary attach: a background spender is the desktop's.
         from learnloop_sidecar.handlers.deliverables import refresh_for_plan
 
         refresh_for_plan(ctx, vault, repository)
     prepare_queue_build(ctx, vault, repository, session_id)
     env = _env(ctx, vault, repository, session_id, serve=serve)
     if check is not None:
-        # Codex review of V2, F6: the owner checked above is checked again inside every transaction
+        # The owner checked above is checked again inside every transaction
         # the step commits, so a handoff during its slow work (the queue build, a boundary's model
         # call) refuses the step instead of committing it for the device that lost the session.
         # Only the plan's own writes: the policy's background work keeps the plain repository.
@@ -310,10 +310,10 @@ def _require(ctx: SidecarContext, session_id: str | None, *, serve: bool = False
 
 
 class OwnerCheckedRepository:
-    """The repository a session's plan write commits through (mobile v2 §5.6; Codex review of V2,
-    F6): each transaction it begins runs the session's ownership check first, under the write lock it
+    """The repository a session's plan write commits through: each transaction it begins runs the
+    session's ownership check first, under the write lock it
     has just taken, so no adopt can commit between the check and the step's rows. A nested
-    ``atomic()`` is a savepoint of a transaction already checked (and may run under AD's read guard),
+    ``atomic()`` is a savepoint of a transaction already checked (and may run under adaptive difficulty's read guard),
     so it checks nothing. Everything else is the repository's own. Nothing changes while the session
     stays where it was."""
 
@@ -338,7 +338,7 @@ class OwnerCheckedRepository:
 
 
 def _secondary(ctx: SidecarContext) -> bool:
-    """The phone host's attach (``load_secondary``): it runs only the phone's own work (D6)."""
+    """The phone host's attach (``load_secondary``): it runs only the phone's own work."""
 
     return bool(getattr(ctx, "secondary", False))
 
@@ -385,8 +385,8 @@ def _view(env: PlanEnv, record: Any, step: dict[str, Any] | None, context: Any) 
 
 
 def _preference_line(env: PlanEnv) -> dict[str, Any]:
-    """IH3: ``somethingElse`` says the quiet link may show. Absent with the switch off or below the tag, so the reply
-    is the predecessor's exactly."""
+    """``somethingElse`` says the quiet link may show. Absent with the switch off or below the tag, so the reply
+    there has no such key."""
 
     from learnloop.daily_plan import learner_action
 
@@ -394,9 +394,9 @@ def _preference_line(env: PlanEnv) -> dict[str, Any]:
 
 
 def _router_decision_line(env: PlanEnv, record: Any, step: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """FG1 §6.4: the router's decision on the block in hand, for debugging and calibration.
-    Absent with the switch or ``ui.show_router_decisions`` off, so the reply stays as it was.
-    A device's block in hand is its step's (mobile v2 §2.2, J4)."""
+    """The router's decision on the block in hand, for debugging and calibration.
+    Absent with the switch or ``ui.show_router_decisions`` off, so the reply has no such key.
+    A device's block in hand is its step's."""
 
     from learnloop.followup_serve.gates import generate_and_serve_on
 
@@ -441,7 +441,7 @@ def get_daily_plan(ctx: SidecarContext, params: PlanSessionInput) -> dict[str, A
 
 
 def _lessons_on_new_day(ctx: SidecarContext, vault: Any, repository: Any, env: PlanEnv) -> None:
-    """Teacher v2 TE8a: this process's first plan build of a local day on this vault is a boundary for the open
+    """This process's first plan build of a local day on this vault is a boundary for the open
     lessons (``lesson_boundaries``), after the response is built."""
 
     from learnloop_sidecar.lesson_boundaries import at_boundary
@@ -454,7 +454,7 @@ def _lessons_on_new_day(ctx: SidecarContext, vault: Any, repository: Any, env: P
 
 
 def _schedule_prefetch(ctx: SidecarContext, env: PlanEnv) -> None:
-    """RW5d P5 (spec §10b.2): the stored plan's reading section and the open gaps on its
+    """The stored plan's reading section and the open gaps on its
     topics are figure triggers. The plan never calls into figures: the trigger reads the
     stored plan afterwards, in the background; a no-op with figures.prefetch_enabled off. A read,
     not the learner's action (the app's queue-revision poll refetches it when background work
@@ -478,13 +478,13 @@ def _schedule_prefetch(ctx: SidecarContext, env: PlanEnv) -> None:
 
 
 def _schedule_ad(ctx: SidecarContext, env: PlanEnv, *, step: Mapping[str, Any] | None) -> None:
-    """Adaptive difficulty AD1 (spec §8.2, §7.2): after the response is built,
+    """After the response is built,
     the planned items' revisions are prepared for the pool in the background
     (feature audit, then ``llm_v1:item``), and a served step's presentation
     gets its ``llm_v3`` forecasts. Never waits, fails or changes the step."""
 
     if _secondary(ctx):
-        # Mobile v2 D6: the phone host runs only the phone's own work; AD's preparation, its
+        # The phone host runs only the phone's own work; adaptive difficulty's preparation, its
         # forecasts and a commission's generation stay the desktop's (they read the plan later).
         return
     try:
@@ -495,18 +495,18 @@ def _schedule_ad(ctx: SidecarContext, env: PlanEnv, *, step: Mapping[str, Any] |
         from learnloop.adaptive_difficulty.switches import any_background_work
 
         vault = env.vault
-        # AD2+AD3 (§6.1, Codex review F5): a serve-time commission's generation, queued once
+        # A serve-time commission's generation, queued once
         # on the vault's durable job queue (read, too, on a plan read: the recovery path).
         from learnloop.adaptive_difficulty.generation import schedule_commission_generation
 
-        # The plain repository: background work is no step of the session's (F6's check is the step's).
+        # The plain repository: background work is no step of the session's (the ownership check is the step's).
         schedule_commission_generation(vault, getattr(env.repository, "base", env.repository),
                                        _commission_enqueue(ctx))
         if not any_background_work(vault.config):
             return
         clients = getattr(ctx, "ad_clients", None)
         builds = getattr(ctx, "map_builds", None)
-        # The vault loaded at each check, not this request's (fix round 4, V1).
+        # The vault loaded at each check, not this request's.
         live_vault = getattr(ctx, "loaded_vault", None)
         sqlite_path = env.repository.sqlite_path
         presentation_id = (step or {}).get("presentation_id")
@@ -547,7 +547,7 @@ def _commission_enqueue(ctx: SidecarContext) -> Any:
 @method("set_plan_minutes", PlanMinutesInput)
 @host_mutation
 def set_plan_minutes(ctx: SidecarContext, params: PlanMinutesInput) -> dict[str, Any]:
-    """A minutes chip (§6.6): remembered, and the remaining blocks re-planned."""
+    """A minutes chip: remembered, and the remaining blocks re-planned."""
 
     if params.minutes <= 0 or params.minutes > 600:
         raise SidecarError("validation_error", "minutes must be between 1 and 600.", details={"field": "minutes"})
@@ -562,20 +562,20 @@ def set_plan_minutes(ctx: SidecarContext, params: PlanMinutesInput) -> dict[str,
 @method("next_plan_item", NextPlanItemInput)
 @host_mutation
 def next_plan_item(ctx: SidecarContext, params: NextPlanItemInput) -> dict[str, Any]:
-    """The next step: ``{"kind": "item" | "reading" | "done", ...}`` (§6.10 typed steps)."""
+    """The next step: ``{"kind": "item" | "reading" | "done", ...}`` (typed steps)."""
 
     if params.serve and not params.session_id:
         raise SidecarError("validation_error", "serving a plan item needs a session.", details={"field": "sessionId"})
-    # A serve or a skip is the session's step (mobile v2 §5.6); the desktop's prefetch read is not.
-    # A phone never peeks (§4.5), and a read at a finished block crosses a boundary and writes its
-    # decision, so every phone call is checked as a write (Codex review of V2, F1).
+    # A serve or a skip is the session's step; the desktop's prefetch read is not.
+    # A phone never peeks, and a read at a finished block crosses a boundary and writes its
+    # decision, so every phone call is checked as a write.
     required = _require(ctx, params.session_id, serve=params.serve,
                         writes=params.serve or bool(params.skip_practice_item_id) or ctx.request_origin is not None)
     if required is None:
         return _off(ctx)
     _vault, _repository, env = required
     if params.skip_practice_item_id:
-        # FG1 §4.2: skipping a generated probe abandons it, and it is never served again.
+        # Skipping a generated probe abandons it, and it is never served again.
         from learnloop.followup_run.serving import abandon
 
         abandon(env.repository, params.skip_practice_item_id)
@@ -630,7 +630,7 @@ def skip_deferred_in_plan(env: PlanEnv, practice_item_id: str) -> bool:
 
 @method("plan_something_else_options", PlanSomethingElseOptionsInput)
 def plan_something_else_options(ctx: SidecarContext, params: PlanSomethingElseOptionsInput) -> dict[str, Any]:
-    """IH3 (spec_instruct_handoff_v1 §6): what the plan could do at this boundary, in plain words, for "Something else
+    """What the plan could do at this boundary, in plain words, for "Something else
     would help". Chooses nothing and draws nothing: the router's own feasible candidates, one per kind, with the
     probabilities the waiting decision logged (none when no draw is waiting)."""
 
@@ -645,7 +645,7 @@ def plan_something_else_options(ctx: SidecarContext, params: PlanSomethingElseOp
 
 def _standing_view(env: PlanEnv) -> dict[str, Any]:
     """The plan as it stands, with no boundary crossed: a device's choice that serves nothing places nothing, and a read
-    at a finished block would draw its decision in the same call (§6, spec_mobile_frontend_v2 §4.5). Nothing is being
+    at a finished block would draw its decision in the same call. Nothing is being
     chosen because of this, so the reply doesn't say otherwise."""
 
     from learnloop.daily_plan.engine import get_or_create_today
@@ -661,7 +661,7 @@ def _standing_view(env: PlanEnv) -> dict[str, Any]:
 @method("plan_something_else", PlanSomethingElseInput)
 @host_mutation
 def plan_something_else(ctx: SidecarContext, params: PlanSomethingElseInput) -> dict[str, Any]:
-    """IH3: serve the action the learner chose and log it with the options then (one transaction, idempotent on
+    """Serve the action the learner chose and log it with the options then (one transaction, idempotent on
     ``preference_id``). On the phone a lesson or a reading is logged and nothing is served: ``outcome`` says
     ``waits_on_desktop``."""
 
@@ -693,7 +693,7 @@ def plan_something_else(ctx: SidecarContext, params: PlanSomethingElseInput) -> 
 
 @method("record_offer_shown", OfferShownInput)
 def record_offer_shown(ctx: SidecarContext, params: OfferShownInput) -> dict[str, Any]:
-    """Spec_instruct_handoff_v1 §4 item 6: the offer's card or page rendered. One ``offer_shown`` event on the offer's
+    """The offer's card or page rendered. One ``offer_shown`` event on the offer's
     block, at most once per block and surface; fire and forget, it never fails the page. Desktop only: it is not in
     ``DAILY_PLAN_RPCS``, so the phone host denies it (the phone shows no offers)."""
 
@@ -711,7 +711,7 @@ def record_offer_shown(ctx: SidecarContext, params: OfferShownInput) -> dict[str
 
 @method("plan_prefetch", PlanPrefetchInput)
 def plan_prefetch(ctx: SidecarContext, params: PlanPrefetchInput) -> dict[str, Any]:
-    """Spec_instruct_handoff_v1 §3a: start the next boundary's objective job while the phone shows feedback, and
+    """Start the next boundary's objective job while the phone shows feedback, and
     return. Next's serve finds the job by its boundary key. Writes nothing, returns no step, and is not a host
     mutation. ``reason`` says why nothing started; it is for logs and tests, and the phone ignores the reply."""
 
@@ -753,15 +753,15 @@ def _prefetch(ctx: SidecarContext, vault: Any, repository: Any, session_id: str)
 
 
 def _abandon_phone_served(env: PlanEnv) -> None:
-    """Mobile v2 V3 (owner decision D3): a generated probe this plan served on the phone, still unanswered, when the
+    """A generated probe this plan served on the phone, still unanswered, when the
     desktop (which owns the session now, checked above) asks for its next step. Its one administration was the
-    phone's and the desktop's door refuses it, so the desktop's Next moves past it: it is abandoned (FG1 §4.2:
-    abandonment closes it, what its workflow held is released, its decision's outcome is ``abandoned``), and the
+    phone's and the desktop's door refuses it, so the desktop's Next moves past it: it is abandoned
+    (abandonment closes it, what its workflow held is released, its decision's outcome is ``abandoned``), and the
     plan's reconcile then displaces it as a retired probe (``generated_probe_closed``). Only a phone's burn reaches
-    here, which no vault had before V3; nothing else is read or written for the desktop.
+    here; nothing else is read or written for the desktop.
 
-    Not while the phone's answer to it is on its way (Codex review of V3, F2): one the host accepted before the
-    handoff completes after it (§6.5), and abandoning now would end the presentation it consumes and release the
+    Not while the phone's answer to it is on its way: one the host accepted before the
+    handoff completes after it, and abandoning now would end the presentation it consumes and release the
     feedback it releases, so it would record as incidental. It stays the phone's until that answer settles (the
     plan's reconcile then marks it done); meanwhile the plan resumes it, as it resumes any item whose answer is still
     being graded, and the learner's own Skip still abandons it. Nor once it has an answer."""
@@ -810,7 +810,7 @@ def plan_reading_ended(ctx: SidecarContext, params: PlanReadingEndedInput) -> di
 @method("plan_keep_going", PlanKeepGoingInput)
 @host_mutation
 def plan_keep_going(ctx: SidecarContext, params: PlanKeepGoingInput) -> dict[str, Any]:
-    """Keep going (§6.5): one more block of minutes; or "Done" (``stop``)."""
+    """Keep going: one more block of minutes; or "Done" (``stop``)."""
 
     required = _require(ctx, params.session_id, writes=True)
     if required is None:
@@ -826,7 +826,7 @@ def plan_keep_going(ctx: SidecarContext, params: PlanKeepGoingInput) -> dict[str
 @method("plan_more_new", PlanMoreNewInput)
 @host_mutation
 def plan_more_new(ctx: SidecarContext, params: PlanMoreNewInput) -> dict[str, Any]:
-    """"More new material" (§6.3): the trade-off first, then a labelled extension."""
+    """"More new material": the trade-off first, then a labelled extension."""
 
     required = _require(ctx, params.session_id, writes=params.confirm)
     if required is None:
@@ -842,11 +842,11 @@ def plan_more_new(ctx: SidecarContext, params: PlanMoreNewInput) -> dict[str, An
 @method("plan_learner_pick", PlanLearnerPickInput)
 @host_mutation
 def plan_learner_pick(ctx: SidecarContext, params: PlanLearnerPickInput) -> dict[str, Any]:
-    """Open an item from the full list: a one-item learner-pick block (L3, G12).
+    """Open an item from the full list: a one-item learner-pick block.
 
     A proposal's pick is two records on either side of serving: the learner's
     selection (the usage signal, validated before anything is served) and, once
-    the item was served, its delivery (S5's intervention, with the exact router
+    the item was served, its delivery (the sources' intervention record, with the exact router
     decision of the block that served it)."""
 
     if params.idempotency_key:
@@ -854,22 +854,22 @@ def plan_learner_pick(ctx: SidecarContext, params: PlanLearnerPickInput) -> dict
         if retried is not None:
             made = picked_under(retried[2], params.idempotency_key, params.practice_item_id)
             if made is not None:
-                # The same pick, retried (Reader RW4b fix round 5, R1):
+                # The same pick, retried:
                 # answered as it was made. Its selection and delivery were
                 # recorded with it; nothing is recorded again.
                 return versioned({"enabled": True, "step": made[1], **_current_view(retried[2])})
     if params.source_exercise_import_id and not params.proposal_id:
         raise SidecarError("validation_error", "An imported exercise is delivered with its proposal.",
                            details={"field": "proposalId"})
-    # Mobile v2 §5.6: the owner is checked before the proposal's selection is recorded.
+    # The owner is checked before the proposal's selection is recorded.
     refuse_moved_session(ctx, ctx.require_vault()[1], params.session_id)
     selection = _proposal_selection(ctx, params) if params.proposal_id else None
     required = _require(ctx, params.session_id, writes=True)
     if required is None:
         # The plan is off: nothing is served here. The open list serves the
-        # item when the learner opens it (DL0's open, which the response tells
+        # item when the learner opens it (the plain open, which the response tells
         # the surface to take, carrying the proposal's identity); that serve
-        # records the delivery (Codex re-review F10). Only the selection is
+        # records the delivery. Only the selection is
         # recorded now: the learner may never open it.
         off = _off(ctx)
         if selection is not None:
@@ -889,7 +889,7 @@ def plan_learner_pick(ctx: SidecarContext, params: PlanLearnerPickInput) -> dict
     delivered: dict[str, Any] = {}
 
     def deliver(served_record: Any, served_step: dict[str, Any]) -> None:
-        # Reader RW4b fix round 6 (F13): a keyed pick's delivery is written
+        # A keyed pick's delivery is written
         # in the pick's own transaction (block, serve, keyed receipt), so a
         # failure anywhere leaves nothing to recover and a retry makes it all once.
         delivered["pick"] = _proposal_delivery(ctx, params, selection,
@@ -915,9 +915,9 @@ def plan_learner_pick(ctx: SidecarContext, params: PlanLearnerPickInput) -> dict
 
 
 def _refuse_held_pick(env: PlanEnv, practice_item_id: str) -> None:
-    """Mobile v2 §2.2 (Codex review of V2, F2): a by-id pick is a serving door too, so it refuses,
-    before anything is served or written, what the device's step filter holds for the desktop (PR-6's
-    rules, the diagnostic check this session left there, and a generated probe until V3). The
+    """A by-id pick is a serving door too, so it refuses,
+    before anything is served or written, what the device's step filter holds for the desktop (the device
+    eligibility rules, the diagnostic check this session left there, and a generated probe the phone may not open). The
     desktop (no filter) is never refused here."""
 
     if env.device is None:
@@ -943,7 +943,7 @@ def _refuse_held_pick(env: PlanEnv, practice_item_id: str) -> None:
 
 def _served_decision(record: Any, step: Mapping[str, Any]) -> str | None:
     """The router decision of the block that served the pick (its ``decision_ref``,
-    R1's row when R1 logs plan decisions), or None."""
+    the router's row when it logs plan decisions), or None."""
 
     block_id = (step or {}).get("block_id")
     if record is None or not block_id:
@@ -953,7 +953,7 @@ def _served_decision(record: Any, step: Mapping[str, Any]) -> str | None:
 
 
 def _proposal_selection(ctx: SidecarContext, params: PlanLearnerPickInput) -> dict[str, Any]:
-    """The learner's selection, validated before serving (S0, §6.3)."""
+    """The learner's selection, validated before serving."""
 
     from learnloop.instructional.practice import imported_exercise_selection, record_proposal_selection
 
@@ -983,14 +983,14 @@ def select_on_open(ctx: SidecarContext, *, practice_item_id: str, session_id: st
 
 def deliver_on_open(ctx: SidecarContext, params: PlanLearnerPickInput, selection: dict[str, Any]) -> dict[str, Any]:
     """The open list served a picked proposal's item (the plan off): its
-    delivery, recorded once after the serve (Codex re-review F10)."""
+    delivery, recorded once after the serve."""
 
     return _proposal_delivery(ctx, params, selection, router_decision_id=None)
 
 
 def _proposal_delivery(ctx: SidecarContext, params: PlanLearnerPickInput, selection: dict[str, Any], *,
                        router_decision_id: str | None) -> dict[str, Any]:
-    """S5's intervention for a served pick (after serving succeeded)."""
+    """The sources' intervention record for a served pick (after serving succeeded)."""
 
     from learnloop.instructional.practice import record_proposal_delivery
 
@@ -1005,7 +1005,7 @@ def _proposal_delivery(ctx: SidecarContext, params: PlanLearnerPickInput, select
 
 @method("get_today_headline", PlanSessionInput)
 def get_today_headline(ctx: SidecarContext, _params: PlanSessionInput) -> dict[str, Any]:
-    """The optional one-line headline (§6.7, D7). Read-only."""
+    """The optional one-line headline. Read-only."""
 
     vault, repository = ctx.require_vault()
     if not plan_active(vault) or not bool(vault.config.plan.headline):

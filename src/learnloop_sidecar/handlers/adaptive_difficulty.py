@@ -1,19 +1,19 @@
-"""Adaptive difficulty AD2+AD3's desktop RPCs (spec_adaptive_difficulty_v1 §5.12, §9.5, §12).
+"""Adaptive difficulty's desktop RPCs.
 
 * ``reader.dose_offer`` -- at an eligible section boundary in the Reader, the
   randomized dose arm's draw (``reading_dose_v1``): its row is written before
-  anything is shown; the response names the extra to offer, or none (D21,
-  switch ``reading_dose_offers``; outside the successor);
+  anything is shown; the response names the extra to offer, or none (switch
+  ``reading_dose_offers``; outside the successor);
 * ``reader.dose_offer_event`` -- the offer's ``delivered``, ``not_delivered``,
   ``taken`` or ``dismissed`` row (never changing the draw);
 * ``adaptive_difficulty.readiness`` -- an LO's readiness lines from the
   subject view, labelled as predictions, with the untested rule (a pure read;
   "exam level: not yet predicted" with ``promoted_predictor`` off);
 * ``adaptive_difficulty.why_item`` -- "why this item" for a served plan item:
-  the one line of the draw that chose it (§12), or none (a pure read).
+  the one line of the draw that chose it, or none (a pure read).
 
-None of them reads a salience magnitude or writes evidence (A2, A12). The two
-``reader.*`` RPCs are on the phone from mobile v2 V4 (its Reader records doses
+None of them reads a salience magnitude or writes evidence. The two
+``reader.*`` RPCs are on the phone too (its Reader records doses
 exactly as the desktop's: the same draw, the same rows); the other two stay the
 desktop's (pinned in tests/test_mobile_allowlist.py).
 """
@@ -40,7 +40,7 @@ class ReaderDoseOfferInput(ParamsModel):
     section_id: str
     visit_id: str
     # The Reader's own quick-check conditions at the boundary (anchor mode with
-    # section prompts on), and its restraint rules (spec_reader_workbench_v1 §6.1).
+    # section prompts on), and its restraint rules.
     boundary_checks_available: bool = True
     cue_density_off: bool = False
     skim: bool = False
@@ -50,7 +50,7 @@ class ReaderDoseOfferInput(ParamsModel):
 
 @method("reader.dose_offer", ReaderDoseOfferInput)
 def reader_dose_offer(ctx: SidecarContext, params: ReaderDoseOfferInput) -> dict[str, Any]:
-    """The dose arm's draw at a section boundary (§5.12): ``offer`` is the extra to show, or null."""
+    """The dose arm's draw at a section boundary: ``offer`` is the extra to show, or null."""
 
 
     from learnloop.adaptive_difficulty.operation import is_denial
@@ -64,7 +64,7 @@ def reader_dose_offer(ctx: SidecarContext, params: ReaderDoseOfferInput) -> dict
         if not is_denial(exc):
             raise
         # The AD guard refused something in the decision: AD is unavailable for it and nothing of it
-        # is shown (the incumbent: no offer; owner decision 2026-10-21).
+        # is shown (the incumbent: no offer).
         return versioned({"eligible": False, "reason": "unavailable", "draw_id": None, "offer": None})
 
 
@@ -72,8 +72,8 @@ def _dose_offer(vault: Any, repository: Any, params: ReaderDoseOfferInput, *, ph
     from learnloop.adaptive_difficulty.dose import Boundary, decide
     from learnloop.adaptive_difficulty.operation import optional_operation
 
-    # One AD operation for the draw and the response (A8; Codex verify F23; the AD23 redesign), in
-    # the savepoint form (round 4): a refusal anywhere in it, the response's question read included,
+    # One AD operation for the draw and the response, in
+    # the savepoint form: a refusal anywhere in it, the response's question read included,
     # rolls the draw back before the no-offer fallback, so an unseen offer consumes no budget.
     with optional_operation(vault, repository, savepoint=True) as op:
         view = op.view if op is not None else None
@@ -86,7 +86,7 @@ def _dose_offer(vault: Any, repository: Any, params: ReaderDoseOfferInput, *, ph
         result = decision.as_dict()
         offer = result.get("offer")
         if offer and offer.get("variant") == "extra_question" and view is not None:
-            # The exact question the draw chose, so the Reader shows it (Codex review F6), never the
+            # The exact question the draw chose, so the Reader shows it, never the
             # section's ordinary check; read at response time, nothing more persisted.
             offer["question"] = _offered_question(repository, view, (offer.get("content") or {}).get("question_id"),
                                                    phone_vault=vault if phone else None)
@@ -105,7 +105,7 @@ def _offered_question(repository: Any, view: Any, question_id: Any, *, phone_vau
     if not question_id:
         return None
     # Revalidated through the material view at response time: a question whose section, anchors
-    # or cited spans are held out now is never returned (Codex verify F23).
+    # or cited spans are held out now is never returned.
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         row = view.question(connection, question_id)
     if row is None:
@@ -163,7 +163,7 @@ def reader_dose_offer_event(ctx: SidecarContext, params: ReaderDoseOfferEventInp
 
     def record() -> dict[str, Any]:
         try:
-            # Gated at the write (fix round 10, F36): AD or the dose arm off, protection unavailable,
+            # Gated at the write: AD or the dose arm off, protection unavailable,
             # or the offer withheld now records nothing and answers a harmless no-op.
             row_id = record_uptake(vault, repository, params.draw_id, params.event)
         except ValueError as exc:
@@ -174,7 +174,7 @@ def reader_dose_offer_event(ctx: SidecarContext, params: ReaderDoseOfferEventInp
         return record()
     from learnloop_sidecar.phone_reader import once_per_job
 
-    # Mobile v2 V4 (Codex review F5): the phone's outbox intent and its job's receipt commit together, so a
+    # The phone's outbox intent and its job's receipt commit together, so a
     # restart's re-run of the job appends no second uptake row.
     return once_per_job(ctx, repository, record)
 
@@ -210,7 +210,7 @@ class AdaptiveDifficultyWhyItemInput(ParamsModel):
 
 @method("adaptive_difficulty.why_item", AdaptiveDifficultyWhyItemInput)
 def adaptive_difficulty_why_item(ctx: SidecarContext, params: AdaptiveDifficultyWhyItemInput) -> dict[str, Any]:
-    """"Why this item" (§12): ``{"why": null}`` when no AD draw chose the served item. Writes nothing."""
+    """"Why this item": ``{"why": null}`` when no AD draw chose the served item. Writes nothing."""
 
     from contextlib import closing
 

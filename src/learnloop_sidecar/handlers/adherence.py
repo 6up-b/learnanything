@@ -1,4 +1,4 @@
-"""Daily Adherence, Habit Architecture & Practice Craft RPCs (WB3 DA1–DA8).
+"""Daily Adherence, Habit Architecture & Practice Craft RPCs.
 
 Registers:
 - ``adherence.launch_surface``: zero-decision System-1 launch card + 60–90s Ignition + rings + 14d rhythm + 28d trends.

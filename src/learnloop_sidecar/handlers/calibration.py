@@ -1,4 +1,4 @@
-"""Calibration sessions and dialogue microprobes (probe redesign §5.9 / §8.1)."""
+"""Calibration sessions and dialogue microprobes."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ class CalibrationSessionInput(ParamsModel):
 
 @method("start_calibration_session", StartCalibrationInput)
 def start_calibration(ctx: SidecarContext, params: StartCalibrationInput) -> dict[str, Any]:
-    """Open a §5.9 calibration session over a goal scope or explicit LO list.
+    """Open a calibration session over a goal scope or explicit LO list.
 
     Ensures episodes, resolves pending ones through parameterized generation,
     orders blocks by cross-LO predictive information rate, and returns the
@@ -65,7 +65,7 @@ def start_calibration(ctx: SidecarContext, params: StartCalibrationInput) -> dic
 
 
 def _progress(vault, repository, calibration_session_id: str) -> dict[str, Any]:
-    """Calibration progress; a quick check (learner field F2) adds its own
+    """Calibration progress; a quick check adds its own
     target, answer count and, once it ends, its results."""
 
     from learnloop.diagnosis.quick_check import quick_check_progress
@@ -94,7 +94,7 @@ def stop_calibration(ctx: SidecarContext, params: CalibrationSessionInput) -> di
     return versioned(progress)
 
 
-# --- Dialogue microprobes (§8.1) -----------------------------------------------------
+# --- Dialogue microprobes -----------------------------------------------------
 
 
 class BeginDialogueInput(ParamsModel):
@@ -126,7 +126,7 @@ def next_probe_dialogue_turn(ctx: SidecarContext, params: DialogueStateInput) ->
     presentation). The client submits the learner's committed answer through
     the ordinary `submit_attempt` with the returned presentation id.
 
-    §8.1: with a capable AI provider the turn surface is generated adaptively,
+    With a capable AI provider the turn surface is generated adaptively,
     conditioned on the learner's prior committed answers in the block."""
 
     from learnloop_sidecar.handlers.ai_providers import ready_grading_provider
@@ -157,7 +157,7 @@ def record_probe_dialogue_turn(ctx: SidecarContext, params: DialogueTurnSubmitte
 
 @method("end_probe_dialogue", DialogueStateInput)
 def end_probe_dialogue(ctx: SidecarContext, params: DialogueStateInput) -> dict[str, Any]:
-    """§5.7 block boundary: runs the ordered block-end hook and returns the
+    """The block boundary: runs the ordered block-end hook and returns the
     released feedback plus the route (typed transition / next block / ordinary
     practice) so the client can reveal and navigate."""
 

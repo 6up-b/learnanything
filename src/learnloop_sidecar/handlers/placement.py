@@ -1,6 +1,6 @@
-"""Learner field F2 RPCs: self-reports, placement state and the quick check.
+"""Placement RPCs: self-reports, placement state and the quick check.
 
-Every write here is a placement receipt; nothing writes evidence (spec §5.2).
+Every write here is a placement receipt; nothing writes evidence.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def placement_lo_state(vault, state, learning_object_id: str, *, now_iso: str) -
         "intent": intent.intent if intent is not None else None,
         # Why: assumed | check_passed | check_missed | missed_in_maintenance | i_dont_know_this.
         "intent_reason": intent.reason if intent is not None else None,
-        # How the diagnosis decided it (owner decision 2026-10-12): clean, slip,
+        # How the diagnosis decided it: clean, slip,
         # item_contract, interaction_context or unassessed (kept in
         # maintenance); knowledge_gap, no_gap_attributed, learner_side,
         # no_diagnosis or i_dont_know_this (learning); None while assumed.
@@ -113,7 +113,7 @@ def placement_self_report(ctx: SidecarContext, params: PlacementSelfReportInput)
     """"I know this", "too easy" or "I don't know this" on LOs or on an item's LO.
 
     Routing preferences, labelled as such: they act immediately and write only
-    a placement receipt (D5)."""
+    a placement receipt."""
 
     vault, repository = ctx.require_vault()
     learning_object_ids = list(params.learning_object_ids or [])

@@ -1,6 +1,6 @@
-"""UX Phase 1 RPCs: one Add, the AI connection sheet, and the book card's actions.
+"""First-run RPCs: one Add, the AI connection sheet, and the book card's actions.
 
-``add_source`` is the one verb for a book, paper, web page or video (spec §6.2):
+``add_source`` is the one verb for a book, paper, web page or video:
 a local file is registered and its original stored before the call returns, so
 the Reader opens on it at once; extraction and the automatic question build run
 in the durable queue (``learnloop.content.pipeline.add_source``).
@@ -14,8 +14,8 @@ case to it; connecting is not the OK.
 
 ``source_action`` runs the one action a book card's status line offers: undo,
 build now, retry, read scanned pages with text recognition, or the separate OK
-for sending a whole file out. (The per-book "Keep this book on this computer"
-and its "Let LearnLoop write questions for it" are retired: owner, 2026-10-13.)
+for sending a whole file out. (There is no per-book "Keep this book on this computer"
+or "Let LearnLoop write questions for it".)
 
 Desktop only (machine paths, credentials, paid builds): pinned in
 tests/test_mobile_allowlist.py.
@@ -49,7 +49,7 @@ def authoring_route_for(vault) -> core.AuthoringRoute:
 
 
 def _status_route(vault) -> core.AuthoringRoute:
-    """The build's route for a status read: no "Use OpenRouter instead" offer (re-review F1).
+    """The build's route for a status read: no "Use OpenRouter instead" offer.
 
     ``get_ai_connection`` runs on every vault load and ``connect_ai`` checks
     readiness; neither is the learner using a feature, so neither asks. A
@@ -86,7 +86,7 @@ def chatgpt_plan_models() -> list[str]:
 
 class AddSourceInput(ParamsModel):
     sources: list[str]
-    # Add → More options (spec §8.2). Nothing here is required.
+    # Add → More options. Nothing here is required.
     pages: str | None = None
     problem_set: bool = False
     text_recognition: bool = False
@@ -165,7 +165,7 @@ def _connection_payload(ctx: SidecarContext) -> dict[str, Any]:
     route = _status_route(vault)
     label = core.consent_label(route.consent_key)
     # The Decider's small judgments go to Perplexity, not to the AI connected
-    # here: the one OK says so in the words Settings uses (Tier 1, D6).
+    # here: the one OK says so in the words Settings uses.
     decider_note = connection_note(vault.config)
     # The one OK covers every use and every provider (an earlier OK on this
     # sheet counts); a sign-in, a connection or "Use OpenRouter instead" is not it.
@@ -252,8 +252,8 @@ def connect_ai(ctx: SidecarContext, params: ConnectAiInput) -> dict[str, Any]:
             raise SidecarError("chatgpt_not_signed_in", "Sign in with ChatGPT first, then connect.")
         from learnloop.config.schema import DEFAULT_CHATGPT_PLAN_MODEL, DEFAULT_SERVING_TASK_ROUTES
 
-        # An explicit choice is kept as given. Otherwise (plan-first
-        # transport T1: the plan is the code default) the slug the vault's
+        # An explicit choice is kept as given. Otherwise (the plan is the
+        # code default) the slug the vault's
         # file names, else the code default, provided the account lists it;
         # else the first model the account lists. The list is one GET of the
         # model catalog, no model request; when it cannot be fetched a slug
@@ -339,7 +339,7 @@ class SourceActionInput(ParamsModel):
     # naming what it will hold out.
     confirmed: bool = False
     # The marking's confirmation is bound to the reading and the proposal it
-    # showed (exam protection by extraction identity, final verify F13): the
+    # showed (exam protection by extraction identity): the
     # card sends back the confirmation's extractionId and proposalHash; a
     # confirmed marking without them, or for a reading or proposal that
     # changed meanwhile, gets a fresh confirmation and writes nothing.
@@ -348,10 +348,9 @@ class SourceActionInput(ParamsModel):
 
 
 def _allow_file_upload(ctx: SidecarContext, flow: str | None = None) -> None:
-    """The separate OK for sending whole files out (spec §6.6, review F1),
+    """The separate OK for sending whole files out,
     recorded once with its date like the connection's OK. ``flow``: the
-    upload the card named; z.ai's (GLM-OCR) is its own record (second
-    review F3)."""
+    upload the card named; z.ai's (GLM-OCR) is its own record."""
 
     from learnloop.config import global_ai_defaults_path
     from learnloop.ops.settings_store import SettingsStoreError, apply_config_updates, save_ai_settings_to
@@ -417,7 +416,7 @@ def source_action(ctx: SidecarContext, params: SourceActionInput) -> dict[str, A
         from learnloop.content.sources.source_outline import build_source_outline
 
         chapters = core.outline_chapters(build_source_outline(repository, extraction[1]))
-        # Every chapter not built or building, failed ones included (F6).
+        # Every chapter not built or building, failed ones included.
         result["batch_id"] = core.request_auto_build(
             ctx.ingest_jobs, params.source_id, chapter_ids=[chapter.unit_id for chapter in chapters]
         )
@@ -425,7 +424,7 @@ def source_action(ctx: SidecarContext, params: SourceActionInput) -> dict[str, A
         from learnloop.content.pipeline import reread
 
         if reread.carry_owed(repository, params.source_id) is not None:
-            # A re-read whose carry-over did not finish (Codex review F7):
+            # A re-read whose carry-over did not finish:
             # finish it now (idempotent); the reading itself is already there.
             try:
                 result["carried_over"] = reread.finish_carry_over(repository, params.source_id)
@@ -445,7 +444,7 @@ def source_action(ctx: SidecarContext, params: SourceActionInput) -> dict[str, A
         else:
             _planner, outcome = core.latest_planner(repository, params.source_id)
             if (outcome or {}).get("outcome") == "building":
-                # The zero-model repair of a preserved result first (F11).
+                # The zero-model repair of a preserved result first.
                 batch_id = core.retry_build(ctx.ingest_jobs, params.source_id)
             else:
                 # A planner that failed plans again (never as an approval).
@@ -458,13 +457,13 @@ def source_action(ctx: SidecarContext, params: SourceActionInput) -> dict[str, A
             ctx.ingest_jobs.resume_batch(batch_id)
         result["batch_id"] = batch_id
     elif params.action == "restore_reading":
-        # Re-read safety E1: the one-tap repair of a book whose current
+        # Re-read safety: the one-tap repair of a book whose current
         # revision has no reading (nothing is deleted).
         from learnloop.content.pipeline.reread import restore_readable_revision
 
         result["restored_revision_id"] = restore_readable_revision(repository, params.source_id)
     elif params.action == "mark_exam_material":
-        # Protection redesign: a reading of a book with exam material marked
+        # A reading of a book with exam material marked
         # on another reading is held back until the owner marks it. First the
         # confirmation (what will be held out, suggested), then the marking.
         from learnloop.content.pipeline import exam_marking
@@ -500,7 +499,7 @@ def source_action(ctx: SidecarContext, params: SourceActionInput) -> dict[str, A
         )
     else:  # text_recognition: read again with OCR; questions already built stay.
         if not core.text_recognition_available(config=vault.config):
-            # Plain words and how to get it (usability round 2); the shelf
+            # Plain words and how to get it; the shelf
             # offers this only where it can run, so this is a safety net.
             raise SidecarError(
                 "text_recognition_unavailable",
@@ -509,7 +508,7 @@ def source_action(ctx: SidecarContext, params: SourceActionInput) -> dict[str, A
             )
         source = str(artifact.get("canonical_uri") or "")
         # A book that never had text (a scan) gets its questions once it is
-        # read (usability round 1, U7); one already read keeps the ones it has.
+        # read; one already read keeps the ones it has.
         never_read = core._completed_extraction(repository, params.source_id) is None
         if never_read:
             pages = _latest_import_pages(repository, params.source_id)
@@ -517,7 +516,7 @@ def source_action(ctx: SidecarContext, params: SourceActionInput) -> dict[str, A
             plan = _reread_plan(ctx, vault, repository, params.source_id, artifact)
             if plan["needs_confirmation"] and not params.confirmed:
                 return versioned({**result, "needs_confirmation": True, "confirmation": plan})
-            # The same pages as the reading it replaces (re-read safety item 2).
+            # The same pages as the reading it replaces (re-read safety).
             pages = plan["page_selection"]
         result["batch_id"] = ctx.ingest_jobs.enqueue_add_source(
             source,
@@ -557,7 +556,7 @@ def _web_reread_plan(ctx: SidecarContext, vault, repository, source_id: str, art
 
 def _reread_plan(ctx: SidecarContext, vault, repository, source_id: str, artifact) -> dict[str, Any]:
     """What reading this book again reads, costs and carries; refuses at once
-    when its original file changed or went missing (re-read safety E1)."""
+    when its original file changed or went missing (re-read safety)."""
 
     from learnloop.content.pipeline import reread
     from learnloop.content.pipeline.runner import IngestRunnerError
@@ -568,7 +567,7 @@ def _reread_plan(ctx: SidecarContext, vault, repository, source_id: str, artifac
     except IngestRunnerError as exc:
         raise SidecarError(exc.code, str(exc), details=dict(exc.details)) from exc
     # The backend itself (z.ai, or the owner's own server): never a boolean
-    # that prices a self-hosted reading as z.ai's (Codex review F9).
+    # that prices a self-hosted reading as z.ai's.
     backend = selected_backend(vault.config.ingest.pdf.glm_ocr.model_dump())
     revision = repository.get_source_revision(str(artifact.get("current_revision_id") or "")) or None
     return reread.reread_plan(
