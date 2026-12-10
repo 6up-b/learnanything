@@ -1,6 +1,5 @@
-"""The outstanding-question queue (spec_andymatusnotes: "a queue of outstanding
-questions ... a natural place to put questions which came up but remained
-unanswered").
+"""The outstanding-question queue: a natural place for questions which came up
+but remained unanswered.
 
 Every captured tutor question (question_events) starts ``open`` and stays
 visibly in the queue until the learner marks it ``resolved`` or ``dismissed``
@@ -8,7 +7,7 @@ visibly in the queue until the learner marks it ``resolved`` or ``dismissed``
 tutor-``answered`` question may still leave the underlying confusion standing,
 so ``answer_status`` (did the tutor answer?) and ``resolution`` (is the learner
 done with it?) are independent axes. Promotion to practice material is a
-separate, already-shipped action (question_promotions) surfaced here so the
+separate action (question_promotions) surfaced here so the
 queue shows what each question already became.
 """
 
@@ -68,9 +67,9 @@ def list_question_queue(
             "id": event["id"],
             "context": event["context"],
             "question_md": event["question_md"],
-            # Reader CA2 (orchestrator fix F12): what the learner was shown,
-            # so a withheld worked answer stored before its take step was
-            # (a row from an earlier build) reads as the take step here too.
+            # What the learner was shown: a withheld worked answer reads as
+            # its take step here too, also a row stored with the full text by
+            # an earlier build.
             "answer_md": delivered_answer_md(event),
             "answer_status": event["answer_status"],
             "resolution": event["resolution"],
