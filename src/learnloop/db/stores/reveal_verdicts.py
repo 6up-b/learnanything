@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from learnloop.algorithm_versions import REVEAL_VERDICT_VERSIONS
+from learnloop.db import evidence_order
 from learnloop.ids import new_ulid
 from learnloop.serve_eligibility import LIVE, NO_VERDICTS, Knowledge, through
 from learnloop.serve_eligibility import VERDICT_OK as OK
@@ -255,7 +256,7 @@ def record_input(connection: Any, *, display_kind: str, display_id: str, practic
     record_id = f"rji_{new_ulid().lower()}"
     connection.execute(
         f"INSERT INTO {INPUTS}(id, display_kind, display_id, practice_item_id, contract_version_id, input_json, "
-        "input_hash, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        f"input_hash, recorded_at, evidence_seq) VALUES (?, ?, ?, ?, ?, ?, ?, ?, {evidence_order.NEXT})",
         (record_id, display_kind, display_id, practice_item_id, contract_version_id,
          json.dumps(dict(payload), sort_keys=True, ensure_ascii=False), input_digest(payload), recorded_at))
     return record_id
@@ -269,7 +270,7 @@ def input_for(connection: Any, *, display_kind: str, display_id: str, practice_i
         (display_kind, display_id, practice_item_id)))
     if not found:
         return None
-    row = found[0]
+    row = evidence_order.hide(found[0])
     row["input"] = json.loads(row.pop("input_json"))
     return row
 

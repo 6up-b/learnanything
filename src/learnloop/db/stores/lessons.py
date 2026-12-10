@@ -15,6 +15,7 @@ import sqlite3
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from learnloop.db import evidence_order
 from learnloop.ids import new_ulid
 
 
@@ -139,8 +140,8 @@ def insert_check(connection: sqlite3.Connection, row: Mapping[str, Any]) -> str:
     connection.execute(
         "INSERT INTO lesson_checks(id, lesson_id, node_id, check_ref, learning_object_id, minted_item_id, status, "
         "attempt_id, correctness, tap, hedge, predicted_success, predicted_source, mass_learned, mass_applied, "
-        "forecast_correct_key, forecast_retained_key, weight_inputs_json, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "forecast_correct_key, forecast_retained_key, weight_inputs_json, created_at, evidence_seq) "
+        f"VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, {evidence_order.NEXT})",
         (check_id, row["lesson_id"], row["node_id"], row["check_ref"], row["learning_object_id"],
          row["minted_item_id"], row["status"], row.get("attempt_id"), row.get("correctness"), row.get("tap"),
          row.get("hedge"), row.get("predicted_success"), row.get("predicted_source"), row.get("mass_learned"),
@@ -153,7 +154,7 @@ def checks(connection: sqlite3.Connection, lesson_id: str) -> list[dict[str, Any
     cursor = connection.execute("SELECT * FROM lesson_checks WHERE lesson_id = ? ORDER BY created_at, id", (lesson_id,))
     out = []
     for row in cursor.fetchall():
-        data = _row(cursor, row)
+        data = evidence_order.hide(_row(cursor, row))
         data["weight_inputs"] = json.loads(data.pop("weight_inputs_json") or "{}")
         out.append(data)
     return out

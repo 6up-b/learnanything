@@ -11,6 +11,7 @@ from learnloop import hint_window
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.records import _UNSET
 from learnloop.db.row_serialization import _json, _loads
+from learnloop.db import evidence_order
 from learnloop.ids import new_ulid
 
 
@@ -362,12 +363,13 @@ class QuestionStoreMixin:
         amount = max(0.0, min(1.0, float(event.get("amount") or 0.0)))
         with self.connection() as connection:
             connection.execute(
-                """
+                f"""
                 INSERT INTO reveal_events(
                   id, practice_item_id, learning_object_id, remediation_episode_id,
-                  source_kind, amount, basis, question_event_id, attempt_id, created_at
+                  source_kind, amount, basis, question_event_id, attempt_id, created_at,
+                  evidence_seq
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, {evidence_order.NEXT})
                 """,
                 (
                     event_id,
@@ -418,7 +420,7 @@ class QuestionStoreMixin:
         query += " ORDER BY created_at, id"
         with self.connection() as connection:
             rows = connection.execute(query, parameters).fetchall()
-        return [dict(row) for row in rows]
+        return [evidence_order.hide(dict(row)) for row in rows]
 
     def reveal_verdict_rows_for_target(
         self, *, practice_item_id: str | None = None, learning_object_id: str | None = None,
@@ -495,7 +497,7 @@ class QuestionStoreMixin:
         )
         with self.connection() as connection:
             rows = connection.execute(query, parameters).fetchall()
-        return [dict(row) for row in rows]
+        return [evidence_order.hide(dict(row)) for row in rows]
 
     def question_counts_by_facet(self) -> dict[str, int]:
         """Total question_events touching each classified facet."""
