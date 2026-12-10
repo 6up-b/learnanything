@@ -238,7 +238,7 @@ def edit_practice_item(ctx: SidecarContext, params: EditPracticeItemInput) -> di
 
 
 def _queue_key_recheck(ctx: SidecarContext, practice_item_id: str) -> str | None:
-    """Canonical sources S1 (§7.3a, D20): an edited exercise import is unverified
+    """An edited exercise import is unverified
     until a check of its NEW prompt, key and rubric passes; with
     ``exercise_verification`` on, that check is queued here (in the background).
     Its signature and response are otherwise unchanged."""

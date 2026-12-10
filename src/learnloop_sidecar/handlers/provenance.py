@@ -22,7 +22,7 @@ class SpanViewInput(ParamsModel):
     context: str = "provenance"
     entity_type: str | None = None
     entity_id: str | None = None
-    # RO0 row 4 (spec_router_objective_v1 §4): who sent the learner here, where the client knows.
+    # Who sent the learner here, where the client knows.
     initiator: str | None = None
     block_id: str | None = None
     visit_id: str | None = None
@@ -30,9 +30,9 @@ class SpanViewInput(ParamsModel):
 
 @method("get_span_view", SpanViewInput)
 def get_span_view_handler(ctx: SidecarContext, params: SpanViewInput) -> dict[str, Any]:
-    """Open-in-source viewer data (§9.2): span text + page/bbox/polygon geometry,
+    """Open-in-source viewer data: span text + page/bbox/polygon geometry,
     section path, neighboring spans, and same-page spans. Records a
-    ``source_exposure`` event on EVERY view (§14). PDF pages have no persisted
+    ``source_exposure`` event on EVERY view. PDF pages have no persisted
     raster, so the viewer renders the honest text fallback (viewer_mode
     ``pdf_text``); HTML/text uses scroll-to-anchor (``text_anchor``)."""
 
@@ -58,7 +58,7 @@ def get_span_view_handler(ctx: SidecarContext, params: SpanViewInput) -> dict[st
 def get_entity_provenance_handler(
     ctx: SidecarContext, params: EntityProvenanceInput
 ) -> dict[str, Any]:
-    """Entity provenance view (§9.2): supporting sources with spans, semantic vs
+    """Entity provenance view: supporting sources with spans, semantic vs
     assessment-alignment authority (separated), staleness, conflicts, notation, and
     the synthesis run that introduced the entity."""
 

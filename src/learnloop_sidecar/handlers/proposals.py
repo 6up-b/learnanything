@@ -25,7 +25,7 @@ from learnloop_sidecar.dto import ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.registry import method
 
-# Item types eligible for the low-risk auto-apply route under the spec §7 policy.
+# Item types eligible for the low-risk auto-apply route under the review policy.
 # Used only to derive the display "route" pill — the durable decision lives on the row.
 _AUTO_APPLY_TYPES = {"learning_object", "practice_item", "concept_edge"}
 
@@ -132,7 +132,7 @@ def _item_dto(
         # the Library payload editor reads/writes.
         "payload_json": json.dumps(payload, indent=2, ensure_ascii=False),
         # A facet reword this accepted item holds for the owner's confirm:
-        # pending, confirmed, kept or withdrawn (owner, 2026-10-13).
+        # pending, confirmed, kept or withdrawn.
         "reword_confirm": (reword_confirms or {}).get(str(item["id"])),
     }
 
@@ -191,7 +191,7 @@ def _proposals_payload(ctx: SidecarContext) -> dict[str, Any]:
             "totals": totals,
             "batch_count": len(batch_dtos),
             # Rewords an accepted proposal holds for the owner's one-tap
-            # confirm (no explanatory source behind them; owner, 2026-10-13).
+            # confirm (no explanatory source behind them).
             "reword_confirms": pending_reword_confirms(repository, vault),
         }
     )
@@ -215,7 +215,7 @@ class ProposalDecisionInput(ParamsModel):
 
 def apply_intent_outstanding(exc: OutstandingApplyIntentError) -> SidecarError:
     """An accept or undo refused because an earlier apply is pending or
-    conflicted (K3.5, D-10): the client names the intent and points at
+    conflicted: the client names the intent and points at
     Maintain, where the feed's action settles it."""
 
     return SidecarError("apply_intent_outstanding", str(exc), details={"intents": exc.intents})
@@ -283,7 +283,7 @@ class ResolveApplyIntentInput(ParamsModel):
 
 @method("resolve_apply_intent", ResolveApplyIntentInput)
 def resolve_apply_intent(ctx: SidecarContext, params: ResolveApplyIntentInput) -> dict[str, Any]:
-    """The maintenance feed's action on an outstanding proposal apply (K3.5).
+    """The maintenance feed's action on an outstanding proposal apply.
 
     ``complete`` finishes a pending intent (or re-checks a conflicted one);
     ``keep_files`` sets a conflicted intent aside, keeping the files as they

@@ -115,7 +115,7 @@ def _handle_request(ctx: SidecarContext, request: Any) -> dict[str, Any] | None:
                 vault_writes(getattr(ctx, "vault", None)):
             try:
                 result = spec.handler(ctx, params)
-                # Round 5, Medium 3: a response that reports a batch shows that
+                # A response that reports a batch shows that
                 # batch's queued offer (once), so a press whose work runs later
                 # (a book card's build) asks on the read that follows it.
                 plan_fallback.relay_batch_offers(_reported_batches(result))

@@ -880,8 +880,8 @@ def plan_learner_pick(ctx: SidecarContext, params: PlanLearnerPickInput) -> dict
     _refuse_held_pick(env, params.practice_item_id)
     from learnloop_sidecar.handlers.queue import revalidate_cold_check
 
-    # A pick revalidates a cold check like every other serve (rounds 5, 6;
-    # the one eligibility decision), for the draft its session would submit.
+    # A pick revalidates a cold check like every other serve (the one
+    # eligibility decision), for the draft its session would submit.
     from learnloop.attempts.reveal_ledger import serving_draft
 
     revalidate_cold_check(env.vault, env.repository, params.practice_item_id,

@@ -53,7 +53,7 @@ def _status_route(vault) -> core.AuthoringRoute:
 
     ``get_ai_connection`` runs on every vault load and ``connect_ai`` checks
     readiness; neither is the learner using a feature, so neither asks. A
-    grant of "Add" (redesign D: the action that asked) still shows as the
+    grant of "Add" (the action that asked) still shows as the
     route that serves it. The build itself (``add_source``) resolves without
     this and asks.
     """

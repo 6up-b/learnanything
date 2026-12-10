@@ -41,7 +41,7 @@ def require_identity(
                 repository, extraction_id=extraction_id, span_ids=spans, source_id=source_id, revision_id=revision_id,
             )
             SI.require_exchange_in_extraction(repository, extraction_id=extraction_id, exchange_id=exchange_id)
-            # Round 6: a selection's render view and its nodes' own readings,
+            # A selection's render view and its nodes' own readings,
             # and an annotation moved only within its own book.
             SI.require_selection_provenance(repository, extraction_id=extraction_id, raw_selection=raw_selection,
                                             render_view_id=render_view_id)
