@@ -1,4 +1,4 @@
-"""Teacher v2 TE8a: the desktop boundaries at which open lessons leave partial receipts (``teacher.open_lessons``).
+"""The desktop boundaries at which open lessons leave partial receipts (``teacher.open_lessons``).
 
 Four of the desktop's own operations are boundaries: ``end_session``, ``start_session``, opening the vault and the
 first ``get_daily_plan`` of a local day. Each calls :func:`at_boundary` once its own response is built, so the receipts

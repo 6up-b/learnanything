@@ -3,11 +3,10 @@
 
 An inline check is begun only on the desktop (its RPCs are desktop-only), and only the desktop's desks held content
 before this door existed. So the door acts only on requests with no remote origin (the desktop sidecar). The phone
-host and any other remote origin answer exactly as before. The CLI, the TUI and MCP do not dispatch through the
+host and any other remote origin answer as they would without it. The CLI, the TUI and MCP do not dispatch through the
 sidecar's registry and are not covered.
 
-On the desktop it acts on four surfaces only; the client's own hold keeps covering every other one on screen, as it
-did, until the client rework moves them behind this door:
+On the desktop it acts on four surfaces only; the client's own hold covers every other one on screen:
 
 * :data:`BOOK`: the reads that send book or transcript passages: a passage in the give-away set is a placeholder that
   keeps its place (``checkHidden``) and sends no words, assets or math, unless opened; search rows of the learner's
@@ -57,7 +56,8 @@ BOOK: dict[str, str] = {
     # original-file protocol, not the sidecar.
     "reader.pdf_view": "an original's blocks: geometry and extraction text",
     # A row naming a passage is veiled as the passage is; every other row (a pad, a note, an exchange, a lesson) keeps
-    # where it opens and sends no words, so opening it is measured as before (the owner's lean: not stricter).
+    # where it opens and sends no words, so opening it is measured as it is with no check open (deliberately no
+    # stricter).
     "search.everything": "search rows", "search.job": "search rows",
 }
 #: The search groups that list a book's own rows: a book by name (as sent), a passage (veiled as the passage is).

@@ -3,9 +3,9 @@ ledger as it stood (``reader.recap.CertificationCrossings``), injected into the 
 the Reader's recap themselves.
 
 **One replay per ledger state, shared.** The map's strip, its delta, its receipts and the wrap-up each ask for
-crossings; each request used to replay the whole ledger again for every moment it asked about. The replays are now
-kept in one :class:`~learnloop.reader.recap.CertificationCrossings` per vault and database state, shared by every
-request until the database changes. The state is the database's commit version: ``PRAGMA data_version`` of a
+crossings; replaying the whole ledger for every request and every moment it asks about would repeat the same work, so
+the replays are kept in one :class:`~learnloop.reader.recap.CertificationCrossings` per vault and database state, shared
+by every request until the database changes. The state is the database's commit version: ``PRAGMA data_version`` of a
 read-only watcher connection kept open on the vault database (it moves whenever any connection commits, in this
 process or another) with the watcher's own ``total_changes`` and the file's identity, the rule
 ``substrate.canonical_projection_rollout`` and ``daily_plan.objective_inputs`` already use. Any committed write

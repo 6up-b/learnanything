@@ -1,5 +1,5 @@
-"""The sidecar's one call into the Reader's passage-identity guard (Reader
-CA6b fix round 5): every persisting handler that takes passage ids with a
+"""The sidecar's one call into the Reader's passage-identity guard: every
+persisting handler that takes passage ids with a
 reading calls ``require_identity`` before it writes anything, and a mismatch
 becomes the typed ``span_extraction_mismatch`` error (nothing written)."""
 from __future__ import annotations
@@ -29,7 +29,7 @@ def require_identity(
     a raw selection's nodes and region, a preset's subject), the source and
     revision named, an exchange, and each pin key all belong to the reading.
 
-    ``reading_span_keys`` (Reader follow-ups Nov 1): the request's passages as
+    ``reading_span_keys``: the request's passages as
     ``extraction:span`` keys, each of which must name ``extraction_id``, and
     which must cover every span id in ``span_ids``
     (``SI.require_reading_span_keys``; None: none were sent)."""

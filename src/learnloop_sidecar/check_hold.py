@@ -1,4 +1,4 @@
-"""While an inline check is open (mvp-0.69, spec §12.6.4), work that would show or send what its veils hold waits.
+"""While an inline check is open (mvp-0.69), work that would show or send what its veils hold waits.
 
 The desks disable these controls with the reason, but a control is not the boundary: a retry, a deferred job or
 another client could still start one. Each job-accepting RPC that could reveal the check's material calls

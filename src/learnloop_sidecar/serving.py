@@ -5,23 +5,23 @@ The by-id serve doors (``open_queue_item``, a session ``get_practice_item``,
 queue position, so a deep link, a restored session or a stale client can reach
 an item the scheduler would no longer offer. When the owning LO is ``dormant``
 or ``resolved`` the door refuses with a typed code instead of serving it
-(``learnloop.vault.lifecycle``; daily-loop audit 2026-10-11).
+(``learnloop.vault.lifecycle``).
 
 The same doors refuse a card the reader's reference-question sweep adopted while
 the sweep's kill switch (``tutor_qa.adopt_reference_questions``) is off, so a
-stale link cannot bring back what the queue no longer serves (re-review F8).
+stale link cannot bring back what the queue no longer serves.
 
 Writes (draft saves, submissions) deliberately do not use this: an answer typed
 before the learner put the LO away still saves.
 
 A session serve also refuses an item made from material held out for
-evaluation (exam protection, Codex review F1): a queue built, a link copied or
+evaluation (exam protection): a queue built, a link copied or
 a session restored before the owner marked the unit still cannot put the
 exam's question in front of the learner (``refuse_held_out_item``; kill switch
 ``goals.held_out_selection``).
 
-A by-id door also refuses an item the requesting device cannot answer (mobile
-PR-6, ``desktop_only``), and :func:`device_filter` is what a queue build holds back
+A by-id door also refuses an item the requesting device cannot answer
+(``desktop_only``), and :func:`device_filter` is what a queue build holds back
 for the same device. With no request origin, the desktop, neither does anything;
 ``practice.device_eligibility_enabled`` off turns off both, for the phone too.
 """
@@ -58,7 +58,7 @@ def _device_rules_on(vault: Any) -> bool:
 
 def device_policy(vault: Any, origin: RequestOrigin | None = None) -> str:
     """The rules a phone request is served under, for the router's inputs: a new rule set is a new name, so a
-    phone whose host has its Reader on (mobile v2 §2.3, V4) names ``device_eligibility_v2``."""
+    phone whose host has its Reader on names ``device_eligibility_v2``."""
 
     if not _device_rules_on(vault):
         return DEVICE_POLICY_OFF
@@ -75,7 +75,7 @@ def origin_ineligibility(origin: RequestOrigin | None, vault: Any, item: Any) ->
 
 
 def _media_served(origin: RequestOrigin | None, vault: Any, repository: Any = None) -> Any:
-    """Mobile v2 V4 (Codex review F10): the host's own page and asset predicate, which the phone's media lift asks,
+    """The host's own page and asset predicate, which the phone's media lift asks,
     so an item is admitted only with a stimulus the host then serves. Only with the phone's Reader on."""
 
     if not phone_reader_on(origin):
@@ -88,7 +88,7 @@ def _media_served(origin: RequestOrigin | None, vault: Any, repository: Any = No
 def device_filter(
     origin: RequestOrigin | None, vault: Any, repository: Any = None, session_id: str | None = None
 ) -> DeviceFilter | None:
-    """What a queue build holds back for the request's device (§6.4, D6). None for
+    """What a queue build holds back for the request's device. None for
     the desktop, and with the switch off: the build is then the desktop's.
 
     With a session, also the diagnostic presentation it committed here and left for the
@@ -97,7 +97,7 @@ def device_filter(
     if origin is None or not _device_rules_on(vault):
         return None
     if phone_probes_on(origin):
-        # Mobile v2 V3 (D3): the phone renders the presentation it committed (a phone-eligible probe, by the rules
+        # The phone renders the presentation it committed (a phone-eligible probe, by the rules
         # above), so nothing it committed is left for the desktop.
         return DeviceFilter(vault, device_class(origin), media=phone_reader_on(origin),
                             served=_media_served(origin, vault, repository))
@@ -108,7 +108,7 @@ def device_filter(
 
 
 def refuse_device_ineligible_item(origin: RequestOrigin | None, vault: Any, item: Any) -> None:
-    """A by-id door (§6.4): a stale list, a deep link or a restored session cannot
+    """A by-id door: a stale list, a deep link or a restored session cannot
     bring the phone an item it cannot show. The desktop is never refused."""
 
     reason = origin_ineligibility(origin, vault, item)
@@ -145,7 +145,7 @@ def refuse_inactive_learning_object(vault: LoadedVault, learning_object_id: str 
 def refuse_generated_probe_door(ctx_origin: RequestOrigin | None, repository: Any, item: PracticeItem,
                                 *, serve: bool, phone_probes: bool = False,
                                 owned: Callable[[], None] | None = None) -> None:
-    """FG1 §4.2: every serve door for a generated probe, before its text leaves.
+    """Every serve door for a generated follow-up probe, before its text leaves.
 
     A session serve claims the one administration (keyed to surface and the item's open
     presentation), atomically; a re-open of that same administration passes. Reserved for its
@@ -154,13 +154,13 @@ def refuse_generated_probe_door(ctx_origin: RequestOrigin | None, repository: An
     never burns, and sees it only once it has been served. An item with no identity passes, and the
     ledger is read whatever the switch says: burns persist after a rollback.
 
-    The phone (FG1 §10 as amended by mobile v2 V3, owner decision D3): with ``phone_probes``
+    The phone: with ``phone_probes``
     (:func:`~learnloop_sidecar.request_origin.phone_probes_on`) a phone's session serve takes the
     same path under the phone's surface, so the claim is the phone's: a probe served on one device is
     refused on the other (``generated_probe_closed``), and each device's re-open of its own
     administration passes. Without it a phone never opens one.
 
-    ``owned`` (the phone's, with ``phone_probes``; Codex review of V3, F1): the session-ownership check, run in the
+    ``owned`` (the phone's, with ``phone_probes``): the session-ownership check, run in the
     transaction that claims the burn, so a phone the session moved away from (or a sessionless phone door while
     another device owns the open session) is refused ``session_moved`` before it can burn the desktop's question.
     None for the desktop, whose claim is unchanged.
@@ -203,7 +203,7 @@ def refuse_generated_probe_door(ctx_origin: RequestOrigin | None, repository: An
             # Published and not admitted: parked until a retry or its review says otherwise.
             refusal = identity.GENERATED_PROBE_RESERVED
         elif row is not None and not followup_workflow.waiting_still_valid(repository, row):
-            # §4.2: retired while unused, if its hypotheses closed first.
+            # Retired while unused, if its hypotheses closed first.
             followup_workflow.retire_waiting(repository, row, reason="hypotheses_closed")
             refusal = identity.GENERATED_PROBE_CLOSED
         else:
@@ -221,10 +221,11 @@ def _delayed_check_refusal(repository: Any, practice_item_id: str, access: str, 
     """A lesson's generated delayed check at the item door, by the one decision (``followup_serve.delayed_access``).
 
     A read without a session shows it only once answered (its feedback). A serve opens it only as its own Check once:
-    on or after its date and not exposed since it became ready (``serve_refusal``), then FG1's first-serve claim on
-    this device; an open check re-opens on the device that took it, and an answered one never opens again (the
-    claim alone reads probe presentations, which a Check once never has). Neither depends on ``mobile.phone_probes``:
-    that switch is the diagnostic probes'; this check's own reservation and the phone's ordinary eligibility decide."""
+    on or after its date and not exposed since it became ready (``serve_refusal``), then the generated probes'
+    first-serve claim on this device; an open check re-opens on the device that took it, and an answered one never
+    opens again (the claim alone reads probe presentations, which a Check once never has). Neither depends on
+    ``mobile.phone_probes``: that switch is the diagnostic probes'; this check's own reservation and the phone's
+    ordinary eligibility decide."""
 
     from learnloop.followup_serve import delayed_access, identity
 
@@ -245,7 +246,7 @@ def _claim_refusal(repository: Any, practice_item_id: str, row: Any, *, surface:
                    owned: Callable[[], None] | None = None) -> str | None:
     """The atomic claim, against the presentation actually open for this item, not the id a
     caller or a workflow row remembers (it may have ended, and an absent one is no wildcard).
-    ``surface`` is the requesting device's (the desktop's, or the phone's from mobile v2 V3): a
+    ``surface`` is the requesting device's (the desktop's, or the phone's): a
     claim another surface holds is refused. ``owned``, when given, runs first in the claim's
     transaction (raising ``session_moved``), so no adopt commits between the check and the burn."""
 

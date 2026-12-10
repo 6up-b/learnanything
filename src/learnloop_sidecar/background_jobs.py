@@ -1,12 +1,11 @@
-"""The asynchronous jobs a sidecar context starts from a request (test-thread-leak
-review F1).
+"""The asynchronous jobs a sidecar context starts from a request.
 
 A Reader cue discovery, a library ask, a reading-path judgment, an intent
 routing, a hint or a coverage check runs on a thread of its own, started by
-the request that asked for it and read back by later polls. Before this
-registry those threads belonged to nobody: ``SidecarContext.close`` (the
-``shutdown`` RPC, EOF, a host dropping a context) could not reach them, so a
-job kept sending model requests for a context that was gone.
+the request that asked for it and read back by later polls. Without this
+registry those threads would belong to nobody: ``SidecarContext.close`` (the
+``shutdown`` RPC, EOF, a host dropping a context) could not reach them, and a
+job would keep sending model requests for a context that is gone.
 
 Each such thread is started through :meth:`BackgroundJobs.spawn`, which
 

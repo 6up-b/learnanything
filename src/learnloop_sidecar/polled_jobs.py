@@ -1,4 +1,4 @@
-"""Jobs the workbench polls (spec_reader_workbench_v2 §3.4: "long work is a job").
+"""Jobs the workbench polls: long work is a job.
 
 The sidecar answers one request at a time, so work that waits on a model (the companion's answer, a
 search by meaning) runs on a thread the context owns (:mod:`learnloop_sidecar.background_jobs`) and
@@ -432,7 +432,7 @@ def registry(ctx: Any, name: str, **kwargs: Any) -> PolledJobs:
 def interrupt_vault(ctx: Any, vault_root: Any) -> None:
     """A vault switch: every unfinished polled job of ``vault_root`` sends no further request, ends
     ``interrupted`` and wakes nothing of the context. Only polled jobs: other background jobs guard their own
-    vault, and a request already sent finishes and is recorded in its own vault as before."""
+    vault, and a request already sent finishes and is still recorded in its own vault."""
 
     if not vault_root:
         return

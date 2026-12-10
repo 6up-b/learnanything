@@ -1,4 +1,4 @@
-"""Mobile v2 stage V4: the phone Reader's protection (spec_mobile_frontend_v2 §3, §5.1).
+"""The phone Reader's protection.
 
 The desktop's Reader shows a book's text and refuses every model action on what the
 held-out partition covers (``reader_guidance.reading_protection``). The phone is sent
@@ -19,10 +19,10 @@ from __future__ import annotations
 from typing import Any, Iterable
 
 # The predicate itself lives beside the media's (``learnloop.reader.phone_media``), so the phone's text, its
-# pages, its stored images and its eligibility read one definition (Codex review of V4, F3, F10).
+# pages, its stored images and its eligibility read one definition.
 from learnloop.reader.phone_media import PhoneWithheld, phone_withheld
 
-#: The surface a reader call under a phone origin records (spec §3.4).
+#: The surface a reader call under a phone origin records.
 PHONE_READER_SURFACE = "phone_reader"
 #: The refusal code of a phone request for protected material (the adapter's 409).
 HELD_OUT_CODE = "held_out_material"
@@ -41,17 +41,17 @@ def redact_blocks(blocks: list[dict[str, Any]], withheld: PhoneWithheld) -> list
     return out
 
 
-#: The refusal code of a phone's Ask while one of its checks on your own is open (J8).
+#: The refusal code of a phone's Ask while one of its checks on your own is open.
 COLD_CHECK_CODE = "cold_check_open"
 COLD_CHECK_MESSAGE = "Ask is off while a check on your own is open. Finish it first, and Ask is back."
 
 
 def cold_check_open(ctx: Any, vault: Any, repository: Any) -> bool:
-    """Mobile v2 J8: an Ask during a cold check is refused, and on the phone the server knows it, never the
-    phone's word (§5.2, ``coldActive``). A check is open when a session this device owns has an active probe
-    presentation, or its checkpoint's question is administered on your own now (``as_printed.cold_now``: a due
-    cold follow-up, an active diagnostic presentation, DL2's served check) or is today's open randomized check
-    (RO5). Unreadable state says it is (fail closed)."""
+    """An Ask during a cold check is refused, and on the phone the server decides it, never the phone's word (the
+    client's ``coldActive``). A check is open when a session this device owns has an active probe presentation, or
+    its checkpoint's question is administered on your own now (``as_printed.cold_now``: a due cold follow-up, an
+    active diagnostic presentation, a served Check once) or is today's open randomized check. Unreadable state says
+    it is (fail closed)."""
 
     origin = getattr(ctx, "request_origin", None)
     if origin is None:
@@ -84,7 +84,7 @@ def cold_check_open(ctx: Any, vault: Any, repository: Any) -> bool:
 
 
 def once_per_job(ctx: Any, repository: Any, run: Any) -> Any:
-    """Mobile v2 V4 (Codex review F5): an outbox intent's writes, once, whatever restarts.
+    """An outbox intent's writes, once, whatever restarts.
 
     Run as one of the host's jobs (the origin names it), ``run()``'s rows and the job's receipt
     (``mobile_jobs.result_json``) commit in one transaction; a job a restart re-runs finds the receipt
@@ -111,7 +111,7 @@ def is_phone(ctx: Any) -> bool:
 
 def destination_material(ctx: Any, vault: Any, repository: Any) -> Any:
     """At a phone origin, the material the phone is never sent, as one ``Material`` for the Reader's
-    context assembly (K6-4): the request's selection is refused by :func:`refuse_if_withheld`, and this
+    context assembly: the request's selection is refused by :func:`refuse_if_withheld`, and this
     keeps the same predicate's material out of its neighbours, the blocks they cite, retrieved passages
     and earlier answers. None for the desktop. Unreadable: the request is refused (fail closed)."""
 
@@ -139,7 +139,7 @@ def sendable_exchanges(vault: Any, repository: Any, extraction_id: str,
     """The Reader exchanges (each with its ``event_id``) the phone may be sent now: none of the passages
     its stored event names (``reader_dialogue.ask_provenance``) is withheld from the phone. An exchange the
     stored events don't account for is not sent (fail closed). Read at each request: a fresh answer, the
-    Ask history, and a completed job read again (K6-5) all judge by it."""
+    Ask history, and a completed job read again all judge by it."""
 
     from learnloop.reader import reader_dialogue as RD
 
