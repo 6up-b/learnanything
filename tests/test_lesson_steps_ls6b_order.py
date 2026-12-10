@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 from contextlib import closing
 
-from learnloop.attempts import evidence_capture
 from learnloop.db import evidence_order
 from learnloop.db.connection import connect
 from learnloop.db.stores import lessons as lesson_store
@@ -179,21 +178,16 @@ def test_a_display_committed_by_another_process_during_a_capture_lands_wholly_af
     _reveal(env.repository, "rev_before")
     marker = tmp_path / "inserting"
     started: list[object] = []
-    original = evidence_capture._practice_help
+    original = evidence_order.cutoff
 
-    def help_that_lets_a_display_try(draft):
-        read = original(draft)
+    def cutoff_while_a_display_tries(connection):
+        # Under the capture's write lock: another process's display is started and reaches its insert.
+        started.append(start_child("insert", db=str(env.repository.sqlite_path), id="rev_during", item=ITEM, lo=LO,
+                                   marker=str(marker)))
+        wait_for_file(marker, started[0])
+        return original(connection)
 
-        def inside(connection):
-            # Under the capture's write lock: another process's display is started and reaches its insert.
-            started.append(start_child("insert", db=str(env.repository.sqlite_path), id="rev_during", item=ITEM,
-                                       lo=LO, marker=str(marker)))
-            wait_for_file(marker, started[0])
-            return read(connection)
-
-        return inside
-
-    monkeypatch.setattr(evidence_capture, "_practice_help", help_that_lets_a_display_try)
+    monkeypatch.setattr(evidence_order, "cutoff", cutoff_while_a_display_tries)
     live_submit(env, AttemptDraft(practice_item_id=ITEM, learner_answer_md="an answer", submission_id="sub_during",
                                   entry_surface="desktop_practice"))
     child_done(started[0])

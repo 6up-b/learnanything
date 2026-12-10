@@ -70,15 +70,14 @@ def stub_capture(monkeypatch: Any) -> None:
 
 
 def deterministic(monkeypatch: Any, *, seed: int = 1729) -> None:
-    """Every system clock read at :data:`FIXED`, and :func:`learnloop.ids.new_ulid` restarted from a seeded source:
-    two runs that draw the same authoritative ids in the same order get the same ids."""
+    """Every system clock read at :data:`FIXED`, :func:`learnloop.ids.new_ulid` restarted from a seeded source
+    (``normalize_helpers.seed_ids``) and the streams of their own restarted too: two runs that draw the same
+    authoritative ids in the same order get the same ids."""
 
-    source = random.Random(seed)
+    from tests.normalize_helpers import seed_ids
+
     monkeypatch.setattr(clock_module.SystemClock, "now", lambda _self: FIXED)
-    monkeypatch.setattr(ids_module, "_wall_clock_ms", lambda: int(FIXED.timestamp() * 1000))
-    monkeypatch.setattr(ids_module, "secrets", SimpleNamespace(randbits=source.getrandbits))
-    monkeypatch.setattr(ids_module, "_last_timestamp_ms", -1)
-    monkeypatch.setattr(ids_module, "_last_randomness", 0)
+    seed_ids(monkeypatch)
     # The streams of their own (decision records, repeat receipts, the submission records) restart too.
     from learnloop import provenance
     from learnloop.adaptive_difficulty import repeat_receipts
@@ -94,8 +93,11 @@ def deterministic(monkeypatch: Any, *, seed: int = 1729) -> None:
     monkeypatch.setattr(provenance, "datetime", _FrozenDatetime)
     monkeypatch.setattr(execution, "datetime", _FrozenDatetime)
     monkeypatch.setattr(model_calls, "datetime", _FrozenDatetime)
+    from learnloop.db.stores import judgments
+
     calls = random.Random(seed + 4)
-    monkeypatch.setattr(execution, "uuid4", lambda: uuid.UUID(int=calls.getrandbits(128)))
+    for module in (execution, judgments):
+        monkeypatch.setattr(module, "uuid4", lambda: uuid.UUID(int=calls.getrandbits(128)))
 
 
 class _FrozenDatetime(datetime):

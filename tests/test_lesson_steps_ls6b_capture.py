@@ -12,7 +12,6 @@ import pytest
 
 from learnloop.attempts import evidence_capture
 from learnloop.attempts.attempts import AttemptDraft, EligibilityRefused, validate_attempt_draft
-from learnloop.ids import UlidStream
 from tests.lesson_steps_ls6a_helpers import admissions
 from tests.lesson_steps_ls6b_helpers import (
     ITEM,
@@ -113,27 +112,11 @@ def test_an_admission_names_the_record_only_when_it_creates_the_row(tmp_path):
 
 def test_a_failed_capture_leaves_the_admission_without_a_record(tmp_path, monkeypatch):
     env = _exposed_cold(tmp_path)
-    monkeypatch.setattr(evidence_capture, "_item_reference_hash", lambda item: 1 / 0)
+    monkeypatch.setattr(evidence_capture, "revision_hash", lambda *args: 1 / 0)
     with pytest.raises(EligibilityRefused):
         live_submit(env, _draft())
     (admission,) = admissions(env.repository)
     assert admission["evidence_submission_id"] is None and records(env.repository) == []
-
-
-def test_record_ids_come_from_their_own_stream(tmp_path, monkeypatch):
-    env = basic(tmp_path)
-    drawn: list[str] = []
-
-    class Spy(UlidStream):
-        def __call__(self) -> str:
-            value = super().__call__()
-            drawn.append(value)
-            return value
-
-    monkeypatch.setattr(evidence_capture, "_IDS", Spy())
-    live_submit(env, _draft())
-    (record,) = records(env.repository)
-    assert record["id"] == f"es_{drawn[-1].lower()}"
 
 
 def _journey(tmp_path, name):
@@ -215,7 +198,7 @@ def test_an_exam_answer_staged_before_records_existed_is_applied_without_a_link(
 
 def test_a_skipped_live_capture_is_never_recorded_historical(tmp_path, monkeypatch):
     env = basic(tmp_path)
-    monkeypatch.setattr(evidence_capture, "_item_reference_hash", lambda item: 1 / 0)
+    monkeypatch.setattr(evidence_capture, "revision_hash", lambda *args: 1 / 0)
     live_submit(env, _draft())
     assert records(env.repository) == [] and applications(env.repository) == []
 

@@ -70,14 +70,18 @@ def _draft(**overrides):
 
 
 def _faulted_and_clean(tmp_path, monkeypatch, fault):
-    """The cold journey with ``fault`` applied to the landed code, and stubbed out: (result, tables) of each."""
+    """The cold journey with ``fault(patch, env)`` applied to the landed code, and stubbed out: (result, tables, env)
+    of each."""
 
     results = []
     for arm in ("warm", "faulted", "stubbed"):
         with monkeypatch.context() as patch:
             deterministic(patch)
-            (fault if arm == "faulted" else stub_capture)(patch)
             env = _cold(tmp_path / arm)
+            if arm == "faulted":
+                fault(patch, env)
+            else:
+                stub_capture(patch)
             try:
                 outcome = "ok:" + repr(live_submit(env, _draft()))
             except Exception as error:  # noqa: BLE001 - compared between the arms
@@ -90,12 +94,12 @@ def _raising(*_args, **_kwargs):
     raise sqlite3.IntegrityError("injected")
 
 
-@pytest.mark.parametrize("where", ["record", "help", "link", "build", "measure"])
+@pytest.mark.parametrize("where", ["record", "help", "link", "build", "read"])
 def test_a_shadow_write_that_fails_changes_neither_the_answer_nor_any_existing_table(tmp_path, monkeypatch, where):
+    from learnloop.db import evidence_order
     from learnloop.db.stores import evidence_submissions as store
-    from learnloop.db.stores import help_assists
 
-    def fault(patch):
+    def fault(patch, _env):
         if where == "record":
             patch.setattr(store, "insert_record", _raising)
         elif where == "help":
@@ -110,57 +114,47 @@ def test_a_shadow_write_that_fails_changes_neither_the_answer_nor_any_existing_t
         elif where == "link":
             patch.setattr(store, "insert_application", _raising)
         elif where == "build":
-            patch.setattr(evidence_capture, "_item_reference_hash", _raising)
-        else:
-            patch.setattr(help_assists, "fold_row_levels", _raising)
-            patch.setattr(evidence_capture, "_door_measurement", lambda *a, **k: _raising)
+            patch.setattr(evidence_capture, "revision_hash", _raising)
+        else:  # a read inside the unit, under its lock
+            patch.setattr(evidence_order, "cutoff", _raising)
 
     (faulted, faulted_tables, env), (clean, clean_tables, _env) = _faulted_and_clean(tmp_path, monkeypatch, fault)
     assert faulted == clean and faulted.startswith("ok:")
     assert first_difference(faulted_tables, clean_tables) is None
-    if where in {"record", "help", "build", "measure"}:
+    if where in {"record", "help", "build", "read"}:
         assert records(env.repository) == [] and applications(env.repository) == []
     else:  # the record stands; only its link was skipped, so the attempt is read legacy
         assert len(records(env.repository)) == 1 and applications(env.repository) == []
 
 
 def test_a_stale_process_skips_its_shadow_writes_and_raises_no_refusal_of_its_own(tmp_path, monkeypatch):
-    def fault(patch):
+    def fault(patch, _env):
         patch.setattr(writer_fence, "would_refuse", lambda _connection: True)
 
     (faulted, faulted_tables, env), (clean, clean_tables, _env) = _faulted_and_clean(tmp_path, monkeypatch, fault)
-    assert faulted == clean and faulted_tables == clean_tables
+    assert faulted == clean and first_difference(faulted_tables, clean_tables) is None
     assert records(env.repository) == [] and applications(env.repository) == []
     assert writer_fence.refusals(env.paths.sqlite_path) == 0
 
 
 def test_a_busy_database_skips_the_capture_and_the_answer_goes_on(tmp_path, monkeypatch):
-    def fault(patch):
-        original = evidence_capture._write
+    def fault(patch, env):
+        # The submission's first transaction is its capture's: it meets a writer that held the lock past the busy
+        # timeout. Every later transaction goes through.
+        original = env.repository.atomic
+        calls = []
 
-        def busy(repository, source, build, *, clock):
-            if source == "practice_door":
-                return original(_Busy(repository), source, build, clock=clock)
-            return original(repository, source, build, clock=clock)
+        def atomic():
+            calls.append(1)
+            if len(calls) == 1:
+                raise sqlite3.OperationalError("database is locked")
+            return original()
 
-        patch.setattr(evidence_capture, "_write", busy)
+        patch.setattr(env.repository, "atomic", atomic)
 
     (faulted, faulted_tables, env), (clean, clean_tables, _env) = _faulted_and_clean(tmp_path, monkeypatch, fault)
-    assert faulted == clean and faulted_tables == clean_tables
+    assert faulted == clean and faulted.startswith("ok:") and first_difference(faulted_tables, clean_tables) is None
     assert records(env.repository) == []
-
-
-class _Busy:
-    """A repository whose next transaction cannot get the writer lock (as after the busy timeout)."""
-
-    def __init__(self, repository):
-        self._repository = repository
-
-    def atomic(self):
-        raise sqlite3.OperationalError("database is locked")
-
-    def __getattr__(self, name):
-        return getattr(self._repository, name)
 
 
 def test_an_outer_rollback_takes_the_shadow_writes_with_it(tmp_path):
@@ -211,34 +205,30 @@ def _differs(tmp_path, monkeypatch, mutation):
 
 def test_the_proof_detects_a_capture_that_draws_an_authoritative_id(tmp_path, monkeypatch):
     def mutation(patch):
-        patch.setattr(evidence_capture, "_unkeyed", lambda: f"unkeyed:{new_ulid()}")
-        original = evidence_capture._write
+        original = evidence_capture.revision_hash
 
-        def drawing(repository, source, build, *, clock):
+        def drawing(*args, **kwargs):
             new_ulid()
-            return original(repository, source, build, clock=clock)
+            return original(*args, **kwargs)
 
-        patch.setattr(evidence_capture, "_write", drawing)
+        patch.setattr(evidence_capture, "revision_hash", drawing)
 
     assert _differs(tmp_path, monkeypatch, mutation)
 
 
 def test_the_proof_detects_a_capture_that_writes_an_existing_table(tmp_path, monkeypatch):
+    from learnloop.db import evidence_order
+
     def mutation(patch):
-        original = evidence_capture._practice_help
+        original = evidence_order.cutoff
 
-        def writing(draft):
-            read = original(draft)
+        def writing(connection):
+            connection.execute("INSERT INTO reveal_events(id, practice_item_id, source_kind, amount, created_at) "
+                               "VALUES ('rev_injected', 'pi_svd_define_001', 'tutor_answer', 0.1, "
+                               "'2026-12-10T09:00:00Z')")
+            return original(connection)
 
-            def help_and_write(connection):
-                connection.execute("INSERT INTO reveal_events(id, practice_item_id, source_kind, amount, created_at) "
-                                   "VALUES ('rev_injected', ?, 'tutor_answer', 0.1, '2026-12-10T09:00:00Z')",
-                                   (draft.practice_item_id,))
-                return read(connection)
-
-            return help_and_write
-
-        patch.setattr(evidence_capture, "_practice_help", writing)
+        patch.setattr(evidence_order, "cutoff", writing)
 
     assert _differs(tmp_path, monkeypatch, mutation)
 

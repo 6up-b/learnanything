@@ -215,15 +215,14 @@ def _practice_help(draft: Any) -> Callable[[Any], tuple[Mapping[str, Any], Seque
     return read
 
 
-def _door_measurement(repository: Any, inputs: Any,
-                      decision: Any) -> Callable[[], tuple[str | None, Mapping[str, Any]]]:
-    """The measurement the door's decision named (the decision as it was taken, its delayed check read on the
-    repository's connection, which inside the capture's unit is the capture's own)."""
+def _door_measurement(inputs: Any, decision: Any,
+                      measurement_key: Callable[[], str | None]) -> Callable[[], tuple[str | None, Mapping[str, Any]]]:
+    """The measurement the door's decision named: the decision as it was taken, and its key read through the caller's
+    ``measurement_key`` (whose delayed-check read goes through the repository's connection, inside the capture's unit
+    the capture's own)."""
 
     def measure() -> tuple[str | None, Mapping[str, Any]]:
-        from learnloop.attempts import cold_outcomes
-
-        key = cold_outcomes.measurement_key(repository, inputs, decision)
+        key = measurement_key()
         return key, {"status": DOOR_DECISION, "key": key, "verdict": decision.verdict, "reason": decision.reason,
                      "task_ids": list(decision.task_ids), "decided_at": inputs.at}
 
@@ -249,7 +248,8 @@ def _reused_freeze(repository: Any, draft: Any) -> str | None:
 
 
 def at_practice_door(vault: Any, repository: Any, draft: Any, *, item: Any, learning_object_id: str | None,
-                     inputs: Any, decision: Any, clock: Clock | None = None) -> Any:
+                     inputs: Any, decision: Any, measurement_key: Callable[[], str | None],
+                     clock: Clock | None = None) -> Any:
     """The record of a live door's submission at its first decision, before grading: ``draft`` with the record's id
     (unchanged otherwise), or ``draft`` itself when the capture was skipped. A submission with no key gets an identity
     of its own for this invocation; its nested doors decide again but capture nothing more. A plain self-grade's final
@@ -277,7 +277,7 @@ def at_practice_door(vault: Any, repository: Any, draft: Any, *, item: Any, lear
             binding={"practice_item_id": draft.practice_item_id,
                      "assessment_contract_version_id": draft.assessment_contract_version_id,
                      "item_reference_hash": _item_reference_hash(item)},
-            algorithm_version=_tag(vault), measure=_door_measurement(repository, inputs, decision),
+            algorithm_version=_tag(vault), measure=_door_measurement(inputs, decision, measurement_key),
             help=_practice_help(draft))
 
     record_id = _write(repository, "practice_door", build, clock=clock)
