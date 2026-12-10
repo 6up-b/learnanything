@@ -1,4 +1,4 @@
-"""The plan DTO (``spec_daily_loop_v1.md`` §6.7, G3).
+"""The plan DTO.
 
 Every count and minute figure Start, Today, the done screen and the re-entry
 panel show is read from this payload: the split line, each lane's minutes,
@@ -6,8 +6,8 @@ block estimates ("about"), the items done and the minutes taken. The upcoming
 blocks after the current one are a projection, labelled as such: "Block 2 of
 about 3". It runs the policy's source with its deterministic projection
 chooser (``lane_quota_v1`` by default), forward and without logging; the live
-chooser (router R2's sampled or model-backed mixture) is never called from a
-read (review F3).
+chooser (the router's sampled or model-backed mixture) is never called from a
+read.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def project_blocks(
     """The blocks after the chosen ones, if nothing changes: a projection only.
 
     Always with ``policy.projection()``: the policy's deterministic projection
-    chooser, never its live chooser (review F3).
+    chooser, never its live chooser.
     """
 
     if context is None or not record.is_open:
@@ -81,7 +81,7 @@ def _item_row(env: PlanEnv, item: PlannedItem) -> dict[str, Any]:
         "lane": item.lane,
         "est_minutes": round(item.est_minutes, 4),
         "state": item.state,
-        # Router objective RO5 (§9 item 2): a randomized check is a normal question to the learner, no label.
+        # A randomized check is a normal question to the learner, no label.
         "origin": "chooser" if item.origin == "randomized_check" else item.origin,
         "served_at": item.served_at,
         "done_at": item.done_at,
@@ -97,7 +97,7 @@ def _why_details(block: PlannedBlock) -> str | None:
     from learnloop.router.why import DETAILS_STAGED, mixture_details
 
     if router.get("decided_by"):
-        # Router R2b: the mixture's reasons in plain words (who drew, a model that did not answer, the answers it
+        # The mixture's reasons in plain words (who drew, a model that did not answer, the answers it
         # cited by name); the chance is the workings below.
         return mixture_details(router)
     return DETAILS_STAGED
@@ -129,8 +129,8 @@ def _block_row(env: PlanEnv, record: PlanRecord, block: PlannedBlock, current_id
         "chosen_by": block.chosen_by,
         "why": str(block.chosen.get("why") or ""),
         "why_kind": block.chosen.get("why_kind"),
-        # Router R2a: the receipts behind the why (plan §7 "details"), only on
-        # a block the router chose; DL1's blocks have none.
+        # The receipts behind the why ("details"), only on a block the
+        # router chose; the lane plan's blocks have none.
         "why_details": _why_details(block),
         "why_workings": _why_workings(block),
         "fallback": bool(block.chosen.get("fallback")),
@@ -146,19 +146,19 @@ def _block_row(env: PlanEnv, record: PlanRecord, block: PlannedBlock, current_id
         ],
         "items": [_item_row(env, item) for item in block.items if not item.displaced],
         "displaced_count": sum(1 for item in block.items if item.displaced),
-        # Router objective RO4 (spec §8.8): the decision whose trace the "why" offers on demand (only under the
-        # objective's frame, so the predecessor's rows are unchanged).
+        # The decision whose trace the "why" offers on demand (only under the
+        # objective's frame, so rows without it are unchanged).
         **({"objective_decision_id": block.chosen.get("decision_ref")}
            if getattr(env.policy, "soft_budget", False) and block.chosen.get("decision_ref") else {}),
-        # Teacher TE3b (spec §15.1a): a lesson offer's card on its block (only on such a block: every other row's bytes
-        # are the predecessor's).
+        # A lesson offer's card on its block (only on such a block: every other row's bytes
+        # are what they are without offers).
         **({"lesson_offer": _lesson_offer_row(block)} if _offer_card_shown(env, block) else {}),
     }
 
 
 def _offer_card_shown(env: PlanEnv, block: PlannedBlock) -> bool:
     """An offer block's card is on its row once it has ended (what was answered), and while it waits only with
-    offers serving (Codex review F2): off, the next step takes it back, and no card is answerable meanwhile."""
+    offers serving: off, the next step takes it back, and no card is answerable meanwhile."""
 
     if not block.is_lesson_offer:
         return False
@@ -193,7 +193,7 @@ def _actual_minutes(records: list[PlanRecord]) -> float:
 
 def _totals(records: list[PlanRecord]) -> dict[str, Any]:
     items = [item for record in records for item in record.items()]
-    # A path reading the RW7b switch took back unread is no reading (F1).
+    # A path reading the reading-path switch took back unread is no reading.
     reading_blocks = [block for record in records for block in record.blocks
                       if block.is_reading and not block.withdrawn_path_reading]
     done = [item for item in items if item.done]
@@ -218,7 +218,7 @@ def _reentry_numbers(
     record: PlanRecord, panel: dict[str, Any] | None, projected: list[dict[str, Any]]
 ) -> dict[str, Any] | None:
     """"Today: a short re-entry, about 12 min, 7 items": the chosen blocks plus
-    the projected ones, the same figures the plan view shows (G3)."""
+    the projected ones, the same figures the plan view shows."""
 
     if panel is None:
         return None
@@ -234,7 +234,7 @@ def minute_choices(presets: list[int], remembered: int) -> list[int]:
 
 
 def device_current(record: PlanRecord, next_step: dict[str, Any] | None) -> PlannedBlock | None:
-    """Mobile v2 §2.2: a device's current block is its step's, not the plan's first open block
+    """A device's current block is its step's, not the plan's first open block
     (which may be one it left for the desktop)."""
 
     block_id = (next_step or {}).get("block_id")
@@ -263,7 +263,7 @@ def plan_view(
         if next_step and next_step.get("kind") == "waiting" and record.is_open
         else None
     )
-    # IH6: a read held this boundary for an open workbench. No block is being chosen, so nothing here polls.
+    # A read held this boundary for an open workbench. No block is being chosen, so nothing here polls.
     question = (
         {key: next_step.get(key) for key in ("workbench_session_id", "practice_item_id", "learning_object_title")}
         if next_step and next_step.get("kind") == "question_in_progress" and record.is_open
@@ -324,11 +324,11 @@ def plan_view(
         },
         "blocks": plan_blocks,
         "current_block_id": current_id,
-        # Router R2b: the next block is being chosen (its models are still out
+        # The next block is being chosen (its models are still out
         # on a read); a serving step decides it, waiting a few seconds at most.
         "deciding": bool(record.is_open and current is None and waiting is None and question is None
                          and not (device and next_step is not None)),
-        # UX Phase 4 round 7: nothing to do until a hold lifts later today
+        # Nothing to do until a hold lifts later today
         # (the waiting step: when, and on what).
         "waiting": waiting,
         "projected": projected,
@@ -345,7 +345,7 @@ def plan_view(
     if question is not None:
         payload["question_in_progress"] = question
     if getattr(env.policy, "soft_budget", False):
-        # Router objective RO4 (spec §8.2): the plan's minutes are a suggestion. minutes_left may go negative,
+        # Under the objective the plan's minutes are a suggestion. minutes_left may go negative,
         # shown as minutes past the plan; the projected list stays the plan's finite list as first shown.
         left = round(record.budget - record.minutes_planned(), 4)
         payload["minutes_left"] = left
@@ -363,7 +363,7 @@ def plan_view(
             **_totals(day),
         },
         "streak": streak,
-        # Mobile v2 §2.2: what this device's step left for the desktop, the only count it shows
+        # What this device's step left for the desktop, the only count it shows
         # ("2 questions are waiting for the desktop"). Absent for the desktop.
         **({"device": {
             "surface": env.device.surface,

@@ -8,9 +8,9 @@ factor's), then reads the status again, which now reads the decision back. A rem
 entry all read the same decision: nothing is redrawn.
 
 **The decision.** The probe is priced by :func:`router_objective.diagnostic_value.evaluate_probe` with the existing
-instrument's channel, against repairing now, in the router objective's own terms, at the owner's decisions of
-2026-11-20 (option f: decision 1 the conservative value, decision 2 the cause-class slopes for a covering repair and
-practice's slope for an uncovered one, decision 3 no forced probe). The probe is **learned** when its information
+instrument's channel, against repairing now, in the router objective's own terms, at the valuation's settled choices
+(:data:`OWNER_DECISIONS`: the conservative value, the cause-class slopes for a covering repair and practice's slope
+for an uncovered one, no forced probe). The probe is **learned** when its information
 value is positive at the learned slopes (the policy after its answer differs from the policy without it, and is worth
 more): then it is an option of the mix, as any learned action, and the mix (the numeric policy's choice, the LLM policy
 not asked on this lane so its share goes where a failed policy's goes, the exploration floor) draws between offering
@@ -49,8 +49,8 @@ LOG = logging.getLogger(__name__)
 
 #: The record's policy name for this lane's decisions.
 POLICY = "probe_router_learner_v1"
-#: The owner's decisions the valuation runs at (``diagnostic_payload.OwnerDecisions``): the values the G2 design
-#: recommended, decided by the owner on 2026-11-20 (option f).
+#: The settings the valuation runs at (``diagnostic_payload.OwnerDecisions``): the design's recommended values, with a
+#: status saying they are decided.
 OWNER_DECISIONS = replace(DP.DESIGN_RECOMMENDATIONS, status="decided by the owner 2026-11-20 (option f)")
 #: The LLM policy's status on this lane: its request is the plan's restraint card, which this lane does not build.
 LLM_NOT_ASKED = "not_asked_on_this_lane"
@@ -295,7 +295,7 @@ def value(vault: Any, repository: Any, proposal: Any, *, now_iso: str, seed_iden
 
 def revalue(replay: Mapping[str, Any]) -> Any:
     """The decision's probe valued again from its stored replay payload alone (``frozen.replay``): the same inputs,
-    probe, seed, draws and options, at the owner's decisions the lane values with. No vault, repository or config is
+    probe, seed, draws and options, at the settings the lane values with. No vault, repository or config is
     read, so a decision's numbers can be checked after any later recalibration."""
 
     from learnloop.router_objective import check_replay

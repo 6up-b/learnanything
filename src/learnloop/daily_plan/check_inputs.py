@@ -1,4 +1,4 @@
-"""What a lesson offer's committed check needs from the vault before the router can price it (spec_teacher_v2 §7.4):
+"""What a lesson offer's committed check needs from the vault before the router can price it:
 whether a question exists for it now, and how long one check takes. From ``mvp-0.62`` the offer builder attaches them
 to each check of a new offer (:func:`check_sensors`); below it nothing calls them.
 
@@ -100,7 +100,7 @@ def dry_check_minutes(vault: Any, repository: Any, learning_object_id: str, *, a
     item = None
     withheld = withheld_items(vault, repository)
     if getattr(withheld, "available", False):
-        # TE8a: the allocation's reservation (empty below the open-lessons tag), so the minutes never name an item no
+        # The allocation's reservation (empty below the open-lessons tag), so the minutes never name an item no
         # check could be committed on.
         found = candidates(vault, repository, learning_object_id, exclude=reserved_items(vault, repository, at=as_of),
                            withheld=withheld, attempted=attempted_items(repository),
@@ -159,8 +159,8 @@ def check_sensors(vault: Any, repository: Any, learning_object_id: str, *, purpo
 
 
 def _generated_pricing(vault: Any, eligible: bool) -> dict[str, Any]:
-    """Teacher v2 TE8a: what the offer prices about a generated question, said explicitly (at the open-lessons tag; {}
-    below it): where no vault item can be allocated the lesson's check would be generated (teacher TE6), a regime this
+    """What the offer prices about a generated question, said explicitly (at the open-lessons tag; {}
+    below it): where no vault item can be allocated the lesson's check would be generated, a regime this
     offer does not price, so the offer prices no check at all (``lesson_offer.typed_checks``); the delivery statistics
     above stay recorded, unused for it."""
 

@@ -1,4 +1,4 @@
-"""Router objective RO4 (spec §8.1, §8.4-§8.6): the frozen belief one block decision values its candidates on.
+"""The frozen belief one block decision of the router objective values its candidates on.
 
 It reads, at the decision and never later:
 
@@ -10,9 +10,9 @@ It reads, at the decision and never later:
   active goals' copied densities, the config's for a retention topic) and every dated use ``ω_{g,L}`` at its date;
 * **the session**: active minutes in the objective's session (a gap of ``session_gap_minutes`` ends it), the plan's
   remembered minutes ``m̄`` and their source, the learner's own return gaps (next day with none), the stop offer's
-  acceptance posterior from §4 row 7, the spread of the learner's own durations;
-* **the candidates** as :class:`~learnloop.router_objective.types.Action` (§8.1's interfaces), the stop offer as
-  its two branches.
+  acceptance posterior, the spread of the learner's own durations;
+* **the candidates** as :class:`~learnloop.router_objective.types.Action` (the objective's interfaces), the stop
+  offer as its two branches.
 
 Every number's source is in ``sources``; nothing here writes.
 """
@@ -52,15 +52,15 @@ TOPIC_LIMIT = 120
 RETURN_GAP_LIMIT = 60
 DURATION_LIMIT = 500
 _PROBE_MODES = frozenset({"diagnostic_probe", "diagnostic_microprobe", "probe"})
-#: IH2: the annotation of a valued stand-in for a generated probe that doesn't exist yet.
+#: The annotation of a valued stand-in for a generated probe that doesn't exist yet.
 FOLLOWUP_PROBE_NOTE = "followup_probe"
-#: IH2: the key in ``sequences`` for what follows a "Not now" on the decision's lesson offer.
+#: The key in ``sequences`` for what follows a "Not now" on the decision's lesson offer.
 OFFER_DECLINED_STEPS = "lesson_offer_declined"
 
 
 def _lessons_on(config: Any) -> bool:
-    """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): at its tag with its switch on, lessons' active minutes count on
-    the objective's clock (``price.activity_spans``) and LOs with a pending lesson delayed check join §8.7's
+    """At the lesson offers' tag with their switch on, lessons' active minutes count on
+    the objective's clock (``price.activity_spans``) and LOs with a pending lesson delayed check join the evaluation
     population; off, or below the tag, mvp-0.52 exactly."""
 
     from learnloop.router_objective_switches import lesson_offers_on
@@ -150,11 +150,11 @@ def _ad(vault: Any, repository: Any, los: Sequence[str], *, learning_moments: bo
         from learnloop.adaptive_difficulty.readiness import decision_state_fields
 
         if eta_moments:
-            # The follow-up batch's landing ruling R10 (with R9's link): AD's latent posterior beside the predictive.
+            # With the predictive link: AD's latent posterior beside the predictive.
             return dict(decision_state_fields(vault, repository, list(los), reading_doses=True,
                                               learning_moments=learning_moments, eta_moments=True))
         if learning_moments:
-            # RO5 §9 item 7: AD's fitted γ and reading curve beside the predictive (one read of the snapshot).
+            # With the fitted models: AD's fitted γ and reading curve beside the predictive (one read of the snapshot).
             return dict(decision_state_fields(vault, repository, list(los), reading_doses=True, learning_moments=True))
         return dict(decision_state_fields(vault, repository, list(los), reading_doses=True))
     except Exception:  # noqa: BLE001 - AD unavailable: the mastery posterior stands in, and the trace says so
@@ -175,7 +175,7 @@ def _return_gaps(connection: Any, gap_minutes: float) -> list[float]:
 
 
 def _stop_accept(connection: Any, prior: tuple[float, float]) -> tuple[tuple[float, float], dict[str, int]]:
-    """§4 row 7: an offered stop the learner took (an end, ``offered_stop_accepted``) or overrode (a
+    """An offered stop the learner took (an end, ``offered_stop_accepted``) or overrode (a
     ``stop_response``); Beta(a + taken, b + overridden)."""
 
     counts = {"accepted": 0, "overridden": 0}
@@ -193,7 +193,7 @@ def _stop_accept(connection: Any, prior: tuple[float, float]) -> tuple[tuple[flo
 
 
 def _learning(ad: Mapping[str, Any], fitted: bool, gamma_prior: Any, reading_priors: Any, dose_scales: Any) -> OT.Learning:
-    """AD's learning parameters for the rollouts: RO4's prior means and variances, or (RO5 §9 item 7, at the tag with
+    """AD's learning parameters for the rollouts: the objective's prior means and variances, or (at the tag with
     ``fitted_models``) the subject view's fitted posterior moments of ``γ`` and the reading curve, each parameter
     falling back to its prior where AD has none."""
 
@@ -214,9 +214,9 @@ def _learning(ad: Mapping[str, Any], fitted: bool, gamma_prior: Any, reading_pri
 
 
 def _lesson_curve(read: Any) -> ADL.LessonCurve | None:
-    """Teacher TE3a (spec_teacher_v1 rev 5 §14.2): the lesson interface's effect, AD's ``landed`` curve as
-    ``decision_state_fields`` read it through AD's read-only entry (present only at TE3a's tag with its switch on;
-    absent: RO4's placeholder). With its seeded prior's moments (Codex review F2): the objective adds to the
+    """The lesson interface's effect, AD's ``landed`` curve as
+    ``decision_state_fields`` read it through AD's read-only entry (present only at the lessons' tag with their switch
+    on; absent: the objective's placeholder). With its seeded prior's moments: the objective adds to the
     placeholder only what lessons taught the curve beyond them (none read: nothing learned, the placeholder)."""
 
     if not isinstance(read, Mapping) or not read.get("mean") or not read.get("cov"):
@@ -238,8 +238,8 @@ def _lesson_curve(read: Any) -> ADL.LessonCurve | None:
 
 
 def _ad_link(vault: Any) -> ADL.AdLink | None:
-    """The follow-up batch's landing ruling R9: AD's own predicted success (its lapse, its residual spread and its
-    Gauss-Hermite rule, read from AD's model) at the batch's tag with ``[router_objective] ad_predictive_link``;
+    """AD's own predicted success (its lapse, its residual spread and its
+    Gauss-Hermite rule, read from AD's model) at mvp-0.50 with ``[router_objective] ad_predictive_link``;
     None (mvp-0.49's ``σ``) below it or off."""
 
     from learnloop.router_objective_switches import followup_on
@@ -254,8 +254,8 @@ def _ad_link(vault: Any) -> ADL.AdLink | None:
 
 
 def _combiner_prior(vault: Any, **fields: Any) -> M.Combiner:
-    """The combiner's labelled prior: the follow-up batch's landing ruling R6 makes it monotone in ability at its tag
-    (``memory.FORM_MONOTONE``, the fit in the same form); below it, RO4's linear one."""
+    """The combiner's labelled prior: monotone in ability from mvp-0.50
+    (``memory.FORM_MONOTONE``, the fit in the same form); below it, the linear one."""
 
     from learnloop.router_objective_switches import monotone_combiner_on
 
@@ -266,7 +266,7 @@ def _combiner_prior(vault: Any, **fields: Any) -> M.Combiner:
 
 class _DecisionReads:
     """One decision's held reads (:func:`decision_reads`) and, per database, a read-only watcher connection whose
-    ``PRAGMA data_version`` moves whenever another connection commits (Codex review F2; the pattern of
+    ``PRAGMA data_version`` moves whenever another connection commits (the pattern of
     ``reading_choice.fingerprint``). The scope's threads share it (the job copies its context), hence the lock and a
     watcher not bound to one thread. Closed when the scope ends."""
 
@@ -321,23 +321,23 @@ def _file_identity(database: str) -> tuple[int, int] | None:
     return (status.st_dev, status.st_ino)
 
 
-#: Router speed, item 2: one decision's reads that do not depend on its candidates, shared by every build of the
+#: One decision's reads that do not depend on its candidates, shared by every build of the
 #: decision while the database is unchanged (:func:`decision_reads`); None outside one.
 _DECISION_READS: ContextVar[_DecisionReads | None] = ContextVar("learnloop_objective_decision_reads", default=None)
 
 
 @contextmanager
 def decision_reads() -> Iterator[None]:
-    """Router speed, item 2: inside, every :func:`build` of one decision (the prefetch job's card build for the LLM
+    """Inside, every :func:`build` of one decision (the prefetch job's card build for the LLM
     policy's reference row, then the numeric policy's) on the same vault, database and ``now`` shares one read of the
-    combiner's fit **while no write has been committed to the database since it was read**: the follow-up batch's
-    trace join ran once per build, about 2.4 times a decision. Codex review F2: the read is revalidated at every build
+    combiner's fit **while no write has been committed to the database since it was read**: without it the combiner's
+    trace join ran once per build, about 2.4 times a decision. The read is revalidated at every build
     by the database's commit version (``PRAGMA data_version`` of a watcher this scope holds, taken before the read), so
     a regrade, a hold, a late outcome or late activity committed between the card's build and the numeric policy's
     reaches the numeric policy, exactly as when every build read afresh (``checks.Closure``: grades and holds as they
     stand now). Any commit invalidates it, whatever it wrote: no list of tables to miss. Nothing outlives the scope.
 
-    Router speed stage 2, landing ruling R1: the scope is also the one objective job's hold of AD's reading map
+    The scope is also the one objective job's hold of AD's reading map
     (``adaptive_difficulty.reading_cache.job_scope``: a snapshot as of the job's first read, discarded here)."""
 
     from learnloop.adaptive_difficulty.reading_cache import job_scope
@@ -353,10 +353,10 @@ def decision_reads() -> Iterator[None]:
 
 
 def _combiner(repository: Any, now_iso: str, vault: Any = None) -> M.Combiner:
-    """RO5 §9 item 7: the memory model's Bayesian logistic combination fitted on resolved randomized checks (each
-    check's sensors frozen at its administration against §6.2's label); with none resolved, the labelled prior. The
-    checks stand as of the decision (landing ruling R1: ``checks.Closure`` at ``now_iso``). With ``vault`` at the
-    follow-up batch's tag and ``combiner_trace_outcomes``, the traces' outcomes too (:func:`_combiner_with_traces`).
+    """The memory model's Bayesian logistic combination fitted on resolved randomized checks (each
+    check's sensors frozen at its administration against the check's label); with none resolved, the labelled prior.
+    The checks stand as of the decision (``checks.Closure`` at ``now_iso``). With ``vault`` at mvp-0.50 and
+    ``combiner_trace_outcomes``, the traces' outcomes too (:func:`_combiner_with_traces`).
     Inside :func:`decision_reads`, read once per (database, ``now_iso``, vault) while the database's commit version is
     the one taken before that read; a database that cannot be watched is read every time."""
 
@@ -409,8 +409,8 @@ def _combiner_read(repository: Any, now_iso: str, vault: Any = None) -> M.Combin
 
 def _combiner_with_traces(vault: Any, repository: Any, now_iso: str, check_rows: list[tuple[float, Any, int]],
                           check_attempts: set[str]) -> M.Combiner:
-    """The follow-up batch's item 2 (RO4's item 6): the checks' rows plus the traces' frozen sensors joined to
-    resolved cold outcomes (``router_objective.combiner_data``: RO2's resolver, per protocol, as of ``now_iso``
+    """The checks' rows plus the traces' frozen sensors joined to resolved cold outcomes
+    (``router_objective.combiner_data``: the shared cold-outcome resolver, per protocol, as of ``now_iso``
     through the availability predicate), refitted with the labelled prior. The trace names the fit's sources."""
 
     import numpy as np
@@ -426,7 +426,7 @@ def _combiner_with_traces(vault: Any, repository: Any, now_iso: str, check_rows:
     try:
         weights = tuple(resolve_fsrs_weights(repository))
 
-        # The array form on one value, not the scalar: the two differ in the last bit (ledger RE2-1), so a switch
+        # The array form on one value, not the scalar: the two differ in the last bit, so a switch
         # of form would move the fit's rows.
         def retrievability(stability: float, elapsed: float) -> float:
             return float(retrievability_array(np.array([stability]), np.array([elapsed]), weights)[0])
@@ -452,9 +452,9 @@ def _combiner_with_traces(vault: Any, repository: Any, now_iso: str, check_rows:
 
 
 def population(vault: Any, repository: Any, now_iso: str) -> dict[str, float]:
-    """§8.7's population at ``now_iso`` with each LO's undated density: the active goals' scopes and the retention
-    commitments (LOs with FSRS memory), never the candidates (RO5's checks draw over it, the traces' uses freeze
-    it)."""
+    """The evaluation population at ``now_iso`` with each LO's undated density: the active goals' scopes and the
+    retention commitments (LOs with FSRS memory), never the candidates (the randomized checks draw over it, the
+    traces' uses freeze it)."""
 
     now = parse_utc(now_iso) or datetime.now().astimezone()
     densities, _dated, _goals, goal_order = _goal_uses(vault, repository, now)
@@ -468,10 +468,10 @@ def population(vault: Any, repository: Any, now_iso: str) -> dict[str, float]:
 
 
 def _pending_lesson_check_los(connection: Any, vault: Any, now_iso: str) -> list[str]:
-    """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, owner decision 5): at its tag with its switch on, the LOs with a
-    pending lesson delayed check as of the decision are retention commitments of §8.7's population (at their undated
-    density, after the goals' scopes and the practised LOs: a population member already there keeps its place);
-    off, or below the tag, none (the population is mvp-0.52's)."""
+    """At the lesson offers' tag with their switch on, the LOs with a
+    pending lesson delayed check as of the decision are retention commitments of the evaluation population (at their
+    undated density, after the goals' scopes and the practised LOs: a population member already there keeps its
+    place); off, or below the tag, none (the population is mvp-0.52's)."""
 
     if vault is None or not _lessons_on(vault.config):
         return []
@@ -484,8 +484,8 @@ def _pending_lesson_check_los(connection: Any, vault: Any, now_iso: str) -> list
 
 def check_eligible_items(vault: Any, repository: Any, los: Sequence[str], exclude: Any = (),
                          *, now: datetime) -> dict[str, list[str]]:
-    """RO5 §9 item 2's eligibility rule, per LO in id order: unseen (never attempted), unrevealed (no reveal row at
-    all), unassisted so far (no help row), not exam-reserved, held out or protected, nor in any routine serving
+    """The randomized check's eligibility rule, per LO in id order: unseen (never attempted), unrevealed (no reveal
+    row at all), unassisted so far (no help row), not exam-reserved, held out or protected, nor in any routine serving
     exclusion, and servable (the delayed checks' candidate rule)."""
 
     from learnloop import delayed_checks as D
@@ -513,7 +513,7 @@ def check_eligible_items(vault: Any, repository: Any, los: Sequence[str], exclud
 
 
 def check_sensors(vault: Any, repository: Any, lo: str, now_iso: str) -> dict[str, Any]:
-    """RO5: a topic's sensors at a randomized check's administration (§9 item 7: the combiner is fitted on these
+    """A topic's sensors at a randomized check's administration (the combiner is fitted on these
     against the check's outcome): AD's predictive on the logit scale and the FSRS retrievability of the LO's
     practised items (the decisions' own reads)."""
 
@@ -535,7 +535,7 @@ def check_sensors(vault: Any, repository: Any, lo: str, now_iso: str) -> dict[st
             now = parse_utc(now_iso) or datetime.now().astimezone()
             stability = median(row["s"] for row in memory)
             elapsed = median(_days(now, parse_utc(row["last"]) or now) for row in memory)
-            # The array form, as the combiner's other reads (ledger RE2-1: the scalar differs in the last bit).
+            # The array form, as the combiner's other reads (the scalar differs in the last bit).
             r = retrievability_array(np.array([stability]), np.array([elapsed]), tuple(resolve_fsrs_weights(repository)))
             out["retrievability"] = float(r[0])
     except Exception:  # noqa: BLE001 - sensors are context for the combiner, never block the check
@@ -545,8 +545,8 @@ def check_sensors(vault: Any, repository: Any, lo: str, now_iso: str) -> dict[st
 
 
 def _return_model(connection: Any, config: Any) -> tuple[tuple[float, float] | None, dict[str, Any] | None]:
-    """RO5 §9 item 1: stop's return model, from the sessions a stop coin was drawn in. None while the coin is off
-    (the predecessor's frame) or before any such session has an observed return (its prior mean: no effect)."""
+    """Stop's return model, from the sessions a stop coin was drawn in. None while the coin is off
+    (the frame without it) or before any such session has an observed return (its prior mean: no effect)."""
 
     from learnloop.router_objective import stop_coin as SC
     from learnloop.router_objective_switches import stop_coin_rate
@@ -590,7 +590,7 @@ def _reading_los(vault: Any, repository: Any, candidate: BlockCandidate) -> tupl
 
         if not ad_enabled(getattr(vault, "config", None)):
             return _reading_los_outside_ad(vault, repository, reading)
-        # AD on (RO2's ruling R6 at RO4's landing): the section's LOs as AD maps them, through the reading
+        # With AD on: the section's LOs as AD maps them, through the reading
         # chokepoint after the withheld rule, so the doses land where AD's reading curve counts them.
         from learnloop.adaptive_difficulty.reading import section_learning_objects
 
@@ -611,11 +611,11 @@ def _reading_los_outside_ad(vault: Any, repository: Any, reading: Any) -> tuple[
 
 def action_for(vault: Any, repository: Any, candidate: BlockCandidate, *, practiced: set[str],
                spread: float) -> OT.Action:
-    """§8.1's interface for one candidate block."""
+    """The objective's interface for one candidate block."""
 
     if OT.is_offer_subtype(candidate.subtype):
-        # Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson offer, valued by RO4's offer branches: accepted, the
-        # lesson (TE3a's curve at the learned check mass, its minutes log-normal, its retention check committed);
+        # A lesson offer, valued by the objective's offer branches: accepted, the
+        # lesson (the lesson curve at the learned check mass, its minutes log-normal, its retention check committed);
         # declined, the tail's next non-offer block. ``p`` per draw from the acceptance model's Beta.
         from learnloop.daily_plan.lesson_offer import action_inputs
 
@@ -626,8 +626,8 @@ def action_for(vault: Any, repository: Any, candidate: BlockCandidate, *, practi
                          minutes_log_sd=offer["log_sd"], mass=offer["mass"], accept=offer["accept"],
                          commitments=offer["checks"], checks=offer.get("typed_checks", ()))
     if (candidate.annotations or {}).get(FOLLOWUP_PROBE_NOTE):
-        # IH2 (spec_instruct_handoff_v1 §5 item 4): a generated probe not yet written (its decision comes first), against
-        # a lesson offer: RO §8.1's probe bundle on its LO, as any probe. No new number: the same draws and sensors.
+        # A generated probe not yet written (its decision comes first), against a lesson offer: the objective's
+        # probe bundle on its LO, as any probe. No new number: the same draws and sensors.
         lo = candidate.learning_object_ids[0] if candidate.learning_object_ids else ""
         minutes = float(candidate.est_minutes)
         repair = OT.Action(ref=f"{candidate.candidate_id}:repair", kind=OT.REPAIR, item_los=(lo,), minutes=minutes,
@@ -669,7 +669,7 @@ MISS_CAUSE_SOURCE = "miss_cause"
 
 def _miss_cause(connection: Any, config: Any, learning_object_ids: Sequence[str],
                 now_iso: str, vault: Any = None, repository: Any = None) -> dict[str, dict[str, Any]] | None:
-    """SG1: the candidate topics' miss-cause sensor (:func:`learnloop.router_objective.miss_cause.sensor`), or None off
+    """The candidate topics' miss-cause sensor (:func:`learnloop.router_objective.miss_cause.sensor`), or None off
     or below the tag (nothing is read). With the vault, an episode's posterior as the evidence reading fixes read it
     (``probe_episodes.effective_posterior_reader``)."""
 
@@ -699,10 +699,10 @@ def build(vault: Any, repository: Any, *, state: PlanState, support: Sequence[st
     """The decision's frozen inputs, its actions in support order, and the sources the trace records.
 
     ``sequences``: a ref valued as the ordered sub-actions of these blocks (each its own interface: a mid-block
-    alternative, §8.3; Codex review F5) instead of as its candidate alone.
+    alternative) instead of as its candidate alone.
 
-    ``sources["population"]`` is §8.7's evaluation population, frozen from the active goals' scopes and the
-    retention commitments (the LOs with FSRS memory) alone, so candidate support never changes it (F11); a
+    ``sources["population"]`` is the evaluation population, frozen from the active goals' scopes and the
+    retention commitments (the LOs with FSRS memory) alone, so candidate support never changes it; a
     candidate's LO outside it is still valued in the rollouts (at the config's density), and listed apart."""
 
     from learnloop.params.fitted_params import resolve_fsrs_weights
@@ -729,14 +729,14 @@ def build(vault: Any, repository: Any, *, state: PlanState, support: Sequence[st
         reading_los = [lo for ref in support if ref in candidates and candidates[ref].reading is not None
                        for lo in _reading_los(vault, repository, candidates[ref])]
         dated_los = [use.lo for use in sorted(dated, key=lambda use: use.at_days)]
-        # Teacher TE3b (owner decision 5): LOs with a pending lesson delayed check (none off or below its tag).
+        # LOs with a pending lesson delayed check (none off or below the lesson offers' tag).
         lesson_los = [lo for lo in _pending_lesson_check_los(connection, vault, now_iso)
                       if lo in getattr(vault, "learning_objects", {})]
         ordered = list(dict.fromkeys([*candidate_los, *reading_los, *dated_los, *goal_order, *practiced_order,
                                       *lesson_los]))
         kept = ordered[:TOPIC_LIMIT]
         mastery = _mastery(connection, kept)
-        # Slip or gap SG1 (spec_slip_vs_gap_v1 §3): each candidate topic's miss-cause sensor, read on this connection at
+        # Each candidate topic's miss-cause sensor, read on this connection at
         # the decision (nothing at all off, or below the tag).
         miss_records = _miss_cause(connection, config, candidate_los, now_iso, vault, repository)
     from learnloop.router_objective_switches import fitted_models_on
@@ -744,7 +744,7 @@ def build(vault: Any, repository: Any, *, state: PlanState, support: Sequence[st
     fitted = fitted_models_on(config)
     link = _ad_link(vault)
     if link is not None:
-        # R10: with R9's link, AD's latent posterior too (the rollouts start from it).
+        # With the predictive link, AD's latent posterior too (the rollouts start from it).
         ad = _ad(vault, repository, kept, learning_moments=fitted, eta_moments=True)
     else:
         ad = _ad(vault, repository, kept, learning_moments=True) if fitted else _ad(vault, repository, kept)
@@ -788,7 +788,7 @@ def build(vault: Any, repository: Any, *, state: PlanState, support: Sequence[st
                                                                 ("candidate_only" if enrolled else "not_enrolled")),
                              "ad_cell": fields.get("cell"),
                              "reading_dose": ("ad_reading_window" if dose is not None else "none_read: 0")}
-    # §8.7's population: the active goals' scopes and the retention commitments, never the candidates (F11).
+    # The evaluation population: the active goals' scopes and the retention commitments, never the candidates.
     population = {lo: float(densities.get(lo, default_c))
                   for lo in dict.fromkeys([*goal_order, *practiced_order, *lesson_los])}
     spread_used = spread if spread_n >= 2 else 0.0
@@ -805,7 +805,7 @@ def build(vault: Any, repository: Any, *, state: PlanState, support: Sequence[st
                                      minutes=sum(step.minutes for step in steps)))
         elif ref in candidates:
             actions.append(action_for(vault, repository, candidates[ref], practiced=practiced_set, spread=spread_used))
-    # IH2 (spec_instruct_handoff_v1 §5): against a follow-up, an offer's declined branch is that follow-up, which stays
+    # Against a follow-up, an offer's declined branch is that follow-up, which stays
     # available, never the tail's next block as if it had gone.
     contest = next((candidates[ref] for ref in support if ref in candidates
                     and (candidates[ref].annotations or {}).get(FOLLOWUP_CONTEST_NOTE)), None)
@@ -818,7 +818,7 @@ def build(vault: Any, repository: Any, *, state: PlanState, support: Sequence[st
             minutes=sum(step.minutes for step in steps)))
         actions = [replace(action, declined=after_decline) if action.accept is not None and action.kind == OT.LESSON else action
                    for action in actions]
-    # The tail's block is the support's practice and reading blocks (TE3b: never a lesson offer's card).
+    # The tail's block is the support's practice and reading blocks (never a lesson offer's card).
     blocks = [candidates[ref] for ref in support if ref in candidates
               and not OT.is_offer_subtype(candidates[ref].subtype)]
     block_minutes = (sum(float(block.est_minutes) for block in blocks) / len(blocks)) if blocks else max(remembered, 1.0)
@@ -829,7 +829,7 @@ def build(vault: Any, repository: Any, *, state: PlanState, support: Sequence[st
         from learnloop.router_objective_switches import miss_cause_in_value_on
 
         if miss_cause_in_value_on(config):
-            # SG2: the lesson's and the repair's slopes by the miss's cause, on diagnosed topics only.
+            # The lesson's and the repair's slopes by the miss's cause, on diagnosed topics only.
             from learnloop.router_objective import miss_cause as MC
 
             with repository.connection() as connection:
@@ -874,7 +874,7 @@ def build(vault: Any, repository: Any, *, state: PlanState, support: Sequence[st
         "kappa0": kappa0, "kappa_how": kappa_how,
     }
     if inputs.learning.lesson is not None:
-        # Teacher TE3a: the lesson interface's effect source (absent: RO4's placeholder, as before).
+        # The lesson interface's effect source (absent: the objective's placeholder).
         curve = inputs.learning.lesson
         sources["lesson_curve"] = {"version": curve.version, "source": curve.source, "mean": list(curve.mean),
                                    "cov": [list(row) for row in curve.cov], "positions": dict(curve.positions),
@@ -882,10 +882,10 @@ def build(vault: Any, repository: Any, *, state: PlanState, support: Sequence[st
                                    "prior_cov": [list(row) for row in curve.prior_cov] if curve.prior_cov else None,
                                    "effect": "RO4's placeholder plus the curve's learned shift from its prior"}
     if miss_records is not None:
-        # SG1: the sensor as the decision read it (the trace freezes it per topic); SG2: how the value used it.
+        # The miss-cause sensor as the decision read it (the trace freezes it per topic), and how the value used it.
         sources[MISS_CAUSE_SOURCE] = {"version": "miss_cause_v1", "topics": miss_records,
                                       **({"in_value": split_record} if split_record is not None else {})}
-    # The follow-up batch (RO4's landing ruling R3, closed): the numbers the rollouts drew γ and the reading
+    # The numbers the rollouts drew γ and the reading
     # curve from, beside their source, so a trace shows which posterior (or prior) valued its candidates.
     learning = inputs.learning
     sources["learning"] = {"gamma": list(learning.gamma), "gbar": [list(part) for part in learning.gbar],

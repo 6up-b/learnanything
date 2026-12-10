@@ -1,4 +1,4 @@
-"""The plan's decision records besides its blocks (ADR-017; refactor strategy §3.6, case 2): an offer taken back, a
+"""The plan's decision records besides its blocks (ADR-017): an offer taken back, a
 follow-up held or let in, and a boundary step that failed and left the rest of the boundary to decide.
 
 Each builder is pure: it returns :class:`~learnloop.provenance.DecisionRecord` values from what its caller already
@@ -6,9 +6,9 @@ holds, and never writes. The callers write them in the transaction of the act th
 record never changes what is served:
 
 * **offer_withdrawn** (``withdrawn``): an unanswered lesson offer the plan took back (``forced_items``, ``offers_off``,
-  ``never_shown``) or a newer decision replaced (``superseded_by_decision``, IH2's contest). It names the forced items,
-  their follow-up workflows and source attempts, and its parent is the offer's own ``plan_block``. The next boundary's
-  ``plan_block`` names it as its parent, so "what took the offer's place" is one hop.
+  ``never_shown``) or a newer decision replaced (``superseded_by_decision``: it won the contest). It names the forced
+  items, their follow-up workflows and source attempts, and its parent is the offer's own ``plan_block``. The next
+  boundary's ``plan_block`` names it as its parent, so "what took the offer's place" is one hop.
 * **plan_interrupt** (``chosen``, ``deferred``, ``refused``): the restraint gate's decision on one mid-block follow-up:
   what was let in, made to wait or refused, by which rule, with the gate's support and its components' answers.
 * **randomized_check** and **lesson_offer_build** (``failed``): a boundary step that raised (the day's check draw or
@@ -133,7 +133,7 @@ def children(records: Iterable[DecisionRecord], parent: DecisionRecord) -> list[
 def check_block(*, block_id: str, detail_id: str | None, forced: Sequence[Mapping[str, Any]], assignments: Sequence[Any],
                 checks: Sequence[Any], trigger_attempt: str | None, parent_id: str | None,
                 algorithm_version: Any) -> DecisionRecord:
-    """The day's randomized check block, placed by the rules before the boundary's decision (RO5 §9 item 2): no draw,
+    """The day's randomized check block, placed by the rules before the boundary's decision: no draw,
     no alternatives; it names the checks and the forced items it holds first."""
 
     return DecisionRecord(

@@ -1,18 +1,19 @@
-"""Router objective RO4 (spec §8.3): the LLM policy's card, a decision-level variant of RO2's H3 card.
+"""The LLM policy's card, a decision-level variant of the history card's H3 rung.
 
-RO2's ``ad-forecast-state-v3`` H3 rung reads one served item's whole history (``adaptive_difficulty.history_card``).
+The history card's ``ad-forecast-state-v3`` H3 rung reads one served item's whole history
+(``adaptive_difficulty.history_card``).
 Here it is read for every candidate topic (one representative item per LO: the candidate's own first item on it,
 else the LO's first item AD's material view shows) and the sections are merged by evidence id, so the union of the
 candidates' LOs shares **one** token budget (``[router_objective] llm_card_token_budget``, ``keep``), trimmed oldest
 first within each section, with what it left out stated. It is built in the prefetch job, never in a serve
 transaction, and frozen with the decision's boundary key. Every read goes through AD's material view and
-``learner_protection`` exactly as RO2's card (no reference solution, key or rubric; no stem of an unattempted item;
-exam work keeps its result only; a probe shows no question or answer), so the card's rules hold on it as on v3.
+``learner_protection`` exactly as the history card (no reference solution, key or rubric; no stem of an unattempted
+item; exam work keeps its result only; a probe shows no question or answer), so the card's rules hold on it as on v3.
 
 Beside the history: the goals, their dates, their use weights and the topics each covers (with each topic's effective
 weight), the session, and the declared objective.
 
-**The learner's own statements** (instruct hand-off IH4, spec_instruct_handoff_v1 §7 item 6, ``CARD_VERSION_STATEMENTS``):
+**The learner's own statements** (``CARD_VERSION_STATEMENTS``):
 with ``[router_objective] preferences_inform_router`` and any on record, what the learner said would help and their notes
 are one more section of the history, under the same limits as their questions (:data:`learnloop.adaptive_difficulty.
 history_card.ROW_LIMITS`, then the shared budget, oldest first), each marked as their own statement. A note follows the
@@ -27,12 +28,12 @@ from contextlib import closing
 import json
 from typing import Any
 
-#: v2 (Codex review F10): each goal lists its topics and their effective weights.
+#: v2: each goal lists its topics and their effective weights.
 CARD_VERSION = "router-policy-card-v2 (ad-forecast-state-v3 H3, decision level)"
-#: v3 (IH4): v2 with the learner's own statements. Named only on a card that holds some.
+#: v3: v2 with the learner's own statements. Named only on a card that holds some.
 CARD_VERSION_STATEMENTS = "router-policy-card-v3 (ad-forecast-state-v3 H3, decision level, the learner's own statements)"
-#: Slip or gap SG1 (spec_slip_vs_gap_v1 §3 item 3): v2 or v3 with the miss-cause section. Named only on a card that holds
-#: an entry, so a card with none keeps its predecessor's version and bytes.
+#: The miss-cause section on a v2 or v3 card. Named only on a card that holds an entry, so a card with none keeps the
+#: version and bytes it has without the section.
 CARD_VERSION_MISS_CAUSES = ("router-policy-card-v4 (ad-forecast-state-v3 H3, decision level, the learner's own statements, "
                             "miss causes)")
 MISS_CAUSES = "miss_causes"
@@ -41,7 +42,7 @@ STATEMENTS_NOTE = ("Each entry of history.learner_statements is the learner's ow
                    "help, in their words where there is a note. It is context to read, not evidence of what they know "
                    "or of what works: nobody has checked it against outcomes. A decision with no entry says nothing "
                    "about what they wanted.")
-#: H3's sections, every rung's (RO2's ladder), in its order.
+#: H3's sections, every rung's (the history card's ladder), in its order.
 _SECTION_ORDER: tuple[str, ...] = (
     "miss_causes", "learner_statements", "recent_attempts", "whole_answers", "help", "questions", "reveals", "reading", "inquiries", "self_checks",
     "digests", "other_topics", "teach_backs", "gaps", "exams", "goals",
@@ -96,7 +97,7 @@ def _trim(state: dict[str, Any], budget: int) -> dict[str, dict[str, int]]:
 
 
 def _goal_entry(goal: Mapping[str, Any], titles: Mapping[str, str]) -> dict[str, Any]:
-    """One goal as the policy sees it (Codex review F10): its date, its use weights and which topics it covers, with
+    """One goal as the policy sees it: its date, its use weights and which topics it covers, with
     each topic's effective weight at the date (``dated``, unless ``topic_weights`` names the topic), the same weights
     the numeric policy's scoring reads."""
 
@@ -155,7 +156,7 @@ def learner_statements(vault: Any, repository: Any, connection: Any, *, served_a
 
 
 def _card_topics(candidates: Sequence[Any]) -> list[str]:
-    """SG1: the topics the card shows a miss's cause for: a lesson offer's and each repair candidate's."""
+    """The topics the card shows a miss's cause for: a lesson offer's and each repair candidate's."""
 
     from learnloop.plan_refs import is_offer_subtype
 
@@ -168,7 +169,7 @@ def _card_topics(candidates: Sequence[Any]) -> list[str]:
 
 def miss_cause_entries(vault: Any, connection: Any, candidates: Sequence[Any], *, served_at: str,
                        repository: Any = None) -> list[dict[str, Any]]:
-    """SG1 (spec_slip_vs_gap_v1 §3 item 3): for the offer's topic and each repair candidate's, the latest miss's cause
+    """For the offer's topic and each repair candidate's, the latest miss's cause
     class probabilities, its surprise in words and its status (:func:`learnloop.router_objective.miss_cause.card_entry`),
     probe attempts included. Never a hypothesis's statement or the answer. Empty off, below the tag, or with none.
     ``repository``: read an episode's posterior as the evidence reading fixes do (``miss_cause.probe_posterior``)."""
@@ -195,7 +196,7 @@ def miss_cause_entries(vault: Any, connection: Any, candidates: Sequence[Any], *
 
 
 def _report(report: dict[str, Any] | None, offered: int, kept: int, *, limited: bool = False) -> None:
-    """The counts a line builder hands the call's packet manifest (evidence packets EP2): rows offered, kept and
+    """The counts a line builder hands the call's packet manifest: rows offered, kept and
     removed by the byte limit (oldest first), and whether its source query reached its row limit."""
 
     if report is not None:
@@ -206,7 +207,7 @@ def _report(report: dict[str, Any] | None, offered: int, kept: int, *, limited: 
 def miss_cause_lines(vault: Any, repository: Any, candidates: Sequence[Any], *, served_at: str, budget: int,
                      report: dict[str, Any] | None = None) -> list[str]:
     """The same entries for the mid-block ``plan_interrupt`` request, whose state is text (the LLM's request only, never
-    the Decider's), oldest dropped first to fit ``budget``. None: no line, so the request is the predecessor's.
+    the Decider's), oldest dropped first to fit ``budget``. None: no line, so the request is what it is without them.
     ``report``: filled with the counts (:func:`_report`)."""
 
     from learnloop.db.connection import connect
@@ -223,7 +224,7 @@ def miss_cause_lines(vault: Any, repository: Any, candidates: Sequence[Any], *, 
     def lines() -> list[str]:
         return [*head, *(json.dumps(entry, sort_keys=True, ensure_ascii=False, default=str) for entry in entries)]
 
-    # The heading and the note count against the budget too (Codex F9).
+    # The heading and the note count against the budget too.
     while entries and len("\n".join(lines()).encode("utf-8")) > int(budget):
         entries.pop(0)
     _report(report, offered, len(entries))
@@ -234,7 +235,7 @@ def statement_lines(vault: Any, repository: Any, *, served_at: str, budget: int,
                     report: dict[str, Any] | None = None) -> list[str]:
     """The same statements for the mid-block ``plan_interrupt`` request, whose state is text: lines for the LLM's request
     only (never the Decider's), oldest dropped first to fit ``budget``. Nothing on record or switched off: no line, so the
-    request is the predecessor's. ``report``: filled with the counts (:func:`_report`)."""
+    request is what it is without them. ``report``: filled with the counts (:func:`_report`)."""
 
     from learnloop.db.connection import connect
 
@@ -271,7 +272,7 @@ def decision_card(vault: Any, repository: Any, candidates: Sequence[Any], *, ser
     if statements_limited:
         limits = sorted({*limits, STATEMENTS})
     if causes:
-        # SG1: oldest first, as every section (the budget trims the oldest of a section first).
+        # Oldest first, as every section (the budget trims the oldest of a section first).
         history[MISS_CAUSES] = sorted(causes, key=lambda entry: -(entry.get("days_before") or 0.0))
     titles = {lo_id: lo.title for lo_id, lo in vault.learning_objects.items()}
     from learnloop.router_objective.miss_cause import CARD_NOTE

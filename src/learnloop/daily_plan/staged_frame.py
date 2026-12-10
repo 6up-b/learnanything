@@ -1,17 +1,16 @@
-"""Router R2a: the staged frame on Today (``staged_frame_v1``) and its chooser (``staged_v1``).
+"""The staged frame on Today (``staged_frame_v1``) and its chooser (``staged_v1``).
 
-docs/specs/plan_router_r2_v1.md §3.1-§3.2, owner Q1 (2026-10-13): the staged
-component on Today is DL1's ``lane_quota_v1`` over the set the P4 constraint
-engine admits. The P2 cutover's own rule, extended to Today: under identical
-inputs the staged path is decision-equivalent to the incumbent unless a named
-constraint vetoes.
+The staged component on Today is the lane plan's ``lane_quota_v1`` over the set
+the staged controller's constraint engine admits. The staged controller's own
+rule, extended to Today: under identical inputs the staged path is
+decision-equivalent to the incumbent unless a named constraint vetoes.
 
 **The source** (:class:`StagedFrameSource`). At each boundary it takes the
-pool VOI v2 has already admitted (it never re-decides a probe: owner Q2) and
+pool value of information has already admitted (it never re-decides a probe) and
 runs ``constraint_engine.evaluate`` on every item that has a lane, against one
 bounded :class:`~learnloop.scheduling.controller_snapshot.ControllerSnapshot`
 (its query budget does not grow with the pool). An item a constraint refuses
-is dropped before DL1's packing (``legacy_lanes_v1``, unchanged), and the
+is dropped before the lane packing (``legacy_lanes_v1``, unchanged), and the
 refusal is recorded with its named reason (the ``plan_block`` row's
 ``exclusions_json.named.<constraint key>``).
 
@@ -25,7 +24,7 @@ Each item is evaluated in the attention block of its role in the plan:
 * every other item in its lane's action (``practice`` / ``maintain`` /
   ``instruct``), as ordinary practice. A teach-back is ordinary practice here:
   value-of-information admission (mvp-0.21) decides teach-backs, and the
-  dialogue is re-served by design (owner D11).
+  dialogue is re-served by design.
 
 So on Today the constraints that can refuse are: an inactive or quarantined
 item, a stimulus the surface cannot render, a seen or unknown-freshness quick
@@ -34,25 +33,25 @@ quick check on the same near-kin surface (dispersion, a deferral). The purpose
 constraint is satisfied by construction (an item's purpose is its role), the
 fatigue constraint is the container's own minutes rule (the snapshot carries
 no session minutes, so the engine does not repeat it), and stage interleaving
-needs a staged block (none on Today). Requests (the learner's own, L3) and
+needs a staged block (none on Today). Requests (the learner's own) and
 mid-plan follow-ups (the follow-up rules; value of information decides them)
 are placed by the container, never by the source, so the frame does not veto
-them. A due "Check once" (DL2) is placed by the container too, but only once
-its candidate passed the one check gate (``scheduling.intent.feasibility``,
-fix round 6), which runs this frame's own mandatory evaluation
+them. A due "Check once" is placed by the container too, but only once
+its candidate passed the one check gate (``scheduling.intent.feasibility``),
+which runs this frame's own mandatory evaluation
 (``scheduling.frame_constraints``) under every policy: a check is exempt from
 value and count composition, never from a mandatory constraint.
 
-**Annotations** on each candidate: the P4 ladder rungs its learning objects
+**Annotations** on each candidate: the staged controller's ladder rungs its learning objects
 are eligible for (per-LO signals from the lane classification plus the live
-adapters; the ladder annotates, it never orders: Q1), whether serving it is
+adapters; the ladder annotates, it never orders), whether serving it is
 reversible (not when an item holds an open cold check, which serving spends,
 or a reserved assessment surface, which the frame refuses anyway), and the
 plain reason code of its "why" (:mod:`learnloop.router.why`).
 
 **The chooser** (:class:`StagedChooser`, ``staged_v1``): ``lane_quota_v1``'s
 pick over the staged-feasible candidates, deterministic (propensity 1). An
-irreversible candidate is chosen only as that deterministic pick (G2): R2b's
+irreversible candidate is chosen only as that deterministic pick: the
 mixture draws only among ``draw_support`` (the reversible ones). The chooser
 builds the learner-state card (:mod:`learnloop.daily_plan.router_card`) and
 returns it on ``BlockChoice.router_record``; the container hands it to the
@@ -92,7 +91,7 @@ CHOOSER_NAME = "staged_v1"
 MODE = "staged"
 
 # The roles and the fresh-evidence modes are the shared evaluation's
-# (``scheduling.frame_constraints``, DL2 fix round 6: the "Check once" gate
+# (``scheduling.frame_constraints``: the "Check once" gate
 # runs the same evaluation under every policy).
 from learnloop.scheduling.frame_constraints import (  # noqa: E402, F401 - re-exported
     CONSTRAINTS_UNAVAILABLE_KEY,
@@ -112,7 +111,7 @@ def reason_code(lane: str, items: Sequence[PoolItem], *, reading: bool = False,
                 path_label: str | None = None) -> str:
     """The plain-"why" code of a block (:data:`learnloop.router.why.SENTENCES`).
     ``path_label``: a reading block's label on the reading path when the
-    path chose it (RW7b), else None (DL1's "reading")."""
+    path chose it, else None (the plain "reading")."""
 
     if reading:
         if path_label in ("core", "prerequisite"):
@@ -158,7 +157,7 @@ class FrameMaterial:
     not be established is refused (fail closed). ``cold_items`` and
     ``ladder_by_lo`` are annotations, each read on its own: a failed read never
     erases a refusal. ``cold_items`` is None when it could not be read, and
-    then no candidate is reversible (G2 never draws an unknown)."""
+    then no candidate is reversible (a draw never selects an unknown)."""
 
     snapshot_hash: str | None = None
     manifest_hash: str | None = None
@@ -181,7 +180,7 @@ class StagedFrame:
     def __init__(self, vault: Any, repository: Any, *, clock: Any = None,
                  item_states: Any = None) -> None:
         """``item_states``: a reader of the item states the frame's constraints read in place of
-        the repository's (adaptive difficulty passes its material view's, fix round 12); None
+        the repository's (adaptive difficulty passes its material view's); None
         reads the repository, as the plan does."""
 
         self.vault = vault
@@ -226,7 +225,7 @@ class StagedFrame:
 
     def _build(self, pool: Sequence[PoolItem]) -> FrameMaterial:
         """Mandatory feasibility first (``frame_constraints.evaluate_mandatory``,
-        the evaluation the "Check once" gate shares: R2a review F2's fail-closed
+        the evaluation the "Check once" gate shares: its fail-closed
         rules), then the annotations (open cold checks, the ladder), each read
         on its own. A failed annotation is named in ``error`` and never erases
         a refusal."""
@@ -273,13 +272,13 @@ class StagedFrame:
         )
 
     def _ladder(self, snapshot: Any, pool: Sequence[PoolItem], reserved_items: frozenset[str]) -> dict[str, dict[str, Any]]:
-        """Each LO's eligible P4 rungs from per-LO signals (annotation only, Q1).
+        """Each LO's eligible staged-controller rungs from per-LO signals (annotation only).
 
         From the lane classification: an LO with no attempted item is not
         acquired (rung 4), one in the repair lane is fragile (rung 5), one with
         a due item is near its retention limit (rung 9). From the live
         adapters' reads: a pending open-set alarm is misspecification (rung 2),
-        an in-progress diagnostic episode is measurement value (rung 3; Q2:
+        an in-progress diagnostic episode is measurement value (rung 3:
         annotated, never composed). A terminal claim is never required on Today
         (no run), so rung 7 never holds; no milestone, so rung 8 never holds.
         """
@@ -333,7 +332,7 @@ class StagedFrame:
 
 @dataclass
 class StagedFrameSource:
-    """``staged_frame_v1``: DL1's packing over the staged-feasible pool, annotated."""
+    """``staged_frame_v1``: the lane packing over the staged-feasible pool, annotated."""
 
     inner: LegacyLanesSource
     material: FrameMaterial
@@ -350,7 +349,7 @@ class StagedFrameSource:
         cold = self.material.cold_items
         irreversible = sorted(
             # When open cold checks could not be read, whether serving an item
-            # spends one is unknown: it is never in a draw's support (G2).
+            # spends one is unknown: it is never in a draw's support.
             {f"cold_check_unknown:{item.practice_item_id}" if cold is None else f"cold_check:{item.practice_item_id}"
              for item in items if cold is None or item.practice_item_id in cold}
             | {f"reserved_assessment:{item.practice_item_id}" for item in items
@@ -419,7 +418,7 @@ CardBuilder = Callable[[PlanState, Sequence[BlockCandidate]], Any]
 
 @dataclass
 class StagedChooser:
-    """``staged_v1``: lane_quota_v1 over the staged-feasible candidates (Q1),
+    """``staged_v1``: lane_quota_v1 over the staged-feasible candidates,
     deterministic, with the plain "why" and the stored learner-state card."""
 
     card_builder: CardBuilder | None = None
@@ -440,7 +439,7 @@ class StagedChooser:
             "policy": CHOOSER_NAME,
             "why_code": code or None,
             "why_version": router_why.WHY_VERSION,
-            # G2: what a draw may ever select (R2b's mixture); an irreversible
+            # What a draw may ever select (the mixture's support); an irreversible
             # candidate is chosen only as this rule's deterministic pick.
             "draw_support": [c.candidate_id for c in feasible if (c.annotations or {}).get("reversible", True)],
         }

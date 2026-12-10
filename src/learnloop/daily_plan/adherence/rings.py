@@ -1,11 +1,11 @@
-"""Apple-style 3-arc Calm Daily Rings and 28-day capability trend arrows (WB3 DA4).
+"""Apple-style 3-arc Calm Daily Rings and 28-day capability trend arrows.
 
 - Inner arc (``show_up``): closes on 1 Ignition step / 60s session / attempt / pad write.
 - Middle arc (``active_recall``): closes when planned recall checks finish (default >= 3 reps).
 - Outer arc (``reading_synthesis``): closes on one of, today: a learner pad write, the learner's own ink
   (pads or the Reader's page and margins), a Reader note or highlight, a teach-back or spoken explain-back,
   ``READING_MINUTES_TO_CLOSE`` minutes of active reading in sources, or a Reading Path section pass. The ring
-  names which of these counted (``sources``) so Today can say what closed it (owner, 2026-12-07).
+  names which of these counted (``sources``) so Today can say what closed it.
 - 28-day rolling trend arrows are derived strictly from Tier-1 attempt history (``practice_attempts``).
 """
 
@@ -18,8 +18,8 @@ from typing import Any
 
 DEFAULT_RECALL_TARGET = 3
 TREND_DELTA_THRESHOLD = 0.04
-#: Minutes of active Reader time in sources that close Reading & Synthesis. The owner-approved display threshold
-#: (2026-12-07), not a learned value: the ring is display-only and writes no evidence, so nothing learns from it.
+#: Minutes of active Reader time in sources that close Reading & Synthesis. A chosen display threshold, not a learned
+#: value: the ring is display-only and writes no evidence, so nothing learns from it.
 READING_MINUTES_TO_CLOSE = 5
 #: What can close Reading & Synthesis, in the order the ring reports them.
 SYNTHESIS_SOURCES: tuple[str, ...] = ("pad", "ink", "note", "teach_back", "reading_time", "section")

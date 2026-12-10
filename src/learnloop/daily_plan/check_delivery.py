@@ -1,13 +1,13 @@
 """How often a lesson's planned delayed check is actually answered cold: the receipts classified as of a decision, and
-the one-trial seed's Beta posterior over that completion probability (spec_teacher_v2 §7.4). From ``mvp-0.62`` a new
+the one-trial seed's Beta posterior over that completion probability. From ``mvp-0.62`` a new
 lesson offer reads it for each committed check (``daily_plan.lesson_offer``, through ``daily_plan.check_inputs``). It
 sits with the offer that reads it: in ``router_objective`` it would close a package cycle through the intent resolver
-(``scheduling``), and in ``teacher`` (where it was written) the plan reading it would close one through the teacher,
+(``scheduling``), and in ``teacher`` the plan reading it would close one through the teacher,
 both of which the frozen-cycles import contract refuses.
 
 **The trials.** One per planned entry of a closed lesson's receipt (``lesson_receipts.delayed_checks``), keyed by
 lesson, purpose and node (the entry's place in the receipt when two share them), including the entries the picker
-could not fill (``missing``): those never became commitments, and they are exactly what the old pricing ignored. At a
+could not fill (``missing``): those never became commitments, and pricing commitments alone would leave them out. At a
 decision time ``as_of`` only what was recorded by then is read:
 
 =========================================================  =================================================
@@ -23,7 +23,7 @@ graded, or otherwise not answered yet
 a lesson still open, an offer declined, no entry           not a trial (never read: no receipt row exists)
 =========================================================  =================================================
 
-From teacher v2 TE8a a lesson still open commits checks at each desktop boundary in a partial receipt
+At the open-lessons tag a lesson still open commits checks at each desktop boundary in a partial receipt
 (``lesson_partial_receipts``): each of its entries is a trial like a final receipt's, and the final receipt's
 re-listing of it is not a second one (``db.stores.lessons.receipt_check_entries``).
 
@@ -36,12 +36,11 @@ not held for review as of ``as_of`` (``held_grades``). Another attempt on the sa
 answer it has not yet settled is derived the same way it would derive it.
 
 Retention and transfer are pooled apart, and so are the regimes: a vault item's check (:data:`LEGACY_REGIME`) and,
-from teacher TE6 (mvp-0.80), a generated question's (:data:`GENERATED_REGIME`: its entry says ``source: generated``;
+from mvp-0.80, a generated question's (:data:`GENERATED_REGIME`: its entry says ``source: generated``;
 its question and commitment are read from the delayed-check ledger as of the decision, since the receipt was written
 before the question existed). A generated check that was never written by its date, failed its screen or was exposed
 before its serve is a failure; one still being written is censored. :func:`statistics` reads the legacy regime alone,
-as the offer's valuation always has; the generated regime's counts are there for the report and the owner's call on
-pricing it (docs/reviews/teacher-te6.md).
+as the offer's valuation does; the generated regime's counts are reported, not priced.
 
 **The seed** (:func:`posterior`): ``e`` is 1 when the delayed checks' candidate rule finds an eligible question for the
 topic at the decision, else 0; ``alpha = e + S`` and ``beta = (1 − e) + F``. One hypothetical promised check is one
@@ -70,7 +69,7 @@ SEED_BASIS = "legacy"
 SEED_TRIALS = 1.0
 #: The delivery regime of every receipt so far: the vault-item picker (``teacher.delayed``).
 LEGACY_REGIME = "legacy_vault_item"
-#: Teacher TE6: a lesson's generated delayed check (``teacher.delayed_generated``).
+#: A lesson's generated delayed check (``teacher.delayed_generated``).
 GENERATED_REGIME = "generated_lesson_delayed"
 PURPOSES = ("retention", "transfer")
 
@@ -347,7 +346,7 @@ def _answer(repository: Any, connection: Any, snapshot: Any, *, item_id: str, le
 
 
 def _replaced(snapshots: Mapping[str, Any], snapshot: Any, item_id: str, learning_object_id: str | None) -> bool:
-    """Another commitment decides the check's item as of the read (the intent resolver's F21 rule for an item-level
+    """Another commitment decides the check's item as of the read (the intent resolver's rule for an item-level
     check)."""
 
     from learnloop.scheduling.intent.resolution import Resolution
@@ -412,7 +411,7 @@ def classify(repository: Any, *, as_of: str, config: Any = None) -> tuple[Trial,
         if not _table(connection, "lesson_receipts"):
             return ()
         snapshots = _snapshots_as_of(connection, as_of)
-        # Teacher v2 TE8a: a lesson's partial receipts commit checks too, each once (a final receipt's re-listing of
+        # A lesson's partial receipts commit checks too, each once (a final receipt's re-listing of
         # one is left out); below the open-lessons tag none exists and this is the final receipts alone.
         from learnloop.db.stores.lessons import receipt_check_entries
 

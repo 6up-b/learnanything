@@ -1,4 +1,4 @@
-"""Guilt-free "Not right now" exponential-backoff deferral valve (WB3 DA5).
+"""Guilt-free "Not right now" exponential-backoff deferral valve.
 
 Append-only ``item_deferrals`` (``RAW_LEDGER``, migration 277):
 - Exponential backoff ``1d -> 3d -> 7d`` with **zero FSRS penalty** (never writes to

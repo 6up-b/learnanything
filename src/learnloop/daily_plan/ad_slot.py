@@ -1,8 +1,8 @@
-"""The plan's side of AD's slot draw (spec_adaptive_difficulty_v1 §6.1, §10.2; AD2+AD3, switch ``selection``).
+"""The plan's side of AD's slot draw (switch ``selection``).
 
 When a planned new-material slot comes up to be served, the plan and AD take
-turns in the serve transaction (the final round: inversion, owner decision
-2026-10-24; ``engine._ad_slot_serve``):
+turns in the serve transaction, so AD decides inside the plan's limits without
+holding any of the plan's objects (``engine._ad_slot_serve``):
 
 * phase 1, AD (:func:`open_slot`, a read-only AD operation): the candidates its
   material view shows, its estimates, and the view's item states and withheld
@@ -16,14 +16,14 @@ turns in the serve transaction (the final round: inversion, owner decision
   would not admit is rolled back and the planned item served.
 
 AD never receives the plan's objects (``env``, the plan record, the pool, the
-block) and never runs the plan's code. AD never builds or reorders blocks (§10.1).
+block) and never runs the plan's code. AD never builds or reorders blocks.
 
 **The candidates**: the slot item and the other never-attempted items of the
 slot item's LO at its capability that are MEMBERS of the plan's admitted pool
 at this boundary (``engine.admitted_new_material_ids``: the output of the build
 the plan used, after every stage of it, including the scheduler's teach-back
-value admission and caps and the plan's Keep and Light-touch new-material rule;
-the compose fix round 2). AD reorders or chooses within the plan's own pool and
+value admission and caps and the plan's Keep and Light-touch new-material rule).
+AD reorders or chooses within the plan's own pool and
 never adds to it; its own sibling enumeration only intersects with it. **The
 support** is the candidates that pass every check, each re-read at the draw,
 never taken from the block's admission (the slot item gets no exemption):
@@ -37,7 +37,7 @@ never taken from the block's admission (the slot item gets no exemption):
    the constraint engine admits it on a fresh controller snapshot; and in both
    router settings, reversible (no open cold check, no reserved assessment
    surface) and admitted by the plan pool's own per-item predicate
-   (``scheduler.pool_admission``: the routine gate, DL2's intent gate, the
+   (``scheduler.pool_admission``: the routine gate, the intent gate, the
    build's gates);
 2. not planned in any of today's plans (the slot item: in no slot but its own);
 3. fits the block: ``est(i) <= est(slot) + slack``, ``slack = max(0,
@@ -47,7 +47,7 @@ never taken from the block's admission (the slot item gets no exemption):
 The same phases re-read the AD deferrals at each boundary
 (:func:`open_deferrals`, :func:`deferrals_cleared`).
 
-**Protection** (A8; Codex verify F22, fix round 8): every item and attempt is
+**Protection** (A8): every item and attempt is
 read through AD's material view (``adaptive_difficulty.material_view``),
 computed once per slot. A withheld item (held-out material, an exam
 reservation) fails check 0 whatever ``goals.held_out_selection`` says: AD's
@@ -76,7 +76,7 @@ class AdUnavailable(RuntimeError):
 
 class SlotNotAdmitted(AdUnavailable):
     """The slot's own item is no longer in the plan's admitted pool (the facts' ``slot_admitted``):
-    AD refuses the slot and the incumbent's own handling decides (the compose fix round 3)."""
+    AD refuses the slot and the incumbent's own handling decides."""
 
 
 @dataclass(frozen=True)
@@ -121,7 +121,7 @@ def _guarded(run: Any) -> Any:
 
 
 def _estimator(vault: Any, repository: Any, view: Any) -> Any:
-    """AD's candidate estimates (Codex verify F28): the plan's estimator rule on duration evidence
+    """AD's candidate estimates: the plan's estimator rule on duration evidence
     read through the slot's material view, so a withheld answer's latency never moves a
     candidate's estimate or its block-budget check. The plan's own estimates are untouched."""
 
@@ -218,7 +218,7 @@ def _request(vault: Any, repository: Any, view: Any, facts: SlotFacts, session: 
     exclusions = exclusion_sets(facts)
     capability = PR.capability(slot_item)
     slot_facets = tuple(PR.facet_weights(vault, slot_item))
-    # AD's own enumeration intersected with the plan's admitted pool (round 2): the members only.
+    # AD's own enumeration intersected with the plan's admitted pool: the members only.
     members = set(facts.members)
     items = [slot_item, *(view.item(item_id) for item_id in session.inputs.candidate_ids
                           if item_id != slot_id and item_id in members)]
@@ -364,7 +364,7 @@ def eligibility_failures(vault: Any, repository: Any, now_iso: str, item: Any, *
         failed.append("exam_reserved")
     if str(item.id) in exclusions.held_out_item_ids or (
             str(item.id) not in exclusions.reserved_exam_item_ids and (view.withheld(item.id) or view.covers(item))):
-        # AD's own, unconditional protection (Codex verify F22): the routine exclusions' held-out
+        # AD's own, unconditional protection: the routine exclusions' held-out
         # ids follow ``goals.held_out_selection``; the material view never does.
         failed.append("held_out")
     features = dict(item.task_features) if isinstance(getattr(item, "task_features", None), Mapping) else None

@@ -1,8 +1,8 @@
-"""Zeigarnik Cliffhanger Handles ("Handle for tomorrow?", WB3 DA5).
+"""Zeigarnik Cliffhanger Handles ("Handle for tomorrow?").
 
 Append-only ``session_cliffhangers`` (``RAW_LEDGER``, migration 277) capture an optional
 one-line curiosity thread at session wrap-up and surface it as tomorrow's System-1 launch
-headline. Strictly Tier-2b intent (``propensity_kind='none'``); never writes evidence.
+headline. Strictly the learner's intent (``propensity_kind='none'``); never writes evidence.
 """
 
 from __future__ import annotations

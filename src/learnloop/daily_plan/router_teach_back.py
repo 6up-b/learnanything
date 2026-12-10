@@ -1,19 +1,19 @@
-"""Router R2c: teach-back dialogues summarized into the card's typed evidence (spec §15.1).
+"""Teach-back dialogues summarized into the router card's typed evidence.
 
-Owner direction (2026-10-12, D11): a learner's teach-back dialogue is among
+A learner's teach-back dialogue is among
 the richest evidence LearnLoop collects. After the blind grader has graded the
 dialogue (post-grade, off the hot path: a background thread started by the
 finishing RPC), an LLM summarizer condenses it: what was explained correctly,
 what was missing or wrong, and a few of the learner's own words. The summary
 enters ``LearnerStateCardV1`` as typed evidence with its source attempt
-(``evidence_sections.teach_back_summaries``, the registry hook R2a built), so
+(``evidence_sections.teach_back_summaries``, the card's evidence registry hook), so
 both router models read it at the next boundary.
 
 * **Inputs.** The transcript the grader graded (``learner_answer_md``), the
   topic's title and the grade's result word. Never the rubric, a reference
   answer or source text; a dialogue on exam or reserved material is never
   summarized (the card's own withholding rule).
-* **Held grades** (Codex review F2). A grade held for review (THE predicate,
+* **Held grades**. A grade held for review (THE predicate,
   ``learnloop.held_grades``) is no evidence anywhere: a held teach-back is
   never summarized, and a summary whose attempt is held now (a later regrade
   put it on hold) is never read into a card.
@@ -29,7 +29,7 @@ both router models read it at the next boundary.
   router's daily guard (owner ``router_teach_back_summary``); subscription
   routes uncapped.
 * **Switch.** ``router.teach_back_summary`` (on), acting only where the
-  mixture serves (the R2b + R2c successor, ``router.mode = "mixture"``).
+  mixture serves (``router.mode = "mixture"``).
 """
 
 from __future__ import annotations
@@ -148,7 +148,7 @@ def _request_summary(client: Any, prompt: str, transcript: str, key: str, *, sta
             first_prompt=prompt, contract=summary_contract(transcript), send=send, checkpoint=None, request_key=key,
             recovery=RecoveryAllowance(admit=lambda: True, readmit=readmit,
                                        remaining_seconds=lambda: started + TIMEOUT_SECONDS - time.monotonic()),
-            # Still empty: clipped and saved as an empty summary, as every answer was before the correction.
+            # Still empty: clipped and saved as an empty summary, as an answer no correction reached is.
             failure=last_answer_or(failure),
         )
     except LastAnswer as last:
@@ -196,7 +196,7 @@ def summarize(vault: Any, repository: Any, attempt_id: str, *, runtime: Any) -> 
     """Summarize one graded teach-back attempt and store it; returns the stored summary.
 
     None (nothing sent) when the attempt is not a graded teach-back, its grade
-    is held for review (Codex review F2), it is protected work (the card's
+    is held for review, it is protected work (the card's
     protection, ``learner_protection``: exam or reserved material, a check
     waiting, a probe, an item the vault cannot read; or protection that
     cannot be read), or its current grade is already summarized; a model
@@ -326,7 +326,7 @@ def summaries_for(connection: Any, learning_object_ids: Sequence[str], *, before
 
     A summary is read only while its attempt's grade is not held for review
     (THE predicate, ``held_grades``) and its grading revision is the
-    attempt's current one (Codex review F2): a regrade, into a hold or not,
+    attempt's current one: a regrade, into a hold or not,
     leaves the old summary out."""
 
     from learnloop.held_grades import held_for_review_attempts

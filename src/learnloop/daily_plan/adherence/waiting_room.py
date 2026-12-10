@@ -1,4 +1,4 @@
-"""The phone's 2-minute waiting room (WB3 DA3): which of today's planned questions it offers, decided here.
+"""The phone's 2-minute waiting room: which of today's planned questions it offers, decided here.
 
 An entry names a planned question by its id, its learning object's title, its kind and its estimate, never its
 stem: the stem is the question, and showing it before the plan serves it would be an unrecorded exposure. The phone
@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-#: The spec's ceiling for a waiting-room drill (§DA3).
+#: The longest a waiting-room drill may take, inside the room's two minutes.
 MAX_WAITING_ROOM_SECONDS = 90
 
 #: The practice modes that are pen-free micro-drills, by the waiting room's kind. A mode not named here is not offered.

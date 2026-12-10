@@ -1,37 +1,36 @@
-"""Reading blocks (``spec_daily_loop_v1.md`` §6.10, Q5): as-you-read, no pre-questions in DL1.
+"""Reading blocks: as-you-read, no pre-questions.
 
-A source imported ``as_you_read`` (and uncommitted: DL1 has no intent) puts at
+A source imported ``as_you_read`` (and uncommitted, with no intents) puts at
 most one reading block a day in the new lane: the reader guide's next
 unfinished section, carried as a :class:`ReadingTarget`. "Next" counts from
 where the learner left off (the furthest section they read into), and front
 and back matter (contents, preface, index) are never the step while a chapter
-is left (UX Phase 1 usability round 1, U4), wherever the plan acts: a live
-change behind its kill switch, not a successor tag (the owner's ruling at the
-UX Phase 1 merge: replay never reads the selection). With
-``plan.reading_from_furthest = false`` the order is DL1's, the first
-unfinished section in book order; either way exam and held-out material
+is left, wherever the plan acts: a live change behind its kill switch, not an
+algorithm tag, because replay never reads the selection. With
+``plan.reading_from_furthest = false`` the order is book order, the first
+unfinished section; either way exam and held-out material
 (the one exam predicate) is never the step, and with the serving rules' kill
-switch ``goals.held_out_selection`` off too the step is DL1's selection
-exactly (``engine.reading_step_rule``). Its estimate is the section's words left
+switch ``goals.held_out_selection`` off too the step is the plain book-order
+selection exactly (``engine.reading_step_rule``). Its estimate is the section's words left
 over ``plan.read_words_per_minute``, where words left =
 section words x (1 - spans seen / span count) from ``reader_section_progress``.
-Section completion still triggers item generation as today, and those items
+Section completion still triggers item generation, and those items
 enter the new lane on later days. Nothing from an unread section reaches the
 maintain lane.
 
-Reader workbench RW7b (spec_reader_workbench_v1 §10.2, a successor):
+The reading path:
 ``section_filter`` narrows, per reading, which sections the step may open
 (the reading path's core and prerequisite sections), after the order and the
 exam filter above; ``None`` for a reading keeps that order's own choice. The
 engine passes it only with the Guide's paths on
-(``engine.reading_path_plan_active``); without it this module is DL1's and
-U4's exactly.
+(``engine.reading_path_plan_active``); without it this module chooses
+exactly as it does without paths.
 
-Curriculum C1 (spec_deliverable_curriculum_v1 §7.6, a successor):
+The deliverable path:
 :func:`next_listed_reading_target` walks the nearest deliverable's path in its
-own order, across books, with the exam filter, the front-matter rule and DL2's
-``reading_allowed`` run first on each candidate. The engine calls it only at
-C1's tag with its switches on (``engine.deliverable_plan_active``).
+own order, across books, with the exam filter, the front-matter rule and the
+intent's ``reading_allowed`` run first on each candidate. The engine calls it only at
+the deliverable path's tag with its switches on (``engine.deliverable_plan_active``).
 """
 
 from __future__ import annotations
@@ -79,7 +78,7 @@ def _section_words(ir: Any, span_ids: list[str]) -> int:
     return sum(len(str(by_span[span].text or "").split()) for span in span_ids if span in by_span)
 
 
-#: Per reading, the sections the step may open (RW7b's reading path), or None
+#: Per reading, the sections the step may open (the reading path's), or None
 #: for the order's own choice.
 SectionFilter = Callable[[str], Callable[[str], bool] | None]
 
@@ -91,17 +90,17 @@ def next_reading_target(
     """The as-you-read section to continue: the most recently progressed source's
     next unfinished section, else the newest import's first unfinished one.
 
-    ``from_furthest`` (``plan.reading_from_furthest``) is U4's selection; off,
-    "next" is DL1's: the first unfinished section in book order, front matter
+    ``from_furthest`` (``plan.reading_from_furthest``) is the furthest-read order; off,
+    "next" is the first unfinished section in book order, front matter
     included. ``exam`` (the one exam predicate, ``content.sources.
     exam_material``, as ``source_retrieval.corpus.exam_exclusions`` returns
     it: ``extractions`` and ``(extraction, span)`` ``spans``) keeps the step
     off exam material in either order (the setting orders the step only;
-    exam protection by extraction identity, final verify F15): a section
+    exam protection by extraction identity): a section
     with an exam span (a ``held_out_evaluation`` unit) is never the step to
     read, and an exam extraction (a reading held back whole) offers none.
 
-    ``section_filter`` (RW7b): asked once per reading visited, it returns
+    ``section_filter``: asked once per reading visited, it returns
     the predicate of sections the step may open there (the path's core and
     prerequisite sections) or None to keep the order's choice; a reading
     whose predicate admits no unfinished section offers none, and the next
@@ -166,12 +165,12 @@ def _first_unfinished(
     ordered = list(sections)
     if from_furthest:
         # Contents, preface, index and the like are never the step to continue
-        # with while the book has a chapter left (UX Phase 1 usability round 1,
-        # U4); a source that is nothing but such sections still offers them.
+        # with while the book has a chapter left; a source that is nothing but
+        # such sections still offers them.
         readable = [section for section in sections if not is_front_matter_label(section.get("label"))]
         candidates = readable or sections
         # Continue where the learner left off: from the furthest section they
-        # have read into, not a section they skipped on the way (U4).
+        # have read into, not a section they skipped on the way.
         touched = [
             index for index, section in enumerate(candidates)
             if _has_progress(progress.get(str(section["id"])))
@@ -179,7 +178,7 @@ def _first_unfinished(
         start = max(touched) if touched else 0
         ordered = candidates[start:] + candidates[:start]
     if plannable is not None:
-        # RW7b: the order above (where the learner left off, book order),
+        # The reading path: the order above (where the learner left off, book order),
         # then only the path's sections; "continue from the furthest" still
         # counts every section read into, skipped enrichment included.
         ordered = [section for section in ordered if plannable(str(section["id"]))]
@@ -194,7 +193,7 @@ def _unfinished_target(
     ir: Any, source_id: str, extraction_id: str, section: dict[str, Any], row: dict[str, Any] | None
 ) -> ReadingTarget | None:
     """The section as a reading step, or None when it is finished (completed, no words, or
-    nothing left to read): DL1's rule, shared by every order."""
+    nothing left to read): one rule, shared by every order."""
 
     if row is not None and row.get("completed_at"):
         return None
@@ -221,16 +220,16 @@ def next_listed_reading_target(
     repository: Any, steps: Sequence[tuple[str, str]], *, from_furthest: bool = True, exam: Any = None,
     allowed: Callable[[str], bool] | None = None,
 ) -> tuple[ReadingTarget | None, int | None]:
-    """Curriculum C1 (spec_deliverable_curriculum_v1 §7.6): the first unfinished section of
+    """The first unfinished section of
     ``steps`` (``(extraction_id, section_id)`` in the deliverable path's order, across
-    books), with the predecessor's rules run first on each candidate:
+    books), with the per-book rules run first on each candidate:
 
     * ``exam`` (the one exam predicate, as :func:`next_reading_target` reads it): an exam
       extraction offers nothing and a section with an exam span is never the step;
-    * ``from_furthest`` (U4's order on): a front-matter section (contents, preface, index)
-      is never the step while its book has a chapter left, exactly as the predecessor's
+    * ``from_furthest`` (the furthest-read order on): a front-matter section (contents, preface, index)
+      is never the step while its book has a chapter left, exactly as the per-book
       order treats it;
-    * ``allowed`` (DL2's ``reading_allowed`` for the learner's intent; None with no intent):
+    * ``allowed`` (the intent's ``reading_allowed``; None with no intent):
       a book the learner took out of reading offers nothing.
 
     A section no longer in its book's sections (re-extracted since) is passed over.
@@ -261,7 +260,7 @@ def _listed_book(
     repository: Any, extraction_id: str, *, from_furthest: bool, exam: Any
 ) -> tuple[Any, str, dict[str, dict[str, Any]], dict[str, dict[str, Any]]] | None:
     """One book's readable sections for :func:`next_listed_reading_target`, by id, after the
-    exam filter and (U4's order on) the front-matter rule, with its progress rows."""
+    exam filter and (the furthest-read order on) the front-matter rule, with its progress rows."""
 
     ir = repository.load_document_ir(extraction_id)
     if ir is None:

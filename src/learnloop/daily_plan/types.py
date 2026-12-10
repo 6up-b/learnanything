@@ -1,11 +1,11 @@
-"""The block-chooser interface (``spec_daily_loop_v1.md`` §6.8).
+"""The block-chooser interface.
 
 The plan container owns minutes, lanes, finiteness, re-entry and the streak. A
 **source** proposes block candidates and a **chooser** picks one at each block
-boundary. DL1's pair is deterministic (``legacy_lanes_v1`` and
-``lane_quota_v1``); router R2 replaces both through this interface (the staged
+boundary. The lane plan's pair is deterministic (``legacy_lanes_v1`` and
+``lane_quota_v1``); the router replaces both through this interface (the staged
 frame as the source, the logged mixture as the chooser), so nothing here may
-depend on how DL1's pair works.
+depend on how the lane plan's pair works.
 """
 
 from __future__ import annotations
@@ -20,20 +20,20 @@ Lane = Literal["repair", "maintain", "new", "push"]
 
 #: Lane order for ties (lane_quota_v1) and for display.
 LANES: tuple[Lane, ...] = ("repair", "maintain", "new", "push")
-#: §6.2 step 4: unused and released minutes flow to maintenance overflow, then
+#: Unused and released minutes flow to maintenance overflow, then
 #: repair overflow, then push; new receives flowed minutes only up to its
 #: admitted new-material minutes, so it comes last.
 FLOW_ORDER: tuple[Lane, ...] = ("maintain", "repair", "push", "new")
-#: §6.1: a learner pick's estimate comes out of these lanes, in this order.
+#: A learner pick's estimate comes out of these lanes, in this order.
 PICK_DEDUCTION_ORDER: tuple[Lane, ...] = ("push", "new", "repair", "maintain")
-#: The lanes a re-entry plan uses (§7).
+#: The lanes a re-entry plan uses.
 REENTRY_LANES: tuple[Lane, ...] = ("repair", "maintain")
 #: The lane tie order of the plan for the day's remaining minutes after a
-#: re-entry plan (owner decision 2026-10-12): re-entry stays repair and
+#: re-entry plan: re-entry stays repair and
 #: maintain only, and "keep going" after it leads with new material.
 AFTER_REENTRY_LANE_PRIORITY: tuple[Lane, ...] = ("new", "repair", "maintain", "push")
 
-#: Canonical actions per lane (§6.1; ``controller_actions``).
+#: Canonical actions per lane (``controller_actions``).
 LANE_ACTIONS: Mapping[str, tuple[str, str | None]] = {
     "repair": ("practice", "completion_or_repair"),
     "maintain": ("maintain", None),
@@ -47,25 +47,24 @@ WhyKind = Literal["computed", "model_written", "model_no_rationale"]
 
 CONTINUE_CURRENT = "continue_current"  # offered while a block is in progress
 
-#: Instruct hand-off IH2 (spec_instruct_handoff_v1 §5): the boundary's follow-ups as one candidate against a lesson offer
-#: (``followup_contest:<first item>``; its annotation :data:`FOLLOWUP_CONTEST_NOTE` marks it). Only with IH2's switch on.
+#: The boundary's follow-ups as one candidate against a lesson offer
+#: (``followup_contest:<first item>``; its annotation :data:`FOLLOWUP_CONTEST_NOTE` marks it). Only with its switch on.
 FOLLOWUP_CONTEST_PREFIX = "followup_contest:"
 FOLLOWUP_CONTEST_NOTE = "followup_contest"
 
-#: §6.8 rule 4: STOP_FOR_TODAY is offered below this many minutes left.
+#: STOP_FOR_TODAY is offered below this many minutes left.
 STOP_OFFER_MINUTES = 5.0
-#: §6.1: a block aims for 5-15 estimated minutes (the staged policy's bounds).
+#: A block aims for 5-15 estimated minutes (the staged policy's bounds).
 BLOCK_MAX_MINUTES = 15.0
 BLOCK_MIN_MINUTES = 5.0
 
 
 @dataclass(frozen=True)
 class IntentView:
-    """An LO's intent as the chooser may read it (§5).
+    """An LO's intent as the chooser may read it.
 
-    DL1 has no intent control (DL2 builds it), so every LO is uncommitted:
-    today's behaviour at the 0.90 recall target. Deadlines come from active
-    goals that have a due date.
+    With no intent control every LO is uncommitted, at the 0.90 recall
+    target. Deadlines come from active goals that have a due date.
     """
 
     choice: str = "uncommitted"
@@ -76,7 +75,7 @@ class IntentView:
 
 @dataclass(frozen=True)
 class PlanState:
-    """Everything a chooser may read (§6.8)."""
+    """Everything a chooser may read."""
 
     plan_id: str
     kind: PlanKind
@@ -89,24 +88,24 @@ class PlanState:
     streak_days: int
     current_block_id: str | None
     intents: Mapping[str, IntentView] = field(default_factory=dict)
-    #: A re-entry plan's remaining item allowance (§7, D11); None otherwise.
+    #: A re-entry plan's remaining item allowance; None otherwise.
     items_left: int | None = None
     #: each lane's allotment after redistribution (the share's denominator).
     lane_minutes_allotted: Mapping[str, float] = field(default_factory=dict)
     #: the lane order ties go in (``lane_quota_v1``); new first in the plan
     #: after a re-entry plan (:data:`AFTER_REENTRY_LANE_PRIORITY`).
     lane_priority: tuple[str, ...] = LANES
-    #: Router objective RO4 (spec_router_objective_v1 §8.2): the plan's and the
+    #: Under the router objective the plan's and the
     #: lanes' minutes are a soft limit. The source packs every lane up to a
     #: block's bound whatever minutes remain, ``minutes_left`` may be negative
     #: (minutes past the plan), and stop is supported at every reversible
-    #: boundary. False: the predecessor's frame.
+    #: boundary. False: the frame without the objective.
     soft_budget: bool = False
 
 
 @dataclass(frozen=True)
 class ReadingTarget:
-    """A reading block's section (§6.10)."""
+    """A reading block's section."""
 
     source_id: str
     extraction_id: str
@@ -116,10 +115,10 @@ class ReadingTarget:
     words_left: int
     #: the block covers only part of what is left
     partial: bool = False
-    #: RW7b: the reading path's label for the section ("core" or
+    #: The reading path's label for the section ("core" or
     #: "prerequisite") when the path chose it; None otherwise, and then
     #: absent from :meth:`as_dict`, so a plan the path did not choose is
-    #: stored exactly as the predecessor's.
+    #: stored exactly as it is without paths.
     path_label: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
@@ -146,14 +145,14 @@ class BlockCandidate:
     #: plain-language reason from the source
     reason: str
     #: per-item estimates, aligned with ``item_ids`` (the container stores them
-    #: on each item's plan event, §6.4).
+    #: on each item's plan event).
     item_minutes: tuple[float, ...] = ()
     #: the reading section's full estimate when ``reading.partial`` (display).
     reading_full_minutes: float | None = None
-    #: Router R2a: the staged frame's annotations (the P4 ladder rungs its
+    #: The staged frame's annotations (the staged controller's ladder rungs its
     #: learning objects are eligible for, whether serving it is reversible,
-    #: the plain reason code). Empty from DL1's source, and then absent from
-    #: the logged row, so DL1's receipts are unchanged.
+    #: the plain reason code). Empty from the lane source, and then absent from
+    #: the logged row, so the lane plan's receipts are unchanged.
     annotations: Mapping[str, Any] = field(default_factory=dict, compare=False, hash=False)
 
     def log_row(self) -> dict[str, Any]:
@@ -186,9 +185,9 @@ class BlockChoice:
     propensity: float | None
     why: str
     why_kind: WhyKind
-    #: router_decisions.id from R2
+    #: router_decisions.id, when the router decided the block
     decision_ref: str | None = None
-    #: Router R2a: what the router's chooser recorded for this decision (its
+    #: What the router's chooser recorded for this decision (its
     #: mode and policy, the learner-state card it built and the card's hash,
     #: the "why" code, a staged controller decision it persisted). The
     #: container copies it to the ``plan_block`` logger, which writes it with
@@ -211,7 +210,7 @@ class BlockChooser(Protocol):
 
 
 class DecisionPending(Exception):
-    """Router R2b: a chooser that may not wait (a read, a prefetch) found the
+    """A chooser that may not wait (a read, a prefetch) found the
     decision's models still out. Nothing is decided or written; the boundary
     stays open, and the next call (or a serving step, which waits) decides it."""
 

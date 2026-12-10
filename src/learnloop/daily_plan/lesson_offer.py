@@ -1,26 +1,28 @@
-"""Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): lesson offers as candidates of the router objective.
+"""Lesson offers as candidates of the router objective.
 
-At a reversible ``plan_block`` boundary where the objective serves (with TE1b's suggestions on), TE1b's best ``instruct(lesson)`` candidate by its staged value (``log P(accept) +
-log(1 − p)``, :mod:`learnloop.router.lesson_suggestions`) joins the decision's support as a plan block of its own (no
+At a reversible ``plan_block`` boundary where the objective serves (with the lesson suggestions on), the suggestions'
+best ``instruct(lesson)`` candidate by its staged value (``log P(accept) + log(1 − p)``,
+:mod:`learnloop.router.lesson_suggestions`) joins the decision's support as a plan block of its own (no
 items, no reading: the offer card), beside staged's top ``router.k``: one offer a decision (``keep``, one card at a
-time), its alternatives (up to two, ``keep``) the next candidates, shown and never valued. TE1b's acceptance model is
-the offer's sensor, never a gate: its posterior predictive's mean and spread (moment-matched to a Beta, the draws'
-``p``) value the offer's two branches in RO4's offer interface (``router_objective.rollouts``):
+time), its alternatives (up to two, ``keep``) the next candidates, shown and never valued. The suggestions' acceptance
+model is the offer's sensor, never a gate: its posterior predictive's mean and spread (moment-matched to a Beta, the
+draws' ``p``) value the offer's two branches in the objective's offer interface (``router_objective.rollouts``):
 
-* **accepted**: the lesson action (TE3a's lesson curve on the target through ``objective_inputs``, at the lesson-check
-  mass §12.1 learned, ``learner.lesson_weight``), its active minutes log-normal (:func:`duration_model`: seeded at the
-  card's 15 minutes, learned from TE2-log's ``lesson_activity_intervals``), its retention check committed at its
+* **accepted**: the lesson action (the lesson curve on the target through ``objective_inputs``, at the learned
+  lesson-check mass, ``learner.lesson_weight``), its active minutes log-normal (:func:`duration_model`: seeded at the
+  card's 15 minutes, learned from ``lesson_activity_intervals``), its retention check committed at its
   date (``teacher.delayed``'s seeded fallback: the lesson's own date is set from retrievability at its close, after
   this decision) so its information enters ``E[V(x′)]``;
-* **declined**: the tail's next non-offer block at the same session minutes (RO4's offer interface as built).
+* **declined**: the tail's next non-offer block at the same session minutes (the objective's offer interface).
 
-Nothing here is drawn: the offer is drawn by the objective's logged mix like any candidate (G3), and answered on that
+Nothing here is drawn: the offer is drawn by the objective's logged mix like any candidate, and answered on that
 decision (:mod:`learnloop.daily_plan.lesson_suggestion`'s ``respond``; ``ignored`` at the next boundary's step). No
 offer: below the tag or switched off; at a boundary with forced items (a follow-up, a request, a check: never inside a
-cold check, a probe or a randomized-check block; from IH2's tag follow-ups compete instead, spec_instruct_handoff_v1 §5);
+cold check, a probe or a randomized-check block; with the follow-up contest on, follow-ups compete instead);
 while an accepted offer's lesson waits to open; once the day's shown offers and cards reach
-``router.lesson_suggestions.ceiling_per_day`` (``keep``; the bind is logged on the decision; from IH2's tag an offer the
-learner never saw isn't shown, and a decision replacing an open offer isn't held back by it); with no candidate.
+``router.lesson_suggestions.ceiling_per_day`` (``keep``; the bind is logged on the decision; with the contest on an
+offer the learner never saw isn't counted, and a decision replacing an open offer isn't held back by it); with no
+candidate.
 
 The context is read at hour resolution (:data:`CONTEXT_RESOLUTION_DAYS`, numerical: a prefetch and its serve then
 share one boundary key) and frozen with the candidate; every number the value reads is in its annotations, so the
@@ -53,7 +55,7 @@ OFFER_VERSION = "lesson_offer_v1"
 #: The duration model's identity (a changed prior is a new version).
 DURATION_VERSION = "lesson_duration_lognormal_v1"
 
-# --- the lesson's active minutes, log-normal (spec §15.1a "duration") ------------------------------------------
+# --- the lesson's active minutes, log-normal ---------------------------------------------------------------------
 #: The seeded median: the card's own estimate ("about 15 min", ``lesson_suggestions.CARD_MINUTES``; basis legacy).
 DURATION_PRIOR_MEDIAN = float(LS.CARD_MINUTES)
 #: The spread of one lesson's active minutes on the log scale (basis legacy, "a wide log-sd": about a factor of two
@@ -67,7 +69,7 @@ CONTEXT_RESOLUTION_DAYS = 1.0 / 24.0
 
 
 def offers_on(vault: Any) -> bool:
-    """Lesson offers serve: TE3b's tag and switch with the objective serving and TE1b's suggestions on
+    """Lesson offers serve: their tag and switch with the objective serving and the lesson suggestions on
     (``router_objective_switches.lesson_offers_on``), on a plan the objective decides (``policy.objective_active``)."""
 
     from learnloop.daily_plan.policy import objective_active
@@ -95,7 +97,7 @@ class Offer:
 
     candidate: BlockCandidate | None
     record: Mapping[str, Any] = field(default_factory=dict)
-    #: Spec_instruct_handoff_v1 §3a: a read-only boundary found what only a write settles (:func:`sweep_due`).
+    #: A read-only boundary found what only a write settles (:func:`sweep_due`).
     needs_write: bool = False
 
 
@@ -143,10 +145,10 @@ def _union_seconds(rows: Sequence[tuple[str, str]]) -> float:
 
 
 def lesson_active_minutes(connection: Any, *, at: str) -> list[float]:
-    """Each lesson closed by ``at`` with foreground intervals: its active minutes (TE2-log §11.6: the union of its
+    """Each lesson closed by ``at`` with foreground intervals: its active minutes (the union of its
     foreground intervals inside its opening and close; a lesson with none has active unknown and is left out).
 
-    Only what was known at ``at`` (Codex review F4): an interval the app received after ``at`` (its ``received_at``)
+    Only what was known at ``at``: an interval the app received after ``at`` (its ``received_at``)
     is not read, though it happened before, so a decision's sensor never depends on a later receipt."""
 
     if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lesson_activity_intervals'"
@@ -186,8 +188,8 @@ def duration_model(connection: Any, *, at: str) -> dict[str, Any]:
 
 
 def check_mass(vault: Any, repository: Any, learning_object_id: str, *, at: str) -> dict[str, Any]:
-    """The lesson-check mass the lesson's effect is scaled by (RO4's placeholder, ``γ`` at it; spec §12.1's learned
-    weight, ``learner.lesson_weight``): its posterior mean and sd as of ``at`` on the target (no confidence or
+    """The lesson-check mass the lesson's effect is scaled by (``learner.lesson_weight``, the objective's ``γ``):
+    its posterior mean and sd as of ``at`` on the target (no confidence or
     prediction term). Unreadable: its seeded prior's (σ of η₀ ~ N(0, 1)), said so."""
 
     try:
@@ -209,7 +211,7 @@ def check_mass(vault: Any, repository: Any, learning_object_id: str, *, at: str)
 
 
 # =============================================================================
-# The ledger, read together with TE1b's
+# The ledger, read together with the lesson suggestions'
 # =============================================================================
 
 
@@ -224,14 +226,14 @@ def _quantized(context: LS.Context) -> LS.Context:
 
 
 def shown_today(decisions: Sequence[Mapping[str, Any]], today: str) -> int:
-    """The day's shown cards and drawn offers together (the ceiling's count), among ``decisions``. From IH2's tag the
-    caller leaves out what :func:`never_on_screen` finds."""
+    """The day's shown cards and drawn offers together (the ceiling's count), among ``decisions``. With the follow-up
+    contest on, the caller leaves out what :func:`never_on_screen` finds."""
 
     return sum(1 for decision in decisions if (decision.get("detail") or {}).get("shown") and decision["day"] == today)
 
 
 def on_screen(connection: Any, decision: Mapping[str, Any]) -> bool:
-    """A drawn offer reached the learner: its card or page rendered (IH1's ``offer_shown``), a step served it
+    """A drawn offer reached the learner: its card or page rendered (its ``offer_shown`` event), a step served it
     (``block_started``), or they answered it. A draw alone is none of these: offers are drawn on background reads."""
 
     if store.response_for(connection, str(decision["id"])) is not None:
@@ -246,7 +248,7 @@ def never_on_screen(config: Any, connection: Any, decision: Mapping[str, Any]) -
     """An offer the learner never saw, as far as the record can say: neither a seen offer against the day's ceiling nor a
     decline. Only for an offer drawn at the tag with the switch on: a row from before ``offer_shown`` existed has no such
     event, so it keeps its old reading (drawn is shown, unanswered is ``ignored``) and old days don't change meaning. A
-    TE1b card is not an offer: it is shown when its decision says so."""
+    lesson suggestion card is not an offer: it is shown when its decision says so."""
 
     from learnloop.algorithm_versions import FAILURE_SHARE_VERSIONS
     from learnloop.router_objective_switches import lessons_compete_with_followups_on
@@ -258,7 +260,7 @@ def never_on_screen(config: Any, connection: Any, decision: Mapping[str, Any]) -
 
 
 def pending_start(connection: Any, decisions: Sequence[Mapping[str, Any]]) -> bool:
-    """An accepted card or offer whose lesson never opened (TE1b ruling R2's reservation) is still waiting."""
+    """An accepted card or offer whose lesson never opened (the card's reservation) is still waiting."""
 
     from learnloop.daily_plan.lesson_suggestion import card_view
 
@@ -274,11 +276,11 @@ def build(vault: Any, repository: Any, *, today: str, now_iso: str, local_hour: 
           reentry: bool, forced: bool, learner_asked: bool = False, replacing: bool = False) -> Offer:
     """This boundary's offer, or none with why (module docstring).
 
-    ``learner_asked`` (IH3, spec_instruct_handoff_v1 §6): the learner named a lesson through "Something else would
+    ``learner_asked``: the learner named a lesson through "Something else would
     help", so the day's anti-nagging ceiling and a waiting lesson's reservation (both about offers the router makes
     unasked) don't hide it. The candidate and its sensors are the router's own, read the same way.
 
-    ``replacing`` (IH2, §5 item 1): this decision replaces an open offer. It adds no card to the day: the card on offer
+    ``replacing``: this decision replaces an open offer. It adds no card to the day: the card on offer
     is contested by what became ready, so the ceiling, which limits new cards, doesn't end the open one with no contest.
     The ceiling still counts whatever is seen, and binds at the next boundary with no open offer."""
 
@@ -297,7 +299,7 @@ def build(vault: Any, repository: Any, *, today: str, now_iso: str, local_hour: 
         decisions = store.all_decisions(connection)
         responses = store.responses(connection)
         releases = store.releases(connection)
-        # IH2 (review M3): what the learner never saw uses up nothing, and says nothing about when they last saw a card.
+        # What the learner never saw uses up nothing, and says nothing about when they last saw a card.
         seen = [decision for decision in decisions if not never_on_screen(vault.config, connection, decision)]
         shown = shown_today(seen, today)
         if replacing:
@@ -317,7 +319,7 @@ def build(vault: Any, repository: Any, *, today: str, now_iso: str, local_hour: 
     from learnloop.router_objective_switches import preferences_inform_router_on
 
     if preferences_inform_router_on(vault.config):
-        # IH4 (spec_instruct_handoff_v1 §7 item 1): the learner's requests, flagged unprompted, through the model.
+        # The learner's requests, flagged unprompted, through the model.
         from learnloop.db.stores.router import learner_preference_rows
 
         with repository.connection() as connection:
@@ -372,9 +374,9 @@ def build(vault: Any, repository: Any, *, today: str, now_iso: str, local_hour: 
     from learnloop.router_objective_switches import MISS_CAUSE_OFFER_KEY, miss_cause_sensor_on
 
     if miss_cause_sensor_on(vault.config):
-        # Slip or gap SG1 (spec_slip_vs_gap_v1 §3 item 2): the offer's topic's miss sensor on its card record (None: no
+        # The offer's topic's miss sensor on its card record (None: no
         # missed cold check since its last lesson). Nothing reads it to pick the offer: the acceptance model and the
-        # staged value are unchanged. It is the record SG2's cause slopes later learn from.
+        # staged value are unchanged. It is the record the miss-cause slopes learn from.
         from learnloop.diagnosis.probe_episodes import effective_posterior_reader
         from learnloop.router_objective import miss_cause as MC
 
@@ -394,17 +396,17 @@ def build(vault: Any, repository: Any, *, today: str, now_iso: str, local_hour: 
 
 #: An unanswered offer the plan took back (:func:`withdraw`): its block's outcome and its decision's release detail.
 WITHDRAWN = "withdrawn"
-#: Why an offer is withdrawn: forced items arrived after it was drawn (a generated probe made ready by FG1, a
+#: Why an offer is withdrawn: forced items arrived after it was drawn (a generated probe made ready, a
 #: follow-up), or lesson offers no longer serve (the switch off, the objective off, below the tag).
 WITHDRAWN_FORCED = "forced_items"
 WITHDRAWN_OFF = "offers_off"
-#: IH2 (review M5): an offer whose boundary passed with no sign the learner saw it: taken back, never their ``ignored``.
+#: An offer whose boundary passed with no sign the learner saw it: taken back, never their ``ignored``.
 WITHDRAWN_NEVER_SHOWN = "never_shown"
 
 #: The offer block's ``block_ended`` outcomes: the learner's response, ``ignored`` (moved on without one), or
 #: ``withdrawn`` (taken back by the plan before an answer).
 ENDED_OUTCOMES: tuple[str, ...] = ("accepted", "chose_alternative", "declined", "ignored", WITHDRAWN, "superseded")
-#: IH2 (spec_instruct_handoff_v1 §5 item 1): an unanswered offer a newer decision replaced: the block's outcome, and the
+#: An unanswered offer a newer decision replaced: the block's outcome, and the
 #: key on its ``expired`` row and its ``block_ended`` naming that decision. The plan's act, as a withdrawal is: never the
 #: learner's answer, so the acceptance model and the decline recovery never read it.
 SUPERSEDED = "superseded"
@@ -485,9 +487,9 @@ def taken_back_record(connection: Any, block: Any) -> str | None:
 
 
 def withdraw(connection: Any, block: Any, *, at: str, why: str, forced: Sequence[Mapping[str, Any]] = ()) -> bool:
-    """Take back a drawn offer nobody answered (Codex review F1, F2): forced items arrived after it was drawn (a probe
-    FG1 made ready while the offer waited, a follow-up), or offers no longer serve (switch off: the predecessor's
-    boundary decides next). Its block ends ``withdrawn`` and its decision gets an ``expired`` row naming why: the
+    """Take back a drawn offer nobody answered: forced items arrived after it was drawn (a probe
+    made ready while the offer waited, a follow-up), or offers no longer serve (switch off: the boundary without offers
+    decides next). Its block ends ``withdrawn`` and its decision gets an ``expired`` row naming why: the
     plan's act, never the learner's answer, so the acceptance model and the decline recovery never read it, the
     forecast stays censored, and a late Start on the card is refused. Returns whether a row was written.
 
@@ -513,11 +515,11 @@ def withdraw(connection: Any, block: Any, *, at: str, why: str, forced: Sequence
 
 def supersede(connection: Any, block: Any, *, at: str, by: str | None,
               forced: Sequence[Mapping[str, Any]] = ()) -> bool:
-    """IH2 §5 item 1: a newer decision replaces an offer nobody answered, in that decision's own transaction. Its block
+    """A newer decision replaces an offer nobody answered, in that decision's own transaction. Its block
     ends ``superseded`` and its decision gets an ``expired`` row naming the newer decision (``superseded_by_decision``).
     As :func:`withdraw`, the plan's act: the acceptance model and the decline recovery never read it, the forecast stays
     censored, and a late Start on the card is refused. Returns whether a row was written. Its ``offer_withdrawn``
-    record names the newer decision (``chosen_ref``) and, from IH2's contest, the follow-ups that contested it."""
+    record names the newer decision (``chosen_ref``) and, from the contest, the follow-ups that contested it."""
 
     decision = store.offer_decision(connection, str(block.decision_ref)) if getattr(block, "decision_ref", None) else None
     written = False
@@ -538,7 +540,7 @@ def supersede(connection: Any, block: Any, *, at: str, by: str | None,
     return written
 
 
-#: IH2: where a drawn offer stands for the follow-up it beat.
+#: Where a drawn offer stands for the follow-up it beat.
 OFFER_OPEN = "open"
 OFFER_TAKEN = "taken"
 OFFER_PASSED = "passed"
@@ -564,7 +566,7 @@ def offer_standing(connection: Any, decision_id: str, *, today: str) -> str:
 
 
 def record_ignored(connection: Any, decision: Mapping[str, Any], *, at: str, why: str) -> bool:
-    """The boundary passed with no answer (spec §15.1a): ``ignored`` on the offer's own decision, once (the ledger's
+    """The boundary passed with no answer: ``ignored`` on the offer's own decision, once (the ledger's
     one response a decision), its block ended so."""
 
     primary = ((decision.get("detail") or {}).get("card") or {}).get("candidates") or [{}]
@@ -604,7 +606,7 @@ def _sweep_decisions(connection: Any, *, today: str) -> list[Mapping[str, Any]]:
         if store.response_for(connection, str(decision["id"])) is not None:
             continue
         if withdrawn(connection, str(decision["id"])) is not None:
-            continue  # taken back by the plan (F1, F2): never the learner's ``ignored``
+            continue  # taken back by the plan: never the learner's ``ignored``
         ended, status = _block_state(connection, (decision.get("detail") or {}).get("block_id"))
         if ended or status != "open" or str(decision.get("day") or "") < today:
             due.append(decision)
@@ -705,11 +707,11 @@ def action_inputs(candidate: BlockCandidate) -> dict[str, Any]:
 
 
 # =============================================================================
-# IH1: the offer's card or page was on screen
+# The offer's card or page was on screen
 # =============================================================================
 
-#: The ``attention_block_events`` kind written when an offer's card or page actually rendered (spec_instruct_handoff_v1
-#: §4 item 6). ``block_started`` can't say so: a read of the plan serves nothing. The kind is free text in an existing
+#: The ``attention_block_events`` kind written when an offer's card or page actually rendered.
+#: ``block_started`` can't say so: a read of the plan serves nothing. The kind is free text in an existing
 #: column, and no reader of a block's events acts on it (the fold in ``daily_plan.records`` ignores kinds it doesn't know).
 SHOWN_EVENT = "offer_shown"
 #: Where the learner saw it: Today's card, or the full page that feedback's Next opens.

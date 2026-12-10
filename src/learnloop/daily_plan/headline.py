@@ -1,12 +1,12 @@
-"""The optional Today headline (``spec_daily_loop_v1.md`` §6.7, D7).
+"""The optional Today headline.
 
     14 demonstrated · 3 assumed · 9 learning · 6 untested — expected recall today 87%
 
-It counts active LOs in non-excluded intents (DL1: every active LO), each in
+It counts active LOs in non-excluded intents (with no intents, every active LO), each in
 exactly one class, in this order:
 
-- **assumed:** an open Phase 6 assumption whose first review hasn't resolved
-  (main's diagnosis-decided placement: a check miss whose diagnosis is still
+- **assumed:** an open placement assumption whose first review hasn't resolved
+  (placement decided by diagnosis: a check miss whose diagnosis is still
   pending leaves the assumption open, so the LO stays assumed until the
   diagnosis decides it, within ``placement.rules.DIAGNOSIS_WAIT_DAYS`` of the
   headline's own time);
@@ -18,15 +18,15 @@ exactly one class, in this order:
 - **untested:** no direct evidence.
 
 **Expected recall today** is the mean FSRS retrievability now over items with
-memory state: a model estimate, not a test (L1). Before Phase 6 the "assumed"
+memory state: a model estimate, not a test. Without placement the "assumed"
 class is omitted rather than shown as 0. Read-only: nothing here is evidence.
 
-**Intent** (daily-loop DL2, Codex review F10): the population is what the
+**Intent**: the population is what the
 plan can serve. An item whose resolved intent excludes it (Pause, Reference,
 Let go, an answered "Check once") leaves expected recall; an LO leaves the
 counts when every item of it is excluded (an LO without items, when its own
 intent excludes it). With intent changing nothing (no commitment) the
-population is DL1's exactly.
+population is every active LO and item, as with no intents.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def classify_learning_objects(
     ``now`` is the headline's time. Placement state is read at it, never the
     wall clock, because whether a pending diagnosis still holds a check miss
     depends on the time (the wait is bounded). ``learning_object_ids`` limits
-    the answer to those LOs (router R2a's card, review F7: the same predicate
+    the answer to those LOs (the router's card: the same predicate
     over the card's topics only); the classes do not depend on it.
     """
 
@@ -126,7 +126,7 @@ def expected_recall_today(
     vault: Any, repository: Any, *, now: datetime, excluded_item_ids: Iterable[str] = (),
 ) -> tuple[float | None, int]:
     """Mean FSRS retrievability now over items with memory state, and their
-    count; ``excluded_item_ids`` (DL2: intent) are left out."""
+    count; ``excluded_item_ids`` (excluded by intent) are left out."""
 
     weights = resolve_fsrs_weights(repository)
     excluded = frozenset(excluded_item_ids)
@@ -147,7 +147,7 @@ def expected_recall_today(
 
 
 def intent_exclusions(vault: Any, repository: Any, *, now: datetime) -> tuple[frozenset[str], frozenset[str]]:
-    """``(excluded LO ids, excluded item ids)`` by resolved intent (F10);
+    """``(excluded LO ids, excluded item ids)`` by resolved intent;
     both empty when intent changes nothing."""
 
     from learnloop.scheduling.intent.serving import intent_serving

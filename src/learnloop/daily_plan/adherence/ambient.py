@@ -1,4 +1,4 @@
-"""Anti-habituation single-thread ambient peripheral status (WB3 DA3).
+"""Anti-habituation single-thread ambient peripheral status.
 
 Supports Desktop Wayland (Waybar/Polybar) and Tauri tray indicators. Rotates calmly
 between yesterday's Zeigarnik cliffhanger, the active Desk thread, or a 60s Ignition

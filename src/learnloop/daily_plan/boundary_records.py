@@ -1,4 +1,4 @@
-"""A plan boundary's decision records (ADR-017; refactor strategy §3.6, case 1): what was chosen, what each model said.
+"""A plan boundary's decision records (ADR-017): what was chosen, what each model said.
 
 Built by a pure function from what the boundary already holds (the decision, the chooser's record, what the router
 saw), and written by the container in the block's own transaction (``engine._boundary``, ``engine._close``), after
@@ -125,7 +125,7 @@ _forced = forced_facts
 
 
 def _superseding(value: Any) -> dict[str, Any]:
-    """IH2's contest: the open offer this decision replaces (its block and its decision)."""
+    """The contest: the open offer this decision replaces (its block and its decision)."""
 
     if not isinstance(value, Mapping):
         return {}
@@ -214,7 +214,7 @@ def plan_block_records(decision: Any, *, block_id: str, detail_id: str | None, c
     records = [block]
     records += component_records(block, router, mixture, timeouts=timeouts, waited_ms=waited_ms, crashed=crashed,
                                  models=seen.get("models"))
-    # Refactor B3: the boundary's steps that failed before its decision (the day's check, the lesson offer's builder),
+    # The boundary's steps that failed before its decision (the day's check, the lesson offer's builder),
     # then the decision's own (its record's construction), as its children.
     for failure in (*(seen.get("failures") or ()), *(seen.get("decision_failures") or ())):
         records.append(replace(failure, parent_id=block.id, trace_id=block.trace_id, subject_kind=block.subject_kind,
@@ -225,7 +225,7 @@ def plan_block_records(decision: Any, *, block_id: str, detail_id: str | None, c
 def _derived_part(decision: Any, router: Mapping[str, Any], mixture: Mapping[str, Any], seen: Mapping[str, Any], *,
                   config: Any, chosen: str, support: list[str], crashed: bool) -> tuple[DecisionRecord, set[str]]:
     """The decision's own part of its record, read off the chooser's record dict, for a chooser with no core that
-    returns one (staged, the R2 mixture) and for every fallback; with the refs it names, which the container's
+    returns one (staged, the mixture) and for every fallback; with the refs it names, which the container's
     alternatives then skip."""
 
     choice = decision.choice
@@ -272,7 +272,7 @@ def component_records(block: DecisionRecord, router: Mapping[str, Any], mixture:
                       timeouts: Mapping[str, Any], waited_ms: Any, crashed: bool,
                       models: Mapping[str, Any] | None = None) -> list[DecisionRecord]:
     """One ``model_answer`` per component of ``block``'s decision (the Decider, the LLM, the numeric policy, the staged
-    rule), from the router's record of it: a plan block's (B2) or a follow-up's ``plan_interrupt`` (B3)."""
+    rule), from the router's record of it: a plan block's or a follow-up's ``plan_interrupt``."""
 
     records: list[DecisionRecord] = []
     models = mixture.get("models") or router.get("models") or models or {}

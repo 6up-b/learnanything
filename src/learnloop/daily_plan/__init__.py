@@ -1,7 +1,7 @@
-"""Daily-loop DL1: the finite daily plan (``docs/specs/spec_daily_loop_v1.md`` §6, §7).
+"""The finite daily plan.
 
 Today serves N remembered minutes, split by the system across repair,
-maintain, new and push, chosen block by block through the §6.8 source/chooser
+maintain, new and push, chosen block by block through the source/chooser
 interface, done when done, with "keep going" (``daily_plan_v1``), behind
 ``plan.enabled``. It changes
 what is served, never what is evidence: estimates, splits and plan rows never

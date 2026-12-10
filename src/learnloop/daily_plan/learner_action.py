@@ -1,4 +1,4 @@
-"""Instruct hand-off IH3 (spec_instruct_handoff_v1 §6): "Something else would help".
+"""Instruct hand-off: "Something else would help".
 
 The learner names the router's next action. The options are what the plan can serve at that moment, in plain words
 (learn this, another question, review something earlier, something new, read the source, stop); the choice is served
@@ -21,13 +21,14 @@ is placed and the preference row is written in the same transaction (idempotent 
 lesson offer the choice replaces ends ``superseded`` there too. Other blocks the plan already holds stay as they are, as
 for any learner pick.
 
-**A named lesson is never swapped (UX-97).** A choice names the ref the client showed. A lesson ref the plan no longer
+**A named lesson is never swapped.** A choice names the ref the client showed. A lesson ref the plan no longer
 offers (its candidate changed since the options were read) is refused with ``no_longer_available`` before anything is
 written, and the client reads the options again; a lesson of another topic never opens in its place. Other kinds still
 take their kind's current option when the one shown is gone.
 
 **Honest labels.** A preference is self-selected. It is never evidence of mastery, no score or scheduler reads it, and
-the served decision carries ``self_selected`` in its detail. Its use in a model is IH4's, not this stage's.
+the served decision carries ``self_selected`` in its detail. Only the choice and acceptance models read it, through
+what ``offered_json`` freezes for them (:func:`_frozen_inputs`).
 """
 
 from __future__ import annotations
@@ -64,7 +65,7 @@ SERVING_STOP = STOP_FOR_TODAY
 SERVING_BLOCK = "block"
 
 
-#: UX-97: a named lesson the plan no longer offers (the clients say it in their own words and read the options again).
+#: A named lesson the plan no longer offers (the clients say it in their own words and read the options again).
 STALE_LESSON_MESSAGE = "That lesson is no longer offered. Here is what the plan can do now."
 
 
@@ -121,7 +122,7 @@ class Options:
     #: Why there is no parent (``none_waiting`` | ``mid_block``), for the log.
     no_draw_reason: str | None = None
     device: str = "desktop"
-    #: IH4: what ``offered_json`` freezes for the choice model and the acceptance model (empty with its switch off)
+    #: What ``offered_json`` freezes for the choice model and the acceptance model (empty with its switch off)
     frozen: Mapping[str, Any] = field(default_factory=dict)
     #: Everything below is internal: the live context the chosen candidate's block is built from.
     record: Any = field(default=None, repr=False, compare=False)
@@ -149,7 +150,7 @@ class Options:
 
 
 def enabled(env: Any) -> bool:
-    """IH3's gate (``router_objective.learner_preferences`` at the tag), and the ledger exists."""
+    """The learner-preferences gate (``router_objective.learner_preferences`` at the tag), and the ledger exists."""
 
     from learnloop.router_objective_switches import learner_preferences_on
 
@@ -247,10 +248,11 @@ def _plans_pick_label(kind: str, block: Any) -> str:
 
 
 def _frozen_inputs(env: Any, record: Any, lesson: BlockCandidate | None, *, drawn: Any = None) -> dict[str, Any]:
-    """IH4 (spec_instruct_handoff_v1 §7): what this preference's replay reads, as it stood here: the choice model's
+    """What this preference's replay reads, as it stood here: the choice model's
     features and, with a lesson on offer, the acceptance model's context and candidate. An offer the plan has drawn is the
     lesson that kind names here, so its own card is what's frozen (``drawn``, its block). Empty with the switch off, so
-    ``offered_json`` is IH3's. A failed read freezes nothing: the row is then not read, and the choice is still served."""
+    ``offered_json`` holds the options alone. A failed read freezes nothing: the row is then not read, and the choice is
+    still served."""
 
     from learnloop.router_objective_switches import preferences_inform_router_on
 
@@ -273,7 +275,7 @@ def _frozen_inputs(env: Any, record: Any, lesson: BlockCandidate | None, *, draw
 
 
 def _phone_serves(env: Any, kind: str, candidate: BlockCandidate | None, *, block: Any = None) -> bool:
-    """A phone serves a practice block whose first item it can show, and a reading its own Reader shows (V4). Lessons, and
+    """A phone serves a practice block whose first item it can show, and a reading its own Reader shows. Lessons, and
     what the device leaves for the desktop, it logs and says wait. ``block``: the plan's own drawn pick, when that is it."""
 
     if env.device is None:
@@ -460,7 +462,7 @@ def choose(env: Any, *, kind: str, ref: str | None, surface: str, attempt_id: st
         raise PreferenceError("plan_off", "There is no open plan to choose from.")
     chosen = next((o for o in live.options if o.ref == ref and o.kind == kind), None) if ref else None
     if chosen is None and ref and kind == LESSON:
-        # UX-97: a lesson the learner named is never swapped for another topic. When the plan no longer offers it (its
+        # A lesson the learner named is never swapped for another topic. When the plan no longer offers it (its
         # candidate changed since the panel was read), the choice is refused before anything is written; the client
         # reads the options again. Other kinds still stand in their kind's current option.
         chosen = next((o for o in live.options if o.kind == LESSON and _lesson_topic(o.ref) == _lesson_topic(ref)),
@@ -485,7 +487,7 @@ def choose(env: Any, *, kind: str, ref: str | None, surface: str, attempt_id: st
 
     if agrees:
         # The plan had already drawn this kind: nothing new is served, and the preference says it agreed. On a phone that
-        # can't show it (a lesson the desktop drew), the learner is told it waits there (§6 item 5).
+        # can't show it (a lesson the desktop drew), the learner is told it waits there.
         with env.repository.atomic(), env.repository.connection() as connection:
             router_store.insert_learner_preference(connection, preference(parent_id))
         return Chosen(preference_id, "agreed" if chosen.servable else WAITS_ON_DESKTOP, kind=chosen.kind, ref=chosen.ref,
@@ -504,8 +506,9 @@ def choose(env: Any, *, kind: str, ref: str | None, surface: str, attempt_id: st
 
 
 def _state_receipt(env: Any, live: Options, chosen: Option) -> Any:
-    """RO0 rows 9 and 13, as for any learner pick (:func:`~learnloop.daily_plan.engine._pick_new_block`): the state and the
-    VOI verdict in force, read before the choice's transaction opens. None off, or when it can't be read."""
+    """The state and the VOI verdict in force, recorded as for any learner pick
+    (:func:`~learnloop.daily_plan.engine._pick_new_block`), read before the choice's transaction opens. None off, or
+    when it can't be read."""
 
     candidate = chosen.candidate
     items = list(candidate.item_ids) if candidate is not None else []
@@ -560,8 +563,8 @@ def _stop(env: Any, live: Options, preference: Any, preference_id: str, chosen: 
 
 
 def _end_offer(env: Any, connection: Any, live: Options, decision_id: str | None) -> None:
-    """An unanswered lesson offer the choice replaces ends ``superseded`` (the plan's act, as IH2's), in the same
-    transaction. Its block is the parent's."""
+    """An unanswered lesson offer the choice replaces ends ``superseded`` (the plan's act, as when a newer decision
+    wins), in the same transaction. Its block is the parent's."""
 
     if not live.parent_is_offer or live.parent_block_id is None:
         return

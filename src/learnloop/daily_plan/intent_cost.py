@@ -1,8 +1,8 @@
-"""The intent control's projected cost (spec §5.2): "about N min/day of reviews".
+"""The intent control's projected cost: "about N min/day of reviews".
 
-§6.4's estimate of each covered item with memory state, at its recall target
-after the choice (§5.3's effective due), as §6.3's review-load projection
-counts reviews over the plan's horizon. Pause, Reference and Let go cost no
+The plan's estimate of each covered item with memory state, at its recall
+target after the choice (its effective due), as the plan's review-load
+projection counts reviews over the plan's horizon. Pause, Reference and Let go cost no
 reviews; "Check once" costs one check. Display only: nothing here is stored
 or served. Lives with the plan (its estimator and projection) and is handed
 to ``learnloop.intent.control`` as a function, so intent never imports the
@@ -85,7 +85,7 @@ def projected_cost(
             ReviewItem(
                 practice_item_id=item_id,
                 due_at=due.strftime("%Y-%m-%dT%H:%M:%SZ") if due is not None else state.due_at,
-                # Codex review F5: the review that set ``due_at`` (a primed
+                # The review that set ``due_at`` (a primed
                 # retry or diagnostic moves only ``last_attempt_at``); imported
                 # state with no qualifying attempt falls back to it.
                 last_review_at=anchor[0] if anchor else state.last_attempt_at,

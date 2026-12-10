@@ -1,5 +1,4 @@
-"""Reader workbench RW6b part 2: reader activity for the router's learner-state
-card (spec_reader_workbench_v1 §9.2; router spec §4).
+"""Reader activity for the router's learner-state card.
 
 :func:`reader_activity_for_card` is a **pure read** (like
 ``named_gaps_for_card``): for the candidates' learning objects it returns
@@ -18,25 +17,25 @@ text:
 * **open hypotheses** (gaps named from the sessions' questions, the rival
   explanations a follow-up question was asked against, with their source
   rows);
-* **kept comparisons** on these LOs (RW4d's ``kept_comparisons_for_card``);
+* **kept comparisons** on these LOs (``kept_comparisons_for_card``);
 * **candidate actions**, a typed list with where each came from (a pending
   follow-up with its valuation; continue reading where the session stopped;
   near-transfer practice ``find_practice`` proposed when nothing cleared the
   stop), never a choice;
 * **the latest narrative**, labelled model-written, with its cited ids.
 
-**The card's "Reader activity" section** (router R2, spec §9.2; Codex review
-F1). The card builder (``daily_plan.router_card``) puts :func:`for_card`'s
+**The card's "Reader activity" section**. The card builder
+(``daily_plan.router_card``) puts :func:`for_card`'s
 bounded copy in the card's typed evidence registry
-(``evidence_sections.reader_activity``, R2a's hook, as R2c's teach-back
+(``evidence_sections.reader_activity``, the same hook as the teach-back
 summaries) and ``router.card.render_text`` renders it, so the router models
 read it at the next block boundary. With no reader activity on the
-candidates' LOs, or with ``digest.enabled`` off, the card is the
-predecessor's byte for byte. **Nothing in it is evidence** (W1): no scoring,
+candidates' LOs, or with ``digest.enabled`` off, the card is what it is
+without the section, byte for byte. **Nothing in it is evidence**: no scoring,
 scheduling, projection, grading or serving path reads it, and the router
 never cites it as evidence.
 
-**As of** (Codex review F5; ruling R2). Every event-timed read is bounded by
+**As of**. Every event-timed read is bounded by
 ``as_of``: digest rows created and ended before it; an inquiry's status from its
 ``inquiry_status_set`` events before it; a follow-up's disposition and date
 from its commitment events and versions before it; a claim's answer from its
@@ -49,10 +48,10 @@ which are the row's latest version (a later re-plan of the same session
 shows through). No production caller reads a historical cutoff; see
 :func:`reader_activity_for_card`.
 
-Its reads are bounded by RW6b's digest rows (one per reader session with
+Its reads are bounded by the reader digest rows (one per reader session with
 activity) whose sessions touched these LOs. Absent (None) with
 ``digest.enabled`` or ``reader_inquiry.enabled`` off; the narrative also
-with ``digest.narrative_enabled`` off (Codex review F4). Exam material (the
+with ``digest.narrative_enabled`` off. Exam material (the
 one predicate, ``exam_withheld``): an inquiry anchored in a withheld passage
 keeps its entry and never its words (fail closed when the predicate cannot
 be read).
@@ -72,7 +71,7 @@ from learnloop.db.stores import reader_digests as RDG
 LOG = logging.getLogger(__name__)
 
 ACTIVITY_VERSION = "reader_activity_v1"
-#: W1: routing only; nothing here is evidence.
+#: Routing only; nothing here is evidence.
 AUTHORITY = "routing_only"
 #: The root question's excerpt (the recap's own excerpt length).
 EXCERPT_CHARS = 140
@@ -87,8 +86,8 @@ SECTIONS: tuple[str, ...] = (
 )
 #: The card's evidence-registry key (``evidence_sections.reader_activity``).
 CARD_SECTION = "reader_activity"
-#: keep: a prompt-size bound, not a judgment (router R2c's teach-back
-#: ``CARD_LIMIT`` precedent). Each list section of the card's copy keeps this
+#: keep: a prompt-size bound, not a judgment (as the teach-back summaries'
+#: ``CARD_LIMIT``). Each list section of the card's copy keeps this
 #: many entries (the newest, or the soonest due) and states how many it left
 #: out; ``reader_activity_for_card`` itself returns everything.
 CARD_LIST_LIMIT = 6
@@ -101,8 +100,8 @@ _EPISODE_OPEN = frozenset({"pending_items", "in_progress"})
 
 
 def reader_activity_enabled(vault: Any) -> bool:
-    """The section's switches: ``digest.enabled`` (RW6b part 2) and
-    ``reader_inquiry.enabled`` (the sessions and inquiries are RW1a's)."""
+    """The section's switches: ``digest.enabled`` (the reader digest) and
+    ``reader_inquiry.enabled`` (the sessions and inquiries)."""
 
     config = vault.config
     return bool(getattr(getattr(config, "digest", None), "enabled", True)) and bool(
@@ -111,7 +110,7 @@ def reader_activity_enabled(vault: Any) -> bool:
 
 def narrative_enabled(vault: Any) -> bool:
     """``digest.narrative_enabled`` (under ``digest.enabled``): off, no saved
-    narrative reaches the section (Codex review F4). Read from the config
+    narrative reaches the section. Read from the config
     here: the daily plan never imports the instructional service."""
 
     digest = getattr(vault.config, "digest", None)
@@ -218,7 +217,7 @@ def _status_events(repository: Any) -> dict[str, list[dict[str, Any]]]:
 
 def _resolution_as_of(root: Mapping[str, Any], events: Sequence[Mapping[str, Any]],
                       cutoff: datetime | None) -> str:
-    """The inquiry's status as it stood at ``cutoff`` (Codex review F5): the
+    """The inquiry's status as it stood at ``cutoff``: the
     last status event before it; before its first event, that event's
     previous status. With no event at all, its current status."""
 
@@ -312,8 +311,8 @@ def _assisted_only(vault: Any, repository: Any, rows: Sequence[Mapping[str, Any]
     if not claims:
         return []
     # Answered since: an unassisted success on the facet's Demonstrated curve
-    # after the session's start (RW6a's own definition of the claim), from
-    # the curve's points before ``as_of`` (Codex review F5).
+    # after the session's start (the claim's own definition), from
+    # the curve's points before ``as_of``.
     try:
         from learnloop.learner.facet_evidence_timeline import facet_evidence_timelines
         from learnloop.reader import recap as RC
@@ -354,7 +353,7 @@ def _pending_followups(repository: Any, rows: Sequence[Mapping[str, Any]], lo_id
             los = _line_los(line) & lo_ids
             if not commitment_id or not los:
                 continue
-            # The disposition and the date as they stood at ``as_of`` (Codex review F5).
+            # The disposition and the date as they stood at ``as_of``.
             commitment = repository.commitment(str(commitment_id))
             if commitment is None or not _before(commitment.get("created_at"), cutoff):
                 continue
@@ -414,7 +413,7 @@ def _episode_open(repository: Any, episode_id: str, cutoff: datetime | None) -> 
 
 def _open_hypotheses(repository: Any, rows: Sequence[Mapping[str, Any]], lo_ids: set[str],
                      cutoff: datetime | None) -> list[dict[str, Any]]:
-    """Open hypotheses as they stood at ``cutoff`` (Codex review F8): a named
+    """Open hypotheses as they stood at ``cutoff``: a named
     gap the learner reversed is left out (it is kept, with its reversal, in
     the card's own open problems); a rival explanation lists only its targets
     still open (a probe episode closed by then, or a reversed gap, is
@@ -480,11 +479,11 @@ def _open_hypotheses(repository: Any, rows: Sequence[Mapping[str, Any]], lo_ids:
 
 def _prediction_los(vault: Any, repository: Any, rows: Sequence[Mapping[str, Any]]) -> dict[str, set[str]]:
     """Each missed figure prediction's LOs, through its figure's passages
-    (Codex review F6: a prediction record names no facet or span of its own)."""
+    (a prediction record names no facet or span of its own)."""
 
     from learnloop.reader.reader_progression import learning_objects_for_span
 
-    # Both lists that carry a missed prediction (re-review F6): the session's
+    # Both lists that carry a missed prediction: the session's
     # missed predictions and its formative records.
     wanted = sorted({event for row in rows for event in _prediction_events(row.get("summary") or {})})
     if not wanted:
@@ -528,7 +527,7 @@ def _prediction_events(summary: Mapping[str, Any]) -> list[str]:
 
 def _predicts_on(summary: Mapping[str, Any], prediction_los: Mapping[str, set[str]], lo_ids: set[str]) -> bool:
     """Whether a missed prediction of the session resolves, through its
-    figure's passages, to one of these LOs (final verify F6)."""
+    figure's passages, to one of these LOs."""
 
     return any(prediction_los.get(event, set()) & lo_ids for event in _prediction_events(summary))
 
@@ -542,7 +541,7 @@ def _records(rows: Sequence[Mapping[str, Any]], scope: set[str], key: str,
                 continue
             in_scope = _record_in_scope(record, scope)
             if not in_scope and record.get("kind") == "prediction_missed" and prediction_los:
-                # A prediction's scope is its figure's passages' LOs (F6).
+                # A prediction's scope is its figure's passages' LOs.
                 in_scope = any(prediction_los.get(str(event), set()) & scope
                                for event in record.get("source_event_ids") or ())
             if in_scope:
@@ -618,7 +617,7 @@ def _narrated_at(repository: Any, digest_ids: Sequence[str]) -> dict[str, str]:
 def _narrative(repository: Any, rows: Sequence[Mapping[str, Any]], cutoff: datetime | None) -> dict[str, Any] | None:
     kept = [row for row in rows if row.get("narrative_md")]
     if kept and cutoff is not None:
-        # Written before ``as_of`` (Codex review F5): its verdict's time.
+        # Written before ``as_of``: its verdict's time.
         times = _narrated_at(repository, [str(row["id"]) for row in kept])
         kept = [row for row in kept if _before(times.get(str(row["id"])), cutoff)]
     if not kept:
@@ -638,19 +637,18 @@ def reader_activity_for_card(vault: Any, repository: Any, learning_object_ids: S
     """``ReaderActivityV1`` for these LOs, read strictly before ``as_of``
     (a pure read; None when switched off).
 
-    **The ``as_of`` contract** (orchestrator ruling R2 on final verify F5).
+    **The ``as_of`` contract**.
     ``as_of`` bounds the event-timed rows: which digest rows exist (created and
     ended before it), inquiry statuses, follow-up dispositions and dates,
     claim answers, gap reversals, probe-episode closes and the narrative's
     verdict. It does not version a digest row's ``summary_json`` and
     ``valuation_json``: those are the row's latest version, so a re-plan
-    after ``as_of`` (part 1 rewrites an ``incomplete`` row in place) shows
+    after ``as_of`` (the digest writer rewrites an ``incomplete`` row in place) shows
     through, as do a rival's facet marginal and a causal factor's pending
     decision. No production caller reconstructs a historical card: the card
     gatherer reads at the decision's own time, and the stored card payload
     (``router_decision_payloads``) is the replay record. A caller that needs
-    exact historical cards needs digest versions first (open item, router
-    R2)."""
+    exact historical cards needs digest versions first, and none are kept."""
 
     if not reader_activity_enabled(vault):
         return None
@@ -668,7 +666,7 @@ def reader_activity_for_card(vault: Any, repository: Any, learning_object_ids: S
             rows = RDG.digests(connection)
     rows = [row for row in rows if _before(row.get("ended_at"), cutoff) and _before(row.get("created_at"), cutoff)]
     # A missed prediction names no facet or span of its own, and the summary's
-    # touched LOs need not include its figure's (final verify F6): its
+    # touched LOs need not include its figure's: its
     # provenance (figure, then passage, then LO) is resolved before rows are
     # selected, so a session that touched these LOs only through a figure is
     # kept for its prediction.
@@ -686,7 +684,7 @@ def reader_activity_for_card(vault: Any, repository: Any, learning_object_ids: S
         "formative_records": _records(rows, scope, "observations", prediction_los),
         "kept_comparisons": _kept_comparisons(vault, repository, lo_ids, as_of),
         "candidate_actions": _candidate_actions(repository, rows, pending, los),
-        # Off: no saved narrative in any payload (Codex review F4).
+        # Off: no saved narrative in any payload.
         "narrative": _narrative(repository, rows, cutoff) if narrative_enabled(vault) else None,
     })
     return activity
@@ -694,7 +692,7 @@ def reader_activity_for_card(vault: Any, repository: Any, learning_object_ids: S
 
 def for_card(activity: Mapping[str, Any] | None) -> dict[str, Any] | None:
     """The card's copy (``evidence_sections.reader_activity``), or None when
-    there is nothing to say (the card is then the predecessor's, byte for
+    there is nothing to say (the card is then what it is without the section, byte for
     byte). Bounded for the card's budget: each list keeps
     :data:`CARD_LIST_LIMIT` entries (the newest; for follow-ups and next
     actions, the first in their order) and ``omitted`` counts the rest.

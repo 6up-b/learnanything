@@ -1,7 +1,7 @@
 """A daily plan as persisted: ``daily_plans`` + its blocks + their event receipts.
 
 Everything the container knows about a plan is reconstructed here from the
-rows (§10): which items are planned, served, done, skipped or displaced, each
+rows: which items are planned, served, done, skipped or displaced, each
 block's estimate, and the lane ledger (allotments after releases and learner-
 pick deductions, and what the chosen blocks spent). Pure reads; the engine
 appends the events.
@@ -27,11 +27,11 @@ ORIGIN_LEARNER_PICK = "learner_pick"
 #: split; learner picks are deducted from the lanes when picked).
 LANE_ORIGINS = frozenset({ORIGIN_CHOOSER, ORIGIN_FOLLOWUP})
 
-#: The ``item_displaced`` reason of adaptive difficulty's empty support (spec §6.1 step 0).
+#: The ``item_displaced`` reason of adaptive difficulty's empty support.
 AD_INELIGIBLE = "ad_ineligible"
 
 #: Plan-level receipt rows (``attention_blocks`` rows with a NULL
-#: ``plan_ordinal``): decisions that are not blocks (review F6, F10).
+#: ``plan_ordinal``): decisions that are not blocks.
 RECEIPT_STOP = STOP_FOR_TODAY
 RECEIPT_OPEN_LIST_PICK = "open_list_pick"
 
@@ -56,15 +56,15 @@ class PlannedItem:
     skipped_at: str | None = None
     displaced_at: str | None = None
     displaced_reason: str | None = None
-    #: A mid-plan follow-up's charge to its lane (review F4): the minutes other
+    #: A mid-plan follow-up's charge to its lane: the minutes other
     #: lanes released to it when its own lane had too few left, recorded on its
     #: ``item_planned`` event. Applies while the follow-up is not displaced.
     lane_release: dict[str, Any] | None = None
-    #: Router R2c: the ``plan_interrupt`` decision that inserted this follow-up
-    #: (its ``item_planned`` event's ``decision_ref``); its presentation names it
-    #: (Codex review F1). None for an item its block's own decision planned.
+    #: The ``plan_interrupt`` decision that inserted this follow-up
+    #: (its ``item_planned`` event's ``decision_ref``); its presentation names it.
+    #: None for an item its block's own decision planned.
     decision_ref: str | None = None
-    #: Adaptive difficulty AD2+AD3 (spec §6.1 step 5): the slot's planned item
+    #: The slot's planned item
     #: when AD's draw substituted another (``item_substituted``), and the draw.
     substituted_from: str | None = None
     ad_selection_id: str | None = None
@@ -100,19 +100,19 @@ class PlannedItem:
         return "planned"
 
 
-#: RW7b (Codex review F1): the ``block_ended`` reason of a staged, unstarted
+#: The ``block_ended`` reason of a staged, unstarted
 #: reading block the reading path chose, ended unread when the path's switch
 #: was turned off after the build. It counts no minutes and is no reading of
-#: the day (the plan's reading goes back to the predecessor's).
+#: the day (the plan's reading goes back to the one chosen without the path).
 READING_PATH_OFF = "reading_path_off"
-#: Curriculum C1: a move's reason (the v2 receipt's ``moves``) when the plan's reading,
+#: A move's reason (the v2 receipt's ``moves``) when the plan's reading,
 #: without reading history, moved to the fresh choice with ``curriculum.enabled`` off and
-#: RW7b's path on: RW7b's choice. With RW7b's path off
+#: the reading path on: the per-book path's choice. With the reading path off
 #: too the reason is :data:`READING_PATH_OFF` (the order's choice). The withdrawn block's
 #: own ``block_ended`` reason is :data:`READING_PATH_OFF` (a path reading taken back
 #: unread, whichever path chose it).
 DELIVERABLE_PATH_OFF = "deliverable_path_off"
-#: Curriculum C1: a move's reason with C1 on: a fresh build now chooses another reading
+#: A move's reason with the deliverable path on: a fresh build now chooses another reading
 #: (a stale path refreshed, a nearer deliverable fresh, a switch turned back on, the
 #: learner's progress elsewhere), and the plan's reading had no reading history.
 DELIVERABLE_PATH_MOVED = "deliverable_path_moved"
@@ -136,18 +136,18 @@ class PlannedBlock:
     started_at: str | None = None
     ended_at: str | None = None
     outcome: str | None = None
-    #: the ``block_ended`` event's ``reason`` (DL2's ``intent``, RW7b's
-    #: :data:`READING_PATH_OFF`), when it has one.
+    #: the ``block_ended`` event's ``reason`` (the intent gate's ``intent``, the
+    #: reading path's :data:`READING_PATH_OFF`), when it has one.
     ended_reason: str | None = None
     reading_progress: tuple[int, int] | None = None
     simulated: bool = False
-    #: Router R2c: follow-ups the restraint decided while this block ran,
+    #: Follow-ups the restraint decided while this block ran,
     #: ``practice_item_id -> "deferred" | "refused"`` (``followup_deferred``,
     #: ``followup_refused`` events).
     followup_decisions: dict[str, str] = field(default_factory=dict)
-    #: Router R2c: the minutes kept for each deferred follow-up (its estimate
+    #: The minutes kept for each deferred follow-up (its estimate
     #: when it was deferred, on its ``followup_deferred`` event): it is placed
-    #: in that room at the boundary (Codex review F8).
+    #: in that room at the boundary.
     followup_kept: dict[str, float] = field(default_factory=dict)
 
     @property
@@ -156,21 +156,21 @@ class PlannedBlock:
 
     @property
     def is_lesson_offer(self) -> bool:
-        """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the block is a lesson offer's card (no items, no reading);
+        """The block is a lesson offer's card (no items, no reading);
         it ends with the learner's answer (or ``ignored``)."""
 
         return is_offer_subtype(self.subtype) and self.reading is None
 
     @property
     def interrupts(self) -> bool:
-        """IH2 (spec_instruct_handoff_v1 §5 item 3): a lesson offer drawn after a miss with questions left in the block
+        """A lesson offer drawn after a miss with questions left in the block
         below it: it comes first while it is open, and the block resumes after its answer."""
 
         return self.is_lesson_offer and bool((self.chosen or {}).get("interrupts"))
 
     @property
     def followups_lost(self) -> tuple[str, ...]:
-        """IH2: the follow-ups this offer's draw beat: they wait while it is open, then a later decision has them."""
+        """The follow-ups this offer's draw beat: they wait while it is open, then a later decision has them."""
 
         if not self.is_lesson_offer:
             return ()
@@ -178,14 +178,14 @@ class PlannedBlock:
 
     @property
     def withdrawn_path_reading(self) -> bool:
-        """A path reading taken back unread (RW7b F1): a path switch turned off, or
-        curriculum C1's fresh choice moved the plan's reading, before it was read. It
-        counts no minutes and holds no history (C1 Codex review F1)."""
+        """A path reading taken back unread: a path switch turned off, or
+        the deliverable path's fresh choice moved the plan's reading, before it was read. It
+        counts no minutes and holds no history."""
 
         return self.is_reading and self.outcome == "displaced" and self.ended_reason == READING_PATH_OFF
 
     def deferred_followups(self) -> set[str]:
-        """Follow-ups the restraint let wait for the next block (R2c)."""
+        """Follow-ups the restraint let wait for the next block."""
 
         return {item for item, kind in self.followup_decisions.items() if kind == "deferred"}
 
@@ -209,7 +209,7 @@ class PlannedBlock:
         if self.is_reading:
             return float(self.budget_minutes)
         if self.is_lesson_offer:
-            # TE3b: a started lesson's estimate counts toward the plan's minutes; a card not taken counts none (the
+            # A started lesson's estimate counts toward the plan's minutes; a card not taken counts none (the
             # lesson's active minutes count on the objective's clock either way).
             return float(self.budget_minutes) if self.outcome in ("accepted", "chose_alternative") else 0.0
         return sum(item.est_minutes for item in self.items if not item.displaced)
@@ -301,19 +301,19 @@ class PlanRecord:
         first = next((block for block in ordered if not block.finished), None)
         if first is None or first.is_lesson_offer or any(item.served_at is not None and not item.resolved
                                                          for item in first.items):
-            # IH2: an offer never comes over an open item (spec_instruct_handoff_v1 §4 item 7).
+            # An offer never comes over an open item.
             return first
-        # IH2: an offer drawn after a miss comes before the rest of the block it interrupted. None drawn so: ``first``.
+        # An offer drawn after a miss comes before the rest of the block it interrupted. None drawn so: ``first``.
         return next((block for block in ordered if block.interrupts and not block.finished), first)
 
     def block_below_offer(self) -> PlannedBlock | None:
-        """IH2: the unfinished block an open offer interrupted, or None. A follow-up arriving meanwhile joins it."""
+        """The unfinished block an open offer interrupted, or None. A follow-up arriving meanwhile joins it."""
 
         return next((block for block in sorted(self.blocks, key=lambda b: b.ordinal)
                      if not block.finished and not block.is_lesson_offer), None)
 
     def followups_lost_to_open_offer(self) -> set[str]:
-        """IH2: what an unanswered offer's draw beat. No decision re-reads them until the offer is answered or passed."""
+        """What an unanswered offer's draw beat. No decision re-reads them until the offer is answered or passed."""
 
         return {item for block in self.blocks if not block.finished for item in block.followups_lost}
 
@@ -321,7 +321,8 @@ class PlanRecord:
         return next(iter(self.open_lesson_offers()), None)
 
     def open_lesson_offers(self) -> list[PlannedBlock]:
-        """Every unanswered offer's block. At most one from IH2's tag (``engine._replace_open_offers``)."""
+        """Every unanswered offer's block. At most one where a newer decision replaces open offers
+        (``engine._replace_open_offers``)."""
 
         return [block for block in self.blocks if block.is_lesson_offer and not block.finished]
 
@@ -329,7 +330,7 @@ class PlanRecord:
         return max((block.ordinal for block in self.blocks), default=0) + 1
 
     def refused_followups(self) -> set[str]:
-        """Follow-ups a hard constraint refused in this plan (R2c): never placed again in it."""
+        """Follow-ups a hard constraint refused in this plan: never placed again in it."""
 
         return {
             item for block in self.blocks for item, kind in block.followup_decisions.items() if kind == "refused"
@@ -341,7 +342,7 @@ class PlanRecord:
         return {item.practice_item_id for item in self.items() if not item.displaced}
 
     def ad_deferrals(self) -> dict[str, dict[str, Any]]:
-        """Adaptive difficulty's active deferrals (spec §6.1 step 0), folded from the plan's own
+        """Adaptive difficulty's active deferrals, folded from the plan's own
         events: an item displaced with ``ad_ineligible`` joins, a later boundary that re-read
         its checks and cleared it (``block_chosen`` detail ``ad_deferrals.cleared``) releases it."""
 
@@ -362,7 +363,7 @@ class PlanRecord:
         """What a pool source never offers this plan whatever the switches say: its planned and
         skipped items.
 
-        AD deferrals (:meth:`ad_deferrals`) are not here (Codex verify F13): they apply only while
+        AD deferrals (:meth:`ad_deferrals`) are not here: they apply only while
         ``selection`` is on and only until a boundary releases them, so they enter a pool through
         the switch-aware context (``engine._context``, ``PoolContext.ad_deferred``). Folding them
         in here re-applied them with the kill switch off."""
@@ -373,7 +374,7 @@ class PlanRecord:
         return len(self.active_items())
 
     def ledger(self) -> tuple[dict[str, float], dict[str, float]]:
-        """(allotment, spent) per lane, §6.2 / §6.8 rule 1.
+        """(allotment, spent) per lane.
 
         Allotments start from the split in force (its epoch: the build, or the
         latest minutes change) and move with each later block decision's
@@ -517,7 +518,7 @@ def _apply_event(block: PlannedBlock, by_item: dict[str, PlannedItem], event: Ma
         if detail.get("reason") == AD_INELIGIBLE:
             by_item[item_id].displaced_detail = detail
     elif kind == "item_substituted" and detail.get("slot_item_id") in by_item and item_id:
-        # Adaptive difficulty (spec §6.1 step 5): the slot now holds the drawn
+        # Adaptive difficulty: the slot now holds the drawn
         # item and its estimate; the slot's planned item returns to the pool.
         slot = by_item.pop(str(detail["slot_item_id"]))
         slot.substituted_from = slot.substituted_from or slot.practice_item_id

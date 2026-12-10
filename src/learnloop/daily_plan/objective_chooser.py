@@ -1,28 +1,27 @@
-"""Router objective RO4 (spec_router_objective_v1 §8.2-§8.3, §8.6-§8.8): the objective chooser on Today.
+"""The objective chooser on Today.
 
 At the tag with ``[router_objective] enabled`` (and the router's mixture serving) each reversible block boundary is
 decided by the learned mix of two policies over the staged frame's top-k support, which always holds ``stop for
-today`` (§8.2):
+today``:
 
 ```
 μ_i(a) = (1 − k·ε) · [ w_i·π_L^op(a) + (1 − w_i)·π_Q^op(a) ] + ε
 ```
 
 * **π_L**, the frontier LLM's policy: one ``router_llm_choice_v3`` request on the ``router_llm`` route over a
-  decision-level variant of RO2's H3 card (:mod:`learnloop.daily_plan.objective_card`), built in the prefetch and
-  frozen with the boundary key, with the tail's next action as a non-choosable reference row. It returns a
-  probability per option, per-option forecasts and a rationale with evidence ids. The older ``llm`` chooser and its
-  limited card are no longer served.
+  decision-level variant of the history card's H3 rung (:mod:`learnloop.daily_plan.objective_card`), built in the
+  prefetch and frozen with the boundary key, with the tail's next action as a non-choosable reference row. It returns a
+  probability per option, per-option forecasts and a rationale with evidence ids.
 * **π_Q**, the numeric policy: plain argmax of ``Q̄`` (:mod:`learnloop.router_objective.objective`), ties within the
   paired precision broken by support order, run as a third job in the prefetch with the prefetch's remaining budget
   as its deadline; a serving step that finds it unfinished treats it as a timeout. With no model set up there is no
   prefetch, so it runs on the calling thread with ``router.timeout_seconds`` as its deadline.
 * **Staged and the Decider** are logged as advice; staged is the failure fallback (each failure moves only its
-  policy's share to it). Irreversible picks and single-option supports stay deterministic, as before.
+  policy's share to it). Irreversible picks and single-option supports stay deterministic.
 * **w_i** is ``ℓ_L + (1 − ℓ_L − ℓ_Q)·p_i`` from the weight's posterior (:mod:`learnloop.router_objective.weight`);
-  with no randomized checks before RO5 no score forms and ``w`` stays at its prior, and the trace says so.
+  with no randomized checks no score forms and ``w`` stays at its prior, and the trace says so.
 * **κ0** is the day's seed (:mod:`learnloop.router_objective.price`), carried from the day's first decision.
-* **Preferences** (instruct hand-off IH4, :mod:`learnloop.router_objective.preferences`): frozen as a sensor in each trace,
+* **Preferences** (:mod:`learnloop.router_objective.preferences`): frozen as a sensor in each trace,
   entering ``π_Q`` through ``w_pref`` only as far as randomized draws support (0 until then, nothing shifted), and on the
   LLM's card as the learner's own statements. Staged reads nothing.
 
@@ -115,8 +114,8 @@ _FAILURES = frozenset({TIMEOUT, FAILED, INVALID, NOT_READY, "spend", "unreachabl
 
 
 def objective_settings(config: Any) -> dict[str, Any]:
-    """The settings a prefetch boundary key names, the follow-up batch's switches as they serve among them
-    (landing ruling R12, ``followup_switch_snapshot``), so a flip between a prefetch and its serve starts a new job."""
+    """The settings a prefetch boundary key names, the mvp-0.50 switches as they serve among them
+    (``followup_switch_snapshot``), so a flip between a prefetch and its serve starts a new job."""
 
     from learnloop.router_objective_switches import (
         failure_share_to_other_policy_on,
@@ -135,12 +134,12 @@ def objective_settings(config: Any) -> dict[str, Any]:
         "effect_slope_prior_mean", "effect_slope_prior_variance", "stop_accept_prior_a", "stop_accept_prior_b",
         "llm_card_token_budget", "receipts")}
     out["followup_switches"] = followup_switch_snapshot(config)
-    # IH5: where a failed policy's share goes serves at the decision, but the key names it too, so a flip between a
+    # Where a failed policy's share goes serves at the decision, but the key names it too, so a flip between a
     # prefetch and its serve starts a new job.
     out["failure_share_to_other_policy"] = failure_share_to_other_policy_on(config)
-    # IH2: which decisions hold a lesson offer, likewise.
+    # Which decisions hold a lesson offer, likewise.
     out["lessons_compete_with_followups"] = lessons_compete_with_followups_on(config)
-    # IH4: named only while it serves, so off the key keeps its bytes (a flip still starts a new job).
+    # Preferences: named only while they serve, so off the key keeps its bytes (a flip still starts a new job).
     if preferences_inform_router_on(config):
         out["preferences_inform_router"] = True
     # Slip or gap: both switches as they serve, so a flip starts a new job. Never in the numeric policy's seed
@@ -164,13 +163,13 @@ def _miss_cause_mark(repository: Any, config: Any, candidates: Sequence[Any], no
     with repository.connection() as connection:
         marked: dict[str, Any] = {"topics": MC.mark(MC.sensor(connection, config, los, now_iso))}
         if miss_cause_in_value_on(config):
-            # SG2's fits read every topic's misses, diagnoses and lessons (Codex F1): their ledgers' revision too.
+            # The miss-cause slopes' fits read every topic's misses, diagnoses and lessons: their ledgers' revision too.
             marked["ledgers"] = MC.ledger_mark(connection)
     return {"miss_cause": marked}
 
 
 def _preference_mark(repository: Any, config: Any) -> dict[str, Any]:
-    """IH4: what a boundary's identity names so a new preference starts a new job (``preferences.mark``), read on the
+    """What a boundary's identity names so a new preference starts a new job (``preferences.mark``), read on the
     caller's connection, which a read-only prefetch can do. Nothing with the switch off or none on record."""
 
     from learnloop.router_objective.preferences import mark
@@ -188,8 +187,8 @@ def _local_date(now_iso: str) -> str:
 
 
 def _merged(config: Any) -> bool:
-    """The follow-up batch's item 3 (Codex review F2): the rollouts' merged tail sessions serve only at the batch's
-    tag with ``[router_objective] merged_sessions``. The values of a fixed number of draws are the same either way,
+    """The rollouts' merged tail sessions serve only at mvp-0.50
+    with ``[router_objective] merged_sessions``. The values of a fixed number of draws are the same either way,
     but a faster draw lets a deadline-bound evaluation complete more of them, so below the tag, or off, every
     rollout runs mvp-0.49's per-block loop (the same time per draw)."""
 
@@ -201,8 +200,8 @@ def _merged(config: Any) -> bool:
 
 
 def _consistent_draw(config: Any) -> bool:
-    """The follow-up batch's landing ruling R1: the rollouts draw a practised topic's practice outcome from the memory
-    model's own ``P(perform)`` (``value.REVIEW_DRAW_VERSION``) only at the batch's tag with ``[router_objective]
+    """The rollouts draw a practised topic's practice outcome from the memory
+    model's own ``P(perform)`` (``value.REVIEW_DRAW_VERSION``) only at mvp-0.50 with ``[router_objective]
     consistent_review_draw``; below the tag, or off, mvp-0.49's draw from AD's predictive, draw for draw."""
 
     if config is None:
@@ -213,10 +212,10 @@ def _consistent_draw(config: Any) -> bool:
 
 
 def _held_link(config: Any) -> bool:
-    """Router speed, item 1 (Codex review F1): R9's link values held per role in the rollouts
-    (``value.Inputs.ad_link``'s ``held_ad_link``) only at the follow-up batch's tag with ``[router_objective]
-    held_ad_link``; off, the batch's landing code (the same values per draw, at the landing's time per draw, so a
-    deadline-bound evaluation completes the draws it completed then)."""
+    """The predictive link's values held per role in the rollouts
+    (``value.Inputs.ad_link``'s ``held_ad_link``) only at mvp-0.50 with ``[router_objective]
+    held_ad_link``; off, the link computed at each draw (the same values per draw, at each draw's cost, so a
+    deadline-bound evaluation completes the draws that cost allows)."""
 
     if config is None:
         return False
@@ -298,7 +297,7 @@ def _frontier(inputs: OT.Inputs, *, draws: int, seed: str, **rollout: bool
 
 def _posterior_price(repository: Any, inputs: OT.Inputs, config: Any, *, local_date: str, draws: int,
                      seed: str) -> tuple[P.Seeded, dict[str, Any]] | None:
-    """RO5 §9 item 1: once a randomized stop offer has a response, κ0 is the posterior the seed is folded into
+    """Once a randomized stop offer has a response, κ0 is the posterior the seed is folded into
     (:mod:`learnloop.router_objective.stop_coin`) and the daily re-centring ends; the frontier is still drawn once a
     day, for display. None in the seed regime (the coin off, or no randomized response yet)."""
 
@@ -327,8 +326,8 @@ def _posterior_price(repository: Any, inputs: OT.Inputs, config: Any, *, local_d
 
 def day_price(repository: Any, inputs: OT.Inputs, *, local_date: str, draws: int, seed: str,
               config: Any = None) -> tuple[P.Seeded, dict[str, Any]]:
-    """κ0 for this decision (§8.6): the day's first decision computes the seed from the gain curve, later ones
-    carry it. Returns the price and the frontier (G against minutes) it came from. At RO5's tag with the stop coin
+    """κ0 for this decision: the day's first decision computes the seed from the gain curve, later ones
+    carry it. Returns the price and the frontier (G against minutes) it came from. At the stop coin's tag with the coin
     on, the posterior from offered stops once a randomized one has a response (:func:`_posterior_price`)."""
 
     from learnloop.db.stores import router_objective as store
@@ -366,7 +365,7 @@ def day_price(repository: Any, inputs: OT.Inputs, *, local_date: str, draws: int
 
 
 def _randomized_checks_exist(repository: Any) -> bool:
-    """Whether any RO5 randomized cold check was ever assigned (none before RO5)."""
+    """Whether any randomized cold check was ever assigned."""
 
     with repository.connection() as connection:
         present = connection.execute(
@@ -384,17 +383,17 @@ def _seed_record(seeds: W.Seeds) -> dict[str, float]:
 
 
 def current_weight(repository: Any, config: Any, *, at: str) -> tuple[float, dict[str, Any]]:
-    """``w_i`` (§8.7) from the scores whose windows closed before ``at``; with no randomized check, none forms."""
+    """``w_i`` from the scores whose windows closed before ``at``; with no randomized check, none forms."""
 
     from learnloop.db.stores import router_objective as store
 
     seeds = W.Seeds.from_config(config)
     from learnloop.router_objective_switches import calibrated_weight_on, objective_scores_on
 
-    # Codex review F5: RO5's scores move w only while the check arm is on (its switch, not the tag and history):
-    # with check_rate "off" the weight is RO4's calculation exactly, whatever checks were assigned before.
+    # The randomized checks' scores move w only while the check arm is on (its switch, not the tag and history):
+    # with check_rate "off" the weight is computed as with no checks, exactly, whatever checks were assigned before.
     if calibrated_weight_on(config) and _randomized_checks_exist(repository):
-        # RO5 (§9 item 2): the randomized checks observe the uses, so closed windows form scores and w can move.
+        # The randomized checks observe the uses, so closed windows form scores and w can move.
         if not objective_scores_on(config):
             posterior = W.posterior([], seeds, at=at)
             return W.weight(posterior.p, seeds), {
@@ -436,10 +435,10 @@ def current_weight(repository: Any, config: Any, *, at: str) -> tuple[float, dic
 
 
 def generator_now(config: Any, objective: str | None = None) -> str:
-    """RO6: the generator version a decision made now is logged under (``tail_data.generator`` over its trace).
-    ``objective``: the hash of the objective the decision values (``tail_data.objective_hash`` over its goals and
-    horizon; landing ruling R2). At the follow-up batch's tag its serving switches are part of it (its landing
-    ruling R8), as the trace records them (``versions.serving_switches``)."""
+    """The learned tail's generator version a decision made now is logged under (``tail_data.generator`` over its
+    trace). ``objective``: the hash of the objective the decision values (``tail_data.objective_hash`` over its goals
+    and horizon). From mvp-0.50 its serving switches are part of it, as the trace records them
+    (``versions.serving_switches``)."""
 
     from learnloop.router_objective import tail_data as TD
     from learnloop.router_objective_switches import followup_generator_switches
@@ -450,7 +449,7 @@ def generator_now(config: Any, objective: str | None = None) -> str:
         tail=ROL.TAIL_VERSION, terminal=OBJ.TERMINAL_VERSION, horizon_days=float(config.router_objective.horizon_days),
         llm_schema=rq.LLM_POLICY_SCHEMA, seeds=_seed_record(seeds), epsilon=float(config.router.epsilon_min),
         objective_definition=objective, switches=followup_generator_switches(config),
-        # Teacher TE3b: the features version served (its ``lesson`` indicator: a change point once, at its tag).
+        # The features version served (its ``lesson`` indicator: a change point once, at the lesson offers' tag).
         features=TD.features_version(config)))
 
 
@@ -462,9 +461,9 @@ def _preferences_move(record: Mapping[str, Any] | None) -> bool:
 
 def _preference_record(repository: Any, config: Any, *, state: PlanState, support: Sequence[str],
                        candidates: Mapping[str, BlockCandidate], now_iso: str) -> Mapping[str, Any] | None:
-    """IH4: a ``plan_block`` decision's choice-model sensor and ``w_pref``, from each candidate's kind. With the switch
-    off, or nothing on record, None: nothing is read past the switch and the trace gains no key. ``w_pref`` follows RO6's
-    machinery, so it is fitted only with the learned tail on."""
+    """A ``plan_block`` decision's choice-model sensor and ``w_pref``, from each candidate's kind. With the switch
+    off, or nothing on record, None: nothing is read past the switch and the trace gains no key. ``w_pref`` follows
+    the learned tail's machinery, so it is fitted only with the learned tail on."""
 
     from learnloop.router_objective_switches import learned_tail_on, preferences_inform_router_on
 
@@ -494,19 +493,19 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
     correction; the argmax with the tie rule; the evaluation's baselines.
 
     ``publish(policy)`` receives each complete uncorrected answer as soon as it exists, before any wait on the LLM
-    policy, so the numeric policy's availability never depends on the LLM's (Codex review F1); the correction is
-    applied opportunistically after. ``sequences``: candidates valued as ordered sub-actions (§8.3's mid-block
-    alternatives, F5).
+    policy, so the numeric policy's availability never depends on the LLM's; the correction is
+    applied opportunistically after. ``sequences``: candidates valued as ordered sub-actions (mid-block
+    alternatives).
 
-    ``learned_tail`` (RO6, §10; a ``plan_block`` decision): at the tag with the switch on, the argmax and its tie
+    ``learned_tail`` (a ``plan_block`` decision): at the tag with the switch on, the argmax and its tie
     rule run on ``Ṽ = V_tail + ŵ·V_residual`` (:mod:`learnloop.router_objective.tail_serve`), computed before the
     rollouts; ``Q̄`` and every term stay the tail's. ``tail_snapshot``: the residual's mutable inputs read at the
     decision's moment (:func:`learnloop.router_objective.tail_serve.snapshot`, taken by the caller before any
-    asynchronous work: Codex review of RO6, F4). ``carried_valuation``: the second valuation at the latest earlier
+    asynchronous work). ``carried_valuation``: the second valuation at the latest earlier
     decision's cutoff runs after the answer is published (the prefetch job's, after ``publish``); False where the
     answer is served at once with nothing to publish into (the no-model branch): it is not run on the learner's
-    serving path and the transition into this decision is censored ``cutoff_unmatched`` (RO6's landing ruling R3).
-    ``defer_carried`` (the prefetch job; RO6's landing ruling R12): the answer returns with the carried valuation
+    serving path and the transition into this decision is censored ``cutoff_unmatched``.
+    ``defer_carried`` (the prefetch job): the answer returns with the carried valuation
     pending and ``defer_carried(compute)`` receives it, run by the job only after the answer is released to the
     serve; a serve that takes the answer first censors the backup (``cutoff_unmatched``)."""
 
@@ -524,11 +523,10 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
             from learnloop.router_objective import tail_data as TD
             from learnloop.router_objective import tail_serve
 
-            # Landing ruling R2: the objective this decision values (its goals as the trace freezes them, and the
-            # horizon) is hashed into the trace and is part of the generator key.
-            # Landing ruling R11: and §8.7's population with its effective densities (the retention scope and the
-            # densities outside goals), read as the trace freezes it (evaluation.uses.topics).
-            # The follow-up batch's item 5: at its tag, the retention scope read by its density (a scope extension).
+            # The objective this decision values (its goals as the trace freezes them, and the
+            # horizon) is hashed into the trace and is part of the generator key, and so is the evaluation population
+            # with its effective densities (the retention scope and the densities outside goals), read as the trace
+            # freezes it (evaluation.uses.topics). With the scope extension, the retention scope is read by its density.
             extension = TD.scope_extension_on(config)
             objective = TD.objective_hash(sources.get("goals") or {}, float(section.horizon_days),
                                           (sources.get("population") or {}).get("los") or {},
@@ -540,7 +538,7 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
                                "objective": {"hash": objective,
                                              "version": (TD.OBJECTIVE_DEFINITION_EXTENSION_VERSION if extension
                                                          else TD.OBJECTIVE_DEFINITION_VERSION)}}
-            # Landing ruling R7: the topics no check could measure as of the draw; their share of each Q̄ is kept
+            # The topics no check could measure as of the draw; their share of each Q̄ is kept
             # apart on the same rollouts (terms.unmeasured_reward), so the tail's predicted contrast can be
             # restricted to the measurable terms; Q̄ and the choice are unchanged.
             measurable = tail_serve.measurable(tail_snapshot, inputs, now_iso=now_iso)
@@ -557,10 +555,10 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
         inputs = replace(inputs, price=replace(inputs.price, kappa0=priced.kappa0, regime=priced.regime))
         draws, ceiling = int(section.rollout_theta_draws), int(section.rollout_theta_draws_max)
         cached: dict[str, Any] = {}
-        # The follow-up batch's item 3 (Codex review F2) and landing ruling R1: every rollout of this decision, or
-        # none, merged; every one, or none, with the memory model's own review draw.
+        # Every rollout of this decision, or none, merged; every one, or none, with the memory model's own review
+        # draw (``merged_sessions``, ``consistent_review_draw``).
         rollout = _rollout_options(config)
-        # Landing ruling R12: the generator switches this job computes under, frozen with its answers (the trace
+        # The generator switches this job computes under, frozen with its answers (the trace
         # records these, not the serving config's; the residual's generator above was read from the same config).
         from learnloop.router_objective_switches import followup_generator_switches
 
@@ -577,7 +575,7 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
             else:
                 choice, tie = OBJ.numeric_choice(evaluation, support)
             if _preferences_move(preference_record):
-                # IH4: only once w_pref has moved; at 0 nothing above changes, bit for bit.
+                # Only once w_pref has moved; at 0 nothing above changes, bit for bit.
                 from learnloop.router_objective import preferences as PF
                 from learnloop.router_objective import tail_serve
 
@@ -603,7 +601,7 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
 
         def carried_compute(record: Mapping[str, Any], at_inputs: OT.Inputs, at_actions: Sequence[OT.Action],
                             at_cutoff: float) -> Callable[..., dict[str, Any]]:
-            """The carried valuation of one answer, frozen to the inputs it used (R12; item 4)."""
+            """The carried valuation of one answer, frozen to the inputs it used (``carried_in_prefetch``)."""
 
             at_draws, at_deadline = draws, deadline
 
@@ -611,10 +609,10 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
                         stop: threading.Event | None = None) -> dict[str, Any]:
                 from learnloop.router_objective import tail_serve as TS
 
-                # ``deadline``: a later prefetch's own, when the valuation was deferred to it (the follow-up
-                # batch's item 4); else this job's. ``stop`` (its session closed or its plan was replaced) ends it at
-                # the rollouts' next deadline check, as the deadline would: once set, the clock reads just past it
-                # (a finite reading, so the evaluation's elapsed time stays a number).
+                # ``deadline``: a later prefetch's own, when the valuation was deferred to it
+                # (``carried_in_prefetch``); else this job's. ``stop`` (its session closed or its plan was
+                # replaced) ends it at the rollouts' next deadline check, as the deadline would: once set, the
+                # clock reads just past it (a finite reading, so the evaluation's elapsed time stays a number).
                 until = at_deadline if deadline is None else deadline
                 timed = clock if stop is None or until is None else (
                     lambda: max(clock(), math.nextafter(until, math.inf)) if stop.is_set() else clock())
@@ -624,9 +622,10 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
 
             return compute
 
-        # The follow-up batch's item 4 (Codex review F3): at its tag, an early publication is an answer that can
+        # From mvp-0.50 an early publication is an answer that can
         # serve (``published_uncorrected``) before the job installs anything, so it carries its own pending carried
-        # valuation, frozen to its own (uncorrected) inputs; off, or below the tag, RO6's publication exactly.
+        # valuation, frozen to its own (uncorrected) inputs; off, or below the tag, the learned tail's publication
+        # exactly.
         early_carry: float | None = None
         if publish is not None and defer_carried is not None and residual_record is not None and J.carry_on(config):
             from learnloop.router_objective import tail_serve
@@ -641,7 +640,7 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
                     policy = replace(policy, residual=pending_early,
                                      carried=carried_compute(pending_early, inputs, tuple(actions), early_carry))
                 publish(policy)
-        # (``unmeasured`` only at RO6's tag with the learned tail on; None leaves the evaluation as mvp-0.48's)
+        # (``unmeasured`` only at the learned tail's tag with it on; None leaves the evaluation as mvp-0.48's)
         measured = {"unmeasured": unmeasured} if unmeasured is not None else {}
         evaluation = evaluate(inputs, actions, draws=draws, seed=seed, max_draws=ceiling, keep_going=keep_going,
                                   deadline=deadline, clock=clock, on_complete=on_complete, **rollout,
@@ -672,20 +671,20 @@ def run_numeric(vault: Any, repository: Any, *, state: PlanState, support: Seque
 
             carried = tail_serve.carried_cutoff(residual_record)
             if carried is not None and not carried_valuation:
-                # Landing ruling R3: never on the learner's serving path; the backup into it is censored.
+                # Never on the learner's serving path; the backup into it is censored.
                 residual_record = tail_serve.not_on_the_serving_path(residual_record)
             elif carried is not None and defer_carried is not None:
-                # Landing ruling R12: the answer is released first; the carried valuation runs after it (the
+                # The answer is released first; the carried valuation runs after it (the
                 # prefetch job calls ``compute`` once the numeric policy's completion event is set).
                 pending = tail_serve.pending_after_the_answer(residual_record)
                 compute = carried_compute(pending, inputs, tuple(actions), carried)
                 defer_carried(compute)
                 residual_record = pending
                 if J.carry_on(config):
-                    # The follow-up batch's item 4: the answer carries its own (Codex review F3).
+                    # With ``carried_in_prefetch`` the answer carries its own.
                     own_carry = compute
             elif carried is not None:
-                # RO6 (Codex re-review F3): the candidates valued again with every rollout at the latest earlier
+                # The candidates valued again with every rollout at the latest earlier
                 # decision's cutoff, on the inputs the answer used, for that decision's backup only (a regression
                 # target, so the first batch's draws: its noise averages out in the fit, and no refinement is paid).
                 at_previous = evaluate(inputs, actions, draws=draws, seed=seed, deadline=deadline, clock=clock,
@@ -733,7 +732,7 @@ def _policy_request(vault: Any, repository: Any, entry: Prefetch) -> rq.PolicyRe
         state=json.dumps(card["state"], sort_keys=True, ensure_ascii=False, default=str),
         evidence=tuple(card["evidence_ids"]))
     entry.material["policy_card"] = {key: card[key] for key in ("evidence_ids", "left_out", "bytes", "items")}
-    # The frozen state, for the call's packet manifest (evidence packets EP2), inventoried only after the decision
+    # The frozen state, for the call's packet manifest, inventoried only after the decision
     # took its answers: nothing is hashed here, ahead of the request.
     entry.material["policy_card"]["frozen_state"] = card["state"]
     if card.get("statements"):
@@ -748,8 +747,8 @@ def _policy_request(vault: Any, repository: Any, entry: Prefetch) -> rq.PolicyRe
 
 
 def _offer_option(candidate: BlockCandidate, titles: Mapping[str, str]) -> rq.BlockOption:
-    """Teacher TE3b: the lesson offer as one more option of the LLM policy's existing request (and the Decider's
-    advice): its target, its reason, its minutes and ``P(accept)`` (spec §15.1a; no new request)."""
+    """The lesson offer as one more option of the LLM policy's existing request (and the Decider's
+    advice): its target, its reason, its minutes and ``P(accept)`` (no new request)."""
 
     record = dict((candidate.annotations or {}).get("lesson_offer") or {})
     topic = ", ".join(dict.fromkeys(titles.get(lo, lo) for lo in candidate.learning_object_ids))
@@ -792,7 +791,7 @@ def _option_facts(candidate: BlockCandidate) -> C.OptionFacts:
 
 
 def _contest_option(candidate: BlockCandidate, titles: Mapping[str, str]) -> rq.BlockOption:
-    """IH2 (spec_instruct_handoff_v1 §5 item 2): the boundary's follow-ups, as the LLM policy reads them beside the offer."""
+    """The boundary's follow-ups, as the LLM policy reads them beside the offer."""
 
     topic = ", ".join(dict.fromkeys(titles.get(lo, lo) for lo in candidate.learning_object_ids))
     return rq.BlockOption(ref=candidate.candidate_id, description=(
@@ -807,13 +806,13 @@ class ObjectiveChooser(RouterChooser):
     name: str = mix.POLICY
 
     def choose(self, state: PlanState, feasible: Sequence[BlockCandidate]) -> BlockChoice:
-        # Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson offer the boundary added is never the staged rule's
+        # A lesson offer the boundary added is never the staged rule's
         # pick nor in staged's top-k order: it joins the support beside them (one offer a decision). With none, the
-        # predecessor's decision exactly.
+        # decision exactly as without offers.
         offers = [candidate for candidate in feasible if OT.is_offer_subtype(candidate.subtype)]
         if offers:
             feasible = [candidate for candidate in feasible if not OT.is_offer_subtype(candidate.subtype)]
-        # IH2 (spec_instruct_handoff_v1 §5 item 2): follow-ups against a lesson offer: these two are the decision.
+        # Follow-ups against a lesson offer: these two are the decision.
         contest = next((candidate for candidate in feasible if _is_contest(candidate)), None)
         staged = StagedChooser(card_builder=None).choose(state, feasible)
         config = self.vault.config
@@ -842,7 +841,7 @@ class ObjectiveChooser(RouterChooser):
             by_id[offer.candidate_id] = offer
             at = support.index(STOP_FOR_TODAY) if STOP_FOR_TODAY in support else len(support)
             support = [*support[:at], offer.candidate_id, *support[at:]]
-        # The staged rule's own pick: its lane-quota choice, or stop once the plan's minutes are used (§8.2: the
+        # The staged rule's own pick: its lane-quota choice, or stop once the plan's minutes are used (the
         # minutes are a suggestion the failure fallback keeps).
         staged_ref = (contest.candidate_id if contest is not None else
                       STOP_FOR_TODAY if state.minutes_left < STOP_OFFER_MINUTES else staged.candidate_id)
@@ -857,14 +856,14 @@ class ObjectiveChooser(RouterChooser):
             "staged": staged_ref, "as_of": _latest_attempt(self.repository),
             "version": config.algorithms.algorithm_version, "settings": settings,
             "objective": objective_settings(config), "ready": ready,
-            # IH4: the card reads preferences, so a new one starts a new job; no value moves with it (numeric_seed).
+            # The card reads preferences, so a new one starts a new job; no value moves with it (numeric_seed).
             **_preference_mark(self.repository, config),
             # Slip or gap: the candidate topics' miss sensors, likewise (never in the seed).
             **_miss_cause_mark(self.repository, config, [by_id[ref] for ref in support if ref in by_id],
                                self._now_iso()),
         }
         key = _hash(identity)
-        # Landing ruling R2: the numeric policy's seed from the identity less the seed-neutral speed switches.
+        # The numeric policy's seed from the identity less the seed-neutral speed switches.
         seed = numeric_seed(identity)
         now_iso = self._now_iso()
         if self.start_only:
@@ -896,8 +895,8 @@ class ObjectiveChooser(RouterChooser):
             as_of=identity["as_of"])
 
     def _tail_snapshot(self, now_iso: str) -> Mapping[str, Any] | None:
-        """RO6: the residual's mutable inputs read now, in the decision's own thread at its moment (F4); None below
-        the tag or with the switch off (nothing read, the predecessor's path), or when it cannot be read (the
+        """The learned tail's residual's mutable inputs read now, in the decision's own thread at its moment; None
+        below the tag or with the switch off (nothing read, the path without the tail), or when it cannot be read (the
         residual is then left out and the trace says so)."""
 
         from learnloop.router_objective_switches import learned_tail_on
@@ -1050,7 +1049,7 @@ class ObjectiveChooser(RouterChooser):
             latency_ms=max(latencies) if latencies else None,
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=payloads,
-            # What each model call was shown (EP2), inventoried now that the decision has its answers.
+            # What each model call was shown, inventoried now that the decision has its answers.
             **_packet_inputs(results, card, llm_card=policy_card.get("frozen_state")),
             objective_trace=trace,
             **_card_fields(card),
@@ -1086,9 +1085,9 @@ class ObjectiveChooser(RouterChooser):
             return None
 
     def _availability(self, state: PlanState, numeric: "NumericPolicy | None") -> dict[str, Any]:
-        """RO5 §9 item 1: what the learner had when the coin was drawn, read before its uniform: the session's active
-        minutes, the plan's remembered, budgeted and remaining minutes, and the session's availability receipt (RO0
-        row 8: the minutes offered and their source)."""
+        """What the learner had when the stop coin was drawn, read before its uniform: the session's active
+        minutes, the plan's remembered, budgeted and remaining minutes, and the session's availability receipt (the
+        minutes offered and their source)."""
 
         inputs = numeric.inputs if numeric is not None else None
         out: dict[str, Any] = {
@@ -1117,15 +1116,16 @@ class ObjectiveChooser(RouterChooser):
 
 @dataclass
 class ObjectiveRestraintGate(RestraintGate):
-    """§8.3's mid-block follow-ups: the same two-policy mix over ``{insert_now, continue_current}``. ``π_L`` from the
-    LLM policy's ``intervene_now``; ``π_Q`` from ``Q̄`` of the two candidates :meth:`_state` builds, valued as a repair
-    block now and as the current block's remaining questions with the follow-up at the next boundary. The Decider's
-    ``P(yes)`` is logged as advice; refusals and ``wait_feasible = False`` stay deterministic."""
+    """Mid-block follow-ups under the objective: the same two-policy mix over ``{insert_now, continue_current}``.
+    ``π_L`` from the LLM policy's ``intervene_now``; ``π_Q`` from ``Q̄`` of the two candidates :meth:`_state` builds,
+    valued as a repair block now and as the current block's remaining questions with the follow-up at the next
+    boundary. The Decider's ``P(yes)`` is logged as advice; refusals and ``wait_feasible = False`` stay
+    deterministic."""
 
     def decide(self, record: Any, current: Any, item: Any, *, wait_feasible: bool = True,
                offer: Any = None) -> RestraintOutcome:
-        """``offer`` (IH2, spec_instruct_handoff_v1 §5 item 3): the lesson offer this decision may hold (``offer.candidate``
-        None: none available, and ``offer.record`` says why). None: the predecessor's decision exactly."""
+        """``offer``: the lesson offer this decision may hold (``offer.candidate``
+        None: none available, and ``offer.record`` says why). None: the decision exactly as without offers."""
 
         refusals = self._refusals(item)
         if refusals:
@@ -1195,7 +1195,7 @@ class ObjectiveRestraintGate(RestraintGate):
 
     def _no_room(self, state: PlanState, candidates: list[BlockCandidate]) -> RestraintOutcome:
         """``wait_feasible = False``: waiting would drop the follow-up from today's plan, so it joins now,
-        deterministically, and no model is asked (Codex review F8's rule, kept by §8.3)."""
+        deterministically, and no model is asked."""
 
         base: dict[str, Any] = {"mode": MODE, "why_version": WHY_VERSION}
         card = _build_card(self.card_builder, state, candidates)
@@ -1209,11 +1209,11 @@ class ObjectiveRestraintGate(RestraintGate):
                support: Sequence[str] = (INSERT_NOW, CONTINUE_CURRENT),
                sequences: Mapping[str, Sequence[BlockCandidate]] | None = None, start: Any = None,
                llm_schema: str = rq.LLM_POLICY_RESTRAINT_SCHEMA, staged_ref: str = INSERT_NOW) -> RestraintOutcome:
-        """The two-policy mix over ``support`` (§8.3; by default ``{insert_now, continue_current}``), drawn and
+        """The two-policy mix over ``support`` (by default ``{insert_now, continue_current}``), drawn and
         traced. ``candidates`` are what the cards show; ``valued`` (default: the same) what ``π_Q`` values, as
         ``sequences`` where given (default: the two orders). ``llm_schema``: the restraint's ``intervene_now``
-        (two options) or ``router_llm_choice_v3`` (a probability per option, FG1's three at RO5's tag, ruling R8).
-        ``seed``: the numeric policy's (:func:`numeric_seed` of the boundary's identity; router speed stage 2's R2).
+        (two options) or ``router_llm_choice_v3`` (a probability per option: a generated probe's three at the
+        randomized checks' tag). ``seed``: the numeric policy's (:func:`numeric_seed` of the boundary's identity).
         ``staged_ref``: the staged rule's pick (the follow-up asked now; at the probe router's tag, where the probe is
         no option of the mix, no intervention)."""
 
@@ -1237,7 +1237,7 @@ class ObjectiveRestraintGate(RestraintGate):
         if ready:
             entry = self.runtime.lookup(self.scope, key)
             if entry is None:
-                # SG1: an offer among the valued arms (never on the shared card) gets its miss's cause on the LLM's state.
+                # An offer among the valued arms (never on the shared card) gets its miss's cause on the LLM's state.
                 offers = [part for part in values.values() if OT.is_offer_subtype(getattr(part, "subtype", None))]
                 entry = (start or self._start_policy)(key, state, candidates, topic, options, extra, ready,
                                                       **({"offers": offers} if offers else {}))
@@ -1302,13 +1302,13 @@ class ObjectiveRestraintGate(RestraintGate):
             model_ids={"decider": results[DECIDER].model, "llm": llm.model, "llm_schema_version": llm_schema},
             latency_ms=max(latencies) if latencies else None, cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results), objective_trace=trace, **_card_fields(card),
-            # What each model call was shown (EP2): the card's inventory and what the LLM's state added to it.
+            # What each model call was shown: the card's inventory and what the LLM's state added to it.
             **_packet_inputs(results, card, extra=entry.material.get("policy_added")),
         )
         why = router_why.FOLLOWUP_WAITS if drawn.chosen == CONTINUE_CURRENT else ""
         offer_drawn = values.get(drawn.chosen)
         if offer_drawn is not None and OT.is_offer_subtype(offer_drawn.subtype):
-            # IH2 (spec_instruct_handoff_v1 §5 item 3): the offer page's words for this draw, under the block's guard.
+            # The offer page's words for this draw, under the block's guard.
             _code, rule = _rule_sentence(offer_drawn, state)
             cited = tuple(getattr(llm.parsed, "evidence_ids", ()) or ()) if llm_dist is not None else ()
             guard = (router_why.rationale_guard(rationale, cited, {ref.attempt_id for ref in rq.evidence_from_card(card.json)})
@@ -1325,7 +1325,7 @@ class ObjectiveRestraintGate(RestraintGate):
                            seed: str) -> NumericPolicy:
         """π_Q on the two orders, each an ordered sequence of the two blocks (the follow-up, then the remaining
         questions; or the reverse), every step valued with its own kind, duration, observation and effect on one
-        clock; one cutoff, the same draws, each step its own noise in either order (F5)."""
+        clock; one cutoff, the same draws, each step its own noise in either order."""
 
         return run_numeric(self.vault, self.repository, state=state, support=[INSERT_NOW, CONTINUE_CURRENT],
                            candidates={INSERT_NOW: insert, CONTINUE_CURRENT: cont}, now_iso=now_iso,
@@ -1336,10 +1336,10 @@ class ObjectiveRestraintGate(RestraintGate):
 
     def _policy_state(self, card: Any, options: Sequence[Any], extra: Sequence[str], state_text: str,
                       candidates: Sequence[Any] = (), added: dict[str, Any] | None = None) -> str:
-        """The LLM policy's state on a mid-block decision: the shared state, plus (IH4, §7 item 6) the learner's own
-        statements and (slip or gap SG1, §3 item 3) the last miss's cause on the follow-up's and any offer's topic
+        """The LLM policy's state on a mid-block decision: the shared state, plus the learner's own
+        statements and the last miss's cause on the follow-up's and any offer's topic
         (``candidates``), for the LLM alone: the Decider's request keeps ``state_text``. None of either: ``state_text``
-        itself. ``added``: filled with each addition's counts for the call's packet manifest (EP2)."""
+        itself. ``added``: filled with each addition's counts for the call's packet manifest."""
 
         from learnloop.clock import utc_now_iso
         from learnloop.daily_plan.objective_card import miss_cause_lines, statement_lines
@@ -1354,7 +1354,7 @@ class ObjectiveRestraintGate(RestraintGate):
             LOG.warning("router objective: the learner's statements were not read", exc_info=True)
             lines = []
         try:
-            # One budget for both additions (Codex F9): the causes get what the statements left.
+            # One budget for both additions: the causes get what the statements left.
             left = budget - len("\n".join(lines).encode("utf-8"))
             causes = miss_cause_lines(self.vault, self.repository, candidates, served_at=utc_now_iso(self.clock),
                                       budget=left, report=added.setdefault("miss_causes", {})) if candidates else []
@@ -1369,7 +1369,7 @@ class ObjectiveRestraintGate(RestraintGate):
     def _start_policy(self, key: str, state: PlanState, candidates: list[BlockCandidate], topic: str,
                       options: Sequence[Any], extra: Sequence[str], ready: tuple[str, ...],
                       offers: Sequence[BlockCandidate] = ()) -> Prefetch:
-        """The two models' prefetch: the Decider's R2c restraint request (advice) and the LLM policy's v3 one."""
+        """The two models' prefetch: the Decider's restraint request (advice) and the LLM policy's v3 one."""
 
         config = self.vault.config
         card = _build_card(self.card_builder, state, candidates)
@@ -1391,7 +1391,7 @@ class ObjectiveRestraintGate(RestraintGate):
                 entry.request = decider_request
 
                 class _Both:
-                    """The Decider reads the R2c restraint request; the LLM policy its v3 one."""
+                    """The Decider reads the restraint request; the LLM policy its v3 one."""
 
                     question_set_version = decider_request.question_set_version
                     llm_schema_version = policy_request.llm_schema_version
@@ -1414,7 +1414,7 @@ class ObjectiveRestraintGate(RestraintGate):
     def _start_choice(self, key: str, state: PlanState, candidates: list[BlockCandidate], topic: str,
                       options: Sequence[Any], extra: Sequence[str], ready: tuple[str, ...],
                       offers: Sequence[BlockCandidate] = ()) -> Prefetch:
-        """The two models' prefetch for the three arms: the Decider's R2c restraint request (advice, ``P(yes)``) and
+        """The two models' prefetch for the three arms: the Decider's restraint request (advice, ``P(yes)``) and
         the LLM policy's ``router_llm_choice_v3`` (a probability per option; the reference row is the current
         block's rest, the continuation ``π_Q``'s tail assumes)."""
 
@@ -1440,7 +1440,7 @@ class ObjectiveRestraintGate(RestraintGate):
                 entry.request = decider_request
 
                 class _Both:
-                    """The Decider reads the R2c restraint request; the LLM policy its v3 choice over three."""
+                    """The Decider reads the restraint request; the LLM policy its v3 choice over three."""
 
                     question_set_version = decider_request.question_set_version
                     llm_schema_version = policy_request.llm_schema_version
@@ -1458,14 +1458,14 @@ class ObjectiveRestraintGate(RestraintGate):
 
 
 def _with_offer_record(outcome: RestraintOutcome, offer: Any) -> RestraintOutcome:
-    """IH2: the boundary's offer on the decision's record: its sensors, or why there was none (a ceiling bind logged)."""
+    """The boundary's offer on the decision's record: its sensors, or why there was none (a ceiling bind logged)."""
 
     if offer is not None and getattr(offer, "record", None):
         outcome.record["lesson_offers"] = dict(offer.record)
     return outcome
 
 
-# -- FG1's generated probe on the mix (RO4's open item 1, landing ruling R5 (1)) ------------------------------
+# -- The generated follow-up probe on the mix ----------------------------------------------------------------
 
 #: The valued insert's stand-in item: the probe does not exist yet when the gate decides, so ``π_Q`` values one
 #: question on the workflow's LO (no vault item has this id, so the rollouts read the candidate's LO).
@@ -1474,25 +1474,25 @@ FOLLOWUP_PLACEHOLDER_PREFIX = "followup:"
 
 @dataclass
 class ObjectiveFollowupGate(ObjectiveRestraintGate, FollowupGate):
-    """§8.3 for FG1's generated probe at RO5's tag: the follow-up's ``plan_interrupt`` decision, made before its item
-    exists, on the same two-policy mix as every mid-block follow-up, with its trace and ``μ`` recomputable
-    (``mix.recompute``). Its support is ``{insert_now, continue_current, no_intervention}`` (landing ruling R8: the
-    owner's FG1 decision of Nov 3, the router may choose no intervention for weak cases). ``π_L`` is the LLM policy's
-    probability per option (``router_llm_choice_v3`` over the three, a reference row for the block's rest; R2b's
-    ``RouterLLMAnswerV1`` request is not sent); ``π_Q`` values the three as one repair question on the workflow's LO
-    before the current block's remaining questions, after them, or none at all (no probe served, the workflow's
-    hypotheses left as they are). The Decider's ``P(yes)`` (the restraint request) is advice.
-    ``wait_feasible = False`` asks now deterministically, no model asked; FG1's hard
+    """The generated follow-up probe at the randomized checks' tag: the follow-up's ``plan_interrupt`` decision, made
+    before its item exists, on the same two-policy mix as every mid-block follow-up, with its trace and ``μ``
+    recomputable (``mix.recompute``). Its support is ``{insert_now, continue_current, no_intervention}``: the router
+    may choose no intervention for weak cases. ``π_L`` is the LLM policy's
+    probability per option (``router_llm_choice_v3`` over the three, a reference row for the block's rest; the
+    mixture's ``RouterLLMAnswerV1`` request is not sent); ``π_Q`` values the three as one repair question on the
+    workflow's LO before the current block's remaining questions, after them, or none at all (no probe served, the
+    workflow's hypotheses left as they are). The Decider's ``P(yes)`` (the restraint request) is advice.
+    ``wait_feasible = False`` asks now deterministically, no model asked; the generated probe's hard
     refusals come first (``followup_run.router.hard_refusal``), and its serve-at-once and single-use rules follow
-    the chosen arm as before. Below the tag, or with ``[router_objective] enabled = false``, FG1's
-    :class:`~learnloop.daily_plan.router_chooser.FollowupGate` serves exactly as before
+    the chosen arm. Below the tag, or with ``[router_objective] enabled = false``, the mixture's
+    :class:`~learnloop.daily_plan.router_chooser.FollowupGate` serves exactly
     (``followup_run.router._plan_context``)."""
 
     def decide_followup(self, record: Any, current: Any, workflow: Mapping[str, Any], *, wait_feasible: bool,
                         facts: Sequence[str] = (), offer: Any = None) -> RestraintOutcome:
-        """``offer`` (IH2, spec_instruct_handoff_v1 §5 item 3): the lesson offer this decision may hold; with one, the
+        """``offer``: the lesson offer this decision may hold; with one, the
         support gains it, and no room to wait no longer makes the decision deterministic: ``{insert_now, lesson}``, a real
-        draw, before anything is generated. None, or no candidate in it: the predecessor's decision exactly."""
+        draw, before anything is generated. None, or no candidate in it: the decision exactly as without offers."""
 
         state, candidates = self._followup_state(record, current, workflow)
         if probe_router_on(self.vault.config):
@@ -1517,7 +1517,7 @@ class ObjectiveFollowupGate(ObjectiveRestraintGate, FollowupGate):
                     "workflow": workflow.get("id"), "block": current.id if current is not None else None,
                     "version": config.algorithms.algorithm_version, "settings": settings,
                     "objective": objective_settings(config), "ready": ready,
-                    # IH2: only with an offer in the support, so every other key keeps its bytes.
+                    # Only with an offer in the support, so every other key keeps its bytes.
                     **({"offer": lesson.log_row(), "as_of": _latest_attempt(self.repository)} if lesson is not None
                        else {}),
                     **_preference_mark(self.repository, config),
@@ -1546,7 +1546,7 @@ class ObjectiveFollowupGate(ObjectiveRestraintGate, FollowupGate):
         sequences = {INSERT_NOW: (probe, cont), CONTINUE_CURRENT: (cont, probe), NO_INTERVENTION: (rest,)}
         if lesson is not None:
             options = [option for option in options if option.ref in support] + [_offer_option(lesson, titles)]
-            # IH2 §5 item 4: against a lesson the question that doesn't exist yet is valued by RO §8.1's probe bundle, on
+            # Against a lesson the question that doesn't exist yet is valued by the objective's probe bundle, on
             # its LO (the kind and its terms are in the trace; no new number). A "Not now" leads back to it.
             probe = replace(probe, annotations={**dict(probe.annotations or {}), OI.FOLLOWUP_PROBE_NOTE: True})
             left = (cont,) if cont.item_ids else ()
@@ -1566,7 +1566,7 @@ class ObjectiveFollowupGate(ObjectiveRestraintGate, FollowupGate):
                                 candidates: list[BlockCandidate], *, wait_feasible: bool, facts: Sequence[str],
                                 offer: Any) -> RestraintOutcome:
         """The probe router's tag (``probe_router_on``): the probe is not written yet, so the router cannot value its
-        answer pattern and it earns no information credit (G2 design decision 1); it is no option of either policy,
+        answer pattern and it earns no information credit; it is no option of either policy,
         now or after the block. The mix decides over no intervention and the lesson, when one is offered (with no
         lesson, nothing is left to choose and no model is asked), and beside it the probe coin asks the probe now on
         its share (``probe_coin``), with the served distribution exact. No room to wait changes nothing here: waiting

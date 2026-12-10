@@ -1,4 +1,4 @@
-"""The split (``spec_daily_loop_v1.md`` §6.2, P3): rule ``split_v1``.
+"""The split: rule ``split_v1``.
 
 The system sets the split, shows it, and asks nothing. With M the budget minus
 the estimates of the requested items already placed in the first block:
@@ -11,8 +11,8 @@ the estimates of the requested items already placed in the first block:
 4. unused minutes flow on: to maintenance overflow, then repair overflow, then
    push. New never receives flowed minutes beyond its admitted minutes.
 
-Re-entry plans use only repair and maintain (§7). The container repeats step 4
-at every block boundary (:func:`redistribute`, §6.8 rule 1).
+Re-entry plans use only repair and maintain. The container repeats step 4
+at every block boundary (:func:`redistribute`).
 """
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ def display_lane_minutes(minutes: Mapping[str, float]) -> dict[str, int]:
     """Whole minutes per lane whose sum is the rounded total (largest remainder).
 
     The line and the "why" show these numbers; the engine enforces the exact
-    values they round, so every shown number is the plan's own (G3).
+    values they round, so every shown number is the plan's own.
     """
 
     total = round(sum(max(value, 0.0) for value in minutes.values()))
@@ -104,7 +104,7 @@ def display_lane_minutes(minutes: Mapping[str, float]) -> dict[str, int]:
 
 
 def split_line(budget: float, display: Mapping[str, int]) -> str:
-    """"25 min · maintain 13 · repair 4 · new 4 · push 4" (§6.2; zero lanes omitted)."""
+    """"25 min · maintain 13 · repair 4 · new 4 · push 4" (zero lanes omitted)."""
 
     parts = [f"{_minutes_text(budget)} min"]
     for lane in ("maintain", "repair", "new", "push"):
@@ -130,7 +130,7 @@ def split_v1(
     lanes_allowed: Sequence[str] = LANES,
     new_first: bool = False,
 ) -> Split:
-    """Compute the split. ``new_first`` is "more new material" (§6.3): the
+    """Compute the split. ``new_first`` is "more new material": the
     labelled override gives new its admitted minutes before the other lanes."""
 
     allowed = tuple(lane for lane in LANES if lane in set(lanes_allowed))
@@ -230,7 +230,7 @@ def _reason(
 
 @dataclass
 class LaneLedger:
-    """The container's lane accounting at one block boundary (§6.8 rule 1)."""
+    """The container's lane accounting at one block boundary."""
 
     allotment: dict[str, float]
     spent: dict[str, float] = field(default_factory=dict)
@@ -249,12 +249,12 @@ def redistribute(
     new_room: float,
     lanes_allowed: Sequence[str] = LANES,
 ) -> tuple[dict[str, float], list[dict[str, Any]]]:
-    """§6.8 rule 1: released lane minutes flow on before every choice.
+    """Released lane minutes flow on before every choice.
 
     A lane releases its remaining minutes when it has no candidate under them:
     it has no candidates left, or even its smallest remaining candidate is
     larger than its remaining minutes. The released minutes are pooled and flow
-    in §6.2 step 4's order (maintain, repair, push, then new) to the first lane
+    in step 4's order (maintain, repair, push, then new) to the first lane
     that has a candidate under its own minutes plus the pool;
     ``has_candidate(lane, minutes)`` asks the source. New receives at most
     ``new_room`` (its admitted new-material minutes not yet allotted). Minutes

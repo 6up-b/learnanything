@@ -1,9 +1,9 @@
-"""``learnloop plan show | report`` (``spec_daily_loop_v1.md`` §12, the DL1 checkpoint).
+"""``learnloop plan show | report``.
 
 Read-only aggregates over the persisted plans: days active, plan starts and
 completions, estimated vs actual minutes, the keep-going rate and the
-open-to-first-item time. They answer Q0 at the owner's two-week checkpoint.
-Never the streak as a success measure (intentions §15). No model calls.
+open-to-first-item time: whether the plan is used, as a two-week look back reads it.
+Never the streak as a success measure. No model calls.
 """
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ def plan_report(records: list[PlanRecord]) -> dict[str, Any]:
             chosen_by[block.chosen_by] += 1
             fallbacks += 1 if block.chosen.get("fallback") else 0
         for receipt in record.receipts:
-            # Stop decisions are decisions too (§6.8 rule 6).
+            # Stop decisions are decisions too.
             fallbacks += 1 if receipt.chosen.get("fallback") else 0
         stop_decisions += len(record.stops())
         open_list_picks += len(record.receipts) - len(record.stops())

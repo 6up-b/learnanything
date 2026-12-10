@@ -1,7 +1,7 @@
-"""Goal-optional re-entry (``spec_daily_loop_v1.md`` §7, P6, Q13).
+"""Goal-optional re-entry.
 
-- **Trigger.** Days since the learner's last real activity (F1:
-  ``Repository.most_recent_ended_at``, counting sessions left open from an
+- **Trigger.** Days since the learner's last real activity
+  (``Repository.most_recent_ended_at``, counting sessions left open from an
   earlier day) exceed ``hypothesis.reentry_gap_days``. No goal is needed.
 - **The plan** is kind ``reentry``: min(remembered minutes,
   ``plan.reentry_minutes``) minutes, at most ``plan.reentry_max_items`` items,
@@ -9,9 +9,9 @@
   with deadlines, then the scheduler's rank.
 - **The panel** stays survival-first: still solid, slipped below target (named),
   and today's short re-entry. Solid and slipped are computed over active LOs in
-  non-excluded intents (DL1: all of them, uncommitted, target 0.90), comparing
+  non-excluded intents (with no intents, all of them, uncommitted, target 0.90), comparing
   current retrievability with that target. With an active goal the slipped
-  facets are still named in blueprint-weight order, as today. No overdue count,
+  facets are still named in blueprint-weight order. No overdue count,
   no streak, and no due date is rewritten.
 """
 
@@ -40,11 +40,11 @@ class ReentryGap:
 def reentry_gap(
     repository: Any, *, now: datetime, threshold_days: int, stale_open_before: str | None = None
 ) -> ReentryGap:
-    """The break since the last real activity (F1).
+    """The break since the last real activity.
 
     ``stale_open_before`` is the start of the plan's day: a session left open
-    from an earlier day is stale, and its activity is real activity (review
-    F2). Without it, the day after a break whose session was never ended (Done
+    from an earlier day is stale, and its activity is real activity.
+    Without it, the day after a break whose session was never ended (Done
     and closing the app end none) would be measured from the last session that
     was ended, and would be a re-entry again.
     """
@@ -103,12 +103,12 @@ def reentry_panel(
     clock: Any | None = None,
     intent: Any = None,
 ) -> ReentryPanel:
-    """Solid and slipped LOs since the last real activity (§7).
+    """Solid and slipped LOs since the last real activity.
 
-    DL2: with ``intent`` (``learnloop.scheduling.intent.serving.IntentServing``) the
+    With ``intent`` (``learnloop.scheduling.intent.serving.IntentServing``) the
     population is the LOs in active intents, each compared with its own
     recall target; Light touch and excluded LOs are left out. Without it (no
-    commitment, or intent off) every LO is uncommitted at 0.90, as DL1.
+    commitment, or intent off) every LO is uncommitted at 0.90.
     """
 
     weights = resolve_fsrs_weights(repository)
@@ -152,7 +152,7 @@ def reentry_panel(
     if goal is not None and slipped_ids:
         # With an active goal, the slipped LOs are named in the goal's
         # blueprint-weight order, as the welcome-back panel always did. The
-        # names come from the counted population (review F9): a goal facet
+        # names come from the counted population: a goal facet
         # whose LO did not slip below target is not named, and slipped LOs
         # outside the goal follow by largest drop.
         from learnloop.scheduling.reentry_summary import reentry_summary

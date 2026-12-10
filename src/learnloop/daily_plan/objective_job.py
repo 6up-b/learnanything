@@ -58,14 +58,14 @@ from learnloop.router_objective import types as OT
 LOG = logging.getLogger(__name__)
 
 NUMERIC = "numeric"
-#: The prefetch material's key for the numeric policy's latest complete uncorrected answer (F1): a serve that finds
+#: The prefetch material's key for the numeric policy's latest complete uncorrected answer: a serve that finds
 #: the job still waiting on the LLM policy's forecasts uses it instead of a timeout.
 PUBLISHED = "numeric_published"
-#: RO6's landing ruling R12: the prefetch material's key for the residual record with the carried valuation, set by
+#: The prefetch material's key for the residual record with the carried valuation, set by
 #: the job after the answer released the serve's wait; a serve that comes first censors that backup.
 CARRIED = "numeric_carried_valuation"
-#: The follow-up batch's item 4 (``carried_in_prefetch``): a decision's carried valuation deferred to the next
-#: boundary's prefetch travels with the served answer (``NumericPolicy.carried``; Codex review F3), is registered at
+#: With ``carried_in_prefetch``, a decision's carried valuation deferred to the next
+#: boundary's prefetch travels with the served answer (``NumericPolicy.carried``), is registered at
 #: the serve, run there, off the serving path, and recorded in a later trace.
 #: ``keep`` (a resource bound): the most deferred carried valuations kept per database; past it the oldest is dropped
 #: and its backup stays censored ``cutoff_unmatched``.
@@ -92,19 +92,19 @@ class NumericPolicy:
     latency_ms: int | None = None
     error: str | None = None
     #: ``final`` (the job's last answer), or ``published_uncorrected`` (served from the job's earlier publication
-    #: while it was still waiting on the LLM policy's forecasts: F1)
+    #: while it was still waiting on the LLM policy's forecasts)
     stage: str = "final"
-    #: RO6 (§10): the learned tail's residual record (:mod:`learnloop.router_objective.tail_serve`); None below the
+    #: The learned tail's residual record (:mod:`learnloop.router_objective.tail_serve`); None below the
     #: tag, with the switch off, or on a decision it does not value (a mid-block follow-up)
     residual: Mapping[str, Any] | None = None
-    #: The follow-up batch's item 4 (Codex review F3): this answer's own carried valuation, frozen to the inputs it
+    #: With ``carried_in_prefetch``: this answer's own carried valuation, frozen to the inputs it
     #: used (``compute(deadline=...)``), when its residual is pending; whichever answer serves (an early publication
     #: or the final one) hands its own to the next boundary's prefetch. Never serialized.
     carried: Callable[..., dict[str, Any]] | None = field(default=None, repr=False, compare=False)
-    #: Landing ruling R12: the follow-up batch's generator switches this answer was computed under (frozen at the
-    #: job's start), which the trace records, never the serving config's; None below the batch's tag.
+    #: The mvp-0.50 generator switches this answer was computed under (frozen at the
+    #: job's start), which the trace records, never the serving config's; None below that tag.
     switches: Mapping[str, bool] | None = None
-    #: IH4 (spec_instruct_handoff_v1 §7): the choice model's frozen sensor and ``w_pref``
+    #: The choice model's frozen sensor and ``w_pref``
     #: (:mod:`learnloop.router_objective.preferences`); None with its switch off or nothing on record
     preference: Mapping[str, Any] | None = None
     #: The committed-check credit (mvp-0.62): the lossless numeric replay payload of an answer whose candidates carry
@@ -113,10 +113,10 @@ class NumericPolicy:
 
 
 def pooled(config: Any) -> Any:
-    """Router speed stage 2, item 4 (its Codex review F2): the objective job's connection pool
-    (``db.connection.reused_connections``) only at the follow-up batch's tag with ``[router_objective]
-    pooled_connections``; off, a connection opened at every ``connect()`` (main e9ceaf8d44's job, at its time per
-    build, so a deadline-bound evaluation completes the draws it completed then)."""
+    """The objective job's connection pool
+    (``db.connection.reused_connections``) only at mvp-0.50 with ``[router_objective]
+    pooled_connections``; off, a connection opened at every ``connect()`` (the job at its unpooled time per
+    build, so a deadline-bound evaluation completes the draws that time allows)."""
 
     from contextlib import nullcontext
 
@@ -253,7 +253,7 @@ def _objective_job(entry: Prefetch, *, runtime: RouterRuntime, vault: Any, sqlit
 
 
 def _with_carried(numeric: "NumericPolicy | None", entry: Any) -> "NumericPolicy | None":
-    """Landing ruling R12: the served answer's residual with the carried valuation if the job had it before this
+    """The served answer's residual with the carried valuation if the job had it before this
     serve (``CARRIED``), else marked valued too late (``not_valued_before_the_serve``: the backup into this
     decision is censored ``cutoff_unmatched``). An answer with nothing pending is returned as it is."""
 
@@ -274,7 +274,7 @@ def _with_carried(numeric: "NumericPolicy | None", entry: Any) -> "NumericPolicy
 
 
 def carry_on(config: Any) -> bool:
-    # One predicate for the serving side and the reading side (tail_data.logged; Codex review F1).
+    # One predicate for the serving side and the reading side (tail_data.logged).
     from learnloop.router_objective import tail_data as TD
 
     return TD.carried_in_prefetch_on(config)
@@ -282,7 +282,7 @@ def carry_on(config: Any) -> bool:
 
 def _register_carry_locked(sqlite_path: Any, decision_id: str, compute: Callable[..., dict[str, Any]], *,
                            session_id: str | None, plan_id: str | None) -> None:
-    """The follow-up batch's item 4: a decision served before its carried valuation existed leaves the valuation
+    """With ``carried_in_prefetch``, a decision served before its carried valuation existed leaves the valuation
     (its own frozen inputs, in ``compute``) to the next boundary's prefetch. Only a later decision of the same
     session and plan records it (:func:`carried_for`). The caller holds ``_CARRY_LOCK``."""
 

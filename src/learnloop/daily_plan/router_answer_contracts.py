@@ -45,7 +45,7 @@ def _failure(info):
 
 
 #: An unusable answer still in hand (the correction spent or not sent) goes back to the caller's parser, which records
-#: the component INVALID with the parser's own reason, as before the correction existed.
+#: the component INVALID with the parser's own reason, as it would an answer that was never corrected.
 answer_failure = last_answer_or(_failure)
 
 

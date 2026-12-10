@@ -1,6 +1,6 @@
-"""Zero-Sigh whole-library retention wrap-up & Peak-End receipts (WB3 DA5).
+"""Zero-Sigh whole-library retention wrap-up & Peak-End receipts.
 
-Strictly L4 display-only: reads ``practice_item_state`` and ``practice_attempts`` to
+Display only: reads ``practice_item_state`` and ``practice_attempts`` to
 contextualize the session against the whole active library and celebrate newly
 demonstrated ``●`` Capability Receipts. Never writes evidence, FSRS, or mastery.
 """

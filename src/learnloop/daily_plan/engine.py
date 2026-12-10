@@ -1,18 +1,18 @@
-"""The plan container (``spec_daily_loop_v1.md`` §6.1-§6.8, §6.10, §7).
+"""The plan container.
 
-A **daily plan** belongs to one local calendar date (D9) and one vault. The
+A **daily plan** belongs to one local calendar date and one vault. The
 container owns minutes, lanes, finiteness, re-entry and the streak; at each
-block boundary a source proposes candidates and a chooser picks one (§6.8).
+block boundary a source proposes candidates and a chooser picks one.
 What the container enforces, whatever the chooser prefers:
 
 1. **Redistribution, then feasibility, before every choice.** A lane without a
-   candidate under its minutes releases them in §6.2 step 4's order; a
+   candidate under its minutes releases them in the split's flow order; a
    candidate is feasible only when its estimate fits both the plan's and its
    lane's remaining minutes. The chooser sees only feasible candidates.
 2. **Closed choice.** An unknown or infeasible choice falls back to
    ``lane_quota_v1`` and is flagged ``fallback`` on the block event, as does a
    malformed one: a chooser never claims ``learner_pick``, and its propensity
-   is a number in (0, 1] (review F7).
+   is a number in (0, 1].
 3. **Learner picks win** (``learner_pick``, no propensity) and displace the
    plan's tail rather than growing it.
 4. **STOP_FOR_TODAY** is offered only below five minutes left or with nothing
@@ -21,11 +21,11 @@ What the container enforces, whatever the chooser prefers:
 6. **Every decision is logged** as a ``block_chosen`` receipt with its
    candidate set.
 
-The plan is finite (P1): its planned estimate never exceeds its budget.
+The plan is finite: its planned estimate never exceeds its budget.
 Nothing new joins mid-plan except follow-ups produced by this session's
 answers, which displace later planned items. "Keep going" is the only
 extension. Estimates, the split and the plan never write evidence, mastery,
-certification, coldness or FSRS state (L4), and replay never reads them (L5).
+certification, coldness or FSRS state, and replay never reads them.
 """
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ class PlanInactiveError(RuntimeError):
 
 class PlanWaiting(Exception):
     """The boundary found nothing to do now, but a routine-display hold on a
-    planned cold check lifts later today (UX Phase 4 round 7). The plan is not
+    planned cold check lifts later today. The plan is not
     finished: it stays open without a block, and the step says what it waits
     for and until when. Nothing is written; the next call decides again."""
 
@@ -157,16 +157,15 @@ def plan_active(vault: Any) -> bool:
 
 
 def reading_from_furthest_active(vault: Any) -> bool:
-    """The reading block continues from the furthest section read (UX Phase 1,
-    U4) wherever the plan acts, with its kill switch
-    ``plan.reading_from_furthest`` on; off, it is DL1's order, the first
-    unfinished section in book order. Either way the one exam predicate keeps
+    """The reading block continues from the furthest section read wherever the
+    plan acts, with its kill switch
+    ``plan.reading_from_furthest`` on; off, it is book order, the first
+    unfinished section. Either way the one exam predicate keeps
     exam and held-out material off the step (the setting orders it only;
-    exam protection by extraction identity, final verify F15); in DL1's order
+    exam protection is by extraction identity); in book order
     that is behind the serving rules' kill switch (:func:`reading_step_rule`).
 
-    A live change behind a kill switch, not a successor tag (owner ruling at
-    the UX Phase 1 merge, docs/reviews/ux-phase1.md "Landing onto main"): the
+    A live change behind a kill switch, not an algorithm tag: the
     selection is a serving choice that replay never reads. A plan block
     records the section it chose as workflow state (``attention_blocks``), and
     no replayer or projection reads it back."""
@@ -175,25 +174,23 @@ def reading_from_furthest_active(vault: Any) -> bool:
 
 
 #: The rule that chose a plan's reading step (``split_json["reading_rule"]``).
-#: U4's order (``plan.reading_from_furthest``), exam material never the step.
+#: The furthest-read order (``plan.reading_from_furthest``), exam material never the step.
 READING_RULE_FURTHEST = "furthest"
-#: DL1's order, exam material never the step (exam protection by extraction identity, F15).
+#: Book order, exam material never the step (exam protection by extraction identity).
 READING_RULE_BOOK_ORDER = "book_order"
-#: DL1's selection exactly: ``plan.reading_from_furthest`` and the serving
-#: rules' kill switch ``goals.held_out_selection`` both off (identity review F6).
+#: The plain book-order selection exactly: ``plan.reading_from_furthest`` and the serving
+#: rules' kill switch ``goals.held_out_selection`` both off.
 READING_RULE_DL1 = "dl1"
 
 
 def reading_step_rule(vault: Any) -> str:
-    """Which rule chooses the plan's reading step. Exam protection in DL1's
+    """Which rule chooses the plan's reading step. Exam protection in book
     order (``book_order``) is a live serving change behind the serving rules'
-    kill switch, ``goals.held_out_selection`` (Codex review of exam
-    protection by extraction identity, F6): off, with
-    ``plan.reading_from_furthest`` off too, the step is DL1's selection
-    exactly (``dl1``), as before the change. U4's order (``furthest``) kept
-    its own exam filter from the start, behind ``plan.reading_from_furthest``.
-    Not a successor tag: replay never reads the selection (the owner's ruling
-    at the UX Phase 1 merge)."""
+    kill switch, ``goals.held_out_selection``: off, with
+    ``plan.reading_from_furthest`` off too, the step is the plain book-order
+    selection exactly (``dl1``), with no exam filter. The furthest-read order
+    (``furthest``) always has its own exam filter, behind ``plan.reading_from_furthest``.
+    Not an algorithm tag: replay never reads the selection."""
 
     from learnloop.content.sources.exam_material import held_out_selection_active
 
@@ -203,42 +200,42 @@ def reading_step_rule(vault: Any) -> str:
 
 
 def reading_path_plan_active(vault: Any) -> bool:
-    """Reader workbench RW7b (spec_reader_workbench_v1 §10.2): the plan's
-    reading block follows the learner's reading path wherever the plan acts,
+    """The plan's reading block follows the learner's reading path wherever the plan acts,
     with the Guide's paths on (``reading_paths.enabled``: the plan never
-    follows a path the learner cannot see). A successor, unlike U4's order: it
-    changes what is served through labels a model judged (F3); its own kill
-    switch went once every vault was past its tag. With the Guide's paths off,
-    every plan build is the predecessor's exactly, and a
-    plan already built goes back to the predecessor's reading while that
-    reading is unstarted (:func:`_reading_path_switched_off`; Codex review
-    F1), a plan that closed by itself only for want of the reading the path
-    left out reopening with it (fix round 2)."""
+    follows a path the learner cannot see). Unlike the furthest-read order this
+    takes an algorithm tag: it changes what is served through labels a model judged;
+    it has no kill switch of its own. With the Guide's paths off,
+    every plan build is exactly as without paths, and a
+    plan already built goes back to the reading chosen without the path while that
+    reading is unstarted (:func:`_reading_path_switched_off`), a plan that closed by itself only for
+    want of the reading the path left out reopening with it."""
 
     section = getattr(vault.config, "reading_paths", None)
     return plan_active(vault) and bool(getattr(section, "enabled", False))
 
 
 def deliverable_plan_active(vault: Any) -> bool:
-    """Curriculum C1 (spec_deliverable_curriculum_v1 §7.6, §8.1): the plan's reading block
+    """The plan's reading block
     follows the nearest active deliverable's fresh path across books, with
-    ``curriculum.enabled`` on (the Guide's slice shows the path: Q14, the plan never
-    follows a path the learner cannot see) and RW7b's own gate on (C1 is RW7b's first
-    branch, :func:`_reading_on_path`; the slice lives in the Guide's path card, shown
-    only with ``reading_paths.enabled``). A successor: it changes what is served through
-    labels a model judged; its own kill switch went once every vault was past its tag. With
-    any of those off, every plan build is RW7b's exactly (gate G-C4), and a plan already built goes back to RW7b's reading
+    ``curriculum.enabled`` on (the Guide's slice shows the path: the plan never
+    follows a path the learner cannot see) and the reading path's own gate on (the
+    deliverable path is its first branch, :func:`_reading_on_path`; the slice lives in
+    the Guide's path card, shown only with ``reading_paths.enabled``). It takes an
+    algorithm tag: it changes what is served through labels a model judged; it has no kill
+    switch of its own. With any of those off, every plan build is exactly the per-book
+    path's (gate G-C4), and a plan already built goes back to the per-book path's reading
     while that reading is unstarted (:func:`_reading_path_switched_off`)."""
 
     section = getattr(vault.config, "curriculum", None)
     return reading_path_plan_active(vault) and bool(getattr(section, "enabled", False))
 
 
-#: The version of RW7b's receipt (``split_json["reading_path"]``).
+#: The version of the reading path's receipt (``split_json["reading_path"]``).
 READING_PATH_RECEIPT_VERSION = "reading_path_plan_v1"
-#: C1's receipt (spec §7.6): v1's keys (``predecessor`` now RW7b's choice) plus
-#: ``deliverable`` and ``rw7b`` (what RW7b alone would have stored), and ``chosen_by``
-#: may be ``"deliverable"``. Written only where a deliverable path was in play.
+#: The deliverable path's receipt: v1's keys (``predecessor`` is the per-book path's
+#: choice) plus ``deliverable`` and ``rw7b`` (what the per-book path alone would have
+#: stored), and ``chosen_by`` may be ``"deliverable"``. Written only where a deliverable
+#: path was in play.
 READING_PATH_RECEIPT_VERSION_V2 = "reading_path_plan_v2"
 
 
@@ -246,11 +243,11 @@ def _reading_on_path(
     env: Any, *, extraction_ids: list[str] | None, from_furthest: bool, exam: Any,
     allowed: Callable[[str], bool] | None = None,
 ) -> tuple[ReadingTarget | None, dict[str, Any] | None]:
-    """The plan's reading step on a path: curriculum C1's first branch
-    (:func:`_reading_on_deliverable`, with :func:`deliverable_plan_active`), else RW7b's
-    per-book path (:func:`_reading_on_book_path`) unchanged. ``allowed`` is DL2's
-    ``reading_allowed`` for the learner's intent (None with no intent), which C1 applies
-    to each book its path names (``extraction_ids`` is RW7b's as-you-read list)."""
+    """The plan's reading step on a path: the deliverable path first
+    (:func:`_reading_on_deliverable`, with :func:`deliverable_plan_active`), else the
+    per-book path (:func:`_reading_on_book_path`) unchanged. ``allowed`` is the intent's
+    ``reading_allowed`` (None with no intent), which the deliverable path applies
+    to each book its path names (``extraction_ids`` is the per-book path's as-you-read list)."""
 
     reading, receipt = _reading_on_book_path(
         env, extraction_ids=extraction_ids, from_furthest=from_furthest, exam=exam)
@@ -273,10 +270,10 @@ def _same_section(left: Any, right: Any) -> bool:
 def _deliverable_choice(
     env: Any, *, from_furthest: bool, exam: Any, allowed: Callable[[str], bool] | None
 ) -> tuple[Any, list[Any], ReadingTarget | None, Any]:
-    """C1's choice (spec §7.6): the deliverable the plan follows (the nearest active goal
+    """The deliverable path's choice: the deliverable the plan follows (the nearest active goal
     among goals with a fresh path, :func:`deliverable_path.plan_deliverable`), every
     deliverable consulted, and the next unfinished core or prerequisite section in its
-    path's order, in whichever book (the exam filter, the front-matter rule and DL2's
+    path's order, in whichever book (the exam filter, the front-matter rule and the intent's
     ``reading_allowed`` run first on each candidate), with the path line it came from.
     No model is called."""
 
@@ -297,7 +294,7 @@ def _deliverable_choice(
 
 
 def _deliverable_entry(followed: Any, consulted: Sequence[Any], step: Any) -> dict[str, Any] | None:
-    """The receipt's ``deliverable`` (spec §7.6): the deliverable followed (else the nearest
+    """The receipt's ``deliverable``: the deliverable followed (else the nearest
     one in play: stale or unreadable), its path state key and the rows read, the line the
     step came from, and every deliverable consulted on the way."""
 
@@ -314,12 +311,13 @@ def _reading_on_deliverable(
     env: Any, rw7b_reading: ReadingTarget | None, rw7b_receipt: dict[str, Any] | None, *,
     from_furthest: bool, exam: Any, allowed: Callable[[str], bool] | None,
 ) -> tuple[ReadingTarget | None, dict[str, Any] | None]:
-    """C1's reading step and its v2 receipt. With no deliverable path in play (none
-    resolved, chosen a depth for and judged), RW7b's step and receipt stand byte for
-    byte. A fresh path chooses (``chosen_by = "deliverable"``); a withheld one plans
-    nothing (fail closed); a stale or unreadable one, or a fresh one with nothing left to
-    plan (finished, or every candidate filtered), leaves RW7b's choice, and the receipt
-    says which. ``predecessor`` is RW7b's choice, ``rw7b`` its own receipt."""
+    """The deliverable path's reading step and its v2 receipt. With no deliverable path in
+    play (none resolved, chosen a depth for and judged), the per-book path's step and receipt
+    stand byte for byte. A fresh path chooses (``chosen_by = "deliverable"``); a withheld one
+    plans nothing (fail closed); a stale or unreadable one, or a fresh one with nothing left
+    to plan (finished, or every candidate filtered), leaves the per-book path's choice, and
+    the receipt says which. ``predecessor`` is the per-book path's choice, ``rw7b`` its own
+    receipt."""
 
     followed, consulted, target, step = _deliverable_choice(
         env, from_furthest=from_furthest, exam=exam, allowed=allowed)
@@ -335,15 +333,15 @@ def _reading_on_deliverable(
         chosen_by = (rw7b_receipt or {}).get("chosen_by") if rw7b_receipt is not None else "order"
     receipt = {
         "version": READING_PATH_RECEIPT_VERSION_V2,
-        # RW7b's choice: what the per-book path (or the order) would have opened (§7.6).
+        # The per-book path's choice: what it (or the order) would have opened.
         "predecessor": rw7b_reading.as_dict() if rw7b_reading is not None else None,
         "chosen_by": chosen_by if reading is not None else None,
         "label": reading.path_label if reading is not None else None,
         "same_as_predecessor": _same_section(rw7b_reading, reading),
         "paths": list((rw7b_receipt or {}).get("paths") or []),
         "deliverable": entry,
-        # What RW7b alone would have stored (None: its plan carried no receipt), so the
-        # switch can put RW7b's (or the order's) reading back exactly.
+        # What the per-book path alone would have stored (None: its plan carried no receipt), so the
+        # switch can put its (or the order's) reading back exactly.
         "rw7b": rw7b_receipt,
     }
     return reading, receipt
@@ -352,9 +350,9 @@ def _reading_on_deliverable(
 def _fresh_reading(env: Any, intent: Any) -> tuple[ReadingTarget | None, dict[str, Any] | None]:
     """The reading step a plan built now would take, with its path receipt: the build's own
     selection once it considers a reading (:func:`_prepare_plan`). The one exam predicate
-    first (unreadable: no step, fail closed), DL2's intent on each reading (``intent``, None
-    when intent changes nothing), then C1's nearest fresh deliverable
-    (:func:`deliverable_plan_active`), else RW7b's per-book path
+    first (unreadable: no step, fail closed), the intent on each reading (``intent``, None
+    when intent changes nothing), then the nearest fresh deliverable
+    (:func:`deliverable_plan_active`), else the per-book reading path
     (:func:`reading_path_plan_active`), else the order. No model is called."""
 
     reading, receipt, _readable = _fresh_reading_checked(env, intent)
@@ -370,8 +368,8 @@ def _fresh_reading_checked(env: Any, intent: Any) -> tuple[ReadingTarget | None,
     exam = _exam_material(env.vault, env.repository) if protected else None
     if protected and exam is None:
         return None, None, False
-    # DL2 (Codex review F7, §6.10): only a source under Learn or Master (or uncommitted)
-    # reads; with intent changing nothing the candidates are DL1's (None: the step reads
+    # Only a source under Learn or Master (or uncommitted) reads; with intent changing
+    # nothing the candidates are every source's (None: the step reads
     # them itself).
     extraction_ids = None
     if intent is not None:
@@ -381,8 +379,8 @@ def _fresh_reading_checked(env: Any, intent: Any) -> tuple[ReadingTarget | None,
             if reading_allowed(env, intent, extraction_id)
         ]
     if reading_path_plan_active(env.vault):
-        # RW7b (a successor): the reading path narrows the order; the receipt records what
-        # the order alone would choose. Curriculum C1 (its successor) is the first branch:
+        # The reading path narrows the order; the receipt records what
+        # the order alone would choose. The deliverable path is the first branch:
         # the nearest deliverable's fresh path, across books.
         reading, receipt = _reading_on_path(
             env, extraction_ids=extraction_ids, from_furthest=from_furthest, exam=exam,
@@ -397,7 +395,7 @@ def _fresh_reading_checked(env: Any, intent: Any) -> tuple[ReadingTarget | None,
 
 def _read_failed(receipt: Mapping[str, Any] | None) -> bool:
     """Whether a path the choice consulted could not be read (``unreadable``: a deliverable,
-    or one of RW7b's per-book paths). Such a choice stands for this read, but the memo
+    or one of the per-book paths). Such a choice stands for this read, but the memo
     never keeps it: a passing failure is asked again on the next read."""
 
     if not isinstance(receipt, Mapping):
@@ -410,13 +408,13 @@ def _read_failed(receipt: Mapping[str, Any] | None) -> bool:
     return "unreadable" in statuses
 
 
-#: :func:`_remembered_fresh_reading` reads DL2's intent itself, and only on a memo miss.
+#: :func:`_remembered_fresh_reading` reads the intent itself, and only on a memo miss.
 _INTENT_UNREAD = object()
 
 
 def _fresh_reading_fingerprint(env: Any) -> str | None:
-    """The fingerprint of :func:`_fresh_reading`'s inputs (``reading_choice.fingerprint``;
-    fix round 3): the vault database as a whole (any committed write invalidates), the
+    """The fingerprint of :func:`_fresh_reading`'s inputs (``reading_choice.fingerprint``):
+    the vault database as a whole (any committed write invalidates), the
     config (a hash of all of it: the switches every branch reads are in it), the vault's
     goals (each dumped) with each goal's days left (in the deliverable path's key; whole
     days from now, in UTC, as ``deliverable_path.learner_context`` counts them, which turn
@@ -451,12 +449,12 @@ def _fresh_reading_fingerprint(env: Any) -> str | None:
 def _remembered_fresh_reading(
     env: Any, intent: Any = _INTENT_UNREAD
 ) -> tuple[ReadingTarget | None, dict[str, Any] | None]:
-    """:func:`_fresh_reading`, memoized on :func:`_fresh_reading_fingerprint` (Codex review
-    fix round 2, Low 6): C1's invariant re-derives the choice on each read of a C1 plan, and
+    """:func:`_fresh_reading`, memoized on :func:`_fresh_reading_fingerprint`: the
+    fresh-choice invariant re-derives the choice on each read of a deliverable-path plan, and
     a plain read must not redo the library, coverage and learner-context reads when nothing
     they depend on changed. The fingerprint is taken **before** any input is gathered, so a
-    write landing meanwhile changes the next one (F3's interleavings cannot hide behind the
-    memo). ``intent`` is the build's view; a reconcile leaves it to be read on a miss."""
+    write landing meanwhile changes the next one (no interleaving of a write and a read can
+    hide behind the memo). ``intent`` is the build's view; a reconcile leaves it to be read on a miss."""
 
     from learnloop.daily_plan import reading_choice as RC
 
@@ -477,9 +475,9 @@ def _remembered_fresh_reading(
 
 
 def _section_progress(repository: Any, reading: Any) -> dict[str, Any] | None:
-    """The staged reading's section progress as it stands (C1's ``staged_progress``): the
+    """The staged reading's section progress as it stands (the receipt's ``staged_progress``): the
     snapshot :func:`_reading_has_history` compares with, so a section read through the
-    Library since it was staged is history (Codex review fix round 2, Medium 4). None with
+    Library since it was staged is history. None with
     no reading or no row yet."""
 
     if not isinstance(reading, Mapping):
@@ -495,7 +493,7 @@ def _section_progress(repository: Any, reading: Any) -> dict[str, Any] | None:
 
 
 def _with_staged_progress(repository: Any, reading: Any, receipt: dict[str, Any] | None) -> dict[str, Any] | None:
-    """A C1 receipt with ``staged_progress`` for the reading it stages (v1 and None unchanged)."""
+    """A deliverable-path receipt with ``staged_progress`` for the reading it stages (v1 and None unchanged)."""
 
     if not isinstance(receipt, Mapping) or receipt.get("version") != READING_PATH_RECEIPT_VERSION_V2:
         return receipt
@@ -506,24 +504,24 @@ def _with_staged_progress(repository: Any, reading: Any, receipt: dict[str, Any]
 def _reading_on_book_path(
     env: Any, *, extraction_ids: list[str] | None, from_furthest: bool, exam: Any
 ) -> tuple[ReadingTarget | None, dict[str, Any] | None]:
-    """RW7b's reading step and its receipt. The step is the predecessor's
-    order (U4's or DL1's, the exam filter included) narrowed, on each
+    """The reading path's step and its receipt. The step is the per-book
+    order (furthest-read or book order, the exam filter included) narrowed, on each
     reading with a path judged for the learner's current state at their
     depth, to the path's unfinished core and prerequisite sections
     (``reading_paths.plan_path``: the Guide's labels, honest labels
     re-applied now, "read it anyway" as core, "skip it" left out). A reading
-    with no path, or only a stale one (judged for an older state; Codex
-    review F2), keeps the order's own choice; one whose path is withheld
+    with no path, or only a stale one (judged for an older state),
+    keeps the order's own choice; one whose path is withheld
     (exam) or has nothing left to plan offers none. The receipt records the
-    section the predecessor's order would have chosen (``predecessor``),
+    section the order alone would have chosen (``predecessor``),
     whether the path chose (``chosen_by``), and each path consulted with the
-    judge and override rows it read (F3). It is None when no path was in
+    judge and override rows it read. It is None when no path was in
     play (every reading visited had no depth or nothing judged): the step is
-    then the predecessor's and the plan is stored byte for byte as the
-    predecessor's. No model is called; a path that cannot be read leaves
-    that reading to the predecessor's order (and is recorded). Turning the
-    switch off later puts the predecessor's reading back while it is
-    unstarted (:func:`_reading_path_switched_off`, F1)."""
+    then the order's and the plan is stored byte for byte as it is without
+    paths. No model is called; a path that cannot be read leaves
+    that reading to the order (and is recorded). Turning the
+    switch off later puts the order's reading back while it is
+    unstarted (:func:`_reading_path_switched_off`)."""
 
     import logging
 
@@ -563,7 +561,7 @@ def _reading_on_book_path(
         return reading, None
     receipt = {
         "version": READING_PATH_RECEIPT_VERSION,
-        # The section the predecessor's order would have chosen (§10.2).
+        # The section the order alone would have chosen.
         "predecessor": predecessor.as_dict() if predecessor is not None else None,
         "chosen_by": chosen_by if reading is not None else None,
         "label": reading.path_label if reading is not None else None,
@@ -575,8 +573,8 @@ def _reading_on_book_path(
 
 def _exam_material(vault: Any, repository: Any) -> Any:
     """The one exam predicate (``content.sources.exam_material``, through
-    ``source_retrieval.corpus.exam_exclusions``) for the reading step (UX Phase
-    1's selection never offers exam material, a ``held_out_evaluation`` unit
+    ``source_retrieval.corpus.exam_exclusions``) for the reading step (the
+    selection never offers exam material, a ``held_out_evaluation`` unit
     included, as reading).
     None when it cannot be read: the plan then offers no reading step (fail
     closed) rather than one that might be exam material."""
@@ -593,7 +591,7 @@ def _exam_material(vault: Any, repository: Any) -> Any:
 
 
 def local_date(clock: Clock | None = None) -> str:
-    """The plan's day: the machine's local calendar date, like the streak (D9)."""
+    """The plan's day: the machine's local calendar date, like the streak."""
 
     return (clock or SystemClock()).now().astimezone().date().isoformat()
 
@@ -615,7 +613,7 @@ def local_day_start_iso(clock: Clock | None = None) -> str:
 
 @dataclass(frozen=True)
 class PoolContext:
-    """What a source may be built from at one boundary (§6.8)."""
+    """What a source may be built from at one boundary."""
 
     pool: tuple[PoolItem, ...]
     lanes_allowed: tuple[str, ...]
@@ -628,33 +626,34 @@ class PoolContext:
     streak_days: int
     candidate_ids: Mapping[str, str | None] = field(default_factory=dict)
     deadlines: Mapping[str, str] = field(default_factory=dict)
-    #: UX Phase 4 round 7: pool items held back now by a routine-display hold
+    #: Pool items held back now by a routine-display hold
     #: on their cold check, with when the hold lifts. They stay in the plan's
     #: universe and return to the pool once it lifts.
     held_until: Mapping[str, str] = field(default_factory=dict)
-    #: The pool with those items still in it, in pool order (round 8: what
+    #: The pool with those items still in it, in pool order (what
     #: the boundary could choose from once a hold lifts).
     pool_with_held: tuple[PoolItem, ...] = ()
-    #: Adaptive difficulty AD2+AD3: the day's active AD deferrals this view
-    #: excluded (spec §6.1 step 0); the projection holds them fixed.
+    #: The day's active AD deferrals this view
+    #: excluded; the projection holds them fixed.
     ad_deferred: frozenset[str] = frozenset()
-    #: DL2: committed LOs' intent views (empty: every LO uncommitted, as DL1).
+    #: Committed LOs' intent views (empty: every LO uncommitted).
     intent_views: Mapping[str, IntentView] = field(default_factory=dict)
-    #: Data capture A1: this build's prefilter (None: receipts off, or no build behind this view).
+    #: This build's prefilter (None: receipts off, or no build behind this view).
     prefilter: Any = field(default=None, repr=False, compare=False)
-    #: RO0 row 13: the build's minutes estimator, whose source a decision's receipt names.
+    #: The build's minutes estimator, whose source a decision's receipt names.
     estimator: Any = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)
 class PlanPolicy:
-    """The source and chooser pair. Router R2 supplies its own (§6.8 table).
+    """The source and chooser pair. The router supplies its own.
 
     ``chooser`` makes the logged block decisions, at block boundaries only.
     ``projection_chooser`` is what the plan view runs forward to project the
     blocks after the chosen ones ("Block 2 of about 3", the re-entry figures,
-    G3). It runs on every plan read and logs nothing, so it must be cheap,
-    pure and deterministic: never a sampled or model-backed chooser (review F3).
+    blocks after the chosen ones ("Block 2 of about 3", the re-entry figures).
+    It runs on every plan read and logs nothing, so it must be cheap,
+    pure and deterministic: never a sampled or model-backed chooser.
     The source is shared; sources are pure already (the container probes them
     for redistribution).
     """
@@ -663,17 +662,17 @@ class PlanPolicy:
     chooser: BlockChooser
     make_source: Callable[[PoolContext], BlockSource]
     projection_chooser: BlockChooser = field(default_factory=LaneQuotaChooser)
-    #: Router R2c: the restraint gate on mid-block follow-ups (``plan_interrupt``;
-    #: ``daily_plan.router_chooser.RestraintGate``). None: DL1's follow-up
+    #: The restraint gate on mid-block follow-ups (``plan_interrupt``;
+    #: ``daily_plan.router_chooser.RestraintGate``). None: the follow-up
     #: rules alone (a placeable follow-up always joins the current block).
     restraint: Any = None
-    #: Router objective RO4 (spec_router_objective_v1 §8.2): the soft-budget
+    #: The soft-budget
     #: frame at the tag with the objective serving. Never in a projection:
     #: the plan's finite list as first shown stays (:meth:`projection`).
     soft_budget: bool = False
-    #: Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): ``(env=, record=, forced=) -> lesson_offer.Offer``, the
+    #: ``(env=, record=, forced=) -> lesson_offer.Offer``, the
     #: boundary's lesson offer for the objective's support (``daily_plan.lesson_offer.build``). None: no offer, the
-    #: predecessor's boundary exactly. Never in a projection.
+    #: boundary exactly as without offers. Never in a projection.
     lesson_offer: Any = None
 
     def projection(self) -> "PlanPolicy":
@@ -712,12 +711,10 @@ def staged_plans_deterministic(vault: Any) -> bool:
     ``mvp-0.23`` or later with ``router.enabled``) and the kill switch
     ``plan.deterministic_staged_plans`` is on.
 
-    A live change behind its kill switch, not a successor tag (the owner's
-    standing ruling: live changes behind kill switches, not successors, for
-    serving changes replay never reads; plan-determinism Codex review F2).
-    Replay never reads a plan (migration 180), and a logged plan keeps its
-    blocks; off, the staged plan's pool is as ``mvp-0.23`` and ``mvp-0.24``
-    landed. At ``mvp-0.24`` the same pool gives the model mixture its
+    A live change behind its kill switch, not an algorithm tag: a serving
+    change replay never reads. Replay never reads a plan (migration 180), and a
+    logged plan keeps its blocks; off, the staged plan's pool is built as at
+    ``mvp-0.23`` and ``mvp-0.24``. At ``mvp-0.24`` the same pool gives the model mixture its
     candidates (the staged pick and the support); the mixture keeps its own
     seeded draw, floor and logged propensities."""
 
@@ -733,35 +730,35 @@ def plan_scheduler_session(vault: Any, session_id: str | None, minutes: float) -
     lanes group it, the blocks pack it, and ``planner_value`` (the chooser's
     tie-break) is its rank. Two session-seeded draws reorder that list:
 
-    * the scheduler's seeded exploration (router R1's
+    * the scheduler's seeded exploration (the router's
       ``scheduler_seeded_exploration``, hashed from the session id and the UTC
       date) moves a near-tie to the front;
-    * a contrast pair's member order (Meas §3.A4, hashed from the session id
+    * a contrast pair's member order (hashed from the session id
       and the pair) swaps the two members' slots, so when both fit a block its
       order differs, and when only one fits the plan chooses a different one.
 
     Either would make a plan depend on which session asked for it while its
     ``plan_block`` decision logs a deterministic choice (propensity one).
 
-    Owner rule (2026-10-13): staged plans are deterministic; the router's
+    Staged plans are deterministic; the router's
     exploration comes only from the mixture's logged floor. So where
     :func:`staged_plans_deterministic` holds, the pool is the scheduler's
     greedy order (``seeded_exploration`` off) and a contrast pair's order is
     the pair's own draw (``contrast_order_seed = "pair"``: seeded on the pair
-    alone, still drawn across pairs and recorded on its serving rows for A4's
+    alone, still drawn across pairs and recorded on its serving rows for the
     order-effect check), and the same vault state plans the same blocks
     whatever the session, or with none (Start builds the plan before a
-    session opens: the pair's draw applies there too, unrecorded; Codex
-    re-review F1). That order's tie-break is stable: selection reward,
+    session opens: the pair's draw applies there too, unrecorded). That
+    order's tie-break is stable: selection reward,
     then priority (both descending), then the practice item id; then
-    placement's new-material order and the build's composition. A4's
+    placement's new-material order and the build's composition. The
     per-session draw keeps its own path: every other queue build (Today's
-    full list, the CLI and TUI queues, DL1's plan) is unchanged.
+    full list, the CLI and TUI queues, the lane plan) is unchanged.
 
-    DL1's own pair (below ``mvp-0.23``, or the router switched off), and the
+    The lane plan's own pair (below ``mvp-0.23``, or the router switched off), and the
     staged plan with ``plan.deterministic_staged_plans`` off, build under the
-    predecessor's session exactly (``SchedulerSession(session_id,
-    available_minutes)``; G8: the router off equals ``mvp-0.22``). Only future
+    plain session exactly (``SchedulerSession(session_id,
+    available_minutes)``: the router off equals ``mvp-0.22``). Only future
     builds change: replay never reads a plan (migration 180), and a logged
     plan keeps its blocks.
     """
@@ -787,11 +784,11 @@ class PlanEnv:
     session_id: str | None = None
     eligible: EligibleBuilder | None = None
     policy: PlanPolicy = DEFAULT_POLICY
-    #: Data capture A1: the last scheduler build's trace (``build_eligible``).
+    #: The last scheduler build's trace (``build_eligible``), for the prefilter receipt.
     last_trace: Any = field(default=None, repr=False, compare=False)
-    #: Mobile v2 §2.2: the requesting device's step filter
+    #: The requesting device's step filter
     #: (``scheduling.device_eligibility.PlanStepFilter``), or None for the desktop, whose
-    #: steps, builds and decisions are exactly as they were.
+    #: steps, builds and decisions are exactly as without a filter.
     device: Any = field(default=None, repr=False, compare=False)
 
     def now(self) -> datetime:
@@ -804,8 +801,8 @@ class PlanEnv:
         return local_date(self.clock)
 
     def gap(self) -> ReentryGap:
-        """The break since the last real activity (§7, F1), sessions left open
-        from an earlier day counting as activity (review F2)."""
+        """The break since the last real activity, sessions left open
+        from an earlier day counting as activity."""
 
         return reentry_gap(
             self.repository,
@@ -824,7 +821,7 @@ class PlanEnv:
             return list(self.eligible(minutes))
         from learnloop.scheduling.scheduler import OfferTrace, serve_due_queue
 
-        # Data capture A1: the build's trace, for the prefilter receipt (it changes nothing built).
+        # The build's trace, for the prefilter receipt (it changes nothing built).
         self.last_trace = OfferTrace() if receipts_on(self.vault.config) else None
         return serve_due_queue(
             self.vault,
@@ -880,7 +877,7 @@ def _reload(env: PlanEnv, plan_id: str) -> PlanRecord:
 
 
 def remembered_minutes(env: PlanEnv) -> tuple[int, str]:
-    """Today's default budget (§6.6): the latest plan's remembered minutes;
+    """Today's default budget: the latest plan's remembered minutes;
     before the first plan, the last session's minutes; on a fresh vault, 25."""
 
     with env.repository.connection() as connection:
@@ -896,21 +893,21 @@ def remembered_minutes(env: PlanEnv) -> tuple[int, str]:
 # -- events ----------------------------------------------------------------------
 
 
-# -- router R1's hook ----------------------------------------------------------------
+# -- the router's decision-log hook ---------------------------------------------------
 
 
 @dataclass(frozen=True)
 class PlanBlockDecision:
-    """One block-boundary decision as router R1 logs it (owner decision 2026-10-12).
+    """One block-boundary decision as the router logs it.
 
-    R1 (merging after DL1) records every plan decision as a
+    Every plan decision is recorded as a
     ``router_decisions`` row of kind ``plan_block``. ``detail`` is the
     ``block_chosen`` receipt the container writes: the candidate set, source,
     chooser, ``chosen_by``, propensity, why, fallback, the state the chooser
     saw, the redistribution and forced items. ``block_id`` is the block the
     decision made, or the stop receipt's id for a chooser's stop.
 
-    Added when R1 merged (its logger reads them): ``chosen_by`` is the block
+    The logger also reads: ``chosen_by``, the block
     row's own (``learner_pick`` for a block of requested items only, where the
     chooser's own choice was no block), ``items`` the block's planned
     ``(practice_item_id, learning_object_id)`` in serving order, ``decided_at``
@@ -931,28 +928,28 @@ class PlanBlockDecision:
     items: tuple[tuple[str, str], ...] = ()
     decided_at: str | None = None
     config: Any = field(default=None, repr=False, compare=False)
-    #: Router R2a: the router chooser's record (``BlockChoice.router_record``),
+    #: The router chooser's record (``BlockChoice.router_record``),
     #: written by the logger with the row: the card into the payload table,
-    #: its hash, mode and policy onto the decision. None from DL1's chooser.
+    #: its hash, mode and policy onto the decision. None from the lane chooser.
     router_record: Mapping[str, Any] | None = field(default=None, repr=False, compare=False)
-    #: Data capture A1: what this build decided before the chooser saw candidates
+    #: What this build decided before the chooser saw candidates
     #: (``data_capture.prefilter.Material``), linked to the decision when it commits.
     prefilter: Any = field(default=None, repr=False, compare=False)
-    #: RO0 rows 9 and 13: what it believed when it decided (``router_objective.decision_state.Material``).
+    #: What it believed when it decided (``router_objective.decision_state.Material``).
     decision_state: Any = field(default=None, repr=False, compare=False)
 
 
 #: ``(connection, decision) -> router_decisions id or None``. The logger runs on
-#: the block's own connection, inside its transaction, so R1's row commits or
+#: the block's own connection, inside its transaction, so the router's row commits or
 #: rolls back with the block. The id becomes the block's ``decision_ref`` (on
 #: its row and its ``block_chosen`` receipt) unless the chooser already set one
-#: (R2's choosers log their own decisions).
+#: (the router's choosers log their own decisions).
 PlanDecisionLogger = Callable[[Any, PlanBlockDecision], "str | None"]
 _PLAN_DECISION_LOGGERS: list[PlanDecisionLogger] = []
 
 
 def register_plan_decision_logger(logger: PlanDecisionLogger) -> None:
-    """Router R1's hook: log each plan block decision (DL1 builds no router table)."""
+    """The router's hook: log each plan block decision (the plan itself builds no router table)."""
 
     if logger not in _PLAN_DECISION_LOGGERS:
         _PLAN_DECISION_LOGGERS.append(logger)
@@ -979,11 +976,11 @@ def _record_logger_failure(connection: Any, *, decision_kind: str, block_id: Any
 def _log_plan_decision(connection: Any, decision: PlanBlockDecision) -> str | None:
     """Hand one decision to the registered loggers; the first id written wins.
 
-    Router R1 registers its ``plan_block`` logger below. With no logger
+    The router registers its ``plan_block`` logger below. With no logger
     registered this is a no-op. A logger that fails never blocks the plan: its
     decision goes unlogged and is reported, in the log and as a
-    ``router_decision_row`` record on the block (without it, a block with no
-    ledger row said nowhere why).
+    ``router_decision_row`` record on the block, so a block with no
+    ledger row says why.
     """
 
     ref: str | None = None
@@ -1004,7 +1001,7 @@ def _log_plan_decision(connection: Any, decision: PlanBlockDecision) -> str | No
         decision_state.record(connection, decision_id=ref, decision_kind=decision.kind, material=decision.decision_state,
                               config=decision.config, at=decision.decided_at or utc_now_iso())
     if ref is not None and decision.router_record:
-        # Router objective RO4 (spec §8.8): the decision's trace, beside it and RO0's state, in its transaction.
+        # The objective's decision trace, beside it and the decision state, in its transaction.
         from learnloop.router_objective import trace as objective_trace
 
         objective_trace.record(connection, decision_id=ref, decision_kind=decision.kind,
@@ -1013,7 +1010,7 @@ def _log_plan_decision(connection: Any, decision: PlanBlockDecision) -> str | No
                                at=decision.decided_at or utc_now_iso())
         pending = decision.router_record.get("ro5_assignments")
         if pending:
-            # Router objective RO5 (spec §9): the arms' assignments frozen on the record (the stop coin), written
+            # The arms' assignments frozen on the record (the stop coin), written
             # with the decision they randomize, in its transaction.
             from learnloop.router_objective import assignments as ro5_assignments
 
@@ -1021,11 +1018,11 @@ def _log_plan_decision(connection: Any, decision: PlanBlockDecision) -> str | No
     return ref
 
 
-# Router R1 (merged after DL1; owner decision 2026-10-12): every block decision
+# Every block decision
 # and chooser stop is a ``plan_block`` router decision, so plan decisions get
 # router decision ids. Registered at import so every entry point that builds a
 # plan (the sidecar, the CLI, the reader's plan hook) logs it; the logger
-# honours ``router.log_decisions`` and leaves a chooser's own decision (R2) to
+# honours ``router.log_decisions`` and leaves a chooser's own decision to
 # that chooser.
 register_plan_decision_logger(log_plan_block_decision)
 
@@ -1034,7 +1031,7 @@ register_plan_decision_logger(log_plan_block_decision)
 #: receipt (the card itself is stored beside the router decision).
 ROUTER_SUMMARY_KEYS = (
     "mode", "policy", "card_version", "card_hash", "why_code", "controller_decision_id",
-    # Router R2b: who drew and why the models did not answer (the "details" line).
+    # Who drew and why the models did not answer (the "details" line).
     "decided_by", "drawn_component", "option_count", "fallback", "fallback_reasons", "rationale_hidden",
     "evidence_labels",
 )
@@ -1058,7 +1055,7 @@ def _titles(vault: Any) -> dict[str, str]:
 
 
 def _deadlines(vault: Any, repository: Any) -> dict[str, str]:
-    """LOs on an active goal with a due date (§5.4: a deadline is a goal)."""
+    """LOs on an active goal with a due date (a deadline is a goal)."""
 
     from learnloop.goals.goal_projection import resolve_goal_scope
 
@@ -1090,20 +1087,20 @@ class _Pool:
     estimator: Estimator
     deadlines: dict[str, str]
     repair_rule: str = REPAIR_RULE_DIAGNOSIS
-    #: A build's requests (L3), selected once before the due project probes
-    #: are valued (Codex review of voi-v2, F14): requested probes and ordinary
+    #: A build's requests, selected once before the due project probes
+    #: are valued: requested probes and ordinary
     #: requests under one rule, in pool order. None: the split selects them
-    #: from the classified pool (no probe valuation, as before).
+    #: from the classified pool (no probe valuation).
     request_ids: tuple[str, ...] | None = None
-    #: DL2: the build's intent view (``learnloop.scheduling.intent.serving``), None when
-    #: intent changes nothing (every branch then DL1's exactly).
+    #: The build's intent view (``learnloop.scheduling.intent.serving``), None when
+    #: intent changes nothing (every branch then exactly as without intents).
     intent: Any = None
-    #: Data capture A1: what this build decided upstream of the chooser (None: receipts off).
+    #: What this build decided upstream of the chooser (None: receipts off).
     prefilter: Any = None
 
 
 def _open_problems(env: PlanEnv) -> tuple[frozenset[str], str]:
-    """The repair lane's LOs (owner decision 2026-10-12) and the rule used:
+    """The repair lane's LOs and the rule used:
     an open diagnosed problem (an unresolved hypothesis or an open
     unresolved-cause factor)."""
 
@@ -1112,7 +1109,7 @@ def _open_problems(env: PlanEnv) -> tuple[frozenset[str], str]:
 
 
 def _select_requests(pool: Sequence[PoolItem], *, budget: float, per_session: int) -> tuple[list[PoolItem], float]:
-    """Requests first (L3): up to ``per_session`` requested items with a lane,
+    """Requests first: up to ``per_session`` requested items with a lane,
     in pool order, while their estimates fit the budget; they go in the first
     block and their minutes come off the budget before the split."""
 
@@ -1133,11 +1130,11 @@ def _select_requests(pool: Sequence[PoolItem], *, budget: float, per_session: in
 def _request_candidate(item: PoolItem, lanes_allowed: Sequence[str]) -> PoolItem:
     """A pool item as the request rule sees it before the probes are valued.
 
-    A requested project probe is a learner request like any other (L3: the
+    A requested project probe is a learner request like any other (the
     learner's explicit choice is honoured, and lane eligibility never blocks
     it): it is eligible in the maintain lane, its lane, whenever the plan
-    allows maintain, whatever the probes' value or the former daily count
-    (Codex review of voi-v2, F14). Every other item keeps its classification.
+    allows maintain, whatever the probes' value or count. Every other item
+    keeps its classification.
     """
 
     if item.requested and item.check_kind == "project_probe":
@@ -1146,8 +1143,7 @@ def _request_candidate(item: PoolItem, lanes_allowed: Sequence[str]) -> PoolItem
 
 
 def _plan_availability(record: PlanRecord, held: Iterable[str]) -> Callable[[str], str | None]:
-    """Why a due project probe cannot join this plan on a refresh, or None
-    (Codex review of voi-v2, F10).
+    """Why a due project probe cannot join this plan on a refresh, or None.
 
     The refresh's admission values only probes the plan can still take, the
     same ones :func:`_context` leaves in the pool: in the plan's frozen
@@ -1177,7 +1173,7 @@ def _plan_availability(record: PlanRecord, held: Iterable[str]) -> Callable[[str
 
 
 def _usable_probe_minutes(*, minutes: float, reserved: float, lanes_allowed: Sequence[str]) -> float:
-    """The minutes due project probes are admitted against (final verify F10):
+    """The minutes due project probes are admitted against:
     the plan's minutes (its budget on a build, its minutes left on a refresh)
     less what is reserved before the split (the requested items), and none
     when the plan's lanes exclude maintain, the probes' lane. The maintain
@@ -1202,30 +1198,30 @@ def _classified_pool(
     scheduled_items: Sequence[Any] | None = None,
     item_states: Mapping[str, Any] | None = None,
 ) -> _Pool:
-    """The scheduler's ranked list, classified into lanes (§6.1).
+    """The scheduler's ranked list, classified into lanes.
 
-    ``scheduled_items`` and ``item_states`` (adaptive difficulty's membership, the compose fix
-    round 2): classify a list this advance's build already produced, reading the item states given
+    ``scheduled_items`` and ``item_states`` (adaptive difficulty's membership): classify a list
+    this advance's build already produced, reading the item states given
     (AD's material view's) instead of the repository's; both None for the plan's own build.
 
     ``record`` is the open plan on a refresh (None on a build). At mvp-0.21
     the due project probes are valued together against the minutes the plan
-    can use (final verify F10): on a build, the budget less the requested
+    can use: on a build, the budget less the requested
     items reserved before the split; on a refresh, the plan's minutes left
     (``minutes_left`` when a minutes change is re-planning the rest), with the
     probes it already holds (planned, not yet answered) conditioned on and not
     charged again.
 
-    Codex review of voi-v2: on a build the requests are selected first, once,
-    requested probes and ordinary requests under the one rule (F14,
-    :func:`_request_candidate`); a requested probe chosen as a request is
+    On a build the requests are selected first, once,
+    requested probes and ordinary requests under the one rule
+    (:func:`_request_candidate`); a requested probe chosen as a request is
     conditioned on, not valued or charged again, and the split uses exactly
     these requests (``_Pool.request_ids``). On a refresh only probes the plan
-    can still take are valued (F10, :func:`_plan_availability`).
+    can still take are valued (:func:`_plan_availability`).
     """
 
     scheduled = env.build_eligible(minutes) if scheduled_items is None else list(scheduled_items)
-    # UX Phase 4 rounds 5 to 7: a cold check a routine display covers stays in
+    # A cold check a routine display covers stays in
     # the pool (and the plan's universe); the boundary leaves it out while the
     # hold lasts (``_context``), and waits for it when it is all that is left
     # and the hold lifts today (``PlanWaiting``).
@@ -1240,10 +1236,10 @@ def _classified_pool(
         tiers: dict[str, int] | None = None
         light_touch: set[str] = set()
     else:
-        # DL2 (§5.2, §5.3): the same request rule as the scheduler, and each
+        # The same request rule as the scheduler, and each
         # due "Check once" is a scheduled check in the maintain lane (the
         # check_once provider), not a requests-first slot. Minutes, not a
-        # count, bound how many are planned (Reader §9.3 item 6).
+        # count, bound how many are planned.
         check_items = _check_once_checks(intent, ids)
         for item_id, check in check_items.items():
             checks.setdefault(item_id, check)
@@ -1283,7 +1279,7 @@ def _classified_pool(
         if reentry:
             classified = reentry_order(classified, tiers)
             if light_touch:
-                # §7: Light touch is left out of re-entry (lapses are fine).
+                # Light touch is left out of re-entry (lapses are fine).
                 classified = [
                     replace(item, lane=None, reason="light touch: left out of re-entry")
                     if item.practice_item_id in light_touch
@@ -1300,9 +1296,9 @@ def _classified_pool(
         held: dict[str, str] = {}
         availability: Callable[[str], str | None] | None = None
         if record is None:
-            # A build: requests first (L3), before the probes are valued, so
+            # A build: requests first, before the probes are valued, so
             # they do not depend on the probes' value. Requested probes and
-            # ordinary requests share the rule, the order and the limit (F14);
+            # ordinary requests share the rule, the order and the limit;
             # each request is charged once, here.
             requests, reserved = _select_requests(
                 [_request_candidate(item, lanes_allowed) for item in classify(None)],
@@ -1362,7 +1358,7 @@ def _classified_pool(
 def _pool_prefilter(env: PlanEnv, pool: Sequence[PoolItem], *, estimator: Any, minutes: float, minutes_left: float | None,
                     lanes_allowed: Sequence[str], reentry: bool, requested: Sequence[str], push_ids: Sequence[str],
                     deadlines: Mapping[str, str], open_problems: Any, repair_rule: str, probes_planned: int) -> Any:
-    """Data capture A1: this build's prefilter, or None (receipts off, or it could not be read: it
+    """This build's prefilter, or None (receipts off, or it could not be read: it
     never touches the plan)."""
 
     if not receipts_on(env.vault.config):
@@ -1395,7 +1391,7 @@ def _pool_prefilter(env: PlanEnv, pool: Sequence[PoolItem], *, estimator: Any, m
 
 
 def intent_view(env: PlanEnv) -> Any:
-    """DL2's intent view for this build (None when intent changes nothing)."""
+    """The build's intent view (None when intent changes nothing)."""
 
     from learnloop.scheduling.intent.serving import intent_serving
 
@@ -1403,7 +1399,7 @@ def intent_view(env: PlanEnv) -> Any:
 
 
 def reading_allowed(env: PlanEnv, intent: Any, extraction_id: str) -> bool:
-    """§6.10 by intent (Codex review F7): a reading's source reads under Learn
+    """Reading by intent: a reading's source reads under Learn
     or Master, or uncommitted. A source's intent is its LOs' (the source
     control fans out to them, ``intent.control.scope_contents``): it reads
     while any LO it teaches is uncommitted or under an active Learn or
@@ -1425,7 +1421,7 @@ def reading_allowed(env: PlanEnv, intent: Any, extraction_id: str) -> bool:
 
 
 def _check_once_checks(intent: Any, item_ids: Sequence[str]) -> dict[str, ScheduledCheck]:
-    """DL2's ``check_once`` provider (``lanes.ScheduledCheck``): the due
+    """The ``check_once`` provider (``lanes.ScheduledCheck``): the due
     "Check once" items among the pool, one per check, in pool order. Called
     with the plan's clock (the registry's providers take none)."""
 
@@ -1440,8 +1436,8 @@ def _project_probe_admission(
     preselected: Mapping[str, str] | Sequence[str] = (),
     availability: Callable[[str], str | None] | None = None,
 ) -> Callable[[Sequence[tuple[Any, float]]], list[tuple[str, Mapping[str, Any]]]] | None:
-    """mvp-0.21 (``voi_stopping``, site ``project_probe``): value today's due
-    project probes instead of counting them; ``None`` keeps the former daily
+    """From mvp-0.21 (``voi_stopping``, site ``project_probe``): value today's due
+    project probes instead of counting them; ``None`` keeps the daily count
     cap.
 
     A project probe has no locked hypothesis set, so no next-action decision
@@ -1452,21 +1448,21 @@ def _project_probe_admission(
     leave, converted to minutes and set against the plan's own estimate of its
     minutes. Probes are admitted greedily by robust value per minute while the
     best remaining one pays (``voi_stopping.greedy_information_admission``),
-    the first included. The former cap's counterfactual counts the probes
+    the first included. The count cap's counterfactual counts the probes
     already planned today plus those admitted before each step.
 
-    Feasibility is part of the selection (review F10): with the plan's
+    Feasibility is part of the selection: with the plan's
     ``minutes_budget``, a probe is admissible only while it fits the minutes
     the probes admitted before it leave, and only when it fits one block
     (``BLOCK_MAX_MINUTES``, never more than the budget), so a probe the plan
     could not hold neither takes a slot nor discounts the probes after it.
-    ``minutes_budget`` is what the plan can use (final verify F10,
-    :func:`_usable_probe_minutes`): after the requested items and on a
+    ``minutes_budget`` is what the plan can use
+    (:func:`_usable_probe_minutes`): after the requested items and on a
     refresh the minutes left, never the plan's whole budget; ``preselected``
     are the probes the plan already holds, conditioned on and not charged
     (a mapping names each one's reason: ``already_planned``, or
-    ``learner_request`` for a requested probe chosen as a request, F14).
-    ``availability`` (a refresh, F10) names why a probe cannot join the plan:
+    ``learner_request`` for a requested probe chosen as a request).
+    ``availability`` (a refresh) names why a probe cannot join the plan:
     such a probe is neither valued nor conditioned on, and its receipt says
     ``not_available_to_this_plan``. The lanes' shares are not a bound: the
     maintain lane can receive the plan's whole minutes when the other lanes
@@ -1512,7 +1508,7 @@ def _project_probe_admission(
                     detail={"former_order": order},
                 )
             )
-        # A requested probe chosen as a request is not planned yet; the former
+        # A requested probe chosen as a request is not planned yet; the count
         # cap's counterfactual counts it with the probes planned today.
         refs = {entry.ref for entry in entries}
         requested = sum(1 for ref, reason in reasons.items() if ref in refs and reason == voi.REASON_LEARNER_REQUEST)
@@ -1541,8 +1537,8 @@ def _project_probe_admission(
 
 
 def _review_items(env: PlanEnv, estimator: Estimator, intent: Any = None) -> list[ReviewItem]:
-    """The review-load population (§6.3): items with memory state, at their
-    effective due (DL2, §5.3), in non-excluded intents."""
+    """The review-load population: items with memory state, at their
+    effective due, in non-excluded intents."""
 
     return review_population(
         env.vault, env.repository, intent, minutes=lambda item_id: estimator.item_minutes(env.vault, item_id)
@@ -1553,8 +1549,8 @@ def review_population(
     vault: Any, repository: Any, intent: Any, *, minutes: Callable[[str], float]
 ) -> list[ReviewItem]:
     """:func:`_review_items` over a vault and repository: admission's review-load population, each
-    item at its effective due and from the review its interval runs from. Router objective RO1
-    (codex review F3): the upgrade's report (``daily_plan.schedule_effects``) reads serving through
+    item at its effective due and from the review its interval runs from. The upgrade's report
+    (``daily_plan.schedule_effects``) reads serving through
     this same function, so its queue and load are admission's own."""
 
     from learnloop.vault.lifecycle import practice_item_servable
@@ -1574,7 +1570,7 @@ def review_population(
             effective = intent.effective(item_id, state).due
             if effective is not None:
                 due_at = effective.strftime("%Y-%m-%dT%H:%M:%SZ")
-            # Codex review F5: the interval runs from the review that set
+            # The interval runs from the review that set
             # ``due_at`` (the anchor), not from a later primed retry or
             # diagnostic that moved only ``last_attempt_at``.
             last_review_at = intent.last_review_at(item_id, state)
@@ -1597,12 +1593,12 @@ def _streak(env: PlanEnv) -> int:
 
 
 def _reading_used_today(day: Sequence[PlanRecord]) -> bool:
-    # A path reading the RW7b switch took back unread is no reading (F1).
+    # A path reading the reading-path switch took back unread is no reading.
     return any(block.is_reading and not block.withdrawn_path_reading for record in day for block in record.blocks)
 
 
 def _new_planned_today(day: Sequence[PlanRecord]) -> int:
-    """New items actually planned today, across plans and extensions (§6.3 cap)."""
+    """New items actually planned today, across plans and extensions (the daily cap)."""
 
     return sum(1 for record in day for item in record.active_items() if item.new_admitted)
 
@@ -1645,13 +1641,13 @@ class _Prepared:
     admission: Any
     row: dict[str, Any]
     day: list[PlanRecord]
-    #: DL2 fix round 4 (R2): the due "Check once" items planned first.
+    #: The due "Check once" items planned first.
     checks: list[PoolItem] = field(default_factory=list)
 
     @property
     def forced(self) -> list[PoolItem]:
-        """What the first block places whatever is chosen: the requests (L3),
-        then the due checks (R2)."""
+        """What the first block places whatever is chosen: the requests,
+        then the due checks."""
 
         return [*self.requests, *self.checks]
 
@@ -1673,13 +1669,13 @@ def _prepare_plan(
     parent_plan_id: str | None = None,
     override: str | None = None,
 ) -> _Prepared:
-    """Classify, admit and split one plan (§6.1-§6.3) without persisting it."""
+    """Classify, admit and split one plan without persisting it."""
 
     config = env.plan_config
     reentry = kind == "reentry"
     lanes_allowed = REENTRY_LANES if reentry else LANES
     day = day_records(env)
-    # Owner decision 2026-10-12: re-entry stays short (repair and maintain
+    # Re-entry stays short (repair and maintain
     # only), and the plan "keep going" builds after it (for the day's
     # remaining minutes, or the keep-going extension when none remain) leads
     # with new material: new takes its admitted minutes first in the split
@@ -1693,11 +1689,11 @@ def _prepare_plan(
     )
     built = _classified_pool(env, minutes=budget, lanes_allowed=lanes_allowed, day=day, reentry=reentry)
     pool = built.pool
-    # Requests first (L3): up to requested_items_per_session go in the first
+    # Requests first: up to requested_items_per_session go in the first
     # block, their estimates deducted from the budget before the split.
     per_session = int(env.vault.config.tutor_promotion.requested_items_per_session)
     if built.request_ids is not None:
-        # Selected once, before the due project probes were valued (F14): the
+        # Selected once, before the due project probes were valued: the
         # same requests whose minutes the probes' admission left out.
         by_id = {item.practice_item_id: item for item in pool}
         requests = [
@@ -1707,10 +1703,10 @@ def _prepare_plan(
     else:
         requests, requested_minutes = _select_requests(pool, budget=budget, per_session=per_session)
     request_ids = {item.practice_item_id for item in requests}
-    # DL2 fix round 4 (R2): every due "Check once" is the learner's own
+    # Every due "Check once" is the learner's own
     # request, so it is planned in the first block within the plan's minutes,
     # its minutes off the budget before the split, as requests are; it stays
-    # a scheduled check in the maintain lane (§5.2, §6.1). One the minutes
+    # a scheduled check in the maintain lane. One the minutes
     # cannot hold is recorded (``checks_unplanned``), never left silently.
     checks: list[PoolItem] = []
     check_minutes = 0.0
@@ -1725,7 +1721,7 @@ def _prepare_plan(
     for item in rest:
         if item.lane in loads and item.lane != "new":
             loads[item.lane] += item.est_minutes
-    # Data capture A2: a measurement replaces an ordinary maintenance slot: its minutes come off
+    # A measurement replaces an ordinary maintenance slot: its minutes come off
     # the maintain lane's load, so the other lanes keep theirs (none here: as any due check).
     measurement_slots: list[dict[str, Any]] = []
     maintain_replaced = 0.0
@@ -1739,7 +1735,7 @@ def _prepare_plan(
     )
     # L is a daily load, so its ceiling is 0.80 of a daily budget: the plan's
     # own M for the day's plan, the remembered budget for an extension or the
-    # plan after re-entry (whose own minutes are only what is left; F9).
+    # plan after re-entry (whose own minutes are only what is left).
     extension = parent_plan_id is not None
     admission = admit_new_material(
         new_candidates,
@@ -1761,13 +1757,13 @@ def _prepare_plan(
     reading_rule: str | None = None
     reading_path_receipt: dict[str, Any] | None = None
     if bool(config.reading_blocks) and not reentry and override is None and not _reading_used_today(day):
-        # Which rule chose the reading step (identity review F6); the step itself is the
-        # fresh choice (:func:`_fresh_reading`: protection whatever the reading order, final
-        # verify F15; DL2's intent; RW7b's path and C1's deliverable where they act). With
-        # the serving rules' kill switch off, DL1's order is DL1's selection exactly.
+        # Which rule chose the reading step; the step itself is the
+        # fresh choice (:func:`_fresh_reading`: protection whatever the reading order; the
+        # intent; the reading path and the deliverable path where they act). With the
+        # serving rules' kill switch off, book order is the plain selection exactly.
         reading_rule = reading_step_rule(env.vault)
         if deliverable_plan_active(env.vault):
-            # Curriculum C1: the build's choice is the one its reconcile re-derives (the
+            # The build's choice is the one its reconcile re-derives (the
             # invariant, :func:`_reading_follows_fresh_choice`), so it is remembered; the
             # receipt snapshots the staged section's progress (its reading history since).
             reading, reading_path_receipt = _remembered_fresh_reading(env, built.intent)
@@ -1800,12 +1796,12 @@ def _prepare_plan(
         ],
         "admitted_new_minutes": round(admitted_new_minutes, 4),
         "reading": reading.as_dict() if reading is not None else None,
-        # Which rule chose the reading step (identity review F6): U4's order,
-        # DL1's order with exam protection, or DL1's selection exactly (the
+        # Which rule chose the reading step: the furthest-read order,
+        # book order with exam protection, or the plain book-order selection (the
         # serving rules' kill switch off); None when no step was considered.
         "reading_rule": reading_rule,
         "reading_full_minutes": round(reading_full, 4) if reading_full is not None else None,
-        # The plan's universe: nothing new joins mid-plan (§6.1), except
+        # The plan's universe: nothing new joins mid-plan, except
         # follow-ups produced by this session's answers.
         "universe": [item.practice_item_id for item in pool],
         "followups_at_build": [item.practice_item_id for item in pool if item.followup],
@@ -1813,7 +1809,7 @@ def _prepare_plan(
         "reentry_gap": {"due": gap.due, "gap_days": gap.gap_days, "threshold_days": gap.threshold_days, "last_activity_at": gap.last_activity_at},
         "items_cap": int(config.reentry_max_items) if reentry else None,
         "replans": [],
-        # Owner decision 2026-10-12: which rule decided the repair lane (an
+        # Which rule decided the repair lane (an
         # open diagnosed problem; the recency fallback while the split is off).
         "repair_rule": built.repair_rule,
         "new_first": "more_new" if override == "more_new" else ("after_reentry" if after_reentry else None),
@@ -1832,8 +1828,8 @@ def _prepare_plan(
             split_json["measurement_slots"] = {"checks": measurement_slots,
                                                "maintain_minutes_replaced": round(maintain_replaced, 4)}
     if reading_path_receipt is not None:
-        # RW7b's receipt (only where the successor acted, so a plan built
-        # with it off is the predecessor's byte for byte).
+        # The reading path's receipt (only where the path acted, so a plan built
+        # with it off is byte for byte what it is without paths).
         split_json["reading_path"] = reading_path_receipt
     now = env.now_iso()
     row = {
@@ -1861,19 +1857,19 @@ def _prepare_plan(
 
 #: Why a due "Check once" is not in a plan's first block. Every due,
 #: unanswered, unreplaced check is either planned or recorded with one of
-#: these (DL2 fix round 6, F20), always with its refused candidates' reasons:
+#: these, always with its refused candidates' reasons:
 #: the only reason not to serve it for value or cost is that the plan's
-#: minutes cannot hold it (round 4, R2).
+#: minutes cannot hold it.
 CHECK_MINUTES_EXHAUSTED = "plan_minutes_exhausted"
-#: Every candidate was refused by the one check gate (round 6; F16, F18, F19).
+#: Every candidate was refused by the one check gate.
 CHECK_REFUSED_CANDIDATES = "refused_candidates"
 #: The check's servable candidates wait out a time-bounded hold (a reveal
-#: since the check was chosen; F3): it comes back when the hold ends.
+#: since the check was chosen): it comes back when the hold ends.
 CHECK_CANDIDATES_HELD = "candidates_held"
 #: A servable candidate never reached the plan's pool (never expected:
 #: recorded so a gap is visible, not silent).
 CHECK_NOT_IN_POOL = "not_in_pool"
-#: The check's scope has no practice items yet (round 7, F21): it stays due.
+#: The check's scope has no practice items yet: it stays due.
 CHECK_NO_CANDIDATES = "no_candidates"
 #: The learner-facing line of a check with nothing to check yet.
 NO_CANDIDATES_LINE = "Nothing to check yet: this topic has no questions."
@@ -1898,11 +1894,11 @@ def _refused_rows(check: Any) -> list[dict[str, Any]]:
 def _select_checks(
     intent: Any, pool: Sequence[PoolItem], *, budget: float, taken: Iterable[str]
 ) -> tuple[list[PoolItem], float, list[dict[str, Any]]]:
-    """DL2 fix round 4 (R2): the due "Check once" items, in pool order, while
+    """The due "Check once" items, in pool order, while
     their estimates fit ``budget`` (what the requests left). Never valued or
     capped: the learner asked for the check.
 
-    Fix round 6 (orchestrator ruling): a check is exempt from value and count
+    A check is exempt from value and count
     only, never from a mandatory constraint. Its candidates passed the one
     check gate before they could be selected (``intent.serving.check_feasibility``:
     held-out material always, assessment reservations, exam pools, the build's
@@ -1910,7 +1906,7 @@ def _select_checks(
     policy), so a pool item marked ``check_once`` is a feasible one. Every
     due, unanswered, unreplaced check is accounted for: planned, or recorded
     in ``checks_unplanned`` with its reason (minutes exhausted, every
-    candidate refused, its candidates held, none in the pool, or, round 7,
+    candidate refused, its candidates held, none in the pool, or
     no candidates at all: a scope with no items yet) and every refused
     candidate's key."""
 
@@ -1976,7 +1972,7 @@ def _select_checks(
 
 def _forced_rows(split: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     """The first block's forced items as the split recorded them: the
-    requests (L3), then the due checks (R2)."""
+    requests, then the due checks."""
 
     return [*(split.get("requested") or []), *(split.get("checks") or [])]
 
@@ -1992,7 +1988,7 @@ def simulate_blocks(
     """The blocks the plan would choose next if nothing changed. Pure.
 
     Always runs ``policy.projection()``: the source with the deterministic
-    projection chooser, never the live one (review F3). ``forced`` items (a
+    projection chooser, never the live one. ``forced`` items (a
     fresh plan's requests) join the first simulated block, as at the build.
     The record is copied; nothing is persisted or logged.
     """
@@ -2002,18 +1998,18 @@ def simulate_blocks(
     policy = policy.projection()
     sim = PlanRecord(row=copy.deepcopy(record.row), blocks=copy.deepcopy(record.blocks))
     out: list[tuple[Decision, PlannedBlock]] = []
-    # RW7b (fix round 2): a path reading the switch withdrew unread is no
+    # A path reading the switch withdrew unread is no
     # reading of the day here either (as in ``_context``), so the projection
-    # shows the predecessor's reading that live selection now chooses.
+    # shows the reading that live selection now chooses without the path.
     reading_used = any(block.is_reading and not block.withdrawn_path_reading for block in sim.blocks)
     pending = list(forced)
     for _ in range(max_blocks):
-        # The plan's planned and skipped items, plus adaptive difficulty AD2+AD3's
-        # deferrals (spec §6.1 step 0) only as the switch-aware context states them:
-        # none with ``selection`` off, less what a boundary released (Codex verify
-        # F13). Held fixed by the projection.
+        # The plan's planned and skipped items, plus adaptive difficulty's
+        # deferrals only as the switch-aware context states them:
+        # none with ``selection`` off, less what a boundary released.
+        # Held fixed by the projection.
         taken = sim.exclusion_ids() | set(context.ad_deferred)
-        taken |= {item.practice_item_id for item in pending}  # forced: never packed again (re-review F11)
+        taken |= {item.practice_item_id for item in pending}  # forced: never packed again
         view = replace(
             context,
             pool=tuple(item for item in context.pool if item.practice_item_id not in taken),
@@ -2097,10 +2093,10 @@ def build_plan(
 ) -> PlanRecord:
     """Build one plan: classify, admit, split, then choose its first block.
 
-    ``first_block`` false (IH6, a read under an open workbench): the plan stands without a block and decides nothing, as
+    ``first_block`` false (a read under an open workbench): the plan stands without a block and decides nothing, as
     when the first block's models are still out; ``advance`` crosses the open boundary at the next call that may.
 
-    ``with_insert`` (mobile v2 V3, the F9 class; landing ruling R3's rule): a write that belongs to this plan's
+    ``with_insert``: a write that belongs to this plan's
     making (a finished plan's stop-override receipt), committed in the transaction that inserts it, after the slow
     build, so an ownership refusal at that commit leaves neither. When the empty extension already made is
     returned instead of a new one, it commits on its own, as it did before the build."""
@@ -2117,7 +2113,7 @@ def build_plan(
     if kind == "keep_going" and prepared.day:
         # "Keep going" with nothing left to plan is idempotent: one empty
         # extension says so, and further taps return it rather than adding
-        # an empty plan row each time (review F10).
+        # an empty plan row each time.
         latest = prepared.day[-1]
         if (
             latest.kind == "keep_going"
@@ -2149,12 +2145,12 @@ def build_plan(
     try:
         _boundary(env, record, context, forced=prepared.forced, forced_origin=ORIGIN_REQUESTED)
     except DecisionPending:
-        # Router R2b: the first block's models are still out (Today's open is a
+        # The first block's models are still out (Today's open is a
         # read). The plan stands without a block; the next call decides it
         # (``advance`` crosses the open boundary, placing the requests first).
         pass
     except PlanWaiting:
-        # UX Phase 4 round 7: nothing to do until a hold lifts later today.
+        # Nothing to do until a hold lifts later today.
         # The plan stands open without a block; ``advance`` says what it waits for.
         pass
     except BoundaryTaken:
@@ -2178,7 +2174,7 @@ def _ad_selection(env: PlanEnv) -> bool:
 
 
 def day_ad_deferrals(env: PlanEnv, record: PlanRecord | None = None) -> dict[str, dict[str, Any]]:
-    """The day's active AD deferrals (spec §6.1 step 0): every plan of the day, its blocks in
+    """The day's active AD deferrals: every plan of the day, its blocks in
     creation order (a later plan of the same day starts with them)."""
 
     plans = list(day_records(env))
@@ -2208,7 +2204,7 @@ def _context(env: PlanEnv, record: PlanRecord, built: _Pool, *, day: Sequence[Pl
     taken = record.planned_ids()
     # Skipped items stay out of this plan (the learner skipped them).
     taken |= {item.practice_item_id for item in record.items() if item.skipped}
-    # Adaptive difficulty AD2+AD3 (spec §6.1 step 0): an item AD displaced as
+    # An item adaptive difficulty displaced as
     # ineligible stays out of every pool of the day's plans until a boundary
     # re-reads its checks and clears it (none exist with ``selection`` off).
     deferred = frozenset(day_ad_deferrals(env, record) if _ad_selection(env) else ()) - frozenset(released)
@@ -2219,7 +2215,7 @@ def _context(env: PlanEnv, record: PlanRecord, built: _Pool, *, day: Sequence[Pl
         for item in built.pool
         if item.practice_item_id in universe and item.practice_item_id not in taken
     )
-    # UX Phase 4 round 7: a cold check under a routine-display hold is not a
+    # A cold check under a routine-display hold is not a
     # candidate while the hold lasts (``scheduler.cold_check_hold_until``).
     held_until = _routine_holds(env, [item.practice_item_id for item in pool])
     pool_with_held = pool
@@ -2235,10 +2231,10 @@ def _context(env: PlanEnv, record: PlanRecord, built: _Pool, *, day: Sequence[Pl
     reading_full = None
     if (
         reading_row
-        # RW7b (Codex review F1): a path reading the switch took back
-        # (ended unread) leaves the plan's reading to its predecessor's.
+        # A path reading the switch took back
+        # (ended unread) leaves the plan's reading to the order without the path.
         and not any(block.is_reading and not block.withdrawn_path_reading for block in record.blocks)
-        # DL2 (Codex review F7): a choice since the plan was built can take
+        # A choice of intent since the plan was built can take
         # the reading's source out of reading.
         and (built.intent is None or reading_allowed(env, built.intent, str(reading_row.get("extraction_id") or "")))
     ):
@@ -2276,7 +2272,7 @@ def _context(env: PlanEnv, record: PlanRecord, built: _Pool, *, day: Sequence[Pl
 
 def _routine_holds(env: PlanEnv, item_ids: Sequence[str]) -> dict[str, str]:
     """The given items held back now by a routine-display hold on their cold
-    check, with when each hold lifts (UX Phase 4 round 7). A read: the
+    check, with when each hold lifts. A read: the
     deferral itself is persisted where the item would be served."""
 
     cold = _open_cold_check_items(env)
@@ -2298,7 +2294,7 @@ def _waiting_step(
     forced_allotment: Mapping[str, float] | None = None,
     forced_spent: Mapping[str, float] | None = None,
 ) -> dict[str, Any] | None:
-    """What the plan waits for, or None (UX Phase 4 rounds 7 and 8).
+    """What the plan waits for, or None.
 
     Called only when nothing is feasible now. The plan waits only when a
     held item would become feasible solely because its routine-display
@@ -2308,7 +2304,7 @@ def _waiting_step(
     plan's admitted universe and every other exclusion already applied to the
     pool), evaluated with the pool as it will be at that moment (holds that
     lift later stay out). None of these depends on the clock except the
-    holds. Otherwise None: the boundary closes as it did before round 7.
+    holds. Otherwise None: the boundary closes.
     """
 
     if not context.held_until or not context.pool_with_held:
@@ -2393,11 +2389,11 @@ class Decision:
     fallback_from: str | None
     stop_offered: bool
     fallback_reason: str | None = None
-    #: Router R2a: the source's own record of this boundary (the staged
-    #: frame's snapshot hash, refusals and annotations); None from DL1's source.
+    #: The source's own record of this boundary (the staged
+    #: frame's snapshot hash, refusals and annotations); None from the lane source.
     source_record: Mapping[str, Any] | None = None
-    #: Router R2a: the chooser's own record (its card, mode, policy), kept
-    #: even when its choice fell back; None from DL1's chooser.
+    #: The chooser's own record (its card, mode, policy), kept
+    #: even when its choice fell back; None from the lane chooser.
     router_record: Mapping[str, Any] | None = None
     #: For the decision's record only (``boundary_records``): the wall time the choice was taken, the prefetch's
     #: trace, and on a chooser's exception its type, where it was raised and its models' results (never its message).
@@ -2421,7 +2417,7 @@ def _intents(context: PoolContext) -> dict[str, IntentView]:
 
 
 def new_material_candidates(intent: Any, pool: Iterable[PoolItem]) -> list[NewCandidate]:
-    """THE plan's new-material candidates from a pool (§6.3): its never-attempted new-lane items (and,
+    """THE plan's new-material candidates from a pool: its never-attempted new-lane items (and,
     from mvp-0.56, those the scheduler starts as learning after an unevidenced answer), in
     intent's admission order (Keep and Light touch add no new material of the system's choosing;
     requests stay exempt). The plan's build admits from these; adaptive difficulty's slot draw may
@@ -2446,15 +2442,15 @@ def admitted_new_material_ids(
     released: Iterable[str] = (),
     unclaimed: Iterable[str] = (),
 ) -> frozenset[str]:
-    """The plan's admitted pool of new material at this boundary, as ids (the compose fix rounds 2
-    and 3): ``scheduled`` (the scheduler's queue this advance's build produced, after its per-item
+    """The plan's admitted pool of new material at this boundary, as ids:
+    ``scheduled`` (the scheduler's queue this advance's build produced, after its per-item
     predicate and its set-level stages, teach-back value admission and caps among them) classified
-    into lanes reading ``item_states`` (AD's material view's: fix round 12's rule for every
+    into lanes reading ``item_states`` (AD's material view's, the rule for every
     incumbent verdict AD receives, so an item whose only history is a withheld answer is new
-    material exactly as with that answer absent, A8), within the plan's universe, less what the plan
+    material exactly as with that answer absent), within the plan's universe, less what the plan
     took (planned, skipped, held, AD-deferred unless ``released``), through
     :func:`new_material_candidates`. ``unclaimed``: planned items not counted as taken (a slot's own
-    item, whose place is the one AD fills: it passes the same rule as its siblings, round 3).
+    item, whose place is the one AD fills: it passes the same rule as its siblings).
     Adaptive difficulty's candidates are members of this set or nothing: AD reorders or chooses
     within the plan's own pool and never adds to it."""
 
@@ -2469,7 +2465,7 @@ def admitted_new_material_ids(
         item_states=item_states,
     )
     context = _context(env, record, built, day=(), released=released, unclaimed=unclaimed)
-    # FG1 §4.2: a generated probe never becomes a new-material candidate, whatever the pool holds.
+    # A generated probe never becomes a new-material candidate, whatever the pool holds.
     from learnloop.followup_serve.identity import generated_probe_ids
 
     generated = generated_probe_ids(env.repository)
@@ -2481,8 +2477,8 @@ def admitted_new_material_ids(
 
 
 def _intent_admission_order(intent: Any, candidates: Sequence[NewCandidate]) -> list[NewCandidate]:
-    """§6.3 by intent: requests stay exempt and first; then Learn and Master,
-    then uncommitted, each in the scheduler's (Phase 6's) order. Keep and
+    """New-material admission by intent: requests stay exempt and first; then Learn and Master,
+    then uncommitted, each in the scheduler's order. Keep and
     Light touch add no new material of the system's choosing."""
 
     from learnloop.scheduling.intent.model import TIER_KEEP, TIER_LIGHT, TIER_PUSH
@@ -2499,9 +2495,9 @@ def _intent_admission_order(intent: Any, candidates: Sequence[NewCandidate]) -> 
 
 
 def _intent_views(env: PlanEnv, built: _Pool, learning_object_ids: Iterable[str]) -> dict[str, IntentView]:
-    """§5: each LO's intent as the chooser may read it (committed LOs only;
-    the rest keep DL1's uncommitted default). An LO assumed known (not tested)
-    with no commitment is Keep for its check (§5.6)."""
+    """Each LO's intent as the chooser may read it (committed LOs only;
+    the rest keep the uncommitted default). An LO assumed known (not tested)
+    with no commitment is Keep for its check."""
 
     intent = built.intent
     if intent is None:
@@ -2525,7 +2521,7 @@ def _intent_views(env: PlanEnv, built: _Pool, learning_object_ids: Iterable[str]
 
 @dataclass(frozen=True)
 class _Feasibility:
-    """What a boundary may choose from (§6.8): the redistributed state, the
+    """What a boundary may choose from: the redistributed state, the
     source's candidates and the feasible ones, under the plan's minutes left,
     item allowance and lane rules."""
 
@@ -2559,7 +2555,7 @@ def _feasibility(
     lanes = context.lanes_allowed
     lefts = {lane: max(allotment[lane] - spent[lane], 0.0) if lane in lanes else 0.0 for lane in LANES}
     soft = bool(getattr(policy, "soft_budget", False))
-    # Router objective RO4 (§8.2): with the soft-budget frame minutes_left may go negative (minutes past
+    # With the objective's soft-budget frame minutes_left may go negative (minutes past
     # the plan); lane minutes stay as computed, for ordering, display and the staged rule's order.
     minutes_left = (record.budget - record.minutes_planned() - forced_minutes) if soft else max(
         record.minutes_left() - forced_minutes, 0.0)
@@ -2645,23 +2641,23 @@ def decide(
     offer: BlockCandidate | None = None,
     contest: BlockCandidate | None = None,
 ) -> Decision:
-    """§6.8 at one boundary: redistribution, feasibility, choice, fallback. Writes nothing, but is not pure: the
+    """One boundary: redistribution, feasibility, choice, fallback. Writes nothing, but is not pure: the
     chooser may read the vault, start the router's model threads and wait on them (``router.timeout_seconds``).
 
     ``forced_*`` are the items the container places in this block whatever is
     chosen (requests first, mid-plan follow-ups): they come out of the plan's
     minutes and a re-entry plan's item allowance before the choice, and
     follow-ups out of their lane (``forced_spent``, after the minutes other
-    lanes release to it, ``forced_allotment``; review F4).
+    lanes release to it, ``forced_allotment``).
 
-    ``offer`` (teacher TE3b): the boundary's lesson offer, a candidate beside
+    ``offer``: the boundary's lesson offer, a candidate beside
     the source's when the source has a feasible one (the objective's chooser
-    adds it to its support; a fallback never picks it). None: the predecessor's
-    boundary exactly.
+    adds it to its support; a fallback never picks it). None: the boundary
+    exactly as without offers.
 
-    ``contest`` (instruct hand-off IH2, spec_instruct_handoff_v1 §5): the boundary's
+    ``contest``: the boundary's
     follow-ups as one candidate against ``offer``, and these two are the decision:
-    the owner's decision of Nov 8 sets a lesson against a follow-up, and no other
+    a lesson is set against a follow-up, and no other
     block displaces a follow-up. A fallback places the follow-ups.
     """
 
@@ -2684,17 +2680,17 @@ def decide(
         candidates = [*candidates, offer]
         feasible = [*feasible, offer]
     minutes_left, redistribution = computed.minutes_left, computed.redistribution
-    # Router objective RO4 (§8.2): stop is supported at every reversible boundary under the soft frame.
+    # Under the objective's soft frame stop is supported at every reversible boundary.
     stop_offered = minutes_left < STOP_OFFER_MINUTES or not feasible or bool(getattr(policy, "soft_budget", False))
     if contest is not None:
-        stop_offered = False  # IH2: as with any forced item, a stop can't take a follow-up's place
+        stop_offered = False  # as with any forced item, a stop can't take a follow-up's place
     describe = getattr(source, "decision_record", None)
     source_record = describe() if callable(describe) else None
     reason: str | None = None
     try:
         choice = policy.chooser.choose(state, feasible)
     except DecisionPending:
-        # Router R2b: a read found the decision's models still out. Nothing
+        # A read found the decision's models still out. Nothing
         # is decided; the boundary stays open for the next call.
         raise
     except Exception as exc:  # noqa: BLE001 - a broken chooser falls back (rule 2)
@@ -2716,13 +2712,13 @@ def decide(
     malformed = _malformed_choice(choice)
     if valid and malformed is not None:
         # A sampled choice recorded as the learner's, or with no usable
-        # propensity, would corrupt L3 and the router's logging (G9).
+        # propensity, would corrupt the learner's own picks and the router's logging.
         valid = False
         reason = malformed
     fallback_from = None
     if not valid:
         fallback_from = choice.candidate_id
-        # TE3b: the rules' fallback never picks a lesson offer (the predecessor's feasible set).
+        # The rules' fallback never picks a lesson offer (the feasible set without offers).
         choice = LaneQuotaChooser().choose(state, plain_feasible)
     candidate = next((c for c in feasible if c.candidate_id == choice.candidate_id), None)
     return Decision(
@@ -2849,14 +2845,14 @@ def _record_quietly(build: Any, what: str) -> list[Any]:
     return list(records) if isinstance(records, (list, tuple)) else [records]
 
 
-#: Who may be named on a chooser's choice (§6.8): never ``learner_pick``,
+#: Who may be named on a chooser's choice: never ``learner_pick``,
 #: which only the container records, for the learner's own choices (rule 3).
 CHOOSER_CHOSEN_BY = frozenset({"lane_quota", "staged", "mixture"})
 WHY_KINDS = frozenset({"computed", "model_written", "model_no_rationale"})
 
 
 def _malformed_choice(choice: BlockChoice) -> str | None:
-    """Why a chooser's choice cannot be recorded as given, or None (review F7)."""
+    """Why a chooser's choice cannot be recorded as given, or None."""
 
     if choice.chosen_by not in CHOOSER_CHOSEN_BY:
         return "chosen_by_not_allowed"
@@ -2889,15 +2885,15 @@ def _state_row(state: PlanState) -> dict[str, Any]:
 
 def _replace_open_offers(env: PlanEnv, connection: Any, plan_id: str, detail: Mapping[str, Any], *,
                          decision_ref: str | None) -> Mapping[str, Any]:
-    """IH2 §5, review R2-M1: at most one open offer. Every offer's block is written through :func:`_persist_block`, in its
+    """At most one open offer. Every offer's block is written through :func:`_persist_block`, in its
     decision's transaction (``BEGIN IMMEDIATE``), so what this reads can't change before the block commits, whatever was
     true when the decision started: its models can be out for 40 s, and a plan read or a job can draw an offer meanwhile.
 
-    The newer decision stands, with §5 item 1's mechanism: each offer still open ends ``superseded`` naming it. That row
+    The newer decision stands: each offer still open ends ``superseded`` naming it. That row
     is the plan's act (``expired``), so the acceptance model never reads it as an answer, and each decision's logged
     probabilities stay what was drawn. What the old offer had beaten waits on this one: its items join ``followups_lost``
     and its workflows move, with or without a question written, or they would come back while this offer stands.
-    Off, or below the tag, the predecessor's writes."""
+    Off, or below the tag, the writes without the contest."""
 
     from learnloop.daily_plan import lesson_offer as LO
     from learnloop.router_objective_switches import lessons_compete_with_followups_on
@@ -2921,7 +2917,7 @@ def _replace_open_offers(env: PlanEnv, connection: Any, plan_id: str, detail: Ma
 
 def _next_ordinal(env: PlanEnv, connection: Any, record: PlanRecord) -> int:
     """Read in the block's transaction: a decision's models can be out for 40 s, and an offer a job placed meanwhile holds
-    the ordinal ``record`` would give. Off, or below the tag, ``record``'s, as the predecessor."""
+    the ordinal ``record`` would give. Off, or below the tag, ``record``'s."""
 
     from learnloop.router_objective_switches import lessons_compete_with_followups_on
 
@@ -2933,9 +2929,9 @@ def _next_ordinal(env: PlanEnv, connection: Any, record: PlanRecord) -> int:
 def _refuse_a_taken_boundary(env: PlanEnv, record: PlanRecord) -> None:
     """In the boundary decision's transaction: a boundary is decided once. If another decision of this boundary, or a pick,
     placed a block while this one's models were out, this one is dropped whole, with nothing logged: its draw never served
-    anything (:class:`BoundaryTaken`). The ordinal's unique index stopped this before, as a failed Next. A job's
+    anything (:class:`BoundaryTaken`). Without this, the ordinal's unique index would stop it, as a failed Next. A job's
     ``plan_interrupt`` offer isn't this boundary's decision, so it doesn't take the boundary: it decided a follow-up, and
-    both draws stand (:func:`_replace_open_offers`). Off, or below the tag, the predecessor's failure, unchanged."""
+    both draws stand (:func:`_replace_open_offers`). Off, or below the tag, the unique index's failure, unchanged."""
 
     from learnloop.router_objective_switches import lessons_compete_with_followups_on
 
@@ -3029,7 +3025,7 @@ def _persist_block(
                     if (release := (releases or {}).get(item.practice_item_id)) is not None
                     else {}
                 ),
-                # Router objective RO5 (§9 item 2): a randomized check's administration (only where one is).
+                # A randomized check's administration (only where one is).
                 **(
                     {"ro5_check": dict(check)}
                     if (check := (ro5_checks or {}).get(item.practice_item_id)) is not None
@@ -3051,7 +3047,7 @@ def _forced_charges(
     if forced_ids:
         # Forced items (requests, follow-ups) are placed whatever is chosen, so
         # the source never sees them: a candidate packing one again would plan
-        # it twice in one block, and the copy would never resolve (re-review F11).
+        # it twice in one block, and the copy would never resolve.
         context = replace(context, pool=tuple(item for item in context.pool if item.practice_item_id not in forced_ids))
     forced_minutes = sum(item.est_minutes for item in forced)
     releases: dict[str, dict[str, Any] | None] = {}
@@ -3059,7 +3055,7 @@ def _forced_charges(
     forced_spent = {lane: 0.0 for lane in LANES}
     if forced_origin == ORIGIN_FOLLOWUP and forced:
         # Follow-ups are charged to their lane, with minutes released to it by
-        # the other lanes when it has too few left (review F4).
+        # the other lanes when it has too few left.
         lefts = record.lane_left()
         minutes_left = record.minutes_left()
         for item in forced:
@@ -3091,7 +3087,7 @@ def _boundary(
 ) -> str | None:
     """Choose and persist the next block, or close the plan. Returns the block id.
 
-    ``superseding`` (IH2, spec_instruct_handoff_v1 §5 item 1): an unanswered lesson offer this decision replaces, ended
+    ``superseding``: an unanswered lesson offer this decision replaces, ended
     in this decision's own transaction with the decision's id on its row. ``parent_record``: the decision record that
     caused this boundary (an offer taken back for forced items), named as its record's parent."""
 
@@ -3099,22 +3095,22 @@ def _boundary(
     forced_ids = {item.practice_item_id for item in forced}
     context, forced_minutes, releases, forced_allotment, forced_spent = _forced_charges(
         record, context, forced, forced_origin)
-    # Refactor B3: steps of this boundary that fail before its decision, recorded as its decision record's children.
+    # Steps of this boundary that fail before its decision, recorded as its decision record's children.
     failures: list[Any] = []
-    # Router objective RO5 (spec §9 item 2): the day's randomized checks are drawn before any action draw of the
+    # The day's randomized checks are drawn before any action draw of the
     # day and independent of it (once a day, idempotent; off, below the tag or with the objective off, nothing).
     _draw_randomized_checks(env, record, context, failures=failures)
-    # Codex re-review F2: the day's check is administered at this boundary before its decision, whatever the
-    # decision would draw, as its own block placed by the rules (none pending: nothing, the boundary as RO4's).
+    # The day's check is administered at this boundary before its decision, whatever the
+    # decision would draw, as its own block placed by the rules (none pending: nothing, the boundary as without checks).
     check_block = _randomized_check_block(env, record, context, forced=forced, forced_origin=forced_origin,
                                           releases=releases, superseding=superseding, failures=failures,
                                           parent_record=parent_record)
     if check_block is not None:
         return check_block
-    # Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the boundary's lesson offer, a candidate of the objective's support
-    # (none with forced items: never beside a follow-up, a request or a check). No builder: the predecessor exactly.
+    # The boundary's lesson offer, a candidate of the objective's support
+    # (none with forced items: never beside a follow-up, a request or a check). No builder: exactly as without offers.
     offer = None
-    # IH2 (spec_instruct_handoff_v1 §5 item 2): follow-ups a lesson hasn't yet competed with don't keep it out. Requested
+    # Follow-ups a lesson hasn't yet competed with don't keep it out. Requested
     # items and randomized checks stay forced: the learner's act and the experiment's design.
     competing = _followups_compete(env, forced, forced_origin, plan_id=record.id, superseding=superseding)
     builder = getattr(env.policy, "lesson_offer", None)
@@ -3174,7 +3170,7 @@ def _boundary(
         detail["followup_contest"] = {"candidate_id": contest.candidate_id, "item_ids": list(contest.item_ids),
                                       "origin": forced_origin, "version": FOLLOWUP_CONTEST_VERSION}
     if offer is not None:
-        # Teacher TE3b: the boundary's lesson offer (its candidate id and sensors), or why there was none (a ceiling
+        # The boundary's lesson offer (its candidate id and sensors), or why there was none (a ceiling
         # bind is logged here, on the decision).
         detail["lesson_offers"] = dict(offer.record)
     if decision.candidate is not None and is_offer_subtype(decision.candidate.subtype):
@@ -3182,22 +3178,22 @@ def _boundary(
         # candidates as scored at the draw).
         detail["lesson_offer"] = dict((decision.candidate.annotations or {}).get("lesson_offer") or {})
     if ad_deferrals:
-        # Adaptive difficulty (spec §6.1 step 0): the AD deferrals this boundary
+        # Adaptive difficulty: the AD deferrals this boundary
         # applied and the ones it cleared, so each decision's pool rebuilds.
         detail["ad_deferrals"] = {"applied": list(ad_deferrals.get("applied") or []),
                                   "cleared": list(ad_deferrals.get("cleared") or [])}
     voi_decisions = [dict(item.voi) for item in context.pool if item.voi is not None]
     if voi_decisions:
-        # mvp-0.21: the value-of-information decisions on today's due project
+        # From mvp-0.21: the value-of-information decisions on today's due project
         # probes (admitted or held back), logged with the block decision.
         detail["voi_decisions"] = voi_decisions
     router_record = decision.router_record
     if decision.source_record:
-        # Router R2a: the staged frame's refusals (each item a named hard
+        # The staged frame's refusals (each item a named hard
         # constraint refused, with its reason) and its snapshot hash.
         detail["staged_frame"] = dict(decision.source_record)
     if router_record:
-        # Router R2a: the router chooser's summary (its learner-state card is
+        # The router chooser's summary (its learner-state card is
         # stored beside the router decision, not on this receipt).
         detail["router"] = router_summary(router_record)
     candidate = decision.candidate
@@ -3206,10 +3202,10 @@ def _boundary(
         voi=voi_decisions,
     )
     if candidate is None and not forced:
-        # UX Phase 4 rounds 7 and 8: a temporary routine-display hold never
+        # A temporary routine-display hold never
         # finishes the plan. Only when nothing is feasible now, and a held
         # item would be feasible once its hold lifts later today, the plan
-        # waits; otherwise it closes with the chooser's decision, as before
+        # waits; otherwise it closes with the chooser's decision
         # (a stop the chooser chose with work feasible is that stop).
         waiting = (
             _waiting_step(
@@ -3227,10 +3223,10 @@ def _boundary(
         if waiting is not None:
             raise PlanWaiting(waiting)
         if env.device is not None and record.current_block() is not None:
-            # Mobile v2 §2.2: a device's step crossed this boundary past open work it left for the
+            # A device's step crossed this boundary past open work it left for the
             # desktop, and the plan is not finished: that work waits for the desktop's next Next.
             if decision.feasible:
-                # Codex review of V2, F4: the chooser drew a stop while work was feasible. It is
+                # The chooser drew a stop while work was feasible. It is
                 # that stop, logged now with its probability, on either device; the plan closes on
                 # it once the held work is done (``_stop_pending``), with no second draw.
                 _close(
@@ -3239,7 +3235,7 @@ def _boundary(
                     prefilter=context.prefilter, frozen=frozen, decision_state=state_receipt,
                     after_held=True, decision=decision,
                 )
-                # Its offer rides on the held step (Codex re-review of V2, F7).
+                # Its offer rides on the held step.
                 raise PlanWaiting(_held_step(env, _reload(env, record.id)))
             # Nothing more is feasible: no draw was made, and nothing is decided.
             raise PlanWaiting(_held_step(env, record))
@@ -3249,7 +3245,7 @@ def _boundary(
             frozen=frozen, decision_state=state_receipt, decision=decision,
         )
         return None
-    # IH2: an offer that beat the follow-ups holds nothing, and they stay available to a later decision.
+    # An offer that beat the follow-ups holds nothing, and they stay available to a later decision.
     offer_won = contest is not None and candidate is not None and is_offer_subtype(candidate.subtype)
     items: list[tuple[PoolItem | PlannedItem, str]] = [] if offer_won else [(item, forced_origin) for item in forced]
     if offer_won:
@@ -3272,13 +3268,13 @@ def _boundary(
         decision_ref = choice.decision_ref
     else:
         # Nothing feasible but forced items (requests) wait: they are the
-        # learner's own block (L3).
+        # learner's own block.
         lane = forced[0].lane
         action, subtype = LANE_ACTIONS.get(lane or "maintain", ("maintain", None))
         est = forced_minutes
         reading = None
         los = list(dict.fromkeys(item.learning_object_id for item in forced))
-        # Data capture A2: a measurement check is no request of the learner's: the rules placed it,
+        # A measurement check is no request of the learner's: the rules placed it,
         # so it is no learner pick, and it says so.
         measured = {str(row.get("practice_item_id")) for row in
                     (record.split.get("measurement_slots") or {}).get("checks") or ()}
@@ -3299,7 +3295,7 @@ def _boundary(
     with env.repository.atomic(), env.repository.connection() as connection:
         _refuse_a_taken_boundary(env, record)
         block_id = new_ulid()
-        # Router R1's hook (owner decision 2026-10-12): the decision is logged
+        # The router's hook: the decision is logged
         # as a ``plan_block`` router decision in this block's transaction.
         logged = _log_plan_decision(
             connection,
@@ -3323,7 +3319,7 @@ def _boundary(
             decision_ref = logged
             detail["decision_ref"] = logged
         _write_boundary_records(env, connection, decision, block_id=block_id, detail_id=logged, stop=False)
-        # TE3b: a lesson offer's block has no measurement slot of its own (its delayed checks are the lesson's).
+        # A lesson offer's block has no measurement slot of its own (its delayed checks are the lesson's).
         offer_block = is_offer_subtype(subtype)
         if superseding is not None and not offer_block:
             # A new offer ends it in ``_persist_block``.
@@ -3360,14 +3356,15 @@ def _boundary(
     return block_id
 
 
-# -- instruct hand-off IH2: lessons and follow-ups in one decision (spec_instruct_handoff_v1 §5) ------------------------
+# -- lessons and follow-ups in one decision -------------------------------------------------------------------------
 
 FOLLOWUP_CONTEST_VERSION = "ih2_followup_contest_v1"
 
 
 def _lessons_compete(env: PlanEnv) -> bool:
-    """IH2's gate at a decision of this device. Only the desktop: the phone serves no lesson until V6, so its decisions
-    hold no offer (:func:`learnloop.daily_plan.policy._lesson_offer_builder`) and a follow-up it can serve is served."""
+    """The follow-up contest's gate at a decision of this device. Only the desktop: the phone serves no lesson, so its
+    decisions hold no offer (:func:`learnloop.daily_plan.policy._lesson_offer_builder`) and a follow-up it can serve is
+    served."""
 
     if env.device is not None or getattr(env.policy, "lesson_offer", None) is None:
         return False
@@ -3397,8 +3394,8 @@ def _lesson_already_competed(env: PlanEnv, practice_item_id: str, *, plan_id: st
 
 def _followups_compete(env: PlanEnv, forced: Sequence[PoolItem], forced_origin: str, *, plan_id: str | None = None,
                        superseding: PlannedBlock | None = None) -> bool:
-    """IH2 §5 item 2: these forced items are follow-ups a lesson may compete with at this boundary. With an open offer
-    being replaced they always do: the owner's decision, and the offer is one their own decision never weighed."""
+    """These forced items are follow-ups a lesson may compete with at this boundary. With an open offer
+    being replaced they always do: the offer is one their own decision never weighed."""
 
     if forced_origin != ORIGIN_FOLLOWUP or not forced or not _lessons_compete(env):
         return False
@@ -3411,7 +3408,8 @@ def _followups_compete(env: PlanEnv, forced: Sequence[PoolItem], forced_origin: 
 
 def _followup_contest(env: PlanEnv, forced: Sequence[PoolItem]) -> BlockCandidate:
     """The boundary's follow-ups as one candidate: a repair block holding them and nothing else. A probe is valued by
-    RO §8.1's bundle and any other follow-up as a repair, by its item's own mode (``objective_inputs.action_for``)."""
+    the objective's probe bundle and any other follow-up as a repair, by its item's own mode
+    (``objective_inputs.action_for``)."""
 
     lane = forced[0].lane or "repair"
     action, subtype = LANE_ACTIONS.get(lane, ("maintain", None))
@@ -3436,7 +3434,7 @@ def _supersede_offer(env: PlanEnv, connection: Any, block: PlannedBlock, *, by: 
 
 
 def _followups_lost(env: PlanEnv, item_ids: Sequence[str], *, offer_ref: str, offer_decision_id: str | None) -> None:
-    """IH2 §5: each workflow whose probe lost to the offer (in the offer's transaction): what it held is released now and
+    """Each workflow whose probe lost to the offer (in the offer's transaction): what it held is released now and
     it waits, open, on the answer. That includes what an offer it replaced had beaten: left on the old offer, which has
     now passed, it would replace this one in turn, and two follow-ups would redraw for ever on reads alone. A workflow with
     nothing written moves by its decision (:func:`_replace_open_offers`). A follow-up from a recorded need has nothing to
@@ -3452,7 +3450,7 @@ def _followups_lost(env: PlanEnv, item_ids: Sequence[str], *, offer_ref: str, of
 
 
 def _settle_lost_followups(env: PlanEnv, rows: Sequence[Mapping[str, Any]]) -> set[str]:
-    """IH2 §5: workflows that lost to a lesson, read against the offer's ledger whichever way it was answered. Taken: it
+    """Workflows that lost to a lesson, read against the offer's ledger whichever way it was answered. Taken: it
     settles. Passed: a probe already written goes on as any wait does; with nothing written, a new decision on the
     generation slot. Open: nothing moves. Returns the items that wait on an open offer."""
 
@@ -3479,7 +3477,7 @@ def _settle_lost_followups(env: PlanEnv, rows: Sequence[Mapping[str, Any]]) -> s
 
 
 def _offer_may_interrupt(env: PlanEnv, block: PlannedBlock | None) -> bool:
-    """Spec_teacher_v1 §15.1a: a card never appears during a cold check, a probe or a randomized-check block."""
+    """A card never appears during a cold check, a probe or a randomized-check block."""
 
     if block is None:
         return True
@@ -3498,8 +3496,8 @@ def _offer_may_interrupt(env: PlanEnv, block: PlannedBlock | None) -> bool:
 
 
 def interrupt_offer(env: PlanEnv, record: PlanRecord, block: PlannedBlock | None) -> Any:
-    """IH2 §5 item 3: the lesson offer a follow-up's ``plan_interrupt`` decision may hold, or None. None too while an offer
-    is open: a follow-up arriving then meets it at the next boundary, in a decision holding both (item 1)."""
+    """The lesson offer a follow-up's ``plan_interrupt`` decision may hold, or None. None too while an offer
+    is open: a follow-up arriving then meets it at the next boundary, in a decision holding both."""
 
     if not _lessons_compete(env) or record.open_lesson_offer() is not None or not _offer_may_interrupt(env, block):
         return None
@@ -3516,7 +3514,7 @@ def interrupt_offer(env: PlanEnv, record: PlanRecord, block: PlannedBlock | None
 def place_interrupt_offer(env: PlanEnv, connection: Any, record_id: str, candidate: BlockCandidate, *, decision_id: str,
                           block_id: str, why: str = "", why_kind: str | None = None, propensity: float | None = None,
                           followups_lost: Sequence[str] = ()) -> bool:
-    """IH2 §5 item 3: a lesson offer a ``plan_interrupt`` decision drew becomes the plan's next step, in the decision's
+    """A lesson offer a ``plan_interrupt`` decision drew becomes the plan's next step, in the decision's
     transaction, as a block of its own (the offer page opens from it). With questions left in the block below, it comes
     first and they resume after its answer (:meth:`PlanRecord.current_block`). False on a plan that has closed."""
 
@@ -3546,7 +3544,7 @@ def place_interrupt_offer(env: PlanEnv, connection: Any, record_id: str, candida
 
 
 def ro5_check_origin() -> str:
-    """Router objective RO5's randomized check's plan origin (``router_objective.checks.ORIGIN``)."""
+    """The randomized check's plan origin (``router_objective.checks.ORIGIN``)."""
 
     from learnloop.router_objective.checks import ORIGIN
 
@@ -3555,8 +3553,8 @@ def ro5_check_origin() -> str:
 
 def _draw_randomized_checks(env: PlanEnv, record: PlanRecord, context: PoolContext, *,
                             failures: list[Any] | None = None) -> None:
-    """RO5 §9 item 2: the day's draw, before the boundary's decision (fails soft: a plan never waits on it), over
-    the items this plan's pool can serve (Codex re-review F2: a drawn check is then administered at once, before
+    """The day's randomized-check draw, before the boundary's decision (fails soft: a plan never waits on it), over
+    the items this plan's pool can serve (a drawn check is then administered at once, before
     the decision; the pool is fixed before any of the day's action draws). A failed draw adds its record to
     ``failures`` (the boundary's record's children)."""
 
@@ -3584,7 +3582,7 @@ def _draw_randomized_checks(env: PlanEnv, record: PlanRecord, context: PoolConte
                 plan_records.RANDOMIZED_CHECK, plan_records.CHECK_DRAW_ERROR, exc)
 
 
-#: Router objective RO5: the check block's plain "why" (the learner sees an ordinary question, §9 item 2).
+#: The check block's plain "why" (the learner sees an ordinary question).
 RO5_CHECK_WHY = "One question to start with."
 
 
@@ -3605,7 +3603,7 @@ def _randomized_check_block(env: PlanEnv, record: PlanRecord, context: PoolConte
                             forced_origin: str, releases: Mapping[str, Mapping[str, Any] | None],
                             superseding: PlannedBlock | None = None, failures: list[Any] | None = None,
                             parent_record: str | None = None) -> str | None:
-    """RO5 §9 item 2 (Codex re-review F2): the day's undelivered checks, administered at this boundary BEFORE its
+    """The day's undelivered checks, administered at this boundary BEFORE its
     decision, as their own block placed by the rules, so whether a check is administered never depends on what the
     decision would draw (a practice block, a reading, a stop: the day's first session's first boundary serves the
     check in every case, and the decision follows at the next boundary). Returns the block's id, or None (checks
@@ -3629,7 +3627,7 @@ def _randomized_check_block(env: PlanEnv, record: PlanRecord, context: PoolConte
         now = env.now_iso()
         ro5_checks: dict[str, dict[str, Any]] = {}
         for placement in placed:
-            # The topic's sensors at the administration, frozen for the combiner (§9 item 7), and the minutes the
+            # The topic's sensors at the administration, frozen for the combiner, and the minutes the
             # check takes (the report's cost of the arm).
             entry = dict(placement.detail)
             entry["sensors"] = objective_inputs.check_sensors(env.vault, env.repository, str(entry["topic"]), now)
@@ -3713,7 +3711,7 @@ def _write_check_block_records(env: PlanEnv, connection: Any, *, block_id: str, 
 
 
 def _read_ad_fields(env: PlanEnv, learning_object_ids: Sequence[str]) -> Mapping[str, Any]:
-    """RO0 row 9: adaptive difficulty's numbers for a decision's LOs, read outside the decision's transaction."""
+    """Adaptive difficulty's numbers for a decision's LOs, read outside the decision's transaction."""
 
     from learnloop.adaptive_difficulty.readiness import decision_state_fields
 
@@ -3721,7 +3719,7 @@ def _read_ad_fields(env: PlanEnv, learning_object_ids: Sequence[str]) -> Mapping
 
 
 def _item_minutes(env: PlanEnv, estimator: Any, item_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
-    """RO0 row 13: each candidate's predicted minutes and where they came from (the price needs the forecast and its error)."""
+    """Each candidate's predicted minutes and where they came from (the price needs the forecast and its error)."""
 
     out: dict[str, dict[str, Any]] = {}
     for item_id in item_ids:
@@ -3738,7 +3736,7 @@ def _item_minutes(env: PlanEnv, estimator: Any, item_ids: Iterable[str]) -> dict
 def _decision_state(env: PlanEnv, estimator: Any, *, candidates: Sequence[Mapping[str, Any]], stop: Mapping[str, Any] | None = None,
                     voi: Iterable[Mapping[str, Any]] = (), pick: tuple[str | None, str | None] | None = None,
                     ad: Any = _read_ad_fields) -> Any:
-    """RO0 rows 9 and 13: this decision's state, or None. ``ad``: the reader, or what was read before a transaction opened."""
+    """This decision's state, or None. ``ad``: the reader, or what was read before a transaction opened."""
 
     config = env.vault.config
     if not objective_receipts_on(config) or not getattr(config.router, "log_decisions", False):
@@ -3764,7 +3762,7 @@ def _decision_state(env: PlanEnv, estimator: Any, *, candidates: Sequence[Mappin
 
 
 def _stop_state(decision: Any) -> Mapping[str, Any]:
-    """RO0 row 13: the stop on offer at this boundary. No version yet gives a stop a value of its own: said so, not zero."""
+    """The stop on offer at this boundary. No version gives a stop a value of its own: said so, not zero."""
 
     state = decision.state
     return {"offered": bool(decision.stop_offered), "taken": decision.candidate is None,
@@ -3772,7 +3770,7 @@ def _stop_state(decision: Any) -> Mapping[str, Any]:
 
 
 def _frozen_objective(env: PlanEnv, record: PlanRecord, decision: Any) -> objectives.FrozenObjective | None:
-    """Data capture A2: the decision's objective (None when it could not be frozen). A mixture's was frozen
+    """The decision's objective (None when it could not be frozen). A mixture's was frozen
     before its draw (``RouterChooser.choose``); a deterministic rule has one arm, its own choice."""
 
     router_record = decision.choice.router_record or {}
@@ -3795,9 +3793,9 @@ def _frozen_objective(env: PlanEnv, record: PlanRecord, decision: Any) -> object
 def _record_probe_value_forecasts(
     env: PlanEnv, detail: Mapping[str, Any], *, block_id: str, decision_ref: str | None
 ) -> None:
-    """mvp-0.21 composed with EVSI calibration: the block decision's due
+    """From mvp-0.21, composed with EVSI calibration: the block decision's due
     project probe receipts as ``voi_forecasts`` rows, after the block (and
-    router R1's ``plan_block`` row, its ``decision_ref``) committed. Logging
+    the router's ``plan_block`` row, its ``decision_ref``) committed. Logging
     only, behind ``evsi.forecast_logging``."""
 
     receipts = detail.get("voi_decisions") or ()
@@ -3826,7 +3824,7 @@ def _persist_receipt(
     """A plan-level receipt row: a decision that is not one of the plan's
     numbered blocks (a stop, a pick after the plan closed). Append-only: an
     ``attention_blocks`` row of the plan with no ordinal, and its
-    ``block_chosen`` event (§6.8 rule 6; review F6, F10)."""
+    ``block_chosen`` event."""
 
     receipt_id = receipt_id or new_ulid()
     now = env.now_iso()
@@ -3872,11 +3870,11 @@ def _close(
 ) -> None:
     """Close the plan. A chooser's stop (``stop_detail``: the candidate set,
     chooser, propensity and fallback) is appended as a stop receipt, so a plan
-    reopened by a minutes tap and stopped again keeps both decisions (F6).
+    reopened by a minutes tap and stopped again keeps both decisions.
     ``log_decision``: the stop is a block-boundary decision (``_boundary``),
-    handed to router R1's hook like a block.
+    handed to the router's hook like a block.
 
-    ``after_held`` (mobile v2 §2.2, Codex review of V2 F4; only under a device): the stop is
+    ``after_held`` (only under a device): the stop is
     recorded exactly as above, but the plan stays open while work a device left for the desktop is
     open, and closes on this stop once it is done (:func:`_stop_pending`).
 
@@ -3961,8 +3959,8 @@ def reconcile(env: PlanEnv, record: PlanRecord) -> PlanRecord:
                 _event(connection, block_id, kind, detail, now)
             if path_split is not None:
                 if _path_split_reopens(path_split):
-                    # Fix round 2: the plan closed only for want of the reading
-                    # the path left out; it reopens with the predecessor's.
+                    # The plan closed only for want of the reading
+                    # the path left out; it reopens with the reading chosen without the path.
                     store.update_plan(connection, record.id, split_json=path_split, status="open",
                                       stop_reason=None, completed_at=None, updated_at=now)
                 else:
@@ -3982,16 +3980,16 @@ def _reconcile_changes(
     open_items = [item for item in record.items() if not item.resolved]
     now = env.now_iso()
     writes: list[tuple[str, str, dict[str, Any]]] = []
-    # UX Phase 4 rounds 5 and 6: a planned cold check is revalidated before it
+    # A planned cold check is revalidated before it
     # is served; one a routine display covers is displaced (its task deferred
     # until that coverage ends, when the queue serves it again).
     cold_items = _open_cold_check_items(env)
     # Read once for the plan's items: the draft its serves would submit (``reveal_ledger.serving_draft``).
     draft = reveal_ledger.serving_draft(env.repository, env.session_id) if cold_items else None
-    # DL2 (Codex review F1): a choice made after the plan was built (Pause,
+    # A choice of intent made after the plan was built (Pause,
     # Reference, Let go, a "Check once" that now holds an item, an answered
     # check) applies to the plan's unserved items too; with intent changing
-    # nothing this is None and reconciliation is DL1's.
+    # nothing this is None and reconciliation ignores intent.
     intent = intent_view(env) if any(item.served_at is None for item in open_items) else None
     deferred = put_off.deferrals(env) if open_items else {}
     if open_items:
@@ -4056,7 +4054,7 @@ def _reconcile_changes(
             if item.practice_item_id in generated_closed and (
                 item.served_at is None or item.practice_item_id in generated_retired
             ):
-                # FG1 §4.2: standing plans too. Served here and unanswered, it may reopen
+                # Standing plans too. Served here and unanswered, it may reopen
                 # as the same administration; served elsewhere, or retired, it is gone.
                 writes.append(
                     (item.block_id, "item_displaced",
@@ -4089,14 +4087,14 @@ def _reconcile_changes(
             writes.append((block.id, "block_ended", {"outcome": "completed", "minutes_counted": round(block.est_minutes(), 4)}))
             block.ended_at = now
         elif not c1_plan:
-            # DL2's intent ending, in block order as before (v1 and no-receipt plans).
+            # The intent ending, in block order (v1 and no-receipt plans).
             _end_reading_out_of_intent(env, block, intent, now, writes)
     if c1_plan:
-        # Curriculum C1 (fix rounds 2 and 3): the plan's reading is the fresh choice while
+        # The plan's reading is the fresh choice while
         # it has no reading history (one invariant for switches, refreshes and intent
-        # alike). It runs before DL2's intent ending: an unread reading on a source taken
+        # alike). It runs before the intent ending: an unread reading on a source taken
         # out of reading moves to the fresh choice (which honours ``reading_allowed``); a
-        # reading with history is left to DL2's ending below, as before.
+        # reading with history is left to the intent ending below.
         path_split = _reading_follows_fresh_choice(env, record, now, writes)
         for block in record.blocks:
             _end_reading_out_of_intent(env, block, intent, now, writes)
@@ -4108,7 +4106,7 @@ def _reconcile_changes(
 def _end_reading_out_of_intent(
     env: PlanEnv, block: PlannedBlock, intent: Any, now: str, writes: list[tuple[str, str, dict[str, Any]]]
 ) -> None:
-    """DL2 (Codex review F7): a reading block not yet started whose source a later choice
+    """A reading block not yet started whose source a later choice
     took out of reading (Pause, Reference, Let go, Keep, Light touch, "Check once") is
     ended unread; its minutes are not counted. ``intent`` is the reconcile's view when it
     read one (else it is read here)."""
@@ -4122,8 +4120,8 @@ def _end_reading_out_of_intent(
 
 
 def _path_split_reopens(split: Mapping[str, Any]) -> bool:
-    """Whether a path move reopens a plan that closed for want of its reading: RW7b's
-    ``transition.reopened``, or C1's latest move's."""
+    """Whether a path move reopens a plan that closed for want of its reading: the reading path's
+    ``transition.reopened``, or the deliverable path's latest move's."""
 
     receipt = split.get("reading_path") or {}
     if receipt.get("version") == READING_PATH_RECEIPT_VERSION_V2:
@@ -4135,15 +4133,15 @@ def _path_split_reopens(split: Mapping[str, Any]) -> bool:
 def _reading_path_switched_off(
     env: PlanEnv, record: PlanRecord, now: str, writes: list[tuple[str, str, dict[str, Any]]]
 ) -> dict[str, Any] | None:
-    """RW7b (Codex review F1): the kill switch reaches a plan already built.
+    """The reading path's kill switch reaches a plan already built.
 
     A plan whose reading the path decided (its receipt's ``predecessor``
-    differs from its ``reading``) gets the predecessor's reading back once
+    differs from its ``reading``) gets the order's reading back once
     ``reading_paths.enabled`` is off,
     while no reading of the plan has started or ended: a staged, unstarted
     path reading block is ended unread (``reading_path_off``, no minutes
     counted; appended to ``writes``), the split's reading, its full minutes
-    and the admitted new minutes become what the predecessor's build gave
+    and the admitted new minutes become what a build without the path gave
     them (the lanes re-split from the build's loads when the minutes moved),
     and the receipt records the transition. A reading the learner began, or
     one already ended, is history and is kept. Recorded once: switching back
@@ -4152,14 +4150,14 @@ def _reading_path_switched_off(
     never touched (no receipt) is never rewritten.
 
     A closed plan is left closed, except one that closed by itself only for
-    want of the reading the path left out (fix round 2,
-    :func:`_closed_for_want_of_path_reading`): it is reopened with the
-    predecessor's reading, and the transition's ``reopened`` records the
+    want of the reading the path left out
+    (:func:`_closed_for_want_of_path_reading`): it is reopened with the
+    order's reading, and the transition's ``reopened`` records the
     status, stop reason and completion time it had. A plan the learner
     ended, or one the chooser stopped with work still feasible, stays as it
     is.
 
-    RW7b's v1 receipt only: a plan whose receipt is curriculum C1's follows
+    The reading path's v1 receipt only: a plan whose receipt is the deliverable path's follows
     :func:`_reading_follows_fresh_choice` instead."""
 
     reopen = not record.is_open
@@ -4198,8 +4196,8 @@ def _reading_path_switched_off(
 
 def _live_reading_blocks(record: PlanRecord) -> list[PlannedBlock]:
     """The plan's reading blocks that may hold history: every reading block except a path
-    reading taken back unread (:attr:`PlannedBlock.withdrawn_path_reading`: a switch, or C1's
-    fresh choice moving the reading, ended it before it started; C1 Codex review F1). Such a
+    reading taken back unread (:attr:`PlannedBlock.withdrawn_path_reading`: a switch, or the deliverable
+    path's fresh choice moving the reading, ended it before it started). Such a
     block was never read, so it never stops a later move of the plan's reading."""
 
     return [block for block in record.blocks if block.is_reading and not block.withdrawn_path_reading]
@@ -4268,12 +4266,12 @@ def _move_plan_reading(
 
 
 def _reading_has_history(env: PlanEnv, record: PlanRecord) -> bool:
-    """Whether the plan's reading has reading history (C1's invariant): a live reading block
+    """Whether the plan's reading has reading history (the fresh-choice invariant): a live reading block
     (:func:`_live_reading_blocks`) that started, ended (completed, or ended any other way
-    but DL2's intent ending of an unread block: kept as it is, as RW7b keeps it) or took
+    but the intent ending of an unread block: kept as it is, as the reading path keeps it) or took
     reading progress (``note_reading_progress``,
-    a prefetched block read in the reader without being started; Codex review fix round 2,
-    Medium 4), or progress on the staged reading's section since it was staged (the Library
+    a prefetched block read in the reader without being started), or progress on the
+    staged reading's section since it was staged (the Library
     read it: its row now differs from the receipt's ``staged_progress`` snapshot; spans
     only grow and a completion stamps once)."""
 
@@ -4281,7 +4279,7 @@ def _reading_has_history(env: PlanEnv, record: PlanRecord) -> bool:
         if block.started_at is not None or block.reading_progress is not None:
             return True
         if block.ended_at is not None and not (block.outcome == "displaced" and block.ended_reason == "intent"):
-            # DL2's intent ending of an unread block is no reading (fix round 3, Medium 1).
+            # The intent ending of an unread block is no reading.
             return True
     staged = record.split.get("reading")
     if not isinstance(staged, Mapping):
@@ -4294,7 +4292,7 @@ def _reading_has_history(env: PlanEnv, record: PlanRecord) -> bool:
 
 
 def _bounded_moves(receipt: Mapping[str, Any], move: dict[str, Any]) -> tuple[list[dict[str, Any]], int]:
-    """A C1 receipt's ``moves`` with ``move`` added, and ``move_count``: bounded by
+    """A deliverable-path receipt's ``moves`` with ``move`` added, and ``move_count``: bounded by
     structure, no constant: the first move (from what the build staged) and the latest
     (where the reading is now); ``move_count`` counts every move."""
 
@@ -4304,10 +4302,10 @@ def _bounded_moves(receipt: Mapping[str, Any], move: dict[str, Any]) -> tuple[li
 
 
 def _choice_fields(reading: ReadingTarget | None, receipt: Mapping[str, Any] | None) -> dict[str, Any]:
-    """The v2 receipt's keys for a fresh choice (spec §7.6): C1's own receipt's where a
-    deliverable path was in play; else RW7b's choice (its v1 receipt in ``rw7b``) or the
-    order's, with ``deliverable`` None. ``predecessor`` is RW7b's choice (the order's with
-    RW7b's path off)."""
+    """The v2 receipt's keys for a fresh choice: the deliverable path's own receipt's where a
+    deliverable path was in play; else the per-book path's choice (its v1 receipt in ``rw7b``) or the
+    order's, with ``deliverable`` None. ``predecessor`` is the per-book path's choice (the order's with
+    the reading path off)."""
 
     keys = ("predecessor", "chosen_by", "label", "same_as_predecessor", "paths", "deliverable", "rw7b")
     if isinstance(receipt, Mapping) and receipt.get("version") == READING_PATH_RECEIPT_VERSION_V2:
@@ -4323,14 +4321,14 @@ def _choice_fields(reading: ReadingTarget | None, receipt: Mapping[str, Any] | N
 def _reading_follows_fresh_choice(
     env: PlanEnv, record: PlanRecord, now: str, writes: list[tuple[str, str, dict[str, Any]]]
 ) -> dict[str, Any] | None:
-    """Curriculum C1's one invariant (spec §7.6; Codex review fix round 2): **while the
+    """The one invariant of the deliverable path: **while the
     plan's reading block has no reading history, the plan's reading is whatever a fresh
     build would choose right now.**
 
-    For a plan whose receipt is C1's (``reading_path_plan_v2``): with reading history
+    For a plan whose receipt is the deliverable path's (``reading_path_plan_v2``): with reading history
     (:func:`_reading_has_history`) nothing moves, whatever changed (switches, refreshes,
-    nothing). Otherwise the fresh choice (:func:`_remembered_fresh_reading`: C1's nearest
-    fresh deliverable, else RW7b's path, else the order, under the switches and freshness
+    nothing). Otherwise the fresh choice (:func:`_remembered_fresh_reading`: the nearest
+    fresh deliverable, else the per-book reading path, else the order, under the switches and freshness
     as they are now; memoized on a fingerprint of its inputs, so a plain read recomputes
     only when an input changed) is compared with the staged reading: equal, nothing is
     written. Different, the unstarted reading blocks are withdrawn (ended unread,
@@ -4338,20 +4336,20 @@ def _reading_follows_fresh_choice(
     (:func:`_move_plan_reading`), and the receipt records the latest choice (its v2 keys,
     :func:`_choice_fields`, with a new ``staged_progress``) and one entry in ``moves``
     (bounded: the first and the latest; ``move_count`` counts them). The entry's
-    ``reason``: ``deliverable_path_moved`` with C1 on (a path refreshed, a nearer
-    deliverable fresh, a switch back on), ``deliverable_path_off`` with C1 off and RW7b's
+    ``reason``: ``deliverable_path_moved`` with the deliverable path on (a path refreshed, a nearer
+    deliverable fresh, a switch back on), ``deliverable_path_off`` with it off and the reading
     path on, ``reading_path_off`` with both off.
 
-    This replaces fix round 1's incremental bookkeeping (judgment-identity markers,
-    withdrawn-block exclusions in the switch's history, sequential transitions, the
+    No incremental bookkeeping (judgment-identity markers,
+    withdrawn-block exclusions in the switch's history, sequential transitions, a
     consulted-stale scan): every ordering of switches and refreshes ends where a fresh
-    build would. A plan built with either switch off carries no v2 receipt (G-C4: RW7b's
-    or the order's plan byte for byte) and follows RW7b's own rule
+    build would. A plan built with either switch off carries no v2 receipt (gate G-C4: the
+    per-book path's or the order's plan byte for byte) and follows the reading path's own rule
     (:func:`_reading_path_switched_off`).
 
     A closed plan is left closed, except one that closed by itself only for want of a
     reading (:func:`_closed_for_want_of_path_reading`, live blocks only: a withdrawn block
-    is no reading; F1): it reopens with the fresh choice when that is a reading, and the
+    is no reading): it reopens with the fresh choice when that is a reading, and the
     move's ``reopened`` records what it had. A plan the learner ended stays as it is."""
 
     reopen = not record.is_open
@@ -4394,14 +4392,14 @@ def _reading_follows_fresh_choice(
 
 
 def _closed_for_want_of_path_reading(record: PlanRecord) -> bool:
-    """RW7b (fix round 2): whether a closed plan closed by itself only
+    """Whether a closed plan closed by itself only
     because its reading path left no reading.
 
     The plan completed (not the learner's "Done", ``stopped``) with no
     reading in its split, its newest stop was the boundary finding nothing
     feasible (not the chooser stopping with work left), and it never had a
     reading block that could hold history (a path reading withdrawn unread is
-    none: curriculum C1 Codex review fix round 2, Medium 1; for RW7b's v1
+    none; for the reading path's v1
     receipt such a block exists only after its one transition, which ends
     its rule anyway). The caller then checks the receipt and the switches."""
 
@@ -4475,7 +4473,7 @@ def _followup_release(
     lane: str,
     lanes_allowed: Sequence[str],
 ) -> dict[str, Any] | None:
-    """What a follow-up's lane needs from the others to pay for it (review F4).
+    """What a follow-up's lane needs from the others to pay for it.
 
     The follow-up is charged to its lane. When that lane has fewer minutes left
     than the follow-up's estimate, the other lanes release the shortfall from
@@ -4520,7 +4518,7 @@ def _displace_tail(
 ) -> tuple[float, list[str]]:
     """Free ``need`` minutes by displacing the latest unserved planned items.
 
-    Displaced items go back to the pool; they are not debt (§6.1). Served,
+    Displaced items go back to the pool; they are not debt. Served,
     answered, skipped items and the ones in ``keep`` are never displaced.
     """
 
@@ -4542,11 +4540,11 @@ def _displace_tail(
 
 def _pending_followups(record: PlanRecord, built: _Pool) -> list[PoolItem]:
     """Follow-ups produced by this session's answers: not in the plan's universe
-    at build as follow-ups, and not planned yet (§6.1)."""
+    at build as follow-ups, and not planned yet."""
 
     at_build = set(record.split.get("followups_at_build") or [])
     taken = {item.practice_item_id for item in record.items()}
-    taken |= record.followups_lost_to_open_offer()  # IH2: they wait on its answer
+    taken |= record.followups_lost_to_open_offer()  # they wait on its answer
     return [
         item
         for item in built.pool
@@ -4558,32 +4556,32 @@ def _insert_followups(env: PlanEnv, record: PlanRecord, built: _Pool) -> tuple[P
     """Plan mid-plan follow-ups next in the current block, displacing the tail.
 
     A follow-up joins only when the plan still holds it: within the plan's
-    minutes and a re-entry plan's item cap (G2, G10), displacing unserved tail
+    minutes and a re-entry plan's item cap, displacing unserved tail
     items to make room. Earlier follow-ups are never displaced by later ones.
     A follow-up that cannot fit is declined and waits in the pool (not debt).
     Each is charged to its lane, with a recorded release from the other lanes
-    when its lane has too few minutes left (review F4).
+    when its lane has too few minutes left.
 
-    Router R2c's restraint (``env.policy.restraint``) decides each placeable
-    follow-up in turn against the plan as the earlier ones left it (Codex
-    review F6): an insertion is applied before the next follow-up is
+    The restraint (``env.policy.restraint``) decides each placeable
+    follow-up in turn against the plan as the earlier ones left it:
+    an insertion is applied before the next follow-up is
     considered, so every ``insert_now`` it logs is placed. A follow-up that
     waits keeps its minutes (and its item slot) for the boundary, and waiting
-    is offered only when that room exists: otherwise it joins now (Codex
-    review F8), since the restraint decides only now or at the boundary,
+    is offered only when that room exists: otherwise it joins now,
+    since the restraint decides only now or at the boundary,
     never whether.
 
     Returns the follow-ups to force into the next block when none is current.
     """
 
-    # FG1 §5: a generated probe's workflow already has its router decision.
+    # A generated probe's workflow already has its router decision.
     record, decided_forced = _place_followup_probes(env, record, built)
     if decided_forced:
         return record, decided_forced
     followups = _pending_followups(record, built)
     if not followups or not record.is_open:
         return record, []
-    # Router R2c: the restraint gate (None: DL1's rules alone, unchanged).
+    # The restraint gate (None: the follow-up rules alone, unchanged).
     gate = getattr(env.policy, "restraint", None)
     if gate is not None:
         refused = record.refused_followups()
@@ -4593,9 +4591,9 @@ def _insert_followups(env: PlanEnv, record: PlanRecord, built: _Pool) -> tuple[P
     cap = record.split.get("items_cap")
     current = record.current_block()
     if current is not None and current.interrupts:
-        # IH2: an offer drawn after a miss sits over the block it interrupted, and a follow-up arriving joins that block.
+        # An offer drawn after a miss sits over the block it interrupted, and a follow-up arriving joins that block.
         current = record.block_below_offer() or current
-    # TE3b (Codex review F1): a lesson offer's block holds no items: a follow-up arriving while it waits is forced into
+    # A lesson offer's block holds no items: a follow-up arriving while it waits is forced into
     # the next block, and the offer is taken back for it (``advance_with_context``).
     if current is None or current.is_reading or current.is_lesson_offer:
         fitted: list[PoolItem] = []
@@ -4604,7 +4602,7 @@ def _insert_followups(env: PlanEnv, record: PlanRecord, built: _Pool) -> tuple[P
         slots = None if cap is None else max(int(cap) - record.item_count(), 0)
         # A follow-up the restraint let wait was promised the next block: it
         # takes the room kept for it before any other, and is placed in that
-        # room even when its estimate has grown since (Codex review F8).
+        # room even when its estimate has grown since.
         waiting: dict[str, float | None] = {}
         for block in record.blocks:
             for item_id in block.deferred_followups():
@@ -4616,8 +4614,8 @@ def _insert_followups(env: PlanEnv, record: PlanRecord, built: _Pool) -> tuple[P
             if gate is not None:
                 reasons = gate.refusals(item)
                 if reasons:
-                    # Router R2c: a follow-up a hard constraint refuses is
-                    # never forced into the next block (G1 on follow-ups).
+                    # A follow-up a hard constraint refuses is
+                    # never forced into the next block.
                     refused_now.append((item, gate.declined(reasons)))
                     continue
             kept = waiting.get(item.practice_item_id)
@@ -4674,7 +4672,7 @@ FOLLOWUP_GONE = "gone"
 
 
 def followup_placement(record: PlanRecord | None, practice_item_id: str) -> str:
-    """R13: the one answer to "will this plan serve this probe". Placement acts on it and Next reads
+    """The one answer to "will this plan serve this probe". Placement acts on it and Next reads
     it, so they can't disagree. A probe the plan displaced stays gone: the plan doesn't take back
     what a smaller budget took out, and Next opens it instead."""
 
@@ -4687,7 +4685,7 @@ def followup_placement(record: PlanRecord | None, practice_item_id: str) -> str:
 
 
 def _place_followup_probes(env: PlanEnv, record: PlanRecord, built: _Pool) -> tuple[PlanRecord, list[PoolItem]]:
-    """FG1: the plan's end of a workflow whose router decision is made and whose item exists.
+    """The plan's end of a generated follow-up whose router decision is made and whose item exists.
 
     Ask now: it joins the current block and is served next (``next_item`` puts a
     follow-up first). A wait keeps its minutes for the boundary, with its decision logged
@@ -4703,7 +4701,7 @@ def _place_followup_probes(env: PlanEnv, record: PlanRecord, built: _Pool) -> tu
     if not generate_and_serve_on(env.vault.config) or env.session_id is None or not record.is_open:
         return record, []
     rows = followup_workflow.session_rows(env.repository, env.session_id)
-    # IH2: whatever lost to a lesson offer, read against the offer's ledger (rows with none: nothing changes).
+    # Whatever lost to a lesson offer, read against the offer's ledger (rows with none: nothing changes).
     parked = _settle_lost_followups(env, rows)
     if any(followup_workflow.lost_to_lesson(row) for row in rows):
         rows = followup_workflow.session_rows(env.repository, env.session_id)
@@ -4716,7 +4714,7 @@ def _place_followup_probes(env: PlanEnv, record: PlanRecord, built: _Pool) -> tu
     changed = False
     current = record.current_block()
     if current is not None and current.interrupts:
-        current = record.block_below_offer() or current  # IH2: as in ``_insert_followups``
+        current = record.block_below_offer() or current  # as in ``_insert_followups``
     for row in rows:
         item_id = str(row["practice_item_id"])
         if followup_placement(record, item_id) != FOLLOWUP_DUE:
@@ -4730,7 +4728,7 @@ def _place_followup_probes(env: PlanEnv, record: PlanRecord, built: _Pool) -> tu
             lane="repair", reason="a new question from your last answer", est_minutes=float(estimate.minutes),
             never_attempted=True, followup=True,
         )
-        # TE3b (Codex review F1): a lesson offer's block is a boundary too (it never holds a probe).
+        # A lesson offer's block is a boundary too (it never holds a probe).
         boundary = current is None or current.is_reading or current.is_lesson_offer
         if row["state"] == followup_workflow.WAITING and not boundary:
             if not any(item_id in block.deferred_followups() for block in record.blocks):
@@ -4828,20 +4826,20 @@ def _restrained_followups(
     env: PlanEnv, record: PlanRecord, current: PlannedBlock, followups: Sequence[PoolItem], gate: Any, cap: Any,
     *, material: Any = None, estimator: Any = None,
 ) -> tuple[PlanRecord, list[PoolItem]]:
-    """Router R2c: each placeable mid-block follow-up's ``plan_interrupt`` decision.
+    """Each placeable mid-block follow-up's ``plan_interrupt`` decision.
 
     Decided one at a time, outside any write (no lock is held on a model),
-    each against the plan the earlier decisions left (Codex review F6): a
+    each against the plan the earlier decisions left: a
     joining follow-up's placement is applied in memory before the next is
     considered, and a waiting one keeps its minutes and item slot. Then one
     write logs every decision with exactly the placement it describes. A
-    follow-up the rules would not place now is not decided (G4); one whose
+    follow-up the rules would not place now is not decided; one whose
     models are still out on a read is left for the next call."""
 
     now = env.now_iso()
     # A follow-up the current block's restraint already let wait is forced into
     # the next block (the end-of-block path); its room (its estimate when it
-    # was deferred) stays kept until then (Codex review F8).
+    # was deferred) stays kept until then.
     deferred = current.deferred_followups()
     kept = {
         item.practice_item_id: current.followup_kept.get(item.practice_item_id, item.est_minutes)
@@ -4852,7 +4850,7 @@ def _restrained_followups(
     protected = {item.practice_item_id for item in record.items() if item.origin == ORIGIN_FOLLOWUP}
     position = max((item.position for item in current.items), default=0)
     decided: list[tuple[PoolItem, Any, list[PlannedItem], str | None, dict[str, Any] | None, int | None]] = []
-    # IH2 (spec_instruct_handoff_v1 §5 item 3): a lesson available is one more arm of this decision; none: the predecessor.
+    # A lesson available is one more arm of this decision; none: the decision as without offers.
     offer = interrupt_offer(env, record, current)
     for item in followups:
         if item.practice_item_id in deferred:
@@ -4863,10 +4861,10 @@ def _restrained_followups(
         victims = _displacement_plan(record, need_minutes=item.est_minutes - free, need_items=need_items,
                                      keep=protected)
         if victims is None:
-            # The rules would not place it now: never forced (G4).
+            # The rules would not place it now: never forced.
             continue
         # Waiting is a choice only when the boundary will still have room for
-        # it after the current block's own items (Codex review F8).
+        # it after the current block's own items.
         wait_room = item.est_minutes <= free + _EPS and (cap is None or count + 1 <= int(cap))
         try:
             outcome = gate.decide(record, current, item, wait_feasible=wait_room, **({"offer": offer} if offer else {}))
@@ -4921,7 +4919,7 @@ def _restrained_followups(
 
 def _write_interrupt_records(env: PlanEnv, connection: Any, record: PlanRecord, current: PlannedBlock, item: PoolItem,
                              outcome: Any, decision_ref: str | None, *, displaced: Sequence[str] = ()) -> None:
-    """Refactor B3 (B2's open item): the restraint's decision on one follow-up as a ``plan_interrupt`` record, what it
+    """The restraint's decision on one follow-up as a ``plan_interrupt`` record, what it
     let in, made wait or refused and by which rule, with its components' answers; in the write that logs its router
     row, after it was decided. Never raises."""
 
@@ -4943,7 +4941,7 @@ def _logged_offer_block(connection: Any, decision_id: str) -> str:
 
 
 def _interrupt_ad_fields(env: PlanEnv, items: Sequence[PoolItem]) -> Mapping[str, Any] | None:
-    """RO0 row 9: the follow-ups' LOs, read before the write that logs their decisions opens."""
+    """The follow-ups' LOs, read before the write that logs their decisions opens."""
 
     if not items or not objective_receipts_on(env.vault.config):
         return None
@@ -4959,14 +4957,14 @@ def _log_interrupt(
     *, material: Any = None, estimator: Any = None, ad: Mapping[str, Any] | None = None,
     offer_block_id: str | None = None,
 ) -> str | None:
-    """Router R2c: the follow-up's ``plan_interrupt`` row, on the write's own connection, and this
-    build's prefilter linked to it (data capture A1)."""
+    """The follow-up's ``plan_interrupt`` row, on the write's own connection, and this
+    build's prefilter linked to it."""
 
     from learnloop.router.plan_log import drawn_lesson_on, log_plan_interrupt_decision
 
     decision_ref: str | None = None
     try:
-        # IH2: a follow-up that lost to a lesson on this block gets a new receipt, naming the decision it lost.
+        # A follow-up that lost to a lesson on this block gets a new receipt, naming the decision it lost.
         redraw_of = drawn_lesson_on(connection, current.id, item.practice_item_id) if _lessons_compete(env) else None
         decision_ref = log_plan_interrupt_decision(
             connection,
@@ -5000,13 +4998,13 @@ def _log_interrupt(
         if decision_ref is not None:
             prefilter.record(connection, decision_id=decision_ref, decision_kind="plan_interrupt", material=material,
                              config=env.vault.config, at=env.now_iso())
-            # RO0 rows 9 and 13, on the write's own connection, its AD numbers read before the write opened.
+            # The decision state, on the write's own connection, its AD numbers read before the write opened.
             decision_state.record(
                 connection, decision_id=decision_ref, decision_kind="plan_interrupt", config=env.vault.config, at=env.now_iso(),
                 material=_decision_state(env, estimator, candidates=[{"item_ids": [item.practice_item_id],
                                                                       "learning_object_ids": [item.learning_object_id]}],
                                          ad=ad))
-            # Router objective RO4 (spec §8.8): the follow-up decision's trace, beside it.
+            # The objective's follow-up decision trace, beside it.
             from learnloop.router_objective import trace as objective_trace
 
             objective_trace.record(connection, decision_id=decision_ref, decision_kind="plan_interrupt",
@@ -5014,7 +5012,7 @@ def _log_interrupt(
                                    local_date=str(record.row.get("local_date") or ""), session_id=env.session_id,
                                    at=env.now_iso())
             if not outcome.refused and outcome.wait_feasible and not offer_block_id:
-                # Data capture A2: the follow-up's own LO, whichever arm was drawn; its check never
+                # The follow-up's own LO, whichever arm was drawn; its check never
                 # takes an item this plan holds or the follow-up itself.
                 objectives.record(
                     env.vault, env.repository, connection, decision_id=decision_ref, decision_kind="plan_interrupt",
@@ -5059,7 +5057,7 @@ def _item_step(
         "est_minutes": round(item.est_minutes, 4),
         "origin": item.origin,
         "scheduler_candidate_id": candidate_id,
-        # Router R2a: the receipt an answer binds to (``plan_presentation_id``
+        # The receipt an answer binds to (``plan_presentation_id``
         # on submit); None until the item is served.
         "presentation_id": presentation_id,
         "boundary": boundary,
@@ -5089,7 +5087,7 @@ def _reading_step(env: PlanEnv, record: PlanRecord, block: PlannedBlock, *, boun
 
 
 def _lesson_offer_step(env: PlanEnv, record: PlanRecord, block: PlannedBlock, *, boundary: bool) -> dict[str, Any]:
-    """Teacher TE3b: the offer card's step (its decision, the suggestion and up to two alternatives, plain words)."""
+    """The offer card's step (its decision, the suggestion and up to two alternatives, plain words)."""
 
     from learnloop.daily_plan.lesson_suggestion import offer_card_view
 
@@ -5099,7 +5097,7 @@ def _lesson_offer_step(env: PlanEnv, record: PlanRecord, block: PlannedBlock, *,
         "block_id": block.id,
         "block_ordinal": block.ordinal,
         "offer": offer_card_view(block),
-        # IH1: the router's own words for this draw, as the block row carries them (the guard already ran: a model's
+        # The router's own words for this draw, as the block row carries them (the guard already ran: a model's
         # rationale is here only when it passed, ``why_kind == "model_written"``).
         "why": str(block.chosen.get("why") or ""),
         "why_kind": block.chosen.get("why_kind"),
@@ -5112,13 +5110,13 @@ def _done_step(record: PlanRecord) -> dict[str, Any]:
     return {"kind": "done", "plan_id": record.id, "status": record.status, "stop_reason": record.row.get("stop_reason")}
 
 
-# -- mobile v2 §2.2: the step filter of a device that is not the desktop ---------------------
+# -- the step filter of a device that is not the desktop -------------------------------------
 
 #: The step a device gets when every open block holds only what it can't show: the plan is the
 #: desktop's until a boundary (the device's Next crosses one, a read never does).
 DEVICE_HELD_STEP = "held_for_desktop"
 #: The ``attention_block_events`` kind that records, once per block and item, that a device's
-#: step passed over a randomized check (RO5 §9 item 2): the check waits for the desktop and is
+#: step passed over a randomized check: the check waits for the desktop and is
 #: never re-drawn for the device. Written only under a device, so the desktop writes none.
 ITEM_DEVICE_DEFERRED = "item_device_deferred"
 
@@ -5152,7 +5150,7 @@ def _device_item(env: PlanEnv, block: PlannedBlock) -> PlannedItem | None:
 
 
 def _note_check_deferral(env: PlanEnv, block: PlannedBlock, item: PlannedItem, reason: str) -> None:
-    """RO5 §9 item 2 under a device (mobile v2 §2.2): the day's check waits for the desktop, its
+    """The randomized check under a device: the day's check waits for the desktop, its
     trace says so, and nothing re-draws it. The draw and its logged probability are untouched."""
 
     with env.repository.atomic(), env.repository.connection() as connection:
@@ -5170,7 +5168,7 @@ def _note_check_deferral(env: PlanEnv, block: PlannedBlock, item: PlannedItem, r
 
 def _device_block(env: PlanEnv, record: PlanRecord) -> tuple[PlannedBlock | None, PlannedItem | None]:
     """The device's current block and item: the first open block, in plan order, with something it
-    can show. A reading block is the device's when its Reader shows it (V4, the host's ``phone_reader``:
+    can show. A reading block is the device's when its Reader shows it (the host's ``phone_reader``:
     ``PlanStepFilter.serves_reading``; the item is then None); otherwise it waits for the desktop."""
 
     for block in sorted(record.blocks, key=lambda b: b.ordinal):
@@ -5182,7 +5180,7 @@ def _device_block(env: PlanEnv, record: PlanRecord) -> tuple[PlannedBlock | None
             env.device.held_readings.add(block.id)
             continue
         if block.is_lesson_offer:
-            # Teacher TE3b: a lesson offer waits for the desktop like a reading block (the phone's lessons are V6's).
+            # A lesson offer waits for the desktop like a reading block (the phone serves no lessons).
             env.device.held_lesson_offers.add(block.id)
             continue
         item = _device_item(env, block)
@@ -5192,7 +5190,7 @@ def _device_block(env: PlanEnv, record: PlanRecord) -> tuple[PlannedBlock | None
 
 
 #: The key a stop receipt carries when a device drew it while work it left for the desktop was open
-#: (Codex review of V2, F4): the plan closes on that stop once the work is done. Its value names the
+#:: the plan closes on that stop once the work is done. Its value names the
 #: plan's re-plans at the stop, so a minutes tap since (which re-opens a stopped plan on the desktop
 #: too) lets it lapse.
 STOP_AFTER_HELD = "closes_after_held"
@@ -5226,12 +5224,12 @@ def _close_on_pending_stop(env: PlanEnv, record: PlanRecord, stop: Mapping[str, 
 
 
 def open_randomized_check(env: PlanEnv, practice_item_id: str, *, presentation_id: str | None = None) -> bool:
-    """``practice_item_id`` is an open randomized check (RO5): answered cold, so a device offers no
-    help on it, whichever step or restored checkpoint opened it (mobile v2 J6; Codex review of V2, F5).
+    """``practice_item_id`` is an open randomized check: answered cold, so a device offers no
+    help on it, whichever step or restored checkpoint opened it.
 
     Either today's plan holds it open, or ``presentation_id`` (the presentation a restored
     checkpoint's draft answers) is a check's presentation of this item that no attempt has answered
-    yet, whatever its day or plan (Codex re-review of V2, F5: a check left half answered overnight
+    yet, whatever its day or plan (a check left half answered overnight
     is still that check). Read only; False with the plan off."""
 
     if not plan_active(env.vault):
@@ -5272,25 +5270,25 @@ def _held_step(env: PlanEnv, record: PlanRecord) -> dict[str, Any]:
     step = {"kind": DEVICE_HELD_STEP, "plan_id": record.id, "held_count": env.device.held_count,
             "held_readings": len(env.device.held_readings), "first_held_item_id": first}
     if env.device.held_lesson_offers:
-        step["held_lesson_offers"] = len(env.device.held_lesson_offers)  # teacher TE3b (absent: none held)
+        step["held_lesson_offers"] = len(env.device.held_lesson_offers)  # absent: none held
     pending = _stop_pending(record)
     if pending is not None:
-        # Mobile v2 J5 (Codex re-review of V2, F7): the stop drawn past this held work is offered as
+        # The stop drawn past this held work is offered as
         # the desktop's done step offers its stop: *Keep going* overrides it, *Done* takes it.
         step["stop_offer"] = {"stop_reason": pending.get("stop_reason")}
     return step
 
 
-#: IH6: the step of a read that held its boundary for an open workbench. The plan view reports it.
+#: The step of a read that held its boundary for an open workbench. The plan view reports it.
 QUESTION_IN_PROGRESS_STEP = "question_in_progress"
 
 
 def open_workbench(env: PlanEnv) -> Mapping[str, Any] | None:
-    """IH6 (spec_instruct_handoff_v1 §7b): the workbench problem open in the plan's current practice session, or None
+    """The workbench problem open in the plan's current practice session, or None
     (always None off, or below the tag). The current session is the one this call names while it is open, else the
     vault's open one (there is at most one: ``start_session_exclusive``).
 
-    With none open (the owner's decision 3 of Nov 9), an open Reader problem holds, but only one touched on the plan's
+    With none open, an open Reader problem holds, but only one touched on the plan's
     current day: opened, resumed or worked since the start of the plan's ``local_date`` (:func:`local_day_start_iso`, the
     day the plan already uses). No new time constant: a problem from an earlier day holds nothing, and a practice
     screen's problem belongs to a session, so with none open it holds nothing either."""
@@ -5326,7 +5324,7 @@ def advance(env: PlanEnv, *, serve: bool, skip_practice_item_id: str | None = No
 
     ``serve`` records the step as served (``item_served`` / ``block_started``);
     without it this is the prefetch the client makes while feedback shows (the
-    boundary decision itself is made then, §6.8 rule 5).
+    boundary decision itself is made then: decisions happen at block boundaries only).
     """
 
     record, step, _context = advance_with_context(env, serve=serve, skip_practice_item_id=skip_practice_item_id)
@@ -5336,9 +5334,9 @@ def advance(env: PlanEnv, *, serve: bool, skip_practice_item_id: str | None = No
 def advance_with_context(
     env: PlanEnv, *, serve: bool, skip_practice_item_id: str | None = None, parent_record: str | None = None,
 ) -> tuple[PlanRecord, dict[str, Any], PoolContext | None]:
-    # ``parent_record`` (refactor B3): the decision record of what made this call's boundary (an offer taken back for
+    # ``parent_record``: the decision record of what made this call's boundary (an offer taken back for
     # forced items), named as the parent of the boundary's own record.
-    # IH6 (spec_instruct_handoff_v1 §7b): under an open workbench a read decides nothing and starts no job: not the day's
+    # Under an open workbench a read decides nothing and starts no job: not the day's
     # first block, a follow-up's own decision, or the next block. It reports what the plan already holds. A serve always
     # decides, so a problem left open can't strand the learner.
     workbench = open_workbench(env) if not serve else None
@@ -5365,26 +5363,26 @@ def advance_with_context(
     block = record.current_block()
     device_item = None
     if env.device is not None and block is not None:
-        # Mobile v2 §2.2: the device serves the first open block it can show; the rest stay
+        # The device serves the first open block it can show; the rest stay
         # assigned for the desktop. When every open block is held, a read says so, and the
         # device's Next crosses a boundary past them (the decision's support is the desktop's).
         block, device_item = _device_block(env, record)
         if block is None and (not serve or _check_held(env, record) or _stop_pending(record) is not None):
-            # RO5 §9 item 2: the day's check comes first on every device. While it waits for the desktop,
+            # The day's randomized check comes first on every device. While it waits for the desktop,
             # the device crosses no boundary, so no draw of a later decision (a stop) can leave it unanswered.
-            # A stop already drawn past held work (F4) is not drawn again: the plan waits on it.
+            # A stop already drawn past held work is not drawn again: the plan waits on it.
             return record, _held_step(env, record), context
     if workbench is not None and block is None:
         return record, _question_in_progress_step(env, record, workbench), context
     superseding = None
     competing = forced and _lessons_compete(env)
     if competing and block is not None and block.is_lesson_offer and record.block_below_offer() is None:
-        # IH2 (spec_instruct_handoff_v1 §5 item 1): a follow-up became ready while an offer waits. The offer isn't taken
+        # A follow-up became ready while an offer waits. The offer isn't taken
         # back: this boundary makes a new decision whose support holds both, and it replaces the offer when it commits.
         # An offer over a block with questions left stands: no boundary here, and it comes first, then that block.
         superseding, block = block, None
     if block is None and (pending := _stop_pending(record)) is not None:
-        # Codex review of V2, F4: what a device left for the desktop is done; the plan closes on the
+        # What a device left for the desktop is done; the plan closes on the
         # stop drawn while it was open (never with an open record at a None origin otherwise).
         record = _close_on_pending_stop(env, record, pending)
         return record, _done_step(record), context
@@ -5393,7 +5391,7 @@ def advance_with_context(
         if not record.blocks and not record.receipts and _forced_rows(record.split):
             # The plan row was written but its first block was not (a crash
             # between the two writes): place its requests (and due checks,
-            # R2) first now, as the build would have (L3; review F10).
+            # first now, as the build would have.
             # Follow-ups wait one step.
             by_id = {item.practice_item_id: item for item in context.pool}
             forced = [
@@ -5404,7 +5402,7 @@ def advance_with_context(
             forced_origin = ORIGIN_REQUESTED
         ad_deferrals = None
         if _ad_selection(env):
-            # Adaptive difficulty (spec §6.1 step 0): at each boundary the day's
+            # Adaptive difficulty: at each boundary the day's
             # AD deferrals are re-read with the draw's own checks; those that
             # pass rejoin the pool here, and the decision records both.
             active = day_ad_deferrals(env, record)
@@ -5418,11 +5416,11 @@ def advance_with_context(
         except BoundaryTaken:
             return advance_with_context(env, serve=serve)  # what took it is the next step now
         except DecisionPending:
-            # Router R2b: the decision's models are still out on a read. No
+            # The decision's models are still out on a read. No
             # step yet: the view says the next block is being chosen.
             return record, None, context  # type: ignore[return-value]
         except PlanWaiting as waiting:
-            # UX Phase 4 round 7: the plan waits for a hold that lifts today.
+            # The plan waits for a hold that lifts today.
             return record, waiting.step, context
         record = _reload(env, record.id)
         context = _context(env, record, built, day=())
@@ -5430,7 +5428,7 @@ def advance_with_context(
             return record, _done_step(record), context
         block = next(b for b in record.blocks if b.id == block_id)
         if not block.is_lesson_offer and _lessons_compete(env) and record.open_lesson_offer() is not None:
-            # Review R2-M1: a job's decision placed an offer while this one's models were out. Both draws stand, and the
+            # A job's decision placed an offer while this one's models were out. Both draws stand, and the
             # plan's order is the offer first, then this block: its item isn't served under an offer.
             block = record.current_block()
         if env.device is not None:
@@ -5439,9 +5437,9 @@ def advance_with_context(
                 if not env.device.serves_reading(block):
                     env.device.held_readings.add(block.id)
                     return record, _held_step(env, record), context
-                # Mobile v2 V4: the phone's Reader shows it; it is served below, as on the desktop.
+                # The phone's Reader shows it; it is served below, as on the desktop.
             elif block.is_lesson_offer:
-                # Teacher TE3b: a drawn offer waits for the desktop, unshown and unanswered (V6 brings lessons).
+                # A drawn offer waits for the desktop, unshown and unanswered (the phone serves no lessons).
                 env.device.held_lesson_offers.add(block.id)
                 return record, _held_step(env, record), context
             else:
@@ -5450,16 +5448,16 @@ def advance_with_context(
                     return record, _held_step(env, record), context
     boundary = block.started_at is None
     if block.is_lesson_offer:
-        # Teacher TE3b (spec §15.1a): the offer card is the block. Serving it shows the card (``block_started``); a
+        # The offer card is the block. Serving it shows the card (``block_started``); a
         # serve after it was shown with no answer is the learner moving on: ``ignored`` on its decision (one response
         # a decision), the block ended, and the next boundary decides.
         from learnloop.daily_plan import lesson_offer as LO
 
         withdrawal = None
         if not LO.offers_on(env.vault):
-            withdrawal = LO.WITHDRAWN_OFF  # Codex review F2: off, the predecessor's boundary decides instead
+            withdrawal = LO.WITHDRAWN_OFF  # off, the boundary without offers decides instead
         elif forced and not competing:
-            withdrawal = LO.WITHDRAWN_FORCED  # Codex review F1: a probe or follow-up became ready while it waited
+            withdrawal = LO.WITHDRAWN_FORCED  # a probe or follow-up became ready while it waited
         if withdrawal is not None:
             # Taken back unanswered (an answered offer's block has already ended): the next boundary decides, with
             # the forced items first, and its record names this withdrawal's as its parent.
@@ -5496,7 +5494,7 @@ def advance_with_context(
     item = block.next_item() if env.device is None else device_item
     if item is None:  # pragma: no cover - an unfinished item block has an open item
         return record, _done_step(record), context
-    # Mobile v2 §2.2: AD's slot draw is the desktop serve's. Under a device it is not asked, so its
+    # AD's slot draw is the desktop serve's. Under a device it is not asked, so its
     # support and logged probabilities never depend on what the device can show: the planned item
     # is served, as when AD is unavailable for a slot.
     if serve and item.served_at is None and env.device is None and _ad_selection(env):
@@ -5505,18 +5503,18 @@ def advance_with_context(
         if slot_applies(env.vault.config, item):
             served = _ad_slot_serve(env, record, block, item, built, context, boundary=boundary)
             if served is None:
-                # Displaced as ineligible (spec §6.1 step 0): the plan's rules pick the next step.
+                # Displaced as ineligible: the plan's rules pick the next step.
                 return advance_with_context(env, serve=serve)
             if served is not _AD_UNAVAILABLE:
                 return served
-            # AD is unavailable for this slot (A8, fail closed; Codex verify F22): the planned item
+            # AD is unavailable for this slot (fail closed): the planned item
             # is served below exactly as the incumbent serves it.
     eligibility = None
     if serve and item.served_at is None:
         held, eligibility = _held_cold_check(env, block, item)
         if held:
             # Displaced at the serve itself (a block planned in this very call is
-            # not reconciled first): plan the next step instead (round 5). The
+            # not reconciled first): plan the next step instead. The
             # pool no longer holds it, so the next step is another item.
             return advance_with_context(env, serve=serve)
     candidate_id = context.candidate_ids.get(item.practice_item_id)
@@ -5562,15 +5560,15 @@ def _reconcile_view(env: PlanEnv, record: PlanRecord) -> PlanRecord | None:
 
 
 def prefetch_boundary(env: PlanEnv) -> str:
-    """Spec_instruct_handoff_v1 §3a: start the next boundary's objective job, and write nothing.
+    """Start the next boundary's objective job, and write nothing.
 
-    The phone's Next starts its decision's model calls too late (§3a), and a peek (``advance_with_context`` without
+    The phone's Next starts its decision's model calls too late, and a peek (``advance_with_context`` without
     ``serve``) crosses the boundary and writes its decision. This walks :func:`advance_with_context`'s path to the
     chooser over the same inputs, so the serve computes the same boundary key and finds the job. ``env`` is read-only
     (its repository is attached ``read_only``, so a write fails at the database), and its chooser is ``start_only``.
 
     Returns ``"started"`` (the job runs, or was already running), or why nothing was started. Anything on that path
-    only a write can settle ends it here: the serve then decides as it always has."""
+    only a write can settle ends it here: the serve then decides as it does without a prefetch."""
 
     record = latest_today(env)
     if record is None:
@@ -5588,7 +5586,7 @@ def prefetch_boundary(env: PlanEnv) -> str:
     if block is not None:
         return "not_a_boundary"
     if open_workbench(env) is not None:
-        return "workbench_open"  # IH6: its key would go stale when the answer lands; the next read after it closes starts
+        return "workbench_open"  # its key would go stale when the answer lands; the next read after it closes starts
     if _stop_pending(record) is not None:
         return "stop_pending"
     if not record.blocks and not record.receipts and _forced_rows(record.split):
@@ -5602,7 +5600,7 @@ def prefetch_boundary(env: PlanEnv) -> str:
         return "followups_pending"  # a mid-block follow-up has its own decision first (``_restrained_followups``)
     record, forced = _insert_followups(env, record, built)
     if forced and _lessons_compete(env):
-        return "followups_compete"  # IH2: the desktop's serve decides these; the phone's walk never reaches here
+        return "followups_compete"  # the desktop's serve decides these; the phone's walk never reaches here
     if _ad_selection(env) and day_ad_deferrals(env, record):
         return "ad_deferrals"  # re-read under AD's write-lock guard (``_ad_deferrals_cleared``)
     context = _context(env, record, built, day=())
@@ -5669,7 +5667,7 @@ def _ad_phase(run: Any, where: str, note: Any = None) -> Any:
 
 def _incumbent_facts(run: Any, where: str, note: Any = None) -> Any:
     """Phase 2: the plan's own facts, or None. Any failure of the plan's code is caught here, in the
-    incumbent, and logged as its type and a code at the default level (owner Q3, 2026-10-24); the
+    incumbent, and logged as its type and a code at the default level; the
     traceback, which can quote what the plan read, only at DEBUG. Nothing of it reaches AD. ``note``
     records it (the type and the code, never the message)."""
 
@@ -5689,7 +5687,7 @@ def _incumbent_facts(run: Any, where: str, note: Any = None) -> Any:
 
 
 def _ad_note(env: PlanEnv, *, subject_kind: str, subject_id: Any, facts: Mapping[str, Any]) -> Any:
-    """The recorder of an AD phase found unavailable (refactor B3): an ``ad_slot`` record, ``fallback`` to the
+    """The recorder of an AD phase found unavailable: an ``ad_slot`` record, ``fallback`` to the
     incumbent, naming the phase, AD's code and what its guard refused in this context. Called by the plan once the
     phase has failed, with every AD operation closed, and written in the plan's own transaction (``atomic``), so it
     never enters AD's guard and never waits on the write lock. Never raises."""
@@ -5709,7 +5707,7 @@ def _ad_note(env: PlanEnv, *, subject_kind: str, subject_id: Any, facts: Mapping
 
 
 def _ad_deferrals_cleared(env: PlanEnv, record: PlanRecord, built: _Pool, active: Mapping[str, Any]) -> list[str]:
-    """§6.1 step 0 by the four phases: the AD deferrals whose checks all pass now, each a member of the
+    """The AD deferrals, by the four phases, whose checks all pass now, each a member of the
     plan's admitted pool were it released; none on any failure (nothing re-admitted)."""
 
     from learnloop.daily_plan import ad_slot, slot_facts
@@ -5746,13 +5744,13 @@ def _ad_slot_serve(
     env: PlanEnv, record: PlanRecord, block: PlannedBlock, item: PlannedItem, built: _Pool, context: PoolContext,
     *, boundary: bool,
 ) -> Any:
-    """Adaptive difficulty AD2+AD3 (spec §6.1): the slot's support, AD's draw, its
+    """The slot's support, AD's draw, its
     ``ad_selections`` row, any ``item_substituted`` event and ``item_served``, in one
     transaction (a propensity is never recomputed after the draw). None when the slot
     was displaced as ineligible; :data:`_AD_UNAVAILABLE` (nothing of AD's written) when AD
     is unavailable for it, or the plan does not admit its choice.
 
-    The final round (inversion, owner decision 2026-10-24): phase 1, AD lists what its view
+    By the four phases: phase 1, AD lists what its view
     shows (``ad_slot.open_slot``); phase 2, the plan computes its verdicts itself, here, with no
     AD operation open (``slot_facts.for_slot``); phase 3, AD decides from those facts, decoded
     against their schema (``ad_slot.decide``); phase 4, the plan re-checks AD's choice
@@ -5776,7 +5774,7 @@ def _ad_slot_serve(
             return _AD_UNAVAILABLE
         if session.inputs.slot_visible and not facts.slot_admitted:
             # The slot's own item left the plan's admitted pool (a choice since it was planned, a stage
-            # of the queue): the incumbent's own handling decides, as with AD off (compose fix round 3).
+            # of the queue): the incumbent's own handling decides, as with AD off.
             _AD_LOG.info("adaptive difficulty: slot %s/%s is not in the plan's admitted pool (slot_not_admitted); "
                          "the planned item is served", block.id, item.position)
             note("facts", "slot_not_admitted")
@@ -5850,7 +5848,7 @@ def _held_cold_check(env: PlanEnv, block: PlannedBlock, item: PlannedItem) -> tu
     if decision.verdict == serve_eligibility.SERVE:
         return False, None
     if decision.verdict == serve_eligibility.SERVE_AS_ORDINARY:
-        # Refactor B3: the check served as practice leaves a record (before, a log line only). It takes its own short
+        # The check served as practice leaves a record, not only a log line. It takes its own short
         # transaction: the serve's decision is made, and nothing here has a deadline.
         from learnloop.db.stores.provenance import write_decision
 
@@ -5897,15 +5895,15 @@ def _present(
     served_at: str,
     strict: bool = False,
 ) -> str | None:
-    """Router R2a: the served item's ``plan_presentations`` row, in the serve's
+    """The served item's ``plan_presentations`` row, in the serve's
     own transaction (one per block and item: a reopen returns the first).
 
-    ``strict`` (a keyed pick, Reader RW4b fix round 7): the row is required,
+    ``strict`` (a keyed pick): the row is required,
     so a refused insert (or a vault without the table) PROPAGATES and rolls
     the whole keyed pick back; unkeyed serves keep the logging behaviour.
 
     The router decision that placed the item (its block's, or the
-    ``plan_interrupt`` decision that inserted a follow-up: Codex review F1)
+    ``plan_interrupt`` decision that inserted a follow-up)
     and the staged controller decision it named are copied from the ledger,
     so a decision id the ledger does not hold (a chooser's own reference) is
     never written. Logging: a refused row rolls
@@ -5958,8 +5956,8 @@ def _present(
 
 def _serve(env: PlanEnv, block: PlannedBlock, item: PlannedItem, *, candidate_id: str | None,
            strict: bool = False) -> str | None:
-    """Record the item as served; returns its presentation (router R2a).
-    ``strict``: a keyed pick's serve, whose presentation is required (fix round 7)."""
+    """Record the item as served; returns its presentation.
+    ``strict``: a keyed pick's serve, whose presentation is required."""
 
     now = env.now_iso()
     with env.repository.atomic(), env.repository.connection() as connection:
@@ -5981,8 +5979,8 @@ def _serve(env: PlanEnv, block: PlannedBlock, item: PlannedItem, *, candidate_id
             )
         from learnloop.db.stores import plan_presentations as presentations
 
-        # Adaptive difficulty AD1 records only the serve that inserts the
-        # presentation (Codex review F3): a reopen keeps the first serve's
+        # Adaptive difficulty records only the serve that inserts the
+        # presentation: a reopen keeps the first serve's
         # served_at, and AD's inputs are what that serve saw, never today's.
         fresh = presentations.plan_presentations_present(connection) and presentations.presentation_for(
             connection, block.id, item.practice_item_id) is None
@@ -5991,7 +5989,7 @@ def _serve(env: PlanEnv, block: PlannedBlock, item: PlannedItem, *, candidate_id
             connection,
             block_id=block.id,
             # An inserted follow-up's presentation names the plan_interrupt
-            # decision that placed it, not its block's (Codex review F1).
+            # decision that placed it, not its block's.
             decision_ref=item.decision_ref or block.decision_ref,
             practice_item_id=item.practice_item_id,
             position=item.position,
@@ -6001,7 +5999,7 @@ def _serve(env: PlanEnv, block: PlannedBlock, item: PlannedItem, *, candidate_id
             strict=strict,
         )
         if presentation_id is not None and fresh:
-            # Adaptive difficulty AD1 (spec §7.5, §8.1, §5.11): the reading
+            # Adaptive difficulty: the reading
             # sweep, the frozen serve inputs and the in-process forecasts, in
             # this transaction and after the presentation. Logging only: it
             # rolls back alone on failure and never changes what is served.
@@ -6030,14 +6028,14 @@ def skip_planned_item(env: PlanEnv, record: PlanRecord, practice_item_id: str) -
 
 
 def _offered_candidate(env: PlanEnv, candidate_id: str | None, practice_item_id: str) -> str | None:
-    """The full list's offer for this item, when ``candidate_id`` is one (F5).
+    """The full list's offer for this item, when ``candidate_id`` is one.
 
     A pick from the full list is served with the offer the learner picked it
     from (``get_today_queue`` published that list as shown), not with the plan
     build's unpublished slate. Only a live, shown offer counts: one in a
     published offer receipt and not yet answered. A used offer from a stale
     list, or a plan build's candidate (never published), falls back to the
-    plan's own (re-review F13).
+    plan's own.
     """
 
     if not candidate_id:
@@ -6056,8 +6054,8 @@ def _offered_candidate(env: PlanEnv, candidate_id: str | None, practice_item_id:
     return candidate_id
 
 
-#: The keyed receipt of a learner pick made under an idempotency key (Reader
-#: RW4b fix round 6): an ``attention_block_events`` row on the block that
+#: The keyed receipt of a learner pick made under an idempotency key:
+#: an ``attention_block_events`` row on the block that
 #: served it, naming the key, the item and the presentation. It is written in
 #: the serve's own transaction, so it exists only once the pick is complete.
 PICK_KEYED = "pick_keyed"
@@ -6068,10 +6066,10 @@ WithinPick = Callable[["PlanRecord | None", dict[str, Any]], None]
 
 
 def _keyed_pick_scope(env: PlanEnv, idempotency_key: str | None) -> Any:
-    """A keyed pick's one transaction (fix round 6, F13): the block, the
+    """A keyed pick's one transaction: the block, the
     serve, the keyed receipt and the caller's ``within`` commit together or
     not at all, so no reserved-but-unserved pick can exist. An unkeyed pick
-    keeps its own transactions, as before."""
+    keeps its own transactions."""
 
     from contextlib import nullcontext
 
@@ -6080,8 +6078,8 @@ def _keyed_pick_scope(env: PlanEnv, idempotency_key: str | None) -> Any:
 
 def _record_pick_key(env: PlanEnv, connection: Any, *, block_id: str, practice_item_id: str,
                      presentation_id: str | None, idempotency_key: str | None) -> None:
-    """The keyed receipt, only ever with the presentation it names (fix
-    round 7): a keyed pick without one refuses, and its transaction rolls back."""
+    """The keyed receipt, only ever with the presentation it names: a keyed
+    pick without one refuses, and its transaction rolls back."""
 
     if idempotency_key and not presentation_id:
         raise RuntimeError(f"a keyed learner pick of {practice_item_id} has no presentation; nothing is recorded")
@@ -6096,7 +6094,7 @@ def learner_pick(
     env: PlanEnv, practice_item_id: str, *, offer_candidate_id: str | None = None,
     idempotency_key: str | None = None, within: WithinPick | None = None,
 ) -> tuple[PlanRecord | None, dict[str, Any]]:
-    """§6.1, L3, G12: opening an item from the full list is a one-item block.
+    """Opening an item from the full list is a one-item block.
 
     Its estimate comes out of the minutes left and the lanes (push, new,
     repair, maintain); planned items that no longer fit are displaced. A
@@ -6104,7 +6102,7 @@ def learner_pick(
     longer open does not grow: the item is served as an open-list pick.
     ``offer_candidate_id`` is the full list's offer it was picked from.
 
-    ``idempotency_key`` (Reader RW4b fix rounds 5 and 6): a caller that may
+    ``idempotency_key``: a caller that may
     retry the same pick (a picked exercise's admission) names it. On every
     branch (a planned item's serve, a new one-item block, an open-list pick
     after the plan closed) the pick writes a keyed receipt (``PICK_KEYED``)
@@ -6146,7 +6144,7 @@ def learner_pick(
                 env, record, block, planned, boundary=False, candidate_id=candidate_id,
                 presentation_id=presentation_id,
             )
-            # Fix round 6 (Codex verify F2): the planned branch keys its
+            # The planned branch keys its
             # EXISTING presentation too, in the serve's transaction.
             if idempotency_key:
                 with env.repository.connection() as connection:
@@ -6158,7 +6156,7 @@ def learner_pick(
     if not record.is_open:
         # The plan does not grow ("keep going" is the only extension), but the
         # pick is still the learner's choice: an open-list pick receipt keeps
-        # its learner_pick / serving_origin record (review F10).
+        # its learner_pick / serving_origin record.
         practice_item = vault.practice_items[practice_item_id]
         est = built.estimator.item_minutes(vault, practice_item_id)
         with _keyed_pick_scope(env, idempotency_key), env.repository.atomic(), \
@@ -6255,7 +6253,7 @@ def learner_pick(
         est_minutes=est,
         never_attempted=False,
     )
-    # RO0 rows 9 and 13: a pick's state and the VOI verdict in force, read before the pick's transaction opens.
+    # A pick's state and the VOI verdict in force, read before the pick's transaction opens.
     pick_state = _decision_state(env, built.estimator,
                                  candidates=[{"item_ids": [practice_item_id], "learning_object_ids": [lo_id]}],
                                  voi=[dict(entry.voi) for entry in built.pool if entry.voi is not None],
@@ -6272,7 +6270,7 @@ def _pick_new_block(env: PlanEnv, record: PlanRecord, item: PoolItem, *, practic
                     candidate_id: str | None, idempotency_key: str | None,
                     within: WithinPick | None, material: Any = None,
                     state_receipt: Any = None) -> tuple[PlanRecord, dict[str, Any]]:
-    """The one-item learner-pick block (L3): its block, its serve and, for a
+    """The one-item learner-pick block: its block, its serve and, for a
     keyed pick, its keyed receipt and ``within`` (one transaction then)."""
 
     vault = env.vault
@@ -6294,7 +6292,7 @@ def _pick_new_block(env: PlanEnv, record: PlanRecord, item: PoolItem, *, practic
             "fallback": False,
             "deductions": deductions,
             "displaced": displaced,
-            # L3 wins: a pick larger than everything still displaceable is
+            # Learner picks win: a pick larger than everything still displaceable is
             # served anyway; this is how far it runs past the budget.
             "overrun_minutes": round(max(overrun, 0.0), 4),
             "candidate_set": [],
@@ -6302,7 +6300,7 @@ def _pick_new_block(env: PlanEnv, record: PlanRecord, item: PoolItem, *, practic
             **({"idempotency_key": idempotency_key} if idempotency_key else {}),
             **_device_detail(env),
         }
-        # Router R2a (G9; Codex review F4): the pick is the learner's own block
+        # The pick is the learner's own block
         # decision, logged (no propensity) in this block's transaction before
         # it is served, so its presentation and a proposal's delivery name it.
         block_id = new_ulid()
@@ -6366,7 +6364,7 @@ def picked_under(env: PlanEnv, idempotency_key: str,
     :func:`learner_pick` returned it: its ORIGINAL block, candidate and
     presentation, found by its keyed receipt (``PICK_KEYED``) under any plan
     (today's, or one replaced since). None when no pick was made under it;
-    a keyed receipt exists only for a complete pick (fix round 6)."""
+    a keyed receipt exists only for a complete pick."""
 
     with env.repository.connection() as connection:
         row = connection.execute(
@@ -6418,7 +6416,7 @@ def _resplit(env: PlanEnv, record: PlanRecord, budget: float, now: str, *, via: 
 
     split = record.split
     # The pool the new split is sized from; due project probes are valued
-    # against the minutes the NEW budget leaves (final verify F10).
+    # against the minutes the NEW budget leaves.
     context, built = _live_context(env, record, minutes_left=max(budget - record.minutes_planned(), 0.0))
     allotment, spent = record.ledger()
     pool_loads = {lane: 0.0 for lane in LANES}
@@ -6454,7 +6452,7 @@ def _resplit(env: PlanEnv, record: PlanRecord, budget: float, now: str, *, via: 
 
 
 def set_minutes(env: PlanEnv, minutes: int) -> PlanRecord:
-    """A chip tap (§6.6): sets the remembered budget and re-plans the rest.
+    """A chip tap: sets the remembered budget and re-plans the rest.
 
     On a re-entry plan the tap still sets the remembered value, but the plan
     keeps its cap; a "keep going" extension keeps its generated size.
@@ -6504,7 +6502,7 @@ def set_minutes(env: PlanEnv, minutes: int) -> PlanRecord:
 
 
 def keep_going(env: PlanEnv) -> PlanRecord:
-    """§6.5: one extension. After re-entry, a normal plan for the day's remaining minutes."""
+    """One extension. After re-entry, a normal plan for the day's remaining minutes."""
 
     record = get_or_create_today(env)
     assert record is not None
@@ -6512,8 +6510,8 @@ def keep_going(env: PlanEnv) -> PlanRecord:
     if record.is_open:
         pending = _stop_pending(record)
         return record if pending is None else _keep_going_past_pending_stop(env, record)
-    # RO0 row 7: the finished plan had offered the stop; the learner went on. Committed with the extension it made
-    # (mobile v2 V3, the F9 class), so a refused build leaves no override.
+    # The stop-override receipt: the finished plan had offered the stop; the learner went on. Committed with the
+    # extension it made, so a refused build leaves no override.
     override = _stop_override(env, record, via="keep_going") if record.status == "complete" else None
     remembered = int(record.row["remembered_minutes"])
     if record.kind == "reentry":
@@ -6524,7 +6522,7 @@ def keep_going(env: PlanEnv) -> PlanRecord:
 
 
 def _stop_override(env: PlanEnv, record: PlanRecord, *, via: str) -> Callable[[], None]:
-    """The finished plan's stop-override receipt (RO0 row 7), for ``build_plan`` to commit with what it builds."""
+    """The finished plan's stop-override receipt, for ``build_plan`` to commit with what it builds."""
 
     def record_override() -> None:
         session_receipts.record_stop_override(env.vault, env.repository, session_id=env.session_id, plan_id=record.id,
@@ -6534,14 +6532,14 @@ def _stop_override(env: PlanEnv, record: PlanRecord, *, via: str) -> Callable[[]
 
 
 def _keep_going_past_pending_stop(env: PlanEnv, record: PlanRecord) -> PlanRecord:
-    """*Keep going* on a stop a device drew past work held for the desktop (mobile v2 J5; Codex
-    re-review of V2, F7). The plan is still open, so the override is made in place rather than as a
-    new plan, which would leave the held blocks behind: the stop's receipt stays as it was logged,
-    the override is recorded as the desktop's (RO0 row 7), and the plan gains the desktop's *Keep
+    """*Keep going* on a stop a device drew past work held for the desktop. The plan is still open, so the override
+    is made in place rather than as a new plan, which would leave the held blocks behind: the stop's receipt stays
+    as it was logged,
+    the override is recorded as the desktop's (the stop-override receipt), and the plan gains the desktop's *Keep
     going* minutes past what it holds. The re-plan lets the pending stop lapse, so the next boundary
     decides afresh, and the held work stays the desktop's next Next.
 
-    Landing ruling R3 (F9): the re-split (slow) is computed first; the override receipt and the plan
+    The re-split (slow) is computed first; the override receipt and the plan
     update then commit together in one transaction, which a device's write checks ownership at, so
     a ``session_moved`` refusal leaves no receipt."""
 
@@ -6560,15 +6558,15 @@ class PlanStillOpenError(RuntimeError):
 
 
 def more_new(env: PlanEnv, *, confirm: bool) -> tuple[PlanRecord | None, dict[str, Any]]:
-    """§6.3: "more new material" bypasses the ceiling and the cap once.
+    """"More new material" bypasses the ceiling and the cap once.
 
     Without ``confirm`` it only shows the trade-off; with it, it builds a
     labelled "keep going" extension that admits new material first. The
     preview is the extension itself, dry-run: the new items its blocks would
     plan (the deterministic pair, as the view projects), so "N new items,
-    adds about M min/day" is what confirming serves (review F9). Confirming
+    adds about M min/day" is what confirming serves. Confirming
     while today's plan is still open is refused: it would drop the plan's
-    remaining items (review F10).
+    remaining items.
     """
 
     config = env.plan_config
@@ -6613,7 +6611,7 @@ def more_new(env: PlanEnv, *, confirm: bool) -> tuple[PlanRecord | None, dict[st
         minutes_source="generated",
         parent_plan_id=record.id,
         override="more_new",
-        # RO0 row 7: as ``keep_going``, committed with the extension (mobile v2 V3, the F9 class).
+        # As ``keep_going``: the stop-override receipt, committed with the extension.
         with_insert=_stop_override(env, record, via="more_new") if record.status == "complete" else None,
     )
     return plan, preview
@@ -6623,7 +6621,7 @@ READING_OUTCOMES = ("section_completed", "left_reader", "skipped")
 
 
 def reading_ended(env: PlanEnv, outcome: str) -> PlanRecord:
-    """§6.10: end the current reading block; its estimate counts as used."""
+    """End the current reading block; its estimate counts as used."""
 
     if outcome not in READING_OUTCOMES:
         raise ValueError(f"unknown reading outcome {outcome!r}")
@@ -6640,7 +6638,7 @@ def reading_ended(env: PlanEnv, outcome: str) -> PlanRecord:
 def _current_reading(env: PlanEnv, record: PlanRecord) -> PlannedBlock | None:
     """The reading block a reading report or its end is about: the plan's current block (the desktop's, exactly).
 
-    Mobile v2 V4: a device serves the first open block it can show, which can be a reading block after work it
+    A device serves the first open block it can show, which can be a reading block after work it
     left for the desktop (``_device_block``). For a device, the current block is that reading block: the first open
     reading block it serves and has been served; else the plan's current block, as on the desktop."""
 
@@ -6664,7 +6662,7 @@ def note_reading_progress(
     span_count: int | None,
     completed: bool,
 ) -> bool:
-    """``reader.mark_section_progress`` while a reading block is current (§6.10).
+    """``reader.mark_section_progress`` while a reading block is current.
 
     Appends a ``reading_progress`` event; a completion ends the block with
     ``section_completed``. Returns whether a plan block took the progress.
@@ -6702,10 +6700,10 @@ def stop_today(env: PlanEnv) -> PlanRecord | None:
     if record is None:
         return None
     if env.device is not None and _stop_pending(record) is not None:
-        # Mobile v2 J5 (Codex re-review of V2, F7): *Done for today* on a stop a device was offered
+        # *Done for today* on a stop a device was offered
         # past work held for the desktop takes that stop. It stands as drawn: the plan closes on it
-        # once the held work is done on the desktop, which is never left stranded. Landing ruling R2
-        # (F8): the taking is that stop's response, accepted, so the session ends on it.
+        # once the held work is done on the desktop, which is never left stranded. The taking is
+        # that stop's response, accepted, so the session ends on it.
         decision = record.stops()[-1].decision_ref
         if decision:
             session_receipts.record_stop_acceptance(env.vault, env.repository, session_id=env.session_id,

@@ -1,14 +1,13 @@
-"""Router R2b/R2c: the models behind the mixture, asked off the hot path.
+"""The models behind the mixture, asked off the hot path.
 
-docs/specs/plan_router_r2_v1.md §3.4 (timing), §8.4 (spend), owner decisions
-2026-10-13. The sidecar answers one RPC at a time, so a model is never waited
+The sidecar answers one RPC at a time, so a model is never waited
 on inside a read: a decision's requests run in background threads, keyed by
 the decision's **boundary key** (a hash of the plan, the state the chooser
 saw, the options, the newest attempt and the router's settings), and the
 decision is made by the first call that finds them answered, or by a step
 that must serve (Begin, Continue, Next), which waits up to
 ``router.timeout_seconds`` (40 s) and then lets the rule take the share of any
-model still out (G7, ``fallback`` recorded).
+model still out (``fallback`` recorded).
 
 * **The budget.** The models have ``router.prefetch_timeout_seconds`` (45 s)
   from the moment a decision is first prefetched (Today's open, the feedback
@@ -20,8 +19,8 @@ model still out (G7, ``fallback`` recorded).
   nothing billed) before its first paid call; an unlisted endpoint is
   ``unreachable`` for an hour. The Decider never falls back to a chat model
   (``ai.routing.DECIDER_TASKS``): its failure moves its weight to the rule.
-* **Spend** (:class:`RouterSpend`): ``router.max_daily_cost_usd`` ($5, owner
-  2026-10-13) bounds metered spend per UTC day. Every router model call runs
+* **Spend** (:class:`RouterSpend`): ``router.max_daily_cost_usd`` ($5)
+  bounds metered spend per UTC day. Every router model call runs
   in :meth:`RouterSpend.metered`, which admits EACH physical request (the
   Decider's, the LLM's and its transport retries and JSON repair, the
   prefetch's query embedding, a teach-back summary's) through the shared
@@ -29,19 +28,19 @@ model still out (G7, ``fallback`` recorded).
   own start receipt: the day's router receipts and this request's estimate
   are checked against the cap and the receipt (carrying the estimate) is
   written in ONE write transaction, before anything is sent, as the reader's
-  quick check does (plan §8.4; Codex review F3, F4). A receipt that reported
+  quick check does. A receipt that reported
   no usage (still running, its finish lost to a crash, or a failure) counts
-  its reservation, never zero (Codex review F5). A refusal is a fallback
+  its reservation, never zero. A refusal is a fallback
   (``spend``); it writes no receipt, so the same transaction writes a
   ``spend_admission`` decision record naming the cap, the day's spend and the
   request's estimate (``refusal_records``). Subscription routes (Codex on the ChatGPT plan) are never
   capped; their tokens are estimated on the receipt. The provider key's own
   credit limit is the backstop.
 * **The router LLM's output room** is the shared output-budget policy for
-  ``router_llm`` and never below 16,384 tokens (owner 2026-10-13); a truncated
+  ``router_llm`` and never below 16,384 tokens; a truncated
   answer is retried once at double the room, admitted like the first.
 * **Receipts**: every request is a ``model_call`` owned by ``router_decision``
-  (``router_teach_back_summary`` for R2c's summaries), labelled with its judge,
+  (``router_teach_back_summary`` for the teach-back summaries), labelled with its judge,
   question-set version and the card's hash.
 
 ``LEARNLOOP_ROUTER_MODELS=off`` makes every route ``not_ready`` (the rule
@@ -78,17 +77,17 @@ LLM = "llm"
 COMPONENT_ROUTES = {DECIDER: "router_decider", LLM: "router_llm"}
 RECEIPT_OWNER = "router_decision"
 SUMMARY_RECEIPT_OWNER = "router_teach_back_summary"
-#: FG1 §8: a follow-up probe's generation shares the router's daily envelope.
+#: A follow-up probe's generation shares the router's daily envelope.
 FOLLOWUP_GENERATION_OWNER = "followup_generation"
 #: Every receipt the router's daily guard counts.
 GUARDED_OWNERS = (RECEIPT_OWNER, SUMMARY_RECEIPT_OWNER, FOLLOWUP_GENERATION_OWNER)
-#: Owner 2026-10-13: the router LLM's output room is never below this.
+#: The router LLM's output room is never below this.
 LLM_OUTPUT_FLOOR = 16_384
 #: ``LEARNLOOP_ROUTER_MODELS=off``: no router model is asked.
 MODELS_ENV = "LEARNLOOP_ROUTER_MODELS"
 PROBE_TTL_SECONDS = 3600.0
 READINESS_TTL_SECONDS = 30.0
-#: The query embedding's own bound inside the prefetch (R2c).
+#: The query embedding's own bound inside the prefetch.
 EMBEDDING_TIMEOUT_SECONDS = 15.0
 #: Component statuses.
 ANSWERED = "answered"
@@ -124,7 +123,7 @@ class ComponentResult:
     error: str | None = None
     request_payload: dict[str, Any] | None = None
     response_payload: dict[str, Any] | None = None
-    #: Each operation the router started for this call (evidence packets EP2), in order: a call into the provider,
+    #: Each operation the router started for this call, in order: a call into the provider,
     #: which may make any number of physical requests (an internal JSON repair, a retry, or none at all when it rejects
     #: the input first); the router sees none of them. Each has its ordinal (0, or a contract correction's), what it
     #: corrects, the prompt the router prepared for it (hashed only after the decision, never on this path) and its
@@ -159,7 +158,7 @@ class Prefetch:
     material: dict[str, Any]
     components: dict[str, ComponentResult] = field(default_factory=dict)
     events: dict[str, threading.Event] = field(default_factory=dict)
-    #: R2c: the similar decisions shown (or withheld) and the context vector
+    #: The similar decisions shown (or withheld) and the context vector
     similar: dict[str, Any] = field(default_factory=dict)
     request: Any = None
     lock: threading.Lock = field(default_factory=threading.Lock)
@@ -302,7 +301,7 @@ class _NotReady(Exception):
 # -- spend -------------------------------------------------------------------------------
 
 #: ``budget_json`` key of a metered router request's start receipt: the dollars
-#: its admission reserved (Codex review F5). Counted while the receipt reports
+#: its admission reserved. Counted while the receipt reports
 #: no usage, so a request whose finish never landed is never free.
 RESERVATION_KEY = "router_reserved_usd"
 #: Characters per token for a request's input estimate (the house ~4, on bytes).
@@ -334,7 +333,7 @@ def receipt_usd(config: Any, row: Mapping[str, Any]) -> float:
     cost, else its reported tokens at the route's price; nothing for a
     subscription call. A receipt that reported no usage (the request is still
     running, its finish was lost, or it failed) counts the reservation its
-    admission recorded (Codex review F5): unknown usage is never free. An
+    admission recorded: unknown usage is never free. An
     operation's own receipt around its requests (no reservation) counts 0."""
 
     from learnloop.ai.spend import is_subscription_transport
@@ -681,7 +680,7 @@ def call_decider(
         operation.update(outcome="failed", refusal="budget")
         result.latency_ms = _ms(started)
         return result, None
-    except Exception as exc:  # noqa: BLE001 - every failure is a fallback (G7)
+    except Exception as exc:  # noqa: BLE001 - every failure is a fallback
         result.status = INVALID if type(exc).__name__ == "DecisionResponseInvalid" else (
             TIMEOUT if isinstance(exc, TimeoutError) else FAILED
         )

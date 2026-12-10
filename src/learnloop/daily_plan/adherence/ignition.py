@@ -1,4 +1,4 @@
-"""Zero-decision System-1 launch surface & 60–90s Ignition Step (WB3 DA1, DA5).
+"""Zero-decision System-1 launch surface & 60–90s Ignition Step.
 
 Builds a single calm launch payload combining:
 1. Yesterday's Zeigarnik Cliffhanger Handle (or active Desk thread).

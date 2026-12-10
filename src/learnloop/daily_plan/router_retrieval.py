@@ -1,22 +1,22 @@
-"""Router R2c: similar past decisions (``decision/context`` embeddings, spec §5).
+"""Similar past decisions (``decision/context`` embeddings).
 
-docs/specs/plan_router_r2_v1.md §3.7. A decision's **context** is a canonical
+A decision's **context** is a canonical
 rendering of its typed state, read from the learner-state card it stored: the
 plan's kind, re-entry and time left, the options' kinds, topics and reasons,
 each topic's status, and the open problems present. It is embedded with the
-Phase 1 substrate under the record kind ``decision/context``.
+shared embedding substrate under the record kind ``decision/context``.
 
 * **When it embeds.** The current decision's context is embedded at prefetch
   (it is also the query); the vector is written under the decision's id after
   the decision commits (the ``plan_block`` logger, in its own savepoint). The
   query embedding is a metered request like the models': the router's daily
-  guard admits it before it is sent (``RouterSpend.metered``; Codex review
-  F3), and a refusal is a logged ``unavailable`` (reason ``spend``).
+  guard admits it before it is sent (``RouterSpend.metered``), and a refusal is
+  a logged ``unavailable`` (reason ``spend``).
   ``learnloop router embed-decisions`` backfills the decisions that have none
   through the shared embedding backfill (``ops.embedding_backfill``): its own
   enforced caps (calls, tokens, dollars), a priced ``--dry-run`` first, the
   embedding switches and lock, and receipts owned by ``embedding_backfill``.
-* **What may be shown** (G5). A past decision qualifies only when its outcome
+* **What may be shown**. A past decision qualifies only when its outcome
   had matured before the current decision's time (its R_next or R_cold
   attempt was made earlier), it was made in another session and another
   plan. Outcomes are derived on the fly from the ledgers
@@ -29,8 +29,8 @@ Phase 1 substrate under the record kind ``decision/context``.
 * **The inclusion coin** (MemDelta discipline). Each decision flips a logged
   coin, seeded by its boundary key: with probability
   ``router.similar_include_rate`` (0.5) the models see the similar decisions,
-  otherwise they are retrieved and logged but withheld, so R3 can compare the
-  two on the same policy (a replay can never re-ask).
+  otherwise they are retrieved and logged but withheld, so an evaluation can
+  compare the two on the same policy (a replay can never re-ask).
 * **Gating.** Needs ``embedding.enabled`` and ``router.similar_decisions``;
   otherwise a logged no-op (``similar.status = disabled``). Replay never needs
   a vector: the ids shown are on the decision row
@@ -156,7 +156,7 @@ def _matured(connection: Any, decision_time: str, candidate_ids: set[str], vault
         return {}
     attempt_ids = [row[0] for row in connection.execute("SELECT id FROM practice_attempts")]
     version = {"outcome_version": outcome_version_for(vault.config)} if vault is not None else {}
-    # On the deciding path: stored receipts and recent activity, never the whole history (ruling R6).
+    # On the deciding path: stored receipts and recent activity, never the whole history.
     exposures = (reading_exposures.for_version(connection, vault, repository, version["outcome_version"], recent=True)
                  if vault is not None and repository is not None else None)
     outcomes = derive_router_outcomes(
@@ -224,7 +224,7 @@ def similar_decisions(
     vault: Any = None,
     repository: Any = None,
 ) -> list[dict[str, Any]]:
-    """The top ``limit`` matured similar decisions (G5), each with the line shown to the models."""
+    """The top ``limit`` matured similar decisions, each with the line shown to the models."""
 
     from learnloop.db.stores.embedding_vectors import retrieve
 
@@ -368,8 +368,8 @@ def backfill(
 ) -> dict[str, Any]:
     """Embed the ``decision/context`` of every logged decision that has no vector yet.
 
-    Runs through the shared embedding backfill (``ops.embedding_backfill``,
-    Codex review F3): ``caps`` (a ``SpendCaps``) is enforced before each
+    Runs through the shared embedding backfill (``ops.embedding_backfill``):
+    ``caps`` (a ``SpendCaps``) is enforced before each
     request, ``dry_run`` plans with a priced estimate and sends and writes
     nothing, paid work needs ``embedding.enabled`` and
     ``embedding.backfill_enabled``, and receipts are owned by

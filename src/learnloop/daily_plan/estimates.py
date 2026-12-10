@@ -1,4 +1,4 @@
-"""Time estimates (``spec_daily_loop_v1.md`` §6.4, Q12).
+"""Time estimates.
 
 The learner's own durations, with an authored estimate as the starting guess::
 
@@ -15,7 +15,7 @@ dwell (a plan item's ``item_done`` to the next ``item_served``, capped at five
 minutes), 0.5 until ten observations exist.
 
 Estimates are planning labels ("about N min"). They never write evidence,
-mastery, certification, coldness or FSRS state (L4).
+mastery, certification, coldness or FSRS state.
 """
 
 from __future__ import annotations
@@ -32,10 +32,10 @@ ESTIMATOR_VERSION = "duration_shrinkage_v1"
 #: The plan works in the estimates it stores: every item and reading estimate
 #: it plans with is quantized to the 4 decimals the split, the admission and
 #: the item events persist, so an item whose estimate is its lane's whole load
-#: still fits the stored allotment (review N1; a 9.76134-minute item missed a
-#: 9.7613-minute lane by 4e-5 and the re-entry plan came out empty).
+#: still fits the stored allotment (a 9.76134-minute item would miss a
+#: 9.7613-minute lane by 4e-5 and the re-entry plan would come out empty).
 ESTIMATE_DECIMALS = 4
-#: k: pseudo-observations behind each prior (§6.4).
+#: k: pseudo-observations behind each prior.
 PSEUDO_OBSERVATIONS = 3.0
 #: The existing conservative constant (controller_snapshot, action_loss).
 FALLBACK_PRIOR_MINUTES = 3.0
@@ -153,7 +153,7 @@ class Estimator:
 
 
 def reading_minutes(words_left: int, words_per_minute: int) -> float:
-    """A reading block's estimate: the section's words left / reading pace (§6.4)."""
+    """A reading block's estimate: the section's words left / reading pace."""
 
     return max(int(words_left), 0) / max(int(words_per_minute), 1)
 
@@ -170,14 +170,14 @@ def load_duration_evidence(
 
     ``attempt_rows``: the ``practice_attempts`` rows to read latencies from
     instead of the whole table. Adaptive difficulty passes its material view's
-    rows (A8; Codex verify F28), so a withheld answer's duration never moves an
+    rows (A8), so a withheld answer's duration never moves an
     AD candidate's estimate; None reads the table, as the plan does.
     ``event_visible(kind, detail, block_id)``: which plan events the feedback dwell may
-    pair (adaptive difficulty passes its material view's rule, Codex verify F28
-    round 10); None pairs every event, as the plan does. ``event_rows``: the plan's
+    pair (adaptive difficulty passes its material view's rule); None pairs every event, as
+    the plan does. ``event_rows``: the plan's
     ``item_done``/``item_served`` events already read (``plan_id``, ``block_id``,
     ``kind``, ``detail``, ``created_at``, in the plan's order); adaptive difficulty
-    passes its material view's (the AD23 redesign: its operation never reads the
+    passes its material view's (its operation never reads the
     raw events), None reads them here."""
 
     by_item: dict[str, list[float]] = defaultdict(list)
@@ -212,7 +212,7 @@ def _feedback_dwell(connection: Any, *, event_visible: Any = None, event_rows: A
 
     Only the plan's numbered blocks count: a pick served after the plan closed
     is an open-list pick receipt (no ordinal), and the time before it is spent
-    on the done screen, not on feedback (re-review F12).
+    on the done screen, not on feedback.
     """
 
     import json

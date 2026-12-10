@@ -25,10 +25,10 @@ from learnloop.router_objective import mix
 
 
 def numeric_seed(identity: Mapping[str, Any]) -> str:
-    """The numeric policy's random seed for one boundary (router speed stage 2, landing ruling R2): derived from the
+    """The numeric policy's random seed for one boundary: derived from the
     boundary identity the prefetch key hashes, less ``SEED_NEUTRAL_SWITCHES`` in its switch snapshot. Those switches
-    change no value at a fixed draw count, so whatever they are the draws are main's (with both off, main's exactly);
-    they stay in the key itself, the generator payload and ``serving_switches``."""
+    change no value at a fixed draw count, so the draws are the same whatever they are, and the same as for a snapshot
+    without them; they stay in the key itself, the generator payload and ``serving_switches``."""
 
     from learnloop.router_objective_switches import (
         SEED_NEUTRAL_IDENTITY_KEYS,
@@ -42,7 +42,7 @@ def numeric_seed(identity: Mapping[str, Any]) -> str:
         objective = {**objective, "followup_switches": {
             key: value for key, value in switches.items() if key not in SEED_NEUTRAL_SWITCHES}}
         identity = {**identity, "objective": objective}
-    # IH4: what the key names only so a preference or a flip starts a new job (no value moves with it).
+    # What the key names only so a preference or a flip starts a new job (no value moves with it).
     if isinstance(objective, Mapping) and any(key in objective for key in SEED_NEUTRAL_OBJECTIVE_KEYS):
         identity = {**identity, "objective": {key: value for key, value in objective.items()
                                               if key not in SEED_NEUTRAL_OBJECTIVE_KEYS}}
@@ -56,7 +56,7 @@ def _without_miss_cause(identity: Mapping[str, Any]) -> Mapping[str, Any]:
     """Slip or gap: the identity less what it names only so a flip or a changed sensor starts a new job (both switches,
     the sensor's mark, the sensor on an offer's card record): a decision is valued on the same draws whatever they are
     (``router_objective_switches.COMMON_DRAW_OBJECTIVE_KEYS``). Below the tag, or with nothing of it present, the
-    identity itself (so the seed keeps the predecessor's bytes)."""
+    identity itself (so a seed recorded below the tag still recomputes)."""
 
     from learnloop.router_objective_switches import (
         COMMON_DRAW_IDENTITY_KEYS,

@@ -1,22 +1,22 @@
-"""Lanes (``spec_daily_loop_v1.md`` §6.1) and the ``legacy_lanes_v1`` source (§6.8).
+"""Lanes and the ``legacy_lanes_v1`` source.
 
 Each eligible item from the scheduler's ranked list takes the first lane that
 matches, in this order:
 
 1. **scheduled checks -> maintain** (a due assumed-known first review, a due
-   project probe under ``plan.project_probes_max_per_day``; DL2 adds "Check
+   project probe under ``plan.project_probes_max_per_day``, a due "Check
    once"). Never new material, whatever their attempt history;
 2. **repair**: follow-up tasks, and previously attempted items on LOs with an
-   open diagnosed problem (owner decision 2026-10-12): an unresolved causal
-   hypothesis or an open unresolved-cause factor from Slice 1 M2 and Slice 2
-   T1 (:func:`learnloop.db.stores.daily_plans.open_diagnosed_problem_learning_object_ids`).
+   open diagnosed problem: an unresolved causal
+   hypothesis or an open unresolved-cause factor
+   (:func:`learnloop.db.stores.daily_plans.open_diagnosed_problem_learning_object_ids`).
    A recent error alone is not repair. Only a caller that passes no reading
-   of open problems (the plan always passes one) gets DL1's recency rule: the
+   of open problems (the plan always passes one) gets the recency rule: the
    scheduler's ``recent_error`` at or above :data:`REPAIR_MIN_RECENT_ERROR`.
    A never-attempted item is new
-   material even on such an LO, so it stays under §6.3's admission, out of
-   re-entry and off with ``plan.new_admission_enabled`` (review F1);
-3. **new**: never-attempted items (Phase 6's order), including never-attempted
+   material even on such an LO, so it stays under new-material admission, out of
+   re-entry and off with ``plan.new_admission_enabled``;
+3. **new**: never-attempted items (the scheduler's order), including never-attempted
    learner requests;
 4. **maintain**: items whose (effective) due date has passed, and previously
    attempted learner requests;
@@ -54,9 +54,9 @@ _EPS = 1e-9
 #: Scheduler components that mark a follow-up (``_insert_pending_followups``).
 FOLLOWUP_COMPONENTS = ("intervention_followup", "negative_surprise_followup")
 
-#: The repair lane's recency bound (review F1), now ONLY the rule for a caller
+#: The repair lane's recency bound, now ONLY the rule for a caller
 #: that passes no reading of open problems: the plan's repair means an open
-#: diagnosed problem (owner decision 2026-10-12; :data:`REPAIR_RULE_DIAGNOSIS`).
+#: diagnosed problem (:data:`REPAIR_RULE_DIAGNOSIS`).
 #: The scheduler's ``recent_error`` is ``severity x exp(-days / 7)`` over every
 #: active learner error on the LO, so it never reaches zero however old the
 #: error. In the fallback an item is repair only at or above exp(-2): a
@@ -77,22 +77,22 @@ ASSUMED_CHECK_REASON = "the first review of a topic assumed known (not tested): 
 #: forward), worded as the scheduler's own reasons are.
 GAP_COMMITMENT_CHECK_REASON = "the one check on a topic added from your question"
 GAP_SOONER_CHECK_REASON = "a check brought forward: your question pointed at this topic"
-#: DL2: an attempted item under Learn or Master that is not due yet (§6.1 push).
+#: An attempted item under Learn or Master that is not due yet (the push lane).
 INTENT_PUSH_REASON = "you chose Learn or Master here, not due yet"
 
 
 @dataclass(frozen=True)
 class ScheduledCheck:
-    """A fixed-date cold check the plan serves in the maintain lane (§6.1 rule 1)."""
+    """A fixed-date cold check the plan serves in the maintain lane (rule 1)."""
 
     kind: str  # assumed_check | project_probe | check_once
-    #: Project probes from diffs labelled automation / all_at_once come first (§6.9).
+    #: Project probes from diffs labelled automation / all_at_once come first.
     priority: int = 0
 
 
-#: Project understanding M2 registers its due-probe source here (§6.9). It maps
-#: an eligible item id to a ScheduledCheck("project_probe"). Nothing on this base
-#: produces project probes, so the default registry is empty.
+#: A due-probe source registers here (:func:`register_scheduled_check_provider`), mapping
+#: an eligible item id to a ScheduledCheck("project_probe"). Nothing in LearnLoop registers
+#: one, so the registry is empty unless a caller adds a source.
 ScheduledCheckProvider = Callable[[Any, Any, Sequence[str]], Mapping[str, ScheduledCheck]]
 _CHECK_PROVIDERS: list[ScheduledCheckProvider] = []
 
@@ -195,19 +195,19 @@ def classify_item(
     due_override: bool | None = None,
     intent_push: bool = False,
 ) -> PoolItem:
-    """§6.1: the first lane that matches, in order.
+    """The first lane that matches, in order.
 
-    DL2 (intent): ``due_override`` is the item's due test on its effective due
-    (§5.3) instead of the stored ``due_at``; ``intent_push`` puts an attempted
-    item under Learn or Master that is not yet due in the push lane (§5.4).
-    Both default to DL1's behaviour exactly.
+    With intents, ``due_override`` is the item's due test on its effective due
+    instead of the stored ``due_at``; ``intent_push`` puts an attempted
+    item under Learn or Master that is not yet due in the push lane.
+    Both default to the behaviour without intents exactly.
 
     ``probe_value`` (mvp-0.21) is a due project probe's value-of-information
     decision: when given, the probe takes the maintain lane exactly when that
     decision continues (its value pays for its minutes), whatever the count.
 
-    ``open_problem`` says whether the item's LO has an open diagnosed problem
-    (owner decision 2026-10-12). ``None`` (no reading passed) gives the
+    ``open_problem`` says whether the item's LO has an open diagnosed problem.
+    ``None`` (no reading passed) gives the
     recency rule (:data:`REPAIR_MIN_RECENT_ERROR`).
     """
 
@@ -219,9 +219,9 @@ def classify_item(
         due = bool(due_override)
     frontier = float(components.get("goal_frontier", 0.0) or 0.0) > 0.0
     followup = is_followup(scheduled)
-    # mvp-0.56: the scheduler started this answered item as learning. Carried whatever lane it takes (an open
+    # From mvp-0.56 the scheduler starts this answered item as learning. Carried whatever lane it takes (an open
     # diagnosed problem still sends it to repair first), so no signal reads it as acquired. Only where the scheduler
-    # wrote the component, so every other pool is the predecessor's.
+    # wrote the component, so every other pool is unchanged.
     returned = float(components.get("unevidenced_return", 0.0) or 0.0) > 0.0
     base = dict(
         practice_item_id=scheduled.practice_item_id,
@@ -312,22 +312,22 @@ def classify_pool(
     is_due: Callable[[str, Any], bool] | None = None,
     push_ids: Iterable[str] = (),
 ) -> list[PoolItem]:
-    """Classify the scheduler's ranked list, in rank order (§6.1).
+    """Classify the scheduler's ranked list, in rank order.
 
     ``open_problem_learning_object_ids`` are the LOs with an open diagnosed
-    problem (the repair lane, owner decision 2026-10-12); ``None`` (the
+    problem (the repair lane); ``None`` (the
     plan never passes it) gives the recency rule.
 
     ``project_probe_admission`` (mvp-0.21, ``voi_stopping``) values today's
     due project probes together: ``[(scheduled item, its estimated minutes)]``
-    in the former cap's order ``-> [(item id, decision)]``, the admitted
+    in the count cap's order ``-> [(item id, decision)]``, the admitted
     probes first in the order they were admitted (greedily, each valued
     conditionally on those admitted before it, by robust value per minute),
     then the rest. With it there is no count cap: exactly the admitted probes
     take the maintain lane, in that order, and they carry that order in
     ``plan_rank`` so the block source scores and the re-entry order follow it;
     the plan's finite minutes bound how many are planned. Without it the
-    former cap (``probe_cap_left``) serves exactly.
+    count cap (``probe_cap_left``) serves exactly.
     """
 
     requested = set(requested_ids)
@@ -335,7 +335,7 @@ def classify_pool(
     open_problems = None if open_problem_learning_object_ids is None else set(open_problem_learning_object_ids)
     deadline_los = set(deadline_learning_object_ids)
     # Due project probes beyond the cap stay "later"; automation / all_at_once
-    # diffs come first (§6.9), then the scheduler's rank.
+    # diffs come first, then the scheduler's rank.
     probes = sorted(
         (
             (index, scheduled.practice_item_id)
@@ -403,11 +403,11 @@ def _order_probes_by_value(pool: list[PoolItem], admitted_order: Sequence[str]) 
 
 
 def reentry_order(pool: Sequence[PoolItem], tiers: Mapping[str, int] | None = None) -> list[PoolItem]:
-    """§7: assumed-known checks that came due, then intent tier (Master,
+    """Re-entry order: assumed-known checks that came due, then intent tier (Master,
     Learn and goals with deadlines; then Keep; then uncommitted), then rank.
 
-    ``tiers`` (DL2) maps an item to its intent tier (``learnloop.scheduling.intent.model``:
-    0 Master/Learn, 1 Keep, 2 uncommitted); None is DL1's order exactly
+    ``tiers`` maps an item to its intent tier (``learnloop.scheduling.intent.model``:
+    0 Master/Learn, 1 Keep, 2 uncommitted); None is the order without intents exactly
     (deadlines first, then the rest). Light touch is left out by the caller."""
 
     if tiers is None:
@@ -427,7 +427,7 @@ def reentry_order(pool: Sequence[PoolItem], tiers: Mapping[str, int] | None = No
             item.order_rank,
         ),
     )
-    # Codex review F6: the block source scores blocks by ``order_rank``
+    # The block source scores blocks by ``order_rank``
     # (``planner_value``, the chooser's tie-break), so the intent order is
     # carried into it: each item takes the rank of the position it moves
     # into as its ``plan_rank``, as an admitted project probe does
@@ -477,7 +477,7 @@ def _lane_reason(lane: str, items: Sequence[PoolItem], titles: Mapping[str, str]
             if kinds == {"assumed_check"} and reasons == {GAP_SOONER_CHECK_REASON}:
                 return f"maintain: the check on {topic}, brought forward by your question"
             if kinds == {"check_once"}:
-                # DL2 (§5.2, Reader §9.3 item 10): the plan line keeps its
+                # The plan line keeps its
                 # purpose before the check; the check itself locates nothing.
                 return f"check · on your own · {count} check{plural} you asked for ({topic})"
             return f"maintain: {count} scheduled check{plural} ({topic})"
@@ -491,7 +491,7 @@ def _lane_reason(lane: str, items: Sequence[PoolItem], titles: Mapping[str, str]
 
 @dataclass
 class LegacyLanesSource:
-    """``legacy_lanes_v1``: deterministic block candidates from the lanes (§6.8).
+    """``legacy_lanes_v1``: deterministic block candidates from the lanes.
 
     Built per block boundary from the classified pool (items already planned
     removed). For each lane it groups items by LO in rank order and packs them
@@ -511,7 +511,7 @@ class LegacyLanesSource:
 
     pool: Sequence[PoolItem]
     lanes_allowed: Sequence[str] = LANES
-    #: new-lane items the plan admitted (§6.3); other never-attempted items wait.
+    #: new-lane items the plan admitted; other never-attempted items wait.
     admitted_new_ids: frozenset[str] = frozenset()
     reading: ReadingTarget | None = None
     reading_full_minutes: float | None = None
@@ -523,7 +523,7 @@ class LegacyLanesSource:
         items = [item for item in self.pool if item.lane == lane]
         if lane == "new":
             items = [item for item in items if item.practice_item_id in self.admitted_new_ids]
-            # Never-attempted learner requests take the first new-lane slots (§6.3).
+            # Never-attempted learner requests take the first new-lane slots.
             items.sort(key=lambda item: (0 if item.requested else 1, item.order_rank))
         return items
 
@@ -534,7 +534,7 @@ class LegacyLanesSource:
             if lane not in self.lanes_allowed:
                 continue
             if getattr(state, "soft_budget", False):
-                # Router objective RO4 (§8.2): neither the plan's nor the lane's minutes exclude a
+                # Under the objective neither the plan's nor the lane's minutes exclude a
                 # continuation; the attention price prices it. A block keeps its own bound.
                 limit = BLOCK_MAX_MINUTES
             else:
@@ -596,8 +596,8 @@ class LegacyLanesSource:
             else f"new: continue reading {title}"
         )
         if target.path_label is not None:
-            # RW7b: the reading path chose this section (only then; DL1's
-            # reason otherwise, byte for byte).
+            # The reading path chose this section (only then; the plain
+            # reading reason otherwise, byte for byte).
             reason += f", {target.path_label} on your reading path"
         return BlockCandidate(
             candidate_id=_candidate_id("new", (), target),

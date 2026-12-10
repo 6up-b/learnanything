@@ -32,7 +32,7 @@ CONSTRAINT_CODES: frozenset[str] = frozenset({
     "assessment_reservation", "fatigue_budget", "same_facet_dispersion", "stage_interleaving",
     "controller_ownership", "constraints_unavailable", "build_admission", "refused", "other",
 })
-#: The plan pool's per-item predicate's reasons (``serving_exclusions.ADMISSION_GATES``, DL2's intent
+#: The plan pool's per-item predicate's reasons (``serving_exclusions.ADMISSION_GATES``, the intent
 #: gate's ``intent_*`` codes, the probe gates); checked against the code by the same test.
 POOL_CODES: frozenset[str] = frozenset({
     "retired", "inactive_state", "reserved_exam", "held_out_material", "cold_check_reserved", "rung_variant_hold",

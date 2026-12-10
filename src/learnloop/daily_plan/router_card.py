@@ -1,17 +1,16 @@
-"""Router R2a: gathering ``LearnerStateCardV1``'s inputs at a plan boundary.
+"""Gathering ``LearnerStateCardV1``'s inputs at a plan boundary.
 
 The pure builder is :mod:`learnloop.router.card`; this module reads the
 ledger for one decision, strictly before the decision time, and applies the
-card's leakage rules (plan §3.6, gate G5) before anything is rendered. Its
+card's leakage rules before anything is rendered. Its
 reads scale with the card's topics (at most ``LEARNING_OBJECT_LIMIT``), never
 with the candidate items: the attempt history of those topics is read in full
 (for the evidence counts), the held-grade predicate reads it in 500-attempt
 chunks, and the headline classification reads each topic's certification.
 
 **The protection is shared** with the chat frontend's read model
-(``learnloop.learner_protection``, one authority; converged at the chat
-frontend's landing, Q16 of docs/reviews/mcp-c1a-narrow.md). Only the card's
-text rule is its own (:class:`CardText`, G5): its reader is the router model,
+(``learnloop.learner_protection``, one authority). Only the card's
+text rule is its own (:class:`CardText`): its reader is the router model,
 which reads the learner's own answers and the statements LearnLoop's
 diagnosers wrote; the chat's rule (``learner_context.TextGuard``) shows far
 less.
@@ -39,7 +38,7 @@ less.
 * past work shows the question the learner answered: the prompt of the
   attempt's pinned assessment contract (the revision it was graded against),
   never today's edited prompt; an attempt whose revision cannot be
-  established shows no question (review F6). A contract that froze a
+  established shows no question. A contract that froze a
   required method shows its instruction ("Use {method} in your answer."),
   rendered from the frozen field after the statement and kept whole when the
   question is shortened (``learner_protection.PinnedContract.question``).
@@ -47,10 +46,10 @@ less.
 A topic is ``demonstrated`` or ``assumed`` only by the Today headline's
 classification (capability-matched, unassisted certification credit; open
 placement assumptions); other attempted topics are ``attempted_not_demonstrated``
-or ``assisted_only`` (review F7). Open problems use the daily plan's own
-resolution predicate (review F8).
+or ``assisted_only``. Open problems use the daily plan's own
+resolution predicate.
 
-Confidence (teacher TE0, spec_teacher_v1 §15.2): each shown attempt carries
+Confidence: each shown attempt carries
 its confidence event (its tap and the grader's hedge read with its result,
 rendered by ``learnloop.confidence_events``), the candidate topics' events in
 the 7-day window are listed, and the limit is stated when the taps so far do
@@ -58,9 +57,9 @@ not span the scale. A protected attempt keeps its result here, so its event
 (which names no question and no answer) stays with it. Each topic lists at
 most ``confidence_events.CONTEXT_EVENT_LIMIT`` events (newest first; the rest
 are counted in ``confidence_omitted``), and every read is in one snapshot, so
-an attempt's result and its hedge read are one revision's (review F2, F3).
+an attempt's result and its hedge read are one revision's.
 With the kill switch ``teacher.confidence_events_enabled`` off nothing is
-read and the card is the predecessor's (review F5).
+read and the card is what it is without confidence events.
 
 A section that cannot be read is named in ``unknowns`` rather than guessed.
 Read-only; nothing is written and no model is called.
@@ -127,7 +126,7 @@ def _marks(values: Sequence[Any]) -> str:
 
 
 def _status(klass: str | None, counts: Mapping[str, int] | None) -> str:
-    """A topic's status on the card (review F7).
+    """A topic's status on the card.
 
     ``demonstrated`` and ``assumed`` come only from the Today headline's
     classification (``klass``; None when it could not be read). Otherwise a
@@ -145,7 +144,7 @@ def _status(klass: str | None, counts: Mapping[str, int] | None) -> str:
 
 
 class CardText:
-    """The card's text rule (plan §3.6, gate G5), a parameter of the shared
+    """The card's text rule, a parameter of the shared
     protection (``learner_protection.TextRule``). It is asked only once the
     shared protection has passed: the router model reads the question as
     graded (:meth:`question`), the learner's own answer whole (the builder
@@ -202,15 +201,15 @@ class CardGatherer:
         # one exam predicate and the rest (unavailable: nothing shows).
         withheld = self._withheld_items(unknowns)
         confidence_on = confidence_events.enabled(vault)
-        # One read snapshot (TE0 review F2): an attempt's result, its held
+        # One read snapshot: an attempt's result, its held
         # status and its hedge read are one committed revision's.
         with self.repository.connection() as connection, read_snapshot(connection):
             past = PastWork(connection, vault, self.repository, withheld=withheld, unknowns=unknowns)
             rule = CardText(past)
-            # Router objective RO1 (spec §5.3): what the router could know at the
+            # What the router could know at the
             # decision is read by availability time, coalesce(received_at,
             # created_at), at the tag with the switch on; otherwise, and on a
-            # database below migration 244, the predecessor's SQL byte for byte.
+            # database below migration 244, by creation time, the SQL byte for byte.
             known = attempt_time_sql(vault.config)
             as_of = connection.execute(
                 f"SELECT id FROM practice_attempts WHERE {known} < ? ORDER BY {known} DESC, id DESC LIMIT 1",
@@ -226,13 +225,13 @@ class CardGatherer:
             evidence_sections = self._evidence_sections(connection, los, titles, now_iso, withheld, unknowns)
             preferences = self._suggestion_preferences(connection, titles, now_iso, unknowns)
             if preferences:
-                # Teacher TE1b (spec_teacher_v1 §15.1; codex review F5): the learner's answers to
+                # The learner's answers to
                 # Today's lesson suggestion card as preference lines ("not now on X, Oct 24").
                 evidence_sections = {**evidence_sections, SUGGESTION_SECTION: preferences}
             marks = self._hypothesis_marks(connection, candidate_los, titles, now_iso, unknowns, past, rule)
             if marks:
-                # FG1c (spec_followup_generate_serve_v1 §7): the learner's own read of possible
-                # causes, attributed and unmeasured. Absent with none: the card stays as it was.
+                # The learner's own read of possible
+                # causes, attributed and unmeasured. Absent with none, so the card is unchanged.
                 evidence_sections = {**evidence_sections, MARKS_SECTION: marks}
             recent = self._recent_work(attempts, held, past, rule, titles)
             confidence_7d, confidence_limit, confidence_omitted = (
@@ -240,10 +239,10 @@ class CardGatherer:
                                  vault.config)
                 if confidence_on else ({}, None, 0))
         candidates = [self._candidate(candidate, titles) for candidate in feasible]
-        # RW6b part 2 (spec §9.2; Codex review F1): reader activity on the
+        # Reader activity on the
         # candidates' LOs, the card's "Reader activity" section (the evidence
-        # registry, as R2c's teach-back summaries). Absent with nothing to say
-        # or with digest.enabled off: the predecessor's card byte for byte.
+        # registry, as the teach-back summaries). Absent with nothing to say
+        # or with digest.enabled off: the card without it, byte for byte.
         reader_activity = self._reader_activity(candidate_los, now_iso, unknowns)
         if reader_activity is not None:
             from learnloop.daily_plan import router_reader
@@ -288,13 +287,13 @@ class CardGatherer:
             confidence_limit=confidence_limit,
             confidence_omitted=confidence_omitted,
             confidence_enabled=confidence_on,
-            # Router objective RO4 (spec §8.4, card v3): the text renders the candidates' goal dates and the
-            # days to them; off, or below the tag, the predecessor's card byte for byte.
+            # Card v3: the text renders the candidates' goal dates and the
+            # days to them; off, or below the tag, the card without them byte for byte.
             goal_dates=objective_on(vault.config),
         )
 
     def _reader_activity(self, los: Sequence[str], now_iso: str, unknowns: list[str]) -> dict[str, Any] | None:
-        """The card's copy of ``ReaderActivityV1`` (RW6b part 2), or None
+        """The card's copy of ``ReaderActivityV1``, or None
         (switched off, or nothing on these LOs). Unreadable: named in the
         card's unknowns, never guessed (the registry's rule)."""
 
@@ -316,7 +315,7 @@ class CardGatherer:
         recent: list[dict[str, Any]], held: frozenset[str], now_iso: str, unknowns: list[str],
         config: Any = None,
     ) -> tuple[dict[str, list[dict[str, Any]]], str | None, int]:
-        """TE0 (spec_teacher_v1 §15.2): the confidence events. Each shown
+        """The confidence events. Each shown
         attempt gains its event (``recent``, in place), the candidate topics'
         events in the 7-day window are returned by topic, and the stated limit.
         An attempt with neither a tap nor a hedge read has no event; nothing
@@ -358,11 +357,11 @@ class CardGatherer:
 
     def _suggestion_preferences(self, connection: Any, titles: Mapping[str, str], now_iso: str,
                                 unknowns: list[str]) -> list[dict[str, Any]]:
-        """Teacher TE1b: the responses to Today's lesson suggestion card in the card's 7-day window,
+        """The responses to Today's lesson suggestion card in the card's 7-day window,
         newest first (at most one card a day: the card's own rhythm). Empty while suggestions are off
-        or below their tag (the card is then the predecessor's byte for byte).
+        or below their tag (the card is then unchanged, byte for byte).
 
-        Follow-ups batch 6 (G1): a pending card's "Not now" (``released``: a Start whose lesson never
+        A pending card's "Not now" (``released``: a Start whose lesson never
         opened, then let go) is the learner's answer too, so it is a line of its own (``released``,
         its own words), after the Start's line, never folded into a decline's "not now on X": the
         learner did take the suggestion first. An ``expired`` reservation (set aside by the app when
@@ -371,7 +370,7 @@ class CardGatherer:
         from learnloop.daily_plan.lesson_suggestion import suggestions_enabled
         from learnloop.db.stores import router_suggestions
 
-        # TE3b: the offers' answers too (the objective's plan blocks); below its tag the same gate as TE1b's.
+        # The lesson offers' answers too (the objective's plan blocks); below their tag, the suggestions' gate.
         if not suggestions_enabled(self.vault):
             return []
         now = parse_utc(now_iso)
@@ -409,7 +408,7 @@ class CardGatherer:
     @staticmethod
     def _evidence_sections(connection: Any, los: Sequence[str], titles: Mapping[str, str], now_iso: str,
                            withheld: Withheld, unknowns: list[str]) -> dict[str, Any]:
-        """The typed evidence registry (R2a's hook). Router R2c: teach-back summaries."""
+        """The typed evidence registry: teach-back summaries."""
 
         sections: dict[str, Any] = {}
         try:
@@ -450,15 +449,15 @@ class CardGatherer:
         rows = connection.execute(
             f"SELECT id, practice_item_id, learning_object_id, practice_mode, attempt_type, correctness, hints_used, "
             f"primed, learner_answer_md, created_at, reference_status, answer_confidence FROM practice_attempts "
-            # RO1: filtered by what was known at the decision; ordered, and shown,
-            # by when it happened (created_at), as before.
+            # Filtered by what was known at the decision; ordered, and shown,
+            # by when it happened (created_at).
             f"WHERE learning_object_id IN ({_marks(los)}) AND {known} < ? ORDER BY created_at DESC, id DESC",
             (*los, now_iso),
         ).fetchall()
         return [dict(row) for row in rows]
 
     def _classes(self, los: Sequence[str], now_iso: str, unknowns: list[str]) -> dict[str, str] | None:
-        """The Today headline's class of each LO (review F7), or None when it
+        """The Today headline's class of each LO, or None when it
         cannot be read (then no topic is demonstrated or assumed)."""
 
         from learnloop.daily_plan import headline
@@ -551,7 +550,7 @@ class CardGatherer:
                 row["recall_now"] = round(sum(recalls) / len(recalls), 4)
             ad_fields = self._adaptive_difficulty(lo, unknowns)
             if ad_fields is not None:
-                # Adaptive difficulty AD2+AD3 (spec §10.1): the subject view's
+                # Adaptive difficulty's subject view's
                 # readiness numbers, labelled as predictions, with
                 # promoted_predictor on; absent otherwise (the card unchanged).
                 row["adaptive_difficulty"] = ad_fields
@@ -590,9 +589,9 @@ class CardGatherer:
         params: tuple[str, ...] = (since, now_iso)
         known = attempt_time_sql(self.vault.config)
         if known != "created_at":
-            # RO1 §5.3 (codex review F1): the week's activity is still the work done in it
+            # The week's activity is still the work done in it
             # (created_at), counting only what the router could know at the decision; the
-            # predecessor's SQL otherwise, byte for byte.
+            # creation-time SQL otherwise, byte for byte.
             sql += f" AND {known} < ?"
             params = (*params, now_iso)
         row = connection.execute(sql, params).fetchone()
@@ -622,13 +621,13 @@ class CardGatherer:
                 from learnloop.db.stores.daily_plans import open_learner_state_hypotheses
                 from learnloop.diagnosis.claims import ClaimHead, claim_cards
 
-                # The daily plan's own resolution predicate (review F8): a
+                # The daily plan's own resolution predicate: a
                 # validated cause whose promoted misconception is resolved is
                 # closed. Each entry names the evidence it rests on.
                 rows = open_learner_state_hypotheses(connection, los)
                 behind = protection.hypothesis_answers(connection, [row["id"] for row in rows])
-                # Each cause is read as its claim card (evidence packets §4.2); the card shows the
-                # fields it showed before, and its case file waits for EP3.
+                # Each cause is read as its claim card; the card shows the head's topic, status and
+                # statement, not the claim's case file.
                 for claim in claim_cards(connection, Cutoff.current(), [ClaimHead.from_open_row(row) for row in rows]):
                     head = claim.head
                     # A cause diagnosed from protected work (any answer of its
@@ -680,7 +679,7 @@ class CardGatherer:
                     if row["id"] in reversed_ids:
                         continue
                     lo = row["target_id"] if row["target_id"] in los else row["anchor_learning_object_id"]
-                    # The learner's own words (G5 shows them), unless they were
+                    # The learner's own words (the card's text rule shows them), unless they were
                     # written about protected work (the shared leakage rule).
                     statement, _note, reason = statement_text(
                         past, rule, "learner_text_gap", row["id"], row["learner_text"], STATEMENT_LIMIT,
@@ -710,7 +709,7 @@ class CardGatherer:
         self, connection: Any, los: Sequence[str], titles: Mapping[str, str], now_iso: str, unknowns: list[str],
         past: PastWork, rule: CardText,
     ) -> list[dict[str, Any]]:
-        """FG1c: the candidates' topics' marks, the latest per cause, newest first. A cause diagnosed
+        """The candidates' topics' marks, the latest per cause, newest first. A cause diagnosed
         from protected work keeps its mark and never its statement or the learner's words about it,
         the shared leakage rule, read as the open problems read it."""
 
@@ -779,7 +778,7 @@ class CardGatherer:
                     (*sorted(los), now_iso),
                 ):
                     if "superseded_by" in row.keys() and row["superseded_by"] is not None:
-                        continue  # a replaced claim (successor mvp-0.36): the card lists the claims in force, as before
+                        continue  # a replaced claim: the card lists only the claims in force
                     reports.append({"at": row["created_at"], "topic": titles.get(row["scope_id"]),
                                     "report": f"{str(row['claim_type']).replace('_', ' ')} ({row['claimed_level']})"})
         except Exception:  # noqa: BLE001 - named as unknown
@@ -795,9 +794,9 @@ class CardGatherer:
         holds, diagnostic probes, and items the vault cannot read. Unavailable
         when any of it cannot be read (then none show, and ``unknowns`` says so).
 
-        Not behind ``goals.held_out_selection``: that switch restores the
-        predecessor's *serving* selection, and the card is a model context
-        (R2b sends it), whose protections are never switched."""
+        Not behind ``goals.held_out_selection``: that switch is the serving
+        rules' kill switch, and the card is a model context (the router
+        models read it), whose protections are never switched."""
 
         withheld = protection.withheld_items(self.vault, self.repository)
         for unknown in withheld.unknowns:
@@ -812,7 +811,7 @@ class CardGatherer:
         work: list[dict[str, Any]] = []
         for row in attempts[:RECENT_WORK_LIMIT]:
             # The shared protection, then the card's text rule: the pinned
-            # revision's question (never today's, review F6) and the answer.
+            # revision's question (never today's) and the answer.
             shown = past_work_text(past, rule, row["id"], row["learning_object_id"], row.get("learner_answer_md"),
                                    EXCERPT_LIMIT)
             status = row.get("reference_status")

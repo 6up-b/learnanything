@@ -1,12 +1,12 @@
-"""Which source/chooser pair serves Today (router R2a, plan_router_r2_v1 §3.2).
+"""Which source/chooser pair serves Today.
 
-``spec_daily_loop_v1.md`` §6.8's switch table, from the router's side:
+The switch table, from the router's side:
 
-* with ``router.enabled = false``: DL1's pair exactly (``legacy_lanes_v1`` +
-  ``lane_quota_v1``, :data:`learnloop.daily_plan.engine.DEFAULT_POLICY`; G8);
+* with ``router.enabled = false``: the lane plan's pair exactly (``legacy_lanes_v1`` +
+  ``lane_quota_v1``, :data:`learnloop.daily_plan.engine.DEFAULT_POLICY`);
 * with the router on and ``router.mode = "staged"``: the staged frame (``staged_frame_v1``) with its chooser
-  (``staged_v1``), exactly R2a. The projection chooser stays
-  ``lane_quota_v1`` (DL1 F3: projections never call a live or sampled
+  (``staged_v1``). The projection chooser stays
+  ``lane_quota_v1`` (projections never call a live or sampled
   chooser);
 * with ``router.mode = "mixture"`` (its default): the staged frame with the logged model mixture
   (``router_mixture_v1``, :mod:`learnloop.daily_plan.router_chooser`), and,
@@ -44,8 +44,8 @@ def mixture_active(vault: Any) -> bool:
 
 
 def objective_active(vault: Any) -> bool:
-    """Router objective RO4 (spec §8): the objective chooses Today's blocks: the mixture serves and the vault is at
-    RO4's tag with ``[router_objective] enabled``. Below the tag, or off, the predecessor's mixture and frame."""
+    """The objective chooses Today's blocks: the mixture serves and the vault is at
+    the objective's tag with ``[router_objective] enabled``. Below the tag, or off, the mixture and frame without it."""
 
     from learnloop.router_objective_switches import objective_on
 
@@ -89,7 +89,7 @@ def policy_for(
 
     runtime = runtime if runtime is not None else default_runtime()
     if objective_active(vault):
-        # Router objective RO4 (spec §8.2-§8.3): the soft-budget frame and the two policies' learned mix.
+        # The objective: the soft-budget frame and the two policies' learned mix.
         from learnloop.daily_plan.objective_chooser import ObjectiveChooser, ObjectiveRestraintGate
 
         objective_restraint = None
@@ -128,7 +128,7 @@ def policy_for(
 
 
 def prefetch_can_start(vault: Any, *, runtime: Any = None) -> bool:
-    """Spec_instruct_handoff_v1 §3a: a boundary's objective job has something to ask: the objective chooses Today and
+    """A boundary's objective job has something to ask: the objective chooses Today and
     a model is set up. Read before the prefetch builds anything."""
 
     if not objective_active(vault):
@@ -140,8 +140,8 @@ def prefetch_can_start(vault: Any, *, runtime: Any = None) -> bool:
 
 
 def _lesson_offer_builder(vault: Any, repository: Any) -> Any:
-    """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the boundary's lesson offer, at TE3b's tag with its switch on
-    (``router_objective_switches.lesson_offers_on``); None (the predecessor's boundary exactly) otherwise. Each
+    """The boundary's lesson offer, at the lesson offers' tag with their switch on
+    (``router_objective_switches.lesson_offers_on``); None (the boundary exactly as without offers) otherwise. Each
     boundary first records ``ignored`` on a drawn offer whose boundary passed with no answer."""
 
     from learnloop.router_objective_switches import lesson_offers_on
@@ -166,7 +166,7 @@ def _lesson_offer_builder(vault: Any, repository: Any) -> Any:
             from learnloop.router_objective_switches import lessons_compete_with_followups_on
 
             if lessons_compete_with_followups_on(vault.config):
-                # IH2 (spec_instruct_handoff_v1 §5): the phone serves no lesson until V6, so an offer in its support would
+                # The phone serves no lesson, so an offer in its support would
                 # give a share of its decision to something it can only hold: no offers at all; the desktop draws them.
                 return LO.Offer(None, {"version": LO.OFFER_VERSION, "status": "none:device_serves_no_lesson"})
         local = env.now().astimezone()

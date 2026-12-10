@@ -1,4 +1,4 @@
-"""What a schedule change does to serving: the upgrade's report (router objective RO1, spec §5.5).
+"""What a schedule change does to serving: the upgrade's report.
 
 A shadow rebuild (``learnloop.substrate.shadow_rebuild``) replays a copy under a candidate config and
 returns its schedule projections before and after; with :func:`serving_schedule` as its observer it
@@ -29,7 +29,7 @@ _SCHEDULE_ANCHORS = {"practice_item_state": "last_attempt_at", "activity_card_st
 
 @dataclass(frozen=True, slots=True)
 class ServingSchedule:
-    """What serving reads of the item schedule at one instant (codex review F2, F3).
+    """What serving reads of the item schedule at one instant.
 
     ``population``: admission's review-load population (``engine.review_population``, with the
     build's own intent view): active, servable items in an intent that is not excluded, each at its

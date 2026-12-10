@@ -1,4 +1,4 @@
-"""Teacher TE1b: Today's lesson suggestion card (spec_teacher_v1 §15.1, §19).
+"""Today's lesson suggestion card.
 
 The imperative shell around :mod:`learnloop.router.lesson_suggestions` (the
 acceptance model and the draw). Three steps, each its own call:
@@ -6,23 +6,23 @@ acceptance model and the draw). Three steps, each its own call:
 * :func:`today_suggestion`: at Today's open, the day's card. The first call of
   a local day records any earlier shown card left unanswered as ``ignored``,
   builds the ``instruct(lesson)`` candidates (LOs new on an active goal, failing
-  their two latest cold checks (from instruct hand-off's mvp-0.55, with the owner's
-  decision 4: any missed cold check since the last lesson), or predicted by adaptive difficulty's posterior
+  their two latest cold checks (from mvp-0.55, with its switch: any missed cold
+  check since the last lesson), or predicted by adaptive difficulty's posterior
   well below its practice band; never one with an open lesson or taught since
   its last attempt), replays the response ledger into the acceptance model, draws the
   target the router's way (``router.mode``: the router's ``model_mixture`` with the
-  configured weights and floor, or ``epsilon_tiebreak`` in ``staged`` mode; spec
-  §15.1, codex re-review F5), and writes ONE ``lesson_suggestion`` router decision
+  configured weights and floor, or ``epsilon_tiebreak`` in ``staged`` mode), and
+  writes ONE ``lesson_suggestion`` router decision
   for the day (shown or not, with its exact propensity; receipt key
   ``lesson_suggestion:<date>``, so at most one a day). Later calls read that
   decision back: the card while it is shown and unanswered (or its Start's lesson
   while that never opened), else nothing. A Start from an earlier day whose lesson
-  never opened takes the card instead of a new draw, whatever day it is (codex
-  re-review F2). Before a Start left unopened is offered again it is checked against
+  never opened takes the card instead of a new draw, whatever day it is. Before a
+  Start left unopened is offered again it is checked against
   the current vault (its LO still there, the exam material readable, as the lesson's
   opening needs); one that can no longer open is let go (an ``expired`` row on its
-  decision, nothing deleted) and the day draws normally (landing ruling R2, codex
-  verify F8). No candidate: nothing is written (a later open may draw).
+  decision, nothing deleted) and the day draws normally. No candidate: nothing is
+  written (a later open may draw).
 * :func:`respond`: the learner's one response (Start = ``accepted``, an
   alternative = ``chose_alternative``, "Not now" = ``declined``), appended to
   ``router_suggestion_responses``. A Start names the lesson id the lesson will
@@ -64,15 +64,15 @@ from learnloop.router import lesson_suggestions as LS
 from learnloop.scheduling import randomization_layer as RL
 from learnloop.vault.models import learning_object_facet_union
 
-#: Plain words for each reason (the card's honest "why": the planner's reason, router §7.4).
+#: Plain words for each reason (the card's honest "why": the planner's reason).
 REASON_WORDS: Mapping[str, str] = {
     "new_goal": "It's on your goal and you haven't started it yet.",
     "cold_failing": "Your last two checks on it didn't come out right.",
     "below_band": "LearnLoop expects it to be hard for you right now.",
-    # The owner's decision 4 (Nov 9): any missed cold check since the topic's last lesson, however small (:func:`missed_since`).
+    # Any missed cold check since the topic's last lesson, however small (:func:`missed_since`).
     # The words a candidate shows name the miss's date (:func:`reason_words`); these are for a record that carries none.
     "cold_missed": "A check on it wasn't fully right.",
-    # Teacher v2 TE8a: an open lesson, offered to pick up (never as a new one).
+    # An open lesson, offered to pick up (never as a new one).
     "resume": "Pick up your lesson where you left it.",
 }
 WHY_LABEL = "Suggested by LearnLoop's planner"
@@ -109,7 +109,7 @@ class SuggestionError(ValueError):
 
 
 def suggestions_enabled(vault: Any) -> bool:
-    """TE1b's suggestions are on: the router and its log, and lessons. A card's or an offer's response,
+    """The lesson suggestions are on: the router and its log, and lessons. A card's or an offer's response,
     and a Start whose lesson never opened, are honoured whenever this holds."""
 
     config = vault.config
@@ -121,7 +121,7 @@ def suggestions_enabled(vault: Any) -> bool:
 
 
 def offers_in_objective(vault: Any) -> bool:
-    """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the objective serves the day's offers as plan blocks, so
+    """The objective serves the day's offers as plan blocks, so
     Today's open draws no card (``lesson_offer.offers_on``)."""
 
     from learnloop.daily_plan.lesson_offer import offers_on
@@ -130,8 +130,8 @@ def offers_in_objective(vault: Any) -> bool:
 
 
 def suggestions_active(vault: Any) -> bool:
-    """Today may draw a suggestion card at its open: TE1b's suggestions on (:func:`suggestions_enabled`), and only
-    where the objective does not serve the plan (TE3b, §15.1a: TE1b exactly there)."""
+    """Today may draw a suggestion card at its open: the suggestions on (:func:`suggestions_enabled`), and only
+    where the objective does not serve the plan (there the offers take the card's place)."""
 
     return suggestions_enabled(vault) and not offers_in_objective(vault)
 
@@ -161,7 +161,7 @@ def _cold(row: Mapping[str, Any]) -> bool:
 
 
 def missed_since(cold: Sequence[Mapping[str, Any]], last_lesson: str | None) -> str | None:
-    """The owner's decision 4 (Nov 9, spec_instruct_handoff_v1 §8): a cold check since the topic's last lesson ended (or
+    """A cold check since the topic's last lesson ended (or
     ever, with none) that was not fully right; the latest one's ``created_at`` (for the words, :func:`reason_words`), None
     when there is none. Structural only: whether a miss exists, never how large it was, how many there were or what kind
     of error it was (a severe surprise, two mild ones and a trivial arithmetic slip are all candidates). The router, the
@@ -192,8 +192,8 @@ def _predicted(vault: Any, repository: Any, learning_object_id: str, now_iso: st
 
 
 def _band_positions(vault: Any, repository: Any, learning_object_ids: Sequence[str]) -> dict[str, dict[str, Any]]:
-    """Adaptive difficulty's prediction against the practice band per LO (``below_band``; codex review
-    F6): AD's posterior, never the mastery model. Empty while AD's subject view is not live, and when
+    """Adaptive difficulty's prediction against the practice band per LO (``below_band``):
+    AD's posterior, never the mastery model. Empty while AD's subject view is not live, and when
     its prediction is unavailable (no below-band reason then: the other two reasons still stand)."""
 
     if not learning_object_ids:
@@ -213,15 +213,15 @@ def _band_positions(vault: Any, repository: Any, learning_object_ids: Sequence[s
 def build_candidates(vault: Any, repository: Any, *, now_iso: str) -> tuple[list[LS.Candidate], dict[str, list[str]]]:
     """The ``instruct(lesson)`` candidates (without decline days) and why other LOs were left out.
 
-    From the owner's decision 4 (``router_objective_switches.lesson_candidate_after_cold_miss_on``), a topic with any
+    With ``router_objective_switches.lesson_candidate_after_cold_miss_on``, a topic with any
     missed cold check since its last lesson is a candidate (``cold_missed``, :func:`missed_since`); off, or below the tag,
     mvp-0.54's ``cold_failing``: its two latest cold checks below full.
 
-    "Since its last lesson" is measured from when that lesson ended (review 3, M2), so a placement probe the lesson asked
+    "Since its last lesson" is measured from when that lesson ended, so a placement probe the lesson asked
     while it was open is the lesson's, not a check after it; and an answer the system records as not independent (a lesson
     probe answered after the lesson showed text on the topic, ``LESSON_PROBE_EXPOSED_SOURCE``, the rule
     ``lesson_weight.qualifying_outcomes`` applies) is no cold check. Both are facts on record, not thresholds. A topic AD
-    already places below its band keeps ``below_band`` (review 3, m2): the miss is one more reason, not a relabel."""
+    already places below its band keeps ``below_band``: the miss is one more reason, not a relabel."""
 
     from learnloop.causal_activity_policy import LESSON_PROBE_EXPOSED_SOURCE
     from learnloop.router_objective_switches import lesson_candidate_after_cold_miss_on
@@ -284,11 +284,11 @@ def build_candidates(vault: Any, repository: Any, *, now_iso: str) -> tuple[list
 
 
 def _resume_candidates(vault: Any, repository: Any, *, now_iso: str) -> list[LS.Candidate]:
-    """Teacher v2 TE8a (spec_teacher_v2 §8.3 D): one ``resume`` candidate per open lesson, oldest first, offered to
+    """One ``resume`` candidate per open lesson, oldest first, offered to
     pick up where it was left (its Start reopens that lesson, never a new one), and only for an open lesson: its topics
     stay out of the new candidates above. Its predicted success is the lesson's first topic's, the topic it opened on
-    (the room to learn, as every candidate's). None below the open-lessons tag (an open lesson's topics are only left
-    out, as before)."""
+    (the room to learn, as every candidate's). None below the open-lessons tag (an open lesson's topics are then
+    only left out)."""
 
     from learnloop.algorithm_versions import open_lessons_on
 
@@ -319,9 +319,9 @@ def _shown(decision: Mapping[str, Any]) -> bool:
 
 def _model(connection: Any, *, with_offers: bool) -> tuple[LS.AcceptanceState, list[dict[str, Any]],
                                                            list[dict[str, Any]]]:
-    """The daily draw's acceptance model, its decisions and responses. TE3b: with lesson offers on (``with_offers``:
+    """The daily draw's acceptance model, its decisions and responses. With lesson offers on (``with_offers``:
     ``router_objective_switches.lesson_offers_on``) the drawn offers are shown suggestions too, one model for both;
-    off, or below the tag, TE1b's own decisions exactly (Codex review F3), whatever offers the vault drew while the
+    off, or below the tag, the daily cards' own decisions exactly, whatever offers the vault drew while the
     switch was on (a Start on one that never opened is still honoured: :func:`_recovered` reads them)."""
 
     decisions = store.all_decisions(connection) if with_offers else store.decisions(connection)
@@ -354,7 +354,7 @@ def _context(env: PlanEnv, decisions: Sequence[Mapping[str, Any]]) -> LS.Context
 def _sweep_ignored(connection: Any, decisions: Sequence[Mapping[str, Any]], *, config: Any, today: str,
                    now_iso: str) -> int:
     """Record each earlier day's shown card left unanswered as ``ignored`` (its day has ended). An offer the learner never
-    saw is released instead (IH2, review M5): this reaches a passed offer before the plan's own sweep can."""
+    saw is released instead: this reaches a passed offer before the plan's own sweep can."""
 
     from learnloop.daily_plan import lesson_offer as LO
 
@@ -363,8 +363,8 @@ def _sweep_ignored(connection: Any, decisions: Sequence[Mapping[str, Any]], *, c
         if not _shown(decision) or decision["day"] >= today or store.response_for(connection, decision["id"]):
             continue
         if store.release_for(connection, decision["id"]) is not None:
-            # TE3b: an offer the plan took back unanswered (``lesson_offer.withdraw``) is not ignored by the learner.
-            # A daily card has a release only after its Start, so TE1b's sweep is unchanged.
+            # An offer the plan took back unanswered (``lesson_offer.withdraw``) is not ignored by the learner.
+            # A daily card has a release only after its Start, so the daily cards' sweep is unchanged.
             continue
         if LO.never_on_screen(config, connection, decision):
             written += int(LO.release_never_shown(connection, decision, at=now_iso))
@@ -385,7 +385,7 @@ def _sweep_ignored(connection: Any, decisions: Sequence[Mapping[str, Any]], *, c
 def _card_entry(entry: Mapping[str, Any], *, as_of: str | None = None) -> dict[str, Any]:
     return {"ref": entry["ref"], "title": entry.get("title") or "", "learning_object_ids": list(entry["learning_object_ids"]),
             "reason": entry["reason"], "why": reason_words(entry, as_of=as_of),
-            # TE8a: a resume card names the open lesson its Start picks up (absent on every other card).
+            # A resume card names the open lesson its Start picks up (absent on every other card).
             **({"lesson_id": str(entry["lesson_id"])} if entry.get("lesson_id") else {})}
 
 
@@ -394,7 +394,7 @@ def card_view(connection: Any, decision: Mapping[str, Any] | None) -> dict[str, 
 
     A Start (or an alternative) whose lesson never opened (the teacher was unavailable, or the app
     stopped between the response and the opening) stays on the card as that one lesson to open, with
-    the lesson id its response recorded (codex review F2): ``pending_lesson``, no alternatives. It is
+    the lesson id its response recorded: ``pending_lesson``, no alternatives. It is
     gone once a lesson on its LOs opens (its own, or one the learner started with "Teach me")."""
 
     if decision is None or not _shown(decision):
@@ -424,13 +424,13 @@ def card_view(connection: Any, decision: Mapping[str, Any] | None) -> dict[str, 
 
 def _pending_from_earlier_day(connection: Any, decisions: Sequence[Mapping[str, Any]], *,
                               today: str) -> dict[str, Any] | None:
-    """The newest earlier day's Start whose lesson never opened, as its card (codex re-review F2).
+    """The newest earlier day's Start whose lesson never opened, as its card.
 
-    It takes Today's card slot until the lesson opens: one card in Today (spec §15.1), and no new
+    It takes Today's card slot until the lesson opens: one card in Today, and no new
     draw is logged while the learner is shown this one instead."""
 
     for decision in reversed(decisions):
-        # TE3b: a plan offer's Start whose lesson never opened waits on Today's card from its own day on (the plan
+        # A plan offer's Start whose lesson never opened waits on Today's card from its own day on (the plan
         # block it was answered on has ended); a daily card's own day reads it through its decision.
         if decision["day"] >= today and not (decision.get("detail") or {}).get("plan_offer"):
             continue
@@ -460,7 +460,7 @@ def _protection_readable(vault: Any, repository: Any) -> bool:
 def reservation_problem(vault: Any, repository: Any, view: Mapping[str, Any]) -> str | None:
     """Why a pending card's reserved lesson can no longer open on the current vault, or None.
 
-    Landing ruling R2 (codex verify F8): every LO it reserved must still be in the vault (the
+    Every LO it reserved must still be in the vault (the
     opening refuses ``unknown_topic`` otherwise, and no lesson row would ever clear the card) and
     the exam material must be readable (the opening refuses otherwise)."""
 
@@ -487,7 +487,7 @@ def _expire(connection: Any, view: Mapping[str, Any], problem: str, *, now_iso: 
 
 def _recovered(vault: Any, repository: Any, *, today: str, now_iso: str) -> tuple[bool, dict[str, Any] | None]:
     """Today's card before any draw: ``(True, card)`` when the day already has its decision or an
-    earlier day's Start still waits to open (validated first; R2), else ``(False, None)`` (draw).
+    earlier day's Start still waits to open (validated first), else ``(False, None)`` (draw).
 
     A reservation that can no longer open is expired, then the next one is looked at: today's own
     leaves the day without a card (one decision a day), an earlier day's lets the day draw."""
@@ -497,7 +497,7 @@ def _recovered(vault: Any, repository: Any, *, today: str, now_iso: str) -> tupl
             connection = repository.connection()
             if not store.tables_present(connection):
                 return True, None
-            # TE3b: with the day's drawn offers (none ever drawn: TE1b's decisions exactly).
+            # With the day's drawn offers (none ever drawn: the daily cards' decisions exactly).
             _sweep_ignored(connection, store.all_decisions(connection), config=vault.config, today=today, now_iso=now_iso)
             existing = store.decision_for_day(connection, today)
             if existing is not None:
@@ -514,11 +514,11 @@ def _recovered(vault: Any, repository: Any, *, today: str, now_iso: str) -> tupl
 
 
 def _target(vault: Any, scored: Sequence[LS.ScoredCandidate], seed: str) -> LS.Target:
-    """The day's target, drawn the router's way (spec §15.1, codex re-review F5).
+    """The day's target, drawn the router's way.
 
     ``router.mode = "mixture"``: the router's ``model_mixture`` with
     the configured ``router.weights`` and the ``router.epsilon_min`` floor (:func:`LS.mixture_target`;
-    the models are not asked about lesson candidates, so their weight is the staged rule's, G7).
+    the models are not asked about lesson candidates, so their weight is the staged rule's).
     ``staged``: the randomization layer's ``epsilon_tiebreak`` among the near-tied top values, its
     value per lesson ``P(accept) · room`` (every card is the same length)."""
 
@@ -550,8 +550,8 @@ def today_suggestion(vault: Any, repository: Any, *, clock: Clock | None = None,
                      session_id: str | None = None) -> dict[str, Any] | None:
     """Today's suggestion card, drawing the day's decision on the first call; None when there is none.
 
-    Teacher TE3b (§15.1a): where the objective serves the day's offers as plan blocks, no card is drawn here; a
-    Start whose lesson never opened (a card's or an offer's) is still honoured on this card (TE1b ruling R2)."""
+    Where the objective serves the day's offers as plan blocks, no card is drawn here; a
+    Start whose lesson never opened (a card's or an offer's) is still honoured on this card."""
 
     if not suggestions_enabled(vault):
         return None
@@ -568,7 +568,8 @@ def today_suggestion(vault: Any, repository: Any, *, clock: Clock | None = None,
     from learnloop.adaptive_difficulty.readiness import decision_state_fields
     from learnloop.diagnosis.probe_episodes import effective_posterior_reader
 
-    # RO0 rows 9 and 13, adaptive difficulty's included, read before the draw's transaction opens; written with its row.
+    # The state and the VOI verdict in force, adaptive difficulty's included, read before the draw's transaction
+    # opens; written with its row.
     decision_receipt = decision_state.prepare(
         vault, repository, session_id=session_id, clock=clock, retrievability=retrievability,
         candidates=[{"learning_object_ids": list(candidate.learning_object_ids)} for candidate in candidates],
@@ -579,7 +580,7 @@ def today_suggestion(vault: Any, repository: Any, *, clock: Clock | None = None,
         from learnloop.router_objective_switches import lesson_offers_on
 
         state, decisions, responses = _model(connection, with_offers=lesson_offers_on(vault.config))
-        # A Start that never opened, a card's or an offer's, whatever the switch (TE1b ruling R2; as ``_recovered``).
+        # A Start that never opened, a card's or an offer's, whatever the switch (as ``_recovered``).
         raced = (store.decision_for_day(connection, today) is not None
                  or _pending_from_earlier_day(connection, store.all_decisions(connection), today=today) is not None)
         if not raced:
@@ -607,14 +608,14 @@ def today_suggestion(vault: Any, repository: Any, *, clock: Clock | None = None,
                 "version": LS.SUGGESTION_VERSION, "context": context.as_dict(), "shown": result.shown,
                 "drawn_ref": result.drawn.candidate.ref, "drawn_learning_object_ids": list(result.drawn.candidate.learning_object_ids),
                 "p_show_drawn": round(result.drawn.p_accept, 12), "p_no_card": round(result.p_no_card, 12),
-                # The estimand (codex review F3): the outcome is the drawn target's, so the row's propensity
+                # The estimand: the outcome is the drawn target's, so the row's propensity
                 # is P(target) · P(arm | target); both factors are here, P(target) for policy evaluation.
                 "pi_drawn": round(result.drawn.pi, 12), "arm_propensity": round(result.arm_propensity, 12),
                 "propensity_basis": "joint_target_arm",
-                # The target's design and its record (codex re-review F5): the router's mixture (weights,
+                # The target's design and its record: the router's mixture (weights,
                 # components, the floor, the models' status) or the staged tie-break (the tied set).
                 "target_design": target.design, "target": dict(target.record),
-                # The predeclared outcome scope (codex review F4): the target, then the candidates the card
+                # The predeclared outcome scope: the target, then the candidates the card
                 # offers (or would offer) beside it, fixed before the arm.
                 "target_scope": [{"ref": entry.candidate.ref,
                                   "learning_object_ids": list(entry.candidate.learning_object_ids)}
@@ -642,7 +643,7 @@ def today_suggestion(vault: Any, repository: Any, *, clock: Clock | None = None,
                 "detail_json": json.dumps(detail, sort_keys=True), "created_at": now_iso,
             }
             if insert_router_decision(connection, row):
-                # Data capture A1: what the day's draw refused and considered, on its own row.
+                # What the day's draw refused and considered, on its own row.
                 prefilter.record(connection, decision_id=str(row["id"]), decision_kind=LS.DECISION_KIND,
                                  material=prefilter.decision_row_material(row, versions={"suggestion": LS.SUGGESTION_VERSION}),
                                  config=vault.config, at=now_iso)
@@ -662,10 +663,10 @@ def respond(vault: Any, repository: Any, *, decision_id: str, response: str, can
             session_id: str | None = None, clock: Clock | None = None) -> dict[str, Any]:
     """Record the learner's one response to a shown card; a Start or an alternative names its lesson id.
 
-    ``released`` is "Not now" on a pending card (a Start whose lesson never opened; landing ruling R2):
+    ``released`` is "Not now" on a pending card (a Start whose lesson never opened):
     the reservation is let go with one more row on the decision, the Start staying recorded.
 
-    Teacher TE3b (§15.1a): a lesson offer drawn at a plan block boundary is answered here too, on its own
+    A lesson offer drawn at a plan block boundary is answered here too, on its own
     ``plan_block`` decision (one response a decision), and its block ends with the answer, so the plan goes on at
     the next boundary (a Start: when the lesson closes; "Not now": at once, to the block the plan would serve)."""
 
@@ -684,7 +685,7 @@ def respond(vault: Any, repository: Any, *, decision_id: str, response: str, can
             raise SuggestionError("not_found", "That suggestion isn't on your Today card.")
         if (decision["detail"] or {}).get("plan_offer") and response != "released" \
                 and store.response_for(connection, decision_id) is None:
-            # TE3b (Codex review F1, F2): an unanswered offer the plan took back (a question came first, or offers
+            # An unanswered offer the plan took back (a question came first, or offers
             # were switched off) takes no answer; with offers off, none is answered before the plan takes it back.
             from learnloop.daily_plan import lesson_offer as LO
 
@@ -709,7 +710,7 @@ def respond(vault: Any, repository: Any, *, decision_id: str, response: str, can
         offer_block = (decision["detail"] or {}).get("block_id") if (decision["detail"] or {}).get("plan_offer") else None
         stale = False
         if response in ("accepted", "chose_alternative"):
-            # TE8a: a resume card's Start names the open lesson it picks up (the lesson screen then shows that lesson,
+            # A resume card's Start names the open lesson it picks up (the lesson screen then shows that lesson,
             # ``teacher.service``'s ``lesson_exists``); any other Start reserves a new lesson's id.
             lesson_id = str(chosen["lesson_id"]) if chosen.get("lesson_id") else f"les_{new_ulid().lower()}"
             stale = bool(chosen.get("lesson_id")) and not store.lesson_open(connection, lesson_id)
@@ -731,13 +732,13 @@ def respond(vault: Any, repository: Any, *, decision_id: str, response: str, can
     raise SuggestionError("not_found", "That lesson is already finished, so there is nothing to pick up.")
 
 
-#: TE8a: why a resume card was taken back at its Start (its lesson had closed since the card was drawn).
+#: Why a resume card was taken back at its Start (its lesson had closed since the card was drawn).
 RESUME_LESSON_CLOSED = "resume_lesson_closed"
 
 
 def _withdraw_stale_resume(connection: Any, decision: Mapping[str, Any], chosen: Mapping[str, Any],
                            offer_block: str | None, *, now_iso: str) -> None:
-    """TE8a: a resume card whose lesson is no longer open, taken back: an ``expired`` row naming why (never read as the
+    """A resume card whose lesson is no longer open, taken back: an ``expired`` row naming why (never read as the
     learner's answer by the acceptance model or the decline recovery), and an offer's block ended ``withdrawn``."""
 
     store.insert_response(
@@ -752,7 +753,7 @@ def _withdraw_stale_resume(connection: Any, decision: Mapping[str, Any], chosen:
 
 
 def offer_card_view(block: Any) -> dict[str, Any]:
-    """Teacher TE3b: a plan block's offer card (the step's and the plan view's), from the card its decision drew:
+    """A plan block's offer card (the step's and the plan view's), from the card its decision drew:
     "Learn *X* now? (about N min)" with the reason in plain words, Start, up to two alternatives and "Not now"."""
 
     record = dict((getattr(block, "chosen", None) or {}).get("lesson_offer") or {})

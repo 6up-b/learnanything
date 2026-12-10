@@ -1,12 +1,12 @@
-"""The plan's verdicts on adaptive difficulty's slot, and its re-check of AD's choice (the final round).
+"""The plan's verdicts on adaptive difficulty's slot, and its re-check of AD's choice.
 
 Incumbent code (it imports nothing from ``learnloop.adaptive_difficulty`` or ``daily_plan.ad_slot``).
 The plan computes these itself, in the serve transaction and OUTSIDE any AD operation, with no AD
-frame on the stack, exactly as it would with AD off (owner decision 2026-10-24, the inversion):
+frame on the stack, exactly as it would with AD off, so AD's code can never shape the plan's verdicts:
 
 * phase 2, :func:`for_slot` / :func:`for_deferrals`: the plan's admitted pool at this boundary
-  (``engine.admitted_new_material_ids``, classified with the item states AD's view reads: fix round
-  12's rule and round 2's A8 result), the staged frame's admission and the pool's per-item predicate
+  (``engine.admitted_new_material_ids``, classified with the item states AD's view reads, so a
+  withheld item is classified as AD sees it), the staged frame's admission and the pool's per-item predicate
   for the members, the routine exclusions, and the plan's numbers for AD's checks 2-4; returned as a
   :class:`~learnloop.daily_plan.slot_facts_schema.SlotFacts` record of ids, codes and numbers;
 * phase 4, :func:`accept` / :func:`accept_cleared`: the plan re-checks AD's choice against those
@@ -27,7 +27,7 @@ from learnloop.daily_plan.lanes import PoolItem
 from learnloop.daily_plan.slot_facts_schema import EXCLUSION_NAMES, SlotFacts, SlotInputs
 from learnloop.daily_plan.types import BLOCK_MAX_MINUTES
 
-#: The engine's log code when phase 2 fails (owner Q3: the type and this code at the default level).
+#: The engine's log code when phase 2 fails (logged with the exception's type at the default level).
 FACTS_FAILED = "incumbent_facts_failed"
 #: The engine's log code when phase 4 rejects AD's choice.
 CHOICE_REJECTED = "ad_choice_rejected"

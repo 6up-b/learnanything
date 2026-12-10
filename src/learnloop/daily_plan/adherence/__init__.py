@@ -1,4 +1,4 @@
-"""Daily Adherence, Habit Architecture & Practice Craft (WB3 DA1–DA5)."""
+"""Daily Adherence, Habit Architecture & Practice Craft."""
 
 from learnloop.daily_plan.adherence.ambient import build_ambient_thread
 from learnloop.daily_plan.adherence.cliffhangers import (

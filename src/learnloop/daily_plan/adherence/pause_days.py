@@ -1,4 +1,4 @@
-"""Explicit Pause / Rest Days and humane streak computation (WB3 DA4).
+"""Explicit Pause / Rest Days and humane streak computation.
 
 Pause events are append-only on ``adherence_pause_days`` (``RAW_LEDGER``, migration 277).
 Paused days preserve ``session_day_streak`` continuity honestly without inflating active

@@ -1,9 +1,9 @@
-"""``lane_quota_v1``: DL1's deterministic block chooser (``spec_daily_loop_v1.md`` §6.8).
+"""``lane_quota_v1``: the plan's deterministic block chooser.
 
 It picks the feasible candidate from the lane with the largest unspent share
 of its split; ties go in the order repair, maintain, new, push (the state's
-``lane_priority``: new first in the plan after a re-entry plan, owner decision
-2026-10-12), then to the higher planner value (then the source's order). With nothing feasible it
+``lane_priority``: new first in the plan after a re-entry plan), then to the
+higher planner value (then the source's order). With nothing feasible it
 stops for today. Its "why" is computed from the source's reason.
 """
 

@@ -1,46 +1,43 @@
-"""Router R2b + R2c: the mixture chooser and the restraint gate on Today.
-
-docs/specs/plan_router_r2_v1.md §3.2-§3.5, owner decisions 2026-10-13.
+"""The mixture chooser and the restraint gate on Today.
 
 **The block decision** (:class:`RouterChooser`, ``router_mixture_v1``). At a
-plan boundary it starts from R2a's staged rule (``staged_v1``: DL1's
-``lane_quota_v1`` over the staged-feasible candidates, owner Q1), then:
+plan boundary it starts from the staged rule (``staged_v1``: the lane plan's
+``lane_quota_v1`` over the staged-feasible candidates), then:
 
-1. **Irreversible first** (G2). When the rule's pick is irreversible (it holds
+1. **Irreversible first**. When the rule's pick is irreversible (it holds
    an open cold check or a reserved surface), it is chosen deterministically
    and no model is asked.
-2. **Top-k reversible** (``router.k``, D3), in a deterministic order: the
+2. **Top-k reversible** (``router.k``), in a deterministic order: the
    rule's pick, then each lane's best remaining candidate in lane-quota order,
    then the rest by the lane-quota key, then ``stop for today`` when the plan
-   offers it. Feasible candidates beyond k have propensity 0 (R3 evaluates on
-   the top-k support). ``router.ties_only`` keeps only the rule's lane.
+   offers it. Feasible candidates beyond k have propensity 0 (an evaluation
+   uses the top-k support). ``router.ties_only`` keeps only the rule's lane.
 3. **Readiness.** With no model set up, none is asked: the decision is the
    full fallback's own distribution (every model's weight on the staged rule,
-   the floor kept), with its logged draw (``decided_by = not_ready``; data
-   capture A5).
+   floor kept), with its logged draw (``decided_by = not_ready``).
 4. **The models** (prefetched, :mod:`learnloop.daily_plan.router_runtime`):
    the Decider's and the LLM's distributions over the options, the sensors
-   (R2c, logged only), the similar decisions behind the inclusion coin (R2c).
+   (logged only), the similar decisions behind the inclusion coin.
    A read that finds them out raises :class:`DecisionPending` (nothing
    decided); a serving step waits up to ``router.timeout_seconds`` and lets
    the rule take any missing model's share.
 5. **The draw** (:mod:`learnloop.router.mixture`): exact propensities, seeded
    by the boundary key and the decision's id, every option at
-   ``router.epsilon_min`` or above, the floor kept on a full fallback (Q7).
+   ``router.epsilon_min`` or above, the floor kept on a full fallback.
 6. **The why** (:mod:`learnloop.router.why`): by the component that drew.
 
 The chooser writes nothing: its record (the card, the draw, both models'
 answers, payloads, the context vector) rides on ``BlockChoice.router_record``
 to the ``plan_block`` logger, in the block's own transaction.
 
-**The restraint** (:class:`RestraintGate`, R2c; ``plan_interrupt``). A
-mid-block follow-up the follow-up rules would place now (DL1's
-``_insert_followups``) is first checked by the P4 constraint engine (R2a open
-question 2: a refused follow-up is declined, logged with its named reason),
+**The restraint** (:class:`RestraintGate`; ``plan_interrupt``). A
+mid-block follow-up the follow-up rules would place now (the plan's
+``_insert_followups``) is first checked by the staged controller's constraint engine
+(a refused follow-up is declined, logged with its named reason),
 then decided by the same mixture over ``insert_now`` (the rule's choice) and
 ``continue_current`` (wait: it opens the next block), from each model's
-``intervene_now`` P(yes). No hand-set 0.3 threshold (Q7): the models can make
-waiting likelier, never force an interruption the rules would not place (G4).
+``intervene_now`` P(yes). No hand-set 0.3 threshold: the models can make
+waiting likelier, never force an interruption the rules would not place.
 """
 
 from __future__ import annotations
@@ -132,7 +129,7 @@ def support_order(
     state: PlanState, candidates: Sequence[BlockCandidate], staged_id: str, *, k: int, stop_offered: bool,
     ties_only: bool,
 ) -> list[str]:
-    """The top-k options in the deterministic order of plan §3.3 item 3."""
+    """The top-k options in the deterministic order of step 2 of the module docstring."""
 
     by_id = {candidate.candidate_id: candidate for candidate in candidates}
     staged = by_id.get(staged_id)
@@ -210,7 +207,7 @@ def _run_components(runtime: RouterRuntime, entry: Prefetch, vault: Any, reposit
     def one(name: str) -> None:
         with entry.lock:
             entry.started_components.add(name)
-            # Published as each operation starts, so a timeout's stand-in knows one was started (EP2).
+            # Published as each operation starts, so a timeout's stand-in knows one was started.
             operations = entry.operations.setdefault(name, [])
         budget = entry.remaining(runtime.clock())
         call = call_decider if name == DECIDER else call_llm
@@ -262,7 +259,7 @@ def _block_job(entry: Prefetch, *, runtime: RouterRuntime, vault: Any, sqlite_pa
     material = entry.material
     repository = Repository.attach(sqlite_path)
     # Every physical request of the decision (the query embedding, both
-    # models, a retry or a repair) is admitted by the daily guard (F3, F4).
+    # models, a retry or a repair) is admitted by the daily guard.
     with runtime.spend.metered(repository, vault.config, owner_kind=RECEIPT_OWNER, owner_id=entry.key):
         embedding = None
         try:
@@ -364,8 +361,8 @@ def _card_fields(card: _Card) -> dict[str, Any]:
 
 def _packet_inputs(results: Mapping[str, ComponentResult], card: _Card, *, llm_card: Mapping[str, Any] | None = None,
                    extra: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """What each model call of the decision was shown and which operations the router started for it (evidence
-    packets EP2, ``db.stores.packets.call_inputs``), computed here: after the decision took its answers, before the
+    """What each model call of the decision was shown and which operations the router started for it
+    (``db.stores.packets.call_inputs``), computed here: after the decision took its answers, before the
     block's write opens, so no hashing sits ahead of a request or inside the write. ``llm_card``: the action model's
     own frozen state on the objective block path; ``extra``: what a follow-up's LLM state added to the card (its
     counts).
@@ -395,7 +392,7 @@ def _packet_inputs(results: Mapping[str, ComponentResult], card: _Card, *, llm_c
 
 @dataclass
 class _NoModels:
-    """A decision no model is asked about: the prefetch's shape with no job (data capture A5)."""
+    """A decision no model is asked about: the prefetch's shape with no job."""
 
     key: str
     material: dict[str, Any]
@@ -420,7 +417,7 @@ class RouterChooser:
     #: True on reads and prefetches (Today's open, feedback): a decision whose
     #: models are still out is left open. False on a serving step: it waits.
     may_defer: bool = True
-    #: The phone's prefetch (spec_instruct_handoff_v1 §3a): the objective chooser starts the boundary's job and always
+    #: The phone's prefetch: the objective chooser starts the boundary's job and always
     #: leaves the decision open, whatever the job has answered. Only ``ObjectiveChooser`` reads it.
     start_only: bool = False
     name: str = CHOOSER_NAME
@@ -470,9 +467,9 @@ class RouterChooser:
             "version": config.algorithms.algorithm_version, "settings": settings, "ready": ready,
         })
         if not ready:
-            # Data capture A5 (mvp-0.44): no model is set up, so none is
+            # No model is set up, so none is
             # asked; the decision is the full fallback's own distribution (every model's weight on
-            # the staged rule, owner Q7's floor kept), with its logged draw and exact propensity.
+            # the staged rule, the floor kept), with its logged draw and exact propensity.
             card = _build_card(self.card_builder, state, feasible)
             material = {"card": card, "evidence": list(rq.evidence_from_card(card.json)),
                         "decided_at": self._now_iso()}
@@ -516,7 +513,7 @@ class RouterChooser:
 
     def _freeze_objective(self, record: dict[str, Any], staged: BlockChoice, feasible: Sequence[BlockCandidate],
                           support: Sequence[str]) -> None:
-        """Data capture A2: the objective the arms are evaluated on, frozen from pre-draw inputs only, just
+        """The objective the arms are evaluated on, frozen from pre-draw inputs only, just
         before the draw (a read whose models are still out reaches neither)."""
 
         record["objective"] = objectives.freeze(
@@ -580,7 +577,7 @@ class RouterChooser:
         # The rationale explains the block the LLM favours (its prompt asks why
         # "the block you favour" is a good next step): its one most probable
         # option. It is shown only when that block was drawn; another drawn
-        # option shows the computed reason (Codex review F7).
+        # option shows the computed reason.
         about = favoured_option(llm.parsed.distribution) if llm is not None and llm.parsed is not None else None
         guard = router_why.rationale_guard(rationale, cited, set(evidence)) if rationale is not None else "absent"
         if guard is None and drawn.component == "llm" and drawn.chosen != about:
@@ -644,7 +641,7 @@ class RouterChooser:
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results),
             **_card_fields(card),
-            # What each model call was shown and what reached its transport (evidence packets EP2).
+            # What each model call was shown and what reached its transport.
             **_packet_inputs(results, card),
         )
         if context_vector is not None:
@@ -660,7 +657,7 @@ class RouterChooser:
         )
 
 
-# -- the restraint (R2c) ------------------------------------------------------------------------
+# -- the restraint ------------------------------------------------------------------------
 
 
 @dataclass
@@ -673,7 +670,7 @@ class RestraintOutcome:
     refused: dict[str, Any] = field(default_factory=dict)
     why: str = ""
     #: Whether waiting was a choice: the boundary still had room for the
-    #: follow-up after the current block (Codex review F8).
+    #: follow-up after the current block.
     wait_feasible: bool = True
 
     @property
@@ -703,7 +700,7 @@ class RestraintGate:
         return str(self.repository.sqlite_path)
 
     def refusals(self, item: Any) -> tuple[dict[str, Any], ...]:
-        """The P4 constraint engine's named refusals of one follow-up (none: placeable)."""
+        """The staged controller's constraint engine's named refusals of one follow-up (none: placeable)."""
 
         return self._refusals(item)
 
@@ -736,7 +733,7 @@ class RestraintGate:
         follow-up after the current block, so waiting would drop it from
         today's plan. The restraint decides only now or at the boundary, never
         whether (VOI does), so it joins now deterministically and no model is
-        asked (Codex review F8)."""
+        asked."""
 
         base: dict[str, Any] = {"mode": MODE, "why_version": router_why.MIXTURE_WHY_VERSION}
         refusals = self._refusals(item)
@@ -762,7 +759,7 @@ class RestraintGate:
                 entry = self._start(key, state, candidates, item, ready)
             _await(self.runtime, entry, may_defer=self.may_defer, timeout=float(config.router.timeout_seconds))
         else:
-            # Data capture A5: the same not_ready branch as a block's: no model is asked, and the
+            # The same not_ready branch as a block's: no model is asked, and the
             # fallback's own floor keeps waiting in the support.
             entry = _NoModels(key, {"card": _build_card(self.card_builder, state, candidates)}, self.runtime.clock())
         results = _results(entry, readiness)
@@ -812,7 +809,7 @@ class RestraintGate:
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results),
             **_card_fields(card),
-            # What each model call was shown and what reached its transport (evidence packets EP2).
+            # What each model call was shown and what reached its transport.
             **_packet_inputs(results, card),
         )
         why = router_why.FOLLOWUP_WAITS if drawn.chosen == CONTINUE_CURRENT else ""
@@ -872,7 +869,7 @@ class RestraintGate:
         )
 
 
-# -- FG1: the follow-up's itemless decision --------------------------------------------------
+# -- Generated follow-ups: the itemless decision ----------------------------------------------
 
 NO_INTERVENTION = "no_intervention"
 
@@ -898,7 +895,7 @@ def _followup_job(entry: Prefetch, *, runtime: RouterRuntime, vault: Any, sqlite
 
 @dataclass
 class FollowupGate(RestraintGate):
-    """FG1 §5: whether and when, before any item exists.
+    """Whether and when, before any item exists.
 
     Three arms in one logged mixture: ask now, wait for the next block, no intervention,
     each keeping the random floor, so weak cases are the router's call and the contrast
@@ -997,7 +994,7 @@ class FollowupGate(RestraintGate):
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results),
             **_card_fields(card),
-            # What each model call was shown and what reached its transport (evidence packets EP2).
+            # What each model call was shown and what reached its transport.
             **_packet_inputs(results, card),
         )
         why = router_why.FOLLOWUP_WAITS if drawn.chosen == CONTINUE_CURRENT else ""

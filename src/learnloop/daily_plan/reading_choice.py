@@ -1,28 +1,28 @@
-"""Curriculum C1 (spec_deliverable_curriculum_v1 §7.6): the memo of the plan's fresh reading choice.
+"""The memo of the plan's fresh reading choice.
 
-C1's invariant (Codex review fix round 2): *while the plan's reading block has no reading
-history, the plan's reading is whatever a fresh build would choose right now* (C1's nearest
-fresh deliverable, else RW7b's path, else the order, under the current switches and the
+The invariant: *while the plan's reading block has no reading
+history, the plan's reading is whatever a fresh build would choose right now* (the nearest
+fresh deliverable's path, else the per-book reading path, else the order, under the current switches and the
 current freshness). The engine re-derives that choice on each reconcile of a plan whose
-receipt is C1's (``engine._reading_follows_fresh_choice``). Deriving it reads the library,
+receipt is the deliverable path's (``engine._reading_follows_fresh_choice``). Deriving it reads the library,
 the coverage, placement and the learner context, so a plain plan read must not redo it on
-every call (Codex review fix round 2, Low 6): this module memoizes it on a cheap
+every call: this module memoizes it on a cheap
 **fingerprint** of its inputs, read without a model call.
 
-* **The whole database (fix round 3).** Any committed write to the vault database
+* **The whole database.** Any committed write to the vault database
   invalidates the memo: the fingerprint holds ``PRAGMA data_version`` of a watcher
   connection this module keeps open on the database (it changes whenever another
   connection commits, in this process or another) and that connection's
   ``total_changes`` (its own writes; it is read-only, so this stays put). No list of the
-  tables the choice reads: an input added later, or one a trace never exercised (fix
-  round 3's diagnosis and job rows), cannot be missed.
+  tables the choice reads: an input added later, or one a trace never exercised (the
+  diagnosis and job rows, say), cannot be missed.
 * **Taken before the inputs.** The engine takes the fingerprint before it gathers any input
   of the choice, so a write that lands while the choice is computed changes the *next*
   fingerprint and the choice is computed again; a stale memo entry can never outlive the
   write that made it stale.
 * **Time.** What changes the answer with no write is passed in by the engine (``parts``):
   the local and UTC dates, each goal's days left, and the number of diagnosis waits run out
-  by placement's own rule (``placement.state.diagnosis_waits_run_out``, fix round 4: the
+  by placement's own rule (``placement.state.diagnosis_waits_run_out``: the
   live-job filter, the missing-mode default and the strict boundary are placement's code,
   not a copy), so crossing one recomputes exactly when placement's answer can change.
 * **One vault object.** An entry also holds a weak reference to the loaded vault it was
@@ -32,7 +32,7 @@ every call (Codex review fix round 2, Low 6): this module memoizes it on a cheap
   about; a different database, or another file at the same path (a restore: checked by
   device and inode on every fingerprint), closes the old watcher and starts over, and a
   file that vanished closes it. The sidecar calls :func:`forget` when a context closes or
-  switches vault (fix round 4).
+  switches vault.
 
 No weight, margin or threshold: the memo changes when a choice is computed, never what it
 is (a hit returns exactly what the computation returned for the same inputs).
@@ -119,7 +119,7 @@ def fingerprint(repository: Any, parts: Mapping[str, Any]) -> str | None:
     """The fingerprint of the choice's inputs: the database's commit version as the watcher
     sees it, the watcher's own changes and the caller's ``parts``. None (never trusted) when
     the database cannot be watched. The watcher is checked against the file's identity on
-    every call (fix round 4): a database replaced at the same path (a restore) recreates it
+    every call: a database replaced at the same path (a restore) recreates it
     and drops the entry; a file that vanished closes it."""
 
     database = _key(repository)

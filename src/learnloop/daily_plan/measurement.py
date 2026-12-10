@@ -1,4 +1,4 @@
-"""A2: outcomes for reading, wait and stop arms: the objective frozen, the measurement arranged.
+"""Outcomes for reading, wait and stop arms: the objective frozen, the measurement arranged.
 
 A reading block, a follow-up that waits and a stop serve no item, so their outcome had nothing to
 follow (``not_applicable``). Here each such decision gets what the lesson suggestion's draw already
@@ -8,14 +8,14 @@ outcome adapter (:mod:`learnloop.router.outcomes`). The arm a decision drew neve
 measured, so availability is not bought with the treatment.
 
 **The rule.** A decision has an objective when an arm of its support has no action of its own (or it
-drew one). A measurement (DL2's "Check once", :mod:`learnloop.delayed_checks`' candidate rule, picker and dates;
-no new constant) is arranged when a real choice was made, or the arm is reading or waiting. A stop
+drew one). A measurement (a "Check once" commitment, :mod:`learnloop.delayed_checks`' candidate rule, picker and
+dates; no new constant) is arranged when a real choice was made, or the arm is reading or waiting. A stop
 with nothing else feasible keeps its objective but is left to ordinary retrievals (``natural``): no
 alternative was at stake, so it spends no question. One check per learning object while one is
 pending and can still measure this decision (``shared``): a check comes due no earlier than the outcome
-contract's delay from the decision, whatever a short interval or the date's truncation would say (Codex
-review F2), so one due sooner is not shared, and another item is asked; and every answer that could satisfy it
-measures this objective (landing review F11), so a broad check that another LO's answer could close is not shared
+contract's delay from the decision, whatever a short interval or the date's truncation would say,
+so one due sooner is not shared, and another item is asked; and every answer that could satisfy it
+measures this objective, so a broad check that another LO's answer could close is not shared
 either. Learner picks and requests are the learner's own: no objective.
 
 **The slot.** A measurement's minutes come out of the maintain lane first (``plan_slots``), so it
@@ -24,14 +24,14 @@ replaces an ordinary maintenance slot rather than the day's new work.
 **The states** (``decision_measurement_events``): ``due``, ``offered``, ``answered`` and
 ``unavailable`` with its reason, written where Today prepares (:func:`settle`), so treatment-dependent
 censoring is visible. A state is written once per reason and **episode**: a due date opens one, each
-presentation opens one, and a loss belongs to the newest of those (Codex re-review F10), so availability
+presentation opens one, and a loss belongs to the newest of those, so availability
 can come and go, and every reader folds them with :func:`learnloop.router.outcomes.fold_measurement`.
 
 **A check answered warm** satisfies the check (it was asked on the learner's own), but the decision's outcome
 rejects it: the learner had just practised the objective. That is ``unavailable`` (:data:`ANSWER_NOT_DELAYED`),
 not ``answered``, and the duty stands: one replacement check is arranged, dated from now, and its states are
 written under a ``replacement:`` reason. Decisions that shared the check share its replacement, as they would any
-pending check that opens after the window (Codex re-review F9): one question can measure them all. A replacement
+pending check that opens after the window: one question can measure them all. A replacement
 answered warm too ends the arranged measurement, because each one costs the learner a question; ordinary retrievals
 still reach the outcome. **A check answered on another LO** (its items can widen after it was shared) reads the same way,
 under :data:`ANSWER_OTHER_OBJECTIVE`: it satisfied the check and measured nothing of this objective, so it is never
@@ -39,14 +39,14 @@ under :data:`ANSWER_OTHER_OBJECTIVE`: it satisfied the check and measured nothin
 
 **Reader activity** is an exposure for the outcome whatever adaptive difficulty's logging says, and :func:`settle` judges
 an answer by the same read every outcome uses, over the activity that could have made it warm
-(:func:`learnloop.data_capture.reading_exposures.read_for_answer`, landing rulings R1 and R6). Its sweep only freezes that
+(:func:`learnloop.data_capture.reading_exposures.read_for_answer`). Its sweep only freezes that
 activity: no state or outcome depends on whether it has run.
 
-**For A7** (a probe versus continue experiment on the same outcome collection): :func:`freeze`,
+**For an experiment** (such as probe versus continue, on the same outcome collection): :func:`freeze`,
 :func:`record` with its ``experiment_id`` and the adapter take any decision kind; nothing here knows
 what an experiment assigns.
 
-Serving: from mvp-0.44 (its switch went once every vault was past the tag). Never evidence, FSRS,
+Serving: from mvp-0.44, with no switch. Never evidence, FSRS,
 the projection or replay: the checks are ordinary commitments and their answers ordinary attempts.
 """
 
@@ -79,7 +79,7 @@ ARM_WAIT = "wait"
 ARM_STOP = "stop"
 ARM_PRACTICE = "practice"
 ARM_INSERT = "insert"
-#: FG1: the router chose no follow-up at all.
+#: The router chose no follow-up at all.
 ARM_NO_INTERVENTION = "no_intervention"
 #: The arms with no action of their own.
 ACTIONLESS_ARMS: frozenset[str] = frozenset({ARM_READING, ARM_WAIT, ARM_STOP, ARM_NO_INTERVENTION})
@@ -226,7 +226,7 @@ def _pending_checks(serving: Any, item_ids: set[str]) -> list[Any]:
 
 
 def _measures_objective(check: Any, item_ids: set[str]) -> bool:
-    """Every answer that could satisfy this check is on the objective's LO, so it may be shared (landing review F11)."""
+    """Every answer that could satisfy this check is on the objective's LO, so it may be shared."""
 
     return set(check.candidates) <= item_ids
 
@@ -238,7 +238,7 @@ class _Arrangement:
     practice_item_id: str | None = None
     pick: Mapping[str, Any] | None = None
     reason: str = ""
-    #: RO0 row 10: how a new check's delay was chosen (None: not new, or receipts off).
+    #: How a new check's delay was chosen (None: not new, or receipts off).
     delay: str | None = None
 
 
@@ -502,7 +502,7 @@ def settle(vault: Any, repository: Any, *, clock: Clock | None = None) -> int:
         serving = intent_serving(vault, repository, now=now)
         unplanned = _unplanned_reasons(connection, today)
         at = utc_now_iso(clock)
-        # Replacements made during this pass, which ``serving`` predates (Codex re-review F9).
+        # Replacements made during this pass, which ``serving`` predates.
         fresh: dict[str, _Arrangement] = {}
         for row in open_rows:
             decision_id, commitment_id = str(row["decision_id"]), str(row["commitment_id"])
@@ -533,7 +533,7 @@ def settle(vault: Any, repository: Any, *, clock: Clock | None = None) -> int:
             answered_at = str(attempt[0]) if attempt is not None else at
             if check is None:
                 # Satisfied since the last settlement: its date is gone with the pending check, so at most one more
-                # ``due``, no later than the answer, which it opened; none when a settlement saw it due already (F10:
+                # ``due``, no later than the answer, which it opened; none when a settlement saw it due already (the
                 # the satisfied episode is not a new due date, so it never stands beside one).
                 if not store.due_recorded(connection, decision_id, reason=prefix):
                     written += _event(connection, decision_id, "due", reason=prefix, at=answered_at,
@@ -603,7 +603,7 @@ def _event(connection: Any, decision_id: str, state: str, *, at: str, reason: st
            practice_item_id: str | None = None, attempt_id: str | None = None,
            detail: Mapping[str, Any] | None = None, episode: str = "", typed: bool = False,
            delay: str | None = None) -> int:
-    # RO0 row 10 (``typed``: its switch): an unserved check's reason keeps its words and gains a type.
+    # With ``typed`` (its switch) an unserved check's reason keeps its words and gains a type.
     return 1 if store.insert_measurement_event(connection, decision_id=decision_id, state=state, reason=reason,
                                                practice_item_id=practice_item_id, attempt_id=attempt_id, detail=detail,
                                                at=at, episode=episode, delay=delay,

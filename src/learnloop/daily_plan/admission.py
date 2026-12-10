@@ -1,4 +1,4 @@
-"""New-material pace (``spec_daily_loop_v1.md`` §6.3, Q11).
+"""New-material pace.
 
 Load-based admission with a hard cap and a floor:
 
@@ -7,13 +7,13 @@ Load-based admission with a hard cap and a floor:
   state whose (effective) due date falls in the horizon, times
   ``ceil(H / interval)`` reviews, divided by H.
 - **Cost of a new item:** est x (1 + ``plan.new_item_reviews_14d``) / H a day.
-- **Admission.** New items are admitted in Phase 6's order (the scheduler's
-  order) while L + the admitted cost stays <= ``plan.load_ceiling`` x M; at
+- **Admission.** New items are admitted in the scheduler's order
+  while L + the admitted cost stays <= ``plan.load_ceiling`` x M; at
   most ``plan.max_new_items_per_day`` a day across the day's plans; at least
   ``plan.min_new_items_per_day`` when new material exists and the plan is not
-  re-entry. DL1 has no intent, so every item is uncommitted (DL2 orders Learn
-  and Master first and admits none from Keep and Light touch).
-- **Exempt (L3):** learner requests take the first new-lane slots, outside the
+  re-entry. With no intent every item is uncommitted; with intents, Learn
+  and Master come first and none is admitted from Keep and Light touch.
+- **Exempt:** learner requests take the first new-lane slots, outside the
   ceiling and the cap. Scheduled checks are not new material at all.
 - **"More new material"** bypasses the ceiling and the cap once (labelled).
 """
@@ -57,7 +57,7 @@ class Admission:
     added_load_per_day: float = 0.0
     #: What the ceiling is 0.80 of: the plan's own minutes M, or, for a "keep
     #: going" extension and the plan after re-entry, the day's remembered
-    #: budget (review F9; L is a daily load, so it is held to the daily budget).
+    #: budget (L is a daily load, so it is held to the daily budget).
     ceiling_basis: str = "plan_minutes"
 
     @property
@@ -109,7 +109,7 @@ class ReviewItem:
 def projected_review_load(
     items: Sequence[ReviewItem], *, now: datetime, horizon_days: int
 ) -> float:
-    """L: mean daily review minutes over the horizon (§6.3).
+    """L: mean daily review minutes over the horizon.
 
     Each item whose due date falls before ``now + H`` counts ``ceil(H /
     interval)`` reviews, where its interval is the gap between the review that
@@ -157,8 +157,8 @@ def admit_new_material(
 ) -> Admission:
     """Admit new material for one plan (or one "more new material" extension).
 
-    ``candidates`` are never-attempted new-lane items in the scheduler's order
-    (Phase 6's order). Requested ones are exempt and come first. ``override``
+    ``candidates`` are never-attempted new-lane items in the scheduler's
+    order. Requested ones are exempt and come first. ``override``
     ("more_new") bypasses the ceiling and the cap once.
     """
 
@@ -222,7 +222,7 @@ def admit_new_material(
 def more_new_tradeoff(
     candidates: Sequence[NewCandidate], *, reviews_per_new_item: int, horizon_days: int
 ) -> float:
-    """"adds about N min/day of reviews for two weeks" (§6.3)."""
+    """"adds about N min/day of reviews for two weeks"."""
 
     return sum(
         new_item_daily_cost(c.est_minutes, reviews=reviews_per_new_item, horizon_days=horizon_days)
