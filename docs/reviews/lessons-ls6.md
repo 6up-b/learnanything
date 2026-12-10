@@ -266,8 +266,10 @@ passed; infrastructure and LS6a neighbours (census, migrations, writer fence ×2
 roles, tracked fixtures, layout, rebuild, the stored-reveal script) 464 passed, 2 skipped; the twenty earlier upgrade
 diffs 94 passed; lessons, exam, teach-back, reveal, display, tutor, delayed checks, span view, coldness, CLI, TUI and
 veil 384 passed; adaptive difficulty and attempt facts 300 passed; hints, pads, workbench, phone, assessment hold,
-lessons LS4/LS5, observations, recall calibration, replay and rebuild equivalence 353 passed, 4 skipped, 2 xfailed.
-Alone: identity pins 376 passed, architecture 18 passed, LS2 census 9 passed, structure ratchets 3 passed.
+lessons LS4/LS5, observations, recall calibration, replay and rebuild equivalence 353 passed, 4 skipped, 2 xfailed;
+at the tip, the five LS6b-1 test files 80 passed. Alone at the tip: identity pins 376 passed, architecture 18 passed,
+LS2 census 9 passed, structure ratchets 3 passed. `ruff check`, `lint-imports --no-cache` (56 kept) and
+`check_gate_partition.py` (37,246: landing 37,179 + arc-close 67) clean.
 
 ## LS6b: census (2026-12-10)
 
