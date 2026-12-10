@@ -1,11 +1,11 @@
-"""The serve-time gate of Reader RW6b's automatic follow-ups (Codex review F1, F11).
+"""The serve-time gate of the Reader's automatic follow-ups.
 
 A follow-up (a ``test_me_later`` commitment whose provenance says
 ``via: reader_followup``) was valued as an independent check when it was
-planned. Before DL2 serves it cold, two facts are re-checked here, with no
+planned. Before intent serves it cold, two facts are re-checked here, with no
 model call:
 
-* **exposure since valuation** (F1): the sources spec's exposure rule at
+* **exposure since valuation**: the sources exposure rule at
   serve (``db.stores.source_service.serve_time_exposure``: an attempt on the
   item since the valuation, a reveal on it or its family, source text shown from its span or
   its book solution, an impression from any proposal, and a studied worked example the judge called
@@ -13,12 +13,12 @@ model call:
   valuation and the cold delay's start. A ``related`` worked example is a
   label for a ``discriminate`` check (the valuation's own rule), never an
   exclusion there;
-* **repair ownership** (F11): a retention follow-up yields to a repair
+* **repair ownership**: a retention follow-up yields to a repair
   ``cold_retry`` still pending (or served) that assesses one of its facets
-  (:func:`owning_retry`, the one rule RW6b's creation and re-valuation use too).
+  (:func:`owning_retry`, the one rule the follow-ups' creation and re-valuation use too).
 
-A check several questions license (RW6b round 3) is judged by the STRICTEST
-rule across ALL its licensing questions, answered or not (round 6): the
+A check several questions license is judged by the STRICTEST
+rule across ALL its licensing questions, answered or not: the
 exposure reasons of every licensing intent together (a ``related`` worked
 example excludes it when any licensing question is a retention one), and
 repair ownership only when a repair owns every one. The gate never reads
@@ -29,7 +29,7 @@ and changed in the same transaction as the line; nothing is looked up in the
 receipt's question entries. A follow-up whose digest row or chosen line is
 missing or inconsistent is held (fail closed).
 
-A gated candidate is held (never administered cold; DL2 serves nothing for it
+A gated candidate is held (never administered cold; intent serves nothing for it
 today) and the next daily re-valuation retires the check with its reason and
 re-asks every licensing question. Pure reads; nothing is persisted here.
 """
@@ -45,7 +45,7 @@ from learnloop.clock import parse_utc
 
 VIA = "reader_followup"
 #: Reasons that stand as a label, not an exclusion, for a discriminating check
-#: (the exposure rule's ``related`` worked example; sources spec §5.4).
+#: (the exposure rule's ``related`` worked example).
 _LABEL_ONLY_FOR_DISCRIMINATE = frozenset({"related_worked_example"})
 REPAIR_RETRY_OWNS = "repair_retry_owns"
 
@@ -62,8 +62,7 @@ def independent_reasons(reasons: Iterable[str], *, intent: str,
     studied example's verdict, None when never judged). The rule reports one
     worked-example reason, the strongest; when a ``related`` example (only a
     label for a discriminating check) is dropped, another studied example
-    nobody judged still excludes it (``worked_example_unjudged``; Codex
-    re-review F1)."""
+    nobody judged still excludes it (``worked_example_unjudged``)."""
 
     kept = [str(reason) for reason in reasons]
     if intent == "discriminate":
@@ -80,7 +79,7 @@ def _facets(vault: Any, item: Any) -> set[str]:
 
 def owning_retry(vault: Any, rows: Sequence[Mapping[str, Any]], *, facet_id: str, attempt_ids: Iterable[str],
                  learning_object_ids: Iterable[str]) -> Mapping[str, Any] | None:
-    """The repair ``cold_retry`` that owns this claim, or None (F11).
+    """The repair ``cold_retry`` that owns this claim, or None.
 
     A retry owns a facet when the item it measures assesses that facet: on the
     claim's own attempt (its ``source_attempt_id``), or on an item of the
@@ -140,8 +139,8 @@ def _shape(entry: Mapping[str, Any]) -> dict[str, Any]:
 def line_licensing(line: Mapping[str, Any], provenance: Mapping[str, Any]) -> list[dict[str, Any]] | None:
     """The licensing questions a ``chosen`` line carries, or None when the
     line is inconsistent: its ``licensing`` list missing, empty or malformed
-    (round 7, F20: no fallback to a single question; RW6b never landed, so
-    no vault holds a line without one)."""
+    (no fallback to a single question: every line is written with its
+    list)."""
 
     licensing = line.get("licensing")
     if not isinstance(licensing, list) or not licensing or any(
@@ -153,7 +152,7 @@ def line_licensing(line: Mapping[str, Any], provenance: Mapping[str, Any]) -> li
 
 def licensing_questions(connection: Any, provenance: Mapping[str, Any], commitment_id: str | None,
                         item_id: str | None = None) -> tuple[list[dict[str, Any]], str | None]:
-    """ALL the questions that license this check (round 6), read from its own
+    """ALL the questions that license this check, read from its own
     ``chosen`` line, and ``LICENSING_UNREADABLE`` when the digest row or the
     line is missing or inconsistent (the caller holds the check). Without a
     commitment id: the provenance's question."""
@@ -179,12 +178,12 @@ def followup_gate(vault: Any, repository: Any, *, item_id: str, provenance: Mapp
                   questions: Sequence[Mapping[str, Any]] | None = None) -> dict[str, Any] | None:
     """Why a reader follow-up may not be served cold now, or None (it may).
 
-    ``None`` too for any other commitment: only RW6b's automatic checks pass
+    ``None`` too for any other commitment: only the Reader's automatic checks pass
     through here. ``questions`` (``licensing`` entries) are ALL the check's
     licensing questions when the caller already read its line (re-valuation);
     otherwise they are read from its ``chosen`` line by ``commitment_id``
     (:func:`licensing_questions`). The strictest rule across them applies,
-    answered or not (round 6); with one question, its own rule."""
+    answered or not; with one question, its own rule."""
 
     if provenance.get("via") != VIA:
         return None
@@ -205,7 +204,7 @@ def followup_gate(vault: Any, repository: Any, *, item_id: str, provenance: Mapp
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         # An imported exercise: its book solution is its source text too, and
         # the judge may have judged it under its pre-import key (rules 3 and
-        # 4 as the valuation and the diagnosis follow-up apply them; F1).
+        # 4 as the valuation and the diagnosis follow-up apply them).
         verdict = serve_time_exposure(
             connection, practice_item_id=item_id, family_item_ids=family, extraction_id=extraction_id,
             span_ids=span_ids, solution_span_ids=book_solution_span_ids(connection, item_id),
@@ -223,7 +222,7 @@ def followup_gate(vault: Any, repository: Any, *, item_id: str, provenance: Mapp
         attempted_since = connection.execute(
             "SELECT 1 FROM practice_attempts WHERE practice_item_id = ? AND created_at >= ? LIMIT 1",
             (item_id, valued_at or "")).fetchone() is not None
-    # The strictest rule across ALL licensing questions (round 6), the
+    # The strictest rule across ALL licensing questions, the
     # reasons of every intent together (one question: its own rule).
     studied = (verdict.get("inputs") or {}).get("studied_worked_examples")
     reasons: list[str] = []
@@ -252,7 +251,7 @@ def followup_gate(vault: Any, repository: Any, *, item_id: str, provenance: Mapp
     if owner is not None:
         reasons.append(REPAIR_RETRY_OWNS)
     if unreadable is not None:
-        reasons.append(unreadable)  # fail closed (F17)
+        reasons.append(unreadable)  # fail closed
     if not reasons:
         return None
     return {"reasons": reasons, "since": since, "exposure": verdict,

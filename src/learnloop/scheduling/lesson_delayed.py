@@ -1,4 +1,4 @@
-"""Teacher TE6's delayed-check ledger as the serving doors read it (spec_teacher_v2 §7.2; migration 279).
+"""The lessons' delayed-check ledger as the serving doors read it (migration 279).
 
 ``lesson_delayed_checks`` records each lesson retention check's events (``committed``, ``admitted``, ``ready``,
 ``missing``, ``exposed``); this module folds them into the state a reader shows and answers the one question every
@@ -6,7 +6,7 @@ serving door asks of a generated delayed check: may its own Check once serve it 
 :func:`serve_refusal`)? It sits below the teacher (which writes the commitments, :mod:`learnloop.teacher.delayed_generated`)
 and beside the serving exclusions that read it, so neither reaches into the other.
 
-**Exposure at serve** (§7.2 step 4): a ready question can no longer be taken cold once an answer was shown on its
+**Exposure at serve**: a ready question can no longer be taken cold once an answer was shown on its
 item or its LO since it became ready (the reveal ledger's topic-wide check, as a lesson probe's answer is judged), or
 its LO was re-taught in a lesson check since. The door that finds it records ``exposed`` and withdraws the question.
 """
@@ -205,9 +205,9 @@ def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: 
 
 
 def waits_for_serve_screen(check: DelayedCheck) -> bool:
-    """Teacher v2 TE8a: a question written (admitted) at the open-lessons tag and not screened yet waits for the screen
+    """Open lessons: a question written (admitted) at the open-lessons tag and not screened yet waits for the screen
     its serve asks for (``scheduling.lesson_delayed_serve``): never ``missing`` for that alone, however late, and never
-    served before it. Below the tag, TE6's reading exactly."""
+    served before it. Below the tag, the closed-lesson reading exactly."""
 
     from learnloop.algorithm_versions import open_lessons_on
 
@@ -313,8 +313,8 @@ def due_items(repository: Any, *, now: str) -> frozenset[str]:
 
 def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) -> str | None:
     """A door's verdict for a generated delayed check: None when its own Check once may serve it now (the caller then
-    takes FG1's first-serve claim, which decides a re-open), else why not. An exposure found here is recorded
-    (``exposed``) and the question withdrawn, so no door serves it again."""
+    takes the generated probe's first-serve claim, which decides a re-open), else why not. An exposure found here is
+    recorded (``exposed``) and the question withdrawn, so no door serves it again."""
 
     from learnloop.followup_serve import identity
 

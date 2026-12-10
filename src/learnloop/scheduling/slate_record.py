@@ -38,7 +38,7 @@ IDS_PER_RULE = 10
 
 #: Alternatives kept when the build recorded a slate: ``scheduler_slate_candidates``
 #: already holds every candidate with its rank and scores, so the record keeps the
-#: nearest few and counts the rest by rule. Measured on the Nov 9 copies, 50
+#: nearest few and counts the rest by rule. Measured on vault copies, 50
 #: alternatives made the slate record 4.4-8.5 KB a row and up to about 4.4% of a
 #: vault's database a month at its busiest week; ten keep it near 2-3 KB.
 ALTERNATIVES_WITH_SLATE_ROW = 10

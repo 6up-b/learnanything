@@ -1,6 +1,6 @@
-"""EVSI calibration Part C: what leaving a misconception unresolved costs, measured.
+"""EVSI calibration: what leaving a misconception unresolved costs, measured.
 
-Today's loss ``L(h, a) = minutes(a) + minutes(e)`` charges a wrong repair only
+The plain loss ``L(h, a) = minutes(a) + minutes(e)`` charges a wrong repair only
 its own minutes and the delay of the right one. It ignores that the
 misconception stays: the learner keeps making the same mistake until something
 else catches it. This module estimates that cost ``U`` in minutes, so the
@@ -8,7 +8,7 @@ measured-loss regime (``evsi.measured_loss_enabled``, default off) can charge
 it on every off-diagonal cell (:func:`action_loss.build_loss_table`).
 
 * **Personal measurement.** Each recurrence class (a causal hypothesis
-  statement, or a merged Slice 2 T1 recurrence group) of a persistent cause
+  statement, or a merged recurrence group) of a persistent cause
   (``cause_scope`` ``learner_state`` or ``unknown``) is one misconception's
   history: the attempts after its first are repeated errors, and their logged
   minutes (``practice_attempts.latency_seconds``) are what it cost. A class
@@ -44,7 +44,7 @@ from learnloop.scheduling import action_loss as AL
 
 UNRESOLVED_COST_VERSION = "unresolved_cost_v1"
 
-# Eedi NeurIPS 2020 (task 1/2, 370 misconception triples, fitted 2026-10-13 by
+# Eedi NeurIPS 2020 (task 1/2, 370 misconception triples, fitted by
 # `learnloop evsi simulate`): excess repeat-error rate per later encounter after
 # a misconception-consistent error, median over triples. Population prior.
 EEDI_EXCESS_REPEAT_RATE = 0.151  # decision parameter: population prior (Eedi), 95% CI 0.138-0.162

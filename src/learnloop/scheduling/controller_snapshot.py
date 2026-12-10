@@ -1,25 +1,24 @@
-"""P4 step 1 -- the ControllerSnapshot (spec §3.1, design B step 1).
+"""The ControllerSnapshot.
 
 One immutable, content-hashed snapshot per decision, assembled from BULK/BOUNDED
 reads. Every staged-policy decision consumes exactly one snapshot; its hash is logged
-on the decision trace so the whole choice replays from events (§16.10). The §9.7-style
-operability bar is hard: the builder issues a FIXED, small number of full-table reads
+on the decision trace so the whole choice replays from events. The operability bar is
+hard: the builder issues a FIXED, small number of full-table reads
 and never one query per candidate (enforced by the bounded-query acceptance test).
 
-The snapshot carries the §3.1 material the constraint engine + staged policy read:
+The snapshot carries the material the constraint engine + staged policy read:
 learner-state projections, commitments + heads + depth policy/envelope + milestones,
-the goal-contract heads, the global exposure/freshness index (the ONE ledger, §3.6),
+the goal-contract heads, the global exposure/freshness index (the ONE ledger),
 assessment reserves, familiarity projections available BEFORE selection, the session
 budget, and the registered parameter/projection versions. It contains NO cold-answer
 material (leakage test).
 
-Affect / failure-triage signals are DEFERRED for P4 (U-011, audit F5): the
+Affect / failure-triage signals are not loaded: the
 ``affect_by_commitment`` field exists in the contract as a forward-compatible slot but is
-NOT loaded and is NOT part of the snapshot hash body. Until the affect event stream is
-wired in (a later unit), the field is always empty and no decision depends on it -- so no
-current test may assert affect content on the snapshot. Wiring it in later means loading
-the events here AND adding them to the hashed ``body`` in the same change, so the decision
-still replays from its hash.
+NOT part of the snapshot hash body. The field is always empty and no decision depends
+on it -- so no test may assert affect content on the snapshot. Wiring it in means
+loading the events here AND adding them to the hashed ``body`` in the same change, so
+the decision still replays from its hash.
 """
 
 from __future__ import annotations
@@ -38,11 +37,11 @@ from learnloop.vault.models import LoadedVault
 SNAPSHOT_SCHEMA_VERSION = 1
 
 # A conservative upper-bound minutes estimate used for a candidate whose duration is
-# unknown, so the fatigue/budget constraint fails closed (§5: "unknown duration may
+# unknown, so the fatigue/budget constraint fails closed ("unknown duration may
 # fit only when its conservative upper bound fits the budget"). Heuristic.
 CONSERVATIVE_DURATION_MINUTES = 3.0
 
-# Administration purposes (P1 §3.10 vocabulary) a practice mode maps to.
+# Administration purposes (the exposure ledger's vocabulary) a practice mode maps to.
 _PURPOSE_DIAGNOSTIC = "diagnostic"
 _PURPOSE_INSTRUCTIONAL = "instructional"
 _PURPOSE_PRACTICE = "practice"
@@ -75,7 +74,7 @@ class Candidate:
     expected_minutes: float | None = None
     practice_mode: str | None = None
     due_at: str | None = None
-    # P4 step 4 -- dispersion/interleaving material (§9.1/§9.2). All default-absent so
+    # Dispersion/interleaving material. All default-absent so
     # a candidate that carries none is never dispersed/interleaved (fail-open shaping).
     capability_id: str | None = None
     card_lineage_id: str | None = None
@@ -84,11 +83,11 @@ class Candidate:
     neighborhood_id: str | None = None
     is_lapse_retry: bool = False
     in_frozen_target: bool = True
-    #: Meas §3.A2/§3.A3: which arm of ``instrument_serving.unservable_reason``
+    #: Which arm of ``instrument_serving.unservable_reason``
     #: this candidate trips, or None when the practice surface can render its
     #: stimulus. Carried ON the candidate rather than looked up by the engine
     #: because every constraint reads snapshot + candidate only (no per-candidate
-    #: DB or vault access, §5), and because it must ride into the decision
+    #: DB or vault access), and because it must ride into the decision
     #: receipt: an exclusion the receipt cannot explain is not auditable.
     unservable_reason: str | None = None
 
@@ -159,8 +158,8 @@ class ControllerSnapshot:
     affect_by_commitment: Mapping[str, dict[str, Any]]
     param_manifest_hash: str
     projection_versions: Mapping[str, Any]
-    # P4 step 4 -- the immediately preceding fresh-evidence administration, for
-    # same-facet dispersion (§9.1). None when no fresh evidence has been served in the
+    # The immediately preceding fresh-evidence administration, for
+    # same-facet dispersion. None when no fresh evidence has been served in the
     # session, so dispersion is inert.
     last_fresh_evidence: Mapping[str, Any] | None = None
 
@@ -173,7 +172,7 @@ class ControllerSnapshot:
 
 def _controller_param_manifest_hash() -> str:
     """Deterministic hash over the registered controller decision/structural params
-    (owner in the controller modules). No DB: the registry is a module-level dict."""
+    (owned by the controller modules). No DB: the registry is a module-level dict."""
 
     owners = {"constraint_engine", "staged_policy", "controller_snapshot"}
     entries = {
@@ -235,7 +234,7 @@ def _candidates_from_vault(
     whole design is that exclusions are decided by the constraint engine and
     written into the decision receipt, so filtering an item out of the snapshot
     would make it vanish without a reason and defeat the audit. The refusal
-    itself is `constraint_engine._c_stimulus_renderable` (Meas §3.A2/§3.A3).
+    itself is `constraint_engine._c_stimulus_renderable`.
     """
 
     from learnloop.substrate.instrument_serving import unservable_reason
@@ -275,7 +274,7 @@ def build_snapshot(
     clock: Clock | None = None,
 ) -> ControllerSnapshot:
     """Assemble one immutable, content-hashed ControllerSnapshot from bounded bulk
-    reads (§3.1). ``session`` is the existing ``SchedulerSession`` (extended here, not
+    reads. ``session`` is the existing ``SchedulerSession`` (extended here, not
     forked). Pass explicit ``candidates`` to snapshot a specific candidate universe;
     otherwise the vault's practice items are the universe.
 
@@ -300,7 +299,7 @@ def build_snapshot(
             by_fp.setdefault(fp, []).append(ev)
 
     # The immediately preceding fresh-evidence administration, for same-facet
-    # dispersion (§9.1). The ledger carries surface hash/fingerprint (near-kin), not
+    # dispersion. The ledger carries surface hash/fingerprint (near-kin), not
     # facet/capability; finer dispersion material is plantable on the snapshot.
     last_fresh_evidence: dict[str, Any] | None = None
     for ev in reversed(exposure_events):
@@ -317,7 +316,7 @@ def build_snapshot(
 
     commitment_rows = store.bulk_commitment_rows(repository)  # 1 bulk read
     commitments: list[CommitmentSummary] = []
-    # Affect/failure-triage signals are DEFERRED for P4 (U-011, audit F5): left empty,
+    # Affect/failure-triage signals are not loaded: left empty,
     # never loaded, and NOT part of the snapshot hash body below. See the module docstring.
     affect_by_commitment: dict[str, dict[str, Any]] = {}
     for row in commitment_rows:

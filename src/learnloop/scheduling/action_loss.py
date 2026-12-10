@@ -1,17 +1,17 @@
-"""P4 step 3 -- the minutes-denominated decision-loss table L(h, a) (U-023, spec §6.2).
+"""The minutes-denominated decision-loss table L(h, a).
 
-The constrained decision-cost hierarchy (U-023): correctness/safety/learner-intent
-constraints define FEASIBILITY first (the constraint engine, §5). Among feasible
+The constrained decision-cost hierarchy: correctness/safety/learner-intent
+constraints define FEASIBILITY first (the constraint engine). Among feasible
 interventions, the loss of taking action ``a`` when hypothesis ``h`` is true is the
 **expected wasted learner-minutes** -- the minutes spent on an ineffective intervention
 plus the delay until the effective one. ``lambda_time`` is fixed at 1: minutes are the
 cost numeraire, so burden is measured in minutes, never re-weighted.
 
-Entries are **DERIVED, not elicited** (spec §6.2, design §B step 3). The source is:
+Entries are **DERIVED, not elicited**. The source is:
 
 - the deterministic triage-route structure (``failure_triage_routes``: each reason's
   ``first_intervention`` -- the effective repair when that reason is the true cause);
-- activity duration estimates from **logged attempt durations** (P0
+- activity duration estimates from **logged attempt durations**
   ``interaction_events.attempt_duration_ms``), aggregated by
   :func:`attempt_minutes_by_intervention`.
 
@@ -20,18 +20,18 @@ For a hypothesis (triage reason) ``h`` with effective intervention ``e = route(h
     L(h, a) = 0                              if a == e   (no wasted minutes)
     L(h, a) = minutes(a) + minutes(e)        otherwise   (wasted a + delayed e)
 
-The measured-loss regime (EVSI calibration Part C, behind
+The measured-loss regime (EVSI calibration, behind
 ``evsi.measured_loss_enabled``, default off) adds what leaving ``h`` unresolved
 costs later, ``U(h)``, to every off-diagonal cell:
 ``L(h, a) = minutes(a) + minutes(e) + U(h)``. ``U`` comes from
 :mod:`learnloop.scheduling.unresolved_cost` with its provenance on the cell.
 Without ``unresolved_minutes`` the table, its derivations and its hash are
-exactly today's.
+exactly what they are without the regime.
 
 Every cell carries its expected-minutes derivation so the table is inspectable and so
 the registration lint (:func:`assert_derived`) can reject a free-constant entry that
-lacks a derivation -- "a free-constant entry without a derivation fails registration"
-(spec §16.3, U-023). Non-time harms (e.g. a misgrade-risk ceiling) NEVER enter here as
+lacks a derivation ("a free-constant entry without a derivation fails registration").
+Non-time harms (e.g. a misgrade-risk ceiling) NEVER enter here as
 weights; they enter the decision only as constraint thresholds (the constraint engine),
 a dominance filter, or a documented tie-break order (:func:`argmin_action`).
 """
@@ -49,7 +49,7 @@ from learnloop.substrate.activities import canonical_hash
 LOSS_TABLE_VERSION = 1
 
 # Conservative per-intervention minutes used only when NO logged attempt duration is
-# available to derive an estimate from. Heuristic decision parameter (design §E): it is
+# available to derive an estimate from. Heuristic decision parameter: it is
 # the fail-closed fallback so an un-instrumented vault still gets an inspectable table.
 DEFAULT_INTERVENTION_MINUTES = 3.0
 
@@ -61,7 +61,7 @@ class LossDerivationError(ValueError):
 class LossTableIncompleteError(ValueError):
     """The loss table is missing cells or hypotheses the decision needs.
 
-    Fail-closed contract (decision-value spec invariants 5/6): a missing
+    Fail-closed contract: a missing
     ``(hypothesis, action)`` cell must never read as 0.0 — zero is the reserved
     value meaning "this action IS the effective repair", so an omission would
     impersonate the single most favorable cell and win argmin ties. Missing
@@ -95,7 +95,7 @@ class DurationEstimate:
 
 @dataclass(frozen=True)
 class LossCell:
-    """One L(h, a) entry with its expected-minutes derivation attached (§6.2)."""
+    """One L(h, a) entry with its expected-minutes derivation attached."""
 
     hypothesis: str
     action: str
@@ -113,7 +113,7 @@ class LossCell:
 
 @dataclass(frozen=True)
 class LossTable:
-    """A frozen, content-hashed, minutes-denominated loss table (§6.2)."""
+    """A frozen, content-hashed, minutes-denominated loss table."""
 
     hypotheses: tuple[str, ...]
     actions: tuple[str, ...]
@@ -123,7 +123,7 @@ class LossTable:
     calibration_label: str = "heuristic"
     scope: str = "global"
     table_hash: str = ""
-    # A documented tie-break order over actions (§6.2): NOT a weight -- it only orders
+    # A documented tie-break order over actions: NOT a weight -- it only orders
     # actions whose expected loss is already tied, so no non-time harm becomes a weight.
     tie_break_order: tuple[str, ...] = ()
 
@@ -144,9 +144,9 @@ class LossTable:
         )
 
     def argmin_action(self, posterior: Mapping[str, float]) -> str:
-        """The minimum-expected-loss action under ``posterior`` (§6.3 ``current_loss``
+        """The minimum-expected-loss action under ``posterior`` (the ``current_loss``
         argmin). Ties break by the documented ``tie_break_order`` then lexically --
-        never by an invented weight (U-023)."""
+        never by an invented weight."""
 
         order = {a: i for i, a in enumerate(self.tie_break_order)}
         best = min(
@@ -161,7 +161,7 @@ class LossTable:
 
     def argmin_action_set(self, posterior: Mapping[str, float], *, tol: float = 1e-9) -> frozenset[str]:
         """All actions whose expected loss is within ``tol`` of the minimum -- the
-        decision-space "same optimal action" set (§6.2), never closeness of values."""
+        decision-space "same optimal action" set, never closeness of values."""
 
         losses = {a: self.expected_loss(a, posterior) for a in self.actions}
         floor = min(losses.values()) if losses else 0.0
@@ -182,7 +182,7 @@ class LossTable:
 
 
 # ---------------------------------------------------------------------------
-# Duration derivation from logged attempts (§6.2: durations from logged attempts).
+# Duration derivation from logged attempts.
 # ---------------------------------------------------------------------------
 
 
@@ -250,7 +250,7 @@ def build_loss_table(
     scope: str = "global",
     unresolved_minutes: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> LossTable:
-    """Derive L(h, a) from triage-route structure + logged attempt durations (§6.2).
+    """Derive L(h, a) from triage-route structure + logged attempt durations.
 
     ``routes`` are ``failure_triage_routes`` rows (``reason``, ``first_intervention``,
     ...). ``hypotheses`` restricts the reason set (default: every reason with a route).
@@ -340,7 +340,7 @@ def build_loss_table(
 
 
 def assert_derived(table: LossTable) -> None:
-    """Registration lint (U-023, spec §16.3): every loss cell must carry a minutes
+    """Registration lint: every loss cell must carry a minutes
     derivation. A free-constant entry (missing/empty derivation, or a non-zero minutes
     value with no wasted/delay accounting) fails registration."""
 

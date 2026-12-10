@@ -1,4 +1,4 @@
-"""Welcome-back diff (spec §4.4, package F7).
+"""Welcome-back diff.
 
 When the gap since the last session end exceeds the configured threshold, the
 re-entry panel opens Today ordered survival-first: how many facets are *still
@@ -6,8 +6,8 @@ solid*, how many *slipped below target* while away (top few named by blueprint
 weight), and a suggested refresher count. Never leads with losses; never
 mentions the streak.
 
-The suggested refresher count is also the size of the re-entry session (owner
-decision P6, daily-loop audit 2026-10-11): while the panel shows,
+The suggested refresher count is also the size of the re-entry session:
+while the panel shows,
 :func:`reentry_session_cap` limits the Today queue to that many of the
 scheduler's own top picks, so the session serves exactly the number shown.
 
@@ -79,7 +79,7 @@ def reentry_session_cap(
 ) -> int | None:
     """How many items the re-entry session serves, or ``None`` for no cap.
 
-    Owner decision P6: re-entry after a break is a small automatic session of
+    Re-entry after a break is a small automatic session of
     the most useful checks and reviews. While the welcome-back panel shows for
     ``goal`` and something slipped, that session is the panel's refresher count;
     with nothing slipped, or no break, nothing is capped. Computed live from the
@@ -102,7 +102,7 @@ def reentry_summary(
     gap_days: int | None = None,
     top_n: int = 3,
 ) -> ReentrySummary:
-    """Welcome-back diff for ``goal`` (§4.4). ``show`` gates the whole panel."""
+    """Welcome-back diff for ``goal``. ``show`` gates the whole panel."""
 
     if gap_days is None:
         gap_days = vault.config.hypothesis.reentry_gap_days

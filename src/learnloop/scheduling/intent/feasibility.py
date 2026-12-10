@@ -1,32 +1,32 @@
-"""The one "Check once" feasibility gate (DL2 fix round 6, orchestrator ruling).
+"""The one "Check once" feasibility gate.
 
 Every candidate of a due "Check once" passes :meth:`CheckGate.refusal` before
 it can be selected (``split_check``, then ``pick_checks``) or forced into a
 plan's first block, under every plan policy: the staged frame, the mixture
-and DL1's pair alike. A check is exempt from value and count composition
-(round 4), never from a mandatory constraint. The gate refuses, in this order
+and the daily plan's lane pair alike. A check is exempt from value and count composition,
+never from a mandatory constraint. The gate refuses, in this order
 (the first refusal is the candidate's reason):
 
-1. ``held_out_material``: an item made from held-out material, ALWAYS
-   (verify F18). ``goals.held_out_selection`` keeps governing ordinary serving
-   exactly as before (``serving_exclusions.routine_serving_exclusions``); a
+1. ``held_out_material``: an item made from held-out material, ALWAYS.
+   ``goals.held_out_selection`` keeps governing ordinary serving
+   (``serving_exclusions.routine_serving_exclusions``); a
    check is a measurement, and held-out material is the exam's.
 2. ``assessment_reservation``: a surface holding a live assessment
-   reservation (``activity_surface_reservations``; F16).
+   reservation (``activity_surface_reservations``).
 3. ``exam_pool``: an item reserved in an exam pool.
-4. ``build_admission``: the build's one admission predicate (round 3, R1),
+4. ``build_admission``: the build's one admission predicate,
    with its reason (``scheduler.admission_reason``).
 5. The staged frame's mandatory constraints (``frame_constraints``), evaluated
-   here even when the plan's own policy is DL1's pair, purely as a check gate
-   (verify F19): ``hard_exposure_collision`` and the rest, with the
-   constraint's own key. Nothing else changes under DL1's pair.
+   here even when the plan's own policy is the lane pair, purely as a check gate:
+   ``hard_exposure_collision`` and the rest, with the
+   constraint's own key. Nothing else changes under the lane pair.
 
 A read that fails refuses every candidate (``constraints_unavailable``,
 ``detail.input`` naming the failing input: one of the three protected sets,
-``build_admission`` or ``staged_frame``; round 7, F22): fail closed, as the
+``build_admission`` or ``staged_frame``): fail closed, as the
 frame does. Each refusal is kept on the check
 (``CheckState.refused``), so a due check is either planned or recorded with
-its candidates' reasons (verify F20).
+its candidates' reasons.
 
 Only due checks' candidates are ever evaluated: non-check items and vaults with
 no due check never reach the gate.
@@ -102,7 +102,7 @@ class CheckGate:
 
     def _protected(self, key: str) -> frozenset[str] | None:
         """One protected set, read once; None when it could not be read
-        (round 7, F22: each input fails closed under its own name)."""
+        (each input fails closed under its own name)."""
 
         if key not in self._sets and key not in self._sets_errors:
             readers = {

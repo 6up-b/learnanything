@@ -76,7 +76,7 @@ def forgetting_curve(stability: float | None, elapsed_days: float, weights: tupl
 
 def retrievability(stability: float | None, elapsed_days: float, weights: tuple[float, ...] = FSRS6_DEFAULT_WEIGHTS) -> float:
     """The probability of recall ``elapsed_days`` after the last review at ``stability``: the one read every
-    scalar caller makes, so a change to what a read returns (RE8's effective stability) is made here and in
+    scalar caller makes, so a change to what a read returns (an effective stability, say) is made here and in
     :func:`retrievability_array`, and FSRS's own update keeps :func:`forgetting_curve`. ``0.0`` without a
     positive stability; a negative elapsed reads as 0."""
 
@@ -89,7 +89,7 @@ def retrievability_array(stability: Any, elapsed_days: Any, weights: tuple[float
 
     Not interchangeable with the scalar form bit for bit: numpy's ``power`` takes its own SIMD kernel on a CPU with
     AVX-512 and differs from the C library's ``pow`` in the last bit on about one input in twenty, so a site moved
-    from one form to the other changes its values (ledger RE2-1). The stability floor keeps the division finite
+    from one form to the other changes its values. The stability floor keeps the division finite
     before ``np.where`` discards the non-positive entries; ``np.minimum(np.maximum(x, lo), hi)`` is ``np.clip(x, lo,
     hi)`` exactly, without its per-call overhead (the rollouts call this hundreds of thousands of times a
     decision)."""

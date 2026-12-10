@@ -1,18 +1,18 @@
-"""P4 open-world expansion -- the §14.1 DEPENDENCY GATE (executable check only).
+"""Open-world expansion -- the DEPENDENCY GATE (executable check only).
 
-Open-world HypothesisCard expansion is intentionally LAST (§10, §15 steps 8-10): more
+Open-world HypothesisCard expansion is intentionally LAST: more
 hypotheses amplify every measurement, exposure, and controller error below them. The
-spec therefore forbids enabling any expansion worker or successor-set UI until SIX
-dependency conditions all pass (§14.1). The schema may land earlier; behaviour does not.
+controller therefore never enables any expansion worker or successor-set UI until SIX
+dependency conditions all pass. The schema may exist earlier; behaviour does not.
 
 This module implements those six conditions as executable, queryable predicates over the
-landed state and reports each truthfully. Open-world itself is NOT implemented in this
+existing state and reports each truthfully. Open-world itself is NOT implemented in this
 package -- there is no HypothesisCard schema, no triggers, no retrieve/generate/validate,
-no successor episodes, no Journey-8 UI. The gate exists so the deferral is *inspectable*
+no successor episodes, no successor-set UI. The gate exists so the deferral is *inspectable*
 and so enabling expansion later is a checked event, not a silent flip.
 
-Current evaluation: the gate is **NOT MET**. Conditions 1-5 (the P0-P4 substrates the
-suite exercises) evaluate MET by their landed capability; condition 6's kernel-shadow
+Current evaluation: the gate is **NOT MET**. Conditions 1-5 (the substrates beneath it,
+which the suite exercises) evaluate MET by their existing capability; condition 6's kernel-shadow
 audit is NOT MET because the descoped soft-kinship feature is deliberately kept behind
 its admission gate (firewall: computed + logged, consulted by nothing) and has not been
 admitted -- so the last dependency has not cleared. The gate additionally reports that
@@ -88,7 +88,7 @@ def _table_exists(repository: Repository, name: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# The six §14.1 conditions as predicates.
+# The six dependency conditions as predicates.
 # ---------------------------------------------------------------------------
 
 
@@ -179,8 +179,8 @@ def _c6_dispersion_kernel(repository: Repository) -> Condition:
     ok_i, _ = _has_attrs("learnloop.scheduling.interleaving", ("__name__",))
     # The kernel-shadow audit "passes" only once the descoped soft-kinship feature has
     # cleared its planted-learner admission gate (status simulation_validated). It is
-    # deliberately kept un-admitted (firewall): consulted by nothing until an owner-
-    # reviewed admission. So this sub-condition is honestly NOT MET today.
+    # deliberately kept un-admitted (firewall): consulted by nothing until a
+    # reviewed admission. So this sub-condition is NOT MET.
     from learnloop.scheduling import kinship_feature
 
     kernel_admitted = kinship_feature.is_admitted(repository)
@@ -202,8 +202,8 @@ _CONDITIONS: tuple[Callable[[Repository], Condition], ...] = (
 
 
 def evaluate_gate(vault: Any, repository: Repository) -> GateReport:
-    """Evaluate the six §14.1 conditions and return a truthful per-condition report.
-    ``vault`` is accepted for symmetry with other services; the predicates read landed
+    """Evaluate the six dependency conditions and return a truthful per-condition report.
+    ``vault`` is accepted for symmetry with other services; the predicates read the
     code + the vault's schema/kernel state through ``repository``."""
 
     conditions = tuple(check(repository) for check in _CONDITIONS)

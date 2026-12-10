@@ -1,4 +1,4 @@
-"""Per-intent recall targets at serving time (spec §5.3, Q8).
+"""Per-intent recall targets at serving time.
 
 ``due_at`` keeps being written at 0.90 by the attempt path, so replay and the
 stored FSRS state are unchanged. The queue reads an **effective due**::
@@ -11,7 +11,7 @@ stability (``scheduling/fsrs.interval_for_retention``), so the ratio needs no
 stability. It scales whatever interval ``due_at`` stores: below mvp-0.46 (or
 with ``scheduler.surprise.remove_interval_factor`` off) that interval carries
 the surprise factor, and from mvp-0.46 it is ``interval_for_retention(S)``
-alone (router objective RO1, spec_router_objective_v1 §5.1).
+alone.
 
 **The anchor** is the review that produced ``due_at``: the ``created_at`` of
 the item's latest attempt that fed FSRS, i.e. one ``classify_attempt_activity``
@@ -21,12 +21,12 @@ It is never ``last_attempt_at``: a primed retry or a diagnostic administration
 between two reviews advances ``last_attempt_at`` but keeps ``due_at``. Nor is
 it an attempt whose grade is held for review now (``held_grades``: the
 attempt path leaves FSRS state exactly as it was for a held grade, until a
-regrade or an adjudication assesses it; Codex review F4).
+regrade or an adjudication assesses it).
 
 Fallbacks (counted by ``learnloop plan report``): no item state or a null
-``due_at`` has no effective due (not due-classified, as today); no qualifying
+``due_at`` has no effective due (not due-classified); no qualifying
 attempt, or an anchor not before ``due_at``, serves ``due_at`` unscaled. At
-0.90 the ratio is exactly 1, so uncommitted items are served exactly as today
+0.90 the ratio is exactly 1, so uncommitted items are served as without intent
 whatever the anchor (the function returns ``due_at`` itself).
 """
 
@@ -119,7 +119,7 @@ def effective_due(
     weights: tuple[float, ...],
     has_state: bool = True,
 ) -> EffectiveDue:
-    """§5.3's effective due for one item."""
+    """The effective due for one item."""
 
     if not has_state:
         return EffectiveDue(None, FALLBACK_NO_STATE)

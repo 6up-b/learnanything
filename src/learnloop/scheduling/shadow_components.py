@@ -1,13 +1,12 @@
-"""P4 step 6 (DESCOPED, U-025) -- shadow predictive components + the deferred scored
-selector (spec_p4_controller_and_scale §7; design §B step 6, §F).
+"""Shadow predictive components + the deferred scored selector (descoped).
 
-The scored selector decomposes into two parts with different fates (U-025):
+The scored selector decomposes into two parts with different fates:
 
   * **Predictive components** -- retrievability, expected success, expected duration.
     Historical zero-authority predictions remain readable; component promotion is retired.
   * **The monolithic action chooser** -- stays the transparent staged policy forever.
     It has NO reachable promotion path at n=1 (deterministic incumbent -> degenerate
-    propensities -> near-empty off-policy support, §7.4). :func:`promote_action_chooser`
+    propensities -> near-empty off-policy support). :func:`promote_action_chooser`
     is a STRUCTURAL GUARD that always refuses (enforced + tested).
 
 All component/composed predictions are logged through ``controller_shadow_predictions``
@@ -30,7 +29,7 @@ from learnloop.db.repositories import Repository
 from learnloop.ids import new_ulid
 from learnloop.scheduling import controller_store as store
 
-# STRUCTURAL (not a parameter, §17): the monolithic action chooser is never promotable
+# STRUCTURAL (not a parameter): the monolithic action chooser is never promotable
 # at n=1. A bool -> excluded from the numeric-constant scan; the guard below enforces it.
 MONOLITHIC_CHOOSER_PROMOTABLE = False
 
@@ -38,12 +37,12 @@ MONOLITHIC_CHOOSER_PROMOTABLE = False
 COMPONENT_PROMOTION_MARGIN: float = 0.02
 
 # Decision parameter (registered): the composed-selector telemetry TIME-BOX in days.
-# Unpromoted composed-selector telemetry retires after this horizon (design §B step 6).
+# Unpromoted composed-selector telemetry retires after this horizon.
 COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS: int = 30
 
 
 # ---------------------------------------------------------------------------
-# Shadow prediction (§7.1) -- deterministic, pre-outcome, zero authority.
+# Shadow prediction -- deterministic, pre-outcome, zero authority.
 # ---------------------------------------------------------------------------
 
 
@@ -52,7 +51,7 @@ class ComponentPredictions:
     retrievability: float
     expected_success: float
     expected_duration: float
-    composed: float  # goal-weighted delayed value / (minutes + burden), the §7.1 ratio
+    composed: float  # goal-weighted delayed value / (minutes + burden), the composed ratio
 
     def as_map(self) -> dict[str, float]:
         return {
@@ -66,7 +65,7 @@ def predict_components(candidate: Any, *, goal_weight: float = 1.0) -> Component
     """Deterministic pre-administration predictions for one candidate. Uses only
     information available BEFORE administration (expected minutes, due state, purpose);
     never a post-selection or outcome feature. This is a transparent stub -- the point
-    of P4 is the machinery + firewall, not a fitted model."""
+    is the machinery + firewall, not a fitted model."""
 
     minutes = float(getattr(candidate, "expected_minutes", None) or 3.0)
     # Simple monotone stubs; the shapes only need to be reproducible for scoring.
@@ -103,7 +102,7 @@ def record_shadow_predictions(
             scorer_kind=f"predictive_component:{component}", model_version=model_version,
             prediction={"value": value}, clock=clock,
         )
-    # The composed selector is SECONDARY telemetry (§7.3).
+    # The composed selector is SECONDARY telemetry.
     ids["composed_selector"] = store.persist_shadow_prediction(
         repository, decision_id=decision_id, snapshot_hash=snapshot_hash,
         scorer_kind="composed_selector", model_version=model_version,
@@ -115,7 +114,7 @@ def record_shadow_predictions(
 
 
 # ---------------------------------------------------------------------------
-# Action-chooser structural guard (§7.4).
+# Action-chooser structural guard.
 # ---------------------------------------------------------------------------
 
 
@@ -130,17 +129,17 @@ class PromotionOutcome:
 
 
 def promote_action_chooser(*_args: Any, **_kwargs: Any) -> PromotionOutcome:
-    """STRUCTURAL GUARD (U-025 §7.4). The monolithic composed action chooser has no
+    """STRUCTURAL GUARD. The monolithic composed action chooser has no
     reachable promotion path at n=1 and is deferred, not pending. This ALWAYS refuses --
     no sample count or shadow-agreement rate can promote it; a revival needs a new
-    reviewed spec with a causal design (§9.3)."""
+    reviewed spec with a causal design."""
 
     assert MONOLITHIC_CHOOSER_PROMOTABLE is False  # structural invariant, not a knob
     return PromotionOutcome(False, "no_reachable_promotion_path_at_n1")
 
 
 # ---------------------------------------------------------------------------
-# Composed-selector telemetry TIME-BOX (design §B step 6).
+# Composed-selector telemetry TIME-BOX.
 # ---------------------------------------------------------------------------
 
 

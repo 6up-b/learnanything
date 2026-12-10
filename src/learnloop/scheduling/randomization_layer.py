@@ -1,4 +1,4 @@
-"""P4 step 4 -- the single randomization layer (U-024, spec §9.3, design §B step 4).
+"""The single randomization layer.
 
 ALL policy experimentation runs through here. There is no separate crossover
 machinery. Six (and only six) admissible designs (:data:`ADMISSIBLE_DESIGNS`):
@@ -9,27 +9,27 @@ machinery. Six (and only six) admissible designs (:data:`ADMISSIBLE_DESIGNS`):
   declared margin (a special case of the above at the selection seam);
 - ``commitment_parallel`` -- for durable interventions whose effects are persistent
   state changes (no washout), the experimental unit is the COMMITMENT, not time;
-- ``model_mixture`` -- router R2b (spec_action_router_v1 §7.3, a revision of §9.3):
+- ``model_mixture`` -- the router's model mixture:
   a two-stage draw among REVERSIBLE top-k candidates from the staged rule's pick, the
   Decider's and the router LLM's distributions, mixed with a uniform floor
   ``router.epsilon_min`` (its own floor: the dormant :data:`PROPENSITY_FLOOR` never
   clips it). The seed, weights, components and the exact propensity are logged on the
   ``router_decisions`` row in the block's own transaction (:func:`model_mixture`);
-- ``feature_overlap`` -- adaptive difficulty's practice draw (spec_adaptive_difficulty_v1
-  §6.1, §10.1): inside a block the router already drew, the near-tie set of the band
+- ``feature_overlap`` -- adaptive difficulty's practice draw:
+  inside a block the router already drew, the near-tie set of the band
   rule (or the calibrate rule's) mixed with a uniform overlap share ``q`` over the
   items of acceptable predicted success; its own floor ``q/|O|`` (the dormant
   :data:`PROPENSITY_FLOOR` never clips it). The caller logs the support, scores, seed
   and exact propensities on its ``ad_selections`` row before the item is served
   (:func:`feature_overlap_propensities`);
-- ``reading_dose`` -- the Reader's randomized dose offers (spec §5.12, D21):
+- ``reading_dose`` -- the Reader's randomized dose offers:
   ``π(v) = (1 - k·ε)·base(v) + ε`` over the ``k`` feasible variants with its own floor
   ``ε``; logged on ``ad_dose_offers`` before anything is shown
   (:func:`reading_dose_propensities`). Drawn outside any block, so it never enters
   a pair propensity.
 
 Every random draw logs its **seed + true propensity BEFORE selection** so an off-policy
-IPS/DR join is valid (§9.3). Randomization is INERT unless a decision is genuinely
+IPS/DR join is valid. Randomization is INERT unless a decision is genuinely
 near-equivalent (the ε margin): a non-tie ranks deterministically and no assignment is
 written. An intervention that fits neither reversible-MRT nor
 commitment-parallel-with-carryover stays **hypothesis-grade** regardless of accumulated
@@ -51,16 +51,16 @@ from learnloop.params import parameter_registry as pr
 # Structural schema version of the randomization layer (enum, not a decision knob).
 RANDOMIZATION_LAYER_VERSION = 1
 
-# Near-equivalence margin (§9.3): two feasible candidates are near-equivalent when
+# Near-equivalence margin: two feasible candidates are near-equivalent when
 # their per-minute values fall within this FRACTION of the top value. Below the margin,
 # the ε tie-break randomizes with a logged propensity; above it, selection is
-# deterministic and randomization is inert. Heuristic decision parameter (design §E).
+# deterministic and randomization is inert. Heuristic decision parameter.
 EPSILON_TIE_MARGIN = 0.05
 
-# Propensity floor guardrail (§9.3): a variant below this true probability has thin
+# Propensity floor guardrail: a variant below this true probability has thin
 # off-policy support. Dormant -- only fires when a design spreads its mass that thin.
-# It names the case (bind-logged, not swept, U-022; ``Assignment.thin_support``) and
-# never changes the number (data capture A8): the draws are uniform over all n, so the
+# It names the case (bind-logged, not swept; ``Assignment.thin_support``) and
+# never changes the number: the draws are uniform over all n, so the
 # logged propensity is 1/n, the true one.
 PROPENSITY_FLOOR = 0.05
 
@@ -92,7 +92,7 @@ class Assignment:
     near_equivalent: bool
     grade: str
     randomized: bool  # False = inert (deterministic top; no random draw)
-    #: Data capture A8: the true propensity is below :data:`PROPENSITY_FLOOR`.
+    #: The true propensity is below :data:`PROPENSITY_FLOOR`.
     thin_support: bool = False
 
     def as_dict(self) -> dict[str, Any]:
@@ -114,7 +114,7 @@ class Assignment:
 
 
 def grade_for(*, reversible: bool, commitment_unit: bool, carryover_modeled: bool) -> str:
-    """The experiment grade (§9.3 label enforcement). An intervention is
+    """The experiment grade (label enforcement). An intervention is
     ``experimental`` only if it is reversible (MRT/ε design) OR runs as a
     commitment-level parallel unit WITH an explicit carryover model. Anything else --
     not reversible, no credible commitment-level unit, no carryover model -- is
@@ -165,8 +165,8 @@ def _uniform_propensity(
     repository: Repository | None, n: int, *, floor: float, clock: Clock | None
 ) -> tuple[float, bool]:
     """The uniform draw's true propensity 1/n, and whether it is below the dormant
-    propensity floor: a thin support, bind-logged (U-022), never clamped (data capture
-    A8: every design here draws uniformly over all n, so a clamped number would be false)."""
+    propensity floor: a thin support, bind-logged, never clamped (every design here
+    draws uniformly over all n, so a clamped number would be false)."""
 
     p = 1.0 / max(n, 1)
     if p < floor:
@@ -195,7 +195,7 @@ def epsilon_tiebreak(
     margin: float = EPSILON_TIE_MARGIN,
     clock: Clock | None = None,
 ) -> Assignment:
-    """ε tie-break among feasible candidates (§9.3). If the top candidates are NOT
+    """ε tie-break among feasible candidates. If the top candidates are NOT
     near-equivalent, selection is deterministic and randomization is inert (no draw,
     no assignment). If they are, randomize uniformly over the tied set with the true
     propensity logged BEFORE the choice is returned."""
@@ -244,7 +244,7 @@ def micro_randomize(
     decision_id: str | None = None,
     clock: Clock | None = None,
 ) -> Assignment:
-    """Micro-randomize among REVERSIBLE near-equivalent variants (MRT, §9.3). A
+    """Micro-randomize among REVERSIBLE near-equivalent variants. A
     non-reversible intervention is refused this design -- it is hypothesis-grade and no
     assignment is written (the caller must use commitment-parallel or stay hypothesis
     grade)."""
@@ -285,7 +285,7 @@ def commitment_parallel_assign(
     carryover_modeled: bool,
     clock: Clock | None = None,
 ) -> Assignment:
-    """Assign a COMMITMENT to a variant for a durable intervention (§9.3). At n=1 the
+    """Assign a COMMITMENT to a variant for a durable intervention. At n=1 the
     experimental unit is the commitment, not time. The grade is ``experimental`` only
     when a carryover model is declared; otherwise the durable intervention stays
     hypothesis-grade regardless of accumulated data."""
@@ -324,10 +324,10 @@ def model_mixture(
     seed: str,
     decision_id: str | None = None,
 ) -> Assignment:
-    """The ``model_mixture`` design (router R2b): reversible candidates only.
+    """The ``model_mixture`` design: reversible candidates only.
 
     ``distributions`` holds each model's distribution over ``support`` (None
-    for a model that failed: its weight moves to the staged rule, G7);
+    for a model that failed: its weight moves to the staged rule);
     ``weights`` the configured component weights. The draw and its exact
     propensity come from :mod:`learnloop.router.mixture`; nothing is persisted
     here: the caller logs the seed, weights, distributions and propensity on
@@ -346,7 +346,7 @@ def model_mixture(
     )
 
 
-# -- adaptive difficulty's two designs (spec_adaptive_difficulty_v1 §6.1, §5.12) ------------
+# -- adaptive difficulty's two designs ------------
 
 def feature_overlap_propensities(refs: Sequence[str], tied: Sequence[str], overlap: Sequence[str],
                                  q: float) -> dict[str, float]:

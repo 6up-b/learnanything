@@ -1,4 +1,4 @@
-"""Prediction snapshots: what a forecast receipt needs to be scored later without reconstruction (EP spec §7.7).
+"""Prediction snapshots: what a forecast receipt needs to be scored later without reconstruction.
 
 A forecast receipt already says who forecast, with what inputs, and what it said about a binary event. A
 snapshot adds, inside the receipt's existing JSON bodies, what makes it scorable months later without replaying
@@ -15,7 +15,7 @@ the state it came from:
   training cutoff, the model call's prompt and schema where a model forecast).
 * ``forecast_json.distribution``: the forecast as probabilities over named outcomes at the precision the
   producer had, and ``forecast_json.reason`` where no forecast was issued.
-* ``versions_json.snapshot.manifest`` (evidence packets EP2): where a producer's forecast came from a model call
+* ``versions_json.snapshot.manifest``: where a producer's forecast came from a model call
   whose input was recorded, the reference to that record (``detail_table``, ``detail_id``, a packet record's id
   where there is one), read back by ``db.stores.packets.as_recorded``. Present only when stated, so a receipt from
   a producer with no recorded input keeps its bytes.

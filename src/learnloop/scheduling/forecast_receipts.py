@@ -1,11 +1,11 @@
 """Saved forecasts: one receipt family for every expectation a decision states.
 
-EVSI calibration Part B (:mod:`learnloop.scheduling.voi_forecasts`) records the
+EVSI calibration (:mod:`learnloop.scheduling.voi_forecasts`) records the
 forecast each value-of-information decision runs on. This module generalizes
 that machinery to any forecast a decision makes about an outcome it cannot yet
 know, so diagnosis quality is scored on what happened next (calibration, Brier,
 log loss, reliability) instead of judged by retrospective explanation
-(owner go-ahead 2026-10-15; docs/reviews/diagnosis-forecast-receipts.md).
+(docs/reviews/diagnosis-forecast-receipts.md).
 
 One receipt shape (``forecast_receipts``, migration 206):
 
@@ -17,19 +17,18 @@ One receipt shape (``forecast_receipts``, migration 206):
 * the **forecast payload**: the ``voi_forecasts`` body format
   (``emission_alphabet``, ``predicted_outcomes``, ``prior``, ``likelihood``)
   plus ``p`` for a binary event; every number the forecast used is listed in
-  ``parameters`` with the Part B provenance vocabulary
+  ``parameters`` with the EVSI calibration's provenance vocabulary
   (:func:`learnloop.scheduling.voi_forecasts.parameter`);
 * the **binding**: the exact receipt chain the resolver may follow
   (:data:`BINDING_KINDS`), or ``none`` with a ``censor_reason`` when no exact
-  binding exists (right-censored at birth, never guessed: the EVSI calibration
-  F3/F6 rule);
+  binding exists (right-censored at birth, never guessed);
 * the **resolution**: derived at read time from the ledgers
   (``learnloop diagnosis calibration``), never written here.
 
 ``voi_forecasts`` rows are the same family read through an adapter (kind
 ``check_outcome``, forecaster = the decision site, binding = the site's own
 receipt chain), so the report scores the three kinds side by side. Adaptive
-difficulty AD1's ``item_forecasts`` (spec_adaptive_difficulty_v1 §8.1) is this
+difficulty's ``item_forecasts`` is this
 family with kind ``item_unassisted_success``, scope ``presentation`` (binding
 ``plan_presentation`` / ``probe_presentation``) or ``item``
 (``item_content_hash``), ``p`` the forecast, and the outside forecasters'
@@ -61,34 +60,34 @@ logger = logging.getLogger(__name__)
 #: The receipt shape's version (bumped when a field's meaning changes).
 RECEIPT_SHAPE_VERSION = "forecast_receipt_v1"
 
-#: What a receipt forecasts. AD1 adds ``item_unassisted_success``; the report
+#: What a receipt forecasts. Adaptive difficulty adds ``item_unassisted_success``; the report
 #: reads ``voi_forecasts`` rows as ``check_outcome``.
 DIAGNOSIS_NEXT_OBSERVATION = "diagnosis_next_observation"
 REPAIR_COLD_OUTCOME = "repair_cold_outcome"
 CHECK_OUTCOME = "check_outcome"
-#: Adaptive difficulty AD1 (spec_adaptive_difficulty_v1 §8.1): the forecast of
-#: unassisted success (§5.3's event) on one presentation, or on an item
+#: Adaptive difficulty: the forecast of
+#: unassisted success on one presentation, or on an item
 #: revision's first presentation for an item-only forecaster. This family is
-#: the spec's ``item_forecasts`` (no table of its own).
+#: AD's ``item_forecasts`` (no table of its own).
 ITEM_UNASSISTED_SUCCESS = "item_unassisted_success"
-#: Teacher TE1 (spec_teacher_v1 §8.3, §12.2): the teacher's forecast that the
+#: The teacher's forecast that the
 #: learner answers a lesson check right (made when the check opens; bound to
 #: the check's own attempt), and that a node that landed is retained (made
 #: when it lands; bound to the first qualifying cold outcome on its LO, the
 #: outcome that also resolves the learned lesson-check weight).
 LESSON_CHECK_CORRECT = "lesson_check_correct"
 LESSON_STEP_RETAINED = "lesson_step_retained"
-#: Teacher TE2-log (spec_teacher_v1 §11.3, §18.2): a plan node's ``p_held``, the teacher's forecast that the
+#: A lesson plan node's ``p_held``, the teacher's forecast that the
 #: learner would answer a cold question on the node's LO right now (written with the plan; bound to the first
-#: qualifying cold outcome on the LO, as ``lesson_step_retained``, and read against RO5's randomized checks
-#: apart by ``learnloop teacher report``).
+#: qualifying cold outcome on the LO, as ``lesson_step_retained``, and read against the router objective's randomized
+#: checks apart by ``learnloop teacher report``).
 LESSON_NODE_HELD = "lesson_node_held"
-#: Router objective RO2 (spec_router_objective_v1 §6.2): ``llm_history_v1``'s forecast of unassisted
+#: The router objective: ``llm_history_v1``'s forecast of unassisted
 #: success on an unseen item of the presentation's LO, L days after its block (L in 1, 7, 30), had the
 #: learner no exposure to the LO in between. One receipt per lag, each carrying the whole curve;
 #: resolved by ``adaptive_difficulty.history_resolve`` (two bindings, scored at the realized lag).
 LO_COLD_SUCCESS = "lo_cold_success"
-#: Teacher TE2 (spec_teacher_v1 rev 5 §11.3, §18.2): the teacher's forecast that the learner answers a lesson probe
+#: The teacher's forecast that the learner answers a lesson probe
 #: right, written when the probe is asked for (before it is served) and bound to the probe's own attempt (its id is
 #: minted with the request).
 LESSON_PROBE_CORRECT = "lesson_probe_correct"
@@ -106,25 +105,25 @@ SCOPES = ("next_observation", "followup_task", "presentation", "item", "lesson_c
 #: The exact chains a resolver may follow; ``none`` is censored at birth.
 PRESENTED_ATTEMPT_ON_FACET = "presented_attempt_on_facet"
 FOLLOWUP_TASK = "followup_task"
-#: AD1's item-scoped forecast: scored against the first bound presentation of
+#: Adaptive difficulty's item-scoped forecast: scored against the first bound presentation of
 #: the revision it names (``item_content_hash``).
 FIRST_PRESENTATION = "first_presentation"
-#: Teacher TE1: a lesson check's own attempt; the first qualifying cold outcome on the node's LO
+#: A lesson check's own attempt; the first qualifying cold outcome on the node's LO
 #: (``learner.lesson_weight.qualifying_outcomes``).
 LESSON_CHECK_ATTEMPT = "lesson_check_attempt"
 LESSON_COLD_OUTCOME = "lesson_cold_outcome"
-#: Router objective RO2: the first qualifying outcome on the LO after the forecast's block (the versioned
+#: The router objective: the first qualifying outcome on the LO after the forecast's block (the versioned
 #: resolver's per-protocol and intention-to-treat bindings, ``adaptive_difficulty.history_resolve``).
 LO_COLD_AFTER_BLOCK = "lo_cold_after_block"
-#: Teacher TE2: a lesson probe's own attempt (the id minted with the request, in the receipt's inputs).
+#: A lesson probe's own attempt (the id minted with the request, in the receipt's inputs).
 LESSON_PROBE_ATTEMPT = "lesson_probe_attempt"
 NO_BINDING = "none"
 BINDING_KINDS = (PRESENTED_ATTEMPT_ON_FACET, FOLLOWUP_TASK, "plan_presentation", "probe_presentation",
                  FIRST_PRESENTATION, LESSON_CHECK_ATTEMPT, LESSON_COLD_OUTCOME, LO_COLD_AFTER_BLOCK,
                  LESSON_PROBE_ATTEMPT, NO_BINDING, "graded_attempt")
 
-#: ``serve`` (AD1): a presentation's forecasts, in-process in the serve
-#: transaction or from an outside forecaster after it; ``item_prepare`` (AD1):
+#: ``serve`` (adaptive difficulty): a presentation's forecasts, in-process in the serve
+#: transaction or from an outside forecaster after it; ``item_prepare`` (adaptive difficulty):
 #: an item-only forecast made when the revision is prepared for the pool.
 DECISION_KINDS = ("diagnosis", "cold_retry_schedule", "serve", "item_prepare", "lesson", "grade")
 
@@ -148,13 +147,13 @@ class ForecastReceipt:
     inputs_as_of: str | None = None
     p: float | None = None
     columns: Mapping[str, Any] = field(default_factory=dict)
-    #: What the producer states for its prediction snapshot (EP spec §7.7): evaluation-only, written into
+    #: What the producer states for its prediction snapshot: evaluation-only, written into
     #: ``versions_json.snapshot`` and ``forecast_json.distribution``, never into ``inputs`` or the digest.
     snapshot: SnapshotParts | None = None
 
 
 def valid_for_serve(receipt: Mapping[str, Any], served_at: str | None) -> bool:
-    """AD1's validity rule (spec_adaptive_difficulty_v1 §8.1): a forecast is
+    """Adaptive difficulty's validity rule: a forecast is
     valid for a presentation iff the inputs it read are no later than the
     serve (``inputs_as_of <= served_at``), whenever it arrived. A late outside
     forecast is still a true forecast for scoring; whether it could also
@@ -255,10 +254,9 @@ def record_receipts(
     read-only repository, or on a database without the table, it writes
     nothing. ``created_at`` (default: now) is the issue time every receipt
     records. Returns the ids written (an existing receipt key writes nothing). ``new_id``: the id stream of
-    receipts whose writing must not shift ``ids.new_ulid``'s (default: that stream, as before). ``algorithm_version``:
+    receipts whose writing must not shift ``ids.new_ulid``'s (default: that stream). ``algorithm_version``:
     the tag every receipt records when ``vault`` (which also carries ``diagnosis.forecast_receipts``, the diagnosis
-    receipts' switch) is not passed; a writer outside diagnosis passes its tag this way and no switch of another's
-    (FR3-10).
+    receipts' switch) is not passed; a writer outside diagnosis passes its tag this way and no switch of another's.
     """
 
     if repository is None or getattr(repository, "_read_only", False) or not receipts:

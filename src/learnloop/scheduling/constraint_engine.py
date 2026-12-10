@@ -1,7 +1,7 @@
-"""P4 step 1 -- the versioned feasible-set constraint engine (spec §5, design B step 1).
+"""The versioned feasible-set constraint engine.
 
-Constraints define the FEASIBLE SET; scores rank only WITHIN it (invariant 1, the
-U-023 hierarchy level 1). This engine's output for every candidate is ``eligible`` or
+Constraints define the FEASIBLE SET; scores rank only WITHIN it (the first level of
+the decision hierarchy). This engine's output for every candidate is ``eligible`` or
 a typed list of exclusion reasons -- fully inspectable. A high estimated gain can
 never compensate for a violation: the staged policy consumes ``feasible_set`` and can
 only ever select a ``feasible=True`` candidate (see the adversarial acceptance test).
@@ -9,19 +9,19 @@ only ever select a ``feasible=True`` candidate (see the adversarial acceptance t
 Constraint DEFINITIONS are versioned and content-hashed: :func:`manifest` freezes the
 active set (key + version + bound parameter paths) and hashes it, and every decision
 records the manifest hash it evaluated under. A constraint bound to a *dormant*
-guardrail parameter logs a bind event when it actually fires (U-022, §4/§6 of the
-parameter-registry spec) -- an unmonitored guardrail is dead code.
+guardrail parameter logs a bind event when it actually fires (the parameter
+registry's bind sites) -- an unmonitored guardrail is dead code.
 
 Every constraint reads ONLY from the :class:`~learnloop.scheduling.controller_snapshot`
-material (bulk/bounded reads, §3.1) plus the chosen attention block -- never the DB
+material (bulk/bounded reads) plus the chosen attention block -- never the DB
 per candidate. Composition of existing authorities is read-only: exposure/hard
-collision from the ``activity_exposure_events`` ledger (§3.6, invariant 11), purpose/
+collision from the ``activity_exposure_events`` ledger, purpose/
 administration-context, assessment reservation, and burden/fatigue bounds. Depth-edge
 constraints are evaluated structurally in :mod:`staged_policy` via ``depth_transition``
-(the U-018 gate), which is the "structurally before ranking" authority of §5.
+(the depth-activation gate), which is the "structurally before ranking" authority.
 
 Same-facet dispersion and stage-aware interleaving are deliberately NOT implemented
-here -- they are P4 step 4 (``learnloop.scheduling.dispersion`` /
+here -- they live in their own modules (``learnloop.scheduling.dispersion`` /
 ``learnloop.scheduling.interleaving``),
 a separate module boundary.
 """
@@ -45,13 +45,13 @@ CONSTRAINT_MANIFEST_VERSION = 1
 
 # A dormant guardrail: minutes of slack the fatigue/budget constraint tolerates before
 # it excludes an over-budget candidate. Frozen at 0 (strict) at launch; only fires
-# under budget pressure, so it is bind-logged rather than swept (U-022).
+# under budget pressure, so it is bind-logged rather than swept.
 FATIGUE_BUDGET_SLACK_MINUTES = 0.0
 
 
 @dataclass(frozen=True)
 class ExclusionReason:
-    """One typed reason a candidate is infeasible or deferred (§5)."""
+    """One typed reason a candidate is infeasible or deferred."""
 
     constraint_key: str
     constraint_version: int
@@ -105,7 +105,7 @@ class Constraint:
 
 
 # ---------------------------------------------------------------------------
-# Launch constraints (§5). Each reads only snapshot + block material.
+# Launch constraints. Each reads only snapshot + block material.
 # ---------------------------------------------------------------------------
 
 _FRESH_EVIDENCE_ACTIONS = frozenset({"measure_diagnostic", "assess_terminal"})
@@ -113,7 +113,7 @@ _FRESH_EVIDENCE_ACTIONS = frozenset({"measure_diagnostic", "assess_terminal"})
 
 def _requires_unseen(block: "AttentionBlock | None") -> bool:
     """Fresh-evidence blocks (diagnosis, terminal assessment) require an unseen
-    surface; instruction/practice/maintenance do not (§5, §3.6)."""
+    surface; instruction/practice/maintenance do not."""
 
     return bool(block is not None and block.action in _FRESH_EVIDENCE_ACTIONS)
 
@@ -127,7 +127,7 @@ def _c_active(candidate, snapshot, block):
 
 
 def _c_stimulus_renderable(candidate, snapshot, block):
-    """Meas §3.A2/§3.A3: the administration surface cannot render this stimulus.
+    """The administration surface cannot render this stimulus.
 
     A separate constraint from ``active_status`` because it is a different fact
     with a different remedy. An inactive or quarantined card is a decision ABOUT
@@ -165,14 +165,14 @@ def _c_purpose(candidate, snapshot, block):
 
 
 def _c_hard_exposure(candidate, snapshot, block):
-    """Global exact/hard exposure collision (invariant 11): P1's deterministic
+    """Global exact/hard exposure collision: the exposure ledger's deterministic
     authority. A high score can never make a hard collision fresh."""
 
     if not _requires_unseen(block):
         return None
     sh = candidate.surface_hash
     if sh is None:
-        # Unknown freshness blocks an unseen claim but not ordinary instruction (§5).
+        # Unknown freshness blocks an unseen claim but not ordinary instruction.
         return ExclusionReason(
             "hard_exposure_collision", 1, "freshness_unknown",
             {"note": "no surface hash; cannot certify unseen for a fresh-evidence block"},
@@ -195,7 +195,7 @@ def _c_hard_exposure(candidate, snapshot, block):
 
 def _c_assessment_reservation(candidate, snapshot, block):
     """A surface holding a live assessment reservation may only be served for
-    assessment (P0 leakage/burn rules, §5)."""
+    assessment (the leakage and burn rules)."""
 
     if candidate.surface_id is None:
         return None
@@ -209,7 +209,7 @@ def _c_assessment_reservation(candidate, snapshot, block):
 
 
 def _c_fatigue_budget(candidate, snapshot, block):
-    """Remaining minutes + expected duration bound (§5). Unknown duration fits only
+    """Remaining minutes + expected duration bound. Unknown duration fits only
     when its conservative upper bound fits the budget."""
 
     remaining = snapshot.remaining_minutes
@@ -228,12 +228,12 @@ def _c_fatigue_budget(candidate, snapshot, block):
 
 
 def _c_same_facet_dispersion(candidate, snapshot, block):
-    """Same-facet/near-kin dispersion (§9.1): two fresh-evidence administrations on the
+    """Same-facet/near-kin dispersion: two fresh-evidence administrations on the
     same facet/capability/lineage/hard-group/near-kin cannot be back-to-back. Policy
     logic lives in :mod:`dispersion`; the engine wraps its verdict into a typed reason.
-    Feasible-set shaping, never a rank trade (invariant 1).
+    Feasible-set shaping, never a rank trade.
 
-    RATIONALE / SCOPE (audit F6/L8): in production ``snapshot.last_fresh_evidence`` is
+    RATIONALE / SCOPE: in production ``snapshot.last_fresh_evidence`` is
     populated from the exposure ledger, which carries only ``surface_hash``/``fingerprint``
     -- so this constraint disperses on NEAR-KIN SURFACE (fingerprint) in production; the
     finer facet/capability/lineage/hard-group dimensions fire only when that material is
@@ -252,7 +252,7 @@ def _c_same_facet_dispersion(candidate, snapshot, block):
 
 
 def _c_stage_interleaving(candidate, snapshot, block):
-    """Stage-aware interleaving (§9.2): acquisition stays coherent, assessment follows
+    """Stage-aware interleaving: acquisition stays coherent, assessment follows
     the frozen distribution, discrimination/transfer interleave. Policy logic lives in
     :mod:`interleaving`; the engine wraps its verdict. Feasible-set shaping only."""
 
@@ -290,7 +290,7 @@ CONSTRAINTS: tuple[Constraint, ...] = (
 
 
 def manifest() -> dict[str, Any]:
-    """The frozen, content-hashed manifest of active constraint definitions (§5)."""
+    """The frozen, content-hashed manifest of active constraint definitions."""
 
     definitions = [c.definition() for c in CONSTRAINTS]
     body = {"schema_version": CONSTRAINT_MANIFEST_VERSION, "constraints": definitions}
@@ -305,7 +305,7 @@ def evaluate(
 ) -> Feasibility:
     """Evaluate every constraint against one candidate. Pure: reads only the
     snapshot + block. Returns the full typed exclusion list (all violations, not the
-    first) so the trace is complete (§16.1 exclusion-reason completeness)."""
+    first) so the trace is complete (every exclusion reason is recorded)."""
 
     exclusions: list[ExclusionReason] = []
     for constraint in CONSTRAINTS:
@@ -331,9 +331,9 @@ def feasible_set(
     repository: Repository | None = None,
     clock: Clock | None = None,
 ) -> FeasibilityReport:
-    """Partition candidates into the feasible set + per-candidate exclusion reasons
-    (§5). When ``repository`` is supplied, a dormant guardrail constraint that fires
-    logs a bind event at its declared bind site (U-022)."""
+    """Partition candidates into the feasible set + per-candidate exclusion reasons.
+    When ``repository`` is supplied, a dormant guardrail constraint that fires
+    logs a bind event at its declared bind site."""
 
     feasible: list[Candidate] = []
     excluded: list[tuple[Candidate, Feasibility]] = []

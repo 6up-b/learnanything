@@ -368,10 +368,10 @@ def _retention_section(vault: LoadedVault, repository: Repository, *, bins: int)
     from learnloop.outcome_contract import LABEL_VERSION, retention_exclusions
 
     label_rows = repository.retention_label_rows()
-    # PF-c: the review reason is informational once the grade is over the
+    # Unverified criteria: the review reason is informational once the grade is over the
     # assessed criteria; an outcome with nothing assessed is no measurement.
     # Read from the evidence for every outcome, whatever its review reason
-    # says (review F7).
+    # says.
     outcomes = {row["outcome_attempt_id"] for row in label_rows}
     pfc_states: dict[str, str] = {}
     if outcomes:

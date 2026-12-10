@@ -1,26 +1,26 @@
-"""Mobile PR-6: which items a device can answer (``spec_mobile_tailnet_v1`` §6.4).
+"""Which items a device can answer.
 
 A phone renders text. An item whose stimulus needs a page, a picture or a long
-conversation is kept for the desktop (D6): it never becomes a candidate of a phone
+conversation is kept for the desktop: it never becomes a candidate of a phone
 build (:class:`DeviceFilter`), the phone shows how many wait, and a by-id open is
 refused with ``desktop_only``. :func:`ineligibility_reason` is the one decision;
 the sidecar asks it at every door (``learnloop_sidecar.serving``), with the device
-class from the request origin (§6.8), never from a parameter.
+class from the request origin, never from a parameter.
 
 **What is structural and what is not.** The reasons read the item's contract and
 the parsed Markdown of its prompt, as the renderer resolves it, reference
 definitions included: an image, an ``llpdf://`` link, a link to a file in the vault.
 Text cues ("see the figure below") are never read here. Phrase lists
-misfire, so a suspected figure is not filtered: M2's report logs it as
-``suspected_figure`` for review (§6.4). A test pins that such a prompt stays
+misfire, so a suspected figure is not filtered: the phone report logs it as
+``suspected_figure`` for review. A test pins that such a prompt stays
 eligible.
 
-**Reasons that are not here, on purpose.** Each was checked when this landed:
+**Reasons that are not here, on purpose.**
 
-* A diagnostic probe is served on the phone only as far as its contract (§6.4, M2):
+* A diagnostic probe is served on the phone only as far as its contract:
   an active contract is not rendered there, which is the client's rule, because the
-  contract is per serve, not per item. Mobile v2 V3 (owner decision D3, behind the host's
-  ``phone_probes``): the phone renders and answers it. Which probes it may is decided by
+  contract is per serve, not per item. With the host's ``phone_probes`` on, the phone
+  renders and answers it. Which probes it may is decided by
   the reasons below and nothing else, structurally: a probe whose item embeds an image,
   links a page or an asset (image-dependent), or is a dialogue microprobe, a teach-back,
   an error hunt, a laddered stem or a lesson's own check (desktop tools) stays the
@@ -28,7 +28,7 @@ eligible.
 * A workbench problem is a way of answering, not a kind of item. Its item is
   ordinary text, its open problem stays on the desktop, and an answer from the
   phone counts its carried help as any other surface does.
-* A delayed lesson check (DL2's Check once on a vault item) is an ordinary item.
+* A delayed lesson check (intent's Check once on a vault item) is an ordinary item.
   Only a lesson's own held check item is the lesson's (``lesson_check``).
 * A figure a learner asks for ("Show me") is help beside an item, not its stimulus.
 """
@@ -50,9 +50,9 @@ DESKTOP = "desktop"
 PHONE = "phone"
 
 #: Practice modes the phone never serves. A dialogue microprobe is a block of
-#: linked turns with its own surface (probe redesign §8.1).
+#: linked turns with its own surface.
 DESKTOP_ONLY_MODES = frozenset({"diagnostic_microprobe"})
-#: Multi-turn on a phone keyboard, until voice teach-back (M3).
+#: Multi-turn on a phone keyboard, so a teach-back stays the desktop's.
 _TEACH_BACK_MODE = "teach_back"
 
 ERROR_HUNT = "error_hunt"
@@ -69,14 +69,14 @@ REFERENCES_ITEM_ASSET = "references_item_asset"
 #: switch (``practice.device_eligibility_enabled``).
 DEVICE_POLICY = "device_eligibility_v1"
 DEVICE_POLICY_OFF = "off"
-#: Mobile v2 §2.3 (V4): v1's rules with the image, page and asset reasons lifted for targets the host serves by
-#: content address (``ineligibility_reason(media=True)``), under the host's ``phone_reader``; never for a
-#: measurement (``MEASUREMENT_MODES``).
+#: The rules with the image, page and asset reasons lifted for targets the host serves by content address
+#: (``ineligibility_reason(media=True)``), under the host's ``phone_reader``; never for a measurement
+#: (``MEASUREMENT_MODES``).
 DEVICE_POLICY_MEDIA = "device_eligibility_v2"
 
 #: What Markdown shows as text: fenced and inline code, and display and inline
 #: math, where ``n![k](x)`` is a formula. A backslash escape is matched last and
-#: kept, so ``\$5`` opens no math (Sol verify V2) and ``\\$x$`` still does.
+#: kept, so ``\$5`` opens no math and ``\\$x$`` still does.
 _LITERAL_TEXT = re.compile(
     r"^(?P<fence>`{3,}|~{3,})[^\n]*\n.*?^(?P=fence)\s*$"
     r"|`[^`\n]*`"
@@ -89,7 +89,7 @@ _LITERAL_TEXT = re.compile(
 )
 #: GFM footnotes, which the renderer shows as text and CommonMark alone reads as a
 #: reference and its definition. They go before the parse. A definition holding a
-#: real image is not seen (ruling R3: Low).
+#: real image is not seen (a rare case, accepted).
 _FOOTNOTE_DEFINITION = re.compile(r"^ {0,3}\[\^[^\]\s]+\]:.*$", re.MULTILINE)
 _FOOTNOTE_REFERENCE = re.compile(r"(?<!!)\[\^[^\]\s]+\](?![(\[:])")
 _HTML_IMAGE = re.compile(r"<img\b", re.IGNORECASE)
@@ -99,7 +99,7 @@ _URL_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 _LOCAL_SCHEMES = ("file:", "asset:")
 _FILE_SUFFIX = re.compile(r"\.[A-Za-z0-9]{1,8}$")
 
-#: CommonMark, as the renderer's remark parser reads it (Codex review F3): only a
+#: CommonMark, as the renderer's remark parser reads it: only a
 #: parser knows that ``![graph]`` is an image when ``[graph]: figures/graph.png``
 #: is defined further down and bracketed text when it is not. Math and footnotes
 #: have no meaning to it, so they still go first. ``validateLink`` is opened because
@@ -138,7 +138,7 @@ def _prompt_reason(prompt: str) -> str | None:
     embeds_image = links_asset = False
     for token in _rendered_tokens(_MARKDOWN.parse(text)):
         # ``llpdf:`` counts where the renderer would follow it, a link's or an
-        # image's target or raw HTML: as text it is code or prose (Sol verify V2).
+        # image's target or raw HTML: as text it is code or prose.
         if token.type == "image":
             if str(token.attrGet("src") or "").lower().startswith(_LLPDF):
                 return LINKS_LLPDF
@@ -157,7 +157,7 @@ def _prompt_reason(prompt: str) -> str | None:
     return REFERENCES_ITEM_ASSET if links_asset else None
 
 
-#: Mobile v2 §2.3 (V4): the originals store's names (``canonical-sources/raw/sha256-<hex>``), which the host serves
+#: The originals store's names (``canonical-sources/raw/sha256-<hex>``), which the host serves
 #: by content address: a page of a stored PDF as an image, a stored image as itself.
 STORE_NAME = re.compile(r"sha256-[0-9a-f]{64}")
 _STORE_NAME_AT_END = re.compile(r"(?:^|[/:])(sha256-[0-9a-f]{64})$")
@@ -210,14 +210,14 @@ def _prompt_media(prompt: str) -> tuple[tuple[str, str], ...]:
     return tuple(found)
 
 
-#: Mobile v2 V4 (Codex review F12): the practice modes whose serve is a measurement (the scheduler's fresh-evidence
-#: modes, ``scheduling.frame_constraints.FRESH_EVIDENCE_MODES``, pinned equal by a test). §2.3's media lift does not
-#: reach them, so the phone's measurements are mvp-0.54's exactly (the playbook's 2026-10-17 rule: a change to which
-#: items are served as measurements is a successor). Structural, not a parameter.
+#: The practice modes whose serve is a measurement (the scheduler's fresh-evidence modes,
+#: ``scheduling.frame_constraints.FRESH_EVIDENCE_MODES``, pinned equal by a test). The media lift does not reach them,
+#: so the phone's measurements are mvp-0.54's exactly (a change to which items are served as measurements needs a
+#: successor tag, by the playbook's eligibility rule). Structural, not a parameter.
 MEASUREMENT_MODES = frozenset({"diagnostic_probe", "diagnostic_microprobe", "probe"})
 
 
-#: Mobile v2 V4 (Codex review F10): whether the host serves one target, ``(kind, digest, page) -> bool`` with
+#: Whether the host serves one target, ``(kind, digest, page) -> bool`` with
 #: ``kind`` ``"page"`` (``page`` zero-based) or ``"asset"`` (``page`` None) and ``digest`` ``sha256:<hex>``. The
 #: sidecar injects the host's own predicate (``learnloop.reader.phone_media.media_predicate``); scheduling never
 #: imports the Reader.
@@ -239,11 +239,11 @@ def image_kind(head: bytes) -> str | None:
 
 
 def media_served(prompt: str, served: MediaPredicate | None) -> bool:
-    """Mobile v2 §2.3: every image, page and asset target of ``prompt`` is one the host serves by content address
+    """Every image, page and asset target of ``prompt`` is one the host serves by content address
     (a page of a stored PDF, a stored image), so the phone shows the stimulus as the desktop does. Raw HTML and
-    any other target (a path, a remote image) leaves the item for the desktop, as before.
+    any other target (a path, a remote image) leaves the item for the desktop.
 
-    "Serves" is the host's own predicate, ``served`` (Codex review of V4, F10: the page and asset endpoints answer
+    "Serves" is the host's own predicate, ``served`` (the page and asset endpoints answer
     with the same one): a page some reading of its file covers, on no reading's protected passage, of a book open
     to the Reader, with the renderer installed; a stored image of no protected book. Without it, or when it can't
     be read, nothing is lifted (fail closed)."""
@@ -275,9 +275,9 @@ class DeviceFilter:
     """One queue build's device, and what it held back.
 
     Passed to ``serve_due_queue``, whose admission predicate asks it
-    (``serving_exclusions.admission_reason``, so a "Check once" asks too, and
-    orchestrator ruling R1 holds). So it runs before the exploration's support and
-    before ``limit`` (Codex review F1, F2): every counterfactual the router logs is
+    (``serving_exclusions.admission_reason``, so a "Check once" asks too and is
+    filtered like any item). So it runs before the exploration's support and
+    before ``limit``: every counterfactual the router logs is
     an order the phone could have been shown, and the cut, a client's or the
     re-entry cap, falls among items the phone can answer. ``deferred`` is what
     waits for the desktop, wherever the cut fell: an item the build would have
@@ -287,15 +287,15 @@ class DeviceFilter:
     vault: Any
     device_class: str
     deferred: set[str] = field(default_factory=set)
-    #: M2a (§6.4): an item this session's phone committed a diagnostic presentation for and
+    #: An item this session's phone committed a diagnostic presentation for and
     #: did not render. It stays the session's assignment for the desktop; left in this build it
     #: would be the pinned head of a list that moved past it, and every answer after it a
     #: learner pick nobody made.
     left_for_desktop: frozenset[str] = frozenset()
-    #: Mobile v2 V4 (§2.3, the host's ``phone_reader``): the host serves page images and stored images by content
-    #: address, so a prompt whose every image, page or asset target is one it serves is no longer the desktop's.
+    #: The host's ``phone_reader``: the host serves page images and stored images by content
+    #: address, so a prompt whose every image, page or asset target is one it serves is not the desktop's.
     media: bool = False
-    #: The host's own "is this target served" (Codex review F10, :data:`MediaPredicate`), which the media lift asks;
+    #: The host's own "is this target served" (:data:`MediaPredicate`), which the media lift asks;
     #: None lifts nothing.
     served: MediaPredicate | None = None
 
@@ -312,23 +312,23 @@ class DeviceFilter:
         return True
 
 
-#: Mobile v2 §2.2: a plan step held back because the phone has no Reader yet (V4 lifts it:
-#: "a reading block is never ineligible, because the phone has a Reader").
+#: A plan step held back because the phone's Reader is off (with ``phone_reader`` on, a reading block is never
+#: ineligible).
 READING_BEFORE_PHONE_READER = "reading_before_phone_reader"
-#: Mobile v2 V4: the phone's Reader surface, named in a phone decision's ``device`` entry when the phone takes
+#: The phone's Reader surface, named in a phone decision's ``device`` entry when the phone takes
 #: reading blocks (the host's ``phone_reader``).
 PHONE_READER = "phone_reader"
-#: A generated follow-up probe the phone may not open: every one before V3 (or with the host's
-#: ``phone_probes`` off), as FG1 §10 said; from V3 (D3) only one already served on the desktop.
+#: A generated follow-up probe the phone may not open: every one with the host's ``phone_probes`` off;
+#: with it on, only one already served on the desktop.
 GENERATED_PROBE = "generated_probe"
-#: The plan surface of a phone step (mobile v2 §2.2), beside PR-5's ``phone_queue`` and
+#: The plan surface of a phone step, beside ``phone_queue`` and
 #: ``phone_practice``: what a decision taken at a boundary under a phone origin records.
 PHONE_PLAN = "phone_plan"
 
 
 @dataclass
 class PlanStepFilter:
-    """Mobile v2 §2.2: the phone's door into the shared plan, which filters at the step.
+    """The phone's door into the shared plan, which filters at the step.
 
     The plan's build and the router's support are the desktop's, exactly: no item is held
     back from a build or a decision. Only the serving door skips. The engine
@@ -338,30 +338,30 @@ class PlanStepFilter:
     ``deferred``. ``None`` in the engine is the desktop, whose steps never come here.
     """
 
-    #: The PR-6 rules, or None with ``practice.device_eligibility_enabled`` off (then only a
+    #: The device rules, or None with ``practice.device_eligibility_enabled`` off (then only a
     #: generated probe, which a phone door refuses whatever the switch says, is held).
     device_filter: DeviceFilter | None
     #: The surface its boundary decisions record (``phone_plan``) and the device rules in
     #: force (``device_eligibility_v1`` or ``off``), named in each decision's inputs.
     surface: str = PHONE_PLAN
     device_policy: str = DEVICE_POLICY
-    #: ``practice_item_id -> bool``: a generated FG1 probe the phone may not open (all of them below V3 or
-    #: with ``phone_probes`` off; from V3 one the desktop already served).
+    #: ``practice_item_id -> bool``: a generated follow-up probe the phone may not open (all of them with
+    #: ``phone_probes`` off; with it on, one the desktop already served).
     generated_probe: Any = None
     #: What this step passed over, by item id, with its reason.
     held: dict[str, str] = field(default_factory=dict)
-    #: Reading blocks this step passed over (the phone's Reader is V4's).
+    #: Reading blocks this step passed over (the phone shows them only with ``phone_reader`` on).
     held_readings: set[str] = field(default_factory=set)
-    #: Teacher TE3b: lesson offer blocks this step passed over (the phone's lessons are V6's): held for the desktop
+    #: Lesson offer blocks this step passed over (the phone has no lessons): held for the desktop
     #: like a reading block, unanswered, so the desktop shows the card.
     held_lesson_offers: set[str] = field(default_factory=set)
-    #: Mobile v2 V4 (the host's ``phone_reader``): ``reading -> bool``, whether the phone's Reader can show a
-    #: reading block (its book opens there and nothing of its section is withheld from the phone). None (V2, V3,
-    #: the switch off) holds every reading block for the desktop, as before.
+    #: With the host's ``phone_reader`` on: ``reading -> bool``, whether the phone's Reader can show a
+    #: reading block (its book opens there and nothing of its section is withheld from the phone). None (the
+    #: switch off) holds every reading block for the desktop.
     reading: Any = None
 
     def serves_reading(self, block: Any) -> bool:
-        """The device shows this reading block in its own Reader (V4); otherwise it waits for the desktop."""
+        """The device shows this reading block in its own Reader; otherwise it waits for the desktop."""
 
         return self.reading is not None and bool(self.reading(dict(getattr(block, "reading", None) or {})))
 
@@ -379,7 +379,7 @@ class PlanStepFilter:
 
     def detail(self) -> dict[str, Any]:
         """What a decision taken at a boundary under this device records (its ``device`` entry). With the phone's
-        Reader on (V4) it also names it (``readings``), so a report can tell the decisions whose reading blocks the
+        Reader on it also names it (``readings``), so a report can tell the decisions whose reading blocks the
         phone could take from those it left for the desktop."""
 
         detail: dict[str, Any] = {"surface": self.surface, "device_policy": self.device_policy}
@@ -398,17 +398,17 @@ def ineligibility_reason(vault: Any, item: Any, device_class: str, *, media: boo
 
     Only ``phone`` has reasons: a desktop request (no origin) never reaches a
     filter, and asks here with ``desktop`` only to get None. Returns the first
-    reason. ``vault`` is part of the question the spec asks (§6.4) so a later
+    reason. ``vault`` is part of the signature so a later
     reason can read the vault without every door changing. A laddered stem's
     stimulus is one of the reasons as a whole, so only the prompt is scanned.
 
-    ``media`` (mobile v2 §2.3, V4, the host's ``phone_reader``): an image, page or
+    ``media`` (the host's ``phone_reader``): an image, page or
     asset reason is lifted when every such target is one the host serves by
     content address (:func:`media_served` over ``served``, the host's own page
     and asset predicate, which the sidecar injects; None lifts nothing). Never for
-    a measurement (:data:`MEASUREMENT_MODES`, Codex review F12): a probe keeps
-    its reason, so the phone's measurements stay mvp-0.54's. Off, the reasons are
-    PR-6's exactly.
+    a measurement (:data:`MEASUREMENT_MODES`): a probe keeps
+    its reason, so the phone's measurements stay mvp-0.54's. Off, only the
+    text-only rules apply.
     """
 
     if device_class != PHONE:

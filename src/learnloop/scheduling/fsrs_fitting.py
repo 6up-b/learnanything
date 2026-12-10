@@ -80,7 +80,7 @@ def review_log_loss(
         state: MemoryState | None = None
         for observation in sequence:
             if not observation.applies_review:
-                # held-grade-evidence F8: a review that never happened (a
+                # A review that never happened (a
                 # grade held for review) is neither predicted nor applied.
                 continue
             if (

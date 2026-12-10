@@ -80,19 +80,19 @@ class SchedulerSession:
     session_id: str | None = None
     available_minutes: int | None = None
     energy: str | None = None
-    #: Whether the build may apply the seeded epsilon tie-break (router R1's
+    #: Whether the build may apply the seeded epsilon tie-break (the router's
     #: ``scheduler_seeded_exploration``). False makes the build greedy, and its
     #: logged design probabilities say so (one on the head), as a build with no
     #: session does. The daily plan turns it off where the router composes
     #: Today (``daily_plan.engine.plan_scheduler_session``): staged plans are
     #: deterministic, and the router's only exploration is the mixture's floor.
     seeded_exploration: bool = True
-    #: What a contrast pair's member-order draw (Meas §3.A4) is seeded on
+    #: What a contrast pair's member-order draw is seeded on
     #: (``diagnosis.contrast_pairs.serving_seed``): ``"session"`` (the session
     #: and the pair; the order varies across sessions) or ``"pair"`` (the pair
     #: alone; the same order in every session, still drawn across pairs and
     #: recorded). The daily plan draws per pair wherever its pool is greedy
-    #: (plan-determinism Codex review F1): the plan packs its pool in this
+    #: (so a plan does not depend on its session): the plan packs its pool in this
     #: order, so a per-session order would choose a different member, or order
     #: a block differently, by session.
     contrast_order_seed: str = "session"
@@ -112,7 +112,7 @@ class ScheduledItem:
     #: ordinary due pick. Three lanes (``intervention_followup``, ``cold_retry``,
     #: ``certification_cold_probe``) share the one ``intervention_followup``
     #: priority component, so the component alone cannot say what the item is
-    #: FOR: a §5.7 certification cold probe is a held-out validity check on an
+    #: FOR: a certification cold probe is a held-out validity check on an
     #: already-certified skill, not a repair retry. This carries the originating
     #: ``followup_tasks.kind`` so surfaces need not reverse-engineer the lane
     #: from the learner-facing prose.
@@ -145,7 +145,7 @@ class ExplorationOutcome:
 
 @dataclass
 class OfferTrace:
-    """What one queue build decided, for router decision logging (router R1).
+    """What one queue build decided, for router decision logging.
 
     Filled only when a caller passes it to :func:`serve_due_queue`; the build
     itself is unchanged. ``exclusions`` maps a reason code to the item ids the
@@ -182,7 +182,7 @@ class OfferTrace:
     #: mvp-0.21: every value-of-information stop/continue decision the build
     #: made (probe episodes, further teach-backs), each with its forecast.
     voi_decisions: tuple[dict[str, Any], ...] = ()
-    #: Data capture A1: every probe candidate's whole forecast, rejected ones too, for the prefilter
+    #: Every probe candidate's whole forecast, rejected ones too, for the prefilter
     #: receipt alone (the decision's ``voi_decisions`` go inline on its row and keep summaries).
     voi_forecasts: tuple[dict[str, Any], ...] = ()
     #: The exclusion reason for teach-back items the composition dropped:
@@ -293,7 +293,7 @@ def _due_queue(
         # appears). Same guard as the supply sweep: side-effect-free builds
         # stay pure.
         reconcile_empty_probe_pools(vault, repository, clock=clock)
-        # Teacher TE6: a lesson's generated delayed check due today is served by this build, so its sealed question
+        # A lesson's generated delayed check due today is served by this build, so its sealed question
         # becomes an item here, before the reads below, which then see it as any parked item with its own check.
         # A read build never publishes one: it lists no generated check that is still sealed.
         from learnloop.scheduling.lesson_delayed_serve import publish_due
@@ -319,7 +319,7 @@ def _due_queue(
     voi_probe_decisions: dict[str, voi.SiteDecision] = {}
     # Checks chosen together (teach-backs here, project probes in the plan)
     # need an in-episode probe's likelihood rows to value its hypothesis
-    # information conditionally (review F2 reopened).
+    # information conditionally.
     carry_hypothesis_channels = voi.voi_stopping_active(config, voi.SITE_TEACH_BACK) or voi.voi_stopping_active(
         config, voi.SITE_PROJECT_PROBE
     )
@@ -331,16 +331,16 @@ def _due_queue(
     # test; pending-variant holds and staged-owned commitments are below.
     exclusions = routine_serving_exclusions(vault, repository, now=now)
     reserved_item_ids = set(exclusions.reserved_exam_item_ids)
-    # Exam protection (Codex review F1): an item made from held-out material
+    # Exam protection: an item made from held-out material
     # is never routine practice, however long ago it was imported.
     held_out_item_ids = set(exclusions.held_out_item_ids)
     rung_variant_hold_ids = set(exclusions.rung_variant_hold_ids)
     # Learner-requested items (tutor promotions + applied rung variants, never
-    # attempted). Fetched once: the in-loop eligibility floor and the §4a
+    # attempted). Fetched once: the in-loop eligibility floor and the
     # requested-items reorder floor must see the same set — a fresh sibling has
     # no attempts, stability, or due_at, so without the eligibility floor it
     # zeroes out at the priority filter and the reorder floor never sees it.
-    # Daily-loop DL2 (intent; the successor mvp-0.29): None when intent
+    # Intent (the successor mvp-0.29): None when intent
     # changes nothing (no commitment covers an item), and every branch below is
     # then exactly the predecessor's.
     intent_view = _intent_serving(vault, repository, now)
@@ -352,12 +352,12 @@ def _due_queue(
         requested_item_ids = repository.requested_practice_item_ids(
             skip_commitment_ids=intent_view.intent_control_request_commitments()
         )
-    # P4 §14.2 step 3 (design §A.2 rule 3): during the dual-controller cutover the
-    # staged policy owns P2 golden-path commitments. Their practice items are EXCLUDED
+    # During the dual-controller cutover the
+    # staged policy owns golden-path commitments. Their practice items are EXCLUDED
     # from the legacy queue so no commitment is scheduled by both controllers. Empty
     # (a no-op, byte-identical legacy queue) when no commitment is staged-owned.
     staged_owned_item_ids = set(exclusions.staged_owned_item_ids)
-    # Learner field F2 (mvp-0.11, kill switch placement.enabled): starting new
+    # Placement (mvp-0.11, kill switch placement.enabled): starting new
     # material without ceremony. Fast-track runs first on the persisting path
     # (the one that always follows an attempt), so an LO it assumes known stops
     # being served as new material in this very build. None when placement is
@@ -375,7 +375,7 @@ def _due_queue(
     # legacy). `pending_items` episodes keep their LO schedulable for ordinary
     # practice; only `in_progress` episodes score probe EIG.
     if placement_serving is not None:
-        # F2 (owner decision 2026-10-12): an opening episode an earlier version
+        # Placement: an opening episode an earlier version
         # opened and nobody answered is ignored while placement serves, so its
         # never-practised LO enters as new material. It is not rewritten or
         # closed: the kill switch serves it again exactly.
@@ -392,14 +392,14 @@ def _due_queue(
     readiness_factor = _readiness_factor(session, config)
     fsrs_weights = resolve_fsrs_weights(repository)
     pending_followups = repository.pending_followup_practice_items(clock=clock)
-    # Meas §6.2: a due cold task whose item's answer has been revealed since the
+    # A due cold task whose item's answer has been revealed since the
     # task was created must be DEFERRED, not served. Burning the one single-use
     # measurement on contaminated evidence is the failure this prevents.
     pending_followups, cold_deferrals = _defer_revealed_cold_followups(
         vault, repository, pending_followups, clock=clock, persist=serving,
         draft=reveal_ledger.serving_draft(repository, session.session_id),
     )
-    # KM2b: canonical shared facet state under mvp-0.7 (byte-identical legacy
+    # Canonical shared facet state under mvp-0.7 (byte-identical legacy
     # per-LO reads under mvp-0.6). One reader build feeds the whole vault sweep.
     facet_states_by_lo = read_facet_states_by_lo(vault, repository)
     frontier = build_goal_frontier(
@@ -410,7 +410,7 @@ def _due_queue(
         facet_states_by_lo=facet_states_by_lo,
     )
 
-    # P0.4 §3.4: practice progression reads the confirmed terminal-contract HEAD at
+    # Practice progression reads the confirmed terminal-contract HEAD at
     # each decision and logs the evaluated version in its trace -- it holds NO
     # cross-decision pin. Resolved once per build; inert (empty) for unconfirmed
     # goals so legacy scheduling is byte-identical.
@@ -443,12 +443,12 @@ def _due_queue(
             for lo_id, rows in recent_attempts_by_lo.items()
         }
     # The build's admission (``serving_exclusions.admission_reason``, the one
-    # per-item predicate; orchestrator ruling R1): the routine gate, the
+    # per-item predicate): the routine gate, the
     # freshness reserve, placement, the cold-start gate and the probe-episode
-    # gates over this build's reads. A DL2 "Check once" asks the same
+    # gates over this build's reads. An intent "Check once" asks the same
     # predicate of every candidate before it prefers a cold one over
     # practice, so a candidate this build would not serve never decides a
-    # check (Codex re-review F11).
+    # check.
     reads = _gather_admission_reads(
         vault,
         repository,
@@ -733,7 +733,7 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
         exclusions.setdefault(reason, []).append(item_id)
 
     if intent_view is not None:
-        # DL2 (Codex review F1): follow-up insertion is a second door that
+        # Intent: follow-up insertion is a second door that
         # rebuilds an item by id after the ranked loop, so the intent gate
         # applies here too: a paused, referenced, let-go or answered-check
         # item, or one a "Check once" still holds, is never resurrected. The
@@ -743,7 +743,7 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
                              if intent_view.withhold_reason(str(pending["practice_item_id"])) is None]
     pending_followups = serving_exclusions.hold_deferred_followups(pending_followups, admission.reads.exclusions, withheld)
     if device_refusals is not None:
-        # Mobile PR-6: the follow-up door again; the task stays pending for the desktop.
+        # The device filter: the follow-up door again; the task stays pending for the desktop.
         pending_followups = [
             pending
             for pending in pending_followups
@@ -762,11 +762,11 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
     )
     if placement_serving is not None:
         queue = _order_new_material(vault, queue, placement_serving, taught_first)
-    # DL2 (§5.2): the items due "Check once" requests chose; composition never
-    # drops them for value or cost (fix round 4, R2: the learner asked).
+    # Intent: the items due "Check once" requests chose; composition never
+    # drops them for value or cost (the learner asked).
     check_item_ids: frozenset[str] = frozenset()
     if intent_view is not None and intent_view.due_checks():
-        # DL2 (§5.2): one item per due "Check once", the top-ranked of its
+        # Intent: one item per due "Check once", the top-ranked of its
         # candidates; the dated request is that item.
         queue, chosen_checks = intent_view.pick_checks(queue)
         chosen = set(chosen_checks)
@@ -782,10 +782,10 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
     greedy_queue = list(queue)
     # mvp-0.21 (voi_stopping): no teach-back count; each teach-back stays
     # while its value, conditional on those already kept, pays for its
-    # minutes (a teach-back is a valued probe, router D11). Valued once,
+    # minutes (a teach-back is a valued probe). Valued once,
     # before the draw.
-    # A due check's teach-back is the learner's request, served, not valued
-    # (DL2 verify F14, fix round 4 R2): it is left out of the value
+    # A due check's teach-back is the learner's request, served, not valued:
+    # it is left out of the value
     # admission and kept by the cap without counting toward it.
     teach_back_admitted, teach_back_voi_decisions = _teach_back_value_admission(
         vault,
@@ -803,7 +803,7 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
 
     def compose(composed: list[ScheduledItem], *, record: bool) -> list[ScheduledItem]:
         # The deterministic composition after the exploration draw. One function
-        # for the live build and for router R1's counterfactual outcomes, so an
+        # for the live build and for the router's counterfactual outcomes, so an
         # offer's logged propensity is computed through exactly these steps;
         # ``record`` is False only for those counterfactuals, whose pair order is
         # never the one served.
@@ -815,7 +815,7 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
         # so the floor holds even in short sessions, and before follow-up insertion
         # (force-inserted follow-ups are a separate triggered decision).
         composed = _apply_goal_quota(composed, frontier.quota_floor)
-        # Requested-items floor (spec §4a): the learner explicitly asked to chase a
+        # Requested-items floor: the learner explicitly asked to chase a
         # promoted item, so guarantee up to N of them a front slot. Applied AFTER the
         # goal quota — the goal quota establishes its floor first, then this pulls at
         # most `requested_items_per_session` items to the very front, displacing the
@@ -868,7 +868,7 @@ def rank_due(vault: LoadedVault, admission: "_BuildAdmission", inputs: RankInput
     considered_queue = list(queue)
     if limit is not None:
         queue = queue[:limit]
-    # §11.2 intent-first composition — SHADOW ONLY. Compute the intent + rankings
+    # Intent-first composition — SHADOW ONLY. Compute the intent + rankings
     # over the already-composed live queue and log them alongside live behavior;
     # the live queue is NOT reordered (promotion needs held-out gains, not here).
     shadow_intent = None
@@ -942,7 +942,7 @@ def _score_candidates(
         state = item_states.get(item.id)
         requested = item.id in requested_id_set
         # THE admission predicate, with intent's gate after the routine one
-        # (DL2 §5.3: Pause, Reference, Let go and an answered "Check once" are
+        # (Pause, Reference, Let go and an answered "Check once" are
         # not served, requests included; a check holds its items back until
         # its date; a held-out or reserved item is never a check).
         reason = admission_reason(
@@ -1007,7 +1007,7 @@ def _score_candidates(
             # zero-priority filter and rank by its selection reward.
             priority = max(priority, _TEACH_BACK_PRIORITY_FLOOR)
         if new_material or assumed_check:
-            # F2: the same small floor the predecessor's opening episode gave a
+            # Placement: the same small floor the predecessor's opening episode gave a
             # never-attempted LO; the selection reward decides the rest.
             components["new_material" if new_material else "assumed_check"] = 1.0
             if new_material and state is not None and state.last_attempt_at is not None:
@@ -1024,12 +1024,12 @@ def _score_candidates(
                     components["gap_sooner_check"] = 1.0
             priority = max(priority, _TEACH_BACK_PRIORITY_FLOOR)
         if episode is not None and (mastery is None or mastery.last_evidence_at is None):
-            # Cold-start floor (probe redesign §10): an open episode — including
+            # Cold-start floor: an open episode — including
             # a pending_items one — keeps its never-attempted LO practicable for
             # belief-only ordinary practice instead of blocking on instruments.
             priority = max(priority, _TEACH_BACK_PRIORITY_FLOOR)
         if intent_view is not None and intent_view.pushes(item.id, state):
-            # DL2 (§6.1): Learn and Master keep their not-yet-due items in
+            # Intent: Learn and Master keep their not-yet-due items in
             # reach of the push lane, as a goal frontier does.
             components["intent_push"] = 1.0
             priority = max(priority, _TEACH_BACK_PRIORITY_FLOOR)
@@ -1037,14 +1037,14 @@ def _score_candidates(
             # Requested-items eligibility floor: the learner explicitly asked
             # for this card (promotion or easier/harder variant) and it has no
             # attempt/state/due signal yet — zero scheduler priority by
-            # construction. It must survive this filter for the §4a requested
+            # construction. It must survive this filter for the requested
             # reorder floor below to be able to pull it forward.
             priority = max(priority, _REQUESTED_PRIORITY_FLOOR)
         if priority <= 0:
             withheld("zero_priority", item.id)
             continue
         if device_held:
-            # Mobile PR-6 (§6.4): this device cannot answer it. Held here, not at
+            # The device filter: this device cannot answer it. Held here, not at
             # the gate, so only an item the build would have served counts as
             # waiting; before the draw, the composition and the limit, which only
             # ever see what it can answer.
@@ -1199,8 +1199,7 @@ def _persist_offer(
     )
     ability_by_lo: dict[str, dict[str, object]] = {}
     # The decision_features receipt reads the error events through the
-    # diagnosis overlay (owner decision 2026-10-12/13, the Guide-fix
-    # audit's question 3): on a split vault its misconception posterior is
+    # diagnosis overlay: on a split vault its misconception posterior is
     # the diagnoser's verdict, not the blind grader's taxonomy prior. A
     # joint-graded event reads as stored, so a joint vault logs what it
     # always logged. Logging only: nothing here is served.
@@ -1236,10 +1235,10 @@ def _persist_offer(
     candidates = {row["practice_item_id"]: row["id"] for row in repository.scheduler_slate_candidates(slate_id)}
     queue = [replace(scheduled, scheduler_slate_id=slate_id, scheduler_candidate_id=candidates[scheduled.practice_item_id]) for scheduled in queue]
     if voi_probe_decisions or teach_back_voi_decisions:
-        # mvp-0.21 composed with EVSI calibration: the value decisions this
+        # Value-of-information stopping with EVSI calibration: the value decisions this
         # offer acted on (teach-backs kept or dropped, probes withheld) are
-        # forecasts, one per decision per offer (router R1's grain), with
-        # R1's exploration marker on a teach-back the draw moved forward.
+        # forecasts, one per decision per offer (the router's grain), with
+        # the exploration marker on a teach-back the draw moved forward.
         voi.record_offer_value_forecasts(
             vault,
             repository,
@@ -1353,7 +1352,7 @@ def _head_probe_presentation(
                         if planner is not None:
                             extra_components = {"shadow_planner": planner}
                     if selected.components.get("exploration_selected", 0.0) > 0.0:
-                        # Router R1 (mvp-0.15): the seeded exploration moved
+                        # Probe ties (mvp-0.15): the seeded exploration moved
                         # this probe to the front; it is not the EIG pick
                         # the presentation's other components describe.
                         extra_components = {
@@ -1374,7 +1373,7 @@ def _head_probe_presentation(
                         # this observation. It names value's own pick
                         # (``recommended_ref``) and the item served, with
                         # the SERVED item's complete forecast and how it
-                        # came to the front (router R1's seeded
+                        # came to the front (the seeded
                         # exploration and its propensity, or the queue's
                         # greedy order), so calibration scores the answer
                         # against the forecast of the question asked.
@@ -1383,7 +1382,7 @@ def _head_probe_presentation(
                             "mechanism": (
                                 "scheduler_seeded_exploration" if explored else "scheduler_greedy_order"
                             ),
-                            # Review F11: the probability this item heads
+                            # The probability this item heads
                             # the COMPOSED queue (every draw outcome
                             # recomposed as the build composes), not the
                             # pre-composition draw's, which is kept apart.
@@ -1428,7 +1427,7 @@ def _head_probe_presentation(
                             clock=clock,
                         )
                     except (RoutineDisplayCovered, EpisodeOwned):
-                        # UX Phase 4 round 7: its answer was just shown on
+                        # Its answer was just shown on
                         # a routine display. No presentation is committed;
                         # the slate still records and the item is served
                         # as ordinary practice.
@@ -1449,7 +1448,7 @@ def _exploration_support(
     session's ``seeded_exploration``), there is no session to seed it, a single
     candidate, or no alternative within the reward window. PROBE-intent items
     (in-episode diagnostic probes and teach-backs) are ordinary near-ties
-    (``mvp-0.15``; teach-backs included: owner decision D11, a teach-back
+    (``mvp-0.15``; teach-backs included: a teach-back
     dialogue is a high-value probe).
     """
 
@@ -1687,8 +1686,8 @@ def _composed_head_probability(
 ) -> float:
     """``P(practice_item_id heads the composed queue)`` over the seeded draw's
     whole support: each outcome recomposed exactly as the live build composes
-    (router R1's offer-trace machinery), so a teach-back value dropped, a
-    requested floor or a follow-up insertion is accounted for. Review F11: the
+    (the offer-trace machinery), so a teach-back value dropped, a
+    requested floor or a follow-up insertion is accounted for. The
     pre-composition draw probability (``_selection_propensities``) is the
     probability of the draw, not of the item served."""
 
@@ -1708,7 +1707,7 @@ def _composed_head_probability(
 
 @dataclass(frozen=True)
 class _PlacementServing:
-    """What learner-field F2 placement changes about one queue build."""
+    """What placement changes about one queue build."""
 
     open_learning_object_ids: frozenset[str]
     #: Passed their check: remaining learning items withheld (maintenance).
@@ -1744,7 +1743,7 @@ def _placement_serving(
     item_states: Mapping[str, PracticeItemState],
     excluded_item_ids: set[str],
 ) -> _PlacementServing | None:
-    """F2 placement state for one build, or None when placement is off.
+    """Placement state for one build, or None when placement is off.
 
     ``excluded_item_ids`` are the build's own exclusions (exam reservations,
     pending rung variants, staged-owned commitments), so a first-review check
@@ -1772,8 +1771,8 @@ def _placement_serving(
     now_iso = utc_now_iso(clock)
     state = load_placement_state(vault, repository, now_iso=now_iso)
     predictor = active_predictor(vault, repository, now_iso=now_iso)
-    # A check answer whose diagnosis has not landed is the check: the decision
-    # waits on it (owner decision 2026-10-12), so no second check item is served.
+    # A check answer whose diagnosis has not arrived is the check: the decision
+    # waits on it, so no second check item is served.
     due = state.due_learning_object_ids(now_iso) - state.awaiting_diagnosis_learning_object_ids
     gap_due = state.due_gap_check_learning_object_ids(now_iso) - state.awaiting_diagnosis_learning_object_ids
     due = due | gap_due
@@ -1852,7 +1851,7 @@ def _order_new_material(
 ) -> list[ScheduledItem]:
     """Reorder new-material items among the slots they already hold.
 
-    Field §5.2: new material is ordered by prerequisites, then LOs the learner
+    New material is ordered by prerequisites, then LOs the learner
     asked about or needed help on (taught first), then the active predictor's
     predicted success, easiest first. Every other item keeps its position, so
     the rest of the queue's composition is unchanged.
@@ -1880,7 +1879,7 @@ def _order_new_material(
         scheduled = by_id[item_id]
         scheduled.components.update(components)
         if (scheduled.learning_object_id in predecessor_taught_first) != (components["taught_first"] > 0):
-            # RW2d's receipt (spec §5.11): only workbench signals put this LO
+            # The workbench-signals receipt: only workbench signals put this LO
             # first; the predecessor's derivation would have left it in place.
             # Absent wherever the two agree, so a build without such a
             # difference is the predecessor's exactly.
@@ -2019,7 +2018,7 @@ def _selection_ability_features(
     )
     return ability
 
-
+#: ``followup_tasks.kind`` the repository passes through as ``action_type``.
 #: Learner-facing reason per delayed follow-up lane. Keyed on the
 #: ``followup_tasks.kind`` the repository now passes through as ``action_type``.
 FOLLOWUP_REASONS: dict[str, str] = {
@@ -2123,7 +2122,7 @@ def _defer_revealed_cold_followups(
     * ``serve_as_ordinary``: the item can never give the task a cold reading
       (submit primes it with no lapse, or it was attempted since the task was
       set): the task is withdrawn with its typed disposition and the item stays
-      in the queue as ordinary practice, labelled (Codex review F2, F3).
+      in the queue as ordinary practice, labelled.
 
     The writes are persisted only on a serving build (:func:`serve_due_queue`);
     a read build (:func:`read_due_queue`) still withholds the
@@ -2266,11 +2265,11 @@ def cold_check_hold_until(
 ) -> str | None:
     """When a cold check's hold lifts (ledger format), or None when it is not
     held: the one eligibility decision's ``defer_until``
-    (``serve_eligibility``). Every hold is time-bounded (round-6 ruling 2):
-    routine-display coverage (D + G), a reveal since the task was created
+    (``serve_eligibility``). Every hold is time-bounded:
+    routine-display coverage, a reveal since the task was created
     (one cold delay), or a submit priming that only routine displays cause.
     Every open, unexpired cold task on the item that falls due within the hold
-    is judged, so a task for later never masks one due now (round 6, E); the
+    is judged, so a task for later never masks one due now; the
     held ones are deferred, persisted when ``persist``. An unreadable stamp
     holds, with :data:`COLD_CHECK_HOLD_UNKNOWN_RELEASE` and nothing persisted.
 
@@ -2313,8 +2312,8 @@ def cold_check_serve_hold(
     persist: bool = True,
     draft: ServingDraft | None = None,
 ) -> str | None:
-    """Revalidate a cold check at the moment it would be served (UX Phase 4,
-    rounds 5 to 7; one eligibility decision): the reason it cannot be served
+    """Revalidate a cold check at the moment it would be served (one
+    eligibility decision): the reason it cannot be served
     AS the cold check now and must wait (the decision's reason code), or None
     when it is served, as the cold check or as practice with its check
     withdrawn (:func:`cold_check_serve_decision` says which). Every path that
@@ -2523,7 +2522,7 @@ def _bare_scheduled(vault: LoadedVault, practice_item: Any, readiness_factor: fl
 
 
 def followup_head_item(vault: LoadedVault, item: PracticeItem, *, priority: float) -> ScheduledItem | None:
-    """FG1 §5.1: a generated probe at the queue's head; its workflow's door still decides the serve."""
+    """A generated probe at the queue's head; its workflow's door still decides the serve."""
 
     bare = _bare_scheduled(vault, item, None)
     if bare is None:
@@ -2553,7 +2552,7 @@ def _insert_pending_followups(
         practice_item_id = pending["practice_item_id"]
         if practice_item_id in inserted_ids:
             continue
-        # Meas §3.A2/§3.A3, second door. `serve_due_queue`'s loop refuses an item
+        # Second door. `serve_due_queue`'s loop refuses an item
         # whose stimulus the practice surface cannot render, and this function
         # then RESURRECTS it: a follow-up task naming that id rebuilds a
         # `ScheduledItem` from the vault and pushes it above every ordinary pick.
@@ -2602,7 +2601,7 @@ def _insert_pending_followups(
         # repair-journey kind (REPAIR_JOURNEY_TASK_KINDS) keeps its selection
         # even post-administration, consistent with the selection-time rule.
         if practice_item_id in generated_probes:
-            # FG1 §4.2: the identity overrides even a repair journey's by-id selection.
+            # Generated probes: the identity overrides even a repair journey's by-id selection.
             continue
         if (
             candidate_item.practice_mode == "diagnostic_probe"
@@ -2640,7 +2639,7 @@ def _insert_pending_followups(
         # An unrecognised action_type lands on the negative-surprise component,
         # so it reports that lane rather than inventing a kind no surface knows.
         followup_kind = action_type if is_intervention else "negative_surprise_followup"
-        # Measurement §5.7's probe is a retention/validity check, not a repair
+        # A certification cold probe is a retention/validity check, not a repair
         # retry, and the learner-facing reason says so: it is the one item in the
         # queue whose purpose is to test something the system already claimed.
         reason = FOLLOWUP_REASONS.get(action_type, "intervention follow-up")
@@ -2677,7 +2676,7 @@ def _apply_contrast_pair_order(
     queue: list[ScheduledItem],
     session: SchedulerSession,
 ) -> tuple[list[ScheduledItem], list[Any]]:
-    """Meas §3.A4: randomize which member of a contrast pair is served first.
+    """Randomize which member of a contrast pair is served first.
 
     Returns the reordered queue and the decisions a serving build records
     (:func:`_record_contrast_pair_servings`, from :func:`_persist_offer`):
@@ -2701,8 +2700,8 @@ def _apply_contrast_pair_order(
       balance accumulates — and never within one. A staged plan's pool
       (``session.contrast_order_seed == "pair"``) seeds it on the pair alone:
       one order per pair in every session, the balance accumulating across
-      pairs (plan-determinism Codex review F1).
-    * **Recorded, including the adjacency basis.** §3.A4 also forbids serving the
+      pairs (so a plan does not depend on its session).
+    * **Recorded, including the adjacency basis.** The contrast-pair rule also forbids serving the
       two adjacent "unless the surfaces differ enough that the manipulation is
       not salient". Whether that held is a property of the realized queue, so it
       is observed and stored rather than assumed.
@@ -2714,7 +2713,7 @@ def _apply_contrast_pair_order(
     untouched (an ad-hoc build); the pair's own draw (``"pair"``) needs none
     and is applied, so a staged plan built with no session (Start's build,
     ``get_daily_plan`` with no session) orders a pair as every named session
-    does (plan-determinism Codex re-review F1).
+    does.
 
     PLACEMENT. This runs before the ``limit`` truncation and before the probe
     presentation pin, both deliberately. Ahead of the pin, because a committed
@@ -2753,7 +2752,7 @@ def _apply_contrast_pair_order(
 def _record_contrast_pair_servings(
     repository: Repository, decisions: list[Any], session: SchedulerSession, *, clock: Clock | None
 ) -> None:
-    """The serving build's audit of the pairs' drawn order (Meas §3.A4)."""
+    """The serving build's audit of the pairs' drawn order."""
 
     from learnloop.diagnosis.contrast_pairs import record_contrast_pair_servings
 
@@ -2819,7 +2818,7 @@ def _enforce_teach_back_session_cap(
     """Keep at most ``cap`` teach_back items per built queue (config
     ``teach_back.session_cap``), preserving order for everything else.
 
-    ``keep`` (DL2 fix round 4, R2): a due "Check once"'s item, which always
+    ``keep``: a due "Check once"'s item, which always
     stays and counts toward neither the cap nor the value admission.
 
     ``admitted`` (mvp-0.21, ``voi_stopping``): the teach-backs whose value of
@@ -2929,7 +2928,7 @@ def _load_episode_eligible(
     context: tuple[HypothesisSet, dict[str, float], float],
     cache: dict[str, dict[str, EligibleInstrument]],
 ) -> dict[str, EligibleInstrument]:
-    """The episode's eligible instruments (with §7.4 predictive components),
+    """The episode's eligible instruments (with their predictive components),
     computed once per episode per queue build and keyed by item id."""
 
     if episode.id not in cache:
@@ -2968,7 +2967,7 @@ def _record_probe_elicitation(
             "candidate_scores": {
                 item.practice_item_id: item.components.get("probe_eig", 0.0) for item in probe_items
             },
-            # §13.1: routine probe selections never log null entropy.
+            # Routine probe selections never log null entropy.
             "entropy_before": (entropy_before or {}).get(selected.practice_item_id),
             "expected_information_gain": selected.components.get("probe_eig", 0.0),
             "selected_reason": "highest probe expected information gain",
@@ -3182,7 +3181,7 @@ def _session_context(
         "readiness_factor": readiness_factor,
     }
     if shadow_intent is not None:
-        # §11.2 shadow log: intent + within-intent rankings, decision-inert.
+        # Intent-first shadow log: intent + within-intent rankings, decision-inert.
         context["shadow_intent"] = shadow_intent
     return context
 
@@ -3211,8 +3210,8 @@ def _forgetting_risk(
     *,
     effective_due: datetime | None = None,
 ) -> float:
-    """``effective_due`` (DL2, §5.3) replaces ``due_at`` as the due gate when
-    given; the retrievability is the item's own, as before."""
+    """``effective_due`` replaces ``due_at`` as the due gate when
+    given; the retrievability is the item's own either way."""
 
     if state is None or state.due_at is None:
         return 0.0
@@ -3227,7 +3226,7 @@ def _forgetting_risk(
 
 
 def _intent_serving(vault: LoadedVault, repository: Repository, now: datetime):
-    """DL2's per-build intent view (``learnloop.scheduling.intent.serving``), or None."""
+    """The per-build intent view (``learnloop.scheduling.intent.serving``), or None."""
 
     from learnloop.scheduling.intent.serving import intent_serving
 
@@ -3267,8 +3266,7 @@ class AdmissionReads:
     The first ten fields are the build's own reads, which it makes in a fixed
     order between its pre-ranking writes (placement's fast track, the cold
     lane's deferrals) because the reads after each write must see it. The rest
-    the admission used to read on first use, and the gather
-    (:func:`_gather_admission_reads`) now reads for everything that could need
+    the gather (:func:`_gather_admission_reads`) reads up front for everything that could need
     them: the in-progress, unblocked probe episodes an item could reach (keyed
     by episode id; the familiarity by episode and item id), what their value
     decisions read, and the device's refusal of every item. The value
@@ -3286,7 +3284,7 @@ class AdmissionReads:
     errors_by_lo: Mapping[str, list[ActiveErrorEvent]]
     fsrs_weights: Any
     recent_attempts_by_lo: Mapping[str, list[dict[str, Any]]]
-    #: DL2's intent view (None when intent changes nothing): the live view while the build splits its checks, then
+    #: The intent view (None when intent changes nothing): the live view while the build splits its checks, then
     #: the view after the split (``IntentServing.frozen``), which reads nothing.
     intent_view: Any
     #: ``(attempted item ids, attempted surface groups)``; None when no episode can probe.
@@ -3541,15 +3539,15 @@ def _gather_admission_reads(
     intent_view: Any,
     episodes: list[Any],
 ) -> AdmissionReads:
-    """The build's admission reads: its own, already made, and the ones the admission used to make on first use.
+    """The build's admission reads: its own, already made, and the ones the admission would otherwise make on first use.
 
     ``episodes``: the probing episodes to read now (the caller's choice: the
     ones the check split can consult, or with no intent view every reachable
-    one); :func:`_after_check_split` adds the rest. Reads more than the lazy
-    admission did: an episode an item reaches past the routine and intent
+    one); :func:`_after_check_split` adds the rest. It reads more than a lazy
+    admission would: an episode an item reaches past the routine and intent
     gates though a later gate withholds it, and the device's refusal of items
     another gate withholds. Nothing between this and the candidate loop
-    writes, so the values are the ones the lazy reads returned."""
+    writes, so the values are what lazy reads would return."""
 
     return AdmissionReads(
         exclusions=exclusions,
@@ -3825,9 +3823,9 @@ class _BuildAdmission:
 
     ``serve_due_queue`` asks them through ``serving_exclusions.admission_reason``
     for every item, and binds :meth:`admits_check_candidate` (the same
-    predicate, for a request) to its DL2 intent view, so a "Check once"
+    predicate, for a request) to its intent view, so a "Check once"
     prefers a cold candidate over practice only among candidates this build
-    admits (orchestrator ruling R1). A view built outside the queue (the
+    admits. A view built outside the queue (the
     plan, the practice view, settling) gets one over its own reads with no
     session (:func:`check_admission`)."""
 
@@ -3868,8 +3866,7 @@ class _BuildAdmission:
 
     def check_candidate_refusal(self, item_id: str) -> str | None:
         """Why this build would not serve ``item_id`` as a due check's
-        candidate, or None: the reason the one check gate keeps (DL2 fix
-        round 6, F20)."""
+        candidate, or None: the reason the one check gate keeps."""
 
         item = self.vault.practice_items.get(item_id)
         if item is None:
@@ -3890,7 +3887,7 @@ class _BuildAdmission:
         return "device_ineligible"
 
     def freshness_gate(self, item: PracticeItem, state: Any) -> str | None:
-        # Freshness reserve (owner design intent): a diagnostic_probe surface
+        # Freshness reserve: a diagnostic_probe surface
         # exists to carry one *diagnostic* administration on a never-before-seen
         # problem. Serving it as ordinary practice would burn that freshness on
         # a non-diagnostic administration, so the mode is excluded from the
@@ -3910,7 +3907,7 @@ class _BuildAdmission:
         placement_serving = self.reads.placement_serving
         learning_object = self.vault.learning_object_for_item(item)
         result: tuple[str | None, bool, bool] = (None, False, False)
-        # F2 placement (None when off). New material: a never-attempted item
+        # Placement (None when off). New material: a never-attempted item
         # on an LO with no direct evidence (or back to learning after a missed
         # check, a miss in maintenance or "I don't know this") enters as
         # learning, where the predecessor opened an initial diagnostic episode
@@ -3970,7 +3967,7 @@ class _BuildAdmission:
         # Cold-start gate: never-attempted LOs stay out of the routine queue —
         # EXCEPT when the LO is on an active goal's at-risk frontier or has an
         # open diagnostic episode. A `pending_items` episode explicitly keeps
-        # the LO schedulable for belief-only ordinary practice (§10). The
+        # the LO schedulable for belief-only ordinary practice. The
         # frontier's widened semantics put unexamined facets at risk precisely
         # so the goal's untouched material gets scheduled before the due date;
         # skipping those items here would leave "practice at-risk facets"
@@ -4073,7 +4070,7 @@ class _BuildAdmission:
                 if context is not None
                 else None
             )
-            # §4.2 fix: only items with an executable instrument binding for
+        # Only items with an executable instrument binding for
             # this episode's locked set (admitted card, or the logged registry
             # fallback) are probe candidates. Everything else scores zero
             # hypothesis EIG and stays ordinary practice.
@@ -4109,11 +4106,11 @@ class _BuildAdmission:
                 hypothesis_set, posterior, entropy_before = context
                 prospective_familiarity = _gathered(self.reads.probe_familiarity[(episode.id, item.id)])
                 # Card-compiled, grader-composed conditionals — the same ones
-                # posterior replay uses (§7.2). The primary objective is §7.4
+                # posterior replay uses. The primary objective is
                 # predictive EIG (fraction of held-out predictive uncertainty
                 # removed, [0, 1]) when the episode's target set is adequate;
                 # hypothesis EIG normalized by the locked set's maximum
-                # entropy is the fallback. Both are logged; never added (§7.4).
+                # entropy is the fallback. Both are logged; never added.
                 eig_nats = eligible_entry.expected_information_gain
                 size = len(posterior)
                 hypothesis_eig_normalized = eig_nats / log(size) if size > 1 else 0.0
@@ -4129,7 +4126,7 @@ class _BuildAdmission:
                 if not self.short_session or _priority(components, config) <= 0:
                     components["probe_eig"] = candidate_probe_eig
                     components["probe_eig_raw"] = candidate_probe_eig_raw
-                    # §7.3 telemetry separation: only response-conditioned
+                    # Telemetry separation: only response-conditioned
                     # entropy reduction is labeled EIG; coverage value is
                     # logged separately by the selection reward.
                     components["actual_hypothesis_eig"] = eig_nats
@@ -4179,7 +4176,7 @@ class _BuildAdmission:
 def check_admission(
     vault: LoadedVault, repository: Repository, *, now: datetime, intent_view: Any, reasons: bool = False
 ) -> Any:
-    """The build's admission for a DL2 intent view built outside the queue
+    """The build's admission for an intent view built outside the queue
     (the plan's pool, the practice view, settling): the same predicate over
     the same reads, with no session and nothing written, each read on first
     use. Returns ``admits_check_candidate``."""
@@ -4196,7 +4193,7 @@ def pool_admission(
     build: ``refusal(item_id) -> reason | None``.
 
     It is ``serve_due_queue``'s own loop question (``admission_reason``,
-    orchestrator ruling R1) over the same reads: the routine gate, DL2's
+    over the same reads: the routine gate, the
     intent gate (intent's view built as the build builds it, its checks split
     by this admission), and the build's gates (freshness reserve, placement,
     the cold-start gate, the probe-episode gates), each item a request
@@ -4323,7 +4320,7 @@ def _apply_requested_floor(
     requested_item_ids: list[str],
     cap: int,
 ) -> list[ScheduledItem]:
-    """Prefix-floor reorder guaranteeing requested items a front slot (spec §4a).
+    """Prefix-floor reorder guaranteeing requested items a front slot.
 
     ``requested_item_ids`` are the learner's promoted-but-unattempted items,
     oldest promotion first. Among those that are ALSO eligible candidates in the

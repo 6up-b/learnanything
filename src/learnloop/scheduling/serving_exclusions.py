@@ -8,21 +8,21 @@ These exclusions keep an item out of every routine selection, whatever ranks it:
 - **held-out material**: an item made from material held out for evaluation
   (its canonical exercise or a block-level source ref in the one held-out
   partition, ``content.sources.exam_material``), whenever the unit was marked:
-  held-out exam material is never leaked into practice (exam protection,
-  Codex review F1; kill switch ``goals.held_out_selection``);
+  held-out exam material is never leaked into practice (kill switch
+  ``goals.held_out_selection``);
 - **pending-variant holds**: the learner asked for an easier or harder sibling
   of this exact card and it is still being authored;
 - **pending cold checks**: ordinary practice would spend the question kept
   for an open remediation retry or certification check (from ``mvp-0.64``,
   for every open remediation episode that has chosen its cold item);
 - **staged-controller ownership**: during the dual-controller cutover the
-  staged policy owns these commitments' items (design §A.2 rule 3);
+  staged policy owns these commitments' items;
 - **"Not right now" deferrals** (from ``NOT_RIGHT_NOW_ALGORITHM_VERSION``): an
   item the learner put off stays out of serving for its backoff, or until the
   learner attempts it.
 
 A selector that picks an item *outside the scheduler's timing* (the optional
-quick check of learner field F2, a ``find_practice`` proposal of the Phase 5b
+quick check of placement, a ``find_practice`` proposal of the
 practice index) also honours two rules the scheduler enforces through timing
 (:func:`out_of_timing_serving_exclusions`):
 
@@ -43,7 +43,7 @@ and a card the reader's reference-question sweep adopted while
 ``tutor_qa.adopt_reference_questions`` is off) live in
 ``vault.lifecycle.practice_item_serving_block``; every selector asks it too.
 
-Nothing withholds an item because of a Slice 1 M2 diagnosis: a queued or
+Nothing withholds an item because of a diagnosis: a queued or
 running diagnosis only delays the next routine queue build (the bounded wait
 in the sidecar's ``get_today_queue``), and a held one (split switched off)
 serves nothing.
@@ -58,10 +58,9 @@ scheduler's WHOLE per-item admission: the routine gate, then the build's own
 gates (:class:`BuildGates`: the diagnostic freshness reserve, placement, the
 cold-start gate and the probe-episode gates), in ``serve_due_queue``'s order
 and with its reason codes (:data:`ADMISSION_GATES`). ``serve_due_queue`` asks
-it for every item, and a daily-loop DL2 "Check once" asks it for every
+it for every item, and an intent "Check once" asks it for every
 candidate before it prefers a cold one over practice, so an item the build
-would not serve never decides a check (DL2 Codex re-review F11, orchestrator
-ruling R1: one admission predicate).
+would not serve never decides a check (one admission predicate).
 """
 from __future__ import annotations
 
@@ -97,19 +96,19 @@ class ServingExclusions:
     revealed_recently_item_ids: frozenset[str] = frozenset()
     #: Items made from held-out material (empty with ``goals.held_out_selection`` off).
     held_out_item_ids: frozenset[str] = frozenset()
-    #: FG1 §4.2: generated probes already served or retired. The ledger, not the switch,
+    #: Generated probes already served or retired. The ledger, not the switch,
     #: says so: burns persist after a rollback.
     generated_probe_closed_ids: frozenset[str] = frozenset()
-    #: FG1 §4.2: generated probes reserved for their workflow, unserved. No selector
+    #: Generated probes reserved for their workflow, unserved. No selector
     #: offers one; only that workflow's own door opens it.
     generated_probe_reserved_ids: frozenset[str] = frozenset()
-    #: FG1 §4.2: every generated probe. A request (a "Check once", a learner pick) never
+    #: Every generated probe. A request (a "Check once", a learner pick) never
     #: gets one, even unserved: it is never a practice item.
     generated_probe_ids: frozenset[str] = frozenset()
     #: Items the learner put off with "Not right now", inside their backoff and not attempted since. Empty below
     #: ``NOT_RIGHT_NOW_ALGORITHM_VERSION``.
     learner_deferred_item_ids: frozenset[str] = frozenset()
-    #: Teacher TE6: the generated delayed checks whose own Check once may serve them now (ready, on or after their
+    #: The generated delayed checks whose own Check once may serve them now (ready, on or after their
     #: date, unanswered, not exposed). They stay in the reserved set for every other selector; only a request for
     #: them (their check) passes the reservation (:func:`admission_reason`).
     lesson_delayed_due_ids: frozenset[str] = frozenset()
@@ -222,7 +221,7 @@ def hold_deferred_followups(pending: list[dict[str, Any]], exclusions: ServingEx
 
 
 def _lesson_delayed_due(repository: Repository, now: datetime) -> frozenset[str]:
-    """Teacher TE6's due generated checks (``scheduling.lesson_delayed.due_items``), read at the caller's instant."""
+    """The due generated delayed checks (``scheduling.lesson_delayed.due_items``), read at the caller's instant."""
 
     from learnloop.followup_serve.identity import LESSON_DELAYED_SOURCE, ids_of_source
 
@@ -244,7 +243,7 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     diagnostic probe, a stimulus the practice surface cannot render, no
     learning object, and a put-away LO or adopted reference card.
 
-    ``own_check``: the item is a due generated delayed check asked for by its own Check once (teacher TE6). Its
+    ``own_check``: the item is a due generated delayed check asked for by its own Check once. Its
     question stays parked (inactive) and reserved for everything else, so only those two gates let it through."""
 
     item_id = item.id
@@ -266,11 +265,11 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     # the learner stepped away from inverts the variant-first ordering.
     if item_id in exclusions.rung_variant_hold_ids:
         return "rung_variant_hold"
-    # P4 §14.2 step 3: a staged-owned commitment's items are the staged
-    # policy's to schedule, never the legacy queue's (design §A.2 rule 3).
+    # A staged-owned commitment's items are the staged
+    # policy's to schedule, never the legacy queue's.
     if item_id in exclusions.staged_owned_item_ids:
         return "staged_owned"
-    # FG1 §4.2: single use, by one durable identity, before any mode or attempt rule.
+    # Generated probes are single use, by one durable identity, before any mode or attempt rule.
     if item_id in exclusions.generated_probe_closed_ids:
         return "generated_probe_closed"
     if item_id in exclusions.generated_probe_reserved_ids and not own_check:
@@ -278,7 +277,7 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     # "Not right now": serving it again at once would ignore the learner's answer to this very question.
     if item_id in exclusions.learner_deferred_item_ids:
         return "learner_deferred"
-    # Ephemeral dialogue-turn instances (§8.1) exist only to carry their one
+    # Ephemeral dialogue-turn instances exist only to carry their one
     # committed diagnostic attempt; they are never ordinary practice.
     if item.practice_mode == "diagnostic_microprobe":
         return "diagnostic_microprobe"
@@ -288,7 +287,7 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
     # predates the deactivation on attempt).
     if item.practice_mode == "diagnostic_probe" and state is not None and state.last_attempt_at is not None:
         return "diagnostic_probe_administered"
-    # Meas §3.A2/§3.A3: an item whose stimulus the practice surface cannot
+    # An item whose stimulus the practice surface cannot
     # render is not schedulable (``learnloop.substrate.instrument_serving``).
     if unservable_reason(item) is not None:
         return "unservable_stimulus"
@@ -303,7 +302,7 @@ def routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: Servi
 
 
 def reachable_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None:
-    """The routine gate as the build's reachable set asks it: a due generated delayed check (teacher TE6) passes its
+    """The routine gate as the build's reachable set asks it: a due generated delayed check passes its
     reservation and parking here, so it reaches the admission, which serves it only as its own Check once (a
     request) and refuses it to every routine path."""
 
@@ -329,7 +328,7 @@ ROUTINE_GATES: tuple[str, ...] = (
     "no_learning_object",
     "lifecycle_put_away",
 )
-#: A phone's build holds back what its device cannot answer (mobile PR-6). The
+#: A phone's build holds back what its device cannot answer. The
 #: build still ranks such an item, to tell one waiting for the desktop from one
 #: not due, so it is the one reason the candidate loop does not act on at once.
 DEVICE_INELIGIBLE = "device_ineligible"
@@ -342,7 +341,7 @@ BUILD_GATES: tuple[str, ...] = (
     "cold_start_unattempted",
     "voi_value_below_minutes_cost",
     "diagnostic_reserved",
-    # Mobile PR-6: only a build given a device filter (a phone request) can say it.
+    # Only a build given a device filter (a phone request) can say it.
     DEVICE_INELIGIBLE,
 )
 #: Every reason :func:`admission_reason` can give: every per-item gate of
@@ -365,7 +364,7 @@ class BuildGates(Protocol):
         """A diagnostic_probe surface outside an in-progress, unblocked episode."""
 
     def device_gate(self, item: Any, state: Any) -> str | None:
-        """An item this build's device cannot answer (mobile PR-6, a phone's build)."""
+        """An item this build's device cannot answer (a phone's build)."""
 
     def placement_gate(self, item: Any, state: Any) -> str | None:
         """Placement's withholding of an unrequested item (assumed, maintained)."""
@@ -390,7 +389,7 @@ def admission_reason(
     intent_gate: Any = None,
 ) -> str | None:
     """Why the build does not serve ``item`` now, or None: THE per-item
-    admission predicate (orchestrator ruling R1).
+    admission predicate.
 
     In ``serve_due_queue``'s order: the routine gate
     (:func:`routine_withhold_reason`); ``intent_gate(item_id)`` when given
@@ -401,14 +400,14 @@ def admission_reason(
     device's (last, so every other reason keeps its own code). ``gates``
     None asks the routine gate only (a selector outside the build)."""
 
-    # Teacher TE6: a due generated delayed check, asked for as a request (its Check once is the only request that
+    # A due generated delayed check, asked for as a request (its Check once is the only request that
     # names it: no other selector lists a reserved question), passes its reservation and its parking.
     own_check = requested and item.id in exclusions.lesson_delayed_due_ids
     reason = routine_withhold_reason(vault, item, state, exclusions, own_check=own_check)
     if reason is not None:
         return reason
     if requested and item.id in exclusions.generated_probe_ids and not own_check:
-        # FG1 §4.2: shared admission, so "Check once" and its standing assignments too.
+        # Generated probes: shared admission, so "Check once" and its standing assignments too.
         return "generated_probe_reserved"
     if intent_gate is not None and (reason := intent_gate(item.id)) is not None:
         return reason

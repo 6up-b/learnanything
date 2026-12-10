@@ -1,12 +1,12 @@
-"""P4 steps 1-2 -- persistence for the staged-controller substrate (spec §3.2).
+"""Persistence for the staged-controller substrate.
 
 Thin SQL layer over the ``controller_*`` / ``attention_*`` tables (migration 096).
-Kept out of the 18k-line ``repositories.py`` because these are all NEW controller
-tables; every function operates through the public ``repository.connection()`` so no
-existing repository method is touched.
+Kept out of ``repositories.py`` because these are all controller-only tables;
+every function operates through the public ``repository.connection()`` so no
+repository method is touched.
 
 Two bounded bulk readers (``bulk_commitment_rows`` / ``bulk_exposure_events``) back
-the ``ControllerSnapshot`` builder's §3.1 operability bar: one full-table read each,
+the ``ControllerSnapshot`` builder's operability bar: one full-table read each,
 never one query per candidate.
 """
 
@@ -20,7 +20,7 @@ from learnloop.ids import new_ulid
 from learnloop.substrate.activities import canonical_json
 
 # ---------------------------------------------------------------------------
-# Bounded bulk reads (§3.1: no per-candidate query).
+# Bounded bulk reads (no per-candidate query).
 # ---------------------------------------------------------------------------
 
 
@@ -36,8 +36,8 @@ def bulk_commitment_rows(repository: Repository) -> list[dict[str, Any]]:
 
 
 def bulk_exposure_events(repository: Repository) -> list[dict[str, Any]]:
-    """The whole ``activity_exposure_events`` ledger in one read (the ONE ledger,
-    §3.6). Indexed in-memory by surface hash/fingerprint for feasibility checks so no
+    """The whole ``activity_exposure_events`` ledger in one read (the ONE ledger).
+    Indexed in-memory by surface hash/fingerprint for feasibility checks so no
     per-candidate exposure query is issued during selection."""
 
     with repository.connection() as connection:
@@ -50,7 +50,7 @@ def bulk_exposure_events(repository: Repository) -> list[dict[str, Any]]:
 
 
 # ---------------------------------------------------------------------------
-# Snapshot (§3.1 / §3.2).
+# Snapshot.
 # ---------------------------------------------------------------------------
 
 
@@ -97,12 +97,12 @@ def snapshot_row(repository: Repository, snapshot_id: str) -> dict[str, Any] | N
 
 
 # ---------------------------------------------------------------------------
-# Constraint manifest (§5).
+# Constraint manifest.
 # ---------------------------------------------------------------------------
 
 
 # ---------------------------------------------------------------------------
-# Attention blocks (§4.1).
+# Attention blocks.
 # ---------------------------------------------------------------------------
 
 
@@ -179,8 +179,8 @@ def block_events(repository: Repository, block_id: str) -> list[dict[str, Any]]:
 
 
 # ---------------------------------------------------------------------------
-# Decisions + candidates (§3.2 / §3.3). One idempotent boundary keyed on
-# receipt_key: a retry after commit returns the standing decision (§14.4).
+# Decisions + candidates. One idempotent boundary keyed on
+# receipt_key: a retry after commit returns the standing decision.
 # ---------------------------------------------------------------------------
 
 
@@ -219,7 +219,7 @@ def persist_decision(
 ) -> dict[str, Any]:
     """Write the decision + all candidate rows in one transaction. Idempotent on
     ``receipt_key``: a replayed decision returns the standing row without a second
-    write, and never a different candidate (§14.4)."""
+    write, and never a different candidate."""
 
     now = utc_now_iso(clock)
     connection = repository.connection()
@@ -297,7 +297,7 @@ def candidates_for_decision(
 
 
 # ---------------------------------------------------------------------------
-# Shadow predictions (§7, invariant 3): zero authority.
+# Shadow predictions: zero authority.
 # ---------------------------------------------------------------------------
 
 
@@ -340,7 +340,7 @@ def shadow_predictions_for_decision(
 
 
 # ---------------------------------------------------------------------------
-# Randomization layer (§9.3, U-024, migration 098). The true propensity is written
+# Randomization layer (migration 098). The true propensity is written
 # BEFORE selection so off-policy joins stay valid across the whole controller seam.
 # ---------------------------------------------------------------------------
 
@@ -364,7 +364,7 @@ def persist_experiment_assignment(
     detail: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Write one randomization assignment with its true propensity (§9.3)."""
+    """Write one randomization assignment with its true propensity."""
 
     assignment_id = new_ulid()
     with repository.connection() as connection:

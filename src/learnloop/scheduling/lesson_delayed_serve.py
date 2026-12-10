@@ -1,10 +1,10 @@
-"""A lesson's generated delayed check, served: its sealed question becomes an ordinary item (teacher TE6, §7.2 step 4).
+"""A lesson's generated delayed check, served: its sealed question becomes an ordinary item.
 
 Until its check is served, a generated question lives only in the sealed store (``db.stores.lesson_delayed_sealed``):
 no practice item, file or state row holds it, so no door has to remember to refuse it. On or after its date, the
 first serving build of Today (``scheduler.serve_due_queue``, the build that puts the day's checks in front of the
-learner) publishes it here, the sealed store's third reader: FG1's single-use identity and its parking family link
-in the transaction that records the check ``served``, then the item's file and its inactive state row
+learner) publishes it here, the sealed store's third reader: the generated probes' single-use identity and its parking
+family link in the transaction that records the check ``served``, then the item's file and its inactive state row
 (``followup_serve.publish``, the mint's order). From then the existing rules for a served, unanswered cold item
 apply (``followup_serve.delayed_access``, the item door's own-check rule, the burn at first open).
 
@@ -18,7 +18,7 @@ the vault, made holding the vault lock, agrees; a file that could not be read fo
 (served or not) for the next build. The vault lock is always taken before the database's write lock. One check's
 failure is logged by its id and kind and never stops the build.
 
-**Teacher v2 TE8a: a check a partial receipt committed is screened when it is served,** by its job, each screen
+**Open lessons: a check a partial receipt committed is screened when it is served,** by its job, each screen
 recorded with the lesson turn it read (``teacher.delayed_generated.screen_at_serve``). Its lesson may still be going
 on. This build is its only publisher: it claims such a check only while it is ready and its lesson's latest turn
 (``lesson_turns``) is the turn of its latest passing screen (``lesson_delayed_screens``); otherwise, and whenever such a
@@ -40,7 +40,7 @@ from learnloop.scheduling import lesson_delayed as LD
 from learnloop.vault_lock import vault_mutation_lock
 
 LOG = logging.getLogger(__name__)
-#: TE8a: why a claimed check whose file was not written yet is never published: its lesson went on after its screen.
+#: Why a claimed check whose file was not written yet is never published: its lesson went on after its screen.
 SHOWN_BEFORE_PUBLICATION = "lesson_went_on_before_publication"
 #: The vault lock's purpose while a check's file is published (or its absence confirmed).
 PUBLISH_PURPOSE = "lesson_delayed_publish"
@@ -69,7 +69,7 @@ def publish_due(vault: Any, repository: Any, *, session_id: str | None = None,
             # A closed lesson's written question that no screen could decide: its job screens it again.
             due = _undecided_closed_due(repository, check)
         if due is not None and check.recorded_state()[0] == LD.BEING_WRITTEN:
-            # TE8a: written, due and not screened: its job screens it now.
+            # Written, due and not screened: its job screens it now.
             if str(due)[:10] <= now[:10]:
                 _screen_again(repository, check, clock=clock)
             continue
@@ -90,7 +90,7 @@ def publish_due(vault: Any, repository: Any, *, session_id: str | None = None,
 def _undecided_closed_due(repository: Any, check: LD.DelayedCheck) -> str | None:
     """The date of a closed lesson's generated check whose question was written and that no screen decided (its close
     or its job could not compare it: a served probe's item unreadable then), else None. Only for a lesson opened at the
-    open-lessons tag; below it such a question is missing at its date, as before."""
+    open-lessons tag; below it such a question is missing at its date."""
 
     from learnloop.algorithm_versions import open_lessons_on
     from learnloop.db.stores import lessons as lesson_store
@@ -145,14 +145,14 @@ def _screened_turn(repository: Any, check: LD.DelayedCheck) -> int | None:
 
 
 def _moved_since_claim(repository: Any, check: Any) -> bool:
-    """TE8a: whether the lesson's latest turn is no longer the one the claim recorded (its latest passing screen's)."""
+    """Whether the lesson's latest turn is not the one the claim recorded (its latest passing screen's)."""
 
     claimed = ((check.events.get(LD.SERVED) or {}).get("detail") or {}).get("screened_at_turn")
     return _latest_turn(repository, check.lesson_id) != claimed
 
 
 def _screen_again(repository: Any, check: LD.DelayedCheck, *, clock: Clock | None) -> None:
-    """TE8a: the check's job queued to screen it again; a job already queued or running is left as it is."""
+    """The check's job queued to screen it again; a job already queued or running is left as it is."""
 
     from learnloop.followup_serve import queue
 
@@ -193,7 +193,7 @@ def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, s
             return False
         assert current is not None
         served = LD.SERVED in current.events
-        # TE8a: the turn of its latest passing screen (a check screened when served), else None.
+        # The turn of its latest passing screen (a check screened when served), else None.
         screened = _screened_turn(repository, current) if at_serve else None
         if served:
             if item_id in vault.practice_items or LD.answer_after(repository, item_id, current.ready_at) is not None:
@@ -204,7 +204,7 @@ def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, s
                              detail={"at": "serve"}, clock=clock)
                 return False
         elif at_serve and (screened is None or _latest_turn(repository, current.lesson_id) != screened):
-            # TE8a: its lesson showed something after its latest passing screen: screened again before anything.
+            # Its lesson showed something after its latest passing screen: screened again before anything.
             _screen_again(repository, current, clock=clock)
             return False
         else:

@@ -1,4 +1,4 @@
-"""Decay-pressure fallback (spec §4.5, package F7).
+"""Decay-pressure fallback.
 
 When there is no active goal but FSRS history exists, Today's hero becomes a
 decay-pressure list: facets whose projected retrievability crosses the target
@@ -90,7 +90,7 @@ def decay_pressure(
     horizon_days: int | None = None,
     max_facets: int | None = None,
 ) -> DecayPressure:
-    """Facets ranked by soonest projected target crossing (§4.5).
+    """Facets ranked by soonest projected target crossing.
 
     ``goal`` scopes the projection when supplied; otherwise a whole-vault
     transient goal is used and ``target`` falls back to the configured

@@ -32,10 +32,10 @@ class ReviewObservation:
     weight: float  # per-attempt-type evidence mass
     observed_at: datetime
     first_review: bool
-    #: False for a grade the proofs route check holds for review (mvp-0.17,
-    #: THE held predicate): the live schedule applied no review for it, though
+    #: False for a grade held for review (THE held predicate, mvp-0.17 and
+    #: later): the live schedule applied no review for it, though
     #: its time is the item's last attempt. The fitter neither scores nor
-    #: applies it (held-grade-evidence F8).
+    #: applies it.
     applies_review: bool = True
 
 
@@ -50,7 +50,7 @@ class ReviewLog:
 def reconstruct_review_log(vault: LoadedVault, repository: Repository) -> ReviewLog:
     """The FSRS fitter's review log (``learnloop fit fsrs``).
 
-    held-grade-evidence F8: a grade held for review (THE predicate over the
+    A grade held for review (THE predicate over the
     ledger) applied no review on the live schedule, so its observation is
     marked ``applies_review = False`` and the fitter leaves it out.
     """
@@ -74,9 +74,9 @@ def review_log_from_attempts(
 
     ``skip_ungraded`` leaves out attempts with no rubric score (an answer still
     waiting for its grade), counted as skipped, instead of failing on them:
-    the router's outcome replayer reads the log on every rebuild (R1, D12).
-    ``held_attempt_ids`` (mvp-0.17) marks the grades the proofs route check
-    holds for review: their observation applies no review
+    the router's outcome replayer reads the log on every rebuild.
+    ``held_attempt_ids`` (mvp-0.17 and later) marks the grades held
+    for review: their observation applies no review
     (``applies_review``), as on the live schedule.
     """
 
@@ -133,7 +133,7 @@ def review_log_from_attempts(
 def predicted_retrievability_by_attempt(
     review_log: ReviewLog, weights: tuple[float, ...]
 ) -> dict[str, float]:
-    """FSRS-predicted retrievability at each reviewed attempt (router R1, D12).
+    """FSRS-predicted retrievability at each reviewed attempt.
 
     Chains each item's (rating, elapsed) sequence through ``apply_review``
     exactly as :func:`learnloop.scheduling.fsrs_fitting.review_log_loss` does:

@@ -1,4 +1,4 @@
-"""P4 -- the canonical action taxonomy (spec_p4_controller_and_scale §1.1).
+"""The canonical action taxonomy.
 
 Every live controller decision uses exactly one top-level action. Repair, completion,
 transfer, integration, and ``depth_progression`` are ``practice`` subtypes. Baseline/
@@ -6,14 +6,13 @@ readiness/re-entry measurement stays ``measure_diagnostic`` even when it uses
 predictive EIG; open-world authoring/validation is ``expand_model`` and is never
 disguised as more measurement.
 
-This taxonomy is spec-defined only -- there was no enum in the tree. The legacy
-``intent_planner`` six-intent order is explicitly NOT promoted here (§2 code-truth).
-These are structural vocabularies, not decision parameters (§17).
+The legacy ``intent_planner`` six-intent order is explicitly NOT promoted here.
+These are structural vocabularies, not decision parameters.
 """
 
 from __future__ import annotations
 
-# The seven top-level canonical actions (§1.1).
+# The seven top-level canonical actions.
 MEASURE_DIAGNOSTIC = "measure_diagnostic"
 INSTRUCT = "instruct"
 PRACTICE = "practice"
@@ -27,7 +26,7 @@ ACTIONS: tuple[str, ...] = (
     EXPAND_MODEL, STOP,
 )
 
-# ``practice`` subtypes (§1.1).
+# ``practice`` subtypes.
 COMPLETION_OR_REPAIR = "completion_or_repair"
 INTEGRATION = "integration"
 TRANSFER = "transfer"
@@ -38,7 +37,7 @@ PRACTICE_SUBTYPES: tuple[str, ...] = (
     COMPLETION_OR_REPAIR, INTEGRATION, TRANSFER, DEPTH_PROGRESSION, FLUENCY,
 )
 
-# Typed stop reasons (§4.5). ``stop`` is a successful action, never a guilt backlog.
+# Typed stop reasons. ``stop`` is a successful action, never a guilt backlog.
 STOP_GOAL_SATISFIED = "goal_satisfied"
 STOP_GOAL_SATISFIED_NO_AUTHORIZED_DEPTH = "goal_satisfied_no_authorized_depth"
 STOP_NO_POSITIVE_ROBUST_VALUE = "no_positive_robust_value"

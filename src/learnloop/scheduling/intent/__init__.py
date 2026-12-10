@@ -1,4 +1,4 @@
-"""Daily-loop DL2: intent at serving time (``spec_daily_loop_v1.md`` §5.3).
+"""Intent at serving time.
 
 What the scheduler and the plan read: the vocabulary (``model``), the
 most-recent-choice resolution (``resolution``), per-intent recall targets and

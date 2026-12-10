@@ -179,7 +179,7 @@ def score_selection_reward(
     expected_skill_gain = float(expected_gain.get("expected_skill_gain") or 0.0)
     repetition_fatigue = 0.25 if demand.bad_item_suspicion >= 0.65 and intent != SchedulerIntent.REPAIR else 0.0
     overload_penalty = _overload_penalty(predicted, intent)
-    # Meas §3.A1 (plan 6.1): both shapes are authored; selection is what picks.
+    # Both shapes are authored; selection is what picks.
     # A capstone clears several cells on a pass and localizes nothing on a
     # failure, so it is the efficient instrument exactly when the learner is
     # predicted to pass — and the decomposed item is exactly when they are not.
@@ -429,11 +429,11 @@ def _predicted_correctness(
     """Item predicted correctness — blueprint likelihood, else the flat blend.
 
     For a blueprint-bearing LO, the noisy-AND / guess-floor /
-    max-over-recipes projection (§9.2) is the expected-performance source. The
+    max-over-recipes projection is the expected-performance source. The
     per-component recall is the mastery-blended ``predicted_facet_recall`` (the
-    LO EKF as a prediction-only calibration residual, §9.2). A blueprint-less LO
+    LO EKF as a prediction-only calibration residual). A blueprint-less LO
     (its flat ``evidence_facets`` union is a non-certifying compatibility
-    blueprint, §15) keeps the flat blend.
+    blueprint) keeps the flat blend.
     """
 
     blend_count = vault.config.recall_coverage.facet_blend_evidence_count

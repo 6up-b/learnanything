@@ -1,10 +1,10 @@
-"""Remembered session minutes (daily-loop DL0, ``spec_daily_loop_v1.md`` §6.6).
+"""Remembered session minutes.
 
 Start asks for minutes only, and remembers them: the default is the minutes the
-last session was begun with, and 25 on a fresh vault (decision D1). The
+last session was begun with, and 25 on a fresh vault. The
 learner changes them with one tap on a preset chip. Nothing here is served:
-``available_minutes`` reaches the scheduler exactly as before (it only sets
-``short_session``), and DL1's daily plan takes over the remembered value.
+``available_minutes`` reaches the scheduler unchanged (it only sets
+``short_session``), and the daily plan takes over the remembered value.
 
 A client that begins without recording a session (the TUI) passes its own last
 choice as ``chosen``; the newer of that choice and the last session wins.
@@ -17,10 +17,10 @@ from typing import Literal, Protocol
 
 from learnloop.clock import parse_utc
 
-#: The one-tap minute chips on Start (§6.6).
+#: The one-tap minute chips on Start.
 MINUTE_PRESETS: tuple[int, ...] = (10, 15, 25, 40, 60)
 
-#: Minutes on a vault with no session that recorded any (decision D1).
+#: Minutes on a vault with no session that recorded any.
 FIRST_RUN_MINUTES = 25
 
 MinutesSource = Literal["last_session", "last_choice", "first_run"]
@@ -53,7 +53,7 @@ def remembered_session_minutes(
     """The minutes Start offers by default.
 
     The newer of ``chosen`` and the last session's minutes (a tie goes to
-    ``chosen``), else D1's 25.
+    ``chosen``), else 25.
     """
 
     last = repository.latest_session_minutes()

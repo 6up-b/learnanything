@@ -1,9 +1,9 @@
-"""The intent vocabulary (``spec_daily_loop_v1.md`` §5.2) and its snapshots.
+"""The intent vocabulary and its snapshots.
 
 One choice per control press. Four choices are depth presets of an active
 ``help_me_remember`` commitment, "Check once" is a ``test_me_later``
 commitment pending its check, and three are dispositions. No new action, no
-table: the commitments API already holds the vocabulary (§3.7).
+table: the commitments API already holds the vocabulary.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ CHOICES: tuple[str, ...] = (
     "let_go",
 )
 
-#: The four depth choices and their presets (§5.2's table).
+#: The four depth choices and their presets.
 CHOICE_PRESET: dict[str, str] = {
     "master": "master_tasks_like_these",
     "learn": "work_fluently",
@@ -53,21 +53,21 @@ CHOICE_LABEL: dict[str, str] = {
     "uncommitted": "No setting",
 }
 
-#: Dispositions under which an item is not served and is not a request (§5.3 step 2).
+#: Dispositions under which an item is not served and is not a request.
 EXCLUDING_DISPOSITIONS: frozenset[str] = frozenset({"paused", "reference_only", "stopped", "satisfied"})
 
-#: The provenance marker of the control's own commitments (§5.1).
+#: The provenance marker of the control's own commitments.
 INTENT_CONTROL_VIA = "intent_control"
 
 #: A deadline link appends a commitment version with this change reason; it is
-#: not a choice, so it never moves the commitment's choice time (§5.4).
+#: not a choice, so it never moves the commitment's choice time.
 DEADLINE_CHANGE_REASON = "intent_deadline"
 
-#: Scope kinds the control acts on (§5.2): a subject or a source fans out to
-#: one commitment whose targets are its active LOs (§5.1).
+#: Scope kinds the control acts on: a subject or a source fans out to
+#: one commitment whose targets are its active LOs.
 SCOPE_KINDS: frozenset[str] = frozenset({"learning_object", "practice_item", "subject", "source"})
 
-#: Intent tiers for re-entry and admission order (§6.3, §7).
+#: Intent tiers for re-entry and admission order.
 TIER_PUSH = 0  # Master, Learn, and goals with deadlines
 TIER_KEEP = 1
 TIER_UNCOMMITTED = 2
@@ -88,7 +88,7 @@ def choice_for(action: str, depth_preset: str, disposition: str) -> str:
 class ChoiceStamp:
     """When a commitment was last chosen: ``created_at`` then the row's ULID
     (insertion order within a second). Satisfaction and deadline links never
-    move it (§5.3 step 2, §5.4)."""
+    move it."""
 
     at: str
     row_id: str

@@ -1,7 +1,7 @@
-"""P4 step 4 -- stage-aware interleaving as a FEASIBLE-SET constraint (spec §9.2).
+"""Stage-aware interleaving as a FEASIBLE-SET constraint.
 
-Interleaving is stage-aware block-composition shaping, never a reward coefficient
-(invariant 1). The block planner picks a coherent neighborhood; the within-block policy
+Interleaving is stage-aware block-composition shaping, never a reward coefficient.
+The block planner picks a coherent neighborhood; the within-block policy
 varies tasks only at the stage where discrimination/transfer is the objective:
 
 - initial worked-example ACQUISITION: blocked/coherent within one target neighborhood
@@ -70,7 +70,7 @@ def stage_violation(
         return None
 
     if stage == "assessment":
-        # Terminal assessment follows the FROZEN target distribution (§9.2).
+        # Terminal assessment follows the FROZEN target distribution.
         if not getattr(candidate, "in_frozen_target", True):
             return {
                 "reason": "outside_frozen_assessment_distribution",

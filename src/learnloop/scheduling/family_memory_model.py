@@ -1,4 +1,4 @@
-"""Pure shadow FSRS fold shared by the PF-a projection and the offline memory arms.
+"""Pure shadow FSRS fold shared by the family memory projection and the offline memory arms.
 
 Rows are the learner-field outcome rows (``learnloop.field.types.AttemptRow``),
 read by attribute only so scheduling never imports the field package. A row

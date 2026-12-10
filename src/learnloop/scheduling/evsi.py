@@ -1,10 +1,10 @@
-"""P4 step 3 -- robust expected value of sample information (EVSI), spec §6.
+"""Robust expected value of sample information (EVSI).
 
 EVSI is the minutes-denominated decision value of a diagnostic question. Because the
 loss table (:mod:`action_loss`) is already in wasted learner-minutes, EVSI comes out in
 minutes directly -- no nats->minutes conversion is needed (contrast the EIG path in
 :mod:`robust_composition`, which this module deliberately does NOT reuse for the value
-itself). For a candidate question ``q`` and belief ``p(h)`` (spec §6.3)::
+itself). For a candidate question ``q`` and belief ``p(h)``::
 
     current_loss  = min_a  sum_h p(h)      L(h, a)
     future_loss(q)= sum_e P(e|q) min_a sum_h p(h|e,q) L(h, a)
@@ -13,23 +13,23 @@ itself). For a candidate question ``q`` and belief ``p(h)`` (spec §6.3)::
 The emission integration is over the calibrated generative chain
 ``H -> Z -> E=(G, conf)``: ``P(E|H) = sum_z P(E|Z) P(Z|H)`` (composed via
 :func:`robust_composition.compose_emission_over_hypotheses`). We NEVER substitute a
-stored ``P(Z|E)`` as a likelihood and never multiply correlated regrades (spec §6.1,
-§16.3 "no P(Z|E) double-count").
+stored ``P(Z|E)`` as a likelihood and never multiply correlated regrades
+("no P(Z|E) double-count").
 
-Robustness (spec §6.5): EVSI is evaluated over a **credible set** of grader/instrument
+Robustness: EVSI is evaluated over a **credible set** of grader/instrument
 likelihood matrices (the deterministic ensemble from
 :func:`robust_composition.build_ensemble`) and a bounded ±0.15 per-row perturbation
 stress test. The point estimate is the mean member; the robust value is the lower
 quantile (:func:`robust_composition.robust_quantile`). If the ranking winner or the
 downstream argmin action flips across the credible/stress matrices, the selector
-**abstains** (§6.5) -- the flip is logged, never hidden behind a mean.
+**abstains** -- the flip is logged, never hidden behind a mean.
 
-Ranking vs stopping are different (invariant 5, §6.4):
+Ranking vs stopping are different:
 
     rank(q) = robust_value(q) / (expected_minutes(q) + burden_minutes(q))   # ordering
     stop when  LCB(EVSI(q)) <= lambda_time * expected_minutes(q) + burden_cost   # halting
 
-``lambda_time`` is fixed at 1 (the minutes numeraire, U-023). A positive EVSI cannot by
+``lambda_time`` is fixed at 1 (the minutes numeraire). A positive EVSI cannot by
 itself force another question; only a robust net value above the minutes cost does.
 """
 
@@ -49,19 +49,19 @@ from learnloop.diagnosis.robust_composition import (
 # Structural schema version of the EVSI persistence body (enum, not a decision knob).
 EVSI_SCHEMA_VERSION = 1
 
-# Bounded per-row probability perturbation for the robustness stress test (spec §6.5,
-# §16.3). Reuses the standing ±0.15 robustness axis; heuristic decision parameter.
+# Bounded per-row probability perturbation for the robustness stress test.
+# Reuses the standing ±0.15 robustness axis; heuristic decision parameter.
 PERTURBATION_DELTA = 0.15
 
 
 # The prior bases that may carry a live value claim. `uniform_fallback` is the
 # causal side's stamp for "we had nothing and spread mass evenly" — a legal
-# *record*, but a fabricated distribution as an EVSI input (invariants 5/6:
-# no invented likelihoods; missing machine data never buys learner effort).
-# `model_verbalized_prior` (slice 3) is excluded for the same reason and not a
+# *record*, but a fabricated distribution as an EVSI input (no invented
+# likelihoods; missing machine data never buys learner effort).
+# `model_verbalized_prior` is excluded for the same reason and not a
 # weaker one: the grader's verbalized ranking is a statement, not a measurement,
-# and buying learner minutes with it would be exactly the invented likelihood
-# invariant 5 forbids. Only measured support survives here.
+# and buying learner minutes with it would be exactly an invented likelihood.
+# Only measured support survives here.
 LIVE_VALUE_PRIOR_BASES = ("support_weighted",)
 
 
@@ -97,7 +97,7 @@ def _normalized_prior(prior: Mapping[str, float], hypotheses: Sequence[str]) -> 
 
 
 def shared_optimal_action(loss_table: AL.LossTable, *, tol: float = 1e-9) -> str | None:
-    """The action that is argmin loss for EVERY hypothesis individually (§6.2). When it
+    """The action that is argmin loss for EVERY hypothesis individually. When it
     exists, every plausible hypothesis maps to the same optimal action, so measurement
     has no action value and the controller uses that common action (EVSI = 0)."""
 
@@ -126,8 +126,8 @@ def evsi_for_conditionals(
     prior: Mapping[str, float],
     loss_table: AL.LossTable,
 ) -> MemberEVSI:
-    """EVSI over one ``P(E|H)`` table (spec §6.3). ``conditionals`` is ``{H: {E: p}}``;
-    it is the composed emission likelihood, NOT a stored ``P(Z|E)`` (§6.1).
+    """EVSI over one ``P(E|H)`` table. ``conditionals`` is ``{H: {E: p}}``;
+    it is the composed emission likelihood, NOT a stored ``P(Z|E)``.
 
     Fail-closed: every hypothesis carrying prior mass must have BOTH a loss-table
     row and a likelihood row (``H_OTHER`` included). The old behavior —
@@ -171,7 +171,7 @@ def evsi_for_conditionals(
 
 @dataclass(frozen=True)
 class RobustEVSI:
-    """Robust EVSI products for one candidate question (spec §6.3/§6.5), persistable."""
+    """Robust EVSI products for one candidate question, persistable."""
 
     point: float          # mean-member EVSI (minutes)
     lcb: float            # lower-quantile (robust) EVSI (minutes)
@@ -204,8 +204,8 @@ def robust_evsi(
     quantile: float = ROBUST_QUANTILE,
 ) -> RobustEVSI:
     """Robust EVSI over a credible set of ``P(E|H)`` matrices. Member 0 is the
-    posterior-mean (the point estimate); the LCB is the lower ``quantile`` (spec §6.5).
-    ``common_action`` is defined in DECISION SPACE (§6.2): an action in the argmin set
+    posterior-mean (the point estimate); the LCB is the lower ``quantile``.
+    ``common_action`` is defined in DECISION SPACE: an action in the argmin set
     of every member under the current belief -- never closeness of loss values."""
 
     if not members:
@@ -217,9 +217,9 @@ def robust_evsi(
     lcb = robust_quantile(evsis, quantile)
     ucb = -robust_quantile([-v for v in evsis], quantile)
 
-    # Downstream-action flip (§6.5). ``current_action`` is the argmin under the PRIOR
+    # Downstream-action flip. ``current_action`` is the argmin under the PRIOR
     # only -- it is the same loss table and prior for every credible-set member, so it can
-    # never disagree and is useless as a flip signal (audit H2/F1). The member-dependent
+    # never disagree and is useless as a flip signal. The member-dependent
     # decision quantity is the per-emission recommended action ``argmin_by_emission``:
     # members differ in P(E|H), so the action you would take AFTER observing an emission
     # can disagree across the credible set. Any emission whose recommended action differs
@@ -233,7 +233,7 @@ def robust_evsi(
         or any(len(actions) > 1 for actions in per_emission_actions.values())
     )
 
-    # Common optimal action across HYPOTHESES (§6.2): the action that is argmin loss for
+    # Common optimal action across HYPOTHESES: the action that is argmin loss for
     # EVERY hypothesis individually. When one exists, measurement has no action value and
     # the controller uses that common action (EVSI is 0). Defined in decision space (the
     # argmin action set), never closeness of loss values.
@@ -247,13 +247,13 @@ def robust_evsi(
 
 
 # ---------------------------------------------------------------------------
-# ±0.15 per-row perturbation stress (spec §6.5).
+# ±0.15 per-row perturbation stress.
 # ---------------------------------------------------------------------------
 
 
 def _perturb_row(row: Mapping[str, float], delta: float, *, toward_mode: bool) -> dict[str, float]:
     """Move ``delta`` probability mass between the modal and the least-likely emission
-    of a row, then renormalize (bounded ±0.15, renormalized per row, §6.5)."""
+    of a row, then renormalize (bounded ±0.15, renormalized per row)."""
 
     keys = sorted(row.keys())
     if len(keys) < 2:
@@ -276,7 +276,7 @@ def _perturb_row(row: Mapping[str, float], delta: float, *, toward_mode: bool) -
 def stress_matrices(
     conditionals: Mapping[str, Mapping[str, float]], delta: float = PERTURBATION_DELTA
 ) -> list[dict[str, dict[str, float]]]:
-    """Two deterministic ±``delta`` per-row perturbations of a ``P(E|H)`` table (§6.5)."""
+    """Two deterministic ±``delta`` per-row perturbations of a ``P(E|H)`` table."""
 
     toward = {h: _perturb_row(row, delta, toward_mode=True) for h, row in conditionals.items()}
     away = {h: _perturb_row(row, delta, toward_mode=False) for h, row in conditionals.items()}
@@ -284,7 +284,7 @@ def stress_matrices(
 
 
 # ---------------------------------------------------------------------------
-# Feasible-set ranking + stop (spec §6.4). Ranking orders WITHIN the feasible set;
+# Feasible-set ranking + stop. Ranking orders WITHIN the feasible set;
 # the constraint engine already defined feasibility.
 # ---------------------------------------------------------------------------
 
@@ -356,7 +356,7 @@ def _rank_value(ev: RobustEVSI, expected_minutes: float, burden_minutes: float) 
 
 
 def _stop_threshold(c: "DiagnosticCandidate", lambda_time: float, burden_cost: float) -> float:
-    """Minutes the robust EVSI must clear to be worth measuring (spec §6.4): the
+    """Minutes the robust EVSI must clear to be worth measuring: the
     minutes-numeraire time cost PLUS this candidate's own administration burden (matching
     the ranking denominator), plus the global burden floor."""
 
@@ -373,8 +373,8 @@ def rank_feasible(
     perturbation_delta: float = PERTURBATION_DELTA,
 ) -> RankResult:
     """Rank feasible diagnostic questions by robust EVSI per minute and apply the LCB
-    stop rule (spec §6.4). Abstains when the ranking winner or the downstream action
-    flips across the credible set or the ±0.15 stress (spec §6.5)."""
+    stop rule. Abstains when the ranking winner or the downstream action
+    flips across the credible set or the ±0.15 stress."""
 
     if not candidates:
         return RankResult((), None, True, False, "stop", "no_feasible_question", False)
@@ -417,20 +417,20 @@ def rank_feasible(
         for i, (c, ev, rv) in enumerate(scored)
     )
     best_cand, best_ev, _ = scored[0]
-    # The stop threshold carries the SAME per-candidate burden the ranking denominator uses
-    # (audit M1/F3): a costly-to-administer question must clear its own burden to be worth
-    # measuring, not just a shared constant. Pre-fix the stop rule used only the global
-    # burden_cost (0.0), so a high per-candidate burden could not force a stop.
+    # The stop threshold carries the SAME per-candidate burden the ranking denominator uses:
+    # a costly-to-administer question must clear its own burden to be worth
+    # measuring, not just a shared constant (the global burden_cost alone, 0.0, could
+    # never let a high per-candidate burden force a stop).
     stop_threshold = _stop_threshold(best_cand, lambda_time, burden_cost)
 
-    # Stop rule (§6.4): halt when the best robust EVSI does not clear the minutes cost.
+    # Stop rule: halt when the best robust EVSI does not clear the minutes cost.
     should_stop = best_ev.lcb <= stop_threshold
 
-    # Winner-flip under the ±0.15 stress (§6.5): re-rank on the mean member's stressed
+    # Winner-flip under the ±0.15 stress: re-rank on the mean member's stressed
     # matrices and see whether the top ref changes.
     stress_winner_flipped = _winner_flips_under_stress(scored, loss_table, quantile,
                                                        perturbation_delta, lambda_time, burden_cost)
-    # Action-flip under the ±0.15 stress (§6.5, audit H2/F2): the winner's per-emission
+    # Action-flip under the ±0.15 stress: the winner's per-emission
     # recommended action must be stable across the stress, not just its rank. Compares the
     # stressed argmin actions against the nominal ones for the winning candidate -- the
     # decision quantity the ranking would otherwise hide.
@@ -465,7 +465,7 @@ def _action_flips_under_stress(
     delta: float,
 ) -> bool:
     """Does the winning candidate's per-emission recommended action flip between its
-    nominal mean-member table and either ±``delta`` stressed table? (§6.5). Compares the
+    nominal mean-member table and either ±``delta`` stressed table?. Compares the
     member-dependent decision quantity (``argmin_by_emission`` and the prior-argmin
     ``current_action``) rather than the EVSI magnitude, so a stress that reverses which
     action you would take -- without changing the ranking -- still forces an abstain."""
@@ -591,8 +591,8 @@ def robust_batch_evsi(
 ) -> BatchEVSI:
     """Robust EVSI of the first ``k`` candidates asked together.
 
-    The multi-family study's lookahead (``docs/reviews/evsi-multisim.md`` §6.1
-    rank 2, ``evsi_calibration/policies.py:_paying_batch``): per credible-set
+    The multi-family study's lookahead (``docs/reviews/evsi-multisim.md``,
+    ``evsi_calibration/policies.py:_paying_batch``): per credible-set
     member, the product of the k candidates' ``P(E | H)`` tables (the checks
     are conditionally independent given the hypothesis), its EVSI against the
     first candidate's belief and the loss table, then the robust ``quantile``

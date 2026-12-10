@@ -1,5 +1,4 @@
-"""The router objective's per-option forecasts as prediction snapshots, read from the trace (evidence packets §7.7.3
-item 3, step EP2).
+"""The router objective's per-option forecasts as prediction snapshots, read from the trace.
 
 The LLM policy forecasts, for each option, cold success on the option's main topic 1, 7 and 30 days after the block
 (``router.requests.POLICY_LAGS``), and the objective trace already freezes those numbers with the decision

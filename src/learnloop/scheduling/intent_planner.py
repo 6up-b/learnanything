@@ -1,17 +1,17 @@
-"""Intent-first session composition — SHADOW MODE ONLY (knowledge-model §11.2).
+"""Intent-first session composition — SHADOW MODE ONLY.
 
-Session composition, per §11.2, should select an **intent** first —
+Session composition should select an **intent** first —
 
     diagnose_uncertainty | repair_misconception | restore_retrievability |
     build_missing_knowledge | develop_transfer | practice_integration
 
 — and then rank candidates within it. This module computes that intent choice and
 the within-intent rankings and LOGS them alongside live behavior. It is strictly
-shadow: it never reorders the live queue, exactly like the KM3a
+shadow: it never reorders the live queue, exactly like the
 ``routine_planner_shadow`` disagreement signal.
 
 Promotion of an intent-first policy to LIVE selection requires held-out predictive
-gains and is **NOT this milestone** (the sim-sweep finding is that
+gains and is **not done here** (the sim-sweep finding is that
 membership/gating decides outcomes while ranking weights are decision-inert, so an
 intent policy earns live authority only by beating the current composition on
 held-out data). Until then the intent + rankings are recorded for offline
@@ -54,7 +54,7 @@ _RESTORE_FORGETTING_THRESHOLD = 0.5
 
 
 def classify_intent(vault: LoadedVault, item: Any) -> SessionIntent:
-    """Classify one scheduled candidate into a §11.2 session intent (shadow)."""
+    """Classify one scheduled candidate into a session intent (shadow)."""
 
     components = getattr(item, "components", {}) or {}
     pi = vault.practice_items.get(getattr(item, "practice_item_id", None))

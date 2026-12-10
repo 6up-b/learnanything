@@ -1,22 +1,22 @@
-"""P4 step 4 -- same-facet dispersion as a FEASIBLE-SET constraint (spec §9.1).
+"""Same-facet dispersion as a FEASIBLE-SET constraint.
 
-Dispersion shapes the feasible set; it never ranks (invariant 1). Two fresh-evidence
+Dispersion shapes the feasible set; it never ranks. Two fresh-evidence
 administrations on the same target facet / capability / card lineage / hard group /
 high soft-kinship cannot be back-to-back. A same-session lapse retry is exempt (it lives
 inside its linked episode) but grants NO new independent evidence and does not itself
 satisfy dispersion. When no candidate satisfies spacing the controller waits / switches
 commitment / offers source work / stops -- it never trades the constraint against
-priority (§9.1).
+priority.
 
 This module exports a pure predicate (:func:`same_facet_violation`) so the constraint
 engine can wrap it into a typed ``ExclusionReason`` without an import cycle. The engine
 owns the ``ExclusionReason`` type; dispersion owns the policy + its versioned params.
 
-Gap/window parameters launch as REGISTERED HEURISTICS (design §E), not literals in
+Gap/window parameters launch as REGISTERED HEURISTICS, not literals in
 queue code -- generalizing ``scheduler._rotate_same_day_frontier_repeats`` while
 preserving its lapse-retry exemption.
 
-PRODUCTION DISPERSION REALITY (audit F6/L8): the ``last_fresh_evidence`` projection the
+PRODUCTION DISPERSION REALITY: the ``last_fresh_evidence`` projection the
 snapshot builds from the exposure ledger carries ONLY the near-kin dimensions the ledger
 records -- ``surface_hash`` and ``fingerprint``. It does NOT carry ``facet_id`` /
 ``capability_id`` / ``card_lineage_id`` / ``hard_group_id`` / ``soft_kinship_group``. So
@@ -24,7 +24,7 @@ in production this constraint effectively disperses on FINGERPRINT (near-kin sur
 only; the finer dimensions in ``_DISPERSION_DIMENSIONS`` fire solely when a test PLANTS
 those keys on ``snapshot.last_fresh_evidence``. The dimension list is kept whole because
 the predicate is correct once the material exists.
-TODO(U-facet-dispersion): populate the finer dimensions in
+TODO: populate the finer dimensions in
 ``controller_snapshot.build_snapshot`` by JOINING the last fresh administration's surface
 to its facet/capability/lineage material (a facet-join off the administration -> surface
 -> card-version path), then add them to the snapshot hash body. Do NOT synthesize them in
@@ -44,7 +44,7 @@ DISPERSION_POLICY_VERSION = 1
 
 # Minimum number of intervening administrations required between two fresh-evidence
 # administrations on the same facet/near-kin dimension. Heuristic decision parameter
-# (design §E; an experiment variant, not a literal in queue code).
+# (an experiment variant, not a literal in queue code).
 DISPERSION_MIN_INTERVENING_ADMINISTRATIONS = 1
 
 # The dimensions (in priority order) on which two fresh-evidence administrations may
@@ -75,7 +75,7 @@ def same_facet_violation(
     last = getattr(snapshot, "last_fresh_evidence", None)
     if not last:
         return None
-    # A same-session lapse retry inside its linked episode is exempt (§9.1) -- but it
+    # A same-session lapse retry inside its linked episode is exempt -- but it
     # grants no independent evidence, which the caller enforces separately.
     if getattr(candidate, "is_lapse_retry", False):
         return None
@@ -88,7 +88,7 @@ def same_facet_violation(
         if cv is not None and lv is not None and cv == lv:
             return {
                 "reason": "same_facet_back_to_back",
-                "kind": "defer",  # wait/switch/rotate, never drop (§9.1)
+                "kind": "defer",  # wait/switch/rotate, never drop
                 "detail": {
                     "dimension": cand_attr,
                     "value": cv,

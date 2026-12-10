@@ -1,4 +1,4 @@
-"""Resolving an item's intent: the most recent choice wins (spec §5.3).
+"""Resolving an item's intent: the most recent choice wins.
 
 Several commitments can cover one item. One rule decides both whether the
 item is served and at which depth and recall target:
@@ -11,12 +11,12 @@ item is served and at which depth and recall target:
 2. **Disposition**: the covering commitment with the most recent *choice*
    decides. A choice is a commitment's creation, a version, or a disposition
    change; satisfying a check is not a choice, and neither is linking a
-   deadline (§5.4). Ties (the same stored second) go to the item-level
+   deadline. Ties (the same stored second) go to the item-level
    commitment, then to the higher recall target, then insertion order.
 3. **Depth and target**, when served: the most recent ``active``
    intent-control commitment covering the item, else the decider. A request
    commitment therefore never lowers a depth the learner chose.
-4. **No covering commitment**: uncommitted, today's behaviour at 0.90.
+4. **No covering commitment**: uncommitted, the default behaviour at 0.90.
 
 Pure over snapshots: :func:`load_resolution` reads them once per build.
 """
@@ -184,7 +184,7 @@ class ItemIntent:
 
     @property
     def tier(self) -> int:
-        """§6.3 / §7: Master and Learn first, then Keep, then uncommitted;
+        """Master and Learn first, then Keep, then uncommitted;
         Light touch last (and left out of re-entry and admission)."""
 
         if self.uncommitted:
@@ -219,7 +219,7 @@ def uncommitted_intent(targets: Mapping[str, float]) -> ItemIntent:
 
 
 class Resolution:
-    """§5.3 over a set of commitment snapshots."""
+    """The resolution rule over a set of commitment snapshots."""
 
     def __init__(self, snapshots: Iterable[CommitmentSnapshot], targets: Mapping[str, float]) -> None:
         self.targets = dict(targets)
@@ -308,7 +308,7 @@ class Resolution:
 
     def with_snapshot(self, snapshot: CommitmentSnapshot) -> "Resolution":
         """The resolution if ``snapshot`` were added (or replaced): the
-        control's preview uses the very rule the queue uses (§5.2)."""
+        control's preview uses the very rule the queue uses."""
 
         others = [s for s in self.snapshots.values() if s.id != snapshot.id]
         return Resolution([*others, snapshot], self.targets)

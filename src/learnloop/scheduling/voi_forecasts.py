@@ -1,4 +1,4 @@
-"""EVSI calibration Part B: record the forecast every live VOI decision runs on.
+"""EVSI calibration: record the forecast every live VOI decision runs on.
 
 A value-of-information decision (choose this check, or stop) is a forecast:
 "this check's answer will be distributed like *this*, it will move belief by
@@ -14,7 +14,7 @@ the belief it was chosen under, the action recommended after each emission
 (``action_by_emission``) and the action before it. Every number the decision
 used is listed in ``parameters`` with a coarse **provenance** (``measured``,
 ``population_prior``, ``heuristic``, ``structural``) and its fine source
-(the decision-value spec §4.1 vocabulary where one applies).
+(the decision-value provenance vocabulary where one applies).
 
 Never raises into serving: :func:`record_forecast` swallows and logs every
 failure, writes nothing on a read-only repository, and is off when
@@ -36,13 +36,13 @@ from learnloop.scheduling import prediction_snapshots
 
 logger = logging.getLogger(__name__)
 
-#: v2 (Codex review F3/F5): staged forecasts describe the committed candidate
+#: v2: staged forecasts describe the committed candidate
 #: with the decision id and assignment (``forecast_of``, ``nominal_best_ref``);
 #: follow-up forecasts freeze the target facet's scoring contract.
-#: v3 (re-review F9): that contract is ``followup_target_facet_v2`` (the facet
+#: v3: that contract is ``followup_target_facet_v2`` (the facet
 #: map read from the assessment contract's targets, frozen by hash).
-#: v4 (merge onto main with router R1): a probe selection the Today queue's
-#: seeded exploration drew records R1's ``scheduler_exploration`` marker in
+#: v4: a probe selection the Today queue's
+#: seeded exploration drew records the exploration's ``scheduler_exploration`` marker in
 #: its ``selection`` block.
 FORECAST_VERSION = "voi_forecast_v4"
 
@@ -54,7 +54,7 @@ VOI_SITES = (
     "probe_robust_selection",
     "followup_selection",
     "staged_diagnostic_selection",
-    # Canonical sources S2b (mvp-0.19): a source-first need's decision-mode
+    # Source-first needs (mvp-0.19): a source-first need's decision-mode
     # valuation (stop marks the need stale; measure orders its imports).
     "source_need_selection",
     # Value-of-information stopping (mvp-0.21): each stop/continue decision
@@ -62,8 +62,8 @@ VOI_SITES = (
     # episode's next observation (at its committed presentation; a stop at
     # the episode's completion or at the offer it withheld the probe from), a
     # follow-up (one per followup_value_decisions receipt), a teach-back kept
-    # or dropped (one per Today offer, router R1's grain) and a due project
-    # probe admitted or held back (one per plan-block decision, R1's
+    # or dropped (one per Today offer, the router's grain) and a due project
+    # probe admitted or held back (one per plan-block decision, the router's
     # plan_block row as its decision_ref).
     "probe_episode_value_decision",
     "followup_value_decision",
@@ -376,7 +376,7 @@ def record_forecast(
             **dict(versions or {}),
         }
         try:
-            # The prediction snapshot (EP spec §7.7.3): evaluation-only, beside the body, never in it; a
+            # The prediction snapshot: evaluation-only, beside the body, never in it; a
             # snapshot that cannot be built costs the forecast nothing.
             payload_versions.setdefault("snapshot", prediction_snapshots.voi_snapshot(
                 site=site, forecast=forecast, columns=columns, forecast_version=FORECAST_VERSION))

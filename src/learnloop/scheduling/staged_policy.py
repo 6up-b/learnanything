@@ -1,9 +1,9 @@
-"""P4 step 2 -- the transparent staged decision policy (spec §4, design B step 2).
+"""The transparent staged decision policy.
 
-Two levels (§4.1/§4.4): first choose one coherent 5-15 minute ATTENTION BLOCK, then
-one activity inside it. The global staged rule (§4.2) is an explicit if/elif ladder
+Two levels: first choose one coherent 5-15 minute ATTENTION BLOCK, then
+one activity inside it. The global staged rule is an explicit if/elif ladder
 producing exactly ONE canonical action; there is no weighted sum. Every decision emits
-a full inspectable trace (§3.3): the snapshot hash, the staged rule that fired, the
+a full inspectable trace: the snapshot hash, the staged rule that fired, the
 feasible set + exclusions, the ranking inputs, the chosen action, the constraint
 manifest + version, and the decision-parameter hash. The learner-facing "why" is the
 staged reason, never the largest opaque score term.
@@ -11,20 +11,21 @@ staged reason, never the largest opaque score term.
 Discipline enforced here:
 - ONE edge per decision. ``practice(depth_progression)`` records the predecessor
   milestone as reached, then calls ``depth_transition.commit_one_edge`` at most once;
-  under the deferred U-018 gate it returns a ``suggest_next`` proposal (activates
-  nothing).
-- AFFECT checks (U-011) are evaluated BEFORE any depth edge is considered/committed.
-- Constraints define feasibility; NO score trades a hard constraint (§4.4, invariant 1).
+  while the depth-activation gate is deferred it returns a ``suggest_next`` proposal
+  (activates nothing).
+- AFFECT checks are evaluated BEFORE any depth edge is considered/committed.
+- Constraints define feasibility; NO score trades a hard constraint.
 - The legacy scheduler weighted sum (``scheduler._priority`` /
   ``selection_rewards.score_selection_reward``) is recorded as a LOGGED COMPARATOR on
-  the trace, never authority for the staged choice (design §B4).
-- Shadow scorers/kernels have ZERO authority (invariant 3): their output is persisted
+  the trace, never authority for the staged choice.
+- Shadow scorers/kernels have ZERO authority: their output is persisted
   and joined to the snapshot hash, and is never consulted to order/select/stop.
 
-For all of P4 steps 1-2 the policy runs in ``shadow`` mode: it logs a next-action
-recommendation beside the live scheduler and drives P2 golden-path runs' next-action
-recommendations, but composes no live Today work. Making it live for P2 runs is the
-§14.2 cutover (a later step).
+By default the policy runs in ``shadow`` mode: it logs a next-action
+recommendation beside the live scheduler and drives golden-path runs' next-action
+recommendations, but composes no live Today work. In ``live`` mode it owns exactly
+the commitment it was handed (``controller_ownership``) and refuses any item it does
+not own.
 """
 
 from __future__ import annotations
@@ -48,18 +49,18 @@ from learnloop.vault.models import LoadedVault
 
 STAGED_POLICY_VERSION = 1
 
-# Attention-block bounds (§4.1) and the once-per-block context-switch cost (§4.1).
-# Heuristic decision parameters (design §E).
+# Attention-block bounds and the once-per-block context-switch cost.
+# Heuristic decision parameters.
 ATTENTION_BLOCK_MIN_MINUTES = 5
 ATTENTION_BLOCK_MAX_MINUTES = 15
 DEFAULT_BLOCK_BUDGET_MINUTES = 10
 CONTEXT_SWITCH_COST_MINUTES = 1.0
 
 # Repeated-negative-affect count that downgrades ``auto_within_envelope`` to
-# ``suggest_next`` before an edge commits (U-011). Heuristic.
+# ``suggest_next`` before an edge commits. Heuristic.
 NEGATIVE_AFFECT_DOWNGRADE_THRESHOLD = 2
 
-# Short-session adapter (§12.2). When the session's available minutes fall BELOW the
+# Short-session adapter. When the session's available minutes fall BELOW the
 # 5-minute lower bound, the SAME block planner runs but the block is planned to COMPLETE
 # within the available minutes: one activity is the whole block, never a dangling
 # multi-activity block. The block budget is then the available minutes -- a documented
@@ -67,14 +68,14 @@ NEGATIVE_AFFECT_DOWNGRADE_THRESHOLD = 2
 # and only drops below the min for an explicitly short session). Heuristic.
 SHORT_SESSION_MAX_MINUTES = ATTENTION_BLOCK_MIN_MINUTES
 
-# The admitted short P1 patterns a short session PREFERS among the feasible set (§12.2):
+# The admitted short patterns a short session PREFERS among the feasible set:
 # whichever fits the conservative duration bound the constraint engine already enforced.
-# Structural vocabulary (P1 pattern ids), not a tunable reward term.
+# Structural vocabulary (pattern ids), not a tunable reward term.
 SHORT_SESSION_PREFERRED_PATTERNS: tuple[str, ...] = (
     "setup_only", "example_completion", "example_comparison",
 )
 
-# Purpose sets each canonical action is compatible with (feasible-set gate, §5).
+# Purpose sets each canonical action is compatible with (feasible-set gate).
 _ACTION_PURPOSES: dict[str, tuple[str, ...]] = {
     A.MEASURE_DIAGNOSTIC: ("diagnostic",),
     A.INSTRUCT: ("instructional", "practice"),
@@ -88,7 +89,7 @@ _ACTION_PURPOSES: dict[str, tuple[str, ...]] = {
 
 @dataclass(frozen=True)
 class AttentionBlock:
-    """One coherent 5-15 minute block (§4.1)."""
+    """One coherent 5-15 minute block."""
 
     action: str
     subtype: str | None
@@ -98,7 +99,7 @@ class AttentionBlock:
     neighborhood: dict[str, Any] = field(default_factory=dict)
     exit_rules: tuple[str, ...] = ()
     short_circuit_reason: str | None = None
-    # P4 step 4 -- the stage this block is at, for stage-aware interleaving (§9.2).
+    # The stage this block is at, for stage-aware interleaving.
     # None (unstaged) leaves interleaving inert.
     stage: str | None = None
 
@@ -118,7 +119,7 @@ class AttentionBlock:
 
 @dataclass(frozen=True)
 class StagedIntent:
-    """The one canonical action the §4.2 ladder produced, and which rung fired."""
+    """The one canonical action the staged ladder produced, and which rung fired."""
 
     action: str
     subtype: str | None
@@ -130,9 +131,9 @@ class StagedIntent:
 
 @dataclass
 class StateSignals:
-    """Decision-relevant state signals feeding the §4.2 ladder. Supplied by the caller
+    """Decision-relevant state signals feeding the staged ladder. Supplied by the caller
     (the golden-path run / triage) or planted in tests. Absent signals fail safe: the
-    ladder falls through to ``stop`` rather than inventing certainty (§14.4)."""
+    ladder falls through to ``stop`` rather than inventing certainty."""
 
     pending_triage_route: dict[str, Any] | None = None
     model_misspecified: bool = False
@@ -149,7 +150,7 @@ class StateSignals:
 
 
 def is_short_session(snapshot: cs.ControllerSnapshot) -> bool:
-    """A short session (§12.2): available minutes are known and below the 5-min lower
+    """A short session: available minutes are known and below the 5-min lower
     bound of the coherent attention block. The block then plans to complete within them."""
 
     remaining = snapshot.remaining_minutes
@@ -159,7 +160,7 @@ def is_short_session(snapshot: cs.ControllerSnapshot) -> bool:
 def _block_budget(snapshot: cs.ControllerSnapshot) -> float:
     remaining = snapshot.remaining_minutes
     if remaining is not None and remaining < float(ATTENTION_BLOCK_MIN_MINUTES):
-        # Short session (§12.2): the block COMPLETES within the available minutes; the one
+        # Short session: the block COMPLETES within the available minutes; the one
         # completing activity is the whole block. The budget is the available minutes -- a
         # documented exception BELOW the lower bound, never clamped UP to 5 (which would
         # plan a block the session cannot finish).
@@ -171,7 +172,7 @@ def _block_budget(snapshot: cs.ControllerSnapshot) -> float:
 
 
 def _as_short_block(block: AttentionBlock, snapshot: cs.ControllerSnapshot) -> AttentionBlock:
-    """Mark a block as a short-session completing block (§12.2): one completed activity
+    """Mark a block as a short-session completing block: one completed activity
     ends the session, so its single exit rule is ``session_complete_on_one_activity`` and
     its neighborhood records the short-session budget. The 5-15 min bounds still frame it
     (the budget composes them); it just drops below the lower bound for this session."""
@@ -200,7 +201,7 @@ def _pick_commitment(snapshot: cs.ControllerSnapshot, *, want_auto: bool = False
 
 def _feasible_reviewed_edge(commitment: cs.CommitmentSummary, milestone: str) -> dict[str, Any] | None:
     """A reviewed edge originating at the reached milestone, wholly inside the
-    envelope (§5 depth constraints, structural). Missing/stale -> None (excludes)."""
+    envelope (depth constraints, structural). Missing/stale -> None (excludes)."""
 
     for edge in commitment.reviewed_edges:
         if not edge.get("reviewed"):
@@ -216,7 +217,7 @@ def _feasible_reviewed_edge(commitment: cs.CommitmentSummary, milestone: str) ->
 def evaluate_staged_rule(
     snapshot: cs.ControllerSnapshot, signals: StateSignals
 ) -> StagedIntent:
-    """The §4.2 global staged rule as an explicit if/elif ladder. Produces exactly one
+    """The global staged rule as an explicit if/elif ladder. Produces exactly one
     canonical action and records which rung fired."""
 
     commitment = _pick_commitment(snapshot)
@@ -285,7 +286,7 @@ def evaluate_staged_rule(
     )
 
 
-#: §7.1 of the router spec: actions only the staged rule may choose, never a draw.
+#: Actions only the staged rule may choose, never a draw.
 IRREVERSIBLE_RUNGS = frozenset(
     {"terminal_required_with_reserve", "depth_progression_edge_feasible", "model_misspecification"}
 )
@@ -294,7 +295,7 @@ IRREVERSIBLE_RUNGS = frozenset(
 def ladder_eligibility(
     snapshot: cs.ControllerSnapshot, signals: StateSignals, *, short_circuited: bool = False
 ) -> list[dict[str, Any]]:
-    """Every §4.2 rung with whether its condition holds (router R1's staged eligibility).
+    """Every ladder rung with whether its condition holds (the staged eligibility the router logs).
 
     Read-only reporting for decision logs: :func:`evaluate_staged_rule` still
     picks the first eligible rung, which ``fired`` marks. A short-circuited
@@ -375,7 +376,7 @@ def choose_block(
     explicit_choice: Mapping[str, Any] | None = None,
     served_administration: Mapping[str, Any] | None = None,
 ) -> tuple[AttentionBlock, StagedIntent]:
-    """Level one (§4.1). Continuation / explicit learner choice / served administration
+    """Level one. Continuation / explicit learner choice / served administration
     short-circuit FIRST and are logged as such; otherwise the global staged rule
     chooses the coherent neighborhood. Context-switch cost is charged here, once."""
 
@@ -433,7 +434,7 @@ def choose_block(
 
 @dataclass
 class DiagnosticSelector:
-    """P4 step 3 within-block ranking context (§6.4). Supplies the minutes-denominated
+    """Within-block ranking context. Supplies the minutes-denominated
     loss table + per-candidate credible-set ``P(E|H)`` matrices so a
     ``measure_diagnostic`` block ranks feasible questions by robust EVSI per minute --
     strictly WITHIN the feasible set the constraint engine already gated. Absent, the
@@ -452,13 +453,13 @@ def _select_within_block(
     report: ce.FeasibilityReport,
     snapshot: cs.ControllerSnapshot | None = None,
 ) -> tuple[cs.Candidate | None, str, list[tuple[cs.Candidate, int]]]:
-    """Level two (§4.4): apply the block-specific TRANSPARENT selector over the
+    """Level two: apply the block-specific TRANSPARENT selector over the
     feasible set. No score trades a constraint (the feasible set is already gated).
     Returns (chosen, selector_name, ranked). This is the due-order / stage-order
     fallback; a ``measure_diagnostic`` block with a :class:`DiagnosticSelector` uses the
     robust-EVSI-per-minute selector (:func:`_select_diagnostic`) instead.
 
-    In a short session (§12.2) the selector PREFERS the admitted short P1 patterns whose
+    In a short session the selector PREFERS the admitted short patterns whose
     conservative duration already fit the budget (the constraint engine's fatigue gate
     guarantees every feasible candidate fits), then falls back to due order. The chosen
     single activity IS the whole block -- one completed activity completes the session."""
@@ -485,7 +486,7 @@ def _select_within_block(
 
 
 def _tiebreak_seed(snapshot_hash: str, experiment_id: str, refs: Sequence[str]) -> str:
-    """The decision-specific ε tie-break seed (audit M2/F4): derived from the snapshot
+    """The decision-specific ε tie-break seed: derived from the snapshot
     hash + experiment id + the tied candidate refs so two DIFFERENT decisions draw
     differently while the SAME decision replays to the same draw. Never a static constant
     (which would apply one fixed draw to every decision, a hidden deterministic bias)."""
@@ -529,9 +530,9 @@ def _record_diagnostic_forecast(
     assignment: Mapping[str, Any] | None,
     clock: Clock | None,
 ) -> None:
-    """EVSI calibration Part B: the committed staged diagnostic decision's forecast.
+    """EVSI calibration: the committed staged diagnostic decision's forecast.
 
-    Recorded once the decision is persisted (reviews F3/F4), so the receipt
+    Recorded once the decision is persisted, so the receipt
     names the decision, describes the candidate actually committed after the
     near-tie randomization (with its assignment and propensity), and keeps the
     ranking's nominal best identifiable beside it. The ``evsi.forecast_logging``
@@ -579,11 +580,11 @@ def _select_diagnostic(
     snapshot_hash: str | None = None,
     decision_id: str | None = None,
 ) -> tuple[cs.Candidate | None, str, list[tuple[cs.Candidate, int]], EV.RankResult, dict[str, Any] | None]:
-    """Robust-EVSI-per-minute selection over the feasible set (§6.4). Ranks ONLY the
+    """Robust-EVSI-per-minute selection over the feasible set. Ranks ONLY the
     feasible candidates that carry diagnostic material; the constraint engine already
     defined feasibility, so a high EVSI can never resurrect an excluded candidate. When
     the top feasible candidates are near-equivalent, the single randomization layer
-    (§9.3) breaks the tie with a logged propensity. Returns
+    breaks the tie with a logged propensity. Returns
     (chosen, selector, ranked, rank_result, assignment)."""
 
     by_ref, diag_candidates = _diagnostic_candidates(report, diagnostic)
@@ -603,7 +604,7 @@ def _select_diagnostic(
         refs = [r.ref for r in result.ranked]
         values = [r.rank_value for r in result.ranked]
         experiment_id = diagnostic.experiment_id or "within_block_evsi"
-        # Refuse a static fallback seed (audit M2/F4): a decision-specific seed requires a
+        # Refuse a static fallback seed: a decision-specific seed requires a
         # snapshot hash. An explicit seed on the selector is honored (a caller pinning a
         # replay); otherwise the seed is derived so it varies across decisions.
         if diagnostic.seed is not None:
@@ -633,7 +634,7 @@ OWNERSHIP_REFUSAL_KEY = "controller_ownership"
 def _apply_ownership(
     report: ce.FeasibilityReport, owned_item_refs: set[str]
 ) -> tuple[ce.FeasibilityReport, list[str]]:
-    """Refuse every feasible candidate the staged controller does not own (§14.2 step 3).
+    """Refuse every feasible candidate the staged controller does not own.
     Returns a narrowed report + the refused refs. The refusal is a typed exclusion, so a
     non-owned item can never be selected and never trades against a score (invariant 1)."""
 
@@ -663,10 +664,10 @@ def _apply_ownership(
 
 
 def _affect_downgrade(snapshot: cs.ControllerSnapshot, commitment_id: str | None) -> dict[str, Any]:
-    """U-011 affect check, evaluated BEFORE any depth edge is considered. Repeated
+    """Affect check, evaluated BEFORE any depth edge is considered. Repeated
     negative affect on a commitment's families downgrades ``auto_within_envelope`` to
-    ``suggest_next`` pending re-confirmation. The dead-man switch is calibrated (P0
-    U-010 signal is live), and it never activates an edge on its own."""
+    ``suggest_next`` pending re-confirmation. The dead-man switch is calibrated (its
+    affect signal is live), and it never activates an edge on its own."""
 
     signal = snapshot.affect_by_commitment.get(commitment_id or "", {})
     negative = int(signal.get("negative_affect_count", 0))
@@ -684,7 +685,7 @@ def _comparator(
     feasible_refs: set[str],
 ) -> dict[str, Any] | None:
     """Run the LEGACY scheduler weighted sum in shadow and record its outputs for
-    comparison only (design §B4). Never authority for the staged choice."""
+    comparison only. Never authority for the staged choice."""
 
     try:
         from learnloop.scheduling.scheduler import read_due_queue
@@ -713,7 +714,7 @@ def _run_shadow_scorers(
     snapshot: cs.ControllerSnapshot,
     chosen: cs.Candidate | None,
 ) -> list[dict[str, Any]]:
-    """Evaluate injected shadow scorers with ZERO authority (invariant 3). A scorer
+    """Evaluate injected shadow scorers with ZERO authority. A scorer
     that raises is recorded UNUSABLE; its output never reaches the decision."""
 
     out: list[dict[str, Any]] = []
@@ -767,7 +768,7 @@ def decide(
     Order of operations (the trace's ``steps`` mirrors this exactly): snapshot ->
     block -> feasible set -> within-block selection -> AFFECT check -> at most one depth
     edge -> comparator (logged) -> persist. Idempotent on ``receipt_key``: a retry
-    after commit returns the standing decision and the same candidate (§14.4)."""
+    after commit returns the standing decision and the same candidate."""
 
     signals = signals or StateSignals()
     steps: list[dict[str, Any]] = []
@@ -803,8 +804,8 @@ def decide(
     report = ce.feasible_set(
         list(snapshot.candidates), snapshot, block, repository=repository, clock=clock,
     )
-    # P4 §14.2 step 3: in LIVE mode the staged policy owns exactly the commitment it was
-    # handed; it REFUSES any item it does not own (design §A.2). A non-owned candidate is
+    # In LIVE mode the staged policy owns exactly the commitment it was
+    # handed; it REFUSES any item it does not own. A non-owned candidate is
     # moved out of the feasible set with a typed refusal -- never selected, never a rank
     # trade. In shadow mode ownership is inert (the whole universe is advisory).
     ownership_refusals: list[str] = []
@@ -835,7 +836,7 @@ def decide(
         selector = "expand_model_off_hot_path"
     elif action == A.PRACTICE and subtype == A.DEPTH_PROGRESSION:
         selector = "depth_edge"  # no card candidate: the activity is the edge
-        # Short session (§12.2/§16.9): a reviewed edge may be activated ONLY when the
+        # Short session: a reviewed edge may be activated ONLY when the
         # transition fits safely. A depth edge carries no card duration, so it is bounded
         # by the conservative duration estimate; if that does not fit the available
         # minutes the session stops honestly rather than dangling an unfinishable edge.
@@ -850,7 +851,7 @@ def decide(
                 )
                 selector = "stop"
     elif action == A.MEASURE_DIAGNOSTIC and diagnostic is not None:
-        # Robust-EVSI-per-minute selection WITHIN the feasible set (§6.4).
+        # Robust-EVSI-per-minute selection WITHIN the feasible set.
         chosen, selector, ranked, evsi_result, evsi_assignment = _select_diagnostic(
             report, diagnostic, repository=repository, clock=clock,
             snapshot_hash=snapshot.snapshot_hash,
@@ -875,7 +876,7 @@ def decide(
     else:
         chosen, selector, ranked = _select_within_block(block, report, snapshot)
         if chosen is None:
-            # No feasible activity -> typed stop, never a lowest-score bypass (§14.4).
+            # No feasible activity -> typed stop, never a lowest-score bypass.
             action, subtype = A.STOP, A.STOP_NO_FEASIBLE_ACTIVITY
             stop_reason = A.STOP_NO_FEASIBLE_ACTIVITY
             intent = StagedIntent(action, subtype, "no_feasible_activity", intent.commitment_id,
@@ -886,7 +887,7 @@ def decide(
                   "evsi_assignment": evsi_assignment,
                   "ranked": [{"candidate_ref": c.candidate_ref, "rank": r} for c, r in ranked]})
 
-    # AFFECT check BEFORE any depth edge (U-011, §4.2).
+    # AFFECT check BEFORE any depth edge.
     affect = _affect_downgrade(snapshot, intent.commitment_id)
     steps.append({"step": "affect_check", **affect})
 
@@ -902,8 +903,8 @@ def decide(
             }
         elif commitment is not None and edge_id and milestone:
             receipt = signals.milestone_evidence_receipt or {"qualifies": True, "evidence_receipt": {}}
-            # Record the predecessor milestone reached, then request ONE edge (U-018
-            # gate OFF -> returns a suggest_next proposal, activates nothing).
+            # Record the predecessor milestone reached, then request ONE edge (the
+            # activation gate is off -> returns a suggest_next proposal, activates nothing).
             outcome = DT.commit_one_edge(
                 repository, commitment_id=commitment.commitment_id, milestone=milestone,
                 selected_edge_id=edge_id, evidence_receipt=receipt, clock=clock,
@@ -1039,7 +1040,7 @@ def decide(
 
 def _why_copy(intent: StagedIntent, block: AttentionBlock, chosen: cs.Candidate | None) -> str:
     """Learner-facing 'why' comes from the staged reason + commitment, never the
-    largest opaque score term (§3.3)."""
+    largest opaque score term."""
 
     if intent.action == A.STOP:
         return f"Stopping: {intent.stop_reason or intent.staged_rule}."

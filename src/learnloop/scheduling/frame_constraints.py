@@ -1,16 +1,16 @@
 """The staged frame's mandatory constraint evaluation, as one function both
 Today's staged frame and the "Check once" gate call.
 
-Router R2a (``daily_plan.staged_frame``) runs the P4 constraint engine
+The router's staged frame (``daily_plan.staged_frame``) runs the constraint engine
 (``constraint_engine.evaluate``) on every laned item of Today's pool against
 one bounded :class:`~learnloop.scheduling.controller_snapshot.ControllerSnapshot`.
-DL2 fix round 6 (verify F19, orchestrator ruling): a due "Check once" passes
-the same evaluation under every plan policy, DL1's pair included, purely as a
+A due "Check once" passes
+the same evaluation under every plan policy, the lane pair included, purely as a
 check gate (:mod:`learnloop.scheduling.intent.feasibility`). So the evaluation
 lives here, below the daily plan (the import contract keeps scheduling off
 ``learnloop.daily_plan``), and the frame delegates to it unchanged.
 
-What it decides, per item (fail closed, R2a review F2):
+What it decides, per item (fail closed):
 
 * The hard constraints' inputs (item states, surfaces, reservations).
   Unreadable: no item's constraints can be established, so every item is
@@ -52,7 +52,7 @@ ROLE_PRACTICE = "practice"
 
 #: The named refusal of an item whose hard constraints could not be
 #: established because their inputs could not be read (fail closed: an item is
-#: never served unchecked; R2a review F2).
+#: never served unchecked).
 CONSTRAINTS_UNAVAILABLE_KEY = "constraints_unavailable"
 
 
@@ -72,7 +72,7 @@ def unavailable(part: str, exc: BaseException) -> dict[str, Any]:
 
 
 def freshness_unknown(exc: BaseException) -> dict[str, Any]:
-    """P4's own fail-closed refusal of a fresh-evidence item whose surface's
+    """The constraint engine's own fail-closed refusal of a fresh-evidence item whose surface's
     freshness cannot be established (here: the exposure ledger could not be read)."""
 
     return {
@@ -216,7 +216,7 @@ def evaluate_mandatory(
 ) -> FrameEvaluation:
     """The mandatory verdicts of ``items`` (those the vault knows), fail closed. ``item_states``: a
     reader of the item states to evaluate with in place of the repository's (adaptive difficulty
-    passes its material view's: AD2+AD3 fix round 12)."""
+    passes its material view's)."""
 
     from learnloop.scheduling import constraint_engine as ce
     from learnloop.scheduling import controller_snapshot as cs
@@ -238,7 +238,7 @@ def evaluate_mandatory(
         )
     own_checks = _lesson_delayed_due(repository, clock)
     if own_checks:
-        # Teacher TE6: a due generated delayed check stays parked (inactive) for every other path; as its own check it
+        # A due generated delayed check stays parked (inactive) for every other path; as its own check it
         # is a card the frame may administer. Only the serving gates ever ask for it, and only as that check.
         from types import SimpleNamespace
 
