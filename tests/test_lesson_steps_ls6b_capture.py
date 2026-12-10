@@ -69,6 +69,36 @@ def test_unchanged_words_under_an_edited_item_are_another_revision(tmp_path):
     assert first == again and other not in (None, first)
 
 
+def _check_revision(env, item):
+    return evidence_capture.at_lesson_check(env.vault, env.repository, lesson_id="les_i", check_ref="c1", item=item,
+                                            answer="the same words")
+
+
+def test_two_error_hunts_alike_but_for_their_worked_solution_are_two_revisions(tmp_path):
+    """Same prompt, expected answer and rubric; the grader reads the worked solution, so the identity does too."""
+
+    from learnloop.vault.models import ErrorHuntContract
+
+    env = basic(tmp_path)
+    item = env.vault.practice_items[ITEM]
+    right, wrong = (item.model_copy(update={"error_hunt": ErrorHuntContract(worked_solution_md=solution)})
+                    for solution in ("2 + 2 = 4", "2 + 2 = 5"))
+    first, second = _check_revision(env, right), _check_revision(env, wrong)
+    assert None not in (first, second) and first != second
+    assert _check_revision(env, right) == first  # the same item again is the same revision
+
+
+def test_a_changed_trace_contract_is_another_revision(tmp_path):
+    from learnloop.vault.models import TraceContract, TraceRecipe
+
+    env = basic(tmp_path)
+    item = env.vault.practice_items[ITEM]
+    traced = [item.model_copy(update={"trace_contract": TraceContract(recipes=[TraceRecipe(id="r1", checkpoints=steps)])})
+              for steps in (["factor", "scale"], ["factor", "rotate", "scale"])]
+    first, second = (_check_revision(env, version) for version in traced)
+    assert None not in (first, second) and first != second
+
+
 def test_unchanged_words_under_a_changed_default_rubric_are_another_revision(tmp_path):
     """An item with no rubric of its own is graded by its practice mode's default rubric: a change there changes the
     assessment, so the same words are another revision."""
@@ -156,11 +186,48 @@ def test_each_part_of_a_record_says_where_its_values_came_from(tmp_path):
     assert help_json["door"]["status"] == "door_decision"
     assert {help_json[part]["status"] for part in ("fold_rows", "held_rows", "question_hints")} == {"not_evaluated"}
     assert measurement["decision"]["status"] == "door_decision"
-    assert measurement["key"] == {"status": "read_at_capture", "value": record["measurement_key"]}
+    # A cold task's key is the task the door's decision answered: derived from the door's inputs, not read later.
+    assert measurement["key"] == {"status": "derived_from_door_inputs", "value": record["measurement_key"]}
     assert json.loads(record["anchors_json"]) == {"legacy_position_anchor": "read_at_capture",
                                                   "last_attempt": "read_at_capture", "frontier_cutoff": "not_evaluated",
                                                   "time_anchor": "not_evaluated"}
     assert record["frontier_cutoff"] is None and record["time_anchor_at"] is None
+
+
+def test_a_delayed_checks_key_is_labelled_as_read_at_capture(tmp_path):
+    from types import SimpleNamespace
+
+    env = basic(tmp_path)
+    keys = {}
+    for key in ("delayed_check:dc_1", None):
+        draft = evidence_capture.at_practice_door(
+            env.vault, env.repository, _draft(submission_id=f"sub_{key}"), item=env.vault.practice_items[ITEM],
+            rubric=env.vault.rubric_for_item(env.vault.practice_items[ITEM]), learning_object_id=LO,
+            inputs=SimpleNamespace(at="2026-12-10T09:00:00Z"),
+            decision=SimpleNamespace(verdict="admit", reason=None, task_ids=()), measurement_key=lambda key=key: key)
+        (record,) = rows(env.repository, "SELECT measurement_json FROM evidence_submissions WHERE id = ?",
+                         (draft.evidence_submission_id,))
+        keys[key] = json.loads(record["measurement_json"])["key"]
+    assert keys == {"delayed_check:dc_1": {"status": "read_at_capture", "value": "delayed_check:dc_1"},
+                    None: {"status": "read_at_capture", "value": None}}
+
+
+def test_a_simulated_teach_back_captures_nothing(tmp_path, monkeypatch):
+    from learnloop.tutor.teach_back import begin_teach_back, finish_teach_back, next_question, record_answer
+    from tests.lesson_steps_ls6b_helpers import teach_back_client
+    from tests.teach_back_helpers import TEACH_ITEM_ID, _setup
+
+    with monkeypatch.context() as patch:
+        deterministic(patch)
+        _root, vault, repository = _setup(tmp_path)
+        client = teach_back_client()
+        state = begin_teach_back(vault, repository, vault.practice_items[TEACH_ITEM_ID],
+                                 opening_md="SVD factors any matrix into rotate, scale, rotate.")
+        state, _question = next_question(vault, state, client)
+        record_answer(state, "Because the singular values are nonnegative.")
+        finish_teach_back(vault, repository, state, client, conversation_id="conv_sim", evidence_origin="simulator")
+    assert records(repository) == []
+    assert rows(repository, "SELECT COUNT(*) AS n FROM practice_attempts")[0]["n"] == 1  # the close itself went on
 
 
 def test_a_hint_delivered_after_the_doors_count_is_a_row_read_at_capture_beside_the_doors_count(tmp_path,
@@ -214,56 +281,15 @@ def test_a_resend_to_an_applied_key_returns_todays_result_and_captures_nothing(t
     assert [row["submission_key"] for row in records(env.repository)] == ["sub_resend"]
 
 
-def test_a_self_grade_final_stands_on_its_freeze_when_everything_matches(tmp_path):
+def test_a_self_grade_final_captures_its_own_record_beside_its_freeze_unchanged_or_edited(tmp_path):
     env, ctx, session_id, call = _sidecar_session(tmp_path)
     _freeze(call, ctx, session_id, "sub_same", "frozen words")
     _submit_rpc(call, ctx, session_id, "frozen words", "sub_same")
-    assert [row["source"] for row in records(env.repository)] == ["self_grade_freeze"]
-
-
-def test_an_edited_self_grade_final_is_captured_anew_beside_its_freeze(tmp_path):
-    env, ctx, session_id, call = _sidecar_session(tmp_path)
     _freeze(call, ctx, session_id, "sub_edited", "frozen words")
     _submit_rpc(call, ctx, session_id, "words edited after the key was shown", "sub_edited")
-    assert sorted(row["source"] for row in records(env.repository)) == ["practice_door", "self_grade_freeze"]
-
-
-def test_an_item_edited_between_the_freeze_and_the_final_is_captured_anew(tmp_path):
-    from learnloop.vault.writer import upsert_practice_item
-
-    env, ctx, session_id, call = _sidecar_session(tmp_path)
-    _freeze(call, ctx, session_id, "sub_item", "frozen words")
-    payload = env.vault.practice_items[ITEM].model_dump(mode="json", exclude_none=True)
-    upsert_practice_item(env.root, {**payload, "expected_answer": "An edited model answer."})
-    ctx.load(env.root)
-    _submit_rpc(call, ctx, session_id, "frozen words", "sub_item")
-    assert sorted(row["source"] for row in records(env.repository)) == ["practice_door", "self_grade_freeze"]
-
-
-def test_a_final_stands_on_the_freeze_of_its_own_assessment_never_an_older_one(tmp_path):
-    """Two freezes of the same words under one key, before and after an edit of the item: a final graded under the
-    edited item stands on the later freeze (the older one is under another assessment), and under the original item
-    on the earlier one."""
-
-    from types import SimpleNamespace
-
-    env = basic(tmp_path)
-    item = env.vault.practice_items[ITEM]
-    edited = item.model_copy(update={"expected_answer": "Another model answer."})
-    before, after = (evidence_capture.at_self_grade_freeze(env.vault, env.repository, item=version, session_id="sess",
-                                                           submission_id="sub_twice", answer_md="frozen words",
-                                                           explanation_md=None) for version in (item, edited))
-    assert None not in (before, after) and before != after
-
-    def final(version):
-        return evidence_capture.at_practice_door(
-            env.vault, env.repository, _draft(submission_id="sub_twice", learner_answer_md="frozen words"),
-            item=version, rubric=env.vault.rubric_for_item(version), learning_object_id=LO,
-            inputs=SimpleNamespace(at="2026-12-10T09:00:00Z"),
-            decision=SimpleNamespace(verdict="admit", reason=None, task_ids=()), measurement_key=lambda: None)
-
-    assert final(edited).evidence_submission_id == after
-    assert final(item).evidence_submission_id == before
+    assert sorted((row["submission_key"], row["source"]) for row in records(env.repository)) == [
+        ("sub_edited", "practice_door"), ("sub_edited", "self_grade_freeze"),
+        ("sub_same", "practice_door"), ("sub_same", "self_grade_freeze")]
 
 
 def test_replay_and_a_rebuild_write_no_record(tmp_path):

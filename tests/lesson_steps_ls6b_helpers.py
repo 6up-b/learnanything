@@ -314,7 +314,7 @@ def journey_self_grade_freeze(directory: Path, patch: Any) -> list[str]:
     return out
 
 
-def _teach_back_client() -> Any:
+def teach_back_client() -> Any:
     from learnloop.attempts.ai_contracts import GradingProposal
     from learnloop.tutor.ai_contracts import TeachBackQuestion
     from tests.structured_ai import JointGraderAlsoBlind, StructuredClientFake
@@ -346,7 +346,7 @@ def journey_teach_back(directory: Path, patch: Any) -> list[str]:
     from tests.teach_back_helpers import TEACH_ITEM_ID, _setup
 
     _root, vault, repository = _setup(directory)
-    client = _teach_back_client()
+    client = teach_back_client()
     clock = clock_module.FrozenClock(FIXED)
     state = begin_teach_back(vault, repository, vault.practice_items[TEACH_ITEM_ID],
                              opening_md="SVD factors any matrix into rotate, scale, rotate.", clock=clock)

@@ -1,14 +1,15 @@
 """Submission records are inert. The same journeys, run with capture as it lands and with capture and the evidence
 order stubbed out, return the same values and errors and leave every table that existed before the record tables
 equal row for row, authoritative ids included (seeded, never normalized); the sources that capture nothing leave the
-record tables empty. A capture that meets a real SQLite failure (a full database, an interrupt, a busy database held
-by a second connection) leaves its connection out of any transaction and usable, and the answer as the stub leaves
-it; a stale process, or a fence check that cannot be answered, skips the capture and raises no refusal; a capture
-never joins a transaction already open; and a caller's clock that advances on every read is never read by a capture.
-Fakes only."""
+record tables empty. When a capture meets a real SQLite failure (a full database, an interrupt, a busy database held
+by a second connection), the whole answer that follows on the same borrowed connection returns and writes what it
+does with capture stubbed out; a stale process, or a fence check that cannot be answered, skips the capture and raises
+no refusal; a capture never joins a transaction already open, nor runs on a connection outside Python's legacy
+transaction control; and a caller's clock that advances on every read is never read by a capture. Fakes only."""
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 from contextlib import closing
 from datetime import timedelta
@@ -28,6 +29,7 @@ from tests.lesson_steps_ls6b_helpers import (
     deterministic,
     due_cold_task,
     first_difference,
+    live_submit,
     pre_record_tables,
     records,
     run_isolated,
@@ -107,70 +109,155 @@ def _check(env):
                                             answer="the answer")
 
 
-def _usable(env, raw):
-    """The connection the capture used is out of any transaction and takes an authoritative write."""
+def _whole_answer(directory):
+    """A whole live answer on one borrowed connection: a cold task due, the file vacuumed (no free page left, so a
+    record's overflow pages must grow it), then a long answer through the tracked door, graded and applied."""
 
-    assert raw.in_transaction is False
-    env.repository.insert_reveal_event({"practice_item_id": ITEM, "source_kind": "tutor_answer", "amount": 0.1})
-    assert raw.in_transaction is False
+    from learnloop.attempts.attempts import AttemptDraft
 
-
-def test_a_full_database_rolls_the_capture_back_and_leaves_the_connection_usable(tmp_path):
-    env = basic(tmp_path)
-    item = env.vault.practice_items[ITEM]
+    env = basic(directory)
+    due_cold_task(env)
+    with closing(connect(env.paths.sqlite_path)) as connection:
+        connection.execute("VACUUM")
+    draft = AttemptDraft(practice_item_id=ITEM, learner_answer_md="a long answer " * 20000, submission_id="sub_fault",
+                         entry_surface="desktop_practice")
     with env.repository.pinned():
-        raw = env.repository.connection()
-        raw.execute("VACUUM")  # no free page left: a record's overflow pages must grow the file
-        pages = raw.execute("PRAGMA page_count").fetchone()[0]
-        raw.execute(f"PRAGMA max_page_count = {pages}")
-        # SQLITE_FULL: SQLite rolled the whole capture back; nothing raised.
-        assert evidence_capture.at_lesson_check(env.vault, env.repository, lesson_id="les_f", check_ref="c1",
-                                                item=item, answer="a long answer " * 20000) is None
-        raw.execute("PRAGMA max_page_count = 1073741823")
-        _usable(env, raw)
-    assert records(env.repository) == []
-
-
-def test_an_interrupt_rolls_the_capture_back_and_leaves_the_connection_usable(tmp_path, monkeypatch):
-    env = basic(tmp_path)
-    original = evidence_order.cutoff
-
-    def interrupted(connection):
-        fired = []
-
-        def once():
-            fired.append(1)
-            return 1 if len(fired) == 1 else 0
-
-        connection.set_progress_handler(once, 1)
         try:
-            return original(connection)
-        finally:
-            connection.set_progress_handler(None, 0)
-
-    monkeypatch.setattr(evidence_order, "cutoff", interrupted)
-    with env.repository.pinned():
-        raw = env.repository.connection()
-        assert _check(env) is None  # SQLITE_INTERRUPT inside the capture's transaction
-        _usable(env, raw)
-    assert records(env.repository) == []
+            outcome = "ok:" + repr(live_submit(env, draft))
+        except Exception as error:  # noqa: BLE001 - the error is part of what the two arms must share
+            outcome = f"error:{type(error).__name__}:{error}"
+    return env, outcome
 
 
-def test_a_busy_database_held_by_a_second_connection_skips_the_capture(tmp_path):
-    env = basic(tmp_path)
-    with closing(sqlite3.connect(env.paths.sqlite_path, timeout=0)) as holder:
-        holder.execute("BEGIN IMMEDIATE")
-        holder.execute("INSERT INTO reveal_events(id, practice_item_id, source_kind, amount, created_at) VALUES "
-                       "('rev_holder', ?, 'tutor_answer', 0.1, '2026-12-10T09:00:00Z')", (ITEM,))
+def _against_the_stub(tmp_path, monkeypatch, caplog, fault):
+    """The whole answer with ``fault`` met inside its capture, against the same answer with capture stubbed out: the
+    same returned value, the same next authoritative id, every existing table equal, and no record. The capture must
+    have failed on the error itself, not skipped for some other reason."""
+
+    def arm(name, stubbed):
+        with monkeypatch.context() as patch:
+            deterministic(patch)
+            if stubbed:
+                stub_capture(patch)
+            else:
+                fault(patch)
+            env, outcome = _whole_answer(tmp_path / name)
+            following = new_ulid()
+        return outcome, following, pre_record_tables(env.paths.sqlite_path), env
+
+    arm("warm", True)
+    with caplog.at_level(logging.WARNING, logger=evidence_capture.__name__):
+        caplog.clear()
+        landed = arm("faulted", False)
+        skipped = [record.getMessage() for record in caplog.records if record.name == evidence_capture.__name__]
+    stubbed = arm("stubbed", True)
+    assert landed[0].startswith("ok:") and landed[0] == stubbed[0], "the answer's returned value differs"
+    assert landed[1] == stubbed[1], "the fault moved the next authoritative id"
+    assert first_difference(landed[2], stubbed[2]) is None
+    assert records(landed[3].repository) == [], "a record survived the fault"
+    assert skipped == ["evidence capture skipped (practice_door): OperationalError"], skipped
+
+
+def test_a_full_database_inside_the_capture_leaves_the_whole_answer_as_the_stub_does(tmp_path, monkeypatch, caplog):
+    from learnloop.db.stores import evidence_submissions as store
+
+    def fault(patch):
+        original = store.insert_record
+
+        def capped(connection, record, help_rows):
+            pages = connection.execute("PRAGMA page_count").fetchone()[0]
+            connection.execute(f"PRAGMA max_page_count = {pages}")  # SQLITE_FULL at the record's first new page
+            try:
+                return original(connection, record, help_rows)
+            except sqlite3.Error as error:
+                raised.append(str(error))
+                raise
+            finally:
+                connection.execute("PRAGMA max_page_count = 1073741823")
+
+        patch.setattr(store, "insert_record", capped)
+
+    raised = []
+    _against_the_stub(tmp_path, monkeypatch, caplog, fault)
+    assert raised == ["database or disk is full"]
+
+
+def test_an_interrupt_inside_the_capture_leaves_the_whole_answer_as_the_stub_does(tmp_path, monkeypatch, caplog):
+    def fault(patch):
+        original = evidence_order.cutoff
+
+        def interrupted(connection):  # SQLITE_INTERRUPT inside the capture's transaction
+            fired = []
+
+            def once():
+                fired.append(1)
+                return 1 if len(fired) == 1 else 0
+
+            connection.set_progress_handler(once, 1)
+            try:
+                return original(connection)
+            except sqlite3.Error as error:
+                raised.append(str(error))
+                raise
+            finally:
+                connection.set_progress_handler(None, 0)
+
+        patch.setattr(evidence_order, "cutoff", interrupted)
+
+    raised = []
+    _against_the_stub(tmp_path, monkeypatch, caplog, fault)
+    assert raised == ["interrupted"]
+
+
+def test_a_database_held_by_a_second_connection_during_the_capture_leaves_the_whole_answer_as_the_stub_does(
+        tmp_path, monkeypatch, caplog):
+    def fault(patch):
+        original = evidence_capture.at_practice_door
+
+        def held(vault, repository, draft, **kwargs):  # its BEGIN IMMEDIATE meets the holder past the busy timeout
+            with closing(sqlite3.connect(repository.sqlite_path, timeout=0)) as holder:
+                holder.execute("BEGIN IMMEDIATE")
+                try:
+                    return original(vault, repository, draft, **kwargs)
+                finally:
+                    holder.rollback()
+
+        patch.setattr(evidence_capture, "at_practice_door", held)
+
+    _against_the_stub(tmp_path, monkeypatch, caplog, fault)
+
+
+@pytest.mark.parametrize("autocommit", [True, False], ids=["autocommit", "always_in_transaction"])
+def test_a_connection_outside_legacy_transaction_control_skips_the_capture_and_the_answer_proceeds(tmp_path,
+                                                                                                  autocommit):
+    """Python's ``autocommit`` attribute, set on a supplied connection: the capture's commit would not end its own
+    ``BEGIN`` (True), or a transaction is always open (False). Either way nothing is captured, no transaction is left
+    open by the capture, and the caller's next write goes as it goes with no capture at all."""
+
+    def arm(name, capture):
+        env = basic(tmp_path / name)
         with env.repository.pinned():
-            raw = env.repository.connection()
-            assert _check(env) is None  # its BEGIN IMMEDIATE met the holder past the busy timeout
-            assert raw.in_transaction is False
-        holder.commit()
-    with env.repository.pinned():
-        raw = env.repository.connection()
-        _usable(env, raw)
-    assert records(env.repository) == []
+            raw = env.repository.connection()._connection
+            raw.autocommit = autocommit
+            before = raw.in_transaction
+            if capture:
+                assert _check(env) is None
+            assert (raw.in_transaction, raw.autocommit) == (before, autocommit)
+            try:
+                env.repository.insert_reveal_event({"id": "rev_after", "practice_item_id": ITEM,
+                                                    "source_kind": "tutor_answer", "amount": 0.1})
+                raw.commit()
+                outcome = "saved"
+            except Exception as error:  # noqa: BLE001 - the error is part of what the two arms must share
+                outcome = f"{type(error).__name__}:{error}"
+            raw.rollback()
+            raw.autocommit = sqlite3.LEGACY_TRANSACTION_CONTROL
+        with closing(connect(env.paths.sqlite_path)) as reader:
+            saved = [row[0] for row in reader.execute("SELECT id FROM reveal_events")]
+        return outcome, saved, records(env.repository)
+
+    with_capture, without = arm("capture", True), arm("none", False)
+    assert with_capture == without and with_capture[2] == []
 
 
 def test_a_capture_never_joins_a_transaction_already_open(tmp_path):

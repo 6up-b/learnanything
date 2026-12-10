@@ -4,14 +4,16 @@ whole.
 A record holds the payload itself, the assessment it is bound to, the help it had taken, the measurement it was sent
 for, and its knowledge: the evidence order's maximum (its cutoff), the largest reveal verdict seq, and the item's
 anchors, read under the capture's write lock. Its identity is (source, key, revision): the revision hash covers the
-payload and the **effective** assessment (the item's prompt, expected answer and required method, and the rubric it is
-graded by, an inherited default rubric included), so a resend of the same words under the same assessment finds the
-record it made, and changed words, or the same words under a changed assessment, make another.
+payload, the whole item as the vault loads it and the rubric it is graded by (an inherited default rubric included).
+That is deliberately more than the assessment: any edit of the item makes a new revision, and a new revision only ever
+takes a later cutoff, the conservative side. A resend of the same words under an unedited item finds the record it
+made; "the same effective assessment, the same revision" is not promised.
 
 Nothing that decides reads a record: every record captured here is read ``legacy`` (today's rules), and no reader
 consults it. So capture is **best effort, and never part of an answer's transaction**. A capture is its own
 transaction, opened and finished before the answer's authoritative work begins on its connection; on a connection
-already inside a transaction it does nothing (joining would let a failure that SQLite turns into a whole-transaction
+already inside a transaction, or one not under Python's legacy transaction control (whose commit would not end the
+capture's ``BEGIN``), it does nothing (joining would let a failure that SQLite turns into a whole-transaction
 rollback, a full disk or an interrupt, take the answer's work with it, which no savepoint can prevent). Any failure
 rolls back the capture alone and leaves no record. Before writing, the capture asks the writer fence's own rule under
 its lock and writes only when the answer is a clear yes: an unknown answer skips, so a capture can never raise the
@@ -49,7 +51,10 @@ LEGACY = "legacy"
 DOOR = "door_decision"
 AT_CAPTURE = "read_at_capture"
 DOOR_OBSERVED = "door_observation"
+DERIVED_FROM_DOOR = "derived_from_door_inputs"
 NOT_EVALUATED = "not_evaluated"
+#: The evidence origin of a simulated answer (``AttemptDraft.evidence_origin``).
+SIMULATOR = "simulator"
 #: Record ids and shadow-only identities: never :func:`learnloop.ids.new_ulid`'s stream, which decision ids and their
 #: draw seeds come from.
 _IDS = UlidStream()
@@ -83,8 +88,6 @@ class _Capture:
     help: Callable[[Any], tuple[Mapping[str, Any], Sequence[HelpRow]]] = field(default=_not_evaluated)
     #: Reads the measurement under the capture's lock: ``(measurement_key, measurement_json)``.
     measure: Callable[[], tuple[str | None, Mapping[str, Any]]] = field(default=_no_measurement)
-    #: A record this submission stands on instead of a new one (read under the capture's lock), or None.
-    reuse: Callable[[Any], str | None] | None = None
 
 
 def _canonical(value: Any) -> str:
@@ -111,12 +114,11 @@ def _digest(value: Any) -> str | None:
 
 
 def assessment(vault: Any, item: Any) -> dict[str, Any]:
-    """The effective assessment of an item: its reference content (prompt, expected answer, inline rubric, required
-    method) and the rubric it is graded by, a practice mode's default rubric when the item has none."""
+    """What an answer is assessed against, over-inclusively: the whole item as the vault loads it (every field a grader
+    could read: prompt, expected answer, error-hunt solution, trace contract, required method, rubric, mode) and the
+    rubric it is graded by, a practice mode's default rubric when the item has none."""
 
-    from learnloop.db.stores.source_service import reference_content_hash
-
-    return {"item_reference_hash": reference_content_hash(item), "rubric_digest": _digest(vault.rubric_for_item(item))}
+    return {"item_digest": _digest(item), "rubric_digest": _digest(vault.rubric_for_item(item))}
 
 
 def _unkeyed() -> str:
@@ -132,17 +134,25 @@ def _skip(source: str, reason: str) -> None:
     LOG.warning("evidence capture skipped (%s): %s", source, reason)
 
 
-def _joined(repository: Any) -> bool:
-    """Whether a capture now would join a transaction already open on the repository's connection."""
+def _unsupported(repository: Any) -> str | None:
+    """Why a capture must not run on the repository's connection now, or None: a transaction is already open on it
+    (joining it would put the answer's work at the capture's risk), or the connection is not under Python's legacy
+    transaction control (with ``autocommit`` set, the capture's commit would not end its own ``BEGIN``)."""
+
+    import sqlite3
 
     from learnloop.db.scopes import OwnedConnection
 
     if repository.in_atomic():
-        return True
+        return "the connection is inside a transaction"
     # Read, never entered: entering a pinned connection would commit the caller's pending work.
     connection = repository.connection()
     try:
-        return bool(getattr(connection, "in_transaction", False))
+        if bool(getattr(connection, "in_transaction", False)):
+            return "the connection is inside a transaction"
+        if getattr(connection, "autocommit", sqlite3.LEGACY_TRANSACTION_CONTROL) != sqlite3.LEGACY_TRANSACTION_CONTROL:
+            return "the connection is not under legacy transaction control"
+        return None
     finally:
         if isinstance(connection, OwnedConnection):
             connection.close()
@@ -150,14 +160,14 @@ def _joined(repository: Any) -> bool:
 
 def _write(repository: Any, source: str, build: Callable[[], _Capture]) -> str | None:
     """The capture's own transaction: the payload built, canonicalized and hashed first; then, under its write lock,
-    the fence's answer (a write only on a clear yes), a record this submission stands on, the revision looked up (a
-    found record is returned as it is: nothing is appended to it), and the knowledge, the anchors, the help and the
-    record written together. Returns the record's id, or None when the capture was skipped. Never runs inside another
-    transaction."""
+    the fence's answer (a write only on a clear yes), the revision looked up by its exact identity (a found record is
+    returned as it is: nothing is appended to it), and the knowledge, the anchors, the help and the record written
+    together. Returns the record's id, or None when the capture was skipped. Never runs inside another transaction."""
 
     try:
-        if _joined(repository):
-            _skip(source, "the connection is inside a transaction")
+        unsupported = _unsupported(repository)
+        if unsupported is not None:
+            _skip(source, unsupported)
             return None
         capture = build()
         digest = revision_hash(capture.source, capture.payload, capture.binding)
@@ -167,9 +177,6 @@ def _write(repository: Any, source: str, build: Callable[[], _Capture]) -> str |
             if not writer_fence.allows_optional_write(connection):
                 _skip(source, "the writer fence did not allow it")
                 return None
-            reused = capture.reuse(connection) if capture.reuse is not None else None
-            if reused is not None:
-                return reused
             found = store.find_revision(connection, source=capture.source, submission_key=capture.submission_key,
                                         revision_hash=digest)
             if found is not None:
@@ -241,42 +248,19 @@ def _practice_help(draft: Any) -> Callable[[Any], tuple[Mapping[str, Any], Seque
 
 def _door_measurement(inputs: Any, decision: Any,
                       measurement_key: Callable[[], str | None]) -> Callable[[], tuple[str | None, Mapping[str, Any]]]:
-    """The measurement, in two parts: the decision as the door took it (before the capture), and the measurement key
-    read inside the capture through the caller's ``measurement_key`` (its delayed-check lookup is a later read than
-    the decision's, and is labelled so)."""
+    """The measurement, in two parts: the decision as the door took it (before the capture), and its key through the
+    caller's ``measurement_key``: a cold task's key is derived from the door's own inputs (the task the decision
+    answers), while a delayed check's key, or its absence, comes from a lookup inside the capture, a later read than the
+    decision's; each says which."""
 
     def measure() -> tuple[str | None, Mapping[str, Any]]:
         key = measurement_key()
+        derived = key is not None and key.startswith("followup_task:")
         return key, {"decision": {"status": DOOR, "verdict": decision.verdict, "reason": decision.reason,
                                   "task_ids": list(decision.task_ids), "decided_at": inputs.at},
-                     "key": {"status": AT_CAPTURE, "value": key}}
+                     "key": {"status": DERIVED_FROM_DOOR if derived else AT_CAPTURE, "value": key}}
 
     return measure
-
-
-def _freeze_binding(vault: Any, item: Any) -> dict[str, Any]:
-    return {"practice_item_id": item.id, "assessment": assessment(vault, item)}
-
-
-def _reused_freeze(draft: Any, wanted_assessment: Mapping[str, Any]) -> Callable[[Any], str | None]:
-    """The newest freeze record this final submission may stand on: the same key, item, trace and interpretation, and
-    the same effective assessment. Anything that differs is captured as a new practice record."""
-
-    def find(connection: Any) -> str | None:
-        from learnloop.serve_eligibility import trace_hash
-
-        if not draft.submission_id:
-            return None
-        wanted = trace_hash(draft.learner_answer_md)
-        for record in store.records_for_key(connection, source="self_grade_freeze",
-                                            submission_key=draft.submission_id, newest_first=True):
-            if (record["practice_item_id"] == draft.practice_item_id and record["interpretation"] == LEGACY
-                    and record["payload"].get("trace_hash") == wanted
-                    and record["binding"].get("assessment") == dict(wanted_assessment)):
-                return record["id"]
-        return None
-
-    return find
 
 
 def at_practice_door(vault: Any, repository: Any, draft: Any, *, item: Any, rubric: Any,
@@ -285,10 +269,10 @@ def at_practice_door(vault: Any, repository: Any, draft: Any, *, item: Any, rubr
     """The record of a live door's submission at its first decision, before grading: ``draft`` with the record's id
     (unchanged otherwise), or ``draft`` itself when the capture was skipped. ``rubric`` is the one the door grades by
     (a frozen contract's, or the item's effective rubric). A submission with no key gets an identity of its own for
-    this invocation; its nested doors decide again but capture nothing more."""
+    this invocation; its nested doors decide again but capture nothing more. A self-grade's final submission captures
+    its own record, beside its freeze's."""
 
     def build() -> _Capture:
-        effective = assessment(vault, item)
         return _Capture(
             source="practice_door", submission_key=draft.submission_id or _unkeyed(),
             keyed=bool(draft.submission_id), practice_item_id=draft.practice_item_id,
@@ -301,9 +285,9 @@ def at_practice_door(vault: Any, repository: Any, draft: Any, *, item: Any, rubr
                      "answer_confidence": draft.answer_confidence, "entry_surface": draft.entry_surface},
             binding={"practice_item_id": draft.practice_item_id,
                      "assessment_contract_version_id": draft.assessment_contract_version_id,
-                     "assessment": effective, "graded_rubric_digest": _digest(rubric)},
+                     "assessment": assessment(vault, item), "graded_rubric_digest": _digest(rubric)},
             algorithm_version=_tag(vault), measure=_door_measurement(inputs, decision, measurement_key),
-            help=_practice_help(draft), reuse=_reused_freeze(draft, effective))
+            help=_practice_help(draft))
 
     record_id = _write(repository, "practice_door", build)
     return draft if record_id is None else replace(draft, evidence_submission_id=record_id)
@@ -326,16 +310,21 @@ def at_self_grade_freeze(vault: Any, repository: Any, *, item: Any, session_id: 
             learning_object_id=item.learning_object_id, session_id=session_id,
             payload={"learner_answer_md": trace, "answer_md": answer_md, "explanation_md": explanation_md,
                      "trace_hash": trace_hash(trace)},
-            binding=_freeze_binding(vault, item), algorithm_version=_tag(vault))
+            binding={"practice_item_id": item.id, "assessment": assessment(vault, item)},
+            algorithm_version=_tag(vault))
 
     return _write(repository, "self_grade_freeze", build)
 
 
 def at_teach_back_close(vault: Any, repository: Any, *, item: Any, conversation_id: str | None, transcript_md: str,
-                        asked_criteria: Sequence[Any], session_id: str | None) -> str | None:
+                        asked_criteria: Sequence[Any], session_id: str | None, evidence_origin: str) -> str | None:
     """The record of a teach-back's close, once its transcript is rendered and before grading: keyed by the
     conversation; a close with no conversation id is its own identity, as its paid-result recovery treats it. The
-    binding holds each asked criterion's content digest, not only its id."""
+    binding holds each asked criterion's content digest, not only its id. A simulator's close captures nothing: like
+    every simulated source, its record waits for the decisions that will read records."""
+
+    if evidence_origin == SIMULATOR:
+        return None
 
     def build() -> _Capture:
         criteria = sorted(({"id": str(criterion.id), "content_digest": _digest(criterion)} for criterion in asked_criteria),

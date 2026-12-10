@@ -5,7 +5,6 @@ the writer lock while it reads."""
 
 from __future__ import annotations
 
-import json
 import sqlite3
 from collections.abc import Iterable, Mapping
 from typing import Any
@@ -23,27 +22,17 @@ _RECORD_COLUMNS = (
 )
 
 
+#: The record of one revision: a single probe of the unique index on (source, submission_key, revision_hash), however
+#: many revisions the key has.
+REVISION = f"SELECT id FROM {RECORDS} WHERE source = ? AND submission_key = ? AND revision_hash = ?"
+
+
 def find_revision(connection: sqlite3.Connection, *, source: str, submission_key: str,
                   revision_hash: str) -> str | None:
     """The record of exactly this revision (source, key, payload and binding), or None."""
 
-    row = connection.execute(
-        f"SELECT id FROM {RECORDS} WHERE source = ? AND submission_key = ? AND revision_hash = ?",
-        (source, submission_key, revision_hash)).fetchone()
+    row = connection.execute(REVISION, (source, submission_key, revision_hash)).fetchone()
     return None if row is None else str(row[0])
-
-
-def records_for_key(connection: sqlite3.Connection, *, source: str, submission_key: str,
-                    newest_first: bool = False) -> list[dict[str, Any]]:
-    """Every record of one source's key (oldest first, or newest first): id, item, interpretation and the decoded
-    payload and binding."""
-
-    direction = "DESC" if newest_first else "ASC"
-    cursor = connection.execute(
-        f"SELECT id, practice_item_id, interpretation, payload_json, binding_json FROM {RECORDS} WHERE source = ? "
-        f"AND submission_key = ? ORDER BY finalized_at {direction}, id {direction}", (source, submission_key))
-    return [{"id": str(row[0]), "practice_item_id": row[1], "interpretation": str(row[2]),
-             "payload": json.loads(row[3]), "binding": json.loads(row[4])} for row in cursor.fetchall()]
 
 
 def verdict_watermark(connection: sqlite3.Connection) -> int:
@@ -95,5 +84,5 @@ def insert_record(connection: sqlite3.Connection, record: Mapping[str, Any],
          for ordinal, (kind, help_id, counted_as) in enumerate(rows)])
 
 
-__all__ = ["APPLICATIONS", "HELP", "LAST_ATTEMPT", "LEGACY_POSITION", "RECORDS", "anchors", "find_revision",
-           "insert_record", "records_for_key", "verdict_watermark"]
+__all__ = ["APPLICATIONS", "HELP", "LAST_ATTEMPT", "LEGACY_POSITION", "RECORDS", "REVISION", "anchors", "find_revision",
+           "insert_record", "verdict_watermark"]
