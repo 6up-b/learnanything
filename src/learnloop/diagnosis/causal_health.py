@@ -1,10 +1,9 @@
-"""P2 causal-lane fill / abstention telemetry (contract §8, v1 §12).
+"""Causal-lane fill / abstention telemetry.
 
-Standing constraint 2 watches BOTH tails of the lazy/eager spectrum: a field
-that is null on 100% of rows is exactly the anomaly it names, and it is why the
-inert P2 path passed review the first time.  ``support_scores`` was ``None`` on
-every receipt ever written, ``repair_class_id`` was ``None`` on every hypothesis
-ever minted, and nothing measured either.
+Both tails of the lazy/eager spectrum are watched: a field that is null on
+100% of rows means its channel has no producer, and a lane can look complete
+while ``support_scores`` is ``None`` on every receipt and ``repair_class_id``
+is ``None`` on every hypothesis unless something measures it.
 
 This module is the measurement.  It is deliberately a *report*, not a schema:
 every number is derived from rows that already exist, no table is added, and
@@ -24,8 +23,8 @@ Two-tailed reading.  For each channel the report gives ``fill_rate``,
 An ABSTENTION is a typed, recorded refusal (``unavailable_single_attempt``,
 ``no_repair_authored``, ``cohort_mismatch``, a ``defer_*`` probe verb).  It is
 honest and healthy.  A MISSING value is an untyped null, which is not.  The two
-are counted separately on purpose -- collapsing them is how the original defect
-stayed invisible.
+are counted separately on purpose -- collapsing them would hide a channel
+with no producer.
 
 The triage section reads history only: the triage module that wrote
 ``failure_triage_events`` is gone, so a vault's counts stop growing and a fresh
@@ -267,7 +266,8 @@ def causal_lane_health(
         delta = float(update.get("delta") or 0.0)
         counters["diagnosis_support_updates"].add(
             filled=delta != 0.0,
-            # Zero-with-a-reason is the §6.2 invariant working, not a hole.
+            # Zero-with-a-reason is a repair outcome correctly declining to move
+            # diagnosis support, not a hole.
             abstained=delta == 0.0 and bool(update.get("reason")),
         )
 

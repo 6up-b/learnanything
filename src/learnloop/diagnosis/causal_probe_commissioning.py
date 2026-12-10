@@ -1,23 +1,21 @@
 """Commission a discriminating probe instrument for a divergent factor.
 
-This is the producer the P2 probe-administration lane never had.  Every piece
-below already existed — ``lock_causal_hypothesis_set``,
-``generate_blind_prediction_bundle``, ``blind_bundle_discrimination``,
-``audit_manipulation_contract``, ``validate_independent_measurement_contract``,
-``create_probe_candidate``, ``transition_probe_candidate`` — and **none of them
-had a production caller**.  The consequence was a lane that looked complete and
-was inert: ``causal_probe_candidates`` stayed empty, so
-``causal_orchestrator``'s ``instrument_available`` was permanently False,
-``probe_now`` always degraded to ``no_discriminating_instrument``, and
-``causal_discriminating_observations`` (migration 130) could never be written.
-One producer lights the whole chain.
+This is the producer of the probe-administration lane: it is the production
+caller of ``lock_causal_hypothesis_set``, ``generate_blind_prediction_bundle``,
+``blind_bundle_discrimination``, ``audit_manipulation_contract``,
+``validate_independent_measurement_contract``, ``create_probe_candidate`` and
+``transition_probe_candidate``.  A factor nothing commissioned has no row in
+``causal_probe_candidates``, so ``causal_orchestrator``'s
+``instrument_available`` is False for it, ``probe_now`` degrades to
+``no_discriminating_instrument``, and no ``causal_discriminating_observations``
+row (migration 130) can be written for it.
 
 **The blind generator runs no model by default.**  It maps each hypothesis's
 typed ``target_ref`` onto the candidate item's independently authored criterion
-targets.  This is intentionally *not* based on ``postdictive_claims``: causal
-§5.1 says those claims are observation-conditioned and may never feed probe
-discrimination.  The signature is therefore a fresh-item structural commitment
-over exactly the input §7 permits (hypothesis + item + rubric + trace contract).
+targets.  This is intentionally *not* based on ``postdictive_claims``: those
+claims are observation-conditioned and may never feed probe discrimination.
+The signature is therefore a fresh-item structural commitment over exactly the
+blind input that is permitted (hypothesis + item + rubric + trace contract).
 A model generator remains injectable for hypotheses whose typed targets cannot
 be expressed in the deterministic vocabulary.
 
@@ -26,12 +24,11 @@ same observables produce identical bundles and the commissioning returns
 ``bundles_do_not_discriminate``; hypotheses whose targets map to no criterion on
 the candidate item return ``no_derivable_predictions``.  Both say
 "this item cannot separate these causes" — which is the instrument-pool
-bottleneck the measurement spec's Step 0 measured, stated per factor instead of
-in aggregate.
+bottleneck, stated per factor instead of in aggregate.
 
 **Nothing here can serve a probe.**  Commissioning ends at ``registered``; the
 ``registered → reviewed → active`` half of the ladder needs a reviewer, and only
-an ACTIVE candidate is servable (``causal_orchestrator`` line ~1276).  A
+an ACTIVE candidate is servable (``causal_orchestrator`` serves only those).  A
 producer that auto-activated its own instruments would defeat the register →
 review → activate discipline it exists to feed.
 """
@@ -57,8 +54,8 @@ from learnloop.vault.models import LoadedVault, PracticeItem
 #: Stamped on every commissioning receipt so a stored outcome can be replayed
 #: against the policy that produced it. v3: a factor may carry up to
 #: :data:`MAX_CANDIDATES_PER_FACTOR` non-rejected candidates when their
-#: instrument CLASSES differ — v2's one-candidate cap made the selector's
-#: 2+ ranking arm structurally unreachable (decision-value spec §6.1).
+#: instrument CLASSES differ, so the selector's ranking over two or more
+#: candidates is reachable (v2 kept one candidate per factor).
 COMMISSIONING_POLICY_VERSION = "causal_probe_commissioning_v3"
 
 #: Hard cap on non-rejected candidates per factor. Two, not more: the second
@@ -69,7 +66,7 @@ MAX_CANDIDATES_PER_FACTOR = 2
 #: How the pre-registered predictions were produced.  The target-frame bases
 #: run no model; ``injected_generator`` means a caller supplied one, and the
 #: bundle records the model revision it came from.  v2 emits a UNIFORM key
-#: schema plus an explicit H_OTHER disposition (§6.2 arm B); v1 bundles remain
+#: schema plus an explicit H_OTHER disposition (arm B); v1 bundles remain
 #: readable and stay arm C — correct, not a bug, since their key schemas
 #: differ by target set.
 PREDICTION_BASES = (
@@ -104,8 +101,8 @@ COMMISSIONING_OUTCOMES = (
     "bundles_do_not_discriminate",
     # The structural diff or the independent review rejected the manipulation.
     "manipulation_audit_rejected",
-    # Structural audit passed; the adversarial half has not run yet (§5.8 rule 2
-    # / §7). The audit id is returned so a reviewer can discharge it.
+    # Structural audit passed; the adversarial half has not run yet. The
+    # audit id is returned so a reviewer can discharge it.
     "pending_adversarial_review",
     # The candidate item's measurement targets are not independently compiled.
     "measurement_contract_rejected",
@@ -233,7 +230,7 @@ def make_target_generator(
                 values[f"criterion:{criterion_id}:passed"] = False
                 values[f"criterion:{criterion_id}:full_credit"] = False
             else:
-                # Uniform key schema (decision-value spec §6.2 arm B): the
+                # Uniform key schema (arm B): the
                 # complement declares BOTH keys too, so every hypothesis in the
                 # frame emits over one identical key set and the bundle set can
                 # form an exact declared-emission partition. v1 emitted only
@@ -311,7 +308,7 @@ def candidate_probe_items(
     Deliberately narrow: a diagnostic item for the same learning object that is
     not the item the learner just attempted.  Reusing the attempted item would
     measure the same surface again, which is the near-clone contamination class
-    the P2 lane already refuses at serving time.
+    the causal lane already refuses at serving time.
     """
 
     excluded = {str(value) for value in exclude_item_ids if value}
@@ -399,9 +396,9 @@ def commission_probe_instrument(
 ) -> dict[str, Any]:
     """Commission one discriminating instrument for ``factor_id``.
 
-    FG1 §5 item 5: on the follow-up lane ``require_divergence`` is off, since rivals
-    sharing a repair class is a fact on the router's card, not a refusal (the owner
-    allows minutes spent on improving the model). ``manipulation_contract`` is the
+    On the follow-up lane ``require_divergence`` is off: rivals sharing a repair class is a fact
+    on the router's card, not a refusal, since minutes spent improving the model are allowed.
+    ``manipulation_contract`` is the
     author's, for an item that does not store one.
 
     Returns a typed result; expected states are outcomes, not exceptions, because
@@ -466,9 +463,9 @@ def commission_probe_instrument(
         )
 
     # v3 multiplicity: one candidate per instrument CLASS, at most
-    # MAX_CANDIDATES_PER_FACTOR per factor. A single existing candidate no
-    # longer saturates the factor — v2's cap made a 2+ feasible set (and
-    # therefore any candidate ranking) structurally unreachable.
+    # MAX_CANDIDATES_PER_FACTOR per factor. A single existing candidate does
+    # not saturate the factor, so a feasible set of two or more (and with it
+    # a candidate ranking) is reachable.
     existing_classes: set[str] = set()
     if nonterminal:
         if len(nonterminal) >= MAX_CANDIDATES_PER_FACTOR:
@@ -478,7 +475,7 @@ def commission_probe_instrument(
             if item is None:
                 # The existing candidate's class cannot be established, so a
                 # second mint cannot be shown to add class diversity; the
-                # conservative arm is the old single-candidate behavior.
+                # conservative arm is one candidate per factor.
                 return _saturated()
             existing_classes.add(probe_instrument_class(item))
 

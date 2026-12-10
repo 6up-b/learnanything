@@ -1,13 +1,10 @@
-"""Single authority for causal activity classification (spec §7, P2).
+"""Single authority for causal activity classification.
 
 Every consumer that needs to know "does this attempt feed FSRS / certification /
 the assisted lane, and does it close the pre-intervention causal segment?" reads
-it from here. Before this module the decision was hardcoded in four places
-(``attempts._compute_resolved_grade_application``,
-``canonical_projection.ASSISTED_ATTEMPT_TYPES`` + its ``primed`` test,
-``facet_evidence_timeline``'s ``primed`` test, and
-``causal_probe_coherence.classify_causal_activity``) and they had already
-drifted apart.
+it from here, so the grade application in ``attempts``, the canonical
+projection's assisted types and ``primed`` test, the facet evidence timeline
+and ``causal_probe_coherence`` cannot drift apart.
 
 The policy matrix
 -----------------
@@ -25,7 +22,7 @@ The policy matrix
 picks the contamination class from the attempt's signals and then unions in the
 legacy assistance channels (``hinted_attempt`` / ``guided_walkthrough`` /
 ``reconstruction_after_walkthrough`` / ``hints_used > 0``), which are assisted
-for §5.4/§6 certification purposes without being causal contamination classes.
+for certification purposes without being causal contamination classes.
 So an attempt-level result can carry ``contamination_class == "verification"``
 and ``counts_as_assisted is True`` (a hinted attempt): the class describes the
 causal instrument, the flag describes the certification lane. An attempt that is
@@ -33,20 +30,16 @@ assisted never certifies, so ``eligible_for_certification`` is forced off there
 too. FSRS is deliberately NOT forced off for legacy assisted types — a hinted
 practice review has always scheduled, and this module does not change that.
 
-Documented divergence from spec §7
-----------------------------------
+Why a pure diagnostic feeds neither
+-----------------------------------
 
-§7 says only:
-
-    "An instructional diagnostic closes the pre-intervention causal segment and
-    cannot feed certification or FSRS retention; near-clone probes never
-    certify."
-
-Read literally that implies a *pure* diagnostic MAY feed certification and FSRS.
-This matrix is deliberately STRICTER: a pure diagnostic feeds neither.
+An instructional diagnostic closes the pre-intervention causal segment and
+cannot feed certification or FSRS retention; near-clone probes never certify.
+A *pure* diagnostic could have been allowed to feed both. This matrix is
+deliberately STRICTER: a pure diagnostic feeds neither.
 
 Rationale — a diagnostic instrument measures the locked cause set under a
-manipulation contract (§7 manipulation contracts, blind prediction bundles). Its
+manipulation contract and against blind prediction bundles. Its
 item is selected to maximise information about competing hypotheses, not to be a
 representative retrieval trial, and its administration is under probe assistance
 restrictions. Its retention signal is therefore not comparable to a practice
@@ -87,7 +80,7 @@ from learnloop.causal_activity_policy import (
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from learnloop.vault.models import LoadedVault
 
-# Assistance channels that certify nothing (§5.4/§6) but are not themselves
+# Assistance channels that certify nothing but are not themselves
 # causal contamination classes. Kept separate from CONTAMINATION_PRECEDENCE so
 # the causal vocabulary does not absorb the legacy attempt-type vocabulary.
 LEGACY_ASSISTED_ATTEMPT_TYPES: frozenset[str] = frozenset(
@@ -108,7 +101,7 @@ ASSISTED_ATTEMPT_TYPES: frozenset[str] = (
 )
 
 # near_clone bases, most specific first. Recorded on the classification so the
-# certification-eligibility decision is auditable rather than invisible (§4.3).
+# certification-eligibility decision is auditable rather than invisible.
 NEAR_CLONE_BASES: tuple[str, ...] = (
     "explicit",  # the presentation declared it outright
     "no_source_item",  # nothing was cloned; not a near clone
@@ -179,7 +172,7 @@ def classify_attempt_activity(
             policy.closes_pre_intervention_segment
         ),
         eligible_for_fsrs=policy.eligible_for_fsrs,
-        # Assisted attempts certify nothing (§5.4/§6).
+        # Assisted attempts certify nothing.
         eligible_for_certification=False,
         counts_as_assisted=True,
         policy_version=policy.policy_version,
@@ -199,8 +192,8 @@ def attempt_counts_as_assisted(
     ).counts_as_assisted
 
 
-#: ``practice_attempts.reference_status`` values (canonical sources S1, DL3
-#: §4.4): whether the served item's answer key was verified when the attempt
+#: ``practice_attempts.reference_status`` values: whether the served item's
+#: answer key was verified when the attempt
 #: was made. Recorded by the attempt transaction; afterwards only a
 #: replacement grade read against unverified content lowers it, never raises
 #: it (``db/stores/source_service.bind_replacement_grade``).
@@ -208,7 +201,7 @@ REFERENCE_STATUSES = ("not_applicable", "verified", "unverified")
 
 
 def gate_unverified_reference(policy: CausalActivityPolicy, reference_status: str | None) -> CausalActivityPolicy:
-    """C3: an attempt graded against an unverified answer key certifies nothing.
+    """An attempt graded against an unverified answer key certifies nothing.
 
     It still schedules (FSRS eligibility unchanged) and keeps its assistance
     classification; only certification eligibility is forced off. ``None`` and
@@ -237,7 +230,7 @@ def resolve_attempt_activity_policy(
     reference_status: str | None = None,
 ) -> CausalActivityPolicy:
     """See :func:`_resolve_attempt_activity_policy`; ``reference_status`` is the
-    attempt's answer-key signal for the grade in force (C3): ``unverified`` forces
+    attempt's answer-key signal for the grade in force: ``unverified`` forces
     ``eligible_for_certification`` off and changes nothing else."""
 
     return gate_unverified_reference(
@@ -307,7 +300,7 @@ def _resolve_attempt_activity_policy(
 
 
 # ---------------------------------------------------------------------------
-# near_clone (§4.3)
+# near_clone
 # ---------------------------------------------------------------------------
 
 
@@ -315,12 +308,10 @@ def _resolve_attempt_activity_policy(
 class NearCloneAssessment:
     """An auditable near-clone verdict.
 
-    The previous implementation treated "this probe was instantiated from a
-    source item" as "this probe is a near clone", so every generated probe
-    permanently lost certification eligibility and the certification lane read
-    as if nothing ever certified. Provenance is not similarity: the verdict is
-    now an explicit fingerprint comparison, and ``basis`` records how it was
-    reached.
+    Provenance is not similarity: a probe instantiated from a source item is
+    not thereby a near clone (if it were, every generated probe would lose
+    certification eligibility). The verdict is an explicit fingerprint
+    comparison, and ``basis`` records how it was reached.
     """
 
     near_clone: bool
@@ -352,7 +343,7 @@ def assess_near_clone(
     With no declared source there is nothing to be a clone OF. With a declared
     source we compare ``surface_group_id`` — the existing vault-wide
     shared-stimulus / source-family / solution-recipe fingerprint that already
-    collapses near clones for evidence purposes (§6). If either item cannot be
+    collapses near clones for evidence purposes. If either item cannot be
     resolved we fail CLOSED (near clone) but record ``basis="unknown"`` so the
     lost certification eligibility is visible rather than silent.
     """

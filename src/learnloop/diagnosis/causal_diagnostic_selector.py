@@ -140,7 +140,7 @@ def likelihood_regime_for_candidate(
     *,
     concrete_hypothesis_ids: Sequence[str],
 ) -> tuple[str, dict[str, Any], dict[str, dict[str, float]] | None]:
-    """Classify the §6.2 arm and, for arm B, build the noiseless member.
+    """Classify the likelihood arm and, for arm B, build the noiseless member.
 
     Arm B requires: every concrete hypothesis has exactly one usable declared
     row, every row shares one identical key schema, and some bundle declares an

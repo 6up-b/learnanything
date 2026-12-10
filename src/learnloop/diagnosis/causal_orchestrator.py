@@ -1,11 +1,11 @@
-"""P2 causal repair decisions (spec_causal_attribution_v1 §6).
+"""Causal repair decisions.
 
 Map an open factor to a learner-visible repair status, recording the probe
 decision and machine-check obligations. The surrounding causal repair lane
 connects this decision to learner actions and observations:
 
     open factor
-      -> machine checks (must discharge first; principle 8)
+      -> machine checks (must discharge first: machine effort comes before learner effort)
       -> recorded probe decision (EVSI, every decision persisted)
       -> learner offer / defer ("Not now" persists)
       -> factor-aware episode (``enter_episode(causal_factor_id=...)``)
@@ -22,7 +22,7 @@ live in ``probe_offer``; discriminating observations live in ``causal_discrimina
 Factor and receipt reads live in ``causal_reads``; learner preferences and episode
 conflicts live in ``probe_hard_stops``.
 
-Status mapping (§6).  ``decide_probe`` publishes decision verbs; this module
+Status mapping.  ``decide_probe`` publishes decision verbs; this module
 maps them onto the five learner-visible repair statuses:
 
 | probe decision              | instrument            | repair status                  |
@@ -55,16 +55,16 @@ consult the SAME predicate, :func:`episode_conflict_reason`.  An open episode
 that has measured nothing carries nothing to reinterpret and is relocked onto
 the cause set instead (``probe_episodes.retarget_episode_to_causal_factor``);
 without that, vault state sync's ``initial`` placement episode — which it opens
-for every active LO — made the whole journey unreachable in the running app.
+for every active LO — would make the whole journey unreachable in the running app.
 
 A divergent cause set with NO discriminating instrument at all is
 ``blocked_pending_review``, not ``started``.  Serving one branch of a
-genuinely divergent repair is precisely the over-teaching §7 exists to price;
+genuinely divergent repair is precisely the over-teaching the probe decision prices;
 the honest answer is that the branch-specific repair is not yet servable, and
 the learner may override it explicitly.
 
-EVSI INPUTS — standing constraint 4 (`spec_diagnostic_augmentation_v1.md` §1:
-"deterministic quantities outrank model-reported ones wherever both exist").
+EVSI INPUTS — deterministic quantities outrank model-reported ones wherever
+both exist.
 ``decide_probe`` takes ``expected_information_gain`` and
 ``probability_information_changes_repair`` as caller-supplied floats, and this
 module is the caller.  Neither is ever asked of a model:
@@ -85,10 +85,10 @@ computed quantity: it enters only as a MULTIPLICAND of the two deterministic
 factors above, so a provably inseparable instrument stays worthless no matter
 how large the claimed teaching cost.  Every EVSI input carries its provenance
 (``deterministic`` | ``model_reported`` | ``heuristic_default``) in the decision
-receipt — P4 consumes these as training records, and a record that cannot say
+receipt — the receipts are training records, and a record that cannot say
 where its numbers came from is not a training record.
 
-MACHINE CHECKS — scope statement (§6, §10b).  ``machine_checks`` owns the *queue*:
+MACHINE CHECKS — scope statement.  ``machine_checks`` owns the *queue*:
 ``sweep_machine_checks`` turns ``probe_targeting.repair_mapping_backfills``'
 typed obligations (and the ``insufficient_mapping`` state that
 ``causal_probe_coherence.rung_divergence_gate`` publishes) into pending
@@ -170,11 +170,11 @@ REPAIR_STATUSES = (
 )
 
 
-#: Standing constraint 4: where an EVSI input came from.  ``deterministic`` is a
+#: Where an EVSI input came from.  ``deterministic`` is a
 #: computed fact (blind-bundle separability, a stored learner action, a counted
 #: attempt); ``model_reported`` came from authored/model prose;
 #: ``authored_prior`` is a human/template-authored constant read verbatim
-#: (decision-value spec §4.1: deterministically REPRODUCIBLE is not an
+#: (deterministically REPRODUCIBLE is not an
 #: epistemic source — a card's ``expected_seconds=45`` is still authored);
 #: ``mixed`` means part of one aggregate came from authored/model prose and part
 #: from a pinned default; ``heuristic_default`` is a pinned fallback alone.
@@ -186,13 +186,12 @@ EVSI_PROVENANCE = (
     "heuristic_default",
 )
 
-#: The loss regime of the CURRENT live decision rule. The P2 proxy prices a
+#: The loss regime of the CURRENT live decision rule. The proxy prices a
 #: probe against avoided over-teaching minutes; it consumes no L(h,a) table at
 #: all, and the receipt must say so rather than imply a learned loss model.
 LOSS_TABLE_REGIME_P2_PROXY = "p2_pairwise_proxy_no_loss_table"
-
-
-#: §6 learner copy.  The previous message ("unrelated remediation") was
+#: Learner copy: what is held is the BRANCH-SPECIFIC repair inside the
+#: divergent factor, not unrelated repair elsewhere.
 #: semantically wrong: what is held is the BRANCH-SPECIFIC repair inside the
 #: divergent factor, not unrelated repair elsewhere.
 NEEDS_DISAMBIGUATION_MESSAGE = (
@@ -296,7 +295,7 @@ class RepairAction:
 
 @dataclass(frozen=True)
 class RepairStatus:
-    """The typed union returned by :func:`causal_repair_status` (§6)."""
+    """The typed union returned by :func:`causal_repair_status`."""
 
     status: str
     reason: str
@@ -319,7 +318,7 @@ class RepairStatus:
     actions: tuple[RepairAction, ...] = ()
     episode: dict[str, Any] | None = None
     parameters: dict[str, Any] = field(default_factory=dict)
-    #: Standing constraint 4: per-EVSI-input provenance, mirrored from the
+    #: Per-EVSI-input provenance, mirrored from the
     #: decision receipt so a caller can see it without re-reading the ledger.
     evsi_provenance: dict[str, str] = field(default_factory=dict)
     #: How much of the answer this repair episode has already handed over
@@ -484,19 +483,19 @@ def causal_repair_status(
 ) -> RepairStatus:
     """Resolve — and where safe, START — the repair for one cause.
 
-    This is the single P2 entrypoint.  With ``start_repair`` (the default) it is
+    This is the single causal-repair entrypoint.  With ``start_repair`` (the default) it is
     not a pure predicate: when the causal state permits a repair it creates the
     remediation episode, because "may I repair this?" and "start repairing this"
-    are the same learner action, and splitting them into two RPCs is how the
-    previous surface ended up with an unreachable decision path.
+    are the same learner action, and splitting them into two RPCs would leave
+    one of the decision paths unreachable.
     ``RepairStatus.episode`` is populated exactly when a repair was started.
 
     Pass ``start_repair=False`` for a read (a status panel, a poll): the
     decision and its receipt are still recorded — the negative decisions are the
-    P4 training records — but no episode is minted.  Read
+    training records too — but no episode is minted.  Read
     ``RepairStatus.repair_permitted`` rather than ``episode is not None`` then.
 
-    ``vault`` is accepted for interface symmetry with the rest of the P2
+    ``vault`` is accepted for interface symmetry with the rest of the causal
     services and is not required: every decision here is derived from the
     factor, its hypotheses, and the diagnosis receipt.  The learning-object-wide
     obligation sweep, which does need the vault, runs on the live attempt path
@@ -513,7 +512,7 @@ def causal_repair_status(
     }:
         # A durable, already-adjudicated misconception is not a causal
         # ambiguity: there is nothing left to disambiguate.  The decision is
-        # still a decision (G12): without a receipt the feedback surface's
+        # still a decision: without a receipt the feedback surface's
         # commonRepair attach (which READS `causal_probe_decision_receipts`,
         # never calls this function) could not show the misconception path at
         # all.  The receipt is keyed on the case's factor when one exists —
@@ -578,15 +577,15 @@ def causal_repair_status(
 
     factors = open_factors_for_hypothesis(repository, misconception_id)
     if not factors:
-        # G14: with no factor there is no cause-set classification, so this
-        # arm used to start a measurable diagnosis-kind episode with NO
-        # repair-mapping check — a clean primed redo then scheduled a 30-day
-        # cold retry whose context carried `repair_class_id=None`, and the
-        # measurement could only ever land as `missing_chain`.  Mirror the
-        # CAUSE_SET_INCOMPLETE_MAPPING arm instead: publish the typed mapping
+        # With no factor there is no cause-set classification.  Starting a
+        # measurable diagnosis-kind episode without a repair-mapping check
+        # would let a clean primed redo schedule a 30-day cold retry whose
+        # context carries `repair_class_id=None`, and the measurement could
+        # only land as `missing_chain`.  So this arm mirrors the
+        # CAUSE_SET_INCOMPLETE_MAPPING arm: publish the typed mapping
         # obligation and defer; the machine buys the missing mapping, not the
         # learner's time.  A legacy candidate with no causal hypothesis at all
-        # (pre-P1 vault) keeps the started path — it has no repair-class
+        # (a vault from before causal hypotheses) keeps the started path — it has no repair-class
         # vocabulary to check, exactly like MAPPING_BASIS_LEGACY_FACET.
         hypothesis = repository.causal_hypothesis(misconception_id)
         if hypothesis is not None and _case_repair_class_id(
@@ -669,12 +668,12 @@ def _requested_factor(
     factors: Sequence[Mapping[str, Any]], *, factor_id: str | None, attempt_id: str | None
 ) -> Mapping[str, Any]:
     """The open factor the caller shows. A cause can sit in two open factors (two misses with the
-    same rival causes): without a name the oldest was read, so the second factor's feedback decided the first
-    factor's probe and left its own pending, and "Teach me now" recorded consent on one factor and read another.
+    same rival causes): reading the oldest without a name would let the second factor's feedback decide the first
+    factor's probe and leave its own pending, and "Teach me now" would record consent on one factor and read another.
 
     A named factor must be one of the cause's open factors (and on ``attempt_id`` when that is given too), or the
     request is refused. With only the attempt, the open factor on it is read. With neither, or no factor on that
-    attempt (a cause matched from an earlier miss), the oldest, as before."""
+    attempt (a cause matched from an earlier miss), the oldest."""
 
     if factor_id:
         named = next((factor for factor in factors if str(factor["id"]) == factor_id), None)
@@ -713,7 +712,7 @@ def gather_probe_reads(
 ) -> ProbeProposalReads:
     """What the repair status reads about the factor's possible probe, after its mapping checks are settled.
 
-    The reads run in the order ``_status_for_factor`` always made them, so each query sees what it saw before; it
+    The reads run in ``_status_for_factor``'s order, so each query sees the state that order leaves; it
     writes nothing. ``targeting`` is the factor's classified cause set, ``parameters`` the orchestrator's resolved knobs.
     """
 
@@ -743,7 +742,7 @@ def gather_probe_reads(
     )
     pending_check_ids = [str(check["id"]) for check in pending_checks]
 
-    # §6: never offer an action that would fail. `accept_probe_offer` refuses
+    # Never offer an action that would fail. `accept_probe_offer` refuses
     # while another diagnostic episode owns the learning object and has already
     # measured something under its own locked set; the learner must see that
     # state, not a "Take the quick check" button that answers with a refusal.
@@ -770,10 +769,10 @@ def gather_probe_reads(
 
     discrimination = _discrimination_inputs(chosen, repair_class_by_hypothesis)
 
-    # Decision-value spec §4.1/§10.1: the receipt states how the prior was
+    # The receipt states how the prior was
     # formed, whether the likelihood coverage is complete (H_OTHER and any
     # bundle-less hypothesis included), and which loss regime priced the
-    # decision — P4 consumes these receipts as training records and must be
+    # decision — a reader that trains on these receipts must be
     # able to refuse fabricated inputs without re-deriving them.
     prior_basis: str | None = None
     if chosen is not None and chosen.get("hypothesis_set_id"):
@@ -1014,9 +1013,10 @@ def _status_for_factor(
         "unmapped_hypothesis_ids": list(targeting.unmapped_hypothesis_ids),
     }
 
-    # A pre-P1 legacy cause set has no repair-class vocabulary at all.  Facet
-    # divergence is the vocabulary under indictment (§0 root cause 8) and must
-    # never block or buy a P2 probe; record the decision and let the repair run.
+    # A legacy cause set from before causal hypotheses has no repair-class
+    # vocabulary at all.  Facet divergence does not say the causes need
+    # different help, so it must never block or buy a probe; record the
+    # decision and let the repair run.
     if targeting.basis == MAPPING_BASIS_LEGACY_FACET:
         return finish(
             status="started",
@@ -1031,7 +1031,7 @@ def _status_for_factor(
             start_episode=True,
         )
 
-    # §6/principle 8: missing machine-side data is bought with machine effort.
+    # Missing machine-side data is bought with machine effort.
     # This is the producer: the typed obligation `probe_targeting` publishes
     # becomes a queued check the orchestrator itself then consumes.
     if targeting.state == CAUSE_SET_INCOMPLETE_MAPPING:
@@ -1119,9 +1119,9 @@ def _status_for_factor(
         parameters=probe_parameters,
     )
 
-    # Standing constraint 4: say where every EVSI number came from. P4 reads
-    # these receipts as training records and must be able to tell a computed
-    # separability from an authored minute estimate from a pinned fallback.
+    # Say where every EVSI number came from: a reader that trains on these
+    # receipts must be able to tell a computed separability from an authored
+    # minute estimate from a pinned fallback.
     evsi_provenance = {
         "expected_information_gain": reads.gain_provenance,
         "probability_information_changes_repair": reads.action_change_provenance,
@@ -1334,12 +1334,12 @@ def _routed(
     """The probe router's tag: the facts settle what they settle, and whether the quick check is offered is the
     router's decision, read back here (``plan_log.learner_probe_decision``), never formed here.
 
-    The facts that keep the probe out, in the order the predecessor read them: one repair covers the causes, or every
+    The facts that keep the probe out, in the order they are read: one repair covers the causes, or every
     cause needs the same repair (no repair choice is left for an answer to change); pending machine checks; the
     learner's "Not now" or "Teach me now"; no reviewed executable instrument; another episode already measuring on the
-    learning object. Each is a status of its own, as before, with ``router_state`` ``unavailable``. The predecessor's
-    worth arms (the information and action-change thresholds, avoided minutes against the burden, the recent
-    diagnostic count and the session budget) are gone: their inputs stay on the receipt as facts. Otherwise the router
+    learning object. Each is a status of its own, with ``router_state`` ``unavailable``. The worth of the check
+    (the information and action-change thresholds, avoided minutes against the burden, the recent diagnostic count
+    and the session budget) is not judged here: those inputs stay on the receipt as facts. Otherwise the router
     decides once per factor: ``pending`` until it has, then ``selected`` (the offer) or ``not_selected`` (the repair
     goes on without the check)."""
 

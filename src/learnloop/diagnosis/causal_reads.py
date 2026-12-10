@@ -48,7 +48,7 @@ SWEPT_MACHINE_CHECK_KINDS = frozenset(
 def open_factors_for_hypothesis(
     repository: Repository, causal_hypothesis_id: str
 ) -> list[dict[str, Any]]:
-    """Open cause factors on this hypothesis' own learning object (§3.9)."""
+    """Open cause factors on this hypothesis' own learning object."""
 
     hypothesis = repository.causal_hypothesis(causal_hypothesis_id)
     if hypothesis is None:
@@ -73,7 +73,7 @@ def _durable_case_factor(
 ) -> dict[str, Any] | None:
     """The open cause factor a durable misconception's case rides on, if any.
 
-    The G12 decision receipt must be keyed on the factor the feedback attach
+    The decision receipt must be keyed on the factor the feedback attach
     reads (``unresolved_cause_factors_for_attempt(attempt_id)[0]``), and the
     receipt table's ``factor_id`` is NOT NULL — so with no open factor on the
     case's learning object there is honestly no receipt to write (and nothing
@@ -104,12 +104,12 @@ def _durable_case_factor(
 def _case_repair_class_id(
     repository: Repository, hypothesis: Mapping[str, Any]
 ) -> str | None:
-    """The repair class a factor-less diagnosis case would cold-verify (G14).
+    """The repair class a factor-less diagnosis case would cold-verify.
 
     Resolution order mirrors ``cold_verification_context`` exactly — the
     hypothesis's own mapped ``repair_class_id``, then the diagnosing attempt's
     receipt — because that is the chain the scheduled cold retry will walk
-    when it lands; if nothing resolves HERE, nothing will resolve THEN either,
+    when it completes; if nothing resolves HERE, nothing will resolve THEN either,
     and the episode would be unmeasurable from birth.
     """
 
@@ -166,11 +166,10 @@ def diagnosis_receipt(
 def _receipt_repair_class_id(receipt: Mapping[str, Any] | None) -> str | None:
     """The repair class one diagnosis receipt commits to, if any.
 
-    Prefers the §6 common-repair cover (safe for the whole plausible set), then
-    the §6.4 minimal-repair selection. The selection stores its winner NESTED
-    (``selected.repair_class.id``) — the previous reader looked for a flat
-    ``repair_selection.repair_class_id`` key that has never existed, so this
-    fallback silently never fired."""
+    Prefers the common-repair cover (safe for the whole plausible set), then
+    the minimal-repair selection. The selection stores its winner NESTED
+    (``selected.repair_class.id``), not under a flat
+    ``repair_selection.repair_class_id`` key, which no receipt has."""
 
     if not isinstance(receipt, Mapping):
         return None
@@ -214,12 +213,12 @@ def _avoided_overteaching_minutes(
 
     Teaching every plausible branch costs the sum of their expected minutes;
     knowing which one is needed costs the mean.  The difference is the avoided
-    over-teaching, which is what §7 prices the probe against — not raw
+    over-teaching, which is what the probe is priced against — not raw
     information gain.
 
     ``expected_minutes`` originates in an authored repair suggestion, so a value
-    sourced from the diagnosis receipt is ``model_reported`` (standing
-    constraint 4).  It never overrules a computed quantity: it is a multiplicand
+    sourced from the diagnosis receipt is ``model_reported``.  It never
+    overrules a computed quantity: it is a multiplicand
     of the deterministic separability terms, so a provably inseparable
     instrument stays worthless however large this number is.
     """
@@ -247,7 +246,7 @@ def _avoided_overteaching_minutes(
     total = sum(minutes)
     if from_receipt and from_default:
         # Part of the sum is authored prose and part is the pinned 8.0 fallback;
-        # calling that "model_reported" would launder the default (§4.1).
+        # calling that "model_reported" would launder the default.
         provenance = "mixed"
     elif from_receipt:
         provenance = "model_reported"
@@ -274,7 +273,7 @@ def _probe_burden_minutes(
             if seconds > 0:
                 # Reading the card is deterministic; the NUMBER is an authored
                 # family-template constant, and the receipt records the source,
-                # not the reproducibility (§4.1).
+                # not the reproducibility.
                 return float(seconds) / 60.0, "authored_prior"
     return default_minutes, "heuristic_default"
 
@@ -303,7 +302,7 @@ def _recent_diagnostic_burden(
 
 @dataclass(frozen=True)
 class DiscriminationInputs:
-    """The two EVSI terms plus where each came from (standing constraint 4)."""
+    """The two EVSI terms plus where each came from."""
 
     expected_information_gain: float
     probability_information_changes_repair: float
@@ -319,7 +318,7 @@ def _discrimination_inputs(
 ) -> DiscriminationInputs:
     """``(expected_information_gain, p(information changes the repair))``.
 
-    Both are COMPUTED, never model-reported (standing constraint 4):
+    Both are COMPUTED, never model-reported:
 
     * the gain is the share of hypothesis pairs the candidate's recorded
       ``blind_bundle_discrimination`` provably separates under the real matcher

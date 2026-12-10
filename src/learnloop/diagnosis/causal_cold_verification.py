@@ -35,10 +35,10 @@ def cold_verification_context(
 ) -> dict[str, Any]:
     """Everything ``record_delayed_cold_verification`` will need, resolved NOW.
 
-    §6.2: carry the source attempt, causal factor, hypothesis set, repair class
+    Carry the source attempt, causal factor, hypothesis set, repair class
     and avoided affordances THROUGH the follow-up task record.  Resolving them
-    days later, from a consumed task and a bare item id, is the "future caller
-    reconstructs it" assumption that leaves the cold channel unwired.
+    days later, from a consumed task and a bare item id, would leave the cold
+    channel unwired.
 
     ``vault`` is optional because this runs inside ``apply_attempt``'s
     remediation hook, which has no vault handle; without it the source surface
@@ -59,7 +59,7 @@ def cold_verification_context(
     hypothesis_ids: list[str] = []
     if hypothesis is not None:
         hypothesis_ids = [str(hypothesis["id"])]
-        # Same resolution the G14 episode gate uses (`_case_repair_class_id`):
+        # Same resolution the factor-less episode gate uses (`_case_repair_class_id`):
         # the hypothesis's own mapping, then its DIAGNOSING attempt's receipt.
         # The primed source attempt's receipt (the generic fallback below) is
         # empty for a clean primed redo, so without this the gate and the
@@ -147,13 +147,13 @@ def record_cold_verification_from_task(
     """Fire the delayed cold verification when a scheduled retry completes.
 
     Returns the receipt, or None when the carried context is incomplete or the
-    pair does not satisfy the §6.2 preconditions (same surface family, assisted
-    retry, non-monotone chronology).  This runs inside ``apply_attempt``, so it
-    must never raise on the hot path — but "does not apply" is a terminal
-    disposition, not silence: every path below lands a typed §4.3 row
-    (migration 145), because expiry, decline, contamination and same-surface
-    reuse being indistinguishable from "no row" is exactly how the repair
-    lane's cold corpus stayed empty.
+    pair does not satisfy the cold-verification preconditions (refused on the
+    same surface family, an assisted retry or a non-monotone chronology).  This
+    runs inside ``apply_attempt``, so it must never raise on the hot path — but
+    "does not apply" is a terminal disposition, not silence: every path below
+    lands a typed disposition row (migration 145), because if expiry, decline,
+    contamination and same-surface reuse were indistinguishable from "no row",
+    the repair lane's cold corpus would stay empty.
 
     Migration 149: every terminal path — measured verification or refusal —
     also lands a FINAL coldness receipt (``coldness_receipts``), so "cold" is
@@ -301,7 +301,7 @@ def record_cold_verification_from_task(
         _final_receipt(exc.reason)
         return None
     except ValueError as exc:
-        # A caller-contract violation with no §4.3 disposition of its own.
+        # A caller-contract violation with no typed disposition of its own.
         _disposition("missing_chain", detail={"message": str(exc)}, context=context)
         _final_receipt("missing_chain")
         return None
@@ -321,10 +321,10 @@ def sweep_expired_cold_retries(
     *,
     clock: Clock | None = None,
 ) -> list[dict[str, Any]]:
-    """Turn silent cold-retry expiries into typed §4.3 dispositions.
+    """Turn silent cold-retry expiries into typed dispositions.
 
     The queue's expiry UPDATE (``due_followup_tasks``) is a status transition,
-    not a label.  Spec §4.3: only a task that had a genuine independent serving
+    not a label.  Only a task that had a genuine independent serving
     opportunity may become ordinary right-censoring — an expired task whose
     surface was never servable, or whose pair never had an independent surface,
     records structural unmeasurability instead.

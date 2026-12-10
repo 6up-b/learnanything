@@ -1,6 +1,6 @@
-"""P2 causal probe coherence.
+"""Causal probe coherence.
 
-This module composes the P1 causal-hypothesis/repair receipts with the existing
+This module composes the causal-hypothesis/repair receipts with the existing
 diagnostic-episode machinery.  Its invariants are deliberately structural:
 
 * ambiguity is action-relevant only when plausible causes map to different
@@ -17,7 +17,7 @@ diagnostic-episode machinery.  Its invariants are deliberately structural:
 * diagnostic, instructional, repair, and verification evidence remain separate;
 * a successful cold repair supports the repair effect, not the diagnosis.
 
-Missing machine-side data never buys learner effort (spec principle 8): an
+Missing machine-side data never buys learner effort: an
 unmapped hypothesis routes to backfill (``insufficient_mapping``), never to a
 probe.
 """
@@ -69,7 +69,7 @@ FEATURE_ROW_SKIP_REASONS = (
     "non_string_feature_key",
 )
 
-#: Typed classification outcomes (§3.5).  ``all_bundles_matched`` means the
+#: Typed classification outcomes.  ``all_bundles_matched`` means the
 #: instrument did not discriminate; ``no_bundle_matched`` is genuine open-set
 #: evidence.  Only the latter supports H_OTHER.
 CLASSIFICATION_OUTCOMES = (
@@ -86,10 +86,9 @@ RUNG_GATE_STATES = ("common_cover", "divergent", "insufficient_mapping")
 
 # --- fitted parameter resolution -------------------------------------------
 #
-# Every knob below used to be a literal in the decision path.  They are policy
-# choices, not truths, so they live in the fitted-parameter store (scope
-# ``causal_probe_policy``) with pinned heuristic defaults and a lifecycle stamp
-# that rides on the decision receipt.
+# Every knob below is a policy choice, not a truth, so it lives in the
+# fitted-parameter store (scope ``causal_probe_policy``) with pinned heuristic
+# defaults and a lifecycle stamp that rides on the decision receipt.
 
 
 CAUSAL_PROBE_POLICY_DEFAULTS: dict[str, float] = {
@@ -184,7 +183,7 @@ def _canonical(value: Any) -> str:
     )
 
 
-# --- §3.1 the one shared feature-row parser ---------------------------------
+# --- the one shared feature-row parser --------------------------------------
 
 
 @dataclass(frozen=True)
@@ -317,7 +316,7 @@ def parse_bundle_feature_rows(
     return list(bundle_feature_row_report(predictions).rows)
 
 
-# --- §3.3 real pairwise separability ----------------------------------------
+# --- real pairwise separability ---------------------------------------------
 
 
 def _rows_conflict(left: BundleFeatureRow, right: BundleFeatureRow) -> bool:
@@ -359,7 +358,7 @@ def rows_are_separable(
     )
 
 
-# --- §3.8 the EVSI decision -------------------------------------------------
+# --- the EVSI decision ------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -369,8 +368,7 @@ class ProbeDecision:
     repair_class_ids: tuple[str, ...]
     high_priority_need: bool
     #: What a divergent factor holds is the BRANCH-SPECIFIC repair inside it —
-    #: never "unrelated remediation" elsewhere, which is what this field used to
-    #: be called and what the learner copy used to say.
+    #: never "unrelated remediation" elsewhere.
     blocks_branch_specific_repair: bool
     expected_avoided_overteaching_minutes: float
     probe_burden_minutes: float
@@ -400,7 +398,7 @@ def decide_probe(
     repository: Repository | None = None,
     parameters: CausalProbeParameters | None = None,
 ) -> ProbeDecision:
-    """Apply §7's EVSI-flavoured, action-relative probe rule.
+    """Apply the EVSI-flavoured, action-relative probe rule.
 
     Information gain by itself is never sufficient.  The gain is discounted by
     the probability that it changes the selected repair, then valued only by
@@ -488,7 +486,7 @@ def rung_divergence_gate(
     repository: Repository,
     hypotheses: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
-    """Golden-path cause → repair-rung gate, tri-state (§3.7).
+    """Golden-path cause → repair-rung gate, tri-state.
 
     Explicit repair-class ids take precedence.  A reviewed triage reason may use
     the seeded route's ladder entry as the closed-vocabulary repair class.
@@ -563,18 +561,14 @@ def rung_divergence_gate(
     }
 
 
-# NOTE (§6): there is deliberately no `remediation_block_reason` here any more.
-# It was the pre-orchestrator hold: a string-returning predicate that scanned
-# open factors and spoke of blocking "unrelated remediation". Nothing has called
-# it since `causal_orchestrator.causal_repair_status` took over the decision, and
-# what is actually held is the BRANCH-SPECIFIC repair inside the divergent factor
-# — never unrelated repair elsewhere. A dead function that reads as live policy
-# is the illusory-safety failure mode this review kept finding, so it is deleted
-# rather than kept "just in case": `causal_repair_status` is the single hold, and
-# it composes `repair_class_need_for_factor` (below) directly.
+# NOTE: `causal_orchestrator.causal_repair_status` is the single hold on
+# repair, and it composes `repair_class_need_for_factor` (below) directly.
+# What it holds is the BRANCH-SPECIFIC repair inside the divergent factor —
+# never unrelated repair elsewhere — so this module keeps no second predicate
+# that scans open factors.
 
 
-# --- §3.8 the locked hypothesis set -----------------------------------------
+# --- the locked hypothesis set ----------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -604,8 +598,8 @@ class CausalHypothesisSetPlan:
 def _hypothesis_prior_weight(hypothesis: Mapping[str, Any]) -> float:
     """The grader's normalized verbalized prior for one hypothesis, or 0.0.
 
-    Absent on everything drafted before slice 3, which is what keeps the
-    uniform fallback reachable and every existing locked set replayable.
+    Absent on hypotheses drafted before verbalized priors were recorded, which
+    keeps the uniform fallback reachable and every existing locked set replayable.
     """
 
     evidence = hypothesis.get("evidence")
@@ -624,18 +618,16 @@ def build_causal_hypothesis_set(
     *,
     support_scores: Mapping[str, float | None] | None = None,
 ) -> CausalHypothesisSetPlan:
-    """Build the hypothesis-set plan from P1 ids, always with H_OTHER.
+    """Build the hypothesis-set plan from causal hypothesis ids, always with H_OTHER.
 
     Two vocabularies meet here and they are NOT the same string.
     ``probe_hypotheses.H_OTHER`` (``"other_or_unknown"``) is the open-set *label*
     inside a probe hypothesis set — that is what the plan below emits. A
     *candidate cause row*'s open-world arm is carried by its ``open_set`` flag
     and, pre-materialization, by :data:`~causal_attribution.OPEN_SET_CAUSE_ID`
-    (``"H_OTHER"``). This function used to test the cause row's
-    ``hypothesis_id`` against the probe LABEL, which could never match: dead code
-    in the shape of a safety net, correct only because the flag check beside it
-    did all the work. The id test now compares against the value that is actually
-    written, and the flag remains the primary carrier.
+    (``"H_OTHER"``). The id test compares a cause row's ``hypothesis_id``
+    against that written value, never against the probe LABEL (which could
+    never match), and the flag remains the primary carrier.
     """
 
     factor = repository.unresolved_cause_factor(factor_id)
@@ -670,16 +662,15 @@ def build_causal_hypothesis_set(
         prior_basis = "support_weighted"
     else:
         # No support score exists for any arm.  Before falling back to uniform,
-        # ask the hypotheses what the grader SAID when it drafted them: slice 3
-        # writes a normalized verbalized `prior_weight` into each hypothesis's
+        # ask the hypotheses what the grader SAID when it drafted them: joint
+        # drafting writes a normalized verbalized `prior_weight` into each hypothesis's
         # evidence, and a stated prior beats an invented one.
         #
         # It is still only a prior.  Measured support (`support_weighted`)
         # outranks it whenever it exists, and the basis string says which of the
         # three a reader is looking at so nobody can mistake a verbalized
-        # ranking for a locked experimental prior.  Hypotheses drafted before
-        # slice 3 carry no weight and land on `uniform_fallback` exactly as
-        # they did before.
+        # ranking for a locked experimental prior.  Hypotheses drafted without
+        # a stated prior carry no weight and land on `uniform_fallback`.
         verbalized = {
             str(value["id"]): _hypothesis_prior_weight(value) for value in concrete
         }
@@ -761,7 +752,7 @@ def lock_causal_hypothesis_set(
     return plan.as_hypothesis_set(set_id)
 
 
-# --- §3.6 the blind generation input ----------------------------------------
+# --- the blind generation input ---------------------------------------------
 
 
 _RUBRIC_CRITERION_FIELDS = (
@@ -871,7 +862,7 @@ def generate_blind_prediction_bundle(
         statement=str(hypothesis["statement"]),
         cause_scope=str(hypothesis["cause_scope"]),
         applicability=_optional_mapping(hypothesis.get("applicability")),
-        # Causal §5.1: postdictive claims are observation-conditioned and may
+        # Postdictive claims are observation-conditioned and may
         # never feed probe discrimination. A blind bundle gets the hypothesis's
         # typed target plus the fresh item's authored contract instead.
         target_ref=_optional_mapping(hypothesis.get("target_ref")),
@@ -927,7 +918,7 @@ def generate_blind_prediction_bundle(
     )
 
 
-# --- §3.2 / §3.3 discrimination ---------------------------------------------
+# --- discrimination ---------------------------------------------------------
 
 
 def _cohort_of(bundle: Mapping[str, Any]) -> tuple[str, str]:
@@ -1054,7 +1045,7 @@ def blind_bundle_discrimination(
     }
 
 
-# --- §3.4 / §3.5 classification ---------------------------------------------
+# --- classification ---------------------------------------------------------
 
 
 def classify_against_blind_bundles(
@@ -1524,10 +1515,9 @@ def order_probe_candidates(
 ) -> list[Mapping[str, Any]]:
     """THE deterministic candidate order, shared by every consumer.
 
-    Both `causal_orchestrator`'s decision path and `accept_probe_offer` used to
-    take an unranked head (`active[0]` / `candidates[0]`) from DB row order; a
-    future ranking would then have let the ranked winner and the served item
-    diverge. Key: review-ladder status, then recorded discrimination strength
+    Both `causal_orchestrator`'s decision path and `accept_probe_offer` read
+    it, so the ranked winner and the served item cannot diverge (an unranked
+    head taken from DB row order could). Key: review-ladder status, then recorded discrimination strength
     (separable-pair count — computed, never model-reported), then created_at,
     then id. When the EVSI selector earns live authority it REPLACES the
     informativeness term (the head of this order), not the status term: an
@@ -1590,7 +1580,7 @@ def transition_probe_candidate(
     assert updated is not None
     if to_status == "active":
         # Generated probes that already carry an existing family/card binding
-        # become ordinary reviewed, pre-authored diagnostic cards.  The P2
+        # become ordinary reviewed, pre-authored diagnostic cards.  The
         # review ladder therefore composes the established serving path rather
         # than introducing a second hot-path instrument representation.
         links = repository.probe_item_family_links(
@@ -1639,7 +1629,7 @@ def classify_causal_activity(
 
     ``near_clone_basis`` is a
     :data:`~causal_activity_policy.NEAR_CLONE_BASES` member. It rides with the
-    verdict because near-clone status decides certification eligibility (§7), and
+    verdict because near-clone status decides certification eligibility, and
     an eligibility loss whose grounds are not recorded is not auditable.
     """
 
@@ -1668,15 +1658,15 @@ def classify_causal_activity(
     )
 
 
-# Migration 145: the repair lane's typed disposition ledger (spec §4.3).
+# Migration 145: the repair lane's typed disposition ledger.
 CAUSAL_COLD_OUTCOME_STORE_VERSION = "causal_cold_outcomes_v1"
 
 
 class ColdVerificationPrecondition(ValueError):
-    """A §6.2 precondition failed, with the §4.3 disposition it maps to.
+    """A cold-verification precondition failed, with the typed disposition it maps to.
 
-    Subclasses ``ValueError`` so pre-145 callers that caught the untyped guard
-    keep working; new callers read ``reason`` instead of parsing the message.
+    Subclasses ``ValueError`` so callers that catch the untyped guard keep
+    working; others read ``reason`` instead of parsing the message.
     """
 
     def __init__(self, reason: str, message: str, *, detail: Mapping[str, Any] | None = None):
@@ -1704,7 +1694,7 @@ def record_causal_cold_outcome(
     scheduled_expires_at: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
-    """Write one typed terminal disposition (spec §4.3). Idempotent.
+    """Write one typed terminal disposition. Idempotent.
 
     ``duration_state`` is derived here rather than accepted: with a cold
     attempt it is ``captured``/``missing`` from ``latency_seconds``; with no
@@ -1817,7 +1807,7 @@ def record_delayed_cold_verification(
     if cold_evidence and all(
         unassessed_evidence_row(row.attribution_json) for row in cold_evidence
     ):
-        # PF-c (review F2): the verified answer took a route no criterion
+        # The verified answer took a route no criterion
         # measured. Its correctness of 1.0 is for scheduling only; the attempt
         # is no evidence, so it can neither confirm nor fail the repair.
         raise ColdVerificationPrecondition(
@@ -1890,10 +1880,10 @@ def record_delayed_cold_verification(
         repair_effect_support=repair_effect,
         clock=clock,
     )
-    # §4.3: the near-clone verdict is an explicit fingerprint comparison with a
+    # The near-clone verdict is an explicit fingerprint comparison with a
     # recorded basis, never a hardcoded flag.  A cold verification has ALREADY
     # proved the two items sit in different surface groups (that is the guard
-    # above), so re-deriving it through the shared assessor both reuses A4's
+    # above), so re-deriving it through the shared assessor both reuses its basis
     # vocabulary and keeps the two checks from ever drifting apart.
     near_clone_assessment = assess_near_clone(
         vault,

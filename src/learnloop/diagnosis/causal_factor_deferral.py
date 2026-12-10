@@ -2,14 +2,14 @@
 
 ``causal_attribution._open_repair_factor`` opens an
 ``unresolved_cause_factors`` row (``observation_id`` NULL) for every failed
-diagnostic administration — and, since G10, every ordinary failed attempt
+diagnostic administration — and every ordinary failed attempt
 with a nontrivial error — with a mapped repair class, and
 ``misconceptions._normalize_compositional`` defers durable-misconception
 promotion while the attempt's factor is open. Deferral stays the default —
 an ambiguous failure should route to repair, not mint a durable belief — but
-before this module the window was infinite: every failed diagnostic probe
-blocked its own promotion and nothing ever closed the factor unless the
-learner took the probe or an adjudication landed.
+without an exit the window would be infinite: every failed diagnostic probe
+would block its own promotion and nothing would close the factor unless the
+learner took the probe or an adjudication arrived.
 
 This module makes the window finite. Every exit is evidence-labeled on the
 factor row (migration 148: ``resolution_kind`` / ``resolution_detail_json``):
@@ -25,7 +25,7 @@ factor row (migration 148: ``resolution_kind`` / ``resolution_detail_json``):
     :data:`ESCALATION_RECURRENCE_K` more times after the case's first factor
     opened with NO learner engagement. The factor resolves toward promotion:
     the next materialization of the recurring signature is free to promote a
-    durable misconception through the ordinary §10.3 arms.
+    durable misconception through the ordinary promotion arms.
 
 (c) ``expired_unengaged`` — the factor sat open past
     :data:`FACTOR_DEFERRAL_TTL` with no engagement. Retired; promotion
@@ -39,10 +39,10 @@ like ``causal_cold_verification.sweep_expired_cold_retries``. Re-running the swe
 (or replaying attempts) reproduces identical factor outcomes; closing an
 already-closed factor is a no-op.
 
-Scope (G15): BOTH factor families exit here — the attempt-keyed rows
+Scope: BOTH factor families exit here — the attempt-keyed rows
 (``observation_id`` NULL) this lane opens itself AND the observation-keyed
 rows the canonical projection's ``_sync_unresolved_cause_factors`` owns. The
-two owners no longer fight: a factor closed here carries a
+two owners do not fight: a factor closed here carries a
 ``resolution_kind``, ``unresolved_cause_observation_ids`` counts any
 deferral-labeled row as existing (so the sync cannot re-insert it while its
 failure persists), and the sync's ``retire_unresolved_cause_factor`` touches
@@ -59,12 +59,12 @@ from typing import Any, Mapping
 
 from learnloop.clock import Clock, SystemClock, parse_utc
 from learnloop.db.repositories import Repository
-# Slice 1 §7.6: the one grouping function every exact-statement site uses.
-# Re-exported here, where the spec names it; it lives below the domains
+# The one grouping function every exact-statement site uses. Re-exported
+# here, where the deferral exits group; it lives below the domains
 # because the repository's candidate projection calls it too.
 from learnloop.recurrence import recurrence_key
 
-#: §10.3 deferral escalation: this many further recurrences of the same error
+#: Deferral escalation: this many further recurrences of the same error
 #: signature after the case's first factor opened — with no learner engagement
 #: on the case — resolve the deferral toward promotion. Mirrors the lane's
 #: other small evidence thresholds (e.g. ``learnloop.config.schema``'s per-signal
@@ -98,7 +98,7 @@ def _concrete_refs(factor: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 
 def _open_factors(repository: Repository) -> list[dict[str, Any]]:
-    """Every open factor, attempt-keyed AND observation-keyed (G15).
+    """Every open factor, attempt-keyed AND observation-keyed.
 
     Observation-keyed rows join the deferral exits: their candidate refs are
     rewritten to hydrated hypothesis refs by
@@ -189,7 +189,7 @@ def apply_cold_verification_to_factors(
     * success=False → exit (b-i): resolve as ``escalated_unrepaired`` so the
       recurring signature may promote on its next materialization.
 
-    Covers observation-keyed factors too (G15): a cold success on the repair
+    Covers observation-keyed factors too: a cold success on the repair
     class an ordinary-attempt factor names confirms-and-fixes that factor the
     same way, and the projection sync will not resurrect a
     ``resolution_kind``-closed row (see module docstring).
@@ -273,8 +273,8 @@ def _factor_signature(
 ) -> tuple[set[str], str | None]:
     """(recurrence keys, learning_object_id) for a factor's concrete refs.
 
-    The keys come from the Slice 1 §7.6 seam (:func:`recurrence_key`) with the
-    vault's recurrence-group map (Slice 2 T1; empty unless its successor is
+    The keys come from :func:`recurrence_key` with the vault's
+    recurrence-group map (empty unless the vault's recurrence groups are
     active), so the K=3 recurrence count below counts a merged group's
     reworded recurrences as one signature.
     """
@@ -362,7 +362,7 @@ def sweep_promotion_blocking_factors(
 ) -> list[dict[str, Any]]:
     """Attempt-time sweep: exits (b-ii) and (c) for every open factor.
 
-    Observation-keyed factors are swept too (G15): an unengaged case defers
+    Observation-keyed factors are swept too: an unengaged case defers
     promotion identically whichever gate opened its factor, so the recurrence
     and TTL bounds apply to both families. The projection sync cannot re-open
     a swept factor (module docstring).

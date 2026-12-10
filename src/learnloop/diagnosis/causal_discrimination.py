@@ -32,7 +32,7 @@ from learnloop.diagnosis.causal_reads import CAUSAL_ORCHESTRATOR_FORMULA_VERSION
 from learnloop.diagnosis.content_ids import content_id
 from learnloop.vault.models import LoadedVault
 
-#: The §7 evidence basis a blind-bundle classification carries.  It is a key of
+#: The evidence basis a blind-bundle classification carries.  It is a key of
 #: `causal_attribution.SUPPORT_BASIS_AUTHORITY`, which is also what
 #: `record_delayed_cold_verification` validates a caller-supplied basis against —
 #: so an observation recorded here is citable there by id.
@@ -40,8 +40,7 @@ BLIND_PROBE_BASIS = "blind_probe_match"
 
 #: Where an observed feature vector came from.  `unknown` exists on purpose:
 #: a sensor that cannot say what it is must fail closed rather than inherit the
-#: deterministic grant (standing constraint 2 — every enum keeps its abstention
-#: arm).
+#: deterministic grant (every enum keeps its abstention arm).
 OBSERVATION_FEATURE_SOURCES = (
     "deterministic",
     "model_extracted",
@@ -77,12 +76,12 @@ def classify_probe_response(
     The bundle ids come from the presentation, which froze them when the probe
     was minted.  A fresh ``causal_blind_prediction_bundles`` query would let a
     later bundle rewrite an earlier replay, which is exactly what the append-only
-    substrate exists to prevent (§3.4).
+    substrate exists to prevent.
 
     This function is a pure read: it classifies and returns, so a caller may
     preview a verdict without committing to it.  Acting on the verdict — closing
     the factor, recording support — is :func:`record_probe_classification`, which
-    writes the §7 discriminating-observation receipt.  Diagnosis support moves
+    writes the discriminating-observation receipt.  Diagnosis support moves
     only through that receipt, never as a side effect of repair success, and its
     id is what a later ``record_delayed_cold_verification`` cites as
     ``diagnosis_support_update={"basis": "blind_probe_match", ...}``.
@@ -122,7 +121,7 @@ def classify_probe_response(
     }
 
 
-# --- the classification -> resolution edge (§6, §7) --------------------------
+# --- the classification -> resolution edge --------------------------
 
 
 @dataclass(frozen=True)
@@ -337,11 +336,11 @@ def record_probe_classification(
     probe_attempt_id: str | None = None,
     clock: Clock | None = None,
 ) -> DiscriminatingObservation:
-    """Classify an administered probe AND act on the verdict (§6, §7).
+    """Classify an administered probe AND act on the verdict.
 
-    This is the edge the P2 lane was missing.  A probe could be offered,
-    accepted, served with pinned bundles, answered and classified — and then
-    nothing consumed the verdict: no factor closed, no diagnosis support moved.
+    Without it a probe could be offered, accepted, served with pinned bundles,
+    answered and classified while nothing consumed the verdict: no factor would
+    close and no diagnosis support would move.
 
     What it will and will not close:
 
@@ -350,14 +349,14 @@ def record_probe_classification(
       pre-registered blind prediction was borne out and the rivals' were tested
       and failed; that is a discriminating observation.
     * ``no_bundle_matched`` over the same coverage is genuine open-set evidence
-      for ``H_OTHER`` (§3.5) and is recorded as such — but it resolves NOTHING.
+      for ``H_OTHER`` and is recorded as such — but it resolves NOTHING.
       An open-world arm names no cause, so there is no branch-specific repair to
       unblock.
     * ``matched_multiple`` and ``all_bundles_matched`` mean the instrument did
       not discriminate; ``cohort_mismatch`` and ``unparsed_features`` mean it
-      could not be read.  All four are recorded and resolve nothing.  Agent A3
-      split these outcomes apart precisely so "the instrument failed" stops
-      being indistinguishable from "the answer fits none of our causes".
+      could not be read.  All four are recorded and resolve nothing.  They are
+      kept apart so "the instrument failed" is never indistinguishable from
+      "the answer fits none of our causes".
     * Any outcome whose declared features were not observed is inadmissible,
       whatever it says.  See :func:`_measured_hypotheses`.
 
@@ -377,8 +376,8 @@ def record_probe_classification(
       (``feature_source == "deterministic"``).  The match is deterministic; the
       *sensor* need not be, and a model reading "did the answer transpose?" out
       of prose is a model-reported quantity however deterministic the comparison
-      downstream is.  Standing constraint 4 (deterministic quantities outrank
-      model-reported ones) is a per-input rule, so the provenance is recorded
+      downstream is.  Deterministic quantities outrank model-reported ones per
+      input, so the provenance is recorded
       per input rather than inferred from the pipeline's last step.
     * A model-extracted observation records discriminating support without
       gaining deterministic authority.  Keeping its sensor provenance prevents
@@ -528,8 +527,7 @@ def deterministic_probe_features(
     """The graded probe attempt's own criterion outcomes, as a feature vector.
 
     ``{"criterion:<id>:passed": bool, "criterion:<id>:full_credit": bool}``,
-    for the assessed criteria only (a PF-c unassessed criterion has no
-    feature).
+    for the assessed criteria only (an unassessed criterion has no feature).
 
     This is the one probe sensor that runs no model: the values come from
     recorded grading evidence against the item's authored rubric.  A blind
@@ -539,7 +537,7 @@ def deterministic_probe_features(
     needs a sensor that can read it, and :func:`auto_classify_pinned_probe`
     declines rather than guessing.
 
-    It is deliberately NOT a global feature registry (§3.1): bundles still
+    It is deliberately NOT a global feature registry: bundles still
     declare their own key sets, and this vocabulary is simply the subset a
     deterministic sensor can supply.
     """
@@ -566,7 +564,7 @@ def _deterministic_probe_features_with_reason(
     for criterion in rubric.criteria:
         row = evidence.get(criterion.id)
         if row is not None and unassessed_evidence_row(row.attribution_json):
-            # PF-c (review F3): an unassessed criterion was not measured, so it
+            # An unassessed criterion was not measured, so it
             # supplies no feature - whatever points the grader left on it. A
             # bundle that declares it then fails the declared-feature check in
             # ``auto_classify_pinned_probe``, which declines.
@@ -605,7 +603,7 @@ def auto_classify_pinned_probe(
 
     That gate is not squeamishness.  The matcher is exact over declared keys, so
     handing it a feature vector that simply lacks those keys yields
-    ``no_bundle_matched`` — which §3.5 defines as open-set evidence for
+    ``no_bundle_matched`` — which counts as open-set evidence for
     ``H_OTHER``.  Auto-classifying against an incapable sensor would therefore
     manufacture evidence that the learner's cause is outside the hypothesis set,
     from a probe that was never actually read.  Declining is the only honest

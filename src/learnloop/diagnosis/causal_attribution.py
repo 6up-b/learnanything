@@ -1,8 +1,8 @@
 """Causal-attribution records, structural repair, and learner reports.
 
-P0 established honest attribution axes and the learner-report channel.  P1
-materializes those immutable observations into versioned causal hypotheses and
-an attempt-scoped diagnosis receipt without granting a single model response
+Attribution axes and the learner-report channel record immutable observations.
+Materialization turns them into versioned causal hypotheses and an
+attempt-scoped diagnosis receipt without granting a single model response
 durable-belief or negative-facet authority.
 """
 
@@ -56,39 +56,38 @@ SINGLE_ATTEMPT_USES = (
     "routing",
     "probe_selection",
 )
-# v2 (spec_diagnostic_augmentation_v1 §2 A1): the lexicographic order now leads
-# with the DETERMINISTIC keys (backtracking depth, validated checkpoint cost,
-# trace edit cost) and demotes the model's self-reports (latent-claim count,
-# `expected_minutes`) to tie-breakers.  v1 said "structural" while ranking on
-# three numbers the model reported about itself; the name now means what it
-# says.  Bumping this string also re-mints every `repair_class_id`, which is
+# v2: the lexicographic order leads with the DETERMINISTIC keys (backtracking
+# depth, validated checkpoint cost, trace edit cost) and keeps the model's
+# self-reports (latent-claim count, `expected_minutes`) as tie-breakers; v1
+# ranked on the self-reports while calling itself "structural".  Bumping this
+# string also re-mints every `repair_class_id`, which is
 # correct: a repair class is defined relative to the policy that selected it.
 REPAIR_POLICY_VERSION = "structural_lexicographic_v2"
 
-#: Which regime actually ordered a selection (standing constraint 4).
+#: Which regime actually ordered a selection.
 #: ``structural`` — an available trace contract made the deterministic keys
 #: computable.  ``model_reported`` — no usable decomposition existed (the item
 #: declares ``no_reliable_decomposition``, or no contract reached the selector),
 #: so the deterministic keys tie for every candidate and the model's own counts
-#: decide.  P4 trains on these receipts and must be able to tell the two apart;
-#: a silent degradation to self-reports is exactly what A1 exists to end.
+#: decide.  A policy trained on these receipts must be able to tell the two
+#: apart, so a selection that fell back to self-reports says so.
 REPAIR_SELECTION_BASES = ("structural", "model_reported")
 
-#: Latent-claim counts are model self-reports.  ``spec_causal_attribution_v1``
-#: §5.1 rejects per-criterion outcome distributions as "fabricated precision at
-#: real token cost"; a raw ``len()`` of a model-supplied list is the same
+#: Latent-claim counts are model self-reports.  Per-criterion outcome
+#: distributions would be fabricated precision at real token cost; a raw
+#: ``len()`` of a model-supplied list is the same
 #: fabrication at finer grain.  Within a set of candidates that are already tied
 #: on every deterministic key, a latent count within this many claims of the
 #: best is treated as tied too, and the ordering falls through to burden.
 LATENT_COST_RESOLUTION_FLOOR = 1
 
-# Every P2 decision surface (diagnosis receipt, probe coherence, orchestrator)
+# Every causal decision surface (diagnosis receipt, probe coherence, orchestrator)
 # stamps this one constant so a stored decision can be replayed against the
 # policy that produced it.
 CAUSAL_DECISION_POLICY_VERSION = "causal_p2_v1"
 
-#: The open-world arm's placeholder id on a *candidate cause row* (§5.1: a
-#: candidate cause set is never closed).  Written by
+#: The open-world arm's placeholder id on a *candidate cause row* (a candidate
+#: cause set is never closed).  Written by
 #: ``canonical_projection._open_candidate_causes`` and by the receipt-derived
 #: factor below; read by ``probe_targeting`` and ``causal_probe_coherence``.
 #:
@@ -100,11 +99,11 @@ CAUSAL_DECISION_POLICY_VERSION = "causal_p2_v1"
 #: namespace, and the ``open_set`` flag stays the primary carrier of the arm.
 OPEN_SET_CAUSE_ID = "H_OTHER"
 
-# --- repair-class mapping provenance (§5.3) ---------------------------------
+# --- repair-class mapping provenance ---------------------------------
 #
 # `repair_class_id` is the ONLY vocabulary allowed to declare that two plausible
-# causes need different help (facets are the vocabulary under indictment, §0
-# root cause 8).  A hypothesis that fails to map is therefore not "not
+# causes need different help (two causes on different facets may need the
+# same help).  A hypothesis that fails to map is therefore not "not
 # divergent" — it is a machine-side backfill obligation, and the reason it
 # failed determines what the backfill has to do.  Recording that reason is the
 # difference between a routable gap and a silent null.
@@ -113,7 +112,7 @@ REPAIR_MAPPING_BASIS_TARGET_REF = "authored_target_ref"
 REPAIR_MAPPING_BASIS_CRITERION_REF = "authored_criterion_ref"
 #: Several authored classes covered the hypothesis's target and the minimal-repair
 #: SELECTION picked one of them. The selection is a machine-side disambiguation
-#: under the structural ordering (A1), so the mapping is resolved rather than
+#: under the structural ordering, so the mapping is resolved rather than
 #: ambiguous: that class is the repair this episode will actually serve.
 REPAIR_MAPPING_BASIS_SELECTED_REPAIR = "selected_repair"
 REPAIR_MAPPING_BASIS_OPEN_SET = "open_set"
@@ -154,10 +153,10 @@ DIAGNOSIS_RECEIPT_SCHEMA_VERSION = 3
 # Who owns the causal-support numbers on a receipt.  A single model response
 # over a single attempt owns nothing, which is why the default is explicitly
 # "unavailable" rather than a fabricated score.  Only the approved authorities
-# may PROMOTE a route; an unapproved authority may still veto (§2).
+# may PROMOTE a route; an unapproved authority may still veto.
 SUPPORT_AUTHORITIES = (
     "unavailable_single_attempt",
-    # Aug C3: agreement across independent samples from one diagnostician is a
+    # Agreement across independent samples from one diagnostician is a
     # real provisional support score, but not independent evidence about the
     # learner and therefore never a durable-promotion authority.
     "sample_agreement",
@@ -176,7 +175,7 @@ APPROVED_SUPPORT_AUTHORITIES = frozenset(
 )
 DEFAULT_SUPPORT_AUTHORITY = "unavailable_single_attempt"
 
-# The independent-evidence channels that may move DIAGNOSIS support (§7).  A
+# The independent-evidence channels that may move DIAGNOSIS support.  A
 # repair outcome is deliberately absent: "the repair worked" is evidence about
 # the repair, never retroactive proof of the diagnosis that chose it.
 #
@@ -200,7 +199,7 @@ SUPPORT_BASIS_AUTHORITY: dict[str, str] = {
 DIAGNOSIS_SUPPORT_BASES = tuple(SUPPORT_BASIS_AUTHORITY)
 assert set(SUPPORT_BASIS_AUTHORITY.values()) <= set(SUPPORT_AUTHORITIES)
 
-# §5.6 scopes the trace-consistency veto per hypothesis.  "Nobody made a
+# The trace-consistency veto is scoped per hypothesis.  "Nobody made a
 # falsifiable claim" is absence of evidence and must never read as
 # corroboration, so it gets its own state rather than collapsing into True.
 TRACE_CONSISTENCY_STATES = (
@@ -281,7 +280,7 @@ class RepairValidationResult:
 
 
 class SympyVerifierAdapter:
-    """Small P1 CAS adapter for equality checks.
+    """Small CAS adapter for equality checks.
 
     Import is deliberately lazy: environments without the optional/transitive
     SymPy install receive ``unsupported`` rather than a fabricated verdict.
@@ -389,10 +388,9 @@ def _checkpoint_claims_verifiable(
 
     ``None`` means the question could not be asked — no trace contract reached
     this validator. That is a *different* fact from "the claim is false", and
-    keeping them apart is the point of A1: previously a hallucinated id made
-    every recipe fail the subset test in :func:`_backtracking_depth`, the
-    depth silently became ``None``, and the one deterministic ordering term
-    degraded invisibly into "unavailable".
+    keeping them apart stops a hallucinated id from making every recipe fail
+    the subset test in :func:`_backtracking_depth`, which would turn the depth
+    into ``None`` and quietly drop the one deterministic ordering term.
 
     Claiming checkpoints on an item that declares ``no_reliable_decomposition``
     is unverifiable by construction: the item states it has no reliable step
@@ -470,11 +468,11 @@ def validate_repair_candidate(
     """Validate a repair without trusting any verdict supplied in its payload.
 
     ``execution_result`` is the ONLY channel by which a test-execution outcome may
-    enter (§7 decision 4).  It is a separate parameter, not a field of
+    enter.  It is a separate parameter, not a field of
     ``suggestion``, because ``suggestion`` is model-authored: a payload that could
     carry ``{"returncode": 0}`` would let the model hand itself a
     ``verified`` verdict from the deterministic verifier — the precise inversion
-    the P0a write barriers exist to prevent.  The model may REQUEST test
+    the write barriers on model output exist to prevent.  The model may REQUEST test
     execution; only a trusted caller may report what happened.
     """
 
@@ -564,11 +562,9 @@ def validate_repair_candidate(
                 discrimination_features={"unparsed": False},
             )
         elif kind == "test_execution":
-            # §7 decision 4: `TestExecutionVerifierAdapter` was unreachable —
-            # dispatch covered only `symbolic_equality` / `exact_match`. It is
-            # wired rather than descoped, on the terms its own docstring sets: the
-            # adapter is a typed reader of an ALREADY-sandboxed result and never
-            # executes anything. The result therefore arrives from the caller, not
+            # `TestExecutionVerifierAdapter` is a typed reader of an
+            # ALREADY-sandboxed result and never executes anything. The result
+            # therefore arrives from the caller, not
             # from the model's own payload; when no caller supplied one the verdict
             # is `unsupported` with a typed detail, because a verifier that could
             # not run must never read as a pass.
@@ -690,10 +686,10 @@ def select_minimal_repair(
     trace_contract: Any = None,
     learner_answer_md: str | None = None,
 ) -> dict[str, Any]:
-    """Select the least-backtracking safe repair by §6.4's lexicographic rule.
+    """Select the least-backtracking safe repair by a lexicographic rule.
 
     Ordering keys, lowest-first, deterministic block before self-reported block
-    (spec_diagnostic_augmentation_v1 §2 A1, standing constraint 4):
+    (deterministic quantities outrank model-reported ones):
 
     1. ``evidence_contradiction`` -- a deterministic verifier refuted it;
     2. ``invalid_rule`` -- the candidate failed validation (including an
@@ -710,10 +706,9 @@ def select_minimal_repair(
     9. the repair-class id, for a deterministic final tie-break.
 
     Keys 4-6 are computed by this process; 7-8 are numbers the model reports
-    about its own proposal. Before v2, keys 7 and 8 sat at positions 4 and 6 and
-    the two computed quantities were written to the receipt and used for
-    nothing. A model-reported count may break a tie among deterministically
-    indistinguishable candidates; it may never overrule a computed one.
+    about its own proposal. A model-reported count may break a tie among
+    deterministically indistinguishable candidates; it may never overrule a
+    computed one.
 
     ``trace_contract`` is the item's authored decomposition. Without one (or
     with ``no_reliable_decomposition``) keys 4-5 are unavailable for every
@@ -890,7 +885,7 @@ def _normalized(value: str) -> str:
 
 
 def repair_equivalence_id(repair_class: Mapping[str, Any]) -> str:
-    """The cross-episode "same help" id for a repair class (Aug A2).
+    """The cross-episode "same help" id for a repair class.
 
     ``repair_class_id`` hashes ``episode_id`` too — deliberately, since a repair
     class is minted for one episode — so it can never relate two episodes that
@@ -899,9 +894,9 @@ def repair_equivalence_id(repair_class: Mapping[str, Any]) -> str:
     model artifact) cannot split a group.
 
     ``expected_minutes`` and ``answer_reveal_budget`` are excluded because they
-    are model self-reports.  A1 demoted them to tie-breakers for exactly this
-    reason; keying an append-only taxonomy on a volunteered float would
-    re-fragment the synonyms A2 exists to collapse.
+    are model self-reports.  The repair ranking keeps them as tie-breakers for
+    the same reason; keying an append-only taxonomy on a volunteered float would
+    re-fragment the synonyms this id exists to collapse.
     """
 
     return content_id(
@@ -956,20 +951,20 @@ def repair_class_definition_rows(
     return rows
 
 
-#: Aug A2: the grouping key is shared repair equivalence + probe discrimination
+#: The grouping key is shared repair equivalence + probe discrimination
 #: profile; the operation string is a label.  The name says which, so a stored
 #: taxonomy can never be mistaken for one minted under the string key.
 MECHANISM_TAXONOMY_ALGORITHM = "repair_equivalence_probe_profile_v1"
 
 #: Why a group of observations did NOT earn a mechanism id.  Every arm names a
 #: distinct remedy, so an abstention is routable rather than an undifferentiated
-#: "no cluster" (standing constraint 2: no new enum without an abstention arm,
-#: and abstentions are the signal that the vocabulary cannot name what happened).
+#: "no cluster" (no new enum without an abstention arm, and abstentions are the
+#: signal that the vocabulary cannot name what happened).
 MECHANISM_ABSTENTION_REASONS = (
     # The key is well-formed and the group is real, there just are not yet
     # `min_cluster_size` observations of it.  Remedy: wait for volume.
     "insufficient_support",
-    # No repair class mapped (§5.3's machine-side backfill obligation).  A cause
+    # No repair class mapped (a machine-side backfill obligation).  A cause
     # that names no repair predicts no distinct help, so it cannot earn a
     # mechanism id.  Remedy: resolve the repair mapping (the reason WHY it is
     # unmapped is already recorded per hypothesis).
@@ -980,7 +975,7 @@ MECHANISM_ABSTENTION_REASONS = (
     # `unmapped_repair_class`: one is missing diagnosis, the other missing
     # provenance.
     "repair_class_definition_missing",
-    # The open-world arm (§5.1) names no cause and therefore no repair and no
+    # The open-world arm names no cause and therefore no repair and no
     # measurement.  It is not a mechanism and must not be clustered as one.
     "open_set_arm",
 )
@@ -1022,13 +1017,12 @@ def mint_causal_mechanism_taxonomy(
     """Build an immutable mechanism-taxonomy snapshot as an explicit batch.
 
     The grouping key is ``(repair equivalence, cause scope, discrimination
-    profile)`` — Aug A2.  The previous key was the exact ``operation`` string,
-    which recovered the grader's lexical habits: ``dropped_sign``,
-    ``sign_dropped`` and ``lost_negative_branch`` were three singletons that all
-    abstained and then minted as three mechanisms once counts grew.  §9's
-    criterion — a cluster earns an id only when it predicts a distinct repair or
-    measurement need — now actually governs §6.1, and the operation string is
-    retained as the human-readable label.
+    profile)``.  Keying on the exact ``operation`` string would recover the
+    grader's lexical habits: ``dropped_sign``, ``sign_dropped`` and
+    ``lost_negative_branch`` would be three singletons that abstain and then
+    mint as three mechanisms once counts grow.  A cluster earns an id only when
+    it predicts a distinct repair or measurement need, and the operation string
+    is the human-readable label.
 
     ``cause_scope`` is part of the profile rather than a separate axis: a
     ``learner_state`` cause and an ``item_contract`` cause need different
@@ -1112,7 +1106,7 @@ def mint_causal_mechanism_taxonomy(
                 "repair_equivalence_id": equivalence,
                 "cause_scope": cause_scope,
                 "discrimination_profile": list(profile),
-                # Demoted from key to label (A2).  The most frequent operation
+                # Demoted from key to label.  The most frequent operation
                 # string names the cluster for humans; ties break lexically so
                 # the snapshot stays content-addressable.
                 "label": operation_labels[0]["operation"] if operation_labels else "",
@@ -1192,7 +1186,7 @@ def _record_abstention_notes(
     selected_repair_class_id: str | None,
     clock: Clock | None = None,
 ) -> int:
-    """Capture A5 missing-vocabulary notes for this episode's abstentions.
+    """Capture missing-vocabulary notes for this episode's abstentions.
 
     Imported locally to keep the causal core free of a dependency on a capture
     surface: nothing here may influence the diagnosis, and a note that failed to
@@ -1239,14 +1233,13 @@ def _operation_labels(
 
 
 def _unassessed_criteria(vault: LoadedVault, evidence_rows: Iterable[Any]) -> frozenset[str]:
-    """The criteria whose current evidence row the own-route rule or PF-c marked unassessed
+    """The criteria whose current evidence row the own-route rule or the valid-alternative gate marked unassessed
     (``canonical_projection.unassessed_evidence_row``), at the evidence reading fixes (mvp-0.61); none below them.
 
-    Below the tag both diagnosis readers (the criterion receipt and trace consistency) took such a row for an
-    assessed zero: a claim that its criterion fell short read as checked and held, and the criterion as an
-    assessable failure (refactor bug ledger ER-2). Its kept points were never a measurement, so from the tag a claim
-    about it is unverifiable and it is no assessable outcome, as the projection and the discriminating sensor read
-    it."""
+    Below the tag both diagnosis readers (the criterion receipt and trace consistency) take such a row for an
+    assessed zero: a claim that its criterion fell short reads as checked and held, and the criterion as an
+    assessable failure. Its kept points were never a measurement, so from the tag a claim about it is unverifiable
+    and it is no assessable outcome, as the projection and the discriminating sensor read it."""
 
     from learnloop.algorithm_versions import evidence_reading_fixes_on
 
@@ -1287,7 +1280,7 @@ def _criterion_receipt(
             else 0.0
         )
         if criterion.id not in unassessed:
-            # An unassessed criterion is no outcome (ER-2), as in the canonical projection: localization reads a
+            # An unassessed criterion is no outcome, as in the canonical projection: localization reads a
             # dependency missing from the list as passed, so it neither fails nor blocks its descendants.
             raw.append(
                 CriterionOutcome(
@@ -1425,19 +1418,19 @@ def _resolve_repair_mapping(
     Both matching channels compare the hypothesis's OWN authored declarations
     against the repair suggestion's OWN authored targets.  Nothing here derives a
     repair class from a facet: two causes sitting on different facets are not
-    thereby "different repairs", which is precisely the inference §5.3 removes.
+    thereby "different repairs", which is precisely the inference this mapping refuses.
 
     The criterion channel exists because the grading contract lets a repair
     declare its target as ``target_criterion_ids`` while the candidate cause
     declares a ``facet_capability`` / span ``target_ref`` (see the grading
     prompt: "target only failed criterion ids and/or genuinely implicated
     evidence facets", with typed ``target_refs`` optional).  Matching only on
-    ``target_ref`` therefore produced a spurious null whenever the grader used
-    the two sub-vocabularies it was told it could use.
+    ``target_ref`` would therefore produce a spurious null whenever the grader
+    used the two sub-vocabularies it was told it could use.
 
     When several authored classes cover the same declared target,
     ``selected_repair_class_id`` — the winner of the structural minimal-repair
-    ordering (A1) — resolves the tie, because that is the repair this episode
+    ordering — resolves the tie, because that is the repair this episode
     will actually serve. Only when the selector picked none of them (they were
     all rejected) is the mapping genuinely ambiguous.
     """
@@ -1542,7 +1535,7 @@ def normalized_prior_weights(
     in one pass and says out loud how plausible each arm is relative to the
     others. That is a statement, not a measurement, and the house rule for
     model-reported quantities holds — normalize it, carry it, and never treat it
-    as a calibrated probability (the same standing constraint that keeps
+    as a calibrated probability (the same rule keeps
     ``raw_grade_events.model_confidence`` out of every product).
 
     Three bases, all recorded so a reader can tell which they are looking at:
@@ -1552,8 +1545,8 @@ def normalized_prior_weights(
       the stated ones, which is the neutral position: it neither promotes an arm
       the grader declined to rank nor buries it.
     * ``uniform_no_weights`` — none did (or they were all zero). This is also
-      what every pre-slice-3 payload produces, which is the point: an old
-      hypothesis without weights behaves exactly as it did before.
+      what every payload from before verbalized priors produces, so a
+      hypothesis without weights keeps the uniform prior it was locked under.
     """
 
     count = len(candidates)
@@ -1602,9 +1595,9 @@ def hypothesis_mechanism_projection(
     """The post-hoc mechanism projection stored on a hypothesis.
 
     Returns ``(mechanism, basis)``; ``(None, "open_set")`` for a candidate the
-    taxonomy could not name AND for every hypothesis drafted before slice 3 —
-    the two are the same statement ("no mechanism claim here"), and neither is a
-    defect.
+    taxonomy could not name AND for every hypothesis whose evidence holds no
+    projection (drafted before projections were recorded) — the two are the
+    same statement ("no mechanism claim here"), and neither is a defect.
 
     Reads ``evidence``, never the ``mechanism`` COLUMN: that column carries the
     LEARNED taxonomy id minted by :func:`mint_causal_mechanism_taxonomy` from
@@ -1773,7 +1766,7 @@ def _hypothesis_specs(
                         else event.get("misconception_consistent_answer")
                     ),
                     "facet_contrast": plan.get("facet_contrast"),
-                    # Slice 3: the joint-drafting evidence. `prior_weight` is a
+                    # The joint-drafting evidence. `prior_weight` is a
                     # normalized VERBALIZED prior, never a measurement — the
                     # probe lane seeds its hypothesis-set prior from it, and
                     # nothing else may read it as a probability.
@@ -1792,7 +1785,7 @@ def _hypothesis_specs(
                 # NOTE the projection lives in `evidence`, NOT in the
                 # `mechanism` COLUMN. That column belongs to the LEARNED
                 # taxonomy `mint_causal_mechanism_taxonomy` mints by clustering
-                # operations; writing a §10.1 error mechanism there would put
+                # operations; writing a canonical error mechanism there would put
                 # two unrelated vocabularies in one field and silently version
                 # every existing hypothesis on the next materialization.
                 **_repair_mapping_fields(
@@ -2167,9 +2160,8 @@ def _attempt_trace_contract(
 
     Handed to :func:`select_minimal_repair` so backtracking depth and checkpoint
     claims are computed while candidates are being RANKED. There is deliberately
-    no post-selection recompute: the depth used to be derived here, after the
-    winner was already chosen, which is how a deterministic quantity ended up
-    decorating a receipt while self-reports did the ordering (A1).
+    no post-selection recompute: a depth derived after the winner was chosen
+    would decorate the receipt while self-reports did the ordering.
     """
 
     item = vault.practice_items.get(
@@ -2178,9 +2170,9 @@ def _attempt_trace_contract(
     return item.trace_contract if item is not None else None
 
 
-#: G10 — which canonical error mechanisms count as NONTRIVIAL for the purpose
+#: Which canonical error mechanisms count as NONTRIVIAL for the purpose
 #: of opening a repair-lane factor on an ORDINARY (non-``diagnostic_probe``)
-#: failed attempt.  The inclusion list is exactly the §10.1 mechanisms whose
+#: failed attempt.  The inclusion list is exactly the canonical mechanisms whose
 #: ``MECHANISM_IS_MISCONCEPTION`` default is True — a durable wrong belief or
 #: method fault the repair lane can act on:
 #:
@@ -2257,8 +2249,8 @@ def _attempt_has_nontrivial_error(
 
 
 def open_rival_causes_factor(repository: Repository, attempt_id: str, *, clock: Clock | None = None) -> str | None:
-    """R9: a miss with two or more distinct concrete causes and no factor gets one, with no
-    repair class and whatever its error type. The caller gates it on FG1. None when the attempt
+    """A miss with two or more distinct concrete causes and no factor gets one, with no
+    repair class and whatever its error type. The caller gates it on generate-and-serve. None when the attempt
     has had a factor of any status (a closed one stays closed), fewer than two causes, or a grade
     held for review, which is no failure. Touches no evidence: the factor is the question's target."""
 
@@ -2305,8 +2297,8 @@ def _open_repair_factor(
 ) -> None:
     """Open the repair-lane factor a failed attempt owes.
 
-    P0 opens unresolved-cause factors only through the canonical projection's
-    multi-target ambiguity gate (§5.3), which a single-target contract never
+    The canonical projection opens unresolved-cause factors only through its
+    multi-target ambiguity gate, which a single-target contract never
     trips. The episode materialized above still names concrete causes with
     mapped repair classes, but with no open factor
     ``causal_orchestrator.causal_repair_status`` has no case to decide and the
@@ -2317,7 +2309,7 @@ def _open_repair_factor(
 
     * a failed ``diagnostic_probe`` administration — unconditionally (the item
       was authored to diagnose; its finding is the point);
-    * G10: an ORDINARY failed attempt whose recorded error is NONTRIVIAL
+    * an ORDINARY failed attempt whose recorded error is NONTRIVIAL
       (:data:`NONTRIVIAL_REPAIR_ERROR_TYPES`) — a local slip or retrieval lapse
       must not open a promotion-deferring repair case.  This widens promotion
       deferral (`misconceptions._normalize_compositional` blocks on the
@@ -2386,7 +2378,7 @@ def materialize_causal_episode(
     clock: Clock | None = None,
     replay: bool = False,
 ) -> dict[str, Any]:
-    """Materialize all P1 causal records and return the immutable receipt.
+    """Materialize all causal records and return the immutable receipt.
 
     ``replay``: the attempt is being replayed. Each hypothesis is then the
     version live materialization produced (the one the attempt's recorded
@@ -2417,24 +2409,23 @@ def materialize_causal_episode(
             vault.practice_items[str(attempt["practice_item_id"])]
             .expected_answer
         ),
-        # A1: the item's authored decomposition is what makes backtracking depth
+        # The item's authored decomposition is what makes backtracking depth
         # and checkpoint claims verifiable at RANKING time. Without it the
         # selector silently falls back to the model's self-reported counts.
         trace_contract=_attempt_trace_contract(vault, attempt),
         learner_answer_md=str(attempt.get("learner_answer_md") or ""),
     )
-    # A2: the mechanism taxonomy keys on the repair class's DEFINITION, which
+    # The mechanism taxonomy keys on the repair class's DEFINITION, which
     # otherwise exists only inside the receipt in `attempt_debug_payloads` —
     # a payload ``learnloop.substrate.replay`` rebuilds. Persist it durably here,
-    # at the
-    # one point where the definition is authoritative.
+    # at the one point where the definition is authoritative.
     repository.record_causal_repair_class_definitions(
         repair_class_definition_rows(repair_classes, episode_id=attempt_id),
         clock=clock,
     )
-    # A5: an abstention is the system saying the vocabulary cannot name what the
-    # learner did. It cannot be reconstructed later (standing constraint 6), so
-    # capture it here, where the selected repair is known.
+    # An abstention is the system saying the vocabulary cannot name what the
+    # learner did. It cannot be reconstructed later, so capture it here, where
+    # the selected repair is known.
     selected_repair_class_id = _selected_repair_class_id(selection)
     _record_abstention_notes(
         repository,
@@ -2510,8 +2501,8 @@ def materialize_causal_episode(
         from learnloop.followup_serve.gates import generate_and_serve_on
 
         if generate_and_serve_on(vault.config):
-            # FG1: the arm has no statement, so the loop above never carries it. Below
-            # the tag, and with the switch off, a factor still loses it here, as it did.
+            # Generated follow-up probes need the open-set arm on the factor, and the arm has
+            # no statement, so the loop above never carries it. With the switch off it stays out.
             refs = with_open_set_arm(refs)
         repository.set_unresolved_cause_hypothesis_refs(
             factor_id, refs, clock=clock
@@ -2530,7 +2521,7 @@ def materialize_causal_episode(
         )
         for value in concrete
     }
-    # C3 independent diagnosis calls produce a real *provisional* support score.
+    # Independent diagnosis calls produce a real *provisional* support score.
     # It remains an unapproved authority: repeated readings of one trace are not
     # independent evidence about the learner and cannot promote a belief.
     sample_support = {
@@ -2587,12 +2578,11 @@ def materialize_causal_episode(
     if isinstance(selected_repair, dict):
         minimality = selected_repair.get("minimality")
         if isinstance(minimality, dict):
-            # `backtracking_depth`, `trace_edit_cost`, and `text_diff` used to be
-            # recomputed here, AFTER selection, from the same inputs the ranker
-            # now uses -- which is precisely how two deterministic quantities
-            # ended up decorating a receipt while self-reports did the ordering
-            # (A1). They are set once, at rank time, against the attempt's real
-            # `learner_answer_md`. Only the anchors are a post-selection fact.
+            # `backtracking_depth`, `trace_edit_cost`, and `text_diff` are set
+            # once, at rank time, against the attempt's real `learner_answer_md`,
+            # never recomputed here after selection (a deterministic quantity
+            # recomputed after the choice would only decorate the receipt).
+            # Only the anchors are a post-selection fact.
             minimality["divergence_anchors"] = divergence_anchors
     created_at = str(attempt.get("created_at") or "")
     prior_debug = repository.attempt_debug_payload(attempt_id) or {}
@@ -2699,7 +2689,7 @@ def materialize_causal_episode(
         "support_authority": support_authority,
         "trace_consistency": trace_consistency,
         "trace_consistency_detail": trace_consistency_detail,
-        # DEPRECATED: receipt-level alias retained for the P1 claim-check
+        # DEPRECATED: receipt-level alias retained for the claim-check
         # overlay.  Read `trace_consistency` instead — this bool cannot say
         # WHICH hypothesis was contradicted.
         "trace_consistent": not any(
@@ -2710,9 +2700,8 @@ def materialize_causal_episode(
         "repair_classes": repair_classes,
         "repair_class_ranking": selection["ranking"],
         "repair_selection": selection,
-        # Which regime ordered the repair ranking (A1 / standing constraint 4).
-        # P4 trains on these receipts and must not read a model-reported
-        # ordering as a structural one.
+        # Which regime ordered the repair ranking. A policy trained on these
+        # receipts must not read a model-reported ordering as a structural one.
         "repair_selection_basis": selection.get("selection_basis"),
         "repair_policy_version": REPAIR_POLICY_VERSION,
         "common_repair_cover": {
@@ -2729,12 +2718,12 @@ def materialize_causal_episode(
         "probe_decision": {**probe_need, "decision": "see probe_need"},
         "unmapped_hypothesis_ids": unmapped_concrete,
         # hypothesis_id -> REPAIR_MAPPING_UNRESOLVED_REASONS member.  The typed
-        # backfill obligation §5.3/principle 8 owes the machine side; never a
+        # backfill obligation the machine side owes (machine effort first);
         # reason to ask the learner to discriminate.
         "repair_mapping_gaps": repair_mapping_gaps,
         "contamination_class": contamination_class,
-        # Kept as a display-policy alias for the P1 overlay, whose fail-closed
-        # gate landed before the P2 class record existed.
+        # A display-policy alias of the contamination class, which the
+        # overlay's fail-closed gate reads.
         "contamination_status": contamination_class,
         "permitted_uses": list(SINGLE_ATTEMPT_USES),
         "mechanism_taxonomy_version_id": (
@@ -2902,7 +2891,7 @@ def record_eliciting_response(
     response is prose, and the machinery that could act on it is the cold
     verification lane, which requires an unaided production on a real item.
 
-    ADMISSIBILITY (step 4). If the item's answer was revealed before the
+    ADMISSIBILITY. If the item's answer was revealed before the
     response was written, the response is not independent evidence — it may be a
     restatement of what the screen said. The report is still recorded (a
     learner's engagement is not erased by contamination) and the finding is
@@ -2916,8 +2905,8 @@ def record_eliciting_response(
     if attempt is None:
         raise ValueError("attempt does not exist")
     # The question stays on screen after a one-tap report resolves the factor,
-    # and the learner's answer is still theirs to give (owner capture
-    # 2026-11-08): an open factor first, else the one the question came from.
+    # and the learner's answer is still theirs to give: an open factor first,
+    # else the one the question came from.
     factors = next(
         (
             found
@@ -2935,7 +2924,7 @@ def record_eliciting_response(
     report_id = new_ulid()
     observation_id = f"eliciting_response:{report_id}"
     # The index is into the suggestions the screen SHOWED (an escalated
-    # repair leads them, Slice 2 T1); record which repair it named.
+    # repair leads them); record which repair it named.
     suggestion_id = None
     try:
         from learnloop.diagnosis.recurrence.display import displayed_repair_suggestions
@@ -3023,7 +3012,7 @@ def causal_episode_for_attempt(
         "attempt_id": attempt_id,
         "receipt": receipt,
         "hypotheses": hypotheses,
-        # Normalized P2 reads, so the CLI and the Tauri overlay never branch on
+        # Normalized reads, so the CLI and the Tauri overlay never branch on
         # the receipt's schema version themselves.
         "trace_consistency": receipt_trace_consistency(
             receipt if isinstance(receipt, dict) else None,
@@ -3045,7 +3034,7 @@ def claim_checked_feedback(
     repository: Repository,
     attempt_id: str,
 ) -> dict[str, Any] | None:
-    """Build the typed P1 overlay, failing closed on unpermitted claims."""
+    """Build the typed causal overlay, failing closed on unpermitted claims."""
 
     episode = causal_episode_for_attempt(repository, attempt_id)
     if episode is None or not isinstance(episode.get("receipt"), dict):
@@ -3208,8 +3197,8 @@ def claim_checked_feedback(
         and isinstance(suggestion.get("repaired_trace"), dict)
         else None
     )
-    # P2 adds the contamination class. Until it is present, an answer-revealing
-    # trace is retained in the receipt but never displayed.
+    # Without a contamination class, an answer-revealing trace is retained in
+    # the receipt but never displayed.
     contamination_status = receipt.get("contamination_status")
     trace_display = None
     trace_withheld_reason = None
@@ -3296,12 +3285,12 @@ def record_causal_diagnosis_contest(
     response: str,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Record a typed P1 contest even when P0 opened no ambiguity factor.
+    """Record a typed contest even when the projection opened no ambiguity factor.
 
-    P0 factors are created only for an action-changing ambiguous cause set. P1
-    still promises every uncertain learner-facing diagnosis a contest action.
+    The projection opens factors only for an action-changing ambiguous cause
+    set, but every uncertain learner-facing diagnosis offers a contest action.
     On explicit learner action, create the thinnest factor possible—hypothesis
-    refs plus the open-set arm—then reuse the immutable P0 report channel.
+    refs plus the open-set arm—then reuse the immutable report channel.
     """
 
     if response == "believed_candidate":
@@ -3399,7 +3388,7 @@ def _postdictive_claim_attribution(
     """Attribute each deterministic claim to at most ONE hypothesis.
 
     Postdictive claims live on ``error_events[].repair_plan``, one level above
-    the candidate causes, and P1 copies the whole plan-level list onto every
+    the candidate causes, and materialization copies the whole plan-level list onto every
     candidate of that event.  Crediting a claim to every candidate would let one
     hypothesis's falsifiable commitment corroborate its rivals, so a claim is
     attributed only when it names a candidate explicitly or when the event
@@ -3490,7 +3479,7 @@ def _trace_consistency_states(
     attempt_id: str,
     hypotheses: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, str], dict[str, Any]]:
-    """Per-hypothesis trace-consistency states plus their audit detail (§5.6).
+    """Per-hypothesis trace-consistency states plus their audit detail.
 
     The veto is scoped to the hypothesis that made the falsifiable claim.  A
     hypothesis that committed to nothing is ``no_deterministic_claims`` — absence
@@ -3537,7 +3526,7 @@ def _trace_consistency_states(
     }
     evidence_rows = repository.fetch_grading_evidence(attempt_id)
     unassessed = _unassessed_criteria(vault, evidence_rows)
-    # A row marked unassessed (ER-2) is no score: a claim about its criterion is unverifiable, never held.
+    # A row marked unassessed is no score: a claim about its criterion is unverifiable, never held.
     awarded = {
         row.criterion_id: float(row.points_awarded)
         for row in evidence_rows
@@ -3661,10 +3650,10 @@ def record_unresolved_cause_self_report(
         repository,
         attempt_id,
         # The veto is scoped to the hypothesis the learner confirmed; a rival
-        # hypothesis's contradicted claim says nothing about this one (§5.6).
+        # hypothesis's contradicted claim says nothing about this one.
         hypothesis_id=str(selected.get("hypothesis_id") or "") or None,
     )
-    # Router objective RO5 (spec §9 item 6, owner Nov 4): a seeded share of the
+    # Randomized checks: a seeded share of the
     # picks that would resolve stays open; the arm is assigned with the report,
     # in its transaction, and an existing one for the factor is reused (a retry).
     open_pick: dict[str, Any] | None = None
@@ -3758,8 +3747,8 @@ def record_unresolved_cause_self_report(
                 provisional_belief_id = str(confirmed["id"])
                 confirmed_episode_key = str(selected_hypothesis["episode_key"])
             else:
-                # Compatibility for a P0 factor created before hypothesis
-                # materialization. New P1 factors store ids only.
+                # Compatibility for a factor created before hypothesis
+                # materialization; later factors store ids only.
                 existing = repository.misconception_candidate_by_normalized(
                     learning_object_id, _normalized(statement)
                 )
@@ -3820,7 +3809,7 @@ def record_unresolved_cause_self_report(
                 repair_suggestions=list(
                     feedback.get("repair_suggestions") or []
                 ),
-                # Slice 1 M2: a diagnosed blind attempt's hypotheses were
+                # A diagnosed blind attempt's hypotheses were
                 # generated by the diagnoser's run (the causal overlay names it).
                 generation_agent_run_id=(
                     feedback.get("diagnosis_agent_run_id") or feedback.get("agent_run_id")
@@ -3846,7 +3835,8 @@ def record_unresolved_cause_self_report(
         "resolved": resolved,
         "provisional_belief_id": provisional_belief_id,
         "observation_id": observation_id,
-        # RO5: only where the pick was assigned an arm (the factor's seed, logged with its probability).
+        # The randomized open pick: only where the pick was assigned an arm (the factor's seed, logged with its
+        # probability).
         **({"open_pick": {"variant": open_pick["variant"], "propensity": open_pick["propensity"]}}
            if open_pick is not None else {}),
     }
