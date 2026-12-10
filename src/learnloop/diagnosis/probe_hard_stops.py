@@ -157,8 +157,8 @@ def probe_episode_conflict(
     """The conflict that would make ``accept_probe_offer`` refuse, if any.
 
     The one check for "another probe episode owns this learning object and has already measured": the repair
-    lane's offer and the follow-up router's hard refusal both ask it (ledger K9-9: they were two copies that
-    disagreed on an empty id). ``None`` means the caller does not know the learning object, so nothing is asked.
+    lane's offer and the follow-up router's hard refusal both ask it, so the two cannot disagree on an empty id.
+    ``None`` means the caller does not know the learning object, so nothing is asked.
     An empty string is an id like any other: it is looked up, and an open foreign episode stored under it
     refuses, because a second episode on the same learning object would measure under two locked sets.
     """

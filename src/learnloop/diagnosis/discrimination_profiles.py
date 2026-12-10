@@ -1,24 +1,26 @@
-"""A5 — discrimination profiles on items (spec_measurement_efficiency_v1 §3.A5).
+"""Discrimination profiles on items.
 
-Plan item 6.4, first of the four instrument classes because A3, A4 and Stage 7's
-planted-ground-truth harness all consume what this module resolves.
+Error hunts, contrast pairs and the planted-ground-truth harness all consume
+what this module resolves.
 
 THE HYPOTHESIS
 --------------
-"Today a wrong answer mostly carries the information 'this criterion failed'. The
+A wrong answer mostly carries the information "this criterion failed". The
 *shape* of the wrong answer is where the diagnostic information actually lives,
-and it is discarded." §3.A5's stated hypothesis: *first-divergence anchor
-accuracy rises on items carrying profiles; abstention **precision** rises (the
-model has legitimate candidates to reject rather than a blank space to fill).*
+and without profiles it is discarded. The hypothesis is that first-divergence
+anchor accuracy rises on items carrying profiles, and abstention **precision**
+rises (the model has legitimate candidates to reject rather than a blank space
+to fill).
 
 THE REVERT CRITERION, AND THE CODE THAT MEASURES IT
 --------------------------------------------------
-"*Revert if* ``no_profile_applies`` rate collapses toward zero — that is the
-model matching the nearest authored profile rather than reading the trace, and it
-is the original disease with better tooling."
+Revert if the ``no_profile_applies`` rate collapses toward zero — that is the
+model matching the nearest authored profile rather than reading the trace, and
+it is the original disease with better tooling.
 
 :func:`profile_match_fill_rate` is that measurement, and it is deliberately
-**two-tailed**, per standing constraint 2 and §3.A5's own sentence: "a profile
+**two-tailed**: a profile that matches ~100% of failures is as suspect as one
+that never matches. So the
 that matches ~100% of failures is as suspect as one that never matches." So the
 metric reports a verdict over three named arms — the rejection rate collapsing,
 a single profile saturating the failure population, and the healthy band —
@@ -34,11 +36,11 @@ new one.
 
 WHY A PROFILE MAY NEVER CONSTRAIN A DIAGNOSIS
 --------------------------------------------
-Causal §0 root cause 8 is an *authoring* failure: a contract demanded structure
-in a vocabulary that had no name for what the learner actually did, so authoring
-manufactured false structure at mint time. A discrimination profile is also
-authored structure about causes — the same shape of risk. Three consequences are
-enforced here rather than asserted in prose:
+A contract that demands structure in a vocabulary with no name for what the
+learner actually did makes authoring manufacture false structure at mint time.
+A discrimination profile is also authored structure about causes — the same
+shape of risk. Three consequences are enforced here rather than asserted in
+prose:
 
 * the profiles handed to the grader are labelled a **prior over candidate
   causes** in the payload itself (:func:`profile_prior_payload`), never a
@@ -54,8 +56,8 @@ enforced here rather than asserted in prose:
 
 WHAT THE PERSONA GATE TAKES FROM HERE
 ------------------------------------
-§3.A5 says the profile content is "the same content the planted personas consume,
-written down once and reused". :func:`payload_profiles` is the one payload reader
+The profile content is the same content the planted personas consume, written
+down once and reused. :func:`payload_profiles` is the one payload reader
 both this module and ``learnloop.content.authoring.persona_gate`` use, so the
 belief a profile
 declares and the belief the gate plants can never drift apart. The import runs
@@ -84,8 +86,8 @@ class ProfileMatchOutcome(StrEnum):
     ``MATCHED``
         The trace matched one authored profile, with a citation.
     ``NO_PROFILE_APPLIES``
-        Profiles were offered and the diagnostician rejected all of them. §3.A5's
-        first-class outcome, "carrying the same weight as any named match".
+        Profiles were offered and the diagnostician rejected all of them. A
+        first-class outcome, carrying the same weight as any named match.
     ``NO_PROFILES_OFFERED``
         The item authors none, so no judgement was asked for. Kept apart from
         ``NO_PROFILE_APPLIES`` because pooling them would let an unauthored pool
@@ -168,7 +170,7 @@ def profile_prior_payload(
     """What the grader is shown: candidate causes, explicitly labelled as a prior.
 
     Deliberately narrow. ``fails_criteria`` is NOT included: it is analysis input
-    for A4's commissioning, and handing the grader a list of criteria the author
+    for contrast-pair commissioning, and handing the grader a list of criteria the author
     expects a belief-holder to fail is handing it a postdictive claim to confirm
     — which is how a prior becomes a constraint. What the grader gets is the
     belief, what its holder writes, and the cues that separate it from its
@@ -226,13 +228,13 @@ def validate_profile_match(
 
     * ``unknown_profile_id`` — the match names a profile this item does not
       author. Coercing it onto the nearest authored profile is precisely the
-      failure §3.A5's revert criterion watches for, at the one place in the code
+      failure the revert criterion watches for, at the one place in the code
       where it would be easiest to do;
     * ``match_without_evidence`` — a ``matched`` report with no trace citation.
-      A6 already requires a citation for a positive observation and this is a
+      A positive trace observation already requires a citation and this is a
       strictly stronger claim (a cause, not a use).
 
-    Neither raises. A5 is an *additional* diagnostic channel; failing an
+    Neither raises. Profiles are an *additional* diagnostic channel; failing an
     otherwise-valid grade because a bonus field was malformed would trade a real
     measurement for a cosmetic one.
     """
@@ -316,7 +318,7 @@ def profile_match_telemetry(
 # ---------------------------------------------------------------------------
 
 #: Below this rejection rate the model is plausibly matching the nearest authored
-#: profile rather than reading the trace — §3.A5's revert direction. A registered
+#: profile rather than reading the trace — the revert direction. A registered
 #: decision parameter, not a tuned one: it is a floor on honest disagreement, and
 #: the argument for 0.10 is that a candidate set an author wrote before the
 #: learner arrived being right nine times out of ten is not a measurement, it is a
@@ -324,9 +326,8 @@ def profile_match_telemetry(
 NO_PROFILE_APPLIES_FLOOR = 0.10  # decision parameter
 
 #: Above this share of MATCHED failures on ONE profile, that profile is behaving
-#: like a catch-all. The other tail, per standing constraint 2 and §3.A5's own
-#: "a profile that matches ~100% of failures is as suspect as one that never
-#: matches".
+#: like a catch-all. The other tail: a profile that matches ~100% of failures
+#: is as suspect as one that never matches.
 #:
 #: WHY THE DENOMINATOR IS MATCHES AND NOT ALL JUDGED FAILURES. The literal
 #: reading — one profile matching ~100% of *judged* failures — is arithmetically
@@ -369,7 +370,7 @@ class ProfileTailVerdict(StrEnum):
 def profile_match_fill_rate(
     repository: Repository, *, since: str | None = None
 ) -> Metric:
-    """``discrimination_profile_rejection_rate``: A5's two-tailed revert producer.
+    """``discrimination_profile_rejection_rate``: the profiles' two-tailed revert producer.
 
     DEFINITION
     ----------
@@ -400,7 +401,7 @@ def profile_match_fill_rate(
 
     There is no ``no_producer`` arm: unlike gate precision, this rate needs no
     external ground truth — it is a property of the diagnostician's own behaviour
-    over an authored candidate set, which is the whole reason §3.A5 chose it as
+    over an authored candidate set, which is the whole reason it is
     the revert criterion.
     """
 
@@ -534,7 +535,7 @@ def profile_coverage(vault: LoadedVault) -> dict[str, Any]:
         "profiles": profiles,
         "profiles_by_source": dict(sorted(by_source.items())),
         # `authored` is legitimate (a novel candidate is real) but it is the arm
-        # A4 commissioning tries to replace, because a registry-linked profile can
+        # contrast-pair commissioning tries to replace, because a registry-linked profile can
         # be corroborated from evidence elsewhere in the vault.
         "unlinked_authored_profiles": by_source.get("authored", 0),
     }
@@ -545,10 +546,10 @@ def profiles_by_facet(
 ) -> dict[str, list[dict[str, Any]]]:
     """Canonical facet id -> the profiles authored against it, across the pool.
 
-    A4's commissioning input: two profiles on one facet with the same
-    ``fails_criteria`` are identifiability check 3's "equivalent planted
-    profiles", and the pair that separates them is exactly what §3.A4 says the
-    findings should commission.
+    The contrast-pair commissioning input: two profiles on one facet with the
+    same ``fails_criteria`` are identifiability check 3's "equivalent planted
+    profiles", and the pair that separates them is exactly what those findings
+    should commission.
     """
 
     pool = items if items is not None else vault.practice_items.values()

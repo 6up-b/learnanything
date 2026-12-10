@@ -38,7 +38,7 @@ from learnloop.vault.models import LoadedVault
 def shadow_selection_rankings(
     candidates: list[EligibleInstrument], *, top_k: int = 3
 ) -> dict[str, list[str]]:
-    """Alternative selection-policy rankings for shadow logging (§13.3).
+    """Alternative selection-policy rankings for shadow logging.
 
     Log-only: the executed policy stays whatever ranked the slate; these
     rankings ride along on the committed presentation so held-out prediction
@@ -50,7 +50,7 @@ def shadow_selection_rankings(
 
     return {
         # The production default: predictive information per expected second,
-        # hypothesis EIG as fallback (§7.5), redundancy-penalized.
+        # hypothesis EIG as fallback, redundancy-penalized.
         "predictive_rate": ranked(
             lambda entry: (
                 -(
@@ -75,9 +75,9 @@ class RoutineDisplayCovered(Exception):
     """A probe or placement presentation refused: the item's answer was shown,
     so it cannot test the learner (the one eligibility decision,
     ``serve_eligibility.decide(..., PROBE)``). Either a routine display still
-    covers it (UX Phase 4 round 6; time alone clears it, within D + G), or
+    covers it (time alone clears it, within D + G), or
     submit would prime an answer to it (a non-routine reveal since its last
-    attempt; only an attempt absorbs it). The name is kept from round 6."""
+    attempt; only an attempt absorbs it). Both raise this one class."""
 
     def __init__(self, practice_item_id: str, *, decision: object | None = None) -> None:
         super().__init__(f"{practice_item_id}: its answer was shown, so it cannot test the learner yet")
@@ -92,8 +92,8 @@ PROBE_ITEM_ANSWER_SHOWN = "probe_item_answer_shown"
 
 def probe_eligibility(repository: Repository, practice_item_id: str, *, clock: Clock | None = None):
     """The one eligibility decision for a probe or placement presentation of
-    the item now (``serve_eligibility``, request ``PROBE``). The successor's
-    reading (``mvp-0.27``), which the guards below ask."""
+    the item now (``serve_eligibility``, request ``PROBE``), read as at
+    ``mvp-0.27``; the guards below ask it."""
 
     from learnloop import serve_eligibility
 
@@ -109,8 +109,8 @@ def routine_display_covers_item(
     *,
     clock: Clock | None = None,
 ) -> bool:
-    """Was the item's answer shown, so that no probe may test it now? The name
-    is kept from round 6; the question is the one eligibility decision's: a
+    """Was the item's answer shown, so that no probe may test it now? The
+    question is the one eligibility decision's: a
     routine display covering it, or a reveal submit would count."""
 
     return not probe_eligibility(repository, practice_item_id, clock=clock).serves
@@ -189,14 +189,13 @@ def commit_presentation(
 
     Persists the selection-time posterior/entropy snapshot and the resolved
     card snapshot (compiled values + pseudo-counts) the observation will replay
-    against (§9.3). Any previously active presentation for the episode is
+    against. Any previously active presentation for the episode is
     superseded (`ended`/`abandoned`) unless ``supersede_active`` is False
-    (precommitted block siblings, Checkpoint 5.3). When the full candidate
-    slate is supplied, shadow-policy rankings are logged onto the presentation
-    (§13.3, Checkpoint 5.1).
+    (precommitted block siblings). When the full candidate
+    slate is supplied, shadow-policy rankings are logged onto the presentation.
 
-    An item whose answer a routine display still covers is never committed
-    (UX Phase 4 rounds 6 and 7): the payload builder refuses it
+    An item whose answer a routine display still covers is never committed:
+    the payload builder refuses it
     (:class:`RoutineDisplayCovered`) before anything is written.
     """
 
@@ -239,7 +238,7 @@ def record_presentation_forecast(
     candidate_count: int | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """EVSI calibration Part B: log the forecast this probe selection ran on.
+    """EVSI calibration: log the forecast this probe selection ran on.
 
     Logging only (``voi_forecasts``): it never changes the presentation, and
     a failure to log is swallowed. Idempotent per presentation.
@@ -249,7 +248,7 @@ def record_presentation_forecast(
     every commit door: the scheduler's, the sidecar's and the TUI's); it is
     logged here too, once per presentation, at its own site
     (``probe_episode_value_decision``), describing the committed check with
-    router R1's exploration marker when the seeded exploration drew it."""
+    the router's exploration marker when the seeded exploration drew it."""
 
     from learnloop.diagnosis.voi_forecasting import (
         record_probe_presentation_forecast,
@@ -299,8 +298,8 @@ def presentation_commit_payload(
     so the candidate and presentation are committed atomically. Dialogue and
     direct/TUI selections use ``commit_presentation`` with the same builder.
 
-    So this is the one guard every new probe presentation row passes (UX
-    Phase 4 round 7): an item whose answer a routine display still covers
+    So this is the one guard every new probe presentation row passes: an
+    item whose answer a routine display still covers
     raises :class:`RoutineDisplayCovered` before any row exists.
     """
 
@@ -321,7 +320,7 @@ def presentation_commit_payload(
     ttl_minutes = vault.config.probe.episode.presentation_ttl_minutes
     causal_pin = (extra_selection_components or {}).get("causal_probe")
     if isinstance(causal_pin, Mapping) and causal_pin.get("followup_workflow_id"):
-        # FG1 §4.2: a follow-up's probe waits for its workflow, a wait included. Abandonment
+        # A follow-up's probe waits for its workflow, a wait included. Abandonment
         # or a skip closes it, not a clock, or a submission could fail after its one burn.
         ttl_minutes = 0
     if ttl_minutes > 0:
@@ -337,7 +336,7 @@ def presentation_commit_payload(
     # The card binding is presentation-specific: two cards compiled from the
     # same family can map a concrete episode label to different abstract slots.
     # Freeze the exact map used by EIG so grading and replay cannot reinterpret
-    # it later (§7.2 selection/replay identity).
+    # it later (selection/replay identity).
     snapshot["resolved_slot_map"] = dict(eligible.slot_map)
     labels = sorted(belief, key=lambda label: -belief.get(label, 0.0))
     target_pairs = [[labels[i], labels[j]] for i in range(min(2, len(labels))) for j in range(i + 1, min(3, len(labels)))]
@@ -347,7 +346,7 @@ def presentation_commit_payload(
         selection_components["shadow_rankings"] = shadow_selection_rankings(
             candidates, top_k=shadow_config.top_k
         )
-    # mvp-0.8 robust cutover (§4.2, §1.5): snapshot the pinned channel + the
+    # mvp-0.8 robust cutover: snapshot the pinned channel + the
     # decision-time robust EIG-per-second product for the served candidate so the
     # historical decision is byte-stable without re-running the ensemble on replay.
     robust_pin = _robust_channel_pin(repository, episode, eligible, belief)
@@ -381,7 +380,7 @@ def _robust_channel_pin(
     belief: Mapping[str, float],
 ) -> dict[str, Any] | None:
     """The mvp-0.8 decision-time channel pin + robust product for the chosen
-    candidate (§1.5/§2.1). Returns None for legacy episodes (no pinned channel)."""
+    candidate. Returns None for legacy episodes (no pinned channel)."""
 
     if episode.calibration_model_hash is None:
         return None
@@ -476,7 +475,7 @@ def serve_presentation(
     protected is retired, so its episode's next observation is decided again. A
     presentation committed before its item's answer was shown on a routine
     display that still covers now is ended (``invalidated``) instead, and
-    :class:`RoutineDisplayCovered` raised (UX Phase 4 round 7). A learner-lane
+    :class:`RoutineDisplayCovered` raised. A learner-lane
     pin its learner refused after pinning is ended (``abandoned``) instead, and
     :class:`LearnerRefusedPin` raised."""
 
@@ -507,7 +506,7 @@ def probe_serving_block_reason(
     session_id: str | None = None,
     cap_lifted: bool = False,
 ) -> str | None:
-    """The §5.9 orchestration gate shared by every serving surface.
+    """The probe orchestration gate shared by every serving surface.
 
     Returns the blocking reason (``session_cap_reached`` when the routine
     session's qualifying-observation cap is spent, ``onboarding_practice_ceiling``
@@ -606,7 +605,7 @@ def commit_item_presentation(
     """Commit and serve a presentation for one specific item.
 
     Uses the live eligible slate so the committed presentation carries real
-    §7.3 selection components and §13.3 shadow-policy rankings. An item outside
+    selection components and shadow-policy rankings. An item outside
     that slate is not a diagnostic assignment; it remains ordinary practice.
     """
 
@@ -632,7 +631,7 @@ def commit_item_presentation(
         )
         serve_presentation(repository, presentation.id, vault=vault, clock=clock)
     except (RoutineDisplayCovered, ProtectedInstrument, EpisodeOwned):
-        # Its answer was just shown: ordinary practice, not a probe (rounds 6, 7). Protected exam material is never
+        # Its answer was just shown: ordinary practice, not a probe. Protected exam material is never
         # selected (``item_refusals``); one protected between the selection and the serve is ended unshown. An
         # episode another decision owns takes no presentation from this door.
         return None
@@ -655,7 +654,7 @@ def validate_presentation_for_submission(
     attempt_id: str | None = None,
     clock: Clock | None = None,
 ) -> PresentationValidation:
-    """§5.4/§5.1 submission validation: active, same episode/item/segment,
+    """Submission validation: active, same episode/item/segment,
     unexpired, unconsumed. Idempotent for a retried submission of the same
     attempt."""
 

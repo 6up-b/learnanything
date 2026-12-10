@@ -1,4 +1,4 @@
-"""Whose decision a probe is: the probe router's dispatch by origin (refactor G2).
+"""Whose decision a probe is: the probe router's dispatch by origin.
 
 A probe the router selected at the probe router's tag is the router's whole decision: the automatic lane's asked probe and the learner lane's offer the router selected both pin the router's
 decision on their presentation (``causal_probe.router_decision_id``, written by ``probe_offer.accept_probe_offer``).
@@ -41,7 +41,7 @@ def router_pin(components: Any) -> bool:
 def decision_owns(repository: Any, decision_id: Any) -> bool:
     """Whether the router decision ``decision_id`` is the probe router's: made at its tag (the row's own
     ``algorithm_version``, frozen when it was drawn, never the vault's tag now) and asking the probe. A decision made
-    below the tag keeps its predecessor treatment after an upgrade, mid-episode and in replay."""
+    below the tag keeps the treatment it had there after an upgrade, mid-episode and in replay."""
 
     if not decision_id:
         return False

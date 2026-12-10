@@ -1,10 +1,10 @@
 """Replenish diagnostic-probe surface supply after consumption.
 
-Owner design intent: a probe must be an entirely fresh, never-before-seen
+A probe must be an entirely fresh, never-before-seen
 problem, so a vault-authored ``practice_mode: diagnostic_probe`` item is a
 single-use surface — its one administration consumes it (attempt recording
 deactivates the item; the scheduler refuses administered probes defensively).
-Consumption therefore leaves a hole nothing used to fill: the learning object
+Consumption therefore leaves a hole: the learning object
 has one fewer fresh diagnostic surface for its facets/misconception pairs.
 
 This module is the reconciliation seam. It DERIVES needs from attempts + item
@@ -47,7 +47,7 @@ DIAGNOSTIC_SURFACE_CAPABILITY = "diagnostic_probe_surface"
 #: regenerates. One open notice per learning object (``dedup_key`` = LO id).
 PROBE_POOL_EMPTY_NOTICE_TYPE = "probe_pool_empty"
 
-#: Why the pool is empty. The two arms the owner asked to keep apart:
+#: Why the pool is empty. Two arms kept apart because their remedies differ:
 #: ``excluded_as_seen`` — surfaces exist but every one has already carried an
 #: administration (the lifetime never-before-seen gate excludes them all);
 #: ``never_existed`` — the learning object has no probe-capable surface at all.
@@ -122,7 +122,7 @@ def reconcile_diagnostic_surface_needs(
     return {"enqueued": enqueued, "resolved": resolved}
 
 
-# --- Empty-pool detection + urgent notice (owner decision) --------------------------
+# --- Empty-pool detection + urgent notice --------------------------
 #
 # The lifetime never-before-seen gate (`administered_surface_exclusions`) can
 # leave an open probe episode with NOTHING to serve on a small vault, and a
@@ -167,7 +167,7 @@ def probe_pool_empty_conditions(
     * an OPEN probe episode's LO has zero fresh probe-capable surfaces — the
       never-before-seen gate leaves ``eligible_instruments`` nothing to admit
       (a ``pending_items`` episode whose LO still has fresh surfaces is NOT a
-      condition: that is the ordinary §10 missing-instrument-binding state,
+      condition: that is the ordinary missing-instrument-binding state,
       already parked with its own generation need); or
     * a pending diagnostic replenishment need's LO has zero fresh active
       ``diagnostic_probe`` surfaces — the need has nothing to resolve against.
@@ -222,7 +222,7 @@ def probe_pool_empty_conditions(
     conditions: dict[str, EmptyPoolCondition] = {}
 
     # Under placement an unanswered opening episode is ignored for instrument
-    # generation (owner decision 2026-10-12): it commissions nothing and raises
+    # generation: it commissions nothing and raises
     # no empty-pool notice. Every episode is visible again with the switch off.
     from learnloop.placement.state import servable_open_episodes
 
@@ -264,10 +264,10 @@ def probe_pool_empty_conditions(
 def held_probe_pool_notice_keys(vault: LoadedVault, repository: Repository) -> frozenset[str]:
     """LOs whose empty-pool notice neither the sweep nor the feed raises or resolves.
 
-    Their open episode is an unanswered opening episode placement ignores
-    (owner decision 2026-10-12): it drops out of the conditions, but that is
-    not the condition clearing. A notice the predecessor raised for it is held
-    as it was, so ``placement.enabled = false`` finds it exactly as it left it.
+    Their open episode is an unanswered opening episode placement ignores:
+    it drops out of the conditions, but that is not the condition clearing. A
+    notice raised for it before placement ignored it is held as it was, so
+    ``placement.enabled = false`` finds it unchanged.
     """
 
     from learnloop.placement.state import ignored_opening_episode_ids
@@ -340,8 +340,8 @@ def authoring_provider_available(vault: LoadedVault) -> str | None:
     from learnloop.ai.routing import ready_client_for_task
 
     try:
-        # A readiness probe run while Today builds (plan-first transport T1,
-        # landing onto main): no "Use OpenRouter instead" offer, and no grant,
+        # A readiness probe run while Today builds: no "Use OpenRouter instead"
+        # offer, and no grant,
         # since what it gates is background generation.
         with plan_fallback.quiet():
             resolved = ready_client_for_task(vault.root, vault.config, "authoring")
@@ -400,7 +400,7 @@ def reconcile_empty_probe_pools(
                 from learnloop.followup_serve.queue import enqueue_entry
 
                 if generate_and_serve_on(vault.config):
-                    # FG1 §4.3: deduplicated work for the worker, never a model call here.
+                    # Deduplicated work for the worker, never a model call here.
                     enqueue_entry(repository, condition.episode_id, clock=clock)
                     minted = None
                 else:
@@ -469,7 +469,7 @@ def _queue_episode_generation_need(
 ) -> str | None:
     """Ensure the starved episode has one pending generation need.
 
-    Reuses the exact §10 needs→commissioning path (``probe_generation_needs``
+    Reuses the exact needs→commissioning path (``probe_generation_needs``
     consumed and resolved by ``generate_instances_for_episode``); the upsert is
     deduplicated per (episode, target_key), so re-sweeping never multiplies
     queue entries. Returns the pending need id, or None when the episode has no

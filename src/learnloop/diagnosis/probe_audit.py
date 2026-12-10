@@ -1,13 +1,13 @@
-"""Probe pilot audit and retirement telemetry (spec_probe_eig_redesign.md §13).
+"""Probe audit and retirement telemetry.
 
-Checkpoint 4: predicted-versus-realized EIG, negative realized information,
-time calibration, cross-surface replication, downstream outcomes, regrade
-agreement / grading confusion per family and grader version, and a replay
-determinism check for the fixture-vault pilot. Checkpoint 5: the shadow-mode
+Predicted-versus-realized EIG, negative realized information, time
+calibration, cross-surface replication, downstream outcomes, regrade
+agreement / grading confusion per family and grader version, a replay
+determinism check for the fixture-vault pilot, and the shadow-mode
 selection-policy comparison report.
 
 All aggregates keep synthetic-gate and real-learner evidence strictly separate
-(§9.6) and report wide uncertainty at single-learner sample sizes (§9.7):
+and report wide uncertainty at single-learner sample sizes:
 every number here is learner-specific pooling, never psychometric calibration.
 """
 
@@ -63,7 +63,7 @@ def _family_key(row: Mapping[str, Any]) -> str:
     return f"{family}@v{version}" if version is not None else str(family)
 
 
-# --- Predicted vs realized EIG (§13.2, Checkpoint 4.3) ------------------------------
+# --- Predicted vs realized EIG ----------------------------------------------------------
 
 
 def eig_calibration_report(repository: Repository, vault: LoadedVault | None = None) -> dict[str, Any]:
@@ -71,7 +71,7 @@ def eig_calibration_report(repository: Repository, vault: LoadedVault | None = N
 
     ``realized_information_gain`` is signed; the negative-information rate is
     the share of qualifying observations whose posterior entropy increased —
-    a §9.7 retirement telemetry signal that an observation model is
+    a retirement telemetry signal that an observation model is
     misspecified. Expected-vs-realized gaps here are audit telemetry, not a
     claim of population calibration.
 
@@ -131,7 +131,7 @@ def eig_calibration_report(repository: Repository, vault: LoadedVault | None = N
     }
 
 
-# --- Time calibration (§13.2) --------------------------------------------------------
+# --- Time calibration --------------------------------------------------------
 
 
 def time_calibration_report(repository: Repository) -> dict[str, Any]:
@@ -175,7 +175,7 @@ def time_calibration_report(repository: Repository) -> dict[str, Any]:
     }
 
 
-# --- Cross-surface replication (§13.2) ------------------------------------------------
+# --- Cross-surface replication ------------------------------------------------
 
 
 def cross_surface_replication_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]:
@@ -232,7 +232,7 @@ def cross_surface_replication_report(vault: LoadedVault, repository: Repository)
     }
 
 
-# --- Downstream outcomes (§13.2, proxy) ------------------------------------------------
+# --- Downstream outcomes (proxy) ------------------------------------------------------
 
 
 def downstream_outcome_report(repository: Repository) -> dict[str, Any]:
@@ -412,7 +412,7 @@ def replay_determinism_report(vault: LoadedVault, repository: Repository) -> dic
     return {"episodes_checked": checked, "deterministic": not failures, "failures": failures}
 
 
-# --- Regrade agreement and grading confusion (§7.6, Checkpoint 4.4) ---------------------
+# --- Regrade agreement and grading confusion ---------------------------------------------
 
 
 def record_probe_regrade_check(
@@ -472,7 +472,7 @@ def run_probe_regrade_checks(
     limit: int = 10,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Re-grade a sample of probe observations and record agreement (§7.6).
+    """Re-grade a sample of probe observations and record agreement.
 
     Non-destructive: unlike the deferred self-grade regrade path, this NEVER
     supersedes evidence or replays state — it only re-runs the grader on the
@@ -546,7 +546,7 @@ def run_probe_regrade_checks(
 
 def grading_confusion_report(repository: Repository) -> dict[str, Any]:
     """Regrade agreement and the (original, regrade) confusion matrix per
-    family version and grader version (§7.6)."""
+    family version and grader version."""
 
     per_scope: dict[str, dict[str, Any]] = {}
     for check in repository.probe_regrade_checks():
@@ -574,7 +574,7 @@ def grading_confusion_report(repository: Repository) -> dict[str, Any]:
     return {"scopes": dict(sorted(per_scope.items()))}
 
 
-# --- Evidence-source separation (§9.6, Checkpoint 4.5) -----------------------------------
+# --- Evidence-source separation -----------------------------------------------------------
 
 
 def calibration_evidence_report(repository: Repository) -> dict[str, Any]:
@@ -604,13 +604,13 @@ def calibration_evidence_report(repository: Repository) -> dict[str, Any]:
     return {"families": families}
 
 
-# --- Shadow-mode policy comparison (§13.3, Checkpoint 5.1) --------------------------------
+# --- Shadow-mode policy comparison ----------------------------------------------------------
 
 
 def shadow_policy_report(repository: Repository) -> dict[str, Any]:
     """Compare the executed selection against logged shadow rankings.
 
-    Log-only (§13.3): a policy is promoted from held-out predictive gains,
+    Log-only: a policy is promoted from held-out predictive gains,
     never from this report alone. For each policy the report shows how often
     its top-ranked candidate matched the executed pick, and the realized
     information observed when it agreed vs disagreed.
@@ -656,7 +656,7 @@ def shadow_policy_report(repository: Repository) -> dict[str, Any]:
 
 
 def planner_shadow_report(repository: Repository) -> dict[str, Any]:
-    """§5.9 routine-planner shadow comparison (§13.3, log-only).
+    """Routine-planner shadow comparison (log-only).
 
     Over presentations that logged a ``shadow_planner`` component: how often
     the served episode was already the plain-rate top pick, how often the
@@ -694,7 +694,7 @@ def planner_shadow_report(repository: Repository) -> dict[str, Any]:
 
 
 def shadow_intent_report(repository: Repository) -> dict[str, Any]:
-    """§11.2 intent-first session-composition shadow comparison (log-only).
+    """Intent-first session-composition shadow comparison (log-only).
 
     Over scheduler slates that logged a ``shadow_intent`` plan: which intents the
     shadow planner selected, and how often the intent-first head agreed with the
@@ -727,7 +727,7 @@ def shadow_intent_report(repository: Repository) -> dict[str, Any]:
 
 
 def pilot_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]:
-    """The full fixture-vault pilot audit (Checkpoint 4).
+    """The full fixture-vault pilot audit.
 
     Bundles EIG calibration, time calibration, cross-surface replication,
     downstream outcomes, regrade agreement, evidence-source separation, shadow

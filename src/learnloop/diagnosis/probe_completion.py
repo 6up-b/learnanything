@@ -93,7 +93,7 @@ def evaluate_completion(
     routed = router_selected_episode(vault, repository, episode)
 
     # mvp-0.21 (voi_stopping): the episode's own count is lifted with the
-    # session cap (reader spec §18, §20.7); while value decides, an episode
+    # session cap; while value decides, an episode
     # keeps asking past it and ends on its value stop instead.
     # observation_budget_exhausted: the episode count cap still binds.
     at_cap = len(qualifying) >= episode.maximum_observations
@@ -124,12 +124,12 @@ def evaluate_completion(
         and (top_probability <= 0 or second_probability / top_probability <= episode_config.ambiguity_threshold)
     )
     if not decision_stable:
-        # mvp-0.8 robust cutover (§4.2/§3.2): before parking on an unstable
+        # mvp-0.8 robust cutover: before parking on an unstable
         # posterior, ask the robust selector whether the remaining instruments can
         # reliably distinguish the hypotheses on the episode-pinned channel. When
         # the winner is fragile (10th-pct advantage <= 0 or the <90% agreement gate
         # fails) the episode completes with the explicit abstention outcome instead
-        # of grinding through non-discriminating instruments (U-021); with the
+        # of grinding through non-discriminating instruments; with the
         # robust gate fixes only where the stop rule also says nothing left pays
         # (robust_gate_completion).
         # An unstable posterior whose plausible hypotheses all imply the same
@@ -139,12 +139,11 @@ def evaluate_completion(
             return complete("action_equivalent")
         if action_rule_applies:
             passed.append("action_equivalent")
-        # mvp-0.21 (the multi-family EVSI study's rank 1,
-        # voi_stopping.robust_gate_with_value): while value decides the
-        # episode the gate no longer ends it; the value stop below records the
+        # mvp-0.21 (voi_stopping.robust_gate_with_value): while value decides
+        # the episode the gate does not end it; the value stop below records the
         # gate's verdict as a counterfactual. Where value does not decide (the
-        # site off, below the successor, a calibration session) or with the
-        # switch on, the gate serves exactly as before.
+        # site off, below the tag, a calibration session) or with the switch on,
+        # the gate serves as it does without value.
         gate_decides = not routed and robust_gate_applies(vault, repository, qualifying)
         if gate_decides:
             abstain_reason = _robust_completion_override(vault, repository, episode, posterior)
@@ -152,8 +151,8 @@ def evaluate_completion(
             if abstain_reason is not None:
                 return complete(abstain_reason)
             passed.append("couldnt_reliably_distinguish")
-        # §10: an unstable episode with no unconsumed instrument left (§5.4
-        # forbids surface repeats) parks in pending_items with one deduplicated
+        # An unstable episode with no unconsumed instrument left (the exposure
+        # rule forbids surface repeats) parks in pending_items with one deduplicated
         # generation need — never blocking ordinary practice on the LO.
         # `no_suitable_candidate` completion is reserved for generation being
         # declined or failing.
@@ -196,7 +195,7 @@ def evaluate_completion(
                                            rules_passed=passed, clock=clock)
         return None
 
-    # §7.7: dialogue microprobe turns within one block are correlated
+    # Dialogue microprobe turns within one block are correlated
     # observations of one task — they satisfy independence and surface
     # diversity as ONE unit, however many turns the block contained.
     units: dict[str, str] = {}
@@ -219,9 +218,8 @@ def evaluate_completion(
         return complete("decision_stable")
     passed.append("decision_stable")
 
-    # §11 fast path: an explicit strong prior claim plus one highly
-    # discriminating cross-facet instrument may complete early. This replaces
-    # the legacy claim_skip_threshold (Checkpoint 0.4 mapping).
+    # Fast path: an explicit strong prior claim plus one highly
+    # discriminating cross-facet instrument may complete early.
     # fast_path_strong_claim: a strong prior has cross-facet corroboration.
     if (
         len(qualifying) >= 1
@@ -259,7 +257,7 @@ def evaluate_completion(
 
 def park_without_supply(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, hypothesis_set: Any,
                         *, clock: Clock | None = None) -> None:
-    """§10: an unstable episode with no unconsumed instrument left parks in ``pending_items`` with one deduplicated
+    """An unstable episode with no unconsumed instrument left parks in ``pending_items`` with one deduplicated
     generation need, in one transaction (never one without the other). Completion and the probe router's continuation
     (when it finds no instrument for a waiting episode) both park through here."""
 
@@ -309,9 +307,9 @@ def robust_gate_applies(
     """May the mvp-0.8 robust completion gate end this unstable episode?
 
     Always where value does not decide (the kill-switch path, below the
-    successor, a calibration session: today's gate exactly). Where value
-    decides, only with ``voi_stopping.robust_gate_with_value`` on (the
-    multi-family EVSI study's rank 1: off by default, so a value-decided
+    tag, a calibration session). Where value
+    decides, only with ``voi_stopping.robust_gate_with_value`` on (off by
+    default, so a value-decided
     episode ends on its value stop and that stop records the gate's verdict).
     """
 
@@ -432,7 +430,7 @@ def _robust_completion_override(
     *,
     record_forecast: bool = True,
 ) -> str | None:
-    """The mvp-0.8 robust stop/abstain gate (§4.2). Returns
+    """The mvp-0.8 robust stop/abstain gate. Returns
     ``'couldnt_reliably_distinguish'`` when, after at least the minimum independent
     observations, the remaining instruments cannot robustly distinguish the
     hypotheses on the episode-pinned channel; otherwise None (defer to legacy park).
@@ -565,11 +563,11 @@ def _record_robust_selection_forecast(
 
 
 def _surface_key(vault: LoadedVault, practice_item_id: str) -> str:
-    """The independent-group key for a probe observation (augmentation §8).
+    """The independent-group key for a probe observation.
 
     ``surface_group_id`` rather than the raw ``surface_family``: this key decides
     how many DISTINCT surfaces an episode has covered, so reading the authored
-    string let two near-clones sharing a stimulus, a source example or a solution
+    string would let two near-clones sharing a stimulus, a source example or a solution
     template count as two — the episode would then believe it had corroborated a
     hypothesis across surfaces when it had asked one question twice.
 
@@ -685,7 +683,7 @@ def _value_of_information_stop(
     qualifying observation (as the decision-equivalence stop is) and with an
     eligible instrument to value (an empty pool keeps its own park). A
     calibration session the observation was made in lifts the rule, as it
-    lifted the session cap. ``gate_counterfactual`` (the study's rank 1) is
+    lifted the session cap. ``gate_counterfactual`` is
     the robust completion gate, called only on a stop, whose verdict the stop
     records in ``former_cap.robust_completion_gate``.
     """
@@ -714,8 +712,8 @@ def close_diagnostic_segment(
     reason: str = "converted_to_tutoring",
     clock: Clock | None = None,
 ) -> ProbeEpisodeRecord | None:
-    """Close a still-open diagnostic episode when instruction/repair begins (P0
-    invariant 7 / §12.2 "starting instruction closes the measurement segment").
+    """Close a still-open diagnostic episode when instruction/repair begins
+    (starting instruction closes the measurement segment).
 
     Repository-only (no vault): ends any active presentation, marks the episode
     ``converted_to_tutoring``, and opens a post-intervention state segment so no later

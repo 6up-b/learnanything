@@ -1,12 +1,12 @@
-"""Family-version and instance lifecycle transitions (§9.7, Checkpoint 4.7).
+"""Family-version and instance lifecycle transitions.
 
     draft -> provisional -> trusted | revised version | retired
 
 Promotion to ``trusted`` and retirement are gated on REAL-LEARNER evidence
-only: synthetic admission statistics establish structural validity (§9.6) but
+only: synthetic admission statistics establish structural validity but
 never trust. Every transition persists a lifecycle event with the metric
 evidence that justified it. Retiring a version never changes the meaning of
-historical observations — replay keeps resolving the persisted version (§9.1).
+historical observations — replay keeps resolving the persisted version.
 """
 
 from __future__ import annotations
@@ -108,7 +108,7 @@ def family_lifecycle_metrics(
 def evaluate_family_lifecycle(
     vault: LoadedVault, repository: Repository, family_id: str, version: int
 ) -> FamilyLifecycleAssessment:
-    """Recommend a transition for one family version against the §9.7 gates.
+    """Recommend a transition for one family version against the lifecycle gates.
 
     A recommendation is advice for the CLI/reviewer; nothing transitions
     automatically. Retirement telemetry (negative realized information,
@@ -226,7 +226,7 @@ def revise_family_version(
     *,
     clock: Clock | None = None,
 ) -> int:
-    """Create the next version as a draft copy of the latest template (§9.7).
+    """Create the next version as a draft copy of the latest template.
 
     Revision is how a compiled row gets structurally fixed: the ordinal words
     change on the NEW version while the old version keeps replaying history

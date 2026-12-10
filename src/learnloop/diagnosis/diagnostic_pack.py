@@ -1,18 +1,18 @@
-"""P2 DIAGNOSTIC track -- the pre-authored diagnostic pack + bounded baseline
-(spec_p2_narrow_golden_path §5.1, §5.2, §5.3, §12.2; design B.4; migration 083).
+"""Golden-path DIAGNOSTIC track -- the pre-authored diagnostic pack + bounded baseline
+(migration 083).
 
-The pack is a bounded (2-4) set of reviewed, diagnostic-purpose P1 cards covering the
+The pack is a bounded (2-4) set of reviewed, diagnostic-purpose cards covering the
 nearest action-relevant alternatives for ONE reviewed blueprint version. Provenance
-mirrors blueprint review (U-028): a card is a reviewed artifact (a deterministic stub
+mirrors blueprint review: a card is a reviewed artifact (a deterministic stub
 in tests, ``golden_path_fixture.stub_diagnostic_pack``) and NOTHING serves as an
 instrument until the owner admits it. At diagnostic entry the run pins exactly one
 reviewed pack against the goal-contract HEAD version then current.
 
-This module ORCHESTRATES the landed P0/P1 probe-episode machinery -- it mints NO second
-posterior, FSRS write, or certification (the §2 non-negotiable). ``enter_baseline``
+This module ORCHESTRATES the probe-episode machinery -- it mints NO second
+posterior, FSRS write, or certification. ``enter_baseline``
 opens one diagnostic episode via ``probe_episodes.enter_episode`` pinning the
-goal-contract version; the robust selection/stop machinery from P0 is already live under
-mvp-0.8, so P2 only pins the pack, opens the episode, and records the visible cap.
+goal-contract version; the robust selection/stop machinery is live from
+mvp-0.8, so this module only pins the pack, opens the episode, and records the visible cap.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from learnloop.clock import Clock
 from learnloop.db.repositories import Repository
 from learnloop.substrate.activities import canonical_hash, canonical_json
 
-# ``version`` parameter: pack spec schema. Registered structural in the P0 registry.
+# ``version`` parameter: pack spec schema. Registered structural in the decision-parameter registry.
 PACK_SPEC_SCHEMA_VERSION = 1
 
 # decision parameter -- the §5.2 visible-administration cap band (2-4). Registered
@@ -36,7 +36,7 @@ BASELINE_VISIBLE_CAP = (2, 4)
 class InvalidPack(Exception):
     """A pack card cannot be admitted: it is out of the blueprint's bounds, or a
     plausible grader/likelihood perturbation would change the recommended repair
-    without a disclosure/abstention path (§5.1)."""
+    without a disclosure/abstention path."""
 
 
 @dataclass(frozen=True)
@@ -72,7 +72,7 @@ class PackRecord:
 
 
 # ---------------------------------------------------------------------------
-# Deterministic assembly (§5.1) -- register -> admit -> review -> activate
+# Deterministic assembly -- register -> admit -> review -> activate
 # ---------------------------------------------------------------------------
 
 def _canonical_cards(cards: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -92,7 +92,7 @@ def _canonical_cards(cards: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]
 def pack_content_hash(
     *, pack_slug: str, blueprint_version_id: str, cards: Sequence[Mapping[str, Any]]
 ) -> str:
-    """The timestamp/id-independent content identity of a pack (§12.8 determinism)."""
+    """The timestamp/id-independent content identity of a pack (determinism)."""
 
     return canonical_hash(
         {
@@ -105,12 +105,12 @@ def pack_content_hash(
 
 
 def _reject_unstable_repair(card: Mapping[str, Any]) -> None:
-    """§5.1 admission gate: reject a card whose recommended repair is unstable under
+    """Admission gate: reject a card whose recommended repair is unstable under
     plausible grader/likelihood perturbations unless it carries a disclosure/abstention
-    path. The P0 ±0.15 perturbation engine (probe_robust/identifiability) is the live
+    path. The ±0.15 perturbation engine (probe_robust/identifiability) is the live
     check on the served instrument; at admission time the reviewed artifact declares its
     stability, so a card flagged ``repair_unstable`` without a ``disclosure_path`` fails
-    closed here -- the deterministic, owner-reviewable projection of that check."""
+    closed here -- the deterministic, reviewable projection of that check."""
 
     if card.get("repair_unstable") and not card.get("disclosure_path"):
         raise InvalidPack(
@@ -128,7 +128,7 @@ def assemble_pack(
     clock: Clock | None = None,
 ) -> PackRecord:
     """Assemble a diagnostic pack from admitted-candidate diagnostic-purpose cards for a
-    reviewed blueprint version (§5.1). Deterministic + idempotent: two assemblies with
+    reviewed blueprint version. Deterministic + idempotent: two assemblies with
     the same cards produce identical content hashes and the same pack row. Cards enter
     as ``candidate`` (nothing is an instrument until the owner admits it)."""
 
@@ -168,7 +168,7 @@ def admit_pack_card(
     author: str = "owner",
     clock: Clock | None = None,
 ) -> PackRecord:
-    """Owner admits one reviewed card into the pack (U-028). Append-only event."""
+    """Owner admits one reviewed card into the pack. Append-only event."""
 
     repository.set_diagnostic_pack_card_admission(
         pack_id=pack_id,
@@ -189,7 +189,7 @@ def review_pack(
     author: str = "owner",
     clock: Clock | None = None,
 ) -> PackRecord:
-    """Owner marks the pack reviewed once every card is admitted (§5.1)."""
+    """Owner marks the pack reviewed once every card is admitted."""
 
     cards = repository.diagnostic_pack_cards_for(pack_id)
     if not cards or any(c["admission_status"] != "admitted" for c in cards):
@@ -206,7 +206,7 @@ def review_pack(
 
 
 # ---------------------------------------------------------------------------
-# Pinning + baseline entry (§5.2) -- composes probe_episodes
+# Pinning + baseline entry -- composes probe_episodes
 # ---------------------------------------------------------------------------
 
 def clamp_visible_cap(requested: int | None = None) -> int:
@@ -226,7 +226,7 @@ def pin_pack_to_run(
     probe_episode_id: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Pin exactly one reviewed pack to the run at diagnostic entry (§5.2). The pin
+    """Pin exactly one reviewed pack to the run at diagnostic entry. The pin
     binds the goal-contract version then current -- if not supplied, read from the run.
     Idempotent: one pin per run."""
 
@@ -261,11 +261,11 @@ def enter_baseline(
     clock: Clock | None = None,
     ai_client: object | None = None,
 ) -> dict[str, Any]:
-    """Open one bounded diagnostic episode for the run and pin the pack (§5.2).
+    """Open one bounded diagnostic episode for the run and pin the pack.
 
-    Composition-only: the actual measurement is the landed ``probe_episodes`` machinery
-    (idempotent per LO -- an already-open episode is reused). P2 supplies the run's
-    goal_id so the episode pins the goal-contract version, records the pack pin against
+    Composition-only: the actual measurement is the ``probe_episodes`` machinery
+    (idempotent per LO -- an already-open episode is reused). The run's
+    goal_id is supplied so the episode pins the goal-contract version, records the pack pin against
     that version, and stamps the visible cap. No new posterior is minted here.
     """
 
@@ -298,7 +298,7 @@ def enter_baseline(
 
 
 # ---------------------------------------------------------------------------
-# Boundary view (§5.3) -- a VIEW over the blueprint + evidence, no mastery table
+# Boundary view -- a VIEW over the blueprint + evidence, no mastery table
 # ---------------------------------------------------------------------------
 
 BOUNDARY_CELL_STATES: frozenset[str] = frozenset(
@@ -308,7 +308,7 @@ BOUNDARY_CELL_STATES: frozenset[str] = frozenset(
 
 def _recipe_cells(spec: Mapping[str, Any]) -> list[tuple[str, str]]:
     """The ordered, de-duplicated (facet, capability) cells of the blueprint's
-    solution recipes (§5.3). Shared by the view and the assessment coverage."""
+    solution recipes. Shared by the view and the assessment coverage."""
 
     cells: list[tuple[str, str]] = []
     seen: set[tuple[str, str]] = set()
@@ -333,20 +333,20 @@ def _recipe_cells(spec: Mapping[str, Any]) -> list[tuple[str, str]]:
 def _baseline_evidence_projection(
     repository: Repository, run: Mapping[str, Any], spec: Mapping[str, Any], vault: Any = None,
 ) -> dict[tuple[str, str], dict[str, Any]]:
-    """Project the pinned baseline episode's observations onto the recipe cells (§5.3).
+    """Project the pinned baseline episode's observations onto the recipe cells.
 
-    A projection over LANDED P0/P1 evidence -- NO new mastery table and no new certainty
+    A projection over recorded probe evidence -- NO new mastery table and no new certainty
     math. Each observation carries its instrument's target facets, its coarse rubric
     outcome, its qualifying (``eligible_for_completion``) flag, and its quarantine/belief
     status; those decide the cell label:
 
     - a quarantined / non-belief-updating observation with no clean evidence -> ``contested``
-      (linked to its measurement receipt, §5.3);
+      (linked to its measurement receipt);
     - clean passes with a qualifying observation -> ``demonstrated``; passes without a
       qualifying observation -> ``developing``;
     - clean fails -> ``weak``; mixed pass/fail -> ``developing``.
 
-    The rows are the repository's effective view (held-grade-evidence, review F3):
+    The rows are the repository's effective view:
     an observation whose grade a later regrade holds for review reads as
     non-belief-updating, non-qualifying and scoreless while it is held, so its
     provisional score labels no cell ``weak`` or ``demonstrated`` (``contested``).
@@ -354,10 +354,10 @@ def _baseline_evidence_projection(
     (``probe_episodes.effective_episode_observations``): from mvp-0.61 an exposed
     answer recorded below the tag updates no belief there either, so it labels
     no cell ``demonstrated`` or ``weak``. Without one (a caller that has no
-    vault) the repository's rows, as before.
+    vault), the repository's rows.
 
     Cells with no touching observation are absent here (the caller defaults them
-    ``untested``). ``demonstrated`` reuses the P0 ``DEMONSTRATED_CLAIM_CERTAINTY`` floor
+    ``untested``). ``demonstrated`` reuses the ``DEMONSTRATED_CLAIM_CERTAINTY`` floor
     on the coarse rubric fraction -- the same knob the boundary-diff label uses."""
 
     pin = repository.diagnostic_pack_pin_for_run(run["id"])
@@ -421,7 +421,7 @@ def _baseline_evidence_projection(
             status, cell_receipt = "developing", None
         projection[(facet, capability)] = {
             "status": status,
-            # Reliability-aware read fields (P0 read-DTO rule): baseline diagnostic
+            # Reliability-aware read fields (the read-DTO rule): baseline diagnostic
             # evidence is heuristic/provisional -- it never claims calibrated language.
             "claim_language": "provisional",
             "calibration_status": "heuristic",
@@ -431,12 +431,12 @@ def _baseline_evidence_projection(
 
 
 def boundary_view(repository: Repository, *, run_id: str, vault: Any = None) -> dict[str, Any]:
-    """Render only the facet x capability cells relevant to the target blueprint
-    (§5.3), projected over the pinned baseline episode's P0/P1 evidence.
+    """Render only the facet x capability cells relevant to the target blueprint,
+    projected over the pinned baseline episode's probe evidence.
 
     'untested' is the default (not 'cannot'); 'weak' describes observed performance
     under a named context; a 'contested' cell links to its measurement receipt. This
-    never mints a new mastery table -- it folds the landed probe observations onto the
+    never mints a new mastery table -- it folds the recorded probe observations onto the
     reviewed recipe cells. A cell no baseline observation touched stays 'untested'."""
 
     run = repository.golden_path_run(run_id)
@@ -464,8 +464,8 @@ def boundary_view(repository: Repository, *, run_id: str, vault: Any = None) -> 
 def snapshot_baseline_boundary(
     repository: Repository, *, run_id: str, clock: Clock | None = None, vault: Any = None,
 ) -> dict[str, Any]:
-    """Persist the baseline boundary view as a run artifact at diagnostic-segment close
-    (§5.3 / §8.4). Idempotent: the first snapshot wins so the ``before`` side of the
+    """Persist the baseline boundary view as a run artifact at diagnostic-segment
+    close. Idempotent: the first snapshot wins so the ``before`` side of the
     post-assessment ``boundary_diff`` is frozen at the moment instruction began and can
     never be re-projected with post-instruction evidence."""
 

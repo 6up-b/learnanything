@@ -1,16 +1,16 @@
-"""Probe Family Templates and Instrument Cards (spec_probe_eig_redesign.md §9).
+"""Probe Family Templates and Instrument Cards.
 
 The durable unit of probe authoring, admission, and primary calibration is a
 versioned ``ProbeFamilyTemplate``; an LO-bound ``InstrumentCard`` binds its
 slots to concrete facets/hypotheses; compiled conditionals drive BOTH candidate
-EIG and posterior replay (§7.2 likelihood identity), composed with the grader
-channel (§7.6).
+EIG and posterior replay (one likelihood for both), composed with the grader
+channel.
 
 Card conditionals are authored in the fixed ordinal vocabulary only. The
 canonical table is a protocol constant — never tuned, never fit, never grown —
-and free-form numeric conditionals are rejected at validation (§9.3). All
+and free-form numeric conditionals are rejected at validation. All
 numeric drift happens in the per-family-version Dirichlet posterior updated by
-observed outcome counts (§9.7).
+observed outcome counts.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from typing import Any, Mapping
 from learnloop.clock import Clock
 from learnloop.db.repositories import Repository
 
-# §9.3 canonical ordinal table. Fixed protocol constant, like Likert anchors.
+# Canonical ordinal table. Fixed protocol constant, like Likert anchors.
 ORDINAL_VOCABULARY: dict[str, float] = {
     "dominant": 0.60,
     "likely": 0.25,
@@ -48,19 +48,19 @@ def knowledge_type_tokens(knowledge_type: str | None) -> set[str]:
     """
 
     return {token for token in re.split(r"[_\s/+-]+", (knowledge_type or "").lower()) if token}
-# v2: predictive EIG per expected second is the default diagnostic objective
-# (§7.4/§7.5); hypothesis EIG is the fallback when the held-out target set is
+# v2: predictive EIG per expected second is the default diagnostic objective;
+# hypothesis EIG is the fallback when the held-out target set is
 # inadequate. The presentation's selection_components record which one ranked.
 SELECTION_POLICY_VERSION = "probe_episode_v2"
 
-# §7.6 grader channels: symmetric confusion with a per-policy reliability. The
+# Grader channels: symmetric confusion with a per-policy reliability. The
 # identity share is the probability the observed outcome class equals the true
 # one; the remainder spreads uniformly over the other classes.
 GRADER_CHANNEL_RELIABILITY: dict[str, float] = {
     "diagnostic_microprobe_v1": 0.90,
     "diagnostic_longform_v1": 0.80,
 }
-# §5.8: self-grading is not an approved diagnostic grading provider.
+# Self-grading is not an approved diagnostic grading provider.
 # "deterministic" covers grades no judgment call can distort (dont_know → 0).
 APPROVED_DIAGNOSTIC_GRADING_SOURCES = ("ai", "codex", "deterministic")
 
@@ -71,11 +71,11 @@ class CardValidationError(ValueError):
 
 @dataclass(frozen=True)
 class ProbeFamilyTemplate:
-    """Versioned reusable measurement pattern (§9.2).
+    """Versioned reusable measurement pattern.
 
     ``slot_aliases`` maps episode hypothesis labels the instrument cannot
     separate onto the slot whose predicted observations they share — an honest
-    zero-EIG identification (§2.2), not a diagnosis. A minimal-recall item
+    zero-EIG identification, not a diagnosis. A minimal-recall item
     predicts identical responses under ``surface_only`` and
     ``robust_initial_grasp``, so both alias to the same row.
     """
@@ -149,7 +149,7 @@ class ProbeFamilyTemplate:
 
 @dataclass(frozen=True)
 class InstrumentCard:
-    """LO-bound executable binding of a family template (§9.3).
+    """LO-bound executable binding of a family template.
 
     ``conditional_observations`` maps hypothesis slot -> outcome -> ordinal word.
     ``signature_error_types`` maps an outcome class to the vault error types /
@@ -222,12 +222,12 @@ class InstrumentCard:
 
 @dataclass(frozen=True)
 class CompiledInstrument:
-    """Executable conditional model shared by selection and replay (§7.2).
+    """Executable conditional model shared by selection and replay.
 
     ``rows`` are normalized ``P(true_outcome | hypothesis_slot)``; the grader
     channel is composed at call time so selection and replay stay identical.
     ``provenance`` is ``instrument_card`` for admitted cards or
-    ``legacy_fallback`` for the explicitly-logged registry/IRT fallback (§7.2).
+    ``legacy_fallback`` for the explicitly-logged registry/IRT fallback.
     """
 
     outcome_alphabet: tuple[str, ...]
@@ -261,7 +261,7 @@ class CompiledInstrument:
         ).hexdigest()
 
     def snapshot(self) -> dict[str, Any]:
-        """Persistable resolved snapshot for a committed presentation (§9.3)."""
+        """Persistable resolved snapshot for a committed presentation."""
 
         return {
             "outcome_alphabet": list(self.outcome_alphabet),
@@ -313,11 +313,11 @@ def validate_and_compile_card(
     *,
     calibration_counts: Mapping[str, Mapping[str, float]] | None = None,
 ) -> CompiledInstrument:
-    """Validate a card against its template and compile executable rows (§9.3).
+    """Validate a card against its template and compile executable rows.
 
     Rejects numeric conditionals, unknown ordinal words, unknown outcomes, and
     incomplete rows. Compiled rows are Dirichlet prior means; when
-    ``calibration_counts`` (observed outcome counts per hypothesis, §9.7) are
+    ``calibration_counts`` (observed outcome counts per hypothesis) are
     supplied, the posterior mean ``(pseudo·prior + counts) / (pseudo + n)``
     replaces the prior mean.
     """
@@ -401,7 +401,7 @@ def validate_and_compile_card(
     )
 
 
-# --- Grader channel (§7.6) -----------------------------------------------------
+# --- Grader channel -----------------------------------------------------
 
 
 def grader_channel_matrix(
@@ -430,7 +430,7 @@ def compose_with_grader_channel(
     rows: Mapping[str, Mapping[str, float]],
     channel: Mapping[str, Mapping[str, float]],
 ) -> dict[str, dict[str, float]]:
-    """``P(observed | h) = Σ_true P(observed | true) P(true | h)`` (§7.6)."""
+    """``P(observed | h) = Σ_true P(observed | true) P(true | h)``."""
 
     composed: dict[str, dict[str, float]] = {}
     for slot, row in rows.items():
@@ -452,7 +452,7 @@ def instrument_conditionals(
     *,
     grader_reliability: float | None = None,
 ) -> dict[str, dict[str, float]]:
-    """The grader-composed observed-outcome conditionals used everywhere (§7.2)."""
+    """The grader-composed observed-outcome conditionals used everywhere."""
 
     channel = grader_channel_matrix(
         instrument.grader_policy, instrument.outcome_alphabet, reliability=grader_reliability
@@ -467,11 +467,11 @@ def instrument_expected_information_gain(
     *,
     grader_reliability: float | None = None,
 ) -> float:
-    """Actual hypothesis EIG in nats over the grader-composed conditionals (§7.2).
+    """Actual hypothesis EIG in nats over the grader-composed conditionals.
 
     ``slot_map`` maps episode hypothesis labels to card hypothesis slots. An
     item with identical predicted outcomes across every hypothesis receives
-    zero EIG regardless of its marginal difficulty (§2.2).
+    zero EIG regardless of its marginal difficulty.
     """
 
     conditionals = instrument_conditionals(instrument, grader_reliability=grader_reliability)
@@ -510,7 +510,7 @@ def instrument_observation_likelihoods(
     grader_reliability: float | None = None,
 ) -> dict[str, float]:
     """``P(observed_outcome | hypothesis)`` per episode label — the same
-    grader-composed conditionals candidate EIG scores with (§7.2)."""
+    grader-composed conditionals candidate EIG scores with."""
 
     conditionals = instrument_conditionals(instrument, grader_reliability=grader_reliability)
     likelihoods: dict[str, float] = {}
@@ -521,7 +521,7 @@ def instrument_observation_likelihoods(
 
 @dataclass(frozen=True)
 class PredictiveInstrumentEig:
-    """Predictive EIG of one candidate over held-out target instruments (§7.4)."""
+    """Predictive EIG of one candidate over held-out target instruments."""
 
     eig_nats: float
     prior_predictive_entropy: float
@@ -539,13 +539,13 @@ def instrument_predictive_information_gain(
 ) -> PredictiveInstrumentEig:
     """How much observing the candidate's response is expected to sharpen
     predictions of the learner's responses to the held-out target instruments
-    (§7.4, Adaptive Elicitation view).
+    (the Adaptive Elicitation view).
 
         EIG_pred = H_prior - Σ_o m(o) · H_post(o)
 
     where ``m`` is the candidate's grader-composed prior-predictive mixture,
     ``H_prior``/``H_post`` sum predictive outcome entropy over the targets, and
-    the posterior update uses the same conditionals replay applies (§7.2).
+    the posterior update uses the same conditionals replay applies.
     All distributions are discrete, so the expectation is exact enumeration.
     A candidate with hypothesis-independent conditionals never moves the
     posterior and scores exactly zero.
@@ -615,7 +615,7 @@ def instrument_predictive_information_gain(
 
 
 def information_rate(eig_nats: float, expected_seconds: float, *, overhead_seconds: float) -> float:
-    """Information per expected second with a conservative fixed overhead (§7.5)."""
+    """Information per expected second with a conservative fixed overhead."""
 
     return eig_nats / max(overhead_seconds + max(expected_seconds, 0.0), 1.0)
 
@@ -627,7 +627,7 @@ def map_episode_labels_to_slots(
     bindings: Mapping[str, Any] | None = None,
 ) -> dict[str, str] | None:
     """Episode hypothesis label -> card slot, or None when the card cannot
-    model the episode's locked set (the card must then abstain, §9.4)."""
+    model the episode's locked set (the card must then abstain)."""
 
     from learnloop.diagnosis.probe_hypotheses import CONFUSES_PREFIX, MISCONCEPTION_PREFIX
 
@@ -647,7 +647,7 @@ def map_episode_labels_to_slots(
             continue
         alias = instrument.slot_aliases.get(label)
         if alias is not None and alias in slots:
-            # §2.2 honest identification: the instrument predicts identical
+            # Honest identification: the instrument predicts identical
             # observations under this label and its alias target, so the label
             # shares that row (zero EIG between the two) instead of falling to
             # the broad open-set row.
@@ -668,7 +668,7 @@ def map_episode_labels_to_slots(
                     # The card measures one of the episode's live contrasts;
                     # this OTHER neighbor's confusion is simply not separable
                     # by this instrument, so the label abstains onto the broad
-                    # open-set row (§2.2 honest identification). Returning None
+                    # open-set row (honest identification). Returning None
                     # here would make every instrument ineligible on any LO
                     # with two or more confusables — blocking dialogue and
                     # contrast blocks on real vaults entirely.
@@ -676,7 +676,7 @@ def map_episode_labels_to_slots(
                     continue
                 # A card bound to a confusable that matches NONE of the
                 # episode's live contrasts is the wrong instrument — it must
-                # abstain entirely (§9.4).
+                # abstain entirely.
                 return None
             neighbor_alias = instrument.slot_aliases.get("confuses_with_neighbor")
             if neighbor_alias is not None and neighbor_alias in slots:
@@ -702,7 +702,7 @@ def map_episode_labels_to_slots(
             return None
         if "other_or_unknown" in slots:
             # Template hypotheses the card does not bind fall to the broad
-            # open-set row: the instrument abstains from diagnosing them (§9.4)
+            # open-set row: the instrument abstains from diagnosing them
             # rather than fabricating a signature.
             slot_map[label] = "other_or_unknown"
             continue
@@ -726,7 +726,7 @@ def classify_outcome(
     Signature matcher v1 is deterministic: it reads only the persisted grade,
     attempt type, and fired error events, so replay classifies identically.
     Outcomes whose signature cannot be matched fall to the systematic-error /
-    weak classes rather than fabricating a diagnosis (§9.4 abstention).
+    weak classes rather than fabricating a diagnosis (abstention).
     """
 
     alphabet = instrument.outcome_alphabet
@@ -789,7 +789,7 @@ def _first_present(alphabet: tuple[str, ...], preferences: tuple[str, ...]) -> s
     return alphabet[-1]
 
 
-# --- Built-in family templates (§17 slice item 2) --------------------------------
+# --- Built-in family templates --------------------------------------------------
 
 CONTRAST_CONFUSABLE_V1 = ProbeFamilyTemplate(
     id="contrast_confusable",
@@ -864,10 +864,10 @@ CONTRAST_CONFUSABLE_DEFAULT_ROWS: dict[str, dict[str, str]] = {
 }
 
 
-# §9.5 family library. Each template pairs with default ordinal rows so a
+# Family library. Each template pairs with default ordinal rows so a
 # parametric generator can mint an LO-bound card without free-form numerics.
 # Slot aliases record which template hypotheses the instrument genuinely cannot
-# separate — an honest zero-EIG identification, not a diagnosis (§2.2).
+# separate — an honest zero-EIG identification, not a diagnosis.
 
 MINIMAL_RECALL_V1 = ProbeFamilyTemplate(
     id="minimal_recall",
@@ -1133,7 +1133,7 @@ DIALOGUE_MICROPROBE_V1 = ProbeFamilyTemplate(
         ("recall_without_mechanism", "surface_only"),
         ("schema_without_transfer", "surface_only"),
     ),
-    # One dialogue block is one task: turns share this mass (§7.7).
+    # One dialogue block is one task: turns share this mass.
     expected_seconds_median=30.0,
     total_task_evidence_mass=1.0,
     grader_policy="diagnostic_microprobe_v1",
@@ -1182,7 +1182,7 @@ DIALOGUE_MICROPROBE_DEFAULT_ROWS: dict[str, dict[str, str]] = {
     },
 }
 
-# --- Long-form / integrative families (§8.2, §9.5) --------------------------------
+# --- Long-form / integrative families --------------------------------
 #
 # One long-form response is ONE structured multi-channel instrument with a
 # bounded task evidence mass, graded through the diagnostic_longform_v1
@@ -1293,7 +1293,7 @@ DERIVATION_V1 = ProbeFamilyTemplate(
     grader_policy="diagnostic_longform_v1",
 )
 
-# The separating family for procedure_without_selection (§9.5): choosing the
+# The separating family for procedure_without_selection: choosing the
 # wrong strategy while executing competently is its dominant signature —
 # distinct from execution slips (recall_without_mechanism) and from robust
 # performance.
@@ -1416,7 +1416,7 @@ EXTENDED_CASE_DEFAULT_ROWS: dict[str, dict[str, str]] = {
 
 LONGFORM_FAMILY_IDS = (PROOF_SKELETON_V1.id, DERIVATION_V1.id, EXTENDED_CASE_V1.id)
 
-# Ordered obligations per long-form family (§8.2): the generated rubric carries
+# Ordered obligations per long-form family: the generated rubric carries
 # one criterion per obligation; longform_trace derives first-invalid-step
 # localization, correct-prefix preservation, and dependent-downstream
 # unassessability from the persisted criterion-level grading evidence.
@@ -1441,7 +1441,7 @@ LONGFORM_OBLIGATIONS: dict[str, list[dict[str, Any]]] = {
 }
 
 
-# Default per-slot instructional actions used by generated cards (§9.3).
+# Default per-slot instructional actions used by generated cards.
 DEFAULT_INSTRUCTIONAL_ACTIONS: dict[str, str] = {
     "robust_initial_grasp": "shifted_surface_practice",
     "surface_only": "varied_surface_practice",
@@ -1497,7 +1497,7 @@ def ensure_builtin_families(repository: Repository, *, clock: Clock | None = Non
         )
 
 
-# --- Family admission gate (§9.6, structural + planted-trace stages) -------------
+# --- Family admission gate (structural + planted-trace stages) -------------
 
 
 @dataclass(frozen=True)
@@ -1528,7 +1528,7 @@ def run_family_admission_gate(
     repository: Repository | None = None,
     clock: Clock | None = None,
 ) -> FamilyGateResult:
-    """Admission gate for one family/card version (§9.6).
+    """Admission gate for one family/card version.
 
     Structural stage: the card must validate and compile. Separation stage:
     every pair of bound hypotheses must predict materially different outcome
@@ -1540,7 +1540,7 @@ def run_family_admission_gate(
     simulator expressing the belief as generalized incompetence is caught here).
 
     Synthetic outcome counts are stored under ``evidence_source='synthetic_gate'``
-    only — never merged with real learner calibration (§9.6).
+    only — never merged with real learner calibration.
     """
 
     reasons: list[str] = []
@@ -1564,7 +1564,7 @@ def run_family_admission_gate(
     planted_hits: dict[str, int] = {}
     for trial in trials:
         if trial.non_applicable_control:
-            # §9.6: a control outside the family's applicability must not fire
+            # A control outside the family's applicability must not fire
             # the misconception signature.
             signature_outcomes = set(instrument.signature_error_types)
             if trial.matched_outcome in signature_outcomes:
@@ -1621,7 +1621,7 @@ def run_family_admission_gate(
     )
 
 
-# --- Real-learner hierarchical calibration (§9.7) --------------------------------
+# --- Real-learner hierarchical calibration --------------------------------
 
 
 def record_real_observation_counts(
@@ -1641,8 +1641,8 @@ def record_real_observation_counts(
     The true hypothesis is latent, so counts are posterior-weighted per slot
     (EM-style fractional counts). Stored under ``evidence_source='real_learner'``,
     strictly separate from synthetic gate statistics. When ``practice_item_id``
-    is given the same fractional counts also land in that item's residual layer
-    (§9.7), which shrinks toward the family posterior at read time.
+    is given the same fractional counts also land in that item's residual layer,
+    which shrinks toward the family posterior at read time.
     """
 
     slot_weights: dict[str, float] = {}
@@ -1743,14 +1743,14 @@ def shrunk_item_calibration_counts(
     grader_version: str | None = None,
     item_shrinkage_pseudo_count: float = 25.0,
 ) -> dict[str, dict[str, float]] | None:
-    """Item-level Dirichlet counts shrunk toward the family posterior (§9.7).
+    """Item-level Dirichlet counts shrunk toward the family posterior.
 
     The family row contributes at most ``item_shrinkage_pseudo_count``
     observations of mass per hypothesis slot (its direction, capped); the
     item's own real counts add on top. With sparse item evidence the blend is
     dominated by the family posterior; item-specific deviation emerges only
     once the item's own evidence rivals the shrinkage mass. Real-learner
-    evidence only — synthetic gate counts never feed compilation (§9.6).
+    evidence only — synthetic gate counts never feed compilation.
     """
 
     family_counts = (

@@ -1,11 +1,11 @@
-"""Hypothesis-contrast / family coverage report (spec §9.5, Checkpoint 3.3).
+"""Hypothesis-contrast / family coverage report.
 
 Coverage is a generation-target check over family/card bindings, not an item
 backlog: for every decision-relevant hypothesis distinction an episode could
 instantiate, there should be at least two signature-distinct family templates
 able to separate it — one direct or minimal instrument, and one contrast,
 perturbation, counterexample, shifted-surface, or transfer instrument. The
-report feeds the §10 generation workflow rather than hand-authoring queues.
+report feeds the generation workflow rather than hand-authoring queues.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from learnloop.diagnosis.probe_families import (
 from learnloop.diagnosis.probe_hypotheses import build_episode_hypothesis_set
 from learnloop.vault.models import LoadedVault
 
-# Instrument kinds by §9.5 role.
+# Instrument kinds by coverage role.
 DIRECT_KINDS = ("minimal_recall", "prediction")
 SHIFTED_KINDS = ("contrast", "perturbation", "counterexample", "dialogue")
 # Kinds satisfying the integrative/long-form expectation for procedural or
@@ -34,7 +34,7 @@ _PAIR_SEPARATION_THRESHOLD = 0.25
 
 def family_coverage_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]:
     """Per-LO coverage of instantiable hypothesis contrasts by admitted
-    family/card bindings, with the §9.5 direct+shifted requirement."""
+    family/card bindings, with the direct+shifted requirement."""
 
     learning_objects: list[dict[str, Any]] = []
     totals = {

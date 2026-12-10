@@ -137,7 +137,7 @@ def channel_status(*, instrument: bool, separability_computed: bool) -> str:
 class ProbeProposalReads:
     """What the repair lane reads about one factor's possible probe before anyone judges it, as plain values.
 
-    ``causal_orchestrator.gather_probe_reads`` fills it, in the order the repair status always read these; the
+    ``causal_orchestrator.gather_probe_reads`` fills it, in the repair status's reading order; the
     repair lane's verdict then reads its values unchanged. ``channel_status`` keeps a missing instrument or an
     unreadable separability record apart from the numeric zeros the verdict is given for them (the gain and change
     probability are 0.0 there, ``heuristic_default`` in their provenance). Units as on :class:`ProbeFacts`.

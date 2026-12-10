@@ -1,5 +1,4 @@
-"""mvp-0.8 probe-episode robust cutover glue (spec_p0_measurement_correctness §4.2,
-change-log entry b').
+"""mvp-0.8 probe-episode robust cutover glue.
 
 This module wires the tested robust-composition library
 (:mod:`learnloop.diagnosis.robust_composition`) into the probe episode loop. It resolves and pins the calibration channel at episode open,
@@ -7,7 +6,7 @@ builds the deterministic composition ensemble on the pinned channel, and exposes
 robust products (candidate ranking / stop / abstain, decision-time observed_update
 posterior) the episode loop consumes.
 
-Invariant 3 (§1.1): selection and update use the **same** pinned channel. Both the
+Selection and update use the **same** pinned channel. Both the
 candidate ranking ensemble and the decision-time ``observed_update`` seed from the
 episode-pinned ``calibration_model_hash``; a change of the active head model can never
 silently reinterpret a historical episode decision -- that is the separate named
@@ -35,7 +34,7 @@ from learnloop.diagnosis.probe_outcome_mapping import (
 )
 
 # The episode pins one coarse channel. Diagnostic probe cards recognize a specific
-# misconception (§3.1), so the episode-level pinned schema is the three-class
+# misconception, so the episode-level pinned schema is the three-class
 # signature-error schema; per-instrument coarse rows aggregate onto its true classes.
 EPISODE_COARSE_SCHEMA_SLUG = SIGNATURE_ERROR_SLUG
 
@@ -55,7 +54,7 @@ def robust_gate_fixes_on(config: Any) -> bool:
 
 @dataclass(frozen=True)
 class EpisodeChannel:
-    """The calibration channel pinned on an episode at open (§4.2, invariant 3)."""
+    """The calibration channel pinned on an episode at open."""
 
     model_id: str
     model_hash: str
@@ -71,7 +70,7 @@ def resolve_episode_channel(
     learning_object_id: str,
     clock: Clock | None = None,
 ) -> EpisodeChannel:
-    """Resolve + freeze the coarse calibration channel for an episode (§4.2).
+    """Resolve + freeze the coarse calibration channel for an episode.
 
     Resolves the global-pooled signature-error channel scoped to the LO domain. The
     returned ``model_hash`` is pinned on the episode; both the robust selection
@@ -92,8 +91,7 @@ def resolve_episode_channel(
     # The resolved model_hash is a COMPOSITE over the pooled backoff chain, not any
     # single stored row's content_hash. Persist a content-addressed pinned-channel
     # snapshot row keyed by that composite so replay rehydrates the exact pooled
-    # joint alpha byte-stably (§4.2 "immutable decision-time snapshot ... pinned
-    # grader channel"; §7.2 pinned channel snapshot/hash). Idempotent.
+    # joint alpha byte-stably. Idempotent.
     pinned_id = _persist_pinned_channel(
         repository, resolved, schema_id, schema_version, clock=clock
     )
@@ -153,7 +151,7 @@ def _persist_pinned_channel(
 
 
 def load_pinned_channel(repository: Repository, model_hash: str) -> EpisodeChannel | None:
-    """Rehydrate the pinned channel from its stored hash for replay (§2.2).
+    """Rehydrate the pinned channel from its stored hash for replay.
 
     Replay reads the snapshot, never the current active head, so a later model
     activation leaves a historical decision byte-stable.
@@ -226,7 +224,7 @@ def coarse_emission(
     observed_outcome: str,
     grader_confidence: float | None,
 ) -> str:
-    """The observed joint emission ``E = (coarse_G, confidence_bucket)`` (§3.2)."""
+    """The observed joint emission ``E = (coarse_G, confidence_bucket)``."""
 
     coarse_g = coarse_class_for_outcome(
         instrument, observed_outcome, schema_true_classes=set(channel.true_classes)
@@ -244,7 +242,7 @@ def pinned_decision_posterior(
     grader_confidence: float | None,
     episode_id: str | None,
 ) -> dict[str, object]:
-    """The immutable decision-time posterior snapshot (§4.2 product 1).
+    """The immutable decision-time posterior snapshot.
 
     ``observed_update`` over the pinned channel's posterior-mean member, conditioned
     on the realized coarse emission. Snapshotted so historical replay is byte-stable
@@ -286,7 +284,7 @@ def robust_selection(
     episode_id: str | None,
     distinct_instruments: bool = False,
 ) -> rc.RobustDecision:
-    """Robust candidate ranking + stop rule + agreement gate + abstention (§4.2).
+    """Robust candidate ranking + stop rule + agreement gate + abstention.
 
     Ranks candidates by robust EIG-per-second on the pinned channel and returns the
     :class:`robust_composition.RobustDecision` -- ``verdict`` is ``'act'``,

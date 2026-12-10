@@ -67,9 +67,9 @@ def _answer_shown(
     *,
     clock: Clock | None = None,
 ) -> bool:
-    """Was the item's answer shown, so no probe of it may be offered (UX Phase
-    4 round 7; the one eligibility decision's question)? The offer asks before
-    it changes anything."""
+    """Was the item's answer shown, so no probe of it may be offered (the one
+    eligibility decision's question)? The offer asks before it changes
+    anything."""
 
     from learnloop.diagnosis.probe_presentations import routine_display_covers_item
 
@@ -78,7 +78,7 @@ def _answer_shown(
 
 class _OfferRefusedAtCommit(Exception):
     """The commit refused the probe after the episode was retargeted: rolls
-    the retarget back with it (UX Phase 4 round 7)."""
+    the retarget back with it."""
 
     def __init__(self, offer: "ProbeOffer") -> None:
         super().__init__(offer.reason)
@@ -98,11 +98,11 @@ def accept_probe_offer(
     followup_workflow_id: str | None = None,
     router_decision_id: str | None = None,
 ) -> ProbeOffer:
-    """"Take the quick check" (:func:`_accept_probe_offer`), and its ``probe_offer`` decision record (refactor B7).
+    """"Take the quick check" (:func:`_accept_probe_offer`), and its ``probe_offer`` decision record.
 
     The record names the id that decided the offer, so a learner-lane probe has a row at acceptance though no router
-    decision exists for it (the map's break 5). It is written after the offer is settled and never raises; an
-    exception from the offer itself propagates as before, with no record.
+    decision exists for it. It is written after the offer is settled and never raises; an
+    exception from the offer itself propagates, with no record.
     """
 
     offer = _accept_probe_offer(
@@ -194,22 +194,21 @@ def _accept_probe_offer(
 ) -> ProbeOffer:
     """"Take the quick check": enter a factor-aware episode and pin the probe.
 
-    FG1 §5.1: the same offer runs automatically for a generated probe, with the
+    The same offer runs automatically for a generated probe, with the
     router's decision in place of the learner's click. ``candidate_id`` names the
     exact candidate (the served instrument is the one just admitted), and
     ``followup_workflow_id`` joins the pin to its workflow.
 
     Two ids name what decided the offer, one meaning each: ``decision_receipt_id``
     is the learner lane's causal probe decision receipt
-    (``causal_probe_decision_receipts``), ``router_decision_id`` FG1's router
-    decision (``router_decisions``). Before refactor B6 FG1 passed its router
-    decision as ``decision_receipt_id``: a pin that carries
+    (``causal_probe_decision_receipts``), ``router_decision_id`` the follow-up
+    router's decision (``router_decisions``). Older follow-up pins carried the
+    router decision as ``decision_receipt_id``: a pin that carries
     ``followup_workflow_id`` and no ``router_decision_id`` holds a router
     decision id there, and is read that way rather than rewritten.
 
-    This is the ONLY caller of ``enter_episode(causal_factor_id=...)`` — the
-    parameter existed with zero callers anywhere, which is why the locked causal
-    hypothesis set never reached a served instrument.
+    This is the ONLY caller of ``enter_episode(causal_factor_id=...)``: without
+    it the locked causal hypothesis set would never reach a served instrument.
 
     The candidate id and its blind bundle ids are pinned into the presentation's
     ``selection_components`` (free-form JSON, so no schema change) under a
@@ -256,7 +255,7 @@ def _accept_probe_offer(
             candidate_id=str(candidate["id"]),
         )
     learning_object_id = item.learning_object_id
-    # UX Phase 4 round 7: the probe item's answer was just shown on a routine
+    # The probe item's answer was just shown on a routine
     # display. Refused before anything changes: no episode is relocked or
     # entered, and no other presentation is invalidated.
     if _answer_shown(repository, practice_item_id, clock=clock):
@@ -365,8 +364,8 @@ def _accept_probe_offer(
                 candidate_id=str(candidate["id"]),
             ))
         except RoutineDisplayCovered:
-            # Its answer was shown after the check above (UX Phase 4 rounds 6
-            # and 7): no probe is administered for it until that coverage ends,
+            # Its answer was shown after the check above: no probe is
+            # administered for it until that coverage ends,
             # and a retarget made in this offer is rolled back with it.
             raise _OfferRefusedAtCommit(ProbeOffer(
                 accepted=False,
@@ -406,9 +405,9 @@ def _accept_probe_offer(
         # An open episode that has measured NOTHING (the `initial` placement
         # episode vault state sync opens for every active LO is exactly this)
         # is relocked onto the cause set instead.  At most one episode may be
-        # open per LO, so refusing here unconditionally made the whole journey
-        # unreachable in the running app.  The relock and the commit are one
-        # transaction (UX Phase 4 round 7): a commit-time refusal leaves the
+        # open per LO, so refusing here unconditionally would make the whole
+        # journey unreachable in the running app.  The relock and the commit
+        # are one transaction: a commit-time refusal leaves the
         # episode's lock and its presentation as they were.
         try:
             with repository.atomic(), repository.connection() as connection:

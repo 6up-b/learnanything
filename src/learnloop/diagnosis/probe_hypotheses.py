@@ -1,6 +1,6 @@
 """Cold-start hypothesis templates for diagnostic episodes.
 
-Implements spec_probe_eig_redesign.md §6: authored coarse hypothesis templates
+Authored coarse hypothesis templates
 keyed by LO knowledge type, claims, confusables, and active misconceptions,
 with reserved executable ``other_or_unknown`` open-set mass. Only the most
 plausible three to five hypotheses are instantiated per episode; the resulting
@@ -27,7 +27,7 @@ from learnloop.learner.mastery import (
 from learnloop.diagnosis.probes import Hypothesis, HypothesisSet, _decay, _graded_marginals
 from learnloop.vault.models import LoadedVault, PracticeItem
 
-# Canonical template labels (§6.1).
+# Canonical template labels.
 H_UNFAMILIAR = "unfamiliar"
 H_SURFACE_ONLY = "surface_only"
 H_RECALL_WITHOUT_MECHANISM = "recall_without_mechanism"
@@ -104,7 +104,7 @@ def generic_bucket_marginals(
     Each template anchors at the mastered ability unless the item elicits the
     gap the template names, in which case it anchors at the unfamiliar ability.
     ``other_or_unknown`` is deliberately broad — an even mixture of both
-    anchors — so it stays executable (§6.3) without claiming a signature.
+    anchors — so it stays executable without claiming a signature.
     """
 
     irt = irt or ProbeIRTConfig()
@@ -129,7 +129,7 @@ def generic_bucket_marginals(
     # robust_initial_grasp, misconception:*, confuses_with:*, and any gap the
     # item does not elicit all perform capably on a generic item — a
     # non-eliciting item earns no separation and clean success on it is not
-    # evidence the gap is gone (same principle as registry beliefs in §3).
+    # evidence the gap is gone (the same principle as for registry beliefs).
     return unfamiliar if elicited else mastered
 
 
@@ -146,7 +146,7 @@ def build_episode_hypothesis_set(
     *,
     clock: Clock | None = None,
 ) -> HypothesisSet:
-    """Instantiate the locked cold-start set for one episode (§6.1/§6.2).
+    """Instantiate the locked cold-start set for one episode.
 
     Deterministic in the (vault, repository) snapshot: candidates are scored by
     plausibility, the top ``hypothesis_set_max_size`` are kept, and the
@@ -221,7 +221,7 @@ def build_episode_hypothesis_set(
         )
 
     # Deduplicate by label keeping the strongest weight, then keep the most
-    # plausible `hypothesis_set_max_size` (§6.1: three to five).
+    # plausible `hypothesis_set_max_size` (three to five).
     by_label: dict[str, _Candidate] = {}
     for candidate in candidates:
         existing = by_label.get(candidate.hypothesis.label)
@@ -262,7 +262,7 @@ def strong_prior_claim(
     repository: Repository,
     learning_object_id: str,
 ) -> bool:
-    """Whether the learner made a strong covering claim (§11 fast-path input)."""
+    """Whether the learner made a strong covering claim (the fast-path input)."""
 
     episode_config = vault.config.probe.episode
     if not episode_config.fast_path_enabled:

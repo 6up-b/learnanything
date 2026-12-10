@@ -64,10 +64,10 @@ FALLBACK_FAMILY_VERSION = 1
 class EligibleInstrument:
     """One (item, compiled instrument) pair usable by the open episode.
 
-    ``expected_information_gain`` is the actual hypothesis EIG (§7.2);
-    ``predictive_eig`` and ``predictive_information_rate`` implement the §7.4
+    ``expected_information_gain`` is the actual hypothesis EIG;
+    ``predictive_eig`` and ``predictive_information_rate`` implement the
     predictive objective over the episode's held-out target instruments. The
-    two are never added (§7.4): ``selection_objective`` names which one ranked
+    two are never added: ``selection_objective`` names which one ranked
     this candidate.
     """
 
@@ -80,27 +80,27 @@ class EligibleInstrument:
     predictive_target_count: int = 0
     predictive_information_rate: float = 0.0
     selection_objective: str = "hypothesis_eig"
-    # §7.3/Checkpoint 5.2: a separate ranking multiplier (< 1 when this
+    # A separate ranking multiplier (< 1 when this
     # candidate's family already produced an observation this episode). Never
     # folded into the EIG values themselves — only the ranking uses it.
     redundancy_penalty: float = 1.0
-    # §7.4: the held-out (instrument, slot map) targets ``predictive_eig`` was
-    # computed over, so a conditional valuation (voi_stopping, final verify
-    # F2) recomputes the same objective on each posterior branch. Not logged.
+    # The held-out (instrument, slot map) targets ``predictive_eig`` was
+    # computed over, so a conditional valuation (voi_stopping) recomputes the
+    # same objective on each posterior branch. Not logged.
     predictive_targets: tuple[tuple[CompiledInstrument, dict[str, str]], ...] = field(
         default=(), compare=False, repr=False
     )
-    # §5.4: the item's canonical surface group (``surface_group_id``), the key
+    # The item's canonical surface group (``surface_group_id``), the key
     # the exposure rule excludes by once one item of the group is observed. A
-    # lookahead batch holds at most one check per group (voi_stopping, Codex
-    # review of voi-v2 F13). Not logged.
+    # lookahead batch holds at most one check per group (voi_stopping). Not
+    # logged.
     surface_group: str | None = field(default=None, compare=False, repr=False)
     # mvp-0.77: what the ranking read, recorded with the selected instrument
     # (:data:`OBSERVED_POSTERIOR_RANKING`); None below the tag, whose ranking multiplied the family penalty in.
     ranking_basis: str | None = None
 
     def selection_components(self) -> dict[str, Any]:
-        """§7.3 separately-inspectable utility components for telemetry."""
+        """Separately-inspectable utility components for telemetry."""
 
         components = {
             "actual_hypothesis_eig": self.expected_information_gain,
@@ -144,7 +144,7 @@ def _entropy(distribution: Mapping[str, float]) -> float:
     return -sum(p * log(p) for p in distribution.values() if p > 0)
 
 
-# --- Episode lifecycle (§5.1/§5.2) ------------------------------------------------
+# --- Episode lifecycle ------------------------------------------------------------
 
 
 def episode_open_contract(
@@ -163,13 +163,13 @@ def episode_open_contract(
     :func:`enter_episode` stamps these on a new episode, and
     :func:`adopt_ignored_opening_episode` re-stamps them on the opening episode
     it adopts, so an adopted episode is held to the contract of the request it
-    stands in for (Codex re-review F1).
+    stands in for.
     """
 
     from learnloop.learner.facet_diagnostics import required_facets
 
     episode_config = vault.config.probe.episode
-    # Pin the exact confirmed terminal-contract version at episode open (§3.4).
+    # Pin the exact confirmed terminal-contract version at episode open.
     # Ungoal-conditioned probes leave the pin NULL (not a terminal claim).
     target_contract_version_id: str | None = None
     target_support_hash: str | None = None
@@ -181,7 +181,7 @@ def episode_open_contract(
             target_contract_version_id = head.id
             target_support_hash = head.support_hash
 
-    # The robust cutover (§4.2, invariant 3): resolve + pin the calibration
+    # The robust cutover: resolve + pin the calibration
     # channel at episode open. Both robust selection and the decision-time
     # observed_update consume this pinned model hash (an episode opened before
     # the cutover holds NULL and keeps the point path).
@@ -231,7 +231,7 @@ def enter_episode(
 ) -> ProbeEpisodeRecord:
     """Open a diagnostic episode with a fresh ULID and locked hypothesis set.
 
-    ``reserved_for`` (FG1): the generated probe this episode is opened to serve, which
+    ``reserved_for``: the generated probe this episode is opened to serve, which
     no other selector may read.
 
     ``valued_lock_id`` (mvp-0.77): the causal lock the accepted offer was valued on; the episode is bound
@@ -240,17 +240,17 @@ def enter_episode(
 
     Idempotent per LO: an already-open episode is returned unchanged. The
     episode enters ``in_progress`` when an eligible instrument exists locally,
-    otherwise ``pending_items`` with one deduplicated generation need (§10) —
+    otherwise ``pending_items`` with one deduplicated generation need —
     which never blocks ordinary practice on the LO.
 
     ``origin`` records how the episode was launched (e.g.
-    ``'overconfidence_list'``, spec §4.3) so analytics can separate adversarial
+    ``'overconfidence_list'``) so analytics can separate adversarial
     selection from drift. It is persisted into the dedicated ``origin`` column
     (migration 059) at creation, so it survives target selection — which
-    overwrites ``target_decision_json`` and previously erased the origin.
+    overwrites ``target_decision_json``.
 
     Under placement an unanswered opening episode an earlier version opened is
-    ignored (owner decision 2026-10-12); a door that opens an episode on its LO
+    ignored; a door that opens an episode on its LO
     adopts it (:func:`adopt_ignored_opening_episode`) instead of returning it
     unchanged, so the request is served.
     """
@@ -265,7 +265,7 @@ def enter_episode(
             )
     if existing is not None:
         if existing.status == "pending_items" and generate_and_serve_on(vault.config):
-            # FG1 §4.3: deduplicated work for the worker, so an entry can't stall or burst.
+            # Deduplicated work for the worker, so an entry can't stall or burst.
             enqueue_entry(repository, existing.id, clock=clock)
             return existing
         if (
@@ -365,7 +365,7 @@ def enter_episode(
         # missing surface: commission nothing for it (vault.lifecycle).
         _record_generation_need(vault, repository, episode, locked, clock=clock)
         if generate_and_serve_on(vault.config):
-            # FG1 §4.3: every entry point enqueues; the worker chooses the contract.
+            # Every entry point enqueues; the worker chooses the contract.
             enqueue_entry(repository, episode_id, clock=clock)
         elif vault.config.probe.generation.auto_generate_on_entry:
             from learnloop.diagnosis.probe_instance_generation import generate_instances_for_episode
@@ -583,7 +583,7 @@ def adopt_ignored_opening_episode(
     goal_id: str | None = None,
     clock: Clock | None = None,
 ) -> ProbeEpisodeRecord:
-    """Adopt an unanswered opening episode placement ignores (owner decision 2026-10-12).
+    """Adopt an unanswered opening episode placement ignores.
 
     At most one episode may be open per LO, so a door that opens one (an
     error-driven re-probe, the overconfidence list, a calibration, a
@@ -596,7 +596,7 @@ def adopt_ignored_opening_episode(
     stamp is what stops placement ignoring it. The episode keeps its id and its
     ``initial`` trigger (the requested trigger rides on ``target_decision``),
     but unlike the causal relock it is held to the contract of the request it
-    stands in for (Codex re-review F1): its observation budget, required
+    stands in for: its observation budget, required
     facets, terminal-contract pin, calibration channel pin and algorithm
     version are re-stamped as :func:`enter_episode` would set them for the
     requested trigger now (:func:`episode_open_contract`). An error-driven
@@ -667,8 +667,8 @@ def _open_episode_blocks(vault: LoadedVault, repository: Repository, learning_ob
     """Whether an open episode already owns the LO for a re-probe trigger.
 
     An unanswered opening episode placement ignores does not: the re-probe
-    adopts it (owner decision 2026-10-12; field §5.2, a diagnostic episode
-    still opens when a wrong answer leaves a real choice of repair).
+    adopts it (a diagnostic episode still opens when a wrong answer leaves a
+    real choice of repair).
     """
 
     existing = repository.open_probe_episode(learning_object_id)
@@ -687,7 +687,7 @@ def maybe_reprobe_for_misconception(
     severity: float,
     clock: Clock | None = None,
 ) -> ProbeEpisodeRecord | None:
-    """Re-probe trigger (§6.5): a new high-severity misconception opens a new
+    """Re-probe trigger: a new high-severity misconception opens a new
     episode with a new locked hypothesis-set snapshot."""
 
     if severity < 0.6:
@@ -706,14 +706,14 @@ def maybe_reprobe_for_predictive_failure(
     *,
     clock: Clock | None = None,
 ) -> ProbeEpisodeRecord | None:
-    """Re-probe trigger (§6.5/Checkpoint 2.7): repeated prediction errors
+    """Re-probe trigger: repeated prediction errors
     indicate model misspecification.
 
     When at least ``reprobe_prediction_error_count`` of the LO's last
     ``reprobe_prediction_error_window`` attempts carried a negative surprise
     above ``reprobe_predictive_surprise_threshold`` nats, the LO re-enters
     probing with trigger ``stale_uncertainty`` — but only once the LO has been
-    probed before (a never-probed LO enters through §5.9 orchestration) and no
+    probed before (a never-probed LO enters through probe orchestration) and no
     episode is currently open.
     """
 
@@ -753,7 +753,7 @@ def enter_stale_uncertainty_reprobes(
     *,
     clock: Clock | None = None,
 ) -> list[ProbeEpisodeRecord]:
-    """Periodic re-probe producer (§6.5): high uncertainty that persists after
+    """Periodic re-probe producer: high uncertainty that persists after
     a completed episode re-enters probing with trigger ``stale_uncertainty``.
 
     Runs from vault state sync. An LO qualifies when its newest episode is
@@ -888,7 +888,7 @@ def episode_hypothesis_set(
     return HypothesisSet.from_record(record)
 
 
-# --- Instrument resolution (§9, §7.2) ----------------------------------------------
+# --- Instrument resolution -----------------------------------------------------
 
 
 def administered_surface_exclusions(
@@ -966,14 +966,14 @@ def eligible_instruments(
 
     Card-bound items compile through their admitted family/card version; items
     that discriminate a registry misconception in the set compile through the
-    explicitly-logged legacy fallback (§7.2). Items with neither are not probe
-    candidates (§4.2 fix) — they remain ordinary practice.
+    explicitly-logged legacy fallback. Items with neither are not probe
+    candidates — they remain ordinary practice.
     """
 
     hypothesis_set = hypothesis_set or episode_hypothesis_set(repository, episode)
     if hypothesis_set is None:
         return []
-    # FG1 §5: a workflow's pinned probe holds this episode until it is answered or closed: a
+    # A follow-up workflow's pinned probe holds this episode until it is answered or closed: a
     # routine selection committing another presentation would supersede the pin. So does a router's accepted
     # learner-lane pin: the router's decision named it, and only its answer, the learner's refusal at
     # its door, or the episode's end lets it go.
@@ -986,8 +986,8 @@ def eligible_instruments(
     # as a probe or otherwise (vault.lifecycle).
     if not learning_object_servable(vault, episode.learning_object_id):
         return []
-    # P4 §14.2 step 3 dual-authority (design §A.2 rule 3): the probe path is an
-    # administration surface too. A staged-owned P2 commitment's items are the staged
+    # Dual authority with the staged controller: the probe path is an
+    # administration surface too. A staged-owned commitment's items are the staged
     # policy's to administer, never the legacy sidecar probe path. Refuse outright when
     # the episode's whole learning object is staged-owned; otherwise drop just the owned
     # items from the eligible slate. Empty exclusion set -> byte-identical legacy behavior
@@ -998,28 +998,28 @@ def eligible_instruments(
         raise _ownership.StagedOwnedAdministrationRefused(episode.learning_object_id)
     staged_owned_item_ids = _ownership.staged_owned_practice_item_ids(vault, repository)
     if posterior is None:
-        # Sequential selection conditions on the observed posterior (§8.3), not
+        # Sequential selection conditions on the observed posterior, not
         # the locked entry prior — a second observation must not be ranked as
         # if the first never happened.
         live = episode_posterior(vault, repository, episode, hypothesis_set=hypothesis_set)
         posterior = live.posterior if live is not None else hypothesis_set.prior
     belief = dict(posterior)
 
-    # §5.4 exposure rule: an item already observed in this episode — or another
+    # Exposure rule: an item already observed in this episode — or another
     # item of an already-observed surface group — is a disallowed repeat.
-    # Family observation counts feed the Checkpoint 5.2 redundancy penalty.
+    # Family observation counts feed the family redundancy penalty.
     #
-    # The group is `surface_group_id`, the ONE exact independence primitive
-    # (augmentation §8), not the raw `surface_family` string this rule used to
-    # read. The difference is the whole point of the exposure rule: a near-clone
-    # sharing a stimulus, a source example or a solution template is the same
-    # observation, and comparing authored family strings let it through whenever
-    # the two happened to be named differently. A laddered stem (Meas §3.A2) is
-    # the sharpest case — its parts share one stimulus by construction and each
-    # part is free to carry its own family string — so without this the probe
-    # could spend several administrations re-observing one setup.
+    # The group is `surface_group_id`, the ONE exact independence primitive,
+    # not the raw `surface_family` string. The difference is the whole point of
+    # the exposure rule: a near-clone sharing a stimulus, a source example or a
+    # solution template is the same observation, and comparing authored family
+    # strings would let it through whenever the two happened to be named
+    # differently. A laddered stem is the sharpest case — its parts share one
+    # stimulus by construction and each part is free to carry its own family
+    # string — so without this the probe could spend several administrations
+    # re-observing one setup.
     used_item_ids: set[str] = set()
-    # FG1 §4.2: the ledger closes a generated probe for every selector, and one reserved
+    # The ledger closes a generated probe for every selector, and one reserved
     # for its workflow is that workflow's alone (its pin names it here).
     from learnloop.followup_serve.identity import door_sets
 
@@ -1036,16 +1036,16 @@ def eligible_instruments(
         family_id = row.get("probe_family_template_id")
         if family_id:
             observed_family_counts[str(family_id)] = observed_family_counts.get(str(family_id), 0) + 1
-    # Never-before-seen rule (owner design intent): a probe measures
+    # Never-before-seen rule: a probe measures
     # understanding only on a fresh surface — an item the learner has already
     # answered in ANY administration (ordinary practice, exam, or a past
     # episode), or a near-clone in an attempted item's surface group, would
     # conflate memorization of the question with the capability under test.
-    # This widens the §5.4 within-episode exposure rule to the whole attempt
+    # This widens the within-episode exposure rule to the whole attempt
     # history: familiarity DISCOUNTS ordinary-practice priority, but for probe
     # candidacy it is a hard exclusion. The scheduler annotates the exclusion
     # (`probe_surface_repeat_excluded`) so it never fails silently.
-    # The whole-history half of that rule, an inactive or retired item, an unrenderable stimulus (Meas §3.A2/§3.A3: a
+    # The whole-history half of that rule, an inactive or retired item, an unrenderable stimulus (a
     # probe's outcome moves belief, so an unanswerable instrument would move it toward the hypothesis whose failure the
     # learner could not avoid) and exam material the session serve refuses are the one item-level read
     # (:func:`item_refusals`) the learner lane's offer and acceptance share.
@@ -1069,7 +1069,7 @@ def eligible_instruments(
         resolved.append((item, *instrument_and_map))
 
     episode_config = vault.config.probe.episode
-    # §7.4 held-out target set: the episode's other eligible instruments,
+    # Held-out target set: the episode's other eligible instruments,
     # deterministic order, capped. Predictive EIG becomes the primary objective
     # only when this set is adequate; otherwise hypothesis EIG ranks.
     resolved.sort(key=lambda entry: entry[0].id)
@@ -1122,7 +1122,7 @@ def eligible_instruments(
                 ranking_basis=OBSERVED_POSTERIOR_RANKING if observed_ranking else None,
             )
         )
-    # §7.5: within the feasible set, predictive candidates rank by information
+    # Within the feasible set, predictive candidates rank by information
     # per expected second; hypothesis-EIG fallback candidates rank below any
     # adequate predictive candidate only by their own objective. The redundancy
     # penalty scales the ranking score, never the logged EIG.
@@ -1160,7 +1160,7 @@ def resolve_instrument(
             continue
         template = ProbeFamilyTemplate.from_dict(family_record.template)
         card = InstrumentCard.from_dict(card_record.card)
-        # §9.7 hierarchical read path: the item's rows are the family posterior
+        # Hierarchical read path: the item's rows are the family posterior
         # (keyed by the same grader_version the write path records under) plus
         # the item's own residual counts, shrunk strongly toward the family.
         counts = shrunk_item_calibration_counts(
@@ -1217,7 +1217,7 @@ def compile_fallback_instrument(
     item: PracticeItem,
     hypothesis_set: HypothesisSet,
 ) -> CompiledInstrument | None:
-    """Legacy fallback instrument (§7.2): registry discrimination + IRT model.
+    """Legacy fallback instrument: registry discrimination + IRT model.
 
     Only items that discriminate at least one registry misconception in the
     locked set qualify — the fire channel is what separates hypotheses beyond
@@ -1266,7 +1266,7 @@ def compile_fallback_instrument(
     )
 
 
-# --- Posterior replay (§5.3, Checkpoint 0.1) ----------------------------------------
+# --- Posterior replay -------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -1295,7 +1295,7 @@ def episode_posterior(
     - probe observations replay through their presentation's persisted card
       snapshot (the same grader-composed conditionals selection scored with);
     - incidental attempts (no presentation) replay through the generic
-      observation model with contamination-damped likelihoods (§5.3).
+      observation model with contamination-damped likelihoods.
 
     Incidental attempts at or after a tutoring transition or feedback reveal
     belong to the post-intervention segment. Both channels exclude held
@@ -1426,17 +1426,16 @@ def probe_answer_admissibility(
     THE exposure test of a probe answer, with two callers: the discriminating
     observation (``causal_discrimination``), and from the evidence reading
     fixes (mvp-0.61) the probe episode's observation (:func:`answer_exposure`),
-    so the two records cannot differ on whether an answer was independent
-    (refactor bug ledger G3-1). It lives here, beside the episode reader, so
-    the episode does not import the discrimination module.
+    so the two records cannot differ on whether an answer was independent. It
+    lives here, beside the episode reader, so the episode does not import the
+    discrimination module.
 
     The episode passes ``own_answer_rules`` (:func:`answer_exposure`): the
     answer's own reveals (its feedback, linked to it by attempt id) never
     expose it, and a display of the causes stamped in the answer's own second
     counts as before it. With ``read_at`` (a stored answer judged later) the
     verdict depends on persisted rows only, never on the reading time. The
-    discriminating observation keeps the defaults, so its records are written
-    as they always were.
+    discriminating observation keeps the defaults.
     """
 
     if not probe_attempt_id:
@@ -1451,8 +1450,8 @@ def probe_answer_admissibility(
         answered_at=str(attempt.get("created_at") or "") or None, same_second=own_answer_rules,
     )
     if exposed is not None:
-        # FG1 §6.0, §7: the learner took "Show anyway", the feedback was released before a
-        # wait, or the causes were displayed before this answer (a recorded exposure, FG1c):
+        # The learner took "Show anyway", the feedback was released before a
+        # wait, or the causes were displayed before this answer (a recorded exposure):
         # an answer it can't resolve the cause with, whatever the ledger.
         return ProductionAdmissibility(False, exposed)
     return production_admissibility(
@@ -1460,7 +1459,7 @@ def probe_answer_admissibility(
         practice_item_id=str(attempt.get("practice_item_id") or "") or None,
         learning_object_id=str(attempt.get("learning_object_id") or "") or None,
         produced_at=str(attempt.get("created_at") or "") or None,
-        # The production judged, by id (UX Phase 4 round 4): only its own
+        # The production judged, by id: only its own
         # frozen self-grade disclosure is exempt, never one matched by time.
         production_id=probe_attempt_id,
         read_at=read_at,
@@ -1468,7 +1467,7 @@ def probe_answer_admissibility(
     )
 
 
-#: The contamination key an exposed probe answer carries in its episode observation (G3-1, mvp-0.61): the reason
+#: The contamination key an exposed probe answer carries in its episode observation (mvp-0.61): the reason
 #: the shared exposure test gave (:func:`probe_answer_admissibility`).
 ANSWER_EXPOSED = "answer_exposed"
 #: The ``features`` key of an observation whose exposure was judged when it was written (at mvp-0.61 and later): its
@@ -1520,10 +1519,10 @@ def effective_episode_observations(
     """The episode's observation rows (``probe_observations_for_episode``, the held-grade view) as the episode reads
     them at the vault's tag.
 
-    Below the evidence reading fixes (mvp-0.61) the episode observation's contamination test looked only at hints,
+    Below the evidence reading fixes (mvp-0.61) the episode observation's contamination test looks only at hints,
     tutor help and the attempt type, so a probe answer given after its feedback was shown, after its causes were
-    displayed, or after a reveal counted at full weight and could complete the episode, while the discriminating
-    observation refused the same answer as not independent (refactor bug ledger G3-1). From the tag the episode
+    displayed, or after a reveal counts at full weight and can complete the episode, while the discriminating
+    observation refuses the same answer as not independent. From the tag the episode
     applies the same test (:func:`answer_exposure`), and an exposed answer reads as a held grade does: it updates no
     belief (discount 0.0) and qualifies nothing, its reason recorded as ``answer_exposed``. The instrument's
     likelihoods are for an answer produced cold; once the feedback, the causes or a reveal were shown the outcome no
@@ -1610,7 +1609,7 @@ def _graded_outcome(
     practice_item_id: str,
     attempt_type: str,
 ) -> tuple[str, dict[str, Any] | None, float | None]:
-    """The instrument outcome the answer's grade as it stands now classifies to, with its §8.2 structured trace and
+    """The instrument outcome the answer's grade as it stands now classifies to, with its structured trace and
     the trace's assessable mass (both None for a card without obligations). The observation writer and a grading
     revision's reading (:func:`revised_observation_row`) both classify here, so a revision to the score an answer was
     first graded at reads exactly as its observation did."""
@@ -1638,7 +1637,7 @@ def _graded_outcome(
         fired_error_types=_fired_error_types(repository, attempt_id),
     )
 
-    # §8.2 long-form structured trace: when the card declares ordered
+    # Long-form structured trace: when the card declares ordered
     # obligations, criterion-level grading evidence localizes the first
     # invalid step, preserves the correct prefix, marks dependent downstream
     # obligations unassessable, and bounds the response's evidence mass.
@@ -1670,13 +1669,13 @@ def _evidence_weight(
 
     episode_config = vault.config.probe.episode
     weight = episode_config.contaminated_evidence_weight if contaminated else 1.0
-    # §7.7 bounded task evidence mass: dialogue microprobe turns within one
+    # Bounded task evidence mass: dialogue microprobe turns within one
     # block share the family's total mass; each turn's likelihood is damped by
     # its committed share so the block cannot exceed one task's evidence.
     task_evidence_share = float(presentation.selection_components.get("task_evidence_share", 1.0))
     weight = min(weight, max(min(task_evidence_share, 1.0), 0.0))
     if trace_mass is not None:
-        # §8.2: a multi-obligation response is one instrument — its update is
+        # A multi-obligation response is one instrument — its update is
         # bounded by the assessable share of the task's fixed evidence mass.
         weight = min(weight, max(min(trace_mass, 1.0), 0.0))
     return weight
@@ -1691,7 +1690,7 @@ def revised_observation_row(
     vault: LoadedVault, repository: Repository, row: Mapping[str, Any], *, as_of: str | None = None,
 ) -> dict[str, Any] | None:
     """The observation a grading revision of a presented answer would have made, as an effective row of
-    ``probe_episodes.effective_episode_observations``; None where the row stands as given (mvp-0.79, K9.17).
+    ``probe_episodes.effective_episode_observations``; None where the row stands as given (mvp-0.79).
 
     The recorded observation is the receipt of the grade the answer had when it was written: a hold records an inert
     observation with no outcome, and a regrade leaves the recorded outcome. Once a revision (a regrade, or an
@@ -1763,7 +1762,7 @@ def _assess_longform_trace(
     practice_item_id: str,
     attempt_type: str,
 ):
-    """Assess the §8.2 structured trace for a long-form response, or None when
+    """Assess the structured trace for a long-form response, or None when
     the presentation's card declares no obligations (microprobes)."""
 
     from learnloop.diagnosis.longform_trace import (

@@ -1,6 +1,6 @@
 """Sim discrimination gate for generated diagnostics.
 
-Implements spec_misconception_diagnostics.md §6: before a ``diagnostic_authoring``
+Before a ``diagnostic_authoring``
 proposal is queued, simulate a planted student (who answers with the belief's
 misconception-consistent answer) and a clean student (who answers correctly),
 grade each in memory, and turn the fire-counts into Beta posteriors over the
@@ -14,12 +14,12 @@ persistence side effect is the discrimination row.
 Deterministic grader semantics (the default, provider-free path): the keyed
 fatal error fires iff the submitted answer equals the misconception-consistent
 answer AND that answer differs categorically from the expected answer (compared
-under case/whitespace/punctuation normalization). This is exactly the §5.2.2
+under case/whitespace/punctuation normalization). This is exactly the
 "categorical contrast" property; its limits are documented on
 ``_keyed_fatal_fires`` below. The motivating paraphrase — whose planted student
 answers correctly because ``misconception_consistent_answer == expected_answer``
 — therefore never fires, so its sensitivity lower bound collapses to
-``Beta(1, N+1)`` and it is rejected (the regression case for the whole spec).
+``Beta(1, N+1)`` and it is rejected (the regression case for this gate).
 """
 
 from __future__ import annotations
@@ -120,18 +120,17 @@ def _normalize(text: str | None) -> str:
     return _WS_RE.sub(" ", lowered).strip()
 
 
-#: Public alias. §3.0's shared authoring gate
-#: (``learnloop.content.authoring.persona_gate``) and the D2 mint gate
+#: Public alias. The shared authoring gate
+#: (``learnloop.content.authoring.persona_gate``) and the facet mint gate
 #: (``learnloop.content.synthesis.facet_mint_gate``) decide "categorically distinct"
 #: with THIS normalizer, not a second one, so the three uses of the one harness
-#: (Meas §3.0/D2: "one mechanism, three uses") cannot drift apart on what counts
-#: as the same answer.
+#: cannot drift apart on what counts as the same answer.
 normalize_answer = _normalize
 
 
 @dataclass(frozen=True)
 class GateResult:
-    """Beta posteriors + acceptance verdict from a discrimination gate run (§6)."""
+    """Beta posteriors + acceptance verdict from a discrimination gate run."""
 
     practice_item_id: str
     misconception_id: str
@@ -144,7 +143,7 @@ class GateResult:
     accepted: bool
     reasons: list[str] = field(default_factory=list)
     # Whether the opt-in codex answers-under-belief pass contributed trials to
-    # these posteriors (spec §6, sim_gate_llm_trials). False on the pure
+    # these posteriors (``sim_gate_llm_trials``). False on the pure
     # deterministic path and when the LLM call was skipped or fell back.
     llm_trials_ran: bool = False
 
@@ -188,7 +187,7 @@ def _expected_answer_text(item: PracticeItem | dict[str, Any]) -> str:
 
 
 def _keyed_fatal_error_ids(item: PracticeItem | dict[str, Any], misconception_id: str) -> list[str]:
-    """Fatal-error ids on the item's rubric keyed to ``misconception_id`` (§5.2.3)."""
+    """Fatal-error ids on the item's rubric keyed to ``misconception_id``."""
 
     rubric = _payload_field(item, "grading_rubric")
     fatal_errors: list[Any]
@@ -246,7 +245,7 @@ def _diagnostic_trials_context(
     misconception_consistent: str | None,
     n_trials: int,
 ) -> dict[str, Any]:
-    """Token-frugal context for the codex answers-under-belief call (spec §6)."""
+    """Token-frugal context for the codex answers-under-belief call."""
 
     return {
         "n_trials": int(n_trials),
@@ -296,7 +295,7 @@ def run_discrimination_gate(
     trials: int | None = None,
     clock: Clock | None = None,
 ) -> GateResult:
-    """Estimate + persist an item's discrimination against ``misconception`` (§6).
+    """Estimate + persist an item's discrimination against ``misconception``.
 
     Simulates ``trials`` planted and ``trials`` clean answers, grades each in
     memory through :func:`_keyed_fatal_fires`, writes the Beta posteriors to
@@ -315,7 +314,7 @@ def run_discrimination_gate(
 
     expected = _expected_answer_text(item)
     # The planted student answers with the item's recorded belief-consistent
-    # answer, falling back to the registry signature (spec §6).
+    # answer, falling back to the registry signature.
     misconception_consistent = _payload_field(item, "misconception_consistent_answer") or misconception.signature
     keyed_fatal_ids = _keyed_fatal_error_ids(item, misconception.id)
     has_keyed_fatal = bool(keyed_fatal_ids)
@@ -361,7 +360,7 @@ def run_discrimination_gate(
     )
     det_accepted = not _blocking(sens_alpha, sens_beta, spec_alpha, spec_beta)
 
-    # spec §6: opt-in codex answers-under-belief pass. Short-circuit — only escalate
+    # Opt-in codex answers-under-belief pass. Short-circuit — only escalate
     # to the (token-costly) LLM call when the deterministic pass already accepted
     # and a structured provider is wired through. The
     # deterministic trials are real trials of the canned answers, so LLM fires are
@@ -394,7 +393,7 @@ def run_discrimination_gate(
             )
             llm_trials_ran = True
             notes.append("llm_trials_ran")
-        except Exception as exc:  # provider outage must not block generation (spec §6)
+        except Exception as exc:  # provider outage must not block generation
             _LOGGER.warning(
                 "run_diagnostic_trials failed for item %s / misconception %s: %s",
                 item_id,

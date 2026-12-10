@@ -76,17 +76,17 @@ def record_episode_evidence(
     diagnostic grading provider — everything else is incidental evidence.
 
     Feedback release, misconception normalization, the open-set trigger, the
-    completion policy, and routing are BLOCK-boundary semantics (§5.7): they
+    completion policy, and routing are BLOCK-boundary semantics: they
     run through the block-end hook once the attempt closes the active block,
     never per attempt. Returns the hook payload when the block ended.
 
     ``grade_held_for_review`` is THE held predicate the attempt step
-    evaluated in flight (held-grade-evidence F11): a held answer consumes its
+    evaluated in flight: a held answer consumes its
     presentation but records an observation that moves no posterior and
     qualifies nothing, and it is no incidental evidence either.
 
     ``grader_identity`` is the submission's (prompt, output schema) calibration identity, which the presentation's
-    grade dual-write stamps (TE2 landing ruling R1; None is the joint grader's, as before).
+    grade dual-write stamps (None is the joint grader's).
     """
 
     held_now = (attempt_id,) if grade_held_for_review else ()
@@ -193,7 +193,7 @@ def _presentation_contamination(
     # ``diagnostic_probe`` type; any other type contaminates the measurement.
     if attempt_type != "diagnostic_probe":
         contamination["attempt_type"] = attempt_type
-    # G3-1 (mvp-0.61): an answer the shared exposure test refuses as not
+    # From mvp-0.61 an answer the shared exposure test refuses as not
     # independent (``probe_episodes.answer_exposure``) carries the reason, and
     # its observation updates no belief (``_record_presentation_observation``).
     if exposure is not None:
@@ -257,7 +257,7 @@ def _robust_observation_snapshot(
     observed_outcome: str,
     grader_confidence: float | None,
 ) -> dict[str, Any] | None:
-    """The mvp-0.8 decision-time posterior snapshot for one observation (§4.2).
+    """The mvp-0.8 decision-time posterior snapshot for one observation.
 
     None for legacy episodes (no pinned channel). Deterministic given the pinned
     channel hash + observed emission -- replay reads this, never the current head."""
@@ -292,18 +292,17 @@ def _dual_write_probe_grade(
     grader_identity: tuple[str, str] | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """P0.2 dual-write for probe submissions (§4.1, §7.2). Fail-safe (§7.3): appends
+    """Dual-write for probe submissions. Fail-safe: appends
     a raw grade event + interpretation on a diagnostic administration alongside the
     unchanged three-key ``grader_channel`` probe observation. The probe posterior
     update is untouched (still ignores grader_confidence). Never raises.
 
-    The versioned probe-outcome -> coarse-class mapping (§3.1) is
+    The versioned probe-outcome -> coarse-class mapping is
     snapshotted into the raw grade event's raw_output and the coarse class is pinned
     as the interpretation's observed class, so replay reproduces the mapping.
 
-    ``grader_identity`` is the grade's (prompt, output schema) calibration identity
-    (Slice 1 §4.3); None is the joint grader's, so callers that pass none stamp
-    exactly what they did before."""
+    ``grader_identity`` is the grade's (prompt, output schema) calibration identity;
+    None is the joint grader's."""
 
     try:
         item = vault.practice_items.get(practice_item_id)
@@ -359,7 +358,7 @@ def _dual_write_probe_grade(
             grader_output_schema_version=grader_identity[1] if grader_identity else None,
             clock=clock,
         )
-    except Exception:  # noqa: BLE001 - fail-safe dual-write (§7.3)
+    except Exception:  # noqa: BLE001 - fail-safe dual-write
         pass
 
 
@@ -373,11 +372,11 @@ def dual_write_presentationless_probe_grade(
     grader_identity: tuple[str, str] | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """The same fail-safe dual-write for a probe answer with no presentation and no instrument (teacher TE2's
+    """The same fail-safe dual-write for a probe answer with no presentation and no instrument (a teacher
     lesson probe, ``attempts.attempts._record_lesson_probe``): a raw grade event and calibrated interpretation on a
-    diagnostic administration, so the canonical projection banks the answer's reliable mass (Codex review F1).
+    diagnostic administration, so the canonical projection banks the answer's reliable mass.
     ``grader_identity`` is the submission's calibration identity, so a blind grade is calibrated as the blind
-    grader's, never pooled with the joint grader's (Codex re-review F7)."""
+    grader's, never pooled with the joint grader's."""
 
     _dual_write_probe_grade(
         vault,
@@ -403,20 +402,20 @@ def dual_write_regraded_probe_grade(
     held: bool,
     clock: Clock | None = None,
 ) -> bool:
-    """A regrade's probe grade, published under the replacement grade's own identity (TE2 landing ruling R1).
+    """A regrade's probe grade, published under the replacement grade's own identity.
 
     A probe answer's raw grade event and interpretation are written once, by the submission's probe path
     (:func:`dual_write_presentationless_probe_grade` for a lesson probe, :func:`_record_presentation_observation` for
-    FG1's presentation path), and replay never re-mints them (an ordinary practice answer's are written by
+    the follow-up's presentation path), and replay never re-mints them (an ordinary practice answer's are written by
     ``attempts._dual_write_grade_channel`` on every application: a changed grade appended to its observation from
     the grade channel fixes' mvp-0.60, a fresh chain below it). So a regrade that only replays would leave the
-    attempt's active interpretation on the original grader's identity and calibration (Codex's final verify, F7
-    reopened). The regrade's publication calls this before its replay: the same dual-write the submission made,
+    attempt's active interpretation on the original grader's identity and calibration. The regrade's publication
+    calls this before its replay: the same dual-write the submission made,
     with the replacement grade's (prompt, schema) identity, appended and activated; replay reads it back.
 
     Written only where the submission wrote one: a lesson probe (no presentation; ``observed_outcome`` "graded" as
     on its first write), or a presentation whose observation recorded an outcome and whose new grade is not held
-    for review (the first write's own condition). FG1d's incidental presentationless answer wrote none and gets
+    for review (the first write's own condition). The follow-up's incidental presentationless answer wrote none and gets
     none. The presentation's outcome is reclassified from the new grade: its score and the regrade's attributed
     error types (``fired_error_types``; the replay re-mints the error events after this). The probe observation's
     posterior is the submission's and is not changed here. Returns whether a grade was written.
@@ -494,7 +493,7 @@ def _record_presentation_observation(
 ) -> None:
 
     if repository.probe_observation_for_attempt(attempt_id) is not None:
-        return  # idempotent retry (§5.1)
+        return  # idempotent retry
     validation = validate_presentation_for_submission(
         repository,
         probe_presentation_id,
@@ -506,7 +505,7 @@ def _record_presentation_observation(
         return  # rejected as qualifying evidence; attempt stays incidental
     presentation = validation.presentation
 
-    # §5.8: a manual/self-grading provider cannot produce a qualifying
+    # A manual/self-grading provider cannot produce a qualifying
     # observation. The presentation is invalidated and the episode parks.
     if grading_source not in APPROVED_DIAGNOSTIC_GRADING_SOURCES:
         repository.end_probe_presentation(presentation.id, end_reason="invalidated", clock=clock)
@@ -531,7 +530,7 @@ def _record_presentation_observation(
     posterior_before = before.posterior if before is not None else dict(hypothesis_set.prior)
 
     if grade_held_for_review:
-        # held-grade-evidence F11: the answer consumed its presentation, but
+        # The answer consumed its presentation, but
         # its grade is held for review (nothing assessed, nothing validated):
         # no outcome is classified from the grader's provisional score, the
         # posterior does not move, nothing qualifies and no probe grade is
@@ -587,11 +586,11 @@ def _record_presentation_observation(
     )
     contaminated = bool(contamination)
     # What the attempt itself carried (hints, tutor help, its type) decides its
-    # activity class and closes the segment, as before; an exposure only takes
+    # activity class and closes the segment; an exposure only takes
     # this observation out of the belief and the completion count, which is what
     # a stored observation reads at the tag too (``effective_episode_observations``).
     instructional = any(key != ANSWER_EXPOSED for key in contamination)
-    # G3-1 (mvp-0.61): the instrument's likelihoods are for an answer produced
+    # From mvp-0.61: the instrument's likelihoods are for an answer produced
     # cold. After the feedback, the causes or a reveal were shown, the outcome
     # no longer separates the causes, so an exposed answer updates no belief at
     # any weight (the held grade's shape below), also when it was hinted or
@@ -617,9 +616,9 @@ def _record_presentation_observation(
     features = _observation_features(
         repository, presentation, attempt_id=attempt_id, structured_trace=structured_trace
     )
-    # mvp-0.8 robust cutover (§4.2 product 1): snapshot the immutable decision-time
+    # mvp-0.8 robust cutover: snapshot the immutable decision-time
     # posterior from observed_update over the episode-pinned channel, so historical
-    # replay is byte-stable and (invariant 3) selection + update share the pin.
+    # replay is byte-stable and selection + update share the pin.
     grader_confidence = persisted_attempt.get("grader_confidence")
     robust_snapshot = _robust_observation_snapshot(
         repository,
@@ -644,7 +643,7 @@ def _record_presentation_observation(
         posterior_after=posterior_after,
         entropy_before=entropy_before,
         entropy_after=entropy_after,
-        # Signed: negative realized information (entropy increased) is a §13.2
+        # Signed: negative realized information (entropy increased) is a
         # retirement-telemetry signal and must not be clamped away.
         realized_information_gain=entropy_before - entropy_after,
         independent_evidence_discount=weight,
@@ -687,7 +686,7 @@ def _record_presentation_observation(
         attempt_id=attempt_id,
         grading_source=grading_source,
         observed_outcome=outcome,
-        # TE2 landing ruling R1 (the re-review's open question): the submission's own calibration identity, so a
+        # The submission's own calibration identity, so a
         # blind grade in a split vault is never stamped and calibrated as the joint grader's.
         grader_identity=grader_identity,
         clock=clock,
@@ -767,8 +766,8 @@ def _observation_features(
     attempt_id: str,
     structured_trace: Mapping[str, Any] | None,
 ) -> dict[str, Any] | None:
-    """Logged-only observation features (§7.1): answer confidence, latency
-    (both submitted and derived from presentation timestamps), and the §8.2
+    """Logged-only observation features: answer confidence, latency
+    (both submitted and derived from presentation timestamps), and the
     structured trace. Replay never reads these."""
 
     features: dict[str, Any] = {}

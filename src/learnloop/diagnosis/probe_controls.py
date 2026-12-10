@@ -62,7 +62,7 @@ def stop_diagnosing_and_teach(
 ) -> StoppedCheck | None:
     """`Stop diagnosing and teach me`: settle the block's committed answers, end
     measurement, open a post-intervention state segment, and persist a typed
-    transition decision (§12.1)."""
+    transition decision."""
 
     episode = repository.open_probe_episode(learning_object_id)
     if episode is None:
@@ -119,7 +119,7 @@ def episode_contract(
     """The probe UX contract for one LO, or None when no episode is active.
 
     Shared by the Tauri sidecar and the Textual UI so both surfaces enforce
-    the same measurement conditions (§12).
+    the same measurement conditions.
     """
 
     episode = repository.open_probe_episode(learning_object_id)
@@ -207,7 +207,7 @@ def next_probe_item(
 ) -> EligibleInstrument | None:
     """The item that would be served next for this LO's open episode, or None.
 
-    Read-only peek (§5.7 continuity) — unlike `commit_item_presentation`, this
+    Read-only peek (block continuity) — unlike `commit_item_presentation`, this
     never writes a presentation. The Tauri UI uses it to jump straight to the
     next observation within an in-progress block instead of round-tripping
     through the general queue between every attempt.
@@ -229,8 +229,8 @@ def next_probe_item(
     )
     if not candidates:
         return None
-    # §11.1 priority 1: when this LO carries an open, repair-divergent cause set,
-    # serve the instrument that DISCRIMINATES the candidate causes (KM4 contrast
+    # Probe-targeting priority 1: when this LO carries an open, repair-divergent cause set,
+    # serve the instrument that DISCRIMINATES the candidate causes (contrast
     # bindings) instead of the plain top-EIG pick. Gated on a cause set existing,
     # so ordinary diagnostic serving is unchanged.
     from learnloop.diagnosis.probe_targeting import (

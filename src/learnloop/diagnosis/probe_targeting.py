@@ -1,14 +1,14 @@
-"""Unresolved-cause-set probe targeting (knowledge-model §11.1).
+"""Unresolved-cause-set probe targeting.
 
-Implements the §11.1 probe/episode priority order over the task graph, capability
+Implements the probe/episode priority order over the task graph, capability
 ledger, and observation provenance, so a diagnostic targets what actually needs
 discriminating instead of re-establishing settled facts. Priority (rough order):
 
 1. an unresolved failure **cause set** whose candidates imply different
    episode repair classes -> select an instrument that DISCRIMINATES the candidate
-   causes (KM4 contrast bindings / compositional records);
-2. capability-direct-vs-prior disagreement -> stays SHADOW (§11.1 item 2;
-   `episode_priority_disagreement` earns live authority only on held-out data);
+   causes (contrast bindings / compositional records);
+2. capability-direct-vs-prior disagreement -> stays SHADOW
+   (`episode_priority_disagreement` earns live authority only on held-out data);
 3. the least-certain **bottleneck** requirement shared across at-risk blueprints;
 4. the **integration condition** — components strong AND direct integrated
    performance weak -> probe coordination/selection, NOT the components again;
@@ -21,23 +21,24 @@ This is the diagnostic instrument-choice path (already "diagnostic", not routine
 scheduling); it is conservative and leaves the live EIG ranking untouched except
 to prefer a discriminating instrument when an episode targets a cause set.
 
-P2 (spec_causal_attribution_v1 §5.3, principle 8): once a cause set carries P1
-hypothesis references, **repair classes are authoritative and there is no facet
-fallback**. Facets are the vocabulary under indictment (§0 root cause 8), so
-reverting to "two distinct facets ⇒ probe" would reintroduce exactly the
-attribution defect the causal spec exists to remove. A P1 cause set whose
-hypotheses do not resolve to repair classes is not "not divergent" either — it
-is :data:`CAUSE_SET_INCOMPLETE_MAPPING`, a *machine-side backfill* obligation
-that must be discharged with machine effort before any learner probe.
+Once a cause set carries causal hypothesis references, **repair classes are
+authoritative and there is no facet fallback**. Two causes on distinct facets
+may need the same help, so reverting to "two distinct facets ⇒ probe" would
+reintroduce exactly the attribution defect repair classes exist to remove. A
+hypothesis-backed cause set whose hypotheses do not resolve to repair classes
+is not "not divergent" either — it is :data:`CAUSE_SET_INCOMPLETE_MAPPING`, a
+*machine-side backfill* obligation that must be discharged with machine effort
+before any learner probe.
 
 Where repair classes come from
 ------------------------------
 
-``causal_attribution._resolve_repair_mapping`` maps a P1 hypothesis onto a repair
+``causal_attribution._resolve_repair_mapping`` maps a causal hypothesis onto a repair
 class by matching the hypothesis's OWN authored declarations (``target_ref``, and
 its declared criterion ids) against an authored repair suggestion's OWN targets.
 Both sides are authored; nothing derives a repair class from a facet, because
-"two causes sit on different facets" is exactly the inference §5.3 removes.
+"two causes sit on different facets" is exactly the inference repair classes
+refuse.
 
 The consequence, verified end to end on the mvp-0.7 fixture: a **self-graded**
 attempt produces no repair suggestion at all, so every hypothesis it mints is
@@ -72,7 +73,7 @@ from learnloop.vault.models import LearningObject, LoadedVault
 # publishes the same tri-state under its own names
 # ("common_cover" | "divergent" | "insufficient_mapping"). The third state means
 # the same thing in both modules: BACKFILL machine-side, never buy the missing
-# mapping with learner effort (spec principle 8). `COHERENCE_GATE_STATE` is the
+# mapping with learner effort (machine effort first). `COHERENCE_GATE_STATE` is the
 # machine-checkable bridge between the two spellings.
 
 CAUSE_SET_COMMON_COVER = "common_cover"
@@ -106,7 +107,7 @@ _INACTIVE_CAUSE_STATUSES = frozenset(
 )
 
 
-# --- suppression (§11.1 final clause) ---------------------------------------
+# --- suppression ------------------------------------------------------------
 
 
 def prerequisite_already_demonstrated(
@@ -115,7 +116,7 @@ def prerequisite_already_demonstrated(
     """True when a facet-capability already has direct/embedded certification.
 
     Reads the capability ledger (embedded evidence carries certification credit),
-    so a prerequisite demonstrated downstream is not re-probed (§11.1)."""
+    so a prerequisite demonstrated downstream is not re-probed."""
 
     return capability in demonstrated_capabilities_for_facet(vault, repository, facet)
 
@@ -130,7 +131,7 @@ def should_suppress_prerequisite_probe(
     return prerequisite_already_demonstrated(vault, repository, facet, capability)
 
 
-# --- cause-set discrimination (§11.1 priority 1) ----------------------------
+# --- cause-set discrimination (priority 1) ----------------------------------
 
 
 @dataclass(frozen=True)
@@ -147,7 +148,7 @@ class CauseSetTargeting:
     basis: str
     repair_class_ids: tuple[str, ...] = ()
     unmapped_hypothesis_ids: tuple[str, ...] = ()
-    #: hypothesis_id -> P1's typed reason it carries no repair class. Names the
+    #: hypothesis_id -> the typed reason it carries no repair class. Names the
     #: machine-side remedy the backfill owes; empty when nothing is unmapped.
     unmapped_reasons: tuple[tuple[str, str], ...] = ()
     facets: tuple[str, ...] = ()
@@ -189,7 +190,7 @@ class CauseSetTargeting:
 
 
 def _is_open_set(cause: Any) -> bool:
-    # ``open_set`` is the load-bearing flag; the id check catches a pre-P1 row
+    # ``open_set`` is the load-bearing flag; the id check catches a legacy row
     # that carries the placeholder without it. The comparison is against
     # :data:`OPEN_SET_CAUSE_ID` -- the value ``canonical_projection`` actually
     # writes -- not ``probe_hypotheses.H_OTHER``, which lives in the probe-set
@@ -231,7 +232,7 @@ def _resolve_repair_class(
     considered. Only when it too is empty is the mapping genuinely incomplete.
 
     Returns ``(repair_class_id, basis, unresolved_reason)``. The third value is
-    P1's typed ``causal_attribution.REPAIR_MAPPING_UNRESOLVED_REASONS`` member
+    the typed ``causal_attribution.REPAIR_MAPPING_UNRESOLVED_REASONS`` member
     saying WHY no class was authored for this hypothesis, so the backfill this
     routes to knows which remedy it owes instead of receiving a bare id list.
     """
@@ -269,15 +270,15 @@ def classify_cause_set(
 ) -> CauseSetTargeting:
     """Type one cause set as common-cover / divergent / incomplete mapping.
 
-    P1 cause sets (any concrete arm carrying a ``hypothesis_id``) are decided by
-    repair classes ONLY. There is deliberately no facet fallback: a P1 arm with
-    no resolvable repair class yields ``incomplete_repair_mapping`` so the gap is
-    closed machine-side, never by asking the learner to discriminate causes the
-    system cannot yet act on differently (§5.3, principle 8).
+    Hypothesis-backed cause sets (any concrete arm carrying a ``hypothesis_id``)
+    are decided by repair classes ONLY. There is deliberately no facet fallback:
+    such an arm with no resolvable repair class yields ``incomplete_repair_mapping``
+    so the gap is closed machine-side, never by asking the learner to
+    discriminate causes the system cannot yet act on differently.
 
-    Pre-P1 legacy rows carry no hypothesis references and keep the historical
-    distinct-facet rule, labelled ``legacy_facet`` so the weaker basis is
-    visible rather than silent.
+    Legacy rows carry no hypothesis references and keep the distinct-facet
+    rule, labelled ``legacy_facet`` so the weaker basis is visible rather than
+    silent.
     """
 
     memo = memo if memo is not None else {}
@@ -393,7 +394,7 @@ def open_cause_set_states_for_learning_object(
                 )
                 for cause in factor.get("candidate_causes") or []
             ]
-            # P0-era authored cause sets are not safe probe targets until they
+            # Legacy authored cause sets are not safe probe targets until they
             # carry the explicit open-world arm. Otherwise learner effort would
             # be spent discriminating between an accidentally closed pair.
             if not any(_is_open_set(cause) for cause in causes):
@@ -432,9 +433,9 @@ def open_cause_sets_for_learning_object(
     """Probe-worthy candidate-cause sets from open factors on this LO.
 
     Only cause sets whose candidates imply *different episode repair classes*
-    qualify. Pre-P1 legacy rows have no repair-class ids and retain their
-    distinct-facet compatibility rule; P1 hypothesis refs never fall back to
-    facets, and an unmapped P1 arm is withheld here (it surfaces through
+    qualify. Legacy rows have no repair-class ids and retain their
+    distinct-facet compatibility rule; hypothesis refs never fall back to
+    facets, and an unmapped hypothesis arm is withheld here (it surfaces through
     :func:`open_cause_set_states_for_learning_object` /
     :func:`repair_mapping_backfills` as a machine-side check instead).
     """
@@ -507,7 +508,7 @@ class InstrumentRanking:
         return {
             "cause_set_state": self.cause_set_state,
             "basis": self.basis,
-            # Facet coverage is a pre-P1 heuristic kept only for legacy cause
+            # Facet coverage is a heuristic kept only for legacy cause
             # sets; when it decides, the receipt says so out loud.
             "facet_coverage_status": "legacy_fallback",
             "legacy_facet_fallback": self.legacy_facet_fallback,
@@ -607,7 +608,7 @@ def _score_instrument(
         "expected_action_change": action_pairs,
         "distinct_actions": sorted(separated_actions),
         "active_candidate_pairs_separated": separated_pairs,
-        # Legacy pre-P1 heuristic, retained only as the last discriminating key.
+        # Legacy heuristic, retained only as the last discriminating key.
         "facet_coverage": len(cause_facets & target_facets),
         "predictive_information_rate": float(
             getattr(eligible, "predictive_information_rate", 0.0) or 0.0
@@ -709,7 +710,7 @@ def select_discriminating_instrument(
     ).selected
 
 
-# --- integration condition (§11.1 priority 4) -------------------------------
+# --- integration condition (priority 4) -------------------------------------
 
 
 def integration_condition_target(
@@ -732,7 +733,7 @@ def integration_condition_target(
     return None
 
 
-# --- §11.1 priority orchestrator --------------------------------------------
+# --- priority orchestrator --------------------------------------------------
 
 
 def probe_priority(
@@ -743,16 +744,16 @@ def probe_priority(
     bottleneck: dict[str, Any] | None = None,
     transfer_target: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Resolve the §11.1 priority order into one selected diagnostic target.
+    """Resolve the priority order into one selected diagnostic target.
 
-    Higher-priority signals win. Capability-direct-vs-prior disagreement (item 2)
+    Higher-priority signals win. Capability-direct-vs-prior disagreement (priority 2)
     is reported under ``shadow`` only — it never becomes the live selected target
     until it earns held-out validation.
 
-    A cause set with an unresolved P1 repair mapping is reported as a
+    A cause set with an unresolved repair mapping is reported as a
     ``incomplete_repair_mapping`` entry (``learner_actionable: False``) and under
     ``machine_checks``. It is never ``selected``: the missing mapping is bought
-    with machine effort, not with a learner probe (principle 8).
+    with machine effort, not with a learner probe.
     """
 
     lo_id = learning_object.id
@@ -855,6 +856,6 @@ def probe_priority(
         "selected": selected,
         "considered": considered,
         "machine_checks": machine_checks,
-        # §11.1 item 2 stays shadow; surfaced for logging, never selected live.
+        # Priority 2 stays shadow; surfaced for logging, never selected live.
         "shadow": {"capability_disagreement": "shadow_only"},
     }

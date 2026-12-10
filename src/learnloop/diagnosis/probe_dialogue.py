@@ -1,18 +1,18 @@
-"""Short adaptive dialogue microprobes (spec_probe_eig_redesign.md §8.1).
+"""Short adaptive dialogue microprobes.
 
 A dialogue block is a sequence of committed microprobe turns —
 commit → decisive reason → minimally-changed case → counterexample — that
-persists through the SAME pipeline as every other modality (§5.1): each turn
+persists through the SAME pipeline as every other modality: each turn
 first receives its own committed presentation, then a lightweight
 ``diagnostic_probe`` attempt on the turn's ephemeral generated instance, plus
 one probe observation referencing the attempt. Turns within one block are
-correlated observations sharing the family's bounded task evidence mass
-(§7.7): each turn's committed ``task_evidence_share`` damps its likelihood so
+correlated observations sharing the family's bounded task evidence mass:
+each turn's committed ``task_evidence_share`` damps its likelihood so
 a block can never exceed one task's evidence.
 
 The tutor withholds instructional content for the whole block; once a turn
 teaches, the caller must end the block (`stop_diagnosing_and_teach`), which
-opens a post-intervention state segment (§8.1).
+opens a post-intervention state segment.
 """
 
 from __future__ import annotations
@@ -159,7 +159,7 @@ def begin_dialogue_block(
     *,
     clock: Clock | None = None,
 ) -> DialogueBlockState:
-    """Open a dialogue block against the LO's in-progress episode (§8.1)."""
+    """Open a dialogue block against the LO's in-progress episode."""
 
     # Learner-set LO lifecycle: a dormant/resolved LO is not probed (vault.lifecycle).
     if not learning_object_servable(vault, learning_object_id):
@@ -182,7 +182,7 @@ def begin_dialogue_block(
         learning_object_id=learning_object_id,
         probe_episode_id=episode.id,
         planned_kinds=planned,
-        # §7.7 bounded task mass split across the block's planned turns.
+        # Bounded task mass split across the block's planned turns.
         task_evidence_share=template.total_task_evidence_mass / max(len(planned), 1),
     )
 
@@ -204,7 +204,7 @@ def next_dialogue_turn(
 
     When ``ai_client`` supports structured completion, the turn surface is
     generated adaptively — conditioned on the learner's prior committed
-    answers in the block (§8.1) — and falls back to the parametric turn
+    answers in the block — and falls back to the parametric turn
     templates on provider failure or gate rejection.
     """
 
@@ -299,7 +299,7 @@ def next_dialogue_turn(
 
     # Family posterior only: a dialogue turn's ephemeral instance carries no
     # item residual worth pooling. Keyed by the same grader_version the write
-    # path records under (§9.7).
+    # path records under.
     counts = real_calibration_counts(
         repository, template.id, template.version, grader_version=template.grader_policy
     )
@@ -331,7 +331,7 @@ def next_dialogue_turn(
         )
         serve_presentation(repository, presentation.id, vault=vault, clock=clock)
     except (RoutineDisplayCovered, ProtectedInstrument, EpisodeOwned):
-        # UX Phase 4 rounds 6 and 7 (a turn's instance is new, so in practice never); a protected turn item is ended
+        # A covered turn item (a turn's instance is new, so in practice never); a protected turn item is ended
         # unshown; an episode another decision owns (a standing accepted pin, or the router between blocks) takes no
         # dialogue turn.
         return state, None
@@ -341,7 +341,7 @@ def next_dialogue_turn(
         presentation_id=presentation.id,
         # Read from the vault item: on a crash-resume the persisted instance
         # (possibly LLM-generated) wins over this call's freshly built payload.
-        # The question as presented (method-explicit-3 review F4).
+        # The question as presented.
         prompt_md=presented_prompt(vault.practice_items[payload["id"]].prompt,
                                    vault.practice_items[payload["id"]].required_method),
     )
@@ -397,7 +397,7 @@ def _adaptive_turn_surface(
     ai_client: object | None,
 ) -> tuple[str, str] | None:
     """LLM-generated (prompt, expected_answer) for one turn, or None to fall
-    back to the parametric template (§8.1 adaptive dialogue)."""
+    back to the parametric template."""
 
     from learnloop.ai.errors import CodexUnavailable
     if ai_client is None:
@@ -447,7 +447,7 @@ def end_dialogue_block(
     ai_client: object | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
-    """Block boundary (§5.7): invalidate any unsubmitted turn presentation,
+    """Block boundary: invalidate any unsubmitted turn presentation,
     then run the ordered block-end hook — release withheld feedback, normalize
     the block's misconceptions, evaluate the open-set trigger and the
     completion policy, and route (probe_blocks.end_diagnostic_block). The hook

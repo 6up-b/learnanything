@@ -9,7 +9,7 @@ mutated — it stays deactivated with its administration history intact, exactly
 as the single-use rules left it.
 
 Governance: this is a DIRECT mint, not a proposals/patches round-trip, on the
-same authority the learner-owned authoring slice already uses
+same authority the learner-owned authoring path already uses
 (``item_authoring`` — "readers control the prompts they collect" — and the
 teach-back transformation ``teach_back.ensure_teach_back_item``). The proposals
 convention reviews SYSTEM-proposed *new* content; a remint reclassifies content
@@ -259,7 +259,7 @@ def remint_probe_as_practice_item(
     from learnloop.followup_serve.identity import is_generated_probe
 
     if is_generated_probe(repository, source.id):
-        # FG1 §4.2: a generated probe never becomes a practice item.
+        # A generated probe never becomes a practice item.
         raise ProbeRemintError(
             "generated_probe_single_use",
             f"{source.id} is a generated single-use probe and is never served again.",

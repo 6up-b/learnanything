@@ -1,9 +1,9 @@
 """Misconception registry normalization and evidence-based resolution.
 
-Implements spec_misconception_diagnostics.md §2.2 (normalize per-attempt error
-events into content-bearing registry rows) and §7 (posterior-driven resolution
-rekeyed to ``misconception_id``). Both run *after* error-event persistence and
-*before* follow-up evaluation (§4.3), never inside ``apply_attempt`` — replay
+It normalizes per-attempt error events into content-bearing registry rows and
+resolves them from their posterior, keyed by ``misconception_id``. Both run
+*after* error-event persistence and
+*before* follow-up evaluation, never inside ``apply_attempt`` — replay
 must reproduce links/status from persisted attempts + error events, not from a
 fresh LLM call.
 """
@@ -38,7 +38,7 @@ def normalize_text(text: str) -> str:
 
 
 def _confusable_neighbor_concepts(vault: LoadedVault, concept_id: str | None) -> list[str]:
-    """Concepts reachable from ``concept_id`` over ``confusable_with`` edges (§2.2.1)."""
+    """Concepts reachable from ``concept_id`` over ``confusable_with`` edges."""
 
     if concept_id is None:
         return []
@@ -58,7 +58,7 @@ def _candidate_misconceptions(
     repository: Repository,
     learning_object_id: str,
 ) -> list[MisconceptionRecord]:
-    """Registry rows a new attribution on this LO could merge into (spec §2.2.1).
+    """Registry rows a new attribution on this LO could merge into.
 
     The LO's own rows (including ``resolved``, so a returning belief reactivates
     rather than duplicating) plus ``active``/``resolving`` rows on the LO's
@@ -166,7 +166,7 @@ def _match_misconception(
     Prefers the configured structured provider when available (at mvp-0.22 the
     Decider first, that provider as its fallback: :func:`_decided_match`);
     otherwise falls back to a deterministic normalized-text match. Never
-    dedupes by error type (spec §2.2.2). Without ``ai_client`` no model is
+    dedupes by error type. Without ``ai_client`` no model is
     asked, the Decider included: a path that made no model judgment before
     (replay, the diagnosis worker, a simulation) makes none now.
     """
@@ -203,7 +203,7 @@ _NO_REGISTRY_DECISION = object()
 
 
 def _registry_match_id(event: dict, candidates: list[MisconceptionRecord]) -> object:
-    """Slice 1 §7.3: the diagnosis's ``registry_match`` replaces the call.
+    """In a split vault the diagnosis's ``registry_match`` replaces the call.
 
     Returns the durable id to merge into, ``None`` (no durable match), or
     ``_NO_REGISTRY_DECISION`` when the event carries no diagnosis (a joint
@@ -249,8 +249,8 @@ def normalize_attempt_misconceptions(
     ai_client: object | None = None,
     clock: Clock | None = None,
 ) -> list[str]:
-    """Normalize an attempt's misconception error events into the registry (spec §2.2),
-    with the promotion discipline (§10.3) and compositional records (§10.2) of
+    """Normalize an attempt's misconception error events into the registry,
+    with the promotion discipline and compositional records of
     :func:`_normalize_compositional`. Returns the touched ids.
     """
 
@@ -266,7 +266,7 @@ def normalize_attempt_misconceptions(
     )
 
 
-# -- §10.2/§10.3 compositional records + promotion discipline (mvp-0.7) ------
+# -- compositional records + promotion discipline (mvp-0.7) ------------------
 
 
 def _probe_signature_reproduced(candidate: dict, attempt: dict | None) -> bool:
@@ -316,7 +316,7 @@ def _postdictive_trace_consistent(
 def _promotion_reason(
     vault: LoadedVault, candidate: dict, attempt: dict | None
 ) -> str | None:
-    """Which §10.3 condition (if any) promotes ``candidate`` to a durable belief.
+    """Which promotion condition (if any) promotes ``candidate`` to a durable belief.
 
     A one-off ambiguous failure stays a candidate distribution. Promotion needs
     an independent-surface repeat or a targeted probe that reproduces its
@@ -324,7 +324,7 @@ def _promotion_reason(
     the durable-row match; model-reported first-error confidence has no
     promotion authority.
 
-    These are §5.6 arms (b) and (a) — the two that are decidable from the attempt
+    These are promotion arms (b) and (a) — the two that are decidable from the attempt
     in hand at normalization time. Arms (c) (deterministic proof + learner
     confirmation) and (d) (human adjudication) are LATE evidence: a confirmation
     arrives after this function has already run for the attempt, and a verdict
@@ -333,20 +333,17 @@ def _promotion_reason(
     them as branches here would make them permanently unreachable.
 
     **Arm (b) counts independent groups with the one primitive, and recomputes
-    them.** It used to count distinct ``surface_family`` strings, which is the
-    parallel notion augmentation §8 forbids in as many words: "do not grow 'item
-    fingerprint family' as a parallel notion. Six errors on six near-clones of
-    one item are one observation, everywhere, from one code path."
-    ``surface_group_id`` is that code path — it collapses a shared stimulus, a
-    source-example family and a solution-template family before falling back to
-    ``surface_family`` — and its own docstring already says a clone must not be
-    able to mint a fresh independent group. Promotion was the one boundary not
-    reading it.
+    them.** Six errors on six near-clones of one item are one observation,
+    everywhere, from one code path, so it does not count distinct
+    ``surface_family`` strings. ``surface_group_id`` is that code path — it
+    collapses a shared stimulus, a source-example family and a solution-template
+    family before falling back to ``surface_family`` — and its own docstring
+    says a clone must not be able to mint a fresh independent group.
 
-    Two consequences the raw-string version got wrong, both of which promote a
-    DURABLE learner-wide belief from what is really one observation:
+    Counting raw strings would promote a DURABLE learner-wide belief from what
+    is really one observation in two ways:
 
-    * a laddered stem (Meas §3.A2) authors several parts over ONE stimulus, each
+    * a laddered stem authors several parts over ONE stimulus, each
       a separate item free to carry its own ``surface_family`` — so a single stem
       could promote on its own, by design rather than by accident;
     * any two near-clones sharing a source or solution family could, whenever
@@ -370,7 +367,7 @@ def _promotion_reason(
 
 
 def _independent_group_count(vault: LoadedVault, candidate: dict) -> int:
-    """Distinct independent evidence groups behind ``candidate`` (augmentation §8).
+    """Distinct independent evidence groups behind ``candidate``.
 
     Returns 0 when any recorded item id is unresolvable, which makes every
     caller's ``>= 2`` test fail closed. Returning a partial count would let a
@@ -399,21 +396,20 @@ def promote_candidate_if_independent(
     *,
     clock: Clock | None = None,
 ) -> str | None:
-    """Promote ``candidate_id`` if §5.6 arm (b) is now satisfied; else None.
+    """Promote ``candidate_id`` if promotion arm (b) is now satisfied; else None.
 
     The re-entry point for candidate producers that live OUTSIDE the attempt
-    normalization loop. Meas §3.A3's error hunts are the first: a clean-solution
-    false positive mints (or increments) a misconception candidate at grading
-    time, but nothing there ever consulted ``_promotion_reason``, so repeated
+    normalization loop, such as error hunts: a clean-solution false positive
+    mints (or increments) a misconception candidate at grading time, and
+    nothing there consults ``_promotion_reason``, so without this repeated
     independent error-hunt evidence could accumulate forever without completing
-    the candidate -> durable belief lifecycle. The occurrence count went up and
-    the belief never became one.
+    the candidate -> durable belief lifecycle.
 
     Deliberately NOT a second promotion rule. It reads the same
-    ``_promotion_reason`` (so independence is counted with the one primitive,
-    augmentation §8) and writes through the same ``promote_candidate`` door, so
+    ``_promotion_reason`` (so independence is counted with the one primitive)
+    and writes through the same ``promote_candidate`` door, so
     a belief promoted from an error hunt is indistinguishable downstream from one
-    promoted from a constructed response — which is the point of A3 minting into
+    promoted from a constructed response — which is why error hunts mint into
     the existing store rather than a parallel one.
 
     ``attempt`` is None because the probe-signature arm (a) is not available from
@@ -452,7 +448,7 @@ def promote_candidate(
     reason: str,
     clock: Clock | None,
 ) -> str:
-    """Mint a durable compositional misconception from a promoted candidate (§10.2)."""
+    """Mint a durable compositional misconception from a promoted candidate."""
 
     signature = candidate.get("signature")
     correction_statement, correction_spans = _authored_correction(
@@ -593,7 +589,7 @@ def materialize_attempt_episode(
     """Materialize the attempt's causal episode from what it carries now.
 
     Idempotent: an identical re-append collapses onto the existing head, so
-    the recurrence step (Slice 2 T1) may materialize before normalization
+    the recurrence step may materialize before normalization
     and normalization's own call is then a no-op.
     """
 
@@ -605,7 +601,7 @@ def materialize_attempt_episode(
         repository,
         attempt_id=attempt_id,
         repair_suggestions=list(feedback.get("repair_suggestions") or []),
-        # Slice 1 M2: a diagnosed blind attempt's hypotheses were
+        # A diagnosed blind attempt's hypotheses were
         # generated by the diagnoser's run (the causal overlay names it).
         generation_agent_run_id=(
             feedback.get("diagnosis_agent_run_id") or feedback.get("agent_run_id")
@@ -623,8 +619,8 @@ def _normalize_compositional(
     ai_client: object | None,
     clock: Clock | None,
 ) -> list[str]:
-    """mvp-0.7 normalization with promotion discipline (§10.3) and compositional
-    records (§10.2).
+    """mvp-0.7 normalization with promotion discipline and compositional
+    records.
 
     A misconception error event does NOT immediately mint a durable belief:
 
@@ -633,7 +629,7 @@ def _normalize_compositional(
     * If the attempt's failure is an open unresolved cause set, it may create
       a provisional candidate for routing, but cannot mint a durable belief.
     * Otherwise it accumulates in the candidate holding pen; it promotes to a
-      durable compositional misconception only when a §10.3 condition fires.
+      durable compositional misconception only when a promotion condition fires.
 
     Events left as candidates keep ``misconception_id`` NULL, so replay/
     re-normalization reproduces the same durable rows statelessly.
@@ -643,9 +639,9 @@ def _normalize_compositional(
     if learning_object is None:
         return []
     materialize_attempt_episode(vault, repository, attempt_id=attempt_id, clock=clock)
-    # Slice 2 T1: this attempt's hypotheses exist now, so its diagnosis's
+    # This attempt's hypotheses exist now, so its diagnosis's
     # validated citations resolve; refresh the recurrence groups (a no-op
-    # unless the successor is active and the inputs changed; no model call)
+    # unless recurrence groups are active and the inputs changed; no model call)
     # BEFORE the sweep and the holding-pen lookup read them.
     refresh_recurrence_groups(vault, repository)
     groups = active_group_map(vault, repository)
@@ -760,7 +756,7 @@ def _normalize_compositional(
     return touched
 
 
-# -- §7 posterior update & resolution ---------------------------------------
+# -- posterior update & resolution -------------------------------------------
 
 _PRIOR_FLOOR = 0.05
 _PRIOR_CEIL = 0.95
@@ -776,11 +772,11 @@ def misconception_posterior(
     repository: Repository,
     record: MisconceptionRecord,
 ) -> float:
-    """P(learner still holds ``record``) from persisted evidence (spec §7).
+    """P(learner still holds ``record``) from persisted evidence.
 
     Prior is the row's severity clamped to ``[0.05, 0.95]`` (simple, deterministic,
     documented). Each attempt on the LO at/after the row's ``created_at`` updates
-    the odds by the §1.3 likelihood ratio: a keyed fatal fire → ``sens/(1-spec)``;
+    the odds by the likelihood ratio: a keyed fatal fire → ``sens/(1-spec)``;
     a discriminating item with no fire → ``(1-sens)/spec``; an item with no
     discrimination row for this belief leaves the odds untouched (LR 1).
 
@@ -805,7 +801,7 @@ def misconception_posterior(
             continue
         discrimination = repository.discrimination_row(str(item_id), record.id)
         if discrimination is None:
-            continue  # unlinked item: no fire-mass separation (§7)
+            continue  # unlinked item: no fire-mass separation
         sens = _clamp(discrimination.sensitivity_mean, _PROB_EPS, 1.0 - _PROB_EPS)
         spec = _clamp(discrimination.specificity_mean, _PROB_EPS, 1.0 - _PROB_EPS)
         fired = any(
@@ -844,7 +840,7 @@ def update_misconception_posteriors_and_resolve(
     learning_object_id: str,
     clock: Clock | None = None,
 ) -> list[str]:
-    """Resolve (or reactivate) registry rows on ``learning_object_id`` by posterior (§7).
+    """Resolve (or reactivate) registry rows on ``learning_object_id`` by posterior.
 
     Stateless recompute from persisted attempts + error events, so replay
     reproduces the same status. A row whose posterior falls below
@@ -891,10 +887,10 @@ def normalize_and_resolve_attempt(
     ai_client: object | None = None,
     clock: Clock | None = None,
 ) -> list[str]:
-    """Run normalization then posterior resolution for one attempt (spec §2.2 + §7).
+    """Run normalization then posterior resolution for one attempt.
 
     The single entrypoint wired in front of follow-up evaluation so the just-
-    diagnosed belief is visible to the hypothesis prior and routing (§4.3).
+    diagnosed belief is visible to the hypothesis prior and routing.
     """
 
     touched = normalize_attempt_misconceptions(
@@ -905,7 +901,7 @@ def normalize_and_resolve_attempt(
         ai_client=ai_client,
         clock=clock,
     )
-    # §5.6 arms (c)/(d) are LATE evidence — a learner confirmation or a human
+    # Promotion arms (c)/(d) are LATE evidence — a learner confirmation or a human
     # verdict lands after the attempt it judges has already been normalized. Both
     # fire at their own source when a vault is in hand; this is the backstop that
     # keeps a verdict recorded through a vault-less surface from sitting inert

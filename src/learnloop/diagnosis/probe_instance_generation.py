@@ -1,13 +1,13 @@
-"""Parameterized instance generation from admitted family/card bindings (§10).
+"""Parameterized instance generation from admitted family/card bindings.
 
 The durable unit of probe quality is the versioned family/card binding, not
-the generated instance (§9.1): this module resolves an admitted binding for a
+the generated instance: this module resolves an admitted binding for a
 pending episode target, mints one to three surface-varied Item Instances from
 the family's parametric surface templates, runs the instance-level structural
 gates, and persists full generator provenance through
 ``probe_item_family_links``.
 
-Trust policy (§10): instances from a ``trusted`` family version are
+Trust policy: instances from a ``trusted`` family version are
 auto-admitted provisionally after the structural gates (active immediately,
 `review_status="auto_admitted_provisional"`); instances from a ``provisional``
 family are written but parked behind review (`review_status="pending_review"`,
@@ -65,11 +65,11 @@ LOG = logging.getLogger(__name__)
 GENERATOR_ID = "probe_family_parametric"
 GENERATOR_VERSION = "1"
 
-# LLM-backed surface generator (§9.2/§9.4): the family/card still owns the
+# LLM-backed surface generator: the family/card still owns the
 # measurement pattern, rubric, and signature fatal errors; the LLM supplies
 # only surface wording, validated by the same structural instance gate.
 # Calibration pools per (family version, generator version), so LLM instances
-# never contaminate the parametric generator's posterior (§9.7).
+# never contaminate the parametric generator's posterior.
 LLM_GENERATOR_ID = "probe_family_llm"
 LLM_GENERATOR_VERSION = "1"
 
@@ -176,7 +176,7 @@ class GenerationSummary:
         }
 
 
-# --- Family/card resolution (§10 step 3) -------------------------------------------
+# --- Family/card resolution -------------------------------------------
 
 
 def applicable_families(
@@ -184,10 +184,10 @@ def applicable_families(
     learning_object: LearningObject,
     repository: Repository | None = None,
 ) -> list[ProbeFamilyTemplate]:
-    """Families whose bindings this LO can fill, best-first (§9.5 coverage:
+    """Families whose bindings this LO can fill, best-first (coverage:
     one direct/minimal instrument plus one contrast/perturbation instrument).
 
-    KM4 §10.2: a compositional misconception record (target/confused facet pair)
+    A compositional misconception record (target/confused facet pair)
     is an additional source of a contrast binding, so the contrast family is
     applicable even when the LO has no confusable-concept metadata.
     """
@@ -205,7 +205,7 @@ def applicable_families(
     if tokens & {"concept", "conceptual", "principle", "procedure", "procedural"}:
         ordered.append(PREDICTION_V1)
         ordered.append(MINIMAL_COUNTEREXAMPLE_V1)
-    # §9.5/§7.5: an integrative long-form family MUST be available when the
+    # An integrative long-form family MUST be available when the
     # knowledge type requires planning, dependency management, proof standards,
     # or procedure selection — microprobes cannot observe those targets.
     if tokens & {"procedure", "procedural", "skill"}:
@@ -232,9 +232,9 @@ def compositional_contrast_binding(
     learning_object_id: str,
 ) -> tuple[str, str] | None:
     """The (target_facet, confused_with_facet) pair of an active compositional
-    misconception on this LO, if any (knowledge-model §10.2).
+    misconception on this LO, if any.
 
-    KM4 lets contrast/dialogue probe generation bind the two facets directly from
+    Contrast/dialogue probe generation binds the two facets directly from
     a compositional record, rather than only from LO confusable metadata.
     """
 
@@ -285,7 +285,7 @@ def _target_facet_for(vault: LoadedVault, learning_object: LearningObject) -> st
 def _misconception_error_types(vault: LoadedVault) -> list[str]:
     """Error-type ids whose firing marks a confusable/misconception signature.
 
-    KM4 §10.1: the grader emits the mechanism taxonomy, so the
+    The grader emits the mechanism taxonomy, so the
     confusable-signature fatal set must include the misconception mechanisms
     (e.g. ``conceptual_schema_error``) for the deterministic matcher to keep
     firing that signature. The rubric fatal id / signature-name invariant is
@@ -317,12 +317,12 @@ def ensure_instrument_card(
     *,
     clock: Clock | None = None,
 ) -> tuple[InstrumentCard, ProbeFamilyTemplate] | None:
-    """Resolve or mint the LO-bound card for one family template (§9.3).
+    """Resolve or mint the LO-bound card for one family template.
 
     Returns None when the LO cannot fill the family's bindings (for example a
     contrast family with no confusable neighbor) — the caller must fall back to
     another family or file a family-authoring need instead of fabricating an
-    unmodeled instrument (§10).
+    unmodeled instrument.
     """
 
     ensure_builtin_families(repository, clock=clock)
@@ -344,7 +344,7 @@ def ensure_instrument_card(
         )
 
     confusable = _confusable_for(vault, learning_object)
-    # KM4 §10.2: a compositional misconception record binds the (target, confused)
+    # A compositional misconception record binds the (target, confused)
     # facet pair directly, so a contrast/dialogue instrument can be minted from it
     # even when the LO has no confusable-concept metadata.
     compositional = compositional_contrast_binding(vault, repository, learning_object_id)
@@ -384,7 +384,7 @@ def ensure_instrument_card(
     if template.contrast_slots and contrast_confusable is not None:
         bindings["confusable_concept"] = contrast_confusable
     if template.id in LONGFORM_OBLIGATIONS:
-        # §8.2: the card declares the ordered obligations the structured trace
+        # The card declares the ordered obligations the structured trace
         # assesses; each maps onto one rubric criterion of generated instances.
         bindings["obligations"] = [dict(entry) for entry in LONGFORM_OBLIGATIONS[template.id]]
 
@@ -427,7 +427,7 @@ def ensure_instrument_card(
     return card, template
 
 
-# --- Parametric surfaces (§9.2 generator, Checkpoint 3.4) ----------------------------
+# --- Parametric surfaces -----------------------------------------------------------
 
 _SURFACE_TEMPLATES: dict[str, list[tuple[str, str]]] = {
     # (surface_family_suffix, prompt template). Slots: {title}, {concept},
@@ -587,7 +587,7 @@ _SURFACE_TEMPLATES: dict[str, list[tuple[str, str]]] = {
 }
 
 
-# §8.2: one rubric criterion per declared obligation, so criterion-level
+# One rubric criterion per declared obligation, so criterion-level
 # grading evidence localizes the first invalid step deterministically.
 _LONGFORM_CRITERIA: dict[str, list[tuple[str, int, str]]] = {
     PROOF_SKELETON_V1.id: [
@@ -722,7 +722,7 @@ def _instance_payload(
     }
 
 
-# --- LLM surfaces (§9.2/§9.4) ---------------------------------------------------------
+# --- LLM surfaces ---------------------------------------------------------
 
 # The family's measurement pattern in prose, handed to the LLM so surface
 # wording honors the instrument contract instead of drifting into generic quiz
@@ -782,7 +782,7 @@ def generated_instance_payload(
     learning_object: LearningObject, card: InstrumentCard, template: ProbeFamilyTemplate, *, prompt: str,
     expected_answer: str, surface_suffix: str, surface_prefix: str, now: str,
 ) -> dict[str, Any]:
-    """One item payload as the mint builds it, for an author outside this module (FG1)."""
+    """One item payload as the mint builds it, for an author outside this module."""
 
     suffix = _sanitized_surface_suffix(surface_suffix, 0)
     return _instance_payload(learning_object, card, template, prompt=prompt, expected_answer=expected_answer,
@@ -813,7 +813,7 @@ def llm_instance_payloads(
     repository: Repository | None = None,
 ) -> list[dict[str, Any]] | None:
     """LLM-generated surface payloads for one binding, or None when the
-    provider lacks the capability or is unavailable (§9.2 fallback contract).
+    provider lacks the capability or is unavailable (the fallback contract).
 
     The LLM supplies only prompt/expected-answer/surface wording; rubric,
     facets, and signature fatal errors stay card-derived, and every payload
@@ -830,7 +830,7 @@ def llm_instance_payloads(
     from learnloop.followup_serve.gates import generate_and_serve_on
 
     if generate_and_serve_on(vault.config):
-        # FG1 §4.1: no protected material or exam reservation reaches this prompt. The
+        # No protected material or exam reservation reaches this prompt. The
         # structural gate still compares against every item, locally.
         from learnloop.learner_protection import withheld_items
 
@@ -894,7 +894,7 @@ def llm_instance_payloads(
     return payloads
 
 
-# --- Instance gate (§10 step 4) ------------------------------------------------------
+# --- Instance gate ------------------------------------------------------
 
 
 def _grounding_tokens(text: str) -> set[str]:
@@ -908,8 +908,8 @@ def _grounding_tokens(text: str) -> set[str]:
 
 
 def _reproduces_reserved(vault: LoadedVault, repository: Repository, payload: Mapping[str, Any]) -> bool:
-    """FG1 §8, the owner's ruling of Nov 4, 2026: a generated question reproducing one still
-    reserved isn't admitted, and protection that can't be read admits nothing. Off the tag, no change."""
+    """A generated question reproducing one still reserved isn't admitted, and protection that can't be read
+    admits nothing. With generate-and-serve off, nothing is refused here."""
 
     from learnloop.followup_serve.gates import generate_and_serve_on
 
@@ -981,7 +981,7 @@ def instance_gate_errors(
         if not declared_fatals & set(fired):
             errors.append(f"rubric has no fatal error identifying signature outcome {outcome}")
     # Duplication: an existing item on the LO with the same prompt or the same
-    # generated surface family is a disallowed repeat (§5.4 exposure control).
+    # generated surface family is a disallowed repeat (exposure control).
     # Ephemeral dialogue turn instances are exempt as comparison targets: they
     # are never schedulable (exposure control does not apply) and every block
     # legitimately re-mints the same turn surfaces — without the exemption a
@@ -1000,7 +1000,7 @@ def instance_gate_errors(
     return errors
 
 
-# --- Need resolution (§10) -----------------------------------------------------------
+# --- Need resolution -----------------------------------------------------------
 
 
 def generate_instances_for_episode(
@@ -1014,7 +1014,7 @@ def generate_instances_for_episode(
     ai_client: object | None = None,
 ) -> GenerationSummary:
     """Resolve a `pending_items` episode's generation needs through admitted
-    family/card bindings (§10 steps 3–6).
+    family/card bindings.
 
     Writes instances as vault YAML (the same source of truth accepted
     proposals compile to), links provenance, applies the trust policy, and
@@ -1024,7 +1024,7 @@ def generate_instances_for_episode(
     When ``ai_client`` supports ``run_probe_instance_surfaces`` (and
     ``probe.generation.llm_surfaces`` is enabled), surfaces come from the LLM
     first — validated by the same structural gate — and the parametric
-    templates top up any shortfall (§9.2 fallback contract).
+    templates top up any shortfall (the fallback contract).
     """
 
     from learnloop.diagnosis.probe_episodes import eligible_instruments
@@ -1045,7 +1045,7 @@ def generate_instances_for_episode(
         for template in applicable_families(vault, learning_object, repository)
         if template.id != DIALOGUE_MICROPROBE_V1.id
     ]
-    # §9.5 coverage: one direct/minimal family plus EVERY applicable shifted
+    # Coverage: one direct/minimal family plus EVERY applicable shifted
     # family (contrast, perturbation, counterexample) — each locked hypothesis
     # needs at least one instrument that actually elicits it, or the episode
     # can never separate that state from robust performance.
@@ -1076,7 +1076,7 @@ def generate_instances_for_episode(
             resolved_template.id, resolved_template.version
         )
         family_status = family_record.status if family_record is not None else "provisional"
-        # FG1 §2, §4.3: generated probes skip manual review, whatever the family's status.
+        # Generated probes skip manual review, whatever the family's status.
         review_status = (
             "auto_admitted_provisional" if family_status == "trusted" or fg1 else "pending_review"
         )
@@ -1091,7 +1091,7 @@ def generate_instances_for_episode(
             for payload in llm_payloads or []:
                 candidates.append((payload, LLM_GENERATOR_ID, LLM_GENERATOR_VERSION))
         if not fg1:
-            # FG1 §4.3: the model writes the family's question pattern; no parametric fallback.
+            # The model writes the family's question pattern; no parametric fallback.
             for payload in parametric_instance_payloads(
                 vault, card, resolved_template, count=count, seed=seed, clock=clock
             ):
@@ -1102,7 +1102,7 @@ def generate_instances_for_episode(
             if accepted >= count:
                 break
             if fg1:
-                # FG1 §4.2: it never becomes a practice item: the mode carries the freshness rules.
+                # It never becomes a practice item: the mode carries the freshness rules.
                 payload = {**payload, "practice_mode": "diagnostic_probe",
                            "attempt_types_allowed": ["diagnostic_probe", "dont_know"]}
             if payload["id"] in vault.practice_items or payload["id"] in batch_ids:
@@ -1136,7 +1136,7 @@ def generate_instances_for_episode(
                     _register_single_use(repository, payload, source="batch", episode_id=episode.id, clock=clock)  # noqa: B023  called within this iteration, before the loop rebinds it
 
             if fg1:
-                # FG1 §4.2: the identity before the file, so no crash publishes one without it.
+                # The identity before the file, so no crash publishes one without it.
                 with repository.atomic():
                     record_generated()
             upsert_practice_item(vault.root, payload, clock=clock)
@@ -1183,7 +1183,7 @@ def generate_instances_for_episode(
 
 def _register_single_use(repository: Repository, payload: Mapping[str, Any], *, source: str,
                          episode_id: str | None, clock: Clock | None) -> None:
-    """FG1 §4.2, §12: every generated probe carries the durable single-use identity."""
+    """Every generated probe carries the durable single-use identity."""
 
     from learnloop.followup_serve.identity import item_revision, register
 
@@ -1202,7 +1202,7 @@ def mint_single_use_probe_surface(
 ) -> GeneratedInstance | None:
     """Mint ONE fresh single-use ``diagnostic_probe`` surface for an open episode.
 
-    The probes-as-generated-surfaces path (owner Task C): when an open episode's
+    The probes-as-generated-surfaces path: when an open episode's
     eligible pool is empty and a provider is routed, a never-before-seen surface
     is minted at selection time — the full-item sibling of the ephemeral
     ``diagnostic_microprobe`` dialogue-turn mint. Differences from
@@ -1221,13 +1221,13 @@ def mint_single_use_probe_surface(
       vault surface; this adds the administered-group check for orphaned
       attempts whose item left the vault).
 
-    Everything else follows the microprobe/§10 precedent: measurement pattern,
+    Everything else follows the microprobe precedent: measurement pattern,
     rubric criteria, evidence facets, and signature fatal errors come from the
     admitted family/card binding for the episode's locked hypothesis targets
     (the grading/trace contract); LLM surfaces are validated by the same
     structural gate with parametric templates as fallback; provenance persists
     through ``probe_item_family_links`` + the item's ``codex_proposal`` origin.
-    The §10 trust policy still applies — only a ``trusted`` family version
+    The trust policy still applies — only a ``trusted`` family version
     serves immediately (``auto_admitted_provisional``); a provisional family
     parks the mint behind review rather than serving AI output silently.
 
@@ -1259,7 +1259,7 @@ def mint_single_use_probe_surface(
     ]
     for template in families:
         if fg1 and llm_asked:
-            # FG1 §8: one generation per deduplicated need; the bound is structural.
+            # One generation per deduplicated need; the bound is structural.
             break
         resolved = ensure_instrument_card(
             vault, repository, episode.learning_object_id, template, clock=clock
@@ -1342,7 +1342,7 @@ def mint_single_use_probe_surface(
                     _register_single_use(repository, payload, source="mint", episode_id=episode.id, clock=clock)  # noqa: B023  called within this iteration, before the loop rebinds it
 
             if fg1:
-                # FG1 §4.2: the identity before the file, so no crash publishes one without it.
+                # The identity before the file, so no crash publishes one without it.
                 with repository.atomic():
                     record_generated()
             upsert_practice_item(vault.root, payload, clock=clock)
@@ -1425,7 +1425,7 @@ def approve_probe_instance(
     return True
 
 
-# --- LLM-backed family admission gate (§9.6) ------------------------------------------
+# --- LLM-backed family admission gate ------------------------------------------
 
 
 def run_llm_family_gate(
@@ -1438,7 +1438,7 @@ def run_llm_family_gate(
     trials_per_hypothesis: int = 3,
     clock: Clock | None = None,
 ):
-    """Run the §9.6 family admission gate with LLM planted-trial traces.
+    """Run the family admission gate with LLM planted-trial traces.
 
     The LLM simulates learner responses under each card-bound hypothesis and
     judges the outcome class each response lands in; the deterministic gate

@@ -1,4 +1,4 @@
-"""Stage 7 diagnostic evaluation and Phase-C diagnosis augmentation.
+"""Planted diagnostic evaluation and diagnosis augmentation.
 
 Two invariants organize this module:
 
@@ -53,9 +53,9 @@ from learnloop.vault.required_method import presented_prompt
 
 DIAGNOSTIC_EVAL_HARNESS_VERSION = "blind_planted_diagnostician_v1"
 PHASE_C_VERSION = "diagnostic_augmentation_c1_c4_v1"
-#: :func:`run_diagnosis_samples`' default, C3's baseline: one diagnosis call per
+#: :func:`run_diagnosis_samples`' default, the baseline: one diagnosis call per
 #: graded answer (the joint grader's, when it graded live).  k>1 is a promotion
-#: of C3, not its baseline.
+#: of the sampling, not its baseline.
 DEFAULT_DIAGNOSIS_SAMPLES = 1
 #: The planted-eval harness default.  Measuring whether k-sample agreement tracks
 #: adjudicated correctness is exactly what the harness is for, so it keeps k=3
@@ -83,7 +83,7 @@ CAUSE_SCOPES: frozenset[str] = frozenset(
     }
 )
 
-#: G11 default for a disagreement arm whose grader left ``cause_scope`` unstated.
+#: Default for a disagreement arm whose grader left ``cause_scope`` unstated.
 #:
 #: Disagreement arms are competing diagnoses of ONE LEARNER'S attempt, and they
 #: are written onto the winning attribution's ``candidate_causes`` -- i.e. the
@@ -152,7 +152,7 @@ def normalize_semantic_key(value: Any) -> str:
 
 
 def model_family(provider: str | None, model: str | None) -> str:
-    """Conservative B3 family identity.
+    """Conservative model-family identity for cross-model separation.
 
     Different revisions of GPT, Claude, Gemini, DeepSeek, or Llama remain one
     family.  Unknown models key on their first stable name component rather than
@@ -177,7 +177,7 @@ def model_family(provider: str | None, model: str | None) -> str:
     family = next((family for marker, family in aliases if marker in model_key), None)
     if family is not None:
         # Provider aliases do not create independence. The same GPT family
-        # routed through two gateways is still the same family for B3.
+        # routed through two gateways is still the same family.
         return family
     family = model_key.split(" ", 1)[0]
     return f"{provider_key}:{family}"
@@ -311,7 +311,7 @@ def diagnostic_verifier_observations(
     learner_answer_md: str,
     expected_answer: str,
 ) -> list[dict[str, Any]]:
-    """C2 verifier instrument over the submitted answer.
+    """Verifier instrument over the submitted answer.
 
     The whole answer is the only expression whose contract is authored here.
     ``parse_failed`` and ``unsupported`` are returned but explicitly carry
@@ -346,11 +346,11 @@ def _primary_attribution(proposal: GradingProposal) -> Any | None:
 def _disagreement_cause_scope(attribution: Any | None) -> str:
     """Scope for one disagreement arm (see ``LEARNER_DERIVED_CAUSE_SCOPE``).
 
-    ``str(getattr(attribution, "cause_scope", None))`` used to stand here, which
-    rendered a missing scope as the literal string ``"None"`` -- truthy, so the
-    ``or`` fallback never fired and the arm was stored with a nonsense scope that
-    the ``CandidateCause`` re-validation then flattened to ``"unknown"``,
-    silently dropping the arm out of the learner repair lane.
+    Reading ``str(getattr(attribution, "cause_scope", None))`` would render a
+    missing scope as the literal string ``"None"`` -- truthy, so an ``or``
+    fallback would never fire and the arm would be stored with a nonsense
+    scope that the ``CandidateCause`` re-validation then flattens to
+    ``"unknown"``, silently dropping the arm out of the learner repair lane.
     """
 
     if attribution is None:
@@ -410,7 +410,7 @@ def _sample(proposal: GradingProposal, index: int) -> DiagnosisSample:
 
 
 def _disagreement_cause(sample: DiagnosisSample, votes: int) -> dict[str, Any]:
-    """One C3 disagreement arm, carrying its own scope and target."""
+    """One disagreement arm, carrying its own scope and target."""
 
     attribution = _primary_attribution(sample.proposal)
     target_ref = getattr(attribution, "target_ref", None)
@@ -438,7 +438,7 @@ def run_diagnosis_samples(
     sample_count: int = DEFAULT_DIAGNOSIS_SAMPLES,
     captured_prompt: str | None = None,
 ) -> DiagnosisConsensus:
-    """C3 k independent calls, modal answer, and a disagreement cause set.
+    """k independent diagnosis calls, modal answer, and a disagreement cause set.
 
     At the k=1 baseline this is one call and nothing else: no agreement is
     computed, the attribution is returned exactly as the grader wrote it, and
@@ -544,7 +544,7 @@ def _system_abstained(proposal: GradingProposal) -> bool:
 def cases_from_discrimination_profiles(
     vault: LoadedVault,
 ) -> list[PlantedDiagnosticCase]:
-    """Turn A5 profiles into authored ground truth, without a model labeler."""
+    """Turn discrimination profiles into authored ground truth, without a model labeler."""
 
     cases: list[PlantedDiagnosticCase] = []
     for item in vault.practice_items.values():
@@ -838,7 +838,7 @@ def run_planted_diagnostic_evaluation(
     personas_pre_generated: bool = False,
     clock: Clock | None = None,
 ) -> DiagnosticEvalReport:
-    """B1/B3 live-path evaluation, blind to the planted cause.
+    """Live-path evaluation of planted cases with cross-model separation, blind to the planted cause.
 
     The grading context removes discrimination profiles and receives no planted
     labels.  Only the outer harness sees them.
@@ -1023,12 +1023,12 @@ def commission_planted_diagnostic_evaluation(
     separation_threshold: float = 0.70,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Generate once, run B2 on those exact traces, then score them in B1.
+    """Generate once, check realism on those exact traces, then score them.
 
-    This is the commissioning entry point.  Keeping generation outside B1
-    would permit the matcher to license corpus A while the diagnostician was
-    scored on a fresh corpus B; generating twice is enough distribution drift
-    to make B2 ceremonial.
+    This is the commissioning entry point.  Keeping generation outside the
+    scoring would permit the realism matcher to license corpus A while the
+    diagnostician was scored on a fresh corpus B; generating twice is enough
+    distribution drift to make the realism check ceremonial.
     """
 
     selected = (

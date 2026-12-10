@@ -1,7 +1,6 @@
-"""Versioned probe-outcome -> coarse-class mapping (spec_p0_measurement_correctness
-§3.1 + Change log 2026-07-18 entry (a)).
+"""Versioned probe-outcome -> coarse-class mapping.
 
-A probe instrument card is exactly the §3.1 "card designed to recognize a specific
+A probe instrument card is exactly the "card designed to recognize a specific
 misconception" case, so its native fine outcome vocabulary
 (``correct_target_reason``, the card's ``confuses_*`` / ``fire:*`` signature
 outcomes, weak/partial bands, ``unanswered``, residual systematic errors) maps to a
@@ -15,7 +14,7 @@ card-declared coarse ``outcome_schema`` via this **versioned deterministic mappi
 The mapping is derived **mechanically** from the compiled instrument (its
 ``signature_error_types`` keys and outcome alphabet) and versioned by
 :data:`PROBE_COARSE_MAPPING_VERSION`. The full mapping table + version is snapshotted
-on the administration (via the P0.2 dual-write raw grade event) so replay reproduces
+on the administration (via the dual-write raw grade event) so replay reproduces
 the exact class assignment even if the derivation later changes -- a new derivation
 mints a new version and never rewrites a snapshotted one.
 """
@@ -70,7 +69,7 @@ _PARTIAL_OUTCOMES: frozenset[str] = frozenset(
 
 
 def coarse_schema_slug(instrument: CompiledInstrument) -> str:
-    """The card-declared coarse outcome schema this instrument maps onto (§3.1).
+    """The card-declared coarse outcome schema this instrument maps onto.
 
     A card with a declared confusion-target outcome recognizes a specific
     misconception -> the three-class ``signature_error`` schema. Otherwise a card
@@ -103,12 +102,12 @@ def coarse_class_for_outcome(
     *,
     schema_true_classes: Mapping[str, object] | tuple[str, ...] | frozenset[str] | None = None,
 ) -> str:
-    """Deterministically coarsen one fine probe outcome (§3.1).
+    """Deterministically coarsen one fine probe outcome.
 
     ``other`` is the residual: an outcome the schema cannot represent (e.g.
     ``partial_success`` under the three-class signature schema, or ``unanswered``
     under a schema without that class) never silently becomes success or failure --
-    it maps to ``other`` (§3.1 "Unclassifiable output maps to other").
+    it maps to ``other`` (unclassifiable output maps to other).
     """
 
     coarse = _base_coarse_class(instrument, outcome)
@@ -159,7 +158,7 @@ def coarse_instrument_rows(
     schema_true_classes: tuple[str, ...],
 ) -> dict[str, dict[str, float]]:
     """Aggregate the fine ``P(fine_outcome | H_slot)`` instrument rows into coarse
-    ``P(Z_coarse | H_label)`` rows over the schema's true classes (§4.2 P(Z|H,card)).
+    ``P(Z_coarse | H_label)`` rows over the schema's true classes (the P(Z|H,card) rows).
 
     ``slot_map`` translates the episode's concrete hypothesis label to the card's
     abstract slot -- the same frozen map selection and replay share.

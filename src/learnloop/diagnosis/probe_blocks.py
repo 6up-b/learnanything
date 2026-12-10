@@ -1,4 +1,4 @@
-"""Diagnostic block boundary semantics (spec_probe_eig_redesign.md §5.7).
+"""Diagnostic block boundary semantics.
 
 During an active diagnostic block, per-attempt side effects that could leak
 feedback or duplicate diagnosis are DEFERRED, not skipped: intervention
@@ -9,9 +9,9 @@ in-block diagnostic attempts). At block end, one hook runs in order:
 
 1. release withheld feedback;
 2. run misconception normalization over the block's attempts;
-3. evaluate the open-set trigger (§6.3);
-4. evaluate the completion policy (§11);
-5. route to the typed transition (§12.1), the next block, or ordinary practice.
+3. evaluate the open-set trigger;
+4. evaluate the completion policy;
+5. route to the typed transition, the next block, or ordinary practice.
 
 Every modality funnels here: dialogue blocks end through
 ``end_dialogue_block`` (probe_dialogue.py), sequential
@@ -47,7 +47,7 @@ from learnloop.diagnosis.probe_completion import (
 from learnloop.diagnosis.probe_hypotheses import H_OTHER
 from learnloop.vault.models import LoadedVault
 
-# Deduplicated open-set generation-need capability (§6.3): the review path
+# Deduplicated open-set generation-need capability: the review path
 # picks it up as a misconception generate-retrieve-rerank / review proposal
 # target rather than a missing instrument family.
 OPEN_SET_REVIEW_CAPABILITY = "open_set_misconception_review"
@@ -87,7 +87,7 @@ def block_complete(
         return False
     causal = components.get("causal_probe")
     if isinstance(causal, Mapping) and causal.get("followup_workflow_id"):
-        # FG1 §3: a generated follow-up probe is one question: its answer closes the
+        # A generated follow-up probe is one question: its answer closes the
         # block, so the held feedback and the repair follow at once.
         return True
     from learnloop.diagnosis.probe_authority import router_selected_presentation
@@ -166,10 +166,10 @@ def evaluate_open_set_trigger(
     *,
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
-    """§6.3: when ``other_or_unknown`` becomes competitive, trigger the
+    """When ``other_or_unknown`` becomes competitive, trigger the
     misconception review path — evaluated at block end, never per attempt.
 
-    The episode's hypothesis set stays locked (§6.3); the trigger records one
+    The episode's hypothesis set stays locked; the trigger records one
     deduplicated review need (keyed by episode + open-set capability) that the
     diagnostic-proposal pipeline resolves into a generate-retrieve-rerank
     misconception review or an authoring proposal. Firing is idempotent per
@@ -204,7 +204,7 @@ def evaluate_open_set_trigger(
     }
 
 
-# §12.1 stable tutor-move taxonomy, keyed by the card's instructional action
+# Stable tutor-move taxonomy, keyed by the card's instructional action
 # for the diagnosed state. Falls back to the diagnosed-label mapping below.
 _TUTOR_MOVE_BY_ACTION: dict[str, str] = {
     "contrastive_repair": "contrast_cases",
@@ -256,7 +256,7 @@ def build_typed_transition_decision(
     *,
     first_error_step_or_claim: str | None = None,
 ) -> dict[str, Any]:
-    """The §12.1 typed transition decision, persisted before tutor prose."""
+    """The typed transition decision, persisted before tutor prose."""
 
     top_label, top_probability = posterior.top if posterior is not None else ("", 0.0)
     misconception_id = None
@@ -311,7 +311,7 @@ def build_typed_transition_decision(
 
 
 def first_error_from_block(rows: list[dict[str, Any]]) -> str | None:
-    """First divergent step/claim from the block's structured traces (§8.2)."""
+    """First divergent step/claim from the block's structured traces."""
 
     for row in rows:
         features = row["observation"].features or {}
@@ -416,15 +416,15 @@ def settle_block_answers(
     rows = block_observation_rows(repository, episode)
 
     # 1. Release withheld feedback: feedback is persisted at grading time and
-    # withheld by the client contract (§5.6); the hook returns it for reveal.
+    # withheld by the client contract; the hook returns it for reveal.
     released_feedback = _withheld_feedback(vault, repository, rows)
 
     # 2. Misconception normalization over the block's attempts — deferred from
-    # the per-attempt path (§5.7), idempotent per error event.
+    # the per-attempt path, idempotent per error event.
     normalized_misconception_ids: list[str] = []
     for row in rows:
         if repository.latest_blind_grade_record(str(row["attempt_id"])) is not None:
-            # Slice 1 M2: a blind-graded block attempt is normalized by the
+            # A blind-graded block attempt is normalized by the
             # diagnosis worker once its diagnosis lands; its job is queued here,
             # at the point a joint attempt would have been normalized.
             from learnloop.diagnosis.split.jobs import enqueue_diagnosis
@@ -441,11 +441,11 @@ def settle_block_answers(
                 clock=clock,
             )
         )
-    # 2b. Resume the deferred per-attempt causal-orchestrator hooks (§5.7):
+    # 2b. Resume the deferred per-attempt causal-orchestrator hooks:
     # the live path deferred them for every in-block attempt, and without this
     # no decision receipt — `skip_common_repair` / `skip_action_equivalent` /
-    # `start_durable_repair` — ever existed for the block's failures, so the
-    # review surface had no repair recommendation to read. Runs AFTER
+    # `start_durable_repair` — would exist for the block's failures, and the
+    # review surface would have no repair recommendation to read. Runs AFTER
     # normalization so factors/hypotheses/durable records are settled, and
     # before the claim-checked render below so it reads the recorded receipts.
     # Runs once per block: the block end and the stop each act only on an open
@@ -465,7 +465,7 @@ def settle_block_answers(
             learning_object_id=episode.learning_object_id,
             clock=clock,
         )
-    # P1 claim-checking happens after normalization, because normalization may
+    # Claim-checking happens after normalization, because normalization may
     # append a newer hypothesis/receipt version. Diagnostic-block review must
     # never bypass the learner-facing authority gate by rendering the withheld
     # raw grader prose directly.
@@ -539,7 +539,7 @@ def end_diagnostic_block(
     ai_client: object | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """The §5.7 block-end hook. Runs the ordered sequence and returns what the
+    """The block-end hook. Runs the ordered sequence and returns what the
     client needs to reveal feedback and route the learner."""
 
     if isinstance(episode, str):
@@ -583,10 +583,10 @@ def end_diagnostic_block(
             )
             set_target_decision(repository, refreshed.id, decision, clock=clock)
 
-    # Segment boundary (§5.1): revealing feedback is an intervention boundary;
+    # Segment boundary: revealing feedback is an intervention boundary;
     # a continuing (or parked) episode measures its next block in a fresh
     # segment. Any uncommitted presentation from the closing segment is stale
-    # (§5.1 `invalidated`) — it was selected against a pre-reveal learner state.
+    # (`invalidated`) — it was selected against a pre-reveal learner state.
     if refreshed.status in ("in_progress", "pending_items"):
         active = repository.active_probe_presentation(episode.id)
         if active is not None and active.status in ("selected", "served"):

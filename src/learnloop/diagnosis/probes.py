@@ -27,13 +27,12 @@ from learnloop.vault.models import LoadedVault, PracticeItem, Rubric
 SCORE_BUCKETS = ("low", "mid", "high")
 
 # Concept-graph closeness decay per hop for the self-tag trust weight and the
-# error-type picker ranking (spec §12.3). Formerly read from the now-retired
-# [cross_lo_propagation] config block (knowledge-model §8.3); this is a fixed
-# UI-ranking constant, not belief propagation.
+# error-type picker ranking: a fixed UI-ranking constant, not belief
+# propagation, so no config block sets it.
 _CONCEPT_CLOSENESS_HOP_DECAY = 0.5
 Outcome = tuple[str, str | None]
 
-# Crockford base32 ULID (26 chars, excludes I, L, O, U). See spec §1.4.
+# Crockford base32 ULID (26 chars, excludes I, L, O, U).
 _ULID_RE = re.compile(r"^[0-9A-HJKMNP-TV-Z]{26}$")
 
 
@@ -44,13 +43,13 @@ class Hypothesis:
     source_error_event_id: str | None = None
     source_concept_id: str | None = None
     severity_at_entry: float = 0.0
-    # spec §3: registry-keyed hypotheses carry a misconception id instead of an
+    # Registry-keyed hypotheses carry a misconception id instead of an
     # error type; `misconception:<ulid>`. Legacy hypotheses leave this None.
     misconception_id: str | None = None
 
     @property
     def channel_key(self) -> str | None:
-        """The error-dimension key this hypothesis owns in the outcome space (§3).
+        """The error-dimension key this hypothesis owns in the outcome space.
 
         Legacy hypotheses key on ``error_type``; registry hypotheses key on
         ``misconception_id`` (the fire channel for their keyed fatal error).
@@ -78,7 +77,7 @@ class HypothesisSet:
 
     @property
     def known_error_types(self) -> list[str]:
-        """Error-channel keys across the set: legacy error types and registry ids (§3)."""
+        """Error-channel keys across the set: legacy error types and registry ids."""
 
         seen: list[str] = []
         for hypothesis in self.hypotheses:
@@ -139,7 +138,7 @@ def build_hypothesis_set(
     seen_error_types: set[str] = set()
     seen_misconception_ids: set[str] = set()
 
-    # spec §3: registry rows first — each active/resolving belief becomes a
+    # Registry rows first — each active/resolving belief becomes a
     # `misconception:<id>` hypothesis with its own severity and decay. Two
     # distinct conceptual slips coexist rather than collapsing to one error type.
     for record in repository.misconceptions_for_learning_object(
@@ -163,7 +162,7 @@ def build_hypothesis_set(
         )
 
     # Registry rows on confusable-neighbor concepts, mastery-gated like the legacy
-    # neighbor path (spec §3 neighbor propagation).
+    # neighbor path (neighbor propagation).
     for neighbor_concept, record in _neighbor_registry_misconceptions(
         vault, repository, learning_object.concept, now
     ):
@@ -318,7 +317,7 @@ def _concept_closeness(
     related_concepts: list[str],
     hop_decay: float,
 ) -> float:
-    """Hop-decay closeness from ``source_concept`` to its nearest related concept (§12.3).
+    """Hop-decay closeness from ``source_concept`` to its nearest related concept.
 
     ``1.0`` if ``source_concept`` is itself a related concept; ``hop_decay ** h`` for
     the shortest ``h``-hop path along concept edges; ``0`` if disconnected (or if
@@ -358,7 +357,7 @@ def self_tag_weight(
     bucket: str,
     config: ProbeSelfTagConfig | None = None,
 ) -> float:
-    """Trust weight ``w_self`` for a learner self-attached misconception (spec §12.3).
+    """Trust weight ``w_self`` for a learner self-attached misconception.
 
     ``w_self = 𝟙_consistent · min(w_max, w_base · c_eff)`` where ``c_eff`` blends the
     concept-graph closeness toward neutral (1.0, no penalty) when the graph is too
@@ -368,7 +367,7 @@ def self_tag_weight(
     """
 
     config = config or ProbeSelfTagConfig()
-    # Hard score<->label consistency gate (§12.3): a score-capping misconception
+    # Hard score<->label consistency gate: a score-capping misconception
     # cannot coexist with a high score, so an attached label there is ignored.
     if bucket == "high":
         return 0.0
@@ -382,7 +381,7 @@ def self_tag_weight(
     hop_decay = _CONCEPT_CLOSENESS_HOP_DECAY
     c_raw = _concept_closeness(adjacency, item_concept, related, hop_decay)
 
-    # rho: how much a *missing* link should be trusted (§12.3). A missing link only
+    # rho: how much a *missing* link should be trusted. A missing link only
     # means "unrelated" once the graph is dense enough and both endpoints are linkable.
     rho_local = 1.0 if (related and item_concept is not None and adjacency.get(item_concept)) else 0.0
     mean_degree = _mean_concept_degree(adjacency, len(vault.concepts))
@@ -395,7 +394,7 @@ def self_tag_weight(
 
 @dataclass(frozen=True)
 class ErrorTypeCandidate:
-    """A ranked error-type suggestion for the self-grade misconception picker (§12.5)."""
+    """A ranked error-type suggestion for the self-grade misconception picker."""
 
     error_type: str
     title: str
@@ -422,9 +421,9 @@ def rank_error_type_candidates(
     query: str | None = None,
     limit: int = 10,
 ) -> list[ErrorTypeCandidate]:
-    """Rank the error-type taxonomy for the self-grade misconception picker (spec §12.5).
+    """Rank the error-type taxonomy for the self-grade misconception picker.
 
-    Concept-relevant misconceptions sort to the top by the §12.3 hop-decay closeness
+    Concept-relevant misconceptions sort to the top by the hop-decay closeness
     to the item's (or LO's) concept; a fuzzy match over title/id reranks as the
     learner types. The service is surface-agnostic (CLI / sidecar / GUI).
     """
@@ -460,7 +459,7 @@ def rank_error_type_candidates(
 
 
 def _graded_marginals(eta: float, cut_mid: float, cut_high: float) -> tuple[float, float, float]:
-    """Fixed 3-level graded score-bucket marginals (spec §5.2): ``(low, mid, high)``."""
+    """Fixed 3-level graded score-bucket marginals: ``(low, mid, high)``."""
 
     s_mid = sigmoid(eta - cut_mid)
     s_high = sigmoid(eta - cut_high)
@@ -481,17 +480,17 @@ def conditional_distribution(
     """``P(score_bucket, error_type | h, item)`` under the scalar/IRT-aware model.
 
     The no-error score-bucket marginals use scalar/IRT b via the graded mapping
-    of §5.2; the error-type overlay of §5.3 attaches the error channel.
+    of the score buckets; the error-type overlay attaches the error channel.
 
-    The ability anchor depends on whether the item *probes* the hypothesis's error
-    (spec §5.1, corrected): a ``misconception:E`` learner on an item whose fatal
+    The ability anchor depends on whether the item *probes* the hypothesis's
+    error: a ``misconception:E`` learner on an item whose fatal
     errors include ``E`` triggers that error and is **capped to a low score**, so its
     score is anchored low (``theta_unfamiliar``) and routed onto the ``E`` channel —
     making ``(low, E)`` the diagnostic outcome that confirms the misconception. On an
     item that does *not* probe ``E`` the misconception is not elicited, so the learner
     performs capably (``theta_mastered``, null errors), like ``mastered`` here.
 
-    Registry-keyed hypotheses (spec §3): when the item carries a discrimination row
+    Registry-keyed hypotheses: when the item carries a discrimination row
     (or a bridge fatal link) for a registry misconception, the ``(low, <mc_id>)``
     fire outcome takes ``E[sens]`` mass under the belief that owns it and
     ``1 − E[spec]`` under every clean hypothesis, so EIG prefers genuinely
@@ -507,7 +506,7 @@ def conditional_distribution(
         (bucket, error_type): 0.0 for bucket in SCORE_BUCKETS for error_type in error_types
     }
 
-    # spec §3: discriminating item — overlay the registry fire channel on every
+    # Discriminating item — overlay the registry fire channel on every
     # hypothesis (belief holder vs clean learner separate on the fire outcome).
     if discriminated_ids:
         return _fire_overlay_distribution(
@@ -520,7 +519,7 @@ def conditional_distribution(
             irt=irt,
         )
 
-    # spec §3: registry belief on an item with no discrimination link — the item
+    # Registry belief on an item with no discrimination link — the item
     # does not probe the belief, so its holder performs capably (the motivating
     # paraphrase is answerable perfectly while holding the belief). No separation
     # from `mastered`: a non-discriminating item earns no EIG against the belief
@@ -573,7 +572,7 @@ def conditional_distribution(
     return distribution
 
 
-# Bridge default (spec §3): an item whose rubric fatal error links a misconception
+# Bridge default: an item whose rubric fatal error links a misconception
 # but has no estimated discrimination row yet is treated as a mild discriminator.
 _BRIDGE_SENSITIVITY = 0.6
 _BRIDGE_SPECIFICITY = 0.9
@@ -605,7 +604,7 @@ def _fire_overlay_distribution(
     item_b: float,
     irt: ProbeIRTConfig,
 ) -> dict[Outcome, float]:
-    """Overlay the registry fire channel for a discriminating item (spec §3).
+    """Overlay the registry fire channel for a discriminating item.
 
     A single fire channel drives the split (the lexically-first discriminated
     misconception when an item catches several — real diagnostics catch one). The
@@ -640,7 +639,7 @@ def item_registry_discrimination(
     rubric: Rubric | None,
     hypothesis_set: HypothesisSet,
 ) -> tuple[dict[str, ItemMisconceptionDiscrimination], set[str]]:
-    """``(discrimination_rows, discriminated_ids)`` for an item vs the set (spec §3).
+    """``(discrimination_rows, discriminated_ids)`` for an item vs the set.
 
     ``discriminated_ids`` are the registry misconception ids the item catches —
     those with a discrimination row, plus a bridge for a rubric fatal error linking
@@ -964,11 +963,11 @@ def _observation_likelihoods(
     marginal so a single attempt can never zero out the whole posterior.
 
     When ``self_tag_weight`` is supplied the error label is a *learner-attached*
-    misconception the item's rubric does not assert (spec §12.2): the likelihood
+    misconception the item's rubric does not assert: the likelihood
     becomes the trust-weighted mixture ``w·P_probe + (1−w)·P_marg`` so the score
     bucket is taken at face value while the label is only partially trusted.
 
-    Registry channels (spec §7 first bullet): on a discriminating item the fire is
+    Registry channels: on a discriminating item the fire is
     observed from the attempt's error events (``fired_channel``), not the score
     bucket, so a fired keyed fatal reads ``(low, <mc_id>)`` and a clean attempt
     reads the null channel at its bucket. Items with no discrimination link leave
@@ -1033,10 +1032,10 @@ def _registry_observation_likelihoods(
     item_b: float,
     irt: ProbeIRTConfig | None,
 ) -> dict[str, float]:
-    """Fire-keyed observation on a discriminating item (spec §7).
+    """Fire-keyed observation on a discriminating item.
 
     The fire is read from the attempt's error events: a keyed fatal on the item's
-    fire channel takes the ``(low, <channel>)`` mass of the §3 overlay; otherwise
+    fire channel takes the ``(low, <channel>)`` mass of the registry overlay; otherwise
     the null-channel mass at the observed bucket carries the (informative) clean
     signal. Both are computed straight from ``conditional_distribution`` so EIG,
     the mixture, and this update stay internally consistent.
@@ -1077,9 +1076,9 @@ def _self_tag_likelihoods(
     irt: ProbeIRTConfig | None,
     weight: float,
 ) -> dict[str, float]:
-    """Trust-weighted *label* mixture ``L(h) = w·P_probe(s,E|h) + (1−w)·P_marg(s|h)`` (§12.2).
+    """Trust-weighted *label* mixture ``L(h) = w·P_probe(s,E|h) + (1−w)·P_marg(s|h)``.
 
-    ``P_probe`` is the §5 conditional computed *as if the item probes E* (E added to
+    ``P_probe`` is the conditional computed *as if the item probes E* (E added to
     the effective fatal set), so ``misconception:E`` is low-anchored and ``(low, E)``
     confirms it. ``P_marg`` is the score-bucket marginal under the item's *actual*
     rubric probing status — the current label-ignoring update. At ``w=1`` this equals
@@ -1124,9 +1123,9 @@ def _resolve_self_tag_weight(
 ) -> float | None:
     """``w_self`` for a self-attached misconception, or ``None`` for the standard path.
 
-    Returns ``None`` (keep existing behavior) when the observed error is rubric-fatal
-    (``w=1``, the §5 path) or is not one of the locked hypotheses (effect 2 only,
-    §12.1 — the label seeds the *next* set and the score bucket carries this attempt).
+    Returns ``None`` (the standard path) when the observed error is rubric-fatal
+    (``w=1``, the conditional path) or is not one of the locked hypotheses (the label
+    only seeds the *next* set and the score bucket carries this attempt).
     Deterministic in ``(vault, attempt, locked set)``, so the replay stays idempotent.
     """
 
@@ -1326,7 +1325,7 @@ def persist_probe_beliefs(
 
     Both legacy `misconception:<error_type>` and registry `misconception:<id>`
     hypotheses persist under scope_type `misconception`; the registry rows key the
-    belief on their misconception id (spec §3/§7). The `mastered`/`unfamiliar` base
+    belief on their misconception id. The `mastered`/`unfamiliar` base
     hypotheses carry no channel and are skipped.
     """
 
@@ -1526,7 +1525,7 @@ def _neighbor_registry_misconceptions(
 ) -> list[tuple[str, "MisconceptionRecord"]]:
     """Registry rows on confusable-neighbor concepts, gated by neighbor mastery ≥ 0.7.
 
-    Mirrors ``_neighbor_misconceptions`` (spec §3 neighbor propagation) but over the
+    Mirrors ``_neighbor_misconceptions`` (neighbor propagation) but over the
     normalized registry rather than raw error events; ``source_concept_id`` is set
     on the resulting hypotheses so telemetry can attribute the propagation.
     """
