@@ -1,10 +1,10 @@
-"""Reader CA1: the problem as printed on the desktop (ux_reader_compare_ask_v1 §8, K15).
+"""The problem as printed on the desktop.
 
 * ``practice.as_printed``: an item's *as printed* view. The server decides
   what may show: a check on your own now gets the figure-only view or
   nothing, whatever the client asks; the crop is only the problem's own
-  blocks (C10). "On your own" is every unassisted administration the server
-  knows of (Codex review F1): DL2's due "Check once" (D46), a due cold
+  blocks. "On your own" is every unassisted administration the server
+  knows of: a due "Check once", a due cold
   follow-up (``cold_retry``, ``certification_cold_probe``) and an active
   diagnostic presentation of the item, each with or without a commitment. ``render`` adds the crop images; without it
   the view is the header's locator and labels (one cheap read on serve).
@@ -13,8 +13,8 @@
 
 Both are reads or a report: no model call, no evidence, no exposure (the
 original page records its own where it opens, ``get_span_view``).
-``practice.as_printed`` is on the phone from mobile v2 V4 (CA7's *as printed*
-after feedback), with nothing of protected material at a phone origin;
+``practice.as_printed`` is on the phone too (*as printed* after feedback), with
+nothing of protected material at a phone origin;
 ``practice.report_transcription`` stays the desktop's.
 """
 
@@ -50,8 +50,8 @@ class TranscriptionReportInput(ParamsModel):
 
 
 def _origin(repository: Any, item: Any) -> Any:
-    """The item's print with its solution guard's full reader (Astra batch
-    review): every block's effective role, a solution region's body included."""
+    """The item's print with its solution guard's full reader: every block's
+    effective role, a solution region's body included."""
 
     return printed_origin(repository, item, roles=block_roles)
 
@@ -61,9 +61,9 @@ def _enabled(vault: Any) -> bool:
 
 
 def cold_now(vault: Any, repository: Any, practice_item_id: str) -> bool:
-    """The item is administered on your own now (D46: nothing locates it):
+    """The item is administered on your own now (and then nothing locates it):
     a due cold follow-up on it, an active diagnostic presentation of it, or
-    DL2's due "Check once" served cold (F1: the first two need no
+    a due "Check once" served cold (the first two need no
     commitment). An error reading any of them hides the print (fails closed)."""
 
     from learnloop.clock import SystemClock
@@ -123,7 +123,7 @@ def practice_as_printed(ctx: SidecarContext, params: AsPrintedInput) -> dict[str
 
         photo = photo_for_practice_item(repository, item.id)
     if origin is not None and ctx.request_origin is not None:
-        # Mobile v2 V4: no crop or page of protected material reaches the phone.
+        # No crop or page of protected material reaches the phone.
         from learnloop_sidecar.phone_reader import phone_withheld
 
         spans = list(dict.fromkeys([*origin.span_ids, *origin.located_by]))

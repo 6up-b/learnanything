@@ -1,4 +1,4 @@
-"""Reader CA3 RPCs: reading the ask box's words for a comparison, and the learner's change of it.
+"""RPCs reading the ask box's words for a comparison, and the learner's change of it.
 
 * ``reader.compare_scope`` -- read one pressed text of the ask box (``mode``
   ``ask``: a comparison or a library question? which books are named? the

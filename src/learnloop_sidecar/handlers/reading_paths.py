@@ -1,4 +1,4 @@
-"""Reader workbench RW7a RPCs: the Guide's reading path (spec_reader_workbench_v1 §10.1).
+"""The Guide's reading path RPCs.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py).
 
@@ -8,12 +8,12 @@ Desktop only (pinned in tests/test_mobile_allowlist.py).
   reads the view again (it never waits on the request path). A fresh cached
   path makes no call.
 * ``reader.reading_path_set_depth``: the Guide's "How deep do you want to
-  go?" for the source (its own row; DL2's intent is only read).
+  go?" for the source (its own row; the daily loop's intent is only read).
 * ``reader.reading_path_override``: "read it anyway" / "skip it" (or clear):
   a ``learner_card`` verdict and a ``reader_path_sections`` row, nothing else.
 
 Kill switch ``reading_paths.enabled``: off, every RPC here refuses, no call
-is made and the prompt contract has no ``reading_paths`` key (today's Guide).
+is made and the prompt contract has no ``reading_paths`` key (the Guide without paths).
 Display only: nothing here writes a plan, evidence, mastery, FSRS,
 scheduler state or anything served.
 """
@@ -42,7 +42,7 @@ READING_PATH_RPCS: tuple[str, ...] = (
 
 
 def prompt_contract_fields(vault: Any) -> dict[str, Any]:
-    """What the Reader's prompt contract adds for RW7a (absent while off)."""
+    """What the Reader's prompt contract adds for reading paths (absent while off)."""
 
     if not RP.enabled(vault):
         return {}
@@ -77,7 +77,7 @@ class _Judgments:
     def __init__(self) -> None:
         self.lock = threading.Lock()
         self.state: dict[tuple[str, str, str], dict[str, Any]] = {}
-        #: Plan-first transport T1: the OpenRouter offer a failed judgment's
+        #: The OpenRouter offer a failed judgment's
         #: request made (a ``plan_fallback`` hint), relayed by each read of it.
         self.offers: dict[tuple[str, str, str], dict[str, Any]] = {}
 
@@ -100,7 +100,7 @@ def _start(ctx: SidecarContext, vault: Any, repository: Any, extraction_id: str,
     client = getattr(ctx, "reading_path_judge_client", None)
     sqlite_path = repository.sqlite_path
 
-    # T1 landing (redesign D): the job belongs to the action whose request started it,
+    # The job belongs to the action whose request started it,
     # and carries that action's token when it is granted (taken here, in the request).
     from learnloop.ai import plan_fallback as _plan_fallback
 
@@ -114,7 +114,7 @@ def _start(ctx: SidecarContext, vault: Any, repository: Any, extraction_id: str,
         from learnloop.db.repositories import Repository
 
         outcome: dict[str, Any] | None
-        # Plan-first transport T1: the judgment's thread has no RPC collector;
+        # The judgment's thread has no RPC collector;
         # it keeps its own offers and each read of the failed state relays them.
         with plan_fallback.unit(grant, origin, stamp) as offers:
             try:
@@ -145,14 +145,14 @@ def _start(ctx: SidecarContext, vault: Any, repository: Any, extraction_id: str,
         run()
     else:
         # Owned by the context: its close cancels the job's further requests
-        # and joins it, bounded (test-thread-leak review F1).
+        # and joins it, bounded.
         background_jobs(ctx).spawn(run, name=f"reading-path-{extraction_id}-{depth}")
 
 
 def _readmit(ctx: SidecarContext, vault: Any, repository: Any, state_key: tuple[str, str, str],
              current: dict[str, Any]) -> dict[str, Any]:
     """An admission refusal (capped, unpriced, unrouted, models off) holds
-    only while its condition does (Codex review F4): each read asks again,
+    only while its condition does: each read asks again,
     before any call, against today's envelope and the vault's config now.
     Lifted, the refusal is dropped (the caller judges); still refused, it is
     kept with today's wording. A model failure is not this: it waits for
@@ -203,7 +203,7 @@ def _view(ctx: SidecarContext, vault: Any, repository: Any, extraction_id: str, 
     if current.get("state") == "failed":
         from learnloop.ai import plan_fallback
 
-        # Relayed once (review F8): the next read of this failed state shows no banner again.
+        # Relayed once: the next read of this failed state shows no banner again.
         with judgments.lock:
             offer = judgments.offers.pop(state_key, None)
         plan_fallback.relay_hint(offer)
@@ -235,7 +235,7 @@ class ReadingPathDepthInput(ParamsModel):
 
 @method("reader.reading_path_set_depth", ReadingPathDepthInput)
 def reader_reading_path_set_depth(ctx: SidecarContext, params: ReadingPathDepthInput) -> dict[str, Any]:
-    """"How deep do you want to go?" for the source; DL2's intent is not written."""
+    """"How deep do you want to go?" for the source; the daily loop's intent is not written."""
 
     vault, repository, resolved = _require(ctx, params.extraction_id)
     if params.depth not in RP.DEPTHS:

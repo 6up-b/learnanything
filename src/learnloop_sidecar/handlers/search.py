@@ -1,4 +1,4 @@
-"""Reader workbench v2 RPCs: ``search.everything`` and ``search.job`` (spec §3.4, §9.3): search in
+"""Reader workbench v2 RPCs: ``search.everything`` and ``search.job``: search in
 context, by words at once and by meaning through a job.
 
 ``search.everything`` ``{query, desk_id?, scopes?}`` answers at once with the groups found by the
