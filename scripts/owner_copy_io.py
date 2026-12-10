@@ -2,8 +2,7 @@
 the refusal of a live vault, the input-untouched digests, the private report's path rules and its exclusive write,
 and AD's events with the prefix-replay predictive that reads them.
 
-Moved out of the H2/H3 difficulty four-way replay when the second version floor retired it (the label it measured
-is gone; ``docs/reviews/refactor-floor-2-design.md`` §2.1). Read-only on every input; no model call.
+Read-only on every input; no model call.
 """
 
 from __future__ import annotations

@@ -1,13 +1,13 @@
 """The refactor's success measures (docs/specs/refactor_strategy_v3.md §6), one way.
 
-S0 and Z2 both run this script, so the "before" and "after" are counted the
-same way. Three kinds of measure:
+The refactor's opening and closing measurements both run this script, so the
+"before" and "after" are counted the same way. Three kinds of measure:
 
 - computed from the checkout (the default, a few seconds): sizes, module and
   file counts, the plumbing counts, version-literal and tag-gate counts;
-- timed (``--timed``): the serial, ``-n 8`` and durability suite times, and step A6's two gates (``landing``, ``arc_close``). These
-  take machine time, so they run only when asked, and the exact commands are
-  printed either way;
+- timed (``--timed``): the serial, ``-n 8`` and durability suite times, and the
+  two gates (``landing``, ``arc_close``). These take machine time, so they run
+  only when asked, and the exact commands are printed either way;
 - manual: measures that need judgment or the owner. Listed with their procedure.
 
 Only tracked files are read (``git ls-files``), so a gitignored
@@ -86,9 +86,8 @@ def _string_statement_lines(tree: ast.AST) -> set[int]:
 def python_facts(path: Path, text: str | None = None, tree: ast.AST | None = None) -> dict:
     """Raw and code lines, statements, functions, long functions, comment lines
     (and those naming a stage artifact), and the ``mvp-0.N`` literals by where
-    they sit (comment / docstring or multi-line string / code string). Same
-    definitions as the map's §1 sweep. ``text`` and ``tree`` let a caller that
-    already parsed the file share the parse."""
+    they sit (comment / docstring or multi-line string / code string). ``text``
+    and ``tree`` let a caller that already parsed the file share the parse."""
 
     text = read(path) if text is None else text
     facts = {"raw": text.count("\n") + (0 if text.endswith("\n") or not text else 1),
@@ -201,7 +200,8 @@ def tag_gates(src_files: list[Path], floor: str) -> dict:
     """``x in X_VERSIONS`` / ``not in`` sites in ``src``. A gate is constant at
     the floor when every tag from the floor to the latest is in the set (or none
     is): on a vault at or above the floor, its other branch can't run. The
-    paired-with-a-kill-switch split is not counted; it needs reading (§6)."""
+    paired-with-a-kill-switch split is not counted; it needs reading (a manual
+    measure)."""
 
     from learnloop.algorithm_versions import SUCCESSOR_CHAIN
 
@@ -245,8 +245,8 @@ def tag_gates(src_files: list[Path], floor: str) -> dict:
 
 # -- test plumbing -------------------------------------------------------------
 
-# K9.5b manually resolved these dynamic targets. Match the audited call rather
-# than its line number, and count it only while it is still present.
+# Dynamic targets resolved by hand. Match the audited call rather than its line
+# number, and count it only while it is still present.
 T4_DYNAMIC_PATCHES = {
     "tests/test_facet_authority_rereview.py": "monkeypatch.setattr(facet_actions, name, killed)",
     "tests/test_facet_identity_actions.py": "monkeypatch.setattr(actions_module, name, killed)",
@@ -333,7 +333,7 @@ def _source_assertion_lines(nodes: list[ast.AST], source_calls: set[ast.Call]) -
 
 
 def test_coupling(src_files: list[Path], test_files: list[Path]) -> dict[str, int]:
-    """K9.5b's static counts over Python files under tests, including helpers.
+    """Static counts over Python files under tests, including helpers.
 
     Count each monkeypatch/setattr/mock.patch call targeting a private
     attribute of a real learnloop module once, including loops and the
@@ -397,7 +397,7 @@ def test_coupling(src_files: list[Path], test_files: list[Path]) -> dict[str, in
 
 def _frozen_set_assertions(tree: ast.AST) -> int:
     """``X_VERSIONS == frozenset({...})`` (or a set literal): a pin every new
-    tag edits (test-suite audit §7)."""
+    tag edits."""
 
     count = 0
     for node in ast.walk(tree):
@@ -480,7 +480,7 @@ def test_plumbing(test_files: list[Path], floor: str, latest: str) -> dict:
 
 def head_fixture_refs() -> dict:
     """Files naming the current head fixture's directory: each one is edited
-    at every migration (A2). An old head named in a comment isn't counted."""
+    at every migration. An old head named in a comment isn't counted."""
 
     heads = sorted(p.name for p in (ROOT / "fixtures").glob("migration_head*") if p.is_dir())
     names = re.compile("|".join(re.escape(h) + r"\b" for h in heads) or r"(?!)")
@@ -940,12 +940,12 @@ def computed(floor: str) -> dict:
 
 TIMED = {
     # The audit's -n 8 figures were taken in a 10 GB scope; serial and
-    # durability fit in 5 GB. Keep these identical at S0 and Z2.
+    # durability fit in 5 GB. Keep these identical between the before and after runs.
     "serial": ("5G", ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider"]),
     "n8": ("10G", ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider", "-n", "8", "--dist", "worksteal"]),
     "durability": ("5G", ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider", "-m", "durability"]),
-    # Step A6's two gates, which split n8's tests between them: every landing runs "landing", each arc's close runs
-    # "arc_close". n8 stays the whole suite, so S0 and Z2 compare like with like.
+    # The two gates, which split n8's tests between them: every landing runs "landing", each arc's close runs
+    # "arc_close". n8 stays the whole suite, so the before and after runs compare like with like.
     "landing": ("10G", ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider", "-n", "8", "--dist", "worksteal",
                         "-m", "not arc_close"]),
     "arc_close": ("10G", ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider", "-n", "8", "--dist", "worksteal",

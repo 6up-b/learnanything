@@ -31,7 +31,7 @@ the arc-close gate runs the rest. The rule, in order:
 **Why a depth and not the whole closure.** The packages are tightly knit: through
 ``db.repositories``, ``config`` and ``tests/helpers.py`` nearly every module
 reaches nearly every test, so the full reverse closure of the median module is
-the whole suite. Measured on the A5+A6 landing gate's JUnit (``0a67c832e3``) over
+the whole suite. Measured on a landing gate's JUnit (``0a67c832e3``) over
 all 1,285 ``src`` modules: depth 0 selects a median of 42 test seconds (90th
 percentile 1,023), depth 1 a median of 1,379 (90th percentile 4,138), depth 2 a
 median of 3,425. Depth 1 is the default because it is about 4 minutes at ``-n 6``

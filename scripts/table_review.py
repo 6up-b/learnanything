@@ -5,7 +5,7 @@ For each table in ``db/table_roles.py`` it gathers two kinds of facts.
 **Code facts** (tracked, ``--public``): the role, the migration that first creates it, its SQL writers and readers in
 ``src/`` with file:line, whether each is reached by name, the replayer or upgrade that touches it, doctor and sync
 mentions, a class (derived, live, retired but still read, dead), whether its readers tolerate its absence, and flags.
-With ``--base-src`` (an older ``src/`` tree, e.g. before arc C's removals) it also says what the removals between the
+With ``--base-src`` (an older ``src/`` tree, e.g. before a set of removals) it also says what the removals between the
 two trees took from each table.
 
 **Data facts** (private, ``--private-out``): per database copy, each table's row count, newest date and bytes, and
@@ -78,7 +78,7 @@ REBUILD_FILES = frozenset({
 })
 #: Steps in flight that may delete modules: step name -> the files it may delete (an upper bound). The scan is rerun as
 #: if each step's files were gone, and a table whose class would change is marked "re-check after <step>" rather than
-#: guessed. Empty since C6: C2 and C5 (the two J1 ran beside) have landed, and nothing else that deletes is in flight.
+#: guessed. Empty while nothing that deletes modules is in flight.
 IN_FLIGHT: dict[str, frozenset[str]] = {}
 
 SQL_KEYWORD = re.compile(r"\b(SELECT|INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|PRAGMA|WITH)\b")

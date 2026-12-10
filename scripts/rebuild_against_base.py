@@ -2,15 +2,15 @@
 
     python scripts/rebuild_against_base.py --base-export DIR [--work DIR]
 
-DIR is a ``git archive`` export of the base commit's ``src`` and ``migrations`` (no ``.git``: a checkout could hold
-the change under test). The history is built once, with this checkout's code, in vaults at ``--tag`` (default the
-base's latest tag, ``mvp-0.84``): the WB3T-X1 serve (a plain self-grade's key shown, the session's due cold check
-served and the frozen answer submitted) and the own-disclosure scenario (the same on a repair's cold retry with an
+DIR is a ``git archive`` export of the base commit's ``src`` and ``migrations`` (no ``.git``: a checkout could hold the
+change under test). The history is built once, with this checkout's code, in vaults at ``--tag`` (default the base's
+latest tag, ``mvp-0.84``): the serve ``_x1_history`` builds (a plain self-grade's key shown, the session's due cold
+check served and the frozen answer submitted) and the own-disclosure scenario (the same on a repair's cold retry with an
 intervention before it). Each vault is copied twice with the backup API; one copy is rebuilt
 (``rebuild_all_derived_state``) by a process importing the export's ``learnloop``, the other by one importing this
-checkout's, both with the clock frozen at one instant. Every table of the two copies is then compared row for row,
-every value but the surrogate ids the rebuild mints (aliased by order): a difference is printed and the exit status is 1. Read-only toward everything but ``--work`` (a scratch
-directory, default a temporary one). No model call.
+checkout's, both with the clock frozen at one instant. Every table of the two copies is then compared row for row, every
+value but the surrogate ids the rebuild mints (aliased by order): a difference is printed and the exit status is 1.
+Read-only toward everything but ``--work`` (a scratch directory, default a temporary one). No model call.
 """
 
 from __future__ import annotations
