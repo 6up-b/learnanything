@@ -89,6 +89,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/attempts/calibration_streams|learnloop.attempts.calibration_streams]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/attempts/clarification|learnloop.attempts.clarification]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]] — imports `new_ulid`; statically calls `new_ulid`
+- [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]] — imports `UlidStream`; statically calls `UlidStream`
 - [[Reference/Modules/learnloop/attempts/grade_resolution|learnloop.attempts.grade_resolution]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/attempts/measurement_corrections|learnloop.attempts.measurement_corrections]] — imports `new_ulid`; statically calls `new_ulid`
 - [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]] — imports `new_ulid`; statically calls `new_ulid`
@@ -323,7 +324,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/calibration_streams|learnloop.attempts.calibration_streams]], [[Reference/Modules/learnloop/attempts/clarification|learnloop.attempts.clarification]] and 216 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/grade_forecast|learnloop.adaptive_difficulty.grade_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/repeat_receipts|learnloop.adaptive_difficulty.repeat_receipts]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/calibration_streams|learnloop.attempts.calibration_streams]], [[Reference/Modules/learnloop/attempts/clarification|learnloop.attempts.clarification]] and 217 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -338,6 +339,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/hint_telemetry_helpers.py](../../../../../tests/hint_telemetry_helpers.py) — direct import
 - [tests/joint_grading_helpers.py](../../../../../tests/joint_grading_helpers.py) — direct import
 - [tests/lesson_steps_ls4_helpers.py](../../../../../tests/lesson_steps_ls4_helpers.py) — direct import
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/normalize_helpers.py](../../../../../tests/normalize_helpers.py) — direct import
 - [tests/notes_fixtures.py](../../../../../tests/notes_fixtures.py) — direct import
 - [tests/p2_acceptance_helpers.py](../../../../../tests/p2_acceptance_helpers.py) — direct import
@@ -402,6 +404,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
   - `test_a_miss_on_protected_material_adds_nothing`
 - [tests/test_learner_blindness_relax_codex_review.py](../../../../../tests/test_learner_blindness_relax_codex_review.py) — direct import
+- [tests/test_lesson_steps_ls6b_inertness.py](../../../../../tests/test_lesson_steps_ls6b_inertness.py) — direct import
+  - `test_the_proof_detects_a_capture_that_draws_an_authoritative_id`
 - [tests/test_lp_claim_fixes_rereview.py](../../../../../tests/test_lp_claim_fixes_rereview.py) — direct import
   - `test_f7_an_attempt_reserved_before_a_gap_and_graded_after_it_replays_after_it`
   - `test_f7_the_claim_records_how_many_of_its_los_attempts_it_was_applied_after`

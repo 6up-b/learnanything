@@ -608,6 +608,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_label_writers_stopped.py](../../../../../../tests/test_label_writers_stopped.py) — direct import
 - [tests/test_laddered_stems.py](../../../../../../tests/test_laddered_stems.py) — direct import
   - `test_a_part_with_no_capability_cannot_be_placed_in_a_column`
+- [tests/test_lesson_steps_ls6b_capture.py](../../../../../../tests/test_lesson_steps_ls6b_capture.py) — direct import
+  - `test_a_changed_trace_contract_is_another_revision`
+  - `test_two_error_hunts_alike_but_for_their_worked_solution_are_two_revisions`
 - [tests/test_library_ask_expand.py](../../../../../../tests/test_library_ask_expand.py) — direct import
 - [tests/test_method_explicit_landing.py](../../../../../../tests/test_method_explicit_landing.py) — direct import
   - `test_a_check_recorded_on_main_still_verifies_and_the_fresh_check_label_needs_a_change`

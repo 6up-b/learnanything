@@ -48,39 +48,39 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/reveal_verdicts.py](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py) |
-| Source lines | 301 |
+| Source lines | 302 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `reads_verdicts(tags: Iterable[str | None]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 48) — Whether work under these algorithm tags reads reveal verdicts (any at or above the reveal adjudication's tag).
-- `knowledge_for(version: str | None) -> Knowledge` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 54) — A live read's knowledge for a vault at ``version``: every verdict at or above the tag, none below it.
-- `vault_knowledge(sqlite_path: Path | str) -> Knowledge` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 60) — A live read's knowledge for the vault whose database is ``sqlite_path``, by the tag the work in this context runs under (the writer fence's binding: the request's vault, the repository's, else the config this process loaded); none when no vault was loaded for it.
-- `connection_knowledge(connection: Any) -> Knowledge` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 70) — :func:`vault_knowledge` for the database a connection is open on (none for a connection without one).
-- `attempt_knowledge(connection: Any, attempt_id: str | None, *, reads: bool) -> Knowledge` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 82) — A read as of an attempt: the verdicts it recorded knowing (``reveal_watermarks``; none recorded, none known); none below the tag (``reads`` false), where the table is not read.
-- `insert_verdict(connection: Any, record: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 94) — Append one verdict (``record`` holds :data:`COLUMNS`, ``criteria`` and ``judgment_ids`` as lists); its id.
-- `verdict_for_display(connection: Any, *, display_kind: str, display_id: str, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 116) — The stored verdict on one display and item (any status), or None while it is unjudged.
-- `current_watermark(connection: Any) -> int` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 126) — The largest verdict sequence stored now (0 for none): what a decision taken now knows.
-- `stream_rows_for_target(connection: Any, *, practice_item_id: str | None, learning_object_id: str | None, watermark: int | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 138) — The ``ok`` verdicts on the item OR anywhere in its learning object, at or below ``watermark`` (None: every one), as rows of the ledger's stream (``serve_eligibility.verdict_stream_row``), oldest first.
-- `gave_away_by_verdict(repository: Any, *, display_id: str, practice_item_id: str, knowledge: Knowledge) -> bool | None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 164) — Whether the display's ``ok`` verdict that ``knowledge`` admits says it gave the answer away; None when it has none the read may know (pending, the Decider gave no answer, below the tag) or its shown text stated the key exactly (the count decides that display, whatever the verdic…
-- `verdicts_between(connection: Any, *, practice_item_id: str, since: str | None, until: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 182) — Every verdict (any status) on displays of the item shown in ``(since, until]``, in sequence order.
-- `all_verdicts(connection: Any) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 192)
-- `decoded_criteria(row: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 196)
-- `record_watermark(connection: Any, *, owner_kind: str, owner_id: str, watermark: int, verdict_ids: Sequence[str], primed_by: str | None, recorded_at: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 207) — Record, in the decision's own transaction, the largest verdict sequence it saw and the verdicts it applied.
-- `watermark_of(connection: Any, owner_kind: str, owner_id: str) -> int | None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 217) — The watermark a decision recorded, or None (it recorded none: before the tag).
-- `watermarks(connection: Any, owner_kind: str='attempt') -> dict[str, int]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 231) — Every recorded watermark of ``owner_kind``, by owner (empty before migration 281).
-- `input_digest(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 247)
-- `record_input(connection: Any, *, display_kind: str, display_id: str, practice_item_id: str, contract_version_id: str | None, payload: Mapping[str, Any], recorded_at: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 251) — Record a display's judgment input once (a second record of the same display is refused by its guard).
-- `input_for(connection: Any, *, display_kind: str, display_id: str, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 264) — A display's recorded judgment input (``input`` decoded, ``contract_version_id``, ``input_hash``), or None.
+- `reads_verdicts(tags: Iterable[str | None]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 49) — Whether work under these algorithm tags reads reveal verdicts (any at or above the reveal adjudication's tag).
+- `knowledge_for(version: str | None) -> Knowledge` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 55) — A live read's knowledge for a vault at ``version``: every verdict at or above the tag, none below it.
+- `vault_knowledge(sqlite_path: Path | str) -> Knowledge` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 61) — A live read's knowledge for the vault whose database is ``sqlite_path``, by the tag the work in this context runs under (the writer fence's binding: the request's vault, the repository's, else the config this process loaded); none when no vault was loaded for it.
+- `connection_knowledge(connection: Any) -> Knowledge` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 71) — :func:`vault_knowledge` for the database a connection is open on (none for a connection without one).
+- `attempt_knowledge(connection: Any, attempt_id: str | None, *, reads: bool) -> Knowledge` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 83) — A read as of an attempt: the verdicts it recorded knowing (``reveal_watermarks``; none recorded, none known); none below the tag (``reads`` false), where the table is not read.
+- `insert_verdict(connection: Any, record: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 95) — Append one verdict (``record`` holds :data:`COLUMNS`, ``criteria`` and ``judgment_ids`` as lists); its id.
+- `verdict_for_display(connection: Any, *, display_kind: str, display_id: str, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 117) — The stored verdict on one display and item (any status), or None while it is unjudged.
+- `current_watermark(connection: Any) -> int` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 127) — The largest verdict sequence stored now (0 for none): what a decision taken now knows.
+- `stream_rows_for_target(connection: Any, *, practice_item_id: str | None, learning_object_id: str | None, watermark: int | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 139) — The ``ok`` verdicts on the item OR anywhere in its learning object, at or below ``watermark`` (None: every one), as rows of the ledger's stream (``serve_eligibility.verdict_stream_row``), oldest first.
+- `gave_away_by_verdict(repository: Any, *, display_id: str, practice_item_id: str, knowledge: Knowledge) -> bool | None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 165) — Whether the display's ``ok`` verdict that ``knowledge`` admits says it gave the answer away; None when it has none the read may know (pending, the Decider gave no answer, below the tag) or its shown text stated the key exactly (the count decides that display, whatever the verdic…
+- `verdicts_between(connection: Any, *, practice_item_id: str, since: str | None, until: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 183) — Every verdict (any status) on displays of the item shown in ``(since, until]``, in sequence order.
+- `all_verdicts(connection: Any) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 193)
+- `decoded_criteria(row: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 197)
+- `record_watermark(connection: Any, *, owner_kind: str, owner_id: str, watermark: int, verdict_ids: Sequence[str], primed_by: str | None, recorded_at: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 208) — Record, in the decision's own transaction, the largest verdict sequence it saw and the verdicts it applied.
+- `watermark_of(connection: Any, owner_kind: str, owner_id: str) -> int | None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 218) — The watermark a decision recorded, or None (it recorded none: before the tag).
+- `watermarks(connection: Any, owner_kind: str='attempt') -> dict[str, int]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 232) — Every recorded watermark of ``owner_kind``, by owner (empty before migration 281).
+- `input_digest(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 248)
+- `record_input(connection: Any, *, display_kind: str, display_id: str, practice_item_id: str, contract_version_id: str | None, payload: Mapping[str, Any], recorded_at: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 252) — Record a display's judgment input once (a second record of the same display is refused by its guard).
+- `input_for(connection: Any, *, display_kind: str, display_id: str, practice_item_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 265) — A display's recorded judgment input (``input`` decoded, ``contract_version_id``, ``input_hash``), or None.
 
 ### Module constants
 
-- `TABLE` ([src/learnloop/db/stores/reveal_verdicts.py](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 24)
-- `INPUTS` ([src/learnloop/db/stores/reveal_verdicts.py](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 25)
-- `WATERMARKS` ([src/learnloop/db/stores/reveal_verdicts.py](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 26)
-- `COLUMNS` ([src/learnloop/db/stores/reveal_verdicts.py](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 27)
+- `TABLE` ([src/learnloop/db/stores/reveal_verdicts.py](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 25)
+- `INPUTS` ([src/learnloop/db/stores/reveal_verdicts.py](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 26)
+- `WATERMARKS` ([src/learnloop/db/stores/reveal_verdicts.py](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 27)
+- `COLUMNS` ([src/learnloop/db/stores/reveal_verdicts.py](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 28)
 
 ### Explicit exports
 
@@ -112,8 +112,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Internal implementation anchors
 
-- `_rows(cursor: Any) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 34)
-- `_absent(exc: sqlite3.OperationalError) -> bool` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 39) — A database older than migration 281 (a read-only copy opened unmigrated) holds none of these tables.
+- `_rows(cursor: Any) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 35)
+- `_absent(exc: sqlite3.OperationalError) -> bool` ([source](../../../../../../../src/learnloop/db/stores/reveal_verdicts.py), line 40) — A database older than migration 281 (a read-only copy opened unmigrated) holds none of these tables.
 
 ## Who imports or calls it
 
@@ -145,6 +145,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `REVEAL_VERDICT_VERSIONS`
+- [[Reference/Modules/learnloop/db/evidence_order|learnloop.db.evidence_order]] — imports `module`; calls `hide`
 - [[Reference/Modules/learnloop/db/writer_fence|learnloop.db.writer_fence]] — imports `module`; calls `binding`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `Knowledge`, `LIVE`, `NO_VERDICTS`, `VERDICT_OK`, `through`, `verdict_stream_row`; calls `through`, `verdict_stream_row`
@@ -168,6 +169,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/reveal_feedback_helpers.py](../../../../../../../tests/reveal_feedback_helpers.py) — direct import
+- [tests/test_lesson_steps_ls6b_order.py](../../../../../../../tests/test_lesson_steps_ls6b_order.py) — direct import
 - [tests/test_reveal_feedback.py](../../../../../../../tests/test_reveal_feedback.py) — direct import
 - [tests/test_reveal_feedback_review.py](../../../../../../../tests/test_reveal_feedback_review.py) — direct import
   - `test_a_lexical_only_priming_with_no_judgment_input_serializes_as_stage_1a`

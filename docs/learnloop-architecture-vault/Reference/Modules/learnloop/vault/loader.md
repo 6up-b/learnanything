@@ -325,6 +325,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/lesson_steps_ls3_helpers.py](../../../../../../tests/lesson_steps_ls3_helpers.py) — direct import
 - [tests/lesson_steps_ls4_helpers.py](../../../../../../tests/lesson_steps_ls4_helpers.py) — direct import
 - [tests/lesson_steps_ls6a_helpers.py](../../../../../../tests/lesson_steps_ls6a_helpers.py) — direct import
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/lesson_weight_fit_helpers.py](../../../../../../tests/lesson_weight_fit_helpers.py) — direct import
 - [tests/live_dialogue_contract_helpers.py](../../../../../../tests/live_dialogue_contract_helpers.py) — direct import
 - [tests/lp_claim_fixes_review_helpers.py](../../../../../../tests/lp_claim_fixes_review_helpers.py) — direct import

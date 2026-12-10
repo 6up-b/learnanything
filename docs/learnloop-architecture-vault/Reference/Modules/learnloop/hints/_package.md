@@ -61,7 +61,7 @@ For system intent, use [[Architecture Overview]].
 | Module | Purpose | Status | Direct importers | Direct test files |
 |---|---|---:|---:|---:|
 | [[Reference/Modules/learnloop/hints/__init__|learnloop.hints]] | [[Reference/Modules/learnloop/hints/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
-| [[Reference/Modules/learnloop/hints/chooser|learnloop.hints.chooser]] | [[Reference/Modules/learnloop/hints/chooser#^module-purpose|purpose]] | `ACTIVE` | 2 | 4 |
+| [[Reference/Modules/learnloop/hints/chooser|learnloop.hints.chooser]] | [[Reference/Modules/learnloop/hints/chooser#^module-purpose|purpose]] | `ACTIVE` | 2 | 5 |
 | [[Reference/Modules/learnloop/hints/contracts|learnloop.hints.contracts]] | [[Reference/Modules/learnloop/hints/contracts#^module-purpose|purpose]] | `ACTIVE` | 4 | 4 |
 | [[Reference/Modules/learnloop/hints/discriminating|learnloop.hints.discriminating]] | [[Reference/Modules/learnloop/hints/discriminating#^module-purpose|purpose]] | `ACTIVE` | 3 | 3 |
 | [[Reference/Modules/learnloop/hints/kinds|learnloop.hints.kinds]] | [[Reference/Modules/learnloop/hints/kinds#^module-purpose|purpose]] | `ACTIVE` | 7 | 6 |
@@ -74,7 +74,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/hints/report|learnloop.hints.report]] | [[Reference/Modules/learnloop/hints/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 5 |
 | [[Reference/Modules/learnloop/hints/report_adaptive|learnloop.hints.report_adaptive]] | [[Reference/Modules/learnloop/hints/report_adaptive#^module-purpose|purpose]] | `ACTIVE` | 3 | 0 |
 | [[Reference/Modules/learnloop/hints/report_workbench|learnloop.hints.report_workbench]] | [[Reference/Modules/learnloop/hints/report_workbench#^module-purpose|purpose]] | `ACTIVE` | 2 | 7 |
-| [[Reference/Modules/learnloop/hints/service|learnloop.hints.service]] | [[Reference/Modules/learnloop/hints/service#^module-purpose|purpose]] | `ACTIVE` | 4 | 16 |
+| [[Reference/Modules/learnloop/hints/service|learnloop.hints.service]] | [[Reference/Modules/learnloop/hints/service#^module-purpose|purpose]] | `ACTIVE` | 4 | 17 |
 | [[Reference/Modules/learnloop/hints/state|learnloop.hints.state]] | [[Reference/Modules/learnloop/hints/state#^module-purpose|purpose]] | `ACTIVE` | 5 | 7 |
 | [[Reference/Modules/learnloop/hints/telemetry|learnloop.hints.telemetry]] | [[Reference/Modules/learnloop/hints/telemetry#^module-purpose|purpose]] | `ACTIVE` | 1 | 5 |
 | [[Reference/Modules/learnloop/hints/workbench|learnloop.hints.workbench]] | [[Reference/Modules/learnloop/hints/workbench#^module-purpose|purpose]] | `ACTIVE` | 5 | 9 |

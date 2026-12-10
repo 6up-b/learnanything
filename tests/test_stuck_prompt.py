@@ -45,6 +45,7 @@ from learnloop.field.signals import (
 from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
 from learnloop.vault.loader import load_vault
 
+from tests.evidence_order_migration_helpers import EVIDENCE_ORDER_ADDED_COLUMNS, EVIDENCE_ORDER_ADDED_OBJECTS
 from tests.helpers import set_algorithm_version
 from tests.split_live_helpers import ReadyRuntime, at, drain_jobs, split_vault
 from tests.stuck_prompt_helpers import ITEM, RefusingClient, StuckFake, _draft, _grade
@@ -1183,8 +1184,9 @@ def test_migration_179_widens_the_reveal_kinds_and_keeps_the_ledger(tmp_path, mi
             )
         }
 
-    def ledger(connection):
-        return [tuple(row) for row in connection.execute("SELECT * FROM reveal_events ORDER BY id")]
+    def ledger(connection, columns):
+        # The columns the ledger had before 179, by name: a later migration adds its own beside them.
+        return [tuple(row) for row in connection.execute(f"SELECT {', '.join(columns)} FROM reveal_events ORDER BY id")]
 
     with connect(sqlite_path) as connection:
         for index, kind in enumerate(main_kinds):
@@ -1204,9 +1206,10 @@ def test_migration_179_widens_the_reveal_kinds_and_keeps_the_ledger(tmp_path, mi
                 "INSERT INTO reveal_events(id, practice_item_id, source_kind, amount, created_at) "
                 "VALUES ('rev_x', 'pi_1', 'answer_display', 1.0, '2026-10-12T00:00:00Z')"
             )
-        rows_before = ledger(connection)
-        objects_before = schema_objects(connection)
         columns_before = [tuple(row) for row in connection.execute("PRAGMA table_info(reveal_events)")]
+        names_before = [column[1] for column in columns_before]
+        rows_before = ledger(connection, names_before)
+        objects_before = schema_objects(connection)
     assert len(rows_before) == len(main_kinds)
 
     from learnloop.db.migrate import discover_migrations
@@ -1217,10 +1220,13 @@ def test_migration_179_widens_the_reveal_kinds_and_keeps_the_ledger(tmp_path, mi
         migration.version for migration in discover_migrations() if migration.version >= 179
     ]
     with connect(sqlite_path) as connection:
-        assert ledger(connection) == rows_before
-        assert [tuple(row) for row in connection.execute("PRAGMA table_info(reveal_events)")] == columns_before
-        # Every index and trigger as migration 154 built them, byte for byte.
-        assert schema_objects(connection) == objects_before
+        assert ledger(connection, names_before) == rows_before
+        # Every column, index and trigger as migration 154 built them, byte for byte; the evidence order's place, a
+        # later migration's column with its own index and trigger, is set aside.
+        assert [tuple(row) for row in connection.execute("PRAGMA table_info(reveal_events)")
+                if row[1] not in EVIDENCE_ORDER_ADDED_COLUMNS] == columns_before
+        assert {key: sql for key, sql in schema_objects(connection).items()
+                if key[1] not in EVIDENCE_ORDER_ADDED_OBJECTS} == objects_before
         assert {name for _type, name in objects_before} == {
             "sqlite_autoindex_reveal_events_1",  # the primary key
             "idx_reveal_events_item_created", "idx_reveal_events_episode",

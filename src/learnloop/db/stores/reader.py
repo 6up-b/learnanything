@@ -11,6 +11,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.row_serialization import _json, _loads
+from learnloop.db import evidence_order
 from learnloop.ids import new_ulid
 
 #: The undo of one delete intent (reader-pdf-selection): a disposition event
@@ -130,12 +131,13 @@ class ReaderStoreMixin:
         section_path = event.get("section_path") or []
         with self.connection() as connection:
             connection.execute(
-                """
+                f"""
                 INSERT INTO source_exposure_events(
                   id, context, extraction_id, span_id, revision_id, source_id,
-                  entity_type, entity_id, page, locator, section_path_json, created_at
+                  entity_type, entity_id, page, locator, section_path_json, created_at,
+                  evidence_seq
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, {evidence_order.NEXT})
                 """,
                 (
                     event_id,
@@ -199,7 +201,7 @@ class ReaderStoreMixin:
             rows = connection.execute(query, tuple(params)).fetchall()
         events: list[dict[str, Any]] = []
         for row in rows:
-            data = dict(row)
+            data = evidence_order.hide(dict(row))
             raw = data.pop("section_path_json", None)
             data["section_path"] = json.loads(raw) if raw else []
             events.append(data)

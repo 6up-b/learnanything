@@ -2214,6 +2214,11 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     record = {"attempt_id": attempt_id, "answer": answer, "thinking": thinking, "tap": tap}
     saved_before = submission(repository, state, open_check["check_ref"])
     _save_submission(repository, state, open_check["check_ref"], {**record, **_submitted_by(state, saved_before, record)})
+    # The answer's record at its acceptance, before grading (best effort; no decision reads it).
+    from learnloop.attempts import evidence_capture
+
+    evidence_capture.at_lesson_check(graded, repository, lesson_id=state.lesson_id, check_ref=open_check["check_ref"],
+                                     item=item, answer=answer)
     # The blind grader sees the answer only: never the thinking note, the lesson or the learner's history.
     grading_client = clients.grading()
     try:

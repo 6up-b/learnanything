@@ -52,7 +52,7 @@ It belongs to the **attempts and measurement** navigation family. The family con
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/154_reveal_ledger.sql`.
-- **Schema touched by:** `154_reveal_ledger.sql`, `155_observation_admissibility.sql`, `179_answer_display_reveal.sql`, `181_router_decisions.sql`, `210_help_assists.sql`, `270_reader_workbench_inline_checks.sql`, `281_reveal_verdicts.sql`.
+- **Schema touched by:** `154_reveal_ledger.sql`, `155_observation_admissibility.sql`, `179_answer_display_reveal.sql`, `181_router_decisions.sql`, `210_help_assists.sql`, `270_reader_workbench_inline_checks.sql`, `281_reveal_verdicts.sql`, `285_evidence_order_and_submissions.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -71,6 +71,7 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `question_event_id` | `TEXT` | no | — | — | Application-validated soft reference |
 | `attempt_id` | `TEXT` | no | — | — | Application-validated soft reference |
 | `created_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
+| `evidence_seq` | `INTEGER` | no | — | — | Stored value |
 
 ## Relationships and access paths
 
@@ -78,6 +79,7 @@ No SQLite foreign key is declared. Identifier-looking columns are application-va
 
 Indexes and uniqueness:
 
+- `idx_reveal_events_evidence_seq` on `evidence_seq` (unique).
 - `idx_reveal_events_episode` on `remediation_episode_id`.
 - `idx_reveal_events_item_created` on `practice_item_id`, `created_at`, `id`.
 - `sqlite_autoindex_reveal_events_1` on `id` (unique).
@@ -86,6 +88,7 @@ Database triggers:
 
 - `reveal_events_no_delete` — schema-enforced lifecycle or immutability constraint.
 - `reveal_events_no_update` — schema-enforced lifecycle or immutability constraint.
+- `reveal_events_place_given_once` — schema-enforced lifecycle or immutability constraint.
 
 ## Who calls it
 
@@ -136,9 +139,11 @@ Database triggers:
 - `tests/attempt_facts_helpers.py`
 - `tests/attempt_predicate_helpers.py`
 - `tests/check_door_helpers.py`
+- `tests/evidence_order_migration_helpers.py`
 - `tests/figure_build_golden_helpers.py`
 - `tests/hint_fakes.py`
 - `tests/lesson_steps_ls5_helpers.py`
+- `tests/lesson_steps_ls6b_census_helpers.py`
 - `tests/ro2_history_protection_helpers.py`
 - `tests/router_outcomes_helpers.py`
 - `tests/test_ad2_model.py`
@@ -149,8 +154,6 @@ Database triggers:
 - `tests/test_check_view_veil.py`
 - `tests/test_coldness_receipt.py`
 - `tests/test_compare_sources.py`
-- `tests/test_contamination_report.py`
-- `tests/test_diagnosis_card.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
@@ -186,7 +189,7 @@ CREATE TABLE "reveal_events" (
   question_event_id TEXT,
   attempt_id TEXT,
   created_at TEXT NOT NULL
-);
+, evidence_seq INTEGER);
 ```
 
 ## Related notes

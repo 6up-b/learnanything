@@ -155,6 +155,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/epp_repeat_helpers.py](../../../../../../tests/epp_repeat_helpers.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_epp_repeat_receipts.py](../../../../../../tests/test_epp_repeat_receipts.py) — direct import
   - `test_a_computation_that_fails_is_recorded_as_failed_with_its_reason`
   - `test_a_protected_item_gets_no_repeat_receipt`

@@ -519,6 +519,11 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
     if repository.fetch_practice_attempt(probe.attempt_id) is None:
         if answer is None:
             raise ValueError("no recorded answer to finish")
+        from learnloop.attempts import evidence_capture
+
+        # The answer's record at its acceptance, before grading (best effort; no decision reads it).
+        evidence_capture.at_lesson_probe(loaded, repository, lesson_id=lesson_id, probe_id=str(probe.ref),
+                                         attempt_id=probe.attempt_id, item=item, answer=str(answer))
         # The model call, outside any write transaction.
         grade, run_id = CK.grade_answer(loaded, repository, grading_client, item=item, attempt_id=probe.attempt_id,
                                         answer=answer, clock=clock)

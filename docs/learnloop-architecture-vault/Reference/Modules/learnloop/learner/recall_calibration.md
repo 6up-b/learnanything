@@ -116,6 +116,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_recall_calibration.py](../../../../../../tests/test_recall_calibration.py) — direct import
   - `test_recall_calibration_cli_json_and_assert_mode`
   - `test_recall_calibration_examples_are_config_backed`

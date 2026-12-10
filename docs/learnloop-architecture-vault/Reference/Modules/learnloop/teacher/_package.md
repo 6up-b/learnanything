@@ -103,7 +103,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/teacher/paid_work|learnloop.teacher.paid_work]] | [[Reference/Modules/learnloop/teacher/paid_work#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] | [[Reference/Modules/learnloop/teacher/probes#^module-purpose|purpose]] | `ACTIVE` | 6 | 14 |
 | [[Reference/Modules/learnloop/teacher/report|learnloop.teacher.report]] | [[Reference/Modules/learnloop/teacher/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 4 |
-| [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] | [[Reference/Modules/learnloop/teacher/service#^module-purpose|purpose]] | `ACTIVE` | 4 | 86 |
+| [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] | [[Reference/Modules/learnloop/teacher/service#^module-purpose|purpose]] | `ACTIVE` | 4 | 87 |
 | [[Reference/Modules/learnloop/teacher/step_lock|learnloop.teacher.step_lock]] | [[Reference/Modules/learnloop/teacher/step_lock#^module-purpose|purpose]] | `ACTIVE` | 8 | 9 |
 | [[Reference/Modules/learnloop/teacher/summaries|learnloop.teacher.summaries]] | [[Reference/Modules/learnloop/teacher/summaries#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] | [[Reference/Modules/learnloop/teacher/te2#^module-purpose|purpose]] | `ACTIVE` | 4 | 9 |
@@ -116,7 +116,7 @@ For system intent, use [[Architecture Overview]].
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 45 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 33 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 19 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 21 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 13 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 13 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 10 static module edges
@@ -164,7 +164,7 @@ flowchart LR
     n_learnloop_figures["learnloop.figures"]
     center -->|45| n_learnloop
     center -->|33| n_learnloop_db_stores
-    center -->|19| n_learnloop_attempts
+    center -->|21| n_learnloop_attempts
     center -->|13| n_learnloop_ai
     center -->|13| n_learnloop_source_retrieval
     n_learnloop_followup_run -->|11| center

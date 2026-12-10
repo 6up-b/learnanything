@@ -408,7 +408,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
     "lesson_checks": (
         "id lesson_id node_id check_ref learning_object_id minted_item_id status attempt_id correctness tap hedge "
         "predicted_success predicted_source mass_learned mass_applied forecast_correct_key forecast_retained_key "
-        "created_at",
+        "created_at evidence_seq",
         "weight_inputs_json"),
     "lesson_plans": (
         "id lesson_id version created_at",
@@ -656,7 +656,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "summary_json valuation_json revaluation_json narrative_md"),
     "reveal_events": (
         "id practice_item_id learning_object_id remediation_episode_id source_kind amount "
-        "question_event_id attempt_id created_at",
+        "question_event_id attempt_id created_at evidence_seq",
         "basis"),
     # The criteria hold the quotes of what the learner was shown.
     "reveal_verdicts": (
@@ -666,7 +666,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "basis criteria_json"),
     # The recorded input holds the shown text, the question and the learner's own words.
     "reveal_judgment_inputs": (
-        "id display_kind display_id practice_item_id contract_version_id input_hash recorded_at",
+        "id display_kind display_id practice_item_id contract_version_id input_hash recorded_at evidence_seq",
         "input_json"),
     "reveal_watermarks": (
         "owner_kind owner_id watermark verdict_ids_json primed_by recorded_at",
@@ -704,7 +704,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "label locator_json"),
     "source_exposure_events": (
         "id extraction_id span_id revision_id source_id entity_type entity_id page created_at "
-        "initiator initiator_block_id initiator_session_id initiator_visit_id",
+        "initiator initiator_block_id initiator_session_id initiator_visit_id evidence_seq",
         "context locator section_path_json"),
     # A run's health counts its blocks by page and type, and its result hash digests the whole
     # reading, withheld blocks included: counts and a hash, metadata by the

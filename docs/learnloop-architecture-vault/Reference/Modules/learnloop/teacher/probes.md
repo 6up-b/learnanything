@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py) |
-| Source lines | 672 |
+| Source lines | 677 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -73,8 +73,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], probe: Probe, *, reason: str, clock: Clock | None=None, on_retired: Callable[[Any, str], None] | None=None) -> None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 432) — Retire an unanswered probe unused ("Teach it anyway", the lesson's close, an unservable item): its queued job is skipped, a generated item retired (follow-up generation's ledger: no door opens it again), a ``probe_retired`` entry, and its episode closed ``retired``.
 - `class StaleProbe(ValueError)` ([source](../../../../../../src/learnloop/teacher/probes.py), line 458) — The prepared answer lost its probe before it could commit.
 - `record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None, tap: int | None, grading_client: Any, grading_source: str, clock: Clock | None=None, taught: Sequence[str]=(), account: Callable[..., list[dict[str, Any]]] | None=None, on_answer: Callable[[Any, str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 477) — The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried into the attempt's activity class), the item retired (never se…
-- `finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, account: Callable[..., list[dict[str, Any]]] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 623) — The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is not (an interrupted write left by a version that wrote the two in separate transactions) is finished from the stored attempt, so its result reaches the feed and the teacher…
-- `transcript_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 640) — A probe step as the teacher reads it (TE2 lessons only), or None: never the question's key or rubric.
+- `finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, account: Callable[..., list[dict[str, Any]]] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 628) — The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is not (an interrupted write left by a version that wrote the two in separate transactions) is finished from the stored attempt, so its result reaches the feed and the teacher…
+- `transcript_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 645) — A probe step as the teacher reads it (TE2 lessons only), or None: never the question's key or rubric.
 
 ### Module constants
 
@@ -152,6 +152,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ApplyAttemptInput`, `AttemptDraft`, `apply_attempt`, `with_grade_forecast`; calls `ApplyAttemptInput`, `AttemptDraft`, `apply_attempt`, `with_grade_forecast`
+- [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]] — imports `module`; calls `at_lesson_probe`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `vault_grading_calibration_identity`; calls `vault_grading_calibration_identity`
 - [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `module`; calls `operation`
 - [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]] — imports `module`; calls `published`

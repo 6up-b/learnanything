@@ -34,6 +34,7 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from learnloop.clock import parse_utc
+from learnloop.db import evidence_order
 from learnloop.db.evidence_cutoff import CORRECTIONS_THEN, Cutoff
 
 # -- coverage --------------------------------------------------------------------------------------------------
@@ -319,7 +320,8 @@ def _select(reader: FactReader, table: str, where: str, values: Sequence[Any], o
         cursor = reader.connection.execute(
             f"SELECT * FROM {table} WHERE {where.format(marks=marks)} ORDER BY {order}", chunk)
         names = [description[0] for description in cursor.description]
-        out.extend(dict(zip(names, row, strict=True)) for row in cursor.fetchall())
+        # An exposure row's place in the evidence order is no fact of an attempt's: the rows stay as they were.
+        out.extend(evidence_order.hide(dict(zip(names, row, strict=True))) for row in cursor.fetchall())
     return reader.visible(table, out)
 
 

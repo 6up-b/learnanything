@@ -132,6 +132,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_lesson_steps_ls1.py](../../../../../tests/test_lesson_steps_ls1.py) — direct import
 - [tests/test_notes_linked.py](../../../../../tests/test_notes_linked.py) — direct import
   - `test_f4_background_linking_completes_and_the_next_read_shows_it`

@@ -47,63 +47,63 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py) |
-| Source lines | 1452 |
+| Source lines | 1457 |
 | Owning package | [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `request_teach_back_question(client: OperationClient, context: TeachBackQuestionContext) -> TeachBackQuestion` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 96) — Run the feature-owned teach-back question operation.
-- `request_teach_back_authoring(client: OperationClient, context: TeachBackAuthoringContext) -> TeachBackAuthoring` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 112) — Run the feature-owned teach-back item-authoring operation.
-- `class TeachBackError(ValueError)` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 150)
-- `class TeachBackTurn` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 159)
-- `class TeachBackState` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 166) — Serializable conversation state (JSON round-trippable).
-  - `to_dict(self) -> dict[str, Any]` (line 193; public)
-  - `to_json(self) -> str` (line 204; public)
-  - `from_dict(cls, payload: Mapping[str, Any]) -> 'TeachBackState'` (line 208; public)
-  - `from_json(cls, text: str) -> 'TeachBackState'` (line 231; public)
-- `class TeachBackFinishResult` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 236)
-  - `as_dict(self) -> dict[str, Any]` (line 242; public)
-- `plan_followups(vault: LoadedVault, repository: Repository, item: PracticeItem, *, config: LearnLoopConfig | None=None, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 251) — Ordered follow-up plan: ``[{criterion_id, tier, facet_targets}]``.
-- `begin_teach_back(vault: LoadedVault, repository: Repository, item: PracticeItem, *, opening_md: str, scheduler_candidate_id: str | None=None, config: LearnLoopConfig | None=None, clock: Clock | None=None, conversation_id: str | None=None) -> TeachBackState` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 354) — Start a conversation: plan the follow-ups and record the opening turn.
-- `next_question(vault: LoadedVault, state: TeachBackState, client: Any, *, config: LearnLoopConfig | None=None) -> tuple[TeachBackState, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 386) — Generate the next naive-student question via the AI provider.
-- `record_answer(state: TeachBackState, answer_md: str) -> TeachBackState` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 449) — Append the learner's answer to the most recent AI question.
-- `asked_criterion_ids(state: TeachBackState) -> list[str]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 464) — Criteria whose question was asked AND answered, in ask order.
-- `render_transcript_md(state: TeachBackState, item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 484) — Render the conversation to Markdown (the graded ``learner_answer_md``).
-- `finish_teach_back(vault: LoadedVault, repository: Repository, state: TeachBackState, client: Any, *, session_id: str | None=None, latency_seconds: int | None=None, active_seconds: int | None=None, conversation_id: str | None=None, grading_source: str='ai', runtime: Any | None=None, entry_surface: str='unspecified', evidence_origin: str='unknown', awaits_completion: bool=True, clock: Clock | None=None) -> TeachBackFinishResult` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 515) — Grade the whole transcript as ONE ``teach_back`` attempt.
-- `core_criteria(rubric: Rubric) -> list[RubricCriterion]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 769) — Core-tier criteria of a rubric (the fallback graded set).
-- `restrict_grading_context_to_criteria(context: Any, item: PracticeItem, rubric: Rubric, criteria: list[RubricCriterion]) -> Any` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 775) — Restrict a grading context's rubric + facet weights to ``criteria``.
-- `asked_rubric_score(rubric: Rubric, asked_criteria: list[RubricCriterion], criterion_points: Mapping[str, float], fatal_errors: list[str]) -> int` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 814) — Rubric score normalized over the asked criteria's points.
-- `ensure_teach_back_item(root, vault: LoadedVault, repository: Repository, learning_object_id: str, *, source_practice_item_id: str | None=None, authoring_client: Any | None=None, quest_sentence: str | None=None, clock: Clock | None=None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 847) — Find or mint a learner-requested teach-back card.
-- `teach_back_authoring_context(vault: LoadedVault, source_item: PracticeItem, learning_object, *, quest_sentence: str | None=None) -> tuple[TeachBackAuthoringContext, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1090) — The teach-back authoring context exactly as the tutor builds it (and its source criteria).
-- `validate_teach_back_authoring(authored: TeachBackAuthoring, *, source_criteria: list[dict[str, Any]], source_item: PracticeItem, learning_object, quest_sentence: str | None) -> None` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1106) — The tutor's own check of an AI authoring draft; raises :class:`TeachBackError`.
+- `request_teach_back_question(client: OperationClient, context: TeachBackQuestionContext) -> TeachBackQuestion` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 97) — Run the feature-owned teach-back question operation.
+- `request_teach_back_authoring(client: OperationClient, context: TeachBackAuthoringContext) -> TeachBackAuthoring` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 113) — Run the feature-owned teach-back item-authoring operation.
+- `class TeachBackError(ValueError)` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 151)
+- `class TeachBackTurn` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 160)
+- `class TeachBackState` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 167) — Serializable conversation state (JSON round-trippable).
+  - `to_dict(self) -> dict[str, Any]` (line 194; public)
+  - `to_json(self) -> str` (line 205; public)
+  - `from_dict(cls, payload: Mapping[str, Any]) -> 'TeachBackState'` (line 209; public)
+  - `from_json(cls, text: str) -> 'TeachBackState'` (line 232; public)
+- `class TeachBackFinishResult` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 237)
+  - `as_dict(self) -> dict[str, Any]` (line 243; public)
+- `plan_followups(vault: LoadedVault, repository: Repository, item: PracticeItem, *, config: LearnLoopConfig | None=None, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 252) — Ordered follow-up plan: ``[{criterion_id, tier, facet_targets}]``.
+- `begin_teach_back(vault: LoadedVault, repository: Repository, item: PracticeItem, *, opening_md: str, scheduler_candidate_id: str | None=None, config: LearnLoopConfig | None=None, clock: Clock | None=None, conversation_id: str | None=None) -> TeachBackState` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 355) — Start a conversation: plan the follow-ups and record the opening turn.
+- `next_question(vault: LoadedVault, state: TeachBackState, client: Any, *, config: LearnLoopConfig | None=None) -> tuple[TeachBackState, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 387) — Generate the next naive-student question via the AI provider.
+- `record_answer(state: TeachBackState, answer_md: str) -> TeachBackState` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 450) — Append the learner's answer to the most recent AI question.
+- `asked_criterion_ids(state: TeachBackState) -> list[str]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 465) — Criteria whose question was asked AND answered, in ask order.
+- `render_transcript_md(state: TeachBackState, item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 485) — Render the conversation to Markdown (the graded ``learner_answer_md``).
+- `finish_teach_back(vault: LoadedVault, repository: Repository, state: TeachBackState, client: Any, *, session_id: str | None=None, latency_seconds: int | None=None, active_seconds: int | None=None, conversation_id: str | None=None, grading_source: str='ai', runtime: Any | None=None, entry_surface: str='unspecified', evidence_origin: str='unknown', awaits_completion: bool=True, clock: Clock | None=None) -> TeachBackFinishResult` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 516) — Grade the whole transcript as ONE ``teach_back`` attempt.
+- `core_criteria(rubric: Rubric) -> list[RubricCriterion]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 774) — Core-tier criteria of a rubric (the fallback graded set).
+- `restrict_grading_context_to_criteria(context: Any, item: PracticeItem, rubric: Rubric, criteria: list[RubricCriterion]) -> Any` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 780) — Restrict a grading context's rubric + facet weights to ``criteria``.
+- `asked_rubric_score(rubric: Rubric, asked_criteria: list[RubricCriterion], criterion_points: Mapping[str, float], fatal_errors: list[str]) -> int` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 819) — Rubric score normalized over the asked criteria's points.
+- `ensure_teach_back_item(root, vault: LoadedVault, repository: Repository, learning_object_id: str, *, source_practice_item_id: str | None=None, authoring_client: Any | None=None, quest_sentence: str | None=None, clock: Clock | None=None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 852) — Find or mint a learner-requested teach-back card.
+- `teach_back_authoring_context(vault: LoadedVault, source_item: PracticeItem, learning_object, *, quest_sentence: str | None=None) -> tuple[TeachBackAuthoringContext, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1095) — The teach-back authoring context exactly as the tutor builds it (and its source criteria).
+- `validate_teach_back_authoring(authored: TeachBackAuthoring, *, source_criteria: list[dict[str, Any]], source_item: PracticeItem, learning_object, quest_sentence: str | None) -> None` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1111) — The tutor's own check of an AI authoring draft; raises :class:`TeachBackError`.
 
 ### Module constants
 
-- `TEACH_BACK_ATTEMPT_TYPE` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 88)
-- `TEACH_BACK_PRACTICE_MODE` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 89)
-- `TEACH_BACK_COMPILER_VERSION` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 90)
-- `STATE_VERSION` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 92)
-- `LOG` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 93)
-- `_ANSI_SEQUENCE` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 133)
-- `_UNSAFE_CONTROL` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 136)
-- `_STATE_RANK` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 147)
+- `TEACH_BACK_ATTEMPT_TYPE` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 89)
+- `TEACH_BACK_PRACTICE_MODE` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 90)
+- `TEACH_BACK_COMPILER_VERSION` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 91)
+- `STATE_VERSION` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 93)
+- `LOG` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 94)
+- `_ANSI_SEQUENCE` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 134)
+- `_UNSAFE_CONTROL` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 137)
+- `_STATE_RANK` ([src/learnloop/tutor/teach_back.py](../../../../../../src/learnloop/tutor/teach_back.py), line 148)
 
 ## Internal implementation anchors
 
-- `_sanitize_ai_markdown(value: str) -> str` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 139)
-- `_criterion_tier(criterion: RubricCriterion) -> str` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 154)
-- `_grade_and_apply_transcript(vault: LoadedVault, repository: Repository, client: Any, *, item: PracticeItem, rubric: Rubric, asked: list[str], asked_criteria: list[RubricCriterion], context: Any, attempt_id: str, draft: AttemptDraft, conversation_id: str | None, grading_source: str, grading_run_id: str, clock: Clock | None, paid: Any=None, keep: Any=None, recovery: Any=None) -> tuple[AttemptResult, list[str]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 658) — Request the grade for the restricted context (or take the one ``paid`` for already) and record the attempt.
-- `_teach_back_rubric(vault: LoadedVault, item: PracticeItem) -> Rubric` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 840)
-- `_active_quest_for_learning_object(vault: LoadedVault, repository: Repository, learning_object_id: str) -> tuple[str | None, str | None, str | None]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 995) — Highest-priority relevant active goal with a resolvable learner quest.
-- `_teach_back_authoring_context(vault: LoadedVault, source_item: PracticeItem, learning_object, *, quest_sentence: str | None) -> tuple[TeachBackAuthoringContext, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1024)
-- `_run_teach_back_authoring(client: Any | None, context: TeachBackAuthoringContext, *, source_criteria: list[dict[str, Any]], allowed_facet_ids: set[str], learning_object_title: str) -> TeachBackAuthoring | None` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1131)
-- `_validate_teach_back_authoring(authored: TeachBackAuthoring, *, source_criteria: list[dict[str, Any]], allowed_facet_ids: set[str], quest_sentence: str | None, learning_object_title: str) -> None` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1158)
-- `_fallback_teach_back_authoring(source_item: PracticeItem, source_criteria: list[dict[str, Any]], *, quest_sentence: str | None) -> TeachBackAuthoring` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1219) — Conservative source-specific fallback: useful wording, zero false facet links.
-- `_compiled_teach_back_criteria(authored: TeachBackAuthoring) -> tuple[list[dict[str, Any]], dict[str, dict[str, float]]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1277)
-- `_ensure_lo_wide_teach_back_item(root, vault: LoadedVault, repository: Repository, learning_object_id: str, *, clock: Clock | None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1321) — Compatibility path for direct LO requests with no source item.
-- `_facet_ranks(vault: LoadedVault, repository: Repository, item: PracticeItem, *, clock: Clock | None) -> dict[str, tuple[int, float, str]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1424) — Uncertainty rank per item facet, from the diagnostic read path.
+- `_sanitize_ai_markdown(value: str) -> str` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 140)
+- `_criterion_tier(criterion: RubricCriterion) -> str` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 155)
+- `_grade_and_apply_transcript(vault: LoadedVault, repository: Repository, client: Any, *, item: PracticeItem, rubric: Rubric, asked: list[str], asked_criteria: list[RubricCriterion], context: Any, attempt_id: str, draft: AttemptDraft, conversation_id: str | None, grading_source: str, grading_run_id: str, clock: Clock | None, paid: Any=None, keep: Any=None, recovery: Any=None) -> tuple[AttemptResult, list[str]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 663) — Request the grade for the restricted context (or take the one ``paid`` for already) and record the attempt.
+- `_teach_back_rubric(vault: LoadedVault, item: PracticeItem) -> Rubric` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 845)
+- `_active_quest_for_learning_object(vault: LoadedVault, repository: Repository, learning_object_id: str) -> tuple[str | None, str | None, str | None]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1000) — Highest-priority relevant active goal with a resolvable learner quest.
+- `_teach_back_authoring_context(vault: LoadedVault, source_item: PracticeItem, learning_object, *, quest_sentence: str | None) -> tuple[TeachBackAuthoringContext, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1029)
+- `_run_teach_back_authoring(client: Any | None, context: TeachBackAuthoringContext, *, source_criteria: list[dict[str, Any]], allowed_facet_ids: set[str], learning_object_title: str) -> TeachBackAuthoring | None` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1136)
+- `_validate_teach_back_authoring(authored: TeachBackAuthoring, *, source_criteria: list[dict[str, Any]], allowed_facet_ids: set[str], quest_sentence: str | None, learning_object_title: str) -> None` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1163)
+- `_fallback_teach_back_authoring(source_item: PracticeItem, source_criteria: list[dict[str, Any]], *, quest_sentence: str | None) -> TeachBackAuthoring` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1224) — Conservative source-specific fallback: useful wording, zero false facet links.
+- `_compiled_teach_back_criteria(authored: TeachBackAuthoring) -> tuple[list[dict[str, Any]], dict[str, dict[str, float]]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1282)
+- `_ensure_lo_wide_teach_back_item(root, vault: LoadedVault, repository: Repository, learning_object_id: str, *, clock: Clock | None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1326) — Compatibility path for direct LO requests with no source item.
+- `_facet_ranks(vault: LoadedVault, repository: Repository, item: PracticeItem, *, clock: Clock | None) -> dict[str, tuple[int, float, str]]` ([source](../../../../../../src/learnloop/tutor/teach_back.py), line 1429) — Uncertainty rank per item facet, from the diagnostic read path.
 
 ## Who imports or calls it
 
@@ -124,7 +124,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 - [[Reference/Modules/learnloop/ai/runs|learnloop.ai.runs]] — imports `finish_agent_run`; calls `finish_agent_run`
 - [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `OperationClient`, `execute_structured_operation`; calls `execute_structured_operation`
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ApplyAttemptInput`, `AttemptDraft`, `AttemptResult`, `AttemptValidationError`, `GradeAttribution`, `ResolvedGrade`, `agent_run_provider_fields`, `apply_attempt`, `grading_support`, `paid_grades`, `paid_results`; calls `ApplyAttemptInput`, `AttemptDraft`, `AttemptValidationError`, `GradeAttribution`, `ResolvedGrade`, `agent_run_provider_fields`, `apply_attempt`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ApplyAttemptInput`, `AttemptDraft`, `AttemptResult`, `AttemptValidationError`, `GradeAttribution`, `ResolvedGrade`, `agent_run_provider_fields`, `apply_attempt`, `capture_teach_back_close`, `grading_support`, `paid_grades`, `paid_results`; calls `ApplyAttemptInput`, `AttemptDraft`, `AttemptValidationError`, `GradeAttribution`, `ResolvedGrade`, `agent_run_provider_fields`, `apply_attempt`, `capture_teach_back_close`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `GradingProposal`, `GradingValidationError`, `build_grading_context`, `request_vault_grading_proposal`, `resolved_rubric`, `validate_codex_grading_proposal`, `vault_grading_calibration_identity`, `vault_grading_run_identity`, `vault_request_context`; calls `build_grading_context`, `request_vault_grading_proposal`, `resolved_rubric`, `validate_codex_grading_proposal`, `vault_grading_calibration_identity`, `vault_grading_run_identity`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/config/__init__|learnloop.config]] — imports `LearnLoopConfig`
@@ -157,6 +157,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/joint_grading_helpers.py](../../../../../../tests/joint_grading_helpers.py) — direct import
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
+- [tests/test_lesson_steps_ls6b_capture.py](../../../../../../tests/test_lesson_steps_ls6b_capture.py) — direct import
+  - `test_a_simulated_teach_back_captures_nothing`
 - [tests/test_live_dialogue_contract_baseline.py](../../../../../../tests/test_live_dialogue_contract_baseline.py) — direct import
   - `test_initial_deadline_and_cancellation`
   - `test_sanitized_empty_teach_back_baseline_stays_stopped`

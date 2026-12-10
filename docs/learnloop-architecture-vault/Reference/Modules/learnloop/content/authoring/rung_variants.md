@@ -128,6 +128,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_attempt_completion.py](../../../../../../../tests/test_attempt_completion.py) — direct import
   - `test_rung_variant_request_completes_at_apply_and_is_tagged`
 - [tests/test_causal_attribution_p0.py](../../../../../../../tests/test_causal_attribution_p0.py) — direct import

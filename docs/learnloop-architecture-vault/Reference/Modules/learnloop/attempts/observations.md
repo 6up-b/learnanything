@@ -99,6 +99,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_observation_templates.py](../../../../../../tests/test_observation_templates.py) — direct import
   - `test_ambiguous_emitting_binding_lands_pending`
   - `test_emitting_template_creates_attempt_through_attempt_service`

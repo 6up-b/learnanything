@@ -1,4 +1,4 @@
-# Lesson steps in the background, LS6: step 0 (what the hold protects), spec revisions 6, 7 and 8 drafted; LS6a built
+# Lesson steps in the background, LS6: step 0 (what the hold protects), spec revisions 6, 7 and 8; LS6a built and landed; LS6b's census and spec revision 9 (Option B); LS6b-1 built (revision 9.3)
 
 Branch `lessons/ls6`, from `origin/main` at `80f0f511cd` (LS0 to LS5 landed). The design is
 [spec_lesson_steps_background_v1.md](../specs/spec_lesson_steps_background_v1.md) (revision 5): §6 (the hold,
@@ -24,6 +24,541 @@ appendix D.
 **LS6a built (same day).** "LS6a: built" below is the build record: the census, migration 284, the boundary debts, the
 drain of due generated checks, the measurement protocol, the eliciting answer in one transaction, the exam-Finish
 defect pinned (UX-186) and the copy and counters LS6a produces; no eligibility decision changed and no tag.
+
+**LS6b design (2026-12-10).** The owner chose Option B (Q16) with decisions on Q18, Q19, Q24, Q26 and Q27, and Option A
+was dropped. A third design review (of revision 8's Option B) found it short of an implementation contract in eight
+places. "LS6b: census" below is step 0 of LS6b, taken from the code at `c2af235499`; "Revision 9" verifies the review
+point by point and says how the spec's revision 9 (draft) answers each. Revision 8's replaced text, Option A's included,
+is in appendix E. Docs only: no source, test, migration, tag, pin or golden changed.
+
+**LS6b-1 built (2026-12-10).** A scoped design review of LS6b-1 gave ten findings and a checklist; each was checked in
+the code, the spec's LS6b-1 contract was amended first (revision 9.1), and LS6b-1 was built to it: migration 285, the
+evidence order in four stores, the submission records captured at every source and linked at application, the census,
+the gate and the proofs. No algorithm tag, no decision changed. "LS6b-1: built" below is the build record.
+
+## LS6b-1: built (2026-12-10)
+
+Branch `lessons/ls6b`, worktree `learnanything-ls01`, on `origin/main` `c2af235499` (main had not moved at the end).
+**Migration 285, no algorithm tag, no config key, no kill switch.** No eligibility, priming, coldness, scheduling,
+grading, serving or report decision changed: `stamp_watermark`, the fold, its refold and every existing read are as on
+main (the five readers that select every column of an ordered table hide the new column, so they return the same keys).
+Identity pins 376 passed, no golden, schema dump, CLI snapshot, export collection version or seeded draw moved, the
+structure ratchets hold without `--write`, no import cycle or frozen edge was added. LS6b-2 is not built. Not landed.
+
+### The scoped review's ten findings, checked in the code
+
+| # | Finding | Verified at | Verdict |
+|---|---|---|---|
+| 1 | No failure contract; the fence's refusal is a `BaseException`; a fenced capture before the unfenced exam answer or freeze checkpoint adds a refusal; synchronous capture cannot make every interleaving identical | `db/writer_fence.WriterFenceRefusal(BaseException)`; `GUARDED` has no exam or session table | **Confirmed** |
+| 2 | Capture ids from `new_ulid()` shift the router's next decision id and seed | `ids.UlidStream`'s docstring says exactly this; the inertness test's "next authoritative id" check fails when the capture draws one (mutation self-test) | **Confirmed** |
+| 3 | Revision 9's DDL had no index for the allocator's global maxima | the DDL; the query plan now shows six covering-index searches | **Confirmed** |
+| 4 | Practice keys can be None; teach-back's `conversation_id` can be None; check refs `c1`, `c2` are lesson-local; the binding was outside the unique key | `handlers/practice.answering_key` returns None for None; `teach_back.finish_teach_back` (`conversation_id: str \| None`); `service._pose_check` (`f"c{len(state.minted) + 1}"`) | **Confirmed** |
+| 5 | LS6a's admission is keyed by the trace hash; a changed declaration makes a new revision but returns the old admission | `cold_outcomes._admit` (`trace_hash`), `cold_submissions.insert_admission` (`INSERT OR IGNORE`, returns the stored row) | **Confirmed** (tested: the admission keeps the first record) |
+| 6 | `read_fold` returns scalars only; capture placement for lesson checks, probes, exam answers and the freeze | `hint_fold.read_fold` → `(count, primed, since)`; `service._answer_check` grades before `record_answered_check`; `probes.record_answer` grades with `CK.grade_answer`; `upsert_exam_answer` returns None and keeps an existing row; `patch_checkpoint` raises before the freeze is saved | **Confirmed** |
+| 7 | `protected_tables.COLUMNS` is a second exhaustive registry | `tests/test_ad_protected_tables.py` | **Confirmed** |
+| 8 | Application/parent integrity, every identity's no-replace guard, the admission's FK | the DDL | **Confirmed** |
+| 9 | Both arms of the differential share the code; frozen time and default fixtures hide effects; token searches miss constants | the proposal | **Confirmed** |
+| 10 | Full payloads have an unbounded storage cost; the export carries them twice | `substrate/dataset.py` writes `snapshot.sqlite` and the JSONL | **Confirmed** |
+
+Nothing in the review was found wrong. Two refinements: the closed help membership is enforced by the schema
+(`help_row_count` and a trigger), not only by the capture's single transaction; and the base-main comparison is
+recorded evidence at this tip, not a standing test (below).
+
+### Revision 9.1 (written first, step 0)
+
+The spec's §6.1B gained B16 (the capture contract: failure, lock time and the attainable contract, ids, keys, the
+field contract, storage); B2 (the allocator's six indexed lookups and SQL shape; same-connection reads of uncommitted
+rows), B3 (`revision_hash` over payload and binding; LS6a's admissions untouched and the future domain-separated
+identity), B11 (the static gate's reach) and B12 (the DDL as built) were amended, and §13.8's LS6b-1 steps and
+invariants were rewritten to the review's table. Why: each change is one of the findings above; nothing in LS6b-2's
+text moved.
+
+### The checklist, item by item
+
+| Item | Applied how |
+|---|---|
+| Best-effort failure handling and the bounded concurrency contract | B16. `evidence_capture._write`: the payload built and hashed inside the failure boundary, then one unit (its own `atomic()` before grading; a savepoint inside exam Next, the CLI's exam answer, the eliciting answer and a historical writer's application); any `Exception` rolls the unit back, is logged by source and kind, and leaves the draft without a record. `_link`: the application link in a savepoint of the application. Before writing, `writer_fence.would_refuse` (new, non-raising, counts nothing) under the unit's lock; a stale process skips. A refusal of an authoritative write is never caught (no `BaseException` handler was added) |
+| An independent id stream | `evidence_capture._IDS = UlidStream()` for record ids (`es_…`) and unkeyed identities (`unkeyed:…`); nothing in the capture calls `new_ulid`, `keyed_ulid` or a seed |
+| Both global-max indexes, six indexed lookups | `idx_evidence_submissions_cutoff`, `idx_evidence_submission_applications_position`; `evidence_order.CUTOFF` is the scalar `MAX` of six `COALESCE((SELECT MAX(c) FROM t WHERE c IS NOT NULL), 0)` lookups; `NEXT` adds one; `cutoff()` reads it |
+| Every source key, the unkeyed fallback, the binding identity | B16's key table; `revision_hash` = SHA-256 of `payload_version`, a newline and the canonical `{binding, payload}`; the binding carries `reference_content_hash(item)` (prompt, expected answer, rubric, required method) and the contract version, check reference or asked criteria |
+| LS6a admission keys and rows preserved; the future association | `insert_admission` writes `evidence_submission_id` only on the creating insert (`INSERT OR IGNORE`), hides it from the returned row; LS6a's hash and de-duplication unchanged; `revision:<hash>` reserved for LS6b-2's admissions (spec B3) |
+| Complete payloads, connection-bound help, unknown as null | B16's field table. Practice door: the composed trace, attempt type, declarations, presentation ids, confidence, surface; `help_json` `observed` with the door's scalars and server-fold scalars; help rows by the fold's own `help_assists._fold_rows` read on the capture connection (`help_assists.fold_row_levels`, new, read-only); the fold's held and worked ids as the door observed them; question hints `null`. Other live sources: `not_evaluated` help and measurement; no admission, entitlement or frozen-help result is manufactured |
+| Parent/link integrity, no-replace guards, nullable admission FK | migration 285: no-update, no-delete and no-replace triggers on all three tables (the record's natural key included), `evidence_submission_help_closed`, `evidence_submission_applications_own_record` (owner kind, item, interpretation), paired anchor CHECKs, nonnegative places, `cold_submission_admissions.evidence_submission_id REFERENCES evidence_submissions(id)` |
+| Both AD registries, the fence registry, migration expectations, fixture, schema references | `column_classes` (four tables, metadata) and `protected_tables.COLUMNS` (three tables, value); `writer_fence.GUARDED` (records, applications); twenty earlier migration tests subtract `EVIDENCE_ORDER_ADDED_OBJECTS` and the altered tables (`tests/evidence_order_migration_helpers.py`); the head fixture upgraded in place; the database references regenerated with the vault's notes |
+| B1–B7 strengthened | the invariants below |
+| Old decisions, `stamp_watermark`, authoritative ids, existing payloads and checkpoints unchanged | the differential proof, the base-main comparison, identity pins |
+
+### What was built, by step
+
+0. **The contract and the census** (spec revision 9.1; `tests/test_lesson_steps_ls6b_census.py` with
+   `tests/lesson_steps_ls6b_census_helpers.py`). The scan reads every module, function and class body under `src/`,
+   resolves SQL through module-level string constants, imported constants and f-strings, and records each owner's texts,
+   names and calls. `READERS` classifies all 398 census sites (SUB 15, HELP 9, OWN 12, HIST 38, REC 5, LIVE 93,
+   LIFECYCLE 13, WRITER 87, SHARED 22, STORE 48, INFRA 5, CAPTURE 2, NOT_DECISION 49), each with the decision it feeds
+   and its class's LS6b-2 case (`CASES`); entries marked "(by module)" were classified from module and name, not read
+   line by line. `ORDERED_INSERTS`, `SOURCES` (the 28 callers of the application step, each with its capture source or
+   "never") and `CAPTURE_SITES` (the 18 callers of a capture entry point).
+1. **Migration 285** (`migrations/285_evidence_order_and_submissions.sql`; roles in `db/table_roles.py`, RAW_LEDGER,
+   exported). The head fixture: a backup-API copy of the tracked 284 file in the scratchpad, `apply_migrations` under
+   `upgrade_allowance(UPGRADE_SCRATCH_COPY)` applied `[285]` only, `wal_checkpoint(TRUNCATE)` (0, 0, 0),
+   `journal_mode=DELETE`, `integrity_check` ok, `foreign_key_check` empty; thirty-one objects added, none removed, five
+   definitions changed (their added column), every existing row unchanged in its existing columns, the new tables empty,
+   `schema_migrations` gains 285; written into place with `backup_database`; header bytes 1/1, no companion files,
+   8,286,208 bytes (2,023 pages, no freelist); the README's section.
+2. **The order** (`db/evidence_order.py`: `NEXT`, `CUTOFF`, `cutoff`, `hide`). `insert_reveal_event`,
+   `reveal_verdicts.record_input`, `lessons.insert_check`, `insert_source_exposure_event` take the place in their INSERT;
+   `reveal_events`, `reveal_events_for_target`, `source_exposure_events`, `lessons.checks` and `reveal_verdicts.input_for`
+   hide it.
+3. **The capture** (`db/stores/evidence_submissions.py`: `find_revision`, `records_for_key`, `record_identity`,
+   `verdict_watermark`, `anchors`, `insert_record`, `insert_application`; `attempts/evidence_capture.py`). Anchors:
+   `F` from the item's `submit_order` applications (NULL while none exists), `A` the largest `legacy` position, `T` the
+   latest attempt with no link or a `historical` one, `P` the latest attempt (by `created_at`, then id; a historical
+   capture excludes its own attempt). Interpretation `legacy` for live sources, `historical` for historical writers.
+4. **Capture at every source.** The practice door at the tracked entry point's first decision
+   (`_resolve_attempt_target`, gated by `cold_outcomes.first_live_decision()`; the measurement key handed in), a plain
+   self-grade's final standing on its freeze's record when key, item, trace hash and interpretation match; the freeze
+   (`handlers/practice.record_self_grade_disclosure`, after `patch_checkpoint`); exam Next and the CLI's new exam answer
+   (keyed by the persisted answer id; the record looked up at Finish by `staged_exam_record`); teach-back's close
+   (`finish_teach_back`, before grading); a lesson's check (`service._answer_check`, before `CK.grade_answer`, through
+   `prepare_check_attempt(evidence_submission_id=...)`) and probe (`probes.record_answer`, before `CK.grade_answer`); the
+   eliciting answer (`record_eliciting_response`, in its one transaction, through `reveal_ledger.capture_eliciting_response`);
+   the historical writers (`@historical_writer`: exam seeding, observation imports, rung-variant self-report, recall
+   calibration, the two sims) at application. Package-crossing callers take the entry points re-exported from
+   `attempts.attempts` (and `reveal_ledger`), whose edges are already frozen: no new import-linter edge.
+   `AttemptDraft.evidence_submission_id` (default None).
+5. **The link** (`evidence_capture.link_application`, beside `record_attempt_knowledge` under `not replace_existing`),
+   and the eliciting answer's report link (`owner_kind = 'causal_report'`).
+6. **Recovery as de-duplication:** the unit's first act is `find_revision`; a found record is returned unchanged.
+7. **The proofs** (below).
+
+### Invariants and their tests
+
+| Invariant | Tests | Kind |
+|---|---|---|
+| LS6-B1 the order | `tests/test_lesson_steps_ls6b_order.py`: `…every_store_places_its_row_on_any_connection_inside_a_transaction_or_alone` (all four stores, repository and supplied connections, consecutive places), `…a_rolled_back_savepoint_frees_its_places_and_a_rolled_back_transaction_commits_none`, `…places_follow_commit_order_across_two_processes` (a child holds its placed row uncommitted; the parent's insert waits and takes the next place), `…deleting_the_largest_exposure_row_never_frees_a_place_a_record_has_seen`, `…each_of_the_six_lookups_is_an_index_read_over_a_large_unplaced_population` (40,000 NULL rows, `EXPLAIN QUERY PLAN`: six covering-index searches, no scan), `…backups_the_snapshot_and_the_jsonl_keep_places_and_records_and_a_rebuild_clears_none` | subprocess + default |
+| LS6-B2 one capture unit | `…a_display_committed_by_another_process_during_a_capture_lands_wholly_after_it` (the child reaches its insert under the capture's lock; the record's cutoff excludes it, its place is later) | subprocess |
+| LS6-B3 identity | `tests/test_lesson_steps_ls6b_capture.py`: `…resend_of_the_same_revision_finds_its_record_and_changed_words_make_another`, `…unchanged_words_under_an_edited_item_are_another_revision`, `…two_lessons_check_references_are_their_own`, `…an_unkeyed_invocation_is_its_own_identity_and_its_nested_doors_capture_nothing_more`, `…the_cli_preflight_captures_nothing`, `…an_admission_names_the_record_only_when_it_creates_the_row`, `…a_failed_capture_leaves_the_admission_without_a_record`, `…a_resend_to_an_applied_key_returns_todays_result_and_captures_nothing` (the sidecar), `…a_self_grade_final_stands_on_its_freeze…`, `…an_edited_self_grade_final_is_captured_anew_beside_its_freeze`; the id stream: the inertness test's next-id check and its mutation self-test | default |
+| LS6-B4 every source | `…every_live_door_links_its_new_attempt_to_a_practice_door_record`, `…each_source_links_its_attempts_to_records_of_its_own_source[exam, teach-back, lesson check, lesson probe, exam seeding]`, `…the_eliciting_answer_links_its_report`, `…an_exam_answer_staged_before_records_existed_is_applied_without_a_link`, `…a_skipped_live_capture_is_never_recorded_historical`, `…replay_a_regrade_and_a_rebuild_capture_and_link_nothing`; static: `SOURCES`, `CAPTURE_SITES`, `…the_link_is_written_only_for_a_new_attempt` | default + static |
+| LS6-B5 inertness | `tests/test_lesson_steps_ls6b_inertness.py`: nine journeys (cold task answered; refused then unkeyed; exam sitting; teach-back; eliciting; exam seeding with its rebuild; lesson check; lesson probe; self-grade freeze and final through the sidecar), each run with capture landed and stubbed (`stub_capture`: every entry point, the link and `NEXT`), ids seeded (`normalize_helpers.seed_ids` and the streams of their own), the clock and the model-call stamps frozen, never normalized: results and errors equal, the next authoritative id equal, every pre-285 table equal row for row; faults at the record, its help rows, the link, the build and a read inside the unit, a stale fence binding, a busy database (each: the same answer and tables as the stub); an outer rollback taking the shadow writes with it; three mutation self-tests (a capture that draws an authoritative id, one that writes an existing table, a decision on the record) each detected | default |
+| LS6-B6 preservation and export | `tests/test_evidence_order_migration.py` (objects, five altered tables, both AD registries, the fence registry, the fixture empty and unplaced, append-only and every identity guarded, paired anchors, closed help, an application agreeing with its record, the admission's FK); the order test's backup, snapshot, JSONL (learner words present) and rebuild case | default |
+| LS6-B7 the census and the gate | the census test (398 sites, inserts, doors, capture callers, no reader of the new objects outside the capture, no unhidden `SELECT *`), and five detector self-tests (a read through a module constant, through an imported constant, a `SELECT *` that keeps the place, a decision on the record id, an unclassified capture caller) | static |
+
+### The base-main comparison
+
+The nine journeys were run once on the base (`git archive c2af235499` into the scratchpad, the base's own conftest,
+this worktree's interpreter with the base's `src` first on the path) and once on the branch, each under the same
+seeding and frozen clocks, dumping the results, the next authoritative id and every table that existed before 285.
+All nine are equal in all three, `schema_migrations` aside (its 285 row and the template's build-time `applied_at`):
+443 tables, 300 to 567 rows per journey. It closes the case the two arms cannot (a change unconditional in the shared
+code). It is evidence at this tip, not a standing test: a standing comparison needs the base tree in the gate.
+
+### Measured cost (durability lane: production pragmas, WAL, `synchronous=FULL`; this machine, another worker running)
+
+The capture unit before grading: median 45 ms, p95 81 ms over 40 submissions, almost all of it the commit's fsync (a
+reveal-row insert's own commit is 43 ms on the same disk). A whole practice submission: median 1,083 ms with capture,
+1,076 ms stubbed (within noise of the one extra commit). An ordered insert with 20,000 unplaced rows: median 43.24 ms
+placed, 43.27 ms unplaced. Record sizes: a practice record's four JSON columns 709 bytes for a one-line answer; a short
+teach-back transcript's payload 490 bytes; both grow linearly with the learner's text, and the export holds each twice.
+
+### Deviations, with reasons
+
+1. **Held help rows** are the door's own observation (the fold's `held_union`, `held_worked`), not re-read under the
+   capture's lock: the held reader is the sidecar's callable, and re-reading it in the capture would add a call on the
+   answer's path; LS6b-2 reads the whole fold inside its capture. **Question-hint ids** are not collected
+   (`question_hint_ids: null`): the door's count is in `help_json`, the rows are unknown, never reported as none.
+2. **The freeze-reuse lookup** runs before the capture's transaction (a read of an immutable record); the new-record
+   path looks up again inside the unit.
+3. **The practice door's record is captured after the door's decision reads** (the decision was taken on its own
+   reads; the record's cutoff and watermark are read later under the capture's lock). Correct for a shadow record;
+   LS6b-2 decides on the record's window.
+4. **A refused-before-grading submission gets a record too**: a record is a capture, not an acceptance (B3).
+5. **Entry points re-exported** through `attempts.attempts` (exam, teach-back, the historical writers) and
+   `reveal_ledger.capture_eliciting_response` (the causal report's writer), so no frozen cross-package edge or cycle
+   grows.
+6. **The base-main comparison** is recorded evidence, not a standing test (above).
+7. **Sims and seeding write historical records** (one record and one link per attempt): storage in simulated vaults.
+8. **LS6-B2** is shown for a display; a verdict or help delivery racing a capture is not separately tested (the same
+   write lock orders them).
+
+### Not covered (stated)
+
+- Each surface on the practice door (inline check, pad, workbench, TUI, phone host) is captured through the one tracked
+  entry point and tested through it; no surface-by-surface capture test (their own suites pass unchanged).
+- No test runs the capture with a real cross-process busy timeout (the busy case raises at the capture's transaction).
+- A process killed between a capture's commit and grading leaves a record with no link and no attempt: intended (a
+  capture is not an acceptance), not tested.
+- The census's "(by module)" classifications await LS6b-2's step 0 read.
+
+### Test runs (each in a 4G scope, `-n 2`, at most 20 files, one run at a time)
+
+Migration and earlier upgrade diffs: 97 passed, then 151 with the registries and fixture tests; infrastructure (AD
+tables, collection, export, public tip, rebuild orchestrator, table roles, layout, tracked fixtures, writer fence ×3,
+migrations): 396 passed, 2 skipped; exposure behaviour (display accounting, reveal identity, verdicts, feedback,
+coldness, intervention outcomes, lesson weight, span view, tutor, delayed checks, TE8a, CLI snapshot, self-grade, LS6a
+drain and debts): 318 passed; doors and lessons (CLI attempt, exam, hints H2b, LS3 to LS5, TE1, TE5, TUI): 341 passed;
+phone, pads, replay, rebuild, regrade, sims, TE2, TE6: 323 passed, 4 skipped; inline, workbench and door sessions: 560
+passed; LS6a and neighbours after the last source change: 137 passed, 1 xfailed; the new files with their neighbours:
+105 passed, 2 xfailed; the new tests and the ratchets: 62 passed. Alone: `tests/test_identity_pins.py` 376 passed,
+`tests/test_architecture.py` 18 passed, `tests/test_lesson_steps_ls2_census.py` 9 passed,
+`tests/test_structure_ratchets.py` 3 passed. `ruff check`, `lint-imports --no-cache` (56 kept) and
+`check_gate_partition.py` (37,233: landing 37,166 + arc-close 67) clean at the tip. The capture version is `submission-capture/1` (a name for the contract, not the stage). The landing gate is the orchestrator's.
+
+### Review and redesign (2026-12-10, after the implementation review: "rework")
+
+The implementation review judged the first build "rework": a reproducible case lost an exam answer while Next reported
+success. The orchestrator's decisions for this round: a shadow write never joins an authoritative transaction; every
+capture that did is removed for LS6b-2; the fence never fails open; identity covers the effective assessment; capture's
+costs are bounded; provenance is separated; the census reaches run-time-table readers; the proof compares values and
+gains journeys; shadow metadata never reads the caller's clock. `origin/main` (`26f7f97835`) was merged first
+(comment-only conflicts in three generated notes, kept as ours and regenerated). Each finding was checked in the code
+before acting; none was found wrong.
+
+| # | Finding | Checked | What changed |
+|---|---|---|---|
+| 1 | A savepoint cannot isolate a capture failure SQLite turns into a whole-transaction rollback | **Confirmed** (exam Next's capture joined `_queue_exam_answer`'s `atomic()`; `AtomicConnection.__exit__` rolls back to a savepoint that SQLite already dropped with the transaction, `_write` caught the cleanup's error, and the outer commit had nothing left) | The rule: a capture is its own transaction, finished before the answer's work begins on its connection, and does nothing on a connection already in a transaction (`evidence_capture._joined`: an `atomic()` or a pinned connection with pending work; the connection is read, never entered, since entering a pinned connection commits). Removed: exam Next and the CLI's exam answer, the eliciting answer, every historical writer (`@historical_writer` is gone; seeding, imports, rung self-report, recall calibration and both simulators are byte-equal to main) and every application link (`link_application`, `insert_application`, the re-exports). Those files were restored to main's text. Tested with real failures: `PRAGMA max_page_count` (a full database), a progress-handler interrupt and a second connection holding `BEGIN IMMEDIATE` each roll the capture back, leave the connection out of any transaction and usable, and leave no record |
+| 2 | `would_refuse` returned False on any query error: a stale process whose fence query was interrupted proceeded to the guarded insert and met `WriterFenceRefusal` (a `BaseException`) on an unfenced path | **Confirmed** | `writer_fence.allows_optional_write`: True only for an answered "would not refuse"; any `sqlite3.Error` is no. Tested on the unfenced freeze RPC with a stale fence row and a real progress-handler interruption of the check: the freeze returns as without capture, nothing is raised or recorded, no refusal counted; a self-test shows the trigger's refusal is real when the check is bypassed |
+| 3 | The revision hashed the item's inline rubric, not an inherited default rubric | **Confirmed** (`LoadedVault.rubric_for_item` falls back to `default_rubrics[practice_mode]`) | `binding_json.assessment` = `reference_content_hash(item)` and the digest of `rubric_for_item(item)` (the vault's own `content_hash`); the door adds its graded rubric's digest; teach-back binds each asked criterion's content digest. Test: an item without a rubric of its own, its default rubric changed, unchanged words: a new revision |
+| 4 | Freeze reuse compared key, item, interpretation and trace only, oldest first | **Confirmed** | Reuse runs inside the capture's transaction, newest first, and also requires the same `assessment`; anything else captures a new practice record. Tests: an item edited between freeze and final captures anew; with freezes under two assessments, a final stands on the one of its own assessment |
+| 5 | The time anchor walked the item's linked history; the help guard counted earlier rows (quadratic) | **Confirmed** (measured below) | Migration 285 changed (not landed): help rows carry a distinct `ordinal` (`UNIQUE (submission_id, ordinal)`) and the guard checks `NEW.ordinal < help_row_count` by one lookup of the record; the head fixture was upgraded again from main's 284 file by the documented procedure (thirty-two objects added, five definitions changed, `[285]` only, (0, 0, 0), header bytes 1/1, integrity ok, foreign keys empty, 8,290,304 bytes). The frontier and time anchor are not evaluated (`anchors_json`); the two anchors read are one indexed lookup each. Tests: the last help row's guard costs the same VM instructions for a record of 8 rows and of 512 (the old guard: 148 against 1,656 instructions on the same schema, checked by hand); both anchor queries plan as `SEARCH` with no temporary B-tree |
+| 6 | One `observed` help object mixed the door's counts with rows read later; the measurement attributed a later key lookup to the earlier decision | **Confirmed** | `help_json` = `door` (`door_decision`), `fold_rows` (`read_at_capture`), `held_rows` (`door_observation`), `question_hints` (`not_evaluated`); `measurement_json` = `decision` (`door_decision`) and `key` (`read_at_capture`). The draft is not refolded |
+| 7 | The census missed run-time-table readers; `MaterialView.rows` returned the place unhidden | **Confirmed**, and one more found: `attempts.facts._select` (`SELECT *` from `reveal_events`, feeding attempt facts) | Hidden at `MaterialView.rows` and `MaterialView.lookup`, `facts._select` and `scripts/reveal_stored_collect.rows`; `dataset._ordered_table_rows` is the intended exporter. The scanner now reads `scripts/`, `+` chains of strings, quoted table names and f-strings whose table is a run-time value; `GENERIC_READERS` classifies all sixty such readers (hides, never an ordered table, named columns or an aggregate, or infrastructure showing every column on purpose) and checks that those classified as hiding do. Detector self-tests added for a quoted and a composed `SELECT *` and for a run-time-table reader |
+| 8 | Lesson journeys compared response keys; no journeys for most doors; mocked faults | **Confirmed** | Every journey compares whole returned values; journeys added for a hinted practice answer, the workbench with carried help, a pad, an inline check, an empty stuck answer, the real CLI, the TUI, a generated delayed check, an observation import, a rung self-report and a recall calibration; each runs in a fresh process per arm (process caches, lazy templates and background threads are then the same for both arms), with the sidecar's background threads held (post-attempt work waits, a background job runs where it is started) and the hint latency clocks held, all equally in both arms. Real failures replace the mocked ones (finding 1) |
+| 9 | Capture read the caller's clock | **Confirmed** | `finalized_at` reads the system clock (`utc_now_iso()`); no capture function takes a clock. Test: a submission with a caller clock that advances on every read gives equal values and tables with capture landed and stubbed |
+
+**Where the record above was false, corrected.** "Captured at every source" and the source list in step 4: the exam,
+eliciting and historical captures no longer exist. "The link" (step 5) and every invariant naming applications: no
+application is written in LS6b-1. "Every existing read is as on main (the five readers that select every column hide
+the new column)": `MaterialView.rows` and `lookup` and `facts._select` returned the place until this round (no decision
+consumed it: downstream code reads named fields, and the identity pins never moved). The census reading "nothing outside
+the capture modules reads the column": it could not see run-time-table readers. "Anchors F, A, T, P read": F and T are
+not evaluated. The help guard's cost and the time anchor's walk were not bounded.
+
+**What remains capturing, and where its transaction sits.** The practice door: at a tracked entry point's first
+decision in `_resolve_attempt_target`, before grading; every live door reaches it outside any transaction (the
+journeys show each leaves a record: desktop, hinted, workbench, pad, inline check, empty stuck, CLI, TUI, delayed check).
+The self-grade freeze: after `patch_checkpoint` commits. Teach-back's close: in `finish_teach_back` before grading (corrected in the verification round: a simulated
+teach-back in `sim/runner` reaches the same code, and until then captured too; since revision 9.3 a close with a
+simulator origin captures nothing, like every simulated source). A lesson's check: `service._answer_check`
+after `_save_submission` commits and before `CK.grade_answer`. A lesson's probe: `probes.record_answer` before
+`CK.grade_answer`. Each is its own transaction; the guard would skip any of them called inside one.
+
+**Inertness evidence, this round.** All twenty journeys, each arm in a fresh process: equal returned values, the same
+next authoritative id, every pre-285 table equal row for row, landed against stubbed (run twice: twenty passed both
+times); the capturing ones leave a record, the six deferred ones leave none. The same twenty journeys on main
+(`26f7f97835`, `git archive` into the scratchpad, main's conftest) against the branch: equal in values, next id and all
+443 pre-existing tables (`schema_migrations`' 285 row and build-time `applied_at` aside). Identity pins 376 passed.
+
+**A rule broken during this round, reported.** To compare against main, I first ran the journeys from a script outside
+pytest. Outside pytest the test isolation (an empty config directory, the router and hint models off, the Decider's
+keys removed) does not apply, so those child processes used the machine's real LearnLoop configuration: the CLI and
+TUI journeys made real grading and diagnosis calls through the ChatGPT plan (`chatgpt_low`, `gpt-6.1-sol`; twelve
+completed model-call receipts across the two trees), and three debugging runs of the inline-check journey made one real
+OpenRouter Decider call each (`perplexity/pplx-decider-v1.2`). The comparisons were rerun inside pytest, where no real
+call is made (zero completed receipts for the CLI and TUI journeys); the vaults those calls wrote were scratch copies.
+
+**Not covered.** No phone-host journey (its job runner threads make the order of id draws vary between runs); the
+phone reaches the same tracked door. No simulator journey for `sim/runner` and `sim/diagnostic_validation` (both
+byte-equal to main; neither calls a capture entry point, checked statically); a simulated teach-back's close captured
+like a live one until the verification round, and captures nothing since (tested). A process killed between a capture's commit and grading leaves a record no attempt follows (intended).
+
+**Test runs, this round** (4G scope, `-n 2`, at most 20 files, one at a time): the inertness file's journeys 20 passed
+(86 s and 87 s, two runs), its other cases 11 passed; capture 17 passed; order and migration 17 passed; census 15
+passed; infrastructure and LS6a neighbours (census, migrations, writer fence ×2, AD tables and readings, collection,
+roles, tracked fixtures, layout, rebuild, the stored-reveal script) 464 passed, 2 skipped; the twenty earlier upgrade
+diffs 94 passed; lessons, exam, teach-back, reveal, display, tutor, delayed checks, span view, coldness, CLI, TUI and
+veil 384 passed; adaptive difficulty and attempt facts 300 passed; hints, pads, workbench, phone, assessment hold,
+lessons LS4/LS5, observations, recall calibration, replay and rebuild equivalence 353 passed, 4 skipped, 2 xfailed;
+at the tip, the five LS6b-1 test files 80 passed. Alone at the tip: identity pins 376 passed, architecture 18 passed,
+LS2 census 9 passed, structure ratchets 3 passed. `ruff check`, `lint-imports --no-cache` (56 kept) and
+`check_gate_partition.py` (37,246: landing 37,179 + arc-close 67) clean.
+
+### Verification and limits (2026-12-10, after the verification review: "rework", the last bounded round)
+
+The verification review found the transaction-aborting savepoint and the fail-open fence repaired, and reproduced what
+remained. The orchestrator's bar for this round: on connections as production opens them, a capture never loses,
+alters or fails an answer through a realistic failure; contrived injections and a disk within a few pages of full are
+stated limits, not defects. Mechanism was removed where possible and none added beyond the guards the findings named.
+
+| # | Finding | What changed |
+|---|---|---|
+| 1 | On a supplied connection with Python 3.12's `autocommit=True`, the capture's `BEGIN IMMEDIATE` survived its `commit()`: an uncommitted record's id was returned and the answer's `atomic()` then refused to start | `evidence_capture._unsupported` (was `_joined`) also skips, logged, unless `connection.autocommit == sqlite3.LEGACY_TRANSACTION_CONTROL`. No capture-owned connection. Test, for `autocommit=True` and `False`: nothing captured, the capture leaves the connection's transaction state and mode as it found them, and the caller's next write goes exactly as it goes with no capture |
+| 2 | Freeze reuse ignored the graded contract and rubric, and read and decoded every revision under a key while holding the writer lock | Freeze reuse removed (`_reused_freeze`, `_freeze_binding`, `_Capture.reuse`); `records_for_key` deleted (no other caller). A self-grade final captures its own practice record beside its freeze's. The resend lookup is the store's `REVISION`, one probe of the unique index on (source, key, revision hash), with a plan test |
+| 3 | Two error-hunt items alike but for their worked solution had one revision; the trace contract was outside the identity | `assessment()` = the digest of the whole item as the vault loads it (every field a grader could read, and the rest) and of the rubric it is graded by, through `vault.hashes.content_hash` (identity pins unchanged; no `--write`). Deliberately over-inclusive: any item edit is a new revision, the conservative direction; the spec says "the same effective assessment, the same revision" is not promised. Tests: the reviewer's error-hunt pair (`2 + 2 = 4` / `2 + 2 = 5`) and a changed trace contract each give a new revision |
+| 4 | `INSERT OR REPLACE` at a help row's occupied ordinal under another help id swapped the row | The help rows' replace guard rejects a collision on either unique identity. Every other table in 285 with more than one unique identity checked: the records' guard already covered both of theirs; the applications have one; the four ordered tables gained a second (the place), so each gains `*_place_given_once` (a REPLACE naming a taken place would delete its holder and give a place a record may have seen to another row). Head fixture upgraded again from main's 284 file by the documented procedure (thirty-six objects added, five definitions changed, `[285]` only, (0, 0, 0), header bytes 1/1, integrity ok, foreign keys empty, 8,294,400 bytes). Tests: the reviewer's exact statement, the same help at its ordinal, and a REPLACE at a taken place on `source_exposure_events` |
+| 5 | A simulated teach-back's close captured | `at_teach_back_close` takes `evidence_origin`; a simulator origin captures nothing. Test through `finish_teach_back` with `evidence_origin="simulator"`: no record, the close itself completes. The record's two sentences above are corrected |
+| 6 | `reading_exposures._Rows.rows` returned the place and was classified "never an ordered table"; `data_quality.rows` was classified "named columns" though it selects every column by default | `_Rows.rows` hides the place, classified HIDES; behavioural test through its real `source_exposure_events` read (`not_yet_swept`). `data_quality.rows` reclassified to what it does: every column unless named, its only callers reading tables none of which is ordered. The other 58 generic readers re-checked by reading each one's callers (the tables each is handed, and whether a star read reaches an ordered table): none changed. Two classifications changed in all |
+| 7 | A cold task's measurement key was labelled `read_at_capture` though derived from the door's inputs; `table_roles` described application writes as present | A `followup_task:` key is `derived_from_door_inputs`; a delayed check's key (or its absence) stays `read_at_capture`. Tests for both. The roles comment says the applications have no writer yet |
+| 8 | The fault tests checked a reveal write, not the answer | Each real failure (a page cap at the record's first new page, a progress-handler interrupt inside the capture's transaction, a second connection holding `BEGIN IMMEDIATE` across the capture) is met inside the capture of a whole live answer on one borrowed connection; the test continues that answer and compares it with the same answer with capture stubbed: the same returned value, next authoritative id and every pre-285 table, no record, and the capture's skip was the SQLite error itself |
+| 9 | Limits the bounded rule does not remove | Stated as accepted in B16, naming the reproductions: (a) a capture commits before the answer, so on a database within a few pages of its limit it can take the space the answer needed (the reviewer's 40-page cap and 100,000-byte answer); (b) a borrowed connection whose COMMIT and ROLLBACK are both refused loses its pin (the reviewer's authorizer); (c) a successful capture resets `defer_foreign_keys` (no production caller sets it; a static test fails the day one does); (d) timing and interleavings with background workers, which the journeys hold still; no phone-host journey; (e) `BaseException`s propagate by design; (f) unkeyed records and several revisions under one key cannot be joined exactly until links exist |
+
+Not done, by instruction: a capture-owned connection, a storage budget, persistence after the answer, real-worker
+interleaving harnesses, a phone-host journey.
+
+**Test runs, the verification round** (4G scope, `-n 2`, at most 20 files, one at a time): the five LS6b-1 test files
+88 passed; the twenty-one earlier upgrade-diff files 53 and 44 passed. Alone: identity pins 376 passed, architecture
+18 passed, LS2 census 9 passed, structure ratchets 3 passed. `ruff check`, `lint-imports --no-cache` (56 kept) and
+`check_gate_partition.py` (37,254: landing 37,187 + arc-close 67) clean. References regenerated under `env -i` and
+validated (no errors).
+
+**Rules broken during this round, reported.** Before the orchestrator's isolation rule was applied to them, the head
+fixture's upgrade and check scripts and two one-line Python commands that import learnloop (a backup copy, a list of
+a model's fields) ran outside pytest without `env -i`; none can make a model call (database copies and migrations
+only). And a shell word-splitting mistake started one pytest run with no file list (the whole suite, `-n 2`, in a 4G
+scope) for about three minutes before it was stopped; nothing it wrote is tracked.
+
+## LS6b: census (2026-12-10)
+
+Branch `lessons/ls6b`, at `origin/main` `c2af235499` (LS6a landed at `e9feda852b`, migration head 284). No test was run
+and no model was called.
+
+**How I searched.** (1) An AST scan over `src/` (a scratch script, not committed) listing, for every mention of a token,
+the innermost enclosing function: the exposure and help tables (`reveal_events`, `reveal_verdicts`,
+`reveal_judgment_inputs`, `reveal_watermarks`, `lesson_checks`, `help_assists`, `question_events`, `hint_equivalent`,
+`source_exposure_events`): 342 function sites, 102 of them for the first five tables; and every shared reader helper
+(`answer_shown`, `read_answer_shown`, `answer_shown_where`, `items_shown`, `shown_exists`, `rows_shown`, `total_shown`,
+`shown_before_sql`, `submit_exposure`, `production_admissibility`, `production_reveal_ids`, `answer_exposure`,
+`topic_exposure`, `primed_if_exposed`, `auto_primed_draft`, `verdict_rows`, `reveal_events_for_target`,
+`reveal_verdict_rows_for_target`, `reveal_knowledge`, `stream_rows_for_target`, `gave_away_by_verdict`,
+`verdicts_between`, `items_revealed_between`, `serve_time_exposure`, `shown_items`, `repository_knowledge`,
+`attempt_knowledge`, `connection_knowledge`, `vault_knowledge`, `current_watermark`, `stamp_watermark`,
+`cold_task_holds`, `reveals_holding`, `answer_provenance`, `submit_decision[_and_inputs]`, `check_once_at_attempt`,
+`cold_check_due_now`, `verdict_ledger_source`, `verdict_given_items`): 121 sites. (2) `grep` for every `INSERT INTO`,
+`UPDATE` and `DELETE FROM` on those tables and on `followup_tasks`, and for the callers of every writer found
+(`insert_reveal_event`, `record_reveal[_strict]`, the routine-display and repair writers, `record_input`, `insert_check`,
+`insert_assist`, `mark_shown`, `insert_source_exposure_event`, `record_shown_spans`, `write_event`,
+`insert_delayed_event`, `withdraw_cold_measurement`, `defer_followup_task`, `expire_followup_task`,
+`consume_followup_task`, `create_followup_task`, `serve_eligibility.gather` / `decide` / `retime`). (3) LS6a's door
+inventory (`tests/test_lesson_steps_ls6a_census.py` `DOORS`) as the list of acceptance surfaces, each door read. Each
+row below was read at the cited function; rows marked *(by window)* were classified from the function's window
+arguments and docstring rather than a full read of every consumer downstream. Sites that only render text, report
+counts or serve UI (companion, transcripts, Reader reports, telemetry) are counted in the last row of table 3 and not
+listed one by one.
+
+### 1. Exposure and help writers
+
+"Instant" is the moment of the exposure the row represents; "transaction" is where the row commits. `RE` is
+`db/stores/questions.QuestionStoreMixin.insert_reveal_event` (the one insert into `reveal_events`; it opens
+`self.connection()` and commits, which inside a caller's `atomic()` is that transaction).
+
+| # | Writer (file: function) | Table | Instant represented | Transaction |
+|---|---|---|---|---|
+| W1 | `source_retrieval/display_accounting.record_lesson_display` (from `teacher/service`'s display accounting: an accepted turn, a figure, grader feedback, a probe's first serve) | `reveal_events` via `record_reveal_strict` → `RE` | the lesson display's publication | the accepted turn's own `atomic()` (strict: a failure rolls the display back) |
+| W2 | `display_accounting.record_tutor_display` (from `tutor/tutor_qa`) | `reveal_events` (tutor answer, cited spans) | the reply's display | each row its own commit (best effort, `record_reveal`); **not** the transaction of the `question_events` update (W14) or the judgment input (W12): a tutor display's writes are three commits |
+| W3 | `display_accounting.record_comparison`, `record_retrieval` (Compare Sources, Find Sources after an attempt) | `reveal_events` | the display | own commit (best effort) |
+| W4 | `reveal_ledger.record_repair_display_reveals` ← `handlers/feedback` (first feedback open), `diagnosis/split/card.debit_displayed_repairs`, `debit_escalated_repairs` | `reveal_events` (`repair_display`) | the repair's first display | own commits (best effort) |
+| W5 | `reveal_ledger.record_feedback_answer_display_reveal` (`handlers/feedback`) | `reveal_events` (routine `answer_display`) | each moment the answer is on screen (renewed every interval); counts by **coverage** in time | own commit; `created_at` passed by the writer |
+| W6 | `reveal_ledger.record_self_grade_disclosure_display` (`handlers/practice._record_disclosure_display`) | `reveal_events` (routine, unlinked, carries the frozen trace's hash) | each display of the key on a pending self-grade | the RPC's `atomic()` with the ownership check |
+| W7 | `reveal_ledger.record_self_grade_disclosure_reveal` (`handlers/sessions.settle_self_grade_disclosure`) | `reveal_events` | **retrospective**: restates the key displays W6 already recorded; committed draft: a linked row after the attempt; abandoned: an unlinked row stamped at settlement | own commit (best effort) |
+| W8 | `reveal_ledger.record_answer_display_reveal` (`tui/screens/feedback`: the worked answer after an empty stuck answer) | `reveal_events` (`answer_display`, linked) | the display after the attempt | own commit |
+| W9 | `teacher/probes.record_answer` (the overlap row, basis `lesson:<id>`) | `reveal_events` | **retrospective**: teaching delivered earlier in the lesson, measured against the probe's answer | the probe answer's application `atomic()`, after grading |
+| W10 | `handlers/hints._deliver`, `handlers/workbench_help._deliver`, `handlers/figures` (attempt figure) | `reveal_events` + `help_assists` (W13) | the help's delivery | one `atomic()` with the help row's shown mark or insert (strict) |
+| W11 | `intent/inline_administration` (opened veil, selective-veil exposure); `workbench/compare_methods.open_comparison` | `reveal_events` (direct `RE`) | the opening; the comparison's display | the administration's `atomic()`; the comparison's `atomic()` with its `help_assists` row. The comparison **forward-stamps** `created_at` to `max(now, attempt + 1 s)` so it falls after its attempt |
+| W12 | `tutor/reveal_inputs.record_display_input` → `db/stores/reveal_verdicts.record_input` (takes a **connection**) | `reveal_judgment_inputs` | the tutor reply's display (what was shown) | its own `atomic()`, after W2's rows |
+| W13 | `db/stores/help_assists`: `insert_assist` (hint, workbench help, figure, comparison, `teacher/service._record_help`, `tutor_qa.withheld_record`, authored-hint reveal via `hints/telemetry.record_authored_reveal`), `mark_shown`, `mark_bridge_shown`, `settle_bridge`, `settle_compare`, `bind_figure`, `bind_workbench_rows` | `help_assists` | `shown_at` (delivery), distinct from `requested_at`; an authored hint has **no reveal row** (counted at level 3 by the server, or by the client's `hints_used`) | the delivery's `atomic()` (UPDATE `shown = 1, shown_at`); `mark_shown` refuses once the submission's attempt exists |
+| W14 | `tutor/tutor_qa.ask_question` → `update_question_event_answer` (`hint_equivalent`), `reader/reader_dialogue` (`_record_cold_hint_equivalent`, `submit_reading_question`), `source_retrieval/library_ask`, `handlers/reader_tutor` | `question_events` | the answered question (help counted as a hint) | own commit |
+| W15 | `repository.insert_source_exposure_event` ← `display_accounting.record_shown_spans` (interventions, chat telemetry, library ask ×2, library exercises, Reader tutor), `reader/span_view` (×2), `reader/workbench._record_book_exposure`, `diagnosis/remediation` (a repair's delivery) | `source_exposure_events` | the passage's display | own commits. **Rows are deleted** with their source (`Repository.delete_source_artifact`) |
+| W16 | `db/stores/lessons.insert_check` ← `teacher/checks.record_answered_check`, `withdraw_check` (takes a **connection**) | `lesson_checks` | a lesson's check answered or withdrawn: for every other measurement on the learning object, re-teaching (`delayed_check_exposure.topic_exposure`) | the check answer's `atomic()` with its attempt; the withdrawal's own `atomic()`; `created_at` passed by the caller |
+| W17 | `attempts/reveal_verdict_job` → `reveal_verdicts.insert_verdict` | `reveal_verdicts` | knowledge about a display (not exposure); its `seq` is already `MAX + 1` in the statement | the job's transaction |
+| W18 | `db/stores/source_service` (`instructional_impressions`) | impressions | a proposal strip showing a prompt | own commit; read only by live selection (`shown_items`) |
+| W19 | `_apply_attempt_in_transaction` → `practice_attempts.primed`, `hints_used`; `record_attempt_knowledge` (`reveal_watermarks`) | attempt row | the answer's own exposure and help, as decided | the application transaction |
+
+**Found against revision 8:** revision 8 ordered three stores (reveal rows, judgment inputs, `lesson_checks`). Two more
+exposure ledgers feed attempt-relative decisions: `source_exposure_events` (the final coldness receipt's scan,
+`attempts/coldness_receipt._scan_exposures`, and independence readers), whose rows can be deleted; and help, carried
+by `help_assists` (`shown_at` updates) and `question_events` (`hint_equivalent`), neither of which a display order
+reaches. A tutor display is three commits (W2, W12, W14), so a submission can fall between them. Several writers pass
+`created_at` themselves (W5, W11's forward stamp, W16), so a stamp is not the insert instant. The codebase already has
+two counter-free orders: `reveal_verdicts.seq` (`MAX(seq) + 1` inside the inserting statement) and
+`attempt_application_order.sequence` (`INTEGER PRIMARY KEY`, migration 261).
+
+### 2. Acceptance surfaces
+
+"Final payload" is when the evidence-bearing payload reaches the server; "identity today" is what deduplicates it; the
+last column is where revision 9 captures the submission record.
+
+| # | Surface (file: function) | Final payload reaches the server | Identity today | Record captured (revision 9) |
+|---|---|---|---|---|
+| A1 | Practice desktop, Check once, cold and delayed checks, diagnostic probes, placement (`handlers/practice.submit_attempt_on`) | the RPC, after `answering_key` (a successor key when the bound offer was answered elsewhere) and before grading; `_stamp_hint_submission` already stamps `help_assists.submitted_at` before grading | `submission_id` (client key); `attempt_submission_receipts`; unique `practice_attempts.submission_id` (migration 053); `_cached_submission` returns a committed attempt's result **without comparing the text**; LS6a admission unique on (`submission_id`, `payload_hash`, `measurement_key`) | `_resolve_attempt_target`'s first door decision under `cold_outcomes.track` (the live entry points), before grading |
+| A2 | Phone host (routes into A1; requires a submission key; refuses self-grade) | as A1 | as A1 | as A1 |
+| A3 | Inline check (`handlers/inline_checks.check_submit_inline`) | as A1, key `IA.attempt_submission_key(submission_id)`; the administration is reserved first | administration token + key | as A1 |
+| A4 | Pad block (`handlers/pads._hand_to_attempt`) | as A1, key `pad:<id>` | as A1 | as A1 |
+| A5 | Workbench (`handlers/workbench.workbench_submit`) | as A1, key `WB.submission_id_for(session)`, composed answer | as A1 | as A1 |
+| A6 | TUI (`tui/screens/feedback.FeedbackScreen._submit`, `tui/screens/practice.PracticeScreen.submit_stuck_empty`) | the library door call | the draft's `submission_id` if any | as A1 (same tracked doors) |
+| A7 | CLI (`cli/app.attempt`) | after the answer is typed; `validate_attempt_draft` and `plan_grading_calls` are preflight, before it | none beyond A1's | as A1; never at preflight |
+| A8 | Empty stuck (`handlers/practice._record_empty_stuck`, TUI) | the RPC; recorded at once as a zero | as A1 | as A1 |
+| A9 | Self-grade freeze (`handlers/practice.record_self_grade_disclosure` without `display_id`) | the freeze RPC: the whole trace into the session checkpoint (`patch_checkpoint`), before the key is shown | (`session_id`, `submission_id`, item) in the checkpoint; mutable | the freeze RPC, source `self_grade_freeze`, binding the trace's hash and item |
+| A10 | Self-grade final (A1 with `self_grade`) | A1 | A1; an edited trace loses the exemption (`reveal_ledger.serving_draft`) | reuses A9's record only for the same key, item and trace hash; else a new record at A1 |
+| A11 | Exam Next (`goals/exam_session.queue_exam_answer`) | Next, inside its `atomic()`; replacement text refused | (`session_id`, `practice_item_id`) row; attempt id `keyed_ulid(answer id)` | the same `atomic()`, source `exam_answer` |
+| A12 | Exam CLI answer (`exam_session.record_exam_answer`, a new answer) | with its grade, inside its `atomic()` | as A11 | the same `atomic()` |
+| A13 | Exam Finish (`exam_session._apply_and_complete`) | no new payload: applies A11/A12 answers, each in its own `atomic()`, `reveal_window_bounded` at its own instant | as A11 | none: applies with A11's record; an answer staged before LS6b-1 has none (legacy) |
+| A14 | Teach-back close (`tutor/teach_back.finish_teach_back`, early finish included; pad teach-back) | the closing request renders `transcript_md` and the asked criteria, then grades | `conversation_id` (the paid-result operation key; a changed transcript is another request) | in `finish_teach_back`, after rendering and before grading, source `teach_back_close` |
+| A15 | A lesson's check answer (`teacher/checks.record_answered_check`) | `lesson.turn` `answer_check` (LS3's input row), graded in the step | the lesson input and check ref; attempt id | in the step before grading, source `lesson_check_answer` |
+| A16 | A lesson's probe answer (`teacher/probes.record_answer`) | `answer_probe`, graded in the step | the probe's attempt id (minted at serve) | in the step before grading, source `lesson_probe_answer` (the overlap row W9 moves before it under the tag) |
+| A17 | Eliciting repair answer (`diagnosis/causal_attribution.record_eliciting_response`) | the request (model-free) | the causal report | its one transaction (LS6a), source `eliciting_response`, owner kind `causal_report` |
+| A18 | Historical writers: exam seeding (`goals/exam_seeding.seed_exam_attempts`), observation imports (`attempts/observations._emit_attempt`), rung-variant self-report (`content/authoring/rung_variants.request_rung_variant`), recall calibration (`learner/recall_calibration._attempt`), sims (`sim/runner._simulate_one_attempt`, `sim/diagnostic_validation._submit_response`) | at application; some at a **backdated** instant (window bounded at their own instant) | the attempt id | at application, source `historical`, interpretation `historical` |
+| A19 | Regrades, adjudications | none (existing evidence) | the attempt | never: reuse the attempt's record |
+| A20 | Replay and rebuild (`attempts.replay_existing_attempt`, `replace_existing`) | none | the attempt | never: read the attempt's record |
+
+`attempts.reveal_total_for_submission` has no production caller (tests only).
+
+### 3. Readers of exposure or help that feed a decision
+
+Classes: **SUB** (the submission's own decision: switches to the record's frozen window), **HELP** (the submission's
+help: switches to the frozen help), **OWN** (independence of an evidence owner: its upper bound switches to the owner's
+cutoff, its own lower bound kept), **HIST** (a later reading of an applied answer: switches to that answer's frozen
+window when it has one), **LIVE** (a current-state or serving question: must not switch), **REC** (LS6a's measurement
+records). "Upper" is the read's upper bound today; "lower" its lower bound; knowledge is how verdicts are admitted.
+
+| # | Reader (file: function) | Lower today | Upper today | Knowledge | Decision fed | Class |
+|---|---|---|---|---|---|---|
+| R1 | `attempts/attempts.auto_primed_draft` (door and application) → `serve_eligibility.submit_exposure` (via `gather`) | item's last attempt (`created_at`, exclusive; linked post-attempt rows inclusive); routine rows by coverage from `at` | none live (every committed row; a routine row stamped after `at` counts); `window_until` for historical writers | the draft's watermark (`stamp_watermark`, a separate read) | `primed` forced; auto-prime total | SUB |
+| R2 | `attempts.submit_decision_and_inputs` → `serve_eligibility.decide(SUBMIT)` (door, graded door's own check, application `compute_attempt_application` → `_resolve_attempt_target`) | as R1; tasks: open tasks now | as R1 | as R1 | admit, refuse (late refusal), task claimed | SUB |
+| R3 | `delayed_check_exposure.for_live_answer` → `answer_exposure` → `topic_exposure` (`primed_if_exposed`, in the application) | the check's commitment (or ready) | `at` = application (`until=now`) | draft watermark | the answer primed; the check `exposed` with the attempt | SUB |
+| R4 | `attempts/hint_fold.read_fold`, `refolded_draft` (application refold), `attach_keyed` / `attach_keyless` / `attach_held`; `handlers/practice._server_hint_fold`, `_held_reader`, `_held_parts_with_window`, `_window_authored_reveals`; `handlers/workbench._carried_server_hints` | keyed: the submission key; keyless: the session's rows after the item's last attempt; held: open workbench problems | door read; **re-read in the application transaction** (only raised) | none | `hints_used`, `primed`, worked help taken (help-taken conversion), the rows attached | HELP |
+| R5 | `tutor/tutor_qa.hint_equivalents_for_submission` (`handlers/practice`, `handlers/workbench`, `handlers/tutor_qa`) | item's last attempt `created_at` | the door's read (not re-read) | none | question hints folded into `hints_used` | HELP |
+| R6 | `serve_eligibility.check_once_at_attempt` ← `scheduling/intent/serving` (`cold_at`, settlement), `daily_plan/check_delivery._answer`, `intent/inline_administration.outcome` | the item's previous attempt; the check's commitment | the attempt's `created_at` (application instant) | the attempt's recorded watermark | whether an attempt answered a Check once cold (commitment satisfied) | SUB (a measurement revision 8 did not list) |
+| R7 | `attempts/reveal_decisions.stamp_watermark`, `decision_knowledge`, `record_attempt_knowledge` | — | the verdict maximum at the door's read | — | what verdicts every SUB read applies | SUB |
+| R8 | `reveal_ledger.production_admissibility` / `production_reveal_ids` ← `teacher/probes.record_answer` | caller's `since` (none: lifetime) | `produced_at` = now inside the write lock (application) | the probe draft's watermark | the probe's independence (`diagnostic_exposure`) | OWN |
+| R9 | the same ← `placement/state.evaluate_independence`, `field/outcomes._qualifies_for_field_memory_retrieval` | lifetime / caller's | the production's `created_at` | the attempt's recorded watermark | placement evidence; field memory | OWN |
+| R10 | the same ← `diagnosis/causal_attribution.record_eliciting_response` | lifetime | the request instant, in its one transaction | live | the causal report's independence | OWN |
+| R11 | `diagnosis/probe_episodes` (`known_exposure`, `probe_answer_admissibility`, `answer_exposure`, `_reread_exposure`, `effective_episode_observations`, `revised_observation_row`), `diagnosis/probe_evidence._record_presentation_observation` | the presentation | the answer | the attempt's | probe observations admitted | OWN |
+| R12 | `substrate/intervention_outcomes._passes_intervention_coldness_checks`, `exposure_evidence` *(by window)* | intervention | the outcome attempt | connection's | intervention outcome coldness | OWN |
+| R13 | `attempts/coldness_receipt._evaluate`, `_scan_exposures` (reveals, `source_exposure_events`, `question_events`, deliveries), `evaluate_final_coldness`, `repair_surface_hard_contamination` | the source attempt (repair) or `certified_at` (certification) | the cold attempt's `created_at` (application) or `now` | the cold attempt's | final coldness receipt (sibling and context exposure); the repair-effect claim | HIST (also runs inside withdrawal, R26) |
+| R14 | `learner/lesson_weight.qualifying_outcomes` (`shown_before_sql`: no reveal on the item before the attempt), `_checks`, `tables_through`, `_replay_in_snapshot`, `any_lessons`, `lesson_check_mass` | lifetime (before the attempt) | the attempt's `created_at` (`before`) | the attempt's watermark (SQL twin) | which attempts resolve a lesson check; the check's mass (runs under rebuild) | HIST |
+| R15 | `tutor_qa.hint_equivalents_for_attempt` (`handlers/serializers`), `hints/report._other_assistance`, `attempts/facts.collect_facts` / `_facts` | the previous attempt | the attempt's `created_at` | — | the attempt's reported question hints and assistance class (`facts` feeds the field and diagnoser reads) | HIST |
+| R16 | `learner_context._traces` (`shown_exists` per trace) | lifetime | each trace's attempt | the attempt's | the grader's and diagnoser's context ("exposed before this answer") | HIST |
+| R17 | `diagnosis/text_gaps/provenance._revealed_before` *(by window)* | lifetime | `at` (the reading) | connection's | a text-gap's provenance | HIST |
+| R18 | `recognition/ledger._reveals`; `router/outcomes._Ledger._index_exposures`, `_index_presentations` *(by window)* | lifetime | each attempt's time (exposures indexed by time) | — | recognition's reading of an attempt; the router outcome's coldness covariates | HIST (Q33) |
+| R19 | AD: `adaptive_difficulty/serve_inputs.pre_exposed`, `history_card._Reads` (bounded at `served_at`), `material_view.MaterialView` (`reveals`, `withheld_reveal_ids`, `_lesson_exposure`), `replay.load_events`, `outcomes.help_questions_from_rows`, `report._delayed_exposures` | serve / lifetime | serve instant / now | the vault's | AD's serve-time inputs and training history | LIVE (serve-time records, frozen when served); AD's per-attempt help features: Q33 |
+| R20 | Serving: `scheduling/scheduler.cold_check_decision`, `_defer_revealed_cold_followups`, `deferred_cold_followups`; `diagnosis/probe_presentations` (PROBE); `diagnosis/quick_check._candidate_items`; `scheduling/intent/serving` (`eligibility`, CHECK_ONCE); `serve_eligibility.cold_check_due_now` ← `daily_plan/put_off.deferrals`, `learnloop_sidecar/deferral_view.deadline_check` | task / check creation; last attempt | now | live | serve, defer, withdraw, label | LIVE (its writes: R26, R27) |
+| R21 | Delayed checks, serving side: `scheduling/lesson_delayed.exposure_since`, `current_state`, `lifecycle`, `due_items`, `serve_refusal`, `record_exposures`; `lesson_delayed_serve` (serve path); `delayed_checks.revealed_items`; `teacher/delayed.commit_checks`, `delayed_generated.screen`, `exposure_of` | commitment | now | live | close the check; publish or not | LIVE (closure); the answered-state readers (`state`, `lifecycle`, `forecast_report.resolve_lesson_check`) also read entitlement (B9) |
+| R22 | Selection and protection: `db/stores/source_service.shown_items`, `serve_time_exposure`; `scheduling/intent/followup_gate`; `diagnosis/followups._recheck_source_first_independence`; `scheduling/serving_exclusions.out_of_timing_serving_exclusions` (`items_revealed_between`); `daily_plan/objective_inputs.check_eligible_items`; `practice_index/retrieval.filter_context`; `source_retrieval/deliverable_path.check_item`; `content/sources/exam_material.exposed_items`; `instructional/exposure.independent_check_eligibility`, `studied_worked_examples`; `instructional/reader_followups.revealed_families`; `intent/inline_administration.mark_released` | lifetime / window | now | live | what may be served, held out, offered | LIVE |
+| R23 | Lesson-side accounting: `teacher/service` (`_receipt`, `_receipt_exposure`, `_close`, `_delayed_screen`, `partial_receipt_in_transaction`, `_lesson_reveals`), `teacher/displays.screen_inputs`, `teacher/brief` | the lesson | now | live | receipts, screens, the lesson's own guards | LIVE |
+| R24 | Budgets and summaries: `diagnosis/remediation.episode_reveal_spend`; `daily_plan/router_card.CardGatherer._interaction`; `router_objective` (`question_state._reveals`, `_assists`, `checks.Ledger`, `picks`, `cold_timing`); `hints/service.reveal_basis`, `reveal_exempt`; `handlers/figures._reveal_written`; `hints/outcome`; `workbench` (`help_outcomes`, `ladder.served_claims`, `check.session_calls_on`, `passage_draw`) | episode / week / item | now | — | a repair's reveal budget; router inputs; idempotence of writers | LIVE |
+| R25 | `attempts/cold_outcomes` (`_admit`, `_observe`, `_reveal_bases`, `lesson_names`), `teacher/cold_report` | admission's seen set | application | draft's | LS6a's admission and disposition | REC |
+| — | Not decisions: transcripts, companion, Reader reports and manifests, `hints/report*`, `router_objective/report`, `ops/contamination/report`, telemetry, source analytics, field classification CLI, evaluation banks (the remaining table sites) | | | | | not classified as readers |
+
+Counts: SUB 5 rows (R1, R2, R3, R6, R7), HELP 2 (R4, R5), OWN 5 (R8 to R12), HIST 6 (R13 to R18), LIVE 6 groups (R19
+to R24, about 60 functions), REC 1 (R25). The census test (revision 9, B11) holds the per-function list.
+
+**Found against revision 8:** a Check once (intent commitments and inline administrations) is a cold measurement decided
+at the attempt (R6, bounded at the application instant), outside LS6a's measurement scope and absent from revision 8's
+reader list. Help totals have two sources (R4, R5) and the question source has a gap on main today: a hint-equivalent
+question asked between a submission's door read and its application is counted by neither that submission (read at the
+door) nor the next (its window opens at the first one's application), while the post hoc reconstruction (R15) counts it
+for the first. Timeline readers (R18) and the grader's context (R16) read exposure per attempt by time. The serving
+path of a generated check reads its exposure inside its write transaction (`lesson_delayed_serve`), while the worker
+(`record_exposures`) and the door (`serve_refusal`) read before theirs.
+
+### 4. Lifecycle writers (close, withdraw, retime or expose a measurement)
+
+| # | Writer (file: function) | What it does | Transaction | Driven by |
+|---|---|---|---|---|
+| L1 | `scheduling/scheduler.apply_eligibility_writes` → `serve_eligibility.retime` → `remediation` store `defer_followup_task` | pushes a cold task's `not_before` (monotone; never `expires_at`) | own commit per task | a routine display or reveal since the task (exposure) |
+| L2 | `apply_eligibility_writes` → `diagnosis/remediation.withdraw_cold_measurement` (reasons `COLD_CHECK_ANSWER_SHOWN`, `COLD_CHECK_PRACTISED_SINCE_SCHEDULED`) | causal outcome `WITHDRAWN`, final coldness receipt (R13), task expired, episode abandoned and reservation released | one `atomic()`, task re-read inside | exposure; an attempt since the task |
+| L3 | `remediation` assisted reschedule (stage `submit`, `COLD_CHECK_HELP_TAKEN`) → L2 with `release_reservation=False`, then a replacement task | as L2, plus a fresh `cold_retry` | L2's, then the creation | another (assisted) attempt |
+| L4 | `remediation` store `due_followup_tasks` (lazy expiry sweep at serving builds), `expire_followup_task` (stale certificate) | `expired`; releases the episode's reservation | own commit | time (`expires_at`); a withdrawn claim |
+| L5 | `remediation` store `consume_followup_task` | `consumed` with the attempt | the answer's application | the answer |
+| L6 | `scheduling/lesson_delayed.record_exposures` (the worker) | `identity.withdraw` + `exposed` | one `atomic()`, exposure read **before** it | exposure since the commitment |
+| L7 | `lesson_delayed.serve_refusal` (a door) | the same pair | one `atomic()`, read before it | exposure |
+| L8 | `scheduling/lesson_delayed_serve` (serve and publish) | `exposed` (`SHOWN_BEFORE_PUBLICATION`, or exposure), `served`, `missing` (content gone) | one `atomic()`, read **inside** | exposure; the lesson moving since the claim; content |
+| L9 | `teacher/delayed_generated.screen_and_commit`, `screen_at_serve`; `teacher/delayed_drain` (LS6a) | `ready` or `missing`; a screen's `exposed` verdict | the caller's / one `atomic()` | the committing lesson's screen (a verdict, not row exposure) |
+| L10 | `attempts/delayed_check_exposure.record_answer_exposure` (from the application) | `exposed` with the attempt | the application | the answer's own exposure (R3) |
+| L11 | `intent/inline_administration.mark_released` | an administration released (never cold again) | own | no candidate servable cold (exposure) |
+| L12 | Check once settlement (`scheduling/intent/serving`, `commitment_events` `disposition_changed`) | satisfied or not by an attempt | the settlement's | R6 at the attempt |
+| L13 | Episode closure, item retirement or edit (`deactivate_practice_item_serving`), binding staleness | ends entitlement | their own | unrelated to exposure |
+| L14 | `teacher/checks.withdraw_check` | a lesson's check withdrawn (overlap) | own | the lesson's display overlap |
+
+Every cold task created today carries `expires_at` (the three creation sites: `remediation` ×2,
+`goals/certification_cold_probe`); the column is nullable, so older rows may lack it. A generated delayed check has a
+due date and no expiry: `lesson_delayed.past` makes only a check still being written `missing`, never a ready one.
+Ownership is checked at a submission's acceptance (`handlers/sessions.require_owned_session`): a device handoff does not
+end an accepted submission; a session that has ended refuses later writes, a resend included.
+
+## Revision 9: the third design review verified; Option B made an implementation contract
+
+The third design review (of revision 8's Option B, 2026-12-10; kept outside the repository) judged "build LS6b-1 after
+the changes below; do not switch readers yet" and gave eight findings. Each was checked in the code at `c2af235499`
+before use. The spec now carries **revision 9 (draft)** of §6.1B, §13.8's LS6b part, §14, §15 and §17 (and the status
+lines, §6's heading, §6.3's first paragraph, §6.4, §18, §19); Option A is out of the spec. Revision 8's replaced text,
+Option A's whole section included, is in appendix E.
+
+### R9.1 The review's findings, checked
+
+| # | Finding | Verified | Where revision 9 answers it |
+|---|---|---|---|
+| 1 | LS6b-1 and the activation contract contradict each other: B11 writes records at every source, B5 says attempts before the tag have no record, LS6-B12 says nothing below the tag writes one; replacing `stamp_watermark`'s read in LS6b-1 changes decisions | **Confirmed** (the three sentences are in revision 8; `attempts/reveal_decisions.stamp_watermark` is a separate read whose value every submit decision applies) | B5: a record's `capture_version` and its immutable `interpretation` (`legacy`, `submit_order`, `historical`), chosen at capture from the writer fence's tag; presence never selects; LS6b-1 writes `legacy`/`historical` only and keeps `stamp_watermark` as today; the straddling cases (exam staged before or during LS6b-1, a freeze, a grading or recovery across activation, a regrade, a rebuild) each named; LS6-B12 rewritten to forbid `submit_order` interpretation, not capture |
+| 2 | The record needs an authoritative identity and replay contract; relation to LS6a's admission | **Confirmed**: `_cached_submission` (`handlers/practice`) checks the item and returns the committed result without comparing the text; `practice_attempts.submission_id` is unique (migration 053); a lesson probe has an attempt id and no practice key; an eliciting response writes a causal report, not an attempt; a freeze is a checkpoint field with no paid capture; the admission exists only for a measured live submission, includes refusals before grading, is unique on (`submission_id`, `payload_hash`, `measurement_key`), and teach-back has none (LS6a deviation 2) | B3: one canonical table `evidence_submissions` (the payload itself, its versioned hash, the assessment binding, help, measurement, the knowledge pair and anchors), identity (`source`, `submission_key`, `payload_hash`) as the server-owned revision; changed words under a key are a new revision, one attempt per key still (the first applied revision owns it; an applied key returns today's result and captures nothing); `evidence_submission_applications` links each attempt or causal report to its record in the application transaction; capture versus acceptance (an admission with `admitted` referencing the record); lookup before any exposure read; regrades and replay reuse. The admission gains `evidence_submission_id`; LS6a rows keep their meaning |
+| 3 | Three ordered stores do not cover help (`help_assists` shown updates, the transactional refold, carried help) | **Confirmed**: `help_assists.mark_shown` is an UPDATE of `shown, shown_at`; `hint_fold.refolded_draft` re-reads the fold in the application transaction and only raises; an authored hint has no reveal row; question hints come from `question_events` | B7: the help is frozen in the record (the fold's scalars and every counted `help_assists` and `question_events` id, read in the capture transaction); a `submit_order` application uses it without a refold and attaches only those ids; help shown after capture is carried to the next answer on the item (the reviewer's warning about hiding it) |
+| 4 | Pending transitions lack a lifecycle and provenance model | **Confirmed**: LS6a has no sweep; follow-up tasks have `expires_at` and retiming never extends it (`defer_followup_task`); a generated check's due date is not an expiry (`lesson_delayed.past`); handoff is not abandonment (`require_owned_session`); `withdraw_cold_measurement` writes an outcome, a receipt, the expiry and the episode's end in one transaction; the worker and the door read exposure before their transaction | B9: a table per measurement. No stored pending state: a cold task's exposure- or attempt-driven withdrawal is held, inside the withdrawal's own transaction, while an entitled unresolved submission exists, bounded by the task's `expires_at` and the existing terminal events; a retime applies at once and the accepted answer keeps the task it was bound to at capture; a generated check is closed at once (with its causes stored) and an entitled answer still answers it cold. Entitlement is the answer's own frozen decision, so the verdict dimension is in it |
+| 5 | Legacy, shadow-captured and tagged rows need a compatibility matrix | **Confirmed** (revision 8 left all five of the reviewer's cases open) | B6: the frozen window with three anchors (the frontier of `submit_order` cutoffs, the largest legacy application position, the latest unlinked or historical attempt's time) and the unpositioned rows by time bounded at `finalized_at`; the matrix of row kinds by interpretation, live and rebuild |
+| 6 | The allocator's operational contract (connections, backup, repair, rebuild, old writers, verdict association) | **Confirmed**: `lessons.insert_check` and `reveal_verdicts.record_input` take a connection; `Repository.atomic()` is `BEGIN IMMEDIATE` and nests as savepoints; the dataset export writes `snapshot.sqlite` and JSONL files and I found no JSONL restore in `substrate/dataset.py` | B2: **no counter table**. Each ordered row's place is `1 + MAX` over every ordered column and every recorded cutoff and application position, computed inside the inserting statement (the precedent of `reveal_verdicts.seq` and of migration 261's rowid order), so it works on whatever connection a store is given, needs no repair, survives backup and rebuild as row data, and a deleted row (`source_exposure_events` are deleted with their source) can never free a place a record has seen. Old binaries write NULL, read as unpositioned (conservative). Verdict display order = the judgment input's place |
+| 7 | Classification and export must cover the completed schema | **Confirmed** (`adaptive_difficulty/column_classes`: a classified table's new column must be classified; a table outside `protected_tables.ROLES` is unreadable inside an AD operation) | B12: every new object's role, AD class, rebuild and export, learner text classed as content |
+| 8 | The behavioural census needs completeness enforcement and distinct expected decisions | **Confirmed** (revision 8's fixture asserted "exactly the before-Submit rows" for every reader, wrong for live readers and different lower bounds) | B11: the census test (every enclosing function of the search's sites classified, unclassified fails, vanished fails), classes from the census, an expected decision per class that differs when the filter is removed, four mutation self-tests on the shared window helper |
+
+### R9.2 Where the review is wrong, or where revision 9 departs from its suggestion
+
+- **Finding 6's counter.** Nothing is wrong in the review's analysis of a counter table, but the counter is not needed:
+  a statement-level `MAX + 1` gives the same commit-ordered places without the ownership problem (the store adds a
+  subquery to its own INSERT on the connection it already has) and without repair, rebuild or restore rules. The
+  maximum includes recorded cutoffs because a source's exposure rows can be deleted.
+- **Finding 4's transition state table.** The review asked for "a transition state table" per measurement type; I give
+  it as a specification table, not a database table: a hold is a predicate each writer re-evaluates inside its own
+  transaction over immutable rows (the exposure, the record, its admission and disposition), so there is no pending
+  row to deduplicate, release or sweep. Its "store cause ids, cause kind, display and verdict knowledge" is kept only for
+  a generated check's `exposed` event (audit); the decision itself is the accepted answer's frozen decision.
+- **The worker "reads before its write transaction"**: true of `lesson_delayed.record_exposures` and `serve_refusal`;
+  the serve path (`lesson_delayed_serve`) reads inside its transaction. A refinement.
+- **Nothing else.** The review's facts checked out (`_cached_submission`, migration 053, `queue_exam_answer`'s refusal,
+  the empty stuck zero, the connection-taking stores, `withdraw_cold_measurement`'s irreversible outcomes, the screen
+  writer's separate reason, the export's snapshot).
+
+### R9.3 What the census adds that neither revision 8 nor the review named
+
+1. `source_exposure_events` is an exposure ledger read by attempt-relative decisions (the final coldness receipt) and is
+   deletable; revision 9 orders it.
+2. Check once (commitments, inline administrations) is a cold measurement decided at the attempt (R6, L11, L12).
+3. A tutor display is three commits; a submission can fall between them (B8 states what counts).
+4. Main's question-hint gap (census table 3): closed under the tag by the frozen help, Q34 below it.
+5. Historical writers can be backdated; they must never raise the frontier (B6: `historical` interpretation, by time).
+6. Under B an exam answer is decided as of Next, so UX-186 no longer fires on a display between Next and Finish, but it
+   still fires when the exposure precedes Next and a cold task is due: Q23 is still needed.
+7. Every current cold task has an `expires_at`; older rows may not (B9 holds none of those).
+
+### R9.4 LS6b-1 and LS6b-2 in short
+
+**LS6b-1** (migration 285, no tag, decision-inert): `evidence_seq` on `reveal_events`, `reveal_judgment_inputs`,
+`lesson_checks`, `source_exposure_events`; `evidence_submissions`, `evidence_submission_help`,
+`evidence_submission_applications`; `cold_submission_admissions.evidence_submission_id`. The order in four stores; the
+capture at every source of census table 2 (interpretation `legacy` or `historical`); the application link; the
+recovery lookup as deduplication only. Proven inert by a differential run (capture on against capture stubbed out:
+every pre-existing table equal) and a static check that nothing outside the capture modules reads the new objects.
+**LS6b-2** (no migration, the tag): the window helper, `submit_order` capture with the help read inside it, the readers
+of classes SUB, HELP, OWN and HIST switched, the holds and entitlement in the lifecycle writers and the check readers,
+the probe overlap moved, the verdict filters, the exam-Finish fix if Q23 says so, the upgrade row, the behavioural gate
+and rebuild equivalence. Step plans and invariants: spec §13.8.
+
+### R9.5 Owner questions (spec §17)
+
+| Q | Decision | Default | Cost of the default |
+|---|---|---|---|
+| Q23 | UX-186, the exam-Finish defect: exam attempts exempt from the cold-task refusal | **fix in LS6b-2, under its tag** (the review's placement); a recorded defect exception now remains possible | until then a sitting cannot complete while a cold task is due on an answered item exposed before Next |
+| Q28 | attempt-driven withdrawals (practised since scheduled; the assisted retry's withdrawal) held for an accepted answer like exposure-driven ones | yes | in the rare overlap, the assisted path schedules no replacement check |
+| Q29 | help shown after Submit carried to the next answer on the item | yes | a fold change; an authored hint revealed after Submit reaches the next answer's count |
+| Q30 | the self-grade freeze and teach-back's close take the submit decision and hold entitlement (LS6a's deviation 2 ends under the tag) | yes | one decision at the freeze and at the close |
+| Q31 | an edited answer resent under an already applied key | keep today's answer (the earlier result; no record) | a surface may appear to have accepted the edit |
+| Q32 | Check once settlement read on the attempt's frozen window; LS6a's measurement records not extended to it now | yes; records later | Check once has no admission or disposition counters |
+| Q33 | historical timelines (recognition, the router outcome's coldness covariates, the grader's context, AD's per-attempt help features) read a tagged attempt as of its cutoff | yes | AD registers the two new link tables as protected; four more readers switch |
+| Q34 | main's question-hint gap below the tag | ledger, not fixed below the tag | old attempts keep the gap |
+
+### R9.6 Not established (revision 9)
+
+Whether `intent/inline_administration.mark_released` can release an administration whose answer is in flight (B9
+says what to do either way; LS6b-2's step 0 reads it); whether an attempt can be applied on an item a generated check's
+`identity.withdraw` has closed (needed for a delayed check's entitlement; read in LS6b-2's step 0); whether any reader
+in the "by window" rows has a consumer that changes its class; the cost of the capture on the practice door's hot path
+(a write and a few indexed maxima; not measured); whether the export's collection version must move with three more
+JSONL files (precedent says no). No test was run and no model was called.
 
 ## LS6a: built (2026-12-09)
 
@@ -1882,3 +2417,634 @@ Each passage as it stood at commit `0dac4991f3` (revision 7, draft).
 **§19:**
 
 > **From the reviews, not re-read by me:**
+
+## Appendix E: revision 8's spec text that revision 9 replaces, verbatim (Option A included)
+
+Each passage as it stood at `c2af235499` (revision 8 for LS6, draft; LS6a landed). Option A (§6.1A) is the owner's
+dropped option, kept here whole so it can be recovered.
+
+**Status line:**
+
+> **Status:** revision 5 (revision 4 for everything but LS5); revision 8, a draft, for LS6 (LS6a built on branch
+> `lessons/ls6`, not landed, record `docs/reviews/lessons-ls6.md` "LS6a: built" and its review and fix round: migration
+> 284, no tag, no eligibility decision changed, the exam-Finish defect pinned and ledgered as UX-186 for Q23, two review
+> and fix rounds; **not complete**: the read-it-first prompt, the primed-practice line and §6.4's two attribution counters
+> (attempts primed by an unopened lesson reply; checks ended on one) are a named follow-up needing their own design, with
+> the second review's requirements in the record; LS6b awaiting the owner's choice).
+
+**§6 heading and preamble:**
+
+> ## 6. Answers during a step (LS6, revision 8, draft): LS6a now; LS6b chosen between two options
+>
+> Revision 5's §6 (the hold), revision 6's (each answer decided at its own commit) and revision 7's (two options) are kept
+> verbatim in `docs/reviews/lessons-ls6.md`. Two design reviews followed. The second (2026-12-09) found LS6a sound in
+> direction but not buildable alone (no measurement protocol, no export contract), Option B right but missing four pieces
+> (an immutable submission record, one knowledge snapshot, precedence over later task changes, out-of-order completion),
+> and Option A's composite not equivalent to today's history. Revision 8 makes **LS6a** complete and buildable now,
+> whatever the owner chooses (§6.1); corrects **Option B** to its real shape (§6.1B); and corrects **Option A** briefly as
+> the fallback (§6.1A). §6.2 and §6.3 are unchanged.
+
+**§6.1A and §6.1B:**
+
+> ### 6.1A Option A (the fallback): application-time exposure, the answer kept, the order repaired at publication
+>
+> Corrected after the second review; not specified to builder level unless the owner chooses it.
+>
+> - **Tag by default (Q17).** Admitting, as practice, an answer today's rule refuses changes evidence admission and task
+>   history; it takes a tag (`idempotent_projection`), as Reader CA2's conversion took `mvp-0.35`. A no-tag exception is the
+>   owner's to grant after reading the consequences below.
+> - **Revision 7's composite was not equivalent to today's history.** It withdrew "due" cold tasks with a copied reason; a
+>   real serve (`serve_eligibility._decide_cold_check`) considers every unexpired cold task, due or not, and **retimes**
+>   (defers) a task held only by a routine display instead of withdrawing it. Withdrawal is substantial history (a causal
+>   outcome, a final coldness receipt, the task expired, possibly the episode abandoned and its reservation released), and
+>   withdrawing before applying the practice answer removes the active task that `remediation`'s assisted-cold-retry path
+>   needs to schedule a **replacement** cold check (it returns without one when the task is gone).
+> - **Corrected disposition:** a late refusal (detected by row identity against the admission's seen set, 6.1.4) is
+>   admitted as practice **with the cold task still active**, through the same branch the help-taken conversion uses (the
+>   decision admits it, primed, claiming no task), so the existing assisted path withdraws the task with its own reason and
+>   schedules the replacement (Q25, default: preserve the replacement check). Generated delayed checks keep their own
+>   lifecycle (the answer's `primed_if_exposed` records `exposed`). Exam Next and teach-back need their own seen-row sets at
+>   Next and at the closing request.
+> - **The publication repair (Q15),** as revision 7 specified it (outermost publication transaction, first-statement check
+>   for any attempt in that second, rollback, a wait for the clock's next second, retry of the publication only), with:
+>   guards and the inventory **refreshed and re-run** on every retry (no widening of LS5's refresh-to-commit gap); a
+>   deadline with a defined start (the publication's first attempt), clock (monotonic) and length (the step's own request
+>   deadline, the provider timeout plus a correction's remainder, §16; `slow_notice_after` is only a warning); a durable
+>   deferred state per caller (an accepted turn: its LS4 checkpoint stays, the intake row `pending`, *Continue* runs recovery;
+>   a figure: rebuilt from its stored record; a check's feedback and a probe's: finished from the kept grade by the view's
+>   recovery; a first serve: the next writing view), the job answering `failed` with `publication_deferred`; and on the
+>   synchronous path before LS7 the wait is in the foreground. Residual named: an operation's own attempt and its unlinked
+>   feedback in one second (probe feedback passes no `attempt_id`) keep main's reading.
+> - **Cost:** every cold answer whose grading spans a priming display's commit is lost as a cold check (kept as practice,
+>   with a replacement scheduled); whole-second waits under the lesson lock.
+>
+> ### 6.1B Option B (recommended): exposure as of Submit, on an immutable submission record, ordered by sequence
+>
+> **B1. The rule.** An answer's exposure is what had been committed when its evidence became final. A server-owned,
+> immutable **submission record** captures, in one database snapshot, the answer's binding, its payload, its exposure
+> cutoff, its verdict watermark and its measurement. Every decision about that answer, at application and later, reads
+> exposure with sequence at or below its cutoff, and an exposure-driven change to its measurement with later provenance
+> does not disqualify it. Ordering comes from a sequence assigned in the writing transaction, never from second-precision
+> stamps. Nothing sleeps and no publication is retried.
+>
+> **B2. The sequence.** One counter table (`evidence_sequence`, one row, role `WORKFLOW`, never cleared). Allocation and
+> insertion happen in the **same** transaction at the stores, not in callers: `insert_reveal_event` (every reveal writer
+> converges there: `record_reveal[_strict]`, the routine-display helper, the workbench comparison and the inline veil's
+> direct calls), the reveal judgment input insert (so a display with no positive row is ordered), and the `lesson_checks`
+> insert (re-teaching is an exposure fact, `delayed_check_exposure.topic_exposure` reads it). Per row (`value = value + 1
+> RETURNING value`), each store opening its own `atomic()` (a savepoint inside a caller's), so a rolled-back row leaves no
+> row carrying its value. The counter survives rebuild (no rebuild clears it or the raw rows) and doctor checks at open that
+> it is at least the largest stored sequence, raising it if not.
+>
+> **B3. The submission record** (`evidence_submissions`, role `RAW_LEDGER`, append-only, immutable by trigger):
+> `id`, `submission_key` (the door's submission id, or the exam answer, transcript, freeze or lesson answer identity),
+> `practice_item_id`, `assessment_binding` (contract version and item revision hash), `payload_hash` (the complete
+> evidence-bearing payload: the answer and explanation, the whole graded transcript, the frozen trace),
+> `source` (`practice_submit`, `exam_next`, `teach_back_close`, `self_grade_freeze`, `lesson_answer`, `eliciting`,
+> `historical`), `finalized_at`, `exposure_cutoff` (the sequence), `verdict_watermark` (the largest verdict sequence),
+> `lower_bound` (the item's exposure frontier at that moment, B5), `measurement_key` (6.1.4's, if any) with the
+> measurement's state at that moment. Written in **one short transaction** that reads both sequences, the frontier and the
+> measurement and inserts the row, so the pair never straddles a commit; `stamp_watermark`'s separate read goes. The cutoff
+> is never client-supplied.
+>
+> - **Ordinary practice and phone:** at the door, after the final payload is accepted and before grading. Never at the CLI
+>   preflight (it validates before the answer is typed) or at draft creation.
+> - **Exam:** at Next (its text is already immutable); Finish applies each answer with its record.
+> - **Teach-back:** at the request that closes the transcript for grading, early finish included; earlier turns are not
+>   cutoffs.
+> - **Self-grade:** at the freeze, binding the frozen trace's hash. The final submission reuses that record only when its
+>   trace hashes to the frozen one; otherwise it gets a new record at the final submission and loses the freeze's
+>   disclosure exemption, as `serving_draft` already treats an edited draft (a placeholder frozen to reserve coldness, then
+>   edited after opening the solution, is decided as of the edit).
+> - **A lesson's check and probe answers:** at the step's acceptance of the answer.
+> - **Historical writers** (seeding, sims, corrections, self-report): a record at application, `source = historical`,
+>   cutoff = the sequence then (they absorb what was committed when they apply, as their bounded windows do today).
+> - **Same operation, new submission (Q19):** a resend or recovery of the **same** accepted operation (same submission key
+>   and payload hash) finds its record and keeps its cutoff and watermark, so an accepted, graded answer whose process died
+>   before application is applied as of its original Submit; a committed attempt is still returned before any decision
+>   (`_cached_submission`, as today). Changed words, an edited transcript or a new trace are a new submission and a new
+>   record.
+> - **"I don't know"** accepted as such is an immutable answer like any other; an empty or placeholder submission reserves
+>   nothing for a later edit (the edit is a new record).
+>
+> **B4. Precedence over later changes to the measurement (Q24).** An accepted submission is bound to its measurement at
+> its cutoff. An **exposure-driven** transition of that measurement whose provenance sequence is above the cutoff closes it
+> to **new** submissions but does not disqualify the accepted one: a serving build's withdrawal for standing exposure, its
+> retiming for a routine display, a generated delayed check recorded `exposed` (by the worker, a door or a serve), another
+> lesson's check on the learning object (re-teaching). Each such writer records its provenance (the largest sequence among
+> the rows that decided it) and, when an unresolved accepted submission is bound to the measurement with a lower cutoff,
+> writes the transition as **pending** on that submission instead of applying it; the answer's application resolves it (the
+> answer answers its measurement as of its cutoff, and the pending transition is void) or, if the answer is refused for
+> another reason or its submission is abandoned, the transition applies. **Unrelated invalidations still win:** expiry by
+> time, the item retired or edited, a stale identity or binding, the episode closed, the committing lesson's own screen
+> refusing a generated check, an unpublishable sealed check. `delayed_check_exposure.answer_exposure` no longer trusts a
+> recorded terminal `exposed` blindly for an accepted submission: it compares the event's provenance with the cutoff.
+>
+> **B5. Lower bound and frontier.** Two separate things. The **answer's interval** is frozen at submission:
+> `(lower_bound, exposure_cutoff]`, `lower_bound` being the item's exposure frontier then. The **item's frontier** is the
+> largest cutoff among the item's applied attempts (computed from records, monotone: a later application with a smaller
+> cutoff never lowers it), and it is the lower bound future submissions take. So an exam answer finalized at 10 and applied
+> after a practice answer at 11 reads `(its own lower bound, 10]`, and the next submission's lower bound stays 11. Attempts
+> from before the tag have no record and precede every sequenced row; post-tag historical writers have records (B3), so
+> no cutoff-free attempt exists after the tag.
+>
+> **B6. Retrospective writers.** The writer audit classifies each reveal writer by **when the exposure it records
+> occurred**, not by when it inserts. Contemporaneous displays take their sequence at insert. Found retrospective:
+> `probes.record_answer`'s overlap row (the probe's answer measured against teaching already delivered, inserted after
+> grading). Under B it is measured and inserted at the step's acceptance of the probe answer, **before** the submission
+> record is written (it is model-free), so it lies inside the answer's interval. The audit lists any other such writer.
+>
+> **B7. Routine displays and help after Submit (Q26).** A routine display counts for an answer only if its sequence is at
+> or below the cutoff; its coverage duration stays time-based and is evaluated at the record's `finalized_at`, not at
+> application. Help shown for the same submission after its cutoff (a hint delivered during grading, folded by
+> `_refold_server_hints`) is excluded likewise. So nothing shown after Submit primes the accepted answer.
+>
+> **B8. Verdicts.** `verdict_stream_row` and its SQL twins (`verdict_given_items`, `shown_before_sql`'s verdict branch)
+> carry the display's sequence (from its reveal rows or its judgment input, so a zero-count display has one too). A read
+> applies both filters: display sequence at or below the cutoff, verdict sequence at or below the watermark, keeping the
+> verdicts' replacement semantics.
+>
+> **B9. The readers: a behavioural gate.** Step 0 censuses query and helper call sites (not modules: one module can hold an
+> attempt-relative and a live-serving read), each with its upper and lower bound, its knowledge source and the decisions
+> downstream; indirect consumers count. Must be treated: submit eligibility and auto-priming (Python and SQL); production
+> independence (probes, placement, field and causal evidence); final coldness receipts (sibling and context exposure);
+> lesson weight; delayed-check answer classification and its lifecycle consumers (terminal `exposed`, `lesson_checks`);
+> submission hint totals and retained positive priming; AD material and history, recognition, plan records and the
+> contamination report, each by the question its query answers. The gate is a **same-second fixture**: one item, one cold
+> task, one generated delayed check, exposure rows before Submit, during grading and after application, all stamped in one
+> second, a verdict on each, a re-teaching check, an exam answer applied after a later practice answer; every classified
+> public decision is exercised live and after a rebuild, and each must include exactly the before-Submit rows. A self-test
+> drops the cutoff filter from one Python reader (`submit_exposure`) and one SQL reader (`shown_before_sql`) and requires
+> the fixture to fail.
+>
+> **B10. The tag and rebuild.** `Link(tag, idempotent_projection)`: old evidence keeps its interpretation (no record, no
+> sequence: today's rules), new records and sequences are raw replay inputs, no historical order is fabricated. Rebuild
+> equivalence runs on a fixture holding tagged attempts with records, verdicts, a reversed application order and task
+> transitions, not only legacy data. Goldens: `tests/goldens/effective_defaults.toml`; identity pins none expected (no pin
+> dumps `AttemptDraft`, `EligibilityInputs` or reveal rows; `display_seq` stays out of RA1's `input_hash`); confirmed in the
+> build.
+>
+> **B11. Stages.** Two landings after LS6a:
+>
+> | Landing | Content | Migration | Tag |
+> |---|---|---|---|
+> | **LS6b-1** records and sequence | the counter, `reveal_events.seq`, `reveal_judgment_inputs.display_seq`, `lesson_checks.seq`, `evidence_submissions`; allocation at the three stores; records written at every source of B3 in one snapshot; recovery finds its record; the new columns classified in AD's `column_classes.py` (`reveal_events`, `reveal_judgment_inputs` and `lesson_checks` are AD-classified tables, whose completeness test fails otherwise); the writer audit (B6) and the reader census (B9) as step 0; nothing reads the records yet | **yes** | no (records only; no decision changes) |
+> | **LS6b-2** decisions as of Submit | the classified readers switched (B9 gate), the precedence rule in the transition writers (B4), the probe overlap moved (B6), routine displays and help (B7), verdict filters (B8), the exam-Finish fix if not in LS6a, the upgrade row, its test row, the golden; rebuild equivalence | no | **yes** |
+>
+> **B12. Size, honestly.** The largest stage of this spec: LS6b-1 is about one migration (one table, four columns, one
+> record table), three store allocations, record writers at seven sources and a recovery lookup; LS6b-2 is the reader switch
+> over a census of about 30 modules' call sites (expect a dozen or more functions in Python and SQL), four transition
+> writers (the serving build's withdrawal and retime, the delayed-check worker, the delayed-check door and serve,
+> re-teaching), the probe overlap move, two fixtures (same-second gate, rebuild equivalence) and the upgrade machinery.
+> Together larger than LS4 and LS5 combined.
+>
+> **B13. What the learner sees:** nothing new; an answer sent before a display keeps its coldness; the late refusal is gone.
+>
+> **B14. What Option B does not fix:** a display committed before Submit but never opened (§6.4); §9.8; evidence from before
+> the tag; the press-to-door moment; selective veils keep their content rules (opening a veiled passage before Submit still
+> counts; B changes only which exposures can reach an already immutable answer).
+
+**§6.3, one phrase:**
+
+> it; an answer to it is decided by §6.1A's or §6.1B's rule like any other,
+
+**§6.4, second bullet:**
+
+> - **An answer whose grading spans a display's commit:** with LS6a alone (main's rule) it is refused at application and
+>   not recorded; under Option A it is recorded as practice with a replacement cold check scheduled; under Option B it is
+>   decided as of its Submit and the display counts for the next answer. The learner could not have ignored a prompt here:
+>   none existed when they sent it.
+
+**§6.4, fourth bullet:**
+
+> - **Waiting.** No answer waits for a step. Under Option A a step can wait in whole seconds while attempts keep committing
+>   (bounded by its deadline, then `publication_deferred`); under Option B nothing waits.
+
+**§6.5, one sentence:**
+
+> Under Option B the sequence and the submission records are vault-wide
+> from the exposure tag on, whatever tag a lesson was opened at.
+
+**§13.8 heading and preamble:**
+
+> ### 13.8 LS6: boundaries, the drain, measurement, and answers during a step (revision 8, draft)
+>
+> LS6 lands as **LS6a** (now, either option) and **LS6b** (the owner's choice: Option B as two landings, LS6b-1 and LS6b-2,
+> §6.1B B11; or Option A as one, §6.1A).
+
+**§13.8, LS6b part:**
+
+> **LS6b, Option B** (§6.1B; invariants of LS6b-1 and LS6b-2):
+>
+> - **LS6-B1** the sequence follows commit order across two processes; a rolled-back row leaves no row with its value; a
+>   multi-row display gets one value per row; doctor raises a counter below the largest stored value (subprocess, default).
+> - **LS6-B2** one snapshot: a submission record's cutoff and verdict watermark come from one transaction; a display or
+>   verdict committed by another process between the door's two reads cannot split them (subprocess).
+> - **LS6-B3** immutable submissions: a self-grade placeholder frozen, the solution opened, the answer edited: the final
+>   submission gets a new record and loses the freeze's exemption; a teach-back transcript changed before closing, an exam
+>   answer, an "I don't know", an empty submission later edited, the CLI preflight (no record), a client-supplied cutoff
+>   (ignored) (default).
+> - **LS6-B4** exposure as of Submit: a display committed by another process during grading neither primes nor refuses the
+>   answer; its cold task is consumed cold; the display primes the next submit (subprocess).
+> - **LS6-B5** precedence: races of the worker's terminal `exposed`, a serving build's withdrawal, a retime, another
+>   lesson's check and the answer's application: an exposure-driven transition with later provenance is pending and void
+>   once the answer applies; an unrelated invalidation (expiry, retirement, stale binding) still refuses it (default, with a
+>   subprocess case for the worker).
+> - **LS6-B6** out-of-order completion: an exam answer finalized at 10 applied after a practice answer at 11: its interval is
+>   its own, the frontier stays 11; equal cutoffs; a post-tag historical attempt has a record (default).
+> - **LS6-B7** recovery: an accepted, graded answer whose process died before application is applied with its original
+>   cutoff after a display (subprocess); a new submission gets a new cutoff (default).
+> - **LS6-B8** the probe overlap row lies inside the probe answer's interval (default).
+> - **LS6-B9** routine displays and help after Submit do not prime the accepted answer (default).
+> - **LS6-B10** verdict rows carry the display's sequence and both filters apply (default).
+> - **LS6-B11** the behavioural gate (§6.1B B9): the same-second fixture through every classified public decision, live and
+>   after a rebuild; the self-test that dropping a cutoff filter fails it (default).
+> - **LS6-B12** the upgrade: the tag's row, an idempotent re-run, nothing below the tag writes a sequence or a record;
+>   rebuild equivalence on the tagged fixture (default, `tests/test_upgrades.py`).
+>
+> **LS6b, Option A** (if chosen; invariants as revision 7's LS6-A1 and LS6-A2, corrected): the late refusal admitted as
+> practice with the task active and the replacement cold check scheduled; routine exposure retimed, not withdrawn;
+> delayed checks through their own lifecycle; the publication repair with refreshed guards, the deadline, the durable
+> deferred state per caller, and the foreground case before LS7.
+>
+> Withdrawn: revision 5's LS6-1, LS6-2, LS6-3, LS6-7; revision 6's LS6-2 and LS6-3; revision 7's LS6-7 (one table mixing
+> disposition and overlap, no admission record). Cost: §6.4. Review focus: LS6a's protocol at every door and after
+> rollback; under B, the record at every source, precedence and the reader gate.
+
+**§14, LS6 rows:**
+
+> | LS6a boundaries, the drain, the census, the measurement protocol (revision 8) | LS2 | **yes** (`lesson_boundary_debts`, `cold_submission_admissions`, `cold_submission_dispositions`) | no (the exam-Finish fix only with Q23's recorded exception) |
+> | LS6b-1 (Option B) records and sequence | LS6a | **yes** (§6.1B, B11) | no |
+> | LS6b-2 (Option B) decisions as of Submit | LS6b-1 | no | **yes** (`idempotent_projection`) |
+> | LS6b (Option A instead, the fallback) | LS6a | no | yes by default (Q17) |
+
+**§14, LS7 row:**
+
+> | LS7 background execution (with minimum desktop wiring) | LS1, LS3, LS4, LS5, LS6a, LS6b (B: both landings) | no | no |
+
+**§15, first paragraph:**
+
+> **Up to LS9 only LS6b may change persisted meaning** (revision 8: under Option B its second landing, LS6b-2; and
+> LS6a's exam-Finish fix only with the owner's recorded defect exception, Q23). LS5 keeps the inventory an unchanged rule reads
+> current at each display; LS6a refuses nothing and moves when owed work runs, while exposure, receipts and publication keep
+> main's meanings. LS6b's Option B decides exposure as of Submit (one tag, `idempotent_projection`, §6.1B); Option A changes
+> what one Submit records when a display commits during grading, which takes a tag unless the owner records an exception
+> (Q17), and its ordering repair moves a lesson display's commit in whole seconds without changing a row's meaning. LS3's and LS6a's tables, LS6b-1's records before LS6b-2 reads them, and LS4's receipt keys are workflow and audit state no rule reads.
+
+**§17, Q15 to Q19:**
+
+> 15. **Option A only: the publication repair** (restated in revision 8): §6.1A's first-statement check, rollback, wait for
+>     the clock's next second and retry, with guards refreshed on every retry, a deadline (from the publication's first
+>     attempt, monotonic, the step's own request deadline) and a durable deferred state per caller? *Recommended, if A is
+>     chosen: yes.* Cost: whole-second waits under the lesson lock, in the foreground on the synchronous path before LS7; a
+>     deferred publication's *Continue*.
+> 16. **Option A or Option B** (revision 8)? *Recommended: B* (§6.1B), built as two landings. Cost: the largest stage of this
+>     spec (a migration, a tag, a call-site reader census with a behavioural gate, precedence in four transition writers).
+>     A costs every cold answer whose grading spans a priming display (kept as practice), a tag by default, and the
+>     publication repair's waits.
+> 17. **Option A only: its tag.** *Recommended, if A is chosen: a tag* (`idempotent_projection`). A no-tag exception would
+>     have to accept that admitting such an answer changes evidence admission and task history (an attempt where today
+>     there is none, the task's withdrawal and replacement by the assisted path).
+> 18. **Option B only: an exam answer's exposure at its Next**, with the answer and both watermarks bound in its record?
+>     *Recommended: Next.* Cost: none; Finish keeps scheduling time.
+> 19. **Option B only: recovery and resend** (restated): the same accepted operation (same submission key and payload hash)
+>     keeps its record's cutoff; a genuinely new submission gets a new one? *Recommended: yes.* The revision 7 default (every
+>     resend a later cutoff) would refuse an accepted, graded answer recovered after a display.
+
+**§17, Q23 to Q27:**
+
+> 23. **The exam-Finish defect** (6.1.7): fix it in LS6a (exam attempts exempt from the cold-task refusal; they never answer
+>     a cold measurement) as a recorded defect exception, or pin it and fix it under LS6b's tag? *Recommended: fix in LS6a.*
+>     Cost: a playbook entry; without the fix a sitting cannot complete while such a task is due.
+> 24. **Option B only: an accepted answer against a later change to its measurement** (§6.1B B4): an exposure-driven
+>     withdrawal, retime, terminal `exposed` or re-teaching with provenance after the answer's cutoff is pending and void once
+>     the answer applies; unrelated invalidations still refuse it? *Recommended: yes.* Cost: provenance recorded by four
+>     transition writers and a pending state; the alternative lets a display the learner could not have seen remove the
+>     measurement their answer was sent for.
+> 25. **Option A only: the replacement cold check.** Admit a late-exposed answer as practice with the task still active, so
+>     the assisted-retry path schedules a replacement check? *Recommended: preserve the replacement.* Cost: one more cold
+>     check scheduled; the alternative (revision 7's composite) loses it.
+> 26. **Option B only: routine displays and help after Submit** excluded from the accepted answer (by sequence; coverage
+>     evaluated at `finalized_at`)? *Recommended: yes*, consistent with B's promise. Cost: none in data; an answer cannot
+>     change after Submit.
+> 27. **Both: the dataset export of LS6a's tables**: the two outcome tables exported in the JSONL (no learner words),
+>     `lesson_boundary_debts` not? *Recommended: yes.* Cost: two more JSONL files; step 0 checks whether the export's
+>     collection version moves.
+
+**§2.3, one cell:**
+
+> (review 2, blocker 4; revision 7: §6.1A's repair or §6.1B's sequence) |
+
+**§2.4, one sentence:**
+
+> graded is the owner's choice between §6.1A (application time, the answer kept as practice) and §6.1B (as of Submit).
+
+**§4, item 5:**
+
+> 5. **No answer waits for a step (LS6, revision 7).** Exposure stays at acceptance, and an answer already sent is never
+>    thrown away: either it is decided at application and, if a display committed during its grading, kept as practice
+>    (§6.1A), or it is decided as of its Submit, with reveal rows and answers ordered by a sequence (§6.1B; one tag). A
+
+**§12, answer surfaces:**
+
+> display primed an answer; under Option A, *Recorded as practice: your lesson covered this answer while it was being
+> checked, so it doesn't count as your check on your own* (§6.1A); the cold-check refusal's words likewise never say the
+> learner was shown it.
+
+## Appendix F: revision 9.1's text that revision 9.2 replaces, verbatim
+
+### B4 (revision 9)
+
+**B4. Where each source captures** (census table 2):
+
+| Source | Capture | Payload | Transaction |
+|---|---|---|---|
+| Practice door (desktop, phone, inline, pad, workbench, TUI, CLI, empty stuck; A1 to A8) | `_resolve_attempt_target`'s first door decision under `cold_outcomes.track`, after the draft is final and before grading; never at the CLI preflight or a draft save | the composed trace, attempt type, declared stuck and "I don't know", the presentation ids | its own short `atomic()`, before the admission |
+| Self-grade freeze (A9) | the freeze RPC, before the key is shown | the trace | its own `atomic()` |
+| Self-grade final (A10) | reuses the freeze's record when the key, the item, the trace hash and the interpretation match; otherwise a new practice-door record | — | — |
+| Exam Next, the CLI's exam answer (A11, A12) | the answer's insert | the answer | `queue_exam_answer`'s / `record_exam_answer`'s `atomic()` |
+| Teach-back close (A14), early finish included | `finish_teach_back`, after the transcript is rendered, before grading | the transcript and the asked criteria | its own `atomic()` |
+| A lesson's check and probe answers (A15, A16) | in the step, at the answer's acceptance, before grading | the answer | a short `atomic()` under the lesson lock |
+| Eliciting answer (A17) | its one transaction (LS6a) | the response | the same |
+| Historical writers (A18) | at application | the attempt's answer | the application transaction |
+| Regrades, replay, rebuild (A19, A20) | never | — | — |
+
+An empty or placeholder submission and "I don't know" are immutable answers like any other; a later edit is a new
+revision.
+
+
+### B16 (revision 9.1)
+
+**B16. LS6b-1's capture contract (revision 9.1).** It binds every `legacy` and `historical` capture and link; LS6b-2
+restates it for `submit_order`, whose decisions depend on the record and so cannot be best effort.
+
+- *Failure: best effort, never a new failure.* A capture before grading (the practice door, the freeze, teach-back's
+  close, a lesson's check and probe answers) runs in its own short `atomic()`; a capture inside an existing transaction
+  (exam Next, the CLI's exam answer, the eliciting answer, a historical writer's capture at application) and every
+  application link run in a savepoint of it (a nested `atomic()`). An ordinary failure (any `Exception`: a constraint, a
+  trigger, a busy database after the connection's busy timeout, a defect) rolls back the shadow unit only, is logged by
+  source and exception kind (never the learner's words), and leaves the draft's record id None, so no link is written
+  and the attempt is read `legacy`. Before any shadow write, under that unit's write lock, the capture asks the writer
+  fence's own rule without raising and without counting a refusal (`writer_fence.would_refuse`) and skips the write for
+  a stale binding, so the fence's `BaseException` is never raised by a shadow write: no refusal is introduced before a
+  path's first authoritative fenced write (the exam answer and the freeze checkpoint are unfenced today). A refusal of
+  an existing authoritative write is never caught. Nothing returned by a capture is read by a decision: the only value
+  that leaves it is the record id on the draft, read only by the link writer and LS6a's admission writer.
+- *Lock time and the attainable contract.* The capture before grading adds one `BEGIN IMMEDIATE` transaction to the
+  answer's path: its wait for the writer lock is bounded by the connection's busy timeout (after which the capture is
+  skipped, the answer unchanged), and its own work is a fixed set of indexed reads (the revision lookup, the six
+  maxima, the verdict maximum, the anchors, the measurement read, the help rows) and 1 + (help rows) inserts; each
+  ordered insert adds six index seeks; each application adds one link insert (one savepoint). The stage record states
+  the measured cost. What is guaranteed is: for the same order of authoritative operations, unchanged decision logic
+  and unchanged effects on every table that existed before migration 285, bounded overhead, and no shadow-induced
+  refusal. No synchronous write can make every wall-clock interleaving identical: the capture holds the writer lock for
+  its duration, so a concurrent writer can wait for it (or, past its own busy timeout, fail as it would behind any other
+  writer), and an answer's grading starts that much later.
+- *Ids.* Every record id (`es_` + a ULID) and every shadow-only identity comes from the capture module's own
+  `ids.UlidStream`, never `new_ulid()`, a `keyed_ulid` of an authoritative row, a seed or a sequence; LS6-B5 checks
+  that the next authoritative id, the router's draw seed and its selected arm are the same with capture on or off.
+- *Keys* (`submission_key`, `keyed`):
+
+| Source | `submission_key` | Unkeyed fallback |
+|---|---|---|
+| `practice_door` | the draft's `submission_id` after `answering_key` (a successor key included) | none sent (CLI, TUI): `unkeyed:<stream id>`, minted once per tracked live invocation at its first decision and carried on the draft (as the record id) through its nested fallback and graded doors; a separate invocation is another identity (`keyed = 0`); the draft's `submission_id` is never changed |
+| `self_grade_freeze` | the freeze's `submission_id` (the RPC refuses a blank one) | — |
+| `exam_answer` | the exam answer's persisted id, read back after its insert (the store returns none and keeps an existing row) | — |
+| `teach_back_close` | `conversation_id` | none: `unkeyed:<stream id>` per close request (`keyed = 0`), as its paid-result recovery treats it |
+| `lesson_check_answer` | `lesson:<lesson_id>:check:<check_ref>` (check refs are lesson-local, `c1`, `c2`, …) | — |
+| `lesson_probe_answer` | `lesson:<lesson_id>:probe:<attempt_id>` | — |
+| `eliciting_response` | the causal report's id | — |
+| `historical` | the attempt's id | — |
+
+- *Fields.* `payload_version` names the payload's shape per source (`<source>/1`); `capture_version` names the whole
+  capture contract (`submission-capture/1`). JSON `null` is an unknown field, never `0`, `false` or `{}`; an anchor that cannot be
+  read is NULL. Status words: `observed` (read at capture, a fact), `door_decision` (the decision the door took before
+  the capture, recorded as taken), `not_evaluated` (LS6b-1 decides nothing there: no admission, entitlement, frozen
+  help or measurement binding is manufactured).
+
+| Source | `payload_json` | `binding_json` | `help_json` (and help rows) | `measurement_json` |
+|---|---|---|---|---|
+| `practice_door` | `learner_answer_md` (the composed trace), `attempt_type`, `declared_stuck`, `declared_dont_know`, `elicited_explanation_md`, `probe_presentation_id`, `plan_presentation_id`, `answer_confidence`, `entry_surface` | `practice_item_id`, `assessment_contract_version_id`, `item_reference_hash` (`reference_content_hash`: prompt, expected answer, rubric, required method) | `observed`: the draft's `hints_used`, `primed`, `auto_primed_reveal_total` as the door decided them, and the server fold's scalars (null without a fold); rows: the fold's own row definition (`help_assists._fold_rows`, keyed or keyless) read on the capture connection under its lock (`hint` levels 1-3, `primed` levels 4-5), and the fold's held union and worked rows as the door observed them (`held`, `worked`); question hints: `question_hint_ids: null` (not collected) | `door_decision`: the key (`followup_task:<id>`, `lesson_delayed:…` or null), the verdict, reason and task ids of the door's decision and its instant |
+| `self_grade_freeze` | `learner_answer_md` (the composed trace), `answer_md`, `explanation_md`, `trace_hash` | `practice_item_id`, `item_reference_hash` | `not_evaluated` | `not_evaluated` |
+| `exam_answer` | `answer_md`, `exam_session_id` | `practice_item_id`, `item_reference_hash` | `not_evaluated` | `not_evaluated` |
+| `teach_back_close` | `transcript_md`, `asked_criterion_ids` | `practice_item_id`, `item_reference_hash`, `asked_criterion_ids` | `not_evaluated` | `not_evaluated` |
+| `lesson_check_answer` | `answer`, `check_ref` | `practice_item_id`, `item_reference_hash`, `lesson_id`, `check_ref` | `not_evaluated` | `not_evaluated` |
+| `lesson_probe_answer` | `answer`, `probe_id` | `practice_item_id`, `item_reference_hash`, `lesson_id`, `probe_id` | `not_evaluated` | `not_evaluated` |
+| `eliciting_response` | `response_md`, `suggestion_index`, `suggestion_id`, `factor_id`, `attempt_id` | `practice_item_id`, `attempt_id` | `not_evaluated` | `not_evaluated` |
+| `historical` | `learner_answer_md`, `attempt_type`, `entry_surface`, `evidence_origin` | `practice_item_id`, `item_reference_hash` (null when the item is gone) | `observed`: the attempt's `hints_used` and `primed` as applied | `not_evaluated` |
+
+  The knowledge (`exposure_cutoff`, `verdict_watermark`) and the anchors are read under the capture's lock for every
+  source: `F` (the largest cutoff among the item's `submit_order` applications: NULL while none exists), `A` (the
+  largest `applied_position` among its `legacy` applications), `T` (its latest attempt with no link or a `historical`
+  one) and `P` (its latest attempt), each attempt by `created_at` then id (the tie-break is the id; the window rules read
+  only the time). For a historical capture, written in the application's transaction after its attempt row, `T` and
+  `P` exclude that attempt itself. `stamp_watermark`, the fold, its refold and every decision are untouched: the
+  record's watermark and help are shadow.
+- *Storage.* Full payloads are permanent extra copies: a teach-back transcript, a composed trace and each edited
+  revision of an unsuccessful submission are stored again, and the export carries them twice (in `snapshot.sqlite` and
+  in the JSONL). The payload is canonicalized and hashed in Python before the capture's transaction opens. No size
+  limit is set in LS6b-1; if one is ever set, an over-limit capture is skipped observably (logged, no record), never
+  truncated or refused. The stage record states measured sizes for representative cases.
+
+
+### §13.8, LS6b-1 (revision 9.1)
+
+**LS6b-1: records and order (migration 285, no tag, no decision changes; revision 9.1).** One implementer, in this
+order; each step runs its affected tests (`scripts/affected_tests.py`), ruff, lint-imports and the identity pins.
+
+0. **Census re-check, and this contract.** Revision 9.1 written first (B2, B3, B11, B12, B16 and these steps), so the
+   migration built is the one specified. Re-run the record's search (census tables 1 to 4) at the branch's base; write
+   `tests/test_lesson_steps_ls6b_census.py` with `READERS` (every function the search finds, its class, its decision,
+   its LS6b-2 case; readers, writers and infrastructure apart; module-level SQL included), `WRITERS` (every ordered or
+   help writer) and `SOURCES` (every caller of the application step, from LS6a's `DOORS`, each with its capture source
+   or "never", and every caller of a capture function); an unclassified or vanished entry fails.
+1. **Migration 285** (§6.1B B12, as built): the four columns and indexes, the three tables with their triggers and fence
+   triggers, the admission's column with its foreign key. Roles in `db/table_roles.py`; the four columns in
+   `column_classes.py` and three in `protected_tables.COLUMNS`; the two fenced pairs in `writer_fence.GUARDED`; the
+   head fixture upgraded in place by CLAUDE.md's procedure; the added objects subtracted (and the five altered tables
+   named) in the earlier migrations' upgrade diffs; the database references regenerated after the commits.
+2. **The order** (`db/evidence_order.py`): the `NEXT` fragment (six indexed maxima, B2), `cutoff(connection)` and
+   `hide(row)`; the four stores' INSERTs take the place (`insert_reveal_event`, `reveal_verdicts.record_input`,
+   `lessons.insert_check`, `insert_source_exposure_event`); the five readers that select `*` hide the column. Nothing
+   else changes in those stores.
+3. **The capture** (`db/stores/evidence_submissions.py`, `attempts/evidence_capture.py`): B16's payload, binding and
+   key per source, the revision hash computed before the transaction; in one unit (its own `atomic()` or a savepoint):
+   the fence asked without raising, the lookup of the revision (a found record is returned as it is: no child is
+   appended), the cutoff, the verdict watermark, the anchors, the measurement and the help rows (read on that
+   connection), and the inserts. Interpretation `legacy` for live sources, `historical` for historical ones. Ids from
+   the module's own stream. Every failure is B16's.
+4. **Capture at every source** of B4 and B16, each through the capture module; the draft carries the record's id
+   (`AttemptDraft.evidence_submission_id`, read only by step 5 and LS6a's admission writer); LS6a's admission writes
+   `evidence_submission_id` only when it creates the admission. `stamp_watermark`, the fold, the refold and every
+   decision stay exactly as on main.
+5. **The application link** in `_apply_attempt_in_transaction` (beside `record_attempt_knowledge`, in a savepoint)
+   and in the eliciting answer's transaction, with `applied_position`; a historical writer's capture at application.
+6. **Recovery as deduplication:** a resend of the same revision finds its record and captures nothing new; nothing
+   else reads it.
+7. **The proofs:** LS6-B1 to LS6-B7 below, including the differential test and a base-main comparison.
+8. **The landing gate** (the orchestrator's).
+
+**LS6b-1 invariants** (revision 9.1 amends each as the scoped review asked):
+
+- **LS6-B1** the order: places follow commit order across two processes and are increasing within one transaction;
+  each of the four stores allocates, on a repository connection and on a supplied one, inside a caller's `atomic()`
+  and alone; several inserts in one transaction take consecutive places; a rolled-back savepoint frees its places for
+  the transaction's later rows and a rolled-back transaction leaves no committed row with its place; deleting the
+  largest `source_exposure_events` row never lets a later place fall at or below a recorded cutoff or application
+  position; each of the six lookups is an index read on a vault with a large NULL population (query plan); a backup
+  and the export's snapshot keep every place (subprocess, default).
+- **LS6-B2** one capture unit: a record's cutoff, watermark, anchors, help rows and measurement are read under one
+  write lock on one connection; a display, verdict or help delivery committed by another process during a capture
+  lands wholly before or wholly after it (subprocess). Each transaction, not each logical display: a tutor display
+  spans commits by design.
+- **LS6-B3** identity: one record per (source, key, revision); changed words under a key are a second revision, and an
+  edited item or rubric under unchanged words too; an unkeyed invocation gets its own identity and its nested doors
+  capture nothing more; two lessons' `c1` with the same words are two records; a resend to an applied key returns
+  today's result and captures nothing; a freeze record is reused only for the same key, item, trace hash and
+  interpretation; the CLI preflight captures nothing; LS6a's admission names a record only when created, and a resend's
+  existing admission is unchanged; record ids come from their own stream (default).
+- **LS6-B4** every source: each live door's new attempt has a link naming a live-source record, each historical
+  writer's a `historical` one, and an eliciting answer's report a link to its record; an exam answer staged before
+  migration 285 and a capture that failed or was skipped have no link (read `legacy`), and no uncaptured live answer is
+  ever recorded `historical`; replay, a regrade, an adjudication and a rebuild capture and link nothing (static census
+  + default).
+- **LS6-B5** decision inertness (the differential proof): the same journeys (the LS6a measurement fixtures, a cold task
+  answered and refused, a generated check, a self-grade with a freeze, an exam sitting, a teach-back, a lesson check and
+  probe, an eliciting answer, a historical import) are run with the capture as landed and with the capture, the link
+  and the order stubbed to write nothing (a test switch), under a frozen clock and seeded ids, with **authoritative ids
+  kept, not normalized**: every table that existed before migration 285 is equal row for row, its new columns aside,
+  and the returned results and errors are equal; the next authoritative id, a router draw's seed and its arm are equal.
+  Failure injection at the parent, help and link writes, a stale writer-fence binding, a busy database, a duplicate
+  request, an unkeyed request, an outer rollback and a deterministic concurrent schedule each leave the answer's
+  result and the pre-285 tables as the stub does. A base-main comparison (the same journeys run on the branch's base,
+  recorded in the stage record) closes the case the two arms cannot: a change that is unconditional in the shared
+  code. Statically, no function outside the capture and order modules reads the new tables or `evidence_seq` (the
+  census test). `stamp_watermark` is unchanged and the identity pins pass (default, static, subprocess).
+- **LS6-B6** preservation and export: the JSONL holds the three tables (the payload's learner text included, by Q27),
+  pre-285 rows keep NULL places and existing admissions keep NULL records, children and links agree with their parents
+  (the triggers refuse a disagreeing link and a late help row), a source deletion keeps every record, a backup keeps
+  every new object, the upgraded head fixture holds the new objects empty with its rows unchanged, a rebuild clears
+  none and writes none (default).
+- **LS6-B7** the census's completeness (static), with mutation self-tests: an aliased read of an ordered column through
+  a module constant, a `SELECT *` that does not hide the column, an unclassified caller of a capture function and a
+  decision on the draft's record id each fail the gate.
+
+**LS6b-1 size:** one migration, a small order module, four one-line store changes and five hidden columns, a capture
+module and store, calls at nine sources, one link write, three test files and a helper; about LS6a's size.
+
+## Appendix G: revision 9.2's text that revision 9.3 replaces, verbatim
+
+### B3, the binding sentence (revision 9.2)
+
+`binding_json` holds the assessment (per source, B16: the
+  contract version, the item's reference content hash, which covers its prompt, expected answer and rubric, the asked
+  criteria, the lesson references).
+
+### B4, two rows (revision 9.2)
+
+| Self-grade final (A10) | reuses the freeze's record when the key, the item, the trace hash and the interpretation match; otherwise a new practice-door record | — | — |
+| Teach-back close (A14), early finish included | `finish_teach_back`, after the transcript is rendered, before grading | the transcript and the asked criteria | its own `atomic()` |
+
+### B12, the help rows' replace guard (revision 9.2)
+
+```sql
+CREATE TRIGGER evidence_submission_help_no_replace BEFORE INSERT ON evidence_submission_help
+WHEN EXISTS (SELECT 1 FROM evidence_submission_help WHERE submission_id = NEW.submission_id
+ AND help_kind = NEW.help_kind AND help_id = NEW.help_id)
+BEGIN SELECT RAISE(ABORT, 'evidence_submission_help identity is immutable'); END;
+```
+
+### B16 (revision 9.2)
+
+**B16. LS6b-1's capture contract (revision 9.2).** It binds every `legacy` capture; LS6b-2 restates it for
+`submit_order`, whose decisions depend on the record and so cannot be best effort.
+
+- *A shadow write never joins an authoritative transaction.* A capture is its own transaction (`Repository.atomic()`
+  opened by the capture), finished before the answer's authoritative work begins on that connection. If the connection
+  is already in a transaction (an `atomic()`, a pinned connection with work pending) the capture does nothing and logs
+  it. Why: a savepoint cannot isolate a failure SQLite turns into a whole-transaction rollback (`SQLITE_FULL`,
+  `SQLITE_INTERRUPT`, some I/O errors); the answer's work would be lost while its call reports success. So a source
+  whose capture could only be written inside the answer's own transaction captures nothing in LS6b-1:
+
+| Source | LS6b-1 | Where its capture runs |
+|---|---|---|
+| Practice door (desktop, phone, inline, pad, workbench, TUI, CLI, empty stuck) | captures | `_resolve_attempt_target` at a tracked entry point's first decision, before grading: its own transaction; the door is outside any transaction (checked) |
+| Self-grade freeze | captures | the freeze RPC, after `patch_checkpoint` has committed: its own transaction |
+| Self-grade final | stands on its freeze's record or captures as the practice door | as the practice door |
+| Teach-back close | captures | `finish_teach_back`, after the transcript is rendered, before grading: its own transaction |
+| A lesson's check and probe answers | capture | `service._answer_check` and `probes.record_answer`, before `CK.grade_answer`: their own transactions |
+| Exam Next, the CLI's exam answer, the eliciting answer, historical writers (seeding, imports, rung self-report, recall calibration, the simulators) | **nothing** | deferred to LS6b-2, inside their transactions, where the record is authoritative |
+| Application links | **nothing** | deferred to LS6b-2, in the application's transaction |
+
+- *Failure.* Any ordinary failure (any `Exception`) rolls back the capture's own transaction and leaves no record and
+  no record id; a full database, an interrupt and a busy database held by another connection each leave the
+  connection out of any transaction and usable (tested with real SQLite failures).
+- *The fence: a clear yes or nothing.* Under the capture's lock, `writer_fence.allows_optional_write` asks the
+  triggers' own rule; any failure to ask (an interrupted query) is no answer, and no answer skips the capture. No
+  refusal is counted or raised, so a capture can never raise `WriterFenceRefusal` where the path had none.
+- *Ids and clocks.* Record ids and shadow-only identities come from the capture's own `ids.UlidStream`; the record's
+  `finalized_at` reads the system clock, never the caller's (a clock that advances on every read would otherwise shift
+  the answer's own stamps).
+- *Keys* (`submission_key`, `keyed`): the practice door's key after `answering_key`, or `unkeyed:<stream id>` once per
+  tracked invocation; the freeze's `submission_id`; teach-back's `conversation_id`, or `unkeyed:<stream id>` per close;
+  `lesson:<lesson_id>:check:<check_ref>`; `lesson:<lesson_id>:probe:<attempt_id>`.
+- *The revision binds the effective assessment.* `binding_json.assessment` = the item's reference content hash
+  (prompt, expected answer, inline rubric, required method) and the digest of the rubric it is graded by
+  (`rubric_for_item`: an inherited default rubric included), by the vault's own content hash; the practice door adds
+  the contract version and the graded rubric's digest; teach-back the asked criteria by content digest; a lesson's
+  check and probe their lesson references. A self-grade final stands on the newest freeze record of the same key, item,
+  trace, interpretation **and assessment**; anything that differs is captured as a new practice record.
+- *Fields and provenance.* `payload_version` `<source>/1`; `capture_version` `submission-capture/1`. Provenance words:
+  `door_decision` (as the door decided it, before the capture), `read_at_capture` (read inside the capture's
+  transaction), `door_observation` (what the door observed and handed over), `not_evaluated`. The practice door's
+  `help_json` = `door` (its counts and server-fold scalars, `door_decision`), `fold_rows` (`read_at_capture`: the fold's
+  own row definition on the capture's connection; help rows `hint`, `primed`, `none`), `held_rows` (`door_observation`:
+  help rows `held`, `worked`), `question_hints` (`not_evaluated`); a door's count and the rows read later may disagree,
+  and each says when it was observed. `measurement_json` = `decision` (`door_decision`: verdict, reason, task ids,
+  instant) and `key` (`read_at_capture`: the measurement key's lookup). Other sources: `not_evaluated` help and
+  measurement. The draft is never refolded to make a record agree with itself.
+- *Anchors: bounded reads only.* `legacy_position_anchor` (an endpoint of the applications' item index) and the item's
+  last attempt (one descending step of `idx_practice_attempts_item_created`) are read; the frontier and the time anchor
+  would walk the item's linked history under the writer lock and are left NULL, `anchors_json` saying
+  `not_evaluated`. Help membership costs one lookup of the record per row.
+- *Joining a record to its attempt* (no link in LS6b-1): a practice door's record by the attempt's submission key and
+  item; a lesson check's by its lesson and check reference; a probe's by its attempt id in its key; a teach-back's by
+  its conversation; an unkeyed record cannot be joined exactly (it is kept as what was submitted).
+- *Lock time and the attainable contract.* A capture adds one short `BEGIN IMMEDIATE` transaction before grading, its
+  wait bounded by the connection's busy timeout (then skipped). What is guaranteed: for the same order of authoritative
+  operations, unchanged decision logic, unchanged effects on every table that existed before migration 285, and no
+  shadow-induced refusal; a capture delays the answer's grading by its own duration.
+- *Storage.* Full payloads are permanent extra copies (the export carries them twice); no size limit is set; one, if
+  ever set, skips observably, never truncates.
+
+### §13.8, LS6b-1's capture part and invariants (revision 9.2)
+
+3. **The capture** (B16): own transaction only, fence by a clear yes, effective assessment, provenance, bounded
+   anchors, the system clock; at the practice door, the freeze, teach-back's close and a lesson's check and probe
+   answers. LS6a's admission names the record only when it creates the row.
+
+**LS6b-1 invariants** (revision 9.2):
+
+- **LS6-B1** the order: commit order across processes, consecutive places within a transaction, rollback, deletion
+  floors, six index endpoint reads, backups and the export (subprocess, default).
+- **LS6-B2** one capture unit, under one lock; another process's display lands wholly after it (subprocess).
+- **LS6-B3** identity: revisions over payload and effective assessment (an inherited default rubric's change is a new
+  revision), unkeyed identities, lesson-scoped keys, a resend to an applied key captures nothing, freeze reuse only
+  under the same assessment (an item edited between freeze and final captures anew), the preflight captures nothing,
+  admissions name a record only on creation (default).
+- **LS6-B4** the sources: each capturing source leaves a record; exam Next, the CLI's exam answer, the eliciting answer,
+  every historical writer and every application leave none (default, static).
+- **LS6-B5** inertness: every journey (cold answered; refused then unkeyed; a lesson's check and probe; the freeze and
+  its final; teach-back; a hinted answer; the workbench with carried help; a pad; an inline check; an empty stuck
+  answer; the CLI; the TUI; a generated delayed check; and, capturing nothing, the exam sitting, the eliciting answer,
+  exam seeding, an observation import, a rung self-report, a recall calibration) run in a fresh process with capture
+  landed and stubbed returns equal values (not keys), the same next authoritative id and every pre-285 table equal,
+  and the same journeys on the branch's base are equal too; a full database, an interrupt and a busy database inside
+  a capture leave the connection usable and the answer unchanged; an interrupted fence check and a stale process skip
+  without a refusal; a capture never joins an open transaction; a caller's advancing clock is never read; three
+  mutation self-tests (subprocess, default).
+- **LS6-B6** preservation and export; the fixture; every guard, the ordinal bound included, and the cost of a help
+  row's guard independent of its record's size; the anchors' plans (default).
+- **LS6-B7** the census and the gate, with detector self-tests for module constants, imported constants, a kept
+  place, a decision on the record id, an unclassified capture caller, a quoted and a composed `SELECT *` and a reader
+  of a run-time table (static).

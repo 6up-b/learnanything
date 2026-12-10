@@ -20,10 +20,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/history_card.py"
   - "src/learnloop/adaptive_difficulty/material_view.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
+  - "src/learnloop/attempts/evidence_capture.py"
   - "src/learnloop/attempts/facts.py"
   - "src/learnloop/attempts/hint_fold.py"
   - "src/learnloop/config/schema.py"
-  - "src/learnloop/daily_plan/objective_inputs.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -189,6 +189,7 @@ None found by exact static reference scan.
 - `tests/help_outcomes_helpers.py`
 - `tests/hint_fakes.py`
 - `tests/hint_telemetry_helpers.py`
+- `tests/lesson_steps_ls6b_census_helpers.py`
 - `tests/mobile_v3_migration_helpers.py`
 - `tests/ro2_history_protection_helpers.py`
 - `tests/rw2c_base_sequence.py`
@@ -201,7 +202,6 @@ None found by exact static reference scan.
 - `tests/test_compare_methods.py`
 - `tests/test_evidence_cutoff.py`
 - `tests/test_evidence_cutoff_readers.py`
-- `tests/test_field_workbench_signals.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

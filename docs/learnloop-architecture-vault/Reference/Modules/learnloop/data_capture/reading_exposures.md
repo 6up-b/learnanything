@@ -47,28 +47,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/data_capture/reading_exposures.py](../../../../../../src/learnloop/data_capture/reading_exposures.py) |
-| Source lines | 330 |
+| Source lines | 332 |
 | Owning package | [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `reading_learning_objects(vault: Any, repository: Any, target: Any) -> list[str]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 75) — What a decision's objective freezes (:mod:`learnloop.daily_plan.measurement`) and what an exposure names.
-- `recent_since(connection: Any) -> str | None` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 230) — Where the foreground reads from: the newest source time on record less AD's overlap, so a source row stamped a little before it is still read.
-- `not_yet_swept(connection: Any, vault: Any, repository: Any, *, since: str | None=None) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 239) — ``(LO, source time)`` of the listed activity no sweep has recorded yet.
-- `read(connection: Any, vault: Any, repository: Any, *, since: str | None=None) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 254) — Every Reader exposure, ``(LO, source time)``: the stored receipts plus the source activity not yet swept.
-- `read_for_answer(connection: Any, vault: Any, repository: Any, *, answered_at: str) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 265) — :func:`read` for judging one answer on the foreground: activity that could have made it warm, or newer than the sweep's window.
-- `for_version(connection: Any, vault: Any, repository: Any, version: str, *, recent: bool=False) -> list[tuple[str, str]] | None` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 277) — :func:`read` for a derivation at ``version`` (``recent``: on the foreground, from :func:`recent_since`); None below ``router_outcomes_v3``, which reads no reading receipt.
-- `sweep(vault: Any, repository: Any, *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 286) — Freeze the listed Reader activity since the window's start (:func:`recent_since`); how many rows it wrote.
-- `sweep_quietly(vault: Any, repository: Any, *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 310) — :func:`sweep`, never raising: the record of an exposure never blocks Today; the next sweep reads it.
+- `reading_learning_objects(vault: Any, repository: Any, target: Any) -> list[str]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 76) — What a decision's objective freezes (:mod:`learnloop.daily_plan.measurement`) and what an exposure names.
+- `recent_since(connection: Any) -> str | None` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 232) — Where the foreground reads from: the newest source time on record less AD's overlap, so a source row stamped a little before it is still read.
+- `not_yet_swept(connection: Any, vault: Any, repository: Any, *, since: str | None=None) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 241) — ``(LO, source time)`` of the listed activity no sweep has recorded yet.
+- `read(connection: Any, vault: Any, repository: Any, *, since: str | None=None) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 256) — Every Reader exposure, ``(LO, source time)``: the stored receipts plus the source activity not yet swept.
+- `read_for_answer(connection: Any, vault: Any, repository: Any, *, answered_at: str) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 267) — :func:`read` for judging one answer on the foreground: activity that could have made it warm, or newer than the sweep's window.
+- `for_version(connection: Any, vault: Any, repository: Any, version: str, *, recent: bool=False) -> list[tuple[str, str]] | None` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 279) — :func:`read` for a derivation at ``version`` (``recent``: on the foreground, from :func:`recent_since`); None below ``router_outcomes_v3``, which reads no reading receipt.
+- `sweep(vault: Any, repository: Any, *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 288) — Freeze the listed Reader activity since the window's start (:func:`recent_since`); how many rows it wrote.
+- `sweep_quietly(vault: Any, repository: Any, *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 312) — :func:`sweep`, never raising: the record of an exposure never blocks Today; the next sweep reads it.
 
 ### Module constants
 
-- `MAPPING_VERSION` ([src/learnloop/data_capture/reading_exposures.py](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 57)
-- `NO_UPPER` ([src/learnloop/data_capture/reading_exposures.py](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 59)
-- `_MAPPINGS` ([src/learnloop/data_capture/reading_exposures.py](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 115)
-- `_MAPPINGS_KEPT` ([src/learnloop/data_capture/reading_exposures.py](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 116)
+- `MAPPING_VERSION` ([src/learnloop/data_capture/reading_exposures.py](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 58)
+- `NO_UPPER` ([src/learnloop/data_capture/reading_exposures.py](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 60)
+- `_MAPPINGS` ([src/learnloop/data_capture/reading_exposures.py](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 116)
+- `_MAPPINGS_KEPT` ([src/learnloop/data_capture/reading_exposures.py](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 117)
 
 ### Explicit exports
 
@@ -86,14 +86,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_section_los(vault: Any, repository: Any, extraction_id: str, section_id: str) -> list[str]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 62) — The LOs a section holds: its provenance-linked LOs and its coverage rows.
-- `_content_revision(vault: Any) -> str` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 87) — What the mapping reads of the vault: active LOs' and their facets' provenance, and the notes' canonical sources.
-- `_revision(connection: Any, vault: Any) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 101) — A mapping stands while these do: the vault's content, the readings and their aliases, the sources' artifacts, the coverage rows.
-- `_clear_mapping_cache() -> None` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 119) — A new process's view: what a test uses to say so.
-- `class _Map` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 125) — A section's and a span's LOs as the objective's freeze reads them (provenance and coverage rows), an item's, a note's.
-- `class _Rows` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 185) — What AD's collectors read through its material view, read plainly; ``lookup`` asks this record, not AD's.
-- `_events(connection: Any, vault: Any, repository: Any, *, lower: str | None=None, upper: str=NO_UPPER) -> list[Any]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 223) — The listed activity not yet on record since ``lower`` (all of it with none): what the sweep freezes and what :func:`read` adds are this one list.
-- `_covered_sections(connection: Any) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 246) — A section's coverage rows, read live: a section on record for one LO doesn't hide one a row names later (the section's own rule, :func:`_section_los`, and its source time).
+- `_section_los(vault: Any, repository: Any, extraction_id: str, section_id: str) -> list[str]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 63) — The LOs a section holds: its provenance-linked LOs and its coverage rows.
+- `_content_revision(vault: Any) -> str` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 88) — What the mapping reads of the vault: active LOs' and their facets' provenance, and the notes' canonical sources.
+- `_revision(connection: Any, vault: Any) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 102) — A mapping stands while these do: the vault's content, the readings and their aliases, the sources' artifacts, the coverage rows.
+- `_clear_mapping_cache() -> None` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 120) — A new process's view: what a test uses to say so.
+- `class _Map` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 126) — A section's and a span's LOs as the objective's freeze reads them (provenance and coverage rows), an item's, a note's.
+- `class _Rows` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 186) — What AD's collectors read through its material view, read plainly; ``lookup`` asks this record, not AD's.
+- `_events(connection: Any, vault: Any, repository: Any, *, lower: str | None=None, upper: str=NO_UPPER) -> list[Any]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 225) — The listed activity not yet on record since ``lower`` (all of it with none): what the sweep freezes and what :func:`read` adds are this one list.
+- `_covered_sections(connection: Any) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/data_capture/reading_exposures.py), line 248) — A section's coverage rows, read live: a section on record for one LO doesn't hide one a row names later (the section's own rule, :func:`_section_los`, and its source time).
 
 ## Who imports or calls it
 
@@ -114,6 +114,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `SystemClock`, `parse_utc`, `utc_now_iso`; calls `SystemClock`, `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/data_capture/gates|learnloop.data_capture.gates]] — imports `OUTCOME_VERSION_V3`
+- [[Reference/Modules/learnloop/db/evidence_order|learnloop.db.evidence_order]] — imports `module`; calls `hide`
 - [[Reference/Modules/learnloop/db/stores/data_capture|learnloop.db.stores.data_capture]] — imports `module`; calls `insert_reading_exposure`, `newest_reading_exposure`, `reading_exposure_recorded`, `reading_exposures_present`, `reading_receipts`, `sections_read_by_coverage`
 - [[Reference/Modules/learnloop/db/stores/section_coverage|learnloop.db.stores.section_coverage]] — imports `module`; calls `learning_objects_named`, `table_present`
 - [[Reference/Modules/learnloop/outcome_contract|learnloop.outcome_contract]] — imports `RETENTION_MIN_DELAY_SECONDS`
@@ -166,6 +167,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_r6_the_cached_mapping_follows_coverage_and_content`
   - `test_r6_the_foreground_read_does_not_list_the_whole_history`
   - `test_r6_with_receipts_on_record_the_window_leaves_old_unmapped_sections_alone_in_a_new_process`
+- [tests/test_lesson_steps_ls6b_order.py](../../../../../../tests/test_lesson_steps_ls6b_order.py) — direct import
+  - `test_the_reading_exposure_collector_reads_an_exposure_row_without_its_place`
 - [tests/test_probe_router_decision_integrity.py](../../../../../../tests/test_probe_router_decision_integrity.py) — direct import
   - `test_r17_a_declined_offer_and_no_offer_are_measured_on_the_same_target`
 

@@ -48,16 +48,16 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/cold_submissions.py](../../../../../../../src/learnloop/db/stores/cold_submissions.py) |
-| Source lines | 65 |
+| Source lines | 69 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `insert_admission(connection: sqlite3.Connection, *, submission_id: str, payload_hash: str, practice_item_id: str, measurement_key: str, door: str, decision: str, refusal_reason: str | None, refusal_reveal_ids: Iterable[str], seen_reveal_ids: Iterable[str], seen_check_ids: Iterable[str], door_primed: bool, door_auto_primed: bool, door_exposed: bool, reveal_watermark: int | None, admitted_at: str) -> tuple[dict[str, Any], bool]` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 18) — The admission of one submission's words for one measurement, and whether this call wrote it.
-- `has_disposition(connection: sqlite3.Connection, admission_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 47)
-- `insert_disposition(connection: sqlite3.Connection, *, admission_id: str, disposition: str, attempt_id: str | None, refusal_reason: str | None, late_reveal_ids: Iterable[str], late_check_ids: Iterable[str], late_decisive: bool, decided_at: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 52) — The admission's disposition; False when it has one already (the first stands).
+- `insert_admission(connection: sqlite3.Connection, *, submission_id: str, payload_hash: str, practice_item_id: str, measurement_key: str, door: str, decision: str, refusal_reason: str | None, refusal_reveal_ids: Iterable[str], seen_reveal_ids: Iterable[str], seen_check_ids: Iterable[str], door_primed: bool, door_auto_primed: bool, door_exposed: bool, reveal_watermark: int | None, admitted_at: str, evidence_submission_id: str | None=None) -> tuple[dict[str, Any], bool]` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 18) — The admission of one submission's words for one measurement, and whether this call wrote it.
+- `has_disposition(connection: sqlite3.Connection, admission_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 51)
+- `insert_disposition(connection: sqlite3.Connection, *, admission_id: str, disposition: str, attempt_id: str | None, refusal_reason: str | None, late_reveal_ids: Iterable[str], late_check_ids: Iterable[str], late_decisive: bool, decided_at: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 56) — The admission's disposition; False when it has one already (the first stands).
 
 ### Module constants
 

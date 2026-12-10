@@ -163,6 +163,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/ad23_contract_helpers.py](../../../../../tests/ad23_contract_helpers.py) — direct import
 - [tests/hint_telemetry_helpers.py](../../../../../tests/hint_telemetry_helpers.py) — direct import
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/packet_route_helpers.py](../../../../../tests/packet_route_helpers.py) — direct import
 - [tests/probe_records_helpers.py](../../../../../tests/probe_records_helpers.py) — direct import
 - [tests/test_append_new_coverage_auto_apply.py](../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import

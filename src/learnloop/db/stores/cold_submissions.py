@@ -19,26 +19,30 @@ def insert_admission(connection: sqlite3.Connection, *, submission_id: str, payl
                      measurement_key: str, door: str, decision: str, refusal_reason: str | None,
                      refusal_reveal_ids: Iterable[str], seen_reveal_ids: Iterable[str], seen_check_ids: Iterable[str],
                      door_primed: bool, door_auto_primed: bool, door_exposed: bool, reveal_watermark: int | None,
-                     admitted_at: str) -> tuple[dict[str, Any], bool]:
+                     admitted_at: str, evidence_submission_id: str | None = None) -> tuple[dict[str, Any], bool]:
     """The admission of one submission's words for one measurement, and whether this call wrote it. A resend of the
     same words inserts nothing (the UNIQUE key) and gets the stored row back: what the first admission saw, which its
-    later decisions are compared with."""
+    later decisions are compared with. ``evidence_submission_id`` (the record this call's door captured) is stored
+    only by the call that creates the row: a resend's existing admission never stands for the record the resend
+    captured, whose declarations may differ from the words it shares."""
 
     cursor = connection.execute(
         f"INSERT OR IGNORE INTO {ADMISSIONS} (id, submission_id, payload_hash, practice_item_id, measurement_key, door, "
         "decision, refusal_reason, refusal_reveal_ids_json, seen_reveal_ids_json, seen_check_ids_json, door_primed, "
-        "door_auto_primed, door_exposed, reveal_watermark, admitted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
-        "?, ?, ?)",
+        "door_auto_primed, door_exposed, reveal_watermark, admitted_at, evidence_submission_id) VALUES (?, ?, ?, ?, ?, "
+        "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (f"csa_{new_ulid().lower()}", submission_id, payload_hash, practice_item_id, measurement_key, door, decision,
          refusal_reason, json.dumps(sorted(refusal_reveal_ids)), json.dumps(sorted(seen_reveal_ids)),
          json.dumps(sorted(seen_check_ids)), int(door_primed), int(door_auto_primed), int(door_exposed),
-         reveal_watermark, admitted_at))
+         reveal_watermark, admitted_at, evidence_submission_id))
     created = cursor.rowcount == 1
     found = connection.execute(
         f"SELECT * FROM {ADMISSIONS} WHERE submission_id = ? AND payload_hash = ? AND measurement_key = ?",
         (submission_id, payload_hash, measurement_key))
     names = [description[0] for description in found.description]
     row = dict(zip(names, found.fetchone(), strict=True))
+    # The record named is not part of what a later decision is compared with: the row stays as it was before records.
+    row.pop("evidence_submission_id", None)
     for column in _JSON:
         row[column[:-len("_json")]] = json.loads(row.pop(column) or "[]")
     return row, created

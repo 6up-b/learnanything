@@ -167,6 +167,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_no_list_names_a_dropped_table`
 - [tests/test_drop_dead_tables_migration.py](../../../../../../tests/test_drop_dead_tables_migration.py) — direct import
   - `test_no_list_names_a_dropped_table`
+- [tests/test_evidence_order_migration.py](../../../../../../tests/test_evidence_order_migration.py) — direct import
+  - `test_both_adaptive_difficulty_registries_and_the_fence_registry_know_the_new_column_and_tables`
 - [tests/test_figure_prefetch_migration.py](../../../../../../tests/test_figure_prefetch_migration.py) — direct import
   - `test_237_is_p5s_migration_and_every_table_is_classified`
 - [tests/test_grade_curves_migration.py](../../../../../../tests/test_grade_curves_migration.py) — direct import

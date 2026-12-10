@@ -38,6 +38,8 @@ from pathlib import Path
 import sqlite3
 from typing import Any
 
+from tests.evidence_shadow_helpers import hidden_columns
+
 #: The instant every ``SystemClock().now()`` returns in a golden case.
 FROZEN = datetime(2026, 10, 12, 9, 0, 0, tzinfo=UTC)
 #: The tables a figure build or a rich job writes (strategy K10.4), the call receipts the gate's order shows in, and
@@ -107,8 +109,9 @@ def table_rows(sqlite_path: Path, tables: Iterable[str] = TABLES) -> dict[str, d
         for table in tables:
             if table not in names:
                 continue
+            hidden = {"_rowid", *hidden_columns(table)}
             found[table] = {
-                int(row["_rowid"]): {key: _decoded(key, row[key]) for key in row.keys() if key != "_rowid"}
+                int(row["_rowid"]): {key: _decoded(key, row[key]) for key in row.keys() if key not in hidden}
                 for row in connection.execute(f'SELECT rowid AS _rowid, * FROM "{table}" ORDER BY rowid')}
     return found
 

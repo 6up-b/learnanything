@@ -95,7 +95,8 @@ REFUSAL = (
 #: and its propensity are taken only under the tag that draws, and a check made ready by a stale writer would skip the
 #: current screen), and a sealed delayed question (written once under the tag that screens and serves it) (279); a
 #: reveal verdict (judged only under a tag whose readers apply it, and never written again once written), its recorded
-#: input and a decision's verdict watermark (281).
+#: input and a decision's verdict watermark (281); a submission's record and its application link (285): how a
+#: decision reads the submission is fixed at capture by the tag the capturing process writes under.
 GUARDED: tuple[tuple[str, str], ...] = (
     ("diagnosis_input_captures", "INSERT"),
     ("text_write_provenance", "INSERT"),
@@ -126,6 +127,8 @@ GUARDED: tuple[tuple[str, str], ...] = (
     ("reveal_watermarks", "INSERT"),
     ("lesson_partial_receipts", "INSERT"),
     ("lesson_delayed_screens", "INSERT"),
+    ("evidence_submissions", "INSERT"),
+    ("evidence_submission_applications", "INSERT"),
 )
 
 #: The writes of a fenced pair that the fence looks at, when not all of them: a Reader section's progress is fenced
@@ -401,6 +404,19 @@ def require_current(connection: sqlite3.Connection) -> None:
         raise WriterFenceRefusal(REFUSAL)
 
 
+def allows_optional_write(connection: sqlite3.Connection) -> bool:
+    """Whether a write that may be skipped (one no decision depends on) may go ahead on this connection: True only
+    when the triggers' own rule, asked as a statement, answers that the fence would not refuse. Any failure to ask
+    (an interrupted or failing query) is no answer, and no answer is no: the optional write is skipped rather than
+    meeting the trigger's refusal, a ``BaseException`` its caller never had. Nothing is raised and no refusal is
+    counted. Asked inside the optional write's own transaction, under its lock, the answer holds until it commits."""
+
+    try:
+        return connection.execute(_REFUSES).fetchone() is None
+    except sqlite3.Error:
+        return False
+
+
 def is_refusal(error: BaseException) -> bool:
     """Whether ``error`` is the fence's refusal of a write (nothing of the write was saved; a retry after the
     process reloads the vault runs under the vault's tag)."""
@@ -410,6 +426,7 @@ def is_refusal(error: BaseException) -> bool:
 
 __all__ = [
     "GUARDED",
+    "allows_optional_write",
     "GUARD_CONDITIONS",
     "MARKER_FUNCTION",
     "REFUSAL",

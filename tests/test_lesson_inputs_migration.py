@@ -14,6 +14,7 @@ from learnloop.db.stores import lesson_inputs as store
 from learnloop.db.table_roles import CAPTURE_EXCLUDED_TABLES, TABLE_ROLES, TableRole
 from tests.helpers import MIGRATION_HEAD_FIXTURE
 from tests.boundary_debts_migration_helpers import DEBTS_AND_OUTCOMES_ADDED_OBJECTS
+from tests.evidence_order_migration_helpers import EVIDENCE_ORDER_ADDED_OBJECTS, EVIDENCE_ORDER_ALTERED_TABLES
 from tests.lesson_inputs_migration_helpers import LESSON_INPUTS_ADDED_OBJECTS, TABLE
 
 
@@ -39,8 +40,8 @@ def test_the_migration_adds_only_the_outbox(tmp_path, migration_upgrade_allowed)
         after = dict(connection.execute("SELECT name, sql FROM sqlite_master"))
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
-    assert set(after) - set(before) - DEBTS_AND_OUTCOMES_ADDED_OBJECTS == LESSON_INPUTS_ADDED_OBJECTS
-    assert {name for name in before if before[name] != after[name]} == set()
+    assert set(after) - set(before) - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == LESSON_INPUTS_ADDED_OBJECTS
+    assert {name for name in before if before[name] != after[name]} - EVIDENCE_ORDER_ALTERED_TABLES == set()
     assert dict(TABLE_ROLES)[TABLE] is TableRole.WORKFLOW
     assert TABLE in CAPTURE_EXCLUDED_TABLES
 

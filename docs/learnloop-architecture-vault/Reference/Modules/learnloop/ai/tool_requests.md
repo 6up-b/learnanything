@@ -118,10 +118,10 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/learner_text_gaps_flow_helpers.py](../../../../../../tests/learner_text_gaps_flow_helpers.py) — imports consumer [[Reference/Modules/learnloop/tutor/ai_contracts|learnloop.tutor.ai_contracts]]
 - [tests/learner_text_gaps_helpers.py](../../../../../../tests/learner_text_gaps_helpers.py) — imports consumer [[Reference/Modules/learnloop/tutor/ai_contracts|learnloop.tutor.ai_contracts]]
 - [tests/learner_text_gaps_review_helpers.py](../../../../../../tests/learner_text_gaps_review_helpers.py) — imports consumer [[Reference/Modules/learnloop/tutor/ai_contracts|learnloop.tutor.ai_contracts]]
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — imports consumer [[Reference/Modules/learnloop/tutor/ai_contracts|learnloop.tutor.ai_contracts]]
 - [tests/library_ask_fixtures.py](../../../../../../tests/library_ask_fixtures.py) — imports consumer [[Reference/Modules/learnloop/tutor/ai_contracts|learnloop.tutor.ai_contracts]]
 - [tests/lp_claim_fixes_review_helpers.py](../../../../../../tests/lp_claim_fixes_review_helpers.py) — imports consumer [[Reference/Modules/learnloop/tutor/ai_contracts|learnloop.tutor.ai_contracts]]
 - [tests/question_context_helpers.py](../../../../../../tests/question_context_helpers.py) — imports consumer [[Reference/Modules/learnloop/tutor/ai_contracts|learnloop.tutor.ai_contracts]]
-- [tests/reader_ca2_codex_review_helpers.py](../../../../../../tests/reader_ca2_codex_review_helpers.py) — imports consumer [[Reference/Modules/learnloop/tutor/ai_contracts|learnloop.tutor.ai_contracts]]
 
 ## Modification guidance
 

@@ -100,7 +100,7 @@ from learnloop.attempts.blind_grading import (
 )
 from learnloop.attempts.evidence import attempt_evidence_mass
 from learnloop import serve_eligibility
-from learnloop.attempts import cold_outcomes
+from learnloop.attempts import cold_outcomes, evidence_capture
 from learnloop.attempts.errors import AttemptValidationError, EligibilityRefused
 from learnloop.attempts.stuck import (
     EMPTY_STUCK_EVIDENCE,
@@ -275,6 +275,9 @@ class AttemptDraft:
     # everywhere else: availability is then ``created_at``. Never read by
     # grading, FSRS, mastery or the projection; replay keeps the stored column.
     received_at: str | None = None
+    # Its submission record (``attempts.evidence_capture``), or None: read only by the cold-submission admission
+    # that creates a row, to name the record; no decision reads it.
+    evidence_submission_id: str | None = None
 
 
 #: Adaptive difficulty's rating tap and first-hint progress vocabularies (migration 213 CHECKs).
@@ -638,6 +641,8 @@ class AttemptApplication:
 #: not depend on which lane happens to be loaded. One definition, in the
 #: eligibility decision (``learnloop.serve_eligibility``).
 COLD_FOLLOWUP_TASK_KINDS: frozenset[str] = serve_eligibility.COLD_FOLLOWUP_TASK_KINDS
+# Teach-back's close reaches the submission record through this module, whose edge from the tutor is already frozen.
+capture_teach_back_close = evidence_capture.at_teach_back_close
 
 
 def complete_attempt_with_codex_fallback(
@@ -2755,6 +2760,11 @@ def _resolve_attempt_target(
             repository, draft, clock=clock, learning_object_id=learning_object.id, retimed=retimed_tasks,
             window_bounded=window_bounded,
         )
+        if not at_application and cold_outcomes.first_live_decision():  # its record: best effort, read by no decision
+            draft = evidence_capture.at_practice_door(
+                vault, repository, draft, item=item, rubric=rubric, learning_object_id=learning_object.id,
+                inputs=inputs, decision=decision,
+                measurement_key=lambda: cold_outcomes.measurement_key(repository, inputs, decision))
         # The record of a cold submission (no decision changes): a live door's first decision, then each later one.
         words, stage = cold_outcomes.decide(repository, draft, inputs, decision, at_application=at_application,
                                             clock=clock)

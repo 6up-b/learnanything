@@ -10,7 +10,7 @@ from learnloop.clock import utc_now_iso
 from learnloop.ai.errors import CodexUnavailable
 from learnloop.config import CODEX_PROVIDER_NAMES
 from learnloop.content.sources.exam_material import HELD_GRADING_UNAVAILABLE
-from learnloop.attempts import cold_outcomes
+from learnloop.attempts import cold_outcomes, evidence_capture
 from learnloop.attempts.attempts import (
     AttemptDraft,
     AttemptResult,
@@ -1120,6 +1120,11 @@ def record_self_grade_disclosure(ctx: SidecarContext, params: SelfGradeDisclosur
             "explanationMd": explanation_md,
         },
     )
+    # The frozen trace's record, once the freeze is saved and before the key is shown (best effort; no decision reads
+    # it). A freeze whose save failed raised above and captures nothing.
+    evidence_capture.at_self_grade_freeze(vault, repository, item=item, session_id=params.session_id,
+                                          submission_id=submission_id, answer_md=params.answer_md,
+                                          explanation_md=explanation_md)
     log_event(
         "self_grade_disclosure_frozen",
         session_id=params.session_id,
