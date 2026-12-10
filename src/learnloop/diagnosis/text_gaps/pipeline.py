@@ -1,11 +1,11 @@
-"""Read one learner text into a named gap and act on it (implementation_handoffs §4).
+"""Read one learner text into a named gap and act on it.
 
 1. **Kind, name first.** The context model's reading (the tutor's, the
    diagnoser's, or one stuck-text reader call) and the Decider's typed
    ``choice`` are both appended to ``judgment_ledger``;
    ``learner_text_gaps.chooser`` says whose kind is authoritative. A kind is
    acted on only when the context model named it (the Decider names nothing).
-2. **Match** with T1's ``judge_pairs``: every candidate pair is judged by the
+2. **Match** with the shared matcher's ``judge_pairs``: every candidate pair is judged by the
    LLM judge and the Decider, both logged. Prerequisites: the chooser's judge
    is authoritative. Beliefs: the LLM judge is; the Decider is a second
    opinion that never joins anything. No score decides anything.
@@ -15,29 +15,29 @@
 4. **Log** the whole reading as one ``learner_text_gaps`` row (append-only;
    the router's learner-state card reads these, :func:`named_gaps_for_card`).
 
-**Tier 1 (mvp-0.22, owner 2026-10-13).** The Decider is the authoritative
+**Tier 1 (mvp-0.22).** The Decider is the authoritative
 judge of the kind, every candidate pair (beliefs included) and "needed?"; the
 LLM judge and the context model's kind decide only what it gave no answer
 (``tier1``). The switches ``decider_routes.learner_gap_judge`` and
 ``decider_routes.learner_gap_kind`` restore the steps above.
 
-**A note the learner linked (curriculum C5, ``learner_note``).** Tier 2, and
-(C2b, owner 2026-11-01) read like any other learner text: the pipeline's
+**A note the learner linked (``learner_note``).** Tier 2, and
+read like any other learner text: the pipeline's
 ordinary reader and judge routes, the Decider (Tier 1) and the embedding
 shortlist; the row keeps the note's words as it keeps any learner text's. What
 stays particular to a note: an unmatched prerequisite named from it is never
-created (a note is never a generation input, §10.2); its reading and decision
+created (a note is never a generation input); its reading and decision
 are never checkpointed (a retry prepares it again from its current links); and
 it runs under :class:`NoteGate`, which reads consent, the link and protection
-again before every request and before the row is written (Codex review F3; a
-refusal is :class:`NoteReadingStopped`).
+again before every request and before the row is written (a refusal is
+:class:`NoteReadingStopped`).
 
 Without a pick (the reading failed, the chooser gave none, the switch is off)
-nothing is targeted and the field loader keeps the F11 grounded rule, then
+nothing is targeted and the field loader keeps the grounded rule, then
 the opt-in classifier. Failures of optional steps are recorded in the row's
 ``detail`` and never fail the learner's answer.
 
-**Only settled verdicts decide** (Codex review F1, F2). A match or a creation
+**Only settled verdicts decide**. A match or a creation
 needs a verdict from the authoritative judge on EVERY candidate pair; a pair
 that failed, was claimed by another worker or was fenced raises
 :class:`ReadingDeferred` (no ledger row; the job is retried, then logged as
@@ -47,12 +47,12 @@ run stops), anywhere until the text's action is decided and written; only
 the seed item, optional content made after a creation, records ``refused``
 instead. A text is never finalized on a partial reading.
 
-**Crash-safe writes** (F3). Vault writes take ids derived from the learner
+**Crash-safe writes**. Vault writes take ids derived from the learner
 text and are recorded in the job's progress BEFORE they are made, so a retry
 finds and reuses them; database writes (a holding-pen candidate, a sighting)
 commit in the same transaction as the ledger row. The reading, the chooser
-and the authoritative kind are recorded too, before anything acts on them
-(re-review F1): a retry reuses them instead of reading a stuck answer again,
+and the authoritative kind are recorded too, before anything acts on them:
+a retry reuses them instead of reading a stuck answer again,
 and a recorded creation or edge is finished first, whatever a switch now
 says (:func:`_resume`). A job switched off or gone after it wrote is logged
 ``failed`` with what it wrote (``jobs``), never left without a row.
@@ -122,7 +122,7 @@ ClientFactory = Callable[[], Any]
 #: output budget under the shared policy (``learnloop.ai.output_budget``;
 #: the hand-set 6,000 is retired: a reasoning model's thinking counts too).
 SEED_INPUT_TOKENS = 12_000
-#: The seed's promotion analysis runs on the tutor's client (Codex review F12).
+#: The seed's promotion analysis runs on the tutor's client.
 TUTOR_ROUTE = "tutor_qa"
 #: ``judge_pairs`` statuses that carry a verdict this pipeline may act on.
 SETTLED = ("judged", "already_judged")
@@ -147,21 +147,21 @@ class ReadingDeferred(Exception):
 
 
 class NoteReadingStopped(BaseException):
-    """A note's reading may go no further (curriculum C5, Codex review F3): the
+    """A note's reading may go no further: the
     learner switched the opt-in, the notes or gap reading off, its link was
     hidden or superseded, what it is linked to (or a passage its prepared
     request was built from) became protected material, the note was written
-    beside material protected since (C2b), or what it is linked to changed
-    after the request was prepared (Codex re-review F3). Raised by :class:`NoteGate`
+    beside material protected since, or what it is linked to changed
+    after the request was prepared. Raised by :class:`NoteGate`
     before a request is sent or the gap row is written: nothing more is sent or
-    written. A ``BaseException``, as C2's ``NotesSwitchedOff`` and RW5a's
+    written. A ``BaseException``, as ``NotesSwitchedOff`` and
     ``FiguresChanged``: the pipeline turns an ``Exception`` from a judge into a
     failed reading and carries on, which would send or write after consent
     was withdrawn. The gap job ends ``skipped``; linked again, it is queued again."""
 
 
 class NoteGate:
-    """The request gate of one note's reading (curriculum C5, Codex review F3).
+    """The request gate of one note's reading.
 
     Before every physical model request (installed with
     :func:`~learnloop.ai.execution.gate_model_requests`) and before the gap row
@@ -171,8 +171,8 @@ class NoteGate:
     ``learner_text_gaps.enabled``; the link still standing (not hidden, not
     superseded by a newer snapshot); and nothing it is linked to (or written
     beside) protected now
-    (``sources.learner_note_refusal``). Bound to the prepared text (Codex
-    re-review F3): the passages it was built from are revalidated against the
+    (``sources.learner_note_refusal``). Bound to the prepared text: the
+    passages it was built from are revalidated against the
     protection read now even when their links are gone, and what it sends must
     still be what the note's links build now (otherwise it is stale and stops;
     the next sweep prepares it again). The first refusal refuses everything
@@ -186,8 +186,8 @@ class NoteGate:
         self._root = Path(root)
         self._repository = repository
         self._note_id = str(text.source_id)
-        #: The text as it was prepared, frozen before any request (Codex re-review
-        #: F3): the passages it was built from and what it sends are what every
+        #: The text as it was prepared, frozen before any request: the passages
+        #: it was built from and what it sends are what every
         #: check is bound to, whatever the note is linked to by then.
         self._prepared = dataclasses.replace(text, context=copy.deepcopy(dict(text.context)))
         from learnloop.ai.execution import active_request_gate
@@ -356,8 +356,8 @@ def _tier1(vault: LoadedVault, switch: str) -> bool:
     """Tier 1 for a learner-text gap judgment: its ``[decider_routes]`` switch at mvp-0.22.
 
     ``learner_text_gaps.decider_enabled = false`` keeps learner text from the
-    Decider at every version (review F5): the predecessor path then runs, as
-    it did with that setting before mvp-0.22.
+    Decider at every version: the two-judge path then runs (both judges
+    logged, ``learner_text_gaps.chooser`` decides).
     """
 
     return decider_enabled(vault.config, switch) and bool(vault.config.learner_text_gaps.decider_enabled)
@@ -377,7 +377,7 @@ def _pair_authority(vault: LoadedVault, chooser: str) -> str:
 
 
 def _require_settled(judged: Mapping[str, Any], authority: str) -> None:
-    """Every candidate pair has a verdict from the authoritative judge (F1)."""
+    """Every candidate pair has a verdict from the authoritative judge."""
 
     unsettled = judged.get(f"{authority}_unsettled") or []
     if unsettled:
@@ -480,13 +480,13 @@ def _prerequisite(
     verdicts = verdicts or {}
     same = [subject for subject in candidates.subjects if verdicts.get(subject.id) == "same"]
     if len(same) > 1:
-        # F11's uniqueness: identity is never decided by list order (F5).
+        # Uniqueness: identity is never decided by list order.
         detail.update(reason="ambiguous", same=[subject.id for subject in same])
         return actions.ActionOutcome("unmatched_prerequisite", detail=detail)
     if same and same[0].id in text.anchor_learning_object_ids:
         # The named knowledge is the asking item's own LO: not a prerequisite
         # of it, so no target (a prerequisite question never targets its own
-        # item's LO), no edge and no sooner check (F5).
+        # item's LO), no edge and no sooner check.
         detail.update(reason="own_learning_object", same=[same[0].id])
         return actions.ActionOutcome("unmatched_prerequisite", detail=detail)
     if same:
@@ -505,7 +505,7 @@ def _prerequisite(
         detail["reason"] = "unsure"
         return actions.ActionOutcome("unmatched_prerequisite", detail=detail)
     if text.subject_id is None:
-        # Without a grounded subject only the anchors were judged (F4): no
+        # Without a grounded subject only the anchors were judged: no
         # subject-wide duplicate check ran, so nothing is created.
         detail["reason"] = "no_subject"
         return actions.ActionOutcome("unmatched_prerequisite", detail=detail)
@@ -553,7 +553,7 @@ def _maybe_edge(
         outcome.detail["needed"] = {"authoritative": authority, **needed}
         outcome.detail["edge"] = "not_needed"
         return
-    # Recorded BEFORE it is written, with the match it finishes (F3): a retry
+    # Recorded BEFORE it is written, with the match it finishes: a retry
     # writes this edge and logs this match (:func:`_resume`), never asking,
     # judging or adding again.
     edge = {
@@ -592,8 +592,8 @@ def _resume(
     clients: PipelineClients, now_iso: str, clock: Clock | None, progress: Mapping[str, Any],
     checkpoint: Checkpoint,
 ) -> actions.ActionOutcome | None:
-    """Finish the vault write an earlier attempt of this job recorded (F3,
-    re-review F1); None when it recorded none.
+    """Finish the vault write an earlier attempt of this job recorded; None
+    when it recorded none.
 
     Whatever the reading, the chooser or the creation and edge switches now
     say: a creation whose draft is recorded, or a matched edge whose id is,
@@ -637,8 +637,8 @@ def _create(
             detail["reason"] = "creation_disabled"
             return actions.ActionOutcome("unmatched_prerequisite", detail=detail)
         if text.source_kind in NOTE_SOURCE_KINDS:
-            # A note is never a generation input (curriculum C5, spec §10.2):
-            # nothing is drafted from it.
+            # A note is never a generation input: nothing is drafted from
+            # it.
             detail["reason"] = "never_drafted_from_a_note"
             return actions.ActionOutcome("unmatched_prerequisite", detail=detail)
         if actions.creations_today(repository, now_iso=now_iso) >= int(config.max_creations_per_day):
@@ -669,7 +669,7 @@ def _create(
         from learnloop.diagnosis.text_gaps.provenance import drafter_record
 
         # Diagnosis input provenance: what the drafter is shown, frozen before
-        # it runs (codex review F3) and kept with the draft, so a resumed
+        # it runs and kept with the draft, so a resumed
         # creation records the same.
         with repository.connection() as connection:
             provenance = drafter_record(connection, vault, text, reading, subject_id=subject_id,
@@ -689,7 +689,7 @@ def _create(
             detail["reason"] = f"draft_failed: {type(exc).__name__}"
             return actions.ActionOutcome("unmatched_prerequisite", detail=detail)
         # Recorded BEFORE anything is written: a retry reuses the draft and
-        # the ids derived from it and this text (F3).
+        # the ids derived from it and this text.
         created = {**actions.creation_ids(text, draft, dependent_lo=text.anchor), "subject_id": subject_id,
                    "draft": draft.model_dump(mode="json"), "detail": detail,
                    "provenance": provenance.as_json()}
@@ -732,7 +732,7 @@ def _create(
 
 
 def _seed_route(budget: TextBudget) -> str:
-    """The route the seed's promotion unit is admitted on (Codex review F12).
+    """The route the seed's promotion unit is admitted on.
 
     The unit spans the tutor's analysis call and the authoring call. A
     metered route anywhere in it meters the whole unit (every further
@@ -843,18 +843,18 @@ def _decide(
     """The reading, the Decider's kind, the chooser and the authoritative kind.
 
     Recorded in the job's progress before anything acts on them, and reused
-    by every retry of the job (re-review F1): a stuck answer is read once (a
+    by every retry of the job: a stuck answer is read once (a
     second reading could differ, or fail, and orphan what the first one
     wrote), and a chooser switched between attempts does not change a
     reading already acted on.
 
-    A note is the exception (curriculum C5 landing step 0): its reading and
+    A note is the exception: its reading and
     decision are never checkpointed and never reused. Every attempt reads the
     text as :func:`process_learner_text` prepared it from the note's current
     links. A note's reading writes nothing a second reading could orphan (no
     creation, no edge), and a reading made from inputs that have changed since
     (a passage protected or unlinked) is never acted on. Otherwise it is read
-    like any other learner text (C2b): the Decider (Tier 1) and the chooser.
+    like any other learner text: the Decider (Tier 1) and the chooser.
     """
 
     note = text.source_kind in NOTE_SOURCE_KINDS
@@ -884,7 +884,7 @@ def _decide(
             if reading.status == "refused":
                 raise ReadingDeferred("the stuck-text reading was refused", spend=True)
             if reading.status == "ok":
-                checkpoint(reading=reading.as_progress())  # a note's is dropped (landing step 0)
+                checkpoint(reading=reading.as_progress())  # a note's is dropped
     if reading is not None and reading.status == "ok":
         log_reading(repository, text, reading)
     decider = DeciderKind("disabled")
@@ -934,7 +934,7 @@ def process_learner_text(
     budget = budget or TextBudget.for_text(vault)
     state: dict[str, Any] = dict(progress or {})
     if note:
-        # Landing step 0: a note never reuses a checkpointed reading or decision (one
+        # A note never reuses a checkpointed reading or decision (one
         # written before this rule included), and never writes one.
         for field_name in NOTE_UNCHECKPOINTED_FIELDS:
             state.pop(field_name, None)
@@ -952,7 +952,7 @@ def process_learner_text(
     from learnloop.ai.execution import gate_model_requests
     from learnloop.diagnosis.text_gaps.capture import scope as capture_scope
 
-    # A note's reading runs under its own request gate (Codex review F3): consent,
+    # A note's reading runs under its own request gate: consent,
     # the link and protection are read again before every request and before the
     # row is written.
     gate = NoteGate(root, repository, text) if note else None
@@ -996,7 +996,7 @@ def _read_and_act(
     if text.source_kind == "pad_text" and text.markers.get("quoted_by_learner"):
         # A pad block that includes someone else's words stays the learner's text (its row keeps the words for the
         # companion and the Teacher) but is never read for a gap: a belief or a missing prerequisite named from a
-        # pasted passage would be the passage's, not the learner's (spec §10.11). No model call.
+        # pasted passage would be the passage's, not the learner's. No model call.
         return (actions.ActionOutcome("none", detail={"reason": "quoted_by_learner"}), None,
                 DeciderKind("disabled", error="quoted by the learner: not read"),
                 str(vault.config.learner_text_gaps.chooser), "none")
@@ -1043,7 +1043,7 @@ def _log(
     vault = load_vault(root)
     advance = None
     # A missed active-reading answer's gap is content only: no sooner check
-    # (NON_SERVING_SOURCE_KINDS; RW1b review F1).
+    # (NON_SERVING_SOURCE_KINDS).
     if outcome.action == "matched_prerequisite" and outcome.target_id \
             and text.source_kind not in NON_SERVING_SOURCE_KINDS:
         try:
@@ -1086,7 +1086,7 @@ def _log(
         _record_written_texts(connection, vault, text, outcome, gap_id=gap_id, learner_words=row["learner_text"],
                               clock=clock)
         # A holding-pen candidate or a sighting commits with its ledger row:
-        # a retry before this point wrote nothing, after it reads the row (F3).
+        # a retry before this point wrote nothing, after it reads the row.
         for write in outcome.writes:
             write()
         if advance is not None:
@@ -1117,7 +1117,7 @@ def _record_written_texts(connection: Any, vault: LoadedVault, text: LearnerText
     )
 
     if text.source_kind in NOTE_SOURCE_KINDS or text.source_kind == "pad_text":
-        # C2b: the row keeps the note's words (learner text); they carry what the note is
+        # The row keeps the note's words (learner text); they carry what the note is
         # linked to (its topics), as a missed active-reading answer does. A pad's words the same:
         # its topics and the passages the block was linked to.
         record_text_write(
@@ -1132,16 +1132,16 @@ def _record_written_texts(connection: Any, vault: LoadedVault, text: LearnerText
             clock=clock,
         )
     elif text.source_kind == "reader_formative":
-        # RW1b: the learner's words come from no attempt, so they carry the
-        # record of what they were written beside (the passage, the topics).
+        # A missed active-reading answer comes from no attempt, so it carries the
+        # record of what it was written beside (the passage, the topics).
         record_text_write(
             connection, kind="learner_text_gap", record_id=gap_id, text=learner_words, writer="gap_reader",
             record=formative_record(connection, str(text.source_id), topics=text.anchor_learning_object_ids),
             clock=clock,
         )
     elif text.source_kind in ("hint_feedback", "workbench_text"):
-        # Adaptive hints H2b: a reply to a hint comes from no committed
-        # answer either: it carries what it was written beside (and RW2b's
+        # A reply to a hint comes from no committed
+        # answer either: it carries what it was written beside (and so do
         # workbench texts, written beside an open problem and its hints).
         record_text_write(
             connection, kind="learner_text_gap", record_id=gap_id, text=learner_words, writer="gap_reader",
@@ -1180,7 +1180,7 @@ def source_detail(text: LearnerText) -> dict[str, Any]:
 
 def stored_words(text: LearnerText) -> str:
     """The words a ``learner_text_gaps`` row keeps: the learner's text, bounded (a
-    linked note's too, C2b: note text is learner text)."""
+    linked note's too: note text is learner text)."""
 
     return text.text[:4000]
 
@@ -1193,7 +1193,7 @@ def failed_row(
     Whatever an earlier attempt already wrote to the vault (its job progress:
     a created concept and LO, an added edge) is named on the row, so it
     counts toward the daily creation cap and the owner can undo it
-    (``learnloop gaps undo``) (F3).
+    (``learnloop gaps undo``).
     """
 
     progress = dict(progress or {})
@@ -1230,7 +1230,7 @@ def named_gaps_for_card(
     connection: Any, *, learning_object_ids: Sequence[str] | None = None, before: str | None = None,
     since: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Each named gap as a typed event (router spec §4), oldest first.
+    """Each named gap as a typed event, oldest first.
 
     Undone gaps are kept with their reversal so the card can say so. No
     learner-facing text other than the learner's own question is included.

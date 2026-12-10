@@ -6,13 +6,13 @@ drains them in its ``gaps`` slot and ``learnloop gaps run`` drains them from
 the CLI (with a dry run). Leases are fenced like the post-attempt queue: a
 worker whose lease was re-claimed publishes nothing. A job that fails is
 retried with backoff up to :data:`MAX_ATTEMPTS` (``retry_later``: the drain
-goes on to the next text, re-review F3); after that its learner text is
+goes on to the next text); after that its learner text is
 logged as ``failed`` (no target: the grounded rule applies).
 
-A spend stop never finalizes a text (Codex review F2): under a command's
+A spend stop never finalizes a text: under a command's
 shared budget the job is released with its attempt refunded and the run
 stops; the next run reads it. On the live path (one budget per text) the
-daily cap ``learner_text_gaps.max_calls_per_day`` (F12) defers jobs to the
+daily cap ``learner_text_gaps.max_calls_per_day`` defers jobs to the
 next UTC day once the pipeline's calls today reach it.
 """
 
@@ -108,7 +108,7 @@ def enqueue(repository: Repository, *, source_kind: str, source_id: str, clock: 
 
 def enqueue_lesson_gap(vault: LoadedVault, repository: Repository, source_id: str, *,
                        clock: Clock | None = None) -> str | None:
-    """Teacher TE2 (spec_teacher_v1 §11.7): a teacher's ``propose_gap`` (its ``lesson_turns`` entry) queued with
+    """A teacher's ``propose_gap`` (its ``lesson_turns`` entry) queued with
     ``source_kind = 'lesson'`` (switch on only); idempotent per entry."""
 
     if not pipeline_enabled(vault):
@@ -132,7 +132,7 @@ def enqueue_after_diagnosis(
     """After a live diagnosis is applied: queue it.
 
     A stuck answer is queued when it is recorded (:func:`enqueue_stuck_answer`),
-    whether or not it is ever diagnosed (Codex review F8). A diagnosis of a
+    whether or not it is ever diagnosed. A diagnosis of a
     grade the proofs route check holds for review (mvp-0.17) is not queued: it
     would be read as a wrong answer, and nothing validated the grade.
     """
@@ -157,7 +157,7 @@ def enqueue_stuck_answer(
 
     Read through the stuck marker (:class:`StuckTextSource`), for every
     stuck answer with text: graded right or wrong, diagnosed or not, with the
-    split on or off (F8). Before ``practice/stuck-prompt`` merges the default
+    split on or off. Before ``practice/stuck-prompt`` merges the default
     source has no stuck answers, so this queues nothing.
     """
 
@@ -171,7 +171,7 @@ def enqueue_stuck_answer(
 def enqueue_reader_formative(
     vault: LoadedVault, repository: Repository, *, question_id: str, clock: Clock | None = None,
 ) -> str | None:
-    """RW1b: a missed next-step, why-step or assumption answer (``reader_formative``).
+    """A missed next-step, why-step or assumption answer (``reader_formative``).
 
     Queued only with the pipeline (``learner_text_gaps.enabled``) and the
     Reader's switch (``reader_formative.enabled``) on, and only for a missed
@@ -190,21 +190,21 @@ def enqueue_reader_formative(
 def enqueue_figure_prediction(
     vault: LoadedVault, repository: Repository, *, prediction_id: str, clock: Clock | None = None,
 ) -> str | None:
-    """Reader RW5a: a missed figure prediction (its answer and "what
-    changed?" text) as a ``reader_formative`` text, on RW1b's rule: only with
+    """A missed figure prediction (its answer and "what
+    changed?" text) as a ``reader_formative`` text, on the active-reading rule: only with
     ``learner_text_gaps.enabled`` and ``reader_formative.enabled`` on, only a
     missed one with an answer; a matched prediction queues nothing.
     Idempotent per prediction (its "what changed?": :func:`enqueue_figure_explanation`)."""
 
     if not figures_enabled(vault):
-        return None  # figures off: nothing figure-derived is queued (fix round 4)
+        return None  # figures off: nothing figure-derived is queued
     return enqueue_reader_formative(vault, repository, question_id=prediction_id, clock=clock)
 
 
 def enqueue_figure_explanation(
     vault: LoadedVault, repository: Repository, *, prediction_id: str, clock: Clock | None = None,
 ) -> str | None:
-    """RW5a: a missed figure prediction's "what changed?", once written.
+    """A missed figure prediction's "what changed?", once written.
 
     While the prediction's own job is still queued, nothing more is queued:
     its reading reads the text as it is then, explanation included. Once
@@ -212,7 +212,7 @@ def enqueue_figure_explanation(
     explanation is its own text, ``<prediction id>`` +
     :data:`~.figure_inputs.FIGURE_EXPLANATION_SUFFIX` (the answer with the
     explanation): a later reading that may name or clear a different gap,
-    the earlier one kept as it was read (Codex review F5). Same switches as
+    the earlier one kept as it was read. Same switches as
     the prediction."""
 
     from learnloop.diagnosis.text_gaps.figure_inputs import FIGURE_EXPLANATION_SUFFIX
@@ -235,10 +235,10 @@ def enqueue_figure_explanation(
 def enqueue_hint_feedback(
     vault: LoadedVault, repository: Repository, *, assist_id: str, clock: Clock | None = None,
 ) -> str | None:
-    """Adaptive hints H2b: text written back to a hint on the practice screen
+    """Text written back to a hint on the practice screen
     (``hint_feedback``): a "doesn't connect" reply's text or an answer to a
     discriminating question, queued when its ``help_assists`` row is written,
-    so a gap named mid-attempt can join the next hint's rivals (spec §9).
+    so a gap named mid-attempt can join the next hint's rivals.
 
     Queued only with the pipeline (``learner_text_gaps.enabled``) and
     adaptive hints (``hints.adaptive_enabled``) on, and only for a row with
@@ -255,7 +255,7 @@ def enqueue_hint_feedback(
 def enqueue_workbench_text(
     vault: LoadedVault, repository: Repository, *, source_id: str, clock: Clock | None = None,
 ) -> str | None:
-    """Reader workbench RW2b (spec §5.2 "in-session updates", §5.6): text the
+    """Text the
     learner wrote while working in steps (``workbench_text``), queued when it
     is written or sent: a reply or a discriminating answer when its row is
     written, a stuck step's newest version when Help, Check, Leave or Submit
@@ -283,8 +283,8 @@ def hint_feedback_enabled(vault: LoadedVault) -> bool:
 
 
 def reconcile_hint_feedback(vault: LoadedVault, repository: Repository, *, clock: Clock | None = None) -> int:
-    """Queue every ``hint_feedback`` text whose job was never written (H2b
-    review F4): the reply or discriminating answer committed, and the process
+    """Queue every ``hint_feedback`` text whose job was never written: the
+    reply or discriminating answer committed, and the process
     ended, or the enqueue failed, before its job did. Called when the sidecar
     opens a vault; idempotent (a text with a job or a gap is left alone), and
     it reads no text and calls no model. Returns how many it queued."""
@@ -295,18 +295,18 @@ def reconcile_hint_feedback(vault: LoadedVault, repository: Repository, *, clock
 #: The kinds :func:`sweep_backlog` sweeps (all of them unless told).
 BACKLOG_KINDS = ("stuck_answer", "tutor_question", "diagnosis", "reader_formative", "hint_feedback",
                  "workbench_text")
-#: Curriculum C5: linked notes, swept only with the learner's opt-in
-#: (``notes.gaps_enabled``); counted only then, so a sweep switched off is
-#: today's exactly.
+#: Linked notes, swept only with the learner's opt-in
+#: (``notes.gaps_enabled``); counted only then, so a sweep switched off
+#: counts nothing.
 NOTE_BACKLOG_KINDS = ("learner_note",)
 
 
 def enqueue_learner_notes(vault: LoadedVault, repository: Repository, *, clock: Clock | None = None) -> int:
-    """Curriculum C5: queue every linked note's current snapshot that has no reading yet
+    """Queue every linked note's current snapshot that has no reading yet
     (and queue again one whose job was skipped while it was not linked or switched off,
     now that it is linked again). Called when a link run ends, when the learner links a
     note, hides or keeps a link, and when the sidecar opens a vault; idempotent, no model
-    call. Follow-ups Nov 2: first, the gaps read from a snapshot no longer linked are set
+    call. First, the gaps read from a snapshot no longer linked are set
     aside (:func:`retract_unlinked_notes`). Switched off it reads no note row, queues
     nothing and sets nothing aside. Returns how many it queued."""
 
@@ -314,15 +314,15 @@ def enqueue_learner_notes(vault: LoadedVault, repository: Repository, *, clock: 
     return sweep_backlog(vault, repository, clock=clock, kinds=NOTE_BACKLOG_KINDS).get("learner_note", 0)
 
 
-#: Follow-ups Nov 2 (C5 ruling R2, migration 235): the reversal that sets aside a gap
-#: read from a note whose snapshot is no longer linked.
+#: The reversal that sets aside a gap read from a note whose snapshot is no
+#: longer linked (migration 235).
 UNLINKED = "unlinked"
 
 
 def retract_unlinked_notes(vault: LoadedVault, repository: Repository, *, clock: Clock | None = None) -> int:
-    """Follow-ups Nov 2 (C5 ruling R2): every gap read from a linked note's snapshot
-    (``source_kind = 'learner_note'``) whose snapshot is not linked now (C2's one rule,
-    :func:`learner_note_ids`, C2b's link model over the vault's own notes: the learner
+    """Every gap read from a linked note's snapshot
+    (``source_kind = 'learner_note'``) whose snapshot is not linked now (the one link rule,
+    :func:`learner_note_ids`, over the vault's own notes: the learner
     hid the link, the proposal was superseded, or the note changed into a new snapshot)
     gets one ``unlinked`` reversal: the gap row is append-only and stays, and every
     reader that leaves out a reversed gap leaves it out. Idempotent (one per gap); a hidden link
@@ -335,7 +335,7 @@ def retract_unlinked_notes(vault: LoadedVault, repository: Repository, *, clock:
         return 0
     now = utc_now_iso(clock)
     written = 0
-    # Codex review F2: the links, the gaps, the reversals and the writes in ONE
+    # The links, the gaps, the reversals and the writes in ONE
     # ``BEGIN IMMEDIATE`` transaction on the repository's pinned connection, so a
     # second sidecar that links a note and writes its gap cannot land between the
     # read of the links and the read of the gaps (its gap would be set aside for
@@ -364,10 +364,10 @@ def sweep_backlog(vault: LoadedVault, repository: Repository, *, clock: Clock | 
     """Queue unread learner texts (``learnloop gaps run --backlog``).
 
     Stuck answers always, missed active-reading answers while
-    ``reader_formative.enabled`` is on (RW1b review F7: one whose job was never
+    ``reader_formative.enabled`` is on (one whose job was never
     written; and a figure prediction's "what changed?" saved after its reading,
     while nothing queued it: :func:`_unread_figure_explanations`), and replies
-    to hints and discriminating answers while adaptive hints are on (``hint_feedback``, H2b review F4); with ``include_history``
+    to hints and discriminating answers while adaptive hints are on (``hint_feedback``); with ``include_history``
     also answered tutor questions that carry a tutor reading and completed
     live diagnoses. ``kinds`` narrows the sweep (the sidecar's start-up
     reconciliation sweeps ``hint_feedback`` only). ``dry_run`` counts what
@@ -398,7 +398,7 @@ def sweep_backlog(vault: LoadedVault, repository: Repository, *, clock: Clock | 
         for question_id in missed_formative_ids(repository, figures=figures):
             if queue("reader_formative", question_id):
                 counts["reader_formative"] += 1
-        # Figure explanations only while figures are on (fix round 4).
+        # Figure explanations only while figures are on.
         for source_id in (_unread_figure_explanations(repository, job_rows, gap_rows) if figures else ()):
             if queue("reader_formative", source_id):
                 counts["reader_formative"] += 1
@@ -411,7 +411,7 @@ def sweep_backlog(vault: LoadedVault, repository: Repository, *, clock: Clock | 
             if queue("workbench_text", assist_id):
                 counts["workbench_text"] += 1
     if "learner_note" in kinds and learner_notes_enabled(vault):
-        # Curriculum C5: the notes linked now (never a hidden link or an unlinked note).
+        # The notes linked now (never a hidden link or an unlinked note).
         counts["learner_note"] = 0
         for note_id in learner_note_ids(vault, repository):
             if queue("learner_note", note_id):
@@ -446,7 +446,7 @@ def _requeue(repository: Repository, job_id: str, *, clock: Clock | None) -> boo
 
 def _reading_checkpointed(job: Mapping[str, Any]) -> bool:
     """Whether a job already holds a reading (its markers are checkpointed
-    with it, fix round 4): a retry reuses that reading, so a later
+    with it): a retry reuses that reading, so a later
     explanation is its own text."""
 
     return isinstance((job.get("payload") or {}).get("markers"), Mapping)
@@ -454,15 +454,15 @@ def _reading_checkpointed(job: Mapping[str, Any]) -> bool:
 
 def _unread_figure_explanations(repository: Repository, job_rows: Mapping[tuple[str, str], Mapping[str, Any]],
                                 gap_rows: Mapping[tuple[str, str], Mapping[str, Any]]) -> list[str]:
-    """The ``<prediction id>:explained`` sources the backlog owes (fix round
-    2, F5): a "what changed?" saved after its prediction's reading started
+    """The ``<prediction id>:explained`` sources the backlog owes: a "what
+    changed?" saved after its prediction's reading started
     or finished, while nothing queued it (gap reading was off then).
 
     Left out: a prediction whose own reading has not run (no job and no
     gap: the sweep queues the prediction, and its one reading reads the
     explanation too) or is queued or running now (it may still read it); a
     reading that already read the explanation (its job's ``markers`` say
-    ``explanation_read``, recorded when it was done, fix round 3: never a
+    ``explanation_read``, recorded when it was done: never a
     search of the text, which an explanation may repeat); and an explained
     source already queued or read (the caller's ``known``). ``job_rows`` and
     ``gap_rows`` are read before this sweep queued anything."""
@@ -519,7 +519,7 @@ def process_next_gap_job(
 ) -> GapJobOutcome | None:
     """Lease and run the next runnable gap job (or ``source``'s); None when none is.
 
-    ``cancelled`` (the sidecar worker's shutdown, test-thread-leak review F2)
+    ``cancelled`` (the sidecar worker's shutdown)
     is asked before the lease and, on the live path, before every request the
     text's budget admits: once true, no further request is sent and the job is
     released ``released`` with its checkpoint, its attempt refunded, for the
@@ -539,8 +539,8 @@ def process_next_gap_job(
     vault = load_vault(root)
     progress: dict[str, Any] = dict(job.get("payload") or {})
     if outcome.source_kind in NOTE_SOURCE_KINDS and any(field in progress for field in NOTE_UNCHECKPOINTED_FIELDS):
-        # Curriculum C5 landing step 0: a note job never reuses a checkpointed reading or
-        # decision (one written before that rule): dropped here and from the stored
+        # A note job never reuses a checkpointed reading or decision (one
+        # written before that rule included): dropped here and from the stored
         # payload, so the retry prepares the note from its current links and reads it
         # again, and the note's words do not stay in the checkpoint.
         for field in NOTE_UNCHECKPOINTED_FIELDS:
@@ -577,8 +577,8 @@ def process_next_gap_job(
     if not pipeline_enabled(vault):
         return skip("learner_text_gaps.enabled is off", None)
     if budget_factory is None:
-        # The live path: one budget per text, so a daily cap across texts
-        # (F12). Checked before any call; the overshoot is at most one text's
+        # The live path: one budget per text, so a daily cap across texts.
+        # Checked before any call; the overshoot is at most one text's
         # own cap (max_calls_per_text).
         limit = int(vault.config.learner_text_gaps.max_calls_per_day)
         if calls_today(repository, clock=clock) >= limit:
@@ -590,7 +590,7 @@ def process_next_gap_job(
     try:
         text = learner_text(vault, repository, outcome.source_kind, outcome.source_id, stuck_source=stuck_source)
     except SourceWithheld as exc:
-        # Held-out context (fix round 2, F1): nothing is built or sent, and
+        # Held-out context: nothing is built or sent, and
         # the job ends skipped, so no sweep or retry reads it again.
         return skip(f"held out: {exc}"[:500], None)
     if text is None:
@@ -604,7 +604,7 @@ def process_next_gap_job(
         payload = dict(payload)
         if "markers" not in payload and text.markers:
             # The markers are checkpointed with the reading they describe
-            # (fix round 4): the first checkpoint of this text holds them, and
+            #: the first checkpoint of this text holds them, and
             # a retry that reuses that reading keeps them, whatever the text
             # says now.
             payload["markers"] = dict(text.markers)
@@ -616,7 +616,7 @@ def process_next_gap_job(
         progress.clear()
         progress.update(payload)
 
-    # A figure prediction's reading runs under the one figure gate (RW5a):
+    # A figure prediction's reading runs under the one figure gate:
     # before each of its physical requests (the reader, the Decider, any
     # action call) the switch is read as configured now, and a change stops
     # the reading with no further call. The gate's first refusal leaves a
@@ -648,9 +648,9 @@ def process_next_gap_job(
         outcome.error = "figures_changed"
         return outcome
     except NoteReadingStopped as exc:
-        # Curriculum C5 (Codex review F3): the learner withdrew what let this note be
+        # The learner withdrew what let this note be
         # read (the opt-in or the notes off, the link hidden, its passage protected,
-        # its links changed after it was prepared: Codex re-review F3) before a request
+        # its links changed after it was prepared) before a request
         # or the write: nothing more was sent or written. Skipped; still (or again) linked, the sweep queues it again.
         return skip(f"stopped: {exc}"[:500], text)
     except ReadingDeferred as exc:
@@ -674,8 +674,8 @@ def process_next_gap_job(
     if row is None:
         return skip("learner_text_gaps.enabled is off", text)
     if text.markers and "markers" not in progress:
-        # A reading that never checkpointed: its markers are this text's
-        # (fix round 3); otherwise the checkpoint's stand (fix round 4).
+        # A reading that never checkpointed: its markers are this text's;
+        # otherwise the checkpoint's stand.
         save_progress(dict(progress))
     if not finish("done"):
         outcome.state = "lease_lost"
@@ -688,7 +688,7 @@ def _retry_or_fail(
     owner: str, epoch: int, clock: Clock | None, outcome: GapJobOutcome, error: str,
 ) -> GapJobOutcome:
     """Back off and retry; after the last attempt log the text as ``failed``,
-    naming whatever its earlier attempts already wrote (F3)."""
+    naming whatever its earlier attempts already wrote."""
 
     job_id = str(job["id"])
     if int(job["attempt_count"]) >= MAX_ATTEMPTS:
@@ -731,7 +731,7 @@ def _skip(
 
     When an earlier attempt already wrote to the vault (its progress names a
     created LO or an edge that is on disk), the text is logged ``failed``
-    naming the write (re-review F1): the daily creation cap counts it and
+    naming the write: the daily creation cap counts it and
     ``learnloop gaps undo`` reaches it. No paid call finishes it while the
     switch is off. Otherwise the job is ``skipped``.
     """
@@ -775,8 +775,8 @@ def run_pending(
         if result is None:
             break
         outcomes.append(result)
-        # One text backing off (``retry_later``) never stops the drain
-        # (re-review F3); a spend stop or the daily cap does.
+        # One text backing off (``retry_later``) never stops the drain;
+        # a spend stop or the daily cap does.
         if result.state in ("deferred", "lease_lost"):
             break
     return outcomes

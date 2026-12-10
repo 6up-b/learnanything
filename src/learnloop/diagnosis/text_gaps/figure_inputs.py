@@ -9,15 +9,15 @@ from collections.abc import Mapping
 import json
 from typing import Any
 
-#: Reader RW5a: a figure prediction's id (``figure_predictions``). It shares
-#: the ``reader_formative`` source kind with RW1b's answers, told apart by
+#: A figure prediction's id prefix (``figure_predictions``). It shares
+#: the ``reader_formative`` source kind with missed active-reading answers, told apart by
 #: this prefix (the figure service writes it).
 FIGURE_PREDICTION_PREFIX = "fpr_"
 
 
 #: A missed prediction's "what changed?" written after the prediction's own
 #: reading started: its own text, ``<prediction id>`` + this suffix, read
-#: with the answer; the earlier reading is kept (Codex review F5).
+#: with the answer; the earlier reading is kept.
 FIGURE_EXPLANATION_SUFFIX = ":explained"
 
 
@@ -35,7 +35,7 @@ def figure_input_manifest(row: Mapping[str, Any]) -> list[str] | None:
     when the stored lists are unreadable (a caller fails closed): the
     selection, the region's block, the crop's block and ``input_span_ids``
     (the paragraphs around it). The figure service rechecks the same list
-    (``figures.service._figure_spans``; Codex review F1)."""
+    (``figures.service._figure_spans``)."""
 
     try:
         spans = [str(span) for span in json.loads(row.get("span_ids_json") or "[]")]
@@ -54,7 +54,7 @@ def figure_input_manifest(row: Mapping[str, Any]) -> list[str] | None:
 
 
 def figure_input_keys(row: Mapping[str, Any]) -> dict[str, list[str]] | None:
-    """Reader RW5d: the retrieved passages a figure was built from, in any
+    """The retrieved passages a show-me figure was built from, in any
     source (``input_span_keys_json``), by extraction; None when unreadable
     (a caller fails closed)."""
 

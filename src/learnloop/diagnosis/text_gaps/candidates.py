@@ -6,16 +6,16 @@ its declared prerequisites name (``LearningObject.prerequisites`` and
 (so a second question about the same missing topic matches the first one's
 creation instead of creating twice). Then a vault-wide shortlist over stored
 ``learning_object/statement`` vectors (top-k, plain cosine between the query
-and document prompt spaces, T1's ``shortlist_pairs``; no cutoff unless one is
+and document prompt spaces, the shared matcher's ``shortlist_pairs``; no cutoff unless one is
 benchmark-set, and none is). A vault with no LO vectors yet gets a lexical
 shortlist of the same size instead, so a missing-looking prerequisite is still
 checked against similarly named LOs before anything is created; it only
 nominates, the judge decides. Every candidate is restricted, BEFORE ranking,
-to LOs in the asking text's subject: a target is never cross-subject (F11).
+to LOs in the asking text's subject: a target is never cross-subject.
 A text with no grounded subject (a reader question whose LOs span subjects,
 a note with no subject) is judged against its own anchors only: no declared
 prerequisite, no creation and no vault-wide shortlist, since any of them
-could sit in an unrelated subject (Codex review F4).
+could sit in an unrelated subject.
 
 **Beliefs.** The registry and the holding pen as the diagnoser sees them:
 durable misconceptions on the anchor LO (any status) and active ones on its
@@ -161,7 +161,7 @@ def prerequisite_candidates(
     for learning_object_id in anchors:
         add(learning_object_id, "item")
     if subject_id is None:
-        # Not grounded in one subject: the text's own LOs only (F4).
+        # Not grounded in one subject: the text's own LOs only.
         result.subjects = result.subjects[:limit]
         return result
     for learning_object_id in created_today(repository, day_start=day_start):

@@ -1,7 +1,7 @@
 """Gap-reader adapter for the common input boundary.
 
-The successor is not admitted by the upgrade chain yet. Its adapter can be
-exercised independently while the remaining producers are being integrated.
+Active from the capture tag (``input_capture.enabled``): below it the gap
+reader keeps its uncaptured path.
 """
 
 from __future__ import annotations

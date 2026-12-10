@@ -7,7 +7,7 @@ price), the query embedding (metered at the known price) and the
 authoring-route draft. A refusal is ``SpendLimitExceeded`` and nothing is
 sent. Every model verdict is appended to ``judgment_ledger``.
 
-Two executors plug into T1's ``learnloop.matching.judge.judge_pairs``: the
+Two executors plug into the shared matcher's ``learnloop.matching.judge.judge_pairs``: the
 LLM judge (``judge='llm'``) and the Decider (``judge='decider'``, a typed
 ``choice`` over same / different / unsure read from the same rendered pair; it
 gives no rationale, so the ledger's rationale records its probabilities).
@@ -81,7 +81,7 @@ from learnloop.vault.required_method import presented_prompt
 #: model_call receipts of the pipeline's calls are owned by the learner text
 #: (the live daily cap counts them, ``jobs.calls_today``); a command's
 #: shared budget (:meth:`TextBudget.for_command`) owns them as
-#: ``COMMAND_RECEIPT_OWNER``, which the live cap does not count (re-review F5).
+#: ``COMMAND_RECEIPT_OWNER``, which the live cap does not count.
 MODEL_CALL_OWNER_KIND = PIPELINE_RECEIPT_OWNER
 ClientFactory = Callable[[], Any]
 
@@ -236,9 +236,9 @@ def kind_state(text: LearnerText) -> dict[str, Any]:
         "hint_feedback": "text the learner wrote back to a hint while answering a question: a reply saying the "
                          "hint did not connect to their work, or an answer to a question that tells two "
                          "explanations of their trouble apart",
-        # Curriculum C5 (C2b: asked of the Decider like any other learner text).
+        # A linked note (asked of the Decider like any other learner text).
         "learner_note": "a note the learner wrote in their own notes and linked to what they study",
-        # Teacher TE2: the learner's words in a lesson, named by the teacher reading them in context.
+        # The learner's words in a lesson, named by the teacher reading them in context.
         "lesson": "something the learner wrote during a lesson with a teacher",
         # Reader workbench v2 (mvp-0.68): the learner's own words in a scratchpad.
         "pad_text": "text the learner wrote in their scratchpad beside what they study, not an answer to anything",
@@ -341,10 +341,10 @@ def decider_kind(repository: Repository, budget: TextBudget, client: Any, text: 
 
 
 def reader_version(text: LearnerText) -> str:
-    """The reader's prompt version for this text (RW1b's formative answers have their own task)."""
+    """The reader's prompt version for this text (missed active-reading answers have their own task)."""
 
     if text.source_kind in ("learner_note", "pad_text"):
-        # Curriculum C5: a note the learner linked; a scratchpad's words are read the same way (free writing beside
+        # A note the learner linked; a scratchpad's words are read the same way (free writing beside
         # what they study, never an answer, never graded), with ``context.surface`` naming the pad.
         return READER_NOTE_PROMPT_VERSION
     return READER_FORMATIVE_PROMPT_VERSION if text.source_kind == "reader_formative" else READER_PROMPT_VERSION
@@ -393,7 +393,7 @@ def read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading:
 def needed_context(vault: LoadedVault, item: Any, prerequisite_lo: Any) -> dict[str, Any]:
     owner = vault.learning_objects.get(item.learning_object_id)
     return {
-        # The question as presented (method-explicit-3 review F4).
+        # The question as presented.
         "item": {"prompt": presented_prompt(item.prompt, getattr(item, "required_method", None)),
                  "learning_objective": getattr(owner, "title", None)},
         "prerequisite": {"title": prerequisite_lo.title, "statement": prerequisite_lo.summary},
@@ -514,7 +514,7 @@ def draft_prerequisite(budget: TextBudget, client: Any, context: Mapping[str, An
         )
     except LastAnswer as last:
         # After the one correction the call ends where it ended before the contract, which accepted the draft as
-        # returned (ledger SC-25 records the blank concept that makes as its own defect).
+        # returned; the blank concept that can leave is a known defect of its own.
         return last.answer
 
 

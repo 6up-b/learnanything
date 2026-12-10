@@ -1,12 +1,12 @@
-"""What the learner-text pipeline's writers read (spec_mcp_frontend_c1 §4.8).
+"""What the learner-text pipeline's writers read.
 
 Diagnosis input provenance for the gap reader, the belief writer and the
 prerequisite drafter: each records, with what it writes, exactly what it was
 written from, so the chat frontend can release it once every input is safe.
 
 * **A gap's words** (a question the learner asked; a diagnosis's or a stuck
-  answer's gap shows the answer itself, rule (b)): the question, with the
-  item contract it was asked about (Q10), its item, the attempt it was asked
+  answer's gap shows the answer itself): the question, with the
+  item contract it was asked about, its item, the attempt it was asked
   during, the passage a Reader question was asked on, and, when the learner
   could have seen the item's solution before asking (a feedback question, or
   a reveal of the item before it), the item's solution and the grading the
@@ -58,7 +58,7 @@ def _question_row(connection: Any, event_id: str) -> dict[str, Any] | None:
     except (TypeError, ValueError):
         source_context = None
     # Recorded but unreadable (not JSON, not an object) is not the same as none recorded:
-    # :func:`reading_sources` fails closed on it (Codex review F1).
+    # :func:`reading_sources` fails closed on it.
     readable = isinstance(source_context, Mapping)
     return {"item": row[0], "attempt": row[1], "context": row[2], "created_at": row[3], "contract": row[4],
             "source_context": source_context if readable else {}, "source_context_readable": readable,
@@ -126,7 +126,7 @@ READER_QUESTION_CONTEXT = "reader"
 
 def _question_passages(source_context: Mapping[str, Any]) -> tuple[list[dict[str, Any]], bool]:
     """The passages a question's source context names, and whether every one could
-    be placed (Codex review F1). Unlike :func:`_reader_sources` (a question's write
+    be placed. Unlike :func:`_reader_sources` (a question's write
     record), an extraction named without a block is kept as a ref to the whole
     extraction, so the exam predicate checks it conservatively
     (``exam_material.source_ref_keys``); a block named without its extraction, or a
@@ -153,7 +153,7 @@ def _question_passages(source_context: Mapping[str, Any]) -> tuple[list[dict[str
         if value.get("extraction_id"):
             add(value["extraction_id"], value.get("span_id"))
             continue
-        # A delivered span with no extraction (orchestrator scoped verify remainder):
+        # A delivered span with no extraction:
         # one that places a book passage some other way (its source or revision, a
         # locator, an ``ext:span`` key) is kept for the exam predicate to check
         # (``exam_material.source_ref_protected``); an identified note is on no
@@ -244,7 +244,7 @@ def text_record(connection: Any, text: Any) -> WriteRecord:
     if text.source_kind == "reader_formative":
         return formative_record(connection, str(text.source_id), topics=topics)
     if text.source_kind in ("hint_feedback", "workbench_text"):
-        # RW2b: a workbench text is written beside an open problem and its
+        # A workbench text is written beside an open problem and its
         # hints, as a reply to a hint is (the same record).
         return hint_feedback_record(connection, text)
     if text.source_kind == "learner_note":
@@ -260,10 +260,10 @@ def text_record(connection: Any, text: Any) -> WriteRecord:
 
 
 def note_record(text: Any) -> WriteRecord:
-    """Curriculum C5 (C2b): what a linked note shows its reader -- the learner's own words
+    """What a linked note shows its reader -- the learner's own words
     (no attempt, so no answer contract), the topics it is linked to, the passages it is
     linked to, and every book span its text and context carry text from, frozen when the
-    reading was prepared (Codex review C2b round 5 F2): the note's own anchor and its
+    reading was prepared: the note's own anchor and its
     heading's section header, and every span of each linked section read (a ref keeps no
     section id, so the section is recorded by its spans). A reading named with no spans
     stands for the whole reading (the protection check is conservative on it)."""
@@ -279,11 +279,11 @@ def note_record(text: Any) -> WriteRecord:
 
 
 def formative_record(connection: Any, question_id: str, *, topics: Iterable[str] = ()) -> WriteRecord:
-    """RW1b: what a missed active-reading answer shows its reader -- the
+    """What a missed active-reading answer shows its reader -- the
     learner's answer (not an attempt, so no answer contract), the book's
     passage and the cited spans of the expected answer, and the topics."""
 
-    if str(question_id).startswith("fpr_"):  # an RW5a figure prediction, or its later explanation
+    if str(question_id).startswith("fpr_"):  # a figure prediction, or its later explanation
         return figure_prediction_record(connection, question_id, topics=topics)
     row = connection.execute(
         "SELECT extraction_id, source_id, span_ids_json, anchor_span_ids_json FROM reader_authored_questions "
@@ -303,11 +303,11 @@ def formative_record(connection: Any, question_id: str, *, topics: Iterable[str]
 
 
 def figure_prediction_record(connection: Any, prediction_id: str, *, topics: Iterable[str] = ()) -> WriteRecord:
-    """RW5a: what a missed figure prediction shows its reader -- the
+    """What a missed figure prediction shows its reader -- the
     learner's answer (not an attempt), every span the figure was built from
     (the selection, a region's block and the paragraphs the author was sent
     around it: the figure's prediction and readouts derive from all of them;
-    Codex review F1), and the topics. The figure's own values are computed by
+    and the topics. The figure's own values are computed by
     code from that passage. A later explanation's source (``...:explained``)
     has its prediction's record."""
 
@@ -325,7 +325,7 @@ def figure_prediction_record(connection: Any, prediction_id: str, *, topics: Ite
     keys = figure_input_keys({"input_span_keys_json": row[5]})
     if manifest is None or keys is None:
         return WriteRecord.incomplete("the figure's input spans are unreadable", inputs=Inputs.of(topics=topics))
-    # Reader RW5d: a show-me figure's retrieved passages (any source) are inputs too.
+    # A show-me figure's retrieved passages (any source) are inputs too.
     by_extraction: dict[str, set[str]] = {str(row[0]): set(manifest)} if row[0] and (manifest or not keys) else {}
     for extraction_id, spans in keys.items():
         by_extraction.setdefault(extraction_id, set()).update(spans)
@@ -341,7 +341,7 @@ def figure_prediction_record(connection: Any, prediction_id: str, *, topics: Ite
 
 
 def hint_feedback_record(connection: Any, text: Any) -> WriteRecord:
-    """Adaptive hints H2b: what a reply to a hint shows its reader -- the
+    """What a reply to a hint shows its reader -- the
     learner's words (no attempt's answer contract while the attempt is
     open), the item's question, and the hint or question it answered. A hint
     is written from the item's solution, so the item's solution is an input:
@@ -373,7 +373,7 @@ def drafter_record(connection: Any, vault: Any, text: Any, reading: Any, *, subj
     """What the prerequisite drafter read: the reading, the learner text and
     its context, the asking topic, and the topics whose concept titles it was
     shown (``shown_concept_titles``). Each topic's record is folded only when
-    it covers the name the drafter was shown it by (codex review F2): the
+    it covers the name the drafter was shown it by: the
     asking topic's title, the named prerequisite (the reading's first ref,
     by the reading's name for it), and each concept title of the subject."""
 

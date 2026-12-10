@@ -1,4 +1,4 @@
-"""The two match kinds learner-text gaps register on T1's shared matcher.
+"""The two match kinds learner-text gaps register on the shared matcher.
 
 Both are ASYMMETRIC (``learnloop.matching.kinds``): the query is the gap as a
 model named it, embedded once with the ``retrieval-query`` prompt (stored as

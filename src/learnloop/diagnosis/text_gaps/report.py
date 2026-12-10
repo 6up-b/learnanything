@@ -10,7 +10,7 @@ pipeline read as beliefs. And the evidence on whether the Decider or the LLM
 chooses better: their agreement on the kind (and, per disagreement, whether
 the acted reading was later undone), and the two judges' agreement on the
 same pairs. ``since`` windows everything: the readings, their reversals, the
-pair verdicts, the commitments and the jobs (Codex review F11).
+pair verdicts, the commitments and the jobs.
 
 Counts carry Wilson 95% intervals; there are no thresholds and no
 recommendation. Learner texts appear only in ``--out``'s batch-review section
@@ -118,11 +118,11 @@ def _first_checks(vault: LoadedVault, repository: Repository, gaps: list[dict[st
 
 
 def _card_taps(connection: Any, attempt_ids: set[str], *, since: str | None) -> int:
-    """T1's diagnosis-card "not the same mistake" taps on these answers.
+    """The diagnosis card's "not the same mistake" taps on these answers.
 
     A tap's ``left`` is the answer whose card was tapped, ``right`` the
     earlier answer the card cited: only a tap on one of these answers counts,
-    never a tap on another answer that cites one (re-review F6).
+    never a tap on another answer that cites one.
     """
 
     if not attempt_ids:

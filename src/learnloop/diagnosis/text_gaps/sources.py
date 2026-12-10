@@ -7,11 +7,11 @@
   change): validated ``prerequisite_gap_hypotheses`` -> prerequisite; a
   learner-state event with a ``misconception_statement`` -> misconception;
   ``transient_execution`` -> slip; otherwise none.
-* **Reader formative answer** (RW1b, ``reader_authored_questions``): a
+* **Reader formative answer** (``reader_authored_questions``): a
   next-step, why-step or assumption answer the learner wrote while reading
   and marked *partly* or *no* against the expected answer; read by the
   stuck-text reader with its own task (:data:`~.contract.READER_FORMATIVE_TASK`).
-* **Workbench text** (RW2b, ``workbench_text``): text the learner wrote while
+* **Workbench text** (``workbench_text``): text the learner wrote while
   working a problem in steps: a stuck step (its newest version, a
   ``workbench_steps`` row), a "this doesn't connect" reply with text and an
   answer to a discriminating question (the workbench's ``help_assists``
@@ -27,11 +27,11 @@
   :class:`StuckTextSource`, whose default adapter is that module. An empty
   "I'm stuck" (a deterministic zero, no model call) carries no learner text.
   Its reading is one call to the stuck-text reader.
-* **A linked note** (curriculum C5, ``learner_note``): a note the learner
-  linked (C2's links: a standing proposal or their own link, never a hidden
+* **A linked note** (``learner_note``): a note the learner
+  linked (a standing proposal or their own link, never a hidden
   one), with the learner's opt-in (``notes.gaps_enabled``). Read through
   :mod:`learnloop.source_retrieval.note_gaps`, the declared exception to the
-  notes import contract; read by the gap reader like any other learner text (C2b).
+  notes import contract; read by the gap reader like any other learner text.
 """
 
 from __future__ import annotations
@@ -291,11 +291,11 @@ class StuckText:
 
 
 class StuckTextSource(Protocol):
-    """Where stuck answers come from (the stuck-prompt stage's read-only view).
+    """Where stuck answers come from (the stuck prompt's read-only view).
 
     A source may also offer ``stuck_text(connection, attempt_id)``: one
     attempt's stuck text or None, without scanning every stuck answer (what
-    queueing at attempt recording asks, F8). :func:`stuck_text_for` falls
+    queueing at attempt recording asks). :func:`stuck_text_for` falls
     back to filtering :meth:`stuck_texts`.
     """
 
@@ -309,8 +309,7 @@ class StuckAnswersAdapter:
     ``stuck_answer(connection, attempt_id)`` (the attempt, its current
     ``stuck_reading`` verdict and its latest blind record: the reading
     ``stuck_answers`` would give it), never a scan of every stuck answer, so
-    queueing at attempt recording stays O(1) per answer (Codex review F8,
-    re-review F4). :meth:`stuck_texts` reads every stuck answer
+    queueing at attempt recording stays O(1) per answer. :meth:`stuck_texts` reads every stuck answer
     (``stuck_answers``), for the backlog. Rows without text (an empty
     "I'm stuck") are dropped: there is no learner text to read.
     """
@@ -408,9 +407,9 @@ def _stuck_answer_text(vault, repository, attempt_id, source, *, connection=None
     )
 
 
-# -- reader formative answers (RW1b) ---------------------------------------------------------
+# -- reader formative answers ---------------------------------------------------------
 
-#: The active-reading styles whose missed answer is read (spec_reader_workbench_v1 §4.2).
+#: The active-reading styles whose missed answer is read.
 FORMATIVE_STYLES = ("next_step", "why_step", "assumptions")
 MISSED_SELF_CHECKS = ("partly", "no")
 #: Bounds on what the reader is shown besides the answer (prompt size only).
@@ -461,7 +460,7 @@ def figure_prediction_withheld(vault: LoadedVault, repository: Repository, row: 
     """Why a missed prediction's text may not be read now, or None: any span
     of its figure's complete input manifest is held out (the figure service's
     one predicate, ``exam_material.spans_withheld``), or the manifest is
-    unreadable (fails closed). Fix round 2, F1."""
+    unreadable (fails closed)."""
 
     manifest = figure_input_manifest(row)
     keys = figure_input_keys(row)
@@ -471,7 +470,7 @@ def figure_prediction_withheld(vault: LoadedVault, repository: Repository, row: 
     for extraction_id, spans in keys.items():
         message = message or spans_withheld(vault, repository, extraction_id, spans)
     if message is None and row.get("figure_id"):
-        # Reader RW5d (Codex review F4): a figure with no passage is also
+        # A figure with no passage is also
         # checked at every place it lands (the figure service's same rule).
         with closing(connect(repository.sqlite_path, read_only=True)) as connection:
             homes = figure_home_keys(connection, str(row["figure_id"]))
@@ -483,7 +482,7 @@ def figure_prediction_withheld(vault: LoadedVault, repository: Repository, row: 
 
 
 def figure_grounding_keys(repository: Repository, row: Mapping[str, Any]) -> list[tuple[str, str]]:
-    """Reader RW5d (Codex review F5): the passages a figure with no passage of
+    """The passages a show-me figure with no passage of
     its own was grounded in, ``(extraction_id, span_id)`` across sources: the
     kept ones its request recorded (the verified retrieval's picks, or a tutor
     answer's cited spans), else every retrieved key it was sent. Empty for an
@@ -522,7 +521,7 @@ def missed_prediction_ids(repository: Repository) -> list[str]:
 def explained_predictions(repository: Repository) -> list[tuple[str, str]]:
     """``(prediction id, its "what changed?" text)`` for every missed
     prediction with an answer and an explanation, oldest first: what the
-    backlog sweep reconciles (fix round 2, F5)."""
+    backlog sweep reconciles."""
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         if not connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'figure_predictions'"
@@ -548,7 +547,7 @@ def figure_prediction_spans(row: Mapping[str, Any]) -> list[str]:
 
 
 def figure_prediction_text(vault: LoadedVault, repository: Repository, prediction_id: str) -> LearnerText | None:
-    """RW5a: a missed figure prediction, read by the gap reader.
+    """A missed figure prediction, read by the gap reader.
 
     The text is the learner's answer and, when they wrote one, their "what
     changed?" line; the context is the prediction's question, the passage the
@@ -558,7 +557,7 @@ def figure_prediction_text(vault: LoadedVault, repository: Repository, predictio
     Before anything is built, the figure's complete input manifest is
     checked against held-out material now: a figure any of whose spans is
     held out raises :class:`SourceWithheld`, so neither the passage, the
-    question nor the readout reaches the gap reader (fix round 2, F1)."""
+    question nor the readout reaches the gap reader."""
 
     row = figure_prediction_row(repository, prediction_id)
     if row is None:
@@ -578,8 +577,8 @@ def figure_prediction_text(vault: LoadedVault, repository: Repository, predictio
     text = words if not explanation else f"{words}. What changed, in my words: {explanation}"
     extraction_id = str(row["extraction_id"])
     spans = figure_prediction_spans(row)
-    # The passages the figure was built from: its selection, else (Reader RW5d,
-    # Codex review F5) the passages its goal was grounded in, in any source.
+    # The passages the figure was built from: its selection, else the
+    # passages its goal was grounded in, in any source.
     keys = [(extraction_id, span) for span in spans] or figure_grounding_keys(repository, row)
     los: list[str] = []
     for key_extraction, span_id in keys:
@@ -613,7 +612,7 @@ def figure_prediction_text(vault: LoadedVault, repository: Repository, predictio
         anchor_learning_object_ids=tuple(los),
         reading=None,
         context=context,
-        # Whether this reading reads the "what changed?" (fix round 3): the
+        # Whether this reading reads the "what changed?": the
         # backlog reconciles a later explanation by this marker, recorded on
         # the job, never by searching the text.
         markers={"explanation_read": bool(explanation)},
@@ -622,7 +621,7 @@ def figure_prediction_text(vault: LoadedVault, repository: Repository, predictio
 
 def formative_row(repository: Repository, question_id: str) -> dict[str, Any] | None:
     """A missed formative answer (``reader_authored_questions``), or None.
-    A figure prediction id (RW5a) reads :func:`figure_prediction_row`.
+    A figure prediction id reads :func:`figure_prediction_row`.
 
     Selection-scoped, in a next-step, why-step or assumption style, marked
     partly or no by the learner, with an answer they wrote, and not added to
@@ -642,7 +641,7 @@ def formative_row(repository: Repository, question_id: str) -> dict[str, Any] | 
 
 
 def figures_enabled(vault: LoadedVault) -> bool:
-    """RW5a's kill switch, ``figures.enabled``: off, no figure prediction or
+    """The figure predictions' kill switch, ``figures.enabled``: off, no figure prediction or
     explanation is discovered, reconciled, queued or read. The one predicate
     (:func:`learnloop.figure_admission.figures_enabled`), one default."""
 
@@ -652,7 +651,7 @@ def figures_enabled(vault: LoadedVault) -> bool:
 def missed_formative_ids(repository: Repository, *, figures: bool = True) -> list[str]:
     """Every missed formative answer (:func:`formative_row`'s rule), oldest
     first, then, with ``figures`` (:func:`figures_enabled`), every missed
-    figure prediction (RW5a): what the backlog sweep may queue."""
+    figure prediction: what the backlog sweep may queue."""
 
     return _missed_answer_ids(repository) + (missed_prediction_ids(repository) if figures else [])
 
@@ -698,7 +697,7 @@ def reader_formative_text(vault: LoadedVault, repository: Repository, question_i
     ones, and the subject theirs when they share one."""
 
     if is_figure_prediction(question_id):
-        # Figures off: no figure-derived text is built (fix round 4; the job
+        # Figures off: no figure-derived text is built (the job
         # runner defers such a job before it gets here).
         return figure_prediction_text(vault, repository, question_id) if figures_enabled(vault) else None
     row = formative_row(repository, question_id)
@@ -742,7 +741,7 @@ def reader_formative_text(vault: LoadedVault, repository: Repository, question_i
     )
 
 
-#: Adaptive hints H2b: the two roles of a ``hint_feedback`` text (spec §9).
+#: The two roles of a ``hint_feedback`` text.
 HINT_FEEDBACK_ROLES = ("hint_feedback", "discriminate_answer")
 #: Bounds on what the reader is shown besides the text (prompt size only).
 HINT_TEXT_CHARS = 2_000
@@ -750,7 +749,7 @@ HINT_TEXT_CHARS = 2_000
 
 def hint_feedback_row(repository: Repository, assist_id: str) -> dict[str, Any] | None:
     """A practice-screen ``help_assists`` row whose learner text is a
-    ``hint_feedback`` source (spec §9), with its role, or None: a "doesn't
+    ``hint_feedback`` source, with its role, or None: a "doesn't
     connect" reply with text (``request = 'feedback'``, role
     ``hint_feedback``) or an answer to a discriminating question
     (``assist_kind = 'discriminate_answer'``, role ``discriminate_answer``).
@@ -779,7 +778,7 @@ def hint_feedback_row(repository: Repository, assist_id: str) -> dict[str, Any] 
 def hint_feedback_ids(repository: Repository) -> list[str]:
     """Every ``help_assists`` row whose text is a ``hint_feedback`` source
     (:func:`hint_feedback_row`'s rule), oldest first: what the backlog sweep
-    and the sidecar's start-up reconciliation may queue (H2b review F4: a row
+    and the sidecar's start-up reconciliation may queue (a row
     that committed while its job did not)."""
 
     with repository.connection() as connection:
@@ -826,7 +825,7 @@ def _assist_text(repository: Repository, item: Any, assist_id: str | None) -> tu
 
 
 def hint_feedback_text(vault: LoadedVault, repository: Repository, assist_id: str) -> LearnerText | None:
-    """Adaptive hints H2b: a "doesn't connect" reply's text or a
+    """A "doesn't connect" reply's text or a
     discriminating answer, read by the gap reader (``hint_feedback``).
 
     The text is the learner's own; the context is the item's question, its
@@ -873,7 +872,7 @@ def hint_feedback_text(vault: LoadedVault, repository: Repository, assist_id: st
     )
 
 
-#: Reader workbench RW2b: the three roles of a ``workbench_text`` (spec §5.6).
+#: The three roles of a ``workbench_text``.
 WORKBENCH_TEXT_ROLES = ("stuck", "hint_feedback", "discriminate_answer")
 
 
@@ -925,7 +924,7 @@ def workbench_text_row(repository: Repository, source_id: str) -> dict[str, Any]
 
 
 def workbench_text(vault: LoadedVault, repository: Repository, source_id: str) -> LearnerText | None:
-    """Reader workbench RW2b: a workbench text read by the gap reader
+    """A workbench text read by the gap reader
     (``workbench_text``). The text is the learner's own; the context is the
     item's question, its LO, the role and, for a reply or an answer, what the
     learner was answering (never the answer key or worked help). The item's
@@ -986,11 +985,11 @@ def workbench_text_ids(repository: Repository) -> list[str]:
     return [str(row[0]) for row in rows]
 
 
-# -- curriculum C5: a note the learner linked ------------------------------------------------
+# -- a note the learner linked ----------------------------------------------------------------
 
 
 def learner_notes_enabled(vault: LoadedVault) -> bool:
-    """Curriculum C5's switches (``notes.gaps_enabled``, the learner's opt-in, default
+    """The linked notes' switches (``notes.gaps_enabled``, the learner's opt-in, default
     off; ``notes.enabled``; ``learner_text_gaps.enabled``). Read from the
     config alone first: switched off, no notes code runs and no note row is read."""
 
@@ -1005,7 +1004,7 @@ def learner_notes_enabled(vault: LoadedVault) -> bool:
 
 
 def learner_note_ids(vault: LoadedVault, repository: Repository) -> list[str]:
-    """Curriculum C5: the linked notes' current snapshots, oldest link first: what the
+    """The linked notes' current snapshots, oldest link first: what the
     backlog sweep may queue (empty while switched off; no note row is read then)."""
 
     if not learner_notes_enabled(vault):
@@ -1016,8 +1015,8 @@ def learner_note_ids(vault: LoadedVault, repository: Repository) -> list[str]:
 
 
 def learner_note_text(vault: LoadedVault, repository: Repository, note_id: str) -> LearnerText | None:
-    """Curriculum C5 (spec §10.2, §12 C5): a note the learner linked, read by the gap
-    reader like any other learner text (C2b), tier 2 (``NON_SERVING_SOURCE_KINDS``).
+    """A note the learner linked, read by the gap
+    reader like any other learner text, tier 2 (``NON_SERVING_SOURCE_KINDS``).
 
     The text is the linked snapshot's (the note as it is linked now); its topics are the
     LOs it is linked to (and those its hand-linked passages are provenance-linked to);
@@ -1052,12 +1051,12 @@ def learner_note_text(vault: LoadedVault, repository: Repository, note_id: str) 
 
 def learner_note_refusal(vault: LoadedVault, repository: Repository, note_id: str, *,
                          prepared: LearnerText | None = None) -> str | None:
-    """Curriculum C5 (Codex review F3): why the linked snapshot ``note_id`` may not be read
+    """Why the linked snapshot ``note_id`` may not be read
     for gaps now (None: it may), from ``vault`` as configured now. The note reading's
     request gate (``pipeline.NoteGate``) asks before every request and before the gap row
     is written. Switched off it reads no note row.
 
-    ``prepared``: the text the reading was prepared with (Codex re-review F3). The
+    ``prepared``: the text the reading was prepared with. The
     passages it was built from are revalidated against the protection read now, and
     what it sends must still be what the note's links build now."""
 
@@ -1077,11 +1076,11 @@ def learner_note_refusal(vault: LoadedVault, repository: Repository, note_id: st
 
 
 def pad_text(vault: LoadedVault, repository: Repository, source_id: str) -> LearnerText | None:
-    """A committed block version of the learner's own words in a scratchpad (``pad_text``, spec §10.11), read by the
+    """A committed block version of the learner's own words in a scratchpad (``pad_text``), read by the
     gap reader like a note (free writing, never an answer, never graded), tier 2 (``NON_SERVING_SOURCE_KINDS``).
 
     The text and its facts come from the snapshot the pads' emission froze in the job's payload, never from a pad:
-    nothing here reads the workbench's pads (import fence 1). The topics are the LOs of the passages the block was
+    nothing here reads the workbench's pads (the import contract on pads). The topics are the LOs of the passages the block was
     linked to and, for a problem pad, its item's LO; the context names the surface, whether the words were transcribed
     from handwriting (they may be misread), and whether they include a quote (read, never taken as the learner's
     belief). Linked to withheld material: :class:`SourceWithheld`."""
@@ -1144,11 +1143,11 @@ def pad_text(vault: LoadedVault, repository: Repository, source_id: str) -> Lear
     )
 
 
-# -- lessons (teacher TE2) -------------------------------------------------------------------
+# -- lessons ----------------------------------------------------------------------------------
 
 
 def lesson_gap_text(vault: LoadedVault, repository: Repository, source_id: str) -> LearnerText | None:
-    """A teacher's ``propose_gap`` (spec_teacher_v1 §11.7): the learner's own words it names (their reply, an answer
+    """A teacher's ``propose_gap``: the learner's own words it names (their reply, an answer
     and its "your thinking" note), read in context by the teacher as the tutor reads a question (its reading names
     the gap), about the node's LO. None when the entry or the learner's turn is gone."""
 

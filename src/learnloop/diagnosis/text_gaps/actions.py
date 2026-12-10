@@ -9,7 +9,7 @@
   with one practice item through the question-promotion path, with a light
   commitment (one delayed check) placement reads.
 * **A stated belief:** a sighting on the registry entry it matched, or a new
-  holding-pen candidate. Promotion stays with T1's rule.
+  holding-pen candidate. Promotion stays with the recurrence rule.
 * **A sooner check (``mvp-0.16``):** a matched prerequisite on an LO assumed
   known or in maintenance brings its next check forward.
 
@@ -18,13 +18,13 @@ served) and its edge is deleted; "not what I meant" on a belief is a
 ``learner_card`` ``different`` verdict and withdraws a candidate this gap
 created. Every reversal is also a verdict in ``judgment_ledger`` (judge
 ``learner_card``, or ``owner`` for ``learnloop gaps undo``): an undone edge or
-creation is a ``no`` on ``prerequisite_needed`` (Codex review F9). Nothing
-here writes evidence, mastery or certification (G13).
+creation is a ``no`` on ``prerequisite_needed``. Nothing
+here writes evidence, mastery or certification.
 
-Vault writes are crash-safe (F3): ids derive from the learner text (and the
+Vault writes are crash-safe: ids derive from the learner text (and the
 draft), so a retried job finds what an earlier attempt wrote instead of
 writing a second copy; the edge cycle check is re-run on the file inside the
-vault lock (F10).
+vault lock.
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ class ActionOutcome:
     seed_practice_item_id: str | None = None
     seed_status: str | None = None
     detail: dict[str, Any] = field(default_factory=dict)
-    #: Database writes that commit in the ledger row's transaction (F3).
+    #: Database writes that commit in the ledger row's transaction.
     writes: list[Callable[[], Any]] = field(default_factory=list)
     #: What the drafter of a created prerequisite read (diagnosis input
     #: provenance; a ``WriteRecord`` in JSON form, kept in the job's progress
@@ -153,7 +153,7 @@ def _hash(*parts: Any) -> str:
 
 
 def edge_id_for(text: LearnerText, prerequisite_lo: str, dependent_lo: str) -> str:
-    """The edge a learner text adds (deterministic: a retry finds it, F3)."""
+    """The edge a learner text adds (deterministic: a retry finds it)."""
 
     return f"edge_ltg_{_hash(text.subject_key, prerequisite_lo, dependent_lo)}"
 
@@ -165,7 +165,7 @@ def add_prerequisite_edge(
     """Write the edge; returns (edge id, status) with status ``added`` or why not.
 
     Inside the vault lock the vault is reloaded and the cycle re-checked on
-    the relations file as it is now (F10): the reading started minutes
+    the relations file as it is now: the reading started minutes
     earlier, and the graph editor, the CLI or another worker may have added
     an edge since. An edge this text already wrote (same id) is ``added``.
     ``origin`` (``match`` | ``creation``) names the switch that keeps it in
@@ -232,7 +232,7 @@ def subject_for_creation(vault: LoadedVault, text: LearnerText) -> str | None:
     """The asking item's subject; never a new or an inferred one.
 
     Only a grounded subject was searched for duplicates (candidates are
-    restricted to it), so a text without one creates nothing (F4).
+    restricted to it), so a text without one creates nothing.
     """
 
     if text.subject_id and text.subject_id in vault.subjects:
@@ -242,7 +242,7 @@ def subject_for_creation(vault: LoadedVault, text: LearnerText) -> str | None:
 
 def creation_ids(text: LearnerText, draft: Any, *, dependent_lo: str | None) -> dict[str, Any]:
     """The concept, LO and edge ids a creation writes: derived from the text
-    and the draft, so a retry of the same job names the same entities (F3)."""
+    and the draft, so a retry of the same job names the same entities."""
 
     suffix = _hash(text.subject_key)[:8]
     learning_object_id = f"lo_ltg_{slug(draft.learning_object_title)}_{suffix}"
@@ -327,8 +327,8 @@ def seed_from_question(
     targeted at the created LO. The created LO has no source notes of its
     own, and the asking LO's notes cover the material that builds on it, not
     the missing prerequisite (that is why it is missing): nothing grounds the
-    item authoritatively, so the promotion path's own rule sends it to review
-    (Codex review F7). Returns (practice item id, ``auto_apply`` |
+    item authoritatively, so the promotion path's own rule sends it to review.
+    Returns (practice item id, ``auto_apply`` |
     ``review_required`` | ``already_promoted`` | ``no_item``).
     """
 
@@ -383,7 +383,7 @@ def record_belief(
 
     Nothing is written here: the outcome's ``writes`` run in the ledger
     row's transaction, so a retried job never inserts a second candidate or
-    counts a sighting twice (F3).
+    counts a sighting twice.
     """
 
     from learnloop.diagnosis.misconceptions import normalize_text
@@ -548,7 +548,7 @@ def commitment_row(vault: LoadedVault, *, learning_object_id: str, practice_item
 
 REVERSALS = {
     # A ``failed`` row names what an earlier attempt of its job had already
-    # written (F3), so the owner can still take it back.
+    # written, so the owner can still take it back.
     "undo_edge": ("matched_prerequisite", "failed"),
     "undo_creation": ("created_prerequisite", "failed"),
     "not_this_belief": ("belief_sighting", "belief_candidate"),
@@ -556,7 +556,7 @@ REVERSALS = {
 
 
 def reversal_verdict(gap: Mapping[str, Any], reversal: str, *, actor: str, created_at: str) -> dict[str, Any] | None:
-    """The ``judgment_ledger`` row an undo is (F9): a ``no`` on ``prerequisite_needed``.
+    """The ``judgment_ledger`` row an undo is: a ``no`` on ``prerequisite_needed``.
 
     An undone edge says the matched LO is not needed for the asking item; an
     undone creation says the created LO is not. Right side: the practice

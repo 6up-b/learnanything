@@ -1,6 +1,6 @@
 """What a learner text is, how it is read, and the typed questions about it.
 
-Learner-text gaps (implementation_handoffs §4, owner-directed 2026-10-12): a
+Learner-text gaps: a
 tutor question, a non-empty stuck answer or a diagnosis of a wrong answer is
 read for the gap it names: a missing prerequisite, a misconception (a wrong
 belief), a slip, a wording or notation problem, or none.
@@ -9,7 +9,7 @@ The model with the whole exchange in context names the gap FIRST, in its own
 words (``tutor.ai_contracts.LearnerGap``), then picks the kind; it is never
 asked to pick from a list. The Decider answers the same typed question as a
 logged second opinion. Every reading and verdict is appended to
-``judgment_ledger``; nothing here is evidence (learner field G13).
+``judgment_ledger``; nothing here is evidence.
 """
 
 from __future__ import annotations
@@ -32,55 +32,51 @@ PIPELINE_VERSION = "learner-text-gaps-v1"
 PROVENANCE_MECHANISM = LEARNER_TEXT_GAP_MECHANISM
 SOURCE_KINDS = ("tutor_question", "stuck_answer", "diagnosis", "reader_formative", "workbench_text", "hint_feedback",
                 "learner_note", "lesson", "pad_text")
-#: The kinds this pipeline reads today: ``workbench_text`` is admitted by the
-#: schema (migration 208) for RW2b, which builds its adapter; until then a
-#: queued one is skipped as having nothing to read.
-#: Adaptive hints H2b (migration 212) adds ``hint_feedback``: the practice
-#: screen's "doesn't connect" text and discriminating answers, read from
-#: ``help_assists`` (:func:`~.sources.hint_feedback_text`).
-#: Reader workbench RW2b reads ``workbench_text`` (its adapter,
-#: :func:`~.sources.workbench_text`): stuck steps, replies and discriminating
+#: The kinds this pipeline reads. ``hint_feedback`` (migration 212) is the
+#: practice screen's "doesn't connect" text and discriminating answers, read
+#: from ``help_assists`` (:func:`~.sources.hint_feedback_text`).
+#: ``workbench_text`` (migration 208) is read by its adapter
+#: (:func:`~.sources.workbench_text`): stuck steps, replies and discriminating
 #: answers written while working in steps.
-#: Curriculum C5 (migration 231) adds ``learner_note``: a note the learner
-#: linked (spec_deliverable_curriculum_v1 §10.2), read by its adapter
-#: (:func:`~.sources.learner_note_text`) only while ``notes.gaps_enabled``.
-#: Teacher TE2 (migration 248) adds ``lesson``: the learner's words in a lesson that the teacher's
+#: ``learner_note`` (migration 231) is a note the learner linked, read by its
+#: adapter (:func:`~.sources.learner_note_text`) only while ``notes.gaps_enabled``.
+#: ``lesson`` (migration 248) is the learner's words in a lesson that the teacher's
 #: ``propose_gap`` names (:func:`~.sources.lesson_gap_text`), the teacher reading in context as the tutor does
 #: (its reading names the gap; the Decider's second opinion as for any text). Serving, as a tutor question's: a
 #: missing prerequisite is created on first sighting under the daily cap, a misconception waits in the holding pen.
-#: Reader workbench v2 (mvp-0.68, migration 266) adds ``pad_text``: a committed block version of the learner's own
+#: ``pad_text`` (mvp-0.68, migration 266) is a committed block version of the learner's own
 #: words in a scratchpad, emitted by ``learnloop.pads.emission`` alone with its snapshot in the job's payload
-#: (:func:`~.sources.pad_text`), so nothing here reads a pad (import fence 1).
+#: (:func:`~.sources.pad_text`), so nothing here reads a pad (the import contract that nothing writing evidence
+#: reads pads).
 READABLE_SOURCE_KINDS = ("tutor_question", "stuck_answer", "diagnosis", "reader_formative", "hint_feedback",
                          "workbench_text", "learner_note", "lesson", "pad_text")
-#: The kinds whose named gaps stay content and display (spec W1 tier 2, RW1b
-#: §4.5 "no successor"): a gap read from them names a prerequisite or a belief
-#: (and may create one), but never brings a check forward and is never a weak
-#: prerequisite observation for placement's fast track (``field.signals``).
-#: Those are serving changes; feeding them from a missed active-reading answer
-#: (or RW2b's workbench text, RW2d) needs its own algorithm successor with a
-#: kill switch (Codex review of RW1b, F1). Before RW1b no row of either kind
-#: existed, so excluding them changes nothing that was served.
-#: ``hint_feedback`` (adaptive hints H2b) joins them for the same reason: a
+#: The kinds whose named gaps stay content and display (tier 2): a gap read
+#: from them names a prerequisite or a belief (and may create one), but never
+#: brings a check forward and is never a weak prerequisite observation for
+#: placement's fast track (``field.signals``). Those are serving changes;
+#: feeding them from a missed active-reading answer or workbench text would
+#: need its own algorithm successor with a kill switch. No row of either kind
+#: existed before they were read, so excluding them changes nothing that was
+#: served.
+#: ``hint_feedback`` joins them for the same reason: a
 #: gap named in a reply to a hint is content and the next hint's rivals,
-#: never a serving change (spec_adaptive_hints_v1 §9; no successor).
-#: ``learner_note`` (curriculum C5) joins them: a note "only ever steers what
-#: to suggest, never grades you" (owner Q9; spec §12 C5, no successor).
-#: ``pad_text`` (Reader workbench v2, spec §10.11) joins them: a scratchpad's words steer hypotheses, routing, the
+#: never a serving change.
+#: ``learner_note`` joins them: a note only ever steers what
+#: to suggest, never grades the learner.
+#: ``pad_text`` joins them: a scratchpad's words steer hypotheses, routing, the
 #: companion and the Teacher, and never bring a check forward or count for placement; any serving effect beyond
 #: that is a successor of its own.
 NON_SERVING_SOURCE_KINDS = ("reader_formative", "workbench_text", "hint_feedback", "learner_note", "pad_text")
-#: The kinds whose text is the learner's own NOTES (curriculum C5): read like
-#: any other learner text (C2b, owner 2026-11-01: the pipeline's ordinary
-#: routes, the Decider and the embedding shortlist, and the row keeps the
-#: words). What stays particular: an unmatched prerequisite named from a note
-#: is never drafted into a new topic (a note is never a generation input,
-#: §10.2), its reading and decision are never checkpointed, and every request
-#: and the write run under a gate that reads consent, the link and protection
-#: again (``pipeline.NoteGate``).
+#: The kinds whose text is the learner's own NOTES: read like any other learner
+#: text (the pipeline's ordinary routes, the Decider and the embedding
+#: shortlist, and the row keeps the words). What stays particular: an
+#: unmatched prerequisite named from a note is never drafted into a new topic
+#: (a note is never a generation input), its reading and decision are never
+#: checkpointed, and every request and the write run under a gate that reads
+#: consent, the link and protection again (``pipeline.NoteGate``).
 NOTE_SOURCE_KINDS = ("learner_note",)
-#: The job-checkpoint fields a note's job never keeps and never reuses (curriculum C5
-#: landing step 0): the plan's reading of the note (its named words may echo the note
+#: The job-checkpoint fields a note's job never keeps and never reuses: the
+#: plan's reading of the note (its named words may echo the note
 #: or a passage it was linked to) and the decision made on it. A note's retry always
 #: prepares the text again from its current links and reads it again, so
 #: a reading made from inputs that have since changed is never acted on, and the note's
@@ -103,9 +99,9 @@ DECIDER_KIND_QUESTION_SET = "learner-gap-kind-qs-v1"
 DECIDER_PAIR_QUESTION_SET = "learner-gap-pair-qs-v1"
 DECIDER_NEEDED_QUESTION_SET = "prerequisite-needed-qs-v1"
 READER_PROMPT_VERSION = "learner-gap-reader-v1"
-#: RW1b: the same reader, told it reads a missed active-reading answer.
+#: The same reader, told it reads a missed active-reading answer.
 READER_FORMATIVE_PROMPT_VERSION = "learner-gap-reader-formative-v1"
-#: Curriculum C5: the same reader, told it reads a note the learner wrote.
+#: The same reader, told it reads a note the learner wrote.
 READER_NOTE_PROMPT_VERSION = "learner-gap-reader-note-v1"
 NEEDED_PROMPT_VERSION = "prerequisite-needed-v1"
 DRAFT_PROMPT_VERSION = "learner-gap-prerequisite-draft-v1"
@@ -163,7 +159,7 @@ class GapReading:
 
     def as_progress(self) -> dict[str, Any]:
         """JSON for the job's progress: a retry acts on this reading, never a
-        second one (re-review F1)."""
+        second one."""
 
         return {
             "kind": self.kind, **self.named(), "judge": self.judge, "judge_model": self.judge_model,
@@ -227,16 +223,16 @@ class LearnerText:
     context: Mapping[str, Any] = field(default_factory=dict)
     capture_fragments: tuple[Any, ...] = ()
     #: Facts about what the text carried when it was built, recorded on its
-    #: job when the reading is done and never sent to a model (Reader RW5a
-    #: fix round 3: whether a figure prediction's reading read its "what
-    #: changed?", ``explanation_read``).
+    #: job when the reading is done and never sent to a model (whether a
+    #: figure prediction's reading read its "what changed?",
+    #: ``explanation_read``).
     markers: Mapping[str, Any] = field(default_factory=dict)
-    #: Curriculum C5 (Codex re-review F3): the passages a note's text and context were
+    #: The passages a note's text and context were
     #: built from, ``(extraction, section, span)``. Never sent, never checkpointed: the
     #: note reading's request gate revalidates them (protection read now) before every
     #: request and the write, whatever the note is linked to by then. Empty otherwise.
     bound_passages: tuple[tuple[str, str | None, str | None], ...] = ()
-    #: Curriculum C2b (Codex review round 5 F2): every book span a note's text and context
+    #: Every book span a note's text and context
     #: carry text from, ``(extraction, spans)`` (no spans: the whole reading), frozen when the
     #: reading is prepared: the note's own anchor and its heading's header, and every span of
     #: each linked section read. The write-time provenance of the gap and of a belief named
@@ -326,7 +322,7 @@ READER_TASK = (
     "it is background only: report on the learner's own words."
 )
 
-# RW1b (spec_reader_workbench_v1 §4.2): a next-step, why-step or assumption
+# A next-step, why-step or assumption
 # answer the learner wrote while reading and then marked, after seeing the
 # expected answer, as only partly matching or not matching it.
 READER_FORMATIVE_TASK = (
@@ -339,7 +335,7 @@ READER_FORMATIVE_TASK = (
     "and the expected answer are background only: report on the learner's own words."
 )
 
-# Curriculum C5 (spec_deliverable_curriculum_v1 §10.2, §12 C5): a note the
+# A note the
 # learner wrote in their own notes (grove, Obsidian, a Pocket Notes page),
 # linked to the topics and passages it discusses.
 READER_NOTE_TASK = (

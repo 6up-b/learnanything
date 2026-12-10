@@ -1,31 +1,32 @@
 """Learner-text gaps with the Decider as the authoritative judge (Tier 1, mvp-0.22).
 
-Before mvp-0.22 the LLM judge and the Decider both judged every candidate pair
-and the "needed?" question, both logged, and ``learner_text_gaps.chooser``
-said whose kind and prerequisite verdicts counted (beliefs: the LLM's). At
-mvp-0.22 the Decider decides, and the LLM is asked only for what the Decider
-gave no answer (unavailable, refused for spend, failing):
+Below mvp-0.22 (and with the switches off) the LLM judge and the Decider both
+judge every candidate pair and the "needed?" question, both logged, and
+``learner_text_gaps.chooser`` says whose kind and prerequisite verdicts count
+(beliefs: the LLM's): the two-judge path. From mvp-0.22 the Decider decides,
+and the LLM is asked only for what the Decider gave no answer (unavailable,
+refused for spend, failing):
 
-* **pairs** (same prerequisite / same belief): T1's ``judge_pairs`` asks the
+* **pairs** (same prerequisite / same belief): the shared matcher's ``judge_pairs`` asks the
   Decider first, with its claims, fencing and per-producer reuse; the argmax
   of its same / different / unsure distribution is the verdict. A pair it
   failed gets a ``judgment_ledger`` failure row and goes to the LLM judge
   through ``judge_pairs`` again. A pair another worker holds, or a fenced one,
-  is unsettled and defers the reading as before; a cancellation, or a spend
+  is unsettled and defers the reading; a cancellation, or a spend
   refusal of the LLM fallback, defers it with ``spend=True``.
 * **needed?**: the Decider's yes / no / unsure, else the LLM's.
 * **kind**: the Decider's typed kind is authoritative; the context model still
   names the gap (the Decider names nothing), and its reading's kind decides
   only when the Decider gave no answer. A kind the Decider already answered
   for the same text (a Tier-1 row on the same input) is reused, never paid for
-  twice, as the predecessor's second opinion was.
+  twice, as the two-judge path's second opinion is.
 
 Each Decider request is admitted on the text's budget under the route it is
 served on, ``learner_gap_decider`` (``decider_judgments.decide``'s
 ``route``).
 
 Switches: ``decider_routes.learner_gap_judge`` (pairs and needed?) and
-``decider_routes.learner_gap_kind``; off, the predecessor path runs as it was.
+``decider_routes.learner_gap_kind``; off, the two-judge path runs.
 """
 
 from __future__ import annotations
@@ -83,7 +84,7 @@ JUDGE_SWITCH = "learner_gap_judge"
 KIND_SWITCH = "learner_gap_kind"
 
 
-#: Marks a pair verdict the Tier-1 executor took as the argmax (review F9).
+#: Marks a pair verdict the Tier-1 executor took as the argmax.
 ARGMAX_PRODUCER_SUFFIX = "#argmax"
 
 
@@ -92,8 +93,8 @@ class ArgmaxPairExecutor(DeciderPairExecutor):
 
     Its producer (the ledger's ``judge_model``, which ``judge_pairs`` keys its
     claims and reuse on) is the model marked :data:`ARGMAX_PRODUCER_SUFFIX`:
-    a predecessor second opinion on the same pair took the response's choice
-    field, so it is never reused as a deciding verdict (review F9); the pair
+    a two-judge-path second opinion on the same pair took the response's choice
+    field, so it is never reused as a deciding verdict; the pair
     is asked once more under Tier 1, and that verdict is reused from then on.
     """
 
@@ -108,7 +109,7 @@ class ArgmaxPairExecutor(DeciderPairExecutor):
         probabilities = choice_probabilities(result.answers["verdict"], self.question)
         choice = argmax(probabilities)
         if choice is None:
-            # A same / different tie is no answer (review F8): the pair goes to the LLM.
+            # A same / different tie is no answer: the pair goes to the LLM.
             raise NoClearAnswer("the Decider's top options are tied")
         rounded = {option: round(float(value), 4) for option, value in probabilities.items()}
         return result_model(verdict=choice, rationale=decider_rationale(DECIDER_PAIR_QUESTION_SET, rounded)), \
@@ -222,7 +223,7 @@ def ask_needed(vault: LoadedVault, repository: Repository, budget: TextBudget, *
                "probabilities": decision.probabilities}
     if decision.choice is not None:
         return {"decider": decided, "selected": {**decided, "judge": "decider"}}
-    # The predecessor LLM call, its output policy and its ledger row, unchanged.
+    # The two-judge path's LLM call, its output policy and its ledger row, unchanged.
     fallback = ask_both_needed(repository, budget, context=context, learning_object_id=learning_object_id,
                                practice_item_id=practice_item_id, judge_client=clients.get("judge"),
                                decider_client=None)
@@ -234,8 +235,8 @@ def _recorded_kind(repository: Repository, text: LearnerText) -> Decision | None
     """The Decider's Tier-1 answer already on the ledger for this text's kind, or None.
 
     The same text and context (the input hash) under the same question set:
-    a reading taken up again (a job whose progress predates its decision, a
-    re-review) reuses the paid answer, as ``judges.decider_kind`` reused its
+    a reading taken up again (a job whose progress predates its decision, or
+    a re-review) reuses the paid answer, as ``judges.decider_kind`` reuses its
     second opinion. A row holding no answer is never reused.
     """
 
