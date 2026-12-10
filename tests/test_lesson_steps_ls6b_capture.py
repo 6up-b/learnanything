@@ -1,8 +1,8 @@
 """Submission records: one per (source, key, revision), where the revision is the payload and the assessment it is
 bound to; an unkeyed live invocation is its own identity; a lesson's check references are the lesson's own; a resend
 to an applied key captures nothing; a self-grade's final submission stands on its freeze's record only when key, item,
-trace and interpretation match; the CLI's preflight captures nothing; LS6a's admission names a record only when it is
-created. Every source's new attempt (or report) is linked to a record of its own source, every historical writer's to
+trace and interpretation match; the CLI's preflight captures nothing; the cold-submission admission names a record
+only when it is created. Every source's new attempt (or report) is linked to a record of its own source, every historical writer's to
 a historical one; an answer staged before records existed, or whose capture was skipped, has none; replay, a regrade
 and a rebuild capture and link nothing. Fakes only."""
 
@@ -102,7 +102,7 @@ def test_an_admission_names_the_record_only_when_it_creates_the_row(tmp_path):
     env = _exposed_cold(tmp_path)
     with pytest.raises(EligibilityRefused):
         live_submit(env, _draft())
-    # The same words, a changed declaration: another record, and LS6a's existing admission for those words.
+    # The same words, a changed declaration: another record, and the existing admission for those words.
     with pytest.raises(EligibilityRefused):
         live_submit(env, _draft(answer_confidence=2))
     first, second = records(env.repository)

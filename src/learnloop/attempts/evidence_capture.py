@@ -41,7 +41,7 @@ LOG = logging.getLogger(__name__)
 
 #: The capture contract: fields, canonical payload and help rows. It changes when capture changes; nothing reads it to
 #: decide.
-CAPTURE_VERSION = "ls6b1/1"
+CAPTURE_VERSION = "submission-capture/1"
 LEGACY = "legacy"
 HISTORICAL = "historical"
 OBSERVED = "observed"

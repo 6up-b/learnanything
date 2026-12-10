@@ -95,7 +95,7 @@ def _record(connection, record_id, *, key="k1", revision="r1", item="item_a", ow
         "measurement_key, measurement_json, capture_version, interpretation, algorithm_version, exposure_cutoff, "
         "verdict_watermark, frontier_cutoff, legacy_position_anchor, time_anchor_attempt_id, time_anchor_at, "
         "last_attempt_id, last_attempt_at, finalized_at) VALUES (?, 'practice_door', ?, 1, ?, NULL, NULL, ?, "
-        "'practice_door/1', '{}', '{}', ?, '{}', ?, NULL, '{}', 'ls6b1/1', ?, 'mvp-test', ?, 0, NULL, NULL, ?, ?, NULL, "
+        "'practice_door/1', '{}', '{}', ?, '{}', ?, NULL, '{}', 'submission-capture/1', ?, 'mvp-test', ?, 0, NULL, NULL, ?, ?, NULL, "
         "NULL, '2026-12-10T10:00:00Z')",
         (record_id, key, item, owner, revision, help_rows, interpretation, cutoff, *time_anchor))
 

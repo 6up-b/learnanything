@@ -973,7 +973,7 @@ restates it for `submit_order`, whose decisions depend on the record and so cann
 | `historical` | the attempt's id | — |
 
 - *Fields.* `payload_version` names the payload's shape per source (`<source>/1`); `capture_version` names the whole
-  capture contract (`ls6b1/1`). JSON `null` is an unknown field, never `0`, `false` or `{}`; an anchor that cannot be
+  capture contract (`submission-capture/1`). JSON `null` is an unknown field, never `0`, `false` or `{}`; an anchor that cannot be
   read is NULL. Status words: `observed` (read at capture, a fact), `door_decision` (the decision the door took before
   the capture, recorded as taken), `not_evaluated` (LS6b-1 decides nothing there: no admission, entitlement, frozen
   help or measurement binding is manufactured).
