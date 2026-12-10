@@ -201,7 +201,7 @@ passed; LS6a and neighbours after the last source change: 137 passed, 1 xfailed;
 105 passed, 2 xfailed; the new tests and the ratchets: 62 passed. Alone: `tests/test_identity_pins.py` 376 passed,
 `tests/test_architecture.py` 18 passed, `tests/test_lesson_steps_ls2_census.py` 9 passed,
 `tests/test_structure_ratchets.py` 3 passed. `ruff check`, `lint-imports --no-cache` (56 kept) and
-`check_gate_partition.py` (37,234: landing 37,167 + arc-close 67) clean. The landing gate is the orchestrator's.
+`check_gate_partition.py` (37,233: landing 37,166 + arc-close 67) clean at the tip. The capture version is `submission-capture/1` (a name for the contract, not the stage). The landing gate is the orchestrator's.
 
 ## LS6b: census (2026-12-10)
 
