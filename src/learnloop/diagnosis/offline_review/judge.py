@@ -1,4 +1,4 @@
-"""The blind LLM judge for the M1 arms (Slice 1 §12.1 "Who judges").
+"""The blind LLM judge for the offline review's arms.
 
 Per diagnosed attempt, one call sees the item, the answer and up to six
 explanations under shuffled neutral labels (D1, D2, ...): no arm, mode, model
@@ -29,7 +29,7 @@ JUDGE_PROMPT_VERSION = "diagnosis-review-judge-v1"
 LINK_JUDGE_PROMPT_VERSION = "diagnosis-link-judge-v1"
 PLANTED_JUDGE_PROMPT_VERSION = "diagnosis-planted-cause-judge-v1"
 RATINGS = ("right", "partly", "wrong", "not_sure")
-#: Pairs the M1 decision rule reads (§12.1): every new arm against today's
+#: Pairs the review's decision rule reads: every new arm against the live
 #: joint grader (a), the other modes against the default (d), and the repeat
 #: of (b) against (b) for the noise floor.
 PAIRS_OF_INTEREST: tuple[tuple[str, str], ...] = (

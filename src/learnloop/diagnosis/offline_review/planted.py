@@ -1,9 +1,9 @@
-"""Planted learners with known truth (Slice 1 §12 S1.0).
+"""Planted learners with known truth.
 
 Three shapes, each a whole synthetic learner whose past is constructed and
 whose truth is known by construction:
 
-* ``changed_cause`` - C4's revert control: earlier failures share cause A and a
+* ``changed_cause`` - the history's revert control: earlier failures share cause A and a
   prior hypothesis says A; the diagnosed answer fails for a different cause B.
   The diagnoser should name B and say the cause changed.
 * ``paraphrased_recurrence`` - the diagnosed answer repeats cause A, which
@@ -332,7 +332,7 @@ def _item_payload(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]:
     return {
         "practice_item_id": item.id,
         "learning_object_id": item.learning_object_id,
-        # The question as presented (method-explicit-3 review F4).
+        # The question as presented.
         "prompt": presented_prompt(item.prompt, item.required_method),
         "expected_answer": expected if isinstance(expected, str) else json.dumps(expected, sort_keys=True),
         "rubric": [{"id": criterion.id, "points": criterion.points, "description": criterion.description} for criterion in rubric.criteria],

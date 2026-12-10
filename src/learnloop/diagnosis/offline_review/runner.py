@@ -1,4 +1,4 @@
-"""Plan, estimate and run the M1 offline review into a scratch copy (§12.1).
+"""Plan, estimate and run the offline review into a scratch copy.
 
 A run lives in one directory: ``scratch.sqlite`` (a backup-API copy of the
 vault database plus the ``review_*`` tables) and ``run.json``. Stages are
@@ -370,7 +370,7 @@ def _placeholder_blind(item: PracticeItem, vault: LoadedVault) -> dict[str, Any]
 
 
 def unavailable_arms(*, embedding_ready: bool, workspace_ready: bool) -> dict[str, str]:
-    """Arms the routes cannot run, with the honest reason (§12.1)."""
+    """Arms the routes cannot run, with the honest reason."""
 
     skipped: dict[str, str] = {}
     if not embedding_ready:
@@ -474,7 +474,7 @@ def plan_review(
         calls["diagnosis_judge"] = targets * 4 + planted_cases
         tokens["diagnosis_judge"] = calls["diagnosis_judge"] * (8_000 + OUTPUT_ALLOWANCE["diagnosis_judge"])
         if decider_enabled(vault.config, decider_links.LINK_TASK):
-            # mvp-0.22 (Tier 1, review F7): the Decider asks once per labelled
+            # mvp-0.22: the Decider asks once per labelled
             # link in each of a target's two link passes. The labels are known
             # only after diagnosis, so each pass is allowed the history's error
             # limit (the earlier failures a diagnosis sees); no output allowance.
@@ -569,7 +569,7 @@ def estimate_spend(plan: Mapping[str, Any], spend: ReviewSpend) -> dict[str, Any
 
 
 # ---------------------------------------------------------------------------
-# Run binding (F11): one run directory, one experiment configuration
+# Run binding: one run directory, one experiment configuration
 # ---------------------------------------------------------------------------
 
 
@@ -618,7 +618,7 @@ DECIDER_ROUTE = "tier1_decider"
 def decider_route_profile(vault: LoadedVault) -> dict[str, Any] | None:
     """The Decider's settings a run prices and binds, from config only; None when links stay with the LLM.
 
-    Review F7: the dry run's estimate, the run's admission and its resume
+    The dry run's estimate, the run's admission and its resume
     binding name the Decider's route like every other route the run calls.
     """
 
@@ -673,7 +673,7 @@ def route_bindings(clients: ReviewClients, config: Any | None = None) -> dict[st
             "provider_type": getattr(client, "provider_type", None),
             "model": getattr(client, "model", None) or getattr(client, "model_id", None),
             "max_tokens": max_tokens,
-            # Subscription routes are not held to an output limit (F3).
+            # Subscription routes are not held to an output limit.
             "output_limit": None if is_subscription_client(client) else admitted_output_limit(route, max_tokens, config),
         }
     return bindings
@@ -1260,7 +1260,7 @@ class ReviewRun:
         return False, repairs
 
     def _joint_history(self, item: PracticeItem, prior: Sequence[HistoryAttempt]) -> list[dict[str, Any]]:
-        """Today's C4 filter (same facet AND same surface family), as of the attempt."""
+        """The live history filter (same facet AND same surface family), as of the attempt."""
 
         wanted = {self.vault.canonical_facet_id(str(facet)) for facet in item.evidence_facets}
         surface = item.surface_family or item.id
@@ -1288,7 +1288,7 @@ class ReviewRun:
 
     def joint_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, prior: Sequence[HistoryAttempt], purpose: str, stage: str,
                     held_ids: Iterable[str] = ()) -> tuple[GradingProposal | None, dict[str, Any] | None]:
-        """Today's joint grader (C4 history, causal fields) on one answer."""
+        """The live joint grader (with its learner history and causal fields) on one answer."""
 
         existing = self._rows("review_blind_grades", attempt_id=attempt_id, purpose=purpose)
         reuse, repairs = self._grade_checkpoint(existing, attempt_id, purpose)
@@ -1543,7 +1543,7 @@ class ReviewRun:
             if record is None or diagnosis_client is None:
                 continue
             answer = self.target_answer(target, planted)
-            # Teacher TE0 (review F4): the same confidence block live diagnosis
+            # The same confidence block live diagnosis
             # gives, from this arm's own blind record (the tap and the taps
             # before it from the review's copy; a planted target, only its
             # record's hedge read).
@@ -1654,7 +1654,7 @@ class ReviewRun:
     def _item_view(self, item: PracticeItem) -> dict[str, Any]:
         expected = item.expected_answer
         return {
-            # The question as presented (method-explicit-3 review F4): the
+            # The question as presented: the
             # statement, then a required method's instruction. The harness
             # blind-grades and diagnoses the item as it is now, so its judge
             # reads that same question.
@@ -1774,7 +1774,7 @@ class ReviewRun:
                 links={
                     label: {
                         # The question the diagnoser's history showed for
-                        # that answer (method-explicit-3 review F4).
+                        # that answer.
                         "earlier_item": cited_rows[cited].item_prompt,
                         "earlier_answer_md": cited_rows[cited].learner_answer_md,
                     }
@@ -1818,7 +1818,7 @@ class ReviewRun:
                     producer: dict[str, Any] = {}
                     judge, judge_model, probabilities = producers.get(row.label, ("llm", "", {}))
                     if judge == "decider":
-                        # The marks T1's recurrence groups require before a
+                        # The marks the recurrence groups require before a
                         # Decider link has authority (mvp-0.22 and later only).
                         metadata.update(decider_route=decider_links.LINK_TASK, algorithm_version=self.vault.config.algorithms.algorithm_version, probabilities=probabilities)
                         producer = {"judge": "decider", "judge_model": judge_model}
@@ -1984,7 +1984,7 @@ class ReviewRun:
 
         A new draft is written as ``drafted`` before it is verified or graded,
         so a cancellation or spend refusal while grading it never pays to
-        generate it again (F12).
+        generate it again.
         """
 
         draft, probe_id = self._persisted_draft(previous, model)
@@ -2117,7 +2117,7 @@ def run_review(
     prompt version differ from the run's.
     """
 
-    # Every M1 call is an isolated turn (blind grading, diagnosis, judging,
+    # Every review call is an isolated turn (blind grading, diagnosis, judging,
     # generation): a route whose transport cannot isolate one is not ready.
     for attribute, route in (("judge", "diagnosis_judge"), ("generator", "diagnosis_generator")):
         client = getattr(clients, attribute)

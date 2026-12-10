@@ -12,7 +12,7 @@ agreement``. Diagnosis-quality and planted-cause judgments stay with the LLM.
 
 A link the Decider already answered on the same prompt (a pass whose LLM
 fallback failed, judged again on the next run) reuses that ledgered answer,
-so it is never paid for twice (review F7).
+so it is never paid for twice.
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def judge_links(
             producers[label] = ("decider", decision.model, decision.probabilities)
     missing = {label for label, decision in decisions.items() if decision.choice is None}
     if missing:
-        # The predecessor call, with its shared output budget, for the batch.
+        # The LLM judge's link call, with its shared output budget, for the links the Decider left.
         verdict = fallback()
         for row in verdict.links:
             decision = decisions.get(row.label)

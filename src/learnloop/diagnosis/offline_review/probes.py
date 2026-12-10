@@ -1,4 +1,4 @@
-"""E1 grader probes (Slice 1 §13, added 2026-10-11).
+"""E1 grader probes.
 
 * **Valid-alternative false rejection.** The generator writes a CORRECT
   derivation by a different method from the reference. A deterministic check
@@ -9,7 +9,7 @@
   relation in the derivation was checked and holds: an equation the checker
   cannot decide, or any other relation (``<``, ``\\neq``, ...), excludes the
   draft rather than being skipped. Prose steps are not machine-checkable; the
-  spec accepts the exact key for them. The blind grader then grades it with
+  exact key is accepted for them. The blind grader then grades it with
   the reference in context; a score below the maximum is a false rejection.
   Unverified alternatives are excluded from the denominator, never counted.
 * **Real-vs-synthetic gap.** The generator writes an answer that is correct
@@ -108,7 +108,7 @@ def _item_payload(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]:
     expected = item.expected_answer
     return {
         "practice_item_id": item.id,
-        # The question as presented (method-explicit-3 review F4).
+        # The question as presented.
         "prompt": presented_prompt(item.prompt, item.required_method),
         "reference_solution": expected if isinstance(expected, str) else json.dumps(expected, sort_keys=True),
         "rubric": [{"id": criterion.id, "points": criterion.points, "description": criterion.description} for criterion in rubric.criteria],

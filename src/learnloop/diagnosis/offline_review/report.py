@@ -1,7 +1,7 @@
-"""The M1 report: E1-E4 and E6 from one run's scratch copy (Slice 1 §12.1, §13).
+"""The offline review report: E1-E4 and E6 from one run's scratch copy.
 
-Reads only the run directory. Contains aggregates and ids, never learner text
-(Slice A §5 rule 11). There are no thresholds (O10): every comparison is shown
+Reads only the run directory. Contains aggregates and ids, never learner text.
+There are no thresholds: every comparison is shown
 next to its noise floor - the (b) vs (b') repeat for the diagnoser, the joint
 grader vs its own repeat for grading - and the owner decides what is clearly
 outside it.
@@ -178,7 +178,7 @@ def load_run(run_dir: Path) -> dict[str, Any]:
 
 
 def current_revisions(diagnosis_rows: Sequence[Mapping[str, Any]], targets: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, str]]:
-    """Per target, the judgment revision of its CURRENT candidates (F10).
+    """Per target, the judgment revision of its CURRENT candidates.
 
     ``diagnosis`` and ``planted`` are keyed by target id, ``links`` by the
     target's attempt id (the ``same_cause`` rows' left side).
@@ -452,7 +452,7 @@ def _planted_section(data: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _links_section(data: Mapping[str, Any]) -> dict[str, Any]:
-    """Pattern-link trustworthiness per arm (§12.1), from the judge's two passes.
+    """Pattern-link trustworthiness per arm, from the judge's two passes.
 
     A link counts as judged ``same`` (and as a confirmed link) only when BOTH
     passes of its current revision judged it the same; a link with one pass

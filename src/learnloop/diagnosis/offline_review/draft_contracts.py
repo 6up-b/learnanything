@@ -29,6 +29,6 @@ def generate_draft(client, prompt, contract, request, admission):
             failure=last_answer_or(failure),
         )
     except LastAnswer as last:
-        # Still blank: saved as drafted under its own probe id and taken by the verifier or the exclusion checks,
-        # as every draft was before the correction (a settled outcome, never generated again).
+        # Still blank: saved as drafted under its own probe id and taken by the verifier or the exclusion checks
+        # (a settled outcome, never generated again).
         return last.answer

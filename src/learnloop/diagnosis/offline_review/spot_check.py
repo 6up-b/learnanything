@@ -1,4 +1,4 @@
-"""The optional owner spot-check (Slice 1 §12.1 "What the spot-check screens show").
+"""The optional spot-check by the vault's owner.
 
 About ten stratified items, under fifteen minutes, three screens per item:
 
@@ -130,7 +130,7 @@ def build_spot_check_plan(
     for target in chosen:
         item = vault.practice_items.get(target["practice_item_id"])
         answer = _answer(run_dir, target, planted)
-        # The question as presented (method-explicit-3 review F4): the
+        # The question as presented: the
         # statement, then a required method's instruction, as the review run
         # blind-graded and diagnosed it (the item as it is now).
         prompt = presented_prompt(item.prompt, item.required_method) if item is not None else ""
@@ -185,7 +185,7 @@ def build_spot_check_plan(
                     if attempt is None:
                         continue
                     # The question the diagnoser's history showed for that
-                    # answer: the one it was given (method-explicit-3 F3/F4).
+                    # answer: the one it was given.
                     earlier_prompt = attempt.item_prompt
                     earlier_answer = attempt.learner_answer_md
                 entries.append(

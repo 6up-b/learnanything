@@ -1,6 +1,6 @@
-"""Import M1 pattern-link verdicts into the vault's ``judgment_ledger`` (§12.1).
+"""Import the offline review's pattern-link verdicts into the vault's ``judgment_ledger``.
 
-They become the first ``same_cause`` rows Slice 2 T1 evaluates against. Only
+They become ``same_cause`` rows the recurrence groups are evaluated against. Only
 links between two REAL attempts are imported: planted learners' ids exist only
 in the scratch copy. The LLM judge's rows keep their model, prompt version and
 input hash; the owner's spot-check verdicts are imported as ``judge='owner'``.
