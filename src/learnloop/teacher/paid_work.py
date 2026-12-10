@@ -1,12 +1,12 @@
-"""A lesson step's paid results (spec_lesson_steps_background_v1 §8, stage LS4).
+"""A lesson step's paid results.
 
-**Capture (§8.1).** A teacher's turn is stored restorably, under the turn checkpoint's key (the lesson, the model and
+**Capture.** A teacher's turn is stored restorably, under the turn checkpoint's key (the lesson, the model and
 the exact first prompt, unchanged), in the same fenced transaction that finishes its operation's receipt
 (:func:`turn_capture`, ``learnloop.db.stores.model_calls.PaidCapture``); the grader's side is
 ``learnloop.teacher.checks.grade_capture``. A capture that cannot commit within its window raises
 ``ResultNotSaved``; a lesson action names it ``result_unsaved`` (:data:`RESULT_UNSAVED`).
 
-**Logical work (§8.3).** Every root receipt started inside a lesson action carries the lesson (``lesson_id``) and the
+**Logical work.** Every root receipt started inside a lesson action carries the lesson (``lesson_id``) and the
 key of the obligation it serves (``lesson_work``) in its ``budget_json`` (``ai.execution.annotate_calls``):
 
 * ``turn:<row>``: a pending teacher call (named by the learner's or code's row that opened it, or by the accepted turn
@@ -19,8 +19,8 @@ key of the obligation it serves (``lesson_work``) in its ``budget_json`` (``ai.e
 :func:`continue_note` reads only unresolved work: ``outcome_unknown`` when its latest attempt receipt is ``started``
 (and, by the legacy rule, when no receipt names it at all), ``may_be_paid_again`` when that attempt failed,
 ``answer_unshown`` when it completed with a captured answer that never reached the learner (reused only by the turn
-checkpoint's own key, so it may be asked for again). A receipt of resolved work stays truthfully ``started``; it no
-longer makes anything unknown. Nothing here writes.
+checkpoint's own key, so it may be asked for again). A receipt of resolved work stays truthfully ``started``; it does
+not make anything unknown. Nothing here writes.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ ANSWER_UNSHOWN = "answer_unshown"
 #: A receipt status that ended its request without an answer: a new request is a new payment.
 _FAILED = frozenset({"failed", "truncated", "interrupted"})
 
-#: The step's error code when a paid answer arrived but could not be saved (§8.1, §12 "Reply not saved").
+#: The step's error code when a paid answer arrived but could not be saved.
 RESULT_UNSAVED = "result_unsaved"
 RESULT_UNSAVED_LINE = ("The teacher's reply arrived but couldn't be saved. Continue asks again, which may be paid a "
                        "second time.")
