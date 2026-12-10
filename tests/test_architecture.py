@@ -84,6 +84,8 @@ REGISTERED_SQL_OWNERS = frozenset(
         "src/learnloop/db/stores/lesson_inputs.py",
         "src/learnloop/db/stores/lesson_boundary_debts.py",
         "src/learnloop/db/stores/cold_submissions.py",
+        # The submission records, their help rows and their applications (migration 285): append-only.
+        "src/learnloop/db/stores/evidence_submissions.py",
         # Reader RW5d P5 (migration 237): the prefetch decisions (append-only, set once) and the
         # plan's observed usage-limit pauses.
         "src/learnloop/db/stores/figure_prefetch.py",

@@ -40,6 +40,7 @@ from learnloop.db.copies import copy_tree_with_databases, copy_tree_without_data
 from learnloop.db.repositories import Repository
 from learnloop.vault.repository import vault_repository
 from learnloop.ids import new_ulid
+from learnloop.attempts import evidence_capture
 from learnloop.attempts.attempts import (
     ApplyAttemptInput,
     AttemptDraft,
@@ -554,6 +555,7 @@ def _track_goals_end_of_day(
     return at_risk_by_goal
 
 
+@evidence_capture.historical
 def _simulate_one_attempt(
     vault: LoadedVault,
     repository: Repository,

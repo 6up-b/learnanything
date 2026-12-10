@@ -768,3 +768,13 @@ def record_self_grade_disclosure_reveal(
         basis=basis,
         clock=clock,
     )
+
+
+def capture_eliciting_response(vault: Any, repository: Repository, **fields: Any) -> str | None:
+    """The eliciting answer's submission record and its link to the causal report
+    (``evidence_capture.at_eliciting_response``), offered here because the report's writer reaches this package
+    through this module only, beside the independence read it takes in the same transaction."""
+
+    from learnloop.attempts import evidence_capture
+
+    return evidence_capture.at_eliciting_response(vault, repository, **fields)

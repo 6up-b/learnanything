@@ -358,6 +358,17 @@ def fold_row_count(connection: sqlite3.Connection, *, practice_item_id: str, ses
     return int(row[0] or 0)
 
 
+def fold_row_levels(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str,
+                    submission_id: str | None, since: str | None = None) -> list[tuple[str, int]]:
+    """The rows a fold counts (:func:`_fold_rows`), as ``(id, level)``, every level (read-only): the same row
+    definition :func:`server_fold` counts and the attaches take, for a record of which rows those were."""
+
+    where, values = _fold_rows(practice_item_id=practice_item_id, session_id=session_id,
+                               submission_id=submission_id, since=since)
+    rows = connection.execute(f"SELECT id, level FROM help_assists WHERE {where} ORDER BY id", values).fetchall()
+    return [(str(row[0]), int(row[1] or 0)) for row in rows]
+
+
 def stamp_window_submitted(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str,
                            since: str | None, submitted_at: str) -> int:
     """When a workbench submission reached the sidecar, before grading, on the
@@ -721,7 +732,7 @@ __all__ = [
     "workbench_window",
     "workbench_window_ids",
     "COLUMNS", "TABLE", "assist", "attach_keyed_fold", "attach_keyless_fold", "attach_submission", "authored_reveals_in_window",
-    "count_closed", "fold_row_count",
+    "count_closed", "fold_row_count", "fold_row_levels",
     "insert_assist", "keyless_window_start", "mark_shown", "server_fold", "stamp_submitted",
     "stamp_window_submitted", "submission_assists", "submission_committed",
     "PASSAGE_KINDS", "WorkbenchFold", "bind_workbench_rows", "compare_rows_for", "mark_bridge_shown", "settle_bridge",

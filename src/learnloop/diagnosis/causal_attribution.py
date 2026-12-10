@@ -2965,6 +2965,13 @@ def record_eliciting_response(
             },
             clock=clock,
         )
+        from learnloop.attempts.reveal_ledger import capture_eliciting_response
+
+        # The response's record and its link to the report, in this transaction (savepoints; best effort, read by no
+        # decision).
+        capture_eliciting_response(vault, repository, report_id=report_id, attempt=attempt,
+                                   factor_id=str(factor["id"]), response_md=response_md,
+                                   suggestion_index=suggestion_index, suggestion_id=suggestion_id, clock=clock)
     return {
         "report_id": report_id,
         "factor_id": str(factor["id"]),

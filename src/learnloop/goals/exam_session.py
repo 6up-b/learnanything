@@ -28,6 +28,8 @@ from learnloop.db.attempt_order import attempt_order_for
 from learnloop.db.repositories import Repository
 from learnloop.ids import keyed_ulid, new_ulid
 from learnloop.attempts.attempts import (
+    capture_exam_answer,
+    staged_exam_record,
     with_grade_forecast,
     ApplyAttemptInput,
     AttemptDraft,
@@ -390,6 +392,9 @@ def _queue_exam_answer(vault: LoadedVault, repository: Repository, session_id: s
         },
         clock=clock,
     )
+    # The answer's record, in this transaction (a savepoint; best effort, read by no decision).
+    capture_exam_answer(vault, repository, session_id=session_id, practice_item_id=practice_item_id,
+                                    answer_md=answer_md, clock=clock)
     return {
         "session_id": session_id,
         "practice_item_id": practice_item_id,
@@ -474,6 +479,11 @@ def _record_exam_answer(vault: LoadedVault, repository: Repository, session_id: 
         },
         clock=clock,
     )
+    if existing is None:
+        # A new answer's record, in this transaction (a savepoint; best effort, read by no decision). An answer queued
+        # at Next has its record already.
+        capture_exam_answer(vault, repository, session_id=session_id, practice_item_id=practice_item_id,
+                                        answer_md=answer_md, clock=clock)
     # The canonical dual-write is deliberately NOT done here: it must carry the SAME
     # attempt id the answer is later applied under, and that id is only minted at
     # ``finish_exam``. Writing it here under a synthetic ``exam::session::item``
@@ -639,6 +649,8 @@ def _apply_and_complete(vault: LoadedVault, repository: Repository, session: dic
             learner_answer_md=answer_md,
             attempt_type="exam_attempt",
             hints_used=0,
+            # The record its Next captured (None for an answer staged before records existed): linked, never read.
+            evidence_submission_id=staged_exam_record(repository, answer["id"]),
         )
         attempt_id = _exam_attempt_id(answer)
         prepared = with_grade_forecast(vault, repository, ApplyAttemptInput(

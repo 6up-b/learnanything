@@ -404,6 +404,18 @@ def require_current(connection: sqlite3.Connection) -> None:
         raise WriterFenceRefusal(REFUSAL)
 
 
+def would_refuse(connection: sqlite3.Connection) -> bool:
+    """Whether the fence would refuse a write on this connection now (the triggers' own rule, asked as a statement),
+    without raising and without counting a refusal: for an optional write that must be skipped, never fail its unit of
+    work, when the process is stale. Asked inside the optional write's own transaction, under its lock, the answer
+    holds until that write commits."""
+
+    try:
+        return connection.execute(_REFUSES).fetchone() is not None
+    except sqlite3.OperationalError:
+        return False
+
+
 def is_refusal(error: BaseException) -> bool:
     """Whether ``error`` is the fence's refusal of a write (nothing of the write was saved; a retry after the
     process reloads the vault runs under the vault's tag)."""
@@ -437,5 +449,6 @@ __all__ = [
     "require_current",
     "restored_scope",
     "scoped",
+    "would_refuse",
     "writing_under",
 ]

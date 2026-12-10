@@ -63,6 +63,7 @@ from learnloop.attempts.attempts import (
     ResolvedGrade,
     agent_run_provider_fields,
     apply_attempt,
+    capture_teach_back_close,
     # The paid-result mechanism as the attempt module carries it: the tutor reaches attempts only through the
     # modules its frozen cross-package edges name.
     grading_support,
@@ -573,6 +574,11 @@ def finish_teach_back(
         raise TeachBackError(f"No gradable rubric criteria for {item.id}.")
 
     transcript_md = render_transcript_md(state, item)
+    # The close's record, once the transcript is rendered and before grading (best effort; no decision reads it).
+    record_id = capture_teach_back_close(vault, repository, item=item, conversation_id=conversation_id,
+                                                     transcript_md=transcript_md,
+                                                     asked_criterion_ids=[criterion.id for criterion in asked_criteria],
+                                                     session_id=session_id, clock=clock)
     vault_request = vault_request_context
     # A finish is the conversation's operation (its id is stable across finishes; one without an id has nothing a
     # retry could name). Its validated grade is kept before the attempt is recorded, so a retried finish whose
@@ -630,6 +636,7 @@ def finish_teach_back(
                 entry_surface=entry_surface,
                 evidence_origin=evidence_origin,
                 awaits_completion=awaits_completion,
+                evidence_submission_id=record_id,
             ),
             conversation_id=conversation_id,
             grading_source=grading_source,

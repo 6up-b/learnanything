@@ -40,6 +40,7 @@ from learnloop.clock import Clock
 from learnloop.db.repositories import Repository
 from learnloop.ids import new_ulid
 from learnloop.vault.repository import vault_repository
+from learnloop.attempts import evidence_capture
 from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
 from learnloop.substrate.canonical_projection import surface_group_id
 from learnloop.learner.capability_mapping import default_capability_for
@@ -333,6 +334,7 @@ def resolve_item_waypoint(vault: LoadedVault, repository: Repository, item: Prac
 # ---------------------------------------------------------------------------
 
 
+@evidence_capture.historical
 def request_rung_variant(
     vault: LoadedVault,
     repository: Repository,

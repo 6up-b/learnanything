@@ -9,7 +9,7 @@ from learnloop.clock import FrozenClock
 from learnloop.config import SeverityExampleConfig, default_severity_examples
 from learnloop.db.repositories import MasteryState, Repository
 from learnloop.vault.repository import vault_repository
-from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
+from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt, historical_writer
 from learnloop.learner.facet_state_reader import facet_recall_state_for_lo
 from learnloop.diagnosis.followups import FollowupDecision, evaluate_intervention_followup
 from learnloop.substrate.state_sync import sync_vault_state
@@ -285,6 +285,7 @@ def _fresh_calibration_vault(root: Path):
     return vault, repository
 
 
+@historical_writer
 def _attempt(
     repository: Repository,
     vault,

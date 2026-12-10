@@ -2214,6 +2214,12 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     record = {"attempt_id": attempt_id, "answer": answer, "thinking": thinking, "tap": tap}
     saved_before = submission(repository, state, open_check["check_ref"])
     _save_submission(repository, state, open_check["check_ref"], {**record, **_submitted_by(state, saved_before, record)})
+    # The answer's record at its acceptance, before grading (best effort; no decision reads it).
+    from learnloop.attempts import evidence_capture
+
+    record_id = evidence_capture.at_lesson_check(graded, repository, lesson_id=state.lesson_id,
+                                                 check_ref=open_check["check_ref"], item=item, answer=answer,
+                                                 clock=clock)
     # The blind grader sees the answer only: never the thinking note, the lesson or the learner's history.
     grading_client = clients.grading()
     try:
@@ -2242,7 +2248,7 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     correct_forecast = _latest_forecast(state, "lesson_check_correct", open_check["check_ref"])
     prepared = CK.prepare_check_attempt(graded, repository, item=item, attempt_id=attempt_id, answer=answer,
                                         grade=grade, grading_source=clients.grading_source, grading_run_id=run_id,
-                                        tap=tap, clock=clock)
+                                        tap=tap, clock=clock, evidence_submission_id=record_id)
     # After the grader returned: one view for the feedback's screening, its accounting and the reference's candidates,
     # so an item written while the grader waited is accounted if the feedback states its answer.
     shown = IV.at_boundary(vault)

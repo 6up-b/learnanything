@@ -408,14 +408,15 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
 
 def prepare_check_attempt(vault: Any, repository: Any, *, item: Any, attempt_id: str, answer: str,
                           grade: Any, grading_source: str, grading_run_id: str, tap: int | None,
-                          clock: Clock | None) -> Any:
+                          clock: Clock | None, evidence_submission_id: str | None = None) -> Any:
     from learnloop.attempts.attempts import with_grade_forecast, ApplyAttemptInput, AttemptDraft
     from learnloop.attempts.grading import vault_grading_calibration_identity
 
     return with_grade_forecast(vault, repository, ApplyAttemptInput(
             draft=AttemptDraft(practice_item_id=item.id, learner_answer_md=answer, attempt_type=CHECK_ATTEMPT_TYPE,
                                hints_used=0, answer_confidence=tap, entry_surface=ENTRY_SURFACE,
-                               evidence_origin=EVIDENCE_ORIGIN, awaits_completion=False),
+                               evidence_origin=EVIDENCE_ORIGIN, awaits_completion=False,
+                               evidence_submission_id=evidence_submission_id),
             attempt_id=attempt_id, grade=grade, grading_source=grading_source,
             grading_agent_run_id=grading_run_id, grader_identity=vault_grading_calibration_identity(),
         ), clock=clock)

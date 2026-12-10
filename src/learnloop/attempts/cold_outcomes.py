@@ -130,6 +130,14 @@ def track(repository: Any) -> Iterator[None]:
         _ACTIVE.reset(token)
 
 
+def first_live_decision() -> bool:
+    """Whether the next submit decision is the first of a live grading entry point's submission (inside
+    :func:`track`, none taken yet): where the submission's record is captured, once per invocation."""
+
+    tracker = _ACTIVE.get()
+    return tracker is not None and not tracker.decided
+
+
 def tracked(door: Callable[..., Any]) -> Callable[..., Any]:
     """A live grading entry point ``door(vault, repository, ...)`` run inside :func:`track`."""
 
@@ -214,7 +222,7 @@ def _admit(tracker: _Tracker, repository: Any, draft: Any, inputs: serve_eligibi
             seen_check_ids=provenance["check_ids"] if provenance else (), door_primed=bool(draft.primed),
             door_auto_primed=draft.auto_primed_reveal_total is not None,
             door_exposed=bool(provenance and provenance["why"]), reveal_watermark=draft.reveal_watermark,
-            admitted_at=utc_now_iso(clock))
+            admitted_at=utc_now_iso(clock), evidence_submission_id=getattr(draft, "evidence_submission_id", None))
         resolved = not created and store.has_disposition(repository.connection(), str(row["id"]))
     tracker.admission = _Admission(
         id=str(row["id"]), measurement_key=key, decision=str(row["decision"]),
@@ -329,4 +337,4 @@ def _reveal_bases(connection: Any, ids: set[str]) -> Mapping[str, str]:
 __all__ = ["ADMISSIONS", "ADMITTED", "ATTEMPT_RECORDED", "DISPOSITIONS", "LATE_LESSON_REFUSAL",
            "REFUSED_AT_APPLICATION", "REFUSED_BEFORE_GRADING", "REFUSED_ON_RESEND", "decide", "late_refusal_words",
            "lesson_names",
-           "measurement_key", "record_applied", "track", "tracked"]
+           "first_live_decision", "measurement_key", "record_applied", "track", "tracked"]

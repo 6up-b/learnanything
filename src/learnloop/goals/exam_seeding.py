@@ -52,6 +52,7 @@ from learnloop.clock import Clock, FrozenClock, utc_now_iso
 from learnloop.db.repositories import Repository
 from learnloop.ids import new_ulid
 from learnloop.attempts.attempts import (
+    historical_writer,
     ApplyAttemptInput,
     AttemptDraft,
     ResolvedGrade,
@@ -296,6 +297,7 @@ def _imported_exam_attempt(repository: Repository, practice_item_id: str, exam_d
     return repository.attempt_of_type_on_date(practice_item_id, EXAM_ATTEMPT_TYPE, exam_date.isoformat())
 
 
+@historical_writer
 def seed_exam_attempts(
     vault: LoadedVault,
     repository: Repository,
