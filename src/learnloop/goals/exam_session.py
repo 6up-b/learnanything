@@ -61,7 +61,7 @@ class ExamSessionError(ValueError):
     pass
 
 
-#: Why an answer to a withdrawn exam item is refused (Codex re-review F5).
+#: Why an answer to a withdrawn exam item is refused.
 WITHDRAWN_ITEM_REFUSAL = ("This exam item was set aside: you've seen it since it was held out ({reasons}), so it "
                           "would no longer be a fair test. Your other answers are kept; reopen the exam to continue "
                           "without it.")
@@ -84,7 +84,7 @@ class ExamItemWithdrawnError(ExamSessionError):
 def session_withdrawn_items(vault: LoadedVault, repository: Repository,
                             session: dict[str, Any]) -> list[dict[str, Any]]:
     """The in-progress sitting's unanswered items the learner has been shown
-    since they were held out (Codex re-review F5), ``[{"practice_item_id",
+    since they were held out, ``[{"practice_item_id",
     "reasons"}]`` in the frozen order.
 
     The exam's start withdraws what was shown before it
@@ -101,7 +101,7 @@ def session_withdrawn_items(vault: LoadedVault, repository: Repository,
     exposure after it cannot have informed it. Shown material is
     ``exam_material.exposed_items`` (the reservation's own rule, never
     forgotten), so the set only grows; it is empty with
-    ``goals.held_out_selection`` off (the predecessor administers every item)."""
+    ``goals.held_out_selection`` off (every item is administered)."""
 
     if session.get("status") != "in_progress":
         return []
@@ -231,7 +231,7 @@ def start_exam(
 
     existing = repository.exam_session_in_progress_for_goal(goal_id)
     if existing is not None:
-        # Exam protection (Codex re-review F5): what the learner saw after the
+        # Exam protection: what the learner saw after the
         # exam started is caught on resume, not only before the start.
         withdrawn = session_withdrawn_items(vault, repository, existing)
         if withdrawn and len(withdrawn) == len(existing["item_order"]):
@@ -241,7 +241,7 @@ def start_exam(
         view["withdrawn_note"] = withdrawn_note(withdrawn)
         return view
 
-    # Exam protection (Codex review F5): a reserved item the learner has been
+    # Exam protection: a reserved item the learner has been
     # shown since it was reserved (an answer revealed, its exercise or
     # solution read, its prompt in a suggestion) is no longer held out, so it
     # is withdrawn (its reservation released, with the reason) before the
@@ -375,7 +375,7 @@ def _queue_exam_answer(vault: LoadedVault, repository: Repository, session_id: s
             "already_submitted": True,
             "graded": existing.get("grade") is not None,
         }
-    # Codex re-review F5: an item shown to the learner since it was held out
+    # An item shown to the learner since it was held out
     # takes no answer (one already given stands, above).
     _refuse_withdrawn(vault, repository, session, practice_item_id)
 
@@ -411,7 +411,7 @@ def record_exam_answer(
 ) -> dict[str, Any]:
     """Store one graded answer on the session (no mastery writes yet).
 
-    ``grader_identity`` is the grade's calibration identity (Slice 1 §4.3):
+    ``grader_identity`` is the grade's calibration identity:
     the blind pair when a split vault graded it blind, None for the joint
     grader. It travels with the stored grade to ``finish_exam``'s raw grade.
     """
@@ -451,7 +451,7 @@ def _record_exam_answer(vault: LoadedVault, repository: Repository, session_id: 
         return {"session_id": session_id, "practice_item_id": practice_item_id,
                 "rubric_score": existing.get("rubric_score"), "correctness": existing.get("correctness")}
     if existing is None:
-        # Codex re-review F5: a new answer (the CLI's) to an item shown since
+        # A new answer (the CLI's) to an item shown since
         # it was held out is refused; the grade of an answer accepted before
         # (``queue_exam_answer``) still lands.
         _refuse_withdrawn(vault, repository, session, practice_item_id)
@@ -467,19 +467,20 @@ def _record_exam_answer(vault: LoadedVault, repository: Repository, session_id: 
             "correctness": correctness,
             "grade": {
                 **_grade_to_dict(resolved_grade),
-                # Review F11: only a non-joint grade stores one, so a joint
+                # Only a non-joint grade stores one, so a joint
                 # vault's stored grades are unchanged.
                 **({"calibration_identity": list(grader_identity)} if grader_identity is not None else {}),
             },
         },
         clock=clock,
     )
-    # The P0.2 dual-write is deliberately NOT done here: it must carry the SAME
+    # The canonical dual-write is deliberately NOT done here: it must carry the SAME
     # attempt id the answer is later applied under, and that id is only minted at
     # ``finish_exam``. Writing it here under a synthetic ``exam::session::item``
-    # key left the canonical projection unable to join the interpretation to the
-    # attempt, so ``build_effective_observation`` fell to its missing-interpretation
-    # branch (effective_mass 0.0) and every exam answer certified nothing.
+    # key would leave the canonical projection unable to join the interpretation to
+    # the attempt, so ``build_effective_observation`` would fall to its
+    # missing-interpretation branch (effective_mass 0.0) and every exam answer would
+    # certify nothing.
     return {
         "session_id": session_id,
         "practice_item_id": practice_item_id,
@@ -507,7 +508,7 @@ def _dual_write_exam_grade(
     grader_identity: tuple[str, str] | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """P0.2 dual-write for exam answers (§4.1, §7.2). Fail-safe (§7.3): appends a
+    """Canonical dual-write for exam answers. Fail-safe: appends a
     raw grade event + interpretation on an assessment-purpose administration
     alongside the legacy exam_answer summary; never raises into the legacy path.
 
@@ -574,7 +575,7 @@ def finish_exam(
         raise ExamSessionError(f"Exam session {session_id} was closed: none of its items was left to answer")
 
     goal = _goal(vault, session["goal_id"])
-    # Codex re-review F5: the unanswered items set aside during the sitting,
+    # The unanswered items set aside during the sitting,
     # read before the session completes, are named on the report.
     withdrawn = session_withdrawn_items(vault, repository, session)
     while True:
@@ -804,7 +805,7 @@ def exam_report(vault: LoadedVault, repository: Repository, session_id: str) -> 
     (``_close_exhausted_sitting``: ``closed_reason``, the withdrawn items and
     their reasons, the note). It is never rebuilt: the progress view reads the
     set-aside items of an in-progress sitting only, so a rebuild would say
-    nothing was withdrawn (Codex final verify F7)."""
+    nothing was withdrawn."""
 
     session = repository.exam_session(session_id)
     if session is None:
@@ -903,14 +904,14 @@ def _grade_to_dict(grade: ResolvedGrade) -> dict[str, Any]:
     """Serialize a resolved grade LOSSLESSLY into ``exam_answers.grade_json``.
 
     This round-trip is the wire between grading time and ``finish_exam``'s
-    ``apply_attempt``. It used to keep only six attribution fields, silently
-    dropping every P0b causal axis the grader had already authored and paid
+    ``apply_attempt``. Keeping only some attribution fields would silently
+    drop the causal axes the grader has already authored and paid
     for (``candidate_causes``, ``misconception_statement``,
-    ``first_divergence``, …) — so exam error events carried no causal
-    material, ``_hypothesis_specs`` found nothing, and the remediation lane
-    stalled at a repair class with zero hypotheses. Attributions serialize via
+    ``first_divergence``, …) — exam error events would carry no causal
+    material, ``_hypothesis_specs`` would find nothing, and the remediation lane
+    would stall at a repair class with zero hypotheses. Attributions serialize via
     ``dataclasses.asdict`` so a field added to ``GradeAttribution`` can never
-    be dropped here again.
+    be dropped here.
     """
 
     return {

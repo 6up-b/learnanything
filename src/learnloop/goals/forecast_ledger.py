@@ -83,7 +83,7 @@ def _cold_outcomes(repository: Repository, forecast: Mapping[str, Any], now) -> 
     if horizon is None:
         return []
     outcomes: list[dict[str, Any]] = []
-    # held-grade-evidence: a grade held for review (THE predicate) resolves no
+    # A grade held for review (THE predicate) resolves no
     # forecast.
     from learnloop.held_grades import held_attempt_ids
 
@@ -175,8 +175,8 @@ def resolve_due_forecasts(
 def active_forecasts(repository: Repository, goal_id: str) -> dict[str, dict[str, Any]]:
     """Read-only: the current open issued forecast per kind for a goal.
 
-    Presentations reference issued forecast rows; rendering never writes one
-    (spec §4.1). Returns ``{kind: {"id", "issued_at"}}`` for each kind that has
+    Presentations reference issued forecast rows; rendering never writes one.
+    Returns ``{kind: {"id", "issued_at"}}`` for each kind that has
     an open row (most recent wins); kinds with no open row are simply absent.
     """
 

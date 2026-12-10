@@ -76,7 +76,7 @@ def calibration_report(vault: LoadedVault, repository: Repository) -> dict[str, 
     """Pooled prediction-outcome calibration across all completed exam sessions."""
 
     predictions = repository.all_exam_predictions()
-    # held-grade-evidence F7: a grade held for review (THE predicate) is no
+    # A grade held for review (THE predicate) is no
     # observed outcome, for the item curve, the facets and the duel alike.
     from learnloop.held_grades import held_attempt_ids
 
@@ -137,7 +137,7 @@ def calibration_report(vault: LoadedVault, repository: Repository) -> dict[str, 
             (float(row["model_predicted_correctness"]) - float(row["correctness"])) ** 2
             for row in duel_rows
         ) / len(duel_rows)
-    # Owner 2026-10-13: reliability and resolution reported separately (Murphy's
+    # Reliability and resolution reported separately (Murphy's
     # split of each Brier), and how often the learner gives a confidence at all.
     outcomes = [float(row["correctness"]) for row in duel_rows]
     learner_split = brier_decomposition(

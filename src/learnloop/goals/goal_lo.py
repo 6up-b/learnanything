@@ -1,8 +1,7 @@
-"""``create_goal_lo``: a learning object a learner's goal names that the vault does not have yet
-(spec_teacher_v1 §11.5; spec_deliverable_curriculum_v1 §5.3).
+"""``create_goal_lo``: a learning object a learner's goal names that the vault does not have yet.
 
-Built once, here, to TE §11.5's design: the deliverable curriculum (C0b) uses it first, for a
-phrase of the learner's scope the resolver could not match, and the teacher's TE2 takes it over.
+Built once, here, for two callers: the deliverable path, for a phrase of the learner's scope the
+resolver could not match, and the teacher's goals.
 
 * **The learner's request is the decision.** No judge: the learner pressed *add it* on a phrase of
   their own words; the resolver's proposed title and statement are what is written, labelled
@@ -11,14 +10,14 @@ phrase of the learner's scope the resolver could not match, and the teacher's TE
   (a retry names the same entities, so a crash mid-write is completed, never duplicated), the
   concept and LO written under the vault mutation lock, the state synced after; and its **undo**
   (the LO goes dormant: its items stop being served). No prerequisite edge is written, so the
-  cycle check has nothing to refuse (an edge, when a later stage adds one, goes through
+  cycle check has nothing to refuse (an edge, if one is ever added, goes through
   ``add_prerequisite_edge`` and its cycle check).
 * **The daily cap** is the text gaps' (``learner_text_gaps.max_creations_per_day``), counted over
   both: the text-gap creations kept today and the goal LOs created today. An explicit goal may
-  exceed it by one a day (TE §11.5).
-* **Provenance:** ``origin = codex_proposal``, ``mechanism`` the caller's (``deliverable_scope_v1``
-  for C0b, ``teacher_goal_v1`` for TE2), ``source_refs`` the anchors (empty when the goal has no
-  source: the LO is then unsourced, labelled so), and the goal id and the learner's phrase.
+  exceed it by one a day.
+* **Provenance:** ``origin = codex_proposal``, ``mechanism`` the caller's (``deliverable_scope_v1`` for the deliverable
+  path, ``teacher_goal_v1`` for the teacher), ``source_refs`` the anchors (empty when the goal has no source: the LO is
+  then unsourced, labelled so), and the goal id and the learner's phrase.
 
 Nothing here writes evidence, mastery, certification or a plan.
 """
@@ -39,8 +38,8 @@ from learnloop.vault_lock import vault_mutation_lock
 DELIVERABLE_MECHANISM = "deliverable_scope_v1"
 TEACHER_MECHANISM = "teacher_goal_v1"
 MECHANISMS: frozenset[str] = frozenset({DELIVERABLE_MECHANISM, TEACHER_MECHANISM})
-#: How far past the daily cap an explicit goal may go, per day (TE §11.5: "by one a day"; a
-#: burden guardrail labelled ``keep``, never a model parameter).
+#: How far past the daily cap an explicit goal may go, per day (a burden guardrail labelled
+#: ``keep``, never a model parameter).
 EXPLICIT_GOAL_ALLOWANCE = 1
 #: The written title and statement at most (the text-gap write's bounds).
 TITLE_CHARS = 200

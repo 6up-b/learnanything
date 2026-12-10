@@ -1,4 +1,4 @@
-"""Router objective RO4 §8.5: a goal's use weights, the objective's preferences about what knowledge is for.
+"""A goal's use weights: the router objective's preferences about what knowledge is for.
 
 * **Dated goal**: ``ω_{g,L}`` per topic in the goal's scope, at its ``due_at``; one default for the goal
   (``dated``) and optional per-topic weights (``per_lo``). Asked once at goal creation and adjustable later.
@@ -9,7 +9,7 @@
 Where a goal's weights come from, in order: its confirmed contract's ``use_weight`` (a field in the content hash and
 out of the support hash; an edit to it alone is the change class ``use_weight_change``); the ``use_weight`` copied
 into its ``goals.yaml`` entry when it was created at the tag; else the **stated default** for a goal with no
-confirmed contract and no copy (a goal created before RO4, or below the tag): the config's ``dated_use_weight`` and
+confirmed contract and no copy (a goal created below the tag): the config's ``dated_use_weight`` and
 ``undated_use_density``, labelled ``default``. No old contract or hash is rewritten. ``Goal.priority`` stays a
 tie-break. Pass thresholds are not used.
 """

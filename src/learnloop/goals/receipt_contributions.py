@@ -21,7 +21,7 @@ class CellContribution:
     The receipt's per-observation "why this much credit" itemization. ``raw_credit``
     is the staged pre-cap certification credit; ``capped_credit`` is what actually
     banks after the coupled group-budget and attempt-ceiling caps. ``bound_by``
-    names which §5.4 cap rule(s) reduced it (empty when ``raw == capped``).
+    names which cap rule(s) reduced it (empty when ``raw == capped``).
     """
 
     cell: Cell

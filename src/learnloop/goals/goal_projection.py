@@ -32,7 +32,7 @@ mass* gate. Two things it cannot see, both corrected in
 :func:`_outstanding_attempts` so the mass arithmetic stays one honest thing:
 
   * whether the facet's contract can be observed at all. Certification credit is
-    structural on the capability axis (spec_measurement_efficiency_v1 §5.4), so a
+    structural on the capability axis, so a
     required ``(facet, capability)`` cell with no instrument at that rung is not
     closed by *any* number of attempts. ``contract_reachability`` decides this
     statically; unreachable facets abstain (``None``) instead of quoting a number
@@ -40,8 +40,8 @@ mass* gate. Two things it cannot see, both corrected in
     cells and are untouched.
   * the attainment axis of ``at_risk``. A facet whose mass gate is clear but
     whose projection sits below ``target_recall`` (decay, or an open known gap)
-    inverted to a flat ``0`` — "nothing outstanding" for a facet the same report
-    calls at risk. It now reports a floor of 1, flagged as a lower bound. That is
+    would invert to a flat ``0`` — "nothing outstanding" for a facet the same report
+    calls at risk. It reports a floor of 1 instead, flagged as a lower bound. That is
     deliberately not a retention forecast; it is a refusal to claim zero.
 """
 
@@ -84,14 +84,14 @@ _ASSUMED_FRESH_DISCOUNT = 0.75
 
 #: Reachability verdicts under which *no amount of practice on the current
 #: instrument pool* can close a contract cell, so an attempt count for the facet
-#: would be a fabrication (spec_measurement_efficiency_v1 §5.8.2):
+#: would be a fabrication:
 #:
 #: * ``NO_INSTRUMENT`` — nothing observes the facet at any capability;
 #: * ``MISMATCH_BELOW`` — everything observing it sits lower on the ladder, and
 #:   dominance only propagates downward.
 #:
 #: Deliberately NOT included: ``MISMATCH_ABOVE`` (the evidence exists one rung up
-#: — the remedy is B1 downward-dominance propagation in the projection, not more
+#: — the remedy is downward-dominance propagation in the projection, not more
 #: attempts, so calling the count unknowable would overstate the gap) and
 #: ``INDETERMINATE`` (the contract names a capability outside the vocabulary; that
 #: is ``doctor``'s ``blueprint:invalid_capability``, an authoring bug rather than
@@ -114,7 +114,7 @@ class FacetProjection:
     evidence_mass: float            # aggregate independent evidence mass
     certified: bool                 # coverage axis: label == "solid" (mass gate cleared, no open gap)
     attempts_to_certify: int | None  # ~fresh attempts to clear the mass gate; None = not knowable
-    # Meas §5.8.2: can the current instrument pool close this facet's contract
+    # Can the current instrument pool close this facet's contract
     # cells at all? False when some required (facet, capability) cell of this LO
     # is NO_INSTRUMENT / MISMATCH_BELOW — practice cannot reach it, so
     # ``attempts_to_certify`` abstains rather than inverting a mass equation whose
@@ -126,8 +126,8 @@ class FacetProjection:
     # on the attainment axis (decayed below target, or an open known gap), so the
     # honest reading is "at least this many", not "done".
     attempts_is_lower_bound: bool = False
-    # KM3 §9.5 dual-axis split (additive; the display rule — ambient leads Ready,
-    # goal/cert surfaces lead Demonstrated, never blended — is KM3b's UI job).
+    # Dual-axis split (additive; the display rule — ambient leads Ready,
+    # goal/cert surfaces lead Demonstrated, never blended — is the UI's job).
     # ``predicted_at_horizon`` is the Ready value; these expose the Demonstrated
     # axis: capability-matched direct/embedded certification evidence.
     demonstrated: bool = False                     # every required capability capability-matched-certified
@@ -135,7 +135,7 @@ class FacetProjection:
     demonstrated_capabilities: tuple[str, ...] = ()  # of those, the ones with direct capability-matched credit
     demonstrated_from_legacy_default: bool = False  # capabilities resolved from a mode default, not blueprints
     decay_estimated: bool = False                    # at least one supporting item has FSRS state
-    # Meas §B2/§E2 (plan 3.2): provenance of ``predicted_current`` /
+    # Provenance of ``predicted_current`` /
     # ``predicted_at_horizon`` — measured | inferred | claimed | unknown, from
     # ``measurement_state.classify_measurement_state``. Display only: nothing
     # here or downstream branches a threshold or a certification on it
@@ -145,7 +145,7 @@ class FacetProjection:
 
     @property
     def ready(self) -> float:
-        """The Ready axis: predicted ability at the goal horizon (§9.6)."""
+        """The Ready axis: predicted ability at the goal horizon."""
 
         return self.predicted_at_horizon
 
@@ -163,7 +163,7 @@ class GoalReport:
     due_at: datetime | None
     horizon: datetime
     facets: list[FacetProjection]
-    # KM3 §9.2/§9.6: blueprint expected-performance readiness per in-scope LO
+    # Blueprint expected-performance readiness per in-scope LO
     # (the ambient Ready number and the recipe-tree "why not ready" source).
     # Only populated for blueprint-bearing LOs under mvp-0.7; empty otherwise.
     blueprint_readiness_by_lo: dict[str, LoReadiness] = field(default_factory=dict)
@@ -538,7 +538,7 @@ def _facet_projections(
     min_mass = vault.config.recall_coverage.min_facet_evidence_mass
     blend_count = vault.config.recall_coverage.facet_blend_evidence_count
     projections: list[FacetProjection] = []
-    # §E2 claim coverage, memoized per LO and only consulted on the arm that can
+    # Claim coverage, memoized per LO and only consulted on the arm that can
     # reach ``claimed`` (nothing measured, nothing to pool) — a goal report spans
     # every in-scope LO and ``covering_learner_claim`` is a query apiece.
     claim_cache: dict[str, bool] = {}
@@ -594,8 +594,7 @@ def _facet_projections(
                 blend_count,
             )
             predicted_at_horizon = clamp(predicted_current * retention)
-            # Meas §B2: label the prediction that was already being rendered
-            # unlabelled. Same ingredients as ``predicted_facet_recall`` above,
+            # Label the prediction the goal surfaces render. Same ingredients as ``predicted_facet_recall`` above,
             # so the label cannot disagree with the number it qualifies.
             measurement_state = classify_measurement_state(
                 evidence_mass=evidence_mass,
@@ -660,11 +659,11 @@ def project_lo_blueprint_readiness(
     *,
     blend_count: float,
 ) -> LoReadiness | None:
-    """Blueprint expected-performance readiness for one LO (§9.2), or None.
+    """Blueprint expected-performance readiness for one LO, or None.
 
     The per-component predicted recall is the sanctioned mastery-blended
     ``predicted_facet_recall`` over the shared facet mean — capability-agnostic
-    at launch (capability residuals ship off, §4.2/§18), so the LO EKF enters
+    (capability residuals are off), so the LO EKF enters
     only as the prediction-only calibration residual, never as certification.
     """
 
@@ -796,7 +795,7 @@ def facet_projections_at(
 ) -> list[FacetProjection]:
     """Per-facet do-nothing projection to ``at`` (the horizon overridden).
 
-    Shared read helper: ``projected_ready_mean_at`` and the F7 welcome-back /
+    Shared read helper: ``projected_ready_mean_at`` and the welcome-back /
     decay-pressure surfaces all need per-facet ``predicted_at_horizon`` at an
     arbitrary future instant, not just the goal's own horizon.
     """

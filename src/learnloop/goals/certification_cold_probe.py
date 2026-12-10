@@ -1,21 +1,14 @@
 """Delayed cold probe per certified LO, and `false_certification_rate`.
 
-`spec_measurement_efficiency_v1.md` §5.7, plan item 4.2.
+**The delayed cold probe is the ground truth**, and it is wanted anyway for
+retention: one held-out-surface item per certified LO at +2-3 weeks. If it
+passes, the certificate held. In a single-learner vault this is the only
+external validity check available.
 
-    **The delayed cold probe is the ground truth**, and it is wanted anyway for
-    retention: one held-out-surface item per certified LO at +2-3 weeks. If it
-    passes, the certificate held. In a single-learner vault this is the only
-    external validity check available.
-
-and, ordered first on the extended §3 B5 scoreboard for a reason the spec spells
-out itself:
-
-    `false_certification_rate`  # certified, then failed a delayed cold probe.
-    This is the alpha actually being run at, and it is the only number that
-    licenses any speed claim.
-
-    **optimizing time-to-certification without measuring false certification is
-    lowering the bar with extra steps.** No Part III change ships without it.
+`false_certification_rate` (certified, then failed a delayed cold probe) comes
+first on the scoreboard: it is the alpha actually being run at, and the only
+number that licenses any speed claim. Optimizing time-to-certification without
+measuring false certification is lowering the bar with extra steps.
 
 What is generalized rather than added
 -------------------------------------
@@ -23,7 +16,7 @@ The vault already had a cold-probe lane; it was **repair**-scoped. `remediation
 .record_remediation_attempt` queues a `cold_retry` `followup_tasks` row a day
 after a primed repair attempt, `causal_cold_verification.cold_verification_context`
 resolves the verification inputs NOW and carries them on the task record
-(migration 124 §6.2), and `record_cold_verification_from_task` fires when the
+(migration 124), and `record_cold_verification_from_task` fires when the
 retry lands. The delay window, the `not_before` invisibility, serve/consume/
 expire, the scheduler's `pending_followup_practice_items` reader and the
 unassisted-attempt guard in `attempts._validate` are all already there and are
@@ -43,10 +36,9 @@ not a second scheduler:
 
 What a certificate is
 ---------------------
-§5.3 keeps `lo_certification` as the authority: "for some blueprint, every hard
+`lo_certification` stays the authority: "for some blueprint, every hard
 component demonstrated, plus direct integration evidence". There is no durable
-certificate table yet — §5.3 receipts are plan item 8.4 — so the certificate is
-**derived** here from `goal_certification.recipe_gaps` (the identical predicate
+certificate table, so the certificate is **derived** here from `goal_certification.recipe_gaps` (the identical predicate
 `lo_certification` uses, extracted so the two cannot drift) plus the capability
 ledger, and then snapshotted onto the probe task and the outcome row. Its id is
 the content hash of (LO, blueprint, recipe, certified cells), which makes
@@ -69,7 +61,7 @@ vocabulary (`NEAR_CLONE_BASES`).
 
 Why the verdict is not a boolean
 --------------------------------
-§5.7's denominator is "certified **and probed**". An unprobed certificate must
+The rate's denominator is "certified **and probed**". An unprobed certificate must
 never count as a pass, and an administered-but-uninterpretable probe (taken
 primed, on a surface that turned out not to be held out, or against a
 certificate that had already been withdrawn) is neither a pass nor a failure.
@@ -108,7 +100,7 @@ COLD_PROBE_STORE_VERSION = "certification_cold_probe_v1"
 #: verdict a given probe earns). Stamped on every row so a rate computed across
 #: a policy change is sliceable rather than silently mixed.
 #:
-#: v2 (the evidence reading fixes, mvp-0.61; refactor bug ledger K5-3): an
+#: v2 (the evidence reading fixes, mvp-0.61): an
 #: answer whose every criterion is unassessed abstains (``grade_unavailable``)
 #: instead of scoring its "for scheduling only" correctness as ``held``. Only
 #: the verdict changed, so v2 is stamped where a verdict is recorded (the
@@ -158,8 +150,8 @@ INDETERMINATE_REASONS: tuple[str, ...] = (
 #: The scheduler's per-LO decision vocabulary. `no_held_out_surface` is not an
 #: error: it says the certificate is **unmeasurable** with the current item
 #: pool, which is strictly worse news than unmeasured and must be visible rather
-#: than absent (it is the §5.8.2-shaped finding for the probe lane, and it feeds
-#: the same commissioning need).
+#: than absent (it is the probe lane's counterpart of an unreachable cell, and it
+#: feeds the same commissioning need).
 SCHEDULE_DECISIONS: tuple[str, ...] = (
     "scheduled",
     "already_scheduled",
@@ -167,7 +159,7 @@ SCHEDULE_DECISIONS: tuple[str, ...] = (
     "withdrawn_probe_cancelled",
     "no_candidate_item",
     "no_held_out_surface",
-    # Meas §3.A2/§3.A3: candidates exist on a held-out surface, but every one of
+    # Candidates exist on a held-out surface, but every one of
     # them is an instrument the practice surface cannot render. Its own arm and
     # not `no_candidate_item`, because the remedy is different in kind: the pool
     # does not need more authoring, it needs the renderer. Collapsing the two
@@ -186,22 +178,22 @@ HELD_OUT_BASES: tuple[str, ...] = (
 
 #: Affordances the certifying evidence had that the delayed probe does not. Same
 #: vocabulary shape as `causal_cold_verifications.avoided_affordances_json`, so
-#: causal P4 can union the two cold-outcome channels without a translation layer.
+#: causal training can union the two cold-outcome channels without a translation layer.
 _BASE_AVOIDED_AFFORDANCES: tuple[str, ...] = ("certifying_surface_groups", "delay_horizon")
 
 
 # ---------------------------------------------------------------------------
-# Fitted parameters (§5.7's "+2-3 weeks" is a knob, not a constant)
+# Fitted parameters ("+2-3 weeks" is a knob, not a constant)
 # ---------------------------------------------------------------------------
 
 #: Pinned heuristic defaults. The house rule is that a new tuned parameter goes
 #: in the fitted-parameter store, not the TOML config, and this one earns that
 #: twice over: the horizon is the *independent variable* of the retention claim
-#: §5.7 splits out ("will still have it at horizon H"), and the realized
+#: ("will still have it at horizon H"), and the realized
 #: `false_certification_rate` is what will eventually tune it. Nothing about
 #: "+2-3 weeks" is a constant of nature.
 #:
-#: The window is how the spec's *range* is honoured rather than averaged away:
+#: The window is how the *range* is honoured rather than averaged away:
 #: the probe becomes due at `horizon_days` (14 = two weeks) and stays takeable
 #: for `window_days` (7 more, so it expires at three weeks). "+2-3 weeks" is
 #: therefore the interval the probe is live in, not a point estimate someone
@@ -213,8 +205,8 @@ COLD_PROBE_POLICY_DEFAULTS: dict[str, float] = {
     # Same default as `causal_probe_coherence`'s
     # `cold_verification_success_correctness`, deliberately a SEPARATE knob:
     # that one is a repair-effect cut, this one is a certification-validity cut,
-    # and tying them would mean tuning one silently retunes the alpha §5.7 says
-    # is the only number licensing a speed claim.
+    # and tying them would mean tuning one silently retunes the alpha, the only
+    # number licensing a speed claim.
     "success_correctness": 0.8,
 }
 
@@ -283,7 +275,7 @@ def resolve_cold_probe_parameters(repository: Repository | None) -> ColdProbePar
 
 
 # ---------------------------------------------------------------------------
-# The certificate (§5.3 receipt, derived until plan 8.4 stores one)
+# The certificate (derived: no table stores one)
 # ---------------------------------------------------------------------------
 
 
@@ -291,12 +283,11 @@ def resolve_cold_probe_parameters(repository: Repository | None) -> ColdProbePar
 class CertifiedCell:
     """One (facet, capability) cell the certificate rests on.
 
-    ``basis`` is §5.3's measured-vs-inferred distinction. Today it is always
+    ``basis`` is the measured-vs-inferred distinction. It is always
     ``direct``: the substitution rule (inference at a wider margin, integration
-    never substitutable) is plan item 8.4 and has no producer yet. The field
-    exists now because "a certificate that cannot distinguish these is not one"
-    (standing constraint 9), and because a probe recorded before 8.4 must still
-    be interpretable after it.
+    never substitutable) has no producer. The field exists because a
+    certificate that cannot distinguish these is not one, and so that a probe
+    recorded before any substitution exists stays interpretable once one does.
     """
 
     facet_id: str
@@ -321,7 +312,7 @@ class CertifiedCell:
 
 @dataclass(frozen=True)
 class Certificate:
-    """A derived §5.3 certificate: LO + satisfying recipe + the cells it rests on."""
+    """A derived certificate: LO + satisfying recipe + the cells it rests on."""
 
     learning_object_id: str
     blueprint_id: str
@@ -371,10 +362,10 @@ class Certificate:
         return tuple(sorted(groups))
 
     def as_receipt(self) -> dict[str, Any]:
-        """The §5.3 receipt: which cells, at what credit, from which surfaces.
+        """The certificate receipt: which cells, at what credit, from which surfaces.
 
         ``substitutions`` is present-and-empty rather than absent so a reader
-        after plan 8.4 does not have to distinguish "no inference was used" from
+        once inference exists does not have to distinguish "no inference was used" from
         "this row predates inference".
         """
 
@@ -443,8 +434,8 @@ def current_certificate(
                 facet_id=facet_id,
                 capability=str(component.capability),
                 role=role,
-                # §5.3 substitution has no producer yet (plan 8.4); every cell a
-                # certificate rests on today carries capability-matched direct or
+                # Substitution has no producer; every cell a
+                # certificate rests on carries capability-matched direct or
                 # embedded credit, which is what `certification_credit` means.
                 basis="direct",
                 certification_credit=(
@@ -522,7 +513,8 @@ def _certified_components(vault: LoadedVault, recipe, gaps) -> list[tuple[Any, s
         # Deliberately appended even when the same cell already appears as a
         # component: the roles are different claims (competence vs coordination)
         # and the probe ranks on the integration role, so collapsing them would
-        # lose the whole-task preference §5.8.3's revert criterion depends on.
+        # lose the whole-task preference the revert criterion for dropping
+        # integration components depends on.
         components.append((recipe.integration, "integration"))
     return components
 
@@ -545,7 +537,7 @@ class HeldOutSelection:
     rejected_as_used_surface: tuple[str, ...] = ()
     covers_integration: bool = False
     #: Candidates dropped because the practice surface cannot render their
-    #: stimulus (Meas §3.A2/§3.A3). Same shape as ``rejected_as_used_surface``
+    #: stimulus. Same shape as ``rejected_as_used_surface``
     #: and reported beside it: both answer "which items were considered and
     #: thrown away, and under which rule".
     rejected_as_unservable: tuple[str, ...] = ()
@@ -586,9 +578,9 @@ def _unverified_imports(vault: LoadedVault, repository: Repository) -> set[str]:
 
 def _shown_items(vault: LoadedVault, repository: Repository, item_ids: Any) -> set[str]:
     """Candidates that are no longer an independent check (exam protection):
-    the learner has already been shown their own material, ever (owner
-    default 2026-10-13), or they are made from held-out material, which a cold
-    probe would put in front of the learner (Codex review F1). Empty with
+    the learner has already been shown their own material, ever, or they are
+    made from held-out material, which a cold probe would put in front of the
+    learner. Empty with
     ``goals.held_out_selection`` off (``exam_material.exposed_items``)."""
 
     items = [vault.practice_items[item_id] for item_id in item_ids if item_id in vault.practice_items]
@@ -604,11 +596,11 @@ def select_held_out_probe_item(
 
     Ranking, in order:
 
-    1. **Covers the integration cell.** §5.8.3's revert criterion for dropping
-       integration components is "certified LOs failing the §5.7 delayed cold
+    1. **Covers the integration cell.** The revert criterion for dropping
+       integration components is "certified LOs failing the delayed cold
        probe *on whole-task items specifically*" — so when the certificate has an
        integration claim, the probe preferentially tests it. Integration is the
-       coordination claim and §5.3 forbids satisfying it by inference; it is
+       coordination claim and may never be satisfied by inference; it is
        exactly the part of a certificate most likely to be false.
     2. Covers more certified cells (a probe that re-tests more of the claim).
     3. Least recently attempted, never-attempted first — the coldest instrument.
@@ -637,10 +629,10 @@ def select_held_out_probe_item(
     unservable: list[str] = []
     administered_diagnostic: list[str] = []
     ranked: list[tuple[tuple[Any, ...], str, str, bool]] = []
-    # Canonical sources S1 (C3): an imported exercise whose answer key is not
+    # An imported exercise whose answer key is not
     # verified is never a certification cold probe.
     unverified = _unverified_imports(vault, repository)
-    # Exam protection (2026-10-13): an item whose own material the learner was
+    # Exam protection: an item whose own material the learner was
     # already shown (a reveal of its answer, its exercise or book solution read
     # in a source, its prompt rendered in a proposal), or one made from
     # held-out material, is never a cold probe.
@@ -651,8 +643,8 @@ def select_held_out_probe_item(
             continue
         # The certificate is a claim about THIS learning object, integration
         # included. A same-cell item under another LO measures the cell but not
-        # this LO's assembly of it, so it is not admitted — the spec asks for one
-        # held-out item "per certified LO".
+        # this LO's assembly of it, so it is not admitted — the probe is one
+        # held-out item per certified LO.
         if item.learning_object_id != certificate.learning_object_id:
             continue
         state = repository.practice_item_state(item_id)
@@ -674,10 +666,10 @@ def select_held_out_probe_item(
         ):
             administered_diagnostic.append(item_id)
             continue
-        # Meas §3.A2/§3.A3, checked AFTER the surface rule so the two buckets are
+        # Checked AFTER the surface rule so the two buckets are
         # disjoint and each one means what it says: an id in `unservable` cleared
         # the held-out test and was refused only because the practice surface
-        # cannot render its stimulus. The §5.7 probe is the ONLY external validity
+        # cannot render its stimulus. The delayed probe is the ONLY external validity
         # check on a certificate and its verdict is `false_certification`, so an
         # unrenderable probe guarantees a miss and revokes a certified skill on
         # evidence the learner was never shown the material to produce — the
@@ -1140,7 +1132,7 @@ def probe_window(
     """``(not_before, expires_at)`` for a certificate earned at ``certified_at``.
 
     The probe becomes due at ``certified_at + horizon_days`` and expires
-    ``window_days`` later — §5.7's "+2-3 weeks" as an interval rather than a
+    ``window_days`` later — "+2-3 weeks" as an interval rather than a
     point. When the ledger cannot date the certificate (a legacy or rebuilt
     vault with no observation timestamp on the certifying cells) the clock's
     "now" stands in: the horizon is then measured from *discovery* rather than
@@ -1169,8 +1161,8 @@ def _probe_context(
     re-authored. Reconstructing "which certificate was this probing, and which
     surfaces were already used?" at consume time would measure the certificate
     the learner holds *then*, not the one the probe was scheduled against. So the
-    receipt travels on the task, exactly as §6.2 carries the cold-verification
-    inputs.
+    receipt travels on the task, exactly as a cold-verification task carries
+    its inputs.
     """
 
     not_before_dt = parse_utc(not_before)
@@ -1221,7 +1213,7 @@ def _avoided_affordances(
         affordances.add(f"surface_family:{group}")
     if selection.covers_integration:
         # The certifying evidence could satisfy components separately; a
-        # whole-task probe cannot (§5.3: integration is never substitutable).
+        # whole-task probe cannot (integration is never substitutable).
         affordances.add("component_only_evidence")
     return tuple(sorted(affordances))
 
@@ -1255,7 +1247,7 @@ def record_certification_cold_probe_attempt(
     raises: a bookkeeping failure must not fail an attempt.
 
     ``grade_held_for_review`` is THE held predicate evaluated in flight by the
-    attempt step (held-grade-evidence F3): the blind record is written after
+    attempt step: the blind record is written after
     this runs, so the step passes it. A probe whose grade is held abstains
     (``indeterminate``, ``grade_unavailable``, no correctness): it never
     enters the certification-validation denominator.
@@ -1308,11 +1300,10 @@ def _record_probe_outcome(
         return None
     if context.get("kind") != COLD_PROBE_CONTEXT_KIND:
         return None
-    # Reader CA2 (mvp-0.34, §15 Q4): an attempt that took help (or saw its
-    # answer) is practice with help, never the unassisted probe; the task
-    # stays open and the next serve withdraws it. Below the successor submit
-    # refused such an attempt on a cold task, so recorded attempts never
-    # reach here assisted.
+    # From mvp-0.34 an attempt that took help (or saw its answer) is
+    # practice with help, never the unassisted probe; the task stays open and
+    # the next serve withdraws it. Below that tag the submit refused such an
+    # attempt on a cold task, so recorded attempts never reach here assisted.
     if (int(attempt.get("hints_used") or 0) > 0 or str(attempt.get("attempt_type") or "") == "hinted_attempt"
             or bool(attempt.get("primed"))):
         return None
@@ -1364,7 +1355,7 @@ def _record_probe_outcome(
     elif certificate_state == "withdrawn":
         verdict, reason = "indeterminate", "certificate_withdrawn"
     elif grade_held_for_review:
-        # held-grade-evidence F3: nothing validated the grade; its score is
+        # Nothing validated the grade; its score is
         # the grader's provisional one, so it is no verdict either way. The
         # grade is unavailable as evidence (migration 139's CHECK fixes the
         # reason vocabulary), and its provisional score is not recorded as
@@ -1372,8 +1363,8 @@ def _record_probe_outcome(
         verdict, reason = "indeterminate", "grade_unavailable"
         correctness = None
     elif _nothing_assessed(vault, repository, attempt_id):
-        # K5-3 (policy v2): every criterion of the answer is unassessed (the
-        # own-route rule or PF-c), so its correctness is a stand-in for
+        # Policy v2: every criterion of the answer is unassessed (the
+        # own-route rule or an unverified criterion), so its correctness is a stand-in for
         # scheduling, not a measurement; repair verification refuses the same
         # grade. No verdict either way, and no correctness recorded.
         verdict, reason = "indeterminate", "grade_unavailable"
@@ -1468,8 +1459,8 @@ def _record_probe_outcome(
 
 def _nothing_assessed(vault: LoadedVault, repository: Repository, attempt_id: str) -> bool:
     """At the evidence reading fixes (mvp-0.61), whether every current criterion row of the probe answer is marked
-    unassessed (``held_grades.pfc_assessments``: PF-c's nothing-assessed state); always False below them, where such an
-    answer is scored from its correctness (refactor bug ledger K5-3)."""
+    unassessed (``held_grades.pfc_assessments``: the unverified criteria's nothing-assessed state); always False below
+    them, where such an answer is scored from its correctness."""
 
     from learnloop.algorithm_versions import evidence_reading_fixes_on
 
@@ -1526,7 +1517,7 @@ def _grader_stamp(
 ) -> dict[str, Any]:
     """Grader provenance for the label, following `diagnosis_adjudication`.
 
-    "Sliced by §3 B5 (reported per prompt version and per model)". A self-graded
+    The scoreboard slices the rate per prompt version and per model. A self-graded
     probe legitimately carries no model — that is recorded as a self grading
     source with null model fields, not silently omitted.
     """
@@ -1551,7 +1542,7 @@ def _grader_stamp(
 
 
 # ---------------------------------------------------------------------------
-# `false_certification_rate` (§5.7 / augmentation §3 B5)
+# `false_certification_rate`
 # ---------------------------------------------------------------------------
 
 
@@ -1561,7 +1552,7 @@ class FalseCertificationRate:
 
     ``rate`` is ``failed / (held + failed)``. It is ``None`` — never ``0.0`` —
     whenever no probe has produced a scored verdict, and ``available`` says so
-    explicitly. A rate of 0.0 over zero probes is the exact claim §5.7 forbids:
+    explicitly. A rate of 0.0 over zero probes is the exact claim it must never make:
     it reads as "no certificate has ever been false" when the truth is "no
     certificate has ever been checked", and every speed claim downstream would
     inherit that lie.
@@ -1598,13 +1589,13 @@ class FalseCertificationRate:
     def available(self) -> bool:
         return self.rate is not None
 
-    # -- mapping protocol, for the §3 B5 scoreboard's composition seam --------
+    # -- mapping protocol, for the scoreboard's composition seam --------------
     #
     # ``learnloop.diagnosis.scoreboard`` composes this metric rather than
     # reimplementing
     # it, and its documented contract is "a `Metric` or a mapping carrying
     # `numerator`/`denominator`". Supporting `keys()`/`__getitem__` makes
-    # ``dict(false_certification_rate(repository))`` the full B5 entry, so the
+    # ``dict(false_certification_rate(repository))`` the full scoreboard entry, so the
     # seam needs no adapter and cannot pick up a partial view of the metric.
 
     def keys(self) -> tuple[str, ...]:
@@ -1614,7 +1605,7 @@ class FalseCertificationRate:
         return self.as_dict()[key]
 
     def as_dict(self) -> dict[str, Any]:
-        """The §3 B5 scoreboard entry.
+        """The scoreboard entry.
 
         ``value`` is ``None`` and ``status`` is ``"unavailable"`` when nothing
         has been probed; a consumer that reads only ``value`` therefore gets a
@@ -1654,8 +1645,7 @@ class FalseCertificationRate:
 
 
 def effective_cold_probe_outcomes(repository: Repository) -> list[dict[str, Any]]:
-    """The outcome store as every reader takes it NOW (held-grade-evidence,
-    review F2).
+    """The outcome store as every reader takes it NOW.
 
     A probe row is an immutable receipt of the verdict recorded when the probe
     was answered. A later regrade can hold that grade for review (THE
@@ -1667,7 +1657,7 @@ def effective_cold_probe_outcomes(repository: Repository) -> list[dict[str, Any]
     ``recorded_verdict`` here), and a release (a validating regrade or an
     owner adjudication) restores it. A probe held on submission (recorded
     ``grade_unavailable``) reads with the same reason while it is held, and as
-    recorded once released (a held probe is written once, decision 4). Any
+    recorded once released (a held probe is written once). Any
     other abstention outranks the hold, as on the ladder.
     """
 
@@ -1703,7 +1693,7 @@ def effective_cold_probe_outcomes(repository: Repository) -> list[dict[str, Any]
 def false_certification_rate(
     repository: Repository, *, clock: Clock | None = None
 ) -> FalseCertificationRate:
-    """Certified-then-failed over certified-and-probed (§5.7, §3 B5).
+    """Certified-then-failed over certified-and-probed.
 
     Repository-only by design: the whole metric is readable from the probe queue
     plus the append-only outcome store, so a scoreboard caller does not need a
@@ -1713,7 +1703,7 @@ def false_certification_rate(
     finding rather than a measurement.
 
     The store is read through :func:`effective_cold_probe_outcomes`: a probe
-    whose grade is held for review now abstains (review F2).
+    whose grade is held for review now abstains.
     """
 
     outcomes = effective_cold_probe_outcomes(repository)
@@ -1793,19 +1783,19 @@ def _horizon_key(value: Any) -> str:
 
 
 def cold_outcome_labels(repository: Repository) -> list[dict[str, Any]]:
-    """The certification lane's cold-outcome labels, in the causal P4 shape.
+    """The certification lane's cold-outcome labels, in the causal cold-verification shape.
 
-    Causal P4 is parked on "cold-outcome volume from 4.2's delayed probes", and
+    Causal training waits on cold-outcome volume from these delayed probes, and
     its existing training substrate is `causal_cold_verifications` (source
     attempt, cold attempt, surfaces, avoided affordances, success). These rows
-    are emitted under the same key names so P4 can union the two channels rather
+    are emitted under the same key names so causal training can union the two channels rather
     than learn a second schema. ``claim_kind`` is what distinguishes them: a
     causal row tests a *repair*, one of these tests a *certificate*.
 
     Abstained probes are excluded — they carry no label, and a training set that
     treats "not interpretable" as an outcome is worse than a smaller one. So is
-    a probe whose grade is held for review now (review F2,
-    :func:`effective_cold_probe_outcomes`).
+    a probe whose grade is held for review now
+    (:func:`effective_cold_probe_outcomes`).
     """
 
     labels: list[dict[str, Any]] = []

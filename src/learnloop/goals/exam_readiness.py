@@ -1,16 +1,16 @@
-"""Exam-readiness-by-task-family report (source-ingestion §15).
+"""Exam-readiness-by-task-family report.
 
     declared blueprint distribution (exam profiles + blueprint weights)
-      ×  facet-capability state (KM2 certification ledger + a KM §9.2 projection)
+      ×  facet-capability state (the certification ledger + a success projection)
       per task family,
     with exam-calibration Brier overlays where practice-exam data exists.
 
-The display rule (KM §9.6) is honoured: every row is labelled with a clear
+The display rule is honoured: every row is labelled with a clear
 Ready-vs-Demonstrated split — Ready is the projected success probability (predicted
 performance), Demonstrated is the certification-ledger credit (evidence actually
 banked). We never blend them into one number.
 
-**ING M8 — fully calibrated.** On top of the M7 lightweight table this computes,
+**Fully calibrated.** On top of the lightweight table this computes,
 Monte-Carlo-free, a predicted SCORE DISTRIBUTION per blueprint family: modelling a
 family as ``n`` independent Bernoulli tasks with success probability ``p`` gives an
 analytic mean ``p`` and variance ``p(1-p)/n``; the whole-exam predicted score is the
@@ -18,8 +18,8 @@ weight-normalized aggregate ``S = Σ wᵢ·pᵢ`` with ``Var(S) = Σ wᵢ²·p�
 predicted distribution is overlaid — clearly labelled, never blended — with the
 practice-exam Brier calibration from ``exam_calibration.py`` when data exists, so the
 learner sees predicted-vs-demonstrated AND how well past predictions held up. Both
-the LIGHTWEIGHT M7 table and the M8 distribution are deterministic and add zero
-provider tokens (KM §12.9).
+the lightweight table and the distribution are deterministic and add zero
+provider tokens.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ class TaskFamilyReadiness:
     demonstrated_fraction: float = 0.0    # ledger-certified share — evidence banked
     facet_capabilities: list[dict[str, Any]] = field(default_factory=list)
     calibration: dict[str, Any] | None = None
-    # ING M8: analytic predicted score distribution for this family.
+    # Analytic predicted score distribution for this family.
     predicted: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
@@ -74,7 +74,7 @@ class ExamReadinessReport:
     subject_id: str | None
     rows: list[TaskFamilyReadiness] = field(default_factory=list)
     has_calibration: bool = False
-    # ING M8: whole-exam predicted score distribution (mean/variance/std) and the
+    # Whole-exam predicted score distribution (mean/variance/std) and the
     # weight-normalized demonstrated fraction, reported side by side (never blended).
     predicted_score: dict[str, Any] | None = None
     demonstrated_score: float | None = None
@@ -124,7 +124,7 @@ def exam_readiness_report(
     exam_profile: dict[str, Any] | None = None,
     total_exam_items: int | None = None,
 ) -> ExamReadinessReport:
-    """Build the deterministic exam-readiness table + predicted score distribution (§15).
+    """Build the deterministic exam-readiness table + predicted score distribution.
 
     No LLM. ``total_exam_items`` (optional) sizes each family's Bernoulli item count
     ``nᵢ = max(1, round(normalized_weightᵢ · total_exam_items))`` so the per-family
@@ -145,7 +145,7 @@ def exam_readiness_report(
 
     slip = float(vault.config.evidence.blueprints.slip)
     # Representative task for LO/blueprint readiness is treated as constructed
-    # response (KM §9.2): guess floor 0. Item-level projections pass a format floor.
+    # response: guess floor 0. Item-level projections pass a format floor.
     guess = 0.0
 
     profile_weights = (exam_profile or {}).get("task_families") if exam_profile else None
@@ -203,7 +203,7 @@ def exam_readiness_report(
     for row in rows:
         row.normalized_weight = (row.weight / total_weight) if total_weight > 0 else 0.0
 
-    # ING M8: analytic predicted score distribution per family and aggregate.
+    # Analytic predicted score distribution per family and aggregate.
     # Family score ~ mean p, variance p(1-p)/n (n independent Bernoulli tasks).
     agg_mean = 0.0
     agg_variance = 0.0

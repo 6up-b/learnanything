@@ -46,8 +46,8 @@ class _Candidate:
     item_id: str
     facets: frozenset[str]      # canonical scope facets this item can test
     #: The item's independent-evidence group (``surface_group_id``), NOT its raw
-    #: authored ``surface_family``. Named for continuity; augmentation §8 makes
-    #: the group the one primitive, and dedup/novelty below both key on it, so a
+    #: authored ``surface_family``. Named for continuity; the group is the one
+    #: evidence primitive, and dedup/novelty below both key on it, so a
     #: near-clone sharing a stimulus or solution template can neither read as
     #: novel nor be selected twice in one sitting.
     surface_family: str | None
@@ -145,8 +145,8 @@ def reserve_exam_pool(
     and would have had nothing to practise in the meantime.
 
     It is opt-in because deferral is a property of the AUTOMATIC call site, not
-    of reservation itself. ``get_exam_status`` — the background hook that now
-    forms the pool, since ``create_goal`` no longer reserves eagerly — passes
+    of reservation itself. ``get_exam_status`` — the background hook that
+    forms the pool, since ``create_goal`` does not reserve eagerly — passes
     ``True``. Anything acting on an explicit request (``start_exam``, ``learnloop
     exam reserve``, a caller naming its own ``item_count``) reserves what exists.
     """
@@ -160,7 +160,7 @@ def reserve_exam_pool(
 
     # An item shown to the learner since it was reserved is no longer held
     # out: it leaves the standing pool first (its row released, with the
-    # reason), and a pool left empty is reserved afresh (Codex review F5).
+    # reason), and a pool left empty is reserved afresh.
     withdrawn = withdraw_exposed_reservations(vault, repository, goal.id, clock=clock)
     existing = repository.reserved_exam_pool_items(goal.id)
     own_reserved_ids = {row["practice_item_id"] for row in existing}
@@ -211,7 +211,7 @@ def reserve_exam_pool(
         )
 
     selected = _select(candidates, requested)
-    # Dual-authority mutual exclusion (design §A.2 rule 3), asserted at reserve time:
+    # Dual-authority mutual exclusion, asserted at reserve time:
     # _candidates already dropped staged-owned items, so a hit here means a staged
     # ownership assignment raced the reservation -- refuse with a typed error rather than
     # quarantine a staged-owned item into a held-out pool.
@@ -244,7 +244,7 @@ def reserve_exam_pool(
     if rows:
         repository.insert_exam_pool_items(rows)
 
-    # P0.4 §3.4 pin wiring: when the goal has a CONFIRMED terminal contract, dual-write
+    # Contract pin: when the goal has a CONFIRMED terminal contract, dual-write
     # an activity_surface_reservation carrying target_contract_version_id +
     # target_support_hash (the 065 columns) alongside the legacy exam_pool_items,
     # so the assessment reserve pins the exact version + support hash at reservation.
@@ -304,7 +304,7 @@ def _unverified_imports(vault: LoadedVault, repository: Repository) -> set[str]:
 
 def _shown_items(vault: LoadedVault, repository: Repository) -> set[str]:
     """Items whose own material the learner has already been shown (exam
-    protection, owner default 2026-10-13: such material never becomes an exam
+    protection: such material never becomes an exam
     item): a reveal of the answer, the canonical exercise or its book solution
     read in a source, or the prompt rendered in a proposal, ever. Empty with
     ``goals.held_out_selection`` off (``exam_material.exposed_items``)."""
@@ -345,7 +345,7 @@ def withdraw_exposed_reservations(
     clock: Clock | None = None,
 ) -> list[dict[str, Any]]:
     """Release this goal's reserved exam items the learner has been shown since
-    (or before) they were reserved, and say why (Codex review F5).
+    (or before) they were reserved, and say why.
 
     Shown material is no longer held out, so it is never administered as the
     exam's independent check: a reveal of its answer, its exercise or book
@@ -354,7 +354,7 @@ def withdraw_exposed_reservations(
     item rejoins practice as a finished exam's items do. Nothing is released
     while the goal's exam is in progress: its frozen order and reservations
     stay, and ``exam_session.session_withdrawn_items`` sets aside the
-    sitting's own unanswered items instead (Codex re-review F5). Nothing is
+    sitting's own unanswered items instead. Nothing is
     withdrawn with ``goals.held_out_selection`` off.
 
     Returns ``[{"practice_item_id", "reasons"}]``, in reservation order.
@@ -389,20 +389,20 @@ def _candidates(
     reserved_elsewhere = repository.reserved_exam_pool_item_ids() - own_reserved_ids
     item_states = repository.practice_item_states()
     practiced_surfaces = _practiced_surface_families(vault, attempted)
-    # P4 §14.2 step 3 dual-authority (design §A.2 rule 3): the held-out exam is an
-    # administration surface. A staged-owned P2 commitment's items are never reservable --
+    # Dual authority: the held-out exam is an
+    # administration surface. A staged-owned commitment's items are never reservable --
     # exam reservation and staged ownership are mutually exclusive. Empty (no-op) for a
     # vault with no ownership rows, so the legacy exam pool is byte-identical.
     from learnloop.scheduling import controller_ownership as _ownership
 
     staged_owned = _ownership.staged_owned_practice_item_ids(vault, repository)
-    # Canonical sources S1 (C3): an imported exercise whose answer key is not
+    # An imported exercise whose answer key is not
     # verified never enters a held-out exam.
     unverified = _unverified_imports(vault, repository)
-    # Exam protection (2026-10-13): material the learner has already been
+    # Exam protection: material the learner has already been
     # shown is not held out, so it never becomes an exam item.
     shown = _shown_items(vault, repository)
-    # FG1 §4.2: reservations don't exclude diagnostic_probe, so the identity must.
+    # Generated follow-up probes: reservations don't exclude diagnostic_probe, so the identity must.
     from learnloop.followup_serve.identity import generated_probe_ids
 
     generated = generated_probe_ids(repository)
@@ -423,7 +423,7 @@ def _candidates(
         state = item_states.get(item.id)
         if state is not None and not state.active:
             continue
-        # Meas §3.A2/§3.A3: same servability rule as the practice queue. An exam
+        # Same servability rule as the practice queue. An exam
         # is the last place to serve an item whose stimulus cannot be rendered.
         if unservable_reason(item) is not None:
             continue
@@ -450,17 +450,17 @@ def _item_components(vault: LoadedVault, item: PracticeItem, covered: set[str]) 
     facet probed at two capabilities is two distinct pieces of evidence toward a
     blueprint that conjoins them.
 
-    Meas §3.A1: with authored criterion targets that is no longer one capability
+    With authored criterion targets that is not one capability
     per item — a laddered or conjunctive item observes different facets at
     different rungs, and reading only ``item.capability`` would hide every cell
-    but one from the greedy selector, i.e. would price A1's whole gain at zero.
+    but one from the greedy selector, i.e. would price the targets' whole gain at zero.
     Authored targets are therefore read through the same compile path the ledger
     uses (``compile_criterion_targets``, the authority per
     ``contract_reachability``); an item whose rubric authors none falls back to
     the declared-capability behaviour byte-for-byte.
 
     ``supporting`` targets are excluded. This function answers "which contract
-    cells can this item *close*", and §5.3 says embedded credit never certifies a
+    cells can this item *close*", and embedded credit never certifies a
     component on its own — counting them here would let the exam pool believe a
     cell is reachable when no instrument can actually close it.
     """
@@ -511,8 +511,8 @@ def _practiced_surface_families(vault: LoadedVault, attempted: set[str]) -> set[
     decides which exam candidates count as NOVEL, and an exam whose novelty test
     reads authored family names will happily reserve a near-clone of an item the
     learner already practised — the leakage the held-out pool exists to prevent.
-    One primitive, everywhere (augmentation §8: "six errors on six near-clones of
-    one item are one observation, everywhere, from one code path").
+    One primitive, everywhere: six errors on six near-clones of one item are one
+    observation, everywhere, from one code path.
 
     An unresolvable item contributes nothing, which is the conservative
     direction: a group we cannot name must not silently mark unrelated

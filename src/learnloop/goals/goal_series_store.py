@@ -47,7 +47,7 @@ def _referencing_columns(
     """Return child references as ``(table, column, parent, on_delete)``."""
 
     refs: list[tuple[str, str, str, str]] = []
-    # FTS5 shadow tables (Slice 2 T6) belong to their registered virtual table.
+    # FTS5 shadow tables belong to their registered virtual table.
     child_tables = sorted(user_table_names(connection))
     for child in child_tables:
         role_for_table(str(child))

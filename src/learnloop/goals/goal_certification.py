@@ -1,4 +1,4 @@
-"""Goal certification semantics (knowledge-model §9.5).
+"""Goal certification semantics.
 
 The dual-axis honesty rule: **attainment/readiness** MAY use expected-performance
 projections and shared parent evidence, but **certification/demonstration**
@@ -7,7 +7,7 @@ independent-surface and declared-integrated-blueprint requirements. Priors,
 claims, calibration residuals, and graph projections never certify.
 
 This module is read-side and pure over the persisted capability ledger
-(``facet_capability_evidence``, derived by KM2's canonical projection). It never
+(``facet_capability_evidence``, derived by the canonical projection). It never
 writes evidence.
 """
 
@@ -25,7 +25,7 @@ from learnloop.vault.models import LearningObject, LoadedVault, recipe_component
 
 @dataclass(frozen=True)
 class FacetDemonstration:
-    """Capability-matched demonstration state for one facet within an LO (§9.5)."""
+    """Capability-matched demonstration state for one facet within an LO."""
 
     facet_id: str
     required_capabilities: tuple[str, ...]
@@ -49,7 +49,7 @@ class FacetDemonstration:
 def required_capabilities_for_facet(
     vault: LoadedVault, learning_object: LearningObject, facet_id: str
 ) -> tuple[tuple[str, ...], bool]:
-    """Capabilities ``facet_id`` is required at within ``learning_object`` (§9.5).
+    """Capabilities ``facet_id`` is required at within ``learning_object``.
 
     Prefers authored blueprint recipe components; falls back to the reviewed
     mode-default capability of the LO's items that exercise the facet (a legacy
@@ -85,7 +85,7 @@ def demonstrated_capabilities_for_facet(
 
     Reads ``facet_capability_evidence``: a capability is demonstrated only when
     its ledger cell carries certification credit (> 0) — which by construction
-    is direct/embedded, capability-matched, and unassisted (§5.4). Priors,
+    is direct/embedded, capability-matched, and unassisted. Priors,
     claims, and projections have zero credit and never appear.
     """
 
@@ -103,7 +103,7 @@ def facet_demonstration(
     learning_object: LearningObject,
     facet_id: str,
 ) -> FacetDemonstration:
-    """The §9.5 demonstration state of one facet within an LO."""
+    """The demonstration state of one facet within an LO."""
 
     required, from_legacy = required_capabilities_for_facet(vault, learning_object, facet_id)
     demonstrated = demonstrated_capabilities_for_facet(vault, repository, facet_id)
@@ -118,7 +118,7 @@ def facet_demonstration(
 
 @dataclass(frozen=True)
 class LoCertification:
-    """Composite-LO certification: component coverage + integration (§9.2/§9.5)."""
+    """Composite-LO certification: component coverage + integration."""
 
     learning_object_id: str
     demonstrated: bool
@@ -128,10 +128,10 @@ class LoCertification:
 
 @dataclass(frozen=True)
 class RecipeGaps:
-    """The unmet requirements of ONE recipe (§9.2 last bullet, §9.5).
+    """The unmet requirements of ONE recipe.
 
     Extracted from :func:`lo_certification` so that a caller which needs to know
-    *which* recipe a certificate rests on — the §5.7 delayed cold probe has to
+    *which* recipe a certificate rests on — the delayed cold probe has to
     name the blueprint/recipe and the certified cells on its task record — runs
     the identical predicate rather than a second copy of it that can drift.
     ``satisfied`` is the per-recipe certification decision; the LO-level decision
@@ -149,7 +149,7 @@ class RecipeGaps:
     alternative_gaps: tuple[tuple[str, ...], ...] = ()
     #: The ``(facet, capability)`` cells of the ``any_of`` alternatives that are
     #: demonstrated. These are load-bearing for the certificate exactly as the
-    #: ``all_of`` cells are, so the cold probe re-tests them (§5.7).
+    #: ``all_of`` cells are, so the cold probe re-tests them.
     satisfying_alternatives: tuple[tuple[str, str], ...] = ()
     #: How many contract-modality obligations this recipe declares at all
     #: (``all_of`` cells + one per ``any_of`` group + the integration cell). A
@@ -205,7 +205,7 @@ def recipe_gaps(
 
     ``demonstrated`` (``facet -> demonstrated capabilities``) replaces the
     ledger read, so a display can ask the same predicate as of an earlier
-    moment (RW6a "Since last time"); by default it is the ledger now.
+    moment (the session recap's "Since last time"); by default it is the ledger now.
     """
 
     if not learning_object.blueprints:
@@ -280,7 +280,7 @@ def lo_certification(
     *,
     demonstrated: Callable[[str], set[str]] | None = None,
 ) -> LoCertification:
-    """Whether a composite LO is demonstrated (§9.2 last bullet, §9.5).
+    """Whether a composite LO is demonstrated.
 
     Certification requires, for at least one declared blueprint: every hard
     component demonstrated at its capability, at least one alternative of each
@@ -293,7 +293,7 @@ def lo_certification(
     ``demonstrated=False`` otherwise (nothing to certify against).
 
     Delegates the per-recipe predicate to :func:`recipe_gaps` — one copy, so the
-    §5.7 cold probe (which needs to name the satisfying recipe) and this
+    delayed cold probe (which needs to name the satisfying recipe) and this
     decision can never disagree about what a certificate is.
     ``demonstrated`` passes through to :func:`recipe_gaps` (the ledger now by
     default).

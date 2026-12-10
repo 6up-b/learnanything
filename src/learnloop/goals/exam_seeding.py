@@ -34,8 +34,8 @@ Design notes:
 - Timestamps: seeded attempts are stamped at 12:00:00 UTC on the exam date
   plus ``index`` seconds in ascending question order, so created_at ordering
   is stable and deterministic across runs. That is not the write time, so each
-  seeded attempt also records ``received_at``, the time of the import (router
-  objective RO1, spec_router_objective_v1 §5.3): decision-time reads use it
+  seeded attempt also records ``received_at``, the time of the import:
+  decision-time reads use it
   (an exam imported today is nothing an earlier decision could have known),
   while FSRS, mastery and outcomes keep ``created_at`` (the exam sat on its
   date was a real exposure then).
@@ -454,7 +454,7 @@ def seed_exam_attempts(
         result = apply_attempt(
             vault,
             repository,
-            # Q33: written at the exam's past instant, so only reveals stamped
+            # Written at the exam's past instant, so only reveals stamped
             # by then were in view (``serve_eligibility``).
             ApplyAttemptInput(draft=draft, attempt_id=attempt_id, grade=grade, reveal_window_bounded=True),
             clock=exam_clock,

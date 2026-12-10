@@ -1,4 +1,4 @@
-"""Terminal-contract versioning + consumer pins (spec_p0_measurement_correctness §3.4).
+"""Terminal-contract versioning + consumer pins.
 
 The confirmed terminal contract is the Layer-5 goal shape: purpose, exemplars,
 required facets/capabilities, task regime, administration conditions, held-out/
@@ -31,20 +31,20 @@ from learnloop.vault.models import LoadedVault
 from learnloop.vault.paths import VaultPaths
 from learnloop.vault.yaml_io import read_yaml, write_yaml
 
-# Provenance/version pins (design §9) -- versioned, NOT tunable knobs.
+# Provenance/version pins -- versioned, NOT tunable knobs.
 CONTRACT_SCHEMA_VERSION = 1
 DEPTH_ENVELOPE_SNAPSHOT_SCHEMA_VERSION = 1
 CHANGE_CLASS_PARTITION_VERSION = 1
-#: Router objective RO4 (§8.5): an edit to a contract's use weights alone.
+#: An edit to a contract's use weights (the router objective's) alone.
 USE_WEIGHT_CHANGE = "use_weight_change"
 
 
 # ---------------------------------------------------------------------------
-# Exceptions (§7.3)
+# Exceptions
 # ---------------------------------------------------------------------------
 
 class DraftNotConfirmable(Exception):
-    """A pre-confirmation draft fails the confirmation gate (§3.4)."""
+    """A pre-confirmation draft fails the confirmation gate."""
 
     def __init__(self, reason: str):
         super().__init__(f"draft not confirmable: {reason}")
@@ -61,7 +61,7 @@ class NotConfirmed(Exception):
 
 class UseDepthSuccessor(Exception):
     """A support edit that advances the depth milestone must go through
-    ``append_authorized_depth_successor`` (§3.4)."""
+    ``append_authorized_depth_successor``."""
 
     def __init__(self, goal_id: str):
         super().__init__(
@@ -72,7 +72,7 @@ class UseDepthSuccessor(Exception):
 
 class NoTargetPin(Exception):
     """A goal-conditioned terminal claim was requested but the administration has
-    no target pin (§7.3 "missing target pin -> no goal-conditioned terminal claim")."""
+    no target pin (a missing target pin means no goal-conditioned terminal claim)."""
 
     def __init__(self, administration_id: str):
         super().__init__(f"administration has no target pin: {administration_id}")
@@ -148,7 +148,7 @@ class CertificationCitation:
     head_version_id: str | None
     representative: bool
     reason: str
-    # M3 (§4.5): a citation is only a terminal claim when every observation under
+    # A citation is only a terminal claim when every observation under
     # the administration is terminal-eligible. A non-terminal observation (e.g.
     # feedback revealed before response) carries its eligibility_reason and never a
     # terminal claim.
@@ -172,11 +172,11 @@ class DriftReport:
 
 
 # ---------------------------------------------------------------------------
-# Canonical body (§2.1) + field partition (§2.2)
+# Canonical body + field partition
 # ---------------------------------------------------------------------------
 
 def canonicalize_body(body: Mapping[str, Any]) -> dict[str, Any]:
-    """Normalize a proposed contract body to the canonical Layer-5 shape (§2.1).
+    """Normalize a proposed contract body to the canonical Layer-5 shape.
 
     Every extension slot is present so the content hash is stable; ``target_recall``
     is mirrored into ``evaluation.acceptable_performance`` (its canonical home).
@@ -186,8 +186,8 @@ def canonicalize_body(body: Mapping[str, Any]) -> dict[str, Any]:
     evaluation = dict(body.get("evaluation") or {})
     acceptable = dict(evaluation.get("acceptable_performance") or {})
     if target_recall is not None:
-        # Top-level target_recall is the canonical source of acceptable performance
-        # (§2.1); it always wins so a changed target_recall propagates into the
+        # Top-level target_recall is the canonical source of acceptable performance;
+        # it always wins so a changed target_recall propagates into the
         # evaluation subset (and thus the evaluation_change classification).
         acceptable["target_recall"] = target_recall
     evaluation["acceptable_performance"] = acceptable
@@ -226,7 +226,7 @@ def canonicalize_body(body: Mapping[str, Any]) -> dict[str, Any]:
         "baseline_milestone": body.get("baseline_milestone"),
         "depth_envelope": body.get("depth_envelope"),
     }
-    # Router objective RO4 (§8.5): the use weights, only when the body carries them, so a contract without
+    # The router objective's use weights, only when the body carries them, so a contract without
     # the field keeps its bytes and its hash (no old hash is rewritten).
     if body.get("use_weight") is not None:
         canonical["use_weight"] = canonical_use_weight(body["use_weight"])
@@ -234,7 +234,7 @@ def canonicalize_body(body: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def canonical_use_weight(value: Any) -> dict[str, Any]:
-    """RO4 §8.5: ``{"dated": ω, "per_lo": {lo: ω_L}, "undated_density": c}`` with every number a float >= 0."""
+    """The use weights: ``{"dated": ω, "per_lo": {lo: ω_L}, "undated_density": c}`` with every number a float >= 0."""
 
     if not isinstance(value, Mapping):
         raise ValueError("use_weight must be a mapping")
@@ -273,7 +273,7 @@ def _exemplar_weights(body: Mapping[str, Any]) -> list[list[Any]]:
 
 
 def _support_subset(body: Mapping[str, Any]) -> dict[str, Any]:
-    """The SUPPORT-group projection whose hash is ``support_hash`` (§2.4).
+    """The SUPPORT-group projection whose hash is ``support_hash``.
 
     Excludes weights, evaluation, and metadata. Includes the support-bearing
     bounds of the depth envelope so an authorized depth step changes it.
@@ -309,7 +309,7 @@ def content_hash(body: Mapping[str, Any]) -> str:
 
 
 def compute_change_class(prev: Mapping[str, Any], new: Mapping[str, Any]) -> str:
-    """Service-computed change class with most-invalidating-wins precedence (§2.2)."""
+    """Service-computed change class with most-invalidating-wins precedence."""
 
     if canonical_json(_support_subset(prev)) != canonical_json(_support_subset(new)):
         return "support_change"
@@ -317,7 +317,7 @@ def compute_change_class(prev: Mapping[str, Any], new: Mapping[str, Any]) -> str
         return "evaluation_change"
     if canonical_json(_exemplar_weights(prev)) != canonical_json(_exemplar_weights(new)):
         return "reweight"
-    # RO4 §8.5: the use weights' own class (migration 246); a contract that never had them and still has
+    # The use weights' own class (migration 246); a contract that never had them and still has
     # none is unchanged here.
     if canonical_json(_use_weight_subset(prev)) != canonical_json(_use_weight_subset(new)):
         return USE_WEIGHT_CHANGE
@@ -328,7 +328,7 @@ def _support_diff_touches_envelope(
     prev_body: Mapping[str, Any], new_body: Mapping[str, Any], envelope: Mapping[str, Any]
 ) -> bool:
     """Does the support diff intersect the active envelope's reviewed-edge
-    dimensions (M5, §3.4/§2.5)? Such an edit must go through the authorized-depth
+    dimensions? Such an edit must go through the authorized-depth
     path, not a plain ``support_change`` -- otherwise a plain successor could grow
     envelope-governed terminal support with no edge/evidence receipt."""
 
@@ -376,7 +376,7 @@ def _envelope_version(body: Mapping[str, Any]) -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# Confirmation + successors (§2.5)
+# Confirmation + successors
 # ---------------------------------------------------------------------------
 
 def _row_to_version(row: Mapping[str, Any], *, minted: bool = True) -> ContractVersion:
@@ -414,7 +414,7 @@ def confirm_goal_contract(
     vault: LoadedVault | None = None,
     clock: Clock | None = None,
 ) -> ContractVersion:
-    """Validate the draft (>=1 exemplar + reviewed blueprint) and mint v1 (§3.4).
+    """Validate the draft (>=1 exemplar + reviewed blueprint) and mint v1.
 
     On failure raises :class:`DraftNotConfirmable` and records the body as a
     non-pinnable ``goal_contract_drafts`` row. Idempotent: a second confirm of
@@ -473,9 +473,9 @@ def confirm_goal_contract(
 
 
 def _with_use_weight(body: Mapping[str, Any], goal_id: str, vault: LoadedVault | None) -> Mapping[str, Any]:
-    """Router objective RO4 (§8.5): a contract confirmed at the tag carries the goal's use weights, the ones its
-    goal was created with (else the config's, copied now). Off, or below the tag, or a body that already carries
-    them: unchanged."""
+    """With the router objective's use weights on, a contract confirmed at the tag carries the goal's use weights, the
+    ones its goal was created with (else the config's, copied now). Off, or below the tag, or a body that already
+    carries them: unchanged."""
 
     if body.get("use_weight") is not None or vault is None:
         return body
@@ -503,7 +503,7 @@ def set_use_weight(
     vault: LoadedVault | None = None,
     clock: Clock | None = None,
 ) -> ContractVersion:
-    """RO4 §8.5: adjust a confirmed goal's use weights: a successor whose class is ``use_weight_change`` (the
+    """Adjust a confirmed goal's use weights: a successor whose class is ``use_weight_change`` (the
     support hash unchanged). Raises :class:`NotConfirmed` with no confirmed head."""
 
     head_row = repository.fetch_goal_contract_head(goal_id)
@@ -526,7 +526,7 @@ def append_successor(
     vault: LoadedVault | None = None,
     clock: Clock | None = None,
 ) -> ContractVersion:
-    """Append a successor with a SERVICE-computed change class (§2.2). Prior version
+    """Append a successor with a SERVICE-computed change class. Prior version
     bytes/hash are untouched. Raises :class:`NotConfirmed` when there is no head and
     :class:`UseDepthSuccessor` when the edit advances the depth milestone."""
 
@@ -540,7 +540,7 @@ def append_successor(
 
     # A support edit that either advances the baseline depth milestone OR touches
     # the active envelope's reviewed-edge dimensions MUST go through the
-    # authorized-depth path (M5, §3.4/§2.5). Goals with no active envelope keep the
+    # authorized-depth path. Goals with no active envelope keep the
     # plain support_change route.
     new_envelope = new_body.get("depth_envelope")
     envelope_active = isinstance(new_envelope, Mapping) and bool(
@@ -584,7 +584,7 @@ def append_authorized_depth_successor(
     vault: LoadedVault | None = None,
     clock: Clock | None = None,
 ) -> ContractVersion | Draft:
-    """Fail-closed one-edge authorized depth step (§3.4). Commits a version only when
+    """Fail-closed one-edge authorized depth step. Commits a version only when
     ALL five checks hold; otherwise writes a non-pinnable draft and returns it."""
 
     head_row = repository.fetch_goal_contract_head(goal_id)
@@ -632,9 +632,9 @@ def append_authorized_depth_successor(
     reviewed_edges = envelope.get("reviewed_edges") or []
 
     # Check 3: EVERY changed support leaf must be authorized by an envelope bound,
-    # not just facet_scope.concepts (H2 fail-open fix, §3.4). Diff the full support
-    # subset leaf-wise; concept/capability ADDITIONS are authorized by the additions
-    # bounds as before, but any OTHER changed support dimension (administration
+    # not just facet_scope.concepts (checking only those would fail open). Diff the full
+    # support subset leaf-wise; concept/capability ADDITIONS are authorized by the
+    # additions bounds, but any OTHER changed support dimension (administration
     # conditions, regime, task types, eligibility, exemplar identity, concept/
     # capability removals) is authorized only if the envelope bounds explicitly name
     # it -- otherwise the edge is outside the envelope and cannot pin.
@@ -744,7 +744,7 @@ def compare_support(
 ) -> SupportComparison:
     """Projection-time representativeness of a pinned version vs the current head.
 
-    A pure read: it never mutates the pin (invariant 1/8, §3.4). ``representative``
+    A pure read: it never mutates the pin (pins are immutable). ``representative``
     iff the pinned support hash equals the head support hash.
     """
 
@@ -768,7 +768,7 @@ def compare_support(
 
 
 def list_consumer_pins(repository: Repository, goal_id: str) -> list[ConsumerPin]:
-    """UNION projection of every consumer pin for the goal (§1.5) with a live
+    """UNION projection of every consumer pin for the goal with a live
     representativeness flag from :func:`compare_support`."""
 
     versions = repository.goal_contract_versions_for_goal(goal_id)
@@ -799,9 +799,9 @@ def certify_from_administration(
     administration_id: str,
     goal_conditioned: bool = True,
 ) -> CertificationCitation:
-    """Cite the exact assessed target version and label its representativeness
-    (§3.4, §4.5, §9.4). Raises :class:`NoTargetPin` for a goal-conditioned request
-    with no pin (§7.3). Never rewrites the citation to the new head."""
+    """Cite the exact assessed target version and label its representativeness.
+    Raises :class:`NoTargetPin` for a goal-conditioned request
+    with no pin. Never rewrites the citation to the new head."""
 
     admin = repository.fetch_administration(administration_id)
     if admin is None:
@@ -827,7 +827,7 @@ def certify_from_administration(
         repository, goal_id=version["goal_id"], pinned_version_id=pin
     )
 
-    # M3 (§4.5): terminal iff every observation under the administration is
+    # Terminal iff every observation under the administration is
     # terminal-eligible. Any non-terminal observation demotes the citation and
     # surfaces its eligibility_reason -- never a silent terminal claim.
     observations = repository.observations_for_administration(administration_id)
@@ -851,7 +851,7 @@ def certify_from_administration(
 
 
 # ---------------------------------------------------------------------------
-# goals.yaml mirror + drift (§3)
+# goals.yaml mirror + drift
 # ---------------------------------------------------------------------------
 
 _YAML_DRIFT_FIELDS = ("purpose", "due_at", "target_recall", "facet_scope", "exam")
@@ -887,7 +887,7 @@ def detect_contract_drift(
     vault: LoadedVault, repository: Repository, goal_id: str
 ) -> DriftReport:
     """Detect divergence between a confirmed goal's live YAML draft fields and its
-    confirmed head (§3). Never reconciles: consumers keep pinning the confirmed
+    confirmed head. Never reconciles: consumers keep pinning the confirmed
     head; adoption requires an explicit ``contracts amend`` (append_successor)."""
 
     head = resolve_head(repository, goal_id)
@@ -920,8 +920,8 @@ def detect_contract_drift(
 def _mirror_head_to_yaml(
     vault: LoadedVault, goal_id: str, head_version_id: str, head_content_hash: str
 ) -> None:
-    """The single controlled writer of the confirmed-head mirror into goals.yaml
-    (§3). Touches ONLY the two mirror fields; never the editable draft fields."""
+    """The single controlled writer of the confirmed-head mirror into goals.yaml.
+    Touches ONLY the two mirror fields; never the editable draft fields."""
 
     paths = VaultPaths(vault.root, vault.config)
     data = read_yaml(paths.goals_path)
