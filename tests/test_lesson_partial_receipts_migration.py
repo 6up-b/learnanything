@@ -13,6 +13,7 @@ from learnloop.db.migrate import apply_migrations, discover_migrations
 from learnloop.db.stores import lessons as store
 from learnloop.db.table_roles import TABLE_ROLES, TableRole
 from tests.boundary_debts_migration_helpers import DEBTS_AND_OUTCOMES_ADDED_OBJECTS
+from tests.evidence_order_migration_helpers import EVIDENCE_ORDER_ADDED_OBJECTS, EVIDENCE_ORDER_ALTERED_TABLES
 from tests.lesson_inputs_migration_helpers import LESSON_INPUTS_ADDED_OBJECTS
 from tests.lesson_partial_receipts_migration_helpers import (
     PARTIAL_RECEIPTS_ADDED_OBJECTS,
@@ -45,8 +46,8 @@ def test_the_migration_adds_only_its_table_and_its_guards(tmp_path, migration_up
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
     # Migration 283 (lesson steps LS3) follows on the way to the head.
-    assert set(after) - set(before) - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS == PARTIAL_RECEIPTS_ADDED_OBJECTS | PARTIAL_RECEIPTS_FENCE
-    assert {name for name in before if before[name] != after[name]} == set()
+    assert set(after) - set(before) - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == PARTIAL_RECEIPTS_ADDED_OBJECTS | PARTIAL_RECEIPTS_FENCE
+    assert {name for name in before if before[name] != after[name]} - EVIDENCE_ORDER_ALTERED_TABLES == set()
     assert dict(TABLE_ROLES)[TABLE] is TableRole.RECEIPT and dict(TABLE_ROLES)[SCREENS] is TableRole.RECEIPT
 
 

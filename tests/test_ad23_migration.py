@@ -17,6 +17,7 @@ from __future__ import annotations
 from tests.input_capture_migration_helpers import INPUT_CAPTURE_ADDED_OBJECTS, INPUT_CAPTURE_ALTERED_TABLES
 from tests.lesson_partial_receipts_migration_helpers import PARTIAL_RECEIPTS_ADDED_OBJECTS
 from tests.boundary_debts_migration_helpers import DEBTS_AND_OUTCOMES_ADDED_OBJECTS
+from tests.evidence_order_migration_helpers import EVIDENCE_ORDER_ADDED_OBJECTS, EVIDENCE_ORDER_ALTERED_TABLES
 from tests.lesson_inputs_migration_helpers import LESSON_INPUTS_ADDED_OBJECTS
 from tests.reveal_verdicts_migration_helpers import REVEAL_VERDICTS_ADDED_OBJECTS
 
@@ -93,7 +94,7 @@ def _upgrade(tmp_path: Path) -> Path:
     assert set(after) - set(before) == AD23_ADDED_OBJECTS
     # The AD23 redesign's round 2: AD1's two receipts AD reads back gain their protection epoch
     # (item_serve_inputs a column; ad_reading_opportunities rebuilt, its identity gaining the epoch).
-    assert {name for name in before if before[name] != after.get(name)} - INPUT_CAPTURE_ALTERED_TABLES == EPOCH_STAMPED, \
+    assert {name for name in before if before[name] != after.get(name)} - INPUT_CAPTURE_ALTERED_TABLES - EVIDENCE_ORDER_ALTERED_TABLES == EPOCH_STAMPED, \
         "214 alters only the AD1 receipts it stamps"
     for table in EPOCH_STAMPED | {"ad_selections", "ad_commission_results", "ad_dose_offers"}:
         assert "protection_epoch" in after[table], table
@@ -219,7 +220,7 @@ def test_a_vault_at_218_without_214_gets_it(tmp_path) -> None:
     from tests.reader_rd10_migration_helpers import RD10_ADDED_OBJECTS
     from tests.reader_rd7a_migration_helpers import RD7A_ADDED_OBJECTS
 
-    assert set(after) - set(before) - IH3_ADDED_OBJECTS - B1_ADDED_OBJECTS - SEEN_SPANS_ADDED_OBJECTS - TOPIC_WORK_ADDED_OBJECTS - JOB_PROGRESS_ADDED_OBJECTS - APPLICATION_ORDER_ADDED_OBJECTS - LIFECYCLE_INPUTS_ADDED_OBJECTS - RD0_ADDED_OBJECTS - RD0_GUARDS_ADDED_OBJECTS - MASTERY_SEED_ADDED_OBJECTS - RD4_ADDED_OBJECTS - RD8A_ADDED_OBJECTS - RD10_ADDED_OBJECTS - RD7A_ADDED_OBJECTS - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS == AD23_ADDED_OBJECTS
+    assert set(after) - set(before) - IH3_ADDED_OBJECTS - B1_ADDED_OBJECTS - SEEN_SPANS_ADDED_OBJECTS - TOPIC_WORK_ADDED_OBJECTS - JOB_PROGRESS_ADDED_OBJECTS - APPLICATION_ORDER_ADDED_OBJECTS - LIFECYCLE_INPUTS_ADDED_OBJECTS - RD0_ADDED_OBJECTS - RD0_GUARDS_ADDED_OBJECTS - MASTERY_SEED_ADDED_OBJECTS - RD4_ADDED_OBJECTS - RD8A_ADDED_OBJECTS - RD10_ADDED_OBJECTS - RD7A_ADDED_OBJECTS - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == AD23_ADDED_OBJECTS
     # Phone V3's 250 (help_assists' surface CHECK) runs after them too.
     from tests.mobile_v3_migration_helpers import V3_ALTERED_TABLES
     # RE0's 252 (practice_attempts.active_seconds) and refactor B1's 253 (model_call_receipts.trace_id) last.
@@ -236,4 +237,4 @@ def test_a_vault_at_218_without_214_gets_it(tmp_path) -> None:
 
     TE6_ALTERED_TABLES = frozenset(TE6_REBUILT)
 
-    assert {name for name in before if before[name] != after.get(name)} - (J2_DROPPED_OBJECTS | J3_DROPPED_OBJECTS) - INPUT_CAPTURE_ALTERED_TABLES == EPOCH_STAMPED | V3_ALTERED_TABLES | RE0_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES)) | RD4_ALTERED_TABLES | TE6_ALTERED_TABLES
+    assert {name for name in before if before[name] != after.get(name)} - (J2_DROPPED_OBJECTS | J3_DROPPED_OBJECTS) - INPUT_CAPTURE_ALTERED_TABLES - EVIDENCE_ORDER_ALTERED_TABLES == EPOCH_STAMPED | V3_ALTERED_TABLES | RE0_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES)) | RD4_ALTERED_TABLES | TE6_ALTERED_TABLES

@@ -579,7 +579,7 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
     "reveal_events": _table({
         "practice_item_id": "item", "attempt_id": "attempt", "question_event_id": "question_event",
     },
-        values="id learning_object_id remediation_episode_id source_kind amount basis created_at"),
+        values="id learning_object_id remediation_episode_id source_kind amount basis created_at evidence_seq"),
     # Reveal adjudication: a display's verdict names its item, its question event and that question's attempt.
     "reveal_verdicts": _table({
         "practice_item_id": "item", "attempt_id": "attempt", "display_id": "question_event",
@@ -588,7 +588,7 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
                "gave_away_answer shows_any criteria_json judgment_ids_json model question_set_version latency_ms "
                "known_at seq key_stated"),
     "reveal_judgment_inputs": _table({"practice_item_id": "item", "display_id": "question_event"},
-        values="id display_kind contract_version_id input_json input_hash recorded_at"),
+        values="id display_kind contract_version_id input_json input_hash recorded_at evidence_seq"),
     "reveal_watermarks": _table({"owner_id": "attempt"},
         values="owner_kind watermark verdict_ids_json primed_by recorded_at"),
     "source_document_assets": _table({
@@ -605,7 +605,7 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
         "extraction_id": "extraction", "span_id": "span@extraction_id", "entity_id": "entity@entity_type",
     },
         values="id context revision_id source_id entity_type page locator created_at initiator initiator_block_id "
-               "initiator_session_id initiator_visit_id", derived="section_path_json"),
+               "initiator_session_id initiator_visit_id evidence_seq", derived="section_path_json"),
     "source_span_reanchors": _table({
         "from_extraction_id": "extraction", "from_span_id": "span@from_extraction_id",
         "to_extraction_id": "extraction", "to_span_id": "span@to_extraction_id",

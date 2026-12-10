@@ -296,6 +296,13 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("error_events", TableRole.RAW_LEDGER),
     ("error_hunt_outcomes", TableRole.RECEIPT),
     ("evidence_facet_recall_state", TableRole.COMPAT),
+    # Migration 285: what each submission was when it became final at the server (its payload, assessment, help and
+    # knowledge in the one evidence order), its help rows, and which record each attempt or causal report was applied
+    # from. Append-only inputs a later decision reads; written by live capture and the application, never by replay,
+    # so a rebuild keeps them and no replayer exists. Exported: the payload carries the learner's words.
+    ("evidence_submission_applications", TableRole.RAW_LEDGER),
+    ("evidence_submission_help", TableRole.RAW_LEDGER),
+    ("evidence_submissions", TableRole.RAW_LEDGER),
     ("exam_answers", TableRole.RAW_LEDGER),
     ("exam_pool_items", TableRole.WORKFLOW),
     ("exam_predictions", TableRole.RECEIPT),

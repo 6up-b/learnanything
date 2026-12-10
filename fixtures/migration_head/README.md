@@ -1,11 +1,31 @@
 # Migration-head fixture
 
-**Holds migration 284 (`284_lesson_boundary_debts_and_cold_outcomes.sql`), the head.** The directory's name carries no number (since
+**Holds migration 285 (`285_evidence_order_and_submissions.sql`), the head.** The directory's name carries no number (since
 refactor A2): a new migration upgrades `state.sqlite` here in place, in rollback mode, and adds a section below naming
 the new head; no test or script changes for the number (`CLAUDE.md`, "Adding a migration"). Tests reach it
 through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.py` checks that it holds the newest
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
+
+## Lesson steps LS6b-1's evidence order and submission records (migration 285), `lessons/ls6b`, 2026-12-10
+
+Upgraded in place (no rename) on main's 284 file (LS6a's, below) by the B1 procedure below:
+`285_evidence_order_and_submissions.sql` (a nullable `evidence_seq` column with a partial unique index on each of
+`reveal_events`, `reveal_judgment_inputs`, `lesson_checks` and `source_exposure_events`; three new append-only
+RAW_LEDGER tables, `evidence_submissions`, `evidence_submission_help` and `evidence_submission_applications`, with their
+autoindexes, indexes, no-update, no-delete and no-replace triggers, the help table's closed-membership trigger, the
+applications' own-record trigger and the writer fence's insert triggers on the records and the applications; and a
+nullable `evidence_submission_id` column, a foreign key to the records, on `cold_submission_admissions`) applied through
+`learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 284 file, outside the checkout, under
+`upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[285]` only; `wal_checkpoint(TRUNCATE)` (0, 0, 0),
+`journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file removed and
+the copy written into its place with `backup_database`, no companion files. Compared with the 284 file: thirty-one
+objects added (the three tables, their four autoindexes, eleven indexes, four new `evidence_seq` indexes among them, and
+thirteen triggers), none removed; five definitions changed, each by its added column (`reveal_events`,
+`reveal_judgment_inputs`, `lesson_checks`, `source_exposure_events`, `cold_submission_admissions`); every existing row
+is unchanged in its existing columns (the four ordered tables and the admissions hold no row in this fixture), the new
+tables are empty, and the only existing table whose rows changed is `schema_migrations` (gains 285). The file is
+8,286,208 bytes (2,023 pages of 4,096, none on the freelist).
 
 ## Lesson steps LS6a's boundary debts and cold-submission receipts (migration 284), `lessons/ls6`, 2026-12-09
 

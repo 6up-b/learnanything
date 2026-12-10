@@ -12,6 +12,7 @@ from learnloop.db.connection import connect
 from learnloop.db.migrate import apply_migrations, discover_migrations
 from learnloop.db.table_roles import CAPTURE_EXCLUDED_TABLES, TABLE_ROLES, TableRole
 from tests.boundary_debts_migration_helpers import ADMISSIONS, DEBTS, DEBTS_AND_OUTCOMES_ADDED_OBJECTS, DISPOSITIONS
+from tests.evidence_order_migration_helpers import EVIDENCE_ORDER_ADDED_OBJECTS, EVIDENCE_ORDER_ALTERED_TABLES
 from tests.helpers import MIGRATION_HEAD_FIXTURE
 
 
@@ -37,8 +38,8 @@ def test_the_migration_adds_only_its_three_tables(tmp_path, migration_upgrade_al
         after = dict(connection.execute("SELECT name, sql FROM sqlite_master"))
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
-    assert set(after) - set(before) == DEBTS_AND_OUTCOMES_ADDED_OBJECTS
-    assert {name for name in before if before[name] != after[name]} == set()
+    assert set(after) - set(before) - EVIDENCE_ORDER_ADDED_OBJECTS == DEBTS_AND_OUTCOMES_ADDED_OBJECTS
+    assert {name for name in before if before[name] != after[name]} - EVIDENCE_ORDER_ALTERED_TABLES == set()
     roles = dict(TABLE_ROLES)
     assert roles[DEBTS] is TableRole.WORKFLOW and DEBTS in CAPTURE_EXCLUDED_TABLES
     assert roles[ADMISSIONS] is TableRole.RECEIPT and ADMISSIONS not in CAPTURE_EXCLUDED_TABLES

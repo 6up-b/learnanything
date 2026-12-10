@@ -95,7 +95,8 @@ REFUSAL = (
 #: and its propensity are taken only under the tag that draws, and a check made ready by a stale writer would skip the
 #: current screen), and a sealed delayed question (written once under the tag that screens and serves it) (279); a
 #: reveal verdict (judged only under a tag whose readers apply it, and never written again once written), its recorded
-#: input and a decision's verdict watermark (281).
+#: input and a decision's verdict watermark (281); a submission's record and its application link (285): how a
+#: decision reads the submission is fixed at capture by the tag the capturing process writes under.
 GUARDED: tuple[tuple[str, str], ...] = (
     ("diagnosis_input_captures", "INSERT"),
     ("text_write_provenance", "INSERT"),
@@ -126,6 +127,8 @@ GUARDED: tuple[tuple[str, str], ...] = (
     ("reveal_watermarks", "INSERT"),
     ("lesson_partial_receipts", "INSERT"),
     ("lesson_delayed_screens", "INSERT"),
+    ("evidence_submissions", "INSERT"),
+    ("evidence_submission_applications", "INSERT"),
 )
 
 #: The writes of a fenced pair that the fence looks at, when not all of them: a Reader section's progress is fenced
