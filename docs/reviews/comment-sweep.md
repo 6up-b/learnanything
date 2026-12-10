@@ -7,7 +7,7 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep runs in waves (A to H so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
+The sweep runs in waves (A to I so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
 separate commit for the regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
@@ -1294,3 +1294,157 @@ lone tests after each group (`test_identity_pins.py` 376, `test_lesson_steps_ls2
 `diagnosis` and `algorithm_versions.py`. Wave H's tooling is in `~/.cache/learnloop-csweep/h/`: the per-package edit
 files (`edits/`), `autocite.py`, `strict.py`, `importers.sh`, `ap.sh`, `runtests.sh` (20 files per run, 4 GB),
 `alone.sh`, `schemacheck.sh` and the schema base for `e9feda852b`, and the test logs.
+
+## Wave I
+
+Scope: `algorithm_versions.py`, `scheduling`, `attempts` and `adaptive_difficulty` under `src/learnloop/`, at base
+`22a59b911b`, one commit per package. `daily_plan` was in the wave's scope and is not done: it moves to the next wave
+with `db` and `diagnosis`. Of the local branches newer than `origin/main`, two touch these packages
+(`refactor/d6-part2-wip-orig`, a WIP commit marked not for landing, and `refactor/h3-followup-c`, three
+`adaptive_difficulty` files); `lessons/ls6` has no diff here (its `attempts/attempts.py` text is on main and was
+not re-churned where it already complied). The method and proofs are wave H's (tooling copied to
+`~/.cache/learnloop-csweep/i/`), with these changes:
+
+- edits are line-range replacements (`lr.py`: `@@ A-B` and the new lines, applied bottom-up, all or nothing),
+  checked after every file by the comment-only proof, a `decision parameter`/`keep:` count per file, a check for
+  hunks whose line counts changed and for duplicated added lines (`chk.sh`), and a residual scan (`resid.py`, the
+  strict regex without the domain words);
+- `autoprov.py` (new) removes, from comments and module/function docstrings only, a parenthetical segment made of
+  nothing but provenance tokens (`(Codex verify F19)`, `(fix round 9, R2)`, `(round 8 follow-up)`,
+  `(FR3-5)`, `; the AD23 redesign round 5`); a parenthetical with other content keeps it. For
+  `adaptive_difficulty` it and `autocite.py` leave claim ids (`A8`, `A12`, ...) and gate ids (`G-AD1-9`) alone.
+  Every such deletion is in the diff and was read;
+- the schema base was dumped again at `22a59b911b` (2,186 schemas) and every commit's dump compared byte for byte.
+
+| Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| algorithm_versions.py | 1 | 110 | 86 | 0 | 24 | 0 |
+| scheduling | 44 (42 edited) | 468 | 394 | 0 | 74 | 1 |
+| attempts | 46 (35 edited) | 536 | 411 | 0 | 125 (15 of them in the three files that hold provider wire models) | 0 |
+| adaptive_difficulty | 52 (52 edited) | 696 | 568 | 0 | 128 | 0 |
+
+Blocks, not lines, counted at the base by the broad regex (`scan.RX`); "kept" means the block's exact text is still
+in the file. "Deleted" counts whole blocks removed; none was: every flagged block had something worth keeping once
+its provenance went.
+
+### algorithm_versions.py
+
+Each tag's comment keeps what the tag means: the behaviour it switches, what replay reads, its kill switch or the
+absence of one, and the facts a reader needs about history it reads (records before a rule replay as written).
+Dropped: spec sections, stage ids (`Slice 1 M2`, `DL1`, `R2a`, `RO4`, `TE3a`, ...), review findings, owner
+decisions and their dates, "orchestrator decision", "ruling R4", and every renumbering story ("the branch built it
+as mvp-0.15 (a placeholder) and it was relabelled mvp-0.18 when it merged after ..."), "New vaults started here
+until mvp-0.X merged", "Expected mvp-0.53 at landing". "Its kill switch went once every vault was past the tag"
+became "It has no kill switch"; "No kill switch (owner rule 2026-11-16)" became "No kill switch"; "the 2026-10-17
+eligibility rule" became the playbook's eligibility rule, stated once where it first applies (mvp-0.27): a change
+to which items are served as measurements, or which new attempts are primed, takes a tag even when replay is
+unchanged. "One constant: renumbering the tag is this line" is kept (it says where the tag lives). The tags with
+two meanings of "predecessor" keep the word only for the tag's own predecessor.
+
+The route check (mvp-0.17) is described in the past tense now that its separate check is not served at any tag
+("The separate check is not served at any tag: its protective core is in the grader's prompt (mvp-0.20)"); before,
+the note narrated the owner decision that removed it. `tests/test_kill_switches.py` reads this file's
+double-backticked config paths; no path was added, and the ones that stay are the switches each tag names.
+
+### scheduling
+
+Stage ids that named features became the features: `P4` the staged controller, `DL2` intent, `R1` the router's
+logging and seeded exploration, `FG1` generated probes, `TE6` generated delayed checks, `TE8a` open lessons, mobile
+`V3`/`V4` the host's `phone_probes`/`phone_reader` switches, `PR-6` the device filter. The spec's `U-0NN`
+uncertainty ids and "invariant N" went; "the U-018 gate" is the depth-activation gate. "Step 1-7" in
+`grade_resolution` stays elsewhere (it is that module's own numbered pipeline); in scheduling, "P4 step N" headers
+went.
+
+### attempts
+
+`PF-c` is named for what it is, the valid-alternative gate (its unverified criteria are unassessed); `P1` is "marked
+down only on a located error"; `S1` and "C4 history" are learner history; the `A3`/`A5`/`A6`/`A8` measurement
+instruments are error hunts, discrimination profiles, trace observations and the clarification channel;
+`RW2a`/`RW2b`/`H2a`/`H2b`/`H0` in `hint_fold` are the client-side workbench count, the workbench server assists, the
+adaptive-hints fold, the workbench window and the hint service's attach. "Ruling A (2026-07-27)" in
+`grade_resolution` is the adjudicated-direction rule. "Principle 8" in `clarification` is "machine effort first".
+
+### adaptive_difficulty
+
+The per-table labels in `protected_tables` and `column_classes` ("Curriculum C0b (migration 228): ...", "Teacher
+TE3a: ...", "Router objective RO2 (rung H3 ...)", "Reader RW5d P5", "Main's RW5a (the compose round)") now name the
+feature and keep the migration number: deliverable paths, section coverage, linked notes, lessons, open lessons,
+generated delayed checks, the lesson episode log, the history card (rungs `H0`-`H3` are the card's own names and
+stay), figures, figure prefetch, the figure source check, reading cues, reading-path labels, decision records. "Round
+8, Option B" is the reading rule (a row of a reading the withheld material touches is withheld, whatever block it
+names). "The AD23 redesign" as a provenance label went; pointers to `docs/reviews/adaptive-difficulty-ad23.md` (the
+pre-registration, its §1.1/§1.3/§1.4) stay. "Main's read", "main e9ceaf8d44's map" in `reading`/`reading_cache`
+are "the plain read" and "the per-map memo". Spec sections of the AD model (`§5.3`, `§5.6 step 3`, `§5.10`) went
+from comments and docstrings; where a step number carried the update order it is "update step 3".
+
+### Stale claims fixed
+
+- `scheduling/staged_policy.py`, module docstring: "For all of P4 steps 1-2 the policy runs in shadow mode ...
+  Making it live for P2 runs is the §14.2 cutover (a later step)". The policy has a `live` mode (with commitment
+  ownership, `controller_ownership`); the docstring now says shadow is the default and what live mode does.
+
+### What was kept, and why
+
+- Claim ids (`A2`, `A4`, `A5`, `A6`, `A7`, `A8`, `A12`), pre-registration and gate ids (`G-AD1-6`, `G-AD1-9`,
+  `G-AD3-13`, `G-C4`), amendment ids (`A17`, `A19`), the history card's rungs `H0`-`H3`, field question versions
+  (`V1`, `V3`, `llm_v3`), prompt identities (`mvp-2.0`, `mvp-2.1`, `+own-route-v1`), and tags beside the version
+  they start: names the code or the pre-registration uses.
+- "Step N" in `attempts/grade_resolution.py`: the module's own nine-step pipeline, listed in its docstring.
+- `# pragma: no cover - defensive, mirrors the A6 writer` and every other directive.
+- "Codex grading"/"a Codex grader's per-error note" in `attempts.py` and `grading.py`: the grader route's name.
+- "owner-run backfill", "the owner's `adopt` command", "says the owner read it": the vault's owner, a product word.
+- Measurements with their data (`reading_cache`: 11 ms a call, 3,794 calls a week; `slate_record`: 4.4-8.5 KB a
+  row), with the copy they were measured on no longer named by date.
+
+### Program-read text left alone in wave I
+
+- Provider wire models' class docstrings (schema text): `attempts/ai_contracts.py` (`ExercisedFacetObservation`
+  "Meas §3.A6", `ClarificationRequest` "§3.A8", `DiscriminationProfileMatch` "§3.A5 ... causal §1 principle 4",
+  `ReportedError`/`ErrorHuntReport` "A3", "§11"), `attempts/blind_grading.py` (`BlindRepairedTrace` "§4.2 'G' rows",
+  `BlindGradingProposal` "§4.2 output ... §4.3"), `attempts/grading_support.py`
+  (`ReferencePolicyBlindGradingProposal` "mvp-2.1 wire model: PF-c fields"), and in `adaptive_difficulty` the
+  `WireModel`s of `history_forecast`, `feature_audit`, `outside` and `relatedness`.
+- Data strings (no edit; stale ones marked):
+  `scheduling/open_world_gate.py` cites `"spec_p4_controller_and_scale.md §14.1"` in its report (stale as a
+  pointer: a spec section, not something the reader can act on);
+  `attempts/coldness_receipt.py` receipt evidence text "the C4 diagnostic history" (stale: stage name);
+  `adaptive_difficulty/dose_report.py` report line "RO4's lesson interface: AD's prior gamma x the lesson-check ..."
+  and `adaptive_difficulty/scoring.py` note "comes from RO5's ..." (stale: stage ids in learner-visible report
+  text); log messages "AD1 in-process forecaster %s skipped for %s" (`forecasters.py`) and "AD1 serve receipts for
+  presentation %s not recorded" (`serve.py`) (stage id in a log line).
+- `decision parameter` breadcrumbs (`scheduling` 11, `attempts` 27) and `keep:` markers: counts unchanged per file.
+- No CLI command docstring lives in these packages; the CLI help snapshot test passed.
+
+### Follow-ups
+
+- `daily_plan` (55 files, about 800 flagged blocks by the strict regex) is the next package; then `db` and
+  `diagnosis`.
+- One data-string change for the strings above (report and log text; no persistence), and the wire-model
+  docstrings (they move provider schemas and identity pins, under the algorithm-change playbook).
+
+### Where a rewrite may have lost nuance
+
+- `algorithm_versions.py`: the renumbering history (which tag each feature was built as) is gone from the file; the
+  commit history and `docs/reviews/algorithm-*.md` keep it. mvp-0.11's in-place amendment keeps that it was made
+  before any vault ran the tag, without the date.
+- `attempts/grading_support.py`: "Owner decision 2026-10-12: an unverified criterion is UNASSESSED" is now a plain
+  statement of the rule; the per-record interpretation stamp still tells old records from new.
+- `adaptive_difficulty/selection.py`: the calibrate threshold's "lowered by the owner on 2026-10-19 after the
+  gates" is "lowered after the gates, amendment A17".
+- `scheduling/device_eligibility.py`: "until voice teach-back (M3)" became "so a teach-back stays the desktop's".
+
+### Where wave I stopped
+
+Done, one commit per package: `algorithm_versions.py`, `scheduling`, `attempts`, `adaptive_difficulty`, then one
+vault regeneration for the group (the four vault validators pass). Not done: `daily_plan`. Test runs (at most 20
+files a run, `-n 2`, one at a time in a 4 GB scope): `algorithm_versions`, `scheduling` and `attempts` together (the
+core set, the broad and scanner sets, every test importing a changed module or naming its path, the packages'
+source-text readers and the version tests: 569 files, 19,908 passed); `adaptive_difficulty` (192 files, 13,151
+passed, 5 failed). The five failures are `tests/test_ad23_sim.py::test_hyperparameters_learned_on_synthetic_vaults`
+parametrizations, an `arc_close` pre-registered simulation the landing gate does not run (it entered through the
+source-reader set); the same parametrization fails with the same numbers against the base commit's source
+(`half_mass_80pct`, mean mass 0.6053, 0.64 of seeds), so it is not this wave's. The three lone tests passed after
+each group (`test_identity_pins.py` 376, `test_lesson_steps_ls2_census.py` 9, `test_architecture.py` 18). A first
+attempt at the group run broke when a file was edited while it ran; the whole group was run again on committed
+code, with no edit during any run. Wave I's tooling is in `~/.cache/learnloop-csweep/i/` (`lr.py`, `autoprov.py`,
+`autocite_ad.py`, `resid.py`/`resid_ad.py`, `ctx.py`, `chk.sh`, `pf.sh`, the edit specs in `edits/`, the logs).
