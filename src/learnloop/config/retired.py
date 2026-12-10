@@ -1,17 +1,16 @@
-"""Config fields that were removed (by arc C, and the kill switches the version floor passed), kept only for the
-identities that hashed them.
+"""Config fields that were removed (fields nothing read, and the kill switches the version floor passed), kept only
+for the identities that hashed them.
 
-Arc C (``docs/specs/refactor_strategy_v3.md`` §2.1, §2.5) removed config fields nothing read, under the rule that a
-deletion changes nothing at a fixed input. A few places hash a config section into an identity that is compared
-later: the synthesis manifest, whose hash is the completed-run cache key (``content.synthesis``), and the
-predictors' version hashes (forecast version labels, the valuation state hash that keys a VOI receipt, the eval
-harness's arm hashes). Removing a field changed such a hash at a fixed input: a completed run was no longer reused,
-so a paid generation started again, and an unchanged predictor read as a new version (Codex review of arc C,
-finding 1; ``docs/reviews/arcC-review-fixes.md``). Those sites dump through :func:`identity_dump`, which puts every
-retired field back with the value the code before arc C would have dumped: what the model's input set (each model
-here remembers it when validated) or the recorded default. A kill switch removed because every vault is past its
-tag (ADR-019) comes here the same way: an identity that dumped its section keeps its bytes, and a vault whose
-``learnloop.toml`` still sets the key loads as before (the key is read by nothing).
+Config fields nothing read were removed under the rule that a deletion changes nothing at a fixed input. A few places
+hash a config section into an identity that is compared later: the synthesis manifest, whose hash is the completed-run
+cache key (``content.synthesis``), and the predictors' version hashes (forecast version labels, the valuation state hash
+that keys a VOI receipt, the eval harness's arm hashes). Removing a field changed such a hash at a fixed input: a
+completed run was no longer reused, so a paid generation started again, and an unchanged predictor read as a new version
+(``docs/reviews/arcC-review-fixes.md``). Those sites dump through :func:`identity_dump`, which puts every retired field
+back with the value the code before the removal would have dumped: what the model's input set (each model here remembers
+it when validated) or the recorded default. A kill switch removed because every vault is past its tag (ADR-019) comes
+here the same way: an identity that dumped its section keeps its bytes, and a vault whose ``learnloop.toml`` still sets
+the key loads as before (the key is read by nothing).
 
 The models do not get the fields back: nothing reads them, an old config's value changes no behaviour, and only an
 identity dump shows them. Never list a field here that something should read, except a predecessor tag's rule below
@@ -32,7 +31,7 @@ from pydantic import BaseModel, PrivateAttr, TypeAdapter, ValidationError, model
 @dataclass(frozen=True)
 class RetiredField:
     """A removed field: the model class it lived on, its path there (two names for a leaf of a removed section),
-    its type and default there, and the arc C step that removed it."""
+    its type and default there, and the label of the refactor step that removed it (data)."""
 
     model: str
     path: tuple[str, ...]
@@ -48,8 +47,8 @@ class RetiredField:
     drop_from_input: bool = False
 
 
-#: Every retired field an identity dump still carries, with its type and default at ``88607cb3fe`` (arc C's base;
-#: a kill switch's is its default when it was removed, unchanged since that base).
+#: Every retired field an identity dump still carries, with its type and default at ``88607cb3fe`` (the commit
+#: before the first removal; a kill switch's is its default when it was removed, unchanged since that commit).
 RETIRED_FIELDS: tuple[RetiredField, ...] = (
     RetiredField("FacetIdentityConfig", ("merge_locked_facets",), bool, True, "C3"),
     RetiredField("PlanConfig", ("pre_questions",), int, 3, "C3"),
@@ -90,7 +89,7 @@ RETIRED_FIELDS: tuple[RetiredField, ...] = (
     RetiredField("RouterLessonSuggestionsConfig", ("enabled",), bool, True, "D7"),
     RetiredField("RouterLessonSuggestionsConfig", ("in_objective",), bool, True, "D7"),
     RetiredField("DataCaptureConfig", ("serving",), bool, True, "D7"),
-    # The figure content switches the owner retired (2026-11-14): each only turned one feature off by itself.
+    # The figure content switches: each only turned one feature off by itself.
     RetiredField("FiguresConfig", ("predictions_enabled",), bool, True, "K10.16"),
     RetiredField("FiguresConfig", ("region_enabled",), bool, True, "K10.16"),
     RetiredField("FiguresConfig", ("revisions_enabled",), bool, True, "K10.16"),
@@ -99,13 +98,13 @@ RETIRED_FIELDS: tuple[RetiredField, ...] = (
     RetiredField("FiguresConfig", ("show_me_enabled",), bool, True, "K10.16"),
     RetiredField("FiguresConfig", ("sketch_enabled",), bool, True, "K10.16"),
     RetiredField("FiguresConfig", ("checked_labels_enabled",), bool, True, "K10.16"),
-    # The vision-model route for reading ink, replaced by GLM-OCR (owner decision 2026-11-23); it was left out of a
+    # The vision-model route for reading ink, replaced by GLM-OCR; it was left out of a
     # dump while unset.
     RetiredField("AIRoutingConfig", ("ink_transcription",), str | None, None, "ink-glm-ocr", omit_at_default=True),
-    # The probe ranking's hand-set family multiplier (owner decision 2026-11-26: rank on expected information
-    # over the observed posterior). Read below mvp-0.77 only, through :func:`retired_value`.
+    # The probe ranking's hand-set family multiplier (the ranking is the expected information over the observed
+    # posterior). Read below mvp-0.77 only, through :func:`retired_value`.
     RetiredField("ProbeBlockConfig", ("family_redundancy_penalty",), float, 0.6, "G2-R33"),
-    # Read by nothing since the difficulty label's retirement (arc H): AD builds its banks from the prior set its tag
+    # Read by nothing since the difficulty label's retirement: AD builds its banks from the prior set its tag
     # names (mvp-0.83), and the success bands were the inputs of the label band generation no longer asks for
     # (mvp-0.84). ``[practice_generation]`` lost its last field, so it goes whole. A default is written as its JSON
     # dump (a tuple dumped as a list).
@@ -121,7 +120,7 @@ RETIRED_FIELDS: tuple[RetiredField, ...] = (
                  drop_from_input=True),
     # The difficulty label's mastery config and the dormant empirical-Bayes difficulty, read by nothing once the version
     # floor passed the label's retirement (mvp-0.71; floor mvp-0.84): the seam has no item term. ``difficulty_from_prior``
-    # was also an untagged kill switch (owner, 2026-12-07: "yes since ad superseded this"); ``b_abs_max`` clamped only
+    # was also an untagged kill switch (adaptive difficulty superseded it); ``b_abs_max`` clamped only
     # the label's and EB's ``b``. C1 and C2 dump the whole MasteryConfig, so their bytes hold through these entries.
     *(RetiredField("MasteryIRTConfig", (name,), annotation, default, "F2", drop_from_input=True)
       for name, annotation, default in (
@@ -206,7 +205,7 @@ def _without_retired_keys(cls: type[BaseModel], data: Any) -> Any:
 
 def remembering(model: _Model, **values: Any) -> _Model:
     """``model``, remembering ``values`` for its retired fields as if its input had set them: a built-in default
-    that set one at construction before arc C (the ``recall_failure`` impact's ``lo_mastery_delta``)."""
+    that set one at construction before the removal (the ``recall_failure`` impact's ``lo_mastery_delta``)."""
 
     fields = {field.path: field for field in _BY_MODEL.get(type(model).__name__, ())}
     for name, value in values.items():
@@ -259,8 +258,8 @@ def retired_value(model: BaseModel, name: str) -> Any:
 def identity_dump(model: BaseModel) -> dict[str, Any]:
     """``model.model_dump(mode="json")`` with every retired field under it put back, for a hash that is compared.
 
-    At a fixed input it is the dump the code before arc C wrote: removing a field must not orphan a cache entry or
-    an identity (every caller hashes sorted JSON, so where a field goes back in the dict does not matter).
+    At a fixed input it is the dump the code before the removals wrote: removing a field must not orphan a cache entry
+    or an identity (every caller hashes sorted JSON, so where a field goes back in the dict does not matter).
     """
 
     dump = model.model_dump(mode="json")
@@ -291,7 +290,7 @@ def _put_back(model: BaseModel, dump: dict[str, Any]) -> None:
             _descend(getattr(model, name), dump[name])
     fields = _BY_MODEL.get(type(model).__name__, ())
     remembered = model._retired_values if isinstance(model, KeepsRetiredFields) else {}
-    # A removed section is rebuilt whole: the code before arc C dumped exactly its fields (an old table's
+    # A removed section is rebuilt whole: the code before the removal dumped exactly its fields (an old table's
     # unknown keys, kept now as an unread extra, were dropped then).
     for section in {field.path[0] for field in fields if len(field.path) > 1}:
         dump[section] = {}

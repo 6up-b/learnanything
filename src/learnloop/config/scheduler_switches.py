@@ -9,7 +9,7 @@ from typing import Any
 
 
 def interval_factor_removed(config: Any) -> bool:
-    """§5.1: True when the FSRS interval carries no surprise factor (the switch)."""
+    """True when the FSRS interval carries no surprise factor (the switch)."""
 
     scheduler = getattr(config, "scheduler", None)
     surprise = getattr(scheduler, "surprise", None)

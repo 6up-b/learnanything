@@ -4,7 +4,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
-# The models that lost a field in arc C remember it for identity hashes only (config/retired.py).
+# The models that lost a field remember it for identity hashes only (config/retired.py).
 from learnloop.config.retired import KeepsRetiredFields, remembering
 
 
@@ -197,7 +197,7 @@ class MasteryConfig(BaseModel):
     # re-anchor, claims replay in (created_at, id) order, a claim never lowers
     # a variance (cold or warm), ties go by recency then pseudo-count, never
     # level, and the resolving review says "You marked this as known".
-    # Off: every claim path exactly as the predecessor.
+    # Off: every claim path exactly as without the fixes.
     claim_fixes_enabled: bool = True
     # Display banding for mastery means: > strong renders green, > developing
     # renders amber, else red. Owned here (not in the frontend) so the breakpoints
@@ -269,7 +269,7 @@ class ProbeEpisodeConfig(BaseModel):
     # 0 days disables the periodic producer.
     reprobe_stale_uncertainty_variance: float = Field(default=0.6, ge=0.0)
     reprobe_stale_uncertainty_days: int = Field(default=30, ge=0)
-    #: From mvp-0.59, the kill switch of the robust completion gate fixes (refactor bug ledger D-39). Without them
+    #: From mvp-0.59, the kill switch of the robust completion gate fixes. Without them
     #: a fragile pick ends an unstable episode as couldnt_reliably_distinguish while its own stop rule says the next
     #: probe pays, and a card's second item, measuring exactly what the first does, makes every pick fragile. Off,
     #: or below the tag, the gate and the robust selector are mvp-0.58's exactly.
@@ -518,7 +518,7 @@ class FacetDiagnosticConfig(BaseModel):
     tau_facet_uncertain_variance: float = 0.15
     hedge_uncertainty_floor: float = 0.50
     facet_resolved_threshold: float = 0.10
-    #: From mvp-0.59: the facet-belief fixes (refactor bug ledger D-1, D-3, D-5, D-6).
+    #: From mvp-0.59: the facet-belief fixes.
     canonical_belief_fixes: bool = True
 
 
@@ -811,7 +811,7 @@ class IngestBudgetsConfig(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     inventory_input_tokens: int = 20000
-    # One inventory window's output budget, not a unit's (UX-1): a unit split
+    # One inventory window's output budget, not a unit's: a unit split
     # into windows by inventory_input_tokens is allowed this amount for each.
     # It is the size each window's request asks the model to aim for (the plan
     # route states it in the prompt); inventory_output_ceiling_tokens decides
@@ -1648,8 +1648,8 @@ def _require_known_routes(value: dict[str, Any], setting: str) -> None:
         raise ValueError(f"{setting} names unknown routes: {', '.join(unknown)}")
 
 
-# Owner model upgrade (2026-11-15): future calls only; receipts keep their model.
-# The rich-job admission key includes the model, so its K10.4e identity pins move deliberately.
+# A model change applies to future calls only; receipts keep their model.
+# The rich-job admission key includes the model, so a change moves its identity pins deliberately.
 DEFAULT_CODEX_MODEL = "gpt-6.1-sol"
 DEFAULT_CODEX_REASONING_EFFORT = "low"
 LEGACY_CODEX_MODEL = "gpt-5.5"
@@ -2003,7 +2003,7 @@ class DiagnosisConfig(KeepsRetiredFields):
     # grading validation).
     chat_shows_recorded_text: bool = False
     # Reference policy, valid-alternative path and solve-first in the blind
-    # prompt. Off restores the predecessor's blind prompt exactly.
+    # prompt. Off restores the blind prompt without them exactly.
     grading_support: bool = True
     # Hybrid kNN: shortlist size, fused top-N, reciprocal-rank k.
     knn_limit: int = Field(default=8, ge=1, le=64)
@@ -2013,7 +2013,7 @@ class DiagnosisConfig(KeepsRetiredFields):
     # misconception gate's hypothesis set) reads the diagnoser's verdict
     # through the diagnosis overlay instead of the blind grader's taxonomy
     # prior. Dormant below mvp-0.21; off, the lane reads the stored events
-    # exactly as the predecessor does.
+    # exactly as below that tag.
     probe_lane_reads_diagnosis: bool = True
     # While an event's live diagnosis is pending: "hold_out" leaves it out of
     # the lane until the diagnoser's verdict arrives (the recommended default);
@@ -2024,7 +2024,7 @@ class DiagnosisConfig(KeepsRetiredFields):
     # repair cold check each write their forecast as a forecast_receipts row in
     # the deciding transaction, scored later by `learnloop diagnosis
     # calibration`. Logging only (no grading, scoring, scheduling or serving
-    # change, so no successor); off writes nothing and reads stay possible.
+    # change, so no algorithm tag); off writes nothing and reads stay possible.
     forecast_receipts: bool = True
     # Whether the history-aware diagnoser's context re-feeds each shown prior
     # attempt's earlier diagnosis (its ``analysis_md``, bounded) and an
@@ -2034,7 +2034,7 @@ class DiagnosisConfig(KeepsRetiredFields):
     # its context receipt with the context hash, and ``learnloop diagnose
     # m2-report`` reads the ``anchoring_suspect`` rate per arm; ``on`` /
     # ``off`` fix the arm. The grader never reads any of it. ``off`` is the
-    # predecessor's context byte for byte.
+    # context without either, byte for byte.
     history_includes_prior_analysis: Literal["randomized", "on", "off"] = "randomized"
 
 
@@ -2356,14 +2356,14 @@ class WorkbenchConfig(BaseModel):
     #: read by id, recorded as a reveal on the item before it is shown).
     compare_methods_enabled: bool = True
     #: The logged draw between two or more passages that all passed the judge
-    #: (bridge, worked example); off, the first passage is shown as before.
+    #: (bridge, worked example); off, the first passage is shown.
     passage_draw_enabled: bool = True
     #: Kill switch of ``WORKBENCH_FIELD_SIGNALS_ALGORITHM_VERSION``: the field
     #: derivation reads mid-work stuck steps and help asked for before the
     #: first step. They never lower the record (no outcome, no mass, no
     #: attempt link); they keep the LO out of fast-track and teach it first.
     #: Off, or below the tag: the derivation, the field's serving and every
-    #: plan build exactly as the predecessor (no workbench table is read).
+    #: plan build exactly as without them (no workbench table is read).
     field_signals_enabled: bool = True
     #: The workbench's own calls (checks, bridges, examples, comparisons) per problem: a money cap
     #: counted in calls. Hint calls are the hint service's.
@@ -2469,8 +2469,8 @@ class DigestConfig(BaseModel):
     #: The narrative's prompt also carries the learner's own words of each
     #: inquiry root question in the summary (bounded excerpts), which the
     #: narrative may quote; the cited-id, 120-word and no-well-marker checks
-    #: still apply. Off: the typed summary only, the predecessor's prompt
-    #: exactly.
+    #: still apply. Off: the typed summary only, the prompt without the
+    #: learner's words exactly.
     narrative_quotes_inquiry: bool = True
 
 
@@ -2605,8 +2605,8 @@ class ReaderTutorConfig(BaseModel):
     #: all through ``learner_protection`` (exam, held-out, reserved,
     #: cold-check and probe work never shows; a question asked during a cold
     #: administration carries none). Context only: the tutor still writes no
-    #: attempt, claim or mastery. Off: the predecessor's prompt and manifest
-    #: byte for byte.
+    #: attempt, claim or mastery. Off: the prompt and manifest without the
+    #: learner's state, byte for byte.
     learner_state_enabled: bool = True
 
 
@@ -2997,7 +2997,7 @@ class CurriculumConfig(KeepsRetiredFields):
     # nothing). Off: coverage changes only when pressed or owner-run.
     coverage_on_extract: bool = True
     # Practice-available exam and problem-set units' LO mappings (ids only)
-    # are a scope-resolution input (off: the predecessor's prompt).
+    # are a scope-resolution input (off: the prompt without them).
     exam_units_in_scope: bool = True
 
 
@@ -3157,10 +3157,10 @@ class LearnerTextGapsConfig(BaseModel):
     seed_check_delay_days: int = Field(default=1, ge=0, le=60)
     # A stated belief is a holding-pen sighting (or a new candidate).
     sightings_enabled: bool = True
-    # Kill switch of the mvp-0.16 successor: a matched prerequisite gap brings
+    # Kill switch of mvp-0.16's sooner checks: a matched prerequisite gap brings
     # an assumed or maintenance LO's next check forward to no sooner than this
     # delay, and its target is a weak prerequisite signal (placement's
-    # fast-track rule). Off: the predecessor's serving exactly.
+    # fast-track rule). Off: the serving without sooner checks, exactly.
     sooner_check_enabled: bool = True
     sooner_check_delay_hours: int = Field(default=24, ge=1, le=24 * 60)
     # Per learner text: paid requests (all routes) and metered dollars.
@@ -3437,7 +3437,7 @@ class FacetIdentityConfig(KeepsRetiredFields):
     # lecture, paper, reference or alternate-explanation span behind it (not
     # exam-only) waits for the owner's one-tap confirm, and a title or
     # worked-example change needs no explanatory citation.
-    # false is the kill switch: the predecessor rule, under which such a change
+    # false is the kill switch: the stricter rule, under which such a change
     # is refused (the producers drop it) and titles and worked examples need
     # explanatory support like the rest of the meaning. Exam-only support is
     # refused either way; rewords already held can still be confirmed or kept.
@@ -3607,7 +3607,7 @@ class SourceServiceConfig(BaseModel):
     family_attachment: bool = True
     # The value intents (discriminate, retention, remediate); off, only
     # ``practice`` is accepted. Then source-first fulfilment of intervention
-    # needs (a successor; vaults below its tag never run it).
+    # needs (an algorithm tag of its own; vaults below it never run it).
     discriminating_search: bool = True
     source_first_needs: bool = True
     # The tutor's intent-aware grounding, ranked remediation passages and
@@ -3652,9 +3652,9 @@ class PlacementConfig(BaseModel):
     # No opening diagnostic episode per new LO. True restores them while
     # keeping assumed-known (a narrower switch than ``enabled``).
     initial_probes: bool = False
-    # Kill switch of the mvp-0.56 successor: an answered item
+    # Kill switch of the mvp-0.56 rule: an answered item
     # with no due time, on an LO with no evidence, starts as learning instead of
-    # never coming back. Off (or below the tag) serves the predecessor exactly.
+    # never coming back. Off (or below the tag) serves as without the rule, exactly.
     unevidenced_return: bool = True
     # The assumed LO's first review is the check.
     assumed_first_interval_days: int = Field(default=14, ge=1)
@@ -3691,8 +3691,8 @@ class PlanConfig(KeepsRetiredFields):
     reading_blocks: bool = True
     # The reading block continues from the furthest section the learner read
     # into and is never front or back matter while a chapter is left. A live
-    # change behind this kill switch at every daily-plan version, not a
-    # successor tag: the selection is a serving choice replay never reads.
+    # change behind this kill switch at every daily-plan version, not an
+    # algorithm tag: the selection is a serving choice replay never reads.
     # Off, the reading block is the first unfinished section in book order.
     reading_from_furthest: bool = True
     # Plan determinism: staged plans are deterministic; exploration comes only
@@ -3701,7 +3701,7 @@ class PlanConfig(KeepsRetiredFields):
     # pool is the scheduler's greedy order, and a contrast pair's member order
     # is the pair's own draw (seeded on the pair, not the session), so the same
     # vault state plans the same blocks in every session. A live change behind
-    # this kill switch, not a successor tag (a serving change replay never
+    # this kill switch, not an algorithm tag (a serving change replay never
     # reads). From mvp-0.24 the same pool gives the model mixture its
     # candidates (the staged pick and the support); the mixture keeps its own
     # seeded draw, floor and logged propensities. Off, the staged plan's pool
@@ -3916,7 +3916,7 @@ class RouterConfig(KeepsRetiredFields):
     similar_k: int = Field(default=6, ge=1, le=32)
     similar_include_rate: float = Field(default=0.5, ge=0.0, le=1.0)
     teach_back_summary: bool = True
-    # Lesson suggestions: the successor's kill switch and its anti-nagging ceiling.
+    # Lesson suggestions: their kill switch and anti-nagging ceiling.
     lesson_suggestions: RouterLessonSuggestionsConfig = Field(default_factory=RouterLessonSuggestionsConfig)
 
     @model_validator(mode="after")
@@ -4027,7 +4027,7 @@ class RouterObjectiveConfig(BaseModel):
     available_at_reads: bool = True
     self_report_not_validated: bool = True
     #: Kill switch (from mvp-0.47): the soft-budget frame, the two policies and their learned mix,
-    #: the trace. Off, the predecessor's mixture and frame exactly; below the tag nothing is computed. With
+    #: the trace. Off, the mixture and frame without the objective, exactly; below the tag nothing is computed. With
     #: ``receipts`` off the objective still serves and no comparison score is formed.
     enabled: bool = True
     #: The LLM's effect-slope correction ``ΔG = α_v + β_v·f(a)`` on the memory rollout's
@@ -4079,8 +4079,8 @@ class RouterObjectiveConfig(BaseModel):
     #: boundary, the chance of offering stop and, separately, of presenting the next block instead of a
     #: drawn stop (so 0.05 each way); 0 draws no coin. **This one field prices two arms:** from the probe router's
     #: tag it is also the probe coin's share (``router_objective.probe_coin.share``: the share of eligible misses on
-    #: which a probe the router cannot value yet is asked, by the owner's decision of 2026-11-23 that the share derives
-    #: from an existing arm's rate). Changing it moves the probe share with it; 0 turns both coins off.
+    #: which a probe the router cannot value yet is asked: the share derives from an existing arm's rate rather than a
+    #: price of its own). Changing it moves the probe share with it; 0 turns both coins off.
     stop_coin: float = Field(default=0.05, ge=0.0, le=0.45)
     #: ``"embedded"`` (default) replaces one ordinary question of the day's first session with
     #: ``embedded_checks_per_day`` randomized cold checks; a number selects extra checks at that rate per
@@ -4103,7 +4103,7 @@ class RouterObjectiveConfig(BaseModel):
     #: combiner fitted on resolved randomized checks; off, the seeded priors.
     fitted_models: bool = True
     #: The learned tail's kill switch (from mvp-0.49). On at the tag, the numeric policy values each
-    #: candidate with ``Ṽ = V_tail + ŵ·V_residual`` (``ŵ`` a learned weight starting at zero); off, the predecessor.
+    #: candidate with ``Ṽ = V_tail + ŵ·V_residual`` (``ŵ`` a learned weight starting at zero); off, as below mvp-0.49.
     learned_tail: bool = True
     #: The fitted Q evaluation's prior sd on each coefficient of its standardized features, in
     #: use-equivalents (a seed, labelled: about one block's effect, as ``delta_prior_sd``), centred on zero
@@ -4112,8 +4112,8 @@ class RouterObjectiveConfig(BaseModel):
     #: The prior sd of the residual's calibration slope ``ŵ``, centred on zero (a seed, labelled: one
     #: residual's worth either way); only randomized stop-coin contrasts move it.
     residual_weight_prior_sd: float = Field(default=1.0, gt=0.0, le=10.0)
-    #: From mvp-0.50, each part below has its own switch; off, or below the tag, that part is the
-    #: predecessor's exactly. Here the memory combiner is also fitted on the traces' frozen sensors joined
+    #: From mvp-0.50, each part below has its own switch; off, or below the tag, that part is as
+    #: below mvp-0.50, exactly. Here the memory combiner is also fitted on the traces' frozen sensors joined
     #: to resolved cold outcomes (the forecast resolver, as of each decision).
     combiner_trace_outcomes: bool = True
     #: The rollouts' tail sessions merged into one vectorized step where no topic repeats
@@ -4148,32 +4148,32 @@ class RouterObjectiveConfig(BaseModel):
     #: ``connect()``.
     pooled_connections: bool = True
     #: From mvp-0.55: with one policy failed the other takes the whole mix (the uniform floor kept, propensities
-    #: exact), instead of staged taking the failed policy's share. Off: the predecessor's mix.
+    #: exact), instead of staged taking the failed policy's share. Off: staged takes it.
     failure_share_to_other_policy: bool = True
     #: Lessons compete with follow-ups in one decision wherever a lesson is available. Off: forced follow-ups keep
-    #: offers out and withdraw a drawn one, as the predecessor.
+    #: offers out and withdraw a drawn one.
     lessons_compete_with_followups: bool = True
     #: "Something else would help": the learner may choose the router's next action, which is served and logged as
     #: a learner pick beside the options then. Off: no link, no write.
     learner_preferences: bool = True
     #: An open workbench is an open item: a read of the plan doesn't cross a boundary, or start its job, under one;
-    #: Next, Begin and Continue still decide. Off: reads as the predecessor.
+    #: Next, Begin and Continue still decide. Off: an open workbench is not an open item.
     workbench_is_open_item: bool = True
     #: A lesson opened from an offer or a suggestion with a recent miss on its topics loads the sections matching
     #: the diagnosed confusion beside the topic's linked ones. Keyword retrieval only, no model call. Off: the brief
-    #: is the predecessor's, byte for byte.
+    #: holds the linked sections only, byte for byte.
     lesson_sources_follow_diagnosis: bool = True
     #: Any missed cold check since the topic's last lesson makes it a lesson candidate, with no threshold on size,
-    #: count or error type; the router decides. Off: the predecessor's ``cold_failing`` rule.
+    #: count or error type; the router decides. Off: the ``cold_failing`` rule.
     lesson_candidate_after_cold_miss: bool = True
     #: Preferences inform the acceptance model, the choice model's sensor, the numeric value through a learned
     #: ``w_pref`` (no hand-set bonus) and the LLM's card.
     preferences_inform_router: bool = True
     #: From mvp-0.57: the per-topic miss-cause sensor in the trace, the offer's card record and the LLM's card; no
-    #: numeric value moves. Off: the predecessor's trace and card, byte for byte.
+    #: numeric value moves. Off: the trace and card without the sensor, byte for byte.
     miss_cause_sensor: bool = True
     #: Needs ``miss_cause_sensor``: the lesson's and the repair's effect slopes split by the miss's cause, ``p_gap``
-    #: calibrated by a learned surprise coefficient. Off: the predecessor's numeric values.
+    #: calibrated by a learned surprise coefficient. Off: the numeric values without the split.
     miss_cause_in_value: bool = True
 
     @model_validator(mode="after")
@@ -4429,9 +4429,9 @@ class TeacherConfig(KeepsRetiredFields):
     delayed: TeacherDelayedConfig = Field(default_factory=TeacherDelayedConfig)
     metered_price_per_million: float | None = None
     max_lesson_cost_usd: float | None = None
-    # The teacher's manipulatives (off: the predecessor's prompt and turn schema exactly).
+    # The teacher's manipulatives (off: the prompt and turn schema without them, exactly).
     visuals: bool = True
-    # The episode log, intervals and node forecasts (off: nothing written, the predecessor's lessons exactly).
+    # The episode log, intervals and node forecasts (off: nothing written, the lessons otherwise unchanged).
     episode_log: bool = True
     placement: TeacherPlacementConfig = Field(default_factory=TeacherPlacementConfig)
 
@@ -4570,7 +4570,7 @@ class AdaptiveDifficultyConfig(KeepsRetiredFields):
     #: each earlier answer it lists (forecasts are reporting and scoring only,
     #: never an offset prior; the material view still withholds exam and
     #: held-out work). Its frozen state is ``ad-forecast-state-v2``. Off: the
-    #: predecessor's card and state version, exactly.
+    #: card without excerpts and the earlier state version, exactly.
     history_answer_excerpts: bool = True
     #: The fixed prompt-size bound on one
     #: ``llm_history_v1`` card, counted as UTF-8 bytes (an upper bound on its tokens). Over it, the

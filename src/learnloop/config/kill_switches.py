@@ -84,7 +84,7 @@ TAGGED_SWITCHES: tuple[KillSwitch, ...] = (
     KillSwitch("adaptive_difficulty.reading_opportunities", "mvp-0.30", True),
     KillSwitch("adaptive_difficulty.reading_self_check", "mvp-0.30", True),
     KillSwitch("adaptive_difficulty.lesson_opportunities", "mvp-0.52", True),
-    # The router objective, RO1 to RO6
+    # The router objective
     KillSwitch("scheduler.surprise.remove_interval_factor", "mvp-0.46", True),
     KillSwitch("router_objective.available_at_reads", "mvp-0.46", True),
     KillSwitch("router_objective.self_report_not_validated", "mvp-0.46", True),
@@ -95,7 +95,7 @@ TAGGED_SWITCHES: tuple[KillSwitch, ...] = (
     KillSwitch("router_objective.pick_open_share", "mvp-0.48", 0.1),
     KillSwitch("router_objective.fitted_models", "mvp-0.48", True),
     KillSwitch("router_objective.learned_tail", "mvp-0.49", True),
-    # The router objective's follow-up batch, instruct hand-off, slip or gap
+    # The router objective's mvp-0.50 changes, instruct hand-off, slip or gap
     KillSwitch("router_objective.combiner_trace_outcomes", "mvp-0.50", True),
     KillSwitch("router_objective.merged_sessions", "mvp-0.50", True),
     KillSwitch("router_objective.consistent_review_draw", "mvp-0.50", True),
