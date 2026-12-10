@@ -34,16 +34,16 @@ def persist_unknown_error_type_proposals(
     """Propose the error types a grading named that the vault doesn't know.
 
     A type already waiting as a proposal is not proposed again: this
-    attempt joins the waiting proposal's source refs (UX Phase 2, Codex
-    review of ux-phase2-shell F6: Proposals grew on every practice, one more
-    batch per grading that named the same new type). Returns the new batch's
+    attempt joins the waiting proposal's source refs (otherwise Proposals
+    would grow on every practice, one more batch per grading that named the
+    same new type). Returns the new batch's
     id, else the waiting batch the attempt joined, else ``None``.
     """
     if agent_run_id is None:
         return None
     # The builtins are the grade validator's vocabulary (``MECHANISM_ERROR_TYPE_DEFAULTS``):
-    # the nine KM4 mechanism types, so a grade naming ``retrieval_failure`` proposes no
-    # "new error type" (refactor bug ledger D-2).
+    # the nine mechanism types, so a grade naming ``retrieval_failure`` proposes no
+    # "new error type".
     known = set(vault.error_types) | BUILTIN_ERROR_TYPES | set(MECHANISM_ERROR_TYPE_DEFAULTS)
     unknown: list[ValidatedErrorAttribution] = []
     for attribution in attributions:

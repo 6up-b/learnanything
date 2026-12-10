@@ -1,18 +1,15 @@
-"""The §3 B5 scoreboard, assembled (implementation_plan_v1.md items 4.1/4.3/4.4).
+"""The B5 scoreboard, assembled.
 
-`spec_diagnostic_augmentation_v1.md` §3 B5 froze a fourteen-metric board before
-Phase C begins, extended mid-freeze by `spec_measurement_efficiency_v1.md` §5.7
-with the certification/instrument block. Four of those metrics already had
-producers; the rest had none, and B5 names that exact defect shape itself
-("`tokens_per_resolved_diagnostic_episode` has no producer today ... that is the
-same defect shape as 'first-divergence accuracy vs adjudication' being listed in
-v1 §12 with nothing producing it"). This module is the assembly point.
+The board is a frozen set of diagnostic and learner-outcome metrics, extended
+with a certification/instrument block. Every metric on it needs a producer,
+and a metric listed with nothing producing it is a defect of its own. This
+module is the assembly point.
 
 WHY A `0.0` WOULD BE WORSE THAN NOTHING
 ---------------------------------------
 `harmful_write_rate`'s target is ~0. A rate over an empty denominator that
 renders as 0.0 is therefore indistinguishable from a solved problem, and the
-same is true of `false_certification_rate` (§5.7: "the only number that licenses
+same is true of `false_certification_rate` (the only number that licenses
 any speed claim") and of `probe_action_change_rate` on a vault where no probe has
 ever been administered. So every metric here carries its **numerator, its
 denominator, and an explicit availability arm** from a closed vocabulary, and
@@ -26,26 +23,26 @@ WHAT THIS MODULE COMPOSES RATHER THAN COMPUTES
   `abstention_precision`, `abstention_recall` —
   `diagnosis_adjudication.diagnosis_adjudication_scoreboard(group_by="version")`,
   which already produces all four *and* the grading-prompt-version x grader-model
-  slice B5 requires. Recomputing them here would give the vault two abstention
+  slice the board requires. Recomputing them here would give the vault two abstention
   precisions that could disagree.
 * `measurement_rank` — `identifiability.measurement_rank`, over
   `identifiability.build_registry_view`. `subject_registry` publishes the same
   call per subject; this is the vault-wide roll-up of the identical function.
-* `false_certification_rate` — `certification_cold_probe.false_certification_rate`
-  (plan item 4.2), whose ground truth is the delayed cold probe. Composed, never
-  recomputed: it is the one number §5.7 says licenses every speed claim, and a
+* `false_certification_rate` — `certification_cold_probe.false_certification_rate`,
+  whose ground truth is the delayed cold probe. Composed, never
+  recomputed: it is the one number that licenses every speed claim, and a
   second definition of it would be worse than none.
 * `planted_vs_adjudicated_agreement` — adjudicated side composed from
-  `diagnosis_adjudication.adjudicated_ground_truth`; planted side is Stage 7 (B1).
+  `diagnosis_adjudication.adjudicated_ground_truth`; planted side from :func:`planted_ground_truth`.
 
 ORDERING IS LOAD-BEARING
 ------------------------
-B5: "The first two are ordered deliberately. Diagnostic accuracy and learner
+The first two are ordered deliberately. Diagnostic accuracy and learner
 outcome correlate but do not track: a system can raise anchor accuracy while
 becoming slower and more interrogative, and every remaining metric on this list
-would report success. `problems_to_cold_success` [`problems_to_first_unassisted_success` since
-scoreboard v2] is the only one that fails when the system gets more accurate *and* more annoying."
-`B5_ORDER` encodes that, and
+would report success. `problems_to_first_unassisted_success` (named
+`problems_to_cold_success` before scoreboard v2) is the only one that fails when
+the system gets more accurate *and* more annoying. `B5_ORDER` encodes that, and
 the CLI prints in it. Do not sort the board alphabetically or by availability.
 """
 
@@ -64,7 +61,7 @@ from learnloop.db.repositories import Repository
 from learnloop.vault.models import LoadedVault
 
 
-# v2 (data capture A3): ``learner_minutes_to_cold_success`` and ``problems_to_cold_success`` never required delay, so
+# v2: ``learner_minutes_to_cold_success`` and ``problems_to_cold_success`` never required delay, so
 # they are named for what they measure (``learner_minutes_to_first_unassisted_success``,
 # ``problems_to_first_unassisted_success``), and the two first-delayed-success proxies join them.
 SCOREBOARD_VERSION = "b5_scoreboard_v2"
@@ -80,14 +77,14 @@ SCOREBOARD_VERSION = "b5_scoreboard_v2"
 #:   available        the denominator is non-empty; ``value`` is a number.
 #:   no_data          the producer ran and the denominator is empty. The vault
 #:                    has not generated the events yet. Remedy: use the system.
-#:   no_producer      nothing in this build produces the metric. Remedy: land the
-#:                    producer (Stage 7's planted side, item 4.2's cold probe).
+#:   no_producer      nothing in this build produces the metric. Remedy: build the
+#:                    producer.
 #:   unmeasured       the events exist but the *measurement* was never captured,
-#:                    and standing constraint 6 makes it un-backfillable (a NULL
+#:                    and it cannot be backfilled (a NULL
 #:                    `latency_seconds`, a grading run that predates migration
 #:                    131's token columns). Remedy: capture it from now on.
 #:   requires_replay  defined and implemented, but faithful only under the
-#:                    opt-in prefix replay (§5.8.1), which is not free.
+#:                    opt-in prefix replay, which is not free.
 AVAILABILITY: tuple[str, ...] = (
     "available",
     "no_data",
@@ -98,12 +95,12 @@ AVAILABILITY: tuple[str, ...] = (
 
 UNAVAILABLE: frozenset[str] = frozenset(AVAILABILITY) - {"available"}
 
-#: The frozen B5 order (§3 B5, extended by Meas §5.7 before the freeze).
+#: The frozen B5 order, including the certification/instrument block.
 #: `problems_to_first_unassisted_success` and `learner_minutes_to_first_unassisted_success`
 #: (`problems_to_cold_success` and `learner_minutes_to_cold_success` before scoreboard v2: they stop at the first
 #: unassisted success and require no delay) are B5's primary and its named *companion*,
 #: not a fifteenth independent metric — see `Metric.companion_of`. The two
-#: first-delayed-success proxies (data capture A3) are companions too: the honest time to the target.
+#: first-delayed-success proxies are companions too: the honest time to the target.
 B5_ORDER: tuple[str, ...] = (
     "problems_to_first_unassisted_success",
     "learner_minutes_to_first_unassisted_success",
@@ -347,7 +344,7 @@ def cold_success_trajectories(
             served += 1
             latency = attempt.get("latency_seconds")
             if latency is None:
-                # Standing constraint 6: an unrecorded latency is not zero
+                # An unrecorded latency is not zero
                 # latency, and a mean that treated it as zero would report the
                 # learner spending no time. Counted, never imputed.
                 missing_latency += 1
@@ -489,7 +486,7 @@ def cold_success_metrics(
 def first_delayed_success_metrics(
     vault: LoadedVault, repository: Repository, *, clock: Clock | None = None, success_correctness: float | None = None
 ) -> tuple[Metric, Metric]:
-    """Calendar days and active learner minutes from enrollment to a first delayed success (A3).
+    """Calendar days and active learner minutes from enrollment to a first delayed success.
 
     A proxy, not goal attainment (``router.first_delayed_success``): unfinished trajectories and
     timing coverage ride in the detail, and an unfinished one is never counted as reached."""
@@ -542,7 +539,7 @@ def first_delayed_success_metrics(
 
 
 # ---------------------------------------------------------------------------
-# 4.1 — harmful_write_rate
+# harmful_write_rate
 # ---------------------------------------------------------------------------
 #
 # THE DEFINITION, AND WHY IT IS THE SURFACED ARM.
@@ -556,7 +553,7 @@ def first_delayed_success_metrics(
 #       (`hypothesis_events.surfaced_to_learner = 1`, migration 132) that was
 #       later withdrawn as false (`misconception_disposition_events`).
 #
-# B5's wording decides it: "Being told something false about your own mind, with
+# The board's own wording decides it: "Being told something false about your own mind, with
 # confidence, is worse than silence." The harm is in the TELLING. A wrong write
 # that never reached a viewport cost the learner nothing — it is a hygiene defect,
 # and migration 132's own scope guard makes the same argument ("Retiring an
@@ -571,10 +568,10 @@ def first_delayed_success_metrics(
 # WHICH WITHDRAWALS ARE HARM. `surfaced_beliefs.WITHDRAWAL_REASONS` has four
 # values. Three assert the belief was false: `contradicted_by_trace` (the
 # learner's own work refuted it), `adjudicated` (a review found it wrong),
-# `retired_misdiagnosed` (explicitly a misdiagnosis). `superseded` does not — A6
-# defines it as "a better-supported diagnosis replaced it", which is the system
+# `retired_misdiagnosed` (explicitly a misdiagnosis). `superseded` does not: it
+# means a better-supported diagnosis replaced it, which is the system
 # refining a claim rather than having lied about one. Counting supersession as
-# harm would penalise exactly the behaviour A6 exists to encourage, so it is
+# harm would penalise exactly the behaviour surfaced-belief corrections exist to encourage, so it is
 # reported separately and never folded into the headline.
 
 #: Typed withdrawal reasons that assert the surfaced belief was FALSE.
@@ -582,7 +579,7 @@ HARMFUL_WITHDRAWAL_REASONS: frozenset[str] = frozenset(
     {"contradicted_by_trace", "adjudicated", "retired_misdiagnosed"}
 )
 
-#: A4 verdicts that damage a learner-visible claim: the anchor was wrong, or the
+#: Adjudication verdicts that damage a learner-visible claim: the anchor was wrong, or the
 #: diagnosis should not have been made at all. `wrong_repair` is excluded — the
 #: adjudication scoreboard's own comment calls it "right place, wrong fix", and
 #: it counts as anchor-correct there, so counting it as harm here would put the
@@ -638,7 +635,7 @@ def harmful_write_rate(repository: Repository) -> Metric:
         },
     )
 
-    # Arm (a): the adjudicated verdicts, composed off the A4 store's own
+    # Arm (a): the adjudicated verdicts, composed off the adjudication store's own
     # scoreboard so the verdict vocabulary lives in exactly one place.
     board = diagnosis_adjudication_scoreboard(repository, group_by=None)
     verdicts = board["overall"]["by_verdict"]
@@ -675,7 +672,7 @@ def harmful_write_rate(repository: Repository) -> Metric:
 
 
 # ---------------------------------------------------------------------------
-# 4.3 — cells_cleared_per_question
+# cells_cleared_per_question
 # ---------------------------------------------------------------------------
 #
 # WHICH CELL VOCABULARY. Two modules speak it:
@@ -688,19 +685,19 @@ def harmful_write_rate(repository: Repository) -> Metric:
 #     same cell would collapse into one and the numerator would undercount.
 #   * `contract_frontier` has a legacy item-mode fallback arm (its `authored`
 #     flag) that derives the frontier from authoring history when no blueprint
-#     declares one. §5.2 is explicit that an item-derived denominator "is an
-#     artifact of AUTHORING HISTORY, not an obligation" — admitting it into an
+#     declares one. An item-derived denominator "is an artifact of AUTHORING
+#     HISTORY, not an obligation" — admitting it into an
 #     instrument-efficiency metric would make the metric move when the system
 #     authors an item and the learner does nothing.
 #   * `contract_cells` is one vault-wide call; the frontier is per-LO.
 #
 # WHY THE CURRENT COVERED COUNT *IS* THE LIFETIME TRANSITION COUNT.
-# §0's identity is `questions ~ (cells to clear) / (cells cleared per question)`,
+# The identity is `questions ~ (cells to clear) / (cells cleared per question)`,
 # so the numerator wanted is "cells that went uncovered -> covered". Coverage is
 # monotone by construction: `facet_capability_evidence` is a pure order-
 # independent projection over the immutable observation ledger whose masses
 # accumulate additively (migration 037), and the projection DELETEs and rebuilds
-# it whole from that ledger (§5.8.1). A cell with mass can therefore never lose
+# it whole from that ledger. A cell with mass can therefore never lose
 # it while the ledger only grows, so counting currently-covered contract cells
 # counts exactly the uncovered->covered transitions — with no per-attempt replay.
 
@@ -708,7 +705,7 @@ def harmful_write_rate(repository: Repository) -> Metric:
 def _cell_has_evidence(evidence: Sequence[Any], capability: str) -> bool:
     """Any observation at all in this cell — positive or negative.
 
-    "Cleared" in §0 means *measured*, not *passed*: a cell where the learner
+    "Cleared" means *measured*, not *passed*: a cell where the learner
     reliably fails has been cleared by the instrument (the system now knows
     something), and scoring only successes would make the metric a mastery
     proxy rather than an instrument-efficiency one.
@@ -728,7 +725,7 @@ def _cell_has_evidence(evidence: Sequence[Any], capability: str) -> bool:
 
 
 def cells_cleared_per_question(vault: LoadedVault, repository: Repository) -> Metric:
-    """Contract cells measured, per question served (Meas §5.7, §0)."""
+    """Contract cells measured, per question served."""
 
     from learnloop.learner.contract_reachability import contract_cells
 
@@ -792,7 +789,7 @@ def cells_cleared_per_question(vault: LoadedVault, repository: Repository) -> Me
 
 
 # ---------------------------------------------------------------------------
-# 4.3 — questions_to_certification and certification_regret
+# questions_to_certification and certification_regret
 # ---------------------------------------------------------------------------
 #
 # WHY THESE TWO ARE NOT PLAIN COUNTERS, AND WHAT THEY COST.
@@ -803,7 +800,7 @@ def cells_cleared_per_question(vault: LoadedVault, repository: Repository) -> Me
 # metrics therefore need the *earliest prefix of attempts* at which the authority
 # would already have said yes.
 #
-# §5.8.1 is the binding constraint: "Replaying a prefix of the attempts does not
+# The binding constraint: "Replaying a prefix of the attempts does not
 # produce a prefix of the state." `project_canonical_facet_state` rebuilds
 # `facet_capability_evidence` WHOLE from the immutable ledger, so a harness that
 # replays only the first k attempts still reads a ledger reflecting all n. A
@@ -815,10 +812,10 @@ def cells_cleared_per_question(vault: LoadedVault, repository: Repository) -> Me
 #                     lo_certification() per learning object
 #
 # measured at ~1.5-3s per cutoff on `fixtures/linear_algebra` (43 attempts, 21
-# learning objects, 15 MB db), which matches §5.8.1's own ~2.5s figure.
+# learning objects, 15 MB db).
 #
-# §5.8.1 tells callers to "sample a coarse grid of cutoffs rather than every k",
-# which would make the answer an upper bound. This harness does better without
+# Sampling a coarse grid of cutoffs rather than every k would make the answer
+# an upper bound. This harness does better without
 # approximating: certification credit is monotone non-decreasing in the prefix
 # (`certification_credit` only ever adds non-negative mass, and dropping later
 # attempts can only remove observations), so the earliest certifying cutoff can
@@ -1042,7 +1039,7 @@ def certification_efficiency_metrics(
     replay: bool = False,
     budget: int = DEFAULT_REPLAY_BUDGET,
 ) -> tuple[Metric, Metric]:
-    """`questions_to_certification` and `certification_regret` (Meas §5.7).
+    """`questions_to_certification` and `certification_regret`.
 
     Both are gated on `replay`. The cheap arm reports how many learning objects
     are certified *now* (free — `lo_certification` is a pure read), because that
@@ -1160,12 +1157,12 @@ def certification_efficiency_metrics(
 
 
 # ---------------------------------------------------------------------------
-# 4.4 — tokens_per_resolved_diagnostic_episode
+# tokens_per_resolved_diagnostic_episode
 # ---------------------------------------------------------------------------
 #
-# Unblocked by plan item 1.2 (migration 131 + `learnloop.ai.usage` +
-# `agent_runs.finish_agent_run`), and producible only because BOTH grading paths
-# in ``learnloop.attempts.attempts`` now carry tokens.
+# Producible because BOTH grading paths in ``learnloop.attempts.attempts``
+# carry tokens (migration 131, `learnloop.ai.usage`,
+# `agent_runs.finish_agent_run`).
 #
 # EPISODE. One graded attempt that produced causal-attribution telemetry
 # (`attempt_debug_payloads.causal_attribution`) — the same record
@@ -1175,8 +1172,8 @@ def certification_efficiency_metrics(
 # RESOLVED. `resolution_counts["resolved"] >= 1`. B5's ratio is per *resolved*
 # episode: an episode that abstained produced no diagnosis to be worth anything,
 # and dividing by it would make abstention look cheap. Abstention volume is
-# reported alongside, because C1's watched failure is abstention recall
-# collapsing and a cost metric that hid it would be complicit.
+# reported alongside, because abstention recall collapsing is the failure to
+# watch, and a cost metric that hid it would be complicit.
 #
 # 0 TOKENS vs UNKNOWN TOKENS. Migration 131 says 0 is "unreported or free, never
 # unknown", and that is true *of a run written after the columns existed*. Three
@@ -1186,10 +1183,10 @@ def certification_efficiency_metrics(
 #   * METERED RUN. A run reporting non-zero tokens. In the denominator.
 #   * UNMETERED RUN. A run row reporting 0/0 — either a provider that exposes no
 #     usage (the local app-server adapter) or a run predating migration 131.
-#     Un-backfillable (standing constraint 6), so EXCLUDED from the denominator
+#     Un-backfillable, so EXCLUDED from the denominator
 #     rather than dragging the mean to 0.
 #
-# AND ONE MORE GUARD, which the linear_algebra fixture immediately needed. If
+# AND ONE MORE GUARD. If
 # every model-graded episode is unmetered and the only measurable episodes are
 # the free ones, the surviving sample contains no model cost at all — the ratio
 # would render 0.0 tokens per resolved episode for a loop that demonstrably calls
@@ -1199,7 +1196,7 @@ def certification_efficiency_metrics(
 
 
 def tokens_per_resolved_diagnostic_episode(repository: Repository) -> Metric:
-    """Grading tokens per resolved diagnostic episode (B5; C3's revert criterion)."""
+    """Grading tokens per resolved diagnostic episode (the diagnosis-sampling revert criterion)."""
 
     episodes = 0
     resolved_episodes = 0
@@ -1287,7 +1284,7 @@ def tokens_per_resolved_diagnostic_episode(repository: Repository) -> Metric:
 
 
 # ---------------------------------------------------------------------------
-# 4.4 — probe_action_change_rate
+# probe_action_change_rate
 # ---------------------------------------------------------------------------
 #
 # DENOMINATOR: probes ADMINISTERED, i.e. classified discriminating observations
@@ -1306,10 +1303,10 @@ def tokens_per_resolved_diagnostic_episode(repository: Repository) -> Metric:
 # construction. An unadmitted observation grants no authority and migration 130's
 # own CHECK forbids it resolving anything.
 #
-# EXPECT A ZERO NUMERATOR TODAY, AND SAY WHY. Migration 130's writer only became
-# reachable when Stage 2.1 landed a probe-candidate producer
-# (`causal_probe_commissioning`: "`causal_discriminating_observations` could never
-# be written"), so current vaults have no rows at all. That is "no probes
+# AN EMPTY DENOMINATOR IS NOT A ZERO RATE. Migration 130's rows exist only once
+# a probe-candidate producer (`causal_probe_commissioning`) has commissioned an
+# instrument and a probe was answered; before that a vault has no rows at all.
+# That is "no probes
 # administered yet" — availability `no_data` — and emphatically not "probes never
 # change anything", which is what a 0.0 would assert.
 
@@ -1381,15 +1378,15 @@ def probe_action_change_rate(repository: Repository) -> Metric:
 
 
 # ---------------------------------------------------------------------------
-# 4.4 — planted_vs_adjudicated_agreement (scaffold)
+# planted_vs_adjudicated_agreement
 # ---------------------------------------------------------------------------
 #
-# §3 B4: "Report agreement between the two on the overlap as a first-class
-# metric. It is the only thing that licenses using the synthetic set to make
-# decisions." The adjudicated side exists today
-# (`diagnosis_adjudication.adjudicated_ground_truth`, which returns labels in the
+# Agreement between planted and adjudicated ground truth on the overlap is a
+# first-class metric: it is the only thing that licenses using the synthetic set
+# to make decisions. The adjudicated side is
+# `diagnosis_adjudication.adjudicated_ground_truth`, which returns labels in the
 # same shape a planted one must take, precisely so the planted harness never
-# re-derives verdict semantics). The planted side is Stage 7 / B1.
+# re-derives verdict semantics; the planted side is :func:`planted_ground_truth`.
 #
 # THE SEAM RETURNS `None`, NOT `{}`. An empty dict would flow through the
 # comparison and produce "0 overlap", which renders as an available metric with
@@ -1399,10 +1396,11 @@ def probe_action_change_rate(repository: Repository) -> Metric:
 
 
 def planted_ground_truth(repository: Repository) -> dict[str, dict[str, Any]] | None:
-    """Licensed B1 labels keyed by attempt, or ``None`` without a license.
+    """Licensed planted labels keyed by attempt, or ``None`` without a license.
 
-    A diagnostic-eval row counts only when B3 used different model families and
-    B2's blind matcher found that generator's personas indistinguishable from
+    A diagnostic-eval row counts only when its persona generator and
+    diagnostician came from different model families and the blind realism
+    matcher found that generator's personas indistinguishable from
     real traces.  Unlicensed synthetic labels remain auditable in migration
     144, but deliberately look like no producer to every decision metric.
     """
@@ -1429,7 +1427,7 @@ def planted_ground_truth(repository: Repository) -> dict[str, dict[str, Any]] | 
 
 
 def planted_vs_adjudicated_agreement(repository: Repository) -> Metric:
-    """B4 agreement on the planted/adjudicated overlap."""
+    """Agreement on the planted/adjudicated overlap."""
 
     from learnloop.diagnosis.diagnosis_adjudication import adjudicated_ground_truth
 
@@ -1519,25 +1517,24 @@ def planted_vs_adjudicated_agreement(repository: Repository) -> Metric:
 # Composition seams: metrics other producers own
 # ---------------------------------------------------------------------------
 #
-# `false_certification_rate` belongs to plan item 4.2, whose ground truth is the
-# delayed cold probe (Meas §5.7: "one held-out-surface item per certified LO at
-# +2-3 weeks ... in a single-learner vault the only external validity check
-# available"). Reimplementing it here would produce a second, weaker definition
-# of the one number §5.7 says licenses every speed claim — and §5.7 orders it
-# first for the same reason B5 orders `problems_to_first_unassisted_success` first.
+# `false_certification_rate` belongs to `certification_cold_probe`, whose ground truth is the
+# delayed cold probe (one held-out-surface item per certified LO at +2-3 weeks:
+# in a single-learner vault the only external validity check available).
+# Reimplementing it here would produce a second, weaker definition of the one
+# number that licenses every speed claim.
 #
-# So this is a seam, not a producer. Until 4.2 lands the metric reports
+# So this is a seam, not a producer. Without its producer the metric reports
 # `no_producer`: for a *false*-certification rate, a 0.0 would read as "no
 # certificate has ever failed a delayed probe", which is the strongest possible
 # claim the system could make and is exactly backwards.
 
-#: Item 4.2's producer. `certification_cold_probe.false_certification_rate`
+#: The cold-probe producer. `certification_cold_probe.false_certification_rate`
 #: returns a `FalseCertificationRate`, which implements `keys()`/`__getitem__`
 #: for exactly this seam — so `dict(...)` is the whole B5 entry and the seam
 #: needs no adapter that could pick up a partial view of the metric.
 #:
 #: Resolved through `import_module` rather than a module-level `import` for one
-#: reason: this module must stay importable if 4.2 is ever reverted, and the
+#: reason: this module must stay importable if that producer is ever removed, and the
 #: refusal arm must be `no_producer` rather than an ImportError at collection
 #: time. The name is exact — no candidate guessing.
 _FALSE_CERTIFICATION_PRODUCER: tuple[str, str] = (
@@ -1559,16 +1556,16 @@ def _resolve_false_certification_producer() -> Callable[..., Any] | None:
 def false_certification_rate(
     vault: LoadedVault, repository: Repository, *, clock: Clock | None = None
 ) -> Metric:
-    """Composed from item 4.2's producer (Meas §5.7).
+    """Composed from the cold-probe producer.
 
-    `vault` is accepted and unused: 4.2's metric is deliberately repository-only
+    `vault` is accepted and unused: that metric is deliberately repository-only
     ("the whole metric is readable from the probe queue plus the append-only
     outcome store"), and the one arm that needs a vault — certified but with no
     held-out surface to probe with — is an authoring finding that lives in
     `certification_cold_probe_report`, not in the rate. Keeping the parameter
     keeps this producer's signature uniform with the rest of the board.
 
-    `clock` IS threaded, because 4.2 splits `awaiting_probe` from `probe_expired`
+    `clock` IS threaded, because it splits `awaiting_probe` from `probe_expired`
     on the current time — so a board rendered under a frozen clock must see the
     same split its own tests pinned.
     """
@@ -1622,7 +1619,7 @@ def false_certification_rate(
 
 
 def _adjudication_metrics(repository: Repository) -> tuple[list[Metric], dict[str, Any]]:
-    """The four metrics the A4 store already produces, composed not recomputed.
+    """The four metrics the adjudication store already produces, composed not recomputed.
 
     `diagnosis_adjudication_scoreboard` returns all four *and* the
     grading-prompt-version x grader-model grouping B5 requires, and it already
@@ -1767,7 +1764,7 @@ def scoreboard(
     replay_budget: int = DEFAULT_REPLAY_BUDGET,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """The whole §3 B5 board, in B5's frozen order.
+    """The whole B5 board, in its frozen order.
 
     Read-only with one exception the caller opts into: `replay=True` copies the
     sqlite file into a temporary directory and mutates the COPY. The live vault

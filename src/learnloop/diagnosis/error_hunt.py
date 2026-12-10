@@ -1,19 +1,19 @@
-"""A3 — error-hunt items (spec_measurement_efficiency_v1 §3.A3). Plan item 6.4.
+"""Error-hunt items.
 
 THE HYPOTHESIS
 --------------
-"Present a fully worked solution containing planted errors; the learner finds and
+Present a fully worked solution containing planted errors; the learner finds and
 **repairs** them. Every facet the solution touches yields evidence; misses
 localize for free, because the planting location is known. Cost is a fraction of
-a full derivation." §3.A3's stated hypothesis: *highest
-``cells_cleared_per_minute`` of any instrument class; false-positive detections
-on clean solutions surface misconceptions that constructed items miss.*
+a full derivation. The hypothesis: the highest ``cells_cleared_per_minute`` of
+any instrument class, and false-positive detections on clean solutions surface
+misconceptions that constructed items miss.
 
 THE REVERT CRITERION, AND THE CODE THAT MEASURES IT
 --------------------------------------------------
-"*Revert if:* the planted-persona gate passes items that real learners solve by
+Revert if the planted-persona gate passes items that real learners solve by
 proofreading — detectable as error-hunt outcomes uncorrelated with the same
-learner's constructed-response outcomes on the same facet."
+learner's constructed-response outcomes on the same facet.
 
 :func:`proofreading_signal` is that measurement. It pairs, per facet, the
 learner's error-hunt outcomes against their constructed-response outcomes on the
@@ -25,12 +25,12 @@ not one.
 
 FOUR RULES, ENFORCED IN THREE DIFFERENT PLACES
 ----------------------------------------------
-§3.A3 states four non-triviality rules. They are enforced where each is
+There are four non-triviality rules. They are enforced where each is
 checkable, not all in one validator:
 
 1. **The plant must be invisible to a holder of the misconception.** Authoring
    time, ``learnloop.content.authoring.persona_gate.error_hunt_verdict`` — the
-   §3.0 gate's own
+   persona gate's own
    question, asked of a planted error rather than of an answer.
 2. **Plant from the registry, never freehand.** Schema (``PlantedErrorPayload``
    has no ``freehand`` source arm) plus the same gate, which refuses a plant the
@@ -44,10 +44,9 @@ checkable, not all in one validator:
 
 THE CLEAN-SOLUTION ARM IS THE ONE THAT NEEDS ARGUING FOR
 --------------------------------------------------------
-"A learner who 'finds' an error in a correct solution has just handed you a
-misconception directly." §10 turns that into a validation line: *a clean-solution
-error-hunt on which the learner reports an error writes a misconception
-CANDIDATE, not a facet failure.*
+A learner who "finds" an error in a correct solution has just handed over a
+misconception directly. So a clean-solution error hunt on which the learner
+reports an error writes a misconception CANDIDATE, not a facet failure.
 
 Both halves matter and they pull in opposite directions. The ordinary grading
 path would read a false-positive report as a failed criterion and file negative
@@ -88,7 +87,7 @@ class PlantOutcome(StrEnum):
 
     ``REPAIRED``
         The learner produced the repair the plant requires. The only arm that
-        earns credit, per §3.A3's "require the repair, not the flag".
+        earns credit, per the rule "require the repair, not the flag".
     ``FOUND_NOT_REPAIRED``
         The learner located the error but produced no repair, or a repair that
         does not contain what the plant requires. Kept separate from
@@ -129,7 +128,7 @@ class FalsePositiveReport:
     """An error the learner reported that corresponds to no plant.
 
     On a seeded solution this is noise. On a CLEAN one it is the informative
-    outcome §3.A3 is after, and it becomes a misconception candidate.
+    outcome the clean rotation is after, and it becomes a misconception candidate.
     """
 
     report_index: int
@@ -148,14 +147,14 @@ class FalsePositiveReport:
 
 @dataclass(frozen=True)
 class ValidatedErrorHunt:
-    """One attempt's A3 outcome, as the grading validator resolved it."""
+    """One attempt's error-hunt outcome, as the grading validator resolved it."""
 
     practice_item_id: str
     clean_solution: bool
     plants: tuple[PlantResult, ...] = ()
     false_positives: tuple[FalsePositiveReport, ...] = ()
     #: Set by :func:`suppress_facet_failures_on_clean_solution` when it actually
-    #: removed a facet target. Recorded, not inferred: §10's line is about
+    #: removed a facet target. Recorded, not inferred: the clean-solution rule is
     #: something that did NOT happen, and an invariant nobody can query is an
     #: invariant nobody can regression-test.
     facet_failure_suppressed: bool = False
@@ -170,7 +169,7 @@ class ValidatedErrorHunt:
 
     @property
     def reported_error_on_clean_solution(self) -> bool:
-        """The §10 case: correct work, and the learner says something is wrong."""
+        """The clean-solution case: correct work, and the learner says something is wrong."""
 
         return self.clean_solution and bool(self.false_positives)
 
@@ -199,8 +198,8 @@ def _mentions(haystack: str, needle: str) -> bool:
     """Normalized containment under the shared answer normalizer.
 
     The one normalizer (``diagnostic_gate.normalize_answer``) rather than a
-    second one, for the same reason §3.0/D2 give: three uses of one mechanism
-    must not drift apart on what counts as the same text.
+    second one: three uses of one mechanism must not drift apart on what
+    counts as the same text.
     """
 
     normalized_needle = normalize_answer(needle)
@@ -248,7 +247,7 @@ def _match_plant(
 
 
 def _plant_outcome(report: Any, plant: PlantedError) -> PlantOutcome:
-    """Repaired, or merely found. The distinction §3.A3 makes load-bearing."""
+    """Repaired, or merely found. The distinction the instrument rests on."""
 
     repair = str(getattr(report, "repair_md", "") or "").strip()
     if not repair:
@@ -264,11 +263,11 @@ def _plant_outcome(report: Any, plant: PlantedError) -> PlantOutcome:
 def validate_error_hunt_report(
     item: PracticeItem, proposal: Any
 ) -> ValidatedErrorHunt | None:
-    """Resolve the grader's A3 report against the item's plants.
+    """Resolve the grader's error-hunt report against the item's plants.
 
     ``None`` when the item is not an error hunt — the common case, and the reason
     this returns an optional rather than an empty result: an empty outcome would
-    write a row for every ordinary attempt and make the A3 population
+    write a row for every ordinary attempt and make the error-hunt population
     uncountable.
 
     An error-hunt item with **no report at all** still produces an outcome: every
@@ -326,12 +325,12 @@ def validate_error_hunt_report(
 
 
 # ---------------------------------------------------------------------------
-# §10: a clean-solution false positive writes a CANDIDATE, not a facet failure
+# A clean-solution false positive writes a CANDIDATE, not a facet failure
 # ---------------------------------------------------------------------------
 
 
 #: The ``negative_evidence_blocked`` reason a clean-solution false positive
-#: stamps onto the observation ledger (§10). Distinct from
+#: stamps onto the observation ledger. Distinct from
 #: ``machine_review_scope``: that one means "the machine owes a decision here",
 #: this one means "the learner never exercised the facet at all".
 CLEAN_SOLUTION_FALSE_POSITIVE = "clean_solution_false_positive"
@@ -344,11 +343,11 @@ def suppress_facet_failures_on_clean_solution(
 ) -> tuple[list[Any], list[dict[str, Any]], ValidatedErrorHunt | None]:
     """Strip facet targets from a clean-solution error hunt's attributions.
 
-    §10: "A clean-solution error-hunt on which the learner reports an error
-    writes a misconception candidate, not a facet failure."
+    A clean-solution error hunt on which the learner reports an error writes
+    a misconception candidate, not a facet failure.
 
-    WHY THIS IS NOT THE PASSED-FACET FIREWALL. That firewall (causal §1 principle
-    5) blocks a negative write against a facet the learner *demonstrated* on this
+    WHY THIS IS NOT THE PASSED-FACET FIREWALL. That firewall blocks a
+    negative write against a facet the learner *demonstrated* on this
     attempt. This blocks a negative write against a facet the learner was never
     observed exercising at all: on a clean solution the learner read correct work
     and disagreed with it, which says something about their beliefs and nothing
@@ -394,8 +393,8 @@ def suppress_facet_failures_on_clean_solution(
             # attribution reaches the observation ledger indistinguishable from
             # one the grader simply never filled, and the projection's
             # single-target fallback attributes the whole failure to the
-            # criterion's own target — banking the exact facet failure §10 says
-            # a clean-solution false positive must not write.
+            # criterion's own target — banking the exact facet failure a
+            # clean-solution false positive must not write.
             object.__setattr__(
                 attribution, "facet_write_blocked", CLEAN_SOLUTION_FALSE_POSITIVE
             )
@@ -440,11 +439,11 @@ def record_error_hunt_outcome(
     vault: Any = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Persist the outcome and, on the §10 path, mint the misconception candidate.
+    """Persist the outcome and, on the clean-solution path, mint the misconception candidate.
 
     The candidate goes into the EXISTING ``misconception_candidates`` store (the
     one the abstention-clustering and promotion machinery already reads), not a
-    parallel A3 store. A belief surfaced by an error hunt is the same kind of
+    parallel error-hunt store. A belief surfaced by an error hunt is the same kind of
     object as one surfaced by a constructed response; giving it its own table
     would make it invisible to every consumer that already knows how to review,
     promote and retire beliefs.
@@ -460,8 +459,8 @@ def record_error_hunt_outcome(
         report = hunt.false_positives[0]
         statement = _candidate_statement(report)
         normalized = normalize_answer(statement)
-        # Slice 1 §7.6: the holding-pen lookup groups by the recurrence key
-        # (the vault's recurrence groups once Slice 2 T1's successor is on).
+        # The holding-pen lookup groups by the recurrence key (the vault's
+        # recurrence groups once they are active).
         from learnloop.recurrence import recurrence_key
 
         if vault is not None:
@@ -498,11 +497,11 @@ def record_error_hunt_outcome(
             )
     promoted_misconception_id: str | None = None
     if candidate_id is not None and vault is not None:
-        # §5.6 arm (b), through the one door. Without this the candidate's
+        # Promotion arm (b), through the one door. Without this the candidate's
         # occurrence count rises on every repeat and the lifecycle never
         # completes: repeated INDEPENDENT error-hunt evidence would accumulate
         # forever without ever becoming the durable belief it evidences.
-        # Independence is counted with `surface_group_id` (augmentation §8), so
+        # Independence is counted with `surface_group_id`, so
         # three false positives on one worked solution stay one observation.
         from learnloop.diagnosis.misconceptions import promote_candidate_if_independent
 
@@ -541,8 +540,8 @@ def _hunt_provenance(repository: Repository, attempt_id: str) -> Any:
 def _candidate_statement(report: FalsePositiveReport) -> str:
     """The belief, phrased as a belief, from a false-positive report.
 
-    Phrased in learner-model terms ("believes ...") for the same reason spec §2.1
-    G1 requires it of ``misconception_statement``: a description of the wrong
+    Phrased in learner-model terms ("believes ...") for the same reason
+    ``misconception_statement`` is: a description of the wrong
     answer is not a belief, and the promotion machinery downstream compares
     beliefs.
     """
@@ -566,7 +565,7 @@ PROOFREADING_SIGNAL_METRIC = "error_hunt_constructed_response_agreement"
 MIN_PAIRED_FACETS = 3  # decision parameter
 
 #: Agreement at or below chance means the two instruments are measuring different
-#: things — §3.A3's revert direction ("error-hunt outcomes uncorrelated with the
+#: things — the revert direction ("error-hunt outcomes uncorrelated with the
 #: same learner's constructed-response outcomes on the same facet").
 AGREEMENT_FLOOR = 0.50  # decision parameter
 
@@ -574,7 +573,7 @@ AGREEMENT_FLOOR = 0.50  # decision parameter
 def proofreading_signal(
     vault: LoadedVault, repository: Repository, *, since: str | None = None
 ) -> Metric:
-    """``error_hunt_constructed_response_agreement``: A3's revert producer.
+    """``error_hunt_constructed_response_agreement``: the error hunts' revert producer.
 
     DEFINITION
     ----------
@@ -584,7 +583,7 @@ def proofreading_signal(
     of paired facets that agree.
 
     WHY A COARSE PER-FACET AGREEMENT AND NOT A CORRELATION. A single-learner vault
-    (standing constraint 1) does not have the sample for a correlation
+    does not have the sample for a correlation
     coefficient, and reporting one would be exactly the confident-wrongness the
     scoreboard's availability arms exist to prevent. Same-side agreement over
     facets is the weakest statistic that can still answer the question asked:
@@ -696,10 +695,10 @@ def proofreading_signal(
 def error_hunt_outcome_summary(
     repository: Repository, *, since: str | None = None
 ) -> dict[str, Any]:
-    """Descriptive counts over recorded A3 outcomes, including the clean rotation.
+    """Descriptive counts over recorded error-hunt outcomes, including the clean rotation.
 
     Report-only. The rotation share is here because it is the one number an
-    author can act on directly: §3.A3's "there is always an error" strategy
+    author can act on directly: the "there is always an error" strategy
     reappears the moment clean solutions stop being served.
     """
 

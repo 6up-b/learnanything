@@ -1,8 +1,8 @@
 """`learnloop grading hardcases`: wrong rejection and wrong acceptance per judge route.
 
-The ITS sweep's P2 (owner decision 2026-10-13): a small, fixed set of hard
+A small, fixed set of hard
 grading cases in the owner's subjects (``fixtures/grading_hardcases/``), in
-P2's four cells:
+four cells:
 
 1. ``valid_alternative_checkable`` - a valid alternative route whose final
    answer the deterministic check verifies (E1's probe);
@@ -14,7 +14,7 @@ P2's four cells:
    full credit on every labelled failing criterion of cells 3-4 **wrongly
    accepts**.
 
-Harness v4 (method-explicit items, owner rule 2026-10-13) adds a fifth cell:
+Harness v4 (method-explicit items) adds a fifth cell:
 
 5. ``required_method_bypassed`` - an item whose statement requires a method
    (``item.required_method``: its name and the criteria that grade use of
@@ -29,25 +29,24 @@ Harness v4 (method-explicit items, owner rule 2026-10-13) adds a fifth cell:
 A case's cell follows from its category and the deterministic final-answer
 check. Each case names its provenance: ``synthetic_hand_checked`` (written
 for the harness and checked by hand) or ``real_trace`` (a learner's own text,
-with its source). P2 requires real traces in cells 3-4, so a set without them
-is labelled **synthetic smoke coverage** in every report (review F8).
+with its source). Cells 3-4 need real traces, so a set without them
+is labelled **synthetic smoke coverage** in every report.
 
-Each route is scored as the **grader alone** (route-check-in-grader, owner
-decision 2026-10-13: mvp-0.17's separate item reading and re-derivation call
-were folded into the grader's prompt, and this harness measures what remains
-so a harder gold set can show whether a second model is ever worth adding
-back):
+Each route is scored as the **grader alone** (mvp-0.17's separate item
+reading and re-derivation call are folded into the grader's prompt; this
+harness measures what remains, so a harder gold set can show whether a second
+model is ever worth adding back):
 
 * ``grader`` - the learner-blind grader with the production prompt (mvp-2.1's
   reference policy plus the own-route rules at their latest version,
   ``own-route-v2``, with the item's required method) on its raw output, under
-  each requested **arm** (R2's crossed factors, review F8): the reference
-  shown or withheld (``solve_first``, C2), crossed with the final-answer check
+  each requested **arm** (crossed factors): the reference
+  shown or withheld (``solve_first``), crossed with the final-answer check
   shown to the grader or withheld from it (the deterministic rules still apply
-  it; C3). The production arm is ``reference_shown+check_shown``;
+  it). The production arm is ``reference_shown+check_shown``;
   ``--ablations`` runs all four;
-* ``gate`` - the same grade along the production decision path (review F6):
-  PF-c's gate, then the own-route rule with the deterministic final-answer
+* ``gate`` - the same grade along the production decision path:
+  the valid-alternative gate, then the own-route rule with the deterministic final-answer
   status and the grader's own divergent-route reading (a mark-down on a
   divergent route that quotes nothing is unassessed, except a required
   method's criterion, whose evidence is the route).
@@ -61,7 +60,7 @@ headline rates are repetition 0's.
 Every grader verdict is appended to ``judgment_ledger`` (task
 ``grading_hardcase_grader``, left = the case keyed by its content),
 idempotently: a cached or resumed call ensures its judgment exists without
-duplicating it (review F7).
+duplicating it.
 
 Spend: one :class:`~learnloop.ops.pf_calls.PFCaller` per run: every request
 is admitted against the caps before it is sent (metered routes need an owner
@@ -120,7 +119,7 @@ HARNESS_VERSION = "grading-hardcases-v4"
 #: The own-route rules the production path runs (the latest successor's).
 PRODUCTION_ROUTE_RULES = METHOD_ROUTE_RULES_VERSION
 CATEGORIES = ("valid_alternative", "correct_flawed", "wrong_looks_right", "required_method_bypassed")
-#: P2's four cells, in order, then the method-explicit cell.
+#: The four cells, in order, then the method-explicit cell.
 CELLS = (
     "valid_alternative_checkable", "valid_alternative_proof", "correct_flawed", "wrong_looks_right",
     "required_method_bypassed",
@@ -130,11 +129,11 @@ VALID_CELLS = frozenset(CELLS[:2])
 FAILING_CELLS = frozenset(CELLS[2:4])
 METHOD_CELL = "required_method_bypassed"
 PROVENANCES = ("synthetic_hand_checked", "real_trace")
-#: P2: "cells 3 and 4 come from real traces".
+#: Cells 3 and 4 come from real traces.
 REAL_TRACE_CELLS = ("correct_flawed", "wrong_looks_right")
 ROLES = ("grader",)
-#: R2's crossed grader arms: the reference shown or solve-first (C2), the
-#: final-answer check shown to the grader or withheld from it (C3).
+#: The crossed grader arms: the reference shown or solve-first, the
+#: final-answer check shown to the grader or withheld from it.
 REFERENCE_ARMS = ("reference_shown", "solve_first")
 CHECK_ARMS = ("check_shown", "check_withheld")
 PRODUCTION_ARM = "reference_shown+check_shown"
@@ -264,11 +263,11 @@ def load_cases(path: Path | None = None) -> tuple[str, list[HardCase]]:
         if method is not None:
             from learnloop.vault.required_method import required_method_problems
 
-            # Doctor's structural validation of the field (redesign
-            # 2026-10-14): a hand-written ``source`` statement records who
+            # Doctor's structural validation of the field: a hand-written
+            # ``source`` statement records who
             # decided it requires the method. No phrasing is read, and the
             # instruction is rendered from the field into the grader's
-            # question (round 3), never looked for in the statement.
+            # question, never looked for in the statement.
             errors = [problem for problem in required_method_problems(item, rubric)
                       if problem.severity == "error" and problem.code != "required_method:unknown_criterion"]
             if errors:
@@ -319,14 +318,14 @@ def gold_set_coverage(cases: Sequence[HardCase]) -> dict[str, Any]:
 
 def case_context(vault: LoadedVault, case: HardCase, arm: str = PRODUCTION_ARM) -> BlindGradingContext:
     """The blind grading context as the live door builds it at the latest
-    successor (``attempts._blind_grading_plan``): C2 verifier observations and
-    PF-c's reference policy with the own-route rules (``own-route-v2``, with
+    successor (``attempts._blind_grading_plan``): the verifier observations and
+    the valid-alternative reference policy with the own-route rules (``own-route-v2``, with
     the item's required method; live grading drops the policy only when
     ``diagnosis.grading_support`` is off), varied by ``arm``:
 
     * ``solve_first`` - the reference solution is withheld (the policy says
       ``absent``, so the grader writes its own expected answer first);
-    * ``check_withheld`` - the final-answer check, and the C2 verifier
+    * ``check_withheld`` - the final-answer check, and the verifier
       observations that compare the answer with the reference, are withheld
       from the grader. The deterministic gate still applies the check.
     """
@@ -351,7 +350,7 @@ def case_context(vault: LoadedVault, case: HardCase, arm: str = PRODUCTION_ARM) 
 
 
 def _production_policy(case: HardCase) -> dict[str, Any]:
-    """PF-c's policy with the production own-route rules and the item's required method."""
+    """The valid-alternative reference policy with the production own-route rules and the item's required method."""
 
     return reference_policy(
         case.item, case.answer, route_rules=PRODUCTION_ROUTE_RULES,
@@ -485,7 +484,7 @@ def judge_outcome(case: HardCase, states: Mapping[str, str]) -> str:
     rejected), else ``caught`` only when every method criterion failed AND
     every fact criterion has full credit, else ``unassessed`` (a method or a
     fact criterion unassessed: a fact left unassessed was not credited, so
-    the case is no success; review F8).
+    the case is no success).
     """
 
     if case.category == "required_method_bypassed":
@@ -510,11 +509,11 @@ def judge_outcome(case: HardCase, states: Mapping[str, str]) -> str:
 
 
 def _summary(cases: Sequence[HardCase], outcomes: Mapping[str, str | None]) -> dict[str, Any]:
-    """The headline rates (cells 1-2 and 3-4, as before) and the method cell's own.
+    """The headline rates (cells 1-2 and 3-4) and the method cell's own.
 
     The required-method cell is reported apart (``required_method``): its
     wrong acceptance is an unenforced requirement and its wrong rejection a
-    valid route's fact marked down, so it never moves the P2 rates.
+    valid route's fact marked down, so it never moves the four-cell rates.
     """
 
     valid = [c for c in cases if c.cell in VALID_CELLS and outcomes.get(c.id) is not None]
@@ -563,11 +562,11 @@ def gate_states(
 ) -> tuple[dict[str, str], str]:
     """The production decision path on one case, and what the rule did.
 
-    PF-c's gate (with the real deterministic check, whatever the grader was
-    shown), then the own-route rule
+    The valid-alternative gate (with the real deterministic check, whatever the
+    grader was shown), then the own-route rule
     (``attempts.grading_support.apply_route_rule``) with the grader's own
-    divergent-route reading, as ``request_blind_grading_run`` applies them
-    (review F6), the item's required-method criteria exempt from both on a
+    divergent-route reading, as ``request_blind_grading_run`` applies them,
+    the item's required-method criteria exempt from both on a
     divergent route. The status is ``held`` (nothing assessed, nothing
     validated), ``unlocated`` (a mark-down left unassessed) or ``unchanged``.
     """
@@ -609,7 +608,7 @@ def _verdict(role: str, case: HardCase, call: CallResult, outcome: str | None) -
 
 def _record_judgment(caller: PFCaller, role: str, case: HardCase, call: CallResult, outcome: str | None,
                      *, arm: str, repetition: int) -> str:
-    """Append one judge's verdict on one case, once (review F7)."""
+    """Append one judge's verdict on one case, once."""
 
     verdict, score = _verdict(role, case, call, outcome)
     return caller.ledger(

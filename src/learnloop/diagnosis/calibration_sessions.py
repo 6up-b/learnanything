@@ -1,4 +1,4 @@
-"""Learner-initiated calibration sessions (spec_probe_eig_redesign.md §5.9).
+"""Learner-initiated calibration sessions.
 
 A calibration session is an explicit wrapper (goal wizard, command palette)
 that batches multiple diagnostic-episode blocks across a goal's facet scope in
@@ -35,9 +35,7 @@ class CalibrationSessionError(ValueError):
 def graph_propagated_prior(
     vault: LoadedVault, repository: Repository, learning_object_id: str
 ) -> float | None:
-    """Prerequisite-only, direction-respecting graph mastery prior (§8.3).
-
-    Corrected per knowledge-model §8.1/§8.3:
+    """Prerequisite-only, direction-respecting graph mastery prior.
 
     * Only ``prerequisite`` edges carry any belief effect. ``part_of``,
       ``related``, ``analogous_to``, and ``confusable_with`` contribute **zero**
@@ -46,11 +44,11 @@ def graph_propagated_prior(
     * Direction is respected. An edge ``source --prerequisite--> target`` means
       ``source`` is a prerequisite of ``target``; an LO's prior is informed by
       the prerequisites pointing *into* its concept, never by the downstream
-      dependents it points *to* (the previous code was direction-blind).
+      dependents it points *to*.
 
     Only neighbours with direct behavioral evidence contribute. Returns None
     when the graph offers no evidence-bearing prerequisite. The signal is
-    shadow/diagnostic-only: it has no live consumer (§8.3, §11.1).
+    shadow/diagnostic-only: it has no live consumer.
     """
 
     from learnloop.learner.mastery import display_mastery
@@ -62,7 +60,7 @@ def graph_propagated_prior(
     prerequisite_concepts: set[str] = set()
     for edge in vault.edges:
         if edge.relation_type != "prerequisite":
-            continue  # §8.1: only prerequisite has a (diagnostic) belief effect
+            continue  # only prerequisite has a (diagnostic) belief effect
         # source is the prerequisite of target -> only edges pointing INTO this
         # concept inform its prior; edges leaving it point at dependents.
         if edge.target == concept and edge.source != concept:
@@ -87,7 +85,7 @@ def graph_propagated_prior(
 def episode_priority_disagreement(
     vault: LoadedVault, repository: Repository, learning_object_id: str
 ) -> float:
-    """§5.9/§6.4 planner priority signal: disagreement among the
+    """Planner priority signal: disagreement among the
     graph-propagated prior, the learner's covering claim, and observed
     evidence — the spread of whichever of the three signals exist, in [0, 1].
     High-disagreement, high-consequence episodes run first.
@@ -115,7 +113,7 @@ def routine_planner_shadow(
     repository: Repository,
     episode_id: str,
 ) -> dict[str, Any] | None:
-    """§5.9 routine-session diagnostic planner, run in SHADOW mode (§13.3).
+    """Routine-session diagnostic planner, run in SHADOW mode.
 
     Ranks every open in-progress episode by its best instrument's information
     rate, plain and disagreement-boosted, and reports where the episode being
@@ -175,14 +173,14 @@ def start_calibration_session(
     """Open a calibration session over a goal scope or an explicit LO list.
 
     Ensures an episode per in-scope LO, optionally resolves `pending_items`
-    episodes through parameterized generation (§10), orders episodes by the
+    episodes through parameterized generation, orders episodes by the
     best available cross-LO predictive information rate, and persists the plan.
 
-    ``open_episodes=False`` (learner field F2's quick check, "Check what I
+    ``open_episodes=False`` (the quick check, "Check what I
     already know") persists the session, its budget and its stop control
     without opening any diagnostic episode: the quick check serves ordinary
     cold items itself (``diagnosis.quick_check``), so no opening probe survives
-    it (D11).
+    it.
     """
 
     if repository.active_probe_calibration_session(session_id) is not None:
@@ -201,7 +199,7 @@ def start_calibration_session(
         scope_los = sorted(resolve_goal_scope(vault, goal, repository))
     else:
         # Every open episode, except an unanswered opening episode placement
-        # ignores (owner decision 2026-10-12): an unscoped calibration would
+        # ignores: an unscoped calibration would
         # otherwise commission instruments for it. Naming the LO adopts it.
         from learnloop.placement.state import servable_open_episodes
 
@@ -218,7 +216,7 @@ def start_calibration_session(
     for lo_id in scope_los if open_episodes else ():
         # A named (or goal-scoped) LO whose only open episode is an unanswered
         # opening episode placement ignores adopts it through ``enter_episode``,
-        # so the calibration serves it (owner decision 2026-10-12).
+        # so the calibration serves it.
         episode = servable_open_episode(working_vault, repository, lo_id)
         if episode is None:
             trigger = "goal_diagnostic" if goal_id is not None else "manual"
@@ -237,16 +235,16 @@ def start_calibration_session(
                     episode = refreshed
         episode_ids[lo_id] = episode.id
 
-    # Cross-LO adaptive ordering (§5.9): the episode whose best instrument has
+    # Cross-LO adaptive ordering: the episode whose best instrument has
     # the highest predictive information rate runs first. Parked episodes rank
     # last.
     #
-    # Graph-prior correction (§8.3): the live ``episode_priority_disagreement``
-    # weighting is DISABLED. The graph-propagated prior is shadow/diagnostic-only
-    # until it earns held-out predictive support, so ordering reverts to the
-    # plain predictive information rate. The disagreement signal is still
-    # computed and logged by ``routine_planner_shadow`` — it simply no longer
-    # steers a live decision (consistent with §11.1 priority 2).
+    # The ``episode_priority_disagreement`` weighting does not steer this
+    # order: the graph-propagated prior is shadow/diagnostic-only until it
+    # earns held-out predictive support, so ordering is the plain predictive
+    # information rate. The disagreement signal is still computed and logged
+    # by ``routine_planner_shadow``, as probe targeting keeps capability
+    # disagreement in shadow.
     ranked: list[tuple[float, str]] = []
     for lo_id, episode_id in episode_ids.items():
         episode = repository.probe_episode(episode_id)
@@ -362,7 +360,7 @@ def calibration_cap_lifted(
     repository: Repository, session_id: str | None, *, clock: Clock | None = None
 ) -> bool:
     """Whether the per-session qualifying-observation cap is lifted for this
-    client session (§5.9) — true only inside an active, in-budget calibration
+    client session — true only inside an active, in-budget calibration
     session. An over-budget session expires here as a side effect."""
 
     if not session_id:

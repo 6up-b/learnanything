@@ -1,6 +1,6 @@
-"""Non-destructive taxonomy regrade-check (knowledge-model §16 Taxonomy row).
+"""Non-destructive taxonomy regrade-check.
 
-The mechanism taxonomy (§10.1) is a grader contract: bumping ``GRADING_PROMPT_VERSION``
+The mechanism taxonomy is a grader contract: bumping ``GRADING_PROMPT_VERSION``
 changes the vocabulary the grader emits under mvp-0.7. This check mirrors
 ``learnloop.diagnosis.probe_audit.run_probe_regrade_checks`` — it re-grades a
 sample of
@@ -107,7 +107,7 @@ def run_taxonomy_regrade_checks(
                     }
                 )
     return {
-        # Slice 1 §4.1: the check regrades through the vault door, with the blind prompt.
+        # The check regrades through the vault door, with the blind prompt.
         "prompt_version": BLIND_GRADING_PROMPT_VERSION,
         "attempted": attempted,
         "checked": checked,

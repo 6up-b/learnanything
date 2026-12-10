@@ -305,15 +305,15 @@ def probe_family_trials_prompt(context: ProbeFamilyTrialsContext) -> str:
     )
 
 
-# --- FG1: the generated follow-up probe (spec_followup_generate_serve_v1 §4.1) ---------
+# --- the generated follow-up probe ------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class FollowupProbeContext:
     """What the frontier author reads: the router's decision and the rival causes.
 
-    Observation-free by construction, so its predictions can be pinned as blind bundles
-    (causal §5.1): the learner's answer and postdictive claims are never here. Exam
+    Observation-free by construction, so its predictions can be pinned as blind bundles:
+    the learner's answer and postdictive claims are never here. Exam
     material and reservations were left out before this was built (``learner_protection``).
     """
 

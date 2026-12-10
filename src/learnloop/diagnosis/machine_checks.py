@@ -83,7 +83,7 @@ def backfill_obligation(targeting: Any) -> dict[str, Any]:
 def instrument_commissioning_obligation(targeting: Any) -> dict[str, Any]:
     """The typed obligation for a divergent factor with no instrument.
 
-    This is the queue entry the P2 lane never had.  Its causes need different
+    Its causes need different
     repairs, so the branch-specific repair is held; discriminating them needs an
     instrument, and until one is commissioned the orchestrator can only report
     ``no_discriminating_instrument``.  Recording the debt makes it drainable
@@ -144,7 +144,7 @@ def sweep_machine_checks(
 ) -> list[dict[str, Any]]:
     """Turn backfill obligations into queued machine checks, idempotently.
 
-    This is the producer the ``deferred_machine_checks`` arm was missing.  It
+    This is the producer for the ``deferred_machine_checks`` arm.  It
     also closes the loop: a pending check whose obligation is no longer emitted
     (the mapping was filled at mint time, or the factor closed) is auto-resolved
     on the next sweep, so the arm cannot become a permanent block.
@@ -154,7 +154,7 @@ def sweep_machine_checks(
     ``probe_targeting.repair_mapping_backfills``, which reaches the same
     obligations by walking the whole canonical observation ledger.  Same typed
     shape, O(open factors) instead of O(all attempts).  ``vault`` is therefore
-    unused; it stays in the signature because every other P2 service entrypoint
+    unused; it stays in the signature because every other causal service entrypoint
     takes it and callers already hold one.
 
     Returns the pending checks for this learning object after the sweep.
@@ -166,7 +166,7 @@ def sweep_machine_checks(
         learning_object_id=learning_object_id
     ):
         if factor.get("algorithm_version") == RIVAL_CAUSES_FACTOR_VERSION:
-            # R9: FG1 writes this factor's question from its causes, so it owes no mapping,
+            # The follow-up workflow writes this factor's question from its causes, so it owes no mapping,
             # and a check here would refuse the question for a repair class it doesn't need.
             continue
         causes = list(factor.get("candidate_causes") or [])
@@ -175,7 +175,7 @@ def sweep_machine_checks(
             and (cause.get("open_set") is True or cause.get("hypothesis_id") == "H_OTHER")
             for cause in causes
         ):
-            # A P0-era authored set without the explicit open-world arm is not a
+            # A legacy authored set without the explicit open-world arm is not a
             # probe target at all, so it owes no probe-blocking mapping
             # (mirrors `probe_targeting.open_cause_set_states_for_learning_object`).
             continue
@@ -197,7 +197,7 @@ def sweep_machine_checks(
                 clock=clock,
             )
             continue
-        # Stage 2.1: the mapping is complete and the causes still diverge, so what
+        # The mapping is complete and the causes still diverge, so what
         # is missing is an INSTRUMENT. Queue that debt rather than re-deriving
         # "no_discriminating_instrument" on every attempt and forgetting it.
         # Commissioning itself is not run here: it locks a hypothesis set and
@@ -220,7 +220,7 @@ def sweep_machine_checks(
                 source=source,
                 clock=clock,
             )
-    # Piggyback the §4.3 expiry reconciliation on the one per-attempt hook that
+    # Piggyback the cold-retry expiry reconciliation on the one per-attempt hook that
     # holds a vault handle (`_run_causal_orchestrator_hooks` calls this on
     # every attempt).  Guarded independently: a fault here must not block the
     # machine-check sweep it rides on.

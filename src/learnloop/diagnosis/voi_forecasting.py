@@ -57,8 +57,8 @@ logger = logging.getLogger(__name__)
 
 def _forecast_failed(repository: Any, site: str, exc: BaseException, decision_ref: Any,
                      receipt_key: str | None = None) -> None:
-    """Refactor B7: a forecast that could not be logged leaves a ``voi_forecast`` record (it was a log line only);
-    the decision it describes stands, and the record never raises."""
+    """A forecast that could not be logged leaves a ``voi_forecast`` record; the decision it describes stands, and
+    the record never raises."""
 
     from learnloop.diagnosis import chain_records
 
@@ -139,9 +139,9 @@ def record_probe_presentation_forecast(
             if key in components
         }
         if components.get("scheduler_exploration"):
-            # Router R1 (mvp-0.15): the Today queue's seeded exploration drew
-            # this probe from a near-tie; it is not the EIG pick the other
-            # selection components describe (R1 review F4's marker, verbatim).
+            # From mvp-0.15 the Today queue's seeded exploration may draw
+            # this probe from a near-tie; it is then not the EIG pick the other
+            # selection components describe (the exploration marker, verbatim).
             body["selection"]["scheduler_exploration"] = components["scheduler_exploration"]
         if components.get("channel_pin"):
             body["channel_pin"] = components["channel_pin"]
@@ -291,7 +291,7 @@ def record_robust_selection_forecast(
 
 
 #: Version of the frozen target-facet scoring contract a follow-up forecast
-#: carries (``target_facet_contract``). v2 (re-review F9): the criterion ->
+#: carries (``target_facet_contract``). v2: the criterion ->
 #: facet map is the assessment contract's own observation targets, and the
 #: contract's criteria are frozen by hash, so a facet-map edit is detectable.
 FACET_OUTCOME_CONTRACT_VERSION = "followup_target_facet_v2"
@@ -314,7 +314,7 @@ def target_facet_contract(vault: Any, item: Any, rubric: Any, facet: str) -> dic
     """How the chosen item's answer measures ``facet``, frozen at selection time.
 
     The follow-up forecast predicts the TARGET facet's outcome bucket, so its
-    realized answer is that facet's assessed outcome (review F5): each criterion
+    realized answer is that facet's assessed outcome: each criterion
     whose observation targets include the facet, weighted by its points and the
     facet's share of its targets, as ``recall_coverage.derive_facet_outcomes``
     weights a criterion -> facet map.
@@ -324,8 +324,8 @@ def target_facet_contract(vault: Any, item: Any, rubric: Any, facet: str) -> dic
     them), not from the item's numeric ``criterion_facet_weights``: a graded
     attempt's stored contract records the targets, but no grading record keeps
     numeric facet weights (``field.outcomes`` reached the same limit), so only
-    the targets can be checked against the contract an answer was graded under
-    (re-review F9). The contract's criteria are frozen by hash beside the item
+    the targets can be checked against the contract an answer was graded
+    under. The contract's criteria are frozen by hash beside the item
     and rubric hashes and the item's evidence facets, so a later edit to the
     item, the rubric or the facet map can never reinterpret an answer given
     before it.
@@ -513,8 +513,8 @@ def record_value_decision_forecast(
     """One value-of-information stop/continue decision (``SiteDecision.as_dict``
     or a per-check receipt) as a ``voi_forecasts`` row.
 
-    The forecast describes one check, named by ``forecast_of`` (main's F3/F5
-    vocabulary, extended by one): ``committed`` is the observation actually
+    The forecast describes one check, named by ``forecast_of``:
+    ``committed`` is the observation actually
     administered (the ``served`` check of a committed probe presentation or a
     queued follow-up), ``subject`` the check a per-check receipt is about (a
     teach-back an offer kept or dropped, a due project probe a plan admitted
@@ -525,7 +525,7 @@ def record_value_decision_forecast(
     ``robust_evsi_lookahead_<k>``, the batches under ``lookahead``). The whole
     decision rides along as ``value_decision`` (the successor's own receipt),
     and ``selection`` carries how a committed check came to the front: the
-    serving path's ``served_by`` and router R1's ``scheduler_exploration``
+    serving path's ``served_by`` and the router's ``scheduler_exploration``
     marker, verbatim, when the seeded exploration drew it. The verdict is
     ``measure`` (continue) or ``stop``. Logging only, behind
     ``evsi.forecast_logging``; never raises."""

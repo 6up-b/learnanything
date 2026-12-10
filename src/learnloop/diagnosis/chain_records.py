@@ -1,4 +1,4 @@
-"""The attempt chain's decision records after the grade (refactor B7, ADR-017).
+"""The attempt chain's decision records after the grade (ADR-017).
 
 The grade's records are ``attempts.grade_records``; the queue hop is
 ``db.stores.provenance.record_job_enqueued``. This module holds the rest, each a
@@ -7,20 +7,20 @@ pure builder and a writer that never raises:
 * ``diagnosis``: one per persisted diagnosis row, its status and why, in the
   row's own transaction (``split.jobs._persist``), child of the job's
   ``job_enqueued``;
-* ``diagnosis_step``: a grade-keyed or post-diagnosis step that failed to a log line before
+* ``diagnosis_step``: a grade-keyed or post-diagnosis step that failed (otherwise only a log line)
   (the machine-check sweep, cold-verification wiring, probe classification,
   common-repair consultation, escalation receipt, learner-text enqueue);
 * ``followup_value``: each follow-up value decision, beside its receipt
   (``followup_value_decisions``), so the follow-up's later router decision is
-  reached through the trace (break 6);
+  reached through the trace;
 * ``voi_forecast``: a forecast writer that failed (it logged only);
 * ``probe_value``: an opened item value rejected as the episode's next
   observation (it left no row);
 * ``probe_classification``: a consumed pinned causal probe answer the deterministic classifier
   declined to read, with its decline code and counts, never feature values;
 * ``probe_offer``: every acceptance of a causal probe offer, with the id that
-  decided it (the learner lane's causal receipt, or FG1's router decision), so a
-  learner-lane probe has a row at acceptance (break 5).
+  decided it (the learner lane's causal receipt, or the follow-up router's decision), so a
+  learner-lane probe has a row at acceptance.
 
 Every value is an id, a number or a code; prose (an analysis, a statement, an
 error message) is counted or dropped, never copied.
@@ -208,7 +208,7 @@ def followup_value_record(*, receipt_id: str, attempt_id: str, learning_object_i
                           manual_override: bool, need_id: str | None,
                           algorithm_version: str | None) -> provenance.DecisionRecord:
     """One follow-up value decision (pure), beside its receipt row. The router decision that serves the follow-up
-    later names no receipt (break 6); it is reached through this record's trace, which the follow-up's jobs continue."""
+    later names no receipt; it is reached through this record's trace, which the follow-up's jobs continue."""
 
     body = dict(decision) if decision is not None else None
     chosen = _get(body, "served_ref") or _get(body, "recommended_ref") if body else None
@@ -300,7 +300,7 @@ def record_probe_classification_declined(repository: Any, **values: Any) -> str 
 def probe_offer_record(*, offer: Any, decision_receipt_id: str | None, router_decision_id: str | None,
                        followup_workflow_id: str | None) -> provenance.DecisionRecord:
     """One acceptance of a causal probe offer (pure): accepted (pinned, or already pinned) or refused with its code.
-    ``decided_by`` says which lane decided the offer: the learner's tap on a causal receipt, or FG1's router."""
+    ``decided_by`` says which lane decided the offer: the learner's tap on a causal receipt, or the follow-up router."""
 
     accepted = bool(_get(offer, "accepted"))
     lane = "router" if router_decision_id else "learner_lane"

@@ -1,16 +1,16 @@
-"""Claim cards: a hypothesis with its case file (evidence packets spec §4.2, step EP1).
+"""Claim cards: a hypothesis with its case file.
 
 Six places show a model the learner's hypotheses (the Decider's card, the chat packet, the diagnoser's context,
-follow-up authoring, and the research arm; the action model's card shows none), and each used to read its own rows.
-They now read one value: :func:`claim_cards` gathers every row a card is built from in one read
+follow-up authoring, and the research arm; the action model's card shows none), and all of them read one value:
+:func:`claim_cards` gathers every row a card is built from in one read
 (:func:`read_claim_rows`, a fixed handful of queries whatever the number of claims) and builds the cards with a pure
 function over those rows (:func:`build_claims`).
 
 **Which claims a packet holds stays the packet's.** The renderings select differently on purpose: the daily plan's
 resolution predicate for the Decider's card and chat, the diagnoser's history as of its target, the hypothesis set a
 follow-up probe is authored against. Each passes the heads it selected (:class:`ClaimHead`); the card adds the case
-file. Old renderings read their fields from :attr:`Claim.head` and :attr:`Claim.legacy` and are unchanged byte for
-byte; the new fields are not rendered until EP3/EP4.
+file. Existing renderings read their fields from :attr:`Claim.head` and :attr:`Claim.legacy` and render byte for
+byte what they render without the case file; no rendering shows the case-file fields.
 
 **Support is only what tested this hypothesis version** (:attr:`Claim.supported_by`, :attr:`Claim.against`): an
 admitted discriminating observation that pinned a bundle of this version and matched it (support) or matched a rival
@@ -22,14 +22,14 @@ never measured gets nothing from an observation that did not pin it.
 **Later work on the same skill** (:attr:`Claim.since`) comes from an injected source (:data:`SkillAttemptSource`):
 the learner field derives each attempt's facets and surface group at read, and this package may not import the
 field. Without a source the card says ``since`` was not read. Every list is complete: a bound on rows is a
-rendering's, under its byte limit, and the manifest of what was sent records it (EP2).
+rendering's, under its byte limit, and the manifest of what was sent records it.
 
 **As of when.** Every row is admitted by the read's :class:`~learnloop.db.evidence_cutoff.Cutoff`: everything under
 ``Cutoff.current()`` (the router's and chat's cards); records written before the target under ``history_v1`` (the
 diagnoser and the research arm), learner marks by their own rule. Corrections are today's (a status as it stands);
-no status history exists yet (§7.4, EP2s), so a status's date is "since at least" the version's creation.
+no status history exists yet, so a status's date is "since at least" the version's creation.
 
-Nothing here is a weight: a card moves no probability, mastery or schedule (§4.3). It is never dumped whole into a
+Nothing here is a weight: a card moves no probability, mastery or schedule. It is never dumped whole into a
 cache key, seed, hash or prompt.
 """
 
@@ -63,8 +63,8 @@ READ = "read"
 NOT_READ = "not_read"
 ABSENT = "absent"
 NOT_APPLICABLE = "not_applicable"
-#: A part only the card reads (no old rendering shows it) could not be read: the card says so and the old renderings
-#: are unaffected.
+#: A part only the card reads (no existing rendering shows it) could not be read: the card says so and the
+#: existing renderings are unaffected.
 FAILED = "failed"
 
 #: A discriminating observation tests a hypothesis only when it discriminated: one or several bundles matched, or
@@ -216,7 +216,7 @@ class RepairTried:
 
 @dataclass(frozen=True)
 class ClaimLegacy:
-    """The counts the old renderings show, labelled as such until EP4 replaces them: the diagnoser's evidence count
+    """The counts the existing renderings show, labelled as such: the diagnoser's evidence count
     and "last updated" (the newest version's creation), and chat's counts for and against, which count every cold
     check and every learner response on the episode whatever it tested."""
 
@@ -242,7 +242,7 @@ class Claim:
     episode_attempts: frozenset[str] = frozenset()
     raised_at: str | None = None
     raised_attempt_id: str | None = None
-    #: No status history exists yet (EP2s): the status is "since at least" this version's creation.
+    #: No status history exists yet: the status is "since at least" this version's creation.
     status_since_at_least: str | None = None
     weight: ClaimWeight = ClaimWeight()
     supported_by: tuple[ClaimEvidence, ...] = ()

@@ -1,15 +1,15 @@
 """Stable mechanism taxonomy and the single legacy → canonical error-type map.
 
-Knowledge-model spec §10.1 defines a nine-value *mechanism* taxonomy that routes
+A nine-value *mechanism* taxonomy routes
 repair and diagnosis. It is a **grader contract**: the grader emits these values
 under ``mvp-0.7`` (``GRADING_PROMPT_VERSION`` is bumped with it); legacy vaults
 keep the old vocabulary and replay frozen. ``map_legacy_error_type`` is the ONE
-place that resolves any legacy error-type name (the §10.1 legacy names, the
+place that resolves any legacy error-type name (the documented legacy names, the
 actual mvp-0.6 grader vocabulary, and the config ``[error_impacts]`` keys) onto
 the canonical nine, so consumers can reason in a single space. It is the identity
 on the canonical values and a pass-through for unknown vault-specific ids.
 
-§10.1 legacy mapping (verbatim):
+Legacy mapping:
   recall_failure          -> retrieval_failure
   conceptual_error        -> conceptual_schema_error
   procedure_error         -> procedure_execution_error
@@ -18,7 +18,7 @@ on the canonical values and a pass-through for unknown vault-specific ids.
   theorem_selection_error -> selection_planning_error
   transfer_failure        -> transfer_context_error
 
-Reviewed decisions for the two legacy names §10.1 leaves open (they are consumed
+The two legacy names that mapping leaves open (they are consumed
 in config ``[error_impacts]`` / the deterministic don't-know path):
 
 * ``arithmetic_slip -> local_slip`` — the new taxonomy renames the "local slip"
@@ -37,14 +37,14 @@ in config ``[error_impacts]`` / the deterministic don't-know path):
   mechanism absent from the nine.
 
 The mvp-0.6 grader vocabulary (``conceptual_slip``, ``procedure_misapplication``,
-``incomplete_answer``) is a set of synonyms for the §10.1 legacy names; each maps
+``incomplete_answer``) is a set of synonyms for the documented legacy names; each maps
 to the same canonical mechanism so a taxonomy regrade-check comparing mechanisms
 across a prompt-version bump shows no attribution regression.
 """
 
 from __future__ import annotations
 
-# --- The stable mechanism taxonomy (§10.1) --------------------------------------
+# --- The stable mechanism taxonomy --------------------------------------
 
 MECHANISM_TAXONOMY: tuple[str, ...] = (
     "retrieval_failure",
@@ -94,10 +94,10 @@ MECHANISM_SEVERITY_DEFAULT: dict[str, float] = {
     "assessment_ambiguity": 0.2,
 }
 
-# --- The single legacy → canonical map (§10.1 + reviewed decisions) --------------
+# --- The single legacy → canonical map (the legacy names plus the two decisions) ------
 
 LEGACY_ERROR_TYPE_MAP: dict[str, str] = {
-    # §10.1 verbatim.
+    # The documented legacy names.
     "recall_failure": "retrieval_failure",
     "conceptual_error": "conceptual_schema_error",
     "procedure_error": "procedure_execution_error",
@@ -118,7 +118,7 @@ LEGACY_ERROR_TYPE_MAP: dict[str, str] = {
 def map_legacy_error_type(error_type: str | None) -> str | None:
     """Resolve any legacy error-type name onto the canonical mechanism space.
 
-    Identity on the nine canonical values; the §10.1 map (plus the reviewed
+    Identity on the nine canonical values; the legacy map (plus the
     ``arithmetic_slip``/``scaffold_failure`` decisions and grader synonyms) for
     legacy names; pass-through for unknown vault-specific ids (they are still
     valid rubric fatal ids / vault taxonomy entries). ``None`` in, ``None`` out.

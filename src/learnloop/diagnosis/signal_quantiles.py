@@ -1,4 +1,4 @@
-"""Data-relative follow-up gate thresholds (Fable's-take item 1).
+"""Data-relative follow-up gate thresholds.
 
 Absolute nats/severity constants are arbitrary in units and drift as the
 underlying estimators change (tau_followup_nats already had to be re-tuned 6x

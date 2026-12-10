@@ -30,16 +30,16 @@ writes its forecast as a ``forecast_receipts`` row in its own transaction
 The probe and follow-up selections' predicted outcomes are already receipts
 (``voi_forecasts``); the report reads them as the ``check_outcome`` kind.
 
-Binding is exact (the EVSI calibration F3/F6 rule). A diagnosis forecast
+Binding is exact, as in EVSI calibration. A diagnosis forecast
 resolves only on the first qualifying attempt on its facet that was NOT
 visible when the receipt was written (the visible ones are listed in the
 receipt), and only when that attempt answered a plan or probe presentation or
 a scheduler offer (``practice_attempts.plan_presentation_id`` /
 ``probe_presentation_id`` / ``scheduler_candidate_id``) that the report
-verifies exists, is of the answered item and was administered to it (Codex
-review F4); an unbound one, or one whose reference establishes nothing,
+verifies exists, is of the answered item and was administered to it; an
+unbound one, or one whose reference establishes nothing,
 censors it. Its facet is read under the contract its grade cites, and its
-pattern only through errors attributed to that facet (F1, F2). A repair
+pattern only through errors attributed to that facet. A repair
 forecast resolves only on its task's consumed attempt and terminal cold
 outcome. Logging only: nothing here changes grading,
 scoring, scheduling or what is served, and every function returns quietly on
@@ -74,7 +74,7 @@ DIAGNOSER_FORECASTER_VERSION = "diagnoser_causal_class_v1"
 #: attempts before it are kept as intervening. It must answer a plan or probe
 #: presentation or a scheduler offer whose record verifies (exists, is of the
 #: answered item, was administered to that attempt), else the forecast is
-#: censored ``unbound_attempt``. v2 (Codex review 2026-10-15): the facet must
+#: censored ``unbound_attempt``. v2: the facet must
 #: be assessed under the contract the grade cites before anything resolves,
 #: and the pattern counts only through errors attributed to the facet (v1
 #: counted any error on the attempt and accepted any nonempty reference).
@@ -210,8 +210,8 @@ def diagnosis_receipts(
     ``seen_attempt_ids``: the attempts created at or after the diagnosed one
     that are visible to the receipt's transaction (never its observation).
     ``manifest``: the diagnoser's recorded input (its frozen capture), named in
-    each receipt's prediction snapshot (evidence packets EP2); None leaves the
-    receipts' bytes as they were.
+    each receipt's prediction snapshot; None leaves the receipts' bytes as
+    they are without a manifest.
     """
 
     parts = SnapshotParts(manifest=dict(manifest)) if manifest else None
@@ -360,7 +360,7 @@ def record_diagnosis_forecasts(
     Call it inside the diagnosis's ``repository.atomic()`` block, after its
     row: the visible attempts are read there, so the receipt names exactly
     the attempts it was written after. ``capture_id``: the diagnoser's frozen
-    input capture, the receipts' manifest reference (evidence packets EP2).
+    input capture, the receipts' manifest reference.
     """
 
     try:
@@ -385,7 +385,7 @@ def record_diagnosis_forecasts(
 # -- the repair forecast ---------------------------------------------------------------------
 
 REPAIR_FORECASTER = "repair_class_cold_rate"
-#: v2 (Codex review F3): Beta-binomial: the class's measured cold outcomes AS
+#: v2: Beta-binomial: the class's measured cold outcomes AS
 #: THEIR GRADES STAND when the receipt is written (:func:`effective_cold_outcome`:
 #: a held or unassessed cold grade is no measurement, a regrade counts as
 #: regraded), shrunk toward the pooled measured rate (itself
@@ -451,7 +451,7 @@ def effective_cold_outcome(connection: Any, cold_attempt_id: str, *, threshold: 
 
 
 def _measured_cold_outcomes(connection: Any, repair_class_id: str | None, *, threshold: float) -> dict[str, Any]:
-    """The measured cold outcomes as their grades stand now (Codex review F3):
+    """The measured cold outcomes as their grades stand now:
     every measured disposition's cold attempt read through
     :func:`effective_cold_outcome`; the ones that no longer measure anything
     are counted by reason, never in the sample."""

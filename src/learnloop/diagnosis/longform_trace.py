@@ -1,11 +1,11 @@
-"""Structured traces for long-form probes (spec_probe_eig_redesign.md §8.2).
+"""Structured traces for long-form probes.
 
 A proof, derivation, or extended case is ONE structured multi-channel
 instrument, not a bag of independent full-strength attempts. The trace MUST
 preserve the correct prefix, identify the first divergent step or claim when
 possible, mark dependent downstream obligations unassessable, and divide a
 fixed task evidence mass across the assessable elements — so eight dependent
-proof obligations can never exceed one task's total evidence (§16 tests 23/24).
+proof obligations can never exceed one task's total evidence.
 
 Everything here is pure and deterministic: obligations are declared on the
 Instrument Card bindings, per-obligation outcomes come from persisted
@@ -62,7 +62,7 @@ class ObligationAssessment:
 
 @dataclass(frozen=True)
 class AssessedTrace:
-    """The §8.2 structured trace over one long-form response."""
+    """The structured trace over one long-form response."""
 
     obligations: tuple[ObligationAssessment, ...]
     first_invalid_id: str | None
@@ -73,7 +73,7 @@ class AssessedTrace:
     @property
     def assessable_mass(self) -> float:
         """Evidence mass actually carried by assessed elements — bounded by
-        the task's total mass by construction (§7.7/§16 test 23)."""
+        the task's total mass by construction."""
 
         return sum(
             entry.evidence_share
@@ -160,7 +160,7 @@ def assess_trace(
     *,
     total_task_evidence_mass: float = 1.0,
 ) -> AssessedTrace:
-    """Assess one long-form response against its declared obligations (§8.2).
+    """Assess one long-form response against its declared obligations.
 
     - The first obligation (in authored order) graded ``invalid`` is the first
       divergent step.
@@ -171,7 +171,7 @@ def assess_trace(
       prefix; independent obligations after it stay assessable.
     - The task's fixed evidence mass divides equally across ALL declared
       obligations, so the summed assessable mass can never exceed the task
-      total, however many obligations the trace contains (§16 test 23).
+      total, however many obligations the trace contains.
     """
 
     total = max(float(total_task_evidence_mass), 0.0)

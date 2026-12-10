@@ -1,11 +1,10 @@
-"""mvp-0.21 Part 1: four count caps lifted onto value of information.
+"""mvp-0.21: four count caps lifted onto value of information.
 
-Owner decisions 2026-10-12/13: "lift the other 4 caps on the same value of
-information basis"; follow-ups and probes are chosen by EIG/EVSI ("multiple
-follow ups might be high ROI to search for the true misconception or decide
-between hypotheses/decide between actions"), not by hard caps. Each former cap
-stays as the kill-switch path (``voi_stopping.enabled`` and one sub-switch per
-site); off, serving is ``mvp-0.16``'s exactly.
+Follow-ups and probes are chosen by EIG/EVSI, not by hard caps: several
+follow-ups may be worth asking to find the true misconception or to decide
+between hypotheses or between actions. Each former cap stays as the
+kill-switch path (``voi_stopping.enabled`` and one sub-switch per site); off,
+serving is ``mvp-0.16``'s exactly.
 
 ======================  ==========================================  ==========================
 site                    former count cap (the kill-switch path)     what decides now
@@ -64,31 +63,30 @@ scale (60), the +-0.15 stress and the loss model are heuristic decision
 parameters (``robust_composition``, ``evsi``, ``action_loss``); every decision
 receipt lists them with that label.
 
-**The multi-family EVSI study's changes** (``docs/reviews/evsi-multisim.md``
-§6.1, ranks 1 to 3; :class:`VoiSettings`), each behind its own switch at the
-study's recommendation, each restoring this successor as it was before the
-study at the value in brackets:
+**Three switches from the multi-family EVSI study** (``docs/reviews/evsi-multisim.md``;
+:class:`VoiSettings`), each restoring this successor's earlier behaviour at the
+value in brackets:
 
-* rank 1, ``robust_gate_with_value`` (false; true): the mvp-0.8 robust
+* ``robust_gate_with_value`` (false; true): the mvp-0.8 robust
   completion gate does not end an episode while value decides it
   (``probe_completion.robust_gate_applies``); a value stop records the gate's
   verdict as a counterfactual (:func:`with_robust_gate_counterfactual`);
-* rank 2, ``lookahead_max_checks`` (3; 1): in a probe episode
+* ``lookahead_max_checks`` (3; 1): in a probe episode
   (:data:`LOOKAHEAD_SITES`), where a decision is at stake, ``rank_feasible``
   did not abstain and no single check pays, the best 2-3 ranked checks that
   can all be administered (one per canonical surface group) are valued
   jointly (``evsi.robust_batch_evsi``) and a paying batch continues with the
   site's own choice among it (:func:`_lookahead`);
-* rank 3, ``robust_quantile`` (0.25; 0.10): the credible set's lower quantile
+* ``robust_quantile`` (0.25; 0.10): the credible set's lower quantile
   this value gate reads (``rank_feasible``, the robust EIG, the batch); the
   mvp-0.8 paths keep ``robust_composition.ROBUST_QUANTILE`` (0.10).
 
-Receipts label these ``evsi_multisim`` at the study's values. The study's
-rank 4 (the measured unresolved cost in the loss table) is wired at the merge
-onto main, where it lives, behind ``evsi.measured_loss_enabled`` (off).
+Receipts label these ``evsi_multisim`` at the study's values. The measured
+unresolved cost in the loss table sits behind ``evsi.measured_loss_enabled``
+(off).
 
 **Every stop/continue decision is a forecast**, recorded beside the decision
-in a table no rebuild clears (router R1's ``router_decisions`` detail for
+in a table no rebuild clears (the router's ``router_decisions`` detail for
 Today offers and plan blocks, the probe presentation's selection components,
 the episode's completion detail, the follow-up's own
 ``followup_value_decisions`` receipt, one row per decision): the predicted
@@ -97,10 +95,10 @@ probability of an action change, the parameters with their provenance, the
 lookahead's batches when it ran (``lookahead``), and the former caps'
 counterfactuals (would they have bound? the robust completion gate's
 verdict on a value stop). Where the serving path
-commits a different candidate from value's recommendation (router R1's seeded
+commits a different candidate from value's recommendation (the router's seeded
 exploration, a manual follow-up), the receipt names both and carries the
 SERVED candidate's complete forecast with how it was chosen. The shape follows
-the ``evsi/calibration`` branch's ``voi_forecast_v2`` body so its report can
+``evsi_calibration``'s ``voi_forecast_v2`` body so its report can
 score these too.
 
 **Several checks chosen together** (teach-backs in one queue, project probes
@@ -157,7 +155,7 @@ FORMER_CAPS: dict[str, str] = {
 }
 
 #: The probe episode's own count, lifted with the session cap at the
-#: ``probe_episode`` site (reader spec §18 and §20.7 name it with the session
+#: ``probe_episode`` site: stamped on each episode at entry, it ends an episode by count only
 #: cap): stamped on each episode at entry, it ends an episode by count only
 #: where the site is off or a calibration session lifts the value rule.
 EPISODE_MAXIMUM_CAP = "probe.episode.maximum_observations"
@@ -179,10 +177,9 @@ METHOD_EIG_VALUE = "eig_value"
 #: A decision the lookahead took: ``robust_evsi_lookahead_<k>``.
 METHOD_LOOKAHEAD_PREFIX = "robust_evsi_lookahead_"
 #: Where the lookahead acts: the probe episode, the only site the multi-family
-#: study simulated (its §7.1). Its §6.2 waits for live ``voi_forecasts``
-#: calibration before the lookahead acts at the follow-up and teach-back sites
-#: (Codex review of voi-v2, F15); a later rollout there gets its own site
-#: control. ``lookahead_max_checks = 1`` still turns it off here.
+#: study simulated. It waits for live ``voi_forecasts`` calibration before it
+#: acts at the follow-up and teach-back sites; a rollout there gets its own
+#: site control. ``lookahead_max_checks = 1`` still turns it off here.
 LOOKAHEAD_SITES: frozenset[str] = frozenset({SITE_PROBE_EPISODE})
 
 #: The loss regime a decision's loss table is built under (rank 4 of the
@@ -217,7 +214,7 @@ STUDY_REFERENCE = "docs/reviews/evsi-multisim.md §6.1"
 #: Candidates whose full forecast a site decision keeps (the best one always).
 MAX_RECORDED_CANDIDATES = 6
 
-#: DL1's pseudo-observations behind a duration prior (``daily_plan/estimates``).
+#: The lane plan's pseudo-observations behind a duration prior (``daily_plan/estimates``).
 #: Repeated here, not imported: serving code never reads the daily plan
 #: (import contract ``evidence-never-reaches-the-daily-plan``).
 DURATION_PSEUDO_OBSERVATIONS = 3.0
@@ -263,12 +260,11 @@ def probe_lane_holds_out_pending(config: Any) -> bool:
 
 @dataclass(frozen=True)
 class VoiSettings:
-    """The multi-family EVSI study's three switches (``[voi_stopping]``,
-    ``docs/reviews/evsi-multisim.md`` §6.1 ranks 1-3), read once per decision.
+    """The multi-family EVSI study's three switches (``[voi_stopping]``), read once per decision.
 
     At their restore values (``robust_gate_with_value = true``,
     ``lookahead_max_checks = 1``, ``robust_quantile = 0.10``) the successor
-    decides exactly as it did before the study."""
+    decides as it does without the study's changes."""
 
     robust_gate_with_value: bool
     lookahead_max_checks: int
@@ -433,7 +429,7 @@ class VoiContext:
         """The learner's expected minutes on ``item``.
 
         Own latencies' median, else the practice mode's median shrunk toward the
-        authored prior with DL1's three pseudo-observations, else the authored
+        authored prior with the lane plan's three pseudo-observations, else the authored
         prior (``authored_minutes``, e.g. a probe card's expected seconds, else
         the item's ``expected_minutes``), else the conservative default.
         """
@@ -569,7 +565,7 @@ class VoiContext:
         routes = [{"reason": label, "first_intervention": action} for label, action in routes_key]
         if self._durations is None:
             # One pooled read: every action is priced by the same logged median
-            # (there is no per-intervention tag yet, action_loss §6.2).
+            # (there is no per-intervention tag).
             self._durations = {}
         actions = sorted(set(label_actions.values()))
         missing = [action for action in actions if action not in self._durations]
@@ -744,8 +740,8 @@ class Candidate:
     valued for its receipt but never continues. ``surface_group`` is the
     observation's canonical surface group (``surface_group_id``): once one
     check of a group is answered the exposure rule excludes the others, so a
-    lookahead batch holds at most one check per group (Codex review of voi-v2,
-    F13). None: a surface of its own.
+    lookahead batch holds at most one check per group. None: a surface of
+    its own.
     """
 
     ref: str
@@ -825,7 +821,7 @@ class SiteDecision:
     #: The lookahead's forecast when it ran (no single check paid with a
     #: decision at stake): the batches it valued and whether one paid.
     lookahead: dict[str, Any] | None = None
-    #: Data capture A1 (mvp-0.44; every site decision sets it): the receipt keeps every candidate's
+    #: From mvp-0.44 (every site decision sets it): the receipt keeps every candidate's
     #: summary, not the first :data:`MAX_RECORDED_CANDIDATES` (a rejected alternative is data).
     record_all_candidates: bool = False
 
@@ -869,7 +865,7 @@ class SiteDecision:
         """The logged decision.
 
         ``recommended_ref`` is value's own pick. ``served_ref`` (given once the
-        serving path has chosen, e.g. after router R1's seeded exploration) is
+        serving path has chosen, e.g. after the router's seeded exploration) is
         the observation actually committed; ``chosen_ref`` names it, and
         ``served`` carries ITS complete forecast (emission alphabet, predicted
         outcomes, likelihood rows), so calibration scores the answer against
@@ -921,7 +917,7 @@ class SiteDecision:
 
 def candidate_forecasts(decisions: Iterable[SiteDecision]) -> list[dict[str, Any]]:
     """Every evaluated candidate's whole valuation (its likelihood rows, prior and minutes), economically
-    rejected or not, for the prefilter receipt's content-addressed part (data capture A1, Codex review F3).
+    rejected or not, for the data-capture prefilter receipt's content-addressed part.
     The decision's own inline body keeps summaries: its shape and size stay what they were."""
 
     return [
@@ -1030,7 +1026,7 @@ def value_candidates(
     # decides across the whole posterior, so growing certainty shrinks the
     # decision value continuously to a stop. The plausibility cutoff only
     # describes the belief in the receipt: gating on it switched a near-sure
-    # belief onto the EIG objective and restarted measurement (review F6).
+    # belief onto the EIG objective and restarted measurement.
     at_stake = (
         loss_table is not None
         and label_actions is not None
@@ -1091,12 +1087,12 @@ def value_candidates(
             reason = REASON_EIG_CLEARS if continues else REASON_EIG_BELOW
             if at_stake and (rank is not None and (rank.verdict == "abstain" or candidate.ref in excluded_refs)):
                 # rank_feasible could not value it robustly: EIG-per-minute with
-                # the same stop, labelled as such (reader spec §9.3 item 3).
+                # the same stop, labelled as such.
                 value_uncertain = True
                 reason = f"{reason}:evsi_{'excluded' if candidate.ref in excluded_refs else rank.reason}"
         if candidate.infeasible_reason:
             # Valued for the receipt, never admitted: it cannot be served
-            # within the site's constraints (review F10).
+            # within the site's constraints.
             continues = False
             reason = str(candidate.infeasible_reason)
         forecast = (
@@ -1207,8 +1203,8 @@ def _lookahead(
     *,
     record_all: bool = False,
 ) -> tuple[list[CandidateValue], dict[str, Any]]:
-    """The multi-family study's lookahead (rank 2, ``evsi_multisim`` §6.1;
-    ``evsi_calibration/policies.py:_paying_batch`` and ``decide_package``).
+    """The multi-family study's lookahead (``evsi_calibration/policies.py:_paying_batch``
+    and ``decide_package``).
 
     No single check pays, a decision is at stake and ``rank_feasible`` did not
     abstain: the top ``k`` of its ranking (k = 2 up to
@@ -1216,7 +1212,7 @@ def _lookahead(
     (:func:`evsi.robust_batch_evsi`). A batch must be administrable as a
     whole: the ranking keeps one check per canonical surface group (its best
     ranked), because answering one check of a group excludes the others from
-    the episode (Codex review of voi-v2, F13); the dropped ones are recorded
+    the episode; the dropped ones are recorded
     (``skipped_same_surface``). The first batch whose robust value
     exceeds its checks' summed minutes cost pays, and so every check in it
     does; the site serves its own choice among them (its first candidate when
@@ -1410,20 +1406,20 @@ _MAX_BELIEF_BRANCHES = 4096
 #: The coarser decimal places tried, in order, once the bound is passed.
 _COARSE_MERGE_DIGITS = (9, 6, 4, 3, 2, 1)
 
-#: A check the plan cannot fit (review F10): it is never admitted, and never
+#: A check the plan cannot fit: it is never admitted, and never
 #: conditioned on.
 REASON_DOES_NOT_FIT = "does_not_fit_plan_minutes"
 #: A check the plan already holds (planned, not yet answered) when it values
-#: the rest again (final verify F10): the others are conditioned on it, and its
+#: the rest again: the others are conditioned on it, and its
 #: minutes are not charged again.
 REASON_ALREADY_PLANNED = "already_planned"
-#: A check a plan holds because the learner asked for it (L3: requests first,
-#: Codex review of voi-v2 F14), not by its value: it is charged once as a
-#: request, and the other checks are valued given it.
+#: A check a plan holds because the learner asked for it (requests first),
+#: not by its value: it is charged once as a request, and the other checks
+#: are valued given it.
 REASON_LEARNER_REQUEST = "learner_request"
 #: A due check a plan refresh cannot hold (skipped or answered in this plan,
-#: or outside the plan's frozen universe; Codex review of voi-v2 F10): never
-#: valued, never conditioned on, so it cannot suppress one the plan can hold.
+#: or outside the plan's frozen universe): never valued, never conditioned on,
+#: so it cannot suppress one the plan can hold.
 REASON_NOT_IN_PLAN = "not_available_to_this_plan"
 
 _Branches = tuple[tuple[float, tuple[tuple[str, float], ...]], ...]
@@ -1487,7 +1483,7 @@ def predictive_information(
     targets: Sequence[Mapping[str, Mapping[str, float]]],
     posterior: Mapping[str, float],
 ) -> float:
-    """The §7.4 predictive EIG of a check (rows ``likelihood``) about held-out
+    """The predictive EIG of a check (rows ``likelihood``) about held-out
     ``targets`` under ``posterior``, in nats: ``H_prior - sum_o m(o) H_post(o)``.
 
     ``probe_families.instrument_predictive_information_gain`` on label-keyed
@@ -1495,7 +1491,7 @@ def predictive_information(
     posterior over the labels the check has rows for, renormalized; each
     target's predictive is over the labels it has rows for. So on any belief
     branch the predictive objective is recomputed, never scaled from the
-    hypothesis information (Codex final verify F2)."""
+    hypothesis information."""
 
     labels = [label for label in posterior if label in likelihood]
     weights = {label: max(float(posterior[label]), 0.0) for label in labels}
@@ -1531,7 +1527,7 @@ class HypothesisChannel:
 
     The selection reward's hypothesis term is ``scale`` times the check's
     information in nats under its own objective: the hypothesis EIG (the
-    reward normalizes it by the set's maximum entropy), or, on the §7.4
+    reward normalizes it by the set's maximum entropy), or, on the
     predictive objective, the predictive EIG about the episode's held-out
     ``targets`` (the reward normalizes it by their prior predictive entropy);
     both discounted for familiarity. ``scale`` is read back as term /
@@ -1695,7 +1691,7 @@ class InformationTerms:
       the evidence mass they added (``w d`` each);
     * the hypothesis term is valued over the expected posterior branches the
       earlier checks on the same hypothesis variable leave, from the check's
-      own likelihood rows (:class:`HypothesisChannel`; review F2 reopened).
+      own likelihood rows (:class:`HypothesisChannel`).
       Only when a check with a hypothesis term carries no rows is it counted
       once per learning object (labelled ``once_per_learning_object``).
 
@@ -1890,7 +1886,7 @@ class GreedyAdmission:
     #: charged again.
     preselected: tuple[str, ...] = ()
     #: Why each preselected check is held (default ``already_planned``;
-    #: ``learner_request`` for a requested check, Codex review of voi-v2 F14).
+    #: ``learner_request`` for a requested check).
     preselected_reasons: Mapping[str, str] = field(default_factory=dict)
 
     def step_for(self, ref: str) -> tuple[int, SiteDecision] | None:
@@ -1961,7 +1957,7 @@ def greedy_information_admission(
 ) -> GreedyAdmission:
     """Admit checks greedily, each valued conditionally on those already chosen.
 
-    The reader spec's rule (§9.3 item 3, the four-cap decision in §18): at
+    At each step every remaining check is valued given the belief the admitted
     each step every remaining check is valued given the belief the admitted
     ones are expected to leave (:class:`InformationTerms`); the best one by
     robust value per minute is admitted while its value pays for its minutes
@@ -1975,20 +1971,20 @@ def greedy_information_admission(
     A check whose reward body is missing is valued on its logged total alone,
     and its receipt says ``conditioning: unavailable``.
 
-    Feasibility (review F10): with ``minutes_budget`` (the plan's minutes) a
+    Feasibility: with ``minutes_budget`` (the plan's minutes) a
     check is admissible only while it fits the minutes the admitted ones leave,
     and with ``max_item_minutes`` (the longest block a check can sit in) only
     when it fits one block. A check that does not fit is valued for its receipt
     (``does_not_fit_plan_minutes``) but never admitted, so later checks are
     conditioned only on checks the plan can actually hold.
 
-    ``preselected`` (final verify F10) names checks among ``entries`` the plan
+    ``preselected`` names checks among ``entries`` the plan
     already holds (planned on an earlier boundary, not yet answered): every
     other check is valued given them, and they are neither valued nor charged
     against ``minutes_budget`` again (the budget is what is left after them).
     ``preselected_reasons`` says why each is held (``already_planned`` by
     default; ``learner_request`` for a request, which the plan charged once
-    before the split, Codex review of voi-v2 F14).
+    before the split).
     """
 
     preselected_refs = tuple(dict.fromkeys(str(ref) for ref in preselected))
@@ -2094,8 +2090,8 @@ def greedy_information_admission(
 
 
 def not_in_plan_receipt(site: str, ref: str, why: str) -> dict[str, Any]:
-    """The receipt of a due check a plan refresh cannot take (Codex review of
-    voi-v2, F10): ``why`` is ``skipped_in_this_plan``,
+    """The receipt of a due check a plan refresh cannot take: ``why`` is
+    ``skipped_in_this_plan``,
     ``answered_in_this_plan`` or ``outside_plan_universe``. Not a value
     decision: the check was neither valued nor conditioned on."""
 
@@ -2151,7 +2147,7 @@ def hypothesis_channel_body(
     if str(objective) == "predictive_eig":
         # The held-out targets the predictive objective is about (the same
         # ones the episode's own predictive EIG used), so a later conditional
-        # valuation recomputes it on each posterior branch (final verify F2).
+        # valuation recomputes it on each posterior branch.
         body["targets"] = [
             label_conditionals(instrument_conditionals(instrument), slot_map, posterior)
             for instrument, slot_map in getattr(eligible, "predictive_targets", ()) or ()
@@ -2198,7 +2194,7 @@ def probe_episode_decision(
 
     ``qualifying_observations``: the episode's qualifying observations as the
     caller's episode reader counts them (``probe_episodes.effective_episode_observations``,
-    which from mvp-0.61 leaves out an exposed answer, refactor bug ledger G3-1;
+    which from mvp-0.61 leaves out an exposed answer;
     ``probe_episodes.qualifying_observation_count``);
     ``session_qualifying_observations``: the session's, as the episodes read
     them (``probe_episodes.effective_qualifying_total``). Both are required:
@@ -2248,7 +2244,7 @@ def probe_episode_decision(
                     "credible_set": "pinned_channel_ensemble" if channel is not None else "point",
                 },
                 # The exposure rule's group (eligible_instruments): one answer
-                # excludes the rest of the group from this episode (F13).
+                # excludes the rest of the group from this episode.
                 surface_group=getattr(entry, "surface_group", None),
             )
         )
@@ -2257,8 +2253,8 @@ def probe_episode_decision(
     count = int(session_qualifying_observations) if session_id is not None else 0
     cap_body = former_cap(SITE_PROBE_EPISODE, value=cap, count=count)
     # The episode's own count (``probe.episode.maximum_observations``, stamped
-    # on the episode at entry) is lifted with the session cap (reader spec §18,
-    # §20.7); its counterfactual rides on the same receipt.
+    # on the episode at entry) is lifted with the session cap; its
+    # counterfactual rides on the same receipt.
     maximum = getattr(episode, "maximum_observations", None)
     if maximum is not None:
         qualifying = int(qualifying_observations)
@@ -2304,7 +2300,7 @@ def record_followup_decision(
     Each decision on a source attempt gets its own id and ordinal (an automatic
     decision, then the learner's manual follow-up; a generation need, then a
     queue once a candidate exists), so none overwrites another and none is
-    dropped (review F1 reopened). ``decision`` is ``SiteDecision.as_dict``
+    dropped. ``decision`` is ``SiteDecision.as_dict``
     (None when there was no candidate to value).
     """
 
@@ -2349,10 +2345,10 @@ def record_offer_value_forecasts(
     forecasts (``voi_forecasts``, behind ``evsi.forecast_logging``; logging
     only, never raises).
 
-    One row per decision per offer, router R1's grain (each offer is one
+    One row per decision per offer, the router's grain (each offer is one
     ``today_offer`` decision, keyed by its slate), with the offer's slate as
     ``decision_ref``: each teach-back the offer kept or dropped (its
-    candidate in this slate, and R1's ``scheduler_exploration`` marker when
+    candidate in this slate, and the router's ``scheduler_exploration`` marker when
     the seeded exploration drew it), and each probe episode whose next
     observation the offer withheld because it does not pay. An episode's
     continue acts where its observation is committed, so it is logged with the
@@ -2406,8 +2402,8 @@ def record_plan_value_forecasts(
 
     One row per probe per block decision (the plan values its due probes at
     every boundary, conditioned on those it already holds), keyed by the block
-    (or the stop receipt) and carrying router R1's ``plan_block`` row id as
-    ``decision_ref`` when R1 logged the decision. A probe the plan already
+    (or the stop receipt) and carrying the router's ``plan_block`` row id as
+    ``decision_ref`` when the router logged the decision. A probe the plan already
     holds, a learner request and a probe the plan cannot take are not value
     decisions and record nothing."""
 

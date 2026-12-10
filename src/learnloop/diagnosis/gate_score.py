@@ -1,4 +1,4 @@
-"""Continuous follow-up gate score (Fable's-take items 2 + 7).
+"""Continuous follow-up gate score.
 
 The trigger/suppression cascade collapses seven continuous signals into
 booleans before any log line is written, so near-misses ("scored 0.48 against

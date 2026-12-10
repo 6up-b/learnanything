@@ -1,37 +1,34 @@
 """Diagnosis adjudication: the ground-truth store for diagnostic quality.
 
-`spec_diagnostic_augmentation_v1.md` §2 A4. `spec_causal_attribution_v1.md`
-§12 lists *first-divergence accuracy vs adjudication* and *abstention
-precision* among its primary metrics with nothing producing either. Grade-
-**points** adjudication exists
-(``learnloop.attempts.grade_resolution.append_adjudication``,
-§4.4); diagnosis adjudication did not. This module is the producer.
+First-divergence accuracy against adjudication and abstention precision are
+primary diagnostic metrics, and each needs a producer. Grade-**points**
+adjudication lives in ``learnloop.attempts.grade_resolution.append_adjudication``;
+this module is the producer for diagnosis adjudication.
 
 One append-only table (migration 126), one write path, and two read paths:
 a queue that decides *which* attempt is worth a verdict, and a scoreboard that
-turns verdicts into the §3 B5 metrics.
+turns verdicts into the scoreboard's metrics.
 
-Why this is a separate record from the §5.6 learner contest
------------------------------------------------------------
+Why this is a separate record from the learner contest
+------------------------------------------------------
 The typed `doesnt_fit` contest (`causal_attribution.record_causal_diagnosis_contest`
 → `causal_attribution_reports`) is already wired to the feedback screen and is
 the cheapest signal the system has. It is *not* the same record as an
 adjudication, and this store does not launder one into the other:
 
-* §2's producer/confirmer matrix lists "learner confirmation" and
-  "adjudication" as **separate** confirmation channels, and
-  `causal_attribution.SUPPORT_AUTHORITIES` separates `learner_confirmed` from
-  `adjudicated`. §5.6 calls the contest "bounded negative evidence ... an
-  evidence channel, not an override", while durable promotion condition (d) is
-  "human adjudication". Collapsing them would grant a bounded-trust report the
-  authority reserved for a considered verdict.
-* A contest carries a typed *reason* and nothing else. A4 requires an
+* Learner confirmation and adjudication are **separate** confirmation
+  channels: `causal_attribution.SUPPORT_AUTHORITIES` separates
+  `learner_confirmed` from `adjudicated`. The contest is bounded negative
+  evidence, an evidence channel and not an override, while durable promotion
+  condition (d) is human adjudication. Collapsing them would grant a
+  bounded-trust report the authority reserved for a considered verdict.
+* A contest carries a typed *reason* and nothing else. An adjudication requires an
   adjudicated **anchor** and an adjudicated **minimal repair**; both would be
   NULL on every laundered record, and `first_divergence_anchor_accuracy` — the
   metric this store exists to produce — would be uncomputable.
 * Learners contest when they disagree. An eval set made of contests is ~100%
   negative verdicts: `correct` and `correctly_abstained` would never be
-  observed, so precision would be undefined and §3 B4's planted-vs-adjudicated
+  observed, so precision would be undefined and the planted-vs-adjudicated
   agreement would compare against a censored sample.
 
 What they *do* share is a substrate: the contest is the highest-yield **queue
@@ -39,7 +36,7 @@ producer**. `adjudication_queue` ranks a contested attempt first, carries the
 contest's typed reason forward as displayed context, and stores its id in
 `learner_report_id` as provenance. Every record also stores `queue_reason`, so
 the eval set's selection bias is auditable instead of invisible — which is what
-makes B4 mean anything.
+makes the planted-vs-adjudicated agreement mean anything.
 """
 
 from __future__ import annotations
@@ -55,7 +52,7 @@ from learnloop.vault.models import LoadedVault
 
 ADJUDICATION_STORE_VERSION = "diagnosis_adjudication_v1"
 
-#: The A4 verdict vocabulary. `should_not_have_abstained` is a deliberate
+#: The adjudication verdict vocabulary. `should_not_have_abstained` is a deliberate
 #: sixth value; see :data:`ABSTENTION_VERDICTS` and migration 126's comment.
 VERDICTS: tuple[str, ...] = (
     "correct",
@@ -93,9 +90,9 @@ QUEUE_REASONS: tuple[str, ...] = (
 )
 
 #: Priority order for the queue. Contests first (the learner already paid the
-#: attention cost, §5.6), abstentions second (B1: an eval set without
-#: abstention cases "selects toward over-filling, which is the disease v1
-#: exists to cure"), then the cases the system itself flagged as unresolved,
+#: attention cost), abstentions second (an eval set without abstention cases
+#: selects toward over-filling, the very failure diagnosis must avoid), then
+#: the cases the system itself flagged as unresolved,
 #: then an unflagged stratum so the set is not purely adversarially selected.
 _QUEUE_PRIORITY: dict[str, int] = {
     "learner_contest": 0,
@@ -204,7 +201,7 @@ def anchor_key(anchor: Mapping[str, Any] | None) -> str:
     """A comparable key for a first-divergence anchor.
 
     Used to compare an adjudicated anchor against the system's, and — the
-    reason it is public — against a *planted* anchor for §3 B4's
+    reason it is public — against a *planted* anchor for the
     planted-vs-adjudicated agreement. Offsets win over quotes because the
     quote is model-transcribed prose and the offsets are computed against the
     stored answer.
@@ -427,7 +424,7 @@ class AdjudicationQueueEntry:
 def latest_learner_report(
     repository: Repository, attempt_id: str
 ) -> dict[str, Any] | None:
-    """The most recent §5.6 typed self-report for an attempt, any factor status.
+    """The most recent typed self-report for an attempt, any factor status.
 
     `record_causal_diagnosis_contest` refuses a second report per attempt, so
     there is at most one; scanning all three statuses matches the check it
@@ -486,7 +483,7 @@ def adjudication_queue(
     """Attempts worth a verdict, highest information first.
 
     The `sampled` stratum is deliberately kept: an eval set drawn only from
-    contests and abstentions is adversarially selected, and §3 B4's
+    contests and abstentions is adversarially selected, and the
     planted-vs-adjudicated agreement over such a set would not license using
     the synthetic numbers for anything. `queue_reason` is persisted so the
     stratification is recoverable after the fact.
@@ -571,11 +568,11 @@ def append_diagnosis_adjudication(
 
     ``vault`` is optional and changes nothing about what is recorded — this store
     stays the ground truth of what was judged, not a belief mutator. Supplying it
-    additionally applies §5.6 arm (d) immediately
+    additionally applies promotion arm (d) immediately
     (``learnloop.tutor.durable_promotion``): an affirming verdict promotes the
     asserted
     cause to a durable belief, and an overturning verdict retracts it and owes
-    the learner an A6 correction. Without a vault the verdict is still recorded
+    the learner a surfaced-belief correction. Without a vault the verdict is still recorded
     and the effect is picked up by the next normalization sweep on that learning
     object, so no verdict is ever silently inert.
     """
@@ -596,7 +593,7 @@ def append_diagnosis_adjudication(
     report = latest_learner_report(repository, attempt_id)
     if queue_reason is None:
         # Record the stratum this case actually came from. Defaulting to
-        # `manual` would erase the selection structure §3 B4 needs.
+        # `manual` would erase the selection structure the planted-vs-adjudicated agreement needs.
         queue_reason, _ = _queue_reason(snapshot, report)
 
     if snapshot.system_abstained and verdict not in ABSTENTION_VERDICTS:
@@ -689,7 +686,7 @@ def append_diagnosis_adjudication(
         clock=clock,
     )
     if vault is not None:
-        # §5.6 arm (d). Runs AFTER the verdict is durable, so a failure to move
+        # Promotion arm (d). Runs AFTER the verdict is durable, so a failure to move
         # belief state can never lose the eval record — the verdict is the
         # ground truth this store exists for, the belief effect is downstream.
         from learnloop.tutor.durable_promotion import (
@@ -703,7 +700,7 @@ def append_diagnosis_adjudication(
 
 
 # ---------------------------------------------------------------------------
-# Read paths: the scoreboard, and the B4 join key
+# Read paths: the scoreboard, and the planted-agreement join key
 # ---------------------------------------------------------------------------
 
 
@@ -748,7 +745,7 @@ def _finalize(group: dict[str, Any]) -> dict[str, Any]:
     )
     # `None`, never 1.0, when the denominator is empty. An abstention
     # precision of 1.0 computed over zero abstentions is the exact false
-    # comfort standing constraint 2's two-tailed watch exists to prevent.
+    # comfort the two-tailed fill/abstention watch exists to prevent.
     group["abstention_precision"] = (
         confusion["tp"] / predicted if predicted else None
     )
@@ -763,10 +760,10 @@ def diagnosis_adjudication_scoreboard(
     group_by: str | None = "version",
     attempt_ids: Sequence[str] | None = None,
 ) -> dict[str, Any]:
-    """The §3 B5 metrics this store owns, over the active verdicts.
+    """The scoreboard metrics this store owns, over the active verdicts.
 
     ``group_by``: ``"version"`` (grading prompt version x grader model, the
-    slice §3 B5 requires), ``"queue_reason"`` (the selection-bias audit), or
+    slice the scoreboard requires), ``"queue_reason"`` (the selection-bias audit), or
     ``None`` for the pooled numbers only.
     """
 
@@ -832,10 +829,11 @@ def diagnosis_adjudication_scoreboard(
 def adjudicated_ground_truth(
     repository: Repository, *, attempt_ids: Sequence[str] | None = None
 ) -> dict[str, dict[str, Any]]:
-    """Adjudicated labels keyed by attempt — the join key for §3 B4.
+    """Adjudicated labels keyed by attempt — the join key for the
+    planted-vs-adjudicated agreement.
 
-    B4 asks for *agreement between planted and adjudicated ground truth on the
-    overlap*. That comparison needs the adjudicated label in the same shape as
+    That agreement compares planted and adjudicated ground truth on the
+    overlap, so it needs the adjudicated label in the same shape as
     a planted one: should the diagnosis have abstained, where is the true
     anchor, and which repair. Returning it here means the planted harness never
     has to re-derive verdict semantics.

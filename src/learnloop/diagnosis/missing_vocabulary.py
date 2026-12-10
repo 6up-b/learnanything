@@ -1,15 +1,13 @@
 """Missing-vocabulary notes: the system's record of what it could not name.
 
-Augmentation A5 (``spec_diagnostic_augmentation_v1`` §2 A5) plus causal §5.8
-rule 4.  An abstention is the only signal that says "the vocabulary cannot name
-what happened here", it cannot be reconstructed after the fact (standing
-constraint 6), and before this module the signal died on the attribution row
-that recorded it.
+An abstention is the only signal that says "the vocabulary cannot name what
+happened here", and it cannot be reconstructed after the fact, so it is
+captured here rather than left on the attribution row that recorded it.
 
-**Capture only.**  Clustering by repair equivalence, facet proposals, and the
-review surface are Phase D.  What lands here is the raw material: the trace, the
-criterion, the reason, the selected repair, the item context, and the version set
-under which the refusal was made.
+**Capture only.**  Clustering by repair equivalence, facet proposals and a
+review surface are not built here.  What is captured is the raw material: the
+trace, the criterion, the reason, the selected repair, the item context, and
+the version set under which the refusal was made.
 
 Two producers, deliberately sharing one store:
 
@@ -18,10 +16,10 @@ Two producers, deliberately sharing one store:
 * ``authoring_facet_abstention`` — an authored/variant item declined to inherit
   canonical facets because the registry has no word for what a criterion
   measures (``measurement_status`` of ``no_canonical_facet`` / ``item_local``,
-  causal §5.8 rule 4: "an abstention here becomes a missing-vocabulary note").
+  an abstention here becomes a missing-vocabulary note).
 
 Both are the same inadequacy seen from opposite ends of the loop; ``source``
-keeps them separable so a Phase D cluster drawn from only one end is visible as
+keeps them separable so a cluster drawn from only one end is visible as
 such.
 """
 
@@ -61,7 +59,7 @@ def _content_id(value: Any) -> str:
 def _version_stamps(
     repository: Repository, attempt_id: str | None
 ) -> dict[str, Any]:
-    """The A4 version set, read from durable rows plus in-force constants.
+    """The version set a note records, read from durable rows plus in-force constants.
 
     ``prompt_version`` is preferred from the attempt's own telemetry when it is
     there, so a note written while re-materializing an old attempt records the
@@ -155,7 +153,7 @@ def record_missing_vocabulary_notes(
 
 
 # ---------------------------------------------------------------------------
-# Producer 1: the diagnostician abstained (§2 A5)
+# Producer 1: the diagnostician abstained
 # ---------------------------------------------------------------------------
 
 
@@ -261,7 +259,7 @@ def record_diagnostic_abstention_notes(
 
 
 # ---------------------------------------------------------------------------
-# Producer 2: an authored item abstained from canonical facets (§5.8 rule 4)
+# Producer 2: an authored item abstained from canonical facets
 # ---------------------------------------------------------------------------
 
 
@@ -342,7 +340,7 @@ def record_authoring_facet_abstention_notes(
     patch_id: str | None = None,
     clock: Clock | None = None,
 ) -> int:
-    """Capture facet abstentions from accepted proposal items (§5.8 rule 4).
+    """Capture facet abstentions from accepted proposal items.
 
     ``items`` are proposal rows; the edited payload wins over the generated one,
     because a reviewer who filled the facets in has withdrawn the abstention.
@@ -407,7 +405,7 @@ def record_authoring_facet_abstention_notes(
 
 
 # ---------------------------------------------------------------------------
-# The rate nobody was reading (§2 A5, standing constraint 2)
+# The abstention rate
 # ---------------------------------------------------------------------------
 
 
