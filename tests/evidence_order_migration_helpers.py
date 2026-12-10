@@ -20,6 +20,8 @@ EVIDENCE_ORDER_ADDED_OBJECTS = frozenset({
     f"idx_{APPLICATIONS}_record", f"{APPLICATIONS}_no_update", f"{APPLICATIONS}_no_delete", f"{APPLICATIONS}_no_replace",
     f"{APPLICATIONS}_own_record", f"writer_fence_{APPLICATIONS}_insert",
 })
+#: The columns it adds to existing tables: each ordered table's place, and the record a measured admission names.
+EVIDENCE_ORDER_ADDED_COLUMNS = frozenset({"evidence_seq", "evidence_submission_id"})
 #: Each gains one nullable column (its definition in ``sqlite_master`` changes; its rows do not).
 EVIDENCE_ORDER_ALTERED_TABLES = frozenset({*ORDERED_TABLES, "cold_submission_admissions"})
 #: The same, less ``source_exposure_events``: an earlier migration on the way from 219 to the head already changes that

@@ -9,6 +9,7 @@ hint window, and the auto-prime forcing that the cold-retry guard must see.
 
 from __future__ import annotations
 
+from tests.evidence_order_migration_helpers import EVIDENCE_ORDER_ADDED_OBJECTS
 from tests.structured_ai import StructuredClientFake
 
 import sqlite3
@@ -524,7 +525,8 @@ def test_migration_154_adds_the_ledger_and_the_question_event_columns(tmp_path):
                 "AND tbl_name = 'reveal_events'"
             )
         }
-        assert triggers == {"reveal_events_no_update", "reveal_events_no_delete"}
+        # Migration 154's two, with a later migration's own trigger on this table set aside.
+        assert triggers - EVIDENCE_ORDER_ADDED_OBJECTS == {"reveal_events_no_update", "reveal_events_no_delete"}
         # The 0..1 contract is enforced by the schema, not only by callers.
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute(
