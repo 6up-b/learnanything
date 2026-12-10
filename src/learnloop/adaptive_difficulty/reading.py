@@ -1,4 +1,4 @@
-"""Reading and other learning opportunities, frozen in a receipt (spec §5.11, D20, D22; AD1).
+"""Reading and other learning opportunities, frozen in a receipt.
 
 At every plan serve, in the serve transaction and before its forecasts, the
 sweep records each learning opportunity whose source row was written since
@@ -10,7 +10,7 @@ at the sweep, the mapping version and the authority class ``salience_only``.
 
 **Only the listed sources** (:data:`SOURCES`: the reading-signal firewall's
 carve-out allowlist, ``attempts.salience_firewall.LEARNING_OPPORTUNITY_SOURCES``,
-moved there by the AD2+AD3 stage so the sweep and the carve-out read one list):
+kept there so the sweep and the carve-out read one list):
 
 * ``reading``: a section completed in the Reader
   (``reader_section_progress.completed_at``, stamped once: ``section_read``),
@@ -23,7 +23,7 @@ moved there by the AD2+AD3 stage so the sweep and the carve-out read one list):
   the answer mode stored at the ask, ``unknown`` when none was);
   its LO, or its facets where ``facets_json`` names them; three per LO per day.
   Its source time is when the answer completed (``answered_at``, else the
-  row's ``created_at`` when it was written answered; Codex review F4);
+  row's ``created_at`` when it was written answered);
 * ``worked_example``: a worked-example block (found by its role) the learner
   was shown (``shown``: a span view of it) or that sits in a section they
   completed (``in_completed_section``); once per example;
@@ -32,12 +32,12 @@ moved there by the AD2+AD3 stage so the sweep and the carve-out read one list):
   style), and an owner-placed reading question's ``reader_answer_submitted``
   event (``owner_placed``); once per question. A ``reconstruct`` question,
   a dismissed question and an unanswered prompt write nothing.
-* D22's verdict rows: a judged in-passage question also writes one row from
+* Self-check verdict rows: a judged in-passage question also writes one row from
   its FIRST ``judgment_ledger`` self-check verdict (task
   ``reader_quick_check_self_check``): ``self_check:matched`` (matches) or
   ``self_check:missed`` (partly, no), with the question's LOs and doses. A
   later changed verdict writes nothing.
-* ``lesson`` (teacher TE3a, spec_teacher_v1 §14.2; behind
+* ``lesson`` (behind
   ``adaptive_difficulty.lesson_opportunities`` at its successor): a closed
   lesson's node with an LO whose final status is ``landed`` or ``taught``
   (the subkind), from the lesson's receipt (:mod:`.lessons`), dose one on
@@ -92,7 +92,7 @@ PASSAGES_PER_LO_PER_DAY = 1
 TUTOR_EXCHANGES_PER_LO_PER_DAY = 3
 
 #: The carve-out's allowlist: (kind, subkind, source table). One list, the
-#: firewall's (AD2+AD3 moved it there; G-AD3-13).
+#: firewall's (G-AD3-13).
 SOURCES: tuple[tuple[str, str, str], ...] = LEARNING_OPPORTUNITY_SOURCES
 
 
@@ -100,7 +100,7 @@ class VaultReadingMap:
     """The default map: ``reader.reader_progression``'s section/span -> LO rule,
     worked examples by role (``source_retrieval.corpus.role_keys``), facets by
     the LO's facet union. Items, facets and held-out material come from the
-    operation's material view (A8; Codex verify F19): a withheld item maps to no
+    operation's material view (A8): a withheld item maps to no
     LO and names no facet, and held-out spans are withheld. Cached per sweep."""
 
     def __init__(self, vault: Any, repository: Any, view: Any = None) -> None:
@@ -113,14 +113,14 @@ class VaultReadingMap:
         self._spans: dict[tuple[str, str], list[str]] = {}
         self._examples: dict[str, set[str]] = {}
         self._irs: dict[str, Any] = {}
-        # Router speed stage 2, item 1 (:mod:`.reading_cache`; landing ruling R1): inside one objective job, each
+        # Inside one objective job (:mod:`.reading_cache`), each
         # section's LOs, each reading's span → section map and its IR are held for the job, a snapshot as of the job's
-        # first read; outside a job, main's per-map memo alone. Only with [router_objective] held_reading_map (Codex
-        # review F2; off: main's map exactly).
+        # first read; outside a job, the per-map memo alone. Only with [router_objective] held_reading_map (off:
+        # the per-map memo exactly).
         from learnloop.adaptive_difficulty import reading_cache
 
         self._held_on = reading_cache.held_on(getattr(vault, "config", None))
-        # What the section mapping is handed besides the IR (RO2 landing ruling R6): the operation's
+        # What the section mapping is handed besides the IR: the operation's
         # projected repository, so the span translator's re-read aliases load each reading's IR through
         # the view too, whichever repository this map was built with.
         from learnloop.adaptive_difficulty.projection import project_repository
@@ -128,11 +128,11 @@ class VaultReadingMap:
         self._projected = project_repository(repository, self.view)
 
     def _document_ir(self, extraction_id: str) -> Any:
-        """The extraction's IR through the reading chokepoint (RO2 landing ruling R6): the material view's
+        """The extraction's IR through the reading chokepoint: the material view's
         ``document_ir`` (none for a reading the withheld material touches, or while the view is
         unavailable). The incumbent's mapping loads the IR raw, which AD's guard refuses inside an
         operation, poisoning it and rolling back every AD write of the serve. Cached per map; inside an objective job
-        with the held map on, the job's snapshot (landing ruling R1: loaded at the job's first read of the reading)."""
+        with the held map on, the job's snapshot (loaded at the job's first read of the reading)."""
 
         if extraction_id not in self._irs:
             try:
@@ -198,7 +198,7 @@ class VaultReadingMap:
         return sections.get(str(span_id))
 
     def _landing_section(self, extraction_id: str, section_id: str) -> list[str]:
-        """The landing code's own mapping of a section (main ``e9ceaf8d44``), over the IR this map loads once."""
+        """The landing code's own mapping of a section, over the IR this map loads once."""
 
         from learnloop.section_map import learning_objects_for_section_in_ir
 
@@ -210,7 +210,7 @@ class VaultReadingMap:
             return []
 
     def _landing_span(self, extraction_id: str, span_id: str) -> list[str]:
-        """The landing code's own mapping of a span (main ``e9ceaf8d44``), over the IR this map loads once."""
+        """The landing code's own mapping of a span, over the IR this map loads once."""
 
         from learnloop.section_map import learning_objects_for_span_in_ir
 
@@ -222,8 +222,8 @@ class VaultReadingMap:
             return []
 
     def los_for_section(self, extraction_id: str, section_id: str) -> list[str]:
-        # The sweep's withheld rule first, asked of the view fresh at every call and before any memo is read (landing
-        # ruling R1): a reading the withheld material touches maps to nothing. Then this map's memo; then, inside an
+        # The sweep's withheld rule first, asked of the view fresh at every call and before any memo is read:
+        # a reading the withheld material touches maps to nothing. Then this map's memo; then, inside an
         # objective job, the job's hold (a snapshot as of its first read), else the landing code's mapping.
         if self.withheld(extraction_id, None):
             return []
@@ -236,7 +236,7 @@ class VaultReadingMap:
 
     def los_for_span(self, extraction_id: str, span_id: str) -> list[str]:
         # ``learning_objects_for_span_in_ir``: the span's section in the IR, then that section's mapping; the withheld
-        # rule first, fresh at every call before any memo (R1), as for a section.
+        # rule first, fresh at every call before any memo, as for a section.
         if self.withheld(extraction_id, span_id):
             return []
         key = (extraction_id, span_id)
@@ -268,12 +268,12 @@ class VaultReadingMap:
         return self.view.reading_order(extraction_id)
 
     def withheld(self, extraction_id: str, span_id: str | None) -> bool:
-        # Held-out material, a reading the withheld material touches (round 8), or everything while
+        # Held-out material, a reading the withheld material touches, or everything while
         # the predicate is unavailable (fail closed).
         return self.view.reading_withheld(extraction_id) or self.view.material_withheld(extraction_id, span_id)
 
     def note_withheld(self, note_id: str) -> bool:
-        """Whether a note is withheld (a held-out source's canonical note; fix round 13, F43)."""
+        """Whether a note is withheld (a held-out source's canonical note)."""
 
         from learnloop.db.connection import connect
 
@@ -281,28 +281,28 @@ class VaultReadingMap:
             return self.view.note_withheld(connection, note_id)
 
     def los_for_note(self, note_id: str) -> list[str]:
-        # Read through the material view (F43): a withheld note maps to no LO.
+        # Read through the material view: a withheld note maps to no LO.
         if self.note_withheld(note_id):
             return []
         note = getattr(self.vault, "notes", {}).get(note_id)
         return [str(lo) for lo in getattr(note, "related_los", None) or []] if note is not None else []
 
     def lo_for_item(self, practice_item_id: str) -> str | None:
-        # A withheld item (an owner-placed or tutor question on it) maps to no LO (Codex verify F19).
+        # A withheld item (an owner-placed or tutor question on it) maps to no LO.
         return self.view.lo_for_item(practice_item_id)
 
     def facets_for_lo(self, learning_object_id: str) -> list[str]:
         lo = getattr(self.vault, "learning_objects", {}).get(learning_object_id)
         if lo is None:
             return []
-        # The LO's authored facets, else its visible active items' (Codex verify F19).
+        # The LO's authored facets, else its visible active items'.
         return self.view.lo_facets(lo)
 
 
 @entry(read_only=True)
 def section_learning_objects(vault: Any, repository: Any, extraction_id: str, section_id: str, *,
                              view: Any = None) -> list[str]:
-    """Router objective RO4 (landing, after RO2's ruling R6): a reading section's LOs as AD maps them, for the
+    """The rollouts' reading action: a reading section's LOs as AD maps them, for the
     rollouts' reading action, so its doses land on the LOs AD's reading curve (``reading_dose``) counts: through
     the map's ``MaterialView.document_ir`` after the sweep's withheld rule (a reading the withheld material
     touches maps to nothing), inside a read-only AD operation."""
@@ -332,7 +332,7 @@ def _doses(reading_map: ReadingMap, lo_id: str, named: Sequence[str]) -> dict[st
 
 
 def _capped(kind: str, subkind: str) -> tuple[str, int] | None:
-    """A capped kind's occupancy bucket and its cap per LO and day (§5.11), or None."""
+    """A capped kind's occupancy bucket and its cap per LO and day, or None."""
 
     if kind == "reading" and subkind == "passage_viewed":
         return "reading:passage_viewed", PASSAGES_PER_LO_PER_DAY
@@ -343,7 +343,7 @@ def _capped(kind: str, subkind: str) -> tuple[str, int] | None:
 
 def occupancy(connection: Any, view: Any) -> dict[tuple[str, str, str], int]:
     """Each capped bucket's occupancy, ``(bucket, LO, day) -> receipts``, counted over the receipts
-    AD's material view sees (Codex verify F44, fix round 13): a receipt from withheld material is,
+    AD's material view sees: a receipt from withheld material is,
     for AD, a receipt never written, so it occupies no slot of a daily cap."""
 
     counts: dict[tuple[str, str, str], int] = {}
@@ -359,7 +359,7 @@ def _keys(connection: Any, event: _Event, lo_id: str, occupied: dict[tuple[str, 
     """The opportunity's key inside its cap, or None when the cap is full.
 
     A capped kind's occupancy is the view's (``occupied``, counted by :func:`occupancy` and kept up
-    to date as the sweep writes), and its key names the source event (fix round 13, F44): keys
+    to date as the sweep writes), and its key names the source event: keys
     never collide, so a public event is admitted beside a withheld receipt's existing key."""
 
     day = event.written_at[:10]
@@ -377,7 +377,7 @@ def _keys(connection: Any, event: _Event, lo_id: str, occupied: dict[tuple[str, 
     if event.subkind.startswith("self_check:"):
         return f"{event.identity}:{lo_id}"
     if event.kind == "lesson":
-        # Teacher TE3a: once per lesson node and LO (the identity is ``<lesson id>/<node id>``).
+        # Once per lesson node and LO (the identity is ``<lesson id>/<node id>``).
         return f"lesson:{event.identity}:{lo_id}"
     return f"in_passage_question:{event.identity}:{lo_id}"
 
@@ -436,7 +436,7 @@ def sweep(vault: Any, repository: Any, *, as_of: str, sweep_kind: str = "serve",
             return result
         lower = None
         if sweep_kind == "serve":
-            # The newest VISIBLE receipt's source time (fix round 12, found by the hardened contract):
+            # The newest VISIBLE receipt's source time:
             # a receipt from withheld material moves no window, so a later protected receipt never
             # hides an earlier public event from the serve's sweep.
             visible = [row.get("source_written_at") for row in material.reading_opportunities(connection)
@@ -447,13 +447,13 @@ def sweep(vault: Any, repository: Any, *, as_of: str, sweep_kind: str = "serve",
         from learnloop.adaptive_difficulty.successor import lesson_opportunities_on
 
         if lesson_opportunities_on(vault.config):
-            # Teacher TE3a (spec_teacher_v1 §14.2): every closed lesson's landed or taught node not yet recorded.
+            # Every closed lesson's landed or taught node not yet recorded.
             from learnloop.adaptive_difficulty.lessons import lesson_events
 
             events.extend(lesson_events(connection, mapping, upper, view=material, vault=vault))
         events.sort(key=lambda event: (event.written_at, event.source_table, event.source_id, event.subkind))
         result.considered = len(events)
-        # AD2+AD3 (§5.12): a taken dose offer's extra carries the offer's id on its receipt.
+        # A taken dose offer's extra carries the offer's id on its receipt.
         offers = _taken_offers(connection, material)
         occupied = occupancy(connection, material)
         for event in events:

@@ -1,4 +1,4 @@
-"""Every column of every table an AD operation can read, classified (the AD23 redesign round 5).
+"""Every column of every table an AD operation can read, classified.
 
 ``protected_tables`` classifies tables; a NEUTRAL table is readable raw inside an operation. A
 neutral table can still hold content (a model call's prompt and output, an assessment contract's
@@ -182,7 +182,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
     "decision_features": (
         "id decision_id decision_type algorithm_version created_at",
         "ability_vector_json item_demand_vector_json context_json"),
-    # Refactor B1 (migration 253): DENIED; its JSON holds ids, numbers and codes by check, classed content anyway.
+    # Decision records (migration 253): DENIED; its JSON holds ids, numbers and codes by check, classed content anyway.
     "decision_records": (
         "id trace_id parent_id kind status subject_kind subject_id chosen_ref decided_by rule detail_table "
         "detail_id error_type error_where created_at",
@@ -246,7 +246,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
     "facet_registry_saves": (
         "id created_at status judgment_ids_json action_ids_json applied_at abandoned_at",
         "facets_json settle_detail_json"),
-    # Reader RW5d P5 (migration 237): the prefetch service's decisions (DENIED to AD): the anchor
+    # Figure prefetch (migration 237): the prefetch service's decisions (DENIED to AD): the anchor
     # and the goal are content; the rest is metadata.
     "figure_prefetch_decisions": (
         "id trigger_kind trigger_ref request_key input_hash source_key p_open_content model_version "
@@ -254,7 +254,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "outcome_at created_at",
         "anchor_json goal_text goal_author"),
     "figure_predictions": (
-        # Reader RW5d P3 (migration 232): the attempt's help row and when "what changed?" was written.
+        # Figures (migration 232): the attempt's help row and when "what changed?" was written.
         "id figure_id extraction_id prediction_index matched created_at assist_id explained_at",
         "learner_answer observed_json explanation_text"),
     "fitted_parameters": (
@@ -264,7 +264,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "id kind case_kind source_attempt_id remediation_episode_id expires_at status selected_item_id "
         "consumed_attempt_id learning_object_id created_at updated_at measurement_opportunity_id",
         "case_ref not_before context_json"),
-    # Router objective RO2 (migration 245).
+    # The history card's rung draw (migration 245).
     "ad_history_forecast_draws": (
         "id draw_key plan_presentation_id practice_item_id learning_object_id draw_version seed u anchor_rung "
         "drawn_rung propensity propensities_json card_version protection_epoch served_at created_at",
@@ -323,7 +323,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "input_fingerprint"),
     "ingest_batches": (
         "id workflow_type payload_schema_version subject_id source_set_id status created_at started_at "
-        "finished_at cancel_requested priority origin_method",  # origin_method: T1's 218, an RPC method name
+        "finished_at cancel_requested priority origin_method",  # origin_method: migration 218's RPC method name
         ""),
     "ingest_job_dependencies": (
         "job_id depends_on_job_id",
@@ -345,7 +345,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "activity_id payload_hash client_idempotency_key producer_version app_version policy_version "
         "supersedes_event_id",
         "payload_json actor locator_json privacy_locality consent_context"),
-    # Reader RW5c P1 (migration 238): a code check of a figure's content; AD reads no figure.
+    # The figure source check (migration 238): a code check of a figure's content; AD reads no figure.
     "figure_source_checks": (
         "id figure_id certification_version trigger outcome harness_sha256 reader_version sympy_version "
         "duration_ms judgment_id created_at",
@@ -353,7 +353,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
     "interactive_figures": (
         "id extraction_id span_ids_json asset_id input_span_ids_json origin supersedes_id spec_version kind "
         "verification unsupported_kind model prompt_version input_hash created_at "
-        # Reader RW5d P1 (migration 224).
+        # Figures (migration 224).
         "request_id grounding tier program_version engine_sha256 runtime_digest instrumented_sha256 "
         "media_file_name fuller_of_id",
         "region_json revision_note spec_json verification_report_json goal_text input_span_keys_json checks_json"),
@@ -401,8 +401,8 @@ _CLASSES: dict[str, tuple[str, str]] = {
     "learner_notes": (
         "id note_key line content_hash captured_on origin truncated created_at vault_ref_kind vault_ref_id",
         "path heading_path title heading text_md"),
-    # Teacher TE1 (migration 234): every lesson table (DENIED); its text is content. Teacher TE3a (spec_teacher_v1
-    # rev 5 §14.2): lessons, lesson_plans and lesson_receipts are READING tables since (PROTECTED): their ids, times,
+    # Lessons (migration 234): every lesson table (DENIED); its text is content. Lessons,
+    # lesson_plans and lesson_receipts are READING tables (PROTECTED): their ids, times,
     # versions and statuses are metadata, and their goal, outline and receipt records stay content, read only by the
     # material view's rules (the lesson opportunity reads a receipt's nodes; the learner's typed goal is never read).
     "lesson_checks": (
@@ -416,11 +416,11 @@ _CLASSES: dict[str, tuple[str, str]] = {
     "lesson_receipts": (
         "lesson_id receipt_version close_reason created_at",
         "receipt_json"),
-    # Teacher v2 TE8a: an open lesson's partial receipt (its record is content, as the final receipt's).
+    # Open lessons: an open lesson's partial receipt (its record is content, as the final receipt's).
     "lesson_partial_receipts": (
         "id lesson_id seq receipt_version session_ended_at algorithm_version created_at",
         "receipt_json"),
-    # Teacher v2 TE8a: a partial receipt's generated check's screens at serve (their receipt is content, in doubt).
+    # Open lessons: a partial receipt's generated check's screens at serve (their receipt is content, in doubt).
     "lesson_delayed_screens": (
         "id lesson_id node_id purpose item_id turn_seq verdict algorithm_version created_at",
         "screen_json"),
@@ -440,7 +440,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "id driver origin origin_ref entry learning_object_ids_json doctrine_version brief_version route model "
         "algorithm_version opened_at closed_at close_reason",
         "goal_text goal_json"),
-    # Teacher TE2-log (migration 247): ids, numbers, enums and hashes; the JSON id lists are content
+    # The lesson episode log (migration 247): ids, numbers, enums and hashes; the JSON id lists are content
     # (when in doubt, content).
     "lesson_activity_intervals": (
         "id lesson_id screen_session seq started_at ended_at seconds foreground occurred_at received_at "
@@ -519,7 +519,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "id block_id router_decision_id controller_decision_id practice_item_id position origin "
         "scheduler_candidate_id probe_presentation_id session_id served_at ask_available",
         ""),
-    # Reader RW5d P5 (migration 237): the plan's observed usage-limit pauses (DENIED to AD).
+    # Figure prefetch (migration 237): the plan's observed usage-limit pauses (DENIED to AD).
     "plan_usage_pauses": (
         "id hit_at reset_at plan_requests_today plan_tokens_today_known observed_at",
         ""),
@@ -571,7 +571,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
     "proposed_patches": (
         "id agent_run_id purpose status_cache created_at updated_at",
         "source_refs_json summary"),
-    # Router objective RO2: the learner's help (rung H1).
+    # The history card: the learner's help (rung H1).
     "help_assists": (
         "id surface assist_kind practice_item_id practice_item_hash practice_session_id workbench_session_id "
         "attempt_id submission_id hint_kind level offered_level level_source horizon route_id from_node_id "
@@ -583,7 +583,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "feedback_shortcut contract_failures_json leak_flags_json step_snapshot_json step_verdicts_json "
         "error_kind_guess rivals_json predicted_answers_json cited_span_ids_json retrieval_manifest_json "
         "alternatives_json work_md"),
-    # Router objective RO2: the gaps named from the learner's text (rung H3).
+    # The history card: the gaps named from the learner's text (rung H3).
     "learner_text_gaps": (
         "id source_kind source_id attempt_id practice_item_id anchor_learning_object_id subject_id chooser "
         "context_judge context_kind decider_kind kind action target_kind target_id target_subject_id "
@@ -649,7 +649,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "id extraction_id section_id learning_object_id treatment origin candidate_rank learner_override "
         "section_hash lo_hash state_key ledger_id model prompt_version created_at",
         "roles_json assumes_json notation_md learner_text"),
-    # Router objective RO2: a Reader session's digest (rung H2).
+    # The history card: a Reader session's digest (rung H2).
     "reader_session_digests": (
         "id extraction_id session_key visit_ids_json started_at ended_at status followup_commitment_ids_json "
         "revalued_on cited_event_ids_json model prompt_version dismissed_at created_at updated_at",
@@ -707,7 +707,7 @@ _CLASSES: dict[str, tuple[str, str]] = {
         "initiator initiator_block_id initiator_session_id initiator_visit_id",
         "context locator section_path_json"),
     # A run's health counts its blocks by page and type, and its result hash digests the whole
-    # reading, withheld blocks included (round 7's audit): counts and a hash, metadata by the
+    # reading, withheld blocks included: counts and a hash, metadata by the
     # round-5 rule, never consumed by AD (the projection recomputes the IR's health from visible
     # blocks). Refusing them would refuse every ``SELECT *`` of a run (the alias computation's).
     "source_extraction_runs": (

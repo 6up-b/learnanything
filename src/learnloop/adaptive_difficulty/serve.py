@@ -1,21 +1,21 @@
-"""AD1's serve hook (spec_adaptive_difficulty_v1 §7.5, §8.1, §5.11).
+"""AD's serve hook.
 
 Called by the daily plan's serve (``daily_plan.engine._serve``) inside the
 transaction that INSERTS the ``plan_presentations`` row, right after it, and
-only then (Codex review F3): a reopened step's serve keeps its original
+only then: a reopened step's serve keeps its original
 ``served_at``, so recording it then would freeze today's item and incumbent
 under the original presentation's time. A presentation served while AD was
 off, or whose first recording failed, keeps no AD record: its inputs are
 unavailable, never reconstructed.
 
-1. the reading-opportunity sweep up to the serve (§5.11: "before its
+1. the reading-opportunity sweep up to the serve ("before its
    forecasts");
-2. for a never-attempted item, its frozen serve inputs (§7.5);
+2. for a never-attempted item, its frozen serve inputs;
 3. the in-process forecasts (``mastery_ekf``, ``lo_general+composite``) as
-   ``item_unassisted_success`` receipts bound to the presentation (§8.1);
+   ``item_unassisted_success`` receipts bound to the presentation;
 4. the outside ``llm_v3`` forecasters' exact request inputs
    (:func:`~learnloop.adaptive_difficulty.outside.freeze_presentation_inputs`);
-5. router objective RO2's ``llm_history_v1``: its seeded draw and the exact request inputs of its two
+5. the history card's ``llm_history_v1``: its seeded draw and the exact request inputs of its two
    rungs (:func:`~learnloop.adaptive_difficulty.history_forecast.freeze_history_inputs`);
 6. for an item attempted before (a repeat), the predecessor's evaluation-only prediction
    (:mod:`~learnloop.adaptive_difficulty.repeat_receipts`), last, with ids from its own stream.
@@ -72,7 +72,7 @@ class ServeRecord:
 
 def _serve_unrecorded(arguments: Any) -> "ServeRecord":
     # The guard refused something in the serve's AD operation: the operation's savepoint has rolled
-    # back every AD write of it (round 3), and the serve proceeds (logging never breaks it).
+    # back every AD write of it, and the serve proceeds (logging never breaks it).
     return ServeRecord(presentation_id=str(arguments.get("presentation_id")), skipped="failed")
 
 
@@ -81,7 +81,7 @@ def _serve_unrecorded(arguments: Any) -> "ServeRecord":
 @entry(poisoned=_serve_unrecorded, savepoint=True)
 def record_plan_serve(vault: Any, repository: Any, *, presentation_id: str, practice_item_id: str,
                       served_at: str) -> ServeRecord | None:
-    """Record AD1's serve-time receipts for one plan presentation, in the caller's transaction."""
+    """Record AD's serve-time receipts for one plan presentation, in the caller's transaction."""
 
     if not receipts_enabled(vault.config):
         return None
@@ -96,7 +96,7 @@ def record_plan_serve(vault: Any, repository: Any, *, presentation_id: str, prac
                 # A reopened step: its serve was recorded when it was served.
                 record.skipped = "recorded"
                 return record
-            # The serve's one material view (A8; fix round 8): every read below goes through it.
+            # The serve's one material view (A8): every read below goes through it.
             view = material_view(vault, repository)
             record.reading_written = sweep(vault, repository, as_of=served_at, sweep_kind="serve",
                                            sweep_ref=presentation_id, view=view).written
@@ -116,7 +116,7 @@ def record_plan_serve(vault: Any, repository: Any, *, presentation_id: str, prac
                 row = build_row(repository, connection, item, presentation_kind=PLAN_PRESENTATION,
                                 presentation_id=presentation_id, served_at=served_at, created_at=served_at,
                                 view=view)
-                # AD2+AD3 (§7.5, §5.10): the revision's loadings in force and the
+                # The revision's loadings in force and the
                 # coupling version, from the successor's tag on.
                 loadings, coupling_version = frozen_loadings(vault, repository, connection, row["content_hash"],
                                                              served_at, view=view)
@@ -128,26 +128,26 @@ def record_plan_serve(vault: Any, repository: Any, *, presentation_id: str, prac
                                            presentation_id=presentation_id, served_at=served_at, view=view,
                                            served=served_item(vault, item))
             if fresh_item:
-                # AD2+AD3 (§8.2): ad_threshold@subject, @subject_uniform and @lo.
+                # ad_threshold@subject, @subject_uniform and @lo.
                 receipts += threshold_receipts(vault, repository, connection, item,
                                                presentation_kind=PLAN_PRESENTATION, presentation_id=presentation_id,
                                                served_at=served_at, view=view)
-                # §7.4: landed commissions' re-forecasts.
+                # Landed commissions' re-forecasts.
                 record_landed_commissions(vault, repository, connection, now=served_at, view=view)
             algorithm_version = vault.config.algorithms.algorithm_version
             receipts = [_with_version(receipt, algorithm_version, view.epoch) for receipt in receipts]
             record.receipt_ids = record_receipts(repository, receipts, created_at=served_at)
             # The outside forecasters' exact request inputs, as this serve saw
-            # them (Codex review F2): the background job sends these, never
+            # them: the background job sends these, never
             # a later read of the history or the item.
             record.frozen_inputs = freeze_presentation_inputs(
                 vault, connection, item, presentation_id=presentation_id, served_at=served_at, protected=protected,
                 view=view)
-            # RO2 (spec_router_objective_v1 §6.1, §6.3): llm_history_v1's draw and frozen rungs.
+            # The history card: llm_history_v1's draw and frozen rungs.
             record.history_draw = freeze_history_inputs(vault, connection, item, presentation_id=presentation_id,
                                                         served_at=served_at, view=view)
             if not fresh_item:
-                # What the predecessor would predict on this repeat (evidence packets spec §7.7.3), evaluation
+                # What the predecessor would predict on this repeat (the repeat receipts), evaluation
                 # only. Last, with ids from its own stream: drawn from new_ulid, each receipt would shift the
                 # router's next decision id and its seed. record_receipts' savepoint rolls a failed write back
                 # alone, so the receipts above stand.
@@ -176,7 +176,7 @@ def _recorded(connection: Any, presentation_id: str) -> bool:
 def _with_version(receipt: Any, algorithm_version: str, epoch: str | None) -> Any:
     from dataclasses import replace
 
-    # The protection epoch the forecast was computed under (round 2, class 3b): read back only at it.
+    # The protection epoch the forecast was computed under: read back only at it.
     return replace(receipt, columns={**dict(receipt.columns), "algorithm_version": algorithm_version},
                    versions={**dict(receipt.versions or {}), "protection_epoch": epoch})
 

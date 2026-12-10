@@ -1,26 +1,26 @@
-"""The AD report (``learnloop ad report``; spec_adaptive_difficulty_v1 §10.4, §5.8, §5.9, §7.4, §9.6).
+"""The AD report (``learnloop ad report``).
 
 Read-only (the database opened read-only, never migrated) and zero model
 calls. Run it on a backup copy. Every report computes, as monitors and never as
-preconditions (D3):
+preconditions:
 
 * the prequential scores of every arm (:mod:`.arms`), first-attempt split first,
   then the never-seen-cell split, then all; reliability by decile and in the
   band region;
-* field §7.4's rule for ``@subject`` against ``mastery_ekf``, ``@lo`` and
+* field's rule for ``@subject`` against ``mastery_ekf``, ``@lo`` and
   ``@subject_uniform`` (log loss overall and on the first-attempt split, the
   bootstrap interval at margin 0, the fast-track miss rate with AD as the
   predictor), the anytime-valid confidence sequences, and the honest line
   ("helping", "hurting" or "can't tell yet") for sharing, coupling, reading and
   the verdict term;
 * the auto-flags, each with the switch it recommends;
-* the identifiability diagnostics (§5.8): feature-time correlation, aliased
+* the identifiability diagnostics: feature-time correlation, aliased
   directions, contraction, prior sensitivity, the hyperparameter posterior and
   each reading kind's contraction; and the honest statement;
-* time to a usable estimate (§5.9), realized success on AD-selected practice,
+* time to a usable estimate, realized success on AD-selected practice,
   the trivial-success rate, the commission miss rate;
 * the dose arm's counts and the dose-and-burden analysis (:mod:`.dose_report`),
-  with the self-check calibration (D22).
+  with the self-check calibration.
 
 No outcome of the report changes any switch, config or served item.
 """
@@ -64,7 +64,7 @@ COMPARISONS = (("sharing", A.SUBJECT, A.LO, "first_attempt_lo", "sharing_worse_t
                ("coupling", A.SUBJECT, A.UNIFORM, "first_attempt_lo", "coupling_worse_than_uniform"),
                ("reading", A.SUBJECT, A.NOREAD, "after_reading", "reading_worse_than_no_reading"),
                ("verdicts", A.SUBJECT, A.NOVERDICT, "after_verdict", "verdicts_worse_than_no_verdicts"))
-#: Teacher TE3a: the lesson opportunity's auto-flag (recommends ``lesson_opportunities = false`` when the subject
+#: The lesson opportunity's auto-flag (recommends ``lesson_opportunities = false`` when the subject
 #: view predicts first attempts after a lesson worse than without lessons), reported only while lessons are live.
 LESSON_COMPARISON = ("lessons", A.SUBJECT, A.NOLESSON, "after_lesson", "lessons_worse_than_no_lessons")
 FAST_TRACK_Q = 0.9
@@ -145,7 +145,7 @@ ALIASED_SHARE = 0.05
 
 
 def feature_time_correlation(points: Sequence[Mapping[str, Any] | None]) -> dict[str, dict[str, Any]]:
-    """§5.8's first diagnostic: per dimension, the correlation between the served feature level and
+    """The first aliasing diagnostic: per dimension, the correlation between the served feature level and
     time (the order served); ``confounded`` when ``|r| > 0.6``."""
 
     correlations: dict[str, dict[str, Any]] = {}
@@ -166,7 +166,7 @@ def feature_time_correlation(points: Sequence[Mapping[str, Any] | None]) -> dict
 
 def aliased_coordinates(posterior: np.ndarray, prior_variances: Sequence[float], names: Sequence[str]
                         ) -> set[str]:
-    """§5.8's aliased directions: eigenvectors of the data's contribution to the posterior precision
+    """The aliased directions: eigenvectors of the data's contribution to the posterior precision
     of ``(β, α)``, in prior-sd units, with eigenvalue below 5% of the prior precision; the
     coordinates loading on them (``|v| > 0.5``) are "prior-dependent"."""
 
@@ -225,9 +225,9 @@ def _identifiability(snapshot: RP.Snapshot, records: Sequence[A.Record]) -> dict
 def _sensitivity(vault: Any, repository: Any, connection: Any, snapshot: RP.Snapshot,
                  selections: Sequence[Mapping[str, Any]], *, view: Any, limit: int = 50) -> dict[str, Any]:
     """Each β prior mean shifted ±1 sd: how many of the latest serve draws' modes or near-tie sets change
-    (re-scored on the current state; a bounded check, §5.8).
+    (re-scored on the current state; a bounded check).
 
-    Each support member is revalidated now through the report's material view (Codex verify F25): a
+    Each support member is revalidated now through the report's material view: a
     withheld item is never re-forecast, and the reduced coverage is disclosed (``withheld``)."""
 
     from learnloop.adaptive_difficulty import predict as PR
@@ -265,11 +265,11 @@ def _sensitivity(vault: Any, repository: Any, connection: Any, snapshot: RP.Snap
 
 
 def _selection_stats(connection: Any, snapshot: RP.Snapshot, *, view: Any) -> dict[str, Any]:
-    """The selection and commission cohorts, read through the material view (Codex verify F29): a
+    """The selection and commission cohorts, read through the material view: a
     commission result on a withheld item or revision is not counted, and with the predicate
     unavailable the section is suppressed (no draw, result or outcome is read)."""
 
-    # One protection-aware cohort for every statistic (Codex verify F39, fix round 11).
+    # One protection-aware cohort for every statistic.
     selections = view.selections(connection)
     serves = [row for row in selections if row["kind"] == "serve"]
     modes = Counter(row["mode"] for row in serves)
@@ -285,7 +285,7 @@ def _selection_stats(connection: Any, snapshot: RP.Snapshot, *, view: Any) -> di
         attempt = attempts.get(pid) if pid else None
         if attempt is not None and attempt.eligible and attempt.category is not None:
             realized.append(1.0 if attempt.category == 2 else 0.0)
-    # Time to usable (§5.9): eligible answers in the subject before its first band-mode draw.
+    # Time to usable: eligible answers in the subject before its first band-mode draw.
     eligible = [e for e in snapshot.events.attempts if e.eligible and e.spec is not None]
     first_band: dict[str, str] = {}
     lo_subject = snapshot.events.lo_subject
@@ -326,7 +326,7 @@ def _selection_stats(connection: Any, snapshot: RP.Snapshot, *, view: Any) -> di
 
 
 def _trivial_success(connection: Any, snapshot: RP.Snapshot) -> dict[str, Any]:
-    """§9.6: the share of successes on items whose p̄ at serve exceeded 0.95 (``ad_threshold@subject``)."""
+    """The share of successes on items whose p̄ at serve exceeded 0.95 (``ad_threshold@subject``)."""
 
     attempts = {e.plan_presentation_id: e for e in snapshot.events.attempts if e.plan_presentation_id}
     successes = trivial = 0
@@ -346,7 +346,7 @@ def _trivial_success(connection: Any, snapshot: RP.Snapshot) -> dict[str, Any]:
 def _visits(connection: Any, snapshot: RP.Snapshot, *, view: Any) -> list[dict[str, Any]]:
     """Reader visits with their active minutes (a cost, read as the Reader report reads it) and the
     count of each kind of opportunity inside them. A visit to an extraction held out as a whole is
-    left out, and none is read while the predicate is unavailable (fix round 10's self-audit)."""
+    left out, and none is read while the predicate is unavailable."""
 
     import json
 
@@ -379,8 +379,8 @@ def _visits(connection: Any, snapshot: RP.Snapshot, *, view: Any) -> list[dict[s
 def _delayed_exposures(connection: Any, snapshot: RP.Snapshot, *, view: Any) -> dict[str, list[str]]:
     """Each LO's exposure and practice times for the shared delayed definition, read through the view:
     its attempts and reveals (the warmth rule's own), its reading receipts and LO-linked source exposures
-    (the same two the router's ledger reads; a capped second passage view has only the exposure, Codex
-    review F1) and tutor questions."""
+    (the same two the router's ledger reads; a capped second passage view has only the exposure)
+    and tutor questions."""
 
     item_lo = {str(attempt.practice_item_id): str(attempt.learning_object_id) for attempt in snapshot.events.attempts}
     by_lo: dict[str, list[str]] = defaultdict(list)
@@ -406,9 +406,9 @@ def _delayed_exposures(connection: Any, snapshot: RP.Snapshot, *, view: Any) -> 
 
 def _offer_outcomes(connection: Any, snapshot: RP.Snapshot, *, view: Any,
                     delayed_definition: bool = False) -> dict[str, list[DR.OfferOutcome]]:
-    """Each dose draw's matured cold outcome (§5.12): the first graded attempt on an item of one of
+    """Each dose draw's matured cold outcome: the first graded attempt on an item of one of
     the section's LOs at least one day after the decision, with no reveal of that item in between.
-    The draws are the view's (a withheld extra's draw is left out; Codex verify F29).
+    The draws are the view's (a withheld extra's draw is left out).
 
     ``delayed_definition`` (data capture A4, mvp-0.44; the report passes it for every vault): the shared definition
     (:mod:`learnloop.delayed_completion`): a day since the last exposure or practice on the LO before the
@@ -468,7 +468,7 @@ def _offer_outcomes(connection: Any, snapshot: RP.Snapshot, *, view: Any,
 
 
 def _dose_arm(connection: Any, *, view: Any) -> dict[str, Any]:
-    """The dose arm's draws and uptake through the material view (Codex verify F29)."""
+    """The dose arm's draws and uptake through the material view."""
 
     rows = view.dose_rows(connection)
     draws = [row for row in rows if row["row_kind"] == "draw"]
@@ -503,7 +503,7 @@ def _self_check(records: Sequence[A.Record]) -> dict[str, Any]:
 
 
 def _lesson_inputs(snapshot: RP.Snapshot, records: Sequence[A.Record]) -> dict[str, Any]:
-    """Teacher TE3a: what the dose report's lesson row is computed from: the lesson opportunities the replay
+    """What the dose report's lesson row is computed from: the lesson opportunities the replay
     applied, by subkind, and the first attempts after a lesson with their realized and predicted success."""
 
     counts = {subkind: 0 for subkind in P.LESSON_SUBKINDS}
@@ -529,7 +529,7 @@ def _median_doses(records: Sequence[A.Record]) -> dict[str, float]:
 
 
 def _answer_minutes(connection: Any, *, view: Any) -> float | None:
-    """The median minutes of the practice cohort (Codex verify F27): visible, graded practice
+    """The median minutes of the practice cohort: visible, graded practice
     answers with a recorded latency (``MaterialView.practice_minutes``); a withheld item's answer,
     a skip or a self-report never counts, and an unavailable predicate counts nothing."""
 
@@ -537,7 +537,7 @@ def _answer_minutes(connection: Any, *, view: Any) -> float | None:
     return float(np.median(values)) if values else None
 
 
-#: §10.4: "reported every 200 AD selections" (the report windows the readiness flag compares).
+#: "Reported every 200 AD selections" (the report windows the readiness flag compares).
 REPORT_EVERY_SELECTIONS = 200
 #: The Reader's cue densities, lowest first (``reader.reader_cues.DENSITIES``; a lowering moves left).
 CUE_DENSITIES = ("off", "fewer", "normal", "more")
@@ -545,10 +545,10 @@ CUE_DENSITIES = ("off", "fewer", "normal", "more")
 
 def readiness_errors(records: Sequence[A.Record], selection_times: Sequence[str], *,
                      every: int = REPORT_EVERY_SELECTIONS) -> list[float | None]:
-    """The band-region error of ``@subject`` at each report, oldest first (Codex review F8).
+    """The band-region error of ``@subject`` at each report, oldest first.
 
     The report is a pure read with no history table, so its earlier runs are the deterministic
-    windows §10.4 reports on: one report at each multiple of ``every`` AD selections, scoring
+    windows the report covers: one report at each multiple of ``every`` AD selections, scoring
     the prequential records written up to that selection, then this run's report over every
     record (when it has records beyond the last window). The records are prequential, so a
     window's error is what the report would have said had it run then."""
@@ -567,7 +567,7 @@ def readiness_errors(records: Sequence[A.Record], selection_times: Sequence[str]
 
 
 def density_lowerings(connection: Any, *, view: Any) -> list[str]:
-    """When the learner lowered the cue density within a visit after an extra offer (§10.4, F8).
+    """When the learner lowered the cue density within a visit after an extra offer.
 
     A lowering is a ``cue_density_changed`` preference event to a lower density. It counts when
     it falls after a delivered extra offer and no later than the end of that offer's visit (its
@@ -575,7 +575,7 @@ def density_lowerings(connection: Any, *, view: Any) -> list[str]:
     Each lowering counts once, however many offers preceded it.
 
     The offers are the material view's dose cohort (``view.dose_rows``: a delivered offer whose
-    extra is withheld now is not one; Codex verify F35, fix round 10), and a lowering on an
+    extra is withheld now is not one), and a lowering on an
     extraction held out as a whole is not counted. With the predicate unavailable there are none,
     so the burden flag is suppressed."""
 
@@ -639,7 +639,7 @@ def build(vault: Any, repository: Any, connection: Any, *, arms: Sequence[str] =
     view = log["view"]
     records: list[A.Record] = log["records"]
     # The snapshot replays the events the base arm loaded, with its settings: the configured ones
-    # serving reads (Codex verify F12), so the report describes the predictor that serves.
+    # serving reads, so the report describes the predictor that serves.
     snapshot = RP.run(log["events"], log["settings"], trace=False)
     names = _arm_names(records)
     scores = {name: {("all" if split is None else split): arm_scores(records, name, split) for split in SPLITS}
@@ -677,14 +677,14 @@ def build(vault: Any, repository: Any, connection: Any, *, arms: Sequence[str] =
         # read nothing item-derived, and says so.
         "protection": {"available": view.available, "reason": view.reason,
                        "withheld_items": len(view.withheld_item_ids)},
-        # The AD guard's refusals (owner decision 2026-10-21: logged, counted here, no UI notice;
-        # each left AD unavailable for its operation, and the incumbent served). Owner decision
-        # 2026-10-27: the count is the live log's, the denials since the last upgrade began (a
+        # The AD guard's refusals (logged, counted here, no UI notice;
+        # each left AD unavailable for its operation, and the incumbent served). The
+        # count is the live log's, the denials since the last upgrade began (a
         # successful upgrade archives the lines the log held at its start), grouped by the refused
         # operation's entry point (lines from before the entry was recorded: "unrecorded"); the
         # archives by file and count only, read with the live log under its lock (one snapshot).
         "guard": DL.summary(repository.sqlite_path),
-        # Option B (round 8): the readings the withheld material touches are absent for AD's reading
+        # Option B: the readings the withheld material touches are absent for AD's reading
         # signals; how many, and how many reading events on them AD did not use. No UI notice.
         "protected_readings": view.protected_reading_counts(connection),
         "field_coverage": log["field_coverage"],
@@ -702,7 +702,7 @@ def build(vault: Any, repository: Any, connection: Any, *, arms: Sequence[str] =
                      else {"suppressed": view.reason}),
         "dose_and_burden": dose,
         "self_check_calibration": _self_check(records),
-        # Router objective RO2 (spec_router_objective_v1 §6.4): llm_history_v1 against the arms on the
+        # The history card: llm_history_v1 against the arms on the
         # same presentations, the ladder, delayed cold and the draw's pairs. Exploratory.
         "history_forecaster": _history(vault, repository, connection, now),
         "records": len(records),
@@ -722,7 +722,7 @@ def _history(vault: Any, repository: Any, connection: Any, now: str) -> dict[str
 
 
 def _history_lines(history: Mapping[str, Any] | None) -> list[str]:
-    """RO2's block, plainly: each comparison's mean paired log-loss difference and its interval."""
+    """The history card's block, plainly: each comparison's mean paired log-loss difference and its interval."""
 
     if not history or "comparisons" not in history:
         return []
@@ -758,7 +758,7 @@ def _guard_lines(guard: Mapping[str, Any]) -> list[str]:
     unavailable = guard.get("archived_unavailable")
     if count:
         since = "since the last upgrade" if guard.get("archived") else "so far"
-        if unavailable:  # the archives were not read (Codex verify 2 F2): whether one exists is unknown
+        if unavailable:  # the archives were not read: whether one exists is unknown
             since = f"in the live log (archive counts unavailable: {unavailable})"
         out.append(f"AD's guard refused {count} read(s) or write(s) {since}: each left AD unavailable for that "
                    "operation, and the incumbent served (ad_guard_denials.jsonl beside the database).")
@@ -771,7 +771,7 @@ def _guard_lines(guard: Mapping[str, Any]) -> list[str]:
 
 
 def render_markdown(report: Mapping[str, Any]) -> str:
-    """A plain rendering for the owner (the JSON is the record)."""
+    """A plain rendering for the reader (the JSON is the record)."""
 
     lines = [f"# Adaptive difficulty report ({report['generated_at']})", "",
              f"Algorithm version {report['algorithm_version']}; {report['records']} scored first-surface attempts.", "",

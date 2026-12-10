@@ -1,4 +1,4 @@
-"""The AD2+AD3 successor's gate and its five switches (spec_adaptive_difficulty_v1 §11.1).
+"""The adaptive-difficulty successor's gate and its five switches.
 
 One successor (``mvp-0.30``), five switches under ``[adaptive_difficulty]``,
 each restoring its part of the predecessor exactly, and composing (the
@@ -14,11 +14,11 @@ no switch of its own: it runs under the master switch):
   subject view at its uniform-sharing points, no proposal call);
 * ``reading_opportunities``: reading transitions (off makes
   ``reading_self_check`` moot);
-* ``reading_self_check``: the verdict term (D22).
+* ``reading_self_check``: the verdict term.
 
 The master switch ``adaptive_difficulty.enabled`` turns everything off.
 
-Outside the successor: ``reading_dose_offers`` (D21), which acts at every
+Outside the successor: ``reading_dose_offers``, which acts at every
 version (it changes what the Reader may offer, not any persisted meaning).
 """
 
@@ -79,9 +79,9 @@ LESSON_SWITCH = "lesson_opportunities"
 
 
 def lesson_opportunities_on(config: Any) -> bool:
-    """Teacher TE3a (spec_teacher_v1 rev 5 §14.2): lesson opportunities are swept, applied by the subject view and read
+    """Lesson opportunities are swept, applied by the subject view and read
     by the objective's lesson interface. ``adaptive_difficulty.lesson_opportunities`` (its successor mvp-0.52's switch),
-    under the master switch; off, AD is its predecessor exactly and the objective keeps RO4's placeholder."""
+    under the master switch; off, AD is its predecessor exactly and the objective keeps its lesson placeholder."""
 
     return successor_active(config) and bool(getattr(_section(config), LESSON_SWITCH, False))
 
@@ -97,7 +97,7 @@ HISTORY_FALLBACKS = ("exclude", "current_content")
 
 def history_fallback(config: Any) -> str:
     """How AD reads a historical attempt whose exact item revision was not saved
-    (``adaptive_difficulty.history_fallback``; owner decision 2026-10-19): ``"current_content"``
+    (``adaptive_difficulty.history_fallback``): ``"current_content"``
     (the default) reads it against today's item text, ``"exclude"`` leaves it out. AD's own
     setting, passed to field's revision resolution for AD's reads only; ``field.legacy_fallback``,
     which the field harness and its projections read, is unchanged."""

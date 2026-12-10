@@ -1,4 +1,4 @@
-"""AD's failure log lines (the final round, owner decision 2026-10-24, Q3).
+"""AD's failure log lines.
 
 A failure inside AD, or at its boundary with the view and the predicate, can carry what the failing
 code read (held-out text in a JSON error, a row in a traceback's frame). At the default level a line

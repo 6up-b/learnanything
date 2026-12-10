@@ -1,4 +1,4 @@
-"""AD's one paid-call path, and the held-out check before each request it sends (spec A8; Codex re-review F11).
+"""AD's one paid-call path, and the held-out check before each request it sends (spec A8).
 
 Every model request adaptive difficulty sends goes through :func:`ask_llm` or
 :func:`ask_decider`: the outside forecasters' LLM and Decider requests, and
@@ -16,24 +16,24 @@ The guard reads the held-out predicate afresh each time
 (:func:`~learnloop.adaptive_difficulty.protection.protection`, never a
 predicate a caller computed earlier), from the vault that is loaded *now*
 (the job's ``live_vault`` provider: a same-vault reload's source sets and
-exam scopes, not the ones the job started with; fix round 4, V1), and asks
+exam scopes, not the ones the job started with), and asks
 it of everything the job's requests quote: the item ids, the current revisions, the frozen
 identity of the served revision
 (:meth:`~learnloop.adaptive_difficulty.protection.Protection.covers_identity`), and, for frozen
-inputs, the protection epoch they were read under (the AD23 redesign, E2: a frozen state is sent
+inputs, the protection epoch they were read under (a frozen state is sent
 only at it, which replaces judging its history again).
 Its first refusal refuses every later request of the job, which reports
 ``protected``. Requests already sent keep their accounting (their model-call
 receipts and spend), and the job records nothing built on its model output
 once the guard has refused (:meth:`SendGuard.check` before each record).
 
-**The guarantee** (fix round 6, the orchestrator's statement): nothing is
+**The guarantee**: nothing is
 sent or recorded whose content was held out in the vault snapshot current
 at that request's or record's admission. Reading the snapshot and admitting
 are one atomic step relative to reload (the sidecar publishes the vault and
 its generation together under one lock, and the admission compares the
 generation under it). A reload that lands after admission is
-indistinguishable from an owner edit made a moment after the send, and is
+indistinguishable from an edit made a moment after the send, and is
 out of scope: no lock is held across protection building, a model call,
 transport work or an SQLite commit. The last confirmation runs as close to
 dispatch as the code allows (:func:`before_dispatch`, once the request's
@@ -56,7 +56,7 @@ from learnloop.ai.spend import SpendBudget, SpendCaps, spend_envelopes
 
 
 #: How many times a check rebuilds protection when the vault was reloaded
-#: while it was being built (fix round 5, V1), before refusing.
+#: while it was being built, before refusing.
 RELOAD_RETRIES = 3
 
 
@@ -68,7 +68,7 @@ class ProtectedContent(AIInterrupted):
     failure; AD catches it and reports ``protected``. ``admission_refused``
     makes a receipt sink that swallows its own failures (``review_spend``'s
     ``UsageCollector``) re-raise it, so a refusal at the start receipt stops
-    the request (fix round 7)."""
+    the request."""
 
     admission_refused = True
 
@@ -77,7 +77,7 @@ class StaleSnapshot(ProtectedContent):
     """Refused because the loaded vault changed under the check (a reload, a
     switch, retries exhausted), not because the content is held out.
 
-    Retryable (fix round 6, V3): AD reports ``stale``, and the preparation
+    Retryable: AD reports ``stale``, and the preparation
     queue keeps the revision for a later run instead of settling it."""
 
 
@@ -89,21 +89,20 @@ class SendGuard:
     protected. ``identities``: frozen
     :func:`~learnloop.adaptive_difficulty.outside.source_identity` records
     (a frozen state's target). ``epoch``: the protection epoch frozen inputs
-    were read under (E2: they are sent only at it). ``protected``: the caller's
+    were read under (they are sent only at it). ``protected``: the caller's
     earlier predicate or id set, whose ids stay protected (an earlier
     predicate can only add to today's; it never replaces it). ``live_vault``:
     the provider of the vault loaded now (the sidecar's context's vault at
     check time); None for a caller with no reload (the CLI backfill, which
     holds the vault it loaded), whose own ``vault`` is then the current one.
     A provider with a ``generation()`` method (the sidecar's) also reports
-    its reload generation, which every check and admission binds to (fix
-    round 5, V1)."""
+    its reload generation, which every check and admission binds to."""
 
     def __init__(self, vault: Any, repository: Any, *, items: Iterable[Any] = (), item_ids: Iterable[str] = (),
                  identities: Iterable[Mapping[str, Any]] = (), protected: Any = None,
                  live_vault: Callable[[], Any] | None = None, epoch: str | None = None) -> None:
         # The vault and repository as loaded, never an operation's projection of them: the guard
-        # judges protection afresh, on everything (the AD23 redesign, round 2).
+        # judges protection afresh, on everything.
         self._vault = getattr(vault, "_ad_raw_vault", vault)
         self._live_vault = live_vault
         self._repository = getattr(repository, "_ad_raw_repository", repository)
@@ -111,7 +110,7 @@ class SendGuard:
         self._item_ids = frozenset(str(value) for value in item_ids) | frozenset(
             str(getattr(item, "id", "")) for item in self._items)
         self._identities = [identity for identity in identities]
-        #: The protection epoch frozen inputs were read under (the AD23 redesign, E2): sent only while
+        #: The protection epoch frozen inputs were read under: sent only while
         #: the vault's epoch is still it (None: no frozen inputs).
         self._epoch = epoch
         caller = getattr(protected, "ids", protected)
@@ -136,18 +135,17 @@ class SendGuard:
         changed under it; :class:`ProtectedContent` (terminal) when the
         content is held out in the snapshot it judged.
 
-        Why here, before each request and not once per job (Codex re-review
-        F11): the check used to run once before the forecaster pair, so a
-        source marked held out while the first request ran still reached the
+        Why here, before each request and not once per job: with one check before the forecaster
+        pair, a source marked held out while the first request ran would still reach the
         Decider request after it, and an LLM retry after ``AIOutputTruncated``
-        still sent it. The predicate is read afresh at every call, and the
+        would still send it. The predicate is read afresh at every call, and the
         first refusal is kept: every later request of the job is refused.
 
-        The guarantee (fix round 6): nothing is sent or recorded whose
+        The guarantee: nothing is sent or recorded whose
         content was held out in the vault snapshot current at that request's
         or record's admission. Reading the snapshot and admitting are one
         atomic step relative to reload. A reload that lands after admission is
-        indistinguishable from an owner edit made a moment after the send,
+        indistinguishable from an edit made a moment after the send,
         and is out of scope: no lock is held across a model call, transport
         work, protection building or an SQLite commit."""
 
@@ -210,15 +208,15 @@ class SendGuard:
     def _protected_now(self) -> tuple[str | None, Any, type[ProtectedContent]]:
         """``(why it is refused or None, the reload generation judged, the refusal's kind)``.
 
-        Fix round 5, V1: building protection from a snapshot takes a while,
-        and a same-root reload in between (an exam scope added) replaced the
-        vault, so the old one's verdict was used. The generation is read with
+        Building protection from a snapshot takes a while, and a same-root
+        reload in between (an exam scope added) can replace the vault, so the old one's
+        verdict would be used. The generation is read with
         the vault and again afterwards: when it moved, protection is rebuilt
         from the new snapshot, up to :data:`RELOAD_RETRIES` times, then the
         request is refused as stale. Another vault, none, or an unreadable
         provider is stale too (the job's fence also stops a switch); only
-        content held out in the judged snapshot is ``protected`` (fix round
-        6, V3: a transient refusal is never settled work)."""
+        content held out in the judged snapshot is ``protected`` (a transient
+        refusal is never settled work)."""
 
         for _attempt in range(1 + RELOAD_RETRIES):
             try:
@@ -245,13 +243,13 @@ class SendGuard:
         current = protection(vault, self._repository)
         if current.material is None:
             # The predicate is unavailable: nothing is sent or recorded, whatever the job quotes
-            # (Codex verify F32; before, an empty item list let the request through).
+            # (before, an empty item list let the request through).
             return "the held-out predicate is unavailable"
         if self._epoch is not None:
             from learnloop.adaptive_difficulty.material_view import MaterialView
 
             if MaterialView(vault, self._repository, current).epoch != self._epoch:
-                # E2: frozen inputs are sent only at the epoch they were read under.
+                # Frozen inputs are sent only at the epoch they were read under.
                 return "the protection changed since the inputs were frozen"
         if self._earlier:
             current = Protection(current.ids | self._earlier, current.material, current.reserved)
@@ -277,7 +275,7 @@ def _root(vault: Any) -> str | None:
 
 
 #: The job's guard and the generation its latest check judged, for the last
-#: confirmation before dispatch (fix round 6, V1-b).
+#: confirmation before dispatch.
 _DISPATCH: ContextVar[dict[str, Any] | None] = ContextVar("ad_send_dispatch", default=None)
 
 
@@ -291,7 +289,7 @@ def _checked(guard: SendGuard, purpose: str) -> Any:
 
 
 def before_dispatch() -> None:
-    """The last confirmation before a request is dispatched (fix round 6, V1-b).
+    """The last confirmation before a request is dispatched.
 
     Called once the request's start receipt is written (``claims.FencedRepository``),
     which is the last work before the transport sends: after the outer
@@ -315,7 +313,7 @@ class _GuardGate:
     def admit(self, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> Any:
         # The outer gate first, then the check and its confirmation: the
         # guard's admission is the last before the request's receipt and the
-        # transport (fix round 6, V1-b). A refusal settles the outer
+        # transport. A refusal settles the outer
         # admission, so nothing it reserved is kept for a request never sent.
         admission = (None if self._outer is None
                      else self._outer.admit(client, purpose=purpose, prompt=prompt, budget=budget))
@@ -338,7 +336,7 @@ def _sending(guard: SendGuard, envelope: Any) -> Iterator[None]:
 
     token = _DISPATCH.set({"guard": guard})
     try:
-        # The egress leaves the AD operation (the AD23 redesign): the guard's checks re-read the
+        # The egress leaves the AD operation: the guard's checks re-read the
         # predicate afresh by design, and the request runs as the incumbent's work.
         with suspended(), spend_envelopes(envelope), gate_model_requests(_GuardGate(guard, active_request_gate())):
             yield

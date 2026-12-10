@@ -88,7 +88,7 @@ def _contract_revision(repository: Any, version_id: str) -> str | None:
 
 
 def _inline_contract_revision(vault: Any, repository: Any, connection: Any, draft: Any, attempt_id: str) -> str | None:
-    """The full revision the inline answer's presentation froze. From the outcome fixes' tag (FR3-11) it is read from
+    """The full revision the inline answer's presentation froze. From the outcome fixes' tag it is read from
     the original grade's stored contract (``answered_revision.first_grade_contract``), so a regrade, whose epoch
     snapshots the current item, never makes an old forecast eligible; the draft's contract only before the first grade
     is stored. Below the tag the draft's (on replay, the current epoch's) contract."""
@@ -106,7 +106,7 @@ def record_grade_forecast(vault: Any, repository: Any, receipt: Any) -> None:
     the stored row exactly as a replay will (a savepoint: a failed receipt rolls back alone, and the grade then reads
     none and records mastery's prediction as its source). Its id is a function of its attempt, so the grade's other ids
     are unchanged; it carries the vault's tag as every receipt writer does. Only the tag is passed, never the vault:
-    the diagnosis receipts' switch (``diagnosis.forecast_receipts``) is not adaptive difficulty's (FR3-10)."""
+    the diagnosis receipts' switch (``diagnosis.forecast_receipts``) is not adaptive difficulty's."""
 
     if receipt is None:
         return
@@ -127,7 +127,7 @@ def _serve_forecasts(connection: Any, presentation: dict[str, Any], selected: bo
         draw = selection_by_key(connection, f"serve:{block}:{position}")
         if draw is None and not _slot_drawn(connection, block, position):
             # No draw at all (the incumbent's slot: every repeat, a slot AD left alone): the subject view's receipt,
-            # as before the tag, read from what was stored.
+            # as below the tag, read from what was stored.
             return receipts.presentation_forecasts(connection, presentation_id, kind=ITEM_UNASSISTED_SUCCESS,
                                                    forecasters=names)
         if (not draw or draw["kind"] != "serve" or draw["block_id"] != block or draw["slot_position"] != position
@@ -179,7 +179,7 @@ def _matches_administration(connection: Any, presentation: dict[str, Any], draft
     """Whether the answer may take this presentation: served in no session, in the answer's own, to an answer that
     names no session, or in a session that had ended by the answer's time ``at`` (starting a session ends every other,
     so no answer of its own can still come); the probe administration it was served for; never an inline check.
-    Only a presentation still open in another session is left for that session's answer (H3-R7). Ended sessions stay
+    Only a presentation still open in another session is left for that session's answer. Ended sessions stay
     ended, so the decision taken live is the one replay takes from the stored times."""
 
     served_in = presentation["session_id"]
@@ -200,7 +200,7 @@ def validate_live_binding(vault: Any, repository: Any, attempt: Any, *, at: str 
     A link is refused when the presentation is not bindable or was administered to another session, probe or an inline
     check. An answer to its own presentation keeps the link even when the served revision is not the answered one (an
     edit between the serve and the answer): the presentation records what the learner was shown, and protection, the
-    plan and the router read it (H3-R24). Its surprise then reads mastery, live and on replay alike, because no serve
+    plan and the router read it. Its surprise then reads mastery, live and on replay alike, because no serve
     receipt forecast the revision its grade receipt names (``read_surprise_forecast``). ``at`` is the answer's time."""
 
     draft = attempt.draft
@@ -224,8 +224,8 @@ def read_surprise_forecast(vault: Any, repository: Any, draft: Any, *, attempt_i
 
     From the selected-forecast tag the answered revision is the one the answer's grade receipt names, a row stored
     before the grade (live, in its transaction) and read the same way on replay: an answer without one reads mastery on
-    both sides (H3-R28). An inline answer whose contract froze no revision reads mastery: its grade receipt may describe
-    a later edit. From the outcome fixes' tag that contract is the original grade's, never a regrade epoch's (FR3-11)."""
+    both sides. An inline answer whose contract froze no revision reads mastery: its grade receipt may describe
+    a later edit. From the outcome fixes' tag that contract is the original grade's, never a regrade epoch's."""
 
     practice_item_id, plan_presentation_id = draft.practice_item_id, draft.plan_presentation_id
     with repository.connection() as connection:

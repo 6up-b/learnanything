@@ -102,7 +102,7 @@ def grade_receipt(vault: Any, repository: Any, *, practice_item_id: str, attempt
             if _evidence_after(snapshot.events, at):
                 return None
             # A grade revised after the cutoff is judged here, in the forecast's own read snapshot and through the
-            # view, so a held-out answer's grade is never read (FR3-5's protection half, every tag). From the outcome
+            # view, so a held-out answer's grade is never read (the protection half of the guard, every tag). From the outcome
             # fixes' tag only the visible answers this forecast read count, by the time their grade became known;
             # below it every visible answer's raw grade events, by the time they carry.
             if cutoff_reads_the_view(vault.config.algorithms.algorithm_version):

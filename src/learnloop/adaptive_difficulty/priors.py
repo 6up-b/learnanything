@@ -1,13 +1,13 @@
-"""AD's a-priori, versioned constants (spec_adaptive_difficulty_v1 §5.5, §5.10; field F5, A5).
+"""AD's a-priori, versioned constants (A5).
 
 Nothing here is fitted or hand-set from data: every effect that weighs an
 observation is latent state with the prior below (``ad_priors_v1``), and the
 vault-level hyperparameters of sharing are a posterior over the a-priori grid
-``ad_hyper_v1`` (§5.10). The few fixed measurement constants are versioned
-here and swept by the harness (§10.4). The pre-registration of these values is
+``ad_hyper_v1``. The few fixed measurement constants are versioned
+here and swept by the harness. The pre-registration of these values is
 ``docs/reviews/adaptive-difficulty-ad23.md`` §1.1.
 
-The feature coding ``φ(x)`` (§5.4) is the cumulative dummy coding of a
+The feature coding ``φ(x)`` is the cumulative dummy coding of a
 ``p1_launch@1`` tuple relative to the reference tuple ``x_ref`` (the default
 trajectory's ``recall`` waypoint: complexity 0, same_context,
 short_constructed, cue, atomic, closed_book), which has demand 0 and anchors
@@ -33,7 +33,7 @@ FEATURE_SCHEMA = "p1_launch@1"
 
 CAPABILITIES = ("retrieval", "schema_interpretation", "procedure_execution", "method_selection", "coordination")
 
-# -- fixed constants (§5.5, versioned, swept by the harness) ------------------------------
+# -- fixed constants (versioned, swept by the harness) --------------------------------------
 
 A = 1.0  # discrimination, fixed in v1
 LAPSE = 0.02
@@ -44,15 +44,15 @@ WARMTH_HOURS = 6.0
 DRIFT_PER_DAY = 0.01
 MAX_LOADINGS = 3
 MAX_COUPLED = 3
-DOSE_SCALES = (1.0, 4.0)  # h_1, h_2 (§5.11): a basis, not a shape
+DOSE_SCALES = (1.0, 4.0)  # h_1, h_2: a basis, not a shape
 COLD_START_VARIANCE = 3.0
 LO_VIEW_SPLIT = 1.5
 
-#: §5.3's thresholds, shared with the certification cold probe and the ledger.
+#: The category thresholds, shared with the certification cold probe and the ledger.
 SUCCESS = 0.8
 PARTIAL = 0.40
 
-# -- the hyperparameter grid (§5.5, §5.10) ------------------------------------------------
+# -- the hyperparameter grid ------------------------------------------------
 
 SPLITS = (0.75, 1.5, 2.25)
 COUPLINGS = (0.0, 0.25, 0.5, 0.75)
@@ -102,7 +102,7 @@ def offset_variance(split: float) -> float:
     return (COLD_START_VARIANCE - float(split)) / 2.0
 
 
-# -- capability offsets ψ_{j,k} (§5.5) -----------------------------------------------------
+# -- capability offsets ψ_{j,k} -----------------------------------------------------
 
 PSI_PRIORS: Mapping[str, tuple[float, float]] = {
     "schema_interpretation": (-0.3, 0.25),
@@ -135,7 +135,7 @@ BETA_PRIORS: tuple[tuple[str, float, float], ...] = (
 )
 BETA_NAMES = tuple(name for name, _mean, _var in BETA_PRIORS)
 
-#: Item-side signal weights (§7.3). ``z_v1`` only in the ``+outside`` arm (§10.4).
+#: Item-side signal weights. ``z_v1`` only in the ``+outside`` arm.
 ALPHA_PRIORS: tuple[tuple[str, float, float], ...] = (
     ("alpha:z_llm", 0.2, 0.04),
     ("alpha:z_panel", 0.5, 0.09),
@@ -168,7 +168,7 @@ GAMMA_PRIOR = ("gamma", 0.2, 0.01)
 ZETA_PRIOR = ("zeta", 1.0, 0.25)
 
 READING_KINDS = ("reading", "reader_tutor_exchange", "worked_example", "in_passage_question")
-#: γ_read[κ, m] = γ̄_m + δ_{κ,m} (§5.11): a shared curve and a deviation per kind.
+#: γ_read[κ, m] = γ̄_m + δ_{κ,m}: a shared curve and a deviation per kind.
 READING_PRIORS: tuple[tuple[str, float, float], ...] = (
     ("gbar:1", 0.10, 0.0049),
     ("gbar:2", 0.20, 0.01),
@@ -180,7 +180,7 @@ VERDICT_PRIORS: tuple[tuple[str, float, float], ...] = (
 )
 VERDICT_CLASSES = {"self_check:matched": "lam:matched", "self_check:missed": "lam:missed"}
 
-# -- the lesson opportunity (spec_teacher_v1 rev 5 §14.2; TE3a) ----------------------------
+# -- the lesson opportunity ----------------------------
 #
 # A closed lesson's node with an LO, ``landed`` or ``taught`` by its final status, is one learning opportunity of
 # kind ``lesson`` (prediction-only, under the firewall's carve-out). Each subkind has its own dose curve of
@@ -190,10 +190,10 @@ VERDICT_CLASSES = {"self_check:matched": "lam:matched", "self_check:missed": "la
 
 LESSON_PRIORS_VERSION = "ad_lesson_priors_v1"
 LESSON_KIND = "lesson"
-#: A node's final status that is an opportunity (``held`` and ``uncertain`` are none; §14.2).
+#: A node's final status that is an opportunity (``held`` and ``uncertain`` are none).
 LESSON_SUBKINDS = ("landed", "taught")
-#: The lesson-check mass RO4's placeholder values a lesson at: the teacher's seeded lesson-check mass,
-#: ``σ(η₀)`` at ``η₀``'s prior mean 0 (spec_teacher_v1 §12.1; basis ``legacy``: the check's attempt type's configured
+#: The lesson-check mass the objective's lesson placeholder values a lesson at: the teacher's seeded lesson-check mass,
+#: ``σ(η₀)`` at ``η₀``'s prior mean 0 (basis ``legacy``: the check's attempt type's configured
 #: evidence mass 0.5). AD imports nothing of the evidence side, so ``tests/test_te3a_lesson_opportunity.py`` pins
 #: the two equal.
 LESSON_CHECK_MASS_PRIOR = 0.5
@@ -204,11 +204,11 @@ def _lesson_priors() -> tuple[tuple[str, float, float], ...]:
     (the data separate them; no hand-set ratio).
 
     *The centre* (basis ``legacy``): one first dose (``n = 0 → 1``) moves the facet, so the LO's predicted ``η``, by
-    RO4's placeholder, ``γ``'s prior mean times :data:`LESSON_CHECK_MASS_PRIOR` (0.1 logit), and its spread is the
+    the objective's lesson placeholder, ``γ``'s prior mean times :data:`LESSON_CHECK_MASS_PRIOR` (0.1 logit), and its spread is the
     placeholder's (``γ``'s prior sd times the mass, 0.05), so the objective's lesson interface at this prior is the
     placeholder's draw for draw (``router_objective.rollouts``).
 
-    *The shape* is AD's existing rule for a new kind's prior (§5.5): a reading kind's coefficients are
+    *The shape* is AD's existing rule for a new kind's prior: a reading kind's coefficients are
     ``γ̄_m + δ_{κ,m}``, means ``(0.10, 0.20)`` and variances ``(0.0049 + 0.0049, 0.01 + 0.01)``. The lesson's means
     and variances keep those ratios between the scales, scaled to the centre and spread above (the rule's own
     first-dose spread, 0.070, is wider than the placeholder's; the review file records the choice)."""
@@ -232,7 +232,7 @@ LESSON_NAMES = tuple(name for name, _mean, _var in LESSON_PRIORS)
 def lesson_coordinate(subkind: str, m: int) -> str:
     return f"lesson:{subkind}:{m}"
 
-#: Sub-arms (§5.4), in unconstrained coordinates; present only when the arm is on.
+#: Sub-arms, in unconstrained coordinates; present only when the arm is on.
 RATING_PRIORS: tuple[tuple[str, float, float], ...] = (
     ("rating:rho_t", math.log(0.5), 0.25),
     ("rating:c1", -1.0, 0.25),

@@ -1,6 +1,6 @@
-"""One durable, fenced claim per piece of AD paid work (Codex review F5, F6).
+"""One durable, fenced claim per piece of AD paid work.
 
-Each paid unit of AD1 work (a revision's feature audit, a revision's
+Each paid unit of AD work (a revision's feature audit, a revision's
 ``llm_v1:item`` forecast, a presentation's ``llm_v3`` forecasts) is claimed in
 ``judgment_work_claims`` before anything is asked (task
 :data:`CLAIM_TASK`): the same lease, heartbeat and fence the approach-map
@@ -20,7 +20,7 @@ While the claim is held, the work writes through :class:`FencedRepository`:
   before the request is sent: once the vault is switched or closed, no new
   request goes out;
 * a model checkpoint (the answer kept for a rerun) is fenced the same way
-  (fix round 4, V3);
+ ;
 * the *finish* receipt of a request already sent, and the spend ledger, are
   not fenced: the money a sent request cost is always accounted to its own
   vault.
@@ -53,7 +53,7 @@ LeaseLost = _builds._LeaseLost
 class DispatchStopped(AIInterrupted):
     """AD's start receipt could not be written: the request is never dispatched.
 
-    Fix round 8: AD's start receipt fails closed. ``admission_refused`` makes
+    AD's start receipt fails closed. ``admission_refused`` makes
     a receipt sink that swallows its own failures (``review_spend``'s
     ``UsageCollector``) re-raise it, and as an ``AIInterrupted`` no retry
     loop or transport relabels it. The original error is its ``__cause__``.
@@ -86,7 +86,7 @@ def presentation_key(presentation_id: str) -> str:
 
 
 def history_key(presentation_id: str) -> str:
-    """Router objective RO2: ``llm_history_v1``'s claim on one presentation (apart from ``llm_v3``'s)."""
+    """The history card: ``llm_history_v1``'s claim on one presentation (apart from ``llm_v3``'s)."""
 
     return f"{CLAIM_TASK}:llm_history_v1:{presentation_id}"
 
@@ -121,7 +121,7 @@ class FencedRepository:
         self._repository.record_model_event(action, event, owner_kind=owner_kind, owner_id=owner_id)
 
     def _start(self, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None:
-        """AD's start receipt, which fails closed (fix round 8).
+        """AD's start receipt, which fails closed.
 
         Why: every exception here must stop the dispatch, and a receipt sink
         that treats receipts as telemetry (the Decider's ``UsageCollector``)
@@ -132,7 +132,7 @@ class FencedRepository:
         * fenced out (the lease or the vault lost): :class:`ReceiptLeaseLost`
           (``stale``); any other error writing it: :class:`ReceiptWriteFailed`
           (``failed``); both marked, the original as ``__cause__``;
-        * then the last confirmation before dispatch (fix round 6, V1-b:
+        * then the last confirmation before dispatch (
           after the outer gate and this receipt, the last work before the
           transport sends); a refusal closes the receipt as interrupted
           (never sent, no usage) and is raised as it is, keeping its own
@@ -170,7 +170,7 @@ class FencedRepository:
         except Exception:  # noqa: BLE001 - logged; the refusal, not this, is what the caller sees
             warn_failure(LOG, "AD: could not close the refused request's receipt %s", event.get("id"))
 
-    # A model checkpoint is domain output, not accounting (fix round 4, V3):
+    # A model checkpoint is domain output, not accounting:
     # the base repository writes it on a separate connection that allows late
     # writes, so an answer arriving after a vault switch would still land in
     # ``model_work_checkpoints``. It is fenced like every other domain write,

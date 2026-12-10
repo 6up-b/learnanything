@@ -1,8 +1,8 @@
-"""Learned relatedness and implication: the proposal and its structure (spec_adaptive_difficulty_v1 §5.10, D19).
+"""Learned relatedness and implication: the proposal and its structure.
 
 **The proposal** (``ad-relatedness-v1``): per subject, a frontier LLM on AD's
 own route ``ai.routing.ad_relatedness`` (empty: the ChatGPT plan's medium tier
-under plan-first transport T1, the compose onto T1; a background call that
+under plan-first transport; a background call that
 never raises an OpenRouter offer nor rides a grant) proposes the prior means of
 two sparse sets of shared terms:
 
@@ -30,7 +30,7 @@ receipt naming the units it covered, in one fenced transaction under the
 subject's durable claim. An unchanged input hash is never re-asked. Spend:
 ``adaptive_difficulty.daily_spend_cap_usd`` (owner kind ``ad_relatedness``).
 
-**As of** (§5.10): the subject view is built under one adopted coupling version
+**As of**: the subject view is built under one adopted coupling version
 (``ad_coupling_versions``). The proposals in force at adoption apply to the
 whole history; a later run reaches only what did not exist yet: the loadings of
 a new item revision (frozen in its serve-input receipt) and the couplings of a
@@ -39,7 +39,7 @@ exists is a new coupling version, adopted through the playbook with a shadow
 rebuild (:func:`adopt`).
 
 **Never evidence**: nothing here writes evidence, mastery, FSRS or
-certification, and nothing is written to the relations registry (KM §8.1).
+certification, and nothing is written to the relations registry.
 """
 
 from __future__ import annotations
@@ -121,8 +121,8 @@ def lo_subject(vault: Any, lo: Any) -> str:
     return str(subjects[0]) if subjects else "default"
 
 
-#: The reserved unit a relatedness run records the protection epoch it was proposed under (the AD23
-#: redesign, E2): never an LO or a revision, so no coupling or loading is read from it.
+#: The reserved unit a relatedness run records the protection epoch it was proposed under: never
+#: an LO or a revision, so no coupling or loading is read from it.
 EPOCH_UNIT = "protection:epoch"
 #: Every reserved unit's prefix: never an LO or a revision.
 RESERVED = "protection:"
@@ -133,8 +133,8 @@ def reserved(unit: Any) -> bool:
 
 
 def run_in_force(run: Mapping[str, Any], epoch: str | None) -> bool:
-    """Whether a saved run may be used now: it was proposed at the current protection epoch (E2, owner
-    decision 2026-10-21: one vault-wide epoch; any protection change, anywhere, takes every run out
+    """Whether a saved run may be used now: it was proposed at the current protection epoch (one
+    vault-wide epoch; any protection change, anywhere, takes every run out
     of use until it is proposed and adopted again). A run recorded without an epoch is never in
     force, and nothing is while the predicate is unavailable."""
 
@@ -153,7 +153,7 @@ def live_judgments(connection: Any, *, view: Any) -> set[str]:
 
 def lo_facets(view: Any, lo: Any) -> list[str]:
     """The LO's authored facets, else its visible active items' facets, through the operation's
-    material view (A8; Codex verify F17's audit, F19): a facet only withheld items name is never
+    material view (A8): a facet only withheld items name is never
     quoted to a prompt, never steers generation and never enters the replay's structure."""
 
     return view.lo_facets(lo)
@@ -212,7 +212,7 @@ def subject_inputs(vault: Any, repository: Any, subject: str, *, protected: Any 
         })
     payload = {"subject": subject, "learning_objects": lo_rows, "facets": [facets[f] for f in sorted(facets)],
                "concept_graph": edges, "items": items}
-    # Each unit's own fingerprint (§5.10 "When"): an LO's couplings depend on its text, its facets'
+    # Each unit's own fingerprint ("When"): an LO's couplings depend on its text, its facets'
     # text, its prerequisites and the relations touching it; an item revision is its content hash.
     unit_hashes: dict[str, str] = {}
     for row in lo_rows:
@@ -223,7 +223,7 @@ def subject_inputs(vault: Any, repository: Any, subject: str, *, protected: Any 
         unit_hashes[f"lo:{lo}"] = hashlib.sha256(json.dumps(own, sort_keys=True).encode()).hexdigest()
     for item_id, content_hash in revisions.items():
         unit_hashes[f"rev:{content_hash}"] = content_hash
-    # The protection epoch (E2): recorded on every run, never quoted to the model.
+    # The protection epoch: recorded on every run, never quoted to the model.
     from learnloop.adaptive_difficulty.operation import epoch_of
 
     unit_hashes[EPOCH_UNIT] = str(epoch_of(view))
@@ -251,7 +251,7 @@ def touched_units(inputs: Mapping[str, Any], runs: Sequence[Mapping[str, Any]]) 
     """The units whose fingerprint changed (or that are new) since their latest ok run: all of
     them when the subject has none.
 
-    Only runs in force at the inputs' epoch count (E2): a run out of use neither answers for a unit
+    Only runs in force at the inputs' epoch count: a run out of use neither answers for a unit
     nor spares it a new proposal. When protection changed since every run, every unit is proposed
     again."""
 
@@ -381,7 +381,7 @@ class ProposalOutcome:
 
 
 def run_key(subject: str, input_hash: str, epoch: str | None = None) -> str:
-    """A run's identity: the subject, the prompt's hash and its protection epoch (E2), so a run
+    """A run's identity: the subject, the prompt's hash and its protection epoch, so a run
     proposed at another epoch never answers for a new request."""
 
     return f"{subject}:{input_hash}" + (f":{epoch}" if epoch else "")
@@ -426,7 +426,7 @@ def propose_subject(vault: Any, repository: Any, subject: str, *, client: Any = 
 
     view = material_view(vault, repository, protected)
     if not view.available:
-        # Fail closed before any work is prepared (Codex verify F32): with the held-out predicate
+        # Fail closed before any work is prepared: with the held-out predicate
         # unavailable nothing about the subject is assembled, claimed or sent.
         outcome.status, outcome.reason = "unavailable", view.reason
         return outcome
@@ -438,7 +438,7 @@ def propose_subject(vault: Any, repository: Any, subject: str, *, client: Any = 
         runs = view.stored(connection, serving_store.RELATEDNESS_RUNS, serving_store.relatedness_runs,
                            subject_id=subject)
     epoch = whole["unit_hashes"].get(EPOCH_UNIT)
-    # Only what changed is re-proposed (§5.10 "When"); a first run proposes every unit.
+    # Only what changed is re-proposed; a first run proposes every unit.
     units = touched_units(whole, runs)
     if not units:
         outcome.status = "current"
@@ -575,7 +575,7 @@ def _ledger(connection: Any, table: str, reader: Callable[..., Any], **kwargs: A
 
 
 class ReinterpretationNeedsShadow(ValueError):
-    """A later coupling version reinterprets what exists: shadow-rebuild report first (§5.10, §11.1)."""
+    """A later coupling version reinterprets what exists: shadow-rebuild report first."""
 
 
 def candidate_version(connection: Any, subject: str) -> dict[str, Any] | None:
@@ -606,7 +606,7 @@ def adopt(repository: Any, subject: str, *, adopted_by: str, note: str | None = 
     The first version (at the successor's tag) applies to the whole history by
     one rebuild. A later one reinterprets what exists: it goes through the
     playbook's shadow rebuild first (:func:`shadow_report`), and is refused
-    unless ``confirm_reinterpretation`` says the owner read it (§5.10, §11.1)."""
+    unless ``confirm_reinterpretation`` says the owner read it."""
 
     with repository.atomic():
         connection = repository.connection()
@@ -669,7 +669,7 @@ class VaultStructure(M.Structure):
     """The relatedness in force, as of the replay's current time (``now``, in days).
 
     The adopted version's proposals hold from the start; a later run's hold from its
-    write time, so they reach only coordinates created after it (§5.10 "As of")."""
+    write time, so they reach only coordinates created after it."""
 
     def __init__(self, *, facet_los: Mapping[str, Sequence[str]], lo_facets: Mapping[str, Sequence[str]],
                  couplings: Mapping[str, Sequence[_UnitProposal]] | None = None,
@@ -719,7 +719,7 @@ class VaultStructure(M.Structure):
         return dict(sorted(self.kept_pairs(self.now if at is None else at).get(lo, {}).items()))
 
     def kept_pairs(self, at: float) -> dict[str, dict[str, float]]:
-        """Sparsity (§5.10 safeguard 1) as a greedy symmetric b-matching: every pair either side names, at its
+        """Sparsity (the first safeguard) as a greedy symmetric b-matching: every pair either side names, at its
         symmetrized strength, taken strongest first (ties by the pair's ids) and kept while both of its LOs have
         fewer than ``MAX_COUPLED`` partners. Truncating each LO's list on its own (before modelling paper
         observation 9) kept a pair on one side only, so two facets' prior correlation depended on which was created
@@ -796,7 +796,7 @@ def load_structure(connection: Any, vault: Any, *, view: Any, coupled: bool = Tr
     later runs from their write time. With ``coupled`` false (``learned_coupling`` off) none.
     ``override`` (the shadow report) replaces a subject's adopted version by a candidate.
     ``view``: the operation's material view, whose facet maps name no facet only withheld items
-    name (Codex verify F19), and through which every saved loading is revalidated (F38)."""
+    name, and through which every saved loading is revalidated."""
 
     facet_to_los, lo_to_facets = view.facet_maps()
     if not coupled or not serving_store.has_table(connection, serving_store.COUPLING_VERSIONS):
@@ -826,7 +826,7 @@ def load_structure(connection: Any, vault: Any, *, view: Any, coupled: bool = Tr
                                subject_id=subject):
             if run["status"] != "ok":
                 continue
-            # E2: a run proposed at another protection epoch, or recorded before runs carried one,
+            # A run proposed at another protection epoch, or recorded before runs carried one,
             # is not used at all, its couplings and loadings both.
             if not run_in_force(run, current):
                 continue
@@ -846,7 +846,7 @@ def load_structure(connection: Any, vault: Any, *, view: Any, coupled: bool = Tr
                 per_unit.setdefault(unit, {})[str(right_id)] = float(score or 0.0)
             for unit, values in per_unit.items():
                 # A run in force was proposed under this very projection (its epoch), so what it
-                # loaded is visible now as it was then: no loading is filtered (round 2, class 3).
+                # loaded is visible now as it was then: no loading is filtered.
                 kind, ident = unit.split(":", 1)
                 target = couplings if kind == "lo" else loadings
                 target.setdefault(ident, []).append(_UnitProposal(at, values))

@@ -1,13 +1,13 @@
-"""The draws: practice in the band, calibration within acceptable difficulty (spec §6.1-6.2).
+"""The draws: practice in the band, calibration within acceptable difficulty.
 
 ``ad_select_v1``, a pure rule over scored candidates:
 
 0. an empty support makes no draw;
 1. ``P_band`` and ``p̄`` for every candidate (mixtures over the grid in the
    subject view: a probability under a mixture is the weighted sum of the
-   component probabilities, so the propensities stay exact, §5.7);
+   component probabilities, so the propensities stay exact);
 2. **calibrate** instead when ``max P_band < calibrate_below`` (0.25; 0.35 as
-   pre-registered, lowered by the owner on 2026-10-19 after the gates, amendment A17): choose
+   pre-registered, lowered after the gates, amendment A17): choose
    by the cell information ``I_c`` among the overlap set (near-ties within 5%
    of the maximum, relative, broken uniformly), or, with the overlap set
    empty, the candidate whose ``p̄`` is nearest ``[0.55, 0.90]``, ties by id;
@@ -21,8 +21,8 @@ A propensity is a deterministic function of the logged scores, so it
 recomputes exactly from the logged row (G-AD2-19). The ``feature_overlap``
 design is registered in the randomization layer with its own floor.
 
-The ladders (``ad_ladder_v1``, §9.1) and the commission candidates ``X_c``
-(§6.1) are deterministic functions of a capability and a target point.
+The ladders (``ad_ladder_v1``) and the commission candidates ``X_c``
+ are deterministic functions of a capability and a target point.
 """
 
 from __future__ import annotations
@@ -142,7 +142,7 @@ def _distance(value: float, interval: tuple[float, float]) -> float:
 
 def propensities(scored: Sequence[Scored], constants: SelectionConstants = SelectionConstants()
                  ) -> tuple[str, dict[str, float], tuple[str, ...], tuple[str, ...], float]:
-    """``(mode, π, T, O, q)``: the exact propensities of §6.1 step 4 (or §6.2's calibrate rule)."""
+    """``(mode, π, T, O, q)``: the exact propensities of the band draw (or the calibrate rule)."""
 
     if not scored:
         return MODE_BAND, {}, (), (), 0.0
@@ -163,7 +163,7 @@ def propensities(scored: Sequence[Scored], constants: SelectionConstants = Selec
         mode = MODE_BAND
         tied = tuple(ref for ref in refs if by_ref[ref].p_band >= best - constants.near_tie)
     q = constants.overlap_share if overlap else 0.0
-    # The randomization layer's ``feature_overlap`` design owns the formula (spec §10.1).
+    # The randomization layer's ``feature_overlap`` design owns the formula.
     from learnloop.scheduling.randomization_layer import feature_overlap_propensities
 
     pi = feature_overlap_propensities(refs, tied, overlap, q)
@@ -203,7 +203,7 @@ def recompute(row: Mapping[str, Any], constants: SelectionConstants | None = Non
     return Draw(mode, chosen, pi, seed, u, near_tie=tied, overlap=overlap, q=q)
 
 
-# -- ladders and commission candidates (§9.1, §6.1) ----------------------------------------
+# -- ladders and commission candidates ----------------------------------------
 
 #: The ordered dimensions, hardest last (scaffolding: worked < partial < cue < none).
 LADDER_ORDER = ("scaffolding", "transfer", "complexity", "span", "response", "tools")
@@ -254,7 +254,7 @@ def _value(dimension: str, level: int, template: Mapping[str, Any]) -> Any:
 
 
 def feature_level(dimension: str, value: Any) -> int:
-    """The ordinal level of a feature value on a ladder dimension (§9.1's order)."""
+    """The ordinal level of a feature value on a ladder dimension (the ladder's order)."""
 
     return _level(dimension, value)
 
@@ -275,7 +275,7 @@ def point_key(point: Mapping[str, Any]) -> str:
 
 
 def entry_point(capability: str) -> dict[str, Any] | None:
-    """``e_k``: the default-trajectory waypoint for the capability (§9.1); None for coordination."""
+    """``e_k``: the default-trajectory waypoint for the capability; None for coordination."""
 
     from learnloop.curriculum.depth_rungs import DEFAULT_TRAJECTORY
 
@@ -320,7 +320,7 @@ def within_envelope(point: Mapping[str, Any] | None) -> bool:
 
 
 def ladder(capability: str, target: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
-    """A ladder instance ``L(k, t)`` (§9.1): from ``e_k`` to ``t``, one dimension one level per rung
+    """A ladder instance ``L(k, t)``: from ``e_k`` to ``t``, one dimension one level per rung
     in the fixed order, cycling until every dimension reaches ``t``. Rung 1 is ``e_k``."""
 
     entry = entry_point(capability)
@@ -356,7 +356,7 @@ def ladder_id(capability: str, target: Mapping[str, Any] | None) -> str:
 
 def commission_candidates(capability: str, targets: Sequence[Mapping[str, Any] | None] = (None,)) -> list[dict[str, Any]]:
     """``X_c``: the rungs of every applicable ladder and their one-step neighbours on a single
-    ordinal dimension, clipped to the depth envelope (§6.1)."""
+    ordinal dimension, clipped to the depth envelope."""
 
     points: dict[str, dict[str, Any]] = {}
     for target in targets:

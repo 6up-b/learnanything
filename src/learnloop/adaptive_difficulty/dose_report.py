@@ -1,11 +1,11 @@
-"""The dose-and-burden analysis (``ad_dose_report_v1``; spec_adaptive_difficulty_v1 §10.4, D20, D21).
+"""The dose-and-burden analysis (``ad_dose_report_v1``).
 
 Which active-reading practice best improves *cold retrieval*, and how much of
 each is worth the learner's time. Computed offline from the reading-on fit (the
 subject view, whatever ``reading_opportunities`` is set to) and the randomized
-offers of §5.12; no model call. Nothing it computes acts: its lines are shown
-in the report and the glass box, and the owner may adopt a useful dose as the
-dose arm's base policy (D21).
+offers; no model call. Nothing it computes acts: its lines are shown
+in the report and the glass box, and the learner may adopt a useful dose as the
+dose arm's base policy.
 
 * **Per kind, the gain per event**: the next step of its curve
   ``g_κ(n+1) - g_κ(n)`` at dose 0 and at the learner's median dose, read at
@@ -206,7 +206,7 @@ def offer_effect(outcomes: Sequence[OfferOutcome], variant: str) -> dict[str, An
 
 LEVEL_BANDS = ("below_50", "50_80", "above_80")
 BAND_TEXT = {"below_50": "below 50%", "50_80": "between 50% and 80%", "above_80": "above 80%"}
-#: The "helps when" moderators fixed in advance (§10.4): the predicted level band at the event
+#: The "helps when" moderators fixed in advance: the predicted level band at the event
 #: (every kind), a tutor exchange's answer mode and an in-passage question's style.
 SUBKIND_MODERATORS = {
     "reader_tutor_exchange": ("answer_directly", "help_me_reason", "ask_me_first"),
@@ -235,7 +235,7 @@ def _difference(with_rows: Sequence[float], without_rows: Sequence[float]) -> di
 
 
 def moderated_contrasts(records: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Observational "helps when" contrasts (§10.4): per kind, the realized cold success of first
+    """Observational "helps when" contrasts: per kind, the realized cold success of first
     attempts after at least one event of the kind against those after none, within each predicted
     level band (the forecast fixed before the attempt), and per subkind moderator (answer mode,
     question style) against none. ``records``: ``{"y", "p", "doses"}``. Confounded by struggle:
@@ -265,7 +265,7 @@ def _excludes_zero(interval: Sequence[float] | None) -> bool:
 def helps_when_lines(contrasts: Mapping[str, Mapping[str, Any]]) -> list[str]:
     """A "helps when" line appears only when its moderated contrast's interval excludes 0 (and the contrast is a
     help), always labelled "what preceded better recall for you": the contrasts are observational, and the randomized
-    offers no longer label a line "tested" (amendment A19)."""
+    offers do not label a line "tested" (amendment A19)."""
 
     lines = []
     for kind in P.READING_KINDS:
@@ -299,7 +299,7 @@ PRIOR_ONLY = "your prior: no lesson followed by a cold answer yet"
 
 
 def lesson_draws(view: Any, subkind: str, *, draws: int = DRAWS, seed: str = SEED) -> tuple[np.ndarray, np.ndarray, str]:
-    """Teacher TE3a: posterior draws of a lesson subkind's two curve coefficients from the subject view's mixture
+    """Posterior draws of a lesson subkind's two curve coefficients from the subject view's mixture
     (as :func:`coefficient_draws`), or from the seeded prior (``ad_lesson_priors_v1``) while the bank has no lesson
     coordinate; and which of the two it is."""
 
@@ -324,9 +324,9 @@ def lesson_draws(view: Any, subkind: str, *, draws: int = DRAWS, seed: str = SEE
 
 
 def lesson_row(view: Any, inputs: Mapping[str, Any]) -> dict[str, Any]:
-    """Teacher TE3a (spec_teacher_v1 rev 5 §14.2): the ``lesson`` row. Per subkind, what one lesson node does to
+    """The ``lesson`` row. Per subkind, what one lesson node does to
     cold retrieval for this learner: the first dose's logit step and its points at the band's centre, with a 90%
-    interval; the curve; how many lessons and later first attempts inform it, and RO4's placeholder beside it
+    interval; the curve; how many lessons and later first attempts inform it, and the objective's lesson placeholder beside it
     (``γ``'s prior times the lesson-check mass prior), which the prior is centred on. Read-only: nothing it computes
     acts; the auto-flag (``lessons_worse_than_no_lessons``) is in the report's flags."""
 
@@ -362,7 +362,7 @@ def analyse(view: Any, *, visits: Sequence[Mapping[str, Any]], answer_minutes: f
             median_doses: Mapping[str, float], offers: Mapping[str, Sequence[OfferOutcome]] | None = None,
             records: Sequence[Mapping[str, Any]] = (), lessons: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The whole section (``ad_dose_report_v1``): curves, gains, minutes, useful doses, offers, lines; with
-    ``lessons`` (teacher TE3a, while lesson opportunities are live), the ``lesson`` row and its lines."""
+    ``lessons`` (while lesson opportunities are live), the ``lesson`` row and its lines."""
 
     draws = coefficient_draws(view)
     minutes = minutes_per_event(visits)

@@ -1,10 +1,10 @@
-"""Monitoring, never gating (spec_adaptive_difficulty_v1 §10.4, D3): scores, sequences, honest lines, auto-flags.
+"""Monitoring, never gating: scores, sequences, honest lines, auto-flags.
 
 Pure functions over prequential logs (one record per scored attempt, each arm's
-probability of the §5.3 event fixed before the attempt's update). Every
+probability of the update's event fixed before the attempt's update). Every
 constant is pre-registered in ``docs/reviews/adaptive-difficulty-ad23.md``
 §1.4. Nothing here changes a switch, the config or anything served: an
-auto-flag *recommends* a switch to the owner, who flips it (§10.4).
+auto-flag *recommends* a switch to the learner, who flips it.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def _seed(text: str) -> int:
 
 def bootstrap_interval(values: Sequence[float], *, samples: int = BOOTSTRAP_SAMPLES, seed: str = BOOTSTRAP_SEED,
                        level: float = 0.95) -> dict[str, Any]:
-    """The percentile bootstrap of a mean (field §7.4's rule as a monitor; D9's margin 0)."""
+    """The percentile bootstrap of a mean (field's rule as a monitor, with a margin of 0)."""
 
     data = np.asarray(list(values), dtype=float)
     if not len(data):
@@ -276,7 +276,7 @@ FLAG_SWITCHES = {
     "coupling_worse_than_uniform": "learned_coupling = false",
     "reading_worse_than_no_reading": "reading_opportunities = false",
     "verdicts_worse_than_no_verdicts": "reading_self_check = false",
-    # Teacher TE3a (spec_teacher_v1 rev 5 §14.2): reported only while lesson opportunities are live.
+    # Reported only while lesson opportunities are live.
     "lessons_worse_than_no_lessons": "lesson_opportunities = false",
     "readiness_miscalibrated": "promoted_predictor = false",
     "band_missed": "selection = false",

@@ -1,4 +1,4 @@
-"""The feature audit (spec_adaptive_difficulty_v1 §7.2, §10.3; AD1, switch ``feature_audit``).
+"""The feature audit (switch ``feature_audit``).
 
 After an item revision is prepared for the pool (and in the owner-run
 backfill), one Tier-1-style Decider judgment per audited dimension of the
@@ -6,8 +6,8 @@ launch task-feature schema (``p1_launch@1``: ``complexity``, ``transfer``,
 ``scaffolding``, ``span``, ``response``) reads the item stem and reference
 answer only: never learner data, never held-out text (a protected item is
 not audited, A8, and the predicate is read again before each request and
-each record: :mod:`learnloop.adaptive_difficulty.sending`, Codex re-review
-F11). Each dimension is a typed choice over its vocabulary; the
+each record: :mod:`learnloop.adaptive_difficulty.sending`). Each dimension is a
+typed choice over its vocabulary; the
 argmax decides and a tie is no answer; the distribution is logged in
 ``judgment_ledger`` (task ``ad_feature_audit``, version
 ``ad-feature-audit-v1``), one row per dimension, left the revision's
@@ -21,11 +21,11 @@ such (judge ``llm``, the Decider's status and row in the rationale). With
 the earliest judgment that answered (:func:`canonical_audits`). A later run of
 the same version never replaces it (:func:`audit_revision` asks only the
 dimensions still unanswered); a new audit version is a change of persisted
-meaning (§7.5). An edited item is a new revision with its own audit.
+meaning. An edited item is a new revision with its own audit.
 
 Audits are judgments, never evidence: nothing serving, scoring, scheduling or
-certification reads them in AD1 (serve inputs freeze the ones answered before
-a serve, §7.5).
+certification reads them (serve inputs freeze the ones answered before
+a serve).
 """
 
 from __future__ import annotations
@@ -190,7 +190,7 @@ def canonical_audits(connection: Any, content_hash: str, *, as_of: str | None = 
     """Per dimension, the revision's canonical audit: the earliest answered judgment.
 
     ``as_of`` limits it to judgments written no later than that instant (a
-    historical resolution, §7.5)."""
+    historical resolution)."""
 
     from learnloop.adaptive_difficulty.material_view import current_view
 
@@ -217,7 +217,7 @@ def _append(repository: Any, *, content_hash: str, item_id: str, dimension: str,
             admit: Callable[[], None] | None = None) -> str:
     with repository.atomic():
         if admit is not None:
-            # The record admission, inside the write (fix round 5, V1).
+            # The record admission, inside the write.
             admit()
         return append_judgment(
             repository.connection(), task=TASK, left_kind=LEFT_KIND, left_id=content_hash, right_kind=RIGHT_KIND,
@@ -261,10 +261,10 @@ def audit_revision(vault: Any, repository: Any, item: Any, *, decider_factory: C
     """Audit one item revision: the dimensions it has no canonical audit for.
 
     ``item`` is the revision itself (a current item, or a snapshot the
-    backfill reads); a protected revision is never audited (A8; Codex review
-    F1: the revision's own source references are checked, not only the
+    backfill reads); a protected revision is never audited (A8: the revision's
+    own source references are checked, not only the
     current item's id). The work runs under the revision's durable claim
-    (:mod:`learnloop.adaptive_difficulty.claims`; Codex review F5, F6): a
+    (:mod:`learnloop.adaptive_difficulty.claims`): a
     revision another worker is auditing is ``busy``; the claim's holder
     re-reads the canonical audits before asking, so a revision is paid for
     once; and with a background job's ``fence`` nothing more is asked or
@@ -274,7 +274,7 @@ def audit_revision(vault: Any, repository: Any, item: Any, *, decider_factory: C
     to the LLM judge, and what neither answers stays unanswered (retried by a
     later preparation or the backfill). A cancellation propagates.
     ``live_vault``: the provider of the vault loaded now, whose held-out
-    predicate each request and record is checked against (fix round 4, V1)."""
+    predicate each request and record is checked against."""
 
     from learnloop.adaptive_difficulty.claims import LeaseLost, ReceiptWriteFailed, audit_key, claimed
 
@@ -301,7 +301,7 @@ def audit_revision(vault: Any, repository: Any, item: Any, *, decider_factory: C
                 outcome.status = "current"
                 return outcome
             # Today's predicate before each request and each record, never the
-            # caller's earlier one (Codex re-review F11: the backfill and a
+            # caller's earlier one (the backfill and a
             # preparation compute theirs once for many revisions).
             send = SendGuard(vault, repository, items=[item], protected=protected, live_vault=live_vault)
             _audit(vault, worker, item, item_json, content_hash, remaining, outcome,
@@ -310,11 +310,11 @@ def audit_revision(vault: Any, repository: Any, item: Any, *, decider_factory: C
         # Refused before a request or a record: what was already recorded
         # stays (it was recorded while the revision was not protected).
         # ``stale`` (a reload under the check) is retryable, never settled
-        # work; ``protected`` is held-out content (fix round 6, V3).
+        # work; ``protected`` is held-out content.
         outcome.status = refusal_status(exc)
         outcome.unanswered = [dimension for dimension in DIMENSIONS if dimension not in outcome.answered]
     except ReceiptWriteFailed:
-        # Fix round 9 (round 8's contract): a request whose start receipt
+        # A request whose start receipt
         # could not be written stops the audit at once: no further judgment,
         # no fallback; failed, kept queued for a retry at the back.
         outcome.status = "failed"
@@ -332,7 +332,7 @@ def _audit(vault: Any, worker: Any, item: Any, item_json: str, content_hash: str
 
     item_id = outcome.practice_item_id
     repository = worker.repository
-    # The audited revision is kept, so a later reader (level credit, AD4)
+    # The audited revision is kept, so a later reader (level credit)
     # finds the content its audit read.
     with repository.atomic():
         store.insert_item_snapshot(repository.connection(), content_hash_value=content_hash,
@@ -366,8 +366,8 @@ def _audit(vault: Any, worker: Any, item: Any, item_json: str, content_hash: str
             outcome.decider_status = refusal_status(exc)
             raise
         except ReceiptWriteFailed:
-            # Its start receipt could not be written, so nothing was sent (fix
-            # round 8). Fix round 9: the audit stops here: no judgment, no
+            # Its start receipt could not be written, so nothing was sent. The
+            # audit stops here: no judgment, no
             # fallback; the revision stays queued (failed, retried later).
             outcome.decider_status = "failed"
             raise
@@ -387,7 +387,7 @@ def _audit(vault: Any, worker: Any, item: Any, item_json: str, content_hash: str
             status = "failed"
         outcome.decider_status = status
         try:
-            # Nothing is recorded once the revision is protected (F11).
+            # Nothing is recorded once the revision is protected.
             generation = send.check("recording the Decider's audit")
         except ProtectedContent as exc:
             outcome.decider_status = refusal_status(exc)
@@ -459,8 +459,8 @@ def _llm_fallback(vault: Any, repository: Any, item: Any, dimensions: list[str],
         outcome.llm_status = refusal_status(exc)
         raise
     except ReceiptWriteFailed:
-        # Its start receipt could not be written, so nothing was sent (fix
-        # round 8); the audit stops here (fix round 9).
+        # Its start receipt could not be written, so nothing was sent; the
+        # audit stops here.
         outcome.llm_status = "failed"
         raise
     except LeaseLost:
@@ -480,7 +480,7 @@ def _llm_fallback(vault: Any, repository: Any, item: Any, dimensions: list[str],
         return
     model = str(calls.last_resolved_model or getattr(resolved, "model", None) or route.model or "unknown")
     try:
-        # Nothing is recorded once the revision is protected (F11).
+        # Nothing is recorded once the revision is protected.
         generation = send.check("recording the LLM's audit")
     except ProtectedContent as exc:
         outcome.llm_status = refusal_status(exc)

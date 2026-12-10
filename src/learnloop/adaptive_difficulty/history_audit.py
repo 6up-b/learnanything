@@ -1,4 +1,4 @@
-"""Router objective RO2's owner-run audit, ``learnloop ad forecast-audit`` (spec_router_objective_v1 §6.4).
+"""The history card's audit, run by hand: ``learnloop ad forecast-audit``.
 
 Two modes, both on the frozen inputs the serves kept (``item_forecast_payloads``, inside
 ``router.payload_retention_days`` and at the current protection epoch; an expired one is never sent):
@@ -11,7 +11,7 @@ Two modes, both on the frozen inputs the serves kept (``item_forecast_payloads``
   history). Sent through the same paid path as the background job (the held-out check before each
   request and record, the spend cap, the plan's pauses; a skip censored with its reason).
 * ``prior-sweep`` (free; no model call): the calibration slopes refitted with the seeded prior's
-  spread scaled by each of :data:`PRIOR_SCALES` (report T8), so the owner sees how much the prior,
+  spread scaled by each of :data:`PRIOR_SCALES`, so the learner sees how much the prior,
   not the data, decides a slope.
 
 The dry run (the default; ``--run`` sends) prints what would be sent, how many calls, their estimated
@@ -37,7 +37,7 @@ from learnloop.adaptive_difficulty.forecasters import INCUMBENT, receipt_key
 from learnloop.adaptive_difficulty.outside import Clients, ForecastOutcome
 
 PERMUTED = "H3_permuted"
-#: ``keep``: the prior-strength sweep's grid (multiples of the seeded prior's sd): report T8's points.
+#: ``keep``: the prior-strength sweep's grid (multiples of the seeded prior's sd).
 PRIOR_SCALES = (0.25, 0.5, 1.0, 2.0, 4.0)
 MODES = ("permuted", "prior-sweep")
 
@@ -103,7 +103,7 @@ def plan_audit(vault: Any, repository: Any, *, mode: str, limit: int | None = No
     view = material_view(vault, repository)
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         pairs = _plan(connection, view, limit=limit)
-    # The route and the charge the run uses (Codex review F5): the route's own output budget reserved
+    # The route and the charge the run uses: the route's own output budget reserved
     # on each call, and at most one retry at double it (``HF.call_tokens``, which the run's caps read).
     route = plan_route(vault, HF.LLM_ROUTE)
     charges = [HF.call_tokens(route, HF.prompt_for(pair["content"]["state"])) for pair in pairs]
@@ -120,7 +120,7 @@ def plan_audit(vault: Any, repository: Any, *, mode: str, limit: int | None = No
     return {"status": "dry_run", "mode": mode, "model_calls": 0, "writes": 0, "calls": len(pairs),
             "output_tokens_per_call": route.output_tokens, "retries_per_call": 1,
             "estimated_tokens": initial, "estimated_tokens_with_retries": worst,
-            # RO2 landing: what the estimate counts, so its size is not read as expected usage. It is the
+            # What the estimate counts, so its size is not read as expected usage. It is the
             # charge the run's caps admit, an upper bound: each prompt's UTF-8 bytes (real tokens are
             # roughly a quarter to a third of them), the schema and framing, and the call's whole
             # reserved output budget, though an answer uses a few hundred tokens of it.

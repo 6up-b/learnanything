@@ -1,8 +1,8 @@
-"""Generation at a feature point, and the re-forecast of a landed commission (spec §7.1, §7.4).
+"""Generation at a feature point, and the re-forecast of a landed commission.
 
-**The contract** (AD2+AD3, under AD's master switch): wherever the
+**The contract** (under AD's master switch): wherever the
 generation path picks a waypoint for an LO, AD's commission draw names the
-feature point (§6.1) at the waypoint's capability, for the LO's
+feature point at the waypoint's capability, for the LO's
 highest-weight facet. The commissioned ``RungTarget`` carries the capability,
 the point as its task features, and bounds with ``max`` equal to the point on
 every dimension, so the existing deterministic gate rejects overshoot. The
@@ -10,7 +10,7 @@ prompt states :data:`CONTRACT_TEXT`. Every other generation prompt states it too
 no target carries a difficulty band and no prompt asks for a difficulty label,
 commissioned or not.
 
-**The re-forecast** (§7.4): when a commissioned item lands (an active item of
+**The re-forecast**: when a commissioned item lands (an active item of
 the commission's LO at its capability, with the cell's facet and the
 commissioned features), AD computes its ``p̄`` with its audited features and
 signals, and appends an ``ad_commission_results`` receipt linked to the
@@ -55,7 +55,7 @@ class ProtectedRequest(ValueError):
 
 
 class CommissionedRequestGuard:
-    """The authoring call's material view and send-time revalidation (fix round 9, R2).
+    """The authoring call's material view and send-time revalidation.
 
     ``vault_view(vault, repository)`` is called with the vault the authoring call reloads: it
     computes AD's material view of THAT vault (the predicate as it stands at send time) and returns
@@ -67,7 +67,7 @@ class CommissionedRequestGuard:
     def __init__(self) -> None:
         self.view: Any = None
         #: The source identities ``(extraction_id, span_id or None)`` the request grounds itself in
-        #: beyond its authoring context's own refs (cross-source grounding spans; fix round 11, F34).
+        #: beyond its authoring context's own refs (cross-source grounding spans).
         self.sources: list[tuple[str, str | None]] = []
 
     def ground(self, sources: Sequence[tuple[Any, Any]]) -> None:
@@ -78,19 +78,19 @@ class CommissionedRequestGuard:
     def vault_view(self, vault: Any, repository: Any) -> Any:
         from learnloop.adaptive_difficulty.material_view import detached_view
 
-        # The egress guard computes its own view (the generation boundary, E1).
+        # The egress guard computes its own view (the generation boundary).
         self.view = detached_view(vault, repository)
         return self.view.vault_view()
 
     def __call__(self, request_text: str, sources: Sequence[tuple[Any, Any]] = ()) -> None:
         """Revalidate one serialized request with protection read afresh (the vault reloaded from
         its root), so a source held out between the first request and a repair, or a predicate
-        that became unreadable, refuses the request (fix round 10, R5).
+        that became unreadable, refuses the request.
 
         ``sources``: the source identities the request's context quotes (its source refs); with the
         grounding spans registered by :meth:`ground`, each is judged against the fresh protection,
         so a span held out since the request was built refuses it, whether or not any practice item
-        derives from it (Codex verify F34, fix round 11)."""
+        derives from it."""
 
         from contextlib import closing
 
@@ -110,7 +110,7 @@ class CommissionedRequestGuard:
                 if isinstance(identity, (tuple, list)):
                     identity = {"kind": "span", "extraction_id": identity[0], "span_id": identity[1]}
                 if identity.get("kind") == "note":
-                    # A note the context includes: withheld with its source's held-out material (F40).
+                    # A note the context includes: withheld with its source's held-out material.
                     if fresh.note_withheld(connection, identity.get("note_id")):
                         leaks.append(f"note {identity.get('note_id')}")
                     continue
@@ -133,8 +133,8 @@ def contract_on(config: Any) -> bool:
 def lo_cell_facet(view: Any, learning_object_id: str) -> str | None:
     """The LO's highest-weight facet (summed item weights), ties by facet id.
 
-    ``view``: the operation's material view. A withheld item never steers generation (A8; Codex
-    verify F17's audit, F21): it adds no facet and no weight. With the predicate unavailable the
+    ``view``: the operation's material view. A withheld item never steers generation (A8):
+    it adds no facet and no weight. With the predicate unavailable the
     view is empty, so only the LO's authored facets remain, unweighted."""
 
     from learnloop.adaptive_difficulty.relatedness import lo_facets
@@ -147,7 +147,7 @@ def lo_cell_facet(view: Any, learning_object_id: str) -> str | None:
     facets = lo_facets(view, lo)
     if not facets:
         # An LO whose every item is retired still has its items' facets: the cell whose pool is
-        # empty, and so has no slot, is exactly the one generation must commission (§6.1).
+        # empty, and so has no slot, is exactly the one generation must commission.
         facets = sorted({facet for item in own for facet in PR.facet_weights(vault, item)})
     if not facets:
         return None
@@ -180,7 +180,7 @@ def commission_point(vault: Any, repository: Any, *, learning_object_id: str, in
     the point on every dimension.
 
     ``selection_id``: a named open commission of the LO (a serve-time commission's background
-    generation, Codex review F5): its own point and capability, never a new draw; None once it
+    generation): its own point and capability, never a new draw; None once it
     has landed or when it is not the LO's."""
 
     if not contract_on(vault.config) or incumbent is None:
@@ -217,7 +217,7 @@ def commission_point(vault: Any, repository: Any, *, learning_object_id: str, in
 
         state_view, view_name = view_for(snapshot, vault.config, learning_object_id)
         # The durable job generating now, if any (a practice-expansion job): its finish, not the
-        # draw, starts the commission's expiry (Codex verify F14).
+        # draw, starts the commission's expiry.
         selection_id = commission_draw(vault, repository, snapshot, state_view, view_name,
                                        learning_object_id=learning_object_id, subject=subject, facet=facet,
                                        capability_name=capability, key=f"generation:{learning_object_id}:{now}",
@@ -233,13 +233,13 @@ def commission_point(vault: Any, repository: Any, *, learning_object_id: str, in
 
 def goal_focus_facets(vault: Any, repository: Any, *, scope: Mapping[str, Sequence[str]], target_recall: float,
                       view: Any) -> list[str]:
-    """Under the generation contract, the goal's facets a generation request focuses on (Codex
-    verify F37, fix rounds 11-12): of the goal's scope as AD's material view resolves it
+    """Under the generation contract, the goal's facets a generation request focuses on: of
+    the goal's scope as AD's material view resolves it
     (``scope``: LO id -> its scope facets, from the visible items), those whose AD forecast of an
     unassisted success at the retrieval entry point sits below the goal's ``target_recall``.
 
     The forecast is the live decision view of each LO (``serving.view_for``: the subject view only
-    while ``promoted_predictor`` is on, else the LO's own view; Codex verify F41), on AD's state from
+    while ``promoted_predictor`` is on, else the LO's own view), on AD's state from
     visible evidence. Never the incumbent's goal projection. The predecessor keeps that projection."""
 
     from learnloop.db.connection import connect
@@ -267,7 +267,7 @@ def goal_focus_facets(vault: Any, repository: Any, *, scope: Mapping[str, Sequen
 
 
 def serve_commissions(connection: Any, *, view: Any, now: str | None = None) -> list[dict[str, Any]]:
-    """The open commissions a serve draw made (§6.1, "at a serve draw"): those the generation
+    """The open commissions a serve draw made ("at a serve draw"): those the generation
     path drew for itself are generated by that path, so only these need a job of their own. An
     expired commission is not open (``store.open_commissions``), so it is never queued again.
     ``view``: the material view (a landing of a withheld item closes nothing)."""
@@ -279,15 +279,15 @@ def serve_commissions(connection: Any, *, view: Any, now: str | None = None) -> 
 
 def schedule_commission_generation(vault: Any, repository: Any,
                                    enqueue: Callable[[str, str], Any] | None) -> list[str]:
-    """§6.1 "The chosen point is commissioned for generation and runs in the background"
-    (Codex review F5): after a serve commits, each open serve-time commission's generation is
+    """"The chosen point is commissioned for generation and runs in the background":
+    after a serve commits, each open serve-time commission's generation is
     queued on the vault's durable job queue, ``enqueue(commission_id, learning_object_id)``.
 
     The queue names the batch by the commission, so a commission is generated once however
     often this runs; a commission whose job was never queued (a crash between the serve and
     this call) is queued by the next call, which is what makes it resumable. The job writes one
     item at the commission's point through the ordinary generation path, its spend, fencing and
-    gates; the item's landing is recorded at a later serve (§7.4). Returns the commissions
+    gates; the item's landing is recorded at a later serve. Returns the commissions
     handed to ``enqueue``; never raises (scheduling never fails a serve)."""
 
     if enqueue is None or not contract_on(vault.config):
@@ -297,7 +297,7 @@ def schedule_commission_generation(vault: Any, repository: Any,
     except Exception:  # noqa: BLE001 - scheduling never fails a serve
         warn_failure(LOG, "AD commissions not read for generation")
         return []
-    # The queue (and, in the foreground, its worker: the generation boundary, E1) runs outside the
+    # The queue (and, in the foreground, its worker: the generation boundary) runs outside the
     # operation that chose what to queue: the generator writes the incumbent's tables.
     queued: list[str] = []
     for row in rows:
@@ -335,8 +335,8 @@ def _cells(vault: Any, item: Any) -> list[tuple[str, str]]:
 
 def _matches_point(features: Any, row: Mapping[str, Any]) -> bool:
     """Whether the landing's realized features are the commission's requested point (recorded,
-    never a condition of ownership: Codex verify F15, round 6). ``features`` is the one resolved
-    (audited) mapping the receipt records and the re-forecast reads (Codex verify F18), never the
+    never a condition of ownership). ``features`` is the one resolved
+    (audited) mapping the receipt records and the re-forecast reads, never the
     item's stamp."""
 
     point = row.get("chosen_point") or {}
@@ -354,7 +354,7 @@ def landing_owner(vault: Any, item: Any, commissions: Sequence[Mapping[str, Any]
     """The commission that owns a landed item: of the commissions of the item's cells drawn at or
     before it landed, the last in draw order (``commissions`` is in ``(created_at, rowid)`` order,
     a total order even within one second). Ownership is by cell and order only, never by feature
-    match (Codex verify F15, round 6); None when no commission of its cells preceded it."""
+    match; None when no commission of its cells preceded it."""
 
     created = str(getattr(item, "created_at", "") or "")
     cells = set(_cells(vault, item))
@@ -373,10 +373,10 @@ def landing_owner(vault: Any, item: Any, commissions: Sequence[Mapping[str, Any]
 @entry(savepoint=True)
 def record_landed_commissions(vault: Any, repository: Any, connection: Any, *, now: str,
                               view: Any = None) -> list[str]:
-    """§7.4: append an ``ad_commission_results`` receipt for each item that landed in a commissioned
+    """Append an ``ad_commission_results`` receipt for each item that landed in a commissioned
     cell.
 
-    Ownership is by cell and order (Codex verify F15, F16): an active item belongs to the commission
+    Ownership is by cell and order: an active item belongs to the commission
     of its cells that was latest when it landed (:func:`landing_owner`), whether that commission is
     open, expired or superseded now, and whether or not the item's realized features are the point
     it asked for. The receipt records the realized features and their re-forecast, with
@@ -398,7 +398,7 @@ def record_landed_commissions(vault: Any, repository: Any, connection: Any, *, n
                    if row.get("chosen_point")]
     if not commissions:
         return []
-    # A8 (Codex verify F17): reconciliation reads items only through the operation's material view,
+    # A8: reconciliation reads items only through the operation's material view,
     # so a protected item (held-out material, an exam reservation) is never read here, before
     # ownership, forecasting or a receipt, and never closes, supersedes or receipts a commission.
     # With the predicate unavailable the view is empty and nothing is reconciled (fail closed): the
@@ -427,7 +427,7 @@ def record_landed_commissions(vault: Any, repository: Any, connection: Any, *, n
         p_bar = PR.predict(state_view, spec, band=constants.band).p_bar
         in_band = constants.overlap[0] <= p_bar <= constants.overlap[1]
         created = str(getattr(item, "created_at", "") or "")
-        # One resolved mapping per landing (Codex verify F18): the forecast read it, the receipt
+        # One resolved mapping per landing: the forecast read it, the receipt
         # records it, and ``features_match`` compares it.
         realized = dict(spec.features or {})
         with own_write(store.COMMISSION_RESULTS):

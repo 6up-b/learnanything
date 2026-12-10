@@ -1,4 +1,4 @@
-"""Predictive quantities for decisions and receipts (spec_adaptive_difficulty_v1 §5.7).
+"""Predictive quantities for decisions and receipts.
 
 ``p̄``, ``P_band`` and ``I_c`` for an item or a not-yet-written feature point,
 in the view a decision reads: the subject view's mixture over the grid (a
@@ -10,7 +10,7 @@ Also the item specs a decision reads now: a current item's features (the audit
 where it had answered, else the stamped value), its signals (the same
 functions that freeze them in the serve-input receipt) and, in the subject
 view, the loadings in force; a feature point's spec carries no signal
-(``z = 0``) and only the cell's own facet (§5.7).
+(``z = 0``) and only the cell's own facet.
 """
 
 from __future__ import annotations

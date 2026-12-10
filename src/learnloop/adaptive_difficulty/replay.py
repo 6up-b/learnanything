@@ -1,4 +1,4 @@
-"""The AD replayer: both views from ledgers and receipts, zero model calls (spec_adaptive_difficulty_v1 §5.6, §11.3).
+"""The AD replayer: both views from ledgers and receipts, zero model calls.
 
 The AD state is a pure function of the attempt ledger, the
 ``item_serve_inputs`` and ``ad_reading_opportunities`` receipts (the latter
@@ -7,30 +7,30 @@ read only through the reading-signal firewall's carve-out,
 audit and relatedness rows with the adopted coupling versions,
 ``practice_item_snapshots``, the allowlisted claims, ``ad_priors_v1`` and
 ``ad_hyper_v1``. Current vault content is read only for a historical attempt
-resolved ``reconstructed_current`` under AD's history fallback (§7.5;
-``adaptive_difficulty.history_fallback``, ``"current_content"`` by owner decision 2026-10-19),
+resolved ``reconstructed_current`` under AD's history fallback
+(``adaptive_difficulty.history_fallback``, ``"current_content"`` by default),
 and for the facet-to-LO map the coupling structure uses. Outside forecasts
 and the relatedness proposal are read from their rows, never re-asked.
 
-**Two views** (§5.6): the **subject view** reads every eligible row and every
+**Two views**: the **subject view** reads every eligible row and every
 reading opportunity, with the learned relatedness, one filter per point of the
 grid (or only its uniform-sharing points with ``learned_coupling`` off),
 mixed by the learned weights; the **LO view** of an LO reads only the eligible
 rows on its own items, at the fixed split, with no loadings, couplings or
 reading.
 
-**Eligibility** (§5.6 step 1): a graded attempt of an eligible type (deviation
-D1: the four the spec lists plus ``hinted_attempt`` and ``dont_know``, which
+**Eligibility**: a graded attempt of an eligible type (a deviation from the
+spec: the four types it lists plus ``hinted_attempt`` and ``dont_know``, which
 the practice screen records for a hinted answer and an old "I don't know"),
 the first graded attempt on its surface group, not held for review, with a
-current grade that assesses something (not wholly PF-c unverified) and
+current grade that assesses something (not wholly unverified by the valid-alternative gate) and
 positive effective mass before the item-dependent and assistance discounts
 (not quarantined, unassessable, of a zero-mass type or of a grade that
 measures nothing: ``field.outcomes.measurement_masses``, on the current grade's
 surviving criterion rows), not on held-out material (A8), with usable inputs:
 its frozen serve inputs, or a historical resolution that is not ``excluded``.
-Assessment is resolved from the ledger whatever the inputs (Codex review F1).
-``self_report`` rows never enter (D8). Every graded attempt other than ``self_report`` closes
+Assessment is resolved from the ledger whatever the inputs.
+``self_report`` rows never enter. Every graded attempt other than ``self_report`` closes
 its facets' reading windows.
 
 **Order**: rows by ``(created_at, attempt id)``; a claim or a reading
@@ -97,7 +97,7 @@ def _logit(p: float) -> float:
 
 @dataclass(frozen=True)
 class ReplaySettings:
-    """Which parts of the subject view run (the switches, and the harness arms of §10.4)."""
+    """Which parts of the subject view run (the switches, and the harness arms)."""
 
     coupling: bool = True
     reading: bool = True
@@ -108,14 +108,14 @@ class ReplaySettings:
     timing: bool = False
     outside: bool = False
     updates: bool = True
-    #: The report's prior sensitivity (§5.8): ``(coordinate, mean)`` overrides of ``ad_priors_v1``.
+    #: The report's prior sensitivity: ``(coordinate, mean)`` overrides of ``ad_priors_v1``.
     prior_means: tuple[tuple[str, float], ...] = ()
-    #: Teacher TE3a (spec_teacher_v1 §14.2): lesson opportunities are read and applied (off: none is loaded, so the
+    #: Lesson opportunities are read and applied (off: none is loaded, so the
     #: replay is its predecessor's exactly: no transition, no warmth, no fingerprint change).
     lessons: bool = False
     #: Each trained answer's trace row records the KL of the subject view's posterior from before the answer
     #: (:func:`observation_kl`), a measure only (a vault's settings have it on since the label's retirement). Off, the
-    #: trace is as before.
+    #: trace is unchanged.
     kl_measure: bool = False
 
     def key(self) -> str:
@@ -312,7 +312,7 @@ def surface_group(item: Any) -> str:
 
 
 def forced_failure(attempt: Mapping[str, Any]) -> bool:
-    """§5.3's "an empty 'I'm stuck'" row (Codex review F2): only an empty stuck submission, or a
+    """The "an empty 'I'm stuck'" row: only an empty stuck submission, or a
     historical "I don't know" answer, is a fail whatever its grade. A stuck learner who still
     wrote an answer is classified by its assessed correctness and help timing like any other."""
 
@@ -328,7 +328,7 @@ def _type_mass(vault: Any, attempt_type: str) -> float:
 
 def _exposures(connection: Any, view: Any) -> dict[str, list[float]]:
     """Each LO's exposure times (attempts and reveals) for warmth, read through the material view:
-    an attempt or reveal on a withheld item warms nothing (Codex verify F20)."""
+    an attempt or reveal on a withheld item warms nothing."""
 
     by_lo: dict[str, list[float]] = {}
     for row in [*view.attempts(connection), *view.reveals(connection)]:
@@ -354,8 +354,8 @@ def _warmth(exposures: Mapping[str, Sequence[float]], lo: str, served: float, ow
 
 
 def _current_grade_unassessed(evidence: Sequence[Mapping[str, Any]], wholly_unassessed: Any) -> bool:
-    """PF-c over the attempt's current grading epoch (``grading_epochs.current_epoch``), never a
-    per-criterion merge of every live epoch (Codex re-review F1): a historical regrade that
+    """The valid-alternative gate over the attempt's current grading epoch (``grading_epochs.current_epoch``), never a
+    per-criterion merge of every live epoch: a historical regrade that
     dropped a verified criterion and left its own criteria unverified measures nothing, though
     the dropped criterion's row from the first grade still stands."""
 
@@ -374,7 +374,7 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
     caller has none): a withheld item's attempts, reveals and reading receipts are invisible, so
     they train nothing, close no reading window, take no first surface and warm nothing; the
     facet maps name no facet only withheld items name; recorded reading receipts are
-    revalidated against the current predicate (A8; Codex verify F19, F20). With the predicate
+    revalidated against the current predicate (A8). With the predicate
     unavailable the view is empty and the replay reads no item, attempt or receipt.
 
     ``settings`` omitted: the default settings (a reader of the events alone: the scoring pass, the history resolver,
@@ -395,8 +395,8 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
     if not view.available:
         summary["protection"] = view.reason
 
-    # The revision policy is AD's own (``adaptive_difficulty.history_fallback``, owner decision
-    # 2026-10-19: by default a historical attempt is read against today's item text where its
+    # The revision policy is AD's own (``adaptive_difficulty.history_fallback``:
+    # by default a historical attempt is read against today's item text where its
     # exact revision was not saved); field's own default is untouched.
     from learnloop.adaptive_difficulty.successor import history_fallback
 
@@ -405,7 +405,7 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
     # Graded, quarantine and the current epoch from the authoritative ledger itself (never from
     # field's revision resolution: an attempt with frozen serve inputs needs none).
     ledger = view.ledger(connection)
-    # Whether the grade measures anything, resolved from the ledger alone (Codex review F1): a
+    # Whether the grade measures anything, resolved from the ledger alone: a
     # frozen-input attempt skips field's revision resolution, never its assessment rule.
     # Read through the view, in the rules (a legacy interpretation's references are the incumbent's).
     masses = view.measurement_masses(connection, ledger)
@@ -428,11 +428,11 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
 
     opportunities: list[OpportunityEvent] = []
     if receipt_store.has_table(connection, receipt_store.READING):
-        # The firewall's carve-out is the only path from the receipt to AD's state (A12, §5.11);
-        # the receipts reach it revalidated through the view (Codex verify F20).
+        # The firewall's carve-out is the only path from the receipt to AD's state (A12);
+        # the receipts reach it revalidated through the view.
         for record in learning_opportunity_events(view.reading_opportunities(connection)):
             if record["kind"] == P.LESSON_KIND and not settings.lessons:
-                # TE3a's switch off: a lesson opportunity recorded earlier is not read at all.
+                # The lesson opportunities' switch off: a lesson opportunity recorded earlier is not read at all.
                 continue
             try:
                 at = days(record["source_written_at"])
@@ -480,7 +480,7 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
                 pending.append((str(attempt["created_at"]), attempt_id))
             continue  # ungraded: no window closes, no update
         if attempt_type == "self_report":
-            continue  # D8: never read, and it closes no window
+            continue  # never read, and it closes no window
         presentation_id = attempt.get("plan_presentation_id")
         frozen = serve_inputs.get(str(presentation_id)) if presentation_id else None
         if frozen is not None:
@@ -525,7 +525,7 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
             served_at = str(frozen["served_at"]) if frozen is not None else str(attempt["created_at"])
         served = days(served_at)
         # Resolve later inputs only after the earlier gates; an excluded grade must not
-        # force assessment, configuration or outcome reads it previously skipped.
+        # force assessment, configuration or outcome reads it would otherwise skip.
         admitted = attempt_type in O.ELIGIBLE_TYPES and first_surface and attempt_id not in held
         unassessed = admitted and _current_grade_unassessed(source["evidence"], wholly_unassessed)
         zero_mass = admitted and not unassessed and (
@@ -556,8 +556,8 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
                 features = receipt_store._loads(frozen.get("resolved_features_json"), None)
                 signals = _frozen_signals(frozen)
                 frozen_loadings = receipt_store._loads(frozen.get("loadings_json"), None)
-                # Frozen inputs are read only at the epoch they were frozen under (round 2), so their
-                # loadings stand as frozen; they name only judgments of runs in force (E2).
+                # Frozen inputs are read only at the epoch they were frozen under, so their
+                # loadings stand as frozen; they name only judgments of runs in force.
                 loadings = ({str(f): float(q) for f, q in (frozen_loadings.get("loadings") or {}).items()}
                             if isinstance(frozen_loadings, Mapping) else structure.loadings(content_hash, -math.inf))
                 if isinstance(frozen_loadings, Mapping) and not {
@@ -597,8 +597,8 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
 
     claims: list[ClaimEvent] = []
     if serving_store.has_table(connection, "learner_claims"):
-        # The claims in force, as before the successor mvp-0.36 kept replaced
-        # rows (``superseded_by``; migration 225): AD reads what it always read.
+        # The claims in force, read as if replaced rows were deleted (the successor mvp-0.36 keeps
+        # them, ``superseded_by``; migration 225): AD reads what it always read.
         cursor = connection.execute(
             "SELECT id, scope_type, scope_id, claimed_level, source, created_at FROM learner_claims "
             "WHERE superseded_by IS NULL ORDER BY created_at, id")
@@ -607,7 +607,7 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
             concept_los.setdefault(str(lo.concept), []).append(lo.id)
         for claim_id, scope_type, scope_id, level, source, created_at in cursor.fetchall():
             if source not in CLAIM_SOURCES:
-                continue  # D8: rung_variant_request and learner_report claims are never read
+                continue  # rung_variant_request and learner_report claims are never read
             try:
                 at = days(created_at)
             except ValueError:
@@ -763,17 +763,17 @@ def observation_kl(view: View, record: M.UpdateRecord) -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class Context:
-    """What a prequential observer knows about an attempt before its update (the harness, §10.4)."""
+    """What a prequential observer knows about an attempt before its update (the harness)."""
 
     first_attempt_lo: bool
     first_surface_cell: bool
     after_reading: bool
     after_verdict: bool
-    #: The verdict class of the latest self-check on the LO since its last answer (D22), if any.
+    #: The verdict class of the latest self-check on the LO since its last answer, if any.
     verdict_class: str | None = None
     #: Each reading kind's dose on the attempt's facets since their last answer (the dose report).
     doses: Mapping[str, float] = field(default_factory=dict)
-    #: Teacher TE3a: a lesson opportunity on the LO since its last answer (the lesson auto-flag's split).
+    #: A lesson opportunity on the LO since its last answer (the lesson auto-flag's split).
     after_lesson: bool = False
 
 
@@ -792,7 +792,7 @@ def update_attempt(view: View, attempt: AttemptEvent, settings: ReplaySettings =
 
     Mutates only the supplied view, like ``View.observe``; no reads or writes outside it.
     Claim application, event ordering and window closure stay with the caller. A subject
-    view uses loadings and in-passage learning; an LO view excludes both, as before.
+    view uses loadings and in-passage learning; an LO view excludes both.
     """
 
     if not attempt.eligibility.measure.eligible or attempt.spec is None or attempt.category is None:
@@ -832,7 +832,7 @@ def update_attempt(view: View, attempt: AttemptEvent, settings: ReplaySettings =
 
 def run(events: Events, settings: ReplaySettings = ReplaySettings(), *, trace: bool = True,
         observer: Any = None) -> Snapshot:
-    """Replay the events into both views (§5.6), in fixed order, float64.
+    """Replay the events into both views, in fixed order, float64.
 
     ``observer(attempt, subject_view, lo_view, context)`` is called before each eligible
     attempt's update (the prequential harness reads its predictions there)."""
@@ -857,7 +857,7 @@ def run(events: Events, settings: ReplaySettings = ReplaySettings(), *, trace: b
                              observed_facets=lo_observed_facets.get(lo, set()), los=[lo])
             continue
         if kind == "opportunity" and event.kind == P.LESSON_KIND:
-            # Teacher TE3a: a lesson node is not reading (it moves no reading split); its own split and doses.
+            # A lesson node is not reading (it moves no reading split); its own split and doses.
             lesson_since[event.learning_object_id] = True
             bucket = dose_since.setdefault(event.learning_object_id, {})
             dose = sum(event.facet_doses.values())
@@ -873,7 +873,7 @@ def run(events: Events, settings: ReplaySettings = ReplaySettings(), *, trace: b
             else:
                 bucket = dose_since.setdefault(event.learning_object_id, {})
                 dose = sum(event.facet_doses.values())
-                # The kind, and kind:subkind (the report's "helps when" moderators, §10.4).
+                # The kind, and kind:subkind (the report's "helps when" moderators).
                 for key in (event.kind, f"{event.kind}:{event.subkind}"):
                     bucket[key] = bucket.get(key, 0.0) + dose
                 subject.reading(event.subject, event.kind, event.facet_doses, event.at)
@@ -921,7 +921,7 @@ def run(events: Events, settings: ReplaySettings = ReplaySettings(), *, trace: b
 
 # -- the live cache -------------------------------------------------------------------------------
 #
-# The cache is keyed by a **semantic** fingerprint (Codex review F3): the digest of the events the
+# The cache is keyed by a **semantic** fingerprint: the digest of the events the
 # replay reads, never a table's row count or largest rowid, which a delete-and-insert (SQLite reuses
 # the freed rowid), an in-place update or a table the list forgot (the interpretations behind
 # quarantine) leave unchanged. Every input reaches the replay only through ``load_events``, so equal
@@ -990,7 +990,7 @@ def snapshot(vault: Any, repository: Any, *, settings: ReplaySettings | None = N
 
         view = material_view(vault, repository, view)
         # The vault as loaded (an operation hands a projection of it) and the protection epoch: a
-        # snapshot is never served across a protection change (the AD23 redesign, E2).
+        # snapshot is never served across a protection change.
         key = (str(repository.sqlite_path), id(getattr(vault, "_ad_raw_vault", vault)), epoch_of(view),
                settings.key(), as_of)
         events = load_events(connection, vault, repository, as_of=as_of, settings=settings, view=view)

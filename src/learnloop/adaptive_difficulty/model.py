@@ -1,4 +1,4 @@
-"""AD's model: a bank of Gaussian filters over one event skeleton (spec_adaptive_difficulty_v1 §5).
+"""AD's model: a bank of Gaussian filters over one event skeleton.
 
 The functional core: pure numerics over numpy arrays, no vault, repository,
 connection or model client. The replayer (:mod:`.replay`), the selection rule
@@ -6,24 +6,24 @@ connection or model client. The replayer (:mod:`.replay`), the selection rule
 drive it.
 
 **A bank.** ``B`` filters that receive the same events in the same order: the
-subject view's grid points ``ξ`` (one filter per point of ``ad_hyper_v1``,
-§5.6), or a simulation's learners times grid points. Every filter has the same
+subject view's grid points ``ξ`` (one filter per point of ``ad_hyper_v1``),
+or a simulation's learners times grid points. Every filter has the same
 coordinates (they are created by the same events), with its own mean, its own
-covariance and its own a-priori covariance (the coupling regression reads it,
-§5.10); a row's hyperparameters ``(σ_G², χ_C, χ_Q)`` change its numbers, never
+covariance and its own a-priori covariance (the coupling regression reads it);
+a row's hyperparameters ``(σ_G², χ_C, χ_Q)`` change its numbers, never
 its coordinates. Rows are grouped (``groups`` x ``points``): the hyperparameter
 weights ``W(ξ)`` are normalized within a group.
 
-**The state** (§5.2): a subject level ``G:<j>``, capability offsets
+**The state**: a subject level ``G:<j>``, capability offsets
 ``psi:<j>:<k>`` (retrieval ≡ 0), facet offsets ``F:<f>``, cell offsets
 ``E:<f>:<k>``, the feature effects ``β``, the signal weights ``α``, the
 learning increment ``γ``, the warmth shift ``ζ`` and, in the subject view, each
 reading kind's dose-curve coefficients and the verdict term. Subject, facet and
 cell coordinates are created lazily, when first observed or asked about; in the
 subject view a facet's or cell's topic-specific coordinate is created by
-regression on its coupled facets' existing coordinates (§5.10).
+regression on its coupled facets' existing coordinates.
 
-**The update** (§5.6 step 4): one joint factor per attempt on the linear
+**The update**: one joint factor per attempt on the linear
 projection ``η_e = ũᵀs``, with the item residual ``ε`` folded into the
 ``η`` quadrature (32 probabilists' Gauss-Hermite nodes), exact moment matching
 of the non-Gaussian likelihood, then linear-Gaussian back-projection. Learning,
@@ -49,13 +49,13 @@ from learnloop.adf_numeric import gauss_hermite, sigmoid
 
 _NORMAL = NormalDist()
 
-#: The censored category ("not an unassisted success", §5.3).
+#: The censored category ("not an unassisted success").
 CENSORED = -1
 CATEGORIES = (0, 1, 2)
 
 
 # The quadrature and the logistic live in the neutral numeric module the
-# evidence-side lesson-check weight shares (spec_teacher_v1 §12.1); the
+# evidence-side lesson-check weight shares; the
 # numerics are unchanged.
 _gauss_hermite = gauss_hermite
 
@@ -66,7 +66,7 @@ X5, W5 = _gauss_hermite(5)
 
 
 def category_likelihood(eta: np.ndarray, guess: np.ndarray, category: np.ndarray) -> np.ndarray:
-    """``P(Y = category | η)`` (§5.4's graded response), broadcasting over trailing nodes.
+    """``P(Y = category | η)`` (the graded response), broadcasting over trailing nodes.
 
     ``guess`` and ``category`` have the batch shape; ``eta`` has one more
     trailing axis (nodes). ``CENSORED`` reads ``P(Y ≤ 1 | η)``."""
@@ -93,7 +93,7 @@ def category_probabilities(m: np.ndarray, v_total: np.ndarray, guess: np.ndarray
     return np.stack([1.0 - p1, p1 - p2, p2], axis=-1)
 
 
-# -- the success curve F_x and its inverse (§5.7) -----------------------------------------
+# -- the success curve F_x and its inverse -----------------------------------------
 
 def residual_success(eta_e: np.ndarray | float, guess: float = 0.0) -> np.ndarray:
     """``F_x(η_e) = E_ε[g + (1 - g - λ)σ(η_e - aε)]``: success given the epistemic state."""
@@ -155,7 +155,7 @@ def _phi(x: np.ndarray) -> np.ndarray:
 
 
 def band_probability(m: np.ndarray, v_e: np.ndarray, guess: float, band: tuple[float, float]) -> np.ndarray:
-    """``P_band = P(p_θ ∈ band)``, exact because ``F_x`` is monotone (§5.7)."""
+    """``P_band = P(p_θ ∈ band)``, exact because ``F_x`` is monotone."""
 
     m = np.asarray(m, dtype=np.float64)
     sd = np.sqrt(np.maximum(np.asarray(v_e, dtype=np.float64), 1e-300))
@@ -181,7 +181,7 @@ def expected_success(m: np.ndarray, v_e: np.ndarray, guess: float) -> np.ndarray
 
 @dataclass(frozen=True)
 class Regression:
-    """How a new topic-specific coordinate is created (§5.10): its regressors and raw weights."""
+    """How a new topic-specific coordinate is created: its regressors and raw weights."""
 
     regressors: tuple[str, ...] = ()
     raw: tuple[float, ...] = ()
@@ -218,7 +218,7 @@ class Structure:
 
 @dataclass
 class UpdateRecord:
-    """One factor's trace (§5.6 step 6), per row."""
+    """One factor's trace (step 6 of an update), per row."""
 
     prior_mean: np.ndarray
     prior_var: np.ndarray
@@ -383,7 +383,7 @@ class Bank:
         self.topic = {name for name in self.topic if name in self.index}
         self._views()
 
-    # -- lazy coordinates (§5.2, §5.10) -------------------------------------------------
+    # -- lazy coordinates -------------------------------------------------
 
     def ensure_subject(self, subject: str, at: float | None = None) -> int:
         name = subject_name(subject)
@@ -393,7 +393,7 @@ class Bank:
         return self._append(name, np.zeros(self.B), self.split.copy())
 
     def ensure_lessons(self) -> None:
-        """The lesson curves' coefficients (``ad_lesson_priors_v1``; spec_teacher_v1 §14.2), created at the subject
+        """The lesson curves' coefficients (``ad_lesson_priors_v1``), created at the subject
         view's first lesson opportunity, as a subject or a facet is at its first observation: a bank no lesson has
         reached has exactly its predecessor's coordinates, means and covariances (so its predictions, hashes and
         rows), and creating them later is exact, since nothing before the first lesson touches them."""
@@ -474,7 +474,7 @@ class Bank:
                       earlier: Mapping[str, "VirtualCoordinate"]) -> "VirtualCoordinate":
         """:meth:`virtual` for a coordinate created after the not-yet-created coordinates ``earlier`` (one item's
         facets and cells, created in order by one answer), so that two new coupled facets on one item carry the
-        covariance their creation gives them (the outside review's C5). Each virtual coordinate is
+        covariance their creation gives them. Each virtual coordinate is
         ``coef·s + const + Σ_k loads[k]·e_k`` over the existing coordinates ``s`` and the independent own parts
         ``e_k`` of itself and the coordinates before it. Without an earlier regressor it is :meth:`virtual`."""
 
@@ -512,7 +512,7 @@ class Bank:
                                  base_var - scale * scale * q, loads)
 
     def corr0(self, a: str, b: str) -> np.ndarray:
-        """The a-priori correlation a coupling set between two topic coordinates (§5.10's ``corr₀``)."""
+        """The a-priori correlation a coupling set between two topic coordinates (``corr₀``)."""
 
         if a not in self.index or b not in self.index:
             return np.zeros(self.B)
@@ -542,7 +542,7 @@ class Bank:
         self.S[:, t, t] += q
 
     def drift(self, name: str, at: float) -> None:
-        """§5.6 step 3: ``Var(e_{f,k}) += σ²_drift · Δdays`` since the cell's last update."""
+        """Step 3 of an update: ``Var(e_{f,k}) += σ²_drift · Δdays`` since the cell's last update."""
 
         last = self.last_update.get(name, at)
         days = max(float(at) - float(last), 0.0)
@@ -552,14 +552,14 @@ class Bank:
         self.last_update[name] = max(float(at), float(last))
 
     def reanchor_mean(self, name: str, mean: np.ndarray | float, prior_variance: np.ndarray | float) -> None:
-        """A claim moves a mean and never shrinks a variance (§5.5, Claims)."""
+        """A claim moves a mean and never shrinks a variance."""
 
         i = self.index[name]
         self.mu[:, i] = np.broadcast_to(np.asarray(mean, dtype=np.float64), (self.B,))
         floor = np.broadcast_to(np.asarray(prior_variance, dtype=np.float64), (self.B,))
         self.S[:, i, i] = np.maximum(self.S[:, i, i], floor)
 
-    # -- the factor (§5.6 step 4) --------------------------------------------------------
+    # -- the factor --------------------------------------------------------
 
     def moments(self, u: np.ndarray, extra_mean: np.ndarray | None = None,
                 extra_var: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
@@ -577,7 +577,7 @@ class Bank:
     def update(self, u: np.ndarray, category: np.ndarray | int, guess: np.ndarray | float = 0.0,
                *, rows: np.ndarray | None = None,
                residual_variance: np.ndarray | float | None = None) -> UpdateRecord:
-        """One base-arm factor: §5.3's category (or the censored ``{0, 1}``) on ``η_e = ũᵀs``.
+        """One base-arm factor: the answer's category (or the censored ``{0, 1}``) on ``η_e = ũᵀs``.
 
         ``rows`` (bool, ``(B,)``): the rows this event applies to (a simulation's learners
         that answered); the others are untouched. ``residual_variance`` is an
@@ -620,7 +620,7 @@ class Bank:
 
     def update_joint(self, u: np.ndarray, *, category: int, guess: float = 0.0, rating: str | None = None,
                      log_latency_ratio: float | None = None) -> UpdateRecord:
-        """The joint factor with the sub-arms (§5.4, §5.6 step 4): outcome, rating and timing share
+        """The joint factor with the sub-arms: outcome, rating and timing share
         ``η`` and the residual, integrated once by tensor quadrature (32 nodes on ``η``, 5 per link).
 
         Censored attempts drop the rating and timing factors; timing applies to unassisted
@@ -737,7 +737,7 @@ def _joint_moments(mu_q: np.ndarray, S_q: np.ndarray, links: Sequence[str], *, c
 
 
 def rating_likelihood(eta: np.ndarray, rho: np.ndarray, c1: np.ndarray, c2: np.ndarray, rating: str) -> np.ndarray:
-    """``+rating``'s ordinal link (§5.4): valid for every value of ``(c_1, d̃, ρ̃)``."""
+    """``+rating``'s ordinal link: valid for every value of ``(c_1, d̃, ρ̃)``."""
 
     at_least = sigmoid(rho * eta - c1)
     easy = sigmoid(rho * eta - c2)
@@ -755,7 +755,7 @@ def rating_probabilities(eta: float, rho_t: float, c1: float, d_t: float) -> dic
     return {"hard": 1.0 - at_least, "about_right": at_least - easy, "easy": easy}
 
 
-# -- psi-marginal information about one cell (§5.7) ----------------------------------------
+# -- psi-marginal information about one cell ----------------------------------------
 
 def cell_information(m: np.ndarray, v_e: np.ndarray, cov_c: np.ndarray, var_c: np.ndarray,
                      guess: float = 0.0, *, chunk: int = 4096) -> np.ndarray:
@@ -785,7 +785,7 @@ def cell_information(m: np.ndarray, v_e: np.ndarray, cov_c: np.ndarray, var_c: n
     return out
 
 
-# -- reading dose curves (§5.11) ----------------------------------------------------------
+# -- reading dose curves ----------------------------------------------------------
 
 def dose_basis(n: float) -> tuple[float, float]:
     return tuple(1.0 - math.exp(-float(n) / h) for h in P.DOSE_SCALES)  # type: ignore[return-value]

@@ -1,4 +1,4 @@
-"""Guarded AD operations: A8 by construction at the data sources (the AD23 redesign, Option B).
+"""Guarded AD operations: A8 by construction at the data sources (the reading rule).
 
 Every AD entry point runs inside ONE operation (:func:`ad_operation`, or the :func:`entry`
 decorator). The operation computes the held-out predicate once, and its **epoch**, and yields:
@@ -34,12 +34,12 @@ the AD **guard**, an authorizer:
 
 A refused statement raises (``sqlite3.DatabaseError``: "not authorized", or "access to T.C is
 prohibited"). AD's fail-closed paths turn that into "AD unavailable for this operation": the
-incumbent serves (owner decision 2026-10-21). Each denial is logged beside the database
+incumbent serves. Each denial is logged beside the database
 (``ad_guard_denials.jsonl``) and counted (``learnloop ad report``'s ``guard`` block); no UI notice.
 Each line names the refused operation's entry point (``entry``: the guard's ``entry``), and a
 successful ``learnloop upgrade`` archives the lines the log held when the command started, so the
-report counts the denials since the last upgrade began (owner decision 2026-10-27;
-:mod:`learnloop.adaptive_difficulty.denial_log`, whose leaf lock every append takes).
+report counts the denials since the last upgrade began
+(:mod:`learnloop.adaptive_difficulty.denial_log`, whose leaf lock every append takes).
 
 With adaptive difficulty off, no operation opens and nothing here runs.
 """
@@ -104,7 +104,7 @@ class Guard:
     constraints: dict[str, frozenset[tuple[str, str]]] = field(default_factory=dict)
     #: Set by the first denial (deny mode): the operation is unavailable from then on (every later
     #: AD read of a non-neutral table and every write is refused, and its exit raises), so a
-    #: swallowed refusal can never authorize output (the AD23 redesign round 2, class 6).
+    #: swallowed refusal can never authorize output.
     poisoned: bool = False
     #: The table the statement being authorized writes (its WHERE may read it).
     _writing: str | None = None
@@ -113,7 +113,7 @@ class Guard:
     _hook: Any = field(default=None, init=False, repr=False)
     #: SQLite's statement trace, on every guarded connection: it marks each statement's start.
     _trace_hook: Any = field(default=None, init=False, repr=False)
-    #: The statement being authorized has an UPDATE action (round 6: a later SELECT in it is an
+    #: The statement being authorized has an UPDATE action (a later SELECT in it is an
     #: ``UPDATE ... FROM`` or an ``UPDATE ... SET (subquery)``).
     _update_seen: bool = False
     def __post_init__(self) -> None:
@@ -121,7 +121,7 @@ class Guard:
         self._trace_hook = self._statement_started
 
     def _statement_started(self, sql: Any) -> None:
-        """SQLite's trace: a statement began running, after its preparation (round 6). The next
+        """SQLite's trace: a statement began running, after its preparation. The next
         statement is then prepared with no write context, so the reads its own write's SET
         expressions or subqueries make are judged as reads. A statement with a ``RETURNING`` clause
         (which the authorizer cannot tell from a WHERE) poisons the operation: its rows are never
@@ -146,7 +146,7 @@ class Guard:
             table = str(arg1)
             if self._writing is not None and self._write_access(table, None if arg2 is None else str(arg2)):
                 # A permitted write's own accesses: its WHERE on its own target's metadata (a prune,
-                # an update by key) and its declared foreign keys' key columns (round 7). Nothing
+                # an update by key) and its declared foreign keys' key columns. Nothing
                 # else: a subquery's read of another table, or of any other column, is judged as a
                 # read, whatever the callback order.
                 return sqlite3.SQLITE_OK
@@ -161,7 +161,7 @@ class Guard:
             return verdict
         if action == sqlite3.SQLITE_SELECT and self._update_seen:
             # SQLite authorizes an UPDATE's FROM clause and its SET subqueries as a SELECT after the
-            # UPDATE action (its WHERE subqueries are plain reads): refused (round 6).
+            # UPDATE action (its WHERE subqueries are plain reads): refused.
             return self._deny("update", str(self._writing or "?"), UPDATE_SELECT, _reader())
         if action != sqlite3.SQLITE_FUNCTION:
             self._writing = None
@@ -182,11 +182,11 @@ class Guard:
         self.reads.setdefault(table, set()).add(reader)
         rules = _IN_RULES.get()
         kind = T.role(table)
-        # Column-aware (round 5): outside the rules' scopes (the material view's rules, the
+        # Column-aware: outside the rules' scopes (the material view's rules, the
         # predicate's) only a table's metadata columns are read raw; a content column (text, JSON or
         # blob that can carry material) is the rules' to resolve.
         raw_content = rules is None and C.column_class(table, column) == C.CONTENT
-        # A column derived from other rows (``protected_tables.DERIVED``; round 7) is read only where
+        # A column derived from other rows (``protected_tables.DERIVED``) is read only where
         # it is derived again from visible rows (the projection's ``rules(Scope.DERIVE)``) or by the
         # predicate; the rules never hand it out.
         derived = T.COLUMNS.get(table, {}).get(str(column or "")) == T.DERIVED and rules not in (
@@ -196,7 +196,7 @@ class Guard:
         if self.poisoned:
             return self._deny("read", table, POISONED, reader)
         if kind is None:
-            # An unclassified table is refused in every scope, the rules' included (round 8, F4):
+            # An unclassified table is refused in every scope, the rules' included:
             # nothing reads what the registry has not judged.
             return self._deny("read", table, "an unclassified table", reader)
         if derived:
@@ -240,7 +240,7 @@ class Guard:
             self.poisoned = True
             # Every statement prepared before the first denial (an AD insert in SQLite's statement
             # cache) is expired now, so its next run is authorized again and refused as poisoned
-            # (the AD23 redesign round 3; the same expiry own_write() and rules() use on exit).
+            # (the same expiry own_write() and rules() use on exit).
             self.refresh()
         return sqlite3.SQLITE_DENY
 
@@ -280,7 +280,7 @@ class Guard:
             pass
 
 
-#: Why a write statement shape is refused (round 6).
+#: Why a write statement shape is refused.
 UPDATE_SELECT = "an UPDATE with a FROM clause or a SET subquery"
 RETURNING = "a write with a RETURNING clause"
 _RETURNING_RE = re.compile(r"\bRETURNING\b", re.IGNORECASE)
@@ -293,7 +293,7 @@ def _bare_sql(sql: str) -> str:
     return _SQL_NOISE_RE.sub(" ", sql)
 
 
-#: The derivation scope (round 7): the projection reads a derived column only to derive it again.
+#: The derivation scope: the projection reads a derived column only to derive it again.
 class Scope(str, Enum):
     """The rules' read scopes, closed (the final round): the material view's readers, the
     derivation of a visible reading's stored structure, and the held-out predicate's own inputs."""
@@ -334,7 +334,7 @@ def scoped(scope: Scope, run: Callable[[], Any]) -> Any:
         raise ViewDenied("denied", name)
     raise ViewFailure("error", name)
 DERIVED_READ = "a column derived from other rows read outside its derivation"
-#: Why a raw read of a content column is refused (``column_classes``; round 5).
+#: Why a raw read of a content column is refused (``column_classes``).
 CONTENT_READ = "a content column read outside the rules"
 #: Why a statement is refused after the operation's first denial.
 POISONED = "the operation was made unavailable by an earlier denial"
@@ -448,11 +448,11 @@ def epoch_of(view: Any) -> str | None:
 def rules(name: Scope) -> Iterator[None]:
     """The rules' read scope: protected tables may be read (the rules' own SQL carries
     :data:`RULES_MARKER`). When the outermost scope closes, every guarded connection's statement
-    cache is expired (re-installing the authorizer does it, SQLite's fact 1 of the redesign §3.6),
+    cache is expired (re-installing the authorizer does it),
     so no statement a helper prepared inside the rules is reused outside them unchecked.
 
     ``name`` is a :class:`Scope` member: any other value (a string, a typo, the retired
-    ``"incumbent"``) raises ``TypeError`` and poisons the operation (the final round)."""
+    ``"incumbent"``) raises ``TypeError`` and poisons the operation."""
 
     if not isinstance(name, Scope):
         op = _CURRENT.get()
@@ -467,7 +467,7 @@ def rules(name: Scope) -> Iterator[None]:
         _IN_RULES.reset(token)
         if outer != name:
             # Leaving any scope for a narrower one (the rules, or the derivation scope back into
-            # the rules: round 7) expires what was prepared inside it.
+            # the rules) expires what was prepared inside it.
             op = _CURRENT.get()
             if op is not None:
                 op.guard.refresh()
@@ -487,7 +487,7 @@ def own_write(table: str) -> Iterator[None]:
         yield
     finally:
         _OWN_WRITE.reset(token)
-        # A statement prepared in the scope is never reused outside it unchecked (round 2, class 1).
+        # A statement prepared in the scope is never reused outside it unchecked.
         op = _CURRENT.get()
         if op is not None:
             op.guard.refresh()
@@ -495,7 +495,7 @@ def own_write(table: str) -> Iterator[None]:
 
 @contextmanager
 def suspended() -> Iterator[None]:
-    """Leave the operation for a deliberate egress (the AD23 redesign): the send guard re-reads the
+    """Leave the operation for a deliberate egress: the send guard re-reads the
     predicate afresh at each request by design, and a model call may run the incumbent's own work
     (a reload's maintenance), which never runs inside an operation. While suspended the guard
     allows everything (no operation is current) and no new connection is hooked; at the end its
@@ -544,7 +544,7 @@ def ad_operation(vault: Any, repository: Any, *, protected: Any = None, connecti
     enclosing step already computed (never recomputed). ``connections``: connections the entry point
     was handed, opened before the operation, which carry the guard for its duration.
 
-    ``savepoint``: the savepoint form (the AD23 redesign rounds 3 and 4). The repository's savepoint
+    ``savepoint``: the savepoint form. The repository's savepoint
     (its own ``BEGIN IMMEDIATE`` transaction, or a savepoint of the caller's) is opened OUTSIDE the
     operation, and a poisoned operation raises :class:`OperationPoisoned` inside it, joined or not,
     so every write of the operation rolls back before anything of it is released, whatever the code
@@ -609,10 +609,10 @@ def _operation(vault: Any, repository: Any, *, protected: Any = None, connection
     guarded = [c for c in (pinned, *connections) if c is not None]
     from learnloop.ai import plan_fallback
 
-    # AD's model calls are background work (preparation, forecasts, relatedness, audits; the compose
-    # onto T1, item C4): inside an operation no route raises an OpenRouter offer and no grant serves
-    # one; with the plan unavailable the call reports unavailable and AD waits or skips, as T1's
-    # background builds do.
+    # AD's model calls are background work (preparation, forecasts, relatedness, audits): inside
+    # an operation no route raises an OpenRouter offer and no grant serves
+    # one; with the plan unavailable the call reports unavailable and AD waits or skips, as the
+    # plan-first transport's background builds do.
     quiet = plan_fallback.quiet()
     quiet.__enter__()
     token = _CURRENT.set(op)
@@ -638,7 +638,7 @@ def _operation(vault: Any, repository: Any, *, protected: Any = None, connection
                 existing.guard.install(connection)
         _record_denials(op)
     if guard.poisoned and not failed:
-        # A refusal was swallowed inside: the operation's output may not stand (round 2, class 6).
+        # A refusal was swallowed inside: the operation's output may not stand.
         raise OperationPoisoned(f"the AD guard refused a read or write in {guard.entry or 'this operation'}")
 
 
@@ -656,7 +656,7 @@ def _default_mode() -> str:
 DENIALS: list[dict[str, Any]] = []
 
 
-#: The guard's trace hook (the redesign §3.6: SQLite allows one authorizer per connection, so the
+#: The guard's trace hook (SQLite allows one authorizer per connection, so the
 #: tests observe the guard's own record instead of installing theirs): each is called with every
 #: operation as it closes.
 OBSERVERS: list[Callable[[Operation], None]] = []
@@ -689,7 +689,7 @@ def _record_denials(op: Operation) -> None:
                                   "reader": denial.get("reader"), "entry": entry_point}
                                  for denial in op.guard.denials))[-_TAKEN_MAX:])
     try:
-        # Each line names the refused operation (owner decision 2026-10-27): the log is read without
+        # Each line names the refused operation: the log is read without
         # the process that wrote it, so the line carries its own entry point.
         append_denials(op.raw_repository.sqlite_path, op.guard.denials, epoch=op.epoch, entry=entry_point)
     except OSError:
@@ -723,7 +723,7 @@ def is_denial(exc: BaseException) -> bool:
         "not authorized" in text or (text.startswith("access to ") and text.endswith(" is prohibited")))
 
 
-#: An entry point's write form (round 4): every ``@entry`` declares exactly one.
+#: An entry point's write form: every ``@entry`` declares exactly one.
 WRITE_FORMS = ("savepoint", "read_only", "durable")
 _READ_ONLY: ContextVar[str | None] = ContextVar("ad_read_only", default=None)
 
@@ -741,7 +741,7 @@ def entry(func: Callable[..., Any] | None = None, *,
     see an exception (the serve hook: logging never breaks the serve), what to return instead,
     built from the call's bound arguments.
 
-    Every entry point declares exactly one write form (the AD23 redesign round 4; a sweep test
+    Every entry point declares exactly one write form (a sweep test
     checks every ``@entry``):
 
     * ``savepoint=True``: an entry point that writes AD decisions or receipts. Its operation is in

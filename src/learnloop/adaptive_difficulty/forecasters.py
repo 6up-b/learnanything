@@ -1,4 +1,4 @@
-"""The in-process forecasters (spec_adaptive_difficulty_v1 §8.1-8.2; AD1).
+"""The in-process forecasters.
 
 Written in the serve transaction, beside ``plan_presentations``, as kind
 ``item_unassisted_success`` receipts in the ``forecast_receipts`` family
@@ -8,7 +8,7 @@ Written in the serve transaction, beside ``plan_presentations``, as kind
 * ``mastery_ekf``, the incumbent: the persisted per-LO 2PL posterior read
   through ``item_irt_params`` (placement's live adapter,
   :class:`learnloop.placement.predictor.LiveMasteryPredictor`).
-* ``lo_general+composite``, the challenger (field §4.3): field's pure
+* ``lo_general+composite``, the challenger: field's pure
   prequential EKF with every extension, fitted on the attempt rows completed
   no later than the serve (``field.outcomes.load_attempt_rows``), predicting
   the served item as a cold, unprimed first look.
@@ -73,7 +73,7 @@ def _features(vault: Any, item: Any, served_at: str) -> Any:
 
     llm_estimate = getattr(item, "difficulty_source", None) == "llm_estimate"
     # As the field replays history: an LLM-estimated difficulty is never a
-    # point value (field §4.3), so it falls back to the default b.
+    # point value, so it falls back to the default b.
     a, b = item_irt_params(vault.config.mastery)
     subjects = vault.subjects_for_item(item)
     families = getattr(vault, "activity_families", {}) or {}
@@ -94,7 +94,7 @@ def _challenger(vault: Any, connection: Any, item: Any, served_at: str, *,
                 view: Any) -> tuple[float, dict[str, Any], str]:
     from learnloop.field.predictors import create_predictor
 
-    # The history it rebuilds on comes through the serve's material view (Codex verify F24): an
+    # The history it rebuilds on comes through the serve's material view: an
     # answer on a withheld item never trains the challenger, whatever the served item is.
     rows = view.field_rows(connection, as_of=served_at)
     predictor = create_predictor(CHALLENGER, config=vault.config.mastery)

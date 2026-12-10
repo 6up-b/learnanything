@@ -1,7 +1,7 @@
-"""AD1's paid work under one daily cap (spec §11.4 ``daily_spend_cap_usd``; handoffs §0 rule 6).
+"""AD's paid work under one daily cap (``daily_spend_cap_usd``).
 
 ``adaptive_difficulty.daily_spend_cap_usd`` is a durable, atomic daily cap in
-the vault's spend ledger (RW4a/H1's :class:`SharedDailyEnvelope`, every
+the vault's spend ledger (the :class:`SharedDailyEnvelope`, every
 process): the outside forecasters' and the feature audit's metered receipts
 (owner kinds :data:`OWNER_KINDS`) priced at
 ``adaptive_difficulty.price_per_million`` plus the reservations in flight. The
@@ -24,7 +24,7 @@ ENVELOPE = "adaptive_difficulty.daily_spend_cap_usd"
 #: The model-call receipts' owner kinds the cap counts.
 FORECAST_OWNER_KIND = "ad_item_forecast"
 AUDIT_OWNER_KIND = "ad_feature_audit"
-#: AD2+AD3: the relatedness proposal (spec §5.10), inside the same daily cap.
+#: The relatedness proposal, inside the same daily cap.
 RELATEDNESS_OWNER_KIND = "ad_relatedness"
 OWNER_KINDS = (FORECAST_OWNER_KIND, AUDIT_OWNER_KIND, RELATEDNESS_OWNER_KIND)
 MODELS_ENV = "LEARNLOOP_AD_MODELS"

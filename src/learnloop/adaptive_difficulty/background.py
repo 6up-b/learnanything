@@ -1,27 +1,27 @@
-"""AD1's background jobs: never on a request path (spec §8.1 "off the critical path").
+"""AD's background jobs: never on a request path ("off the critical path").
 
 * :func:`schedule_presentation_forecasts`: after a plan serve's response is
   built, ``llm_v3:llm`` and ``llm_v3:decider`` for the presentation, then
-  router objective RO2's ``llm_history_v1`` (its two frozen rungs).
+  the history card's ``llm_history_v1`` (its two frozen rungs).
 * :func:`schedule_item_preparation`: after an item revision is published,
-  imported or edited (the sidecar's reload and file-watcher refresh, Codex
-  review F10) and, as the recovery path, after a plan is built or read (the
+  imported or edited (the sidecar's reload and file-watcher refresh) and, as
+  the recovery path, after a plan is built or read (the
   planned items), the revisions are prepared for the pool: the feature audit
-  first (§7.2), then ``llm_v1:item`` (§8.2), each once per revision.
+  first, then ``llm_v1:item``, each once per revision.
 
 Both return at once and never raise. The work runs in the sidecar's
 :class:`~learnloop.hints.map_builder.BackgroundBuilds` registry (bound to the
 loaded vault: a vault switch, ``shutdown`` or EOF stops admitting jobs), on
 its own connection: one presentation's job in flight per process, and one
 preparation queue per vault with one worker at a time, each run preparing at
-most :data:`PREPARE_LIMIT` revisions (fix round 4, V2; a queued entry names
-its revision, so an edit mid-run queues the new one: Codex re-review F12).
+most :data:`PREPARE_LIMIT` revisions (a queued entry names its revision, so an
+edit mid-run queues the new one).
 Every request and record is checked against the held-out predicate of the
-vault loaded *now* (``live_vault``, fix round 4, V1). Inside a job each
+vault loaded *now* (``live_vault``). Inside a job each
 unit of paid work holds a durable claim (``judgment_work_claims``, across
 processes) and writes fenced by the job's own registry fence: nothing more is
 asked, and no judgment, payload or receipt lands, once its vault is switched
-or closed (:mod:`learnloop.adaptive_difficulty.claims`; Codex review F5, F6).
+or closed (:mod:`learnloop.adaptive_difficulty.claims`).
 Without an injected client, ``LEARNLOOP_AD_MODELS=off`` (the test suite; a
 vault-copy run) starts nothing.
 """
@@ -53,7 +53,7 @@ from learnloop.adaptive_difficulty.switches import (
 LOG = logging.getLogger(__name__)
 
 #: At most this many item revisions are prepared by one run of a vault's
-#: preparation queue, whoever scheduled them (fix round 4, V2).
+#: preparation queue, whoever scheduled them.
 PREPARE_LIMIT = 20
 
 _GUARD = threading.Lock()
@@ -89,8 +89,8 @@ def _launch(sqlite_path: Any, key: str, job: Callable[[Any], None], *, builds: A
             def run() -> None:
                 try:
                     if fence.live():
-                        # The fence itself, not only its liveness (Codex
-                        # review F5): each claimed write registers against a
+                        # The fence itself, not only its liveness: each
+                        # claimed write registers against a
                         # close, as the map builds' writes do.
                         job(fence)
                 except Exception:  # noqa: BLE001 - a background job never reaches the serve
@@ -118,7 +118,7 @@ def schedule_presentation_forecasts(vault: Any, sqlite_path: Any, presentation_i
                                     live_vault: Callable[[], Any] | None = None) -> threading.Thread | None:
     """``live_vault``: the provider of the vault loaded now (the sidecar's
     context's vault at check time), whose held-out predicate each request
-    and record is checked against (fix round 4, V1)."""
+    and record is checked against."""
 
     try:
         chosen = {LLM_V3_LLM, LLM_V3_DECIDER, LLM_HISTORY} & set(outside_forecasters(vault.config))
@@ -135,7 +135,7 @@ def schedule_presentation_forecasts(vault: Any, sqlite_path: Any, presentation_i
                 forecast_presentation(vault, repository, presentation_id, clients=clients, clock=clock, fence=fence,
                                       live_vault=live_vault)
             if LLM_HISTORY in chosen and fence.live():
-                # Router objective RO2: llm_history_v1's frozen rungs, after llm_v3's pair, in the same
+                # The history card: llm_history_v1's frozen rungs, after llm_v3's pair, in the same
                 # job (one presentation's job in flight per process), under its own claim.
                 from learnloop.adaptive_difficulty.history_forecast import forecast_history_presentation
 
@@ -158,14 +158,14 @@ def prepare_items(vault: Any, repository: Any, item_ids: Iterable[str], *, clien
 
     Each unit runs under its own durable claim and, with a background job's
     ``fence``, stops asking and writing once the vault is switched or closed
-    (Codex review F5, F6): a revision another job or process is preparing is
+   : a revision another job or process is preparing is
     ``busy`` here and left to it."""
 
     from learnloop.adaptive_difficulty.material_view import material_view
 
     # Read through a material view (A8): a withheld id is handed on as withheld, never as content,
     # and the run reports it ``protected``. The limit counts visible revisions only, so protected
-    # inventory never decides which public revisions are prepared (Codex verify F49).
+    # inventory never decides which public revisions are prepared.
     view = material_view(vault, repository)
     units: list[Any] = []
     visible = 0
@@ -195,7 +195,7 @@ def _prepare(vault: Any, repository: Any, items: list[Any], *, clients: Clients 
     """Prepare exactly these revisions (each an item as it was found), in order.
 
     Each visited revision's entry is appended to ``results`` as soon as it is
-    done, with ``settled`` (fix round 5, V2): prepared, already done, or
+    done, with ``settled``: prepared, already done, or
     terminal (protected, no longer active, no longer in the vault). A caller
     that sees an exception knows which revisions were visited."""
 
@@ -208,10 +208,10 @@ def _prepare(vault: Any, repository: Any, items: list[Any], *, clients: Clients 
 
     results = results if results is not None else []
     current = live_vault() if live_vault is not None else vault
-    # The run's material view of the vault as it is now (A8; fix round 8): computed once per run.
+    # The run's material view of the vault as it is now (A8): computed once per run.
     view = material_view(current if current is not None else vault, repository, view)
     protected = view.protection
-    # A revision is done for this protection epoch only (the AD23 redesign, E2; Codex verify F50):
+    # A revision is done for this protection epoch only:
     # once protection changes it is judged, and prepared, again.
     epoch = epoch_of(view)
     for item in items:
@@ -253,9 +253,9 @@ def _prepare(vault: Any, repository: Any, items: list[Any], *, clients: Clients 
                 entry["llm_v1"] = forecast_item(vault, repository, item, clients=clients, clock=clock,
                                                 protected=protected, fence=fence, live_vault=live_vault).as_dict()
         except Exception as exc:  # noqa: BLE001 - one revision's failure never stops the run
-            # Fix round 6, V4: a revision that keeps raising used to abort the
-            # run before anything was recorded, so every trigger retried it
-            # first and the revisions behind it never ran. It is visited and
+            # A revision that keeps raising would otherwise abort the run
+            # before anything was recorded, so every trigger would retry it
+            # first and the revisions behind it never run. It is visited and
             # unsettled (retried later, at the back), and the run goes on.
             warn_failure(LOG, "AD preparation of %s failed", item_id)
             entry.update(status="failed", error=type(exc).__name__)
@@ -272,14 +272,13 @@ def _prepare(vault: Any, repository: Any, items: list[Any], *, clients: Clients 
 
 #: Item revisions this process has prepared to the end (audited or current, forecast or current, or
 #: protected), per database and protection epoch: a run admits none of them again at that epoch,
-#: and every one of them again at another (Codex verify F50).
+#: and every one of them again at another.
 _PREPARED: set[tuple[str, str, str, str]] = set()
 #: Settled: done (ok, audited in full), already done (current), or terminal
 #: (protected: the content is held out in the snapshot judged; the switch
 #: off). Everything else (refused_spend, busy, unavailable, failed, an audit
 #: with dimensions unanswered, and ``stale``: a reload under the check or its
-#: retries exhausted, fix round 6, V3) is retried by a later run (fix round
-#: 5, V2) and never cached in ``_PREPARED``.
+#: retries exhausted) is retried by a later run and never cached in ``_PREPARED``.
 _SETTLED = {"current", "protected", "disabled", "ok"}
 
 
@@ -292,9 +291,9 @@ def _settled(entry: dict[str, Any]) -> bool:
 
 @dataclass
 class _Queue:
-    """One vault's preparation queue (fix round 4, V2): the revisions waiting,
-    in arrival order, as ``(item id, revision hash)`` keys only (the AD23 redesign: never content;
-    Codex re-review F12: an edit mid-run queues the new revision beside the old one), and whether
+    """One vault's preparation queue: the revisions waiting,
+    in arrival order, as ``(item id, revision hash)`` keys only (never content;
+    an edit mid-run queues the new revision beside the old one), and whether
     its one worker is running."""
 
     pending: dict[tuple[str, str], None] = field(default_factory=dict)
@@ -319,10 +318,10 @@ def schedule_item_preparation(vault: Any, sqlite_path: Any, item_ids: Iterable[s
                               live_vault: Callable[[], Any] | None = None) -> threading.Thread | None:
     """Queue these items' current revisions for preparation, and start a run if none is running.
 
-    Why one queue and one worker per vault (fix round 4, V2): a reload's
-    import of 1,000 items, or several watcher batches, used to start a job
-    each for all of them at once; nothing bounded the subscription calls
-    (the daily cap counts metered dollars only). Now every caller (a reload,
+    Why one queue and one worker per vault: without them a reload's
+    import of 1,000 items, or several watcher batches, would start a job
+    each for all of them at once, and nothing would bound the subscription calls
+    (the daily cap counts metered dollars only). So every caller (a reload,
     the file watcher, a plan read) feeds one deduplicated queue, and one run
     prepares at most :data:`PREPARE_LIMIT` revisions (``limit`` can only
     lower it). What is left waits for a later run: the next reload or plan
@@ -339,7 +338,7 @@ def schedule_item_preparation(vault: Any, sqlite_path: Any, item_ids: Iterable[s
             return None
         path = str(Path(sqlite_path))
         # The protection epoch now: a revision done at it is not queued again (the run's admission,
-        # inside its operation, decides again); at another epoch it is (Codex verify F50).
+        # inside its operation, decides again); at another epoch it is.
         epoch = _epoch_now(vault, sqlite_path)
         with _GUARD:
             queue = _QUEUES.setdefault(path, _Queue())
@@ -392,7 +391,7 @@ def _resolve(op: Any, connection: Any, key: tuple[str, str]) -> Any:
 
 
 def _admit(queue: _Queue, op: Any, path: str, limit: int, results: list[dict[str, Any]]) -> list[tuple[Any, Any]]:
-    """The run's batch, chosen inside its operation (the AD23 redesign; Codex verify F49, F50): every
+    """The run's batch, chosen inside its operation: every
     pending key already done at this epoch leaves the queue; a protected or gone one is settled
     without counting; the first ``limit`` visible ones are taken. The rest wait."""
 
@@ -445,16 +444,16 @@ def _start_run(sqlite_path: Any, queue: _Queue, *, builds: Any, limit: int) -> t
     batch: list[tuple[Any, Any]] = []
 
     def finish(results: list[dict[str, Any]]) -> None:
-        """Only settled revisions leave the queue (fix round 5, V2).
+        """Only settled revisions leave the queue.
 
-        Why: a run used to drop every revision it returned (a refused_spend,
+        Why: a run that dropped every revision it returned (a refused_spend,
         a busy claim, an unavailable route, an incomplete audit) and, after
-        an exception, the whole batch, so an unchanged reload never retried
-        them. Now a revision the run never reached (unvisited: an exception
+        an exception, the whole batch would never retry them on an unchanged
+        reload. So a revision the run never reached (unvisited: an exception
         outside any one revision, the vault switched or closed) waits at the
         front, ahead of what arrived since; a revision visited and not
-        settled, including one whose preparation raised (fix round 6, V4: the
-        run catches it and goes on), goes to the back, so a revision that
+        settled, including one whose preparation raised (the run catches it
+        and goes on), goes to the back, so a revision that
         keeps failing never starves new ones. Either is retried only by a later trigger (a
         reload or a plan read), at most PREPARE_LIMIT a run; runs never chain."""
 
@@ -479,8 +478,8 @@ def _start_run(sqlite_path: Any, queue: _Queue, *, builds: Any, limit: int) -> t
 
                     repository = Repository.attach(Path(sqlite_path))
                     current = live_vault() if live_vault is not None else None
-                    # The run's one AD operation, on the vault loaded now (A8; the AD23 redesign): its
-                    # batch is admitted inside it. Durable form (round 4, ``entry``'s ``durable``): it
+                    # The run's one AD operation, on the vault loaded now (A8): its
+                    # batch is admitted inside it. Durable form (``entry``'s ``durable``): it
                     # sends to a model, so its claims, spend and receipts commit per unit.
                     with ad_operation(current if current is not None else vault, repository) as op:
                         batch.extend(_admit(queue, op, str(Path(sqlite_path)), limit, results))
@@ -517,16 +516,16 @@ def changed_revisions(previous: Any, vault: Any) -> list[str]:
 def schedule_new_revisions(previous: Any, vault: Any, sqlite_path: Any, *, item_ids: Iterable[str] | None = None,
                            clients: Clients | None = None, builds: Any = None,
                            live_vault: Callable[[], Any] | None = None) -> threading.Thread | None:
-    """Prepare the revisions published, imported or edited since the last load (Codex review F10).
+    """Prepare the revisions published, imported or edited since the last load.
 
-    Spec §7.2/§8.2: the feature audit and ``llm_v1:item`` run "after any item
+    The feature audit and ``llm_v1:item`` run "after any item
     is generated or imported", not only once it reaches a plan. Every path
     that publishes or imports an item, or edits one, ends in the sidecar's
     vault reload (or the file watcher's incremental refresh, ``item_ids``),
     so the new revisions are scheduled there, every one of them, in the
     background; the plan hook stays the recovery path (a CLI import, a job
     a closed process never finished). A first open schedules nothing: the
-    existing pool is the owner-run backfill's (dry-run first). Never raises."""
+    existing pool is the backfill's (dry-run first). Never raises."""
 
     try:
         if not any_background_work(vault.config):
@@ -535,7 +534,7 @@ def schedule_new_revisions(previous: Any, vault: Any, sqlite_path: Any, *, item_
             previous, vault)
         ids = [item_id for item_id in ids if item_id in (vault.practice_items or {})]
         # Every new revision is queued, and a run prepares at most
-        # PREPARE_LIMIT of them (fix round 4, V2); a reload with nothing new
+        # PREPARE_LIMIT of them; a reload with nothing new
         # still starts a run for what an earlier one left waiting.
         return schedule_item_preparation(vault, sqlite_path, ids, clients=clients, builds=builds,
                                          live_vault=live_vault)

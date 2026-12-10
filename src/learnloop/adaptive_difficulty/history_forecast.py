@@ -1,10 +1,10 @@
-"""Router objective RO2: ``llm_history_v1``, the frontier LLM full-history forecaster (spec_router_objective_v1 §6).
+"""The history card's forecaster: ``llm_history_v1``, the frontier LLM full-history forecaster.
 
 A new outside forecaster beside ``llm_v3:llm`` (:mod:`learnloop.adaptive_difficulty.outside`), on its
 machinery, behind ``adaptive_difficulty.outside_forecasters`` (and so behind ``forecast_receipts`` and
-the master switch). No successor tag (as AD1): it writes receipts only, and nothing serving, scoring,
+the master switch). No successor tag (as for the other outside forecasters): it writes receipts only, and nothing serving, scoring,
 scheduling, evidence, mastery, FSRS or certification reads them (A2, A12; the import contract
-``adaptive-difficulty-never-writes-evidence`` holds for this module too). RO4's sensor layer reads
+``adaptive-difficulty-never-writes-evidence`` holds for this module too). The objective's sensor layer reads
 the receipts.
 
 **At the serve** (:func:`freeze_history_inputs`, in the serve transaction, inside AD's serve
@@ -95,12 +95,12 @@ ANCHOR = "H3"
 DRAWN = ("H0", "H1", "H2")
 #: ``keep``: the cold lags asked (days after the block): measurement points, nothing weights them.
 LAGS = (1, 7, 30)
-#: ``keep``: at most this many sentences of rationale are kept (spec §6.2), unvalidated.
+#: ``keep``: at most this many sentences of rationale are kept, unvalidated.
 RATIONALE_SENTENCES = 3
 FROZEN_PREFIX = "ad_llm_history_state:plan_presentation:"
 NOW_EVENT = EVENT
 COLD_EVENT = "lo_cold_unassisted_success"
-#: The label the receipts forecast (spec §6.2), stated on every receipt.
+#: The label the receipts forecast, stated on every receipt.
 LABEL = {
     "version": "ad-history-label-v1",
     "p_now": "a completed, unassisted attempt on this presentation at the board's success threshold "
@@ -260,7 +260,7 @@ def forecast_history_presentation(vault: Any, repository: Any, presentation_id: 
             return [ForecastOutcome(FORECASTER, "no_frozen_inputs")]
         if drawn_status != "ok" or drawn is None or presentation is None:
             # The draw (and with it the frozen rungs) of another protection epoch, or its item withheld
-            # now: expired, never sent (E2; A8).
+            # now: expired, never sent (A8).
             return [ForecastOutcome(FORECASTER, "protected")]
         rungs = [ANCHOR, str(drawn["drawn_rung"])]
         pending = [rung for rung in rungs if not _done(connection, presentation_id, rung)]
@@ -380,7 +380,7 @@ def _receipts(*, presentation: Mapping[str, Any], content: Mapping[str, Any], dr
               "content_hash": content["content_hash"], "state_version": CARD_VERSION, "rung": rung,
               "state_hash": content["state_hash"], "frozen_inputs": frozen_key(presentation_id, rung),
               "draw_key": draw_key(presentation_id), "draw_propensity": propensity,
-              # The clocks (spec §6.2): the block's own time is the serve; the delay since the latest
+              # The clocks: the block's own time is the serve; the delay since the latest
               # exposure to the LO known then. Each resolution adds the realized lag.
               "clocks": {"block_at": served_at,
                          "latest_exposure_days_before_serve": content.get("latest_exposure_days_before")}}
@@ -487,7 +487,7 @@ def _forecast_rung(vault: Any, worker: Any, rung: str, presentation: Mapping[str
         except ProtectedContent as exc:
             return ForecastOutcome(name, refusal_status(exc), reason=str(exc)[:200])
         except ReceiptWriteFailed as exc:
-            # Its start receipt could not be written, so nothing was sent (fix round 8).
+            # Its start receipt could not be written, so nothing was sent.
             return ForecastOutcome(name, "failed", reason=str(exc)[:200])
         except (AIInterrupted, LeaseLost):
             raise
@@ -523,7 +523,7 @@ def _forecast_rung(vault: Any, worker: Any, rung: str, presentation: Mapping[str
 
 
 def call_tokens(route: Any, prompt: str) -> dict[str, int]:
-    """What one logical call on ``route`` is charged, as the paid path charges it (Codex review F5): the
+    """What one logical call on ``route`` is charged, as the paid path charges it: the
     request is reserved at the route's own output budget (``route.output_tokens``, which
     :func:`sending.ask_llm` passes on), and its one allowed retry (``max_retries=1``: a provider failure
     at that budget, or a truncation at double it, held to the transport's ceiling) at most double. The
@@ -539,7 +539,7 @@ def call_tokens(route: Any, prompt: str) -> dict[str, int]:
 
 
 def expected_calls(vault: Any = None) -> dict[str, Any]:
-    """What one eligible presentation costs (for the owner, before landing): two calls (H3 and the drawn
+    """What one eligible presentation costs (to know before it runs): two calls (H3 and the drawn
     rung), each the frozen card (at most ``history_card_token_budget`` bytes) plus the instructions in,
     and at most the route's output budget out (``ai.route_output_tokens.ad_forecast_llm``, else the
     serving profile's ``max_tokens``, else ``ai.output_tokens``), one retry at most double."""

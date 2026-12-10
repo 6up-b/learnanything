@@ -1,8 +1,8 @@
-"""The predecessor's prediction on a repeat presentation (evidence packets spec §7.7.3 item 1, §7.7.5).
+"""The predecessor's prediction on a repeat presentation.
 
 AD's serve hook (:mod:`learnloop.adaptive_difficulty.serve`) writes the ``ad_threshold@*`` receipts and the frozen
 ``item_serve_inputs`` row only for a never-attempted item. When an item is served again nothing recorded what the
-model would have predicted, so the memory successor (``spec_ad_memory_v1.md``, ADM2a) would have no predecessor
+model would have predicted, so a memory successor would have no predecessor
 predictions on repeats to be compared with. At every eligible plan presentation of an item that WAS attempted
 before (the hook's own freshness test, ``serve_inputs.never_attempted``, false), this module states:
 
@@ -148,7 +148,7 @@ def memory_context(connection: Any, view: Any, item: Any, served: Any, served_at
         "item_reveals": {"count": len(reveals), "last": {"reveal_id": str(reveals[-1]["id"]),
                                                          "at": reveals[-1].get("created_at"),
                                                          "amount": reveals[-1].get("amount")} if reveals else None},
-        # The cases a memory comparison stratifies by (spec_ad_memory_v1 §9): a repeat is always the same item;
+        # The cases a memory comparison stratifies by: a repeat is always the same item;
         # its group is the item alone, a family whose other items were practised, or a family met only here.
         "case": {"item": "practised",
                  "group": "singleton" if singleton else (

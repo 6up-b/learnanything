@@ -2,7 +2,7 @@
 
 The caller resolves revisions, grades and protection through AD's material view. This
 module reads no vault or store; serving and replay must not import it before the memory
-successor. Repeats belong in this fold even while D10 excludes them from AD's update.
+successor. Repeats belong in this fold even while AD's update excludes them.
 """
 
 from __future__ import annotations

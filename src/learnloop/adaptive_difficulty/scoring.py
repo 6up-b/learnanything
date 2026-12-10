@@ -1,17 +1,17 @@
-"""The forecast-score replayer (spec_adaptive_difficulty_v1 §8.3; DERIVED ``item_forecast_scores``).
+"""The forecast-score replayer (DERIVED ``item_forecast_scores``).
 
 Each ``item_unassisted_success`` receipt is joined to its bound attempt through
 the exact chain ``plan_presentations`` -> ``practice_attempts.plan_presentation_id``
 (an item-scoped receipt to its revision's first bound presentation). The outcome
-is §5.3's event, read exactly as the update reads it: any help, or a reveal
+is the update's event, read exactly as the update reads it: any help, or a reveal
 during the presentation, makes it 0; a presentation exposed before it was
 served is not scored; a pending presentation (or a skipped or abandoned one) is
 right-censored, never a failure. A receipt whose inputs postdate the serve is
-invalid for scoring (§8.1). An unreadable time on a bound receipt is invalid
+invalid for scoring. An unreadable time on a bound receipt is invalid
 with reason ``unreadable_time``; it never aborts the other receipts' scores.
 
 Splits: field's first-attempt split (the first attempt on a never-seen LO, the
-primary score, D17) and the first surface in a never-seen cell.
+primary score) and the first surface in a never-seen cell.
 """
 
 from __future__ import annotations
@@ -135,12 +135,12 @@ def rebuild(vault: Any, repository: Any) -> dict[str, Any]:
     return {"written": written}
 
 
-# -- router objective RO2: the history forecaster's comparisons (spec_router_objective_v1 §6.4) ------------
+# -- the history card: the history forecaster's comparisons -----------------
 
 #: The history forecaster's report version.
 HISTORY_REPORT_VERSION = "ad_history_report_v1"
 HISTORY_SUBJECT = "llm_history_v1:H3"
-#: The comparators on the same presentations (spec §6.4).
+#: The comparators on the same presentations.
 HISTORY_COMPARATORS = ("mastery_ekf", "lo_general+composite", "llm_v3:llm")
 #: The calibration slope's seeded prior (a labelled prior, never a fixed weight): a calibrated
 #: forecaster (intercept 0, slope 1 of the outcome's log-odds on the forecast's), each with its prior
@@ -205,7 +205,7 @@ def _map_fit(points: list[tuple[float, float]], prior: Mapping[str, tuple[float,
     """The MAP intercept and slope of ``y ~ Bernoulli(sigmoid(a + b * logit(p)))`` under independent normal
     priors (each sd times ``scale``), with the Laplace sd of each at the optimum.
 
-    Damped Newton (Codex review F2): the log posterior is strictly concave (a Bernoulli likelihood times
+    Damped Newton: the log posterior is strictly concave (a Bernoulli likelihood times
     a normal prior), so each Newton direction ascends, and a backtracking (Armijo) line search on the
     log posterior keeps every step an improvement: no oscillation on a reversed or separable forecaster.
     Converged when the gradient vanishes; otherwise the fit says so (``converged`` false) and states no
@@ -272,7 +272,7 @@ def calibration_slopes(points: Mapping[str, list[tuple[float, float]]], *, scale
     pooled = [point for version in points.values() for point in version]
     population = _map_fit(pooled, prior, scale)
     # An unconverged population states no posterior: its versions are then fitted under the seeded prior
-    # itself, and the report says so (Codex review F2).
+    # itself, and the report says so.
     centre = population if population["converged"] else {"intercept": prior["intercept"][0],
                                                            "slope": prior["slope"][0]}
     centred = {"intercept": (centre["intercept"], prior["intercept"][1]),
@@ -292,7 +292,7 @@ def version_points(scored: Iterable[Mapping[str, Any]],
     scored first attempt forecast by :data:`HISTORY_SUBJECT`. Each drawn presentation writes two ``llm_history_v1``
     receipts (the anchor and the drawn rung) under one version, so reading every rung counted its outcome twice and
     pooled differently informed forecasters; and the report's other tables keep the first-attempt split, which the
-    slopes now read too (modelling-paper-findings-triage.md, 22(c) and C2)."""
+    slopes read too (modelling-paper-findings-triage.md)."""
 
     versions: dict[str, list[tuple[float, float]]] = {}
     for row in scored:
@@ -309,7 +309,7 @@ def version_points(scored: Iterable[Mapping[str, Any]],
 
 @entry(read_only=True)
 def history_report(connection: Any, vault: Any, repository: Any, *, now: str | None = None) -> dict[str, Any]:
-    """RO2's comparisons (spec §6.4): ``llm_history_v1:H3`` against ``mastery_ekf``,
+    """The history card's comparisons: ``llm_history_v1:H3`` against ``mastery_ekf``,
     ``lo_general+composite`` and ``llm_v3:llm`` on the same presentations (log loss and calibration on
     field's first-attempt split first, then repeats), delayed cold between the rungs (intention to
     treat) and its calibration (per protocol, conditional on observation), H3 against each lower rung,

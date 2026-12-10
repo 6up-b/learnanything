@@ -1,4 +1,4 @@
-"""The one protected material view AD reads through (spec A8; Codex verify F19-F27, fix round 8).
+"""The one protected material view AD reads through (spec A8).
 
 Every AD operation (a serve, a slot draw, a commission, landing reconciliation,
 generation targeting, the replay and its rebuilds, the report, the dose arm, a
@@ -28,11 +28,11 @@ or any routine-serving switch, which only govern routine serving.
 **Fail closed.** When the predicate cannot be computed the view is
 *unavailable*: every item-derived reader is empty and every source is withheld.
 The operation then degrades to its incumbent behaviour (the slot serves its
-planned item, generation takes the predecessor's target path, the report
+planned item, generation takes the plain target path, the report
 discloses zero observations and why), never to unfiltered data and never to an
 exception.
 
-**The rules** (the AD23 redesign, Option B). This module is the rules of the AD guard
+**The rules** (the reading rule). This module is the rules of the AD guard
 (:mod:`~learnloop.adaptive_difficulty.operation`): inside an AD operation every SQLite read of a
 protected table is refused unless these readers make it, and their SQL carries the rules marker.
 Every reader applies the registry's one rule (:meth:`MaterialView.keep` over
@@ -61,11 +61,11 @@ LOG = logging.getLogger(__name__)
 UNAVAILABLE = "held_out_predicate_unavailable"
 _UNSET = object()
 _VALUE = _T.VALUE
-#: The attempt types that never close a reading window (as the replay reads them, §5.6, D8).
+#: The attempt types that never close a reading window (as the replay reads them).
 NON_WINDOW_TYPES = ("skip", "self_report")
 
 
-#: The tutor-question contexts that are reading events (round 8 follow-up): a question asked in
+#: The tutor-question contexts that are reading events: a question asked in
 #: the Reader or the library. A practice or feedback question is attempt evidence.
 READING_QUESTION_CONTEXTS = frozenset({"reader", "library"})
 #: The interaction-event kinds that are reading events (a Reader or library visit, action or answer).
@@ -180,29 +180,29 @@ _ENTITY_TABLES: dict[str, tuple[str, str]] = {
     "administration": ("activity_administrations", "id"),
     "surface": ("activity_surfaces", "id"),
     "help_assist": ("help_assists", "id"),
-    # Teacher TE3a: a lesson's plan and receipt reference their lesson.
+    # Lessons: a lesson's plan and receipt reference their lesson.
     "lesson": ("lessons", "id"),
 }
-#: Teacher TE3a: each lesson table's own record, judged by :meth:`MaterialView._lesson_record_withheld`.
+#: Lessons: each lesson table's own record, judged by :meth:`MaterialView._lesson_record_withheld`.
 _LESSON_RECORDS: dict[str, str] = {"lessons": "goal_json", "lesson_plans": "outline_json",
                                    "lesson_receipts": "receipt_json", "lesson_partial_receipts": "receipt_json"}
 
 
 def _lesson_exposure(record: Any) -> tuple[set[str], bool, list[Mapping[str, Any]]] | None:
-    """Teacher TE3a (Codex review F1): a lesson receipt's ``exposure`` as ``(the vault items it showed or revealed,
+    """Lessons: a lesson receipt's ``exposure`` as ``(the vault items it showed or revealed,
     whether the receipt cannot be judged, the frozen identities of the revisions it exposed)``; None for a record
     with no exposure (a goal, an outline).
 
     The items are ``exposure.reveals[].item_id`` and ``exposure.shown_items``. Their revisions are
-    ``exposure.identities`` (Codex re-review F1): one
+    ``exposure.identities``: one
     :func:`~learnloop.adaptive_difficulty.outside.source_identity` per exposed revision (its id and the block keys and
-    whole extractions it cited, frozen when the lesson showed or revealed it, landing ruling R1, with the close's
+    whole extractions it cited, frozen when the lesson showed or revealed it, with the close's
     own), which
     :meth:`~learnloop.adaptive_difficulty.protection.Protection.covers_identity` revalidates, so a revision
     protected after a public replacement still withholds the lesson. The passages are aliases
     (``exposure.passages``); their readings are ``exposure.readings`` (``{extraction_id, span_id}`` per passage),
     which the reference rule reads like any other named reading. A receipt with passages and no ``readings``, or an
-    exposed item without its identity (closed before TE3a), cannot be judged. A malformed exposure raises (the
+    exposed item without its identity (closed before receipts recorded identities), cannot be judged. A malformed exposure raises (the
     caller fails closed)."""
 
     if not isinstance(record, Mapping) or "exposure" not in record:
@@ -269,8 +269,8 @@ class MaterialView:
 
     @property
     def epoch(self) -> str | None:
-        """A digest of everything this view's projection withholds (the AD23 redesign, E2; round 2,
-        class 3a): the predicate's material (whole extractions and span keys), the exam reservations,
+        """A digest of everything this view's projection withholds: the predicate's material (whole
+        extractions and span keys), the exam reservations,
         the protected current items (``Protection.ids``), the withheld revisions (current items' and
         saved snapshots', by content hash), the withheld notes and the facets only withheld material
         names. Equal epochs mean equal projections, so whatever an operation persists or caches is
@@ -316,7 +316,7 @@ class MaterialView:
         resolves to a withheld entity left out (:meth:`keep`), a reading receipt's doses without the
         facets only withheld material names. Empty while unavailable or without the table.
 
-        ``limit`` (RO2's bounded retrieval, spec_router_objective_v1 §6.3): at most this many rows are
+        ``limit`` (the history card's bounded retrieval): at most this many rows are
         read before the rule filters them, so the read's work is bounded; a withheld row read under
         the limit is left out, never replaced by a later one."""
 
@@ -421,7 +421,7 @@ class MaterialView:
 
     def epoch_current(self, table: str, row: Mapping[str, Any]) -> bool:
         """Whether a row of an AD-owned artefact table was computed at the current protection epoch
-        (``protected_tables.EPOCH``; round 2, class 3b). A table with no epoch rule (not an AD
+        (``protected_tables.EPOCH``). A table with no epoch rule (not an AD
         artefact) or a ``free`` one is always current; a row with no stamp never is."""
 
         rule = _T.EPOCH.get(table)
@@ -451,7 +451,7 @@ class MaterialView:
             return canonical(str(value)) in self.protected_only_facets(connection)
         reading = table in _T.READING
         if base == "extraction":
-            # A reading table's row is withheld with its reading (round 8); an item's provenance link
+            # A reading table's row is withheld with its reading; an item's provenance link
             # by the withheld material itself.
             return self.reading_withheld(value) if reading else self.material_withheld(value)
         if base == "span":
@@ -469,8 +469,8 @@ class MaterialView:
                 *reference_keys({"extraction_id": row.get(arg), "span_ids": [str(span) for span in spans]}))
         if base == "reading_payload":
             # A Reader event names its reading in its payload (or its locator): it is a reading
-            # event of every reading it names (round 8, Option B). Any other event (a practice-time
-            # one) is not a reading event, and its payload a value, as before (round 8 follow-up).
+            # event of every reading it names (the reading rule). Any other event (a practice-time
+            # one) is not a reading event, and its payload a value.
             if not str(row.get("kind") or "").startswith(READING_EVENT_PREFIXES):
                 return False
             payload = value if isinstance(value, (Mapping, list)) else _json(value, {})
@@ -538,7 +538,7 @@ class MaterialView:
         if table == "proposed_patch_items":
             return self._proposal_withheld(row)
         if table == "help_assists":
-            # Router objective RO2: a help row's text may quote the source spans it cites or retrieved,
+            # The history card: a help row's text may quote the source spans it cites or retrieved,
             # as an item's own provenance does: one in withheld material withholds the row, judged
             # block by block (``keys_withheld``, the item-provenance rule, not the whole-reading
             # rule); an unreadable citation list is withheld (fail closed).
@@ -558,7 +558,7 @@ class MaterialView:
         raise ValueError(f"no self rule for {table}")
 
     def _snapshot_withheld(self, connection: Any, row: Mapping[str, Any]) -> bool:
-        """A forecast receipt's prediction snapshot (EP spec §7.7.2): withheld when a member its target names is,
+        """A forecast receipt's prediction snapshot: withheld when a member its target names is,
         an item by id or at its revision, a facet only withheld material names. A receipt with no snapshot (every
         receipt before snapshots) is judged by its columns alone; an unreadable snapshot is withheld (fail
         closed)."""
@@ -586,12 +586,12 @@ class MaterialView:
         return False
 
     def _lesson_record_withheld(self, row: Mapping[str, Any], column: str) -> bool:
-        """Teacher TE3a (spec_teacher_v1 §14.2, §14.3; Option B): a lesson's own record (its goal, its outline, its
+        """Lessons: a lesson's own record (its goal, its outline, its
         receipt) is withheld when any reading it names (an extraction, a span, a section, a passage's key: a Reader
         selection's goal above all, and a receipt's ``exposure.readings``: the readings of the passages it delivered)
         is one the withheld material touches, or while the predicate cannot tell; a receipt is withheld too when an
-        item it showed or revealed is withheld now, when the revision it exposed is, by its frozen identity (Codex
-        re-review F1), or when it names passages without their readings or an exposed item without its identity
+        item it showed or revealed is withheld now, when the revision it exposed is, by its frozen identity,
+        or when it names passages without their readings or an exposed item without its identity
         (:func:`_lesson_exposure`); an unreadable record is withheld (fail closed)."""
 
         try:
@@ -603,10 +603,10 @@ class MaterialView:
             return True
         if exposure is not None:
             items, unresolved, identities = exposure
-            # Codex review F1: what the lesson showed, judged by today's protection (an item protected since the
+            # What the lesson showed, judged by today's protection (an item protected since the
             # close withholds the lesson, as it withholds its own attempts); passages recorded by alias only (a
-            # receipt written before the receipt named their readings) cannot be judged: withheld. Codex re-review
-            # F1: the revision it showed too, by its frozen identity (a public replacement since leaves the id
+            # receipt written before the receipt named their readings) cannot be judged: withheld. The
+            # revision it showed too, by its frozen identity (a public replacement since leaves the id
             # visible while the shown revision's own sources are held out); an exposed item without one: withheld.
             if unresolved or not self.available or any(self.withheld(item) for item in items) or any(
                     self.protection.covers_identity(identity) for identity in identities):
@@ -615,7 +615,7 @@ class MaterialView:
             self.reading_withheld(extraction) for extraction in whole)
 
     def _gap_source_withheld(self, connection: Any, row: Mapping[str, Any]) -> bool:
-        """Router objective RO2 (Codex review F1): a gap is withheld with the learner text it was named
+        """The history card: a gap is withheld with the learner text it was named
         from, by that source's own rule (``protected_tables.GAP_SOURCES``): its words can quote what the
         source showed. A kind the registry does not list is withheld (fail closed); a source row since
         deleted is merely absent, as any entity reference (the gap's other references still judge it)."""
@@ -663,7 +663,7 @@ class MaterialView:
     def _proposal_withheld(self, row: Mapping[str, Any]) -> bool:
         """A proposal is withheld when the item its effective payload (the edit, else the payload)
         creates or changes is: its id withheld, or its own sources (canonical exercise, provenance
-        refs) in held-out material, or a withheld item among its source refs (round 2, class 2). An
+        refs) in held-out material, or a withheld item among its source refs. An
         unreadable item payload is withheld (fail closed)."""
 
         from types import SimpleNamespace
@@ -760,7 +760,7 @@ class MaterialView:
 
     def lo_facets(self, lo: Any) -> list[str]:
         """The LO's authored facets, else the facets its visible active items measure (a facet only
-        withheld items name is never AD's: Codex verify F19)."""
+        withheld items name is never AD's)."""
 
         from learnloop.vault.models import learning_object_facet_union
 
@@ -816,7 +816,7 @@ class MaterialView:
 
     def protected_only_facets(self, connection: Any = None) -> set[str]:
         """Facets that only withheld items or revisions name: named by none of the LOs' authored
-        facets, the visible current items or the visible saved revisions (Codex verify F30: a facet
+        facets, the visible current items or the visible saved revisions (a facet
         merely absent from current content is not withheld)."""
 
         if not self.available:
@@ -832,7 +832,7 @@ class MaterialView:
         return set(self._protected_only[key])
 
     def request_leaks(self, text: str, connection: Any = None) -> list[str]:
-        """What a serialized model request quotes of withheld material (fix round 9, R2): a withheld
+        """What a serialized model request quotes of withheld material: a withheld
         item's id or stem, or a facet or surface family only withheld material names. Empty when
         nothing leaks; everything is a leak while the predicate is unavailable."""
 
@@ -865,9 +865,9 @@ class MaterialView:
     def vault_view(self) -> Any:
         """The vault as AD's material view sees it: the same object with only the visible current
         items, for helpers outside AD that read a whole vault (generation's authoring context, its
-        contract and contrast reachability; fix round 9, R2), and only the visible notes (a source's
-        canonical note is withheld with its source's held-out material; Codex verify F40, fix round
-        12). No items and no notes when unavailable."""
+        contract and contrast reachability), and only the visible notes (a source's
+        canonical note is withheld with its source's held-out material). No items and no notes
+        when unavailable."""
 
 
         visible = {str(item.id): item for item in self.items()}
@@ -895,7 +895,7 @@ class MaterialView:
             "ON revision.id = run.revision_id WHERE revision.note_id = ? ORDER BY run.id", (str(note_id),))]
 
     def note_withheld(self, connection: Any, note_id: Any) -> bool:
-        """Whether a note may not reach AD (fix round 12, F40): every note while unavailable; a
+        """Whether a note may not reach AD: every note while unavailable; a
         source's canonical note when any of its extractions holds held-out material (the note's
         body is the source's text, so a held-out span anywhere in it is in the note). A note no
         source names (a learner's own note) is visible."""
@@ -913,7 +913,7 @@ class MaterialView:
         return bool(extractions & held)
 
     def visible_commission_results(self, connection: Any) -> list[dict[str, Any]]:
-        """``ad_commission_results`` of visible items, revisions and selections (Codex verify F29)."""
+        """``ad_commission_results`` of visible items, revisions and selections."""
 
         from learnloop.db.stores import ad_serving
 
@@ -927,14 +927,14 @@ class MaterialView:
             return True
         if variant == "extra_question":
             # Withheld when the question is protected now; a question since deleted is merely absent
-            # from current content, and the offer record stands (as a frozen dose does, F30).
+            # from current content, and the offer record stands (as a frozen dose does).
             return self._entity_withheld(connection, "reader_question", content.get("question_id"))
         if variant == "extra_worked_example":
             return self.reading_withheld(content.get("extraction_id"))
         return False
 
     def dose_draw_withheld(self, connection: Any, row: Mapping[str, Any]) -> bool:
-        """Whether a dose draw is withheld now (Codex verify F47, fix round 14): its ORIGINATING
+        """Whether a dose draw is withheld now: its ORIGINATING
         section (the boundary it was drawn at) is withheld, or its chosen extra is. Either way it is,
         for AD, a draw never made: out of the budget, the cohort, retrieval and uptake."""
 
@@ -946,7 +946,7 @@ class MaterialView:
         return self.dose_extra_withheld(connection, row.get("chosen_variant"), row.get("content"))
 
     def dose_rows(self, connection: Any) -> list[dict[str, Any]]:
-        """``ad_dose_offers`` rows revalidated now (Codex verify F29, F47): a draw withheld by its
+        """``ad_dose_offers`` rows revalidated now: a draw withheld by its
         originating section or its chosen extra, and that draw's uptake rows, are left out."""
 
         from learnloop.db.stores import ad_serving
@@ -959,12 +959,12 @@ class MaterialView:
     def open_commissions(self, connection: Any, *, now: str | None = None) -> list[dict[str, Any]]:
         """Open commissions as the view sees them: a result on a withheld item does not land, and a
         commission of a cell whose facet only withheld material names is not open (the same cohort
-        as :meth:`selections`, fix round 11)."""
+        as :meth:`selections`)."""
 
         from learnloop.db.stores import ad_serving
 
-        # Every count, any(), max() and expiry decision runs over what the view reads (round 2,
-        # classes 2 and 4): the visible commissions of this epoch, their visible landings, and the
+        # Every count, any(), max() and expiry decision runs over what the view reads:
+        # the visible commissions of this epoch, their visible landings, and the
         # visible proposals behind the expiry clock.
         landed = {str(row["selection_id"]) for row in self.visible_commission_results(connection)}
         rows = [row for row in self.stored(connection, ad_serving.SELECTIONS, ad_serving.commissions_in_draw_order)
@@ -974,7 +974,7 @@ class MaterialView:
 
     def landed_after_expiry(self, connection: Any, commission: Mapping[str, Any], landed_at: Any) -> bool:
         """Whether a landing came after its commission expired (the store's expiry clock: the job's
-        finish and the review decisions on items proposed for the LO; owner decision 2026-10-19)."""
+        finish and the review decisions on items proposed for the LO)."""
 
         from learnloop.db.stores import ad_serving
 
@@ -1065,7 +1065,7 @@ class MaterialView:
                         plan_presentation_id: Any = None, scheduler_candidate_id: Any = None, at: Any = None) -> bool:
         """Whether an answer not yet stored is to withheld material: its item is withheld, or any revision a stored
         fact says it was shown is (``db.stores.answered_revision``: its contract's, its plan presentation's, its
-        selection's). The grade-time forecaster asks before it forecasts (FR3-2)."""
+        selection's). The grade-time forecaster asks before it forecasts."""
 
         from learnloop.db.stores.answered_revision import draft_revisions
 
@@ -1080,7 +1080,7 @@ class MaterialView:
         return any(self.revision_withheld(connection, revision, practice_item_id) for revision in named if revision)
 
     def grade_known_after(self, connection: Any, attempt_ids: Iterable[Any], at: Any) -> bool:
-        """Whether a grade of any of these visible attempts became known after ``at`` (FR3-5): its current grading
+        """Whether a grade of any of these visible attempts became known after ``at``: its current grading
         rows (a regrade's, a repair's) or its latest adjudication were recorded after the cutoff, so AD's evidence
         holds a score nobody had at ``at``, though the answer is dated before it. Only visible attempts are asked (a
         withheld answer's grade is never read, so a copy without it answers the same) and the recording time is
@@ -1117,7 +1117,7 @@ class MaterialView:
     def raw_grade_after(self, connection: Any, at: Any) -> bool:
         """Whether a raw grade event of a visible attempt carries a time after ``at`` (below the outcome fixes' tag the
         grade-time forecast's later-evidence guard, by the time the event carries). Only visible attempts are read, at
-        every tag (FR3-5's protection half): a held-out answer's grade never withholds a public answer's forecast, so a
+        every tag (the protection half of the guard): a held-out answer's grade never withholds a public answer's forecast, so a
         copy with protected material answers as one without."""
 
         if not self.available or not _has_table(connection, "raw_grade_events"):
@@ -1188,7 +1188,7 @@ class MaterialView:
     def _answered_revisions(self, connection: Any) -> dict[str, tuple[str, ...]]:
         """Each attempt's answered revision(s): every stored fact naming what it answered
         (``db.stores.answered_revision``: the presentation's contract, the plan presentation's frozen revision,
-        the selection's, the grade receipt's; FR3-1) and the revision field's own resolution reads
+        the selection's, the grade receipt's) and the revision field's own resolution reads
         (``load_attempt_rows``' ``item_snapshot_hash``). Resolved on the raw table once per view, only to decide
         what is withheld; nothing derived here is used."""
 
@@ -1216,7 +1216,7 @@ class MaterialView:
         return self._answered
 
     def item_states(self, connection: Any) -> dict[str, Any]:
-        """``practice_item_state`` as AD may read it (fix round 12, F42's audit): visible items only,
+        """``practice_item_state`` as AD may read it: visible items only,
         and only their lifecycle (``active``). The fields the incumbent's scheduler derives from
         answers (difficulty, stability, retrievability, due date, last attempt) read as a fresh
         item's, so no answer, a withheld one included, reaches AD through them. Empty while
@@ -1239,7 +1239,7 @@ class MaterialView:
 
     def attempt_withheld(self, connection: Any, row: Mapping[str, Any]) -> bool:
         """Whether an attempt is withheld: its item is withheld now, or a revision it answered is
-        (Codex verify F20: a public item's historical revision cut from held-out material)."""
+        (a public item's historical revision cut from held-out material)."""
 
         if self.withheld(row.get("practice_item_id")):
             return True
@@ -1256,7 +1256,7 @@ class MaterialView:
     def attempts(self, connection: Any) -> list[dict[str, Any]]:
         """Every visible ``practice_attempts`` row (all columns, latency included), oldest first.
 
-        Filtered at the source (fix round 9, R1): an attempt on a withheld item, or one whose
+        Filtered at the source: an attempt on a withheld item, or one whose
         answered revision is withheld, is invisible to everything AD derives (warmth, the
         replay's windows and first surfaces, field rows and their familiarity history, duration
         estimates, the dose moderator, practice minutes, history cards)."""
@@ -1268,7 +1268,7 @@ class MaterialView:
 
     def field_rows(self, connection: Any, **kwargs: Any) -> list[Any]:
         """Field's attempt rows derived FROM the view's attempts (``load_attempt_rows`` with
-        ``attempt_rows``; Codex verify F24): a withheld answer never enters the familiarity history
+        ``attempt_rows``): a withheld answer never enters the familiarity history
         or any other cross-attempt derivation of a row kept."""
 
         from learnloop.field.outcomes import load_attempt_rows
@@ -1289,7 +1289,7 @@ class MaterialView:
     def assessment_contract(self, connection: Any, contract_version_id: Any) -> dict[str, Any] | None:
         """One assessment contract (``assessment_contract_versions``, whose ``contract_json`` holds
         the item's question, answer and rubric: a content column, ``column_classes``), or None when
-        it is missing or withheld (the AD23 redesign round 5). It is withheld when its item is, or
+        it is missing or withheld. It is withheld when its item is, or
         when an answer graded against it is (an attempt resolves the historical revision it
         answered: ``attempt_withheld``), or a tutor question citing it is. No AD reader needs it
         today; this is the one way one may."""
@@ -1322,7 +1322,7 @@ class MaterialView:
     def worked_example_spans(self, connection: Any, extraction_id: str) -> set[str]:
         """The extraction's worked-example spans, exactly as the incumbent finds them
         (``source_retrieval.corpus.role_keys``: the stored role through ``effective_hint``), for a
-        reading no withheld block touches; none for any other (round 8). The stored role is read
+        reading no withheld block touches; none for any other. The stored role is read
         inside the derivation scope, the one place a derived column is read."""
 
         from learnloop.adaptive_difficulty.operation import Scope, scoped
@@ -1334,14 +1334,14 @@ class MaterialView:
         return {str(span) for extraction, span in keys if extraction == extraction_id}
 
     def reading_order(self, extraction_id: str) -> dict[str, int]:
-        """The visible reading's spans by their stored ordinal (round 8, F2: candidates are taken in
+        """The visible reading's spans by their stored ordinal (candidates are taken in
         reading order, never by span id); empty for a withheld reading."""
 
         ir = self.document_ir(self.repository, extraction_id)
         return {} if ir is None else {str(block.span_id): int(block.ordinal) for block in ir.blocks}
 
     def protected_reading_counts(self, connection: Any) -> dict[str, int]:
-        """What ``ad report`` says Option B leaves out (round 8): the readings the withheld material
+        """What ``ad report`` says Option B leaves out: the readings the withheld material
         touches, and the reading events recorded on them that AD does not use."""
 
         if not self.available:
@@ -1363,7 +1363,7 @@ class MaterialView:
                 f"/* ad-rules */ SELECT COUNT(*) FROM ad_dose_offers WHERE row_kind = 'draw' AND extraction_id IN ({marks})",
                 touched).fetchone()[0])
         # Reading questions and Reader events name their reading in their recorded context or
-        # payload (round 8 follow-up, L2): each one that names a withheld reading is counted once.
+        # payload: each one that names a withheld reading is counted once.
         if _has_table(connection, "question_events"):
             contexts = ",".join("?" for _ in READING_QUESTION_CONTEXTS)
             events += sum(1 for (question_id,) in connection.execute(
@@ -1397,7 +1397,7 @@ class MaterialView:
 
     def plan_feedback_events(self, connection: Any) -> list[dict[str, Any]]:
         """The plan's ``item_done`` and ``item_served`` events AD's candidate estimates may pair (the
-        feedback dwell; Codex verify F28): the registry's plan-event rule (an event naming a withheld
+        feedback dwell): the registry's plan-event rule (an event naming a withheld
         item, presentation or attempt is absent), in the plan's order."""
 
         if not _has_table(connection, "attention_blocks"):
@@ -1425,8 +1425,8 @@ class MaterialView:
         over :meth:`ledger`'s entries), resolved here, in the rules: an interpretation recorded before
         its shared certainty LCB was is resolved from its raw grade event, its grader model's pooled
         alphas and the grader channel prior (``raw_grade_events`` and ``fitted_parameters`` are the
-        incumbent's state, never read raw inside an operation; the reachable-reads audit,
-        2026-10-27). :meth:`field_rows` resolves the same references here too."""
+        incumbent's state, never read raw inside an operation). :meth:`field_rows` resolves the same
+        references here too."""
 
         from learnloop.field.outcomes import measurement_masses
 
@@ -1436,7 +1436,7 @@ class MaterialView:
 
     def graded_counts(self, connection: Any) -> dict[str, int]:
         """Each LO's visible graded answers (the replay's window-closing cohort): the evidence count
-        AD's commissioned path gives the rung selection instead of the incumbent's (fix round 10)."""
+        AD's commissioned path gives the rung selection instead of the incumbent's."""
 
         ledger = self.ledger(connection)
         counts: dict[str, int] = {}
@@ -1449,7 +1449,7 @@ class MaterialView:
     def window_cutoff(self, connection: Any, learning_object_ids: Sequence[str]) -> str | None:
         """When the reading window of these LOs last closed: their last visible attempt that closes
         a window as the replay reads it (graded, not skipped or a self-report; :func:`closes_window`).
-        The dose moderator's cutoff (§5.12; Codex verify F26)."""
+        The dose moderator's cutoff."""
 
         wanted = {str(lo) for lo in learning_object_ids}
         ledger = self.ledger(connection)
@@ -1460,7 +1460,7 @@ class MaterialView:
         return last
 
     def practice_minutes(self, connection: Any) -> list[float]:
-        """The practice cohort's answer minutes (Codex verify F27): visible attempts that close a
+        """The practice cohort's answer minutes: visible attempts that close a
         window (graded practice, not a skip or self-report) with a recorded positive latency."""
 
         ledger = self.ledger(connection)
@@ -1503,7 +1503,7 @@ class MaterialView:
 
     def plan_event_visible(self, connection: Any) -> Any:
         """The rule for plan block events AD may read (the feedback dwell of AD's candidate
-        estimates; Codex verify F28, fix round 10): an event naming a withheld item, an event of a
+        estimates): an event naming a withheld item, an event of a
         withheld presentation (its block and item), or a completion of a withheld attempt, is
         invisible. Everything is invisible while unavailable."""
 
@@ -1526,15 +1526,15 @@ class MaterialView:
         return visible
 
     def reveals(self, connection: Any) -> list[dict[str, Any]]:
-        """``reveal_events`` rows AD may see (an exposure warms its LO, §5.2): withheld with its item,
+        """``reveal_events`` rows AD may see (an exposure warms its LO): withheld with its item,
         its attempt, or its tutor question (and so that question's attempt): an attempt withheld for
-        the revision it answered withholds its reveals too (Codex verify F20, fix round 10)."""
+        the revision it answered withholds its reveals too."""
 
         return self.rows(connection, "reveal_events", order="created_at, id")
 
     def withheld_reveal_ids(self, connection: Any) -> set[str]:
         """The ``reveal_events`` ids AD may not read (every one while unavailable): for a reader
-        outside AD that takes an exclusion list (the recent-reveal exclusion, fix round 11)."""
+        outside AD that takes an exclusion list (the recent-reveal exclusion)."""
 
         if not _has_table(connection, "reveal_events"):
             return set()
@@ -1551,7 +1551,7 @@ class MaterialView:
                 if self._presentation_withheld(connection, row)}
 
     def selections(self, connection: Any, *, kind: str | None = None) -> list[dict[str, Any]]:
-        """``ad_selections`` as AD's report may count them (Codex verify F39, fix rounds 11-12): a
+        """``ad_selections`` as AD's report may count them: a
         draw whose chosen item or originating slot item is withheld (or in a presentation withheld
         with its frozen revision), whatever its kind (an empty-support draw included), or that
         commissioned a cell whose facet only withheld material names is left out of every
@@ -1586,8 +1586,8 @@ class MaterialView:
         return False
 
     def forecast_receipts(self, connection: Any, *, kind: str) -> list[dict[str, Any]]:
-        """Forecast receipts of visible items, revisions, attempts and presentations (Codex verify
-        F24: a calibration fit and a forecaster's history never read a withheld item's forecast,
+        """Forecast receipts of visible items, revisions, attempts and presentations (a calibration
+        fit and a forecaster's history never read a withheld item's forecast,
         whatever the current target)."""
 
         from learnloop.db.stores import forecast_receipts as receipt_store
@@ -1610,12 +1610,12 @@ class MaterialView:
         return bool(material.covers(str(extraction_id), None if span_id is None else str(span_id)))
 
     def reading_withheld(self, extraction_id: Any) -> bool:
-        """Whether a READING (an extraction) is withheld for AD's reading signals (the AD23 redesign
-        round 8, Option B): the withheld material touches it, wholly or in one block, or the predicate
+        """Whether a READING (an extraction) is withheld for AD's reading signals (the reading
+        rule): the withheld material touches it, wholly or in one block, or the predicate
         is unavailable (fail closed). Such a reading is, for its structure (blocks, units, sections,
         roles, aliases) and its reading events (exposures, section completions, Reader and tutor
         questions, dose offers), as if it had never been extracted. Practice items made from its
-        visible parts are judged by their own sources, as before (``withheld``, ``covers``). It
+        visible parts are judged by their own sources (``withheld``, ``covers``). It
         reveals one bit per reading, never what or where."""
 
         if not self.available:
@@ -1630,9 +1630,9 @@ class MaterialView:
     def document_ir(self, repository: Any, extraction_id: str) -> Any:
         """An extraction's document IR as AD may read it (the operation repository's loader, the one
         chokepoint for reading structure): none for a reading the withheld material touches
-        (:meth:`reading_withheld`; the AD23 redesign round 8), else the stored IR exactly as
+        (:meth:`reading_withheld`), else the stored IR exactly as
         ingest wrote it, which is then derived from that reading's own blocks, all visible (the
-        Reader's and AD1's reading)."""
+        Reader's and AD's reading)."""
 
         if not self.available or self.reading_withheld(extraction_id):
             return None
@@ -1641,7 +1641,7 @@ class MaterialView:
         return scoped(Scope.DERIVE, lambda: repository.load_document_ir(extraction_id))
 
     def projected_vault(self) -> Any:
-        """The vault an AD operation hands its readers (``op.vault``; the AD23 redesign, step 4):
+        """The vault an AD operation hands its readers (``op.vault``):
         only the visible current items and notes (:meth:`vault_view`), no facet only withheld
         material names, and no LO or facet provenance reference into withheld material (a span
         list keeps its visible spans; a reference left with none, or to a withheld extraction or
@@ -1687,8 +1687,8 @@ class MaterialView:
 
         The reference is located first, through the shared key function (``exam_material.
         reference_keys``, i.e. ``source_ref_keys``: its extraction, its span ids, plain or namespaced,
-        AND the span its locator names), and removed whole when ANY key is withheld (the AD23
-        redesign round 4). Nothing of a removed reference survives, so its quote or locator can never
+        AND the span its locator names), and removed whole when ANY key is withheld.
+        Nothing of a removed reference survives, so its quote or locator can never
         restore its anchor (the Reader's quote fallback then runs over the projected references and
         the projected IR only)."""
 
@@ -1717,8 +1717,8 @@ class MaterialView:
 
     def span_reanchors(self, repository: Any, from_extraction_id: str, to_extraction_id: str) -> list[dict[str, Any]]:
         """The span aliases AD may use between two readings (the operation repository's
-        ``span_reanchors_between``, so the only set a ``SpanTranslator`` inside an operation sees; the
-        AD23 redesign round 3).
+        ``span_reanchors_between``, so the only set a ``SpanTranslator`` inside an operation
+        sees).
 
         * The automatic aliases (``exact_hash``, ``geometry_section``: ``reanchor_spans``) are
           computed again from the two PROJECTED readings (``span_aliases.computed_aliases`` on the
@@ -1726,7 +1726,7 @@ class MaterialView:
           alias is never used, even with both endpoints public: its match may have been decided by
           held-out neighbours (a duplicated public block re-anchored by the held-out blocks around it).
         * A ``manual`` alias (the schema allows it; no production path writes one today, only
-          ``Repository.insert_span_reanchor``) is an owner's own decision, kept when both its
+          ``Repository.insert_span_reanchor``) is a deliberate decision, kept when both its
           endpoints are visible, and it overrides the computed alias of its span."""
 
         if not self.available or self.reading_withheld(from_extraction_id) or self.reading_withheld(to_extraction_id):
@@ -1748,20 +1748,20 @@ class MaterialView:
             for span, (to_span, kind, confidence) in sorted(computed.items()) if span not in overridden]
 
     def section_spans(self, extraction_id: str, section_id: str) -> list[str]:
-        """A Reader section's spans, read only through :meth:`document_ir` (round 8, F3): none for
+        """A Reader section's spans, read only through :meth:`document_ir`: none for
         a reading the withheld material touches."""
 
-        # Router speed stage 2, landing ruling R1: the withheld rule first, fresh at every call and before the memo is
-        # read (a reading withheld since the memo was filled maps to nothing; main's memo held its spans).
+        # The withheld rule first, fresh at every call and before the memo is
+        # read (a reading withheld since the memo was filled maps to nothing; a memo read first would hold its spans).
         if not self.available or self.reading_withheld(extraction_id):
             return []
         if extraction_id not in self._section_spans:
             from learnloop.adaptive_difficulty import reading_cache
             from learnloop.reader.reader_guidance import extraction_sections
 
-            # Router speed stage 2, item 1: inside an objective job with [router_objective] held_reading_map, the
-            # sections are the job's (computed once over the job's snapshot of the IR: reading_cache, R1); off or
-            # outside a job, main's read.
+            # Inside an objective job with [router_objective] held_reading_map, the
+            # sections are the job's (computed once over the job's snapshot of the IR: reading_cache); off or
+            # outside a job, the plain read.
             job = None
             if reading_cache.held_on(getattr(self.vault, "config", None)):
                 try:
@@ -1790,14 +1790,14 @@ class MaterialView:
         return self._section_spans[extraction_id].get(section_id, [])
 
     def section_withheld(self, extraction_id: str, section_id: str) -> bool:
-        """A Reader section is withheld with its reading (round 8): a section of a reading no
+        """A Reader section is withheld with its reading: a section of a reading no
         withheld block touches has none."""
 
         return self.reading_withheld(extraction_id)
 
     def question_event_withheld(self, connection: Any, question_id: Any) -> bool:
-        """The one protection reader of a tutor question (``question_events``; Codex verify F46, fix
-        round 14), used when the sweep collects it and when its receipt is revalidated. It is withheld
+        """The one protection reader of a tutor question (``question_events``),
+        used when the sweep collects it and when its receipt is revalidated. It is withheld
         when ANY part of its complete recorded source context is: its anchor (``note_id``, a span key
         or a canonical note), its item, and every span its ``source_context`` names (the anchor,
         ``source_spans``, ``citations``, retrieval and delivery records: every recorded mapping with an
@@ -1816,8 +1816,8 @@ class MaterialView:
             return False
         note_id, item_id, raw = found[0], found[1], found[2]
         # Only a READING question (asked in the Reader or the library) is a reading event, withheld
-        # with any reading it names (round 8, Option B). A practice or feedback question is attempt
-        # evidence (help timing, its reveals): it keeps the block rule (round 8 follow-up, F1).
+        # with any reading it names (the reading rule). A practice or feedback question is attempt
+        # evidence (help timing, its reveals): it keeps the block rule.
         reading = str(found[3] or "") in READING_QUESTION_CONTEXTS
         if note_id:
             parsed = parse_block_span(str(note_id))
@@ -1833,8 +1833,8 @@ class MaterialView:
         except (TypeError, ValueError):
             return True
         # Every reference shape in it (spans, anchors, locators, hrefs, retrieval keys), located by
-        # the one key function (round 4); a context citing a reading the withheld material touches is
-        # a reading event of that reading (round 8).
+        # the one key function; a context citing a reading the withheld material touches is
+        # a reading event of that reading.
         keys, whole = reference_keys(context)
         if self.keys_withheld(keys, whole):
             return True
@@ -1843,7 +1843,7 @@ class MaterialView:
 
     def question_withheld(self, row: Mapping[str, Any]) -> bool:
         """A Reader question is withheld when its extraction, or any span it is anchored on or cites,
-        is held out (Codex verify F23)."""
+        is held out."""
 
         extraction = row.get("extraction_id")
         if extraction is None or self.reading_withheld(extraction):
@@ -1858,7 +1858,7 @@ class MaterialView:
         """Answered, undismissed Reader questions of these styles that are not withheld."""
 
         marks = ",".join("?" for _ in styles)
-        # The anchors AND the cited spans are judged (Codex verify F31): the registry's self rule.
+        # The anchors AND the cited spans are judged: the registry's self rule.
         return self.rows(connection, "reader_authored_questions",
                          f"answered_at IS NOT NULL AND status != 'dismissed' AND question_style IN ({marks})", styles)
 
@@ -1877,13 +1877,13 @@ class MaterialView:
 
     def reading_opportunities(self, connection: Any, *, learning_object_ids: Sequence[str] | None = None
                               ) -> list[dict[str, Any]]:
-        """``ad_reading_opportunities`` receipts of the current epoch, revalidated now (Codex verify
-        F20): a receipt whose source is withheld is invisible. Its doses were mapped under this very
-        projection (round 2: a receipt of another epoch is swept again), so they stand as recorded; a
-        frozen dose on a facet merely absent from current content stands (Codex verify F30). Oldest
+        """``ad_reading_opportunities`` receipts of the current epoch, revalidated now: a
+        receipt whose source is withheld is invisible. Its doses were mapped under this very
+        projection (a receipt of another epoch is swept again), so they stand as recorded; a
+        frozen dose on a facet merely absent from current content stands. Oldest
         source first.
 
-        Teacher TE3a: a ``lesson`` receipt is read only while lesson opportunities are live (its successor's tag and
+        Lessons: a ``lesson`` receipt is read only while lesson opportunities are live (its successor's tag and
         ``adaptive_difficulty.lesson_opportunities``); off, it is for AD as if never written (the replay, the serve's
         warmth, the sweep's window, the history card and resolver: AD's predecessor exactly)."""
 
@@ -1900,7 +1900,7 @@ class MaterialView:
     def _opportunity_withheld(self, connection: Any, row: Mapping[str, Any]) -> bool:
         """Resolve a receipt's source again against the current predicate: the source row, by its own
         table's rule. A source row since deleted cannot be resolved and its receipt stands as recorded
-        (receipts are frozen: a deleted source leaves them, §5.11; Codex verify F30); one that cannot
+        (receipts are frozen: a deleted source leaves them); one that cannot
         be read is withheld (fail closed)."""
 
         table, source = str(row.get("source_table")), str(row.get("source_id") or "")
@@ -1909,7 +1909,7 @@ class MaterialView:
                 extraction, _sep, _rest = source.partition("/")
                 return self.reading_withheld(extraction)
             if table in ("lesson_receipts", "lesson_partial_receipts"):
-                # Teacher TE3a: a lesson node's source is ``<lesson id>/<node id>``; its receipt, by its rule. TE8a: a
+                # Lessons: a lesson node's source is ``<lesson id>/<node id>``; its receipt, by its rule. Open lessons: a
                 # node from a partial receipt stands or falls with every partial receipt of its lesson, as a final
                 # receipt's node does with its one receipt (a later session's withheld reading hides the lesson).
                 lesson_id, _sep, _node = source.partition("/")
@@ -1933,7 +1933,7 @@ class MaterialView:
 def _in_rules(method: Any) -> Any:
     """Run a view reader in the rules' read scope (the AD guard lets the rules read protected
     tables; their SQL carries the rules marker), through the scope's codec: a failure inside it
-    leaves as a ``ViewFailure`` of its kind and type only (the final round)."""
+    leaves as a ``ViewFailure`` of its kind and type only."""
 
     import functools
 
@@ -1956,7 +1956,7 @@ _wrap_readers(MaterialView)
 
 
 def material_view(vault: Any, repository: Any, protected: Any = None) -> MaterialView:
-    """The open operation's view (the AD23 redesign): ``protected`` None returns the view of the
+    """The open operation's view: ``protected`` None returns the view of the
     operation open in this context (:mod:`~learnloop.adaptive_difficulty.operation`); outside an
     operation that is an error, so no AD reader computes a fresh, unguarded view by accident. A
     :class:`MaterialView` is returned as it is; a :class:`Protection` or an id set builds a view on it
@@ -1982,7 +1982,7 @@ def current_view() -> MaterialView:
 
 def detached_view(vault: Any, repository: Any, protected: Any = None) -> MaterialView:
     """A view computed here, outside any operation's guard: for the operation itself, the egress
-    guards (which re-read protection afresh by design) and the incumbent's generation boundary (E1).
+    guards (which re-read protection afresh by design) and the incumbent's generation boundary.
     ``protected`` as :func:`material_view`'s; None computes the predicate once."""
 
     # The predicate is read through its module, so it is the one place AD computes it.
@@ -1994,8 +1994,8 @@ def detached_view(vault: Any, repository: Any, protected: Any = None) -> Materia
 
 
 def closes_window(attempt: Mapping[str, Any], ledger_entry: Mapping[str, Any] | None) -> bool:
-    """Whether a visible attempt closes its LO's reading windows (§5.6): graded (its ledger entry
-    has evidence), and neither a skip nor a self-report (D8). The replay and the dose moderator
+    """Whether a visible attempt closes its LO's reading windows: graded (its ledger entry
+    has evidence), and neither a skip nor a self-report. The replay and the dose moderator
     read this one rule."""
 
     if str(attempt.get("attempt_type") or "") in NON_WINDOW_TYPES:

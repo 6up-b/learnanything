@@ -1,4 +1,4 @@
-"""The AD guard's table registry (the AD23 redesign, step 2; ``operation`` enforces it).
+"""The AD guard's table registry (``operation`` enforces it).
 
 Every table an AD operation can reach is classified here, by name, never by pattern (as
 ``db.table_roles`` does for rebuild policy):
@@ -6,7 +6,7 @@ Every table an AD operation can reach is classified here, by name, never by patt
 * ``NEUTRAL``: carries no protected material and no state derived from it (schema, job and model
   accounting, plan scaffolding, source metadata, the learner's own claims). Its METADATA columns are
   read freely; its content columns (a model call's prompt and output, an assessment contract's
-  question and answer) only by the rules (``column_classes``, the AD23 redesign round 5).
+  question and answer) only by the rules (``column_classes``).
 * ``PROTECTED``: rows can name a protected entity (an item, a revision, a span, an extraction, a
   note, an attempt...). Read only by the rules (the material view's readers), which withhold a row
   any of whose references resolves to a withheld entity.
@@ -14,7 +14,7 @@ Every table an AD operation can reach is classified here, by name, never by patt
   and reservations). Read only while the predicate is computed.
 * ``DENIED``: the incumbent's state derived from every answer, protected ones included (mastery,
   scheduling and probe state, diagnosis, recurrence). Never read inside an operation, except by its
-  named carve-out (:data:`CARVE_OUTS`: AD1's ``mastery_ekf`` comparator) or by the rules, which read
+  named carve-out (:data:`CARVE_OUTS`: AD's ``mastery_ekf`` comparator) or by the rules, which read
   an incumbent table only to hand AD the part the view allows (the item states' lifecycle).
 
 Writes inside an operation go only to :data:`AD_WRITABLE`.
@@ -46,7 +46,7 @@ _ROLES: tuple[tuple[str, str], ...] = (
     ("ad_commission_results", PROTECTED),
     ("ad_coupling_versions", PROTECTED),
     ("ad_dose_offers", PROTECTED),
-    # Router objective RO2 (migration 245): the seeded draw of the lower rung beside H3, per presentation.
+    # The history card's seeded rung draw (migration 245): the seeded draw of the lower rung beside H3, per presentation.
     ("ad_history_forecast_draws", PROTECTED),
     ("ad_reading_opportunities", PROTECTED),
     ("ad_relatedness_runs", PROTECTED),
@@ -72,19 +72,19 @@ _ROLES: tuple[tuple[str, str], ...] = (
     ("commitment_target_versions", DENIED),
     ("commitment_versions", DENIED),
     ("commitments", DENIED),
-    # Teacher TE1 (migration 234): the tap/hedge recalibration, derived from every tapped answer (AD
+    # Lessons (migration 234): the tap/hedge recalibration, derived from every tapped answer (AD
     # reads none of it).
     ("confidence_calibration_state", DENIED),
     ("composed_selector_telemetry_horizons", DENIED),
     ("controller_ownership", DENIED),
     ("daily_plans", NEUTRAL),
     ("decision_features", DENIED),
-    # Refactor B1 (migration 253, ADR-017): the decision records. Never read inside an operation; a writer
+    # Decision records (migration 253, ADR-017). Never read inside an operation; a writer
     # inside one would need the table in AD_WRITABLE first.
     ("decision_records", DENIED),
     ("diagnosis_input_captures", DENIED),
-    # Curriculum C0b (migration 228): a path row names a reading's section; the scope inputs may name
-    # a passage; the resolutions name LOs only. AD reads none of them (spec §9.4).
+    # Deliverable paths (migration 228): a path row names a reading's section; the scope inputs may name
+    # a passage; the resolutions name LOs only. AD reads none of them.
     ("deliverable_path_sections", PROTECTED),
     ("deliverable_scope_inputs", PROTECTED),
     ("deliverable_scope_resolutions", NEUTRAL),
@@ -101,27 +101,28 @@ _ROLES: tuple[tuple[str, str], ...] = (
     ("facet_merges", NEUTRAL),
     ("facet_recall_state", DENIED),
     ("facet_registry_saves", NEUTRAL),
-    # Reader RW5d P5 (migration 237): the prefetch service's decisions (content and opening
+    # Figure prefetch (migration 237): the prefetch service's decisions (content and opening
     # behaviour) and the plan's usage-limit pauses it observed; AD reads neither.
     ("figure_prefetch_decisions", DENIED),
     ("figure_predictions", PROTECTED),
     ("fitted_parameters", DENIED),
     ("followup_tasks", DENIED),
     ("forecast_receipts", PROTECTED),
-    # Teacher TE6: a lesson's delayed check is withheld from AD until it is answered, and the predicate reads that
-    # from FG1's single-use identity, its burns and the check's own ledger (``followup_serve.delayed_access``).
+    # Generated delayed checks: a lesson's delayed check is withheld from AD until it is answered, and the predicate
+    # reads that from the generated probes' single-use identity, its burns and the check's own ledger
+    # (``followup_serve.delayed_access``).
     ("generated_probe_burns", PREDICATE),
     ("generated_probe_items", PREDICATE),
     ("grade_adjudications", DENIED),
     ("grade_interpretations", DENIED),
     # A grader calibration model's Dirichlet alphas (migration 066): its numbers, immutable with it
     # and neutral as it is. Field's effective observations read them, inside the rules, for an
-    # interpretation recorded before its shared certainty LCB was (the reachable-reads audit,
-    # 2026-10-27: unclassified, they poisoned the replay over such an interpretation).
+    # interpretation recorded before its shared certainty LCB was (unclassified, they poisoned the replay over
+    # such an interpretation).
     ("grader_calibration_alphas", NEUTRAL),
     ("grader_calibration_models", NEUTRAL),
     ("grading_evidence", DENIED),
-    # Router objective RO2 (spec_router_objective_v1 §6.1, §6.3): the learner's ordered help (hints,
+    # The history card: the learner's ordered help (hints,
     # workbench feedback, Socratic moves) is rung H1 of llm_history_v1's card. A row names an item and
     # an attempt, and its text may cite reading spans (its own rule: a citation into withheld material
     # withholds the row).
@@ -147,18 +148,18 @@ _ROLES: tuple[tuple[str, str], ...] = (
     ("learner_claims", NEUTRAL),
     ("learner_gap_check_advances", DENIED),
     ("learner_gap_commitments", DENIED),
-    # Curriculum C2 (migration 229): the learner's linked notes and their links (AD reads neither).
+    # Linked notes (migration 229): the learner's linked notes and their links (AD reads neither).
     ("learner_note_links", PROTECTED),
     ("learner_notes", PROTECTED),
-    # Teacher TE1 (migration 234): the lesson checks, turns and the learned lesson-check weight are the
+    # Lessons (migration 234): the lesson checks, turns and the learned lesson-check weight are the
     # incumbent's state derived from answers (a check's grade, its mass, the forecasts); AD reads none of
-    # them (spec_teacher_v1 §14.2: AD never reads a lesson check), and teacher code never runs inside an AD
-    # operation (§5.7). Teacher TE3a (rev 5 §14.2): the lesson, its plan and its receipt move from DENIED to
+    # them (AD never reads a lesson check), and teacher code never runs inside an AD
+    # operation. The lesson, its plan and its receipt are not DENIED but
     # READING (PROTECTED, read by the rules only): AD's lesson opportunity reads a closed lesson's receipt,
-    # and a lesson whose record names a reading the withheld material touches is absent (Option B, §14.3).
+    # and a lesson whose record names a reading the withheld material touches is absent (the reading rule).
     ("lesson_checks", DENIED),
     ("lesson_plans", PROTECTED),
-    # Teacher v2 TE8a (spec_teacher_v2 §8.3 D): an open lesson's partial receipt, READING as its final receipt is
+    # Open lessons: an open lesson's partial receipt, READING as its final receipt is
     # (the same rules: by its lesson and its own record's readings); AD reads the nodes its session finished.
     ("lesson_partial_receipts", PROTECTED),
     ("lesson_receipts", PROTECTED),
@@ -167,16 +168,16 @@ _ROLES: tuple[tuple[str, str], ...] = (
     ("lesson_weight_state", DENIED),
     ("lesson_weight_trace", DENIED),
     ("lessons", PROTECTED),
-    # Teacher TE2-log (migration 247): the episode log and the lesson screen's intervals, DENIED as TE1's
-    # lesson tables are (spec_teacher_v1 §18.1; TE3a moves the lesson tables it reads).
+    # The lesson episode log (migration 247): the episode log and the lesson screen's intervals, DENIED as
+    # the lesson check tables are.
     ("lesson_activity_intervals", DENIED),
     ("lesson_episodes", DENIED),
-    # Teacher TE6 (migration 279): a delayed check's lifecycle, read only by the predicate (see the identity above).
+    # Generated delayed checks (migration 279): a delayed check's lifecycle, read only by the predicate (see the identity above).
     ("lesson_delayed_checks", PREDICATE),
-    # Teacher v2 TE8a (migration 282): a partial receipt's generated check's screens at serve; AD reads none.
+    # Open lessons (migration 282): a partial receipt's generated check's screens at serve; AD reads none.
     ("lesson_delayed_screens", DENIED),
     ("learner_text_gap_reversals", DENIED),
-    # Router objective RO2 (§6.3, rung H3 "gaps"): the gaps named from the learner's own text; a row
+    # The history card (rung H3 "gaps"): the gaps named from the learner's own text; a row
     # names its attempt, its item and what it matched or made.
     ("learner_text_gaps", PROTECTED),
     ("learning_object_mastery", DENIED),
@@ -221,7 +222,7 @@ _ROLES: tuple[tuple[str, str], ...] = (
     # Which topics' first questions are being written and with what (migration 257): question-writing
     # workflow, never read inside an operation.
     ("reader_topic_question_work", DENIED),
-    # Router objective RO2 (§6.3, rung H2 "digests"): a Reader session's digest names its reading.
+    # The history card (rung H2 "digests"): a Reader session's digest names its reading.
     ("reader_session_digests", PROTECTED),
     ("reveal_events", PROTECTED),
     ("reveal_judgment_inputs", PROTECTED),
@@ -232,11 +233,11 @@ _ROLES: tuple[tuple[str, str], ...] = (
     # The incumbent scheduler's published offer (migration 161): which of a slate's candidates the
     # learner was shown. Field's serving attribution reads it, inside the rules, only to label an
     # attempt picked from that offer ``learner_pick`` (``field.outcomes._serving``); like its slate's
-    # candidates it is the incumbent's serving state, never read raw (owner-vault upgrade blocker,
-    # 2026-10-27: unclassified, it poisoned every AD operation over a vault with such an attempt).
+    # candidates it is the incumbent's serving state, never read raw (unclassified, it poisoned every AD
+    # operation over a vault with such an attempt).
     ("scheduler_offer_receipts", DENIED),
     ("schema_migrations", NEUTRAL),
-    # Curriculum C0a (migration 222): a coverage row names a reading's section.
+    # Section coverage (migration 222): a coverage row names a reading's section.
     ("section_coverage", PROTECTED),
     ("source_artifacts", NEUTRAL),
     ("source_document_assets", PROTECTED),
@@ -271,9 +272,9 @@ VALUE = "value"
 #: A visible row's column whose stored value was DERIVED, at ingest or later, from OTHER rows'
 #: content (the heading stack, a role from a heading, an order counting withheld blocks, a hash or
 #: a count over a whole section, a normalizer judging a block by its neighbours): it can carry
-#: withheld material although its row is visible (the AD23 redesign round 7). The guard refuses it
+#: withheld material although its row is visible. The guard refuses it
 #: outside the derivation scope (``operation.rules("derive")``) and the rules never hand it out.
-#: Since round 8 (Option B) the scope is entered only at the reading chokepoint, for a reading no
+#: The scope is entered only at the reading chokepoint, for a reading no
 #: withheld block touches, whose stored structure is then derived from visible blocks alone
 #: (:data:`DERIVED_TREATMENT`); the kind stays live as the guard's proof that no other reader exists.
 DERIVED = "derived_by_position"
@@ -289,7 +290,7 @@ DERIVED = "derived_by_position"
 #:   ``note``, ``reader_question``, ``question_event``, ``facet`` (withheld when only withheld material
 #:   names it), ``dose_draw``, ``selection``, ``receipt`` (a forecast receipt), ``administration`` and
 #:   ``surface`` (through the surface's legacy item), ``extraction`` (a whole extraction held out),
-#:   ``lesson`` (a lesson, by its own rule: teacher TE3a);
+#:   ``lesson`` (a lesson, by its own rule);
 #: * ``span@C``, ``section@C``, ``spans@C`` (a JSON list of spans): in the extraction column ``C``;
 #: * ``entity@C``: polymorphic, by the kind named in column ``C`` (:data:`ENTITY_KINDS`);
 #: * ``self``: the row's own identity, resolved by its table's rule (an attempt by the revisions it
@@ -297,16 +298,16 @@ DERIVED = "derived_by_position"
 #:   spans, a tutor question by its whole recorded source context, a saved revision by its own
 #:   sources, a dose draw by its originating section and chosen extra);
 #: * ``served_item@C``: an item, withheld also when its presentation in block ``C`` is (a
-#:   selection's chosen and slot items: Codex verify F39);
+#:   selection's chosen and slot items);
 #: * ``source@C``: a reading receipt's source row in table ``C``, resolved again now; a source since
-#:   deleted leaves its frozen receipt standing (Codex verify F30's named exception);
+#:   deleted leaves its frozen receipt standing (the one exception to resolving again);
 #: * ``epoch``: the protection epoch the row was computed under (an AD artefact's stamp,
 #:   :data:`EPOCH`): a row of another epoch is, for AD, never written;
 #: * ``dose_extra@C``: a dose draw's chosen extra (its question or its example span), by variant ``C``;
 #: * ``plan_detail@C``: a plan block event's detail (its item, its attempt, its serve in block ``C``);
 #: * ``derived_by_position``: :data:`DERIVED` (a value derived from other rows; never read as stored);
 #: * ``reading_payload``: a recorded event's payload or locator naming a reading (a Reader visit, a
-#:   cue-density change): withheld when any reading it names is withheld (round 8, Option B).
+#:   cue-density change): withheld when any reading it names is withheld (the reading rule).
 #:
 #: A JSON column holding a draw's frame (a selection's support and exclusions, a receipt's inputs)
 #: is a ``value``: it is recorded, never read back as a learner input, and the row stands or falls
@@ -337,7 +338,7 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
     },
         values="draw_key visit_id learning_object_ids_json feasible_json infeasible_json base_version floor "
                "propensities_json seed u forecast_p detail_json created_at"),
-    # Router objective RO2 (migration 245): the draw names its presentation and item; the frozen
+    # The history card's rung draw (migration 245): the draw names its presentation and item; the frozen
     # cards' ids, hashes, sizes and what the budget left out are values (counts and ids, no content).
     "ad_history_forecast_draws": _table({
         "plan_presentation_id": "presentation", "practice_item_id": "item", "protection_epoch": "epoch",
@@ -390,7 +391,7 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
                "render_view_id annotation_id commitment_id activity_id payload_hash "
                "client_idempotency_key privacy_locality consent_context producer_version app_version policy_version "
                "supersedes_event_id"),
-    # Router objective RO2: a help row stands or falls by its item, its attempt and its own rule (the
+    # The history card: a help row stands or falls by its item, its attempt and its own rule (the
     # reading spans it cites and its retrieval manifest: one in withheld material withholds the row).
     "help_assists": _table({"practice_item_id": "item", "attempt_id": "attempt", "cited_span_ids_json": "self",
                             "retrieval_manifest_json": "self"},
@@ -418,12 +419,12 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
         values="id receipt_key presentation_kind probe_presentation_id scheduler_candidate_id learning_object_id "
                "served_at stamped_features_json task_feature_schema audit_json resolved_features_json signals_json "
                "z_v1_recalibration pre_exposed resolution_version loadings_json coupling_version created_at"),
-    # Main's RW5a (migration 216; the compose round): a figure built over a reading's spans and the
+    # Figures (migration 216): a figure built over a reading's spans and the
     # learner's predictions on it are READING rows; the built spec and its check, from the spans sent
     # (a tutor or library figure can send spans of other readings), are never read as stored.
     "figure_predictions": _table({"extraction_id": "extraction"},
         values="id figure_id prediction_index learner_answer observed_json matched explanation_text created_at "
-               # Reader RW5d P3 (migration 232): the attempt's help row (help_assists names no
+               # Figures (migration 232): the attempt's help row (help_assists names no
                # reading) and when "what changed?" was written name nothing the predicate withholds.
                "assist_id explained_at"),
     "interactive_figures": _table({
@@ -432,13 +433,13 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
     },
         values="id region_json asset_id origin supersedes_id revision_note spec_version kind verification "
                "unsupported_kind model prompt_version input_hash created_at "
-               # Reader RW5d P1 (migration 224): the request's id, the grounding mode, the tier
-               # and P2b's reserved runtime columns name nothing the predicate withholds.
+               # Figures (migration 224): the request's id, the grounding mode, the tier
+               # and the reserved runtime columns name nothing the predicate withholds.
                "request_id grounding tier program_version engine_sha256 runtime_digest instrumented_sha256 "
                "media_file_name fuller_of_id checks_json",
         # The goal and the retrieved passages' keys (any reading, any source) are never read as stored.
         derived="spec_json verification_report_json goal_text input_span_keys_json"),
-    # Reader RW5c P1 (migration 238): a code check of a figure's content; AD reads no figure.
+    # The figure source check (migration 238): a code check of a figure's content; AD reads no figure.
     "figure_source_checks": _table({},
         values="id figure_id certification_version trigger outcome harness_sha256 reader_version sympy_version "
                "duration_ms judgment_id created_at",
@@ -446,7 +447,7 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
     "judgment_ledger": _table({"left_id": "entity@left_kind", "right_id": "entity@right_kind"},
         values="id created_at supersedes_id task left_kind right_kind judge judge_model prompt_version input_hash "
                "verdict score rationale"),
-    # Main's RW3b (migration 215; the compose round): a cue is a reading's passage picked for one of
+    # Reading cues (migration 215): a cue is a reading's passage picked for one of
     # the incumbent's diagnosis targets (a recurrence group, a hypothesis, a misconception, a gap, a
     # demonstrated facet, an unchecked claim) and ranked against other passages: a READING row whose
     # target, ranks and judged roles are the incumbent's state and other readings, never read as stored.
@@ -493,12 +494,12 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
         values="section_id source_id question_md expected_answer_md prompt_version provider model status response_md "
                "answered_at created_at updated_at scope_kind question_style inquiry_root_event_id self_check "
                "answer_basis"),
-    # RW3b's impressions: a READING row per visit and cue; the cue's target and its open-propensity
+    # The cues' impressions: a READING row per visit and cue; the cue's target and its open-propensity
     # (the learner model's) and the holdout's draw are never read as stored.
     "reader_cue_impressions": _table({"extraction_id": "extraction", "span_id": "span@extraction_id"},
         values="id cue_id link_id visit_id shown seed response response_text_hash created_at responded_at",
         derived="kind learning_object_id suppressed_reason propensity p_open p_open_source density"),
-    # Main's RW7a (migration 217; the compose round): the path judge's label per reading, depth and
+    # Reading-path labels (migration 217): the path judge's label per reading, depth and
     # learner state is a READING row; the label, its reason and the state key it was judged under
     # (the incumbent's learner state) are never read as stored.
     "reader_path_sections": _table({
@@ -509,14 +510,14 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
     "reader_section_progress": _table({"extraction_id": "extraction", "section_id": "section@extraction_id"},
         values="revealed_at completed_at generation_batch_id updated_at completion_cause completion_algorithm_version",
         derived="spans_seen span_count"),
-    # Curriculum C0a (migration 222): the coverage judge's treatment of one LO by one section is a
+    # Section coverage (migration 222): the coverage judge's treatment of one LO by one section is a
     # READING row; what the judge or the learner wrote and the hashes and keys it was judged under are
     # never read as stored (AD reads no coverage).
     "section_coverage": _table({"extraction_id": "extraction", "section_id": "section@extraction_id"},
         values="id learning_object_id origin learner_override ledger_id model prompt_version created_at",
         derived="treatment roles_json assumes_json notation_md candidate_rank learner_text section_hash lo_hash "
                 "state_key"),
-    # Curriculum C0b (migration 228): a deliverable path row names one reading's section (and an
+    # Deliverable paths (migration 228): a deliverable path row names one reading's section (and an
     # exercise span): a READING row; the label, reason and the state key it was judged under (the
     # learner state of the moment) are never read as stored (AD reads no path).
     "deliverable_path_sections": _table({
@@ -525,20 +526,20 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
         values="id goal_id depth learning_object_id ordinal learner_override commitment_id ledger_id model "
                "prompt_version created_at",
         derived="label reason state_key"),
-    # Curriculum C2 (migration 229): a note link names one reading's section and span (its margin
+    # Linked notes (migration 229): a note link names one reading's section and span (its margin
     # mark): a READING row; the link's how, its line and the state key it was judged under are never
     # read as stored. A note snapshot names no reading; its text, title, heading and file reference
-    # (C2's tend era) are the learner's own words (a note may copy an exam question) and never read as
-    # stored; C2b's vault reference (annotation or capture, by id) is a value.
+    # (from tend notes) are the learner's own words (a note may copy an exam question) and never read as
+    # stored; the vault reference (annotation or capture, by id) is a value.
     "learner_note_links": _table({
         "extraction_id": "extraction", "section_id": "section@extraction_id", "span_id": "span@extraction_id",
     },
         values="id note_id note_key target_kind learning_object_id goal_id authorship status ledger_id model "
                "prompt_version created_at",
         derived="target_key how how_line state_key"),
-    # Router objective RO2: a named gap stands or falls by its attempt, its item, the item it seeded and
+    # The history card: a named gap stands or falls by its attempt, its item, the item it seeded and
     # what it targets (by kind), and by the learner text it was named from, through that source's own
-    # rule (its ``self`` rule, by ``source_kind``: Codex review F1); the learner's words and the judge's
+    # rule (its ``self`` rule, by ``source_kind``); the learner's words and the judge's
     # record are values of a kept row.
     "learner_text_gaps": _table({
         "attempt_id": "attempt", "practice_item_id": "item", "seed_practice_item_id": "item",
@@ -551,10 +552,10 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
     "learner_notes": _table({},
         values="id note_key line content_hash captured_on origin truncated created_at vault_ref_kind vault_ref_id",
         derived="path heading_path title heading text_md"),
-    # Teacher TE3a (spec_teacher_v1 rev 5 §14.2, §14.3): READING rows. A lesson stands or falls by its own rule
+    # Lessons: READING rows. A lesson stands or falls by its own rule
     # (``self``: every reading its goal names, a Reader selection's above all), its plan and its receipt by their
     # lesson (``lesson``) and their own records' readings (``self``); a reading the withheld material touches
-    # withholds the row (Option B). The learner's typed goal is never read as stored.
+    # withholds the row (the reading rule). The learner's typed goal is never read as stored.
     "lessons": _table({"id": "self", "goal_json": "self"},
         values="driver origin origin_ref entry learning_object_ids_json doctrine_version brief_version route model "
                "algorithm_version opened_at closed_at close_reason",
@@ -563,14 +564,14 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
         values="id version created_at"),
     "lesson_receipts": _table({"lesson_id": "lesson", "receipt_json": "self"},
         values="receipt_version close_reason created_at"),
-    # Teacher v2 TE8a: a partial receipt stands or falls as the final receipt does.
+    # Open lessons: a partial receipt stands or falls as the final receipt does.
     "lesson_partial_receipts": _table({"lesson_id": "lesson", "receipt_json": "self"},
         values="id seq receipt_version session_ended_at algorithm_version created_at"),
-    # Curriculum C0b: a scope input may name a passage of a reading (a syllabus page): a READING row;
+    # Deliverable paths: a scope input may name a passage of a reading (a syllabus page): a READING row;
     # the learner's words are never read as stored.
     "deliverable_scope_inputs": _table({"extraction_id": "extraction", "span_ids_json": "spans@extraction_id"},
         values="id goal_id kind created_at", derived="text_md context_json"),
-    # Router objective RO2: a Reader session's digest is a READING row of its reading.
+    # The history card: a Reader session's digest is a READING row of its reading.
     "reader_session_digests": _table({"extraction_id": "extraction"},
         values="id session_key visit_ids_json started_at ended_at status summary_json followup_commitment_ids_json "
                "valuation_json revaluation_json revalued_on narrative_md cited_event_ids_json model prompt_version "
@@ -612,7 +613,7 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
 })
 
 #: Every AD-owned artefact table (AD writes it and reads it back), and how its rows carry the
-#: protection epoch they were computed under (the AD23 redesign round 2, class 3b). The rules read a
+#: protection epoch they were computed under. The rules read a
 #: row only at the current epoch: a row of another epoch, or one recorded before rows carried one, is
 #: absent to AD (ignored, expired, or recomputed and recorded again: a reading receipt is swept again
 #: under the current projection). ``column:C``: the row's own column; ``json:C:K``: key ``K`` of the
@@ -653,7 +654,7 @@ ENTITY_KINDS: Mapping[str, str] = MappingProxyType({
     "tutor_question": "question_event",
 })
 
-#: Router objective RO2 (Codex review F1): how a gap's learner-text source (``learner_text_gaps``'
+#: The history card: how a gap's learner-text source (``learner_text_gaps``'
 #: ``source_kind`` and ``source_id``) is judged by its own rule (``MaterialView._gap_source_withheld``).
 #: A kind not listed is withheld (fail closed: a new source kind is judged here before AD reads it).
 GAP_SOURCES: Mapping[str, str] = MappingProxyType({
@@ -667,13 +668,13 @@ GAP_SOURCES: Mapping[str, str] = MappingProxyType({
     "stuck_answer": "the attempt",
     "diagnosis": "the diagnosed attempt (the gap's own attempt_id; none is withheld)",
     "learner_note": "withheld: AD reads no personal note (none is allowlisted for the card)",
-    # Teacher TE2: a lesson's words live in its ledger, which AD may not read (lesson tables are DENIED).
+    # Lesson probes: a lesson's words live in its ledger, which AD may not read (lesson tables are DENIED).
     "lesson": "withheld: AD reads no lesson ledger (the lesson tables are denied to it)",
     # Reader workbench v2 (mvp-0.68): a scratchpad's words; the pads are outside AD's registry altogether.
     "pad_text": "withheld: AD reads no scratchpad (the pads' tables are unreadable inside an AD operation)",
 })
 
-#: There is no incumbent scope (the final round: inversion, owner decision 2026-10-24). The plan
+#: There is no incumbent scope (inversion). The plan
 #: computes its own verdicts about a slot before AD runs, outside any operation
 #: (``daily_plan.slot_facts``), and AD reads them as a schema-checked facts record; incumbent code
 #: called inside an operation has no privilege at all, so its reads of protected or denied tables
@@ -690,14 +691,14 @@ AD_WRITABLE = frozenset({
 })
 
 #: The named carve-outs: a DENIED table a named AD module may read (on the stack of the read).
-#: ``mastery_ekf`` is the incumbent's live forecast, which AD1 records as its comparator (round 9's
-#: recorded boundary, kept by the round-10 verify's judgment (c) and by the redesign).
+#: ``mastery_ekf`` is the incumbent's live forecast, which AD records as its comparator (a recorded
+#: boundary).
 CARVE_OUTS: Mapping[str, frozenset[str]] = MappingProxyType({
     "learning_object_mastery": frozenset({"learnloop.adaptive_difficulty.forecasters"}),
     "item_parameter_state": frozenset({"learnloop.adaptive_difficulty.forecasters"}),
 })
 
-#: How AD reads each :data:`DERIVED` column (the round-7 audit, revised by round 8's Option B):
+#: How AD reads each :data:`DERIVED` column:
 #: ``chokepoint: ...`` (read as stored, inside ``rules("derive")``, only through the reading
 #: chokepoint ``MaterialView.document_ir`` or the incumbent's role reader, and only for a reading no
 #: withheld block touches; a reading the withheld material touches is absent) or ``unread: <why>``.
@@ -714,7 +715,7 @@ DERIVED_TREATMENT: Mapping[tuple[str, str], str] = MappingProxyType({
                                                "section's completion only",
     ("reader_section_progress", "span_count"): "unread: counts over the section's spans; AD reads a "
                                                "section's completion only",
-    # The compose round (main 558e85ab1): AD reads none of RW3b's, RW5a's or RW7a's tables.
+    # AD reads none of the cues', figures' or path labels' tables.
     **{("interactive_figures", column): "unread: a model's figure from the spans sent, which can cite other "
                                         "readings; AD reads no figure" for column in (
         "spec_json", "verification_report_json", "goal_text", "input_span_keys_json")},
@@ -729,23 +730,23 @@ DERIVED_TREATMENT: Mapping[tuple[str, str], str] = MappingProxyType({
         "kind", "learning_object_id", "suppressed_reason", "propensity", "p_open", "p_open_source", "density")},
     **{("reader_path_sections", column): "unread: the path judge's label under the incumbent's learner state; "
                                          "AD reads no reading path" for column in ("label", "reason", "state_key")},
-    # Curriculum C0b: AD reads no deliverable path and no scope input.
+    # Deliverable paths: AD reads no deliverable path and no scope input.
     **{("deliverable_path_sections", column): "unread: the path judge's label for a deliverable under the "
                                               "learner state of the moment; AD reads no deliverable path"
        for column in ("label", "reason", "state_key")},
     **{("deliverable_scope_inputs", column): "unread: the learner's own words scoping a deliverable; AD reads "
                                              "no scope input" for column in ("text_md", "context_json")},
-    # Curriculum C2: AD reads no note and no note link.
+    # Linked notes: AD reads no note and no note link.
     **{("learner_note_links", column): "unread: a note link's target, how and the state it was judged "
                                        "under; AD reads no note link" for column in (
         "target_key", "how", "how_line", "state_key")},
     **{("learner_notes", column): "unread: the learner's own note (its text and where it lives; a note "
                                   "may copy an exam question); AD reads no note" for column in (
         "path", "heading_path", "title", "heading", "text_md")},
-    # Teacher TE3a: AD reads a closed lesson's receipt nodes, never the learner's typed goal.
+    # Lessons: AD reads a closed lesson's receipt nodes, never the learner's typed goal.
     ("lessons", "goal_text"): "unread: the learner's own words for a lesson's goal (they may copy an exam "
                               "question); AD reads a lesson's nodes from its receipt only",
-    # Curriculum C0a: AD reads no section coverage.
+    # Section coverage: AD reads no section coverage.
     **{("section_coverage", column): "unread: the coverage judge's (or the learner's) reading of a section "
                                      "against an LO, ranked among other readings' sections; AD reads no "
                                      "coverage" for column in (
@@ -753,39 +754,39 @@ DERIVED_TREATMENT: Mapping[tuple[str, str], str] = MappingProxyType({
         "section_hash", "lo_hash", "state_key")},
 })
 
-#: The READING tables (round 8, Option B): rows that describe a reading's structure or a reading
+#: The READING tables (the reading rule): rows that describe a reading's structure or a reading
 #: event on it. Their ``extraction``, ``span``, ``spans`` and ``section`` references resolve against
 #: the READING (``MaterialView.reading_withheld``): a row of a reading the withheld material touches
 #: is withheld, whatever block it names. Self-ruled reading tables apply the same rule in their own
 #: rule (Reader questions, dose draws; a reading receipt by its source row). Two tables hold reading
-#: events beside attempt evidence and apply it to their reading rows only (round 8 follow-up): a
+#: events beside attempt evidence and apply it to their reading rows only: a
 #: tutor question asked in the Reader or the library (a practice or feedback one keeps the block
 #: rule), and a Reader or library interaction event (any other kind's payload is a value).
 READING = frozenset({
     "source_document_blocks", "source_document_units", "source_document_assets", "source_exposure_events",
     "reader_section_progress", "reader_authored_questions", "question_events", "source_span_reanchors",
     "ad_reading_opportunities", "ad_dose_offers", "interaction_events",
-    # The compose round (main 558e85ab1): RW3b's cues and impressions, RW5a's figures and predictions,
-    # RW7a's path labels (none is attempt evidence).
+    # Reading cues and their impressions, figures and their predictions,
+    # reading-path labels (none is attempt evidence).
     "passage_links", "reader_cue_impressions", "interactive_figures", "figure_predictions", "reader_path_sections",
-    # Reader RW5c P1: a code check of a figure's content (never attempt evidence).
+    # The figure source check: a code check of a figure's content (never attempt evidence).
     "figure_source_checks",
-    # Curriculum C0a: section coverage (display and retrieval context, never attempt evidence).
+    # Section coverage (display and retrieval context, never attempt evidence).
     "section_coverage",
-    # Curriculum C0b: the deliverable path and the passage scope inputs (display only).
+    # Deliverable paths and the passage scope inputs (display only).
     "deliverable_path_sections", "deliverable_scope_inputs",
-    # Curriculum C2: the note links (display only, never evidence).
+    # Linked notes: the note links (display only, never evidence).
     "learner_note_links",
-    # Router objective RO2: a Reader session's digest.
+    # The history card: a Reader session's digest.
     "reader_session_digests",
-    # Teacher TE3a (rev 5 §14.2): a lesson, its plan and its receipt (a lesson grounded in a reading the
-    # withheld material touches is absent, as the reading is: §14.3, Option B).
+    # Lessons: a lesson, its plan and its receipt (a lesson grounded in a reading the
+    # withheld material touches is absent, as the reading is: the reading rule).
     "lessons", "lesson_plans", "lesson_receipts",
-    # Teacher v2 TE8a: an open lesson's partial receipt, as its final receipt.
+    # Open lessons: an open lesson's partial receipt, as its final receipt.
     "lesson_partial_receipts",
 })
 #: Tables with extraction-like references that are ITEM provenance, not reading: judged by the
-#: withheld material itself, as before (an item's own sources), each with why.
+#: withheld material itself (as an item's own sources are), each with why.
 ITEM_PROVENANCE: Mapping[str, str] = MappingProxyType({
     "entity_source_links": "an entity's (an item's, an LO's) own source citations: judged block by block",
 })

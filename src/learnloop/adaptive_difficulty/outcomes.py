@@ -1,4 +1,4 @@
-"""§5.3's outcome categories: help-adjusted, ordinal, with an explicit censored class.
+"""The outcome categories: help-adjusted, ordinal, with an explicit censored class.
 
 One definition of success is shared with the certification cold probe
 (correctness >= 0.8) and the partial threshold with the ledger (0.40). The
@@ -6,7 +6,7 @@ forecast event everywhere (band, receipts, scoring, the update) is ``Y = 2``
 on a first presentation that ends in a submitted, graded attempt.
 
 **Help timing** ``h_t`` is a per-attempt label with an explicit ``unknown``:
-ordinary hints keep only their total before AD1, so a hint with no
+ordinary hints keep only their total before the first-hint marker existed, so a hint with no
 ``first_hint_progress`` marker is ``unknown``, never "after work began". A
 help-equivalent question is a practice-context tutor question bound to the
 attempt that field reads as help (``hint_equivalent``, or a help type), timed
@@ -36,7 +36,7 @@ BEFORE_WORK = "before_work"
 AFTER_WORK = "after_work"
 UNKNOWN = "unknown"
 
-#: §5.6 step 1 (with deviation D1: hinted and "I don't know" answers are presentations too).
+#: Update step 1 (with a deviation: hinted and "I don't know" answers are presentations too).
 ELIGIBLE_TYPES = frozenset({"independent_attempt", "open_text", "diagnostic_probe", "exam_attempt", "hinted_attempt",
                             "dont_know"})
 
@@ -97,7 +97,7 @@ class Eligibility:
 def eligibility(*, attempt_type: str, first_surface: bool, held: bool, unassessed: bool,
                 zero_mass: bool, inputs_excluded: bool, facts: AttemptFacts | None,
                 bound_presentation: bool) -> Eligibility:
-    """The predecessor's three answers, with its exclusion precedence and D10 intact.
+    """The predecessor's three answers, with its exclusion precedence and its repeat exclusion intact.
 
     The loader supplies current corrections through its material view. It takes the surface
     before calling this function, even for an ineligible grade. ``facts`` may be absent only
@@ -142,7 +142,7 @@ def help_timing(facts: AttemptFacts) -> str:
 
 
 def category(facts: AttemptFacts) -> int | None:
-    """``2``, ``1``, ``0``, :data:`CENSORED`, or None when the attempt is excluded (§5.3)."""
+    """``2``, ``1``, ``0``, :data:`CENSORED`, or None when the attempt is excluded."""
 
     if facts.pre_exposed:
         return None
@@ -165,7 +165,7 @@ def category(facts: AttemptFacts) -> int | None:
 
 def unassisted_success(category_value: int | None) -> float | None:
     """The binary event: 1 for ``Y = 2``, 0 otherwise; None when excluded. Any help, or a
-    reveal during the presentation, makes it 0 (§8.3)."""
+    reveal during the presentation, makes it 0."""
 
     if category_value is None:
         return None

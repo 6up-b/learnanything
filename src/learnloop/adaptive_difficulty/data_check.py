@@ -1,21 +1,21 @@
-"""``learnloop ad data-check`` (spec_adaptive_difficulty_v1 §14 AD1, §3.3, §17 Q1, Q3).
+"""``learnloop ad data-check``.
 
 Read-only, on a backup copy: the database is opened read-only, never
 migrated, and no model is called. Aggregates only (counts and shares),
 never learner text:
 
-* the §3.3 tables: items with ``task_features``, graded attempts (excluding
+* the item tables: items with ``task_features``, graded attempts (excluding
   ``self_report``), items attempted once / at least twice and the
   full-credit share. The difficulty label is not read (AD reads it nowhere,
   so the label's census and its correlation with first unassisted attempts
-  are no longer reported);
+  are not reported);
 * first-surface attempts per (facet, capability) cell;
-* coverage of latency, answer confidence, hints, priming, the AD1 rating tap
+* coverage of latency, answer confidence, hints, priming, the rating tap
   and first-hint progress;
 * exam-material assessment items with and without a facet mapping (their
-  spans cite a learning object), held-out ones counted apart (Q3);
+  spans cite a learning object), held-out ones counted apart;
 * historical attempts by revision status (``exact``,
-  ``reconstructed_current``, ``excluded``: §7.5).
+  ``reconstructed_current``, ``excluded``).
 """
 
 from __future__ import annotations

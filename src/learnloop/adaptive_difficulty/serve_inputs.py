@@ -1,4 +1,4 @@
-"""Frozen serve inputs (spec_adaptive_difficulty_v1 §7.5, §7.3; AD1, switch ``forecast_receipts``).
+"""Frozen serve inputs (switch ``forecast_receipts``).
 
 The features and signals an AD decision or update reads are fixed when the
 item is served: one ``item_serve_inputs`` row per presentation of a
@@ -12,7 +12,7 @@ never-attempted item, in the serve transaction, holding
 * the signal vector ``z_i`` (``z_llm``, ``z_panel``, ``z_v1``, ``z_origin``),
   each with its value, availability, receipt id and receipt time, and the
   ``z_v1`` recalibration (version, intercept, the past items it was fitted on);
-* ``pre_exposed`` (§5.3: the reveal sum before the serve already reaches the
+* ``pre_exposed`` (the reveal sum before the serve already reaches the
   auto-prime threshold) and ``ad_feature_resolution_v1``.
 
 A signal or audit that arrives after the serve is used only by later
@@ -69,9 +69,9 @@ def never_attempted(connection: Any, practice_item_id: str, served_at: str, *, v
 
 
 def pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connection: Any = None) -> bool:
-    """§5.3: the item's reveal sum before ``served_at`` already reaches the auto-prime threshold.
+    """The item's reveal sum before ``served_at`` already reaches the auto-prime threshold.
 
-    Read through the operation's material view (Codex verify F20, fix round 11): the reveals are
+    Read through the operation's material view: the reveals are
     the view's (a reveal belonging to an answer given to a held-out revision is not one) and the
     "last attempt" that opens the window is the item's last visible attempt, so a withheld answer
     neither adds exposure nor resets it. The rule itself is the incumbent's
@@ -175,7 +175,7 @@ def _z_panel(connection: Any, item: Any, served_at: str) -> dict[str, Any]:
 
 def _outcome_of_first_presentation(connection: Any, content_hash: str, served_at: str, *,
                                    attempts: Any) -> float | None:
-    """§5.3's binary event on a revision's first bound plan presentation, if it
+    """The update's binary event on a revision's first bound plan presentation, if it
     completed before ``served_at``; None when there is none or it was pre-exposed.
     ``attempts``: the material view's visible attempts, by presentation id."""
 
@@ -202,8 +202,8 @@ def z_v1_recalibration(connection: Any, served_at: str, *, view: Any, exclude_ha
                        ) -> dict[str, Any]:
     """The logit intercept fitted on past items only: item-scoped ``llm_v1:item``
     receipts received before the serve whose revision's first presentation was
-    answered before it. Its observations come through the operation's material view (Codex
-    verify F24): a forecast or answer on an item or revision withheld now is never one, whatever
+    answered before it. Its observations come through the operation's material view: a
+    forecast or answer on an item or revision withheld now is never one, whatever
     the current target's protection."""
 
     from learnloop.field.probability_arms import fit_intercept
@@ -245,7 +245,7 @@ def _z_v1(connection: Any, content_hash: str, served_at: str, recalibration: Map
         return {"value": None, "available": False, "why": why}
     receipt = usable[0]
     calibrated = _sigmoid(_logit(float(receipt["p"])) + float(recalibration.get("intercept") or 0.0))
-    # The sign makes it a difficulty, like the other signals (§7.3).
+    # The sign makes it a difficulty, like the other signals.
     return {"value": round(-_logit(calibrated), 8), "available": True, "receipt_id": str(receipt["id"]),
             "received_at": receipt.get("received_at") or receipt.get("created_at"), "p": float(receipt["p"]),
             "p_recalibrated": round(calibrated, 8)}

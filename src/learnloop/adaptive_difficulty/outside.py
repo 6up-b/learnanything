@@ -1,4 +1,4 @@
-"""The outside forecasters (spec_adaptive_difficulty_v1 §8.1-8.2, §7.3, D4; AD1, switch ``outside_forecasters``).
+"""The outside forecasters (switch ``outside_forecasters``).
 
 * ``llm_v1:item``: an item-only LLM forecast of "the probability a typical
   learner studying this topic answers correctly" (field V1's question,
@@ -9,10 +9,10 @@
   after its feature audit) and once in the owner-run backfill; never at a
   presentation. Scope ``item`` (``item_content_hash``), scored against the
   revision's first bound presentation; it becomes the signal ``z_v1`` of a
-  serve only when it was received before that serve (§7.3, G-AD1-9).
-* ``llm_v3:llm`` and ``llm_v3:decider``: competing experts (§8.4), never an
+  serve only when it was received before that serve (G-AD1-9).
+* ``llm_v3:llm`` and ``llm_v3:decider``: competing experts, never an
   offset prior. The serve transaction freezes their exact request inputs
-  (:func:`freeze_presentation_inputs`, Codex review F2): the served
+  (:func:`freeze_presentation_inputs`): the served
   revision's V1 item view plus a card of the learner's history restricted to
   the item's LO and its prerequisites as it stood at the serve (the
   incumbent's numbers from its receipt, and the attempts completed before
@@ -27,8 +27,7 @@
   the held-out predicate as it stands immediately before each request it
   sends (each forecaster, each retry; :mod:`learnloop.adaptive_difficulty.sending`):
   content marked held out after the serve, or while an earlier request of
-  the pair ran, refuses that request and the rest of the pair (Codex
-  re-review F11, fix round 3). The LLM
+  the pair ran, refuses that request and the rest of the pair. The LLM
   is asked field's V3 question as structured output; the Decider a
   ``noul`` question.
 
@@ -41,10 +40,9 @@ inputs predate the serve, whenever it arrives
 requests and responses go to ``item_forecast_payloads`` (WORKFLOW, pruned
 after ``router.payload_retention_days``); the receipt keeps the hash. An
 accepted forecast also appends its verdict to ``judgment_ledger`` (task
-``ad_item_forecast``: model, prompt version, request hash, the receipt key;
-Codex review F8), in the receipt's transaction. Each unit of paid work runs
-under a durable, fenced claim (:mod:`learnloop.adaptive_difficulty.claims`;
-Codex review F5, F6).
+``ad_item_forecast``: model, prompt version, request hash, the receipt key),
+in the receipt's transaction. Each unit of paid work runs
+under a durable, fenced claim (:mod:`learnloop.adaptive_difficulty.claims`).
 
 Routes: ``ai.routing.ad_forecast_llm`` (Codex on the subscription is
 ``estimated_only``) and ``ai.routing.ad_forecast_decider`` (decider-only),
@@ -95,7 +93,7 @@ LOG = logging.getLogger(__name__)
 
 STATE_VERSION = "ad-forecast-state-v1"
 #: Learner-blindness relax (``adaptive_difficulty.history_answer_excerpts``;
-#: owner direction 2026-11-01): the frozen ``llm_v3`` state whose history card
+#: the learner-blindness relax): the frozen ``llm_v3`` state whose history card
 #: carries a bounded excerpt of each earlier answer. Off: :data:`STATE_VERSION`.
 STATE_VERSION_ANSWER_EXCERPTS = "ad-forecast-state-v2"
 #: ``keep``: a prompt-size bound on each answer excerpt (never a judgement).
@@ -167,7 +165,7 @@ def source_identity(item: Any, practice_item_id: str | None = None) -> dict[str,
     """A revision's protection identity: its item id and its own source references.
 
     What :meth:`~learnloop.adaptive_difficulty.protection.Protection.covers_identity`
-    revalidates later (Codex re-review F11): the block keys and whole
+    revalidates later: the block keys and whole
     extractions of the revision's canonical exercise and provenance refs, as
     the revision quoted then had them. ``item`` None (an attempt's item no
     longer in the vault, whose text is not quoted) has only its id."""
@@ -194,14 +192,14 @@ def history_card(vault: Any, connection: Any, item: Any, *, served_at: str, view
                  attempts_read: list[dict[str, Any]] | None = None, evidence_ids: bool = False) -> dict[str, Any]:
     """The learner's history on the item's LO and its prerequisites, as of the serve, read through
     the serve's material view (no withheld item's attempt is ever on the card). The card is frozen
-    with the view's protection epoch: it is sent only at that epoch (the AD23 redesign, E2).
+    with the view's protection epoch: it is sent only at that epoch.
 
     ``answers`` (learner-blindness relax, ``history_answer_excerpts``): each attempt listed also
     carries ``answer_excerpt``, at most :data:`HISTORY_ANSWER_LIMIT` characters of the learner's
     answer as the view hands it out (a withheld attempt is never listed at all). False: the card of
     before, exactly.
 
-    RO2's rung H0 (spec_router_objective_v1 §6.3) builds this same card from ``attempts_read``, its
+    The history card's rung H0 builds this same card from ``attempts_read``, its
     bounded read through the same view, instead of every visible attempt, and with
     ``evidence_ids`` each entry names its attempt (``attempt:<id>``). ``llm_v3`` passes neither,
     so its card is unchanged."""
@@ -221,8 +219,8 @@ def history_card(vault: Any, connection: Any, item: Any, *, served_at: str, view
         stamp = parse_utc(str(row[7])) if row[7] else None
         if stamp is None or served is None or stamp >= served:
             continue
-        # RO1 (landing ruling R1): only what was known at the serve (``known_at``: the availability
-        # time at the tag with available_at_reads on, else created_at, as the predecessor); listed and
+        # The router objective's availability: only what was known at the serve (``known_at``: the availability
+        # time at the tag with available_at_reads on, else created_at); listed and
         # dated by when it happened.
         known = parse_utc(str(row[9])) if row[9] else None
         if known is None or known >= served:
@@ -368,11 +366,11 @@ def _record_admission(send: SendGuard, outcome: ForecastOutcome) -> Callable[[],
 
     A request sent before its content was marked held out still returns; its
     receipt and payloads (which quote that content) are then not written, and
-    its model-call receipt keeps the accounting (Codex re-review F11). An
+    its model-call receipt keeps the accounting. An
     answer recovered from an earlier paid call (a checkpoint or a completed
     receipt: nothing is paid twice) passes this same check against the vault
-    loaded now (fix round 5, V3). The admission returned is run inside the
-    write transaction: a reload since the check refuses it (fix round 5, V1)."""
+    loaded now. The admission returned is run inside the
+    write transaction: a reload since the check refuses it."""
 
     try:
         generation = send.check("record")
@@ -392,8 +390,8 @@ def _write(repository: Any, vault: Any, receipt: ForecastReceipt, *, created_at:
     """The forecast's payloads, its receipt and (accepted) its judgment, in one transaction.
 
     ``repository`` is the claim's fenced repository: nothing lands once the
-    job's claim or vault is lost. The judgment (Codex review F8, handoffs §0:
-    every paid verdict appends to ``judgment_ledger``) is written only with
+    job's claim or vault is lost. The judgment (every paid verdict appends to
+    ``judgment_ledger``) is written only with
     the receipt it belongs to, so a receipt key written once has one
     judgment; a failed or refused forecast has a receipt and no verdict.
     ``admit`` runs first inside the transaction (the record admission)."""
@@ -443,7 +441,7 @@ def forecast_item(vault: Any, repository: Any, item: Any, *, clients: Clients | 
     """``llm_v1:item`` for one item revision (once per revision, under its durable claim).
 
     ``live_vault``: the provider of the vault loaded now, whose held-out
-    predicate every request and record is checked against (fix round 4, V1)."""
+    predicate every request and record is checked against."""
 
     from learnloop.adaptive_difficulty.claims import LeaseLost, claimed, item_forecast_key
 
@@ -474,7 +472,7 @@ def forecast_item(vault: Any, repository: Any, item: Any, *, clients: Clients | 
                     outcome.status = "current"
                     return outcome
             # Today's predicate before each request and each record, never the
-            # caller's earlier one (Codex re-review F11: the backfill and a
+            # caller's earlier one (the backfill and a
             # preparation compute theirs once for many items).
             send = SendGuard(vault, repository, items=[item], protected=protected, live_vault=live_vault)
             _forecast_item(vault, worker, item, client, content_hash=content_hash, key=key, outcome=outcome,
@@ -505,8 +503,8 @@ def _forecast_item(vault: Any, worker: Any, item: Any, client: Any, *, content_h
         outcome.status, outcome.reason = refusal_status(exc), str(exc)[:200]
         return
     except ReceiptWriteFailed as exc:
-        # Its start receipt could not be written, so nothing was sent (fix
-        # round 8): failed, retried later; nothing more is written now.
+        # Its start receipt could not be written, so nothing was sent:
+        # failed, retried later; nothing more is written now.
         outcome.status, outcome.reason = "failed", str(exc)[:200]
         return
     except (AIInterrupted, LeaseLost):
@@ -549,7 +547,7 @@ def _incumbent_inputs(connection: Any, presentation_id: str, view: Any = None) -
 
 
 #: The ``item_forecast_payloads`` owner key of a presentation's frozen
-#: ``llm_v3`` request inputs (Codex review F2).
+#: ``llm_v3`` request inputs.
 FROZEN_STATE_PREFIX = "ad_llm_v3_state:plan_presentation:"
 FROZEN_STATE_FORECASTER = "llm_v3"
 
@@ -562,7 +560,7 @@ def freeze_presentation_inputs(vault: Any, connection: Any, item: Any, *, presen
                                protected: Any, view: Any) -> str | None:
     """In the serve transaction: the exact ``llm_v3`` request inputs of one presentation.
 
-    Codex review F2: the background forecasters run after the serve, when an
+    The background forecasters run after the serve, when an
     earlier attempt may have been regraded or the item edited; reading the
     history or the item then would claim pre-serve inputs it did not have.
     So the serve freezes them: the served revision's item view and the
@@ -570,11 +568,10 @@ def freeze_presentation_inputs(vault: Any, connection: Any, item: Any, *, presen
     from its receipt, just written in this transaction; each earlier
     attempt's grade as it stood). The background job sends exactly this and
     nothing else; a presentation without it (served while the forecasters
-    were off, or before AD1) is never forecast. Beside the state (never
+    were off, or before the forecasters existed) is never forecast. Beside the state (never
     sent) it keeps the :func:`source_identity` of the served revision and of
     each history item the card quotes, which the job revalidates against
-    the held-out predicate as it stands before each request it sends (Codex
-    re-review F11).
+    the held-out predicate as it stands before each request it sends.
     Returns the owner key, or None when no ``llm_v3`` forecaster is on."""
 
     if not ({LLM_V3_LLM, LLM_V3_DECIDER} & set(outside_forecasters(vault.config))):
@@ -594,8 +591,8 @@ def freeze_presentation_inputs(vault: Any, connection: Any, item: Any, *, presen
         "state_hash": content_key(state),
         "practice_item_id": str(item.id), "learning_object_id": item.learning_object_id,
         "content_hash": content_hash, "inputs_as_of": served_at,
-        # The protection epoch the state was read under (E2): sent only while it is unchanged, so no
-        # history attempt or revision needs judging again (it replaces fix round 10's re-judgment).
+        # The protection epoch the state was read under: sent only while it is unchanged, so no
+        # history attempt or revision needs judging again.
         "protection_epoch": epoch_of(view),
         "protection_identities": {"target": source_identity(item)},
     }, created_at=served_at)
@@ -609,7 +606,7 @@ def _frozen_inputs(connection: Any, presentation_id: str) -> dict[str, Any] | No
         if row.get("kind") == "request" and isinstance(content, dict) and isinstance(content.get("state"), dict):
             identities = content.get("protection_identities")
             # Without its target's identity and the epoch it was frozen at, the state cannot be
-            # revalidated, so it is never sent (F11; E2).
+            # revalidated, so it is never sent.
             if not (isinstance(identities, dict) and isinstance(identities.get("target"), dict)
                     and isinstance(content.get("protection_epoch"), str)):
                 continue
@@ -625,11 +622,11 @@ def forecast_presentation(vault: Any, repository: Any, presentation_id: str, *, 
     """``llm_v3:llm`` and ``llm_v3:decider`` for one plan presentation, from its frozen serve inputs.
 
     The request is exactly what :func:`freeze_presentation_inputs` stored in
-    the serve transaction (Codex review F2), so ``inputs_as_of`` = the serve
+    the serve transaction, so ``inputs_as_of`` = the serve
     is true. Without them (``no_frozen_inputs``) nothing is sent. Under the
-    presentation's durable claim (Codex review F5, F6). ``live_vault``: the
+    presentation's durable claim. ``live_vault``: the
     provider of the vault loaded now, whose held-out predicate each request
-    and record is checked against (fix round 4, V1); the inputs stay frozen."""
+    and record is checked against; the inputs stay frozen."""
 
     from learnloop.adaptive_difficulty.claims import LeaseLost, claimed, presentation_key
 
@@ -653,7 +650,7 @@ def forecast_presentation(vault: Any, repository: Any, presentation_id: str, *, 
         with closing(connect(repository.sqlite_path, read_only=True)) as connection:
             expired = view.lookup(connection, store.PAYLOADS, "owner_key = ? AND kind = 'request'",
                                   (frozen_state_key(presentation_id),))[0] == "withheld"
-        # Frozen at another protection epoch: expired, never sent (E2; round 2, class 3b).
+        # Frozen at another protection epoch: expired, never sent.
         return [ForecastOutcome(name, "protected" if expired else "no_frozen_inputs") for name in pending]
     if presentation is None:
         # Its item is withheld now (A8): nothing of it is read or sent.
@@ -670,8 +667,8 @@ def forecast_presentation(vault: Any, repository: Any, presentation_id: str, *, 
                            if not _existing(connection, receipt_key("plan_presentation", presentation_id, name))]
             # The current item, the served revision and the frozen state's epoch, revalidated against
             # the predicate as it stands immediately before EACH request of the pair (each
-            # forecaster, each retry) and before each record (Codex re-review F11): a protection
-            # change since the serve expires the frozen inputs (E2), and a refusal refuses the rest
+            # forecaster, each retry) and before each record: a protection
+            # change since the serve expires the frozen inputs, and a refusal refuses the rest
             # of the job.
             identities = frozen["protection_identities"]
             send = SendGuard(vault, repository, items=[item], item_ids=[item_id],
@@ -740,7 +737,7 @@ def _forecast_one(vault: Any, worker: Any, name: str, presentation: Mapping[str,
     except ProtectedContent as exc:
         return ForecastOutcome(name, refusal_status(exc), reason=str(exc)[:200])
     except ReceiptWriteFailed as exc:
-        # Its start receipt could not be written, so nothing was sent (fix round 8).
+        # Its start receipt could not be written, so nothing was sent.
         return ForecastOutcome(name, "failed", reason=str(exc)[:200])
     except (AIInterrupted, LeaseLost):
         raise

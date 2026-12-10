@@ -1,4 +1,4 @@
-"""AD1's owner-run backfills (spec_adaptive_difficulty_v1 §14 AD1, §7.2, §8.2, §5.11).
+"""AD's backfills, run by hand.
 
 ``learnloop ad backfill`` (``--dry-run`` first, on a backup copy):
 
@@ -11,20 +11,20 @@
   model call).
 
 A dry run opens the database read-only, calls nothing, writes nothing and
-prints the plan through the spend framework (Codex review F9): per resolved
+prints the plan through the spend framework: per resolved
 route its billing label (``estimated_only`` on the subscription, a metered
 estimate otherwise), the input tokens and the output allowance of every
 call (every permitted retry included, at its enlarged output allowance:
-Codex re-review F13), the Decider at its listed input price, the LLM judge's fallback
+the enlarged output allowance), the Decider at its listed input price, the LLM judge's fallback
 exposure when the Decider is on (worst case: every revision falls back), a
 refusal where a metered LLM route has no ``adaptive_difficulty.price_per_million``
 (the real run would refuse each call before sending), and the worst-case
 metered dollars against what is left of today's ``daily_spend_cap_usd``.
 Protected revisions (held-out material, exam reservations) are never audited
-or forecast (A8), each judged on its own source references (Codex review F1).
+or forecast (A8), each judged on its own source references.
 The predicate the backfill computes once selects the revisions; each audit
 and forecast then asks today's predicate again before every request and
-record it makes (Codex re-review F11), so a unit marked held out while the
+record it makes, so a unit marked held out while the
 backfill runs refuses its revisions' later requests (``protected``).
 """
 
@@ -65,7 +65,7 @@ def _never_attempted(view: Any, connection: Any) -> list[Any]:
     return [item for item in view.items(active=True) if item.id not in attempted and not view.covers(item)]
 
 
-# -- the dry run's spend plan (Codex review F9) -------------------------------------------------
+# -- the dry run's spend plan -------------------------------------------------
 
 
 def llm_plan(vault: Any, route_task: str, prompts: list[str], result_model: Any, *, role: str,
@@ -74,7 +74,7 @@ def llm_plan(vault: Any, route_task: str, prompts: list[str], result_model: Any,
     output allowance, the billing label, and a refusal when a metered route has
     no ``adaptive_difficulty.price_per_million``.
 
-    Worst case (Codex re-review F13): each logical call may be retried
+    Worst case: each logical call may be retried
     ``retries`` times (the execution path's ``max_retries``), and a truncation
     retry asks for ``TRUNCATION_RETRY_FACTOR`` times the output allowance, so
     every permitted attempt is planned, each retry at the enlarged allowance
@@ -201,8 +201,8 @@ def backfill(vault: Any, repository: Any, *, audit: bool, llm_v1: bool, reading:
     from learnloop.adaptive_difficulty.material_view import material_view
 
     result: dict[str, Any] = {"dry_run": dry_run}
-    # The backfill's one material view (A8): each revision is checked on its own sources (Codex
-    # review F1), and a withheld one is only counted.
+    # The backfill's one material view (A8): each revision is checked on its own sources,
+    # and a withheld one is only counted.
     view = material_view(vault, repository)
     protected = view.protection
     skipped = 0

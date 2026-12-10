@@ -1,12 +1,12 @@
-"""The events of §5.6 on a :class:`~learnloop.adaptive_difficulty.model.Bank` (spec_adaptive_difficulty_v1).
+"""The update events on a :class:`~learnloop.adaptive_difficulty.model.Bank`.
 
-A :class:`View` turns AD's events into the bank's linear algebra, in §5.6's
+A :class:`View` turns AD's events into the bank's linear algebra, in the update's
 order (the replayer and the simulations order the events):
 
 1. a claim re-anchors a mean (:meth:`View.claim`);
 2. a reading opportunity applies its kind's next dose-curve increment
    (:meth:`View.reading`, subject view only), and a self-check verdict its
-   learned term (:meth:`View.verdict`, D22);
+   learned term (:meth:`View.verdict`);
 3. an eligible attempt propagates its touched cells' drift, enters as one
    joint factor (:meth:`View.observe`), then applies the learning transition
    (practice increment, or an in-passage kind's increment in its place), with
@@ -19,7 +19,7 @@ yet enters as the coordinate it would be created as now
 (:meth:`View.prediction`).
 
 ``ItemSpec`` is what a decision or an update reads about an item, frozen at
-its serve (§7.5): never the item as it stands at rebuild time.
+its serve: never the item as it stands at rebuild time.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from learnloop.adaptive_difficulty import priors as P
 
 @dataclass(frozen=True)
 class ItemSpec:
-    """An item (or a not-yet-written feature point, §5.7) as AD reads it."""
+    """An item (or a not-yet-written feature point) as AD reads it."""
 
     item_id: str
     learning_object_id: str
@@ -53,7 +53,7 @@ class ItemSpec:
     guess: float = 0.0
 
     def primary_facet(self) -> str:
-        """The highest-weight facet, ties by facet id (§6.1)."""
+        """The highest-weight facet, ties by facet id."""
 
         return sorted(self.facet_weights.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
 
@@ -62,7 +62,7 @@ class ItemSpec:
 
 
 def normalized_weights(weights: Mapping[str, float] | None, facets: Sequence[str] = ()) -> dict[str, float]:
-    """``evidence_weights`` normalized, falling back to equal weights over ``evidence_facets`` (§5.1)."""
+    """``evidence_weights`` normalized, falling back to equal weights over ``evidence_facets``."""
 
     positive = {str(f): float(w) for f, w in (weights or {}).items() if w is not None and float(w) > 0}
     if positive:
@@ -83,7 +83,7 @@ class View:
         self.subject_view = subject_view
         self.reading_on = bool(reading and subject_view and bank.flags["reading"])
         self.verdicts_on = bool(verdicts and self.reading_on and bank.flags["verdict"])
-        #: Teacher TE3a (spec_teacher_v1 §14.2): lesson opportunities apply their subkind's dose curve (subject view
+        #: Lesson opportunities apply their subkind's dose curve (subject view
         #: only, behind ``adaptive_difficulty.lesson_opportunities``; independent of reading's switch).
         self.lessons_on = bool(lessons and subject_view)
         self.signals = tuple(signals)
@@ -93,7 +93,7 @@ class View:
     # -- projections ------------------------------------------------------------------
 
     def _extended_weights(self, spec: ItemSpec) -> dict[str, np.ndarray]:
-        """``w̃``: the own weights, less the loadings' share, plus the loaded facets (§5.4)."""
+        """``w̃``: the own weights, less the loadings' share, plus the loaded facets."""
 
         B = self.bank.B
         loadings = {g: float(q) for g, q in spec.loadings.items() if g not in spec.facet_weights and q > 0}
@@ -118,7 +118,7 @@ class View:
         a = P.A
         #: Each not-yet-created coordinate's own part: its loading in the prediction and its variance. One answer
         #: creates the item's facets and cells in this order, each regressed on those before it, so a later one's
-        #: virtual coordinate loads on an earlier one's own part too (C5).
+        #: virtual coordinate loads on an earlier one's own part too.
         own_parts: dict[str, list[np.ndarray]] = {}
         earlier: dict[str, M.VirtualCoordinate] = {}
 
@@ -181,7 +181,7 @@ class View:
         return u, extra_mean, extra_var
 
     def prediction(self, spec: ItemSpec, warmth: float | np.ndarray = 0.0) -> tuple[np.ndarray, np.ndarray]:
-        """``(m(x), v_e(x))`` per row (§5.7)."""
+        """``(m(x), v_e(x))`` per row."""
 
         u, extra_mean, extra_var = self.projection(spec, warmth)
         return self.bank.moments(u, extra_mean, extra_var)
@@ -230,7 +230,7 @@ class View:
 
         ``codings`` is ``(K, len(names))``: each point's ``φ(x)`` on the β coordinates
         ``names``; the spec carries the reference tuple (``φ = 0``), so a point's projection is
-        the spec's minus its coding (§5.4). The spec's coordinates must exist."""
+        the spec's minus its coding. The spec's coordinates must exist."""
 
         bank = self.bank
         u, extra_mean, extra_var = self.projection(spec, warmth)
@@ -250,7 +250,7 @@ class View:
 
     def point_cell_covariance(self, spec: ItemSpec, codings: np.ndarray, names: Sequence[str]
                               ) -> tuple[np.ndarray, np.ndarray]:
-        """``(Cov(η_e, θ_c), Var(θ_c))`` per row and point (the calibrate rule's ``I_c``, §5.7)."""
+        """``(Cov(η_e, θ_c), Var(θ_c))`` per row and point (the calibrate rule's ``I_c``)."""
 
         bank = self.bank
         facet, capability = spec.cell()
@@ -298,7 +298,7 @@ class View:
                 rows: np.ndarray | None = None, in_passage_kind: str | None = None,
                 rating: str | None = None, log_latency_ratio: float | None = None,
                 learn: bool = True) -> M.UpdateRecord:
-        """§5.6 steps 3-5 for one eligible attempt."""
+        """Update steps 3-5 for one eligible attempt."""
 
         self.ensure(spec, at)
         weights = self._extended_weights(spec)
@@ -315,7 +315,7 @@ class View:
         return record
 
     def learn(self, spec: ItemSpec, *, rows: np.ndarray | None = None, in_passage_kind: str | None = None) -> None:
-        """§5.6 step 5: a practice opportunity for every topic the item draws on, with the
+        """Update step 5: a practice opportunity for every topic the item draws on, with the
         coupled transfer; an in-passage answer takes its kind's increment in place of ``γ``."""
 
         bank = self.bank
@@ -341,7 +341,7 @@ class View:
         self._dose_transition(doses, kind, lambda m: (f"gbar:{m}", f"delta:{kind}:{m}"))
 
     def _dose_transition(self, doses: Mapping[str, np.ndarray], window: str, names: Any) -> None:
-        """A dose-curve transition (§5.11) on each facet: ``θ_f ← θ_f + Σ_m c_m·(b_m(n + D) − b_m(n))``, the
+        """A dose-curve transition on each facet: ``θ_f ← θ_f + Σ_m c_m·(b_m(n + D) − b_m(n))``, the
         coefficients ``names(m)`` (reading: ``γ̄_m + δ_{κ,m}``; a lesson: its subkind's own), the window
         ``(window, f)``; with the coupled transfer."""
 
@@ -369,9 +369,9 @@ class View:
 
     def reading(self, subject: str, kind: str, facet_doses: Mapping[str, float | np.ndarray], at: float, *,
                 subkind: str | None = None) -> None:
-        """A reading opportunity (§5.11): its kind's next dose-curve increment on each facet.
+        """A reading opportunity: its kind's next dose-curve increment on each facet.
 
-        Teacher TE3a (spec_teacher_v1 §14.2): the kind gate admits ``lesson`` too, behind its own switch
+        Lessons: the kind gate admits ``lesson`` too, behind its own switch
         (``lessons_on``): a ``landed`` or ``taught`` node takes its subkind's curve, on the lesson window (one per
         facet, shared by both subkinds: the lessons since the facet's last graded attempt). Any other subkind, or
         the switch off, applies nothing (the predecessor exactly)."""
@@ -393,7 +393,7 @@ class View:
 
     def verdict(self, subject: str, verdict_class: str, facet_doses: Mapping[str, float | np.ndarray],
                 at: float) -> None:
-        """A self-check verdict (D22): ``θ_f ← θ_f + λ_v·D_f``, with the coupled transfer."""
+        """A self-check verdict: ``θ_f ← θ_f + λ_v·D_f``, with the coupled transfer."""
 
         coordinate = P.VERDICT_CLASSES.get(verdict_class)
         if not self.verdicts_on or coordinate is None:
@@ -413,7 +413,7 @@ class View:
                     bank.add_linear(coupled, {coordinate: corr * dose})
 
     def close_windows(self, facets: Sequence[str], rows: np.ndarray | None = None) -> None:
-        """§5.6 step 5: a graded attempt on a facet resets its reading windows."""
+        """Update step 5: a graded attempt on a facet resets its reading windows."""
 
         for key in list(self.windows):
             if key[1] in facets:

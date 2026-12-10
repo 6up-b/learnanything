@@ -1,8 +1,8 @@
-"""Router objective RO2's versioned resolver for ``lo_cold_success`` (spec_router_objective_v1 §6.2).
+"""The history card's versioned resolver for ``lo_cold_success``.
 
 One ``llm_history_v1`` call states ``p_cold_L`` for L in 1, 7, 30 days after its block: the probability
 of a completed, unassisted attempt on an **unseen** item of the presentation's LO, at the board's
-existing success threshold (AD §5.3's ``Y = 2``), had the learner no exposure to the LO in between.
+existing success threshold (AD's ``Y = 2``), had the learner no exposure to the LO in between.
 The resolver gives two bindings of the same receipts:
 
 * **per protocol** (``per_protocol``): the first qualifying outcome after the block, only if no
@@ -19,13 +19,13 @@ item of the LO the learner never attempted before, after the block, outside it, 
 categories grade (``outcomes.category`` not None), scored by AD's binary event
 (``outcomes.unassisted_success``): help, a reveal during it or an empty "stuck" answer make it a
 failure, AD's censored category included (a correct answer whose help timing is unknown, a primed
-answer revealed during its presentation: neither is an unassisted success; Codex review F4), its state
+answer revealed during its presentation: neither is an unassisted success), its state
 recorded (``outcome_state``); an excluded attempt (not graded, exposed before it was served) is passed
 over and recorded. **An exposure to the LO** is any visible attempt on the LO, any reveal on it (a
 lesson's or a tutor's teaching text reaches the ledger as reveals: the "intervening lesson" case) and
 any learning opportunity on it from its **uncapped source events** (``reading_sources.listed_events``
 through the material view, every one whether or not AD's sweep recorded a receipt for it: AD's dose caps,
-one passage view per LO per day, bound a dose, never what coldness sees; Codex review F3), with AD's
+one passage view per LO per day, bound a dose, never what coldness sees), with AD's
 reading receipts kept beside them (a receipt whose source was since deleted still stands).
 
 **Scored at the realized lag** by interpolating the curve linearly in log time between the stated lags
@@ -36,7 +36,7 @@ to the LO before the outcome (the block's own attempt included).
 
 Natural first checks are selected (whether and when one happens depends on the policy, the learner and
 returning at all), so every row carries ``conditional_on_observation``: the intended lag estimand comes
-from RO5's randomized checks. Pure reads through AD's material view; nothing is written.
+from the router objective's randomized checks. Pure reads through AD's material view; nothing is written.
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ from learnloop.scheduling.forecast_receipts import LO_COLD_SUCCESS
 from learnloop.adaptive_difficulty import outcomes as O
 from learnloop.adaptive_difficulty.model import CENSORED
 
-#: v2 (Codex review F3, F4): exposures from the uncapped source events; AD's censored category scored
+#: v2: exposures from the uncapped source events; AD's censored category scored
 #: by AD's binary event (a failure), not censored.
 RESOLVER_VERSION = "ad-history-resolver-v2"
 PER_PROTOCOL = "per_protocol"
@@ -153,7 +153,7 @@ def _opportunities(connection: Any, vault: Any, repository: Any, view: Any, *, n
 
 
 def _outcome_state(row: Mapping[str, Any], category: int) -> str:
-    """The outcome's help state beside its binary label (spec §6.2: A4's states stay distinct)."""
+    """The outcome's help state beside its binary label (A4's states stay distinct)."""
 
     if category != CENSORED:
         return {2: "unassisted_success", 1: "partial_or_helped", 0: "failure"}.get(category, "failure")
@@ -174,12 +174,12 @@ def resolve(connection: Any, vault: Any, repository: Any, *, now: str | None = N
 @entry(read_only=True)
 def resolve_curves(connection: Any, vault: Any, repository: Any, groups: Sequence[Mapping[str, Any]], *,
                    now: str | None = None) -> list[dict[str, Any]]:
-    """The same event's curves stated outside ``forecast_receipts`` (router objective RO4's per-option policy
-    forecasts on its traces, Codex review F9), resolved by exactly these bindings: each group names its
+    """The same event's curves stated outside ``forecast_receipts`` (the LLM policy's per-option
+    forecasts on the objective's traces), resolved by exactly these bindings: each group names its
     ``plan_presentation_id`` (the block's), ``learning_object_id``, ``forecaster`` and ``curve`` (lag in days to
     probability); every other key is carried onto its rows. Pure reads through the material view.
 
-    Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a group may instead name ``anchor_at``, the moment its action
+    Lesson offers: a group may instead name ``anchor_at``, the moment its action
     ended (an accepted lesson offer's lesson closing), with no plan presentation: its first qualifying cold outcome
     on the LO is the first one after that moment, by the same bindings."""
 
@@ -228,7 +228,7 @@ def _resolve_groups(connection: Any, vault: Any, repository: Any, view: Any, gro
                 "conditional_on_observation": True}
         lo = str(group["learning_object_id"] or "")
         if group.get("anchor_at") and not group.get("plan_presentation_id"):
-            # TE3b: an accepted lesson offer, anchored at its lesson's close (no plan presentation of its own).
+            # An accepted lesson offer, anchored at its lesson's close (no plan presentation of its own).
             block_end, block_ids = str(group["anchor_at"]), set()
         else:
             presentation = presentations.get(group["plan_presentation_id"])

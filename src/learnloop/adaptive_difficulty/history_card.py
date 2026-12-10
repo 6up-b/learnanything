@@ -1,4 +1,4 @@
-"""Router objective RO2's card, ``ad-forecast-state-v3`` (spec_router_objective_v1 §6.3).
+"""The router objective's history card, ``ad-forecast-state-v3``.
 
 The ``llm_history_v1`` forecaster reads the learner's history as a ladder of rungs, each adding to
 the one below:
@@ -29,7 +29,7 @@ What it reads, and what it never does:
   :func:`learnloop.learner_protection.attempt_protection`) keeps its result and shows no question and
   no answer, on every rung.
 * **Only what was known at the serve**: an event enters only when its availability time is at or
-  before ``served_at``: for ``practice_attempts`` RO1's predicate
+  before ``served_at``: for ``practice_attempts`` the router objective's availability predicate
   (``learnloop.db.attempt_availability.attempt_time_sql``) and, at every version, ``coalesce(received_at,
   created_at)`` (so a backdated import is out until it arrived, whatever the tag); per table
   ``coalesce(received_at, created_at)`` where it has ``received_at``, else ``created_at`` (a help row,
@@ -43,8 +43,8 @@ What it reads, and what it never does:
   trimming oldest first within each rung, and it states what it left out (``left_out``) and which
   reads reached their row limit (``row_limits_reached``).
 
-Pure reads; nothing is written here. Personal notes are not read at all (no rung lists them; the
-spec allows them only if linked and allowlisted, and none is).
+Pure reads; nothing is written here. Personal notes are not read at all (no rung lists them; they
+could come in only if linked and allowlisted, and none is).
 """
 
 from __future__ import annotations
@@ -72,14 +72,14 @@ SECTIONS: Mapping[str, tuple[str, ...]] = {
 ROW_LIMITS: Mapping[str, int] = {
     "attempts": 400, "other_attempts": 200, "help": 200, "questions": 100, "reveals": 100, "reading": 200,
     "reader_sources": 100, "digests": 20, "gaps": 50, "goals": 20,
-    # Codex review F6: H2's inquiries read directly, their exchanges (branch links) and roots, and the
+    # H2's inquiries read directly, their exchanges (branch links) and roots, and the
     # logged status changes that place each root's status at the serve.
     "inquiries": 100, "exchanges": 200, "inquiry_roots": 100, "status_changes": 400,
-    # Codex re-review F7: the newest inquiries of any LO, for those only the anchor's mapping at the serve
+    # The newest inquiries of any LO, for those only the anchor's mapping at the serve
     # places on the scope (the scope's own are selected before the limit, ``inquiries``).
     "recent_inquiries": 100,
 }
-#: ``keep`` (Codex re-review F8): the most reads up the inquiry branch links in one serve, sharing the
+#: ``keep``: the most reads up the inquiry branch links in one serve, sharing the
 #: ``exchanges`` row budget; past either, the unread ancestry is ``unknown``. A work bound, never a judgement.
 ANCESTRY_ROUNDS = 16
 #: ``keep``: the text bound of one entry (a whole answer, a help text, a question, a digest; bytes).
@@ -111,7 +111,7 @@ _RECEIVED_AT_TABLES = frozenset({"practice_attempts", "interaction_events"})
 
 def available_sql(table: str) -> str:
     """A table's availability time in SQL: ``coalesce(received_at, created_at)`` where it has
-    ``received_at``, else ``created_at`` (spec §6.3)."""
+    ``received_at``, else ``created_at``."""
 
     return "COALESCE(received_at, created_at)" if table in _RECEIVED_AT_TABLES else "created_at"
 
@@ -194,7 +194,7 @@ class _Reads:
 
     def attempts(self, *, scope: bool) -> list[dict[str, Any]]:
         config = getattr(self.vault, "config", None)
-        # RO1's predicate, and the availability time at every version (a backdated import is out until
+        # The availability predicate, and the availability time at every version (a backdated import is out until
         # it arrived): both bound the read, and the work happened before the serve.
         known = attempt_time_sql(config)
         available = available_sql("practice_attempts")
@@ -250,10 +250,10 @@ class _Reads:
                              (*extractions, self.served_at), "created_at DESC, id DESC")
 
     def inquiries(self, *, scoped: bool) -> list[dict[str, Any]]:
-        """The learner's Reader and library questions known at the serve, newest first (Codex review F6:
+        """The learner's Reader and library questions known at the serve, newest first (
         read directly, answered or not; the caller keeps those on the scope's LOs by the full rule).
 
-        ``scoped`` (Codex re-review F7): the questions that name the scope by what they recorded (a
+        ``scoped``: the questions that name the scope by what they recorded (a
         candidate LO recorded at the ask, an item of the scope, a note on a scope LO), selected before
         the row limit so questions on other LOs never displace them. Otherwise the newest questions on
         any LO, for the ones only the anchor's mapping at the serve places on the scope."""
@@ -281,7 +281,7 @@ class _Reads:
                   limit: int | None = None) -> list[dict[str, Any]]:
         """Completed Reader exchanges (``reader_answer_submitted``) of these questions or with these ids,
         known at the serve: their payload carries the branch link (``parent_exchange_id``). ``limit``:
-        what is left of the inquiry ancestry's shared row budget (Codex re-review F8)."""
+        what is left of the inquiry ancestry's shared row budget."""
 
         if not question_ids and not event_ids:
             return []
@@ -351,7 +351,7 @@ def _inquiry_los(reads: _Reads, mapping: Any, row: Mapping[str, Any]) -> set[str
 
 
 def _inquiries(vault: Any, reads: _Reads) -> tuple[list[dict[str, Any]], set[str]]:
-    """H2's inquiries (Codex review F6): the learner's Reader and library questions on the scope's LOs,
+    """H2's inquiries: the learner's Reader and library questions on the scope's LOs,
     known at the serve, answered by the tutor or not, each with its inquiry's status at the serve.
 
     An inquiry is a root question and its branches (the branch link rides each completed exchange's
@@ -361,13 +361,13 @@ def _inquiries(vault: Any, reads: _Reads) -> tuple[list[dict[str, Any]], set[str
     ``previous_resolution``, else the stored value when it is still the default ``open``; a status a
     path changed without logging is ``unknown`` (its time is not recorded). Every read is bounded and
     through the view (a withheld question, exchange or change is absent): the scope's questions are
-    selected before their row limit (Codex re-review F7), and the walk up the branch links shares one
+    selected before their row limit, and the walk up the branch links shares one
     row budget and :data:`ANCESTRY_ROUNDS` reads, past which an inquiry's root and status are
-    ``unknown`` and ``inquiry_ancestry`` is listed among the reads that reached their limit (F8); a
-    parent a capped read left unread is unresolved the same way (Codex final verify F9). An older
+    ``unknown`` and ``inquiry_ancestry`` is listed among the reads that reached their limit; a
+    parent a capped read left unread is unresolved the same way. An older
     question placed on the scope only by its anchor's mapping at the serve can fall behind the
     ``recent_inquiries`` limit; the card then lists that read among the ones that reached their limit
-    (F7's remainder, accepted as Low at landing: model input, nothing a learner sees).
+    (the remainder: model input, nothing a learner sees).
     Returns the entries and the readings they were asked on (for the digests)."""
 
     from learnloop.adaptive_difficulty.reading import VaultReadingMap
@@ -375,7 +375,7 @@ def _inquiries(vault: Any, reads: _Reads) -> tuple[list[dict[str, Any]], set[str
     days = reads.days
     mapping = VaultReadingMap(vault, reads.view.repository, reads.view)
     scope = set(reads.scope)
-    # Codex re-review F7: the scope's own questions, selected before the limit, and the newest of any LO
+    # The scope's own questions, selected before the limit, and the newest of any LO
     # that the anchor's mapping at the serve places on the scope; newest first, one row limit in all.
     union = {str(row["id"]): row for row in reads.inquiries(scoped=False) + reads.inquiries(scoped=True)}
     kept = sorted((row for row in union.values()
@@ -397,15 +397,15 @@ def _inquiries(vault: Any, reads: _Reads) -> tuple[list[dict[str, Any]], set[str
                 parent_of.setdefault(str(payload["question_event_id"]), str(payload["parent_exchange_id"]))
         return len(exchanges)
 
-    # Codex re-review F8: one row budget (the exchanges' limit) and at most ANCESTRY_ROUNDS reads up the
+    # One row budget (the exchanges' limit) and at most ANCESTRY_ROUNDS reads up the
     # branch links, shared by every inquiry; past it the unread parents are unresolved ancestry.
     budget = ROW_LIMITS["exchanges"] - link(reads.exchanges(question_ids=[str(row["id"]) for row in kept]))
     # A first read that used the whole budget may have left a question's own exchange unread.
     unread = {str(row["id"]) for row in kept} - set(question_of.values()) if budget <= 0 else set()
     asked: set[str] = set()
-    # Codex final verify F9: the parents a capped read left unread (its LIMIT cut the batch), beside the
+    # The parents a capped read left unread (its LIMIT cut the batch), beside the
     # ones never asked; a walk that reaches either has an unknown root, never a false intermediate one.
-    # A parent an uncapped read did not return is absent (withheld or never written), as before.
+    # A parent an uncapped read did not return is absent (withheld or never written).
     unresolved: set[str] = set()
     pending = {parent for parent in parent_of.values() if parent not in question_of}
     rounds = 0
@@ -461,7 +461,7 @@ def _inquiries(vault: Any, reads: _Reads) -> tuple[list[dict[str, Any]], set[str
     for row in kept:
         question_id = str(row["id"])
         root_id = roots.get(question_id)
-        # Past the ancestry budget the root and its status are unknown (Codex re-review F8).
+        # Past the ancestry budget the root and its status are unknown.
         state = status(root_id) if root_id is not None else "unknown"
         answered_at = row.get("answered_at")
         answered = (days(answered_at) is not None) if answered_at else row.get("answer_status") == "answered"
@@ -556,8 +556,8 @@ def build_sections(vault: Any, connection: Any, item: Any, *, served_at: str, vi
     sections.update(whole_answers=_oldest_first(answers), help=_oldest_first(help_entries),
                     questions=_oldest_first(questions), reveals=_oldest_first(reveals))
 
-    # H2: the Reader, through AD's reading receipts on the LO (their sources resolved again now). Teacher TE3a: a
-    # lesson's receipt rows only while lesson opportunities are live (off: the card of before, exactly).
+    # H2: the Reader, through AD's reading receipts on the LO (their sources resolved again now). A
+    # lesson's receipt rows only while lesson opportunities are live (off: the card without them, exactly).
     from learnloop.adaptive_difficulty.successor import lesson_opportunities_on
 
     lessons = lesson_opportunities_on(getattr(vault, "config", None))
@@ -712,7 +712,7 @@ def rung_card(vault: Any, item: Any, built: Mapping[str, Any], rung: str, *, bud
 
 def decision_sections(vault: Any, repository: Any, connection: Any, candidates: Sequence[tuple[Sequence[str], Sequence[str]]],
                       *, served_at: str, view: Any = None) -> list[dict[str, Any]]:
-    """Router objective RO4 (spec §8.3): every rung's sections for one representative item per candidate topic
+    """Every rung's sections for one representative item per candidate topic
     (the candidate's own first item on it, else the LO's first item the view shows), for the LLM policy's
     decision-level H3 card. ``candidates``: ``(item ids, LO ids)`` per candidate. Read-only, through AD's material
     view in an AD operation (:func:`decision_sections_entry`)."""

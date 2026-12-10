@@ -1,4 +1,4 @@
-"""What adaptive difficulty's serve-time forecasts state in their prediction snapshots (EP spec §7.7.3).
+"""What adaptive difficulty's serve-time forecasts state in their prediction snapshots.
 
 The writer (:mod:`learnloop.scheduling.prediction_snapshots`) derives what it can from a receipt's columns; a
 serve-time forecast knows more: the item revision it was served at, its facets and surface group, the read it
@@ -29,7 +29,7 @@ from learnloop.adaptive_difficulty.logs import warn_failure
 
 LOG = logging.getLogger(__name__)
 
-#: The graded response's three categories (§5.3): the receipt's binary event is category 2.
+#: The graded response's three categories: the receipt's binary event is category 2.
 UNIT_CATEGORIES = "ad_category3"
 CATEGORIES = ("0", "1", "2")
 EVENT_CATEGORIES = ("2",)
@@ -80,7 +80,7 @@ def item_target(served: ServedItem, *, unit: str, presentation_kind: str, presen
     members += [TargetMember(MEMBER_FACET, facet) for facet in sorted(set(served.facets))]
     return PredictionTarget(
         kind="item_unassisted_success", members=tuple(members), unit=unit,
-        # The category definition (§5.3's thresholds) lives in the priors module and moves with its version.
+        # The category definition (the thresholds) lives in the priors module and moves with its version.
         # ``ad_priors_v2`` dropped only the label's weight and kept the thresholds, so the event keeps v1's name.
         event_version=f"ad_category:{P.PRIORS_VERSION}", resolver_version=RESOLVER_VERSION,
         action_kind="serve", action_id=served.item_id, horizon_kind="presentation",
@@ -125,7 +125,7 @@ def threshold_snapshot(served: ServedItem | None, *, name: str, categories_of: C
     """A threshold forecast's ``p_categories`` (by category, ``categories_of()``: the caller's
     :func:`~learnloop.adaptive_difficulty.predict.category_mixture` at the view, spec, warmth and weights its
     ``p̄`` was computed with) and its snapshot parts. Never raises: metadata that cannot be computed is left out
-    (``None``, as before), and the receipt is written as it was."""
+    (``None``, as without it), and the receipt is written as it was."""
 
     try:
         categories = categories_of()

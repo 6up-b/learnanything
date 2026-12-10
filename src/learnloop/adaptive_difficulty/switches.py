@@ -1,4 +1,4 @@
-"""AD1's switches, read from config only (``[adaptive_difficulty]``, spec §11.1, §11.4).
+"""AD's switches, read from config only (``[adaptive_difficulty]``).
 
 A config without the section (a partial config built by hand) reads every
 switch as off: logging is something a vault opts into by having the section,
@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from typing import Any
 
-#: The in-process forecasters written in the serve transaction (§8.2).
+#: The in-process forecasters written in the serve transaction.
 IN_PROCESS_FORECASTERS = ("mastery_ekf", "lo_general+composite")
 LLM_V1 = "llm_v1:item"
 LLM_V3_LLM = "llm_v3:llm"
 LLM_V3_DECIDER = "llm_v3:decider"
-#: Router objective RO2 (spec_router_objective_v1 §6): the frontier LLM full-history forecaster, per
+#: The history card: the frontier LLM full-history forecaster, per
 #: presentation, after the serve (background), beside ``llm_v3:llm`` on the same machinery.
 LLM_HISTORY = "llm_history_v1"
 OUTSIDE_FORECASTERS = (LLM_V1, LLM_V3_LLM, LLM_V3_DECIDER, LLM_HISTORY)

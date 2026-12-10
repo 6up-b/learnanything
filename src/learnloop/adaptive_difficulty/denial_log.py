@@ -1,38 +1,38 @@
 """The AD guard's denial log (``ad_guard_denials.jsonl`` beside the vault database).
 
-Each operation the guard refused something in appends one JSON line per distinct refusal (owner
-decision 2026-10-21: logged, counted by ``learnloop ad report``, no UI notice). A line carries the
-refusal (``verb``, ``table``, ``why``, ``reader``), the protection ``epoch`` and, since 2026-10-27
-(owner decision), ``entry``: the refused operation's entry point (the guard's ``entry``, an
+Each operation the guard refused something in appends one JSON line per distinct refusal (logged,
+counted by ``learnloop ad report``, no UI notice). A line carries the
+refusal (``verb``, ``table``, ``why``, ``reader``), the protection ``epoch`` and
+``entry``: the refused operation's entry point (the guard's ``entry``, an
 ``@entry`` function's qualified name such as ``learnloop.adaptive_difficulty.replay.load_events``,
 or the caller chain an unnamed operation was opened from). Lines written before then have no
 ``entry``; they stay readable and are grouped as :data:`UNRECORDED`.
 
-**Cleared at upgrade (owner decision 2026-10-27).** ``learnloop upgrade --to <version>`` marks the
+**Cleared at upgrade.** ``learnloop upgrade --to <version>`` marks the
 live log when the command starts (:func:`cutover_mark`: the file's identity and length). When the
 upgrade succeeds (once per command, after its final step) the lines the log held at that mark move
 to a dated archive beside it, ``ad_guard_denials.archived-<from>-to-<to>-<UTC>.jsonl``; a line
 appended after the mark (a sidecar's denial during or after the upgrade) stays live. So ``ad report``
 counts the denials recorded since the last upgrade began, and an AD failure under the successor is
-never moved out of the count (Codex review F1, 2026-10-27). When nothing was appended since the mark
+never moved out of the count. When nothing was appended since the mark
 the archive is the live file renamed (atomic, byte-identical). An archive is never overwritten (a
 name already taken gets a counter) and never deleted. A failed or refused upgrade leaves the log
 where it is; no log at the mark, nothing to archive; no mark (the command could not take one), no
-archive either: without it a successor's denial cannot be told from the marked lines (Codex verify 2
-F1), so the log stays live until the next upgrade.
+archive either: without it a successor's denial cannot be told from the marked lines, so the log
+stays live until the next upgrade.
 
-**A failed archival changes nothing (Codex verify 2).** Every write is looped until all its bytes
+**A failed archival changes nothing.** Every write is looped until all its bytes
 are down (a short write under ``RLIMIT_FSIZE`` or a full disk is not success). If any step of a
 split fails, the live log is left untouched and the partial archive and staging file this archival
 created are removed; an archive that already existed is never touched.
 
-**One lock (Codex review F1/F2).** Appends, the mark, the archival and :func:`summary` each run
+**One lock.** Appends, the mark, the archival and :func:`summary` each run
 under an exclusive ``flock`` on ``ad_guard_denials.lock`` beside the log, and an append opens, writes
 and closes the live file inside it: no append handle spans an archival, and a report never sees a
 line both live and archived. It is a leaf lock: nothing else is acquired while it is held, so it
 sits after the vault mutation lock and SQLite's locks in every order. Without ``fcntl`` (non-POSIX)
 it degrades to no lock. A report that cannot take the lock gives the live count only and marks the
-archive count unavailable (Codex verify 2 F2).
+archive count unavailable.
 
 Crash windows (best effort, never a hidden line): a process that dies after the upgrade completed
 but before the archival leaves the marked lines live (counted until the next upgrade archives
@@ -165,10 +165,10 @@ def summary(sqlite_path: Any) -> dict[str, Any]:
     archives' counts (file names and line counts only; a line's content is never shown).
 
     Read under the log lock, so an archival never lands between the live read and the archive
-    listing (Codex review F2). When the lock cannot be taken, the live count alone is given and the
+    listing. When the lock cannot be taken, the live count alone is given and the
     archives are marked unavailable (``archived``/``archived_denials`` None, ``archived_unavailable``
-    the reason): an unlocked pair of reads could count a line both live and archived (Codex verify 2
-    F2). The live count is never withheld."""
+    the reason): an unlocked pair of reads could count a line both live and archived. The live count
+    is never withheld."""
 
     try:
         with _log_lock(sqlite_path):
@@ -217,7 +217,7 @@ def _remove(path: Path) -> None:
 
 
 def _fsync_write(path: Path, data: bytes, *, exclusive: bool) -> None:
-    """Write every byte of ``data`` to ``path`` and fsync it, or raise (Codex verify 2: ``os.write``
+    """Write every byte of ``data`` to ``path`` and fsync it, or raise (``os.write``
     may write a prefix and return its length). A file this call opened is removed on failure: it is
     one it created (``exclusive``) or the archival's own staging file. A failed exclusive open (a
     name already taken) leaves that file alone."""
@@ -245,8 +245,8 @@ def archive_denial_log(sqlite_path: Any, *, from_version: str, to_version: str, 
     """Move the lines the live log held at ``mark`` to a dated archive beside it; None when the mark
     found no log, or the log there now is a later one (another archival moved the marked lines).
 
-    ``mark`` None (the command could not mark the log at its start) archives nothing (Codex verify 2
-    F1): the log stays live. Under the log lock: appends wait, and two archivals never pick the same
+    ``mark`` None (the command could not mark the log at its start) archives nothing: the log
+    stays live. Under the log lock: appends wait, and two archivals never pick the same
     name. A taken name gets a counter, so an archive is never overwritten. Raises OSError when the
     archival fails; the live log is then untouched and nothing this call wrote is left behind."""
 

@@ -10,15 +10,15 @@ audited, not forecast by any model, gets no serve inputs, and never appears in
 another item's history card.
 
 The predicate is asked of each **revision**, not only of the vault's current
-items (Codex review F1): a revision held in ``practice_item_snapshots`` whose
+items: a revision held in ``practice_item_snapshots`` whose
 item was deleted, or whose own source references differ from the current
 revision's, is protected when its own canonical exercise or provenance lies
 in held-out material (:meth:`Protection.covers`). Inputs frozen at a serve are
 revalidated by the identity and source references of each revision they
-quote (:meth:`Protection.covers_identity`; Codex re-review F11). Every AD job
+quote (:meth:`Protection.covers_identity`). Every AD job
 asks a fresh predicate immediately before each model request it sends and
-before each record it writes (:class:`~learnloop.adaptive_difficulty.sending.SendGuard`,
-F11 fix round 3), never only the one it computed when it started.
+before each record it writes (:class:`~learnloop.adaptive_difficulty.sending.SendGuard`), never only the
+one it computed when it started.
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ class Protection:
     def covers_identity(self, identity: Any) -> bool:
         """Whether a frozen revision identity (:func:`~learnloop.adaptive_difficulty.outside.source_identity`)
         is protected now: its item id is, or its own source references as
-        frozen lie in held-out material (Codex re-review F11; the same rule
+        frozen lie in held-out material (the same rule
         as ``held_out_item_ids``). An unreadable identity is protected."""
 
         if self.material is None:

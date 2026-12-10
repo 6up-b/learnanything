@@ -1,10 +1,10 @@
-"""AD's draw at a planned new-material slot, and the serve-time AD2+AD3 receipts (spec §6.1, §10.1-10.2, §8.2).
+"""AD's draw at a planned new-material slot, and the serve-time AD receipts.
 
 The daily plan's adapter (``daily_plan.ad_slot``) builds the slot's support
 and calls :func:`decide_slot` inside the serve transaction; this module scores
 the support in the view live decisions read, draws with exact propensities,
 and writes the ``ad_selections`` row before the item is served (A7). It never
-builds, reorders or chooses blocks (§6.4).
+builds, reorders or chooses blocks.
 
 0. **Empty support.** No draw. The row records ``empty_support`` and each
    candidate's failed checks. A slot item that failed only the pre-exposure
@@ -16,14 +16,14 @@ builds, reorders or chooses blocks (§6.4).
 5. **Substitution**: a drawn item that is not the slot item replaces it
    (``item_substituted``, written by the plan in the same transaction).
 
-**Commission** (§6.1): at a serve draw, when the cell pool has no item with
+**Commission**: at a serve draw, when the cell pool has no item with
 ``P_band >= calibrate_below``, a commission draw over the cell's ``X_c`` (at
 most one open commission per cell). It changes only what can be served later.
 
-**Which view** (A6, D3): the subject view while ``promoted_predictor`` is on,
+**Which view** (A6): the subject view while ``promoted_predictor`` is on,
 else the slot LO's own view, exactly.
 
-**Receipts** (§8.2): at every serve of a never-attempted item, the in-process
+**Receipts**: at every serve of a never-attempted item, the in-process
 ``ad_threshold@subject``, ``@subject_uniform`` and ``@lo`` forecasts, as
 ``item_unassisted_success`` rows in ``forecast_receipts``.
 """
@@ -114,7 +114,7 @@ class SlotDecision:
 
 
 def slot_applies(config: Any, item: Any) -> bool:
-    """A new-material slot AD's draw serves (§6.1): a planned, never-served item with
+    """A new-material slot AD's draw serves: a planned, never-served item with
     ``new_admitted`` (an ordinary new-lane item the chooser planned)."""
 
     return bool(
@@ -131,7 +131,7 @@ def view_for(snapshot: RP.Snapshot, config: Any, learning_object_id: str) -> tup
 
 def _warmth(connection: Any, view: Any, learning_object_id: str, now: str) -> float:
     """``w_t`` at a decision: hours since the LO's last exposure (an attempt, a reveal, a reading
-    opportunity) before ``now``, read through the material view (Codex verify F20: an attempt
+    opportunity) before ``now``, read through the material view (an attempt
     on a withheld item, or a receipt whose source is withheld now, warms nothing)."""
 
     served = RP.days(now)
@@ -176,10 +176,10 @@ def _versions(vault: Any, snapshot: RP.Snapshot, view_name: str) -> dict[str, An
 
 @entry(savepoint=True)
 def decide_slot(vault: Any, repository: Any, request: SlotRequest, *, view: Any = None) -> SlotDecision:
-    """Score the slot's support and draw (§6.1), writing the ``ad_selections`` row first.
+    """Score the slot's support and draw, writing the ``ad_selections`` row first.
 
     Runs in the caller's (the serve's) transaction. The reading-opportunity sweep runs first,
-    through the decision's instant (Codex review F4): a section read or a self-check since the
+    through the decision's instant: a section read or a self-check since the
     last serve enters the state the support is scored on, and the serve hook's own sweep (at the
     same instant, in the same transaction) then finds nothing new, so the draw, the selection row
     and the serve receipts read one state."""
@@ -198,7 +198,7 @@ def decide_slot(vault: Any, repository: Any, request: SlotRequest, *, view: Any 
             from learnloop.adaptive_difficulty.operation import is_denial
 
             if is_denial(exc):
-                raise  # the guard's refusal: AD is unavailable for the slot (owner Q3)
+                raise  # the guard's refusal: AD is unavailable for the slot
             warn_failure(LOG, "AD reading sweep before draw %s failed", request.decision_key)
     constants = S.constants_from_config(vault.config)
     support = [c for c in request.candidates if not c.failed]
@@ -220,7 +220,7 @@ def decide_slot(vault: Any, repository: Any, request: SlotRequest, *, view: Any 
         "router_decision_id": request.router_decision_id, "router_propensity": request.router_propensity,
         "state_hash": snapshot.state_hash(), "versions": _versions(vault, snapshot, view_name),
         "algorithm_version": vault.config.algorithms.algorithm_version, "created_at": request.now,
-        # The protection epoch the draw was computed under (round 2, class 3b).
+        # The protection epoch the draw was computed under.
         "protection_epoch": view.epoch,
     }
     status, existing = view.stored_status(connection, store.SELECTIONS, store.selection_by_key, request.decision_key)
@@ -281,7 +281,7 @@ def decide_slot(vault: Any, repository: Any, request: SlotRequest, *, view: Any 
 def _maybe_commission(vault: Any, repository: Any, snapshot: RP.Snapshot, view: Any, view_name: str,
                       request: SlotRequest, constants: S.SelectionConstants, *, cell: str | None,
                       capability_name: str | None, warmth: float, material: Any) -> str | None:
-    """§6.1: a commission draw when the cell pool has no item with ``P_band >= calibrate_below``."""
+    """A commission draw when the cell pool has no item with ``P_band >= calibrate_below``."""
 
     if cell is None or capability_name is None:
         return None
@@ -310,9 +310,9 @@ def commission_draw(vault: Any, repository: Any, snapshot: RP.Snapshot, view: An
                     constants: S.SelectionConstants | None = None,
                     targets: Sequence[Mapping[str, Any] | None] = (None,),
                     generating_job_id: str | None = None) -> str | None:
-    """A commission draw over ``X_c`` (§6.1): the same rule over feature points with ``z = 0``,
+    """A commission draw over ``X_c``: the same rule over feature points with ``z = 0``,
     its own seed and ``ad_selections`` row (``kind = commission``). ``generating_job_id``: the
-    durable job the generation path drew it in, whose finish starts its expiry (Codex verify F14)."""
+    durable job the generation path drew it in, whose finish starts its expiry."""
 
     constants = constants or S.constants_from_config(vault.config)
     connection = repository.connection()
@@ -345,7 +345,7 @@ def commission_draw(vault: Any, repository: Any, snapshot: RP.Snapshot, view: An
 
 
 def why_for_presentation(connection: Any, presentation_id: str, *, view: Any) -> dict[str, Any] | None:
-    """"Why this item" for a served plan item (§12): the one line of the draw that chose it, or
+    """"Why this item" for a served plan item: the one line of the draw that chose it, or
     None when no AD draw chose it (below the tag, ``selection`` off, a predecessor serve) or its
     item is withheld now (``view``, the material view)."""
 
@@ -366,20 +366,20 @@ def why_for_presentation(connection: Any, presentation_id: str, *, view: Any) ->
     return None
 
 
-# -- serve-time receipts (§8.2) and the loadings in force (§7.5) ------------------------------------
+# -- serve-time receipts and the loadings in force ------------------------------------
 
 def frozen_loadings(vault: Any, repository: Any, connection: Any, content_hash: str, served_at: str, *,
                     view: Any) -> tuple[dict[str, Any] | None, str | None]:
-    """The item revision's loadings in force at the serve and the coupling version (AD2/AD3)."""
+    """The item revision's loadings in force at the serve and the coupling version."""
 
     if not successor_active(vault.config) or not coupling_on(vault.config):
         return None, None
     snapshot = RP.snapshot(vault, repository, connection=connection, view=view)
     structure = snapshot.events.structure
     loadings = structure.loadings(content_hash, RP.days(served_at))
-    # The judgments behind the loadings in force only (fix round 11): a judgment onto a facet only
+    # The judgments behind the loadings in force only: a judgment onto a facet only
     # withheld material names has no loading in force, so it is not named here either.
-    # Only a judgment of a run in force at this epoch (E2).
+    # Only a judgment of a run in force at this epoch.
     from learnloop.adaptive_difficulty import relatedness as R
 
     in_force = {vault.canonical_facet_id(str(facet)) for facet in loadings}
@@ -395,7 +395,7 @@ def frozen_loadings(vault: Any, repository: Any, connection: Any, content_hash: 
 
 def threshold_receipts(vault: Any, repository: Any, connection: Any, item: Any, *, presentation_kind: str,
                        presentation_id: str, served_at: str, view: Any) -> list[Any]:
-    """The in-process ``ad_threshold@*`` forecasts of one presentation (AD2/AD3)."""
+    """The in-process ``ad_threshold@*`` forecasts of one presentation."""
 
     from learnloop.scheduling.forecast_receipts import ITEM_UNASSISTED_SUCCESS, ForecastReceipt
     from learnloop.scheduling.voi_forecasts import parameter

@@ -1,16 +1,16 @@
-"""Router speed stage 2, item 1: AD's section → LO map held within ONE objective job (no successor).
+"""AD's section → LO map held within ONE objective job (no successor).
 
 AD's reading map (:class:`~learnloop.adaptive_difficulty.reading.VaultReadingMap`) maps a completed section, a viewed
 span or a question's anchors to the LOs whose provenance cites them (``section_map.learning_objects_for_section_in_ir``
-through ``MaterialView.document_ir``). The map was built afresh at every call of the combiner's join (RO2's opportunity
+through ``MaterialView.document_ir``). Built afresh at every call of the combiner's join (the history card's opportunity
 resolve, twice a job), of the sweep and of the rollouts' reading action, and each section's mapping re-read the
-reading's run, revision and source and walked every LO's references over the section's blocks: the landing's profile
-measured it at 11 ms a call, 3,794 calls in a week on the owner's linear_algebra copy.
+reading's run, revision and source and walked every LO's references over the section's blocks: a profile
+measured it at 11 ms a call, 3,794 calls in a week on a copy of a real vault.
 
-**Landing ruling R1** (structural): the held map lives only within one objective job's ``decision_reads`` scope
+**The hold** (structural): the held map lives only within one objective job's ``decision_reads`` scope
 (:func:`job_scope`, which ``objective_inputs.decision_reads`` opens), as a **snapshot as of that job's first read**, and
 is discarded when the job ends. Nothing is held across jobs, or across walks of different jobs, so a vault or database
-edit is always seen by the next decision; outside a job the map is main's (its per-map memo alone). Within the job:
+edit is always seen by the next decision; outside a job the map is the plain one (its per-map memo alone). Within the job:
 
 * a reading's IR is loaded once, at the job's first read of it (through ``MaterialView.document_ir``, the reading
   chokepoint), and every section and span mapping the job computes is computed over that IR, so held hits and
@@ -22,9 +22,9 @@ edit is always seen by the next decision; outside a job the map is main's (its p
   asked of the caller's view fresh at that call; a different epoch within the job (a protection change: an exam
   reservation, a held-out span, a withheld reading) drops everything the job held for that database.
 
-A vault edit landing in the middle of one ~1 s job is read as of the job's snapshot, which the ruling accepts (the
+A vault edit landing in the middle of one ~1 s job is read as of the job's snapshot, which is accepted (the
 decision is as of its inputs). A mapping that failed (no IR, an unreadable extraction, a guard refusal) is not held.
-Behind ``[router_objective] held_reading_map`` (:func:`held_on`; Codex review F2): off, nothing here is read. Pure
+Behind ``[router_objective] held_reading_map`` (:func:`held_on`): off, nothing here is read. Pure
 in-process memory, bounded by the job's own readings; nothing is written.
 """
 
@@ -40,10 +40,10 @@ import weakref
 
 
 def held_on(config: Any) -> bool:
-    """``[router_objective] held_reading_map`` at the follow-up batch's tag with the objective serving (router speed
-    stage 2's Codex review F2): the map's values are the same either way, but held they cost less, so the objective
-    job's input builds finish sooner and a deadline-bound refinement completes more draws; it is versioned as RO6's
-    generator payload and the prefetch key version it. Off (or below the tag): main e9ceaf8d44's map, which reads
+    """``[router_objective] held_reading_map`` at the follow-up batch's tag with the objective serving: the
+    map's values are the same either way, but held they cost less, so the objective
+    job's input builds finish sooner and a deadline-bound refinement completes more draws; it is versioned as the learned tail's
+    generator payload and the prefetch key version it. Off (or below the tag): the plain map, which reads
     nothing of this module."""
 
     from learnloop.router_objective_switches import followup_on
@@ -62,7 +62,7 @@ class JobHold:
         self._epochs: dict[str, str] = {}
 
     def at_epoch(self, database: str, epoch: str) -> None:
-        """Landing ruling R1: a protection change within the job (another epoch for this database than the one the
+        """A protection change within the job (another epoch for this database than the one the
         job holds values at) drops everything the job held for the database."""
 
         with self._lock:
@@ -106,7 +106,7 @@ _JOB: ContextVar[JobHold | None] = ContextVar("learnloop_ad_reading_job_hold", d
 
 @contextmanager
 def job_scope() -> Iterator[None]:
-    """One objective job's hold (landing ruling R1), opened by ``objective_inputs.decision_reads``: what AD's reading
+    """One objective job's hold, opened by ``objective_inputs.decision_reads``: what AD's reading
     map holds inside lives until the scope ends and is discarded then. A scope inside another is the outer one."""
 
     if _JOB.get() is not None:
@@ -164,7 +164,7 @@ class HeldReads:
 def job_hold(view: Any, repository: Any) -> HeldReads | None:
     """The objective job's hold as ``view`` reads it, or None: outside a job, while the view is unavailable or has no
     epoch, or with no database to key by. The view's epoch is checked against the job's for the database at every
-    call (a different one drops what the job held: landing ruling R1)."""
+    call (a different one drops what the job held)."""
 
     hold = _JOB.get()
     if hold is None or not getattr(view, "available", False):

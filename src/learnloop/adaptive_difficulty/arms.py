@@ -1,9 +1,9 @@
-"""The harness arms (spec_adaptive_difficulty_v1 §10.4), scored prequentially on AD's own replay.
+"""The harness arms, scored prequentially on AD's own replay.
 
-Each arm's probability of §5.3's event (an unassisted success) is recorded for
+Each arm's probability of the update's event (an unassisted success) is recorded for
 each eligible attempt **before** that attempt updates the arm (chronological,
 prequential), with the splits that matter: field's first-attempt split (the
-first attempt at a never-seen LO; the primary score, D17), the first surface in
+first attempt at a never-seen LO; the primary score), the first surface in
 a never-seen cell, first attempts after reading and after a self-check verdict.
 
 * ``ad_threshold@subject`` (the live mixture), ``@subject_uniform`` (its
@@ -43,7 +43,7 @@ UNIFORM = "ad_threshold@subject_uniform"
 LO = "ad_threshold@lo"
 NOREAD = "ad_threshold@subject:noread"
 NOVERDICT = "ad_threshold@subject:noverdict"
-#: Teacher TE3a: the subject view without lesson opportunities (run only while they are live).
+#: The subject view without lesson opportunities (run only while they are live).
 NOLESSON = "ad_threshold@subject:nolesson"
 HYPER_FINE = "ad_threshold@subject:hyper_fine"
 GRID = "ad_threshold:grid"
@@ -78,7 +78,7 @@ class Record:
     p: dict[str, float] = field(default_factory=dict)
     verdict_class: str | None = None
     doses: dict[str, float] = field(default_factory=dict)
-    #: Teacher TE3a: a lesson opportunity on the LO since its last answer (the lesson flag's split).
+    #: A lesson opportunity on the LO since its last answer (the lesson flag's split).
     after_lesson: bool = False
 
     def as_dict(self) -> dict[str, Any]:
@@ -127,7 +127,7 @@ def _run(events: RP.Events, settings: RP.ReplaySettings, *, base: bool, sink: di
         if "lo" in names:
             record.p[names["lo"]], _rows = _p(lo_view, replace(spec, loadings={}), attempt.warmth)
         if grid is not None:
-            # The subject view as it stands before this attempt: the prefix only (review F7).
+            # The subject view as it stands before this attempt: the prefix only.
             grid.observe(attempt, subject, record)
 
     RP.run(events, settings, trace=False, observer=observer)
@@ -137,7 +137,7 @@ class _GridArm:
     """``:grid``: a QUEST+-exact grid for each cell's ability (cold-start prior), demand from the
     subject view's posterior feature effects and signal weights, learning at ``E[γ]``.
 
-    Prequential (Codex review F7): the shared means are read from the subject view **as it
+    Prequential: the shared means are read from the subject view **as it
     stands before each attempt** (the base run's observer), never from the replay of the whole
     history, so a later answer never changes an earlier forecast."""
 
@@ -207,8 +207,8 @@ def prequential(vault: Any, repository: Any, connection: Any, *, arms: Sequence[
     """Every arm's prequential predictions, keyed by attempt (zero model calls).
 
     The base run (``ad_threshold@subject`` and the arms read from its filters) replays with the
-    settings serving and the replayer read, :meth:`RP.ReplaySettings.from_config` (Codex verify
-    F12): with ``learned_coupling`` off the report scores the predictor that serves, with no
+    settings serving and the replayer read, :meth:`RP.ReplaySettings.from_config`: with
+    ``learned_coupling`` off the report scores the predictor that serves, with no
     learned coupling, never a coupled one the learner was not served. The ablation arms vary one
     part of those settings."""
 
@@ -227,7 +227,7 @@ def prequential(vault: Any, repository: Any, connection: Any, *, arms: Sequence[
     if NOVERDICT in selected:
         runs.append((NOVERDICT, replace(base_settings, verdicts=False), {"subject": NOVERDICT}))
     if base_settings.lessons:
-        # Teacher TE3a: the lesson flag's comparator, only while lessons are live (off: the predecessor's arms).
+        # The lesson flag's comparator, only while lessons are live (off: the arms without it).
         runs.append((NOLESSON, replace(base_settings, lessons=False), {"subject": NOLESSON}))
     if HYPER_FINE in selected:
         runs.append((HYPER_FINE, replace(base_settings, hyper=P.HYPER_FINE_VERSION), {"subject": HYPER_FINE}))

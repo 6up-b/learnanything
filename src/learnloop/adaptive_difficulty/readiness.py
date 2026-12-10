@@ -1,20 +1,20 @@
-"""Readiness numbers from the subject view, and the router card's AD fields (spec §9.5, §10.1, §12).
+"""Readiness numbers from the subject view, and the router card's AD fields.
 
 **Ready for the top level (predicted).** Per cell of an LO, ``p̄`` at the
-goal ladder's top rung ``t`` (the default target of the cell's capability in
-AD2+AD3: no goal ladders or exam targets until AD4), labelled as a prediction
-(KM §9.6). "likely ready" when ``p̄(t) >= ready_threshold``. It reads the subject
+goal ladder's top rung ``t`` (the default target of the cell's capability: no
+goal ladders or exam targets yet), labelled as a prediction:
+"likely ready" when ``p̄(t) >= ready_threshold``. It reads the subject
 view, so it needs ``promoted_predictor``: with it off the line reads "exam level:
 not yet predicted" and the card carries no AD fields.
 
-**Untested stays untested** (field F4, §4.3; A4): a cell with no eligible answer
+**Untested stays untested** (A4): a cell with no eligible answer
 of its own shows "untested" in place of the prediction, whatever the shared
 terms, couplings or reading predict, so none of them alone ever shows "likely
 ready".
 
-**The router card's AD fields**, per LO (§10.1): ``P_band`` of the next
+**The router card's AD fields**, per LO: ``P_band`` of the next
 point (the best point of the cell's ``X_c``), ``p̄`` at the target, and the
-untested mark, labelled as predictions. Demonstrated level / K is AD4's.
+untested mark, labelled as predictions. Demonstrated level / K is not computed here.
 
 Nothing here is evidence or a level (A2, A9): numbers beside the map, never a
 second depth.
@@ -84,7 +84,7 @@ def lo_readiness(vault: Any, repository: Any, learning_object_id: str, *,
 
 
 def aggregate_line(rows: list[Mapping[str, Any]]) -> str:
-    """The LO's one visible line (Codex review F9): "likely ready" only when **every** cell is
+    """The LO's one visible line: "likely ready" only when **every** cell is
     tested and likely ready; a partly untested LO says so in the line itself, since the desktop
     shows this line alone, and is never "likely ready" on its tested cells."""
 
@@ -123,25 +123,25 @@ def decision_state_fields(vault: Any, repository: Any, learning_object_ids: Sequ
                           snapshot: RP.Snapshot | None = None, view: Any = None,
                           reading_doses: bool = False, learning_moments: bool = False,
                           eta_moments: bool = False) -> dict[str, Any]:
-    """RO0 row 9 (spec_router_objective_v1 §4): the card's numbers for each candidate LO at one decision, and the state
+    """The decision state's AD row: the card's numbers for each candidate LO at one decision, and the state
     they were read from. A receipt, not a claim: an untested cell keeps its mark beside its raw prediction, which no
     display reads. Through the material view, so a protected item never shapes it (A8).
 
-    ``reading_doses`` (router objective RO4, Codex review F8): each LO also carries ``reading_dose``, its main facet's
+    ``reading_doses`` (the rollouts' reading action): each LO also carries ``reading_dose``, its main facet's
     position on AD's ``reading`` dose curve (the subject view's open window, averaged over the bank's rows: reading
     since the facet's last graded attempt), so a rollout's next dose takes AD's diminishing increment. Off for every
     other caller, whose rows stay as they were.
 
-    ``learning_moments`` (router objective RO5, §9 item 7): also the subject view's fitted ``γ`` and reading curve
+    ``learning_moments`` (the rollouts' fitted learning): also the subject view's fitted ``γ`` and reading curve
     (``learning``: each parameter's posterior mean and variance), so the rollouts read the posterior and not the
     prior means. Off for every other caller.
 
-    ``eta_moments`` (the router objective follow-up batch's landing ruling R10): each LO also carries
+    ``eta_moments`` (the rollouts' latent start): each LO also carries
     ``eta_at_top``, the posterior moments of the latent ``η`` its ``p_bar_at_top_raw`` integrates (the mixture's
     mean and variance over the bank's rows, the target point's epistemic variance, before the item residual) and the
     point's guess, so the rollouts start from AD's own latent distribution. Off for every other caller.
 
-    Teacher TE3a (spec_teacher_v1 rev 5 §14.2): with ``learning_moments`` and the lesson switch live, also
+    Lessons: with ``learning_moments`` and the lesson switch live, also
     ``lesson_curve``: the ``landed`` dose curve's posterior moments (both coefficients' means and their 2x2
     covariance, the mixture's over the bank's first group; the seeded prior while no lesson has reached the bank)
     and each LO's position on it (its main facet's lesson window), the one learned lesson effect the objective's
@@ -177,7 +177,7 @@ def decision_state_fields(vault: Any, repository: Any, learning_object_ids: Sequ
 
 
 def lesson_curve_moments(subject: Any, subkind: str = "landed") -> dict[str, Any]:
-    """Teacher TE3a: a lesson subkind's dose-curve coefficients ``(c_1, c_2)``: the mixture's mean and covariance over
+    """A lesson subkind's dose-curve coefficients ``(c_1, c_2)``: the mixture's mean and covariance over
     the bank's first group (as :func:`_learning_moments`), a read, never a write; the seeded prior
     (``ad_lesson_priors_v1``) while the bank has no lesson coordinate (no lesson opportunity applied yet), and the
     seeded prior's moments beside them (``prior_mean``, ``prior_cov``)."""
@@ -187,7 +187,7 @@ def lesson_curve_moments(subject: Any, subkind: str = "landed") -> dict[str, Any
     seeded = {name: (mean, var) for name, mean, var in P.LESSON_PRIORS}
     prior_mean = [float(seeded[name][0]) for name in names]
     prior_cov = [[float(seeded[names[0]][1]), 0.0], [0.0, float(seeded[names[1]][1])]]
-    # Codex review F2: the prior beside the posterior, so the objective values only what lessons taught the curve.
+    # The prior beside the posterior, so the objective values only what lessons taught the curve.
     out = {"version": P.LESSON_PRIORS_VERSION, "subkind": subkind, "prior_mean": prior_mean, "prior_cov": prior_cov}
     if not all(name in bank.index for name in names):
         return {**out, "source": "prior", "mean": list(prior_mean), "cov": [list(row) for row in prior_cov]}
@@ -210,7 +210,7 @@ def lesson_curve_moments(subject: Any, subkind: str = "landed") -> dict[str, Any
             "cov": [[float(covariance[0, 0]), float(covariance[0, 1])], [float(covariance[1, 0]), float(covariance[1, 1])]]}
 
 
-#: Router objective RO5 (§9 item 7): the learning parameters whose fitted moments the rollouts read.
+#: The router objective: the learning parameters whose fitted moments the rollouts read.
 LEARNING_PARAMETERS: tuple[str, ...] = ("gamma", "gbar:1", "gbar:2")
 
 
@@ -236,7 +236,7 @@ def _learning_moments(subject: Any) -> dict[str, list[float]]:
 
 def _lo_fields(vault: Any, view: Any, snapshot: RP.Snapshot, learning_object_id: str, *,
                moments: bool = False) -> dict[str, Any] | None:
-    """One LO's AD numbers in its main cell, or None with no visible cell. ``moments`` (R10, see
+    """One LO's AD numbers in its main cell, or None with no visible cell. ``moments`` (see
     :func:`decision_state_fields`): also ``eta_at_top``."""
 
     cells = _cells(view, learning_object_id)
@@ -276,7 +276,7 @@ def _lo_fields(vault: Any, view: Any, snapshot: RP.Snapshot, learning_object_id:
 
 
 def _latent_moments(subject: Any, prediction: PR.Prediction, spec: Any) -> dict[str, float]:
-    """R10: the latent ``η`` the prediction integrates, as a mixture's mean and variance over the bank's rows (each
+    """The latent ``η`` the prediction integrates, as a mixture's mean and variance over the bank's rows (each
     row's ``(m, v_e)``, weighted as ``predict`` weights them), and the spec's guess. A read, never a write."""
 
     weights = PR.mixture_weights(subject)
@@ -293,12 +293,12 @@ def _latent_moments(subject: Any, prediction: PR.Prediction, spec: Any) -> dict[
 def band_positions(vault: Any, repository: Any, learning_object_ids: Sequence[str], *,
                    snapshot: RP.Snapshot | None = None, view: Any = None) -> dict[str, dict[str, Any]]:
     """Per LO, where adaptive difficulty predicts the learner stands against its practice band
-    (teacher TE1b's ``below_band`` lesson reason; codex review F6). Empty with ``promoted_predictor``
+    (the lesson suggestions' ``below_band`` reason). Empty with ``promoted_predictor``
     off; an LO with no visible cell is left out.
 
     Over the LO's commission points ``X_c`` in its main cell (the cell :func:`card_fields` reads):
     ``p_band`` the highest ``P_band`` (a probability of being in the band, the quantity
-    ``calibrate_below`` thresholds, selection §6.2) and ``p_bar`` the highest expected success (the
+    ``calibrate_below`` thresholds) and ``p_bar`` the highest expected success (the
     easiest point). ``below``: the cell is tested (an untested cell's prediction is never a claim,
     A4), AD's own out-of-band rule holds (no point has ``P_band`` at ``calibrate_below`` or more) and
     even the easiest point's expected success is under the band's lower edge, so the learner is

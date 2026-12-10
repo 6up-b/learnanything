@@ -1,4 +1,4 @@
-"""The relatedness proposal's re-proposals in the background (spec_adaptive_difficulty_v1 §5.10 "When").
+"""The relatedness proposal's re-proposals in the background ("When").
 
 After the owner's one-time backfill per subject (``learnloop ad relatedness``,
 dry-run first, then ``--adopt``), a subject is re-proposed whenever its content
@@ -6,9 +6,9 @@ changes: an LO or facet added, retitled or redescribed, a relation or
 prerequisite edited, a new item revision. The sidecar's reload (and the file
 watcher's refresh) schedules it here, off the request path, on the vault's
 build registry, one subject per job and at most :data:`SUBJECTS_PER_TRIGGER`
-subjects a trigger (the bounded-queue pattern of AD1's preparation). An
+subjects a trigger (the bounded-queue pattern of AD's preparation). An
 unchanged input hash is never re-asked. A re-proposal reaches only what does
-not exist yet (§5.10 "As of"); adopting it for what exists is a new coupling
+not exist yet ("As of"); adopting it for what exists is a new coupling
 version through the playbook. Nothing runs below the tag, with
 ``learned_coupling`` off, for a subject with no adopted version, or with
 ``LEARNLOOP_AD_MODELS=off`` and no injected client.
@@ -44,7 +44,7 @@ def stale_subjects(vault: Any, repository: Any) -> list[str]:
 
     from learnloop.adaptive_difficulty.material_view import material_view
 
-    # Exactly as ``propose_subject`` reads the runs (Codex verify F45, fix round 14): only a run in
+    # Exactly as ``propose_subject`` reads the runs: only a run in
     # force answers for a unit, so a run whose recorded context is protected now schedules its units
     # again. With the held-out predicate unavailable nothing is stale (nothing may be proposed).
     view = material_view(vault, repository)
@@ -59,7 +59,7 @@ def stale_subjects(vault: Any, repository: Any) -> list[str]:
                 continue
             inputs = R.subject_inputs(vault, repository, subject, protected=view)
             own = [run for run in runs if run["subject_id"] == subject]
-            # Only a run in force at the epoch answers for a unit (E2), exactly as propose_subject.
+            # Only a run in force at the epoch answers for a unit, exactly as propose_subject.
             if R.touched_units(inputs, own):
                 stale.append(subject)
     return stale
