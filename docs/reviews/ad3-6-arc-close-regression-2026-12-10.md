@@ -1,6 +1,7 @@
 # G-AD3-6 on the arc-close gate: a shifted seed stream (2026-12-10)
 
-Diagnosis only: no source, pass set, threshold, seed or record entry was changed. Worktree
+Diagnosis first (sections 1 to 6), then option A built on the coordinator's instruction (section 7). No pass
+set, threshold or seed was changed. Worktree
 `learnanything-adsim`, branch `fix/ad3-6-arc-close`, at origin/main `b6663a910f`. Every run below was one pytest (or
 one scratch script) at a time, `-n 3` or three processes, in a 5 GB scope. No model call; no vault opened.
 
@@ -132,18 +133,20 @@ by a new amendment (A20) made after the results, with this note as its reason; Â
 the record says the gate now passes at 9 of 36 points on the new stream. Cost: the pin stays tied to the bank's
 coordinate count, so the next retirement or addition of a shared coordinate repeats this.
 
-**C. Re-register the per-point assertion (an owner decision, separately recorded).** The strict per-point pin is a
+**C. Re-register the per-point assertion (an owner decision, separately recorded; open, not acted on).** The strict per-point pin is a
 25-seed Monte Carlo realization with eight of twelve points within one seed of the bound; under other seed strings 8
 to 10 of the twelve pass. A new registration could gate the verdict rather than the identities (for instance the
 number of passing points within a range, or more seeds per point so a point's share has a usable margin), or keep the
 figures as monitors without a per-point strict marker. The earlier results stand as reported. This is independent of A
 and B and is the question the owner would be deciding: whether G-AD3-6's test should pin a realization at all.
 
-**Recommendation:** A now (it restores exactly what was pre-registered and recorded, and the guard closes the class),
+**Taken:** A (section 7). **Open for the owner:** C.
+
+**Recommendation (as written before the build):** A now (it restores exactly what was pre-registered and recorded, and the guard closes the class),
 and C raised with the owner for the gate's next registration. B only if the owner rejects keeping the v1 column in the
 harness.
 
-## 6. What could not be established
+## 6. What could not be established (at diagnosis)
 
 - Whether other `arc_close` simulations depend on the bank's width the same way and simply happen not to fail: the
   G-AD2 and G-AD3-7/8/11 scenarios draw their truths through `draw_truth`/`cluster_truth`, not through the bank's
@@ -153,3 +156,58 @@ harness.
   before this one, so the bisect's good end for the whole lane is that date, and for G-AD3-6 alone the runs in section 2.
 - Scratch tooling (untracked): `step.sh`, `ad36_probe.py`, `compare_modes.py`, `ast_proof.py`, `inspect_bank.py` in the
   session's scratchpad.
+
+## 7. Option A, built (2026-12-10, branch `fix/ad3-6-arc-close`)
+
+**The change** (`src/learnloop/sim/ad_synthetic.py`, commit `b7f0685c96`):
+- `registered_truth_normals(rng, seeds, names)` draws `seeds` rows of `len(names) + 1` normals and drops the column
+  of `REGISTERED_TRUTH_EXTRA` (`alpha:{P.LABEL_SIGNAL}`, the retired label weight). Its position is not a literal: it
+  is the coordinate's index in the registered shared order, the feature weights then the signal weights as
+  `P.BETA_PRIORS` and `P.ALPHA_PRIORS` list them. A bank that still holds the coordinate, or whose coordinates no
+  longer start with that order less it, raises `AssertionError` ("the registered learners cannot be drawn") instead
+  of drawing.
+- `hyperparameter_truth(point, seeds, seed)` builds the vault, the truth bank and view, and the draws, and returns
+  them with the generator positioned after the draws. `hyperparameters_learned` uses it; the rest of the loop is
+  unchanged.
+
+**The pin** (`tests/test_ad3_6_registered_truth.py`, landing gate, 0.2 s):
+- `test_the_truth_bank_has_the_registered_coordinates_in_order`: the 47 coordinate names at `1.5/0/0`. On failure it
+  lists what was added or removed and the first index where the order differs.
+- `test_the_first_learners_and_the_next_draw_are_the_registered_ones`: the first two learners at four coordinates
+  (`beta:complexity:1`, `alpha:z_panel`, `gamma`, `E:f_C4:retrieval`, to 1e-9) and the generator's next
+  `integers(0, 2**30)` (347720213). These values were recorded by running the old draw at `02bdc617ec`, where the
+  bank still held the coordinate, so the pin is tied to the registered realization and not to the new code.
+- `test_a_bank_that_no_longer_starts_as_registered_is_refused`: a shifted prefix and a bank still holding the retired
+  coordinate are both refused.
+- **Evidence that it fails without the fix:** with `registered_truth_normals` drawing `len(names)` columns (the
+  dropped column removed), the second test fails: every pinned value moves except the first learner's
+  `beta:complexity:1`, which sits before the dropped column. With the fix restored: 3 passed.
+
+**Gate and checks on the fixed code:**
+- G-AD3-6 (`test_hyperparameters_learned_on_synthetic_vaults`): **12 passed, 24 xfailed**.
+- The arc-close lane (`-m arc_close`, `-n 3`, 5 GB scope): **30 passed, 37 xfailed**, 0 failed (67 tests, 14:46); against 5 failed, 26 passed, 36 xfailed before the fix (the four pass-set points pass again, and `1.5/0.25/0.5` is back to its strict xfail).
+- The affected landing files (`scripts/affected_tests.py --files` gives `test_ad23_sim.py`, `test_ad23_sim_smoke.py`,
+  the new pin, `test_ad_memory_simulation.py`, `test_affected_tests.py`), plus `test_ad3_subject_view.py`, under
+  `-m "not arc_close"`: 64 passed.
+- `tests/test_identity_pins.py` alone: 376 passed. `ruff check`: clean. `lint-imports --no-cache`: 56 kept, 0
+  broken. `check_gate_partition.py`: 37,164 collected = landing 37,097 + arc_close 67.
+- Vault notes regenerated after the source commit (`generate_all.py`, `73bcc7d3ca`); the four vault validators pass.
+
+**The other arc-close simulations.** None of them draws at a bank's width:
+- I listed every generator call in `sim/ad_synthetic.py`, `sim/ad_memory_experiment.py` and `sim/ad_gates.py` whose
+  size is not a plain learner or seed count.
+- G-AD2-7/8/14/18, G-AD3-7, G-AD3-8, G-AD3-11 and G-AD3-15 draw their truths through `draw_truth` and
+  `cluster_truth`. Those take one named draw per prior (`P.BETA_PRIORS`, `P.ALPHA_PRIORS[2]`, which is `z_origin`,
+  unchanged) and per facet or cell, and none of them depends on the bank.
+- `fitted_useful_dose` draws over five named coordinates.
+- The pools and proposals draw over fixed grids.
+- The `rofu`, `ro5`, `ro6`, EVSI-multisim and planted-types sims do not build AD banks.
+- So `hyperparameters_learned` was the only width-dependent draw, and nothing else was changed. Their filters' banks
+  did lose the coordinate too, but with no item carrying the signal it is never read, and their xfail reasons and
+  passes held on both arc-close runs (before and after the fix).
+
+**Open for the owner (option C, not acted on):** whether G-AD3-6's test should keep pinning per point, with strict
+markers, one 25-seed realization in which eight of twelve passing points sit within one seed of the 0.80 bound
+(under four other seed strings 8 to 10 of the twelve pass). The alternatives are a re-registration, recorded
+separately with the earlier results standing: gate the verdict (the number of passing points within a range), use
+more seeds per point, or keep the figures as monitors without per-point strict markers.
