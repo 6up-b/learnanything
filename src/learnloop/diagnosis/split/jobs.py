@@ -1,4 +1,4 @@
-"""The asynchronous post-attempt jobs of the live split (Slice 1 §5.1, §7, §11).
+"""The asynchronous post-attempt jobs of the live split.
 
 ``diagnose`` jobs run strictly in attempt-completion order (materialization,
 factors and registry promotion depend on earlier diagnoses); ``embed`` jobs are
@@ -6,11 +6,11 @@ unordered and best effort. Every job is lease-fenced (``post_attempt_jobs``):
 a crash mid-job leaves it reclaimable when the lease expires, and a worker
 whose lease was re-claimed writes nothing. The diagnosis row and its context
 receipt are written in one transaction that first checks the lease, so each
-diagnosis job appends at most one diagnosis (C5).
+diagnosis job appends at most one diagnosis.
 
 The worker (sidecar thread, ``learnloop diagnose drain``, the CLI/TUI inline
 path) calls :func:`process_next_job`; everything else here is shared with them.
-Replay never calls this module (S7).
+Replay never calls this module.
 """
 
 from __future__ import annotations
@@ -62,13 +62,13 @@ BACKOFF_MAX_SECONDS = 3_600
 #: Provider not ready: look again later, no attempt spent.
 NOT_READY_RECHECK_SECONDS = 60
 MODEL_CALL_OWNER_KIND = "attempt_diagnosis"
-#: ``diagnosis_status`` values (§11 UI).
+#: ``diagnosis_status`` values (the feedback UI's).
 PENDING, NOT_NEEDED, DONE, FAILED = "pending", "not_needed", "done", "failed"
 #: The spend route every diagnosis request is admitted on.
 DIAGNOSIS_ROUTE = "diagnosis"
 #: Per-job caps of a live diagnosis (sidecar worker, CLI/TUI inline path), in
 #: the shared spend framework (``ReviewSpend`` over ``SpendBudget``). A
-#: subscription route (Codex on the owner's ChatGPT plan, Slice A §5 rule 6)
+#: subscription route (Codex on the owner's ChatGPT plan)
 #: counts its one logical call and has no physical-request, token or dollar
 #: bound; its cost is estimated from reported usage. A metered route admits
 #: every physical request (transport retries, JSON repairs) against these
@@ -115,7 +115,7 @@ def enqueue_diagnosis(
     rediagnose: bool = False,
     clock: Clock | None = None,
 ) -> str | None:
-    """Queue the attempt's diagnosis when §5.1 says it runs; returns the job id.
+    """Queue the attempt's diagnosis when one is needed; returns the job id.
 
     Live: a blind grade with a non-pass criterion, a fatal error or an
     attribution. Correct blind answers are sampled at
@@ -174,7 +174,7 @@ def enqueue_embed_job(
 # -- status --------------------------------------------------------------------------
 
 def diagnosis_status(repository: Repository, attempt_id: str) -> dict[str, Any]:
-    """§11 UI status: pending | not_needed | done | failed (live diagnoses only)."""
+    """The feedback UI's status: pending | not_needed | done | failed (live diagnoses only)."""
 
     jobs = [
         job
@@ -205,7 +205,7 @@ def session_diagnosis_availability(repository: Repository, session_id: str) -> t
     """E7 at one serve: (attempts whose live diagnosis is required, those without it).
 
     Availability is the attempt's :func:`diagnosis_status`, which reads the
-    diagnosis in force, never a job state alone (review F13): ``done`` is
+    diagnosis in force, never a job state alone: ``done`` is
     available; ``pending`` (queued or running) and ``failed`` (failed,
     budget-skipped, rejected, or written for a superseded grade) are not. A
     ``not_needed`` attempt (a regrade left nothing to explain) requires no
@@ -374,10 +374,10 @@ def _finish(repository: Repository, job: Mapping[str, Any], state: str, *, error
 def _lease_heartbeat(repository: Repository, job: Mapping[str, Any], clock: Clock | None) -> Callable[[], bool]:
     """Renew this worker's diagnose lease for another full term; False once lost.
 
-    Slice 2 T1's work after the diagnosis (embedding requests, up to
+    The recurrence work after the diagnosis (embedding requests, up to
     ``judge_max_pairs_per_attempt`` judge calls, the escalated repair) can
     outlast one lease; each paid request renews it first, so no other worker
-    re-leases the job and repeats paid work meanwhile (second review F7).
+    re-leases the job and repeats paid work meanwhile.
     """
 
     def heartbeat() -> bool:
@@ -434,7 +434,7 @@ def _persist(
         row_id = repository.insert_attempt_diagnosis(diagnosis_id=diagnosis_id, clock=clock, **values)
         if forecasts is not None:
             forecasts()
-        # Refactor B7: the diagnosis's decision record, in its row's transaction (it rolls back with a lost lease).
+        # The diagnosis's decision record, in its row's transaction (it rolls back with a lost lease).
         chain_records.record_diagnosis(repository, diagnosis_id=row_id, job_id=str(job["id"]), values=values)
         return row_id
 
@@ -446,7 +446,7 @@ def record_diagnosis_reads(repository: Repository, *, diagnosis_id: str, proposa
     """Record what a diagnosis read (its write-time provenance), on the
     repository's current connection: inside the transaction that writes the
     diagnosis. ``record`` is the closed record frozen when its context was
-    built (codex review F3: a later regrade never replaces what was shown);
+    built (a later regrade never replaces what was shown);
     ``reads`` (``provenance.DiagnosisReads``) is closed now instead, for a
     writer whose context was built just now. Nothing when it wrote no
     summary (no proposal)."""
@@ -506,7 +506,7 @@ RETRIEVAL_ROUTE = "embedding"
 
 
 class _NoRegistryIndex:
-    """Embeddings are on but no client is ready: the exact registry set, recorded (S6)."""
+    """Embeddings are on but no client is ready: the exact registry set, recorded."""
 
     model_id = None
 
@@ -522,7 +522,7 @@ def register_retrieval_route(spend: ReviewSpend, client: Any = None, *, vault: L
     From the client a run builds, or (``vault``, a dry run) from config. A
     published price wins over the command's ``--price-per-million``, which
     exists for a route whose price is unknown; an unknown price still fails
-    closed (the request is refused and retrieval falls back, S6).
+    closed (the request is refused and retrieval falls back to the exact set).
     """
 
     from learnloop.diagnosis.offline_review.spend import KNOWN_PRICES_PER_MILLION, RouteInfo
@@ -570,7 +570,7 @@ def _remaining_diagnoses_reserve(
 ) -> Callable[[], SpendEstimate]:
     """What a command must keep for the diagnoses still queued after this one.
 
-    Slice 2 T1's judge calls, embedding requests and escalated repair are
+    The recurrence judge calls, embedding requests and escalated repair are
     optional work inside a diagnose job: each is admitted on the command's
     budget only while every OTHER queued diagnosis (the current one is done)
     still fits after it (a call and its output limit each).
@@ -588,9 +588,9 @@ def _remaining_diagnoses_reserve(
 def _command_retrieval_guard(
     spend: ReviewSpend, repository: Repository, *, scope_attempt_id: str | None = None
 ) -> Callable[[str, int], Any]:
-    """Admit each retrieval embedding request on the command's budget (review F12).
+    """Admit each retrieval embedding request on the command's budget.
 
-    Retrieval is optional (S6) and the diagnoses are the command's work: a
+    Retrieval is optional and the diagnoses are the command's work: a
     request is admitted only while every queued diagnosis still fits the caps
     after it (a call and its output limit each). A refusal raises
     ``SpendLimitExceeded`` inside the retriever, which falls back to the
@@ -620,12 +620,12 @@ def _hybrid_retriever(
     spend: ReviewSpend | None = None,
     scope_attempt_id: str | None = None,
 ) -> Any | None:
-    """The live kNN retriever (S1.4b hybrid index, S1.4a registry shortlist),
-    or None (then hybrid degrades to exact and the registry block is the
-    exact set, S6).
+    """The live kNN retriever (the hybrid attempt index and the registry
+    shortlist), or None (then hybrid degrades to exact and the registry block
+    is the exact set).
 
     With a command budget (``spend``) every embedding request is admitted
-    and charged there (review F12); without one, a per-job
+    and charged there; without one, a per-job
     :data:`RETRIEVAL_CAPS` budget admits them.
     """
 
@@ -667,7 +667,7 @@ def _hybrid_retriever(
 
 def _workflow_diagnosis_ended(vault: LoadedVault, repository: Repository, attempt_id: str, mode: str,
                               clock: Clock | None) -> None:
-    """FG1: a live diagnosis ended, or stays released for a readiness reason: the follow-up
+    """A live diagnosis ended, or stays released for a readiness reason: the follow-up
     workflow that owns the attempt moves on, on its own slot (never in this ordered one)."""
 
     if mode != "live":
@@ -706,7 +706,7 @@ def run_diagnose_job(
         if existing is None:
             record_row = repository.latest_blind_grade_record(attempt_id) if mode == "live" else None
             if record_row is not None and not needs_diagnosis(record_row.get("record") or {}):
-                # A regrade left nothing to explain (§5.1): record that, so the
+                # A regrade left nothing to explain: record that, so the
                 # previous explanation stops being shown for the new grade.
                 diagnosis_id = _persist(repository, job, diagnosis_id=new_ulid(), values={
                     "attempt_id": attempt_id, "diagnosis_prompt_version": DIAGNOSIS_PROMPT_VERSION,
@@ -727,7 +727,7 @@ def run_diagnose_job(
                 return outcome
             limit = int(getattr(config, "max_calls_per_day", 500))
             # Counted at admission: every diagnosis request that was sent
-            # today, failed ones included (review F5).
+            # today, failed ones included.
             if repository.diagnosis_calls_since(_day_start(clock)) >= limit:
                 diagnosis_id = _persist(repository, job, diagnosis_id=new_ulid(), values={
                     "attempt_id": attempt_id, "diagnosis_prompt_version": DIAGNOSIS_PROMPT_VERSION,
@@ -829,25 +829,25 @@ def _diagnose(
     # The history store first: it reads every blind grade in one snapshot
     # with every grading's identity, and the diagnosed attempt's grade is
     # the one it read, so the freeze checks the grade shown against the
-    # identity it was read with (diagnosis input provenance, codex re-review
-    # F3). A joint grade is read after that identity, so a regrade in between
+    # identity it was read with (diagnosis input provenance). A joint grade
+    # is read after that identity, so a regrade in between
     # is caught the same way.
     store = live_history_store(vault, repository)
     blind = store.blind_grade(attempt_id)
     record = dict(blind) if blind is not None else joint_grade_record(vault, repository, attempt)
     current = current_attempt_for(vault, attempt, record, repository) if item is not None else None
-    # RW2b: a workbench attempt's step trace reads under +workbench-v1; every
+    # A workbench attempt's step trace reads under +workbench-v1; every
     # other attempt's version is unchanged.
     prompt_version = (f"{DIAGNOSIS_PROMPT_VERSION}{WORKBENCH_TRACE_SUFFIX}"
                       if current is not None and current.workbench_trace else DIAGNOSIS_PROMPT_VERSION)
     if current is not None and current.figure_trace:
-        # RW5d P3: an attempt that used a figure reads under +figures-v1.
+        # An attempt that used a figure reads under +figures-v1.
         from learnloop.diagnosis.split.figure_trace import SUFFIX as FIGURE_TRACE_SUFFIX
 
         prompt_version = f"{prompt_version}{FIGURE_TRACE_SUFFIX}"
-    # Learner-blindness relax: the prior-analysis arm (randomized by default,
-    # recorded on the context receipt; the grader never reads it). Its ``on``
-    # arm reads under +prior-analysis-v1; the ``off`` arm is today's context.
+    # The prior-analysis arm (randomized by default, recorded on the context
+    # receipt; the grader never reads it). Its ``on`` arm reads under
+    # +prior-analysis-v1; the ``off`` arm's context is byte for byte the one without the arm.
     from learnloop.diagnosis.split import prior_analysis as PA
 
     prior = PA.for_attempt(vault, repository, attempt_id)
@@ -874,10 +874,10 @@ def _diagnose(
     job_spend.collector.sink = lambda action, event: repository.record_model_event(
         action, event, owner_kind=MODEL_CALL_OWNER_KIND, owner_id=attempt_id
     )
-    # One embedding retriever per diagnosis: the hybrid attempt index (S1.4b,
-    # hybrid mode only) and the whole-vault registry shortlist (S1.4a, every
+    # One embedding retriever per diagnosis: the hybrid attempt index (hybrid
+    # mode only) and the whole-vault registry shortlist (every
     # mode once embeddings are on). A command's retrieval is admitted and
-    # charged on the command's budget (review F12).
+    # charged on the command's budget.
     embedder = (
         _hybrid_retriever(vault, repository, embedding_factory, spend=spend, scope_attempt_id=scope_attempt_id)
         if settings.history_mode == "hybrid" or vault.config.embedding.enabled
@@ -892,7 +892,7 @@ def _diagnose(
     if retriever is not None:
         try:
             # Centre over every prior failure of this model (embed-on-demand for
-            # any the embed jobs have not reached yet); failures degrade (S6).
+            # any the embed jobs have not reached yet); failures degrade.
             # Observed like the diagnosis: metered and receipted.
             with job_spend.collector.observing():
                 retriever.prepare([a for a in store.attempts_before(current.ref(), None) if a.non_pass])
@@ -924,7 +924,7 @@ def _diagnose(
             yield call
 
     if current.workbench_trace:
-        # RW2b fix round 14, item 3: re-gate the trace right before the
+        # Re-gate the trace right before the
         # prompt is built, with the switch read NOW (the live config file).
         from dataclasses import replace as _replace
 
@@ -1082,20 +1082,20 @@ def apply_diagnosis(
     heartbeat: Callable[[], bool] | None = None,
     owner_guard: Callable[[], None] | None = None,
 ) -> None:
-    """The diagnosis-dependent pipeline steps (§7.2 worker half). Idempotent.
+    """The diagnosis-dependent pipeline steps (the worker half). Idempotent.
 
     ``heartbeat`` (inside a leased diagnose job) renews the job's lease before
-    each of T1's paid requests and stops them once another worker holds it.
+    each of the recurrence step's paid requests and stops them once another worker holds it.
 
     ``spend``: the enclosing command's budget (``drain``/``retry``). Its caps,
-    cancellation and spend summary then cover T1's judge calls, embedding
+    cancellation and spend summary then cover the recurrence judge calls, embedding
     requests and escalated-repair request too, each admitted only while the
     command's remaining diagnoses still fit; without one they run under
     per-job budgets.
 
     1. The attempt's still-open factor takes the candidate set the projection
        now derives from the diagnosis (what a rebuild would open it with).
-    2. Slice 2 T1 (``mvp-0.12``): materialize, refresh the recurrence groups
+    2. Recurrence (``mvp-0.12``): materialize, refresh the recurrence groups
        (this diagnosis's validated citations now count) and, with the judge
        and embeddings on, judge this attempt's shortlisted same-cause pairs,
        so step 3's promotion and K=3 count see the merges.
@@ -1104,8 +1104,8 @@ def apply_diagnosis(
        normalizer, which materializes first in canonical vaults.
     4. The machine-check sweep and the common-repair consultation.
     5. Validated pattern claims become ``same_cause`` verdicts (judge
-       ``diagnoser``); T1's group builder reads them from the receipts.
-    6. Slice 2 T1: the escalation receipt when the cause recurred K times.
+       ``diagnoser``); the recurrence group builder reads them from the receipts.
+    6. Recurrence: the escalation receipt when the cause recurred K times.
     """
 
     from learnloop.diagnosis.recurrence.live import record_escalation, recurrence_step
@@ -1119,7 +1119,7 @@ def apply_diagnosis(
     # REPLACES the cache. Concurrent submissions publish their own projection
     # inside their attempt transaction, so the worker's read-compute-replace
     # takes the write lock first (BEGIN IMMEDIATE): no attempt can commit
-    # between its snapshot and its publication (review F3).
+    # between its snapshot and its publication.
     with repository.atomic():
         if owner_guard is not None:
             owner_guard()
@@ -1224,7 +1224,7 @@ def run_embed_job(
     embedding_factory: ClientFactory,
     clock: Clock | None = None,
 ) -> JobOutcome:
-    """Embed-on-write (S1.4a/b), then the would-merge log. Best effort."""
+    """Embed-on-write (registry and hybrid records), then the would-merge log. Best effort."""
 
     from learnloop.diagnosis.split.embeddings import (
         divergence_records,
@@ -1337,7 +1337,7 @@ def command_spend(
     """A command's shared budget; its routes are classified from config.
 
     The diagnosis route always; the retrieval embedding route when
-    ``embedding.enabled`` (review F12: retrieval is admitted and charged on
+    ``embedding.enabled`` (retrieval is admitted and charged on
     the same budget). A run re-registers each route with the client it
     actually builds, so a provider override is billed as what it is.
     """
@@ -1431,7 +1431,7 @@ def _retrieval_plan(
 def _recurrence_plan(
     vault: LoadedVault, spend: ReviewSpend, diagnosis_estimate: SpendEstimate, *, jobs: int
 ) -> dict[str, Any] | None:
-    """Slice 2 T1's work inside the planned diagnose jobs, on the same caps.
+    """The recurrence work inside the planned diagnose jobs, on the same caps.
 
     An upper bound per job: ``recurrence.judge_max_pairs_per_attempt`` judge
     calls, one embedding request for the attempt's own hypotheses and, at a
@@ -1454,7 +1454,7 @@ def _recurrence_plan(
     judging = bool(config.judge_enabled) and bool(vault.config.embedding.enabled) and int(config.judge_max_pairs_per_attempt) > 0
     judge_calls = jobs * int(config.judge_max_pairs_per_attempt) if judging else 0
     embed_calls = jobs if judging and RETRIEVAL_ROUTE in spend.routes else 0
-    # No repair is requested for a card nobody sees (second review F9).
+    # No repair is requested for a card nobody sees.
     repair_calls = (
         jobs if bool(getattr(config, "escalation_repair_enabled", True))
         and bool(getattr(config, "escalation_card_enabled", True)) else 0

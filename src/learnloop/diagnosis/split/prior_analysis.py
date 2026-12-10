@@ -1,4 +1,4 @@
-"""The diagnoser's prior-analysis arm (learner-blindness relax; owner direction 2026-11-01).
+"""The diagnoser's prior-analysis arm.
 
 ``diagnosis.history_includes_prior_analysis``: whether the history-aware
 diagnoser's context re-feeds, for each prior attempt it shows, what
@@ -7,7 +7,7 @@ diagnosis's ``analysis_md`` written before the diagnosed attempt, bounded) and,
 for an earlier workbench attempt, its step trace (``workbench_trace``, the
 same rendering the current attempt gets).
 
-Not a fixed preference (no-made-up-constants, 2026-10-24): re-feeding a
+Not a fixed preference: re-feeding a
 model's own earlier reading can anchor it, or can let it build on it. The
 default ``randomized`` assigns each diagnosed attempt to one arm by a seeded
 equipoise draw (:func:`assign`: a hash of the attempt id under
@@ -21,8 +21,8 @@ solution read and leaves the record incomplete, :data:`TRACE_UNRECORDED`); ``lea
 
 The arm changes the diagnoser's context only: the blind grader never reads
 any of it (``attempts`` imports nothing here), a diagnosis is still never
-evidence, and the ``off`` arm's context, prompt and hash are today's byte for
-byte. Read-only; nothing is written and no model is called.
+evidence, and the ``off`` arm's context, prompt and hash are byte for byte
+those without the arm. Read-only; nothing is written and no model is called.
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ SUFFIX = "+prior-analysis-v1"
 #: ``keep``: a prompt-size bound on each earlier analysis (never a judgement).
 ANALYSIS_CHARS = 1_500
 #: Why a diagnosis's input record is incomplete when it showed an earlier
-#: workbench trace: its assists record no write-time provenance (Codex review F3).
+#: workbench trace: its assists record no write-time provenance.
 TRACE_UNRECORDED = "an earlier workbench trace's assists record no write-time provenance"
 NOTE = (
     "A prior attempt may carry `earlier_diagnosis`: what LearnLoop's diagnoser wrote about it at the time "

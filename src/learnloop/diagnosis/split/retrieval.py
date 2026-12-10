@@ -1,18 +1,18 @@
-"""Hybrid kNN retrieval for the diagnosis context (Slice 1 §9.3–9.4; M1 arm (c)).
+"""Hybrid kNN retrieval for the diagnosis context (the offline review's arm (c)).
 
 The embedded text is always grader-written or canonical, never a raw answer
-alone (§9.3): the item stem, the first-divergence quote(s), the error types and
+alone: the item stem, the first-divergence quote(s), the error types and
 an excerpt of the blind grader's local analysis. Problem content dominates
 raw-response embeddings, so the divergence recipe is what makes "the same
 mistake on a different problem" land nearby.
 
-Vectors are paid inputs stored through the Phase 1 store
+Vectors are paid inputs stored through the embedding store
 (:mod:`learnloop.db.stores.embedding_vectors`), keyed by content hash, so a
 rerun never re-embeds; replay never calls this module. Retrieval is exact
 mean-centred cosine over every prepared record of one model; structured
 constraints (LO neighbourhood, facet overlap, valid measurement, as-of) are
-applied BEFORE ranking by the caller choosing ``candidates`` (§9.4). Any
-failure degrades to ``exact_fallback`` (S6): embeddings never decide
+applied BEFORE ranking by the caller choosing ``candidates``. Any
+failure degrades to ``exact_fallback``: embeddings never decide
 correctness.
 """
 
@@ -96,7 +96,7 @@ def content_hash(text: str) -> str:
 
 
 def estimated_embedding_tokens(text: str) -> int:
-    """Same conservative bound the Phase 1 backfill uses."""
+    """Same conservative bound the embedding backfill uses."""
 
     return len(text.encode("utf-8")) + 128
 
@@ -219,13 +219,13 @@ class EmbeddingHistoryRetriever:
         *,
         limit: int,
     ) -> RegistryShortlist:
-        """Rank the as-of registry by the current failure (S1.4a shortlist).
+        """Rank the as-of registry by the current failure (the registry shortlist).
 
         Model completeness: every record in ``records`` must have a current
         ``misconception/statement`` vector under this model before anything
         is ranked (the index is centred over exactly these records). Missing
         or stale ones are embedded first, admitted by ``guard``; any failure,
-        refusal or incomplete index is ``exact_fallback`` (S6), never a
+        refusal or incomplete index is ``exact_fallback``, never a
         partial ranking.
         """
 

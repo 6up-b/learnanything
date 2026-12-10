@@ -1,9 +1,9 @@
-"""End-of-M2 report: E5, E7 and the §12.3 learner signals (Slice 1 §13).
+"""The diagnosis report (``learnloop diagnose m2-report``): E5, E7 and the learner signals.
 
 Reads only receipts and ledgers - no model, no embedding call - and reports
-aggregates only (no learner text, no statements). There are no thresholds in
-this slice (O10): every rate carries a Wilson interval and its n, so the owner
-reads it against the run-to-run spread at the S1.5 exit review.
+aggregates only (no learner text, no statements). There are no thresholds:
+every rate carries a Wilson interval and its n, so the owner reads it against
+the run-to-run spread.
 """
 
 from __future__ import annotations
@@ -153,7 +153,7 @@ def _e7(repository: Repository) -> dict[str, Any]:
         # required (one receipt per serve, written at the serve), so a serve
         # whose diagnosis had already landed counts as served with it, and
         # one whose diagnosis failed or was budget-skipped counts as served
-        # without it (review F13).
+        # without it.
         "served_without_diagnosis": wilson(
             sum(1 for row in waits if row["served_without_diagnosis"]), len(waits)
         ),
@@ -232,10 +232,10 @@ def _signals(vault: LoadedVault, repository: Repository) -> dict[str, Any]:
 
 
 def _e2_prior_analysis_arms(repository: Repository) -> dict[str, Any]:
-    """E2's ``anchoring_suspect`` rate per prior-analysis arm (learner-blindness
-    relax): completed live diagnoses, grouped by the arm their context receipt
+    """E2's ``anchoring_suspect`` rate per prior-analysis arm: completed live
+    diagnoses, grouped by the arm their context receipt
     records (``unassigned``: written before the arm existed). Each rate with
-    its Wilson interval and n; no threshold (O10)."""
+    its Wilson interval and n; no threshold."""
 
     groups: dict[str, list[bool]] = {}
     assignments: Counter = Counter()

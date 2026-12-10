@@ -1,7 +1,7 @@
-"""S1.4a/S1.4b embeddings for the diagnoser (Slice 1 §9.3, §9.5).
+"""Embeddings for the diagnoser.
 
 Three record kinds, all LLM-written or canonical text, never a raw answer
-alone (§9.3):
+alone:
 
 * ``hypothesis/statement`` - a candidate-cause statement plus its mechanism
   slug, embedded whenever ``embedding.enabled`` (would-merge log);
@@ -9,11 +9,11 @@ alone (§9.3):
   holding-pen rows (canonical vaults' holding pen IS the hypothesis set);
 * ``attempt/divergence`` - the item stem, first-divergence quotes, error types
   and the blind grader's local-analysis excerpt, only when
-  ``diagnosis.history_mode = "hybrid"`` (S1.4b).
+  ``diagnosis.history_mode = "hybrid"``.
 
-Vectors go through the Phase 1 store (content-hash idempotent). Live writes
-are small and capped per job; the backfill reuses the Phase 1 command. Nothing
-here is evidence, nothing here decides identity (Slice 2 R1): the would-merge
+Vectors go through the embedding store (content-hash idempotent). Live writes
+are small and capped per job; the backfill reuses ``learnloop embeddings
+backfill``. Nothing here is evidence, nothing here decides identity: the would-merge
 log only records nearest neighbours next to the exact-key group, in shadow.
 """
 
@@ -65,7 +65,7 @@ def _record(kind: str, field: str, version: int, record_id: str, text: str) -> E
 
 
 def hypothesis_text(row: Mapping[str, Any]) -> str:
-    """Statement + mechanism slug (§9.3)."""
+    """Statement + mechanism slug."""
 
     evidence = row.get("evidence") if isinstance(row.get("evidence"), Mapping) else {}
     projection = evidence.get("mechanism_projection") if isinstance(evidence, Mapping) else None
@@ -128,7 +128,7 @@ def misconception_record(record_id: str, statement: str) -> EmbeddingRecord | No
 
 
 def misconception_records(repository: Repository) -> list[EmbeddingRecord]:
-    """Durable beliefs plus legacy holding-pen rows (§9.3)."""
+    """Durable beliefs plus legacy holding-pen rows."""
 
     records: list[EmbeddingRecord] = []
     with repository.connection() as connection:
@@ -148,7 +148,7 @@ def misconception_records(repository: Repository) -> list[EmbeddingRecord]:
 def divergence_records(
     vault: LoadedVault, repository: Repository, *, attempt_ids: Iterable[str] | None = None
 ) -> list[EmbeddingRecord]:
-    """``attempt/divergence`` for blind-graded non-pass attempts (S1.4b)."""
+    """``attempt/divergence`` for blind-graded non-pass attempts."""
 
     from learnloop.diagnosis.split.live import live_history_store
     from learnloop.diagnosis.split.retrieval import attempt_divergence_text, content_hash
@@ -189,9 +189,9 @@ def is_db_selector(selector: str) -> bool:
 def backfill_with_db_recipes(
     loaded: LoadedVault, *, recipes: Sequence[str] | None = None, **kwargs: Any
 ) -> dict[str, Any]:
-    """``learnloop embeddings backfill`` with Slice 1's DB-backed recipes.
+    """``learnloop embeddings backfill`` with the diagnoser's DB-backed recipes.
 
-    Vault recipes (facet, item) go through the Phase 1 path unchanged; the
+    Vault recipes (facet, item) go through the vault-recipe path unchanged; the
     hypothesis/misconception/attempt selectors are built here from the
     database and embedded under the same caps, checkpoints and receipts.
     """
@@ -306,7 +306,7 @@ def record_would_merge(
     attempt_id: str,
     model_id: str,
 ) -> int:
-    """§9.5: nearest prior hypotheses for each hypothesis this attempt minted.
+    """Nearest prior hypotheses for each hypothesis this attempt minted.
 
     Facet-filtered before ranking (same target facet, else same LO), restricted
     to hypotheses minted by EARLIER attempts, mean-centred over every current

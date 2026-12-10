@@ -1,23 +1,23 @@
-"""The M2 diagnosis card (Slice 1 §12.2).
+"""The diagnosis card.
 
 Shown in the feedback view when the asynchronous diagnosis arrives:
 
 * the diagnosis summary in plain language;
 * its repair suggestion(s);
-* "You've made this mistake before": ONLY validated citations (S4), each with
+* "You've made this mistake before": ONLY validated citations, each with
   its date and blind grade, omitted when none validated;
 * the prerequisite-gap hypothesis, if any, labelled "possible cause - not yet
   checked".
 
 At most one optional tap, in a fixed neutral order, using the existing
 self-report vocabulary plus two card-only values. Every tap is an eval-only
-``diagnosis_feedback`` row (no support authority, invariant 12). With an open
+``diagnosis_feedback`` row (no support authority). With an open
 unresolved-cause factor, ``believed_candidate`` / ``slipped`` /
 ``diagnosis_wrong`` are also forwarded to that factor's existing self-report
-channel (O14; ``diagnosis.forward_card_taps``). A per-citation "not the same
+channel (``diagnosis.forward_card_taps``). A per-citation "not the same
 mistake" tap is also a learner ``same_cause`` verdict in ``judgment_ledger``.
 
-Slice 2 T1 (``mvp-0.12``): when the diagnosis's cause has recurred K times,
+From ``mvp-0.12``, when the diagnosis's cause has recurred K times,
 the card also shows the escalated repair with the earlier answers as its
 evidence ("Third time with this one"), read from the escalation receipt
 written when the diagnosis was applied, plus its own one-tap usefulness
@@ -47,7 +47,7 @@ from learnloop.vault.models import LoadedVault
 
 LOG = logging.getLogger(__name__)
 
-#: Fixed neutral order (§12.2); the diagnosis is not visually privileged.
+#: Fixed neutral order; the diagnosis is not visually privileged.
 CARD_RESPONSES: tuple[str, ...] = ("believed_candidate", "partly", "slipped", "diagnosis_wrong", "unsure")
 CARD_LABELS = {
     "believed_candidate": "That's it",
@@ -57,7 +57,7 @@ CARD_LABELS = {
     "unsure": "Not sure",
 }
 NOT_SAME_MISTAKE = "not_same_mistake"
-#: The escalated repair's usefulness tap (Slice 2 §3.7), fixed neutral order.
+#: The escalated repair's usefulness tap, fixed neutral order.
 ESCALATION_RESPONSES: tuple[str, ...] = ("escalation:helped", "escalation:didnt_help", "escalation:not_sure")
 ESCALATION_LABELS = {
     "escalation:helped": "Helped",
@@ -171,9 +171,9 @@ def escalation_block(
     generated = generated_repair(escalation)
     if generated is not None:
         # Written at escalation time with an operator none of the earlier
-        # repairs used (§3.7). It is one of the attempt's repair suggestions
+        # repairs used. It is one of the attempt's repair suggestions
         # (shown first, with its eliciting question and response box), not
-        # just a rationale (second review F4).
+        # just a rationale.
         repair: dict[str, Any] | None = generated
     else:
         repair = next(
@@ -240,7 +240,7 @@ def diagnosis_card(vault: LoadedVault, repository: Repository, attempt_id: str) 
     proposal = diagnosis.get("proposal") or {}
     metadata = repository.fetch_attempt_feedback_metadata(attempt_id) or {}
     taps = repository.diagnosis_feedback_rows(str(diagnosis.get("id")))
-    # The escalated repair, when one was written, leads (second review F4).
+    # The escalated repair, when one was written, leads.
     repair_suggestions = displayed_repair_suggestions(vault, repository, attempt_id, metadata.get("repair_suggestions"))
     card.update(
         diagnosis_id=diagnosis.get("id"),
@@ -378,7 +378,7 @@ def record_card_tap(
                 verdict="different",
                 rationale="diagnosis card: not the same mistake",
             )
-        # Slice 2 T1: the tap is a learner_card "different" for the groups.
+        # The tap is a learner_card "different" for the recurrence groups.
         refresh_recurrence_groups(vault, repository)
     return {"feedback_id": feedback_id, "forwarded_factor_id": forwarded_factor_id, "forwarding": note}
 
@@ -401,14 +401,14 @@ def debit_displayed_repairs(
     repair_suggestions: list[Mapping[str, Any]],
     learning_object_id: str | None,
 ) -> int:
-    """Reveal accounting when the diagnosis's repairs are displayed (§8).
+    """Reveal accounting when the diagnosis's repairs are displayed.
 
     Charged when the repair is displayed, not when the attempt is submitted,
     and once per diagnosis: whichever surface shows them first (the card, or a
     feedback screen first opened after the diagnosis landed) debits them, and
     the other finds the rows (their basis names the diagnosis) and charges
     nothing. An escalated repair written at escalation time is charged once
-    on its own (second review F4): it may appear after the diagnosis's own
+    on its own: it may appear after the diagnosis's own
     repairs were already charged.
     """
 

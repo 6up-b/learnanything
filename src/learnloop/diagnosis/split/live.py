@@ -1,18 +1,18 @@
-"""The live split's read paths and settings (Slice 1 M2, spec §6.3, §11, §12).
+"""The live split's read paths and settings.
 
-* :func:`settings_from_config` maps the ``[diagnosis]`` section onto M1's
+* :func:`settings_from_config` maps the ``[diagnosis]`` section onto
   :class:`~learnloop.diagnosis.split.settings.DiagnosisSettings`, so the
   defaults stay in one place.
-* :func:`live_history_store` is M1's vault store with every persisted blind
+* :func:`live_history_store` is the vault history store with every persisted blind
   grade as its overlay: blind attempts are read from their validated blind
-  record, joint ones from the stored grade stripped of causal fields (S3).
-* :func:`build_causal_view` is the §4.2 mapping in reverse, computed ONCE when
+  record, joint ones from the stored grade stripped of causal fields.
+* :func:`build_causal_view` is the grader-to-diagnoser mapping in reverse, computed ONCE when
   a diagnosis is persisted: which error event gets which candidate causes,
   misconception statement, operation, postdictive claims and registry match,
   and which instructional repairs (each joined to the blind repaired trace it
   builds on) the feedback metadata now carries. The repository lays it over the
   raw rows on read; replay reads the same stored view and never re-derives it.
-* :func:`diagnosis_for_attempt` is the single read path (§6.3): the latest
+* :func:`diagnosis_for_attempt` is the single read path: the latest
   completed live diagnosis, else the legacy view of a joint grade, else None.
 """
 
@@ -85,10 +85,10 @@ def settings_from_config(vault: LoadedVault) -> DiagnosisSettings:
 
 
 def live_history_store(vault: LoadedVault, repository: Repository) -> VaultHistoryStore:
-    """M1's store with every persisted blind grade as the overlay.
+    """The vault history store with every persisted blind grade as the overlay.
 
     The overlay's payloads are read in one snapshot with every grading's
-    identity (diagnosis input provenance, codex re-review F3:
+    identity (diagnosis input provenance:
     ``write_provenance.grading_marks``, which covers the payload, the
     contract and the provenance), so what the store shows is checked at the
     freeze against the identity it was read with, never against rows read
@@ -110,7 +110,7 @@ def joint_grade_record(vault: LoadedVault, repository: Repository, attempt: Mapp
     Shadow diagnosis on a joint vault needs a current-attempt grade to show.
     It carries only measurement fields (criteria, fatal errors, divergence,
     targets, validity) and an empty local analysis: the joint ``diagnosis_md``
-    is causal prose the diagnoser must not anchor on (S3).
+    is causal prose the diagnoser must not anchor on.
     """
 
     item = vault.practice_items.get(str(attempt.get("practice_item_id") or ""))
@@ -167,7 +167,7 @@ def current_attempt_for(
     repository: Any = None,
 ) -> CurrentAttempt | None:
     """The attempt to diagnose; with ``repository``, its question is the one
-    its graded contract froze (method-explicit-3 review F3)."""
+    its graded contract froze."""
 
     item = vault.practice_items.get(str(attempt.get("practice_item_id") or ""))
     if item is None:
@@ -183,19 +183,19 @@ def current_attempt_for(
 
         with repository.connection() as connection:
             contract = answered_contracts(connection, [str(attempt["id"])]).get(str(attempt["id"]))
-        # RW2b: a workbench attempt's step trace (None for every other).
+        # A workbench attempt's step trace (None for every other).
         from learnloop.symbolic_view import switch_now as symbolic_switch_now
 
         # Fix rounds 11 and 14: the CURRENT symbolic switch, read from the
         # live config file per job (a drain's captured vault may be stale).
         trace = trace_for_attempt(repository, attempt, symbolic_enabled=symbolic_switch_now(vault))
         confidence = current_confidence(repository, attempt, record, vault=vault)
-        # RW5d P3: the figures the attempt used (None for every other attempt).
+        # The figures the attempt used (None for every other attempt).
         from learnloop.diagnosis.split.figure_trace import figure_trace_for_attempt
 
         figures = figure_trace_for_attempt(vault, repository, attempt)
-        # FG1c (spec_followup_generate_serve_v1 §7): a re-diagnosis reads the learner's own marks on
-        # this attempt's causes as attributed opinion; a first diagnosis has none, so it renders as before.
+        # A re-diagnosis reads the learner's own marks on this attempt's causes as attributed
+        # opinion; a first diagnosis has none, so it renders byte for byte as without them.
         from learnloop.followup_serve.gates import hypothesis_marks_on
 
         marks = attempt_marks(repository, str(attempt["id"])) if hypothesis_marks_on(vault.config) else ()
@@ -217,18 +217,18 @@ def current_attempt_for(
 
 def current_confidence(repository: Any, attempt: Mapping[str, Any], record: Mapping[str, Any], *,
                        vault: Any = None, vault_grade: bool = True) -> dict[str, Any] | None:
-    """Teacher TE0 (spec_teacher_v1 §15.2): the diagnosed attempt's confidence
+    """The diagnosed attempt's confidence
     event (its tap, and the hedge read of the grade the diagnoser is shown:
     the blind record's own, else, with ``vault_grade``, the current grading
     evidence's) with the stated limit on the taps up to and including this
-    one; None with neither a tap nor a hedge read (the context renders as
-    before), and None with ``vault``'s kill switch off. The diagnoser is
+    one; None with neither a tap nor a hedge read (the context renders
+    byte for byte as without it), and None with ``vault``'s kill switch off. The diagnoser is
     history-aware; the blind grader never reads any of it.
 
-    The outcome is THE held predicate's (review F1): a grade the record holds
+    The outcome is THE held predicate's: a grade the record holds
     (``grade_held_for_review``) or, with ``vault_grade``, one the ledger holds
     now (``learner_protection.held_attempts``) is "held for review", never a
-    score. Everything is read in one snapshot (review F2). ``vault_grade``
+    score. Everything is read in one snapshot. ``vault_grade``
     off (offline diagnosis, whose record is the review's own blind grade)
     reads only the tap and the taps from the database, so the vault's
     grading is never mixed into another grade's event."""
@@ -265,7 +265,7 @@ def current_confidence(repository: Any, attempt: Mapping[str, Any], record: Mapp
 
 def confidence_for_offline_target(vault: Any, repository: Any, *, attempt_id: str, completed_at: str,
                                   record: Mapping[str, Any], planted: bool) -> dict[str, Any] | None:
-    """Review F4: the confidence block an offline diagnosis arm is given, the
+    """The confidence block an offline diagnosis arm is given, the
     same assembly as live (:func:`current_confidence`) over the arm's own
     blind record. A real target reads its tap and the taps before it from
     the review's copy; a planted target has no tap and no taps (its history
@@ -289,13 +289,13 @@ def confidence_for_offline_target(vault: Any, repository: Any, *, attempt_id: st
 
 
 def needs_diagnosis(record: Mapping[str, Any]) -> bool:
-    """§5.1: a non-pass criterion, a fatal error, or an error attribution.
+    """A non-pass criterion, a fatal error, or an error attribution.
 
-    PF-c (owner decision 2026-10-12): an unverified criterion is unassessed,
+    An unverified criterion (the valid-alternative gate's) is unassessed,
     so it is not a non-pass, and the attributions the gate rescoped onto it
     explain nothing that was measured. When the gate applied, only a fatal
     error or an assessed shortfall (the gate's ``assessed_shortfall``) needs a
-    diagnosis; a record without that key reads as before.
+    diagnosis; a record without that key reads as it would without the gate.
     """
 
     support = record.get("grading_support") or {}
@@ -320,7 +320,7 @@ def needs_diagnosis(record: Mapping[str, Any]) -> bool:
 
 
 def sampled_correct_answer(attempt_id: str, rate: float) -> bool:
-    """Deterministic shadow sample of correct answers (§5.1, O5)."""
+    """Deterministic shadow sample of correct answers."""
 
     if rate <= 0.0:
         return False
@@ -372,7 +372,7 @@ def build_causal_view(
     error_events: Sequence[Mapping[str, Any]],
     agent_run_id: str | None = None,
 ) -> dict[str, Any]:
-    """The §4.2 reverse mapping of one validated diagnosis (computed once)."""
+    """The grader-to-diagnoser reverse mapping of one validated diagnosis (computed once)."""
 
     attributions = {
         int(row.get("index", position)): row
@@ -449,7 +449,7 @@ def build_causal_view(
     }
 
 
-# -- the single read path (§6.3) ------------------------------------------------------
+# -- the single read path ------------------------------------------------------
 
 def diagnosis_for_attempt(repository: Repository, attempt_id: str) -> dict[str, Any] | None:
     """The diagnosis every reader uses: live, else a joint legacy view, else None.

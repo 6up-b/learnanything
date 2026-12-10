@@ -1,16 +1,16 @@
-"""Deterministic validators for ``DiagnosisProposal`` (Slice 1 §5.4, §5.5).
+"""Deterministic validators for ``DiagnosisProposal``.
 
 Every failure is recorded in the ``validation_report``; nothing is silently
 dropped. The validated proposal keeps only what passed:
 
 * **closed-world ids** - unknown attempt, hypothesis, registry, LO, facet and
-  repaired-trace ids are removed and counted (``unknown_id_count`` is M1's
-  per-arm "invented history" metric);
+  repaired-trace ids are removed and counted (``unknown_id_count`` is the
+  offline review's per-arm "invented history" metric);
 * **evidence ids** - ``evidence_attempt_ids`` must be known; a pattern citation
   missing from them is recorded, not rejected;
 * **verbatim quotes** - each citation re-anchors against the cited attempt's
   answer with the grader's first-divergence anchoring; a failure drops it;
-* **citation validity (S4)** - a citation counts toward recurrence only when
+* **citation validity** - a citation counts toward recurrence only when
   the cited attempt's BLIND grade shows a non-pass on a target overlapping
   the hypothesis' targets AND that same observation is a valid measurement
   (a flagged failure on the target next to a valid slip elsewhere does not
@@ -31,7 +31,7 @@ dropped. The validated proposal keeps only what passed:
 * **registry match** - the id must be one of the provided candidates; ``new``
   needs a statement; ``abstain`` is always allowed.
 
-``anchoring_suspect`` (§5.5) is set when the primary cause is not supported by
+``anchoring_suspect`` is set when the primary cause is not supported by
 the blind grader's history-free reading, the diagnoser did not say the cause
 changed, and it reused a prior hypothesis.
 """
@@ -58,7 +58,7 @@ _STOPWORDS = frozenset(
     does did done do has have had will would should could may might can uses used use
     """.split()
 )
-#: §5.5 heuristic: the primary cause counts as supported by the blind local
+#: Anchoring heuristic: the primary cause counts as supported by the blind local
 #: reading when at least this share of its content words appear there.
 LOCAL_SUPPORT_THRESHOLD = 0.2
 
@@ -197,7 +197,7 @@ class _Report:
         }
 
 
-#: The only cause scopes the diagnoser may set (§4.2): causal classes or unknown.
+#: The only cause scopes the diagnoser may set: causal classes or unknown.
 CAUSAL_CAUSE_SCOPES = frozenset({"learner_state", "transient_execution", "unknown"})
 
 
@@ -233,7 +233,7 @@ def validate_diagnosis_proposal(
     store: HistoryStore,
     snapshot_known: KnownIds | None = None,
 ) -> ValidatedDiagnosis:
-    """Apply every §5.4 rule; return the surviving proposal and the report."""
+    """Apply every validation rule; return the surviving proposal and the report."""
 
     report = _Report()
     known = assembled.known.union(snapshot_known) if snapshot_known is not None else assembled.known
@@ -369,7 +369,7 @@ def validate_diagnosis_proposal(
         for cause_index, cause in enumerate(event.get("candidate_causes") or []):
             where = f"event:{index}:cause:{cause_index}"
             scope = str(cause.get("cause_scope") or "unknown")
-            # Validity scopes are grader-owned (§4.2): the diagnoser never
+            # Validity scopes are grader-owned: the diagnoser never
             # flags item_contract / grader_interpretation / interaction_context,
             # and on an event the grader did not call a valid measurement it
             # makes no causal claim at all - nested causes included.
@@ -468,7 +468,7 @@ def validate_diagnosis_proposal(
         repairs.append(repair)
     payload["repair_suggestions"] = repairs
 
-    # -- pattern claims: refs, ids, quotes, S4 validity ---------------------------
+    # -- pattern claims: refs, ids, quotes, citation validity ----------------------
     evidence_set = set(payload["evidence_attempt_ids"])
     validated: list[ValidatedCitation] = []
     claims_out = []
@@ -590,7 +590,7 @@ def validate_diagnosis_proposal(
         gaps.append(gap)
     payload["prerequisite_gap_hypotheses"] = gaps
 
-    # -- anchoring (§5.5) ---------------------------------------------------------
+    # -- anchoring ---------------------------------------------------------
     anchoring_suspect, anchoring = _anchoring(payload, grade, known)
 
     # -- recurrence counts (shadow) ---------------------------------------------------
@@ -623,7 +623,7 @@ def validate_diagnosis_proposal(
 
 
 def _citation_invalid_reason(prior: HistoryAttempt, targets: set[str]) -> str | None:
-    """S4: a valid non-pass on an overlapping target, judged per observation."""
+    """Citation validity: a valid non-pass on an overlapping target, judged per observation."""
 
     return prior.recurrence_invalid_reason(targets)
 

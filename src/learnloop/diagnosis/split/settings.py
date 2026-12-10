@@ -1,7 +1,8 @@
-"""Diagnosis history modes and defaults (Slice 1 §5.2, §12).
+"""Diagnosis history modes and defaults.
 
-M1 takes these as command options; M2's ``[diagnosis]`` config section maps
-onto :class:`DiagnosisSettings` unchanged, so the defaults live in one place.
+The offline review takes these as command options; the live split's
+``[diagnosis]`` config section maps onto :class:`DiagnosisSettings`
+unchanged, so the defaults live in one place.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ DIAGNOSIS_OUTPUT_SCHEMA_VERSION = "diagnosis_proposal_v1"
 
 @dataclass(frozen=True)
 class DiagnosisSettings:
-    """§12 ``[diagnosis]`` defaults. ``history_mode`` defaults to ``full`` (O16)."""
+    """``[diagnosis]`` defaults. ``history_mode`` defaults to ``full``."""
 
     history_mode: HistoryMode = "full"
     full_history_token_budget: int = 100_000

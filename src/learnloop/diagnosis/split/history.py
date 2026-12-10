@@ -1,11 +1,11 @@
-"""Typed, blind-grade-equivalent history for the diagnoser (Slice 1 §5.2).
+"""Typed, blind-grade-equivalent history for the diagnoser.
 
 Everything the diagnoser may see about the past passes through these records.
 They carry only measurement fields: date, surface group, score, failed and
 passed criteria, first-divergence quotes, error types, targets, validity
 scope, assisted/primed flags and (for ``full``/``snapshot``) the answer text.
 Prior hypotheses appear only as typed records with a lifecycle status and an
-evidence count (S3). There is deliberately no field for prior diagnosis prose,
+evidence count. There is deliberately no field for prior diagnosis prose,
 candidate causes, misconception statements or repair rationales, so a legacy
 joint-graded attempt is stripped of its causal fields simply by being read.
 
@@ -29,13 +29,13 @@ of now (their status history is not versioned; the receipt discloses
 That rule is the ``history_v1`` preset of ``learnloop.db.evidence_cutoff``
 (``VaultHistoryStore.cutoff``); the static store's is ``corrected_before``.
 
-Teacher TE0 (spec_teacher_v1 §15.2): an attempt also carries the learner's
+An attempt also carries the learner's
 confidence tap (``answer_confidence``, the learner's own mark) and, as one
 event in words, the tap and the grader's hedge read with the outcome
 (``confidence_event``: the blind record's own read for an overlaid attempt,
 else the current grading evidence's), from ``learnloop.confidence_events``.
 Both are measurement fields, never diagnosis prose; an attempt with neither
-renders exactly as before, and so does every attempt with the kill switch
+renders byte for byte as without them, and so does every attempt with the kill switch
 ``teacher.confidence_events_enabled`` off.
 """
 
@@ -76,7 +76,7 @@ _VALIDITY_FROM_JOINT = {
     "grader_interpretation": "grader_interpretation",
     "interaction_context": "interaction_context",
 }
-#: S3 lifecycle vocabulary shown to the diagnoser.
+#: Lifecycle vocabulary shown to the diagnoser.
 _HYPOTHESIS_LIFECYCLE = {
     "candidate": "candidate",
     "open_set": "candidate",
@@ -127,7 +127,7 @@ class HistoryAttempt:
     validity_scopes: tuple[str, ...] = ()
     item_facets: tuple[str, ...] = ()
     #: Facets the FAILED criteria measure (their authored targets, else the
-    #: item's facets). With ``target_facets`` this is what S4 checks.
+    #: item's facets). With ``target_facets`` this is what the citation-validity rule checks.
     failed_criterion_facets: tuple[str, ...] = ()
     assisted: bool = False
     primed: bool = False
@@ -137,18 +137,18 @@ class HistoryAttempt:
     local_analysis_md: str | None = None
     #: Per error attribution, aligned with ``validity_scopes``: the facets it
     #: bears on (its facet targets plus the facets its target criteria
-    #: measure) and its target criteria. S4 keeps every target WITH its own
+    #: measure) and its target criteria. The citation-validity rule keeps every target WITH its own
     #: validity scope instead of unioning targets and scopes separately.
     attribution_facets: tuple[tuple[str, ...], ...] = ()
     attribution_criteria: tuple[tuple[str, ...], ...] = ()
     #: Per failed criterion, aligned with ``failed_criteria``: its facets.
     failed_criterion_facet_sets: tuple[tuple[str, ...], ...] = ()
-    #: TE0: the learner's tap (1-5) and the attempt's confidence event in
+    #: The learner's tap (1-5) and the attempt's confidence event in
     #: words ("marked 5/5 sure; wrong"); None without a tap or a hedge read.
     answer_confidence: int | None = None
     confidence_event: str | None = None
-    #: FG1c (spec_followup_generate_serve_v1 §7): the ledger's marks on this attempt's causes,
-    #: oldest first, each with its time; ``attempts_before`` keeps those already made at its cutoff.
+    #: The ledger's marks on this attempt's causes, oldest first, each with
+    #: its time; ``attempts_before`` keeps those already made at its cutoff.
     learner_marks: tuple[Mapping[str, Any], ...] = ()
 
     def key(self) -> tuple[str, str]:
@@ -202,7 +202,7 @@ class HistoryAttempt:
         return units
 
     def recurrence_invalid_reason(self, targets: Iterable[str]) -> str | None:
-        """S4 on the overlapping target itself; ``None`` when a citation counts.
+        """The citation-validity rule on the overlapping target itself; ``None`` when a citation counts.
 
         The cited attempt needs a non-pass that overlaps ``targets`` AND is a
         valid measurement - the same observation, not a valid slip elsewhere
@@ -232,7 +232,7 @@ class HistoryAttempt:
 
     @property
     def valid_measurement(self) -> bool:
-        """S4: at least one attribution is a valid measurement (or none flagged)."""
+        """Citation validity: at least one attribution is a valid measurement (or none flagged)."""
 
         if not self.validity_scopes:
             return True
@@ -242,7 +242,7 @@ class HistoryAttempt:
         return frozenset((*self.target_facets, *self.item_facets))
 
     def failure_facets(self) -> frozenset[str]:
-        """Where this attempt's blind grade shows a non-pass (S4 overlap)."""
+        """Where this attempt's blind grade shows a non-pass (the citation-validity overlap)."""
 
         return frozenset((*self.target_facets, *self.failed_criterion_facets))
 
@@ -294,7 +294,7 @@ class RepairRecord:
 
 @dataclass(frozen=True)
 class Neighborhood:
-    """The LO and its one-hop prerequisite / confusable neighbours (§5.2)."""
+    """The LO and its one-hop prerequisite / confusable neighbours."""
 
     learning_object_id: str
     prerequisite_ids: tuple[str, ...] = ()
@@ -435,7 +435,7 @@ def _instant(value: Any) -> datetime | None:
 
 @dataclass(frozen=True)
 class _Written:
-    """A history record with the instant it was written (F5, as of a cutoff).
+    """A history record with the instant it was written (as of a cutoff).
 
     ``episode``/``version`` identify a causal hypothesis version: as of a
     cutoff only the latest version written before it is shown.
@@ -583,12 +583,12 @@ def history_attempt_from_blind_record(
 ) -> HistoryAttempt:
     """Blind-grade-equivalent fields from a validated blind grade record.
 
-    ``contract`` (method-explicit-3 review F3) is the assessment contract the
-    answer was graded under: a method-explicit answer's question is the one
-    it was given (``answered_prompt``), never today's item."""
+    ``contract`` is the assessment contract the answer was graded under: a
+    method-explicit answer's question is the one it was given
+    (``answered_prompt``), never today's item."""
 
     maxima, max_points = _max_points_by_criterion(vault, item)
-    # PF-c (review F4): a criterion the valid-alternative gate recorded
+    # A criterion the valid-alternative gate recorded
     # unverified was never exercised by the learner's route. It is neither a
     # failed nor a passed criterion here, so it is no evidence unit and no
     # recurrence can be cited on it. (A record written before the unassessed
@@ -651,7 +651,7 @@ def history_attempt_from_blind_record(
 
 
 def _with_confidence(record: HistoryAttempt, tap: Any, hedge: str | None, *, held: bool) -> HistoryAttempt:
-    """TE0: the attempt with its tap and confidence event (unchanged with neither)."""
+    """The attempt with its tap and confidence event (unchanged with neither)."""
 
     reading = confidence_events.Reading(tap=confidence_events.valid_tap(tap), hedge=hedge)
     if not reading.present:
@@ -662,7 +662,7 @@ def _with_confidence(record: HistoryAttempt, tap: Any, hedge: str | None, *, hel
 
 
 def _ledger_marks(connection: Any, vault: Any) -> dict[str, list[dict[str, Any]]]:
-    """FG1c: every mark by attempt; none with the kill switch off (the history is its predecessor's)."""
+    """Every mark by attempt; none with the kill switch off (the history is then byte for byte as without marks)."""
 
     from learnloop.db.stores import hypothesis_marks as marks_store
     from learnloop.followup_serve.gates import hypothesis_marks_on
@@ -708,14 +708,14 @@ class VaultHistoryStore:
         self._attempts: list[HistoryAttempt] = []
         self._by_id: dict[str, HistoryAttempt] = {}
         self._order: dict[str, tuple[str, str]] = {}
-        #: RO1 §5.3 (landing ruling R1): when an attempt became known (``known_at``), held only at the
+        #: Availability time: when an attempt became known (``known_at``), held only at the
         #: tag with ``available_at_reads`` on and only for an attempt received after it happened (an
         #: exam import). A cutoff shows such an attempt only once it was known; empty, every read is
-        #: the predecessor's.
+        #: as without availability time.
         self._known: dict[str, datetime] = {}
         self._error_event_attempt: dict[str, str] = {}
         #: Each attempt's grading identity as this store read it (diagnosis
-        #: input provenance, codex re-review F3: ``write_provenance.grading_marks``):
+        #: input provenance: ``write_provenance.grading_marks``):
         #: ``grading_marks`` when the caller read them in one snapshot with
         #: the overlay (``live.live_history_store``), else read in one
         #: snapshot with the rows when the store loads. An overlay payload
@@ -734,7 +734,7 @@ class VaultHistoryStore:
         merged = {**self._blind, **dict(blind_grades)}
         store = VaultHistoryStore(self.vault, self.repository, blind_grades=merged,
                                   grading_marks=self._captured_marks)
-        # The caller's payloads carry no identity (codex re-review F3).
+        # The caller's payloads carry no identity.
         store._unidentified = set(merged) if self._captured_marks is None else {*self._unidentified, *blind_grades}
         return store
 
@@ -747,7 +747,7 @@ class VaultHistoryStore:
     def _held(self, attempt_id: str, ledger_held: frozenset[str]) -> bool:
         """Is the grade this store shows for ``attempt_id`` held for review?
 
-        The hold comes from the same source as the score (TE0 fix round 2):
+        The hold comes from the same source as the score:
         an overlay payload with no grading identity (``_unidentified``: an
         offline review's own blind grade, or a caller's payload) is a grade
         the vault never recorded, so its hold is its own record's
@@ -777,12 +777,12 @@ class VaultHistoryStore:
         )
 
         # One snapshot: the rows shown and (unless the caller read them with
-        # its overlay) every grading's identity (codex re-review F3).
+        # its overlay) every grading's identity.
         with self.repository.connection() as connection, read_snapshot(connection):
             marks = self._captured_marks if self._captured_marks is not None else grading_marks(connection)
             self._grading_marks = {**marks, **{attempt: UNIDENTIFIED_GRADING for attempt in self._unidentified}}
-            # RO1 (landing ruling R1): the loader feeding the as-of cutoff selects received_at at the
-            # tag with available_at_reads on; otherwise the predecessor's SQL, byte for byte.
+            # Availability time: the loader feeding the as-of cutoff selects received_at at the
+            # tag with available_at_reads on; otherwise its SQL is byte for byte the one without it.
             received_column = (", received_at" if attempt_time_sql(vault.config) != "created_at"
                                else "")
             attempts = [dict(row) for row in connection.execute(
@@ -790,13 +790,13 @@ class VaultHistoryStore:
                 "learner_answer_md, rubric_score, correctness, hints_used, primed, "
                 f"created_at, answer_confidence{received_column} FROM practice_attempts ORDER BY created_at, id"
             )]
-            # TE0: the grader's hedge read of each attempt's current grading
-            # (none read with the kill switch off: the history is its predecessor's).
+            # The grader's hedge read of each attempt's current grading
+            # (none read with the kill switch off: the history is then byte for byte as without it).
             confidence_on = confidence_events.enabled(self.vault)
             hedges = confidence_events.read_hedges(connection) if confidence_on else {}
             marks_by_attempt = _ledger_marks(connection, self.vault)
             evidence: dict[str, dict[str, float]] = {}
-            #: Attempts with a PF-c unverified criterion row (review F4): those
+            #: Attempts with an unverified criterion row (the valid-alternative gate's): those
             #: rows are neither failures nor passes in the history.
             unassessed_attempts: set[str] = set()
             for row in connection.execute(
@@ -818,7 +818,7 @@ class VaultHistoryStore:
                 events.setdefault(str(row[1]), []).append(
                     {"error_type": str(row[2]), "repair_plan": _decode_json(row[3], {}) or {}}
                 )
-            # Q9: an event a regrade retired (re-minted or not) still names
+            # An event a regrade retired (re-minted or not) still names
             # its attempt, so a belief that lists it keeps its source answer.
             for replaced, attempt_id in replaced_error_event_attempts(connection).items():
                 self._error_event_attempt.setdefault(replaced, attempt_id)
@@ -847,7 +847,7 @@ class VaultHistoryStore:
             # the history (it happened) with no score: its grade is the
             # grader's provisional one, nothing assessed, nothing validated.
             held = held_for_review_attempts(connection)
-            # Method-explicit-3 review F3: the question each answer was given
+            # The question each answer was given
             # (its graded contract), for the method-explicit ones.
             contracts = answered_contracts(connection)
             cold = [dict(row) for row in connection.execute(
@@ -954,7 +954,7 @@ class VaultHistoryStore:
                         lifecycle=_FACTOR_LIFECYCLE.get(status, status),
                         learning_object_id=source.learning_object_id if source else None,
                         source_attempt_id=attempt_id or None,
-                        # Router objective RO1 (mvp-0.46, spec §5.4): a learner's
+                        # From mvp-0.46 a learner's
                         # own pick (learner_report:*) resolves the factor but is no
                         # validated evidence at the tag; the factor and its ids stay.
                         validated_evidence_count=len(validated_resolution_ids(
@@ -1152,10 +1152,10 @@ class VaultHistoryStore:
         has_unassessed: bool = False,
         contract: Mapping[str, Any] | None = None,
     ) -> HistoryAttempt:
-        """A stored joint grade, reduced to blind-grade-equivalent fields (S3).
+        """A stored joint grade, reduced to blind-grade-equivalent fields.
 
         ``points`` holds the assessed criteria only; ``has_unassessed`` says
-        PF-c unverified rows were left out, so an empty ``points`` is not "no
+        unverified rows (the valid-alternative gate's) were left out, so an empty ``points`` is not "no
         criterion rows" (the score-only fallback below).
         """
 
@@ -1240,8 +1240,7 @@ class VaultHistoryStore:
         """Each attempt's grading identity as this store read it, in one
         snapshot with what it shows (``write_provenance.grading_marks``: the
         payload, the contract and the provenance): a record frozen later
-        names every grading replaced since (diagnosis input provenance, codex
-        review F3 and re-review F3)."""
+        names every grading replaced since (diagnosis input provenance)."""
 
         self._load()
         return dict(self._grading_marks)
@@ -1253,7 +1252,7 @@ class VaultHistoryStore:
         return self._known.get(before.attempt_id) or _instant(before.completed_at)
 
     def _known_by(self, attempt_id: str, cutoff: datetime | None) -> bool:
-        """RO1 §5.3: True unless the attempt became known after the cutoff (always True with the
+        """True unless the attempt became known after the cutoff (always True with the
         gate off or below the tag, where nothing is held in ``_known``)."""
 
         return history_v1_known_by(self._known.get(attempt_id), cutoff)
@@ -1323,7 +1322,7 @@ class VaultHistoryStore:
         ]
 
     def lagged_attempts(self, before: AttemptRef) -> int:
-        """Attempts the cutoff does not show: after it, and (RO1 §5.3) before it but not yet known."""
+        """Attempts the cutoff does not show: after it, and before it but not yet known."""
 
         self._load()
         cutoff = self._cutoff(before) if self._known else None

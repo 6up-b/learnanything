@@ -1,11 +1,12 @@
-"""The stored joint diagnosis, read in the ``DiagnosisProposal`` shape (§6.3).
+"""The stored joint diagnosis, read in the ``DiagnosisProposal`` shape.
 
 Before the split, one grading call both measured and explained. Its causal
 fields live in ``error_events.repair_plan`` and the instructional repairs in
 ``attempt_feedback_metadata.repair_suggestions``; the prose ``diagnosis_md``
-survives only in that call's model receipt. This module applies the §4.2
-mapping in reverse, labelled ``mode='legacy_view'`` and never stored. It is
-M1's arm (a) and the seed of M2's ``diagnosis_for_attempt`` legacy path.
+survives only in that call's model receipt. This module applies the
+grader-to-diagnoser field mapping in reverse, labelled ``mode='legacy_view'``
+and never stored. It is the offline review's arm (a) and the seed of the live
+split's ``diagnosis_for_attempt`` legacy path.
 """
 
 from __future__ import annotations

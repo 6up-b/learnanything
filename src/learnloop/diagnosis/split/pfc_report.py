@@ -1,4 +1,4 @@
-"""PF-c before/after report (Slice 2 §5.5, §5.7: an E1-style report after S1.3).
+"""Valid-alternative gate (PF-c) before/after report, an E1-style report.
 
 Two blind graders on identical inputs:
 
@@ -20,8 +20,8 @@ Two measures:
 
 Paid work goes through one :class:`ReviewSpend` (caps before requests,
 ``--dry-run`` estimate, Codex billed ``estimated_only``). The vault is only
-read, except that every verdict appends to ``judgment_ledger`` (standard rule
-6); answers and statements never appear in the report.
+read, except that every verdict appends to ``judgment_ledger``; answers and
+statements never appear in the report.
 """
 
 from __future__ import annotations

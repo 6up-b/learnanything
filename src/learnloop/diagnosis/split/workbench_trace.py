@@ -1,4 +1,4 @@
-"""Reader workbench RW2b: the step trace the diagnoser reads at Submit (spec_reader_workbench_v1 §5.4, G37, G38).
+"""The step trace the diagnoser reads at Submit for a workbench attempt.
 
 For an attempt submitted from the workbench, the diagnoser's context gains,
 for this attempt only, the assists in the order they were shown (each check
@@ -6,14 +6,14 @@ with its verdicts, step graph and error-kind guess, labelled as the check's
 guess; each hint with its kind and level; each discriminating question with
 the learner's answer) and the work before each assist, under the prompt
 version suffix :data:`SUFFIX`. Every other attempt's context renders and
-hashes exactly as before (the stuck-reading precedent).
+hashes byte for byte as without it (the stuck-reading precedent).
 
 Read from the ``help_assists`` rows of the attempt's submission (the step
 texts are their snapshots), by SQL through the store: never the workbench's
 modules (``evidence-never-reads-the-workbench``) and never an approach map
 (``graders-never-read-approach-maps``): map nodes and routes are left out.
 The guesses are context, never a diagnosis or an error event; the grader
-never sees any of it (W8).
+never sees any of it.
 """
 
 from __future__ import annotations
@@ -51,8 +51,8 @@ def trace_for_attempt(repository: Any, attempt: Mapping[str, Any], *,
                       symbolic_enabled: bool = False) -> dict[str, Any] | None:
     """The trace of a workbench attempt, or None (any other attempt, or a
     workbench attempt with no shown assist). A check's verdicts are read
-    through :mod:`learnloop.symbolic_view` with the CURRENT symbolic switch
-    (fix round 11): off, a stored checked verdict is the model's reading."""
+    through :mod:`learnloop.symbolic_view` with the CURRENT symbolic switch:
+    off, a stored checked verdict is the model's reading."""
 
     if str(attempt.get("entry_surface") or "") not in WORKBENCH_SURFACES:
         return None

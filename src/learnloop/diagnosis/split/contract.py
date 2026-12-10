@@ -1,11 +1,11 @@
-"""The ``DiagnosisProposal`` contract and the diagnoser prompt (Slice 1 §5.3).
+"""The ``DiagnosisProposal`` contract and the diagnoser prompt.
 
 The diagnoser explains a blind-graded failure across time. It proposes level-4
 hypotheses only: causes, cross-attempt patterns, prerequisite gaps, registry
 matches and instructional repairs. It never grades and never writes evidence.
 
 Generation order is part of the contract. In ``exact`` mode ``analysis_md``
-comes first. Every other mode recites ``evidence_attempt_ids`` FIRST (§5.2's
+comes first. Every other mode recites ``evidence_attempt_ids`` FIRST (the
 recite-first rule), which partly offsets long-context degradation and makes
 references to history that does not exist countable. The two orders are two
 wire models with identical fields; :func:`as_diagnosis_proposal` normalizes
@@ -75,7 +75,7 @@ class EventDiagnosis(WireModel):
     operation: str | None = Field(
         default=None,
         pattern=r"^[a-z][a-z0-9_]*$",
-        # Live M2 runs: without this the model wrote a phrase here and every
+        # In live runs, without this the model wrote a phrase here and every
         # diagnosis paid a JSON-repair turn.
         description="A snake_case identifier for the failed operation (e.g. apply_basis_coordinates), never a phrase; null if none.",
     )
@@ -267,7 +267,7 @@ def diagnosis_task(mode: str) -> str:
 
 def diagnosis_prompt_version(assembled: AssembledContext) -> str:
     """The prompt version; ``+workbench-v1`` only when the current attempt
-    carries a workbench step trace (RW2b, spec §5.4); then
+    carries a workbench step trace; then
     ``+prior-analysis-v1`` only in the prior-analysis arm's ``on`` arm
     (learner-blindness relax)."""
 
@@ -275,7 +275,7 @@ def diagnosis_prompt_version(assembled: AssembledContext) -> str:
     if isinstance(assembled.current, Mapping) and assembled.current.get("workbench_trace"):
         version = f"{DIAGNOSIS_PROMPT_VERSION}{WORKBENCH_TRACE_SUFFIX}"
     if isinstance(assembled.current, Mapping) and assembled.current.get("figure_trace"):
-        # Reader RW5d P3: the figures the attempt used.
+        # The figures the attempt used.
         from learnloop.diagnosis.split.figure_trace import SUFFIX as FIGURE_TRACE_SUFFIX
 
         version = f"{version}{FIGURE_TRACE_SUFFIX}"
@@ -287,7 +287,7 @@ def diagnosis_prompt_version(assembled: AssembledContext) -> str:
 
 
 def diagnosis_prompt(assembled: AssembledContext) -> str:
-    """The stable instructions first, then the cache-ordered context (§5.2)."""
+    """The stable instructions first, then the cache-ordered context."""
 
     header = (
         "learnloop diagnosis proposal\n"
@@ -312,7 +312,7 @@ def request_diagnosis_proposal(
     workspace: Path | None = None,
     captured_prompt: str | None = None,
 ) -> DiagnosisProposal:
-    """Run the diagnoser. ``workspace`` is the snapshot export (§5.6).
+    """Run the diagnoser. ``workspace`` is the snapshot export.
 
     Always an isolated turn: a non-snapshot diagnosis sees exactly its
     assembled context, a snapshot diagnosis its context plus the export.

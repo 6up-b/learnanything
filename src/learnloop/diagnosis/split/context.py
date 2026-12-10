@@ -1,4 +1,4 @@
-"""Deterministic ``DiagnosisContext`` assembly (Slice 1 §5.2).
+"""Deterministic ``DiagnosisContext`` assembly.
 
 The same inputs always produce the same context bytes and hash. Four history
 modes select the past differently but share the as-of cutoff, the typed
@@ -12,12 +12,12 @@ records of :mod:`.history` and the closed-world id set the validators check:
   and successes, chronological with timestamps, failed attempts with their
   answer text, under ``full_history_token_budget`` (oldest attempts drop
   first; hypotheses never drop before attempts);
-* ``snapshot``: the ``exact`` context inline plus a read-only export (§5.6);
+* ``snapshot``: the ``exact`` context inline plus a read-only export;
 * ``hybrid``: ``exact`` failures fused with kNN over the same filtered
-  population by reciprocal rank (§9.4).
+  population by reciprocal rank.
 
-From S1.4a (``embedding.enabled``), every mode's registry block also takes a
-kNN shortlist over the WHOLE vault registry as of the cutoff (§5.2, §9.4),
+With ``embedding.enabled``, every mode's registry block also takes a
+kNN shortlist over the WHOLE vault registry as of the cutoff,
 next to the exact neighbourhood set, with its provenance in the receipt; a
 failing or incomplete index falls back to the exact set. The shortlist only
 offers candidates: the diagnoser still decides identity (``registry_match``).
@@ -57,7 +57,7 @@ from learnloop.substrate.canonical_projection import surface_group_id
 from learnloop.vault.models import LoadedVault, PracticeItem, learning_object_facet_union
 from learnloop.vault.required_method import answered_prompt
 
-#: Rendering order (cache layout, §5.2): the stable part - neighbourhood,
+#: Rendering order (cache layout): the stable part - neighbourhood,
 #: registry and the history, chronological in ``full`` - first; then the blocks
 #: that change whenever a diagnosis mints something (typed hypotheses, repair
 #: outcomes, disclosures); the current attempt last. A later diagnosis on the
@@ -91,7 +91,7 @@ def canonical_json(value: Any) -> str:
 
 @dataclass(frozen=True)
 class CurrentAttempt:
-    """The attempt being diagnosed, with its blind grade (§5.2 "current")."""
+    """The attempt being diagnosed, with its blind grade (the context's "current" block)."""
 
     attempt_id: str
     learning_object_id: str
@@ -105,24 +105,24 @@ class CurrentAttempt:
     learner_answer_md: str
     blind_grade: Mapping[str, Any]
     item_facets: tuple[str, ...] = ()
-    #: Reader workbench RW2b: the step trace of a workbench attempt
+    #: The step trace of a workbench attempt
     #: (``workbench_trace.trace_for_attempt``); None for every other attempt,
-    #: whose context renders and hashes exactly as before.
+    #: whose context renders and hashes byte for byte as without the trace.
     workbench_trace: Mapping[str, Any] | None = None
-    #: Teacher TE0 (spec_teacher_v1 §15.2): this attempt's confidence event
+    #: This attempt's confidence event
     #: (``learnloop.confidence_events``: version, note, event and the stated
     #: limit on the taps so far); None without a tap or a hedge read, and the
-    #: context then renders and hashes exactly as before.
+    #: context then renders and hashes byte for byte as without it.
     confidence: Mapping[str, Any] | None = None
-    #: FG1c (spec_followup_generate_serve_v1 §7): the learner's marks on this attempt's possible
-    #: causes, as attributed opinion (a re-diagnosis has them; a first diagnosis never does).
+    #: The learner's marks on this attempt's possible causes, as attributed
+    #: opinion (a re-diagnosis has them; a first diagnosis never does).
     learner_marks: Mapping[str, Any] | None = None
     #: (hypothesis version, statement) of each cause ``learner_marks`` shows: never rendered twice,
-    #: only folded into what this context read (Codex review F1).
+    #: only folded into what this context read.
     marked_causes: tuple[tuple[str, str], ...] = ()
-    #: Reader RW5d P3: the figures this attempt used
+    #: The figures this attempt used
     #: (``figure_trace.figure_trace_for_attempt``); None for every other
-    #: attempt, whose context renders and hashes exactly as before.
+    #: attempt, whose context renders and hashes byte for byte as without them.
     figure_trace: Mapping[str, Any] | None = None
 
     def ref(self) -> AttemptRef:
@@ -147,7 +147,7 @@ class CurrentAttempt:
             # mvp-0.13: the answer came from "I'm stuck" ("Write what you can,
             # or what's confusing you"); the blind grader's reading of it is
             # part of THIS attempt's evidence. Absent for every other attempt,
-            # so their contexts render and hash exactly as before.
+            # so their contexts render and hash byte for byte as without it.
             rendered["blind_grade"]["stuck_reading"] = {
                 "answer_prompt": "I'm stuck: Write what you can, or what's confusing you",
                 "attempts_answer": bool(reading.get("attempts_answer")),
@@ -155,16 +155,16 @@ class CurrentAttempt:
                 "confusion_quote": str(reading.get("confusion_quote") or ""),
             }
         if self.workbench_trace:
-            # RW2b: this attempt's steps and assists (help, never evidence),
+            # This attempt's steps and assists (help, never evidence),
             # under the prompt suffix +workbench-v1.
             rendered["workbench_trace"] = dict(self.workbench_trace)
         if self.confidence:
-            # TE0: the tap and the grader's hedge read, as an event.
+            # The tap and the grader's hedge read, as an event.
             rendered["confidence"] = dict(self.confidence)
         if self.learner_marks:
             rendered["learner_marks"] = dict(self.learner_marks)
         if self.figure_trace:
-            # RW5d P3: the figures this attempt used (help, never evidence),
+            # The figures this attempt used (help, never evidence),
             # under the prompt suffix +figures-v1.
             rendered["figure_trace"] = dict(self.figure_trace)
         return rendered
@@ -238,10 +238,9 @@ def current_attempt_from(
     learner_marks: Mapping[str, Any] | None = None,
     marked_causes: tuple[tuple[str, str], ...] = (),
 ) -> CurrentAttempt:
-    """The attempt being diagnosed. ``contract`` (method-explicit-3 review
-    F3) is the assessment contract its answer was graded under: a
-    method-explicit answer is explained against the question it was given
-    (``answered_prompt``), never today's item."""
+    """The attempt being diagnosed. ``contract`` is the assessment contract its
+    answer was graded under: a method-explicit answer is explained against the
+    question it was given (``answered_prompt``), never today's item."""
 
     rubric = resolved_rubric(vault, item)
     expected = item.expected_answer
@@ -282,7 +281,7 @@ def current_attempt_from(
 
 @dataclass(frozen=True)
 class KnownIds:
-    """The closed world the validators check model-cited ids against (§5.4)."""
+    """The closed world the validators check model-cited ids against."""
 
     attempt_ids: frozenset[str]
     hypothesis_ids: frozenset[str]
@@ -339,7 +338,7 @@ def registry_key(record: RegistryRecord) -> str:
 
 
 class RegistryRetriever(Protocol):
-    """kNN over the whole vault registry (S1.4a shortlist, §5.2)."""
+    """kNN over the whole vault registry (the registry shortlist)."""
 
     def registry_knn(
         self,
@@ -352,7 +351,7 @@ class RegistryRetriever(Protocol):
 
 
 class HistoryRetriever(Protocol):
-    """kNN over prior failures for the hybrid mode (§9.4)."""
+    """kNN over prior failures for the hybrid mode."""
 
     def knn(
         self,
@@ -478,13 +477,13 @@ def _render_attempt(
         "grader_mode": attempt.grader_mode,
     }
     if attempt.confidence_event:
-        # TE0 (spec_teacher_v1 §15.2): the tap and the grader's hedge read as
-        # an event with the outcome; absent otherwise (renders as before).
+        # The tap and the grader's hedge read as an event with the outcome;
+        # absent otherwise (renders byte for byte as without it).
         row["confidence"] = attempt.confidence_event
     block = marks_opinion_block(attempt.learner_marks)
     if block:
-        # FG1c (spec_followup_generate_serve_v1 §7): the learner's own read of this answer's causes,
-        # attributed and unmeasured; absent otherwise (renders as before).
+        # The learner's own read of this answer's causes, attributed and
+        # unmeasured; absent otherwise (renders byte for byte as without it).
         row["learner_marks"] = block
     if with_answer:
         row["item_prompt"] = attempt.item_prompt
@@ -502,10 +501,9 @@ def _render_attempt(
 
 
 def hypothesis_claims(store: HistoryStore, before: AttemptRef, records: Sequence[HypothesisRecord]) -> list[Any]:
-    """The typed prior hypotheses as claim cards (evidence packets §4.2) under the store's own cutoff, read through
-    its database; a store with none (a planted learner's history) gives cards with nothing read. The context renders
-    the fields it rendered before (S3: typed records with status and evidence counts, never prior prose); the case
-    file waits for EP4."""
+    """The typed prior hypotheses as claim cards under the store's own cutoff, read through its database; a store
+    with none (a planted learner's history) gives cards with nothing read. The context renders typed records with
+    status and evidence counts from them, never prior prose, and not the cards' case file."""
 
     from learnloop.db.evidence_cutoff import Cutoff
     from learnloop.diagnosis.claims import ClaimHead, claim_cards, unread_claims
@@ -712,15 +710,15 @@ def assemble_diagnosis_context(
 ) -> AssembledContext:
     """Assemble one context deterministically. ``mode`` overrides the setting.
 
-    ``registry_retriever`` (S1.4a) adds the whole-vault registry shortlist;
+    ``registry_retriever`` adds the whole-vault registry shortlist;
     without one the registry block is exactly the neighbourhood set.
 
-    ``prior_analysis`` (learner-blindness relax: a
+    ``prior_analysis`` (the prior-analysis arm: a
     :class:`~learnloop.diagnosis.split.prior_analysis.PriorAnalysis`): its
     arm is recorded on the receipt (``prior_analysis``); in the ``on`` arm
     each shown prior attempt also carries its earlier diagnosis and workbench
     trace, the disclosures say so, and the earlier diagnoses are recorded as
-    read. None, or the ``off`` arm, renders and hashes exactly as before.
+    read. None, or the ``off`` arm, renders and hashes byte for byte as without the arm.
     """
 
     mode = mode or settings.history_mode
@@ -832,7 +830,7 @@ def assemble_diagnosis_context(
             prior_by_id = dict(prior_analysis.read([attempt.attempt_id for attempt in prior], before.completed_at))
             disclosures["prior_analysis"] = PRIOR_ANALYSIS_NOTE
     if current.workbench_trace:
-        # RW2b fix round 15: the FINAL prompt-construction boundary, after
+        # The FINAL prompt-construction boundary, after
         # every blocking step (the registry's embeddings above): the trace
         # masked with the symbolic switch read NOW, so the rendered context,
         # its hash and its receipt never carry a checked verdict while off.
@@ -867,7 +865,7 @@ def assemble_diagnosis_context(
 
     built, text = build()
     dropped = {"attempts": 0, "hypotheses": 0, "registry": 0}
-    # Truncation (§5.2): oldest attempts first; hypotheses only once no
+    # Truncation: oldest attempts first; hypotheses only once no
     # attempt is left; the registry last. Each pass re-renders, because the
     # disclosure itself is part of the context.
     while estimate_tokens(text) > budget:
@@ -941,11 +939,11 @@ def assemble_diagnosis_context(
         hypotheses=hypothesis_rows,
         registry=registry_rows,
         repairs=repairs,
-        # The neighbourhood block names each topic by its title (codex review F2).
+        # The neighbourhood block names each topic by its title.
         titles=shown_titles(vault, [entry["learning_object_id"] for entry in neighborhood_block["learning_objects"]]),
     )
     if current.marked_causes:
-        # FG1c: a re-diagnosis shown the causes the learner marked read that model-written text (F1).
+        # A re-diagnosis shown the causes the learner marked read that model-written text.
         from learnloop.diagnosis.split.provenance import DiagnosisReads
 
         reads = reads.join(DiagnosisReads(records=tuple(("hypothesis", version, statement)
@@ -962,7 +960,7 @@ def assemble_diagnosis_context(
         )
         if shown_diagnoses:
             reads = reads.join(DiagnosisReads(records=shown_diagnoses))
-        # Codex review F3: an earlier workbench trace shows assists (hints,
+        # An earlier workbench trace shows assists (hints,
         # checks, discriminating questions) written with that attempt's item's
         # rubric, reference solution and approach map, and from passages and
         # hypotheses no ``help_assists`` row records. The item counts as a

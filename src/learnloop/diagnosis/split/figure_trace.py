@@ -1,21 +1,21 @@
-"""Reader RW5d P3: the figure trace the diagnoser reads at Submit (spec_reader_show_me_figures_v1 §11.2, §11.4b).
+"""The figure trace the diagnoser reads at Submit.
 
 When an attempt used a figure (a ``help_assists`` figure row of its
 submission or attached to it), the split diagnoser's context gains, for this
 attempt only, each figure's goal (who wrote it), what it demonstrates, its
 tier and the learner's predictions made under that attempt's figure row
 (``figure_predictions.assist_id``, migration 232) with the observed answer and
-their "what changed?" text, as they stood at its Submit (Codex review F7),
+their "what changed?" text, as they stood at its Submit,
 under the prompt-version suffix :data:`SUFFIX` (the
 ``+workbench-v1`` precedent). Every other attempt's context renders and
-hashes exactly as before. Never the figure's program (§11.4b).
+hashes byte for byte as without it. Never the figure's program.
 
 Read by SQL (``interactive_figures``, ``figure_predictions``), never through
 the figure package or its store (``evidence-never-reads-figures``); a figure
 any passage of which is held out now is left out (the text-gap path's one
 predicate, ``figure_prediction_withheld``). Figures are help, never
 evidence: the grade is the blind grader's, and the grader never sees any of
-this (SM5).
+this.
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ def figure_trace_for_attempt(vault: Any, repository: Any, attempt: Mapping[str, 
         figures: list[dict[str, Any]] = []
         seen: set[str] = set()
         for assist_id, first_figure, hint_kind, request in rows:
-            # Codex review F7: only the predictions made under THIS attempt's
+            # Only the predictions made under THIS attempt's
             # figure row (linked when recorded), as they stood at its Submit:
             # one made or explained later never changes this attempt's trace.
             made = connection.execute(

@@ -1,6 +1,6 @@
-"""What a diagnosis read, recorded with it (spec_mcp_frontend_c1 §4.8).
+"""What a diagnosis read, recorded with it.
 
-Owner decision 2026-10-14 ("land narrow, then fix source"): a diagnosis
+A diagnosis
 records exactly what its context showed the diagnoser, in the transaction
 that writes it, so the chat frontend can release its summary (and what is
 written from it) once every input is safe. Inputs are recorded at the
@@ -19,7 +19,7 @@ shown by (``titles``). :func:`diagnosis_record` turns it into the closed
 :class:`~learnloop.db.stores.write_provenance.WriteRecord` on the writer's
 connection.
 
-**Frozen when the context is built** (codex review F3). The record is
+**Frozen when the context is built.** The record is
 closed when the context (and, in the ``snapshot`` mode, the export) is
 built, before the diagnoser runs (:func:`frozen_record`,
 :func:`freeze_entries`), and the diagnosis persists exactly that record: a
@@ -27,13 +27,12 @@ regrade while the diagnoser runs never replaces the provenance of what it
 was shown. A grading replaced between the history store's read and the
 freeze is caught by its identity (``write_provenance.grading_marks``: its
 latest blind record, current evidence rows with their contracts, error
-events, recorded gradings and C4 receipts). The store reads that identity
-in one snapshot with the payloads it shows (codex re-review F3:
-``live.live_history_store`` reads it with the blind overlay, and the job
+events, recorded gradings and diagnostic-augmentation receipts). The store reads that identity
+in one snapshot with the payloads it shows (``live.live_history_store`` reads it with the blind overlay, and the job
 takes the diagnosed attempt's own grade from that overlay); the freeze reads
 the record and the identity it is checked against in one snapshot too.
 
-**Topic names** (codex review F2). A generated topic's record covers the
+**Topic names.** A generated topic's record covers the
 name it was drafted with; it is folded in only when it covers every name
 the context showed for the topic (the neighbourhood block's titles, an
 exported attempt's topic title, the export's graph file).
@@ -69,10 +68,10 @@ RecordRead = tuple[str, str, str | None]
 #: Why a snapshot diagnosis's record is incomplete when nothing reported its reads.
 SNAPSHOT_UNREPORTED = "the snapshot workspace did not report what the diagnoser opened"
 #: Why a record is incomplete when a grading it showed was replaced before
-#: the record was frozen (codex review F3).
+#: the record was frozen.
 GRADING_REPLACED = "a grading the diagnoser was shown was replaced before its record was frozen"
 #: Why a record is incomplete when a grading was shown from a payload the
-#: store's caller supplied, which no database row identifies (codex re-review F3).
+#: store's caller supplied, which no database row identifies.
 GRADING_UNIDENTIFIED = "a grading the diagnoser was shown was supplied with no identity to check it against"
 #: Why a diagnosis's record is incomplete when nothing froze it when its context was built.
 NOT_FROZEN = "what the diagnosis context showed was not frozen when it was built"
@@ -82,7 +81,7 @@ _NAME_COMMANDS = frozenset({"ls", "cd", "pwd", "echo", "true"})
 _SHELLS = frozenset({"bash", "sh", "zsh", "dash"})
 #: Shell syntax that is never part of one simple command when it stands
 #: outside quotes: control operators (``&`` alone included), redirections,
-#: subshells, substitutions, expansions and escapes (codex review F1).
+#: subshells, substitutions, expansions and escapes.
 _UNQUOTED_SYNTAX = frozenset("&|;<>()`$\\")
 #: ... and inside double quotes: substitution, expansion, escapes.
 _DOUBLE_QUOTED_SYNTAX = frozenset("`$\\")
@@ -119,7 +118,7 @@ class AttemptRead:
 class DiagnosisReads:
     """What a diagnosis context showed (see the module doc). Pure data.
     ``titles``: each ``(topic, name)`` the context showed a topic's name
-    as (codex review F2), so a generated topic's record is folded only when
+    as, so a generated topic's record is folded only when
     it covers that name."""
 
     attempts: tuple[AttemptRead, ...] = ()
@@ -166,7 +165,7 @@ class DiagnosisReads:
 
 def shown_titles(vault: Any, topics: Iterable[Any]) -> tuple[tuple[str, str], ...]:
     """``(topic, its title)`` for each topic a context rendered by name, as
-    the vault it rendered from holds it (codex review F2)."""
+    the vault it rendered from holds it."""
 
     los = getattr(vault, "learning_objects", None) or {}
     found: list[tuple[str, str]] = []
@@ -219,7 +218,7 @@ def repair_read(record: Any) -> DiagnosisReads:
 def attempt_read(attempt: Any, *, title: str | None = None) -> DiagnosisReads:
     """A history attempt (``history.HistoryAttempt``) shown, with its
     topic's name when the rendering showed one (``title``), and each cause
-    the learner's marks on it show (FG1c, Codex review F1)."""
+    the learner's marks on it show."""
 
     from learnloop.followup_serve.marks import marked_causes
 
@@ -270,7 +269,7 @@ def reads_of_context(
 class SnapshotEntries:
     """What each exported file serves (``relative path -> DiagnosisReads``),
     and each file's closed record frozen when the export was written
-    (``records``, codex review F3: :func:`freeze_entries`)."""
+    (``records``: :func:`freeze_entries`)."""
 
     root: Path
     entries: Mapping[str, DiagnosisReads] = field(default_factory=dict)
@@ -329,7 +328,7 @@ def _outside(entries: SnapshotEntries, tokens: Iterable[str]) -> bool:
 
 
 def simple_command(command: str) -> bool:
-    """Whether ``command`` is one simple command (codex review F1): every
+    """Whether ``command`` is one simple command: every
     character printable, no line break, quotes closed, and no shell syntax
     outside single quotes (no control operator such as ``&``, ``;`` or
     ``|``, no redirection, subshell, substitution, expansion or escape).
@@ -465,8 +464,8 @@ def snapshot_reads(entries: SnapshotEntries, opened: Sequence[str] | None) -> Di
 
 def snapshot_record(entries: SnapshotEntries, opened: Sequence[str] | None) -> Any:
     """The closed record of what the reported activity served: the records
-    of the entries served, as frozen when the export was written (codex
-    review F3), plus why it is incomplete (:func:`snapshot_reads`)."""
+    of the entries served, as frozen when the export was written, plus why it
+    is incomplete (:func:`snapshot_reads`)."""
 
     from learnloop.db.stores.write_provenance import WriteRecord
 
@@ -532,8 +531,7 @@ def _replaced(shown: Mapping[str, str], now: Mapping[str, str], attempts: Iterab
     read what it showed (``shown``: :meth:`VaultHistoryStore.grading_marks`,
     read in one snapshot with the payloads shown; ``now``:
     ``write_provenance.grading_marks``, read in one snapshot with the record),
-    and for every grading shown from a payload no database row identifies
-    (codex re-review F3)."""
+    and for every grading shown from a payload no database row identifies."""
 
     from learnloop.db.stores.write_provenance import UNIDENTIFIED_GRADING, WriteRecord, grading_mark
 
@@ -552,12 +550,12 @@ def _replaced(shown: Mapping[str, str], now: Mapping[str, str], attempts: Iterab
 
 def frozen_record(store: Any, reads: DiagnosisReads) -> Any:
     """THE record of what a diagnosis context showed, frozen when the context
-    is built (codex review F3): every contract, grading and derived text's
+    is built: every contract, grading and derived text's
     record as it stands now, before the diagnoser runs, so a regrade while
     it runs never replaces the provenance of what it was shown. Each grading
     shown (a history attempt's, and the diagnosed attempt's own) is checked
-    against the identity the store read with its payload (codex re-review
-    F3): one replaced since is named, and a store that cannot say what it
+    against the identity the store read with its payload: one replaced since
+    is named, and a store that cannot say what it
     showed makes the record incomplete."""
 
     from learnloop.db.stores.write_provenance import WriteRecord, grading_marks, read_snapshot
@@ -576,8 +574,8 @@ def frozen_record(store: Any, reads: DiagnosisReads) -> Any:
 
 
 def freeze_entries(store: Any, entries: Mapping[str, DiagnosisReads]) -> dict[str, Any]:
-    """Each export file's closed record, frozen when the export is written
-    (codex review F3); :func:`snapshot_record` joins the ones served."""
+    """Each export file's closed record, frozen when the export is written;
+    :func:`snapshot_record` joins the ones served."""
 
     from learnloop.db.stores.write_provenance import WriteRecord, grading_marks, read_snapshot
 

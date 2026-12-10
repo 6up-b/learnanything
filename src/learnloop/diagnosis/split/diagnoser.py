@@ -1,7 +1,7 @@
-"""One diagnosis: assemble the context, call the diagnoser, validate (§5).
+"""One diagnosis: assemble the context, call the diagnoser, validate.
 
-This is the unit both M1 (offline, into a scratch copy) and M2 (the async
-worker) run. It never writes; the caller persists the outcome as a
+This is the unit both the offline review (into a scratch copy) and the async
+diagnosis worker run. It never writes; the caller persists the outcome as a
 ``attempt_diagnoses``-shaped row plus a context receipt.
 """
 
@@ -65,8 +65,8 @@ class DiagnosisOutcome:
     #: nothing was sent.
     reads: Any = None
     #: Its closed record (``write_provenance.WriteRecord``), frozen when the
-    #: context (and the snapshot export) was built, before the diagnoser ran
-    #: (codex review F3); the diagnosis records exactly this.
+    #: context (and the snapshot export) was built, before the diagnoser ran;
+    #: the diagnosis records exactly this.
     record: Any = None
     capture_id: str | None = None
     capture_selection: list[dict[str, Any]] | None = None
@@ -94,7 +94,7 @@ def _call(
     prompt_tokens = (len(diagnosis_prompt(assembled).encode("utf-8")) + 3) // 4
     if workspace is not None and getattr(client, "inlines_workspace", False) is True:
         # The transport puts the whole export into the prompt (the Codex
-        # transport since the tool lockdown's round 3): admit what it sends.
+        # transport does): admit what it sends.
         prompt_tokens += (_workspace_bytes(workspace) + 3) // 4
     from learnloop.clock import utc_now_iso
     from learnloop.ai.input_capture import capture_requests
@@ -134,9 +134,9 @@ def run_diagnosis(
     error class recorded; a spend refusal or cancellation propagates, because
     the caller must stop rather than record a diagnosis that never ran.
 
-    ``prior_analysis`` (learner-blindness relax): the prior-analysis arm and
+    ``prior_analysis``: the prior-analysis arm and
     its reader (``prior_analysis.PriorAnalysis``), handed to the context
-    assembly; None assembles exactly as before.
+    assembly; None assembles byte for byte as without the arm.
     """
 
     mode = mode or settings.history_mode
@@ -171,7 +171,7 @@ def run_diagnosis(
                 outcome.prompt_version = diagnosis_prompt_version(assembled)
                 from learnloop.diagnosis.split.provenance import frozen_record, snapshot_reads, snapshot_record
 
-                # What the context shows, frozen before the diagnoser runs (F3).
+                # What the context shows, frozen before the diagnoser runs.
                 frozen = frozen_record(store, assembled.reads)
                 prepared, exported = None, None
                 if capture_owner is not None:
@@ -237,7 +237,7 @@ def run_diagnosis(
             outcome.reads = assembled.reads
             from learnloop.diagnosis.split.provenance import frozen_record
 
-            # What the context shows, frozen before the diagnoser runs (F3).
+            # What the context shows, frozen before the diagnoser runs.
             outcome.record = frozen_record(store, assembled.reads)
             prepared = None
             if capture_owner is not None:

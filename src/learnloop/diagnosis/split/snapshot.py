@@ -1,9 +1,9 @@
-"""The ``snapshot`` history mode's as-of export (Slice 1 §5.6).
+"""The ``snapshot`` history mode's as-of export.
 
 At job start the whole vault's typed history before the diagnosed attempt is
 written to a per-job scratch directory OUTSIDE the vault, which becomes the
 diagnoser's read-only workspace (the Codex transport's ``cwd``, replacing the
-vault root). The export uses the §5.2 projection: blind-grade-equivalent
+vault root). The export uses the history records' projection: blind-grade-equivalent
 fields, legacy causal fields stripped, typed hypotheses without prose. Nothing
 at or after the diagnosed attempt is written.
 
@@ -125,9 +125,9 @@ def render_attempt(attempt: HistoryAttempt, title: str) -> str:
                 ("assisted", attempt.assisted),
                 ("primed", attempt.primed),
                 ("grader_mode", attempt.grader_mode),
-                # TE0: the confidence event, only when the attempt has one.
+                # The confidence event, only when the attempt has one.
                 *((("confidence", attempt.confidence_event),) if attempt.confidence_event else ()),
-                # FG1c: the learner's own read of its causes, only when the attempt has one.
+                # The learner's own read of its causes, only when the attempt has one.
                 *((("learner_marks", json.dumps(block, ensure_ascii=False, sort_keys=True)),) if block else ()),
             ]
         ),
@@ -349,7 +349,7 @@ def export_snapshot(
         known=known,
         as_of_attempt_id=before.attempt_id,
         attempt_count=len(attempts),
-        # Each file's record frozen now, before the diagnoser opens any (F3).
+        # Each file's record frozen now, before the diagnoser opens any.
         entries=SnapshotEntries(root=destination, entries=served, records=freeze_entries(store, served)),
     )
 
