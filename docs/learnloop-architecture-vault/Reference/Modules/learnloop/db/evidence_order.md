@@ -89,6 +89,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]] — imports `module`; statically calls `hide`
 - [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]] — imports `module`; statically calls `cutoff`
 - [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]] — imports `module`; statically calls `hide`
+- [[Reference/Modules/learnloop/data_capture/reading_exposures|learnloop.data_capture.reading_exposures]] — imports `module`; statically calls `hide`
 - [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; statically calls `hide`
 - [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]] — imports `module`; statically calls `hide`
 - [[Reference/Modules/learnloop/db/stores/reader|learnloop.db.stores.reader]] — imports `module`; statically calls `hide`
@@ -116,7 +117,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]], [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]], [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]], [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]], [[Reference/Modules/learnloop/db/stores/questions|learnloop.db.stores.questions]] and 2 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]], [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]], [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]], [[Reference/Modules/learnloop/data_capture/reading_exposures|learnloop.data_capture.reading_exposures]], [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] and 3 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -124,7 +125,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_lesson_steps_ls6b_inertness.py](../../../../../../tests/test_lesson_steps_ls6b_inertness.py) — direct import
-  - `test_an_interrupt_rolls_the_capture_back_and_leaves_the_connection_usable`
+  - `test_an_interrupt_inside_the_capture_leaves_the_whole_answer_as_the_stub_does`
   - `test_the_proof_detects_a_capture_that_writes_an_existing_table`
 - [tests/test_lesson_steps_ls6b_order.py](../../../../../../tests/test_lesson_steps_ls6b_order.py) — direct import
   - `test_a_display_committed_by_another_process_during_a_capture_lands_wholly_after_it`

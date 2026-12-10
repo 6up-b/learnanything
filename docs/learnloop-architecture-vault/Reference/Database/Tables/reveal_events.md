@@ -88,6 +88,7 @@ Database triggers:
 
 - `reveal_events_no_delete` — schema-enforced lifecycle or immutability constraint.
 - `reveal_events_no_update` — schema-enforced lifecycle or immutability constraint.
+- `reveal_events_place_given_once` — schema-enforced lifecycle or immutability constraint.
 
 ## Who calls it
 

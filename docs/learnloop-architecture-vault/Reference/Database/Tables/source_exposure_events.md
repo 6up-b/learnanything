@@ -93,6 +93,10 @@ Indexes and uniqueness:
 - `idx_source_exposure_events_span` on `extraction_id`, `span_id`.
 - `sqlite_autoindex_source_exposure_events_1` on `id` (unique).
 
+Database triggers:
+
+- `source_exposure_events_place_given_once` — schema-enforced lifecycle or immutability constraint.
+
 ## Who calls it
 
 ### Repository access surface

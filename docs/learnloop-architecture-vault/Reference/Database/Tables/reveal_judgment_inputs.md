@@ -82,6 +82,7 @@ Database triggers:
 - `reveal_judgment_inputs_no_delete` — schema-enforced lifecycle or immutability constraint.
 - `reveal_judgment_inputs_no_replace` — schema-enforced lifecycle or immutability constraint.
 - `reveal_judgment_inputs_no_update` — schema-enforced lifecycle or immutability constraint.
+- `reveal_judgment_inputs_place_given_once` — schema-enforced lifecycle or immutability constraint.
 - `writer_fence_reveal_judgment_inputs_insert` — schema-enforced lifecycle or immutability constraint.
 
 ## Who calls it

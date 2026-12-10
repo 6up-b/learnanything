@@ -128,7 +128,9 @@ None found by exact static reference scan.
 - `tests/lesson_steps_ls6b_census_helpers.py`
 - `tests/lesson_steps_ls6b_helpers.py`
 - `tests/test_architecture.py`
+- `tests/test_lesson_steps_ls6b_capture.py`
 - `tests/test_lesson_steps_ls6b_census.py`
+- `tests/test_lesson_steps_ls6b_inertness.py`
 - `tests/test_lesson_steps_ls6b_order.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.

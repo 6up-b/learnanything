@@ -48,7 +48,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/data_capture/__init__|learnloop.data_capture]] | [[Reference/Modules/learnloop/data_capture/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/data_capture/gates|learnloop.data_capture.gates]] | [[Reference/Modules/learnloop/data_capture/gates#^module-purpose|purpose]] | `ACTIVE` | 14 | 2 |
 | [[Reference/Modules/learnloop/data_capture/prefilter|learnloop.data_capture.prefilter]] | [[Reference/Modules/learnloop/data_capture/prefilter#^module-purpose|purpose]] | `ACTIVE` | 4 | 3 |
-| [[Reference/Modules/learnloop/data_capture/reading_exposures|learnloop.data_capture.reading_exposures]] | [[Reference/Modules/learnloop/data_capture/reading_exposures#^module-purpose|purpose]] | `ACTIVE` | 7 | 7 |
+| [[Reference/Modules/learnloop/data_capture/reading_exposures|learnloop.data_capture.reading_exposures]] | [[Reference/Modules/learnloop/data_capture/reading_exposures#^module-purpose|purpose]] | `ACTIVE` | 7 | 8 |
 
 ## Cross-package dependencies
 
@@ -56,6 +56,7 @@ For system intent, use [[Architecture Overview]].
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 5 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 3 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 1 static module edge
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 1 static module edge
 
 ### Packages that import this package
@@ -85,20 +86,20 @@ flowchart LR
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_ops["learnloop.ops"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
+    n_learnloop_db["learnloop.db"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_reader["learnloop.reader"]
     n_learnloop_recognition["learnloop.recognition"]
-    n_learnloop_router["learnloop.router"]
     n_learnloop_daily_plan -->|6| center
     n_learnloop_router_objective -->|6| center
     center -->|5| n_learnloop
     center -->|3| n_learnloop_db_stores
     n_learnloop_ops -->|2| center
     n_learnloop_sidecar_handlers -->|2| center
+    center -->|1| n_learnloop_db
     n_learnloop_diagnosis -->|1| center
     n_learnloop_reader -->|1| center
     n_learnloop_recognition -->|1| center
-    n_learnloop_router -->|1| center
 ```
 
 Interpretation: arrow direction is static import direction and the label is the number of distinct module-to-module edges. It shows coupling pressure, not runtime call frequency or ownership permission.

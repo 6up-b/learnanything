@@ -47,33 +47,35 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py) |
-| Source lines | 382 |
+| Source lines | 371 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `payload_version(source: str) -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 94)
-- `revision_hash(source: str, payload: Mapping[str, Any], binding: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 98) — The revision's identity: SHA-256 over the payload's version and the canonical payload and binding.
-- `assessment(vault: Any, item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 113) — The effective assessment of an item: its reference content (prompt, expected answer, inline rubric, required method) and the rubric it is graded by, a practice mode's default rubric when the item has none.
-- `at_practice_door(vault: Any, repository: Any, draft: Any, *, item: Any, rubric: Any, learning_object_id: str | None, inputs: Any, decision: Any, measurement_key: Callable[[], str | None]) -> Any` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 282) — The record of a live door's submission at its first decision, before grading: ``draft`` with the record's id (unchanged otherwise), or ``draft`` itself when the capture was skipped.
-- `at_self_grade_freeze(vault: Any, repository: Any, *, item: Any, session_id: str | None, submission_id: str, answer_md: str, explanation_md: str | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 315) — The record of a plain self-grade's frozen trace, after the freeze is saved and before the key is shown.
-- `at_teach_back_close(vault: Any, repository: Any, *, item: Any, conversation_id: str | None, transcript_md: str, asked_criteria: Sequence[Any], session_id: str | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 334) — The record of a teach-back's close, once its transcript is rendered and before grading: keyed by the conversation; a close with no conversation id is its own identity, as its paid-result recovery treats it.
-- `at_lesson_check(vault: Any, repository: Any, *, lesson_id: str, check_ref: str, item: Any, answer: str) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 354) — The record of a lesson check's answer at its acceptance, before grading.
-- `at_lesson_probe(vault: Any, repository: Any, *, lesson_id: str, probe_id: str, attempt_id: str, item: Any, answer: str) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 368) — The record of a lesson probe's answer at its acceptance, before grading.
+- `payload_version(source: str) -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 97)
+- `revision_hash(source: str, payload: Mapping[str, Any], binding: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 101) — The revision's identity: SHA-256 over the payload's version and the canonical payload and binding.
+- `assessment(vault: Any, item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 116) — What an answer is assessed against, over-inclusively: the whole item as the vault loads it (every field a grader could read: prompt, expected answer, error-hunt solution, trace contract, required method, rubric, mode) and the rubric it is graded by, a practice mode's default rub…
+- `at_practice_door(vault: Any, repository: Any, draft: Any, *, item: Any, rubric: Any, learning_object_id: str | None, inputs: Any, decision: Any, measurement_key: Callable[[], str | None]) -> Any` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 266) — The record of a live door's submission at its first decision, before grading: ``draft`` with the record's id (unchanged otherwise), or ``draft`` itself when the capture was skipped.
+- `at_self_grade_freeze(vault: Any, repository: Any, *, item: Any, session_id: str | None, submission_id: str, answer_md: str, explanation_md: str | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 299) — The record of a plain self-grade's frozen trace, after the freeze is saved and before the key is shown.
+- `at_teach_back_close(vault: Any, repository: Any, *, item: Any, conversation_id: str | None, transcript_md: str, asked_criteria: Sequence[Any], session_id: str | None, evidence_origin: str) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 319) — The record of a teach-back's close, once its transcript is rendered and before grading: keyed by the conversation; a close with no conversation id is its own identity, as its paid-result recovery treats it.
+- `at_lesson_check(vault: Any, repository: Any, *, lesson_id: str, check_ref: str, item: Any, answer: str) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 343) — The record of a lesson check's answer at its acceptance, before grading.
+- `at_lesson_probe(vault: Any, repository: Any, *, lesson_id: str, probe_id: str, attempt_id: str, item: Any, answer: str) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 357) — The record of a lesson probe's answer at its acceptance, before grading.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 41)
-- `CAPTURE_VERSION` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 45)
-- `LEGACY` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 46)
-- `DOOR` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 49)
-- `AT_CAPTURE` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 50)
-- `DOOR_OBSERVED` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 51)
-- `NOT_EVALUATED` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 52)
-- `_IDS` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 55)
-- `_ANCHORS` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 59)
+- `LOG` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 43)
+- `CAPTURE_VERSION` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 47)
+- `LEGACY` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 48)
+- `DOOR` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 51)
+- `AT_CAPTURE` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 52)
+- `DOOR_OBSERVED` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 53)
+- `DERIVED_FROM_DOOR` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 54)
+- `NOT_EVALUATED` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 55)
+- `SIMULATOR` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 57)
+- `_IDS` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 60)
+- `_ANCHORS` ([src/learnloop/attempts/evidence_capture.py](../../../../../../src/learnloop/attempts/evidence_capture.py), line 64)
 
 ### Explicit exports
 
@@ -92,20 +94,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_not_evaluated(_connection: Any) -> tuple[Mapping[str, Any], Sequence[HelpRow]]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 63)
-- `_no_measurement() -> tuple[str | None, Mapping[str, Any]]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 67)
-- `class _Capture` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 72)
-- `_canonical(value: Any) -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 90)
-- `_digest(value: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 105) — A rubric's content digest, by the vault's own content hash (the one item revisions use).
-- `_unkeyed() -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 122)
-- `_tag(vault: Any) -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 126)
-- `_skip(source: str, reason: str) -> None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 130)
-- `_joined(repository: Any) -> bool` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 135) — Whether a capture now would join a transaction already open on the repository's connection.
-- `_write(repository: Any, source: str, build: Callable[[], _Capture]) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 151) — The capture's own transaction: the payload built, canonicalized and hashed first; then, under its write lock, the fence's answer (a write only on a clear yes), a record this submission stands on, the revision looked up (a found record is returned as it is: nothing is appended to…
-- `_practice_help(draft: Any) -> Callable[[Any], tuple[Mapping[str, Any], Sequence[HelpRow]]]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 204) — The door's help, each part with its own provenance: the counts as the door decided them, the server fold's rows read inside the capture by the fold's own row definition (they may differ from the counts: a hint delivered since the door's read is a row the count did not see), and…
-- `_door_measurement(inputs: Any, decision: Any, measurement_key: Callable[[], str | None]) -> Callable[[], tuple[str | None, Mapping[str, Any]]]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 242) — The measurement, in two parts: the decision as the door took it (before the capture), and the measurement key read inside the capture through the caller's ``measurement_key`` (its delayed-check lookup is a later read than the decision's, and is labelled so).
-- `_freeze_binding(vault: Any, item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 257)
-- `_reused_freeze(draft: Any, wanted_assessment: Mapping[str, Any]) -> Callable[[Any], str | None]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 261) — The newest freeze record this final submission may stand on: the same key, item, trace and interpretation, and the same effective assessment.
+- `_not_evaluated(_connection: Any) -> tuple[Mapping[str, Any], Sequence[HelpRow]]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 68)
+- `_no_measurement() -> tuple[str | None, Mapping[str, Any]]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 72)
+- `class _Capture` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 77)
+- `_canonical(value: Any) -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 93)
+- `_digest(value: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 108) — A rubric's content digest, by the vault's own content hash (the one item revisions use).
+- `_unkeyed() -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 124)
+- `_tag(vault: Any) -> str` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 128)
+- `_skip(source: str, reason: str) -> None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 132)
+- `_unsupported(repository: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 137) — Why a capture must not run on the repository's connection now, or None: a transaction is already open on it (joining it would put the answer's work at the capture's risk), or the connection is not under Python's legacy transaction control (with ``autocommit`` set, the capture's…
+- `_write(repository: Any, source: str, build: Callable[[], _Capture]) -> str | None` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 161) — The capture's own transaction: the payload built, canonicalized and hashed first; then, under its write lock, the fence's answer (a write only on a clear yes), the revision looked up by its exact identity (a found record is returned as it is: nothing is appended to it), and the…
+- `_practice_help(draft: Any) -> Callable[[Any], tuple[Mapping[str, Any], Sequence[HelpRow]]]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 211) — The door's help, each part with its own provenance: the counts as the door decided them, the server fold's rows read inside the capture by the fold's own row definition (they may differ from the counts: a hint delivered since the door's read is a row the count did not see), and…
+- `_door_measurement(inputs: Any, decision: Any, measurement_key: Callable[[], str | None]) -> Callable[[], tuple[str | None, Mapping[str, Any]]]` ([source](../../../../../../src/learnloop/attempts/evidence_capture.py), line 249) — The measurement, in two parts: the decision as the door took it (before the capture), and its key through the caller's ``measurement_key``: a cold task's key is derived from the door's own inputs (the task the decision answers), while a delayed check's key, or its absence, comes…
 
 ## Who imports or calls it
 
@@ -125,9 +125,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/evidence_order|learnloop.db.evidence_order]] — imports `module`; calls `cutoff`
 - [[Reference/Modules/learnloop/db/scopes|learnloop.db.scopes]] — imports `OwnedConnection`
-- [[Reference/Modules/learnloop/db/stores/evidence_submissions|learnloop.db.stores.evidence_submissions]] — imports `module`; calls `anchors`, `find_revision`, `insert_record`, `records_for_key`, `verdict_watermark`
+- [[Reference/Modules/learnloop/db/stores/evidence_submissions|learnloop.db.stores.evidence_submissions]] — imports `module`; calls `anchors`, `find_revision`, `insert_record`, `verdict_watermark`
 - [[Reference/Modules/learnloop/db/stores/help_assists|learnloop.db.stores.help_assists]] — imports `fold_row_levels`; calls `fold_row_levels`
-- [[Reference/Modules/learnloop/db/stores/source_service|learnloop.db.stores.source_service]] — imports `reference_content_hash`; calls `reference_content_hash`
 - [[Reference/Modules/learnloop/db/writer_fence|learnloop.db.writer_fence]] — imports `module`; calls `allows_optional_write`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `UlidStream`; calls `UlidStream`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `trace_hash`; calls `trace_hash`
@@ -135,7 +134,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `dataclasses`, `hashlib`, `json`, `logging`, `typing`
+- Standard library: `__future__`, `collections`, `dataclasses`, `hashlib`, `json`, `logging`, `sqlite3`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -153,14 +152,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_lesson_steps_ls6b_capture.py](../../../../../../tests/test_lesson_steps_ls6b_capture.py) — direct import
+  - `test_a_delayed_checks_key_is_labelled_as_read_at_capture`
   - `test_a_failed_capture_leaves_the_admission_without_a_record`
-  - `test_a_final_stands_on_the_freeze_of_its_own_assessment_never_an_older_one`
   - `test_a_resend_of_the_same_revision_finds_its_record_and_changed_words_make_another`
   - `test_two_lessons_check_references_are_their_own`
   - `test_unchanged_words_under_a_changed_default_rubric_are_another_revision`
   - `test_unchanged_words_under_an_edited_item_are_another_revision`
 - [tests/test_lesson_steps_ls6b_inertness.py](../../../../../../tests/test_lesson_steps_ls6b_inertness.py) — direct import
-  - `test_a_full_database_rolls_the_capture_back_and_leaves_the_connection_usable`
+  - `test_a_database_held_by_a_second_connection_during_the_capture_leaves_the_whole_answer_as_the_stub_does`
   - `test_the_proof_detects_a_capture_that_draws_an_authoritative_id`
   - `test_the_proof_detects_a_decision_that_branches_on_the_record`
 

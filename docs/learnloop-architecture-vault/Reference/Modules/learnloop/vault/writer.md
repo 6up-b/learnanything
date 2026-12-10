@@ -333,8 +333,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls5_7_an_item_written_whole_keeps_its_files_mode`
   - `test_ls5_7_learnloops_item_writes_replace_the_file_whole`
   - `test_ls5_8_a_refresh_changes_neither_the_hosts_map_nor_item_state`
-- [tests/test_lesson_steps_ls6b_capture.py](../../../../../../tests/test_lesson_steps_ls6b_capture.py) — direct import
-  - `test_an_item_edited_between_the_freeze_and_the_final_is_captured_anew`
 - [tests/test_lesson_weight_facts_integration.py](../../../../../../tests/test_lesson_weight_facts_integration.py) — direct import
 - [tests/test_method_explicit_landing.py](../../../../../../tests/test_method_explicit_landing.py) — direct import
   - `test_a_check_recorded_on_main_still_verifies_and_the_fresh_check_label_needs_a_change`
