@@ -101,7 +101,7 @@ def report(config: ConfigOption = None):
     from learnloop.vault.loader import load_vault
     from learnloop_mobile.allowlist import ALLOWLIST
     settings = _config(config)
-    # The vault's files, for the suspected-figure list, which is report-only (§6.4).
+    # The vault's files, for the suspected-figure list, which is report-only.
     prompts = {item.id: item.prompt for item in load_vault(settings.vault).practice_items.values()}
     short = frozenset(name for name, entry in ALLOWLIST.items() if entry.kind == "short")
     _print(mobile_report(_repo(settings, read_only=True), prompts=prompts, short_methods=short))

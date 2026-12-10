@@ -22,20 +22,21 @@ class MobileConfig(BaseModel):
     port: int = Field(default=8765, ge=1, le=65535, strict=True)
     https_port: int = Field(default=443, ge=1, le=65535, strict=True)
     max_upload_mb: int = Field(default=20, ge=1, le=20, strict=True)
-    #: Mobile v2 §2.2's kill switch (``mobile.phone_plan``): the phone's Today is the shared plan.
-    #: Off, the plan's methods are refused (``phone_plan_off``) and Today is M2a's queue.
+    #: The kill switch ``mobile.phone_plan``: the phone's Today is the shared plan.
+    #: Off, the plan's methods are refused (``phone_plan_off``) and Today is the plain queue.
     phone_plan: bool = Field(default=True, strict=True)
-    #: Mobile v2 V3's kill switch (``mobile.phone_probes``; owner decision D3): the phone serves and answers
-    #: phone-eligible probes (diagnostic and FG1's generated follow-ups) under the probe contract. Off, ``followup_next`` is refused (``phone_probes_off``), a probe
-    #: answer is refused (``validation_error``) and the phone is V2's: it leaves every probe for the desktop.
+    #: The kill switch ``mobile.phone_probes``: the phone serves and answers
+    #: phone-eligible probes (diagnostic and generated follow-ups) under the probe contract. Off, ``followup_next`` is
+    #: refused (``phone_probes_off``), a probe answer is refused (``validation_error``) and the phone leaves every probe
+    #: for the desktop.
     phone_probes: bool = Field(default=True, strict=True)
-    #: Mobile v2 V4's kill switch (``mobile.phone_reader``; owner decision D4): the phone's Reader (text first, the
+    #: The kill switch ``mobile.phone_reader``: the phone's Reader (text first, the
     #: original page as a host-rendered image on demand), the plan's reading blocks it can show, and the image, page
-    #: and asset prompts whose targets the host serves (§2.3). Off, the reader methods are refused
-    #: (``phone_reader_off``), the page and asset endpoints answer 404, and the phone is V3's: readings wait for the
+    #: and asset prompts whose targets the host serves. Off, the reader methods are refused
+    #: (``phone_reader_off``), the page and asset endpoints answer 404, and readings wait for the
     #: desktop.
     phone_reader: bool = Field(default=True, strict=True)
-    #: Where the host keeps its rendered pages (§3.3): outside the vault, keyed by the vault and the file's content
+    #: Where the host keeps its rendered pages: outside the vault, keyed by the vault and the file's content
     #: address. None: ``$XDG_CACHE_HOME/learnloop/mobile-pages`` (``~/.cache/...``), or beside the config under
     #: ``LEARNLOOP_CONFIG_DIR`` when that is set (an isolated install).
     page_cache_dir: Path | None = None
@@ -48,7 +49,7 @@ class MobileConfig(BaseModel):
         return value
 
     def page_cache_root(self) -> Path:
-        """The rendered-page cache's root, never inside the vault (§3.3)."""
+        """The rendered-page cache's root, never inside the vault."""
 
         import os
 

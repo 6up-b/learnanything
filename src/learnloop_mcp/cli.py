@@ -1,4 +1,4 @@
-"""``learnloop mcp serve``: attach the vault as a second process and serve it (spec_mcp_frontend_c1 §3).
+"""``learnloop mcp serve``: attach the vault as a second process and serve it.
 
 Called by ``learnloop.app_launch.serve_mcp`` so the ``learnloop`` CLI never
 imports this adapter (or the SDK) until a server is asked for.

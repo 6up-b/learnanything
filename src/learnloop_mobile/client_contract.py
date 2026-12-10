@@ -1,8 +1,8 @@
-"""The PWA's copy of the allowlist, generated, never hand-kept (mobile v2 §5.2, §7.2).
+"""The PWA's copy of the allowlist, generated, never hand-kept.
 
 Two files in ``apps/learnloop-mobile/src/api/`` come from :data:`ALLOWLIST`:
 
-* ``retryPolicy.json``: the methods the client retries on its own (mobile §6.2);
+* ``retryPolicy.json``: the methods the client retries on its own;
 * ``phoneMethods.ts``: every allowlisted name as a const list, the long ones, and the
   :func:`allowlist_digest` the build embeds, so a stale cached app can tell it is stale.
 

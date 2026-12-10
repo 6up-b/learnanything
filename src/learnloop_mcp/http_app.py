@@ -1,7 +1,7 @@
-"""Streamable HTTP on loopback, behind the endpoint gate (spec_mcp_frontend_c1 §3.2).
+"""Streamable HTTP on loopback, behind the endpoint gate.
 
-The M0 probe's security model, which both ChatGPT and Claude accepted through
-Tailscale Funnel on 443 (owner decision D1, 2026-10-13):
+The security model both ChatGPT and Claude accepted through Tailscale Funnel on
+443 (verified with a probe server):
 
 * bound to ``127.0.0.1`` only (Funnel or Serve proxies to it); the default
   port is 8769, so the probe on 8768 is untouched;
@@ -17,7 +17,7 @@ Tailscale Funnel on 443 (owner decision D1, 2026-10-13):
   connection count and keep-alive, no proxy headers trusted;
 * no access log: the request path carries the token, so it is never logged.
 
-OAuth is deferred (C1 records it as a risk): the URL is the credential.
+OAuth is deferred (a recorded risk): the URL is the credential.
 """
 
 from __future__ import annotations

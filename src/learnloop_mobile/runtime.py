@@ -1,4 +1,4 @@
-"""The host's practice runtime (spec §3.1): two workers, each owning one secondary context.
+"""The host's practice runtime: two workers, each owning one secondary context.
 
 No context is ever shared between threads. HTTP threads only enqueue and wait. The RPC
 worker runs short allowlisted methods in arrival order; the job worker runs long
@@ -7,7 +7,7 @@ contexts relate to each other as two processes do: SQLite serializes writes, the
 completion lock serializes post-attempt completion, the vault lock serializes YAML.
 
 Nothing here runs at import or at host start. A host that only ever takes captures
-never loads a vault or imports the sidecar (G6a): the first RPC starts the workers.
+never loads a vault or imports the sidecar: the first RPC starts the workers.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from learnloop_mobile.allowlist import MobileMethod
 
 LOG = logging.getLogger(__name__)
 
-#: §4.6's admission: beyond these the host answers 503 ``host_busy``.
+#: The admission bounds: beyond these the host answers 503 ``host_busy``.
 RPC_QUEUE_LIMIT = 16
 JOB_QUEUE_LIMIT = 8
 #: How long a stopping host waits for a running grade; the unit's TimeoutStopSec is 300.
@@ -102,7 +102,7 @@ class _Worker:
                 while not self._queue and not self._stopping:
                     self._wake.wait()
                 if self._stopping:
-                    # What is queued stays durable (§3.1): a job's row waits for the next
+                    # What is queued stays durable: a job's row waits for the next
                     # start, and a short request's caller gets host_busy.
                     abandoned, self._queue = list(self._queue), deque()
                     for _work, future in abandoned:
@@ -159,8 +159,8 @@ class JobView:
                    error=job["error"])
 
 
-#: Long methods whose ``request_id`` is the submission id (§6.3) and whose acceptance
-#: checks the session's owner (§6.5). A clarification names an attempt, not a session.
+#: Long methods whose ``request_id`` is the submission id and whose acceptance
+#: checks the session's owner. A clarification names an attempt, not a session.
 SUBMIT_METHODS = frozenset(capture.SUBMIT_METHODS)
 
 
@@ -176,9 +176,9 @@ class HostRuntime:
         self._vault = vault
         self._repo = repo
         self._read_repo = read_repo
-        #: Mobile v2 V3: the host's ``phone_probes``, carried on every origin it makes (never a parameter).
+        #: The host's ``phone_probes``, carried on every origin it makes (never a parameter).
         self.phone_probes = phone_probes
-        #: Mobile v2 V4: the host's ``phone_reader``, carried on every origin it makes (never a parameter).
+        #: The host's ``phone_reader``, carried on every origin it makes (never a parameter).
         self.phone_reader = phone_reader
         self.boot_id = new_ulid()
         self._post_attempt: Any = None
@@ -189,10 +189,10 @@ class HostRuntime:
         # job id -> what its waiters wait on. Only for jobs this run holds.
         self._waiters: dict[str, Future] = {}
         self._waiters_lock = threading.Lock()
-        # job id -> whether the app that sent it said it answers probes (mobile v2 V3, F3). Only for jobs this run
+        # job id -> whether the app that sent it said it answers probes. Only for jobs this run
         # accepted; under _waiters_lock.
         self._probes_said: dict[str, bool] = {}
-        # Mobile v2 V4: job id -> whether the app that sent it said it has the Reader. Under _waiters_lock.
+        # Job id -> whether the app that sent it said it has the Reader. Under _waiters_lock.
         self._reader_said: dict[str, bool] = {}
         self._readiness: tuple[float, bool] | None = None
         self._readiness_refreshing = False
@@ -231,8 +231,8 @@ class HostRuntime:
 
     def _load_job_context(self) -> Any:
         context = self._load_context()
-        # §3.1 leaves "queued work durable for the primary", which would leave a phone's
-        # diagnosis pending for as long as the desktop app stays closed (D2: the phone
+        # A secondary leaves queued work durable for the primary, which would leave a phone's
+        # diagnosis pending for as long as the desktop app stays closed (and the phone
         # works with it closed). This one queue drains here, from this context; everything
         # else a primary owes stays the primary's.
         context.post_attempt_worker.bind(context._worker_target)
@@ -268,7 +268,7 @@ class HostRuntime:
         with provenance.trace_scope() as trace_id:
             try:
                 context = worker.loaded_context()
-                # §3.1: reloads when another process changed the vault's files, at most 2 s stale.
+                # Reloads when another process changed the vault's files, at most 2 s stale.
                 context.refresh_if_content_changed()
             except SidecarError as error:
                 return {"jsonrpc": "2.0", "id": request_id, "error": sidecar_error(error)}
@@ -284,11 +284,11 @@ class HostRuntime:
 
     def _origin(self, device_id: str, *, accepted_session_id: str | None = None, probes: bool = True,
                 reader: bool = False, job_id: str | None = None) -> Any:
-        """``probes``: the app said it answers probes (Codex review of V3, F3; the host's ``/rpc`` reads it). A job
-        keeps the switch alone: its only V3 meaning is a submit naming a presentation, which the host admitted only
-        from an app that said so. ``reader`` (mobile v2 V4): the app said it has the Reader, so the plan may hand it
-        a reading step; a cached V3 app, which has none, is never handed one it can't end. ``job_id`` (V4, Codex
-        review F5): the job this runs as, whose receipt an outbox intent's handler commits with its rows."""
+        """``probes``: the app said it answers probes (the host's ``/rpc`` reads it). A job
+        keeps the switch alone: its only probe meaning is a submit naming a presentation, which the host admitted only
+        from an app that said so. ``reader``: the app said it has the Reader, so the plan may hand it
+        a reading step; an older cached app, which has none, is never handed one it can't end. ``job_id``:
+        the job this runs as, whose receipt an outbox intent's handler commits with its rows."""
 
         from learnloop_sidecar.request_origin import RequestOrigin
 
@@ -311,7 +311,7 @@ class HostRuntime:
         except ValidationError as error:
             raise ParamsInvalid({"errors": _safe_validation_errors(error)}) from None
         # A field a request left unset must not change its hash, or an identical retry of a request accepted before the
-        # field existed (RE0's ``active_seconds``, on every request model that gained it) reads as another request
+        # field existed (``active_seconds``, on every request model that gained it) reads as another request
         # (``submission_conflict``). So an unset ``active_seconds`` is left out, and the hash is what it was.
         unset = {name for name in OPTIONAL_SINCE_RE0 if name in type(validated).model_fields
                  and getattr(validated, name) is None}
@@ -322,9 +322,9 @@ class HostRuntime:
         probes: bool = False, reader: bool = False,
     ) -> Future:
         """``timing``, if given, gets the worker's ``started`` and ``finished`` monotonic times, for
-        ``Server-Timing`` (mobile v2 §4.5): the queue wait and the handler, measured, not guessed.
-        ``probes``: the app said it answers probes (mobile v2 V3, F3); without it the request is V2's.
-        ``reader``: the app said it has the Reader (V4); without it the request is V3's."""
+        ``Server-Timing``: the queue wait and the handler, measured, not guessed.
+        ``probes``: the app said it answers probes; without it the request serves no probes.
+        ``reader``: the app said it has the Reader; without it the request gets no reading step."""
 
         origin = self._origin(device_id, probes=probes, reader=reader)
 
@@ -339,7 +339,7 @@ class HostRuntime:
 
         return self.rpc_worker.submit(run)
 
-    # -- jobs (§6.3) ------------------------------------------------------------
+    # -- jobs ------------------------------------------------------------
 
     def accept(
         self, method: MobileMethod, params: Mapping[str, Any], validated: Mapping[str, Any], *,
@@ -347,8 +347,8 @@ class HostRuntime:
     ) -> JobView:
         """Commit the job, or find it; then it runs whether or not the caller is still here.
 
-        ``probes``: the app said it answers probes (mobile v2 V3; Codex review of V3, F3). The job runs with it
-        (:meth:`_job_probes_for`), so a cached V2 app's plan Next is V2's whenever it runs."""
+        ``probes``: the app said it answers probes. The job runs with it
+        (:meth:`_job_probes_for`), so an older cached app's plan Next serves no probes whenever it runs."""
 
         session_id = validated.get("session_id") if method.name in SUBMIT_METHODS else None
 
@@ -356,7 +356,7 @@ class HostRuntime:
             if not self.job_worker.has_room():
                 raise HostBusy()
             # A submission that already committed answers from its receipt, whoever owns
-            # the session now, as the handler does (PR-4).
+            # the session now, as the handler does.
             if session_id and self._repo.practice_attempt_by_submission_id(request_id) is None:
                 self._repo.require_session_owner(str(session_id), device_id)
 
@@ -374,16 +374,16 @@ class HostRuntime:
 
     def _job_probes_for(self, job: Mapping[str, Any]) -> bool:
         """What the app said when this run accepted the job. A job another run accepted (a restart's) is a submit
-        or not: a submit's only V3 meaning is naming a presentation, which the host admitted only from an app that
-        said it answers probes, so it keeps the switch; anything else runs as V2's (it never burns a probe)."""
+        or not: a submit's only probe meaning is naming a presentation, which the host admitted only from an app that
+        said it answers probes, so it keeps the switch; anything else runs without probes (it never burns a probe)."""
 
         with self._waiters_lock:
             said = self._probes_said.pop(job["id"], None)
         return said if said is not None else job["method"] in SUBMIT_METHODS
 
     def _job_reader_for(self, job: Mapping[str, Any]) -> bool:
-        """Mobile v2 V4: what the app said when this run accepted the job. A job another run accepted (a restart's)
-        runs as V3's: no reading step is handed to an app not known to have the Reader."""
+        """What the app said when this run accepted the job. A job another run accepted (a restart's)
+        runs without the Reader: no reading step is handed to an app not known to have the Reader."""
 
         with self._waiters_lock:
             return bool(self._reader_said.pop(job["id"], False))
@@ -425,7 +425,7 @@ class HostRuntime:
             waiter.set_result(view)
 
     def _ending(self, view: JobView, job: Mapping[str, Any]) -> JobView:
-        """How a job really ended (R2): a submit fails only if no attempt committed under it.
+        """How a job really ended: a submit fails only if no attempt committed under it.
 
         The handler's error may be its completion's: then the job isn't over, and the status
         reads re-drive the completion. ``submission_committed`` says it can't finish: recorded.
@@ -512,25 +512,25 @@ class HostRuntime:
             return self._waiters.get(job_id)
 
     def recover(self) -> int:
-        """A starting host's debt: the jobs another run left open (§6.3). No jobs, no sidecar."""
+        """A starting host's debt: the jobs another run left open. No jobs, no sidecar."""
 
         requeued = capture.recover_jobs(self._repo, self.boot_id)
         for job in requeued:
             self._enqueue(job)
         return len(requeued)
 
-    # -- status reads: never a handler, never a lock (§3.1) ---------------------
+    # -- status reads: never a handler, never a lock ---------------------
 
     def job_status(self, job_id: str) -> JobView | None:
         job = capture.get_job(self._read_repo, job_id)
         return self._current_view(job) if job is not None else None
 
     def submission_status(self, submission_id: str, device_id: str | None = None) -> dict[str, Any]:
-        """§6.1: what committed decides (R2), before anything a job's row says. A receipt is
+        """What committed decides, before anything a job's row says. A receipt is
         ``completed``; an attempt without one is a completion under way, or ``recorded`` once
         it has stopped trying to be, and either way its key is spent. So ``failed`` means no
         attempt committed. No attempt and no job is ``unknown``, which is the client's cue to
-        treat the checkpoint as a draft (§6.5). Covers a desktop's submissions too."""
+        treat the checkpoint as a draft. Covers a desktop's submissions too."""
 
         job = capture.job_for_request(self._read_repo, submission_id)
         if job is not None:
@@ -546,7 +546,7 @@ class HostRuntime:
         return self._deliverable(job, self._view_of(job))
 
     def _deliverable(self, job: Mapping[str, Any], view: JobView) -> JobView:
-        """K6-5: a completed Reader Ask, read again (a poll, the same request id retried), is judged as
+        """A completed Reader Ask, read again (a poll, the same request id retried), is judged as
         the phone's Ask history judges it, by today's marks: one naming material held out from the phone
         since it finished is answered as the fresh Ask would be, refused, and the stored row is unchanged
         (the desktop still has the answer). Unreadable: refused (fail closed)."""
@@ -577,7 +577,7 @@ class HostRuntime:
     @staticmethod
     def _committed(repo: Repository, job: Mapping[str, Any] | None, submission_id: str) -> tuple[Any, Any]:
         """``(receipt, attempt)`` of this submission; for a job, under the key its handler answers
-        with (B4's successor), and only for its item, since a key reused for another is refused."""
+        with (the successor key), and only for its item, since a key reused for another is refused."""
 
         key, item = submission_id, None
         if job is not None:
@@ -612,7 +612,7 @@ class HostRuntime:
                            error=capture.recorded_error(attempt))
         return JobView(id=job_id, request_id=submission_id, state=capture.RUNNING)
 
-    # -- re-driving a committed attempt's completion (R2) -----------------------
+    # -- re-driving a committed attempt's completion -----------------------
 
     def _redrive(self, job: Mapping[str, Any] | None, submission_id: str, attempt: Mapping[str, Any],
                  device_id: str | None) -> None:
@@ -701,7 +701,7 @@ class HostRuntime:
             self._readiness_refreshing = False
 
     def stop(self) -> None:
-        """§3.1: stop accepting work, let a running job finish, leave queued jobs durable."""
+        """Stop accepting work, let a running job finish, leave queued jobs durable."""
 
         self.rpc_worker.stop(STOP_JOIN_SECONDS)
         if not self.job_worker.stop(STOP_JOIN_SECONDS):
