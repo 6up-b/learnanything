@@ -1,4 +1,4 @@
-"""The MCP server: six read tools over the application services (spec_mcp_frontend_c1 §4).
+"""The MCP server: six read tools over the application services.
 
 Tools: ``status``, ``today``, ``progress``, ``library``, ``find_sources`` and
 ``learning_context``. Each is a thin call into ``learnloop.remote`` /
@@ -122,7 +122,7 @@ class SourcesOut(_Out):
     plan: dict[str, Any] | None = None
 
 
-# -- learning_context: every field typed and closed (F4 round 3) ---------------------
+# -- learning_context: every field typed and closed ---------------------
 #
 # The output schema names every field, so each text field is classified by the
 # read model's one rule (``learner_context.RELEASED_BY``: (a) authored vault
@@ -433,7 +433,7 @@ class ToolCalls:
 
     def _fenced(self, exc: BaseException) -> tuple[str, str]:
         """The vault was upgraded after this request loaded it: nothing was saved. The cached vault is dropped, so the
-        next request loads the vault again at once and a retry runs under the new tag (WF-R12)."""
+        next request loads the vault again at once and a retry runs under the new tag."""
 
         self.runtime.forget_vault()
         refused = upgraded_while_open(exc)

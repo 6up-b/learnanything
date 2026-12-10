@@ -124,30 +124,30 @@ class PracticeDraftCheckpoint(ParamsModel):
     # client that does not persist one gets no recovery.
     submission_id: str | None = None
     scheduler_candidate_id: str | None = None
-    #: Router R2a: the plan presentation the draft answers. Kept with the
-    #: draft's retry key in the session checkpoint (review F5), so a draft
+    #: The plan presentation the draft answers. Kept with the
+    #: draft's retry key in the session checkpoint, so a draft
     #: resumed after a restart submits bound to it; binding happens at submit
     #: (the attempt row), never here.
     plan_presentation_id: str | None = None
-    #: mvp-0.13 (review F2): the draft is being written after "I'm stuck".
+    #: mvp-0.13: the draft is being written after "I'm stuck".
     #: Kept with the draft so a navigation or restart before the grade
     #: commits restores the stuck answer it was, not an ordinary one.
     declared_stuck: bool = False
-    #: Adaptive difficulty AD1 (§11.2): the first-hint progress marker, kept
+    #: The first-hint progress marker, kept
     #: with the draft's retry key so a restored draft keeps it.
     first_hint_progress: Literal["no_draft", "draft_started"] | None = None
-    #: AD1 fix round 5 (V4): a hint of any kind was seen on this draft (an
+    #: A hint of any kind was seen on this draft (an
     #: authored reveal, a delivered hint, a carried hint or book), kept with
     #: the retry key, whatever the switches, so a draft restored without a
     #: marker knows its first hint's timing is unknown. Never read by
     #: grading, scheduling or the assistance count (``hints_used``).
     hint_seen: bool | None = None
-    #: Reader CA1 (ux_reader_compare_ask_v1 §8.3, Q12): the original page was
+    #: The original page was
     #: opened before Submit, kept with the retry key so a restored draft still
     #: counts it as the book (one hint-equivalent, the submit's existing
     #: ``bookCounted`` component). Never read by grading or scheduling.
     page_seen: bool | None = None
-    #: Reader CA2 (K6, Q2; Codex review F1): the Ask panel's *earlier on this
+    #: The Ask panel's *earlier on this
     #: question* was opened before Submit on this draft. Kept with the retry
     #: key; the submit counts it as one hint-equivalent from the checkpoint.
     earlier_opened: bool | None = None
@@ -163,7 +163,7 @@ class SelfGradeDisclosureInput(ParamsModel):
     submission_id: str
     answer_md: str
     explanation_md: str | None = None
-    # Round 3 F1: with a display id this is not a freeze but one display of
+    # With a display id this is not a freeze but one display of
     # the key for the draft frozen already (the screen writes one before the
     # key appears and at each renewal); a retry of that write reuses it.
     display_id: str | None = Field(default=None, min_length=1, max_length=128)
@@ -200,34 +200,34 @@ class SubmitAttemptInput(ParamsModel):
     practice_item_id: str
     answer_md: str
     attempt_type: str
-    #: Meas §3.A6: the optional one-line justification, submitted as its own
+    #: The optional one-line justification, submitted as its own
     #: field. `answer_md` is the answer and nothing else — a client never
     #: appends the volunteered line to it, because that made a text delimiter a
     #: cross-language contract that only a comment held together.
     explanation_md: str | None = None
     hints_used: int = 0
-    #: RW2b fix round 5 (items 4-5): the answer box's authored reveals on
+    #: The answer box's authored reveals on
     #: their own, apart from the book and the workbench's help the server
-    #: counts itself (``combine_held``). Absent (an older client): round 4's rule.
+    #: counts itself (``combine_held``). Absent (an older client): the legacy rule, carried hints plus the book.
     authored_hints: int | None = Field(default=None, ge=0)
-    #: RW2b fix round 12 (item 2): the client counted a book in its count
+    #: The client counted a book in its count
     #: (``bookLeft``: a problem since abandoned), its own component, ORed into
     #: the book (``combine_held``). Absent: no client-held book is assumed.
     book_counted: bool | None = None
     latency_seconds: int | None = None
-    #: Recognition and effort RE0 (migration 252): active seconds on this attempt, on the router objective's active
+    #: Active seconds on this attempt (migration 252), on the router objective's active
     #: clock, summed across resumes of the draft. Never blended with ``latency_seconds``. Absent: stored as missing.
     active_seconds: int | None = Field(default=None, ge=0)
     self_grade: SelfGradeInputDto | None = None
     primed: bool = False
-    # Probe redesign §5.1: the committed presentation this submission consumes.
+    # The committed presentation this submission consumes.
     probe_presentation_id: str | None = None
-    # Probe redesign §7.1: learner answer confidence (1-5), logged-only.
+    # Learner answer confidence (1-5), logged-only.
     answer_confidence: int | None = None
     assessment_contract_version_id: str | None = None
     submission_id: str | None = None
     scheduler_candidate_id: str | None = None
-    #: Router R2a: the daily-plan presentation this answer is to (the plan
+    #: The daily-plan presentation this answer is to (the plan
     #: step's ``presentationId``). A wrong or consumed id never fails the
     #: submit: the attempt records unbound.
     plan_presentation_id: str | None = None
@@ -236,11 +236,11 @@ class SubmitAttemptInput(ParamsModel):
     #: attempt of ``attempt_type``: graded when it has text, a deterministic
     #: zero when empty.
     declared_stuck: bool = False
-    #: Adaptive difficulty AD1 (spec §12): the optional "Felt: easy / about
+    #: The optional "Felt: easy / about
     #: right / hard" tap, sent only when tapped; stored only with
     #: ``adaptive_difficulty.rating_tap`` on. Logged only.
     difficulty_rating: Literal["easy", "about_right", "hard"] | None = None
-    #: AD1 (§11.2): whether an answer had been started when the first hint of
+    #: Whether an answer had been started when the first hint of
     #: this attempt was revealed; stored only with ``forecast_receipts`` on.
     first_hint_progress: Literal["no_draft", "draft_started"] | None = None
 
@@ -249,11 +249,11 @@ class DontKnowInput(ParamsModel):
     session_id: str
     practice_item_id: str
     hints_used: int = 0
-    #: RW2b fix round 5 (items 4-5): the answer box's authored reveals on
+    #: The answer box's authored reveals on
     #: their own, apart from the book and the workbench's help the server
-    #: counts itself (``combine_held``). Absent (an older client): round 4's rule.
+    #: counts itself (``combine_held``). Absent (an older client): the legacy rule, carried hints plus the book.
     authored_hints: int | None = Field(default=None, ge=0)
-    #: RW2b fix round 12 (item 2): the client counted a book in its count
+    #: The client counted a book in its count
     #: (``bookLeft``: a problem since abandoned), its own component, ORed into
     #: the book (``combine_held``). Absent: no client-held book is assumed.
     book_counted: bool | None = None
@@ -267,9 +267,9 @@ class DontKnowInput(ParamsModel):
     assessment_contract_version_id: str | None = None
     submission_id: str | None = None
     scheduler_candidate_id: str | None = None
-    #: Router R2a: the daily-plan presentation this answer is to.
+    #: The daily-plan presentation this answer is to.
     plan_presentation_id: str | None = None
-    #: Adaptive difficulty AD1 (§12, §11.2), as on ``SubmitAttemptInput``.
+    #: As on ``SubmitAttemptInput``.
     difficulty_rating: Literal["easy", "about_right", "hard"] | None = None
     first_hint_progress: Literal["no_draft", "draft_started"] | None = None
 
@@ -286,7 +286,7 @@ class HintRevealInput(ParamsModel):
     practice_item_id: str = Field(min_length=1)
     #: The screen's stable submission key for the attempt in progress (the
     #: one its submit will send): the row is attached to that submission's
-    #: attempt and to no other (review F1).
+    #: attempt and to no other.
     submission_id: str = Field(min_length=1)
     #: 0-based: the hint shown is ``item.hints[authored_index]``.
     authored_index: int = Field(ge=0)
@@ -296,7 +296,7 @@ class HintRevealInput(ParamsModel):
     revealed_at: str | None = None
 
 
-#: Adaptive hints H0's RPCs (desktop only; pinned in tests/test_mobile_allowlist.py).
+#: The hint telemetry RPCs (desktop only; pinned in tests/test_mobile_allowlist.py).
 HINT_TELEMETRY_RPCS = ("practice.record_hint_reveal",)
 
 
@@ -306,7 +306,7 @@ class ServePracticeItemInput(ParamsModel):
     #: feedback screen re-reading the prompt, the inspector), which must not be
     #: offered an elicitation at all — see `get_practice_item`.
     session_id: str | None = None
-    #: Canonical sources (Codex re-review F10): the ``find_practice`` proposal
+    #: Canonical sources: the ``find_practice`` proposal
     #: (and, for a textbook exercise, its import) the learner picked this item
     #: from with the daily plan off. This open-list serve records the pick's
     #: delivery, once.
@@ -330,11 +330,10 @@ def _require_active_item(vault, practice_item_id: str):
 
 
 def followup_surface(ctx: SidecarContext) -> str | None:
-    """FG1 §3.1, §10: the doors with the pending and skip UI. The desktop, and from mobile v2
-    stage V2 the phone (its held feedback, *Continue without it*, *Show anyway*; Codex review of V2,
-    F3), whose miss opens its workflow under the phone's surface. The question it prepares is the
-    phone's to serve from V3 (owner decision D3) with the host's ``phone_probes``, and otherwise
-    the desktop's."""
+    """The doors with the follow-up pending and skip UI. The desktop, and the phone (its held
+    feedback, *Continue without it*, *Show anyway*), whose miss opens its workflow under the
+    phone's surface. The question it prepares is the phone's to serve with the host's
+    ``phone_probes``, and otherwise the desktop's."""
 
     from learnloop.followup_serve.gates import PHONE_SURFACE, SERVING_SURFACE
 
@@ -343,15 +342,13 @@ def followup_surface(ctx: SidecarContext) -> str | None:
 
 @method("get_practice_item", ServePracticeItemInput)
 def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> dict[str, Any]:
-    """Serve one item, carrying A6's elicitation decision for this serve.
-
-    Spec: ``spec_measurement_efficiency_v1.md`` §3.A6; plan item 6.2.
+    """Serve one item, carrying the explanation elicitation decision for this serve.
 
     The decision rides on the served DTO rather than on its own call because it
     is a property of *this* serve and not of the item: the same item opened
     later in the same session may be past the per-session budget, and a cached
-    per-item answer would quietly defeat rule 4. All five arms travel, not just
-    the boolean — "we did not ask" has four distinct meanings and A6's revert
+    per-item answer would quietly defeat the budget rule. All five arms travel, not just
+    the boolean — "we did not ask" has four distinct meanings and the elicitation's revert
     criterion has to tell them apart.
 
     Without a session there is no budget to spend against, so no decision is
@@ -383,7 +380,7 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         # A session serve revalidates a cold check (a stale list, a restored
         # session, a deep link) against the one eligibility decision: deferred
         # while a time-bounded hold lasts, served as practice when submit
-        # would prime it (rounds 5 and 6; the eligibility stage).
+        # would prime it (the eligibility stage).
         from learnloop_sidecar.handlers.queue import revalidate_cold_check
 
         eligibility = revalidate_cold_check(vault, repository, item.id, draft=draft)
@@ -393,20 +390,19 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
     if params.session_id is not None and params.proposal_id:
         # A picked proposal is re-checked BEFORE anything is served (an item
         # reserved for a held-out exam since it was proposed is refused);
-        # its delivery is recorded after the serve (Codex re-review F10).
+        # its delivery is recorded after the serve.
         from learnloop_sidecar.handlers.daily_plan import select_on_open
 
         pick = select_on_open(ctx, practice_item_id=params.practice_item_id, session_id=params.session_id,
                               proposal_id=params.proposal_id,
                               source_exercise_import_id=params.source_exercise_import_id)
     # Only a session serve opens a cold administration, behind the guard
-    # above; a read without a session (feedback, the inspector) never does
-    # (round 6).
+    # above; a read without a session (feedback, the inspector) never does.
     detail = practice_item_detail(
         vault, repository, params.practice_item_id, administer=params.session_id is not None, draft=draft
     )
     if params.session_id is not None:
-        # Slice 1 E7: a session serve is the decision the lag rate counts.
+        # A session serve is the decision the diagnosis lag rate counts.
         from learnloop_sidecar.handlers.queue import record_diagnosis_serve
 
         record_diagnosis_serve(ctx, repository, params.session_id)
@@ -425,15 +421,14 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
 
         detail["notRightNow"] = to_camel(deferral_view(vault, repository, item.id, draft=draft))
     if params.session_id is not None:
-        # Daily-loop DL2: a due "Check once" is served cold (Reader §9.3 item
-        # 10): the banner, help never blocked with its consequence stated, and
+        # A due "Check once" is served cold: the banner, help never blocked with its consequence stated, and
         # a header that locates nothing until feedback. Absent otherwise.
         from learnloop.clock import SystemClock
         from learnloop.intent.checks import served_check
 
         check = served_check(vault, repository, item.id, now=SystemClock().now())
         if check is None:
-            # Reader CA2 (mvp-0.34): a due cold follow-up with no "Check once"
+            # From mvp-0.34, a due cold follow-up with no "Check once"
             # is served the same way (the take step, never "no hints").
             from learnloop.intent.checks import cold_followup_view
 
@@ -441,11 +436,11 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         if check is not None:
             detail["intentCheck"] = to_camel(check)
     if params.session_id is not None and ctx.request_origin is not None:
-        # Mobile v2 J6 (Codex review of V2, F5): the day's randomized check is answered cold. The
+        # The day's randomized check is answered cold. The
         # server says so on the serve itself, so a question restored from a checkpoint (a reload,
         # another device) offers no help either, as the step that opened it didn't. Never a label.
         # The checkpoint's draft names the presentation it answers, so a check restored on a later
-        # day (no longer in today's plan) is still cold (Codex re-review of V2, F5).
+        # day (no longer in today's plan) is still cold.
         from learnloop.daily_plan.engine import PlanEnv, open_randomized_check
         from learnloop_sidecar.handlers.sessions import checkpoint_plan_presentation
 
@@ -467,7 +462,7 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         )
     )
     if params.session_id is not None:
-        # Adaptive hints H1 (hints.maps.build_on_serve): a session serve starts
+        # With hints.maps.build_on_serve, a session serve starts
         # the item's approach-map build in the background when its revision
         # has none, after the response is built. The serve never waits on it,
         # fails because of it or changes because of it.
@@ -504,7 +499,7 @@ def _committed_presentation(repository, episode, session_id: str | None):
     has no scheduler candidate at all — it is minted by a learner action, not
     by the planner — so that join misses it. Committing a SECOND presentation
     for the same item would drop the `causal_probe` selection component pinning
-    the candidate and blind-bundle ids, which is exactly the replay pin §3.4
+    the candidate and blind-bundle ids, which is exactly the replay pin that
     exists to protect: classification would fall back to whatever bundles
     existed at answer time.
 
@@ -529,11 +524,11 @@ def _committed_presentation(repository, episode, session_id: str | None):
 
 @method("get_probe_contract", ProbeContractInput)
 def get_probe_contract(ctx: SidecarContext, params: ProbeContractInput) -> dict[str, Any]:
-    """The probe measurement contract for opening one item (§12).
+    """The probe measurement contract for opening one item.
 
     When the item's LO has an in-progress diagnostic episode and the item
     resolves an executable instrument, this durably commits and serves a
-    presentation (§5.1) and returns the enforced interaction contract: forced
+    presentation and returns the enforced interaction contract: forced
     `diagnostic_probe` attempt type, disabled assistance, delayed feedback,
     and the presentation id the submission must consume. Otherwise the item
     serves as ordinary practice (`active: false`).
@@ -541,7 +536,7 @@ def get_probe_contract(ctx: SidecarContext, params: ProbeContractInput) -> dict[
 
     vault, repository = ctx.require_vault()
     item = _require_active_item(vault, params.practice_item_id)
-    # Mobile PR-6: committing a presentation is a serve, so an item the phone
+    # Committing a presentation is a serve, so an item the phone
     # cannot show never commits one from there.
     refuse_device_ineligible_item(ctx.request_origin, vault, item)
     phone_probes = phone_probes_on(ctx.request_origin)
@@ -549,18 +544,18 @@ def get_probe_contract(ctx: SidecarContext, params: ProbeContractInput) -> dict[
     refuse_generated_probe_door(ctx.request_origin, repository, item, serve=True, phone_probes=phone_probes,
                                 owned=owned)
     if owned is not None:
-        # Mobile v2 V3, G10's cap boundary: the phone answers probes, and the host's two workers can act for one
+        # The session cap's boundary: the phone answers probes, and the host's two workers can act for one
         # device at once (this read on its RPC worker, a submit on its job worker). The admission (the session
         # cap's count, the session's open presentation, the commit) is one BEGIN IMMEDIATE transaction, and a
         # submit consumes its presentation and records its observation in one too (``apply_attempt``), so the
         # count an admission reads always includes every observation it could race. The desktop is serial.
-        # The same transaction checks the session is this phone's (Codex review of V3, F1): the presentation it
+        # The same transaction checks the session is this phone's: the presentation it
         # commits is the session owner's to answer.
         with repository.atomic():
             owned()
             reply = _probe_contract(ctx, vault, repository, item, params)
         # The phone renders and answers this one under its contract (cold, no help): what the phone reads to know
-        # it may (below the tag, or with phone_probes off, an active contract still waits for the desktop, as V2's).
+        # it may (below the tag, or with phone_probes off, an active contract still waits for the desktop).
         return {**reply, "phoneAnswers": True} if reply.get("active") else reply
     return _probe_contract(ctx, vault, repository, item, params)
 
@@ -573,11 +568,11 @@ def _probe_contract(ctx: SidecarContext, vault: Any, repository: Any, item: Any,
     from learnloop.placement.state import episode_ignored
 
     if episode_ignored(vault, repository, episode):
-        # Under placement an unanswered opening episode is ignored for serving
-        # (owner decision 2026-10-12): the item is ordinary new material.
+        # Under placement an unanswered opening episode is ignored for serving:
+        # the item is ordinary new material.
         return versioned({"active": False})
 
-    # §5.9 orchestration gate (shared with the Textual surface): the routine
+    # The orchestration gate (shared with the Textual surface): the routine
     # per-session qualifying-observation cap and the fresh-vault onboarding
     # ceiling. An active, in-budget calibration session lifts both — it is an
     # explicit learner opt-in.
@@ -586,7 +581,7 @@ def _probe_contract(ctx: SidecarContext, vault: Any, repository: Any, item: Any,
     cap_lifted = params.session_id is not None and calibration_cap_lifted(
         repository, params.session_id
     )
-    # FG1 §5: the router already decided this one, so the routine session caps don't refuse it.
+    # The router already decided this one, so the routine session caps don't refuse it.
     from learnloop.followup_serve.workflow import workflow_of_item
 
     followup_row = workflow_of_item(repository, item.id)
@@ -596,7 +591,7 @@ def _probe_contract(ctx: SidecarContext, vault: Any, repository: Any, item: Any,
     if block_reason is not None:
         return versioned({"active": False, "reason": block_reason})
 
-    # §5.8: measurement requires an approved diagnostic grading provider. Under
+    # Measurement requires an approved diagnostic grading provider. Under
     # a manual/self-grading provider no qualifying observation may be served:
     # the episode parks and the LO degrades to belief-only ordinary practice.
     _provider, runtime, client = ready_grading_provider(vault, override=ctx.grading_provider_override)
@@ -633,7 +628,7 @@ def _probe_contract(ctx: SidecarContext, vault: Any, repository: Any, item: Any,
                 return versioned({"active": False, "reason": PROBE_ITEM_PROTECTED})
             except RoutineDisplayCovered:
                 # Committed before the item's answer was shown on a routine
-                # display: ended, and the item is ordinary practice (round 7).
+                # display: ended, and the item is ordinary practice.
                 return versioned({"active": False, "reason": PROBE_ITEM_ANSWER_SHOWN})
             except LearnerRefusedPin:
                 # The probe router's learner lane: refused after it was pinned, so retired unshown.
@@ -654,7 +649,7 @@ def _probe_contract(ctx: SidecarContext, vault: Any, repository: Any, item: Any,
         ctx.post_attempt_worker.request_probe_router()
         return versioned({"active": False, "reason": ROUTER_DECISION_PENDING})
 
-    # §5.9 routine planner, shadow mode (§13.3): log where this episode ranks
+    # Routine planner, shadow mode: log where this episode ranks
     # among all open episodes under plain vs disagreement-boosted information
     # rate. Log-only until held-out predictive gains justify promotion.
     extra_components = None
@@ -667,7 +662,7 @@ def _probe_contract(ctx: SidecarContext, vault: Any, repository: Any, item: Any,
     # mvp-0.21 (voi_stopping): a new observation is committed only while its
     # value of information pays for its minutes; the decision is logged on the
     # presentation it admits. A rejection had no presentation to be logged on, so it leaves a ``probe_value``
-    # record (refactor B7) after the decision, which never changes it.
+    # record after the decision, which never changes it.
     value_reason, value_decision = probe_value_block_reason(
         vault, repository, episode, item.id, session_id=params.session_id, cap_lifted=cap_lifted
     )
@@ -684,7 +679,7 @@ def _probe_contract(ctx: SidecarContext, vault: Any, repository: Any, item: Any,
         extra_selection_components=extra_components,
     )
     if presentation is None:
-        # UX Phase 4 round 7: say why when it is the item's answer shown on a
+        # Say why when it is the item's answer shown on a
         # routine display (the commit refused it), so the surface can too.
         if routine_display_covers_item(repository, item.id):
             return versioned({"active": False, "reason": PROBE_ITEM_ANSWER_SHOWN})
@@ -694,7 +689,7 @@ def _probe_contract(ctx: SidecarContext, vault: Any, repository: Any, item: Any,
 
 
 def _with_intent_check(vault: Any, repository: Any, practice_item_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-    """DL2 verify F15 (fix round 4, R3): an active diagnostic presentation of a
+    """An active diagnostic presentation of a
     due "Check once" item is the check, served under the diagnostic's duty;
     the contract (the server's word that this is a probe) carries the check's
     measured view, which promises no help. Absent otherwise."""
@@ -710,7 +705,7 @@ def _with_intent_check(vault: Any, repository: Any, practice_item_id: str, paylo
 
 @method("stop_probe_diagnosing", PracticeItemInput)
 def stop_probe_diagnosing(ctx: SidecarContext, params: PracticeItemInput) -> dict[str, Any]:
-    """`Stop diagnosing and teach me` (§3): settle the block's committed answers,
+    """`Stop diagnosing and teach me`: settle the block's committed answers,
     end the measurement block, persist the typed transition decision, and open a
     post-intervention state segment. ``released_feedback`` has the block end's
     shape (claim-checked entries)."""
@@ -742,7 +737,7 @@ class NextProbeItemInput(ParamsModel):
 def get_next_probe_item(ctx: SidecarContext, params: NextProbeItemInput) -> dict[str, Any]:
     """The item that would continue this LO's open diagnostic block, if any.
 
-    Read-only peek (§5.7 continuity) — never commits a presentation. The Tauri
+    Read-only peek (block continuity) — never commits a presentation. The Tauri
     UI uses this to jump straight to the next observation within an
     in-progress block instead of round-tripping through the general queue
     between every attempt.
@@ -762,8 +757,8 @@ def get_next_probe_item(ctx: SidecarContext, params: NextProbeItemInput) -> dict
                           "practice_item_id": routed.practice_item_id, "presentation_id": routed.presentation_id,
                           "episode_status": routed.episode_status})
     if servable_open_episode(vault, repository, params.learning_object_id) is None:
-        # No open episode, or an unanswered opening episode placement ignores
-        # (owner decision 2026-10-12): nothing continues a diagnostic block.
+        # No open episode, or an unanswered opening episode placement ignores:
+        # nothing continues a diagnostic block.
         return versioned({"active": False})
     candidate = next_probe_item(vault, repository, params.learning_object_id)
     if candidate is None:
@@ -816,7 +811,7 @@ class OverconfidenceProbeInput(ParamsModel):
 
 @method("start_overconfidence_probe", OverconfidenceProbeInput)
 def start_overconfidence_probe(ctx: SidecarContext, params: OverconfidenceProbeInput) -> dict[str, Any]:
-    """Launch a diagnostic episode from the F5 overconfidence list (§4.3).
+    """Launch a diagnostic episode from the overconfidence list.
 
     Opens (or reuses) the LO's diagnostic episode tagged
     ``origin='overconfidence_list'`` so analytics can separate adversarial
@@ -848,7 +843,7 @@ def start_overconfidence_probe(ctx: SidecarContext, params: OverconfidenceProbeI
 def save_practice_draft(ctx: SidecarContext, params: PracticeDraftCheckpoint) -> dict[str, Any]:
     vault, repository = ctx.require_vault()
     _require_active_item(vault, params.practice_item_id)
-    # Mobile PR-4: a draft from a device that no longer owns the session is
+    # A draft from a device that no longer owns the session is
     # refused before it binds anything (``session_moved``); the patch checks
     # again inside its own transaction.
     require_owned_session(ctx, repository, params.session_id)
@@ -874,7 +869,7 @@ def save_practice_draft(ctx: SidecarContext, params: PracticeDraftCheckpoint) ->
 
 
 def _draft_marker(vault, params: PracticeDraftCheckpoint) -> Any:
-    """AD1 (§11.2): the draft's first-hint progress marker, kept with its retry
+    """The draft's first-hint progress marker, kept with its retry
     key; untouched by a client that does not send it, and never kept with
     ``adaptive_difficulty.forecast_receipts`` off."""
 
@@ -890,7 +885,7 @@ def _draft_marker(vault, params: PracticeDraftCheckpoint) -> Any:
 
 @method("practice.record_hint_reveal", HintRevealInput)
 def record_hint_reveal(ctx: SidecarContext, params: HintRevealInput) -> dict[str, Any]:
-    """Adaptive hints H0 (spec_adaptive_hints_v1 §9, §10 H0): record one
+    """Record one
     authored hint the practice screen revealed, as a ``help_assists`` row.
 
     Fire and forget: the screen has already shown the hint and never waits on
@@ -913,7 +908,7 @@ def record_hint_reveal(ctx: SidecarContext, params: HintRevealInput) -> dict[str
             f"Practice Item {item.id} has {len(item.hints)} authored hints; no hint {params.authored_index}.",
             details={"field": "authoredIndex"},
         )
-    # Mobile PR-4 (Codex review F3): a reveal row is counted into the
+    # A reveal row is counted into the
     # session's submission, so the device the session moved away from gets
     # ``session_moved`` (a refusal, not a failed write).
     require_owned_session(ctx, repository, params.session_id)
@@ -928,7 +923,7 @@ def record_hint_reveal(ctx: SidecarContext, params: HintRevealInput) -> dict[str
             authored_index=params.authored_index,
             work_md=params.answer_md,
             revealed_at=params.revealed_at,
-            # Mobile v2 V3 (migration 250; V2's landing ruling R5): the phone's reveal names its device.
+            # The phone's reveal names its device (migration 250).
             **({"surface": PHONE_PRACTICE} if ctx.request_origin is not None else {}),
         )
     except Exception as exc:  # noqa: BLE001 -- telemetry never fails the reveal
@@ -939,8 +934,8 @@ def record_hint_reveal(ctx: SidecarContext, params: HintRevealInput) -> dict[str
 
 def _in_diagnostic_block(repository, item) -> bool:
     """The item is being served as a diagnostic probe (an in-progress episode
-    with a served presentation of this item): the screen refuses hints then
-    (probe redesign §5.5), so no reveal is recorded either."""
+    with a served presentation of this item): the screen refuses hints then,
+    so no reveal is recorded either."""
 
     episode = repository.open_probe_episode(item.learning_object_id)
     if episode is None or episode.status != "in_progress":
@@ -950,14 +945,14 @@ def _in_diagnostic_block(repository, item) -> bool:
 
 
 def _earlier_opened_hint(repository, session_id: str | None, practice_item_id: str) -> int:
-    """Reader CA2 (K6, Q2; Codex review F1): one hint-equivalent when the
+    """One hint-equivalent when the
     attempt opened an earlier attempt's help before Submit, counted by the
     server whichever surface submits; 0 otherwise. Either the session's
     draft on the item holds the opening under its current key
     (``sessions.draft_earlier_opened``, carried into steps or not: a problem
     set aside never takes it with it), or the draft moved into steps and an
     open workbench problem of the item carries it as its own component
-    (orchestrator fix F1/F15: ``workbench_sessions.earlier_opened_at``,
+    (``workbench_sessions.earlier_opened_at``,
     durable whatever later drafts or sessions do; never inside the authored
     reveals' ``carried_hints``). One opening per attempt, so the two are
     ORed, never added."""
@@ -986,24 +981,23 @@ def _server_hint_fold(
     stuck_types: tuple[str, ...] | None = None, stuck_probe: bool = False, window_fold: bool = False,
     held: dict[str, Any] | None = None,
 ) -> ServerHintFold:
-    """Adaptive hints H2a (spec §5, G-H2, G-H3): the hints the hint service
+    """The hints the hint service
     showed in this submission (its ``help_assists`` rows, shown, counted by
     the server, still unattached): how many at levels 1-3, and whether any
     was worked help (levels 4-5, ``primed``), with the rule this submit adds
     them to its own counts by. A read; a vault without such rows folds
-    nothing, so every submit is exactly as before H2a. The draft carries the
+    nothing, so every submit is exactly what it is without the hint service. The draft carries the
     fold, and the attempt's write transaction takes it again before the
-    attempt commits (review round 2, V1: a second sidecar may deliver a hint
+    attempt commits (a second sidecar may deliver a hint
     of this submission in between). A workbench submit (``window_fold``)
-    folds by the keyless window whatever its own key (H2b fix round 3,
-    ruling R1): the answer box's shown hints of the item since its last
+    folds by the keyless window whatever its own key: the answer box's shown hints of the item since its last
     attempt in this practice session, whatever their key."""
 
     from contextlib import closing
 
     from learnloop.db.connection import connect
 
-    # Ruling R1: the workbench's fold has no key (its attempt keeps its own).
+    # The workbench's fold has no key (its attempt keeps its own).
     fold_key = None if window_fold else submission_id
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         count, primed, since = read_fold(
@@ -1021,7 +1015,7 @@ def _server_hint_fold(
 def _stamp_hint_submission(
     vault, repository, submission_id: str | None, practice_item_id: str, latency_seconds: float | None = None
 ) -> str | None:
-    """Adaptive hints H0 (review F2, round 2 V3): when this submission reached
+    """When this submission reached
     the sidecar, before any grading, and the latency it sent, on its revealed
     hints' rows. Telemetry only; a failure is logged, never raised."""
 
@@ -1038,7 +1032,7 @@ def _stamp_hint_submission(
 
 
 def _stamp_window_hints(repository, fold: ServerHintFold, submitted_at: str | None) -> None:
-    """H2b re-review F9 under fix round 3's ruling R1: a workbench
+    """A workbench
     submission's submit time on the window's rows it folds (requested under
     the answer box's key, so the keyed stamp above never reaches them). Only
     when that stamp was made (telemetry on, a key); the first stamp stays and
@@ -1059,8 +1053,8 @@ def _attach_hint_reveals(
     vault, repository, submission_id: str | None, practice_item_id: str, attempt_id: str,
     *, submitted_at: str | None = None, latency_seconds: float | None = None,
 ) -> None:
-    """Adaptive hints H0: the attempt the submission's revealed hints were
-    part of, matched on the submission key alone (review F1), so it is
+    """The attempt the submission's revealed hints were
+    part of, matched on the submission key alone, so it is
     idempotent and every path that answers for a committed submission (the
     submit, a retry from its receipt, a resumed completion, a recovery)
     repairs an attach that failed, and no later submission takes the rows.
@@ -1085,7 +1079,7 @@ def _attach_hint_reveals(
 @method("record_self_grade_disclosure", SelfGradeDisclosureInput)
 def record_self_grade_disclosure(ctx: SidecarContext, params: SelfGradeDisclosureInput) -> dict[str, Any]:
     """Freeze the learner's whole trace before the plain self-grade shows a
-    full answer (UX Phase 4, Codex review F1).
+    full answer.
 
     The desktop shows the expected answer beside the learner's only after
     this returns. The frozen trace is kept with the draft in the session
@@ -1101,7 +1095,7 @@ def record_self_grade_disclosure(ctx: SidecarContext, params: SelfGradeDisclosur
     if submission_id is None:
         raise SidecarError("validation_error", "submissionId must not be blank.", details={"field": "submissionId"})
     if params.display_id is not None:
-        # Mobile PR-4 (Codex review F3): a display of the key is a
+        # A display of the key is a
         # session-scoped write too (its reveal row counts against later
         # productions). The ownership check, the pending-draft check and the
         # row commit in one transaction, so no adopt lands between them.
@@ -1136,8 +1130,8 @@ def record_self_grade_disclosure(ctx: SidecarContext, params: SelfGradeDisclosur
 
 
 def _record_disclosure_display(repository, item, params: SelfGradeDisclosureInput, submission_id: str) -> dict[str, Any]:
-    """One display of the key on a pending plain self-grade (UX Phase 4,
-    round 3 F1): a routine display row written while the draft is pending, so
+    """One display of the key on a pending plain self-grade: a routine
+    display row written while the draft is pending, so
     every other production is judged against it at once; the frozen trace's
     own commit is exempt (``reveal_ledger.own_disclosure_bases``).
 
@@ -1165,7 +1159,7 @@ def _record_disclosure_display(repository, item, params: SelfGradeDisclosureInpu
             practice_item_id=params.practice_item_id,
             submission_id=submission_id,
             # The trace the checkpoint froze: the row carries its hash, the
-            # durable proof a later commit is that trace (round 4, F1-2).
+            # durable proof a later commit is that trace.
             frozen_hash=frozen_trace_hash(disclosure["answer_md"], disclosure["explanation_md"]),
             display_id=str(params.display_id),
             learning_object_id=item.learning_object_id,
@@ -1187,7 +1181,7 @@ def _record_disclosure_display(repository, item, params: SelfGradeDisclosureInpu
 def _changed_after_disclosure(repository, session_id: str, practice_item_id: str, submission_id: str | None,
                               learner_answer_md: str) -> bool:
     """Did the learner submit a trace other than the one frozen before the
-    plain self-grade showed a full answer (UX Phase 4, Codex review F1)?
+    plain self-grade showed a full answer?
 
     Such an answer was (or may have been) written with the answer in view, so
     it is recorded as primed. A read failure admits (never blocks a submit)."""
@@ -1211,8 +1205,8 @@ def _changed_after_disclosure(repository, session_id: str, practice_item_id: str
 
 def _plan_presentation(repository, params: Any) -> str | None:
     """The plan presentation an answer binds to: the one its saved draft named
-    under the same retry key (router R2a, review F5: a draft resumed after a
-    restart), else the one it sends. The checkpoint wins a conflict (FR3-12): a
+    under the same retry key (a draft resumed after a
+    restart), else the one it sends. The checkpoint wins a conflict: a
     restored client can send an older presentation of the same item than the
     one its draft was last saved under, and that older one is never consumed.
     Binding is validated at the attempt insert, which drops a wrong or used id
@@ -1234,25 +1228,24 @@ def _plan_presentation(repository, params: Any) -> str | None:
 def _held_assistance(repository, item, hints_used: int, attempt_type: str, *,
                      held: tuple[Any, ...] | None = None, authored_hints: int | None = None,
                      book_counted: bool | None = None) -> tuple[int, str]:
-    """Fold in the assistance the item's open workbench problems hold (Reader
-    workbench RW2a, review F2): the book one counted and the answer-box hints
+    """Fold in the assistance the item's open workbench problems hold: the
+    book one counted and the answer-box hints
     it carried. The server holds them, so the record never depends on a
     client having restored them before Submit, and it is never clamped to the
     hints the item shows today. The carried part (book, carried hints) and
     the client's count overlap (a client that restored them already sends
     them): the larger of the two. The problem's own shown checks and level
-    1-3 hints add to it (RW2b fix round 4, item 4:
-    :func:`learnloop.attempts.hint_fold.combine_held`). An independent
+    1-3 hints add to it (:func:`learnloop.attempts.hint_fold.combine_held`). An independent
     attempt type becomes the assisted one the answer box picks.
 
     On an item that allows only ``independent_attempt`` that type stays, with
-    ``hints_used`` > 0: exactly what main records for an authored hint
+    ``hints_used`` > 0: exactly what the answer box records for an authored hint
     revealed there (the answer box's ``chooseAttemptType`` and
     ``stuck_attempt_type`` fall back to the item's default type). The one
     activity policy (``resolve_attempt_activity_policy``) reads ``hints_used``
     > 0 as assisted and never certifying whatever the type, so the attempt is
-    never unassisted evidence (RW2a round 4, F2). ``held``: the parts
-    :func:`_held_read` already took (RW2b fix round 1, F1)."""
+    never unassisted evidence. ``held``: the parts
+    :func:`_held_read` already took."""
 
     from learnloop.attempts.hint_fold import combine_held
 
@@ -1268,11 +1261,10 @@ def _held_assistance(repository, item, hints_used: int, attempt_type: str, *,
 
 
 def _held_read(repository, item) -> tuple[tuple[tuple[int, int], ...], bool]:
-    """Reader workbench RW2b (§5.4): the help the item's open problems hold,
-    ``(parts, primed)``: per problem ``(book, carried, assist_ids)`` (fix
-    rounds 4 and 5, items 4-5), and whether any showed worked help (a level 4-5 hint, which primes
-    every submit of the item). ``((), False)`` with no workbench help, so
-    every submit is exactly as before RW2b."""
+    """The help the item's open problems hold,
+    ``(parts, primed)``: per problem ``(book, carried, assist_ids)``, and whether any showed worked help (a level 4-5
+    hint, which primes every submit of the item). ``((), False)`` with no workbench help, so
+    every submit is exactly what it is without the workbench."""
 
     from contextlib import closing
 
@@ -1287,9 +1279,9 @@ def _held_read(repository, item) -> tuple[tuple[tuple[int, int], ...], bool]:
 
 
 def _held_parts_with_window(connection, practice_item_id: str):
-    """The open problems' RW2a parts (book, carried) and, as one more part,
-    the item's WINDOW of workbench server assists (RW2b fix round 13: H2b's R1
-    rule, whatever their problem's status, ``help_assists.workbench_window_ids``),
+    """The open problems' parts (book, carried) and, as one more part,
+    the item's WINDOW of workbench server assists (the keyless window rule,
+    whatever their problem's status, ``help_assists.workbench_window_ids``),
     which the attempt counts once and attaches in its own transaction."""
 
     from learnloop.db.stores.help_assists import workbench_window
@@ -1298,14 +1290,14 @@ def _held_parts_with_window(connection, practice_item_id: str):
     parts, _problem_primed = held_parts_on(connection, practice_item_id)
     window, worked = workbench_window(connection, practice_item_id=practice_item_id)
     rw2a = tuple((int(book), int(carried), ()) for book, carried, _ids in parts)
-    # Fix round 14, item 1: primed is derived from the WINDOW (any level 4-5
+    # Primed is derived from the WINDOW (any level 4-5
     # row in it, whatever its problem's status), never from the problem's
     # state; those rows are attached but never counted.
     return rw2a + (((0, 0, tuple(window)),) if window else ()), bool(worked), tuple(worked)
 
 
 def _held_reader(practice_item_id: str):
-    """RW2b fix round 1, F1: the same read on the attempt's own write
+    """The same read on the attempt's own write
     connection, for its transactional refold (the attempt path never reads
     the workbench; the sidecar hands it this callable). A check or hint shown
     while the submit was grading is then counted; none is shown after the
@@ -1345,16 +1337,15 @@ def _origin_bind_surface(ctx: SidecarContext) -> str | None:
 
 
 def _bind_offer(repository, params, submission_id, *, entry_surface: str | None = None):
-    # Reader workbench RW2a: a workbench submit names its own surface, and
-    # mobile PR-5 a phone request its origin's; every other caller binds
-    # exactly as before (the store's default surface).
+    # A workbench submit names its own surface, and
+    # a phone request its origin's; every other caller binds
+    # with the store's default surface.
     surface = {} if entry_surface is None else {"entry_surface": entry_surface}
     candidate_id = params.scheduler_candidate_id
     if candidate_id is not None and repository.scheduler_offer_answered(
         scheduler_candidate_id=candidate_id, session_id=params.session_id, practice_item_id=params.practice_item_id,
     ):
-        # Owner capture 2026-10-25 (B4), as the workbench's kept offer (review
-        # F13): an offer of this item in this session that another attempt
+        # As for the workbench's kept offer: an offer of this item in this session that another attempt
         # already answered (a screen held it after the item was answered in
         # steps, say) is dropped, never the learner's answer. The attempt is
         # then unattributed (direct selection, never inferred), so no
@@ -1431,7 +1422,7 @@ def acknowledge_practice_submission(
             "submissionId must not be blank.",
             details={"field": "submissionId"},
         )
-    # Mobile PR-4: the ownership check and the compare-and-delete are one
+    # The ownership check and the compare-and-delete are one
     # transaction (a device the session moved away from gets session_moved).
     with repository.atomic():
         require_owned_session(ctx, repository, params.session_id)
@@ -1443,7 +1434,7 @@ def acknowledge_practice_submission(
             and disclosure["submission_id"] == submission_id
         ):
             # The self-graded draft committed: its full answer counts against the
-            # next attempt (Codex review F1).
+            # next attempt.
             settle_self_grade_disclosure(repository, checkpoint)
         status = repository.acknowledge_practice_checkpoint(
             params.session_id,
@@ -1502,8 +1493,8 @@ def _grading_unavailable(hold: str | None) -> SidecarError:
 
 
 def _refuse_phone_probe_answer(ctx: SidecarContext, probe_presentation_id: str | None) -> None:
-    """Mobile v2 V3 (D3): a phone answers a probe's presentation only with ``phone_probes`` on and the vault at the
-    successor's tag. Otherwise it never names one (V2, M2a's G10 by construction): refused as the host refuses it.
+    """A phone answers a probe's presentation only with ``phone_probes`` on and the vault at the
+    successor's tag. Otherwise it never names one: refused as the host refuses it.
     The desktop is never refused here."""
 
     if probe_presentation_id is None or ctx.request_origin is None:
@@ -1519,7 +1510,7 @@ def submit_attempt_on(
     hint_window_fold: bool = False,
 ) -> dict[str, Any]:
     """``submit_attempt``, recorded on ``entry_surface``. The one submit
-    implementation: the Reader workbench (RW2a) composes its answer and calls
+    implementation: the Reader workbench composes its answer and calls
     this with its own surface, so a workbench submit is validated, graded,
     diagnosed and admitted (the one eligibility decision) exactly as every
     other; the RPC passes the practice screen's surface, unchanged."""
@@ -1533,11 +1524,11 @@ def submit_attempt_on(
     cached = _cached_submission(ctx, vault, repository, submission_id, params.practice_item_id)
     if cached is not None:
         return cached
-    # Fix round 2, item 2: a stale draft's carried help is not this attempt's.
+    # A stale draft's carried help is not this attempt's.
     params, stale = _without_stale_help(repository, params, successor=successor)
     hint_window_fold = hint_window_fold or stale
     declared_stuck = params.declared_stuck
-    # Mobile PR-4: ownership is checked at acceptance; a submit accepted
+    # Ownership is checked at acceptance; a submit accepted
     # before a handoff completes normally.
     require_owned_session(ctx, repository, params.session_id)
     item = _require_active_item(vault, params.practice_item_id)
@@ -1552,23 +1543,22 @@ def submit_attempt_on(
     question_hints = hint_equivalents_for_submission(
         repository, params.practice_item_id, params.session_id
     ) + _earlier_opened_hint(repository, params.session_id, params.practice_item_id)
-    # A6: compose the one trace the grader reads, here and nowhere else. The
+    # Compose the one trace the grader reads, here and nowhere else. The
     # volunteered line arrives as its own field and is joined to the answer by
     # the module that owns the format, so the delimiter never appears in a
     # client, a handler, or a detection site.
     explanation_md = (params.explanation_md or "").strip() or None
     learner_answer_md = compose_learner_trace(params.answer_md, explanation_md)
-    # Codex review F1: the plain self-grade showed a full answer after
+    # The plain self-grade showed a full answer after
     # freezing this draft's trace, and the trace changed since.
     disclosure_primed = not params.primed and _changed_after_disclosure(
         repository, params.session_id, params.practice_item_id, submission_id, learner_answer_md
     )
-    # Adaptive hints H2a (spec §5): the service's shown hints of this
+    # The service's shown hints of this
     # submission, counted by the server beside the tutor questions (levels
     # 1-3 add one each; levels 4-5 set primed). The client keeps counting
     # only the authored hints it revealed itself, so nothing counts twice.
-    # The draft carries the fold; the attempt's transaction takes it again
-    # (review round 2, V1).
+    # The draft carries the fold; the attempt's transaction takes it again.
     hint_fold = _server_hint_fold(
         repository, params.practice_item_id, params.session_id, submission_id,
         base_hints=client_hints + question_hints,
@@ -1611,7 +1601,7 @@ def submit_attempt_on(
         vault, repository, submission_id, params.practice_item_id, params.latency_seconds
     )
     _stamp_window_hints(repository, hint_fold, hint_submitted_at)
-    # Fix round 4, F12: the admission time goes with the fold, so a row the
+    # The admission time goes with the fold, so a row the
     # attempt's transactional refold takes is stamped then (first stamp kept).
     hint_fold = _dataclass_replace(hint_fold, submitted_at=hint_submitted_at)
     draft = _dataclass_replace(draft, server_hint_fold=hint_fold)
@@ -1665,7 +1655,8 @@ def submit_attempt_on(
     except SidecarError:
         raise
     except (CodexUnavailable, TimeoutError):
-        # The grader went away mid-call: as before the call, a held answer never falls back to a self-grade.
+        # The grader went away mid-call: as when it is unavailable before the call, a held answer never falls back to
+        # a self-grade.
         raise _grading_unavailable(assessment_hold)
     except (AttemptValidationError, ValueError) as exc:
         if grade_output_refused(exc):
@@ -1690,7 +1681,7 @@ def submit_attempt_on(
         ai_client=client if runtime.ready else None,
         followup_surface=followup_surface(ctx),
     )
-    # Slice 1 §11: the diagnosis (if one was queued) runs on the worker.
+    # The diagnosis (if one was queued) runs on the worker.
     ctx.resume_post_attempt_jobs()
     # Keep the checkpoint (including its stable submission id) until the client
     # explicitly acknowledges this full result with clear_session_checkpoint.
@@ -1704,7 +1695,7 @@ def submit_attempt_on(
         vault, repository, submission_id, result.practice_item_id, result.attempt_id, submitted_at=hint_submitted_at,
         latency_seconds=params.latency_seconds,
     )
-    # Adaptive hints H2b (spec §6.1, D11): a hinted answer graded not fully
+    # A hinted answer graded not fully
     # correct is placed on its item's approach map in the background, after
     # the response is built. Measurement only; the submit never waits on it,
     # fails because of it or changes because of it.
@@ -1746,21 +1737,20 @@ def submit_dont_know_on(
     cached = _cached_submission(ctx, vault, repository, submission_id, params.practice_item_id)
     if cached is not None:
         return cached
-    # Fix round 2, item 2, as in ``submit_attempt_on``.
+    # A stale draft's carried help is dropped, as in ``submit_attempt_on``.
     params, stale = _without_stale_help(repository, params, successor=successor)
     hint_window_fold = stale
-    require_owned_session(ctx, repository, params.session_id)  # mobile PR-4: checked at acceptance
+    require_owned_session(ctx, repository, params.session_id)  # checked at acceptance
     item = _require_active_item(vault, params.practice_item_id)
     before = _latent_snapshot(vault, repository, params.practice_item_id)
-    # The item's open workbench problems' assistance counts here too (RW2a F2).
+    # The item's open workbench problems' assistance counts here too.
     held = _held_read(repository, item)
     hints_used, _type = _held_assistance(repository, item, params.hints_used, "independent_attempt", held=held[0],
                                          authored_hints=params.authored_hints, book_counted=params.book_counted)
-    # Adaptive hints H2a (spec §5): a shown hint is never lost, here too. The
-    # tutor-question fold's absence here predates H2a and is left as it was
-    # (spec §14 Q5); the clamp applies to the total the server's rows join.
+    # A shown hint is never lost, here too. This path has no tutor-question
+    # fold, deliberately; the clamp applies to the total the server's rows join.
     # An empty stuck answer's attempt type follows the count (the attempt's
-    # transaction takes the fold again with the same rule, review round 2, V1).
+    # transaction takes the fold again with the same rule).
     hint_fold = _server_hint_fold(
         repository, params.practice_item_id, params.session_id, submission_id,
         base_hints=hints_used,
@@ -1776,7 +1766,7 @@ def submit_dont_know_on(
         vault, repository, submission_id, params.practice_item_id, params.latency_seconds
     )
     _stamp_window_hints(repository, hint_fold, hint_submitted_at)
-    # Fix round 4, F12: the admission time goes with the fold (see above).
+    # The admission time goes with the fold (see above).
     hint_fold = _dataclass_replace(hint_fold, submitted_at=hint_submitted_at)
     draft = AttemptDraft(
         practice_item_id=params.practice_item_id,
@@ -1817,7 +1807,7 @@ def _record_empty_stuck(
 ) -> dict[str, Any]:
     """Commit an empty "I'm stuck" answer and answer like any submission.
 
-    No model call: the deterministic zero is instant (frictionless P7). The
+    No model call: the deterministic zero is instant (frictionless). The
     learner is routed to feedback exactly as after "I don't know".
     """
 
@@ -1873,7 +1863,7 @@ def submission_key(params: Any) -> str | None:
 def answering_key(repository, submission_id: str | None, session_id: str,
                   practice_item_id: str) -> tuple[str | None, bool]:
     """The key a submission's attempt, intent and receipt are written under,
-    and whether it is a successor of the client's (owner capture 2026-10-25, B4).
+    and whether it is a successor of the client's.
 
     A retry key whose bound offer another submission's attempt answered (the
     answer box's draft, after the item was submitted in steps) answers no
@@ -1883,10 +1873,10 @@ def answering_key(repository, submission_id: str | None, session_id: str,
     the client's key and the attempt that answered the offer, so it is
     deterministic (a retry, a recovery, finds the same attempt) and its
     intent binds no answered offer. Its hints fold by the keyless window
-    (since the item's last attempt in the session, H2b ruling R1), so a hint
+    (since the item's last attempt in the session), so a hint
     of the earlier attempt is never counted on this one. Any other key is
-    its own. Only a key bound in this session has a successor (fix round 2,
-    item 1): another session's key stays as it is, and the bind refuses it
+    its own. Only a key bound in this session has a successor: another
+    session's key stays as it is, and the bind refuses it
     as another session's."""
 
     if submission_id is None:
@@ -1900,20 +1890,19 @@ def answering_key(repository, submission_id: str | None, session_id: str,
 
 def _without_stale_help(repository, params: Any, *, successor: bool) -> tuple[Any, bool]:
     """The submit's params with the help a stale draft carried taken out, and
-    whether the draft was stale (owner capture 2026-10-25, fix round 2,
-    item 2).
+    whether the draft was stale.
 
     A submission written under a successor key (:func:`answering_key`), or
     naming an offer another attempt already answered (``_bind_offer``'s fail
     soft), comes from a draft that outlived an earlier attempt of the item:
-    a checkpoint the owner's bug left behind restores the answer box's key
+    a checkpoint left behind by a bug restores the answer box's key
     and its ``hintsUsed``, and the hints it counts were shown before that
     attempt, which counted them. The client's count, its authored count, its
     book and its first-hint marker are therefore not this attempt's. Only
     help inside the item's window since its last attempt in this session
-    counts, the server-side rule (H2b ruling R1): the server's rows by the
+    counts, the server-side rule: the server's rows by the
     window fold (the caller switches it on), and the authored hints the
-    screen revealed in that window by their H0 rows (never more than the
+    screen revealed in that window by their telemetry rows (never more than the
     client reports). With ``hints.telemetry_enabled`` off no reveal is
     recorded, so a stale draft's authored hints count nothing."""
 
@@ -1939,7 +1928,7 @@ def _without_stale_help(repository, params: Any, *, successor: bool) -> tuple[An
 
 def _window_authored_reveals(repository, practice_item_id: str, session_id: str) -> int:
     """The authored hints the practice screen revealed on the item in this
-    session since its last attempt there (H0 rows; any key): a read."""
+    session since its last attempt there (telemetry rows; any key): a read."""
 
     from contextlib import closing
 
@@ -1973,10 +1962,10 @@ def _cached_submission(
     receipt = repository.attempt_submission_receipt(submission_id)
     if receipt is not None:
         _require_same_item(receipt["practice_item_id"], practice_item_id)
-        # Adaptive hints H0 (review F1): repair an attach the original call
+        # Repair an attach the original call
         # failed to make (idempotent; telemetry only).
         _attach_hint_reveals(vault, repository, submission_id, practice_item_id, receipt["attempt_id"])
-        # H2b (review F5): and the outcome placement a process that ended
+        # And the outcome placement a process that ended
         # after the receipt never scheduled (no-op once placed).
         _schedule_hint_outcome(ctx, vault, repository, str(receipt["attempt_id"]))
         return receipt["result"]
@@ -1985,9 +1974,9 @@ def _cached_submission(
         return None
     _require_same_item(attempt["practice_item_id"], practice_item_id)
     # The attempt committed: its revealed hints are its own, whatever the
-    # route answered below (adaptive hints H0, review F1).
+    # route answered below.
     _attach_hint_reveals(vault, repository, submission_id, practice_item_id, attempt["id"])
-    # H2b (review F5): a committed attempt's outcome placement, whatever
+    # A committed attempt's outcome placement, whatever
     # the route answers below (measurement only; no-op once placed).
     _schedule_hint_outcome(ctx, vault, repository, str(attempt["id"]))
     work = repository.attempt_completion(attempt["id"])
@@ -2077,13 +2066,13 @@ def _store_submission_receipt(
 @host_mutation
 def skip_practice_item(ctx: SidecarContext, params: SkipInput) -> dict[str, Any]:
     vault, repository = ctx.require_vault()
-    # Mobile PR-4: refused early, before the queue is built, when the session
+    # Refused early, before the queue is built, when the session
     # is another device's; checked again below, with the generation read here,
-    # in the transaction that publishes the offer and clears the checkpoint
-    # (Codex review F1), so a session adopted while the queue was being built
+    # in the transaction that publishes the offer and clears the checkpoint,
+    # so a session adopted while the queue was being built
     # keeps the new owner's draft.
     session = require_owned_session(ctx, repository, params.session_id)
-    # FG1 §4.2: skipping a generated probe abandons it, and it is never served again.
+    # Skipping a generated probe abandons it, and it is never served again.
     from learnloop.followup_run.serving import abandon
 
     abandon(repository, params.practice_item_id)
@@ -2147,10 +2136,10 @@ def _self_grade(payload: SelfGradeInputDto | None) -> SelfGradeInput | None:
 
 def _attempt_result(result, repository=None, vault=None) -> dict[str, Any]:
     # `probe_block_end` rides along inside as_dict() (camelized to
-    # probeBlockEnd): the §5.7 hook payload with released feedback and route.
+    # probeBlockEnd): the block-end hook payload with released feedback and route.
     payload = versioned(result.as_dict())
     if repository is not None:
-        # Probe redesign §5.6/§5.7: the client defers feedback while the
+        # The client defers feedback while the
         # attempt's diagnostic episode is still measuring; the block-end hook
         # releases the block's withheld feedback and routes the learner.
         work = repository.attempt_completion(result.attempt_id)
@@ -2158,7 +2147,7 @@ def _attempt_result(result, repository=None, vault=None) -> dict[str, Any]:
             route = work["route"]
         else:
             # An unanswered opening episode placement ignores holds back no
-            # feedback (owner decision 2026-10-12): the answer is new material.
+            # feedback: the answer is new material.
             from learnloop.placement.state import servable_open_episode
 
             episode = (
@@ -2168,7 +2157,7 @@ def _attempt_result(result, repository=None, vault=None) -> dict[str, Any]:
             )
             route = probe_route(repository, result, episode_id=episode.id if episode is not None else None)
         payload["probeEpisode"] = to_camel(route)
-        # Slice 1 §11: a blind-graded attempt's diagnosis runs after the
+        # A blind-graded attempt's diagnosis runs after the
         # response; the feedback view polls ``diagnosis_status`` while pending.
         # Absent (not_needed) for attempts that queued no diagnosis.
         from learnloop.diagnosis.split.jobs import NOT_NEEDED, diagnosis_status
@@ -2181,7 +2170,7 @@ def _attempt_result(result, repository=None, vault=None) -> dict[str, Any]:
 
 
 def mark_released_held(payload: dict[str, Any], repository) -> None:
-    """UX Phase 4 (display only): each released short-check answer says whether
+    """Display only: each released short-check answer says whether
     its grade is held for review (THE held predicate), so the result shows
     "held for review" and never the grader's provisional score."""
 
@@ -2280,7 +2269,7 @@ def _log_state_update(vault, repository, method_name: str, session_id: str, befo
             round(before_var - result.mastery_variance, 6) if before_var is not None else None
         ),
         evidence_count_before=before.get("evidence_count"),
-        # IRT 2PL picture of the mastery update (spec_irt_difficulty.md §7.2): the
+        # IRT 2PL picture of the mastery update: the
         # "easy correct vs hard correct" distinction, with the mean/confidence split.
         item_difficulty_b=round(trace.difficulty_b, 4) if trace is not None else None,
         item_discrimination_a=round(trace.discrimination_a, 4) if trace is not None else None,

@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.polled_jobs` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Jobs the workbench polls (spec_reader_workbench_v2 §3.4: "long work is a job").
+`learnloop_sidecar.polled_jobs` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Jobs the workbench polls: long work is a job.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

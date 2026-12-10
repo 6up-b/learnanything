@@ -69,7 +69,7 @@ def gap_view(vault: Any, gap: dict[str, Any], reversals: list[str]) -> dict[str,
     elif "not_this_belief" in reversals:
         label = "Noted: not what you meant"
     elif "unlinked" in reversals:
-        # Follow-ups Nov 2 (C5 ruling R2): read from a note the learner no longer links.
+        # Read from a note the learner no longer links.
         label = "Set aside: the note it came from is no longer linked"
     return {
         "gap_id": gap["id"],
@@ -110,7 +110,7 @@ def _reconcile(ctx: SidecarContext, vault: Any, repository: Any, gap: dict[str, 
     A recorded edge can also be missing for good (deleted in the graph
     editor, or kept out of the loaded graph by its switch): then the reload
     changes nothing, so the reading state is remembered and later polls
-    neither reload nor bump the queue revision again (Codex review F16).
+    neither reload nor bump the queue revision again.
     """
 
     if not _changed_vault(vault, gap, reversals):

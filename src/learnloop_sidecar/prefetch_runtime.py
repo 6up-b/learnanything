@@ -1,4 +1,4 @@
-"""Reader RW5d P5: the desktop sidecar's prefetch runtime (spec_reader_show_me_figures_v1 §10b.1, §10b.4).
+"""The desktop sidecar's figure prefetch runtime.
 
 The five trigger hooks call :func:`notify` from the RPCs they belong to
 (``get_daily_plan``, ``reader.mark_section_progress``, the tutor's and the
@@ -8,14 +8,14 @@ this context (``ctx.background_jobs``: a close cancels and joins it) drains
 the queue, one pass at a time (:func:`learnloop.figures.prefetch.run_trigger`).
 
 A hook passes ``learner_activity=True`` only when the RPC is the learner's own
-action (follow-ups batch 6, Codex verify V2; only such a pass retries a
-prebuild's plan wait): section progress, an offer (once per question they
+action (only such a pass retries a prebuild's plan wait): section progress,
+an offer (once per question they
 asked), a lesson's turn. Not ``get_daily_plan`` (Today's queue-revision poll
 refetches it when background work lands) and not the gap worker's drain.
 
 Never in the phone or MCP hosts (a secondary context) and never with
 ``figures.prefetch_enabled`` off: then nothing is queued, read, written or
-called, so the RPCs behave exactly as before P5. ``ctx.figure_prefetch_inline``
+called, so the RPCs behave as they do without prefetching. ``ctx.figure_prefetch_inline``
 runs the pass on the calling thread (tests); ``ctx.figure_prefetch_judge_client``
 is the judge's injected client (tests; unset: the route as configured).
 """
@@ -50,7 +50,7 @@ class PrefetchRuntime:
         self.offers_seen: set[tuple[str, str]] = set()
 
     def running(self) -> bool:
-        """A pass is draining the queue now (Codex re-review F18: the Reader's ``prefetchPending``)."""
+        """A pass is draining the queue now (the Reader's ``prefetchPending``)."""
 
         with self._lock:
             return self._running
@@ -115,7 +115,7 @@ def environment(ctx: Any, epoch: int | None) -> Any:
         find=getattr(ctx, "figure_find_sources", None), live_vault=ctx.loaded_vault,
         rng=getattr(ctx, "figure_prefetch_rng", None), pause_reader=getattr(ctx, "figure_prefetch_pause_reader", None),
         cancelled=cancelled, passages=getattr(ctx, "figure_prefetch_passages", None),
-        # Follow-ups batch 6 (D, P5 F17): the pass asks the plan again for prebuilds' rich jobs
+        # The pass asks the plan again for prebuilds' rich jobs
         # left waiting for it, paced as the Reader's reads do, whether or not the Reader polls.
         retry_plan_wait=lambda job_id: retry_plan_wait(ctx, job_id))
 
@@ -154,7 +154,7 @@ def pass_running(ctx: Any) -> bool:
 
 
 def notify(ctx: Any, kind: str, ref: str = "", **fields: Any) -> bool:
-    """Queue one trigger (spec §10b.2); False when prefetch does not run here (switched off, a
+    """Queue one trigger; False when prefetch does not run here (switched off, a
     phone or MCP host, no vault). Never raises: a hook never fails its RPC. ``fields`` are the
     trigger's, ``learner_activity`` among them (module docstring)."""
 
@@ -173,7 +173,7 @@ def notify(ctx: Any, kind: str, ref: str = "", **fields: Any) -> bool:
 
 
 def notify_offer(ctx: Any, origin: str, offer_ref: str | None) -> bool:
-    """RW5b's offers (spec §10b.2): the blocks the tutor's answer or the library organizer's notes
+    """Figure offers: the blocks the tutor's answer or the library organizer's notes
     said were explorable, confirmed by their ledger rows (the press's own check), queued once per
     offer as an ``offer`` trigger."""
 

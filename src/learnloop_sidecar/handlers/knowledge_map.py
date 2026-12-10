@@ -39,8 +39,8 @@ _TOP_FACETS = 3
 _TITLE_MAX = 80
 # Nearest neighbors shipped per point, ranked by the *blended* distance matrix
 # (not the lossy 2D embedding) — the chronicle draws these as labeled spokes so
-# unattempted probes show what they are actually similar to. Slice 2 T7 ranks
-# them by stored item-text vectors instead where those exist (display only).
+# unattempted probes show what they are actually similar to. Item-text
+# similarity ranks them instead where stored vectors exist (display only).
 _NEIGHBOR_COUNT = 4
 
 
@@ -68,7 +68,7 @@ def get_knowledge_map(ctx: SidecarContext, _params) -> dict[str, Any]:
 
     Each point's ``neighbors`` are its nearest items by the blended distance,
     or, where its current stem has a stored vector, by item-text similarity
-    (Slice 2 T7, display only); ``neighbor_basis`` names which, and
+    (display only); ``neighbor_basis`` names which, and
     ``item_text_neighbors`` reports the ranking model, its coverage and any
     replacement ``embedding.model`` whose re-embed has not caught up yet
     (``item_text_neighbors.py``). Reads stored vectors only: no model or
@@ -98,7 +98,7 @@ def get_knowledge_map(ctx: SidecarContext, _params) -> dict[str, Any]:
     n = len(items)
 
     # Top-K neighbors per item from the true blended distances (ties broken by
-    # id so repeat calls stay byte-identical). Slice 2 T7 (display only): an
+    # id so repeat calls stay byte-identical). Display only: an
     # item whose current stem has a stored vector takes its spokes from
     # item-text similarity when enough other items are embedded to fill as many
     # spokes; `distance` stays the blended one. Coordinates, stress and the
@@ -164,7 +164,7 @@ def get_knowledge_map(ctx: SidecarContext, _params) -> dict[str, Any]:
                     "predicted_correct": predicted,
                     "is_probe": item.id in probe_ids,
                     "queued": item.id in queued_ids,
-                    # F2: the item's LO is assumed known (not tested). A label
+                    # The item's LO is assumed known (not tested). A label
                     # only; nothing about mastery or prediction changes.
                     "assumed": item.learning_object_id in assumed_los,
                     "facets": top_facets,
@@ -191,7 +191,7 @@ def get_knowledge_map(ctx: SidecarContext, _params) -> dict[str, Any]:
 
 
 def _placement_map(vault, repository) -> dict[str, Any]:
-    """Learner field F2: LOs assumed known (not tested), for honest labels (G4).
+    """LOs assumed known (not tested), for honest labels.
 
     Empty while placement is off: recorded assumptions then neither route nor
     label anything."""
@@ -456,9 +456,9 @@ def _facet_field(vault, repository, *, assumed_los: set[str] | None = None) -> d
                 "has_blueprints": bool(requirement),
                 "capability_arcs": capabilities,
                 "learning_object_ids": sorted(lo_ids.get(facet_id, set())),
-                # F2: an LO on this facet is assumed known (not tested). A
+                # An LO on this facet is assumed known (not tested). A
                 # separate label: well depth and demonstrated beads never read
-                # it (F8, never blend).
+                # it (never blend).
                 "assumed": bool(lo_ids.get(facet_id, set()) & (assumed_los or set())),
                 "assumed_learning_object_ids": sorted(lo_ids.get(facet_id, set()) & (assumed_los or set())),
                 # Instructed, not yet verified: a repair on this facet's
@@ -797,7 +797,7 @@ class PreviewKnowledgeMapParams(ParamsModel):
 
 @method("preview_knowledge_map", PreviewKnowledgeMapParams)
 def preview_knowledge_map(ctx: SidecarContext, params: PreviewKnowledgeMapParams) -> dict[str, Any]:
-    """Item-map MDS against a hypothetical semantic edge set (§8 layer honesty).
+    """Item-map MDS against a hypothetical semantic edge set (layer honesty).
 
     Only the concept-geodesic term of the blended distance changes, so this
     reruns the same ``_item_map_geometry`` pipeline as ``get_knowledge_map``

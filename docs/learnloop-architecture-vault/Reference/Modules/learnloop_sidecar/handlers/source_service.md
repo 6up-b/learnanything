@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.source_service` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Canonical-sources service RPCs (spec_source_practice_and_probes_v1).
+`learnloop_sidecar.handlers.source_service` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Canonical-sources service RPCs.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,22 +56,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class ImpressionKey(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 31)
 - `class RecordImpressionsInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 38)
-- `record_proposal_impressions_rpc(ctx: SidecarContext, params: RecordImpressionsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 46) — Fire-and-forget after render: which proposals a surface showed (§6.5).
+- `record_proposal_impressions_rpc(ctx: SidecarContext, params: RecordImpressionsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 46) — Fire-and-forget after render: which proposals a surface showed.
 - `class ImportSourceExerciseInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 61)
 - `class GetSourceExerciseImportInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 68)
-- `import_source_exercise_rpc(ctx: SidecarContext, params: ImportSourceExerciseInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 73) — A learner picked a textbook exercise proposal: queue its import (S1, §6.3).
-- `queue_source_exercise_import(ctx: SidecarContext, vault: Any, repository: Any, *, proposal_id: str, extraction_id: str, span_ids: list[str]) -> dict[str, str]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 88) — The learner's pick of a textbook exercise proposal, queued (S1, §7.2): the import row, the selection's usage verdict and the job.
+- `import_source_exercise_rpc(ctx: SidecarContext, params: ImportSourceExerciseInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 73) — A learner picked a textbook exercise proposal: queue its import.
+- `queue_source_exercise_import(ctx: SidecarContext, vault: Any, repository: Any, *, proposal_id: str, extraction_id: str, span_ids: list[str]) -> dict[str, str]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 88) — The learner's pick of a textbook exercise proposal, queued: the import row, the selection's usage verdict and the job.
 - `get_source_exercise_import_rpc(ctx: SidecarContext, params: GetSourceExerciseImportInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 128) — An import's status, its key's honest label and, once written, the item id.
 - `class CallerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 151) — Who is asking: a kind and a reference only.
 - `class FindSourcesInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 161)
 - `class CompareSourcesInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 181)
 - `server_caller(ctx: SidecarContext, caller: CallerInput) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 195)
-- `find_sources_rpc(ctx: SidecarContext, params: FindSourcesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 213) — Verbatim passages for an intent, under the caller's derived policy (S3, §9).
-- `compare_sources_rpc(ctx: SidecarContext, params: CompareSourcesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 238) — How the learner's sources treat one question: quote-verified, no consensus (S3, §9.4).
+- `find_sources_rpc(ctx: SidecarContext, params: FindSourcesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 213) — Verbatim passages for an intent, under the caller's derived policy.
+- `compare_sources_rpc(ctx: SidecarContext, params: CompareSourcesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 238) — How the learner's sources treat one question: quote-verified, no consensus.
 - `class RunSourceToolInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 263)
-- `run_source_tool_rpc(ctx: SidecarContext, params: RunSourceToolInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 268) — Run a tool request a tutor answer carried (S4, §10.3), under the caller context stored with the request: the policy cannot change between the answer and the run.
+- `run_source_tool_rpc(ctx: SidecarContext, params: RunSourceToolInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 268) — Run a tool request a tutor answer carried, under the caller context stored with the request: the policy cannot change between the answer and the run.
 - `class RecordSourceOfferShownInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 289)
-- `record_source_offer_shown_rpc(ctx: SidecarContext, params: RecordSourceOfferShownInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 296) — Fire-and-forget when a passage offer is opened or a comparison is shown (S5, §11.1).
+- `record_source_offer_shown_rpc(ctx: SidecarContext, params: RecordSourceOfferShownInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/source_service.py), line 296) — Fire-and-forget when a passage offer is opened or a comparison is shown.
 
 ### Module constants
 

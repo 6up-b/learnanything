@@ -1,4 +1,4 @@
-"""``why.get``: the glass-box view's read of why a decision went the way it did (ADR-017, refactor B9).
+"""``why.get``: the glass-box view's read of why a decision went the way it did (ADR-017).
 
 The same reader as ``learnloop why`` (``learnloop.why.reader.answer``), on a read-only connection, returned as ids,
 numbers and codes only (``reader.codes_only``): never a prompt, an output, an item's text or a plain-English reason,

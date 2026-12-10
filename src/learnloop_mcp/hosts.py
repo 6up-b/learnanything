@@ -1,4 +1,4 @@
-"""Which chat host made a call, from the request (spec_mcp_frontend_c1 §5.1).
+"""Which chat host made a call, from the request.
 
 A label for telemetry only: never an authorization decision. Signals, in
 order: the ``Origin`` header (``https://claude.ai``, ``https://chatgpt.com``),

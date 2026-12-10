@@ -1,5 +1,4 @@
-"""Reader workbench RW6b part 1: cold follow-ups (spec_reader_workbench_v1 §9.3;
-UX §4.8-§4.9, S15).
+"""Cold follow-ups in the Reader.
 
 Four desktop RPCs over ``learnloop.instructional.reader_followups``:
 
@@ -15,7 +14,7 @@ Four desktop RPCs over ``learnloop.instructional.reader_followups``:
 re-valuation (no model call) and, when an ended session waits or a kept
 check's exposure needs the judge, the planning job on the context's
 background registry (its relevance and exposure calls are paid and never on
-the request path). Desktop only (pinned in tests/test_mobile_allowlist.py; spec D20).
+the request path). Desktop only (pinned in tests/test_mobile_allowlist.py).
 """
 
 from __future__ import annotations
@@ -65,9 +64,9 @@ def _valuer(vault: Any, repository: Any) -> Any:
 def prepare_followups(ctx: SidecarContext, vault: Any, repository: Any) -> None:
     """Before the day's plan: re-value the pending follow-ups (once a local
     day, no model call) and start planning any ended session in the
-    background. RW6b part 2: the same job then writes the narrative of each
-    ended session that has none yet (``digest.narrative_enabled``; off, this
-    is part 1's work exactly). Never raises into the queue build."""
+    background. The same job then writes the narrative of each
+    ended session that has none yet (``digest.narrative_enabled``; off, it
+    only plans). Never raises into the queue build."""
 
     narrate = RN.narrative_enabled(vault)
     now = _now()
@@ -95,14 +94,14 @@ def prepare_followups(ctx: SidecarContext, vault: Any, repository: Any) -> None:
             narrations = False
     # The lock only keeps this process from starting two jobs; two sidecars
     # are safe because each publication re-reads the digest in its own
-    # transaction (Codex review F3), and a narrative is written only once.
+    # transaction, and a narrative is written only once.
     if not (waiting or refresh or narrations) or not _PLANNING.acquire(blocking=False):
         return
 
     def run() -> None:
         try:
             if refresh:
-                # Codex review F5: the paid exposure refresh, in the background,
+                # The paid exposure refresh, in the background,
                 # under both envelopes and the source switches.
                 RF.refresh_exposure(vault, repository, now=_now())
             if waiting:

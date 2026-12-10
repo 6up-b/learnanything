@@ -135,7 +135,7 @@ def write_vault_file(ctx: SidecarContext, params: WriteFileInput) -> dict[str, A
     content so the caller can refresh in place.
 
     ``facets.yaml`` is the facet registry, so a save of it goes through
-    :func:`save_registry_text` (Codex review F1): an edit that changes a
+    :func:`save_registry_text`: an edit that changes a
     registered facet's meaning writes a facet version, keeps the replaced
     wording and is undoable from the facet inspector, under the vault lock.
     ``version`` is the server's, so the returned body (what was written) can

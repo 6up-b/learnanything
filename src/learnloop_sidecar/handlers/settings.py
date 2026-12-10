@@ -154,7 +154,7 @@ def _settings_payload(ctx: SidecarContext) -> dict[str, Any]:
         # profiles (local files only; no network, no token).
         "chatgpt_plan": chatgpt_plan_payload(ctx),
         # Read-only: who would receive learner text on each judgment route,
-        # and whether its key is present (router spec §6.2, D6). No network.
+        # and whether its key is present. No network.
         "judges": [
             {
                 **entry,
@@ -226,7 +226,7 @@ def _settings_payload(ctx: SidecarContext) -> dict[str, Any]:
 
 
 def _ingest_provider_name(config) -> str:
-    """The provider the build plan measures its ceilings against (§3.1)."""
+    """The provider the build plan measures its ceilings against."""
 
     return config.ai.routing.canonical_ingest or config.ai.active_provider
 

@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.recap` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench RW6a: "Last time here" and Wrap up (spec_reader_workbench_v1 §9.1).
+`learnloop_sidecar.handlers.recap` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: The Reader's "Last time here" and Wrap up.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -71,8 +71,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_now() -> datetime` ([source](../../../../../../src/learnloop_sidecar/handlers/recap.py), line 37)
 - `_require(ctx: SidecarContext, *, wrap_up: bool)` ([source](../../../../../../src/learnloop_sidecar/handlers/recap.py), line 41)
 - `_extraction(repository, extraction_id: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/recap.py), line 57)
-- `_narrative(ctx: SidecarContext, vault, repository, extraction_id: str, session: Any, now: datetime)` ([source](../../../../../../src/learnloop_sidecar/handlers/recap.py), line 88) — RW6b part 2's narrative for the session the card or Wrap up is about (spec §9.2; W14's states), or None: absent with ``digest.narrative_enabled`` off (part 1's payload exactly), and for a session still running.
-- `_coming_up(vault, repository, extraction_id: str, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/recap.py), line 100) — RW6b's "Coming up" (spec §9.1, §9.3; UX S15, D36): the source's scheduled checks as a dated timeline.
+- `_narrative(ctx: SidecarContext, vault, repository, extraction_id: str, session: Any, now: datetime)` ([source](../../../../../../src/learnloop_sidecar/handlers/recap.py), line 88) — The session narrative for the session the card or Wrap up is about, or None: absent with ``digest.narrative_enabled`` off, and for a session still running.
+- `_coming_up(vault, repository, extraction_id: str, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/recap.py), line 100) — The cold follow-ups' "Coming up": the source's scheduled checks as a dated timeline.
 
 ## Who imports or calls it
 

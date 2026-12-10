@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.workbench_rw2c` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench RW2c RPCs: what helps this learner (spec_reader_workbench_v1 §5.10, G39, G40).
+`learnloop_sidecar.handlers.workbench_rw2c` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: The workbench's "what helps this learner" RPCs: examples, passages and compare methods.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `start_example_after_hint(ctx: SidecarContext, meta: Any, result: dict[str, Any], *, after_job_id: str | None=None) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 118) — After a shown hint at level 3 or higher in the Reader, the example in the background (never delaying the hint); None when it does not apply.
 - `class ShowExampleInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 145)
-- `show_example(ctx: SidecarContext, params: ShowExampleInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 151) — "Show me a similar example" (§5.10): a job, read with ``workbench.help_job``.
+- `show_example(ctx: SidecarContext, params: ShowExampleInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 151) — "Show me a similar example": a job, read with ``workbench.help_job``.
 - `class AnotherPassageInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 166)
 - `another_passage(ctx: SidecarContext, params: AnotherPassageInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 172) — "another passage": the next of a draw's options (no search, no call).
 - `class CompareInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 221)
@@ -82,10 +82,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_start_job(ctx: SidecarContext, kind: str, session_id: str, item_id: str, work: Callable[[Any, Callable[[], bool]], dict[str, Any]]) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 56)
 - `_example_work(ctx: SidecarContext, vault: Any, *, session_id: str, item: Any, trigger: str, about_step_id: str | None, hint_assist_id: str | None, after: Any | None=None, verdicts: list[dict[str, Any]] | None=None)` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 63)
-- `_live_example_vault(ctx: SidecarContext, worker_repo: Any, session_id: str, item_id: str) -> Any | None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 95) — The sidecar's CURRENT vault while an example may still be searched for the problem: the same database, help and examples (with the sources spec's S3) on, the item still there and the problem's statement not withheld; otherwise None (fix round 2, 1).
-- `_withheld_options(vault: Any, repository: Any, item: Any, session_id: str, assist_id: str) -> set[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 201) — Fix round 2 (2): the cached options of the passage on screen that may not be shown NOW (exam or held-out material, the item's own passages, an exercise or solution, the answer; :func:`passage_draw.option_withheld`), read before the pick's transaction, with no search and no model…
-- `_live_compare_vault(ctx: SidecarContext, worker_repo: Any) -> Any | None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 290) — The sidecar's CURRENT vault while compare methods may still call: the same database, help and compare methods on; else None (L4).
-- `_refuse_withheld_attempt(vault: Any, repository: Any, attempt_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 305) — Fix round 3 (L6): the compare RPCs pass the workbench's statement gate (``_refuse_withheld_exercise``) on the attempt's problem, as every statement-bearing workbench RPC does.
+- `_live_example_vault(ctx: SidecarContext, worker_repo: Any, session_id: str, item_id: str) -> Any | None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 95) — The sidecar's CURRENT vault while an example may still be searched for the problem: the same database, help and examples (with the sources service's passage lookup) on, the item still there and the problem's statement not withheld; otherwise None.
+- `_withheld_options(vault: Any, repository: Any, item: Any, session_id: str, assist_id: str) -> set[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 201) — The cached options of the passage on screen that may not be shown NOW (exam or held-out material, the item's own passages, an exercise or solution, the answer; :func:`passage_draw.option_withheld`), read before the pick's transaction, with no search and no model call.
+- `_live_compare_vault(ctx: SidecarContext, worker_repo: Any) -> Any | None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 290) — The sidecar's CURRENT vault while compare methods may still call: the same database, help and compare methods on; else None.
+- `_refuse_withheld_attempt(vault: Any, repository: Any, attempt_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 305) — The compare RPCs pass the workbench's statement gate (``_refuse_withheld_exercise``) on the attempt's problem, as every statement-bearing workbench RPC does.
 - `_compare_jobs(ctx: SidecarContext) -> dict[str, str]` ([source](../../../../../../src/learnloop_sidecar/handlers/workbench_rw2c.py), line 322) — The comparison lines job kept for each comparison (assist id -> job id).
 
 ## Who imports or calls it

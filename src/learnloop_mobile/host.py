@@ -1,4 +1,4 @@
-"""The bounded ASGI host: capture (M1) and the phone's practice surface (M2a).
+"""The bounded ASGI host: capture and the phone's practice surface.
 
 The event loop runs no handler code. Capture never loads a vault; the first RPC starts
 the practice runtime's two secondary workers (:mod:`learnloop_mobile.runtime`).
@@ -49,12 +49,12 @@ HEADER_LIMIT = 16 * 1024
 JSON_LIMIT = 256 * 1024
 BODY_DEADLINE = 60
 PAIR_ATTEMPTS_PER_MINUTE = 30
-#: §6.3: how long ``/rpc`` waits on a long job before it answers 202.
+#: How long ``/rpc`` waits on a long job before it answers 202.
 JOB_WAIT_SECONDS = 15
-#: Requests in flight per lane. ``rpc`` holds the two queues of §4.6 plus what is
+#: Requests in flight per lane. ``rpc`` holds the two RPC queues plus what is
 #: running on each worker and a request being read, so the queues are what answer
 #: ``host_busy``. Status polls use ``short``, so waiting RPCs never starve them.
-#: ``pages`` (mobile v2 §5.1, V4): the read-only media lane's page and asset reads, on their own executor.
+#: ``pages``: the read-only media lane's page and asset reads, on their own executor.
 LANE_LIMITS = {"capture": 2, "short": 16, "rpc": 32, "pages": MEDIA_LANE_LIMIT}
 _LOG = logging.getLogger(__name__)
 PAGE_ROUTE = "/api/v1/reader/page/{ref}/{page}"
@@ -78,17 +78,17 @@ _ID_ROUTES = {
     "/api/v1/jobs/": "/api/v1/jobs/{job_id}",
     "/api/v1/submissions/": "/api/v1/submissions/{submission_id}",
 }
-#: The phone's measurement of its last ``/rpc`` round trip (mobile v2 §4.5), carried on its next
+#: The phone's measurement of its last ``/rpc`` round trip, carried on its next
 #: one: ``<method>;status=<code>;dur=<ms>[;host=<ms>]``, ``host`` being the ``Server-Timing``
 #: total it read. One sample a request, so nothing here buffers or batches.
 CLIENT_TIMING_HEADER = "learnloop-client-timing"
-#: What the app says it can do, on every ``/rpc`` (mobile v2 V3; Codex review of V3, F3): a comma-separated list.
-#: ``phone_probes``: it renders and answers a probe under its contract. A cached app from before V3 says nothing, so
-#: the host's ``phone_probes`` never reaches it: its doors and its plan step are V2's (no burn it can't answer).
+#: What the app says it can do, on every ``/rpc``: a comma-separated list.
+#: ``phone_probes``: it renders and answers a probe under its contract. An older cached app says nothing, so
+#: the host's ``phone_probes`` never reaches it: its doors and its plan step serve no probes (no burn it can't answer).
 CLIENT_CAPABILITIES_HEADER = "learnloop-capabilities"
 PHONE_PROBES_CAPABILITY = "phone_probes"
-#: Mobile v2 V4: the app has the Reader, so the plan may hand it a reading step (a cached V3 app says nothing and
-#: keeps V3's plan: every reading waits for the desktop) and its image, page and asset prompts (§2.3).
+#: The app has the Reader, so the plan may hand it a reading step (an older cached app says nothing and
+#: keeps a plan where every reading waits for the desktop) and its image, page and asset prompts.
 PHONE_READER_CAPABILITY = "phone_reader"
 _CLIENT_TIMING = re.compile(r"([a-z_.]+);status=([1-5][0-9]{2});dur=([0-9]{1,9}(?:\.[0-9]{1,3})?)"
                             r"(?:;host=([0-9]{1,9}(?:\.[0-9]{1,3})?))?")
@@ -159,7 +159,7 @@ def attach(config: MobileConfig, *, read_only: bool = False) -> Repository:
             f"{config.vault} once to migrate"
         )
     if activation_journal.pending(path):
-        # LP-min (a), re-review F2: an activation that did not commit; the
+        # An activation that did not commit; the
         # desktop or `learnloop upgrade` completes it, this host never does.
         raise SchemaMismatch(activation_journal.message(path))
     return Repository.attach(path, read_only=read_only)
@@ -221,7 +221,7 @@ def _ms(seconds: float) -> str:
 
 
 def server_timing(timing: dict[str, float] | None, total_seconds: float) -> str:
-    """Mobile v2 §4.5's ``Server-Timing``: the whole request on the host, and where it went.
+    """The ``Server-Timing`` header: the whole request on the host, and where it went.
 
     ``queue`` is the wait for the RPC worker and ``handler`` the sidecar handler on it (a short
     method); ``job`` is the time ``/rpc`` held a long method (its 15 s wait, or less). A request
@@ -259,7 +259,7 @@ def client_timing(value: str | None) -> tuple[str, int, float, float | None] | N
 
 def _log_client_timing(repo: Repository, sample: tuple[str, int, float, float | None], device_id: str) -> None:
     """``client:<method>``: the round trip the phone saw; ``network:<method>``: that less the host's
-    own ``Server-Timing`` total. Both in the request log's existing ``duration_ms`` (§4.5)."""
+    own ``Server-Timing`` total. Both in the request log's existing ``duration_ms``."""
 
     method, status, duration, host = sample
     capture.log_request(repo, endpoint=f"client:{method}", status=status, duration_ms=duration, device_id=device_id)
@@ -277,7 +277,7 @@ class MobileHost:
         self.read_repo = Repository.attach(self.repo.sqlite_path, read_only=True)
         self.executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="mobile-auth")
         self.capture_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mobile-capture")
-        # Mobile v2 §5.1 (V4): the media lane's own threads, so a page render never queues behind an RPC.
+        # The media lane's own threads, so a page render never queues behind an RPC.
         self.media_executor = ThreadPoolExecutor(max_workers=MEDIA_WORKERS, thread_name_prefix="mobile-media")
         self.active = {"short": 0, "capture": 0, "media": 0, "rpc": 0, "pages": 0}
         self.runtime = HostRuntime(config.vault, self.repo, self.read_repo, phone_probes=config.phone_probes,
@@ -285,9 +285,9 @@ class MobileHost:
         self.media = MediaLane(config.vault, self.read_repo, config.page_cache_root())
         self.app_dir = APP_DIR
         # attach() checked the applied migrations are exactly the discovered ones, so the
-        # head is the vault's schema (mobile v2 §5.2's meta).
+        # head is the vault's schema (the meta endpoint's).
         self.schema_version = max(migration.version for migration in discover_migrations())
-        # Spec §4.6: no per-device/token rate limits (bounded admission covers
+        # No per-device/token rate limits (bounded admission covers
         # work). Only pairing attempts share an in-memory budget, on top of the
         # durable per-record and global exchange locks.
         self.pair_attempts: deque[float] = deque()
@@ -300,7 +300,7 @@ class MobileHost:
             self.assets[name] = path.read_bytes()
 
     def on_start(self) -> None:
-        """What a starting host owes the desktop and the phone (§3.3, §6.3).
+        """What a starting host owes the desktop and the phone.
 
         One bump, unconditionally: a bump that failed in a host that then died is lost with
         that process, and this moves the token anyway. A desktop's poll spends one refetch
@@ -381,17 +381,17 @@ class MobileHost:
             return JSONResponse({"vault_loaded": True, "schema_ok": True,
                                  "grading_ready": self.runtime.grading_ready(), "host_version": HOST_VERSION})
         if (method, path) == ("GET", "/api/v1/meta"):
-            # Mobile v2 §5.2: a cached app built against another allowlist offers a reload.
-            # Mobile v2 §2.2: ``phone_plan`` says whether Today is the shared plan or M2a's queue.
-            # Mobile v2 V3: ``phone_probes`` says whether the phone answers probes (the host's switch; the vault's
+            # A cached app built against another allowlist offers a reload.
+            # ``phone_plan`` says whether Today is the shared plan or the plain queue.
+            # ``phone_probes`` says whether the phone answers probes (the host's switch; the vault's
             # tag decides too, and a phone below it is told so by the replies themselves).
-            # Mobile v2 V4: ``phone_reader`` says whether the phone's Reader is on (the host's switch).
+            # ``phone_reader`` says whether the phone's Reader is on (the host's switch).
             return JSONResponse({"host_version": HOST_VERSION, "api_version": API_VERSION,
                                  "allowlist_digest": allowlist_digest(), "schema_version": self.schema_version,
                                  "phone_plan": self.config.phone_plan, "phone_probes": self.config.phone_probes,
                                  "phone_reader": self.config.phone_reader})
         if (method, path) == ("GET", "/api/v1/queue-revision"):
-            # Read-only, never the sidecar's get_queue_revision, which can reload (§3.1).
+            # Read-only, never the sidecar's get_queue_revision, which can reload.
             value = await self.work(self.read_repo.queue_revision)
             return JSONResponse({"revision": value["revision"]})
         route = _route_of(method, path)[1]
@@ -457,8 +457,8 @@ class MobileHost:
         return JSONResponse(result, status_code=201 if created else 200)
 
     async def static_app(self, scope, path: str) -> Response:
-        """The PWA's shell: identity-gated, no bearer, no vault data (§6.1). Never a fallback
-        to anything outside the packaged directory (§4.6)."""
+        """The PWA's shell: identity-gated, no bearer, no vault data. Never a fallback
+        to anything outside the packaged directory."""
 
         if path == "/app":
             return RedirectResponse("/app/", status_code=307)
@@ -471,7 +471,7 @@ class MobileHost:
         return response
 
     async def media_get(self, scope, route: str, parts: tuple[str, ...]) -> Response:
-        """Mobile v2 §3.3, §2.3 (V4): a page image or a stored image, from the media lane. Immutable: the URL
+        """A page image or a stored image, from the media lane. Immutable: the URL
         names its content. With ``phone_reader`` off there is nothing here (404)."""
 
         if not self.config.phone_reader:
@@ -497,7 +497,7 @@ class MobileHost:
         except MediaRefused as refused:
             raise HostError(refused.status, refused.code, refused.message) from None
         scope["learnloop.immutable"] = True
-        # Codex review of V4, F1: the phone revalidates every image it shows while the desktop answers, so the
+        # The phone revalidates every image it shows while the desktop answers, so the
         # token and the protection are checked again (above) and a copy kept on the phone is only ever its offline
         # fallback. A match is the same bytes, so the answer is a bodiless 304.
         wanted = next((value.decode("latin1") for key, value in scope.get("headers", [])
@@ -516,7 +516,7 @@ class MobileHost:
         return self.config.phone_probes and PHONE_PROBES_CAPABILITY in said
 
     def _client_reader(self, headers: dict[str, str]) -> bool:
-        """Mobile v2 V4: the host's ``phone_reader`` for this request: the switch on AND the app saying it has
+        """The host's ``phone_reader`` for this request: the switch on AND the app saying it has
         the Reader."""
 
         said = {part.strip() for part in headers.get(CLIENT_CAPABILITIES_HEADER, "").split(",")}
@@ -524,7 +524,7 @@ class MobileHost:
 
     async def rpc(self, scope, envelope: dict, device: dict, *, probes: bool = False,
                   reader: bool = False) -> JSONResponse:
-        """§6.2: allowlist, constraints, then a worker; the body the desktop client normalizes.
+        """Allowlist, constraints, then a worker; the body the desktop client normalizes.
 
         ``probes``: the host's ``phone_probes`` for this request (:meth:`_client_probes`); ``reader``: its
         ``phone_reader`` (:meth:`_client_reader`)."""
@@ -535,14 +535,14 @@ class MobileHost:
             raise HostError(403, "method_not_allowed")
         scope["learnloop.log_endpoint"] = f"rpc:{name}"
         if name in PLAN_METHODS and not self.config.phone_plan:
-            # Mobile v2 §2.2's kill switch: Today is M2a's queue, and the plan is the desktop's.
+            # The plan's kill switch: Today is the plain queue, and the plan is the desktop's.
             return self._rpc_error("phone_plan_off", "Today's plan is on the desktop; the phone shows today's list.")
         if name in PROBE_METHODS and not probes:
-            # Mobile v2 V3's kill switch, or an app that doesn't answer probes: the phone leaves every probe for the
-            # desktop, as V2's did.
+            # The probes' kill switch, or an app that doesn't answer probes: the phone leaves every probe for the
+            # desktop.
             return self._rpc_error("phone_probes_off", "This question is waiting for the desktop.")
         if name in READER_METHODS and not self.config.phone_reader:
-            # Mobile v2 V4's kill switch: reading is on the desktop, and the phone is V3's.
+            # The Reader's kill switch: reading is on the desktop.
             return self._rpc_error("phone_reader_off", "Reading is on the desktop for now.")
         try:
             check_parameters(method, params)
@@ -574,7 +574,7 @@ class MobileHost:
 
     async def _rpc_long(self, method, params, validated, envelope, device, *, probes: bool = False,
                         reader: bool = False) -> JSONResponse:
-        """§6.3: commit the job, wait up to 15 s, then the final answer or 202."""
+        """Commit the job, wait up to 15 s, then the final answer or 202."""
 
         request_id = envelope.get("request_id")
         if not request_id:
@@ -582,7 +582,7 @@ class MobileHost:
         if method.name in {"submit_attempt", "submit_dont_know"} and request_id != str(validated["submission_id"]).strip():
             return self._rpc_error("validation_error", "A submit's request_id is its submission id.")
         if method.name == "trigger_regrade" and request_id != str(validated["contest_id"]).strip():
-            # Mobile v2 V2: one contest, one job: a retry under its key records and queues it once.
+            # One contest, one job: a retry under its key records and queues it once.
             return self._rpc_error("validation_error", "A contest's request_id is its contest id.")
         try:
             job = await self.work(
@@ -715,10 +715,10 @@ class MobileHost:
             if path == "/rpc":
                 response.headers["Server-Timing"] = server_timing(scope.get("learnloop.timing"), time.monotonic() - started)
             if scope.get("learnloop.static"):
-                # The shell revalidates by its ETag; the service worker caches it (§4.6).
+                # The shell revalidates by its ETag; the service worker caches it.
                 response.headers["Cache-Control"] = "no-cache"
             if scope.get("learnloop.immutable"):
-                # Mobile v2 §3.3: the stated exception to no-store, safe because the URL names the content.
+                # The stated exception to no-store, safe because the URL names the content.
                 response.headers["Cache-Control"] = IMMUTABLE
             await response(scope, receive, send)
         finally:

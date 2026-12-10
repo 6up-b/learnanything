@@ -1,13 +1,13 @@
-"""The host's read-only media lane (mobile v2 §5.1, stage V4): page images and stored images.
+"""The host's read-only media lane: page images and stored images.
 
 Two endpoints, both ``GET`` under ``Token(app)``, both content-addressed and immutable:
 
-* ``/api/v1/reader/page/{ref}/{page}?w={px}`` (§3.3): one page of a book's original PDF as a PNG,
+* ``/api/v1/reader/page/{ref}/{page}?w={px}``: one page of a book's original PDF as a PNG,
   rendered here with pypdfium2. ``ref`` is a reading (an extraction id, which names one revision and
   so one file) or the file itself (``sha256-<hex>``, the originals store's name, which an ``llpdf://``
-  link names, §2.3). ``page`` is zero-based, as the reading's blocks carry it. ``w`` is snapped to
+  link names). ``page`` is zero-based, as the reading's blocks carry it. ``w`` is snapped to
   :data:`PAGE_WIDTHS`.
-* ``/api/v1/assets/{sha256-<hex>}`` (§2.3): a stored image (PNG, JPEG, GIF, WebP) as itself. Never a
+* ``/api/v1/assets/{sha256-<hex>}``: a stored image (PNG, JPEG, GIF, WebP) as itself. Never a
   PDF: a PDF leaves the host only as page images.
 
 What leaves here is decided by the same predicate as the phone's text and its eligibility
@@ -35,23 +35,23 @@ import uuid
 
 LOG = logging.getLogger(__name__)
 
-#: §3.3: the widths a page renders at, so the cache stays bounded. A ``keep`` bound (two sizes: a phone's
+#: The widths a page renders at, so the cache stays bounded. A ``keep`` bound (two sizes: a phone's
 #: column at 2x and at 3x), not a decision parameter.
 PAGE_WIDTHS = (720, 1080)
 DEFAULT_PAGE_WIDTH = 1080
 #: The rendered-page cache's size on disk. A ``keep`` bound: past it the oldest renders go, and a request for
 #: one renders it again.
 PAGE_CACHE_BYTES = 512 * 1024 * 1024
-#: §5.1: requests in flight on the media lane; beyond it ``503 host_busy``. A ``keep`` bound.
+#: Requests in flight on the media lane; beyond it ``503 host_busy``. A ``keep`` bound.
 MEDIA_LANE_LIMIT = 8
 #: Threads that render (pdfium is serialized by its lock, so more would only queue). A ``keep`` bound.
 MEDIA_WORKERS = 2
 #: The largest page index the endpoint parses (a guard on the path, not a book's length).
 MAX_PAGE = 99_999
-#: The largest stored image served (the upload cap of a capture, mobile spec §4.4); one definition with the
+#: The largest stored image served (the upload cap of a capture); one definition with the
 #: phone's eligibility.
 from learnloop.reader.phone_media import MAX_ASSET_BYTES  # noqa: E402
-#: Responses here name their content, so they may be kept (§3.3, the stated exception to ``no-store``).
+#: Responses here name their content, so they may be kept (the stated exception to ``no-store``).
 IMMUTABLE = "private, max-age=31536000, immutable"
 
 _STORE_NAME = re.compile(r"sha256-([0-9a-f]{64})")
@@ -90,7 +90,7 @@ class MediaLane:
         self.vault_root = Path(vault_root)
         self.repo = read_repo
         self.cache_root = Path(cache_root)
-        #: The vault the cache's entries belong to (per vault, §3.3): two hosts on two vaults never share one.
+        #: The vault the cache's entries belong to (per vault): two hosts on two vaults never share one.
         self.vault_key = hashlib.sha256(str(self.vault_root.resolve()).encode("utf-8")).hexdigest()[:16]
         self._snapshot: tuple[str, Any] | None = None
         self._snapshot_lock = threading.Lock()
@@ -127,9 +127,9 @@ class MediaLane:
     def page(self, ref: str, page: int, width: int) -> tuple[bytes, str, str]:
         """``(body, content type, etag)`` of one page, or :class:`MediaRefused`.
 
-        Either name resolves to the file first, and then every reading of that file decides (Codex review of V4,
-        F3): a page refused by its file's name is refused by any reading's id too. The predicate is
-        ``learnloop.reader.phone_media.page_refusal``, which the phone's eligibility reads as well (F10)."""
+        Either name resolves to the file first, and then every reading of that file decides: a page refused by its
+        file's name is refused by any reading's id too. The predicate is
+        ``learnloop.reader.phone_media.page_refusal``, which the phone's eligibility reads as well."""
 
         from learnloop.reader import phone_media as PM
 
@@ -222,7 +222,7 @@ class MediaLane:
         if store is None:
             raise MediaRefused(404, "not_found")
         digest = f"sha256:{store.group(1)}"
-        # The phone's eligibility reads the same predicate (F10).
+        # The phone's eligibility reads the same predicate.
         self._refuse(PM.asset_refusal(self._vault(), self.repo, digest))
         path = stored_original_path(self.vault_root, digest)
         try:

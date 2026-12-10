@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.notebooks` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Notebook runtime RPCs: ``notebook.open``, ``notebook.status``, ``notebook.close``, ``notebook.release`` and ``notebook.run_cells`` (``docs/reviews/notebook-runtime-b1-b3.md``).
+`learnloop_sidecar.handlers.notebooks` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Notebook runtime RPCs: ``notebook.open``, ``notebook.status``, ``notebook.close``, ``notebook.release`` and ``notebook.run_cells``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -63,7 +63,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class NotebookCell(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/notebooks.py), line 51)
 - `class NotebookRunCellsInput(NotebookSessionInput)` ([source](../../../../../../src/learnloop_sidecar/handlers/notebooks.py), line 56)
 - `pad_notebook(vault_root: Path, repository: Any, pad_id: str) -> tuple[bytes, str, dict[str, str], list[tuple[str, str]]]` ([source](../../../../../../src/learnloop_sidecar/handlers/notebooks.py), line 91) — The pad's notebook (generated from its standing cells, in pad order) and its revision: the cells' names in order, so an edit to a cell's code keeps the session (it reaches the kernel through ``notebook.run_cells``) while an inserted, removed or moved cell makes a new one.
-- `lesson_notebook(vault_root: Path, repository: Any, lesson_id: str, path: str | None) -> tuple[bytes, dict[str, Any], bool]` ([source](../../../../../../src/learnloop_sidecar/handlers/notebooks.py), line 122) — A lesson's notebook (spec §11.2): its bytes, its commit points and held cells, and whether the lesson is closed (a review: nothing is released).
+- `lesson_notebook(vault_root: Path, repository: Any, lesson_id: str, path: str | None) -> tuple[bytes, dict[str, Any], bool]` ([source](../../../../../../src/learnloop_sidecar/handlers/notebooks.py), line 122) — A lesson's notebook: its bytes, its commit points and held cells, and whether the lesson is closed (a review: nothing is released).
 - `notebook_open_handler(ctx: SidecarContext, params: NotebookOpenInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/notebooks.py), line 186) — Open (or return) the owner's session on the notebook at ``path``, or on a pad's cells (``pad:<id>`` with no path): ``{sessionId, state, frameUrl, cellRuns, ...}``.
 - `notebook_status_handler(ctx: SidecarContext, params: NotebookSessionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/notebooks.py), line 237) — A session's state, frame URL, restarts, attached frames and memory.
 - `notebook_close_handler(ctx: SidecarContext, params: NotebookSessionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/notebooks.py), line 245) — Stop a session's server (graceful, then forced) and forget the session.

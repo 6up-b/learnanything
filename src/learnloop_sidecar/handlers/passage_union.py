@@ -1,4 +1,4 @@
-"""Reader workbench v2 RPC: ``passage.union_range`` (spec §3.4, §7.6), everything tied to each
+"""Reader workbench v2 RPC: ``passage.union_range``, everything tied to each
 passage of one visible range. Batched per range, never per span on hover; goal-independent.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py). Read only; no model call.
@@ -20,12 +20,12 @@ from learnloop_sidecar.workbench_protection import VERB_SURFACES, block_places, 
 
 #: Every RPC this module registers (pinned desktop-only).
 PASSAGE_UNION_RPCS: tuple[str, ...] = ("passage.union_range",)
-#: RD4's fix round (pinned desktop-only).
+#: The passage content read (pinned desktop-only).
 PASSAGE_CONTENT_RPCS: tuple[str, ...] = ("passage.content",)
 
 
 def _notes_by_span(vault: Any, repository: Any, extraction_id: str) -> dict[str, list[dict[str, Any]]]:
-    """The notes linked beside each passage of a reading (curriculum C2's marks, while notes.enabled): the sidecar
+    """The notes linked beside each passage of a reading (the linked notes' marks, while notes.enabled): the sidecar
     reads the notes' code, so the union read below it never does. Every union read here hands them in."""
 
     if not NL.enabled(vault) or repository.get_extraction_run(extraction_id) is None:
@@ -89,9 +89,9 @@ def passage_content_handler(ctx: SidecarContext, params: PassageContentInput) ->
         raise SidecarError(exc.code, str(exc)) from exc
 
 
-# -- RD5: the split menu's promoted rows and What this knows (spec §9.1, §9.2) -------------------------------------
+# -- The split menu's promoted rows and What this knows ------------------------------------------
 
-#: RD5's (pinned desktop-only).
+#: The split menu's (pinned desktop-only).
 MENU_RPCS: tuple[str, ...] = ("passage.promoted", "passage.promoted_job", "passage.promoted_cancel", "passage.knows")
 PROMOTED_KIND = "passage.promoted"
 _PROMOTED_REGISTRY = "promoted_jobs"
@@ -252,8 +252,8 @@ def _dismissed(repository: Any, rows: list[Any]) -> set[str]:
 
 @method("passage.knows", MenuObjectInput)
 def passage_knows_handler(ctx: SidecarContext, params: MenuObjectInput) -> dict[str, Any]:
-    """What this knows (§9.1 ``i``), as one read: the object's passages, each with everything the union read ties to
-    it (each row with its anchor quality and alias)."""
+    """What this knows (the menu's ``i``), as one read: the object's passages, each with everything the union read ties
+    to it (each row with its anchor quality and alias)."""
 
     from learnloop.source_retrieval.corpus import block_roles
 
@@ -265,7 +265,7 @@ def passage_knows_handler(ctx: SidecarContext, params: MenuObjectInput) -> dict[
         raise SidecarError("exam_material", "Details for this material are withheld.")
     with repository.connection() as connection:
         # A passage's effective role ("exercise", "solution", ...): Make it practice imports an exercise and authors
-        # a question otherwise (§9.1).
+        # a question otherwise.
         roles = block_roles(connection, places)
     return versioned({"object_key": key, "source_ids": sources,
                       "places": [{"extraction_id": extraction_id, "span_id": span_id,

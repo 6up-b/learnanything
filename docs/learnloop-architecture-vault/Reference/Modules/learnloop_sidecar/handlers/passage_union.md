@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.passage_union` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench v2 RPC: ``passage.union_range`` (spec §3.4, §7.6), everything tied to each passage of one visible range.
+`learnloop_sidecar.handlers.passage_union` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench v2 RPC: ``passage.union_range``, everything tied to each passage of one visible range.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -65,7 +65,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class MenuObjectInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 100) — The object a menu was opened on (§9.1 "invocation"): a passage, a transcript cue (its span or a time), a highlight or margin note (its annotation and the passage it sits on), a window header (the passage in view), or a pad line (its block).
   - `_names_its_object(self) -> MenuObjectInput` (line 120; internal)
 - `class PromotedInput(MenuObjectInput)` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 131) — The menu's object and, from a client that may retry, its request id: a repeat answers with the job the first request started (its work runs once); the same id for another object is refused.
-- `passage_knows_handler(ctx: SidecarContext, params: MenuObjectInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 254) — What this knows (§9.1 ``i``), as one read: the object's passages, each with everything the union read ties to it (each row with its anchor quality and alias).
+- `passage_knows_handler(ctx: SidecarContext, params: MenuObjectInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 254) — What this knows (the menu's ``i``), as one read: the object's passages, each with everything the union read ties to it (each row with its anchor quality and alias).
 - `passage_promoted_handler(ctx: SidecarContext, params: PromotedInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 277) — The menu's promoted rows at once (the cheap ones, ranked, at most four) and the job finding the judged ones: ``{object_key, rows, cap, withheld, pending_job: {job_id} | null, paid: {searched_by_meaning, verified, reason}}``.
 - `class PromotedJobInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 349)
 - `passage_promoted_job_handler(ctx: SidecarContext, params: PromotedJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 424) — The judged rows' job at once (never a wait): when done, every row ranked again, cheap and judged, at most four.
@@ -82,7 +82,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_notes_by_span(vault: Any, repository: Any, extraction_id: str) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 27) — The notes linked beside each passage of a reading (curriculum C2's marks, while notes.enabled): the sidecar reads the notes' code, so the union read below it never does.
+- `_notes_by_span(vault: Any, repository: Any, extraction_id: str) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 27) — The notes linked beside each passage of a reading (the linked notes' marks, while notes.enabled): the sidecar reads the notes' code, so the union read below it never does.
 - `_menu_places(vault: Any, repository: Any, params: MenuObjectInput) -> tuple[str, list[tuple[str, str]], str, list[str], bool]` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 138) — The object's key, its passages, the words to search by, the sources it sits in, and whether any of its passages is exam or held-out material.
 - `_union_entries(vault: Any, repository: Any, places: list[tuple[str, str]], row_origins: dict[str, set[tuple[str, str]]] | None=None) -> list[tuple[str, str, dict]]` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 202)
 - `_withhold_rows(vault: Any, repository: Any, entries: list[dict[str, Any]], row_origins: dict[str, set[tuple[str, str]]] | None=None) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/passage_union.py), line 223) — Drop every row whose words came from exam or held-out material, in place, and the rows' origins with them (``row_origins`` collects a kept learner row's origins for a later recheck).

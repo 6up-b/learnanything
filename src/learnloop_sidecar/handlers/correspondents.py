@@ -1,39 +1,38 @@
-"""Deliverable curriculum C0a RPCs: section coverage and its read API
-(spec_deliverable_curriculum_v1 §6.4–6.5; ux_reader_compare_ask_v1 §6, §12.3).
+"""Section coverage RPCs and their read API.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py).
 
 * ``reader.correspondents``: from one section, the other books' sections
   whose judged coverage names the same LOs, per LO and per book (no model
   call, no write); with none judged and ``search_fallback`` on, the live
-  search hits per book labelled "found by search, not checked" (CA5a's
-  pressed action reads them; the Guide's quiet line passes it off).
-  RW5d P4a: while ``reader.correspondence.enabled`` and ``figures.enabled``
+  search hits per book labelled "found by search, not checked" (the pressed
+  *find this section* reads them; the Guide's quiet line passes it off).
+  While ``reader.correspondence.enabled`` and ``figures.enabled``
   are on, a judged correspondent section lists the kept figures anchored in
   it (``figures``; absent when it has none), so a figure follows the section.
 * ``curriculum.coverage_correct``: *not about this* / *also about…* (or
   ``none``): a ``learner_card`` verdict and a ``learner`` row, nothing else.
-* ``reader.correspondent_peek`` (CA5a): a hit's first blocks, under
+* ``reader.correspondent_peek``: a hit's first blocks, under
   protection read now and restricted to the hit's own section, with one
   ``source_exposure`` event per block shown.
-* ``reader.correspondent_dismiss`` (CA5a): *not about this* on an unchecked
+* ``reader.correspondent_dismiss``: *not about this* on an unchecked
   hit (or its undo) as one idempotent operation in one transaction; on a
-  judged line (CA5) it names the LOs the line is listed under.
-* ``reader.correspondence_preferences`` / ``reader.set_correspondence_preferences``
-  (CA5): *hide for this book* / *hide everywhere* on the Guide's *also in
+  judged line it names the LOs the line is listed under.
+* ``reader.correspondence_preferences`` / ``reader.set_correspondence_preferences``:
+  *hide for this book* / *hide everywhere* on the Guide's *also in
   your books*, kept in the vault's ``[reader.correspondence]`` config (as the
   margin marks' per-book switch is), and Settings bringing it back.
 
 ``reader.correspondents`` and the peek read through one library per vault
-(``SC.LibraryCache``, CA5): crossing sections reuses the parsed readings
+(``SC.LibraryCache``): crossing sections reuses the parsed readings
 while the vault, protection and readings are unchanged; protection is read
 again on every call.
 
 Kill switch ``curriculum.enabled``: off, every RPC here refuses and no call
-is made. Reader CA5a's ``reader.correspondence.enabled`` (respecting it) is
+is made. ``reader.correspondence.enabled`` (respecting it) is
 the presentation's: off, the Reader's prompt contract has no
 ``correspondence`` key and the Guide shows no *find this section in my other
-books*; the RPCs here keep C0a's behaviour. Display and retrieval context only: nothing here writes a plan,
+books*; the RPCs here still answer. Display and retrieval context only: nothing here writes a plan,
 evidence, mastery, FSRS, scheduler state, provenance or anything served.
 """
 from __future__ import annotations
@@ -60,14 +59,14 @@ CORRESPONDENT_RPCS: tuple[str, ...] = (
     "reader.correspondents",
     "curriculum.coverage_correct",
 )
-#: Reader CA5a's own RPCs (the peek and the one-operation *not about this*;
+#: *Find this section*'s own RPCs (the peek and the one-operation *not about this*;
 #: pinned desktop-only too). Refused while ``reader.correspondence.enabled``
 #: (or ``curriculum.enabled``) is off.
 FIND_SECTION_RPCS: tuple[str, ...] = (
     "reader.correspondent_peek",
     "reader.correspondent_dismiss",
 )
-#: Reader CA5's own RPCs (the line's hide preferences; desktop only).
+#: *Also in your books*' own RPCs (the line's hide preferences; desktop only).
 ALSO_IN_BOOKS_RPCS: tuple[str, ...] = (
     "reader.correspondence_preferences",
     "reader.set_correspondence_preferences",
@@ -76,7 +75,7 @@ _REGISTRY_LOCK = threading.Lock()
 
 
 def find_section_enabled(vault: Any) -> bool:
-    """Reader CA5a's switch (``reader.correspondence.enabled``), respecting
+    """The correspondence switch (``reader.correspondence.enabled``), respecting
     ``curriculum.enabled`` (which gates the data) and the Reader itself."""
 
     reader = getattr(vault.config, "reader", None)
@@ -85,7 +84,7 @@ def find_section_enabled(vault: Any) -> bool:
 
 
 def figures_follow_enabled(vault: Any) -> bool:
-    """RW5d P4a (figures follow the section): CA5's ``reader.correspondence.enabled``
+    """Figures follow the section: ``reader.correspondence.enabled``
     (respecting ``curriculum.enabled`` and the Reader) with ``figures.enabled``."""
 
     return find_section_enabled(vault) and figures_enabled(vault)
@@ -100,10 +99,10 @@ def hidden_sources(vault: Any) -> list[str]:
 
 
 def prompt_contract_fields(vault: Any) -> dict[str, Any]:
-    """What the Reader's prompt contract adds for CA5a and CA5 (absent while
-    off, so the Guide is exactly as before): the pressed *find this section
-    in my other books* (CA5a, for a section with no judged coverage) and the
-    one-line *also in your books* (CA5, for a section with judged coverage),
+    """What the Reader's prompt contract adds for the correspondence (absent while
+    off, so the Guide is exactly what it is without it): the pressed *find this section
+    in my other books* (for a section with no judged coverage) and the
+    one-line *also in your books* (for a section with judged coverage),
     with the learner's hide preferences for that line."""
 
     if not find_section_enabled(vault):
@@ -155,7 +154,7 @@ class CorrespondentsInput(ParamsModel):
     extraction_id: str
     section_id: str
     #: With no judged correspondent, return the live search hits labelled
-    #: unchecked (CA5a's pressed action); False reads judged coverage only
+    #: unchecked (the pressed *find this section*); False reads judged coverage only
     #: (the Guide's quiet line).
     search_fallback: bool = True
 
@@ -180,11 +179,11 @@ def reader_correspondents(ctx: SidecarContext, params: CorrespondentsInput) -> d
 
 
 def _with_figures(ctx: SidecarContext, vault: Any, repository: Any, view: dict[str, Any]) -> None:
-    """RW5d P4a (spec §10.2): each judged correspondent section lists the kept
+    """Each judged correspondent section lists the kept
     figures anchored in it (``figures``, present only when there is one): a
-    figure the learner built reading Strang §6.4 is offered from the section
+    figure the learner built reading one book's section is offered from the section
     of another book that corresponds to it. A read joined through the
-    figure's anchor section (nothing is copied, Q8). Protected on both sides:
+    figure's anchor section (nothing is copied). Protected on both sides:
     the open section has judged correspondents only when it is not protected,
     a correspondent section is in the protected library only when none of its
     spans is withheld, and a figure is listed only while nothing it was built
@@ -251,7 +250,7 @@ def curriculum_coverage_correct(ctx: SidecarContext, params: CoverageCorrectInpu
     return versioned({"correction": row})
 
 
-# -- Reader CA5a: peek and "not about this" on an unchecked hit -----------------------------------
+# -- Peek and "not about this" on an unchecked hit -------------------------------------------------
 
 
 def _require_find_section(ctx: SidecarContext, extraction_id: str) -> tuple[Any, Any, str]:
@@ -270,7 +269,7 @@ class CorrespondentPeekInput(ParamsModel):
 
 @method("reader.correspondent_peek", CorrespondentPeekInput)
 def reader_correspondent_peek(ctx: SidecarContext, params: CorrespondentPeekInput) -> dict[str, Any]:
-    """A hit's first blocks for the Guide's peek (Codex review F1, F2): no model call."""
+    """A hit's first blocks for the Guide's peek: no model call."""
 
     from learnloop.reader.span_view import SpanViewError, record_span_exposures
 
@@ -300,14 +299,14 @@ class CorrespondentDismissInput(ParamsModel):
     operation_id: str
     #: Undo the operation it names instead.
     undo_of: str | None = None
-    #: Reader CA5 (a judged line): the shared LOs the line is listed under;
-    #: absent, every LO of the open section (CA5a's unchecked hit).
+    #: A judged line: the shared LOs the line is listed under;
+    #: absent, every LO of the open section (an unchecked hit).
     learning_object_ids: list[str] | None = None
 
 
 @method("reader.correspondent_dismiss", CorrespondentDismissInput)
 def reader_correspondent_dismiss(ctx: SidecarContext, params: CorrespondentDismissInput) -> dict[str, Any]:
-    """*Not about this* on an unchecked hit, or its undo: one transaction (Codex review F3, F6)."""
+    """*Not about this* on an unchecked hit, or its undo: one transaction."""
 
     from learnloop.content.sources.source_outline import resolve_extraction_id
 
@@ -324,7 +323,7 @@ def reader_correspondent_dismiss(ctx: SidecarContext, params: CorrespondentDismi
     return versioned({"operation": record})
 
 
-# -- Reader CA5: the line's hide preferences --------------------------------------------------------
+# -- The line's hide preferences -------------------------------------------------------------------
 
 
 def _preferences(vault: Any, repository: Any) -> dict[str, Any]:
@@ -367,7 +366,7 @@ def reader_set_correspondence_preferences(ctx: SidecarContext,
 
     Remembered in the vault's ``[reader.correspondence]`` config, so it holds
     across devices, as the margin marks' per-book switch is. It hides the
-    Guide's line only: the data and CA5a's pressed action are unchanged. No
+    Guide's line only: the data and the pressed *find this section* are unchanged. No
     change, no write."""
 
     from learnloop.ops.settings_store import SettingsStoreError, apply_config_updates
@@ -383,7 +382,7 @@ def reader_set_correspondence_preferences(ctx: SidecarContext,
     config_path = vault.root / "learnloop.toml"
     try:
         # The change applies to the config as it is on disk now, under the
-        # vault's mutation lock (Codex review F2): another sidecar, a CLI or
+        # vault's mutation lock: another sidecar, a CLI or
         # Settings may have hidden or shown a book since this context loaded,
         # and a stale in-memory list must never overwrite it.
         with vault_mutation_lock(vault.root, purpose="reader_correspondence_preferences"):

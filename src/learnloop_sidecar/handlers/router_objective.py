@@ -1,9 +1,9 @@
-"""Router objective RO4 (spec_router_objective_v1 §8.5, §8.8): the "why" surface's trace and a goal's use weights.
+"""The router objective's "why" surface trace and a goal's use weights.
 
 * ``router_objective_explain``: the trace of one plan decision in plain words, offered on demand from the "why"
   (frictionless by default, glass box on request). Read-only; a decision with no trace (below the tag, the objective
   off, a deterministic pick) says so.
-* ``set_goal_use_weight``: adjust a goal's use weights (§8.5): its dated weight per topic and its undated density.
+* ``set_goal_use_weight``: adjust a goal's use weights: its dated weight per topic and its undated density.
   A confirmed goal gets a contract successor of class ``use_weight_change`` (the support hash unchanged); an
   unconfirmed goal's ``goals.yaml`` entry holds the copy. Desktop only (never phone-allowed: not on the mobile
   allowlist).

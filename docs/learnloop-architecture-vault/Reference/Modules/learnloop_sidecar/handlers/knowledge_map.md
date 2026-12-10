@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `get_knowledge_map_history(ctx: SidecarContext, _params) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 228) — Attempt events + reconstructed mastery trajectories for the chronicle.
 - `class PreviewEdge(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 787)
 - `class PreviewKnowledgeMapParams(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 793)
-- `preview_knowledge_map(ctx: SidecarContext, params: PreviewKnowledgeMapParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 799) — Item-map MDS against a hypothetical semantic edge set (§8 layer honesty).
+- `preview_knowledge_map(ctx: SidecarContext, params: PreviewKnowledgeMapParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 799) — Item-map MDS against a hypothetical semantic edge set (layer honesty).
 
 ### Module constants
 
@@ -74,7 +74,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_placement_map(vault, repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 193) — Learner field F2: LOs assumed known (not tested), for honest labels (G4).
+- `_placement_map(vault, repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 193) — LOs assumed known (not tested), for honest labels.
 - `_facet_field(vault, repository, *, assumed_los: set[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 288) — Facet topology + dual evidence/prediction axes for the gravity field.
 - `_cold_check_pending_learning_objects(vault, repository) -> set[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 512) — Learning objects carrying a live, unspent repair cold check.
 - `_facet_current_retentions(vault, repository) -> dict[str, float]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_map.py), line 540) — Evidence-weighted present-day FSRS retention by facet item family.

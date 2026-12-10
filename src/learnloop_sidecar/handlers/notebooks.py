@@ -1,5 +1,5 @@
 """Notebook runtime RPCs: ``notebook.open``, ``notebook.status``, ``notebook.close``, ``notebook.release`` and
-``notebook.run_cells`` (``docs/reviews/notebook-runtime-b1-b3.md``).
+``notebook.run_cells``.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py): a session is a sandboxed marimo server on this machine,
 shown in a frame the desktop creates. A session is process state, never evidence or persisted meaning; these RPCs
@@ -121,7 +121,7 @@ def pad_notebook(vault_root: Path, repository: Any, pad_id: str) -> tuple[bytes,
 
 def lesson_notebook(vault_root: Path, repository: Any, lesson_id: str,
                     path: str | None) -> tuple[bytes, dict[str, Any], bool]:
-    """A lesson's notebook (spec §11.2): its bytes, its commit points and held cells, and whether the lesson is
+    """A lesson's notebook: its bytes, its commit points and held cells, and whether the lesson is
     closed (a review: nothing is released). A lesson that exists is opened on its own notebook only; a ``path``
     names a notebook for an owner key no lesson has (the frame's fixtures)."""
 

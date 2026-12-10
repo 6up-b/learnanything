@@ -7,7 +7,7 @@ start cancels the previous one. Cancel waits briefly for the attempt to end, so
 its reply is usually final; a callback that is already being finished is
 refused at commit, so a cancelled attempt never saves. The sign-in is machine-global (it lives in
 the LearnLoop config directory, never in a vault), so none of these needs a
-vault, and none returns a token. ``ai_use_fallback`` (plan-first transport T1)
+vault, and none returns a token. ``ai_use_fallback``
 records the learner's "Use OpenRouter instead" for the open vault's session. Desktop
 only: never phone-allowed.
 """
@@ -119,8 +119,8 @@ def chatgpt_plan_payload(ctx: SidecarContext) -> dict[str, Any]:
             pause = min(entry["usage_limit_pause_minutes"] for entry in in_use)
     status = session.status().as_dict(pause_minutes=pause)
     # The session's "Use OpenRouter instead" grants on the open vault, so
-    # Settings can offer "Stop using OpenRouter" for as long as any exists
-    # (re-review F3), not only on the banner right after granting.
+    # Settings can offer "Stop using OpenRouter" for as long as any exists,
+    # not only on the banner right after granting.
     from learnloop.ai import plan_fallback
 
     granted = plan_fallback.granted_tasks(ctx.vault_root) if ctx.vault_root is not None else []
@@ -175,19 +175,19 @@ def chatgpt_plan_resume(ctx: SidecarContext, _params: EmptyParams) -> dict[str, 
 
 
 class UseFallbackParams(ParamsModel):
-    # The one fallback the owner approved (2026-10-21).
+    # The one fallback there is.
     provider: Literal["openrouter"]
-    # The offer being answered (the hint's ``fallback_offer_id``; redesign D).
+    # The offer being answered (the hint's ``fallback_offer_id``).
     offer_id: str | None = None
-    # True: stop using OpenRouter on this vault (review F8): every grant ends and the epoch moves on.
+    # True: stop using OpenRouter on this vault: every grant ends and the epoch moves on.
     stop: bool = False
 
 
 @method("ai_use_fallback", UseFallbackParams)
 def ai_use_fallback(ctx: SidecarContext, params: UseFallbackParams) -> dict[str, Any]:
-    """The learner chose "Use OpenRouter instead" on one offer (plan-first transport T1, redesign D).
+    """The learner chose "Use OpenRouter instead" on one offer.
 
-    The offer is the grant (owner Q1-Q3, 2026-10-23): it grants the action
+    The offer is the grant: it grants the action
     that asked (the RPC method that raised the offer) on this vault for the
     rest of this session, including the times LearnLoop runs that action by
     itself, never another action or background work; and the units of work

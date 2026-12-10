@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.phone_reader` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Mobile v2 stage V4: the phone Reader's protection (spec_mobile_frontend_v2 §3, §5.1).
+`learnloop_sidecar.phone_reader` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The phone Reader's protection.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,10 +54,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `redact_blocks(blocks: list[dict[str, Any]], withheld: PhoneWithheld) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 31) — The render payload's blocks with every withheld passage's text, assets and math removed.
-- `cold_check_open(ctx: Any, vault: Any, repository: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 49) — Mobile v2 J8: an Ask during a cold check is refused, and on the phone the server knows it, never the phone's word (§5.2, ``coldActive``).
-- `once_per_job(ctx: Any, repository: Any, run: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 86) — Mobile v2 V4 (Codex review F5): an outbox intent's writes, once, whatever restarts.
+- `cold_check_open(ctx: Any, vault: Any, repository: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 49) — An Ask during a cold check is refused, and on the phone the server decides it, never the phone's word (the client's ``coldActive``).
+- `once_per_job(ctx: Any, repository: Any, run: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 86) — An outbox intent's writes, once, whatever restarts.
 - `is_phone(ctx: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 108)
-- `destination_material(ctx: Any, vault: Any, repository: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 112) — At a phone origin, the material the phone is never sent, as one ``Material`` for the Reader's context assembly (K6-4): the request's selection is refused by :func:`refuse_if_withheld`, and this keeps the same predicate's material out of its neighbours, the blocks they cite, retr…
+- `destination_material(ctx: Any, vault: Any, repository: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 112) — At a phone origin, the material the phone is never sent, as one ``Material`` for the Reader's context assembly: the request's selection is refused by :func:`refuse_if_withheld`, and this keeps the same predicate's material out of its neighbours, the blocks they cite, retrieved p…
 - `sendable_exchanges(vault: Any, repository: Any, extraction_id: str, exchanges: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 137) — The Reader exchanges (each with its ``event_id``) the phone may be sent now: none of the passages its stored event names (``reader_dialogue.ask_provenance``) is withheld from the phone.
 - `refuse_if_withheld(ctx: Any, vault: Any, repository: Any, extraction_id: str | None, span_ids: Iterable[str | None]=()) -> None` ([source](../../../../../src/learnloop_sidecar/phone_reader.py), line 160) — At a phone origin, refuse a request that names protected material (or a reading that is protected whole).
 

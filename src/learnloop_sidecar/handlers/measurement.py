@@ -61,8 +61,8 @@ class ApplyIntegrationBackfillInput(ParamsModel):
 
 
 def _integration_backfill(vault):
-    # Stage 5.2 and the CLI deliberately scope the retroactive pass to the
-    # coordination debt measured by §5.8.3. Other capabilities require a
+    # The CLI deliberately scopes the retroactive pass to the measured
+    # coordination debt, and so does this. Other capabilities require a
     # separate authoring decision and must not be swept into a desktop button.
     return plan_integration_backfill(vault, capabilities=[COORDINATION])
 
@@ -130,22 +130,21 @@ def _causal_probe_review_queue(repository) -> dict[str, Any]:
 
 
 def _instrument_audit_payload(vault, repository) -> dict[str, Any]:
-    """Every Meas §3 instrument class's REVERT criterion, plus A4 commissioning.
+    """Every measurement instrument class's REVERT criterion, plus contrast-pair commissioning.
 
-    Spec: ``spec_measurement_efficiency_v1.md`` §3.A2–§3.A5; implementation plan
-    item 6.4. Same four producers, in the same order, as
+    Same four producers, in the same order, as
     ``learnloop instrument-audit`` — this is the desktop reading them, not a
     second definition of any of them:
 
-    * A2 ``laddered_stem_cross_column_agreement`` — revert when cross-column
+    * ``laddered_stem_cross_column_agreement`` — revert when cross-column
       outcomes on one stem correlate as tightly as within-column ones, because
       the independence claim is then false;
-    * A3 ``error_hunt_constructed_response_agreement`` — revert when error-hunt
+    * ``error_hunt_constructed_response_agreement`` — revert when error-hunt
       outcomes are uncorrelated with constructed-response outcomes on the same
       facet, because the instrument is then measuring proofreading;
-    * A4 ``contrast_pair_order_effect`` — revert when serving order dominates the
+    * ``contrast_pair_order_effect`` — revert when serving order dominates the
       within-pair difference;
-    * A5 ``discrimination_profile_rejection_rate`` — two-tailed: revert when
+    * ``discrimination_profile_rejection_rate`` — two-tailed: revert when
       ``no_profile_applies`` collapses toward zero, and treat a profile matching
       nearly every failure as equally suspect.
 
@@ -155,7 +154,7 @@ def _instrument_audit_payload(vault, repository) -> dict[str, Any]:
     its own availability, so a rate over too little data renders as ``no_data``
     with counts beside it rather than as a zero.
 
-    ``contrast_pair_commissioning`` is the read-only A4 queue
+    ``contrast_pair_commissioning`` is the read-only contrast-pair queue
     (``learnloop commission-contrast-pairs``): identifiability findings turned
     into authoring requests. Deferred findings stay IN the queue with a typed
     reason instead of being dropped, so nothing silently falls off. Nothing here
@@ -203,7 +202,7 @@ def _facet_mint_gate_payload(vault) -> dict[str, Any]:
     ]
     return {
         **judge_facet_mints(payloads).as_dict(),
-        # The audit found this is not the literal D2 shared-harness execution.
+        # This is a structural proxy, not the literal shared-harness execution.
         # Carry that fact to every consumer instead of leaving it in prose.
         "implementation_status": "structural_proxy",
         "original_spec_complete": False,
@@ -219,19 +218,19 @@ def _facet_mint_gate_payload(vault) -> dict[str, Any]:
 def get_measurement_health(
     ctx: SidecarContext, _params: EmptyParams
 ) -> dict[str, Any]:
-    """Stage 0–6 plus the Stage 8.1 precheck for the Tauri Maintain view.
+    """The measurement health panels plus the inference precheck for the Tauri Maintain view.
 
     Every producer is the same service used by the CLI, so the desktop does not
     carry a second definition of reachability, efficiency, or causal health.
     Expensive certification replay is deliberately excluded from this refresh;
     metrics that require it retain their typed ``requires_replay`` arm.
 
-    ``trace_evidence`` and ``clarification_rate`` are the two §3.A6/§3.A8 revert
+    ``trace_evidence`` and ``clarification_rate`` are the two revert
     criteria that no other panel here watches: opportunistic credit
     concentrating on a favourite facet (the grader pattern-matching vocabulary
     rather than reading work), and a clarification rate above a small fraction
     of attempts (machine-resident uncertainty being misclassified as
-    learner-resident, which principle 8 requires be fixed machine-side).
+    learner-resident, which the machine-effort-first rule requires be fixed machine-side).
     """
 
     vault, repository = ctx.require_vault()
@@ -252,10 +251,10 @@ def get_measurement_health(
             "causal_probe_review": _causal_probe_review_queue(repository),
             "trace_evidence": trace_evidence_report(repository),
             "clarification_rate": clarification_rate(repository),
-            # Plan item 6.4's four revert producers. They shipped CLI-only, which
-            # made "is this instrument still earning its place?" a question only
+            # The four instrument revert producers. CLI-only, they would make
+            # "is this instrument still earning its place?" a question only
             # a terminal could answer — and a revert criterion nobody reads is a
-            # rung kept on judgement, which is what §3 forbids.
+            # rung kept on judgement, which the measurement design forbids.
             "instrument_audit": _instrument_audit_payload(vault, repository),
         }
     )
@@ -302,7 +301,7 @@ def transition_causal_probe_candidate_handler(
 def apply_integration_backfill_handler(
     ctx: SidecarContext, params: ApplyIntegrationBackfillInput
 ) -> dict[str, Any]:
-    """Apply reviewed D3 coordination edits and narrate the recalibration.
+    """Apply reviewed coordination edits and narrate the recalibration.
 
     This is intentionally an explicit confirmation action: it rewrites authored
     YAML, then uses the same reload/replay/boundary service as the CLI.

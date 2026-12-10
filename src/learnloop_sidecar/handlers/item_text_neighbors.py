@@ -1,7 +1,7 @@
-"""Item-text neighbours for the knowledge map (Slice 2 T7; display only).
+"""Item-text neighbours for the knowledge map (display only).
 
-Ranks practice items by their stored ``item/stem`` vectors (Slice A Phase 1
-substrate). It reads the vector store and nothing else: no embedding client is
+Ranks practice items by their stored ``item/stem`` vectors. It reads the
+vector store and nothing else: no embedding client is
 built, no model is called and nothing is written. No scheduling, scoring or
 evidence path reads the result. Items whose current stem has no stored vector
 for the ranking model are absent from the result, so the map keeps their
@@ -9,7 +9,7 @@ facet/concept-graph neighbours.
 
 ``embedding.model`` is the model the backfill embeds with. The model that
 ranks the spokes moves to it only once it has re-embedded every current stem
-that any other stored model covers (Slice 2 §4: a full re-embed before
+that any other stored model covers (a full re-embed before
 retrieval moves to a new model). Until then the best-covered previous model
 keeps ranking, and the summary names the pending one. After that, an edited or
 added stem is missing for every model alike, so the active model stays and only
@@ -62,7 +62,7 @@ class ItemTextNeighbors:
 
 
 def ranking_model(configured: str, coverage: Mapping[str, frozenset[str]]) -> str | None:
-    """The model whose stored vectors rank the spokes (Slice 2 §4).
+    """The model whose stored vectors rank the spokes.
 
     ``configured`` (``embedding.model``) ranks once its current stems include
     every current stem of each other stored model, which a completed backfill

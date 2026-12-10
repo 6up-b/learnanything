@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.calibration` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Calibration sessions and dialogue microprobes (probe redesign §5.9 / §8.1).
+`learnloop_sidecar.handlers.calibration` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Calibration sessions and dialogue microprobes.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class StartCalibrationInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 26)
 - `class CalibrationSessionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 33)
-- `start_calibration(ctx: SidecarContext, params: StartCalibrationInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 38) — Open a §5.9 calibration session over a goal scope or explicit LO list.
+- `start_calibration(ctx: SidecarContext, params: StartCalibrationInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 38) — Open a calibration session over a goal scope or explicit LO list.
 - `get_calibration(ctx: SidecarContext, params: CalibrationSessionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 77)
 - `stop_calibration(ctx: SidecarContext, params: CalibrationSessionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 87)
 - `class BeginDialogueInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 100)
@@ -68,11 +68,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `begin_probe_dialogue(ctx: SidecarContext, params: BeginDialogueInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 114)
 - `next_probe_dialogue_turn(ctx: SidecarContext, params: DialogueStateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 124) — Mint and commit the next dialogue turn (ephemeral instance + presentation).
 - `record_probe_dialogue_turn(ctx: SidecarContext, params: DialogueTurnSubmittedInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 150)
-- `end_probe_dialogue(ctx: SidecarContext, params: DialogueStateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 159) — §5.7 block boundary: runs the ordered block-end hook and returns the released feedback plus the route (typed transition / next block / ordinary practice) so the client can reveal and navigate.
+- `end_probe_dialogue(ctx: SidecarContext, params: DialogueStateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 159) — The block boundary: runs the ordered block-end hook and returns the released feedback plus the route (typed transition / next block / ordinary practice) so the client can reveal and navigate.
 
 ## Internal implementation anchors
 
-- `_progress(vault, repository, calibration_session_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 67) — Calibration progress; a quick check (learner field F2) adds its own target, answer count and, once it ends, its results.
+- `_progress(vault, repository, calibration_session_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/calibration.py), line 67) — Calibration progress; a quick check adds its own target, answer count and, once it ends, its results.
 
 ## Who imports or calls it
 

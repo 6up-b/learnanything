@@ -1,4 +1,4 @@
-"""Concept explainer-animation RPCs (spec_fork_features §2).
+"""Concept explainer-animation RPCs.
 
 Flow: the inspector calls ``get_animation_runtime`` to gate the button (manim
 installed? feature enabled? which model?), ``request_concept_animation`` with

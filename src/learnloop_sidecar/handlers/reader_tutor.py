@@ -1,27 +1,27 @@
-"""Reader workbench RW1c's composition for ``reader.ask`` (spec_reader_workbench_v1 §4.6).
+"""The composition for ``reader.ask`` of the tutor that looks things up.
 
 No RPC of its own: ``reader.ask`` gains optional inputs (the retrieval
 intent for "another way" and "that didn't help", the personalized toggle, a
 workbench session) and this module builds what the tutor needs on the
 server, never from the frontend's word:
 
-* the caller, derived as RW4a derives it (``library_ask.reader_caller``: the
+* the caller, derived as the library answer derives it (``library_ask.reader_caller``: the
   Reader context reads under ``reading``, a workbench session bound to an
   item under ``assisted_practice`` for it, a cold administration under
   ``cold_attempt`` and retrieves nothing);
 * the retrieval, the sources service's ``propose_sources`` bound to that
   caller (or, with ``source_service.enabled`` off, the base
-  ``find_sources_for_caller`` with intent ``explain``: G53's fallback);
+  ``find_sources_for_caller`` with intent ``explain``);
 * the inquiry's shown passages (excluded by "another way"), its named gaps
   (``remediate``'s ``target_hypotheses``), the learner's work for the bridge
   (personalized only) and the Reader's own "Try the next step first" buttons.
 
 Kill switches: ``reader_tutor.retrieval_enabled`` (off: no retrieval request
-is built and the tutor's prompt contract is today's) and
+is built and the tutor's prompt contract has no lookup) and
 ``reader_tutor.offers_enabled`` (off: no ``tutor_offers`` on the wire, so the
 Reader renders no buttons). Either one on, a workbench-bound question carries
 its :func:`bound_ask` (its item, guards and accounting) whatever the retrieval
-switch (fix round 5, R1); both off, the Reader is the base's, byte for byte.
+switch; both off, the Reader is byte for byte what it is without this module.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from typing import Any
 from learnloop_sidecar.errors import SidecarError
 
 #: The version of the plain practice request the Reader offers when the
-#: sources service is off (§4.6: "Practice this" calls find_practice with the
+#: sources service is off ("Practice this" calls find_practice with the
 #: learner's question directly).
 FALLBACK_PRACTICE_VERSION = "reader_practice_fallback.v1"
 
@@ -58,17 +58,17 @@ def learner_state(vault: Any, repository: Any, params: Any, restricted: "ReaderR
                   *, now_iso: str | None = None) -> Any:
     """The learner state one ``reader.ask`` hands the tutor, or None while the switch is off.
 
-    Learner-blindness relax (owner direction 2026-11-01): the passage's
+    The passage's
     learning objects (``passage_learning_objects``: the selection's, or a
     follow-up's root selection) and the learner's state on them, through
     ``learner_protection`` (``learnloop.reader_learner_state``). A question
     asked during a cold administration -- the client's flag or the server's
     own derivation -- carries none (recorded as omitted). No question carries
-    a stored tutor answer (ruling R1: the state is readiness, confidence,
+    a stored tutor answer (the state is readiness, confidence,
     outcomes and the learner's own questions).
 
-    Codex review F2: with both RW1c switches off the restriction is the
-    base's (no server-derived cold status, no binding, no item guard and no
+    With both lookup switches off the restriction is the
+    plain one (no server-derived cold status, no binding, no item guard and no
     accounting), so a question naming a workbench session is resolved here
     on the server: cold carries none, and a session bound to an item carries
     none either (``OMITTED_UNGUARDED_BINDING``: nothing would guard it or
@@ -109,7 +109,7 @@ def learner_state(vault: Any, repository: Any, params: Any, restricted: "ReaderR
 
 
 def prompt_contract_fields(vault: Any) -> dict[str, Any]:
-    """What RW1c adds to the Reader's prompt contract (nothing while both switches are off)."""
+    """What the tutor's lookups add to the Reader's prompt contract (nothing while both switches are off)."""
 
     from learnloop.reader import reader_dialogue as RD
 
@@ -121,7 +121,7 @@ def prompt_contract_fields(vault: Any) -> dict[str, Any]:
     fields: dict[str, Any] = {"reader_tutor": {
         "retrieval": retrieval,
         "offers": offers,
-        # "another way" and "that didn't help" are follow-ups: they need RW1a's branches.
+        # "another way" and "that didn't help" are follow-ups: they need the inquiry's branches.
         "another_way": retrieval and inquiry,
         "personalized_default": bool(vault.config.library_ask.personalized_default),
         "try_next_step": offers and active,
@@ -150,14 +150,14 @@ def _ancestors(exchanges: list[dict[str, Any]], parent_id: str | None) -> list[d
 @dataclass(frozen=True)
 class ReaderRestriction:
     """What one ``reader.ask`` is restricted to, derived on the server
-    whatever the retrieval switch says (Codex re-review F2).
+    whatever the retrieval switch says.
 
     ``policy`` is the caller's derived policy (``cold_attempt`` when the
     client says cold, or when the server derives a cold administration of the
     bound item); ``item_id`` is the item a workbench session binds the
-    question to. ``active`` is False while both RW1c switches are off: the
-    Reader is then the base's, byte for byte (only the client's cold flag
-    counts, as before RW1c)."""
+    question to. ``active`` is False while both lookup switches are off: the
+    Reader is then byte for byte what it is without them (only the client's
+    cold flag counts)."""
 
     caller: Any
     policy: str
@@ -199,20 +199,20 @@ def restriction(vault: Any, repository: Any, params: Any) -> ReaderRestriction:
 def bound_ask(vault: Any, repository: Any, params: Any, restricted: ReaderRestriction) -> Any:
     """The question's :class:`reader_modes.BoundAsk`, or None when no workbench session binds an item.
 
-    Fix round 5, ruling R1: built whenever either RW1c switch is on and the
+    Built whenever either lookup switch is on and the
     request names a workbench session the server resolves to an item, before
     and apart from the retrieval request (``build_request``, None with
     retrieval off). The item, its guards over the complete delivered context
     and the thread, and its accounting therefore hold with retrieval off,
     cold or not. Both switches off, ``restricted.active`` is False and the
-    Reader is the base's, byte for byte.
+    Reader is byte for byte what it is without them.
 
     The practice session is the workbench's own resolution
     (``handlers.workbench._question_hints``): the session's practice session
     while it is open, else the most recent open one, else none. It is the
     record of where the question was asked; the hint counts in the ITEM's
-    window whatever the session (fix round 4, F1:
-    ``Repository.count_hint_equivalent_question_events``)."""
+    window whatever the session
+    (``Repository.count_hint_equivalent_question_events``)."""
 
     if not restricted.active or not restricted.item_id or not params.workbench_session_id:
         return None
@@ -233,7 +233,7 @@ def bound_ask(vault: Any, repository: Any, params: Any, restricted: ReaderRestri
         recent = repository.most_recent_open_session()
         practice_session = recent["id"] if recent else None
     guard = RT.ItemBoundGuard(repository, item)
-    # Reader CA2 (K10): a cold Ask counts only when substantive, as a
+    # A cold Ask counts only when substantive, as a
     # practice Ask does (``BoundAsk.hint_equivalent``), so the binding needs
     # no cold status.
     return BoundAsk(item=item, practice_session_id=practice_session,
@@ -242,7 +242,7 @@ def bound_ask(vault: Any, repository: Any, params: Any, restricted: ReaderRestri
 
 @dataclass(frozen=True)
 class ReaderInputs:
-    """The model-written inputs one lookup builds from, AS READ (fix round 7, R1).
+    """The model-written inputs one lookup builds from, AS READ.
 
     ``gaps`` are the open-gap and misconception statements on the passage's
     LOs (LearnLoop's reading); ``learner_work`` is the bridge's context built
@@ -254,7 +254,7 @@ class ReaderInputs:
     reads every model-written text of each model call as one
     (``reader_modes.plan_bound_delivery``) and the lookup builds its query
     from what that plan kept, so no per-source guarded copy is ever
-    concatenated with another (round 6's separate guards were bypassable)."""
+    concatenated with another (separate per-source guards could be bypassed)."""
 
     gaps: list[dict[str, Any]]
     learner_work: list[dict[str, Any]]
@@ -300,8 +300,8 @@ def build_request(ctx: Any, vault: Any, repository: Any, params: Any, restricted
         raise SidecarError("validation_error", "Another way and that didn't help follow an answer: name its exchange.")
     caller, policy = restricted.caller, restricted.policy
     item = binding.item if binding is not None else None
-    # The tutor's own RW1c fields are read here (the shown passages), so the
-    # projection includes them whatever the history RPC's gate (R4).
+    # The tutor's own lookup fields are read here (the shown passages), so the
+    # projection includes them whatever the history RPC's gate.
     history = RD.ask_history(repository, extraction_id=params.extraction_id, branches=True, tutor_views=True) \
         if params.parent_exchange_id else []
     ancestors = _ancestors(history, params.parent_exchange_id)
@@ -313,7 +313,7 @@ def build_request(ctx: Any, vault: Any, repository: Any, params: Any, restricted
     personalized = (bool(vault.config.library_ask.personalized_default) if params.personalized is None
                     else bool(params.personalized))
     hypotheses = RT.named_gap_hypotheses(repository, inquiry) if intent == "remediate" else []
-    # The model-written inputs as read (fix round 7, R1): the lookup builds
+    # The model-written inputs as read: the lookup builds
     # its query from them at call time, from what the tutor's one plan for
     # every model call kept when bound (``reader_modes.plan_bound_delivery``).
     inputs = reader_inputs(vault, repository, lo_ids=lo_ids, personalized=personalized, intent=intent,
@@ -349,10 +349,10 @@ def build_request(ctx: Any, vault: Any, repository: Any, params: Any, restricted
         personalized=personalized, item=item if policy == "assisted_practice" else None,
         rerank_client=getattr(ctx, "reader_tutor_rerank_client", None), service=service,
     )
-    # The requested intent is the PRESENTATION's (fix round 4, F4): "another
+    # The requested intent is the PRESENTATION's: "another
     # way" never repeats a shown passage, with the sources service off too.
     # Only the service's effective retrieval intent falls back to explain,
-    # inside the lookup (``ReaderLookup``: G53's base find_sources).
+    # inside the lookup (``ReaderLookup``: the base find_sources).
     return ReaderTutorRequest(retrieve=lookup, intent=intent, personalized=personalized,
                               learner_work=inputs.learner_work, gaps=inputs.gaps,
                               misconceptions=inputs.misconceptions, policy=policy,
@@ -366,7 +366,7 @@ def build_request(ctx: Any, vault: Any, repository: Any, params: Any, restricted
 
 def tools_refused(restricted: ReaderRestriction) -> bool:
     """No tool, practice request or offer lookup may run for this question
-    (G48, Codex review F2, re-review F2): during a cold administration,
+    during a cold administration,
     whether the client says so (``coldActive``) or the server derives it from
     the bound item, and inside a bound session, where a tool's own caller
     would read wider than the session's ``assisted_practice``. Derived from
@@ -377,7 +377,7 @@ def tools_refused(restricted: ReaderRestriction) -> bool:
 
 def offers(vault: Any, repository: Any, result: dict[str, Any], *, extraction_id: str) -> dict[str, Any] | None:
     """The Reader's own buttons under an answer (None while ``offers_enabled`` is off):
-    RW1c's "try the next step first" and RW5b's "make this explorable"."""
+    "try the next step first" and "make this explorable"."""
 
     if not offers_enabled(vault):
         return None
@@ -395,7 +395,7 @@ def offers(vault: Any, repository: Any, result: dict[str, Any], *, extraction_id
         buttons = RT.next_step_buttons(repository, extraction_id=extraction_id, cited=cited)
     explorable = (result.get("tutor") or {}).get("explorable")
     if explorable:
-        # RW5b: present only while figures are on (the answer model that
+        # Present only while figures are on (the answer model that
         # judges it is used only then); the press builds, the button calls nothing.
         from learnloop.figure_admission import figures_enabled
 
@@ -404,7 +404,7 @@ def offers(vault: Any, repository: Any, result: dict[str, Any], *, extraction_id
                                                         explorable=explorable)]
     goal = (result.get("tutor") or {}).get("figure_goal")
     if isinstance(goal, dict) and str(goal.get("text") or "").strip():
-        # RW5d P1 (D28: the tutor requests, the learner presses): the tutor's
+        # The tutor requests, the learner presses: the tutor's
         # figure goal as a button, only while figures are on. The press sends
         # the goal with the answer's event as its offer; the server checks it
         # against this stored goal.
@@ -418,7 +418,7 @@ def offers(vault: Any, repository: Any, result: dict[str, Any], *, extraction_id
 
 def fallback_practice_request(vault: Any, question: str, event_id: str) -> dict[str, Any] | None:
     """Without the sources service, "Practice this" is a plain ``find_practice``
-    on the learner's question (§4.6; the same RPC S0 later fills)."""
+    on the learner's question (the same RPC the sources service fills)."""
 
     if vault.config.source_service.enabled or not vault.config.practice_index.enabled:
         return None

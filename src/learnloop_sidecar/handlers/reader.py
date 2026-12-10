@@ -1,4 +1,4 @@
-"""P2 reader-dialogue sidecar RPC (spec §7.6, U-033; design B.11).
+"""The reader-dialogue sidecar RPCs.
 
 The Python layer of the five-layer recipe for the minimal bidirectional reader
 dialogue: the learner->AI Ask, the per-ask answer-mode toggle, owner-placed
@@ -10,9 +10,9 @@ touch SQL directly.
 Method names are dotted (``reader.*``) so the Tauri client maps them 1:1. The
 reader ships enabled by default (``tutor_qa.reader_enabled``, owner-flippable), with
 a per-source opt-out chosen at ingest (migration 104); the golden path still
-completes without ever invoking these (spec §12.3.2).
+completes without ever invoking these.
 
-L8 gating (single-owner threat model): every mutating/answering ``reader.*`` RPC
+Gating (single-owner threat model): every mutating/answering ``reader.*`` RPC
 is gated server-side on ``reader_enabled`` -- ``reader.prompt_contract`` is the sole
 exception, because it REPORTS the flag (so a UI can discover the reader is off). Even
 in the single-owner local deployment this gate matters: the flag is the one place the
@@ -51,7 +51,7 @@ from learnloop_sidecar.workbench_protection import check_selection, reading_plac
 
 
 def _require_reader(ctx: SidecarContext):
-    """Require an open vault AND the reader enabled (L8). Every mutating/answering
+    """Require an open vault AND the reader enabled. Every mutating/answering
     ``reader.*`` RPC gates on this; only ``reader.prompt_contract`` (which REPORTS the
     flag) is exempt."""
 
@@ -65,7 +65,7 @@ def _require_reader(ctx: SidecarContext):
 
 
 def _require_source_reader(repository, source_id: str) -> dict[str, Any]:
-    """Per-source reader gate (owner ingest-time choice, migration 104): a source
+    """Per-source reader gate (chosen at ingest, migration 104): a source
     opted out of the reader loop (e.g. a practice exam) refuses reader surfaces."""
 
     artifact = repository.get_source_artifact(source_id)
@@ -95,7 +95,7 @@ class ReaderAskInput(ParamsModel):
     extraction_id: str
     span_id: str
     question: str
-    # Reader CA2 (§7.4, Q5): omitted, the help style's mode while
+    # Omitted, the help style's mode while
     # ``ask.panel_enabled`` (one vocabulary), else the Reader's launch default.
     answer_mode: str | None = None
     target_key: str | None = None
@@ -104,30 +104,30 @@ class ReaderAskInput(ParamsModel):
     # widen the tutor's citable context to every selected block + exact quote.
     selection_span_ids: list[str] = []
     selection_quote: str | None = None
-    # RW1a branches: the parent's ``readerAnswerEventId``; omitted or null
+    # Branches: the parent's ``readerAnswerEventId``; omitted or null
     # starts a new root. Refused while reader_inquiry.enabled is off.
     parent_exchange_id: str | None = None
-    # RW1a: the source's own wording when the learner edited the capture
+    # The source's own wording when the learner edited the capture
     # (selection_quote is then theirs). Ignored while reader_inquiry is off.
     selection_source_quote: str | None = None
     cold_active: bool = False
     cold_attempt_id: str | None = None
-    # RW1c (reader_tutor.retrieval_enabled): "another way" (alternative) and
+    # With reader_tutor.retrieval_enabled, "another way" (alternative) and
     # "that didn't help" (remediate) follow the answer they are under; the
     # personalized toggle (None: library_ask.personalized_default); the
     # workbench session the Ask comes from (its item gives assisted_practice).
     retrieval_intent: Literal["explain", "alternative", "remediate"] = "explain"
     personalized: bool | None = None
     workbench_session_id: str | None = None
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=200)
 
 
 def _reader_answer_mode(vault: Any, requested: str | None) -> str:
-    """The Reader Ask's mode: the learner's one-question change, else (Reader
-    CA2, Q5: the per-source select retires into the help style) the help
-    style's while ``ask.panel_enabled``, else the launch default."""
+    """The Reader Ask's mode: the learner's one-question change, else (the
+    help style replaces a per-source choice) the help style's while
+    ``ask.panel_enabled``, else the launch default."""
 
     if requested is not None:
         return requested
@@ -162,15 +162,15 @@ def prepare_reader_ask(ctx: SidecarContext, params: ReaderAskInput) -> ReaderAsk
     """Gate one Reader Ask and build its context, before any model call (refusals raise here)."""
 
     vault, repository = _require_reader(ctx)
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id,
                      span_ids=[params.span_id, *(params.selection_span_ids or [])], exchange_id=params.parent_exchange_id,
                      reading_span_keys=params.span_keys)
     ask_source_id = _source_id_for_extraction(repository, params.extraction_id)
     if ask_source_id is not None:
         _require_source_reader(repository, ask_source_id)
-    # Mobile v2 V4: a phone's Ask on protected material, or during one of its checks on your
-    # own (J8, the server's own state), is refused before any model call.
+    # A phone's Ask on protected material, or during one of its checks on your
+    # own (by the server's own state), is refused before any model call.
     from learnloop_sidecar import phone_reader as PR
 
     PR.refuse_if_withheld(ctx, vault, repository, params.extraction_id,
@@ -187,23 +187,23 @@ def prepare_reader_ask(ctx: SidecarContext, params: ReaderAskInput) -> ReaderAsk
         )
     from learnloop_sidecar.handlers import reader_tutor as RTU
 
-    # RW1c: the question's restriction, derived on the server whatever the
-    # retrieval switch (Codex re-review F2), and the tutor that looks things
+    # The question's restriction, derived on the server whatever the
+    # retrieval switch, and the tutor that looks things
     # up (None while the retrieval switch is off).
     restricted = RTU.restriction(vault, repository, params)
     # The workbench binding (its item, guards and accounting) is its own
-    # value, whatever the retrieval switch (fix round 5, R1).
+    # value, whatever the retrieval switch.
     binding = RTU.bound_ask(vault, repository, params, restricted)
     lookup = RTU.build_request(ctx, vault, repository, params, restricted, binding)
     # A question a workbench session binds to an item reads under
     # assisted_practice; its tools would read wider, so it writes none there.
     # During a cold administration -- the client's flag or the server's own
-    # derivation -- every tool is refused (G48, Codex review F2).
+    # derivation -- every tool is refused.
     tools_allowed = not RTU.tools_refused(restricted)
     # Learner-blindness relax: the learner's state on the passage's learning
     # objects (None while reader_tutor.learner_state_enabled is off).
     learner_state = RTU.learner_state(vault, repository, params, restricted)
-    # K6-4: the phone's predicate covers the whole request, not only the selection.
+    # The phone's predicate covers the whole request, not only the selection.
     destination = PR.destination_material(ctx, vault, repository)
     return ReaderAskCall(vault=vault, repository=repository, params=params, provider_name=provider_name,
                          client=client, restricted=restricted, binding=binding, lookup=lookup,
@@ -232,10 +232,10 @@ def generate_reader_answer(call: ReaderAskCall, *, on_question_recorded: Any = N
             selection_source_quote_md=params.selection_source_quote,
             cold_active=params.cold_active,
             cold_attempt_id=params.cold_attempt_id,
-            # Slice 2 T6: a labelled nearest-LO suggestion for an unmapped span.
+            # A labelled nearest-LO suggestion for an unmapped span.
             learning_object_suggester=suggested_learning_objects,
-            # Canonical sources S4: typed tool requests (the Reader spec renders them).
-            # None during a cold administration: every tool is refused then (G2).
+            # Typed tool requests (the Reader renders them).
+            # None during a cold administration: every tool is refused then.
             tool_request_handler=_reader_tool_handler(vault) if call.tools_allowed else None,
             **({"reader_tutor": lookup} if lookup is not None else {}),
             **({"reader_binding": binding} if binding is not None else {}),
@@ -271,7 +271,7 @@ def reader_ask_reply(ctx: SidecarContext, call: ReaderAskCall, result: dict[str,
     awake = live is None or bool(live())
     if call.phone and not _phone_ask_history(
             vault, repository, params.extraction_id, [{"event_id": str(result["reader_answer_event_id"])}]):
-        # Mobile v2 V4 landing (ruling R1): the answer as the Ask stored it (its citations, excerpt and what the
+        # The answer as the Ask stored it (its citations, excerpt and what the
         # tutor retrieved, which the model chose) is judged as its history will judge it, before anything of it
         # is sent; one naming material withheld from the phone is not sent (the desktop still has it).
         raise SidecarError(PR.HELD_OUT_CODE, PR.ANSWER_WITHHELD_MESSAGE)
@@ -280,7 +280,7 @@ def reader_ask_reply(ctx: SidecarContext, call: ReaderAskCall, result: dict[str,
         "reader_answer_event_id": result["reader_answer_event_id"],
     }
     if "parent_exchange_id" in result:
-        # RW1a branches (absent with reader_inquiry off, so the wire is unchanged),
+        # Branches (absent with reader_inquiry off, so the wire is unchanged),
         # and the answering model for the reader report's per-route funnel.
         response["parent_exchange_id"] = result["parent_exchange_id"]
         response["model"] = result.get("model")
@@ -299,16 +299,16 @@ def reader_ask_reply(ctx: SidecarContext, call: ReaderAskCall, result: dict[str,
         ),
     })
     if result.get("suggested_learning_objects"):
-        # Slice 2 T6: labelled nearest-LO suggestions, shown in the Ask overlay
+        # Labelled nearest-LO suggestions, shown in the Ask overlay
         # (absent when there are none, so the kill switch changes nothing).
         response["suggested_learning_objects"] = result["suggested_learning_objects"]
-    # Canonical sources S0 (§6.1): the reader context gets the same practice
-    # request; the Reader spec renders it (absent when the offer is off).
+    # The reader context gets the same practice
+    # request; the Reader renders it (absent when the offer is off).
     from learnloop_sidecar.handlers.tutor_qa import tutor_practice_request
 
-    # RW1c on (either switch): nothing is offered when the tools are refused,
-    # since the Reader runs a practice request's lookup as the answer lands
-    # (G59); both off, the wire is the base's.
+    # With the tutor's lookups on (either switch), nothing is offered when the tools are refused,
+    # since the Reader runs a practice request's lookup as the answer lands;
+    # both off, the wire is unchanged.
     practice_request = tutor_practice_request(vault, repository, result["event_id"]) \
         if tools_allowed or (params.cold_active and not restricted.active) else None
     if result.get("tool_requests"):
@@ -316,22 +316,22 @@ def reader_ask_reply(ctx: SidecarContext, call: ReaderAskCall, result: dict[str,
         if any(entry.get("tool") == "find_practice" for entry in result["tool_requests"]):
             practice_request = None
     if "tutor" in result:
-        # RW1c: the answer's modes (absent while reader_tutor.retrieval_enabled is off).
+        # The answer's modes (absent while reader_tutor.retrieval_enabled is off).
         response["tutor"] = result["tutor"]
         RTU.record_excerpt_exposure(vault, repository, result)
     # No buttons at all during a cold administration (nothing is offered then).
     cold = restricted.cold
     offers = None if cold else RTU.offers(vault, repository, result, extraction_id=params.extraction_id)
     if offers is not None:
-        # RW1c: the Reader's own buttons; and, without the sources service, a
-        # plain "Practice this" on the learner's question (§4.6).
+        # The Reader's own buttons; and, without the sources service, a
+        # plain "Practice this" on the learner's question.
         if practice_request is None and tools_allowed:
             practice_request = RTU.fallback_practice_request(vault, params.question, result["event_id"])
         response["tutor_offers"] = offers
     if practice_request is not None:
         response["practice_request"] = practice_request
     if not cold and awake:
-        # RW5d P5 (spec §10b.2): the answer's explorable offers may be built
+        # The answer's explorable offers may be built
         # ahead of the press, quietly (nothing happens with prefetch off).
         from learnloop_sidecar.prefetch_runtime import notify_offer
 
@@ -367,15 +367,15 @@ def reader_ask_history(ctx: SidecarContext, params: ReaderAskHistoryInput) -> di
 
     exchanges = RD.ask_history(
         repository, extraction_id=params.extraction_id, branches=RD.inquiry_enabled(vault),
-        # RW1c's presentation fields only while the contract enables RW1c
-        # (either switch); both off, the projection is the base's (fix round 5, R4).
+        # The tutor's presentation fields only while the contract enables its
+        # lookups (either switch); both off, the projection has none.
         **({"tutor_views": True} if RTU.retrieval_enabled(vault) or RTU.offers_enabled(vault) else {}),
     )
     if ctx.request_origin is not None:
-        # Mobile v2 V4: no exchange grounded on protected material reaches the phone: its anchor, every span
+        # No exchange grounded on protected material reaches the phone: its anchor, every span
         # its selection named (whose quote it carries), every citation, the tutor's excerpt and what it
-        # retrieved (Codex review F4), each read in the reading it names. Judged on the stored event, before
-        # the projection above dropped anything under a presentation switch (landing ruling R1); only an
+        # retrieved, each read in the reading it names. Judged on the stored event, before
+        # the projection above dropped anything under a presentation switch; only an
         # exchange that passes is sent, as projected.
         exchanges = _phone_ask_history(vault, repository, params.extraction_id, exchanges)
     return versioned({"exchanges": exchanges})
@@ -385,7 +385,7 @@ def _phone_ask_history(vault: Any, repository: Any, extraction_id: str,
                        exchanges: list[dict[str, Any]]) -> list[dict[str, Any]]:
     from learnloop_sidecar import phone_reader as PR
 
-    # One judgment for the fresh answer, the history and a completed job read again (K6-5).
+    # One judgment for the fresh answer, the history and a completed job read again.
     return PR.sendable_exchanges(vault, repository, extraction_id, exchanges)
 
 
@@ -393,7 +393,7 @@ class ReaderSetAnswerModeInput(ParamsModel):
     extraction_id: str
     span_id: str
     answer_mode: str
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=8)
 
@@ -401,7 +401,7 @@ class ReaderSetAnswerModeInput(ParamsModel):
 @method("reader.set_answer_mode", ReaderSetAnswerModeInput)
 def reader_set_answer_mode(ctx: SidecarContext, params: ReaderSetAnswerModeInput) -> dict[str, Any]:
     _vault, repository = _require_reader(ctx)
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id, span_ids=[params.span_id],
                      reading_span_keys=params.span_keys)
     try:
@@ -539,7 +539,7 @@ def reader_restore_source(ctx: SidecarContext, params: ReaderRestoreSourceInput)
 
 
 # ---------------------------------------------------------------------------
-# reader.routing_prior (read-only projection) + reader.prompt_contract (review)
+# reader.routing_prior (read-only projection) + reader.prompt_contract
 # ---------------------------------------------------------------------------
 
 class ReaderRoutingPriorInput(ParamsModel):
@@ -568,50 +568,50 @@ def reader_prompt_contract(ctx: SidecarContext, _params: ParamsModel) -> dict[st
     contract = RD.reader_prompt_contract(branches=inquiry, learner_state=learner_state_enabled(vault))
     contract["reader_enabled"] = RD.reader_enabled(vault)
     if inquiry:
-        # RW1a's switch, read by the Reader (absent when off: the wire is unchanged).
+        # The inquiry switch, read by the Reader (absent when off: the wire is unchanged).
         contract["inquiry_enabled"] = True
-    # RW1b's intent box and active reading (each absent while its switch is off).
+    # The intent box and active reading (each absent while its switch is off).
     from learnloop_sidecar.handlers.reader_intent import prompt_contract_fields
 
     contract.update(prompt_contract_fields(vault))
-    # RW4a's library answer (absent while its switches are off).
+    # The library answer (absent while its switches are off).
     from learnloop_sidecar.handlers.library_ask import prompt_contract_fields as library_ask_fields
 
     contract.update(library_ask_fields(vault))
-    # RW1c's tutor that looks things up (absent while both its switches are off).
+    # The tutor that looks things up (absent while both its switches are off).
     from learnloop_sidecar.handlers.reader_tutor import prompt_contract_fields as reader_tutor_fields
 
     contract.update(reader_tutor_fields(vault))
 
-    # RW4b's exercises from my sources (absent while its switch is off).
+    # Exercises from my sources (absent while its switch is off).
     from learnloop_sidecar.handlers.library_exercises import prompt_contract_fields as library_exercise_fields
 
     contract.update(library_exercise_fields(vault))
 
-    # RW4d's kept comparisons (absent while reader_compare.keep_enabled is off).
+    # Kept comparisons (absent while reader_compare.keep_enabled is off).
     from learnloop_sidecar.handlers.kept_comparisons import prompt_contract_fields as kept_comparison_fields
 
     contract.update(kept_comparison_fields(vault))
 
-    # RW7a's reading paths in the Guide (absent while reading_paths.enabled is off).
+    # Reading paths in the Guide (absent while reading_paths.enabled is off).
     from learnloop_sidecar.handlers.reading_paths import prompt_contract_fields as reading_path_fields
 
     contract.update(reading_path_fields(vault))
-    # RW5a's explorable figures (absent while figures.enabled is off).
+    # Explorable figures (absent while figures.enabled is off).
     from learnloop_sidecar.handlers.figures import prompt_contract_fields as figure_fields
 
     contract.update(figure_fields(vault))
-    # CA5a's find this section in my other books (absent while
+    # Find this section in my other books (absent while
     # reader.correspondence.enabled or curriculum.enabled is off).
     from learnloop_sidecar.handlers.correspondents import prompt_contract_fields as correspondence_fields
 
     contract.update(correspondence_fields(vault))
-    # CA6's side by side (absent while reader.side_by_side.enabled or
+    # Side by side (absent while reader.side_by_side.enabled or
     # curriculum.enabled is off).
     from learnloop_sidecar.handlers.side_by_side import prompt_contract_fields as side_by_side_fields
 
     contract.update(side_by_side_fields(vault))
-    # Curriculum C2's notes (absent while notes.enabled is off; C2b: in every vault).
+    # Linked notes (absent while notes.enabled is off; their links in every vault).
     from learnloop_sidecar.handlers.notes import prompt_contract_fields as notes_fields
 
     contract.update(notes_fields(vault))
@@ -619,11 +619,11 @@ def reader_prompt_contract(ctx: SidecarContext, _params: ParamsModel) -> dict[st
 
 
 # ---------------------------------------------------------------------------
-# P3 slice 1: render views + crosswalk, block health + crop fallback,
-# annotations, and the local-first capture/outbox spine (spec §3-5, §8).
+# Render views + crosswalk, block health + crop fallback,
+# annotations, and the local-first capture/outbox spine.
 # The Python sidecar owns all anchoring/persistence; TS ships raw display
-# selection only (design §A.2). Every P3 reader method gates on reader_enabled
-# for parity with the P2 dialogue; local capture never waits for a model job.
+# selection only. Every reader method here gates on reader_enabled, as the
+# dialogue's do; local capture never waits for a model job.
 # ---------------------------------------------------------------------------
 
 from learnloop.reader import annotations as ANN  # noqa: E402
@@ -639,10 +639,10 @@ class ReaderRenderViewInput(ParamsModel):
     # through ``resolve_extraction_id`` so the library can open a source directly.
     extraction_id: str
     revision_id: str | None = None
-    #: Mobile v2 §3.2 (stage V4): only one range's blocks, in the same shape: a guide
+    #: Only one range's blocks, in the same shape: a guide
     #: section (``reader.guide_plan``'s ``sections[].id``), or the blocks from one span to
     #: another in reading order (either end may be left open). Absent, the reply is
-    #: today's, byte for byte.
+    #: the whole reading's, byte for byte.
     section_id: str | None = None
     from_span_id: str | None = None
     to_span_id: str | None = None
@@ -659,7 +659,7 @@ class ReaderRenderViewInput(ParamsModel):
 
 def _range_blocks(repository: Any, extraction_id: str, blocks: list[dict[str, Any]],
                   params: ReaderRenderViewInput) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Mobile v2 §3.2: the blocks of one range, in reading order, and what the range was."""
+    """The blocks of one range, in reading order, and what the range was."""
 
     first, last = params.from_span_id, params.to_span_id
     if params.section_id is not None:
@@ -706,7 +706,7 @@ def reader_render_view(ctx: SidecarContext, params: ReaderRenderViewInput) -> di
     if source_id is not None:
         _require_source_reader(repository, source_id)
     if ctx.request_origin is not None:
-        # Mobile v2 V4: nothing of a reading exam material covers whole reaches the phone
+        # Nothing of a reading exam material covers whole reaches the phone
         # (refused before a render view is made for it).
         from learnloop_sidecar import phone_reader as PR
 
@@ -722,16 +722,15 @@ def reader_render_view(ctx: SidecarContext, params: ReaderRenderViewInput) -> di
     except ValueError as exc:
         raise SidecarError("validation_error", str(exc)) from exc
     # Opening a source is the natural moment to resume draining any synthesis
-    # requests left queued by a previous session (spec §6.4).
+    # requests left queued by a previous session.
     ctx.ingest_jobs.kick_reader_drain()
     payload = RV.render_payload(repository, view["id"])
     # Re-read safety: the readings whose spans have aliases into this one, so
     # the Reader knows a saved place from before a re-read needs translating
     # (``reader.saved_place``) while one saved on this reading is used as is.
     payload["aliased_from"] = repository.span_reanchor_origins(resolved)
-    # The book's other readings, whether or not aliases were recorded (Codex
-    # review F5): a bare saved span id is this reading's only when there are
-    # none.
+    # The book's other readings, whether or not aliases were recorded: a bare
+    # saved span id is this reading's only when there are none.
     from learnloop.content.sources.span_aliases import other_readings
 
     payload["other_readings"] = other_readings(repository, resolved)
@@ -744,7 +743,7 @@ def reader_render_view(ctx: SidecarContext, params: ReaderRenderViewInput) -> di
         vault, repository, resolved, [block.get("span_id") for block in payload.get("blocks") or []]
     )
     if ctx.request_origin is not None:
-        # Mobile v2 V4: a withheld passage's text never reaches the phone, and its
+        # A withheld passage's text never reaches the phone, and its
         # protection names every passage withheld here (a superset of the desktop's).
         from learnloop_sidecar import phone_reader as PR
 
@@ -756,15 +755,15 @@ def reader_render_view(ctx: SidecarContext, params: ReaderRenderViewInput) -> di
         payload["blocks"] = PR.redact_blocks(payload.get("blocks") or [], phone)
         payload["protection"] = phone.as_protection(
             RG.reading_protection(vault, repository, resolved, every_span) if params.ranged() else payload["protection"])
-        # The phone has no PDF.js (D4): each block names its page (zero-based, as the page endpoint
+        # The phone has no PDF.js: each block names its page (zero-based, as the page endpoint
         # takes it), so *View the page* asks the host for that page's image.
         ir = repository.load_document_ir(resolved)
         pages = {block.span_id: block.page for block in ir.blocks} if ir is not None else {}
         payload["blocks"] = [{**block, "page": pages.get(block.get("span_id"))} for block in payload["blocks"]]
     # The source's own TeX macros, for the renderers (desktop and phone): the extraction keeps the formulas
     # but not the page's definitions, so without them ``\vvec`` shows as a red raw command. Read from the
-    # stored original, beside the view: the stored blocks and the view's hash stay as they were. Absent when the
-    # source defines none, so every other reading's reply is byte for byte what it was.
+    # stored original, beside the view: the stored blocks and the view's hash are untouched. Absent when the
+    # source defines none, so a reading without macros gets a reply with no such key.
     from learnloop.reader.source_macros import extraction_math_macros
 
     macros = extraction_math_macros(vault, repository, resolved)
@@ -780,7 +779,7 @@ class ReaderSavedPlaceInput(ParamsModel):
     # Reader recorded it (a bare span id).
     extraction_id: str | None = None
     # The reading the Reader has open, which the place is translated onto
-    # (Codex re-review F10: another reading may complete after it opened);
+    # (another reading may complete after it opened);
     # None: the book's current reading.
     to_extraction_id: str | None = None
 
@@ -790,7 +789,7 @@ def reader_saved_place(ctx: SidecarContext, params: ReaderSavedPlaceInput) -> di
     """Where a saved reading place lands on the reading the Reader has open
     (``to_extraction_id``; the book's current reading when not given).
 
-    Re-read safety (2026-10-14): a place saved on another reading is
+    Re-read safety: a place saved on another reading is
     translated through the one alias authority (``span_aliases``): ``current``
     is the same text, ``needs_reanchor`` the same place with changed text (the
     Reader says the place is approximate), ``stale`` no place (the Reader
@@ -799,8 +798,8 @@ def reader_saved_place(ctx: SidecarContext, params: ReaderSavedPlaceInput) -> di
     on (``span_aliases.legacy_place_origin``); when that is unknown (a re-read
     made before aliases were recorded, one that matched nothing, more than one
     earlier reading) it is ``stale``: never declared a place on the current
-    reading (Codex review F5). The answer names the reading it lands on, and
-    a Reader applies it only to that reading (Codex re-review F10)."""
+    reading. The answer names the reading it lands on, and
+    a Reader applies it only to that reading."""
 
     from learnloop.content.sources.span_aliases import STATUS_STALE, legacy_place_origin, resolve_span
 
@@ -855,7 +854,7 @@ def reader_guide_plan(ctx: SidecarContext, params: ReaderGuidePlanInput) -> dict
     if source_id is not None:
         _require_source_reader(repository, source_id)
     if ctx.request_origin is not None:
-        # Mobile v2 V4: nothing of a reading exam material covers whole reaches the phone.
+        # Nothing of a reading exam material covers whole reaches the phone.
         from learnloop_sidecar import phone_reader as PR
 
         whole = PR.phone_withheld(vault, repository, resolved)
@@ -869,15 +868,15 @@ def reader_guide_plan(ctx: SidecarContext, params: ReaderGuidePlanInput) -> dict
     failed_checks = _failed_section_checks(repository, resolved, plan["sections"])
     if failed_checks:
         plan["check_failed_section_ids"] = failed_checks
-    # Reader workbench RW3a: the plan's own misunderstanding passages as margin
+    # The plan's own misunderstanding passages as margin
     # cues, within the learner's choices. Switched off, the plan is unchanged.
     if RCU.cues_enabled(vault):
         from learnloop.source_retrieval import passage_cues as PC
 
         if PC.discovery_enabled(vault):
-            # Reader workbench RW3b: the discovered cues merged with the
+            # The discovered cues merged with the
             # Guide's (value order, holdout, budget); kept for the taps and
-            # impressions of this reading. Off, the cues are RW3a's.
+            # impressions of this reading. Off, the cues are the Guide's alone.
             from learnloop_sidecar.handlers.reader_cue_discovery import remember
 
             plan["cues"] = PC.merged_cues(vault, repository, extraction_id=resolved, plan=plan)
@@ -907,7 +906,7 @@ def _failed_section_checks(repository: Any, extraction_id: str, sections: list[d
 
 
 def _phone_guide_plan(vault: Any, repository: Any, extraction_id: str, plan: dict[str, Any]) -> dict[str, Any]:
-    """Mobile v2 V4: the guide plan as a phone gets it. No quote, question or cue of a
+    """The guide plan as a phone gets it. No quote, question or cue of a
     passage exam material covers reaches the phone; the sections and their span ids stay,
     so its section list, progress and place line up with the desktop's."""
 
@@ -922,7 +921,7 @@ def _phone_guide_plan(vault: Any, repository: Any, extraction_id: str, plan: dic
 
     sections = plan.get("sections") or []
     every = [span for section in sections for span in section.get("span_ids") or []]
-    # Landing ruling R1: a question is judged on what it is stored with (an authored check's anchors as well as
+    # A question is judged on what it is stored with (an authored check's anchors as well as
     # the spans it cites; a placed item's own source), not only on what the plan projects of it.
     stored = [_stored_question_places(vault, repository, extraction_id, section.get("question"))
               for section in sections]
@@ -1022,15 +1021,15 @@ def reader_block_health(ctx: SidecarContext, params: ReaderBlockHealthInput) -> 
 class ReaderBlockRegionInput(ParamsModel):
     extraction_id: str
     span_id: str | None = None
-    #: Reader CA1 (ux_reader_compare_ask_v1 §12.4): the multi-block form, a
+    #: The multi-block form, a
     #: problem's own blocks, one crop per page in reading order and never a
     #: neighbouring block (``learnloop.reader.as_printed.printed_crops``).
     span_ids: list[str] | None = Field(default=None, min_length=1, max_length=64)
     #: The multi-block form only: ``False`` answers whether (and where) a crop
-    #: can be made without drawing it (a host's cheap first read, Codex review F3).
+    #: can be made without drawing it (a host's cheap first read).
     render: bool = True
     #: The multi-block form only: a learner-drawn sub-box of one block
-    #: (``ReaderSelection.region``: span, page, box), the crop shown for it (§12.4).
+    #: (``ReaderSelection.region``: span, page, box), the crop shown for it.
     region: dict[str, Any] | None = None
 
     @model_validator(mode="after")
@@ -1049,7 +1048,7 @@ def reader_block_original_region(ctx: SidecarContext, params: ReaderBlockRegionI
         from learnloop.reader.as_printed import printed_crops, region_for
 
         if not bool(vault.config.practice.as_printed.enabled):
-            # Reader CA1's kill switch (F3): the multi-block form is CA1's; off,
+            # The *as printed* kill switch: the multi-block form belongs to it; off,
             # it crops nothing and every host shows no *as printed*.
             return versioned({"extraction_id": params.extraction_id, "span_ids": list(params.span_ids),
                               "status": "disabled", "crops": [], "skipped_span_ids": []})
@@ -1079,7 +1078,7 @@ def reader_pdf_view(ctx: SidecarContext, params: ReaderPdfViewInput) -> dict[str
     vault, repository = _require_reader(ctx)
     resolved = resolve_extraction_id(repository, params.extraction_id)
     run = repository.get_extraction_run(resolved) if resolved is not None else None
-    # UX Phase 1 (§6.3): a book added a moment ago has its original stored but
+    # A book added a moment ago has its original stored but
     # no finished extraction yet. The Reader shows the original PDF at once,
     # with no block geometry, and says it is still being prepared.
     preparing = run is None or run.get("status") != "completed"
@@ -1103,7 +1102,7 @@ def reader_pdf_view(ctx: SidecarContext, params: ReaderPdfViewInput) -> dict[str
         )
     available = stored is not None and is_pdf_file(stored)
     blocks: list[dict[str, Any]] = []
-    # Every passage's page, geometry or not (UX Phase 1 usability round 1, U2):
+    # Every passage's page, geometry or not:
     # a text-only (pypdf) extraction has no boxes to paint, but the Reader
     # still needs the page to jump to a section, follow the reading position
     # through the original and resume it.
@@ -1203,11 +1202,11 @@ class ReaderCaptureInput(ParamsModel):
 @method("reader.capture", ReaderCaptureInput)
 def reader_capture(ctx: SidecarContext, params: ReaderCaptureInput) -> dict[str, Any]:
     _vault, repository = _require_reader(ctx)
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id, raw_selection=params.raw_selection,
                      source_id=params.source_id, revision_id=params.revision_id, render_view_id=params.render_view_id)
     if ctx.request_origin is not None:
-        # Mobile v2 V4: a phone's Save names no protected passage (it was never sent its text).
+        # A phone's Save names no protected passage (it was never sent its text).
         from learnloop_sidecar.phone_reader import refuse_if_withheld
 
         selection = params.raw_selection or {}
@@ -1244,7 +1243,7 @@ class ReaderCreateAnnotationInput(ParamsModel):
 @method("reader.create_annotation", ReaderCreateAnnotationInput)
 def reader_create_annotation(ctx: SidecarContext, params: ReaderCreateAnnotationInput) -> dict[str, Any]:
     _vault, repository = _require_reader(ctx)
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id, raw_selection=params.raw_selection,
                      source_id=params.source_id, revision_id=params.revision_id, render_view_id=params.render_view_id)
     translation = ANN.translate_selection(
@@ -1299,7 +1298,7 @@ def reader_delete_intent_annotation(ctx: SidecarContext, params: ReaderDeleteInt
 class ReaderRestoreAnnotationInput(ParamsModel):
     annotation_id: str
     # The delete being undone: the ``event_id`` reader.delete_intent_annotation
-    # returned. Only that delete is withdrawn (Codex review F3).
+    # returned. Only that delete is withdrawn.
     delete_event_id: str
 
 
@@ -1325,7 +1324,7 @@ class ReaderReanchorInput(ParamsModel):
 @method("reader.reanchor", ReaderReanchorInput)
 def reader_reanchor(ctx: SidecarContext, params: ReaderReanchorInput) -> dict[str, Any]:
     _vault, repository = _require_reader(ctx)
-    # Reader CA6b fix round 6: an annotation moves only to a reading of its own book.
+    # An annotation moves only to a reading of its own book.
     require_identity(repository, extraction_id=params.new_extraction_id, annotation_id=params.annotation_id)
     try:
         result = ANN.reanchor_annotation(
@@ -1382,17 +1381,17 @@ def reader_drain_outbox(ctx: SidecarContext, _params: ParamsModel) -> dict[str, 
     _vault, repository = _require_reader(ctx)
     result = RC.drain_outbox(repository)
     # Outbox conversion may have enqueued demand-paged synthesis requests; make
-    # sure the background worker is up to drain them (spec §6.4).
+    # sure the background worker is up to drain them.
     ctx.ingest_jobs.kick_reader_drain()
     return versioned(result)
 
 
 # ---------------------------------------------------------------------------
-# P3 slice 2: nine-preset palette + mode/question controls, demand-paged
-# synthesis (reader_background_requests), and source objects / proposals
-# (spec §5-§7, design B steps 5-7). Local capture NEVER waits on a model job;
+# Nine-preset palette + mode/question controls, demand-paged
+# synthesis (reader_background_requests), and source objects / proposals.
+# Local capture NEVER waits on a model job;
 # synthesis is enqueued and drained by a separate worker; results are reviewable
-# proposals, never auto-admitted into pools/evidence (§6.4).
+# proposals, never auto-admitted into pools/evidence.
 # ---------------------------------------------------------------------------
 
 from learnloop.reader import reader_requests as RR  # noqa: E402
@@ -1416,7 +1415,7 @@ class ReaderInvokePresetInput(ParamsModel):
 @method("reader.invoke_preset", ReaderInvokePresetInput)
 def reader_invoke_preset(ctx: SidecarContext, params: ReaderInvokePresetInput) -> dict[str, Any]:
     _vault, repository = _require_reader(ctx)
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id, raw_selection=params.raw_selection,
                      subject_id=params.subject_id, source_id=params.source_id, revision_id=params.revision_id,
                      render_view_id=params.render_view_id)
@@ -1489,7 +1488,7 @@ class ReaderEnqueueRequestInput(ParamsModel):
     annotation_id: str | None = None
     commitment_id: str | None = None
     client_idempotency_key: str | None = None
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=8)
 
@@ -1497,7 +1496,7 @@ class ReaderEnqueueRequestInput(ParamsModel):
 @method("reader.enqueue_request", ReaderEnqueueRequestInput)
 def reader_enqueue_request(ctx: SidecarContext, params: ReaderEnqueueRequestInput) -> dict[str, Any]:
     _vault, repository = _require_reader(ctx)
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id, span_ids=[params.span_id],
                      source_id=params.source_id, revision_id=params.revision_id, reading_span_keys=params.span_keys)
     try:
@@ -1561,7 +1560,7 @@ class ReaderSourceObjectsInput(ParamsModel):
 #: citations) and its read path: each goes through the guarded service call
 #: (exam protection, failing closed) and none reads the repository's raw rows.
 #: tests/test_compare_sources_keep.py enumerates the registered handlers of
-#: every entry point against it (Codex verify of RW4d fix round 2, F2).
+#: every entry point against it.
 SOURCE_OBJECT_READ_PATHS: dict[str, str] = {"reader.source_objects": "SO.source_objects_for_source(vault, ...)"}
 
 
@@ -1648,11 +1647,11 @@ def reader_reject_proposal(ctx: SidecarContext, params: ReaderDecideProposalInpu
 
 
 # ---------------------------------------------------------------------------
-# P3 slice 3: learner Q+A authoring + coach + maintenance, commitment arcs +
-# depth controls + primes, and post-cold reader restoration (spec §9-§11,
-# design B steps 8-10). Authoring persists Q+A BEFORE any AI; arcs compose the P1
+# Learner Q+A authoring + coach + maintenance, commitment arcs +
+# depth controls + primes, and post-cold reader restoration.
+# Authoring persists Q+A BEFORE any AI; arcs compose the
 # commitment/depth substrate and never widen an envelope or create an edge; reading
-# events remain salience-only (firewall §C).
+# events remain salience-only (the evidence firewall).
 # ---------------------------------------------------------------------------
 
 from learnloop.curriculum import commitment_arcs as ARC  # noqa: E402
@@ -1660,7 +1659,7 @@ from learnloop.curriculum import commitments as CMT  # noqa: E402
 from learnloop.reader import reader_authoring as AUTH  # noqa: E402
 from learnloop.reader import reader_restoration as REST  # noqa: E402
 
-# Commitment-layer domain errors surfaced by authoring (§9): validation, not a crash.
+# Commitment-layer domain errors surfaced by authoring: validation, not a crash.
 C_ERR = (CMT.InvalidTarget, CMT.PassiveActionCannotCommit, CMT.UnknownCommitment)
 
 
@@ -1678,7 +1677,7 @@ class ReaderAuthorQAInput(ParamsModel):
 
 @method("reader.author_qa", ReaderAuthorQAInput)
 def reader_author_qa(ctx: SidecarContext, params: ReaderAuthorQAInput) -> dict[str, Any]:
-    """Save the learner's Q+A verbatim and adopt it into practice (§9.1).
+    """Save the learner's Q+A verbatim and adopt it into practice.
 
     ``practiceStatus`` tells the reader the truth: ``scheduled`` (a Practice Item
     the scheduler serves) or ``reference_only`` (no active Learning Object fits
@@ -1836,7 +1835,7 @@ class ReaderPrimeInput(ParamsModel):
 
 @method("reader.prime", ReaderPrimeInput)
 def reader_prime(ctx: SidecarContext, params: ReaderPrimeInput) -> dict[str, Any]:
-    """Offer (default) or answer (``answer=True``) an opt-in pretest prime (§10.3)."""
+    """Offer (default) or answer (``answer=True``) an opt-in pretest prime."""
     _vault, repository = _require_reader(ctx)
     try:
         if params.answer:
@@ -1876,7 +1875,7 @@ def reader_restore(ctx: SidecarContext, params: ReaderRestoreInput) -> dict[str,
 
 
 # ---------------------------------------------------------------------------
-# reader.watch_plan — YouTube watch mode (owner request 2026-07-20). Returns the
+# reader.watch_plan — YouTube watch mode. Returns the
 # embeddable video id plus tutor pause points derived from practice items whose
 # provenance cites this video with time_range locators: the player pauses after
 # a cited segment ends and administers that item as an instructional reading
@@ -1987,7 +1986,7 @@ def reader_watch_plan(ctx: SidecarContext, params: ReaderWatchPlanInput) -> dict
 
 # ---------------------------------------------------------------------------
 # Reader quick-check producer: authoring as the learner approaches a section
-# boundary in anchor mode (spec_reader_quick_check_producer.md). The RPC only
+# boundary in anchor mode. The RPC only
 # enqueues a durable interactive-priority job — the reading hot path never
 # blocks on a model — and the guide plan surfaces the authored question.
 # ---------------------------------------------------------------------------
@@ -2014,7 +2013,7 @@ def _authored_question_payload(row: dict[str, Any]) -> dict[str, Any]:
         "answered_at": row.get("answered_at"),
     }
     if (row.get("scope_kind") or "section") != "section":
-        # RW1a scoped rows only: section quick checks stay byte-identical.
+        # Inquiry-scoped rows only: section quick checks stay byte-identical.
         try:
             anchors = _json_mod.loads(row.get("anchor_span_ids_json") or "[]")
         except (TypeError, ValueError):
@@ -2026,7 +2025,7 @@ def _authored_question_payload(row: dict[str, Any]) -> dict[str, Any]:
             "inquiry_root_event_id": row.get("inquiry_root_event_id"),
             "response_md": row.get("response_md"),
             "self_check": row.get("self_check"),
-            # The route the check came from, for the Reader's funnel (F8).
+            # The route the check came from, for the Reader's funnel.
             "model": row.get("model"),
             "prompt_version": row.get("prompt_version"),
         })
@@ -2055,8 +2054,8 @@ def reader_author_section_question(
     source_id = _source_id_for_extraction(repository, resolved)
     if source_id is not None:
         _require_source_reader(repository, source_id)
-    # Exam protection composed with the one check-offer rule (reading-hardening
-    # landing): a section in held-out material gets no check, neither a new one
+    # Exam protection composed with the one check-offer rule: a section in
+    # held-out material gets no check, neither a new one
     # (the job would refuse it before any model call) nor one authored before
     # the mark (the guide plan withholds it too, RG.held_out_sections).
     ir = repository.load_document_ir(resolved)
@@ -2181,16 +2180,16 @@ def reader_mark_section_progress(
     # The first completion of the section: what starts its questions and ends a plan's reading block. A repeated
     # finish (an end reported again, the button after the end) returns the original completion and starts nothing.
     first_finish = completed and not (before or {}).get("completed_at")
-    # UX Phase 1 (§6.4, Q6): reaching a section keeps an Add's questions one
+    # Reaching a section keeps an Add's questions one
     # chapter ahead. The Reader reports how far into each section the learner
-    # has read (``spans_seen``, usability round 1 U4): reaching a section is
+    # has read (``spans_seen``): reaching a section is
     # reading progress too, not only a reveal or a finished check. Reading on
     # inside a section it already reached plans nothing new, so only the first
-    # report for a section asks (round-2 review F1), unless the book's reading
+    # report for a section asks, unless the book's reading
     # request failed and has not settled: then every report asks again with the
-    # newest position (F8), while the reading sweep retries it off this RPC.
+    # newest position, while the reading sweep retries it off this RPC.
     # Both are read from the book's durable request, so they hold across a
-    # restart (finishing pass, F8).
+    # restart.
     first_reach = int((before or {}).get("spans_seen") or 0) <= 0 and (params.spans_seen or 0) > 0
     keep_ahead = bool(params.revealed or completed or first_reach)
     if not keep_ahead:
@@ -2223,8 +2222,8 @@ def reader_mark_section_progress(
     # claims what is left through the same claims (a claimed topic is never written again).
     if completed and (stamp is None or (first_finish and stamp == TOPIC_MANAGED)):
         if getattr(ctx, "secondary", False):
-            # Mobile v2 D6: the phone host runs only the phone's own work, so a section
-            # finished there leaves its generation to the primary (the desktop app, or later
+            # The phone host runs only the phone's own work, so a section
+            # finished there leaves its generation to the primary (the desktop app, or
             # the hub), which takes it from this stamp (``drain_owed_section_questions``).
             # The stamp is the same once-only claim, so it is never enqueued twice.
             if stamp is None:
@@ -2257,14 +2256,14 @@ def reader_mark_section_progress(
 
     # Act on the recorded request now. Best effort, like the plan receipt
     # below: it never fails the Reader (a failure is kept and retried). Never on
-    # the phone host's secondary attach (mobile v2 D6): its ingest is the desktop's,
+    # the phone host's secondary attach: its ingest is the desktop's,
     # whose reading sweep acts on the request recorded above.
     if keep_ahead and not getattr(ctx, "secondary", False):
         try:
             from learnloop.ai import plan_fallback
             from learnloop.content.pipeline import add_source as auto_build
 
-            # Scrolling is not pressing (round 2): keep-ahead asks nothing and
+            # Scrolling is not pressing: keep-ahead asks nothing and
             # carries no grant (a second guard; this RPC is no press).
             with plan_fallback.quiet():
                 auto_build.keep_ahead_for_reader(ctx.ingest_jobs, resolved, params.section_id)
@@ -2272,14 +2271,14 @@ def reader_mark_section_progress(
             import logging
 
             logging.getLogger(__name__).warning("failed to keep questions a chapter ahead", exc_info=True)
-        # RW5d P5 (spec §10b.2): the next section's figures, ahead of need
+        # The next section's figures, ahead of need
         # (quiet, background, a no-op with figures.prefetch_enabled off).
         from learnloop_sidecar.prefetch_runtime import notify
 
         notify(ctx, "section", f"{resolved}:{params.section_id}", extraction_id=resolved,
                section_id=params.section_id, learner_activity=True)
 
-    # Daily-loop DL1 (§6.10): while a plan's reading block is current for this
+    # While a plan's reading block is current for this
     # section, the progress is also a `reading_progress` block event, and a
     # completion ends the block (`section_completed`). Workflow receipts only;
     # a no-op while the plan is off, and a failure here never fails the reader.
@@ -2288,7 +2287,7 @@ def reader_mark_section_progress(
 
         device = None
         if ctx.request_origin is not None:
-            # Mobile v2 V4: the phone's reading block is the one its Reader was served, which can
+            # The phone's reading block is the one its Reader was served, which can
             # follow work it left for the desktop; the desktop's (None) is the plan's current block.
             from learnloop.scheduling.device_eligibility import PlanStepFilter
             from learnloop_sidecar.handlers.daily_plan import phone_reading_check
@@ -2300,7 +2299,7 @@ def reader_mark_section_progress(
             section_id=params.section_id,
             spans_seen=row.get("spans_seen"),
             span_count=row.get("span_count"),
-            # Below mvp-0.63 every completion report is passed on, as before; from it only the first ends the block.
+            # Below mvp-0.63 every completion report is passed on; from it only the first ends the block.
             completed=first_finish if finish.versioned else completed,
         )
     except Exception:  # pragma: no cover - telemetry boundary
@@ -2333,20 +2332,20 @@ def reader_authored_question_action(
 ) -> dict[str, Any]:
     _vault, repository = _require_reader(ctx)
     if ctx.request_origin is not None:
-        # Mobile v2 V4 (Codex review F9): the phone answers the dose arm's extra question here, as the desktop's
+        # The phone answers the dose arm's extra question here, as the desktop's
         # card does; never one on a passage withheld from the phone.
         import json as _json
 
         from learnloop_sidecar.phone_reader import refuse_if_withheld
 
         asked = repository.get_reader_authored_question(params.question_id) or {}
-        # Codex re-review F14: the source's own Reader switch (an exam opted out at ingest) holds here too.
+        # The source's own Reader switch (an exam opted out at ingest) holds here too.
         extraction = asked.get("extraction_id")
         source_id = asked.get("source_id") or (_source_id_for_extraction(repository, str(extraction))
                                                if extraction else None)
         if source_id is not None:
             _require_source_reader(repository, str(source_id))
-        # Codex re-review F13: the anchors as well as the cited spans, as the dose offer judges them (F23): a
+        # The anchors as well as the cited spans, as the dose offer judges them: a
         # prompt quotes its anchor.
         spans: list[str] = []
         for column in ("anchor_span_ids_json", "span_ids_json"):
@@ -2396,7 +2395,7 @@ def reader_import_exercise(ctx: SidecarContext, params: ReaderImportExerciseInpu
 def enqueue_exercise_import(ctx: SidecarContext, vault, repository, params: ReaderImportExerciseInput) -> str:
     """Queue one exercise-import job and return its batch id (raises
     ``SidecarError`` when it cannot start). Shared by ``reader.import_exercise``
-    and the workbench's "work through this" on a selection (RW2a, UX S2),
+    and the workbench's "work through this" on a selection,
     which opens the problem at once and binds it when this job lands."""
 
     from learnloop.ai import plan_fallback
@@ -2412,7 +2411,7 @@ def enqueue_exercise_import(ctx: SidecarContext, vault, repository, params: Read
     nodes = list((params.raw_selection or {}).get("nodes") or [])
     if not nodes:
         raise SidecarError("validation_error", "The selection has no anchorable nodes.")
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=resolved, raw_selection=params.raw_selection,
                      source_id=params.source_id, revision_id=params.revision_id, render_view_id=params.render_view_id)
     check_selection(vault, repository, resolved, params.raw_selection or {}, params.render_view_id, surface="reader_import")
@@ -2423,7 +2422,7 @@ def enqueue_exercise_import(ctx: SidecarContext, vault, repository, params: Read
     # Gate on the same canonical_ingest route the exercise-import job resolves
     # (RunnerServices.exercise_import_client), so readiness honors the configured
     # provider instead of hardcoding Codex. It is resolved under the import's
-    # own price, as the job is (fix round L1): no offer or grant the job refuses.
+    # own price, as the job is: no offer or grant the job refuses.
     with plan_fallback.priced_by(PRICE_SETTING):
         _provider, runtime, client = ready_canonical_ingest_provider(vault)
     if client is None:
@@ -2461,7 +2460,7 @@ def reader_exercise_import_status(
         raise SidecarError("batch_not_found", f"No jobs found for batch {params.batch_id!r}.")
     from learnloop.ai import plan_fallback
 
-    # Redesign D: the batch's own offer (its action's, never this read's), once.
+    # The batch's own offer (its action's, never this read's), once.
     plan_fallback.relay_batch_offer(params.batch_id)
     job = jobs[0]
     if job.get("status") == "completed" and ctx.ingest_jobs.needs_reload(job["id"]):
@@ -2513,7 +2512,7 @@ from learnloop.reader import source_search as SS  # noqa: E402
 class ReaderSearchSourcesInput(ParamsModel):
     query: str
     limit: int = SS.MAX_HITS
-    # Slice 2 T6: the learner pressed Enter. Also search by meaning (stored
+    # The learner pressed Enter. Also search by meaning (stored
     # source-block vectors, one cached query embedding) and rewrite a
     # conceptual question with the source_query_rewrite route.
     deep: bool = False
@@ -2536,9 +2535,8 @@ class ReaderRetrievalOpenInput(ParamsModel):
 
 @method("reader.retrieval_open", ReaderRetrievalOpenInput)
 def reader_retrieval_open(ctx: SidecarContext, params: ReaderRetrievalOpenInput) -> dict[str, Any]:
-    """The learner opened a passage from a library search result (local
-    contextual retrieval P1, spec §9.2, Codex review F11): an ``opened``
-    signal on the span that result's receipt delivered. While no new
+    """The learner opened a passage from a library search result: an
+    ``opened`` signal on the span that result's receipt delivered. While no new
     embedding space is on nothing is read or written."""
 
     vault, repository = _require_reader(ctx)
@@ -2559,7 +2557,7 @@ class ReaderSpanLearningObjectsInput(ParamsModel):
 
 @method("reader.span_learning_objects", ReaderSpanLearningObjectsInput)
 def reader_span_learning_objects(ctx: SidecarContext, params: ReaderSpanLearningObjectsInput) -> dict[str, Any]:
-    """Provenance-linked LOs for a span, else labelled nearest-LO suggestions (T6)."""
+    """Provenance-linked LOs for a span, else labelled nearest-LO suggestions."""
 
     vault, repository = _require_reader(ctx)
     from learnloop.source_retrieval.suggest import suggest_learning_objects
@@ -2577,7 +2575,7 @@ class ReaderManualAnchorInput(ParamsModel):
 
 @method("reader.manual_anchor", ReaderManualAnchorInput)
 def reader_manual_anchor(ctx: SidecarContext, params: ReaderManualAnchorInput) -> dict[str, Any]:
-    """Repair a needs_reanchor annotation with a learner-chosen passage (§4.4).
+    """Repair a needs_reanchor annotation with a learner-chosen passage.
 
     The raw display selection is translated through the crosswalk into block
     anchor segments, then appended as a ``manually_anchored`` successor — every
@@ -2590,7 +2588,7 @@ def reader_manual_anchor(ctx: SidecarContext, params: ReaderManualAnchorInput) -
         raise SidecarError(
             "extraction_not_found", f"No extraction resolves for {params.extraction_id!r}."
         )
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id, raw_selection=params.raw_selection,
                      render_view_id=params.render_view_id, annotation_id=params.annotation_id)
     translation = ANN.translate_selection(
@@ -2620,11 +2618,10 @@ def reader_manual_anchor(ctx: SidecarContext, params: ReaderManualAnchorInput) -
 
 
 # ---------------------------------------------------------------------------
-# Reader workbench RW1a: inquiry status, reconnect and its passage-scoped quick
-# check, and the reader activity the funnel report reads
-# (spec_reader_workbench_v1 §4.1, §4.3). Every RPC here is gated on
+# Reader inquiry: status, reconnect and its passage-scoped quick
+# check, and the reader activity the funnel report reads. Every RPC here is gated on
 # reader_inquiry.enabled as well as the reader: switched off, the feature is
-# absent (no RPC answers), and every RPC RW1a extends answers as before.
+# absent (no RPC answers), and every RPC the inquiry extends answers as it does without it.
 # Desktop only (pinned in tests/test_mobile_allowlist.py).
 # ---------------------------------------------------------------------------
 
@@ -2675,7 +2672,7 @@ def reader_set_inquiry_status(ctx: SidecarContext, params: ReaderSetInquiryStatu
     """Open, resolve, dismiss or reopen an inquiry (its root question's resolution)."""
 
     _vault, repository = _require_inquiry(ctx)
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id, exchange_id=params.exchange_id)
     try:
         result = RI.set_inquiry_status(
@@ -2703,7 +2700,7 @@ def reader_reconnect_answer(ctx: SidecarContext, params: ReaderReconnectAnswerIn
     passage-scoped question (never on the request path: a durable job writes it)."""
 
     vault, repository = _require_inquiry(ctx)
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id, exchange_id=params.exchange_id)
     try:
         result = RI.answer_reconnect(
@@ -2759,7 +2756,7 @@ class ReaderInquiryQuestionInput(ParamsModel):
     extraction_id: str
     exchange_id: str
     # The batch reader.reconnect_answer queued: its job's state rides along,
-    # so a failed, capped or unreachable check is said in place (F4).
+    # so a failed, capped or unreachable check is said in place.
     batch_id: str | None = None
 
 
@@ -2783,7 +2780,7 @@ def _inquiry_check_job(repository, batch_id: str, root_event_id: str) -> dict[st
         "error_code": error.get("code") if isinstance(error, dict) else None,
         "message": (error.get("message") if isinstance(error, dict) else None) if ended else None,
         # Which spend refusal it was (no_price or over_cap), so the Reader
-        # names the right one (re-review F15).
+        # names the right one.
         "refusal": (details.get("refusal") if isinstance(details, dict) else None) if ended else None,
     }
 
@@ -2794,7 +2791,7 @@ def reader_inquiry_question(ctx: SidecarContext, params: ReaderInquiryQuestionIn
     read), and the state of the job writing it when ``batchId`` names one."""
 
     vault, repository = _require_inquiry(ctx)
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=params.extraction_id, exchange_id=params.exchange_id)
     try:
         root = RI.resolve_inquiry_root(
@@ -2849,7 +2846,7 @@ def reader_log_activity(ctx: SidecarContext, params: ReaderLogActivityInput) -> 
     never learner text). All-or-nothing per call."""
 
     vault, repository = _require_inquiry(ctx)
-    # Mobile v2 §3.4: under a phone origin each event records the device surface
+    # Under a phone origin each event records the device surface
     # ``phone_reader`` (from the origin, never the payload); the desktop's rows are unchanged.
     extra: dict[str, Any] = {}
     if ctx.request_origin is None:
@@ -2869,13 +2866,13 @@ def reader_log_activity(ctx: SidecarContext, params: ReaderLogActivityInput) -> 
             raise SidecarError("validation_error", str(exc)) from exc
         return versioned({"recorded": len(ids)})
 
-    # Codex review F5: an outbox intent's events and its job's receipt commit together, so a restart's re-run of
+    # An outbox intent's events and its job's receipt commit together, so a restart's re-run of
     # the job records nothing twice.
     return once_per_job(ctx, repository, record)
 
 
 # ---------------------------------------------------------------------------
-# Reader workbench RW3a: margin cues from the Guide (spec §6)
+# Margin cues from the Guide
 # ---------------------------------------------------------------------------
 
 from learnloop.reader import reader_cues as RCU  # noqa: E402
@@ -2894,7 +2891,7 @@ def _check_me_clip(text: str, limit: int) -> str:
 
 
 def check_me_proposal(vault: Any, repository: Any, extraction_id: str, cue: dict[str, Any]) -> dict[str, Any]:
-    """"Check me" on a cue (spec §6.1): one short item on the cue's Learning
+    """"Check me" on a cue: one short item on the cue's Learning
     Object, through ``find_practice`` under the Reader's caller (the
     question the learner answered left out). It proposes only: the plan's
     learner pick (or, with the plan off, the open) serves it."""

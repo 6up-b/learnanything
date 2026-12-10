@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.reader_tutor` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench RW1c's composition for ``reader.ask`` (spec_reader_workbench_v1 §4.6).
+`learnloop_sidecar.handlers.reader_tutor` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: The composition for ``reader.ask`` of the tutor that looks things up.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,18 +57,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `offers_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 44)
 - `learner_state_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 49) — Learner-blindness relax's kill switch, ``reader_tutor.learner_state_enabled``.
 - `learner_state(vault: Any, repository: Any, params: Any, restricted: 'ReaderRestriction', *, now_iso: str | None=None) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 57) — The learner state one ``reader.ask`` hands the tutor, or None while the switch is off.
-- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 111) — What RW1c adds to the Reader's prompt contract (nothing while both switches are off).
-- `class ReaderRestriction` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 151) — What one ``reader.ask`` is restricted to, derived on the server whatever the retrieval switch says (Codex re-review F2).
+- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 111) — What the tutor's lookups add to the Reader's prompt contract (nothing while both switches are off).
+- `class ReaderRestriction` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 151) — What one ``reader.ask`` is restricted to, derived on the server whatever the retrieval switch says.
   - `cold(self) -> bool` (line 169; public)
   - `stored(self) -> dict[str, Any] | None` (line 172; public) — The restriction persisted on the question (``source_context.reader_caller``), so a caller rebuilt from it later is never wider; None when unrestricted.
 - `restriction(vault: Any, repository: Any, params: Any) -> ReaderRestriction` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 182) — The question's restriction (see :class:`ReaderRestriction`).
 - `bound_ask(vault: Any, repository: Any, params: Any, restricted: ReaderRestriction) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 199) — The question's :class:`reader_modes.BoundAsk`, or None when no workbench session binds an item.
-- `class ReaderInputs` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 244) — The model-written inputs one lookup builds from, AS READ (fix round 7, R1).
+- `class ReaderInputs` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 244) — The model-written inputs one lookup builds from, AS READ.
 - `reader_inputs(vault: Any, repository: Any, *, lo_ids: list[str], personalized: bool, intent: str, target_hypotheses: list[dict[str, str]], binding: Any) -> ReaderInputs` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 264) — The :class:`ReaderInputs` of one lookup.
 - `build_request(ctx: Any, vault: Any, repository: Any, params: Any, restricted: ReaderRestriction, binding: Any=None) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 281) — The ``ReaderTutorRequest`` for one ``reader.ask``, or None while retrieval is off.
-- `tools_refused(restricted: ReaderRestriction) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 367) — No tool, practice request or offer lookup may run for this question (G48, Codex review F2, re-review F2): during a cold administration, whether the client says so (``coldActive``) or the server derives it from the bound item, and inside a bound session, where a tool's own caller…
-- `offers(vault: Any, repository: Any, result: dict[str, Any], *, extraction_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 378) — The Reader's own buttons under an answer (None while ``offers_enabled`` is off): RW1c's "try the next step first" and RW5b's "make this explorable".
-- `fallback_practice_request(vault: Any, question: str, event_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 419) — Without the sources service, "Practice this" is a plain ``find_practice`` on the learner's question (§4.6; the same RPC S0 later fills).
+- `tools_refused(restricted: ReaderRestriction) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 367) — No tool, practice request or offer lookup may run for this question during a cold administration, whether the client says so (``coldActive``) or the server derives it from the bound item, and inside a bound session, where a tool's own caller would read wider than the session's `…
+- `offers(vault: Any, repository: Any, result: dict[str, Any], *, extraction_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 378) — The Reader's own buttons under an answer (None while ``offers_enabled`` is off): "try the next step first" and "make this explorable".
+- `fallback_practice_request(vault: Any, question: str, event_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 419) — Without the sources service, "Practice this" is a plain ``find_practice`` on the learner's question (the same RPC the sources service fills).
 - `record_excerpt_exposure(vault: Any, repository: Any, result: dict[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_tutor.py), line 432) — The "From your books" excerpt's text is shown: one exposure row (best effort).
 
 ### Module constants

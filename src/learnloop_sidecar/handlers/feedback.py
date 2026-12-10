@@ -28,7 +28,7 @@ class AttemptInput(ParamsModel):
 
 class FeedbackInput(ParamsModel):
     attempt_id: str
-    # Slice 1 M2: the feedback view re-reads the bundle when an asynchronous
+    # The feedback view re-reads the bundle when an asynchronous
     # diagnosis lands; that refresh is not another open of the screen.
     record_open: bool = True
 
@@ -40,22 +40,22 @@ class AnswerClarificationInput(ParamsModel):
 
 class TriggerRegradeInput(ParamsModel):
     attempt_id: str
-    # UX Phase 4 "I think I was right" (spec §7.5): the learner's one-line
+    # "I think I was right": the learner's one-line
     # reason. Recorded before the regrade (kept even if the grader is
     # unavailable) and never handed to the grader, which stays blind to it.
-    # Absent: the plain regrade, exactly as before (records nothing).
+    # Absent: the plain regrade (records nothing).
     learner_reason: str | None = None
-    # The client's key for this one contest (Codex review F7): a retry after a
+    # The client's key for this one contest: a retry after a
     # failed or unknown delivery reuses it, so the contest is recorded and
     # queued once. Absent: a fresh key (no retry identity). The key is bound
-    # to its reason (Codex re-review F10): the same key with another reason
+    # to its reason: the same key with another reason
     # is refused, never answered over the reason first kept.
     contest_id: str | None = None
 
 
 class AnswerDisplayInput(ParamsModel):
     attempt_id: str
-    # One display of the full answer (Codex re-review F1, round 3): the
+    # One display of the full answer: the
     # client mints a new id for each row it needs (before the answer first
     # appears, when it returns after its row's grace, at each renewal), and a
     # retry of that row's write reuses it. Each is its own row.
@@ -97,10 +97,10 @@ class SubmitElicitingResponseInput(ParamsModel):
 def _attach_common_repair(
     repository: Any, attempt_id: str, bundle: dict[str, Any]
 ) -> None:
-    """Journey B: surface the already-decided common-repair recommendation.
+    """Surface the already-decided common-repair recommendation.
 
     Thin camel-casing shim over the shared read
-    (``followups.common_repair_recommendation``), which the §5.7 block-end
+    (``followups.common_repair_recommendation``), which the block-end
     released-feedback payload also uses — it reads the decision receipt the
     post-attempt hook recorded (``followups._consult_common_repair``) and never
     calls the orchestrator, so re-viewing feedback cannot mint another receipt.
@@ -150,7 +150,7 @@ def _debit_repair_display_reveals(
         practice_item_id = str(attempt.get("practice_item_id") or "") or None
         item = vault.practice_items.get(practice_item_id) if practice_item_id else None
         shown = displayed_repair_suggestions(vault, repository, str(attempt["id"]), stored_feedback.get("repair_suggestions"))
-        # Slice 2 T1: an escalated repair is charged once on its own basis.
+        # An escalated repair is charged once on its own basis.
         debit_escalated_repairs(
             repository, attempt=attempt, repair_suggestions=[row for row in shown if is_escalation_suggestion(row)],
             learning_object_id=item.learning_object_id if item is not None else None,
@@ -162,7 +162,7 @@ def _debit_repair_display_reveals(
             if isinstance(value, dict) and str(value.get("id") or "").startswith("diagnosis:")
         }
         if diagnosis_ids:
-            # Slice 1 M2: a diagnosis's repairs are charged once, by whichever
+            # A diagnosis's repairs are charged once, by whichever
             # surface displays them first (the card may already have).
             from learnloop.diagnosis.split.card import diagnosis_repairs_debited
 
@@ -206,8 +206,8 @@ def _debit_released_feedback(vault: Any, repository: Any, attempt: dict[str, Any
 
 def _with_followup(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str, bundle: dict[str, Any],
                    holding: bool) -> dict[str, Any]:
-    """FG1 §6: the workflow's read rides on the bundle; with no workflow it stays as it was.
-    The phone reads it too (mobile v2 stage V2, J3 partial; Codex review of V2, F3): what a
+    """The follow-up workflow's read rides on the bundle; with no workflow the bundle has no such key.
+    The phone reads it too: what a
     workflow holds is held on every device, whichever device's miss opened it."""
 
     from learnloop.followup_run.serving import held_bundle, source_of_probe_attempt, view
@@ -215,11 +215,11 @@ def _with_followup(ctx: SidecarContext, vault: Any, repository: Any, attempt_id:
 
     if not generate_and_serve_on(vault.config):
         return bundle
-    # Mobile v2 V3 (D3): the hand-off line only while the phone serves no probe (phone_probes off, or below its tag).
+    # The hand-off line only while the phone serves no probe (phone_probes off, or below its tag).
     current = view(vault, repository, attempt_id,
                    phone=ctx.request_origin is not None and not phone_probes_on(ctx.request_origin))
     if current is None:
-        # §3 step 8: this answered a generated probe, so what the earlier miss held appears now.
+        # This answered a generated probe, so what the earlier miss held appears now.
         source = source_of_probe_attempt(repository, attempt_id)
         if source is None:
             return bundle
@@ -232,7 +232,7 @@ def _with_followup(ctx: SidecarContext, vault: Any, repository: Any, attempt_id:
 
 def _door_bundle(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str, **kwargs: Any) -> dict[str, Any]:
     """The bundle a door other than ``get_feedback`` hands the desktop, which puts it on screen: a held
-    attempt's stays held (FG1 §6.0), with its ``followup`` so the panel stays. Otherwise a rating or a
+    attempt's stays held, with its ``followup`` so the panel stays. Otherwise a rating or a
     contest on a held screen would show the causes, with no receipt, before the probe's answer."""
 
     bundle = feedback_bundle(vault, repository, attempt_id, **kwargs)
@@ -243,13 +243,12 @@ def _door_bundle(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: s
 
 def _with_hypothesis_marks(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str, bundle: dict[str, Any],
                            claim_checked_ids: tuple[str, ...] | None = None) -> dict[str, Any]:
-    """FG1c (spec §7): the marks panel's read rides on the desktop's bundle, only when there is a list
-    to show. Off, held or nothing to mark: no key, so the bundle stays as it was. A failed read
+    """The marks panel's read rides on the desktop's bundle, only when there is a list
+    to show. Off, held or nothing to mark: no key. A failed read
     costs the panel, never the feedback.
 
-    FG1d: ``claim_checked_ids`` are the causes the bundle already computed, taken before any hold
-    blanked them, so the panel doesn't compute them again. The phone's bundle carries it too
-    (mobile v2 stage V2; Codex review of V2, F3)."""
+    ``claim_checked_ids`` are the causes the bundle already computed, taken before any hold
+    blanked them, so the panel doesn't compute them again. The phone's bundle carries it too."""
 
     from learnloop.followup_run.marks import bundle_view
     from learnloop.followup_serve.gates import hypothesis_marks_on
@@ -287,7 +286,7 @@ def get_feedback(ctx: SidecarContext, params: FeedbackInput) -> dict[str, Any]:
     if params.record_open and first_show and attempt is not None and not followup_holding and not held:
         _debit_repair_display_reveals(vault, repository, attempt, stored_feedback)
     if params.record_open and attempt is not None and not first_show and not followup_holding and not held:
-        # FG1 §6.0: what the hold kept off the first open is charged at the first open after its release.
+        # What the hold kept off the first open is charged at the first open after its release.
         _debit_released_feedback(vault, repository, attempt, stored_feedback)
     bundle = feedback_bundle(vault, repository, params.attempt_id)
     if held:
@@ -297,15 +296,15 @@ def get_feedback(ctx: SidecarContext, params: FeedbackInput) -> dict[str, Any]:
     # Read before a hold can blank them (a held list shows no panel anyway).
     claim_checked_ids = claim_checked_ids_of(bundle.get("causalFeedback"))
     _attach_common_repair(repository, params.attempt_id, bundle)
-    # Daily-loop DL2: an attempt that answered a "Check once" says so after
+    # An attempt that answered a "Check once" says so after
     # the measurement, with the way back to where it was studied when the
-    # check's provenance carries one (Reader §9.3 item 9). Absent otherwise.
+    # check's provenance carries one. Absent otherwise.
     from learnloop.intent.checks import answered_check
 
     check = answered_check(vault, repository, params.attempt_id)
     if check is not None:
         bundle["intentCheck"] = to_camel(check)
-    # LP-min (a), LPQ9: the review that resolves an "I know this" says so in
+    # The review that resolves an "I know this" says so in
     # one quiet line (display only, read after grading). Absent otherwise.
     from learnloop.placement.claim_check import claim_check
 
@@ -335,20 +334,18 @@ def get_attempt(ctx: SidecarContext, params: AttemptInput) -> dict[str, Any]:
 
 @method("get_attempt_trace_evidence", AttemptInput)
 def get_attempt_trace_evidence(ctx: SidecarContext, params: AttemptInput) -> dict[str, Any]:
-    """A6 trace observations on one attempt, plus the sentence they earned.
-
-    Spec: ``spec_measurement_efficiency_v1.md`` §3.A6; plan item 6.2.
+    """Trace observations on one attempt, plus the sentence they earned.
 
     A separate read rather than another field on ``feedback_bundle``: that
     bundle is shared by the CLI, the inspector and exam review, none of which
-    owe the learner the reward line, and A6's whole cost model rests on the
+    owe the learner the reward line, and the whole cost model rests on the
     reward being a *visible* thing the feedback surface says rather than a
     number every consumer has to know how to ignore.
 
     ``reward`` is ``None`` — never a zero — when the grader saw nothing beyond
     the item's declared facets. "Your explanation demonstrated 0 additional
     facets" would be a punishment for volunteering, which is precisely the
-    incentive rule 3 exists to protect against.
+    incentive the reward rule exists to protect against.
     """
 
     from learnloop.attempts.trace_evidence import elicitation_reward
@@ -385,9 +382,7 @@ def get_attempt_trace_evidence(ctx: SidecarContext, params: AttemptInput) -> dic
 
 @method("get_grading_clarification", AttemptInput)
 def get_grading_clarification(ctx: SidecarContext, params: AttemptInput) -> dict[str, Any]:
-    """The one A8 question this attempt is waiting on, or ``None``.
-
-    Spec: ``spec_measurement_efficiency_v1.md`` §3.A8; plan item 6.3.
+    """The one clarification question this attempt is waiting on, or ``None``.
 
     Only a *pending* question is returned. A timed-out one is dropped by
     ``pending_clarification`` because the grade it hedged has already resolved
@@ -418,10 +413,8 @@ def answer_grading_clarification(
 ) -> dict[str, Any]:
     """Record the learner's answer and re-grade the attempt with it in hand.
 
-    Spec: ``spec_measurement_efficiency_v1.md`` §3.A8; plan item 6.3.
-
     An unavailable grading provider is deliberately not an error here. The
-    answer is the un-backfillable half of the exchange (standing constraint 6)
+    answer is the un-backfillable half of the exchange
     and the re-grade can always be re-run, so the service is called with
     ``client=None`` and the words are persisted anyway; the response reports the
     outage so the surface can say the grade is still provisional rather than
@@ -514,8 +507,8 @@ def report_unresolved_cause(
         )
     except ValueError as exc:
         raise SidecarError("invalid_unresolved_cause_report", str(exc)) from exc
-    # §5.6 arm (c): "I believed one of these" is the learner-confirmation half of
-    # durable promotion. It promotes only in conjunction with a deterministic
+    # "I believed one of these" is the learner-confirmation half of
+    # durable promotion (its arm (c)). It promotes only in conjunction with a deterministic
     # proof that the response necessarily instantiates that same rule, so this
     # call is a no-op unless the episode's selected repair was verifier-proved.
     # Run here rather than inside the recorder because the confirmation must be
@@ -649,20 +642,20 @@ def _run_regrade(ctx: SidecarContext, vault, repository, attempt: dict[str, Any]
 
 def _contest_grade(ctx: SidecarContext, vault, repository, attempt: dict[str, Any],
                    params: TriggerRegradeInput) -> dict[str, Any]:
-    """"I think I was right" (spec §7.5): keep the learner's reason, look again
+    """"I think I was right": keep the learner's reason, look again
     in place, and send what the look did not settle to the owner's review.
 
     1. The reason is recorded first (the claim ledger, presentation-only),
        under the client's contest key, so a retry records it once. Nothing
        recorded is ``contest_not_recorded``: the client keeps the reason. The
        key is bound to its reason: the same key with another reason is
-       ``contest_key_conflict`` and nothing runs (Codex re-review F10).
+       ``contest_key_conflict`` and nothing runs.
     2. The existing regrade runs, blind to the reason. A grader that cannot
        run (or fails) is not an error any more: the contest is kept.
     3. Unless the answer now reads right, the grade enters the existing
        grade-review queue (``grade_resolution.flag_observation_for_review``:
        ``learnloop grading reviews`` / ``adjudicate``), where the owner's
-       adjudication can correct the record (Codex review F3).
+       adjudication can correct the record.
 
     The bundle carries ``contest``: what was recorded, whether the grader
     looked again and whether the grade was sent for review.
@@ -725,7 +718,7 @@ def _contest_upheld(bundle: dict[str, Any]) -> bool:
 
 def _request_grade_review(repository, attempt_id: str, contest_id: str, presentation_id: str) -> bool:
     """Queue the contested grade in the existing grade-review intake. False
-    when the attempt has no graded observation to queue (a pre-P0.2 grade)."""
+    when the attempt has no graded observation to queue (a legacy grade from before graded observations)."""
 
     from learnloop.attempts.grade_resolution import flag_observation_for_review
 
@@ -790,7 +783,7 @@ def _record_grade_contest(repository, attempt_id: str, reason: str, *, contest_i
     if kept is None:
         record_response(repository, presentation_id, payload)
     elif _kept_contest_reason(kept) != reason:
-        # The key names one contest and its one reason (Codex re-review F10):
+        # The key names one contest and its one reason:
         # answering success here would drop the reason just sent.
         raise _ContestKeyConflict(contest_id)
     log_event("grade_contest_recorded", attempt_id=attempt_id, session_id=session_id, has_reason=bool(reason))
@@ -813,7 +806,7 @@ def _kept_contest_reason(payload: Any) -> str | None:
 @method("record_answer_display", AnswerDisplayInput)
 def record_answer_display(ctx: SidecarContext, params: AnswerDisplayInput) -> dict[str, Any]:
     """Feedback's plain surface is about to show, or keeps showing, the full
-    answer (UX Phase 4, Codex review F1, round 3): one routine display row.
+    answer: one routine display row.
 
     The expected answer itself (amount 1.0), linked to the attempt whose
     feedback shows it. The screen shows the answer only while a committed row
@@ -833,7 +826,7 @@ def record_answer_display(ctx: SidecarContext, params: AnswerDisplayInput) -> di
     if attempt is None:
         raise SidecarError("not_found", f"Attempt {params.attempt_id} not found.")
     if _followup_holding(repository, params.attempt_id):
-        # FG1 §6.0: held means not shown, so nothing here records a display (on any device).
+        # Held means not shown, so nothing here records a display (on any device).
         raise SidecarError("followup_feedback_held", "The answer is held until the question is answered.",
                            details={"attempt_id": params.attempt_id})
     try:
@@ -962,7 +955,7 @@ def start_primed_retry(ctx: SidecarContext, params: StartPrimedRetryInput) -> di
     sibling, unservable_skips = _pick_primed_sibling(vault, repository, attempt, need)
     source_first = None
     if sibling is None and need is not None and need.get("status") == "pending":
-        # Canonical sources S2b (mvp-0.19): the learner's own textbook
+        # From mvp-0.19, the learner's own textbook
         # exercises first; generation only when none passes every check.
         source_first = _source_first(ctx, vault, repository, need)
         if source_first is not None and source_first.get("outcome") == "fulfilled":
@@ -1033,7 +1026,7 @@ def start_primed_retry(ctx: SidecarContext, params: StartPrimedRetryInput) -> di
 
 
 def _source_first(ctx: SidecarContext, vault: Any, repository: Any, need: dict[str, Any]) -> dict[str, Any] | None:
-    """S2b's step in the primed-retry adapter; None when it is not active."""
+    """The sources-first step in the primed-retry adapter; None when it is not active."""
 
     from learnloop.instructional.needs import fulfil_need_from_sources, source_first_active
 
@@ -1047,7 +1040,7 @@ def _source_first(ctx: SidecarContext, vault: Any, repository: Any, need: dict[s
 
 def _record_need_served(vault: Any, repository: Any, need: dict[str, Any], outcome: dict[str, Any],
                         attempt: dict[str, Any]) -> None:
-    """S5: a need fulfilled from the sources and served (best effort)."""
+    """A need fulfilled from the sources and served (best effort)."""
 
     from learnloop.instructional.interventions import record_need_served
 
@@ -1069,12 +1062,12 @@ def _pick_primed_sibling(
     lane's :data:`~learnloop.diagnosis.remediation.RECENT_ATTEMPT_WINDOW` (an
     item answered minutes ago re-measures short-term memory, not the retry);
     covers a checkpoint the attempt's own repair selection targets (the
-    checkpoint-precise signal the facet ranking used to ignore); covers the
+    checkpoint-precise signal the facet ranking alone misses); covers the
     intervention need's target facets; least recently attempted; item id.
 
     Returns the pick AND the servability skips, because a primed retry is a
     selection path: the right response to an unrenderable sibling is to choose a
-    different one, not to fail. Meas §3.A2/§3.A3 — serving an error hunt whose
+    different one, not to fail. Serving an error hunt whose
     worked solution the surface drops asks the learner to repair work they cannot
     see while the grader marks every plant missed, and a primed retry writes that
     straight onto an attempt the learner already got wrong.
@@ -1187,13 +1180,13 @@ class StartGuidedRedoInput(ParamsModel):
 def start_guided_redo_handler(
     ctx: SidecarContext, params: StartGuidedRedoInput
 ) -> dict[str, Any]:
-    """Guided partial redo (Fix 3): serve the preserved-prefix redo context.
+    """Guided partial redo: serve the preserved-prefix redo context.
 
     Returns the learner's preserved work and the redo instruction derived from
     the stored repair selection, and commits a remediation episode for the
     diagnosed case (establishing one through the sanctioned repair entry when
     none is open) to this item as the primed surface, so the subsequent primed
-    submit schedules the §6.2 cold retry. A held/blocked repair leaves the
+    submit schedules the cold retry. A held/blocked repair leaves the
     binding null and the redo serves as a plain primed attempt.
     """
 

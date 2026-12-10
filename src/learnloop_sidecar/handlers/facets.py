@@ -66,7 +66,7 @@ def get_facet_mastery(ctx: SidecarContext, _params) -> dict[str, Any]:
         if scheduled.components.get("probe_eig", 0.0) > 0.0
     }
 
-    # KM3 §9.6 re-key: per-LO facet rows fold onto their canonical
+    # Re-key: per-LO facet rows fold onto their canonical
     # (post-alias) facet id so a shared parent surfaces under every LO that
     # touches it ("also counted toward X and Y").
 

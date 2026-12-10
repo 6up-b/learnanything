@@ -1,5 +1,5 @@
-"""Deliverable curriculum C2 RPCs: the learner's notes, linked
-(spec_deliverable_curriculum_v1 §10, §12 C2; C2b: the vault's own notes, in every vault).
+"""Linked-notes RPCs: the learner's notes, linked to what they read (the vault's own notes, in
+every vault).
 
 Desktop only (pinned in tests/test_mobile_allowlist.py).
 
@@ -8,31 +8,31 @@ Desktop only (pinned in tests/test_mobile_allowlist.py).
   local day per path; route ``note_link_judge``), which the view never waits on.
 * ``notes.marks``: the ``›`` marks of one reading (per passage, its linked notes).
 * ``notes.passages``: Compare's *your take* band (the notes linked to the compared
-  passages); *use as my take* is RW4d's own keep with a take quoting the note.
+  passages); *use as my take* is the comparison keep with a take quoting the note.
 * ``notes.search`` / ``notes.link``: the Reader's *link one of your notes* over the vault's
   own notes (Reader notes and highlights with the learner's words, capture-inbox items): a
   search with no words uses the passage's section title; ``mode`` ``words`` (exact words,
   always) or ``meaning`` (only while the vault's embeddings are on: the contract's
   ``meaning`` flag); and the link made by hand.
 * ``notes.decide``: one tap hides a link (``hide``), or keeps it after all (``keep``).
-* ``notes.hidden``: the links the learner hid (Settings' *hidden notes*, followups-nov1c
-  C, C2 ruling R5); *show again* is ``notes.decide`` ``keep`` on one.
-* ``notes.set_gaps``: curriculum C5's opt-in from Settings (``notes.gaps_enabled``, off by
+* ``notes.hidden``: the links the learner hid (Settings' *hidden notes*); *show again* is
+  ``notes.decide`` ``keep`` on one.
+* ``notes.set_gaps``: the gap-reading opt-in from Settings (``notes.gaps_enabled``, off by
   default): a linked note may then be read for gaps in the learner's understanding, like
   any other learner text; it only ever steers what to suggest, never grades. The links that
   stand are queued for the gap pipeline when a link run ends, when the learner links a
   note or keeps a link, when the opt-in is turned on and when a vault opens
   (:func:`queue_note_gaps`); a hidden link never is.
 
-**Quiet (T1):** the background linking runs under ``plan_fallback.quiet()``: no OpenRouter
+**Quiet:** the background linking runs under ``plan_fallback.quiet()``: no OpenRouter
 offer and no grant; the route as configured, metered only when priced and inside the
 curriculum's daily cap; unavailable, it waits and nothing asks. No RPC here makes a chat
 model call in the request (a meaning search embeds its query, and any note not yet
 embedded, through the vault's embedding route).
 
 Kill switch ``notes.enabled``: every RPC refuses, nothing is searched, the prompt contract
-has no ``notes`` key, and the Reader, the path and Compare are today's exactly. Display and learner-voice records only: nothing here writes a source, an
-item, evidence, mastery, FSRS, scheduler state or a plan.
+has no ``notes`` key, and the Reader, the path and Compare show no notes. Display and learner-voice records only:
+nothing here writes a source, an item, evidence, mastery, FSRS, scheduler state or a plan.
 """
 from __future__ import annotations
 
@@ -67,15 +67,15 @@ NOTES_RPCS: tuple[str, ...] = (
     "notes.set_gaps",
 )
 
-#: Settings' copy for curriculum C5's opt-in (owner Q9): honest about what it does.
+#: Settings' copy for the gap-reading opt-in: honest about what it does.
 GAPS_LINE = ("Let LearnLoop's model read the notes you've linked for gaps in your understanding. It only "
              "ever steers what to suggest, never grades you.")
 
 
 def prompt_contract_fields(vault: Any) -> dict[str, Any]:
-    """What the Reader's prompt contract adds for C2 (absent while ``notes.enabled`` is off).
+    """What the Reader's prompt contract adds for linked notes (absent while ``notes.enabled`` is off).
     ``meaning``: whether *link one of your notes* may search by meaning (the vault's
-    embeddings on); false, the toggle is hidden (C2b)."""
+    embeddings on); false, the toggle is hidden."""
 
     settings = NL.notes_settings(vault)
     if settings is None:
@@ -83,14 +83,14 @@ def prompt_contract_fields(vault: Any) -> dict[str, Any]:
     fields: dict[str, Any] = {"enabled": True, "meaning": settings.meaning,
                               "pocket_notes_label": NL.POCKET_NOTES_LABEL, "take_prefix": NL.TAKE_PREFIX}
     if bool(getattr(vault.config.notes, "gaps_enabled", False)):
-        # Curriculum C5: present only with the opt-in on, so switched off the contract is today's.
+        # Present only with the gap-reading opt-in on, so switched off the contract has no ``gaps`` key.
         fields["gaps"] = True
     return {"notes": fields}
 
 
 def queue_note_gaps(ctx: SidecarContext, vault: Any, repository: Any) -> int:
-    """Curriculum C5: queue the linked notes' current snapshots for the gap pipeline and
-    wake its worker (no model call here); follow-ups Nov 2: first set aside the gaps read
+    """Queue the linked notes' current snapshots for the gap pipeline and
+    wake its worker (no model call here), first setting aside the gaps read
     from a note no longer linked (``jobs.retract_unlinked_notes``). Switched off it reads
     no note row, queues nothing and sets nothing aside; a failure never fails the
     learner's act."""
@@ -168,8 +168,8 @@ def _link(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, target
           retry: bool) -> None:
     """Start the deliverable's note linking in the background: once a local day per path
     (its topics and their passages), again after a run that waited for its model,
-    once ``NL.WAITING_RETRY_SECONDS`` have passed since it stopped (Codex re-review F14:
-    the reads polling a waiting run never restart it each time), or at once on ``retry``."""
+    once ``NL.WAITING_RETRY_SECONDS`` have passed since it stopped (so the reads polling a
+    waiting run never restart it each time), or at once on ``retry``."""
 
     from learnloop.daily_plan.engine import local_date
 
@@ -205,7 +205,7 @@ def _link(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, target
 
         outcome: dict[str, Any]
         try:
-            # Quiet (T1): never an OpenRouter offer and never a grant from background work.
+            # Quiet: never an OpenRouter offer and never a grant from background work.
             with plan_fallback.quiet():
                 current = live_vault()
                 if current is None or Path(current.root).resolve() != root or not still_wanted():
@@ -224,7 +224,7 @@ def _link(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, target
         if outcome["state"] == "waiting":
             outcome["retry_at"] = _monotonic() + NL.WAITING_RETRY_SECONDS
         elif outcome.get("status") == "done":
-            # Curriculum C5: the links that stand now, queued for gaps (with the opt-in only).
+            # The links that stand now, queued for gaps (with the opt-in only).
             now_vault = live_vault()
             if now_vault is not None and Path(now_vault.root).resolve() == root:
                 from learnloop.db.repositories import Repository
@@ -404,8 +404,8 @@ def notes_decide(ctx: SidecarContext, params: DecideInput) -> dict[str, Any]:
         out = NL.decide(vault, repository, params.link_id, params.choice)
     except NL.NotesError as exc:
         raise _error(exc) from exc
-    # C5: a kept link's note is queued again; a hidden link is never queued, and
-    # (follow-ups Nov 2) the gaps read from a note no longer linked are set aside.
+    # A kept link's note is queued again; a hidden link is never queued, and
+    # the gaps read from a note no longer linked are set aside.
     queue_note_gaps(ctx, vault, repository)
     return versioned(out)
 
@@ -429,7 +429,7 @@ class GapsInput(ParamsModel):
 
 @method("notes.set_gaps", GapsInput)
 def notes_set_gaps(ctx: SidecarContext, params: GapsInput) -> dict[str, Any]:
-    """Curriculum C5's opt-in from Settings (owner Q9: off by default): writes
+    """The gap-reading opt-in from Settings (off by default): writes
     ``notes.gaps_enabled``. On, the linked notes are queued for the gap pipeline; off, the
     gaps code reads no note row again."""
 

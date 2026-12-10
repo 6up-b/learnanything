@@ -1,25 +1,25 @@
-"""Reader workbench RW4a RPCs: ask your library, its notes, compare and the tutor.
+"""Library RPCs: ask your library, its notes, compare and the tutor.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py). Each composes the
 canonical-sources service under a caller the server derives (never one the
 frontend names): the Reader's caller (``reading``), a workbench session's
 item (``assisted_practice``), a cold administration (``cold_attempt``,
 nothing retrieved). A follow-up (notes, compare, the tutor) is bound by the
-ask's own stored caller, rebuilt on the server with today's cold status; a
-follow-up never widens it by omitting or naming a session (Codex review F4).
+ask's own stored caller, rebuilt on the server with the current cold status; a
+follow-up never widens it by omitting or naming a session.
 Nothing here writes an attempt, evidence, mastery, certification, FSRS,
 scheduler state or a plan. "Practice this question" is the existing
-``find_practice`` RPC with a ``reader`` caller (one RPC, DL3's and RW1c's
-too). Kill switches: ``library_ask.enabled``, ``library_ask.expand_graph``,
+``find_practice`` RPC with a ``reader`` caller (one RPC, the daily loop's and the
+Reader tutor's too). Kill switches: ``library_ask.enabled``, ``library_ask.expand_graph``,
 ``reader_compare.enabled``; off, every RPC here refuses and the prompt
 contract has no ``library_ask`` key.
 
-**Never on the request path** (W12, UX §4.0; Codex review F6). The sidecar is
+**Never on the request path.** The sidecar is
 serial, so each model-backed RPC here (the ask, its notes, compare and the
 tutor) starts its work on a small worker thread, as the intent box's router
 does, and answers at once with a job: ``reader.library_job`` reads it (at
 once: it never waits, since a wait would hold every request queued behind it;
-the frontend paces its polls, Codex re-review F11), ``reader.library_job_cancel``
+the frontend paces its polls), ``reader.library_job_cancel``
 cancels it (the result is fenced:
 a cancelled job never answers; a paid call already sent finishes and its
 receipt and paid output are kept, as a cancelled Reader Ask's are). Opening
@@ -67,7 +67,7 @@ MAX_KEPT_JOBS = 64
 
 
 def prompt_contract_fields(vault: Any) -> dict[str, Any]:
-    """What the Reader's prompt contract adds for RW4a (absent while off)."""
+    """What the Reader's prompt contract adds for the library answer (absent while off)."""
 
     if not LA.library_ask_enabled(vault):
         return {}
@@ -78,10 +78,10 @@ def prompt_contract_fields(vault: Any) -> dict[str, Any]:
         "compare": LA.compare_enabled(vault),
     }
     if scope_enabled(vault):
-        # Reader CA3: compare from anywhere (absent while off: RW4a's contract).
+        # Compare from anywhere (absent while off: the library answer's contract alone).
         fields["compare_scope"] = True
     if KC.by_point_enabled(vault):
-        # Reader CA4: the table by point (absent while off: by book, as today).
+        # The table by point (absent while off: by book).
         fields["compare_by_point"] = True
     return {"library_ask": fields}
 
@@ -97,7 +97,7 @@ def _require(ctx: SidecarContext):
 
 def reader_caller(vault: Any, repository: Any, *, extraction_id: str | None,
                   workbench_session_id: str | None = None) -> Any:
-    """The Reader's caller context, built on the server (spec §7.2, G19).
+    """The Reader's caller context, built on the server.
 
     The Reader context is ``reading``. Asked from inside a workbench session
     whose problem is bound to an item, it is that item's practice context
@@ -124,8 +124,8 @@ def follow_up_caller(vault: Any, repository: Any, row: dict[str, Any], *,
                      workbench_session_id: str | None = None) -> Any:
     """A follow-up's caller: the ask's own stored binding (its item, when it
     was asked inside a bound workbench session), rebuilt on the server so the
-    cold status is today's. A follow-up naming a session bound otherwise is
-    refused; omitting it never widens the ask's policy (Codex review F4)."""
+    cold status is current. A follow-up naming a session bound otherwise is
+    refused; omitting it never widens the ask's policy."""
 
     from learnloop.instructional.policy import caller_for
 
@@ -172,7 +172,7 @@ def _ask_row(repository: Any, ask_id: str) -> dict[str, Any]:
 
 #: One job's work: given the worker's own repository, the result payload (or a SidecarError).
 Work = Callable[[Any], dict[str, Any]]
-#: A job's delivery check (Reader RW4b fix round 6, F7): given the finished
+#: A job's delivery check: given the finished
 #: result, what may go out NOW. Run on every read of the job, never cached.
 Deliver = Callable[[dict[str, Any]], dict[str, Any]]
 
@@ -191,7 +191,7 @@ class _Job:
     #: Revalidates the kept result at each delivery (exercise jobs: the
     #: statement reader's withholding gate); None for a job that needs none.
     deliver: Deliver | None = None
-    #: Plan-first transport T1: the OpenRouter offer the job's requests made
+    #: The OpenRouter offer the job's requests made
     #: (a ``plan_fallback`` hint), relayed by the read that finds it done.
     fallback_offer: dict[str, Any] | None = None
 
@@ -212,7 +212,7 @@ def fenced(job: _Job, write: Callable[[], Any]) -> bool:
     """Run ``write`` (a job's binding of its result to its ask) unless the job
     is cancelled; False when it was. Under the job's lock, so a cancel (or a
     newer job superseding it) and the write never interleave: once a job is
-    cancelled it binds nothing (Reader CA3, Codex final verify F12)."""
+    cancelled it binds nothing."""
 
     with job.lock:
         if job.cancelled:
@@ -224,7 +224,7 @@ def fenced(job: _Job, write: Callable[[], Any]) -> bool:
 class LibraryJobs:
     """Library jobs in flight and just finished, kept for reading back (in memory).
 
-    Reader CA3 (Codex final verify F10): also the passages of each ask's
+    Also the passages of each ask's
     latest comparison that was not stored (its comparison step skipped or
     unavailable, or fewer than two books), under their own id, so the tutor
     about it reads every one of them from the server. A stored comparison is
@@ -262,7 +262,7 @@ class LibraryJobs:
     def start(self, ctx: SidecarContext, kind: str, ask_id: str | None, work: Work, *,
               deliver: Deliver | None = None, supersede: bool = False,
               on_job: Callable[[_Job], None] | None = None) -> _Job:
-        """``supersede`` (Reader CA3, Codex final verify F12): this job
+        """``supersede``: this job
         replaces the unfinished jobs of its kind for the same ask (a
         refinement of a comparison): they are cancelled, so none of them
         answers or binds after this one started, even when the frontend's own
@@ -287,7 +287,7 @@ class LibraryJobs:
         _vault, repository = ctx.require_vault()
         sqlite_path = repository.sqlite_path
 
-        # T1 landing (redesign D): the job belongs to the action whose request started it,
+        # The job belongs to the action whose request started it,
         # and carries that action's token when it is granted (taken here, in the request).
         from learnloop.ai import plan_fallback as _plan_fallback
 
@@ -300,7 +300,7 @@ class LibraryJobs:
             from learnloop.ai.execution import record_model_calls
             from learnloop.db.repositories import Repository
 
-            # Plan-first transport T1: the job's thread has no RPC collector;
+            # The job's thread has no RPC collector;
             # it keeps its own offers and the read that finds it done relays them.
             with plan_fallback.unit(grant, origin, stamp) as offers:
                 try:
@@ -319,7 +319,7 @@ class LibraryJobs:
             run()
         else:
             # Owned by the context: its close cancels the job's further requests
-            # and joins it, bounded (test-thread-leak review F1).
+            # and joins it, bounded.
             background_jobs(ctx).spawn(run, name=f"library-{kind}-{job.job_id}")
         return job
 
@@ -353,7 +353,7 @@ def _job_payload(job: _Job) -> dict[str, Any]:
         raise job.error
     result = job.result
     if job.deliver is not None and result is not None:
-        # Fix round 6 (F7): what a finished job kept is checked again as it
+        # What a finished job kept is checked again as it
         # goes out (an exercise held out since the job finished is dropped);
         # the kept result itself is never changed.
         result = job.deliver(copy.deepcopy(result))
@@ -368,7 +368,7 @@ def _start(ctx: SidecarContext, kind: str, ask_id: str | None, work: Work, *,
 
 
 def deliver_passages(ctx: SidecarContext, result: dict[str, Any]) -> dict[str, Any]:
-    """A library answer's or its notes' kept result as it may go out NOW (K6-5), at every read of the
+    """A library answer's or its notes' kept result as it may go out NOW, at every read of the
     job: one showing a passage exam material covers now (a mark made since the search), or one that
     can't be checked, is refused whole with the kept comparison's wording; the kept result is unchanged."""
 
@@ -406,13 +406,13 @@ def deliver_tutor(ctx: SidecarContext, result: dict[str, Any]) -> dict[str, Any]
     return result
 
 
-#: A comparison refused whole (RW4d's ``comparison_withheld``), in the words every surface uses.
+#: A comparison refused whole (``comparison_withheld``), in the words every surface uses.
 COMPARISON_WITHHELD = ("Part of this comparison is held out for an exam now (or its sources can't be checked), "
                        "so it isn't shown.")
 
 
 def deliver_comparison(ctx: SidecarContext, ask_id: str, result: dict[str, Any]) -> dict[str, Any]:
-    """A comparison job's result as it may go out NOW (RW4d fix round 5, F2),
+    """A comparison job's result as it may go out NOW,
     at every delivery (the first one, and each cached read through
     ``reader.library_job``): a comparison any of whose contributing passages
     is withheld now, or whose provenance cannot be resolved, is refused whole
@@ -436,7 +436,7 @@ def deliver_comparison(ctx: SidecarContext, ask_id: str, result: dict[str, Any])
 class LibraryJobInput(ParamsModel):
     #: No wait: the read answers at once, so a poll never holds the serial loop
     #: (opening a source, peeking or saving behind it); the frontend paces its
-    #: polls (Codex re-review F11).
+    #: polls.
     job_id: str
 
 
@@ -450,7 +450,7 @@ def reader_library_job(ctx: SidecarContext, params: LibraryJobInput) -> dict[str
         raise SidecarError("not_found", "That library request is no longer kept; ask again.")
     payload = _job_payload(job)
     if payload.get("state") == "done" and job.ask_id:
-        # RW5d P5 (spec §10b.2): the organizer's explorable offers, built ahead
+        # The organizer's explorable offers, built ahead
         # of the press, quietly (a no-op with figures.prefetch_enabled off).
         from learnloop_sidecar.prefetch_runtime import notify_offer
 
@@ -490,7 +490,7 @@ class LibraryAskInput(ParamsModel):
     personalized: bool | None = None
     expand: list[str] | None = None
     workbench_session_id: str | None = None
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=40)
 
@@ -507,7 +507,7 @@ def _resolved_or_none(repository: Any, extraction_id: str | None) -> str | None:
 
 @method("reader.library_ask", LibraryAskInput)
 def reader_library_ask(ctx: SidecarContext, params: LibraryAskInput) -> dict[str, Any]:
-    """Passages from the learner's library for a question, sources first (spec §7.3)."""
+    """Passages from the learner's library for a question, sources first."""
 
     from learnloop.content.sources.source_outline import resolve_extraction_id
     from learnloop.instructional.interventions import record_shown_spans
@@ -519,7 +519,7 @@ def reader_library_ask(ctx: SidecarContext, params: LibraryAskInput) -> dict[str
         extraction_id = resolve_extraction_id(repository, params.extraction_id)
         if extraction_id is None:
             raise SidecarError("extraction_not_found", f"No extraction resolves for {params.extraction_id!r}.")
-        # Reader CA6b fix round 5: the anchor's passages are this reading's (fail closed).
+        # The anchor's passages are this reading's (fail closed).
         require_identity(repository, extraction_id=extraction_id, span_ids=params.span_ids,
                          reading_span_keys=params.span_keys)
     caller = reader_caller(vault, repository, extraction_id=extraction_id,
@@ -548,8 +548,8 @@ def reader_library_ask(ctx: SidecarContext, params: LibraryAskInput) -> dict[str
             expand=params.expand,
         )
         if KC.keep_enabled(vault):
-            # RW4d: "you compared these on …" for passages a kept comparison holds
-            # (absent while reader_compare.keep_enabled is off: RW4a's answer).
+            # "You compared these on …" for passages a kept comparison holds
+            # (absent while reader_compare.keep_enabled is off).
             result["compared_on"] = KC.compared_on(vault, worker_repo, [hit["key"] for hit in result["hits"]])
         return result
 
@@ -576,7 +576,7 @@ def reader_library_ask_notes(ctx: SidecarContext, params: LibraryAskIdInput) -> 
 
 #: An anchor's blocks: the selection a comparison may start from. A
 #: request-size guardrail. The tutor about a comparison never sends its
-#: passages (Codex final verify F10): it names the comparison (stored) or its
+#: passages: it names the comparison (stored) or its
 #: passages kept on the server (not stored), so no request bound limits it.
 ANCHOR_SPANS_MAX = 40
 
@@ -591,7 +591,7 @@ class _PinnedCompareInput(ParamsModel):
     open_source_id: str | None = None
     #: Optional; when given it must name the ask's own binding (never widens it).
     workbench_session_id: str | None = None
-    #: RW4d: "a geometric view", "an application" (used only while
+    #: Perspectives: "a geometric view", "an application" (used only while
     #: reader_compare.keep_enabled is on; otherwise refused when given).
     requested_perspectives: list[str] = Field(default_factory=list, max_length=8)
 
@@ -614,10 +614,10 @@ class LibraryCompareInput(ParamsModel):
     open_source_id: str | None = None
     #: Optional; when given it must name the ask's own binding (never widens it).
     workbench_session_id: str | None = None
-    #: RW4d: "a geometric view", "an application" (used only while
+    #: Perspectives: "a geometric view", "an application" (used only while
     #: reader_compare.keep_enabled is on; otherwise refused when given).
     requested_perspectives: list[str] = Field(default_factory=list, max_length=8)
-    # -- Reader CA3 (reader_compare.scope_enabled) --
+    # -- The comparison scope (reader_compare.scope_enabled) --
     door: Literal["selection", "ask_box", "tutor_offer", "library_answer", "refine", "pins"] | None = None
     #: The comparison's question, for a door with no library answer (no ask_id).
     question: str | None = Field(default=None, max_length=4000)
@@ -634,14 +634,14 @@ _CA3_FIELDS = ("door", "question", "extraction_id", "anchor_span_ids", "source_i
 
 
 def scope_enabled(vault: Any) -> bool:
-    """Reader CA3 is on: its switch and the comparison it builds on."""
+    """The comparison scope is on: its switch and the comparison it builds on."""
 
     return LA.compare_enabled(vault) and bool(vault.config.reader_compare.scope_enabled)
 
 
 @method("reader.library_compare", LibraryCompareInput)
 def reader_library_compare(ctx: SidecarContext, params: LibraryCompareInput) -> dict[str, Any]:
-    """How the pinned passages' sources treat the question (display only until RW4d)."""
+    """How the pinned passages' sources treat the question (display only; keeping it is a press of its own)."""
 
     from learnloop.instructional.interventions import record_shown_spans
     from learnloop.instructional.sources import propose_comparison
@@ -650,7 +650,7 @@ def reader_library_compare(ctx: SidecarContext, params: LibraryCompareInput) -> 
     if not LA.compare_enabled(vault):
         raise SidecarError("reader_compare_disabled",
                            "Comparing sources is switched off (reader_compare.enabled or source_service.compare).")
-    # Reader CA6b fix round 5: each pin is its reading's passage, and an
+    # Each pin is its reading's passage, and an
     # anchored door's passages are its reading's, the reading of the source
     # that leads (fail closed, before anything is opened or compared).
     require_identity(repository, extraction_id=_resolved_or_none(repository, params.extraction_id),
@@ -658,12 +658,12 @@ def reader_library_compare(ctx: SidecarContext, params: LibraryCompareInput) -> 
                      source_id=params.open_source_id if params.extraction_id else None,
                      span_keys=params.pinned_span_keys or [])
     # A door's own anchor is refused by ``open_comparison`` (``exam_material``, with its words) before anything is
-    # read; the ask's anchor and the pins are the comparison's contributors, refused as RW4d's whole-comparison
+    # read; the ask's anchor and the pins are the comparison's contributors, refused as the whole-comparison
     # rule refuses them (``comparison_withheld``), here and again in the worker.
     places: list[tuple[str, str]] = []
     scoped = scope_enabled(vault)
     if not scoped:
-        # CA3 off: today's request exactly (an ask, two pins, no CA3 field).
+        # Scope off: the pinned request exactly (an ask, two pins, no scope field).
         _PinnedCompareInput.model_validate(params.model_dump(exclude_defaults=True))
         ask_id = str(params.ask_id)
     else:
@@ -685,7 +685,7 @@ def reader_library_compare(ctx: SidecarContext, params: LibraryCompareInput) -> 
     running: dict[str, _Job] = {}
 
     def bind(write: Callable[[], None], passage_keys: Any, comparison_id: str | None) -> dict[str, Any]:
-        """CA3 (Codex final verify F10, F12): the result binds its ask only
+        """The result binds its ask only
         while its job is live (not cancelled, not superseded by a newer
         comparison of the ask); a comparison that was not stored keeps its
         passages on the server, named by their own id."""
@@ -718,33 +718,33 @@ def reader_library_compare(ctx: SidecarContext, params: LibraryCompareInput) -> 
                                compare_sources=bound_compare, record_shown=shown,
                                open_source_id=params.open_source_id, requested_perspectives=perspectives,
                                **({"scope": scope, "bind": bind} if scope is not None else {}),
-                               # Reader CA4: v2 by point (off: v1, by book, as today).
+                               # v2 by point (off: v1, by book).
                                **({"by_point": True} if by_point else {}))
         except PolicyRefused as exc:
             raise SidecarError(exc.code, "That book isn't one this comparison may read here."
                                if exc.code == "scope_refused" else str(exc)) from exc
         if keep:
-            # RW4d: whether this comparison is kept already (absent while off).
+            # Whether this comparison is kept already (absent while off).
             table["kept"] = KC.compare_kept_state(vault, worker_repo, ask_id, table.get("comparison_id"))
         if scope is not None:
-            # CA3: the books this comparison could read, for "+ add a book".
+            # The books this comparison could read, for "+ add a book".
             from learnloop_sidecar.handlers.compare_scope import books_payload
 
             table["library"] = books_payload(vault, worker_repo, caller)
         return table
 
-    # RW4d's whole-comparison withholding at delivery is installed only while
-    # keeping is on: off, the compare job is 3988cf778's (fix round 6, F4).
-    # CA3 (F12): a newer comparison of the ask supersedes the older ones (off: today's jobs).
+    # The whole-comparison withholding at delivery is installed only while
+    # keeping is on: off, the compare job delivers its result as finished.
+    # With the scope on, a newer comparison of the ask supersedes the older ones.
     return _start(ctx, "compare", ask_id, work,
                   deliver=(lambda result: deliver_comparison(ctx, ask_id, result)) if keep else None,
                   supersede=scope is not None, on_job=lambda job: running.update(job=job))
 
 
 def _open_for_door(ctx: SidecarContext, vault: Any, repository: Any, params: LibraryCompareInput) -> str:
-    """CA3: the ask this request binds by: the one it names, else (a door with
+    """The ask this request binds by: the one it names, else (a door with
     no library answer) the comparison's own row, opened under the caller the
-    server derives from the open book and workbench session (G19)."""
+    server derives from the open book and workbench session."""
 
     from learnloop.content.sources.source_outline import resolve_extraction_id
 
@@ -776,7 +776,7 @@ def _open_for_door(ctx: SidecarContext, vault: Any, repository: Any, params: Lib
 
 
 def _door_scope(repository: Any, row: dict[str, Any], params: LibraryCompareInput) -> dict[str, Any]:
-    """CA3: the request's scope, from the ask row (its anchor, never one the
+    """The request's scope, from the ask row (its anchor, never one the
     follow-up names) and the books the request names."""
 
     door = params.door or ("pins" if params.pinned_span_keys else None)
@@ -818,14 +818,14 @@ class LibraryAskTutorInput(ParamsModel):
 
 
 def _pinned_binding(vault: Any, repository: Any, row: dict[str, Any], caller: Any) -> tuple[Any, Any]:
-    """The pinned tutor's workbench binding and stored restriction (K6-2).
+    """The pinned tutor's workbench binding and stored restriction.
 
     The pins of an ask made inside a bound workbench session are filtered by
     that item (``OnlyPinned``); the answer's help must count on it too, or a
     substantive answer from the pins reaches the next attempt as clean
     evidence. So the tutor gets the very ``BoundAsk`` the workbench's own
     Reader Ask builds (``reader_tutor.bound_ask``), from the session the ask
-    recorded, with that path's switches: both RW1c switches off, none, as
+    recorded, with that path's switches: both lookup switches off, none, as
     there. The session must still bind the ask's item, else nothing is
     answered under a binding the ask never had."""
 
@@ -847,7 +847,7 @@ def _pinned_binding(vault: Any, repository: Any, row: dict[str, Any], caller: An
 
 @method("reader.library_ask_tutor", LibraryAskTutorInput)
 def reader_library_ask_tutor(ctx: SidecarContext, params: LibraryAskTutorInput) -> dict[str, Any]:
-    """The tutor on request, answering only from the pinned passages (§3.4 item 11)."""
+    """The tutor on request, answering only from the pinned passages."""
 
     from learnloop.ai.errors import CodexUnavailable
     from learnloop.reader import reader_dialogue as RD
@@ -858,10 +858,10 @@ def reader_library_ask_tutor(ctx: SidecarContext, params: LibraryAskTutorInput) 
     from learnloop_sidecar.handlers.learner_gaps import queue_tutor_question_gap
 
     vault, repository = _require(ctx)
-    # Reader CA6b fix round 5: each pin is its reading's passage (fail closed).
+    # Each pin is its reading's passage (fail closed).
     require_identity(repository, extraction_id=None, span_keys=params.pinned_span_keys or [])
     if not scope_enabled(vault):
-        # CA3 off: today's request exactly (at least one pin, no comparison).
+        # Scope off: the pinned request exactly (at least one pin, no comparison).
         _PinnedTutorInput.model_validate(params.model_dump(exclude_defaults=True))
     row = _ask_row(repository, params.ask_id)
     pinned_keys = list(params.pinned_span_keys)
@@ -884,7 +884,7 @@ def reader_library_ask_tutor(ctx: SidecarContext, params: LibraryAskTutorInput) 
         raise SidecarError("validation_error", "Pin the passages the tutor should answer from.")
     places = reading_places(row.get("extraction_id"), (row.get("anchor") or {}).get("span_ids", []))
     places.extend(passage_keys_of(pinned_keys))
-    # A held-out pin refuses the tutor (its row); an exam pin is dropped by the tutor's own reader, as before.
+    # A held-out pin refuses the tutor (its row); an exam pin is dropped by the tutor's own reader.
     refuse_protected(vault, repository, places, surface="library_tutor_refusal")
     caller = follow_up_caller(vault, repository, row)
     policy, _reason = derive_policy(caller)
@@ -922,7 +922,7 @@ def reader_library_ask_tutor(ctx: SidecarContext, params: LibraryAskTutorInput) 
                                f"{provider_label(provider_name)} is unavailable for the tutor.",
                                retryable=True) from exc
         # Learner-text gaps: the pinned question is read for a named gap, as
-        # any Reader question is (Codex review F3).
+        # any Reader question is.
         result["learner_gap"] = queue_tutor_question_gap(ctx, vault, worker_repo, result["event_id"], None)
         return result
 

@@ -82,7 +82,7 @@ def get_exam_status(ctx: SidecarContext, params: GoalIdInput) -> dict[str, Any]:
     if goal.exam.enabled and goal.status == "active":
         # Idempotent: reserves on first ask (covers goals created before the
         # exam feature or via hand-edited YAML), returns the existing pool after.
-        # This read IS the lazy reservation hook — `create_goal` no longer
+        # This read IS the lazy reservation hook — `create_goal` does not
         # reserves eagerly, so the pool forms here once the material exists.
         # The only caller that defers: everywhere else a reservation is an
         # explicit ask and takes whatever the pool can give.
@@ -94,7 +94,7 @@ def get_exam_status(ctx: SidecarContext, params: GoalIdInput) -> dict[str, Any]:
         withdrawn = list(report.withdrawn)
     availability = exam_availability(vault, repository, goal)
     if availability["existing_session_id"]:
-        # Codex re-review F5: the sitting's own items set aside since it began.
+        # The sitting's own items set aside since it began.
         sitting = repository.exam_session(availability["existing_session_id"])
         if sitting is not None:
             withdrawn += session_withdrawn_items(vault, repository, sitting)
@@ -111,7 +111,7 @@ def get_exam_status(ctx: SidecarContext, params: GoalIdInput) -> dict[str, Any]:
             # material to hold one out of. Self-healing: this read retries.
             "reservation_deferred": deferred,
             "reservable_candidate_count": candidate_count,
-            # Exam protection (Codex review F5): reserved items the learner
+            # Exam protection: reserved items the learner
             # has seen since were set aside, with the reason.
             "withdrawn_items": withdrawn,
             "withdrawn_note": withdrawn_note(withdrawn),
@@ -137,11 +137,10 @@ def _session_snapshot(ctx: SidecarContext, view: dict[str, Any]) -> dict[str, An
                 "index": index,
                 "total": len(item_order),
                 "prompt": item.prompt if item is not None else "(missing item)",
-                # The SAME §3.A2/§3.A3 presentation payload the practice detail
-                # carries, built by the same serializer. Exams historically had
-                # their own prompt-only DTO, which is precisely why fixing the
-                # practice surface alone would have left an error hunt served
-                # solution-less in exam mode. One producer, two consumers.
+                # The SAME instrument presentation payload the practice detail
+                # carries, built by the same serializer: a prompt-only exam DTO
+                # would serve an error hunt without its solution in exam mode.
+                # One producer, two consumers.
                 "presentation": (
                     item_presentation(item)
                     if item is not None
@@ -200,7 +199,7 @@ def _grade_and_record_exam_answer(
         attempt_id=grading_attempt_id,
         learner_answer_md=answer_md,
     )
-    # Slice 1 §4.1: blind and isolated in a split vault.
+    # Blind and isolated in a split vault.
     proposal = request_vault_grading_proposal(vault, client, context)
     validated = validate_codex_grading_proposal(
         proposal,
@@ -310,7 +309,7 @@ def start_exam_handler(ctx: SidecarContext, params: StartExamInput) -> dict[str,
         raise SidecarError("exam_start_failed", str(exc)) from exc
     _schedule_pending_exam_grading(ctx, view["session_id"])
     snapshot = _session_snapshot(ctx, view)
-    # Exam protection (Codex review F5): items set aside because the learner
+    # Exam protection: items set aside because the learner
     # has seen them since they were held out, with the reason.
     withdrawn += list(view.get("withdrawn_items") or [])
     if withdrawn:
@@ -345,7 +344,7 @@ def submit_exam_answer(
             answer_md=params.answer_md,
         )
     except ExamItemWithdrawnError as exc:
-        # Codex re-review F5: the item was shown to the learner mid-exam; the
+        # The item was shown to the learner mid-exam; the
         # message says why and that a reopened exam continues without it.
         raise SidecarError(
             "exam_item_withdrawn",
@@ -416,7 +415,7 @@ def finish_exam_handler(ctx: SidecarContext, params: FinishExamInput) -> dict[st
     try:
         report = finish_exam(
             vault, repository, params.session_id,
-            # FG1 §3.1: the sitting's eligibility and cap, recorded before any generation.
+            # The sitting's eligibility and cap, recorded before any generation.
             followup_surface=SERVING_SURFACE if ctx.request_origin is None else None,
         )
     except ExamSessionError as exc:
@@ -473,15 +472,14 @@ def _item_review_fields(
     """Post-sitting review payload for one exam item.
 
     Derived from the durable ``exam_answers`` row rather than from the persisted
-    report snapshot, so a session completed BEFORE this field existed reviews
-    just as well as a fresh one — the grade JSON was always retained, only the
-    serializer dropped it. Nothing here is reachable mid-exam: the only caller
+    report snapshot, so a session completed before this field existed reviews
+    as well as a fresh one: the row keeps the grade JSON. Nothing here is reachable mid-exam: the only caller
     is the finished-report DTO.
 
     ``contract`` is the assessment contract the answer's attempt was graded
-    under (method-explicit-3 review F3): a method-explicit answer is reviewed
+    under: a method-explicit answer is reviewed
     against the question it was given (``prompt``, and ``presentation`` for
-    the screen), never today's item; ``presentation`` is None otherwise and
+    the screen), never the item as it is now; ``presentation`` is None otherwise and
     the screen shows the item as it is.
     """
 
@@ -498,9 +496,9 @@ def _item_review_fields(
         if dto is not None
     ]
     return {
-        # The question as it was presented (round 3: a required method's
-        # instruction rendered after the statement; method-explicit-3 F3:
-        # from the contract the answer was graded under).
+        # The question as it was presented (a required method's
+        # instruction rendered after the statement, from the contract the
+        # answer was graded under).
         "prompt": answered_prompt(item, contract),
         "presentation": answered_presentation(item, contract) if item is not None else None,
         "answer_md": (answer or {}).get("answer_md"),
@@ -517,7 +515,7 @@ def _report_dto(vault, repository, report: dict[str, Any]) -> dict[str, Any]:
         row["practice_item_id"]: row
         for row in repository.exam_answers(report["session_id"])
     }
-    # Method-explicit-3 review F3: each answer is reviewed against the
+    # Each answer is reviewed against the
     # contract its attempt was graded under.
     with repository.connection() as connection:
         contracts = answered_contracts(
@@ -542,7 +540,7 @@ def _report_dto(vault, repository, report: dict[str, Any]) -> dict[str, Any]:
             sum(predicted_values) / len(predicted_values) if predicted_values else None
         ),
         "brier": report.get("brier"),
-        # Codex re-review F5: items set aside during the sitting, unscored.
+        # Items set aside during the sitting, unscored.
         "withdrawn_items": list(report.get("withdrawn_items") or []),
         "withdrawn_note": report.get("withdrawn_note"),
         "per_facet": [

@@ -101,7 +101,7 @@ def _handle_request(ctx: SidecarContext, request: Any) -> dict[str, Any] | None:
     try:
         raw_params = request.get("params")
         params = spec.params_model.model_validate({} if raw_params is None else raw_params)
-        # T1 landing redesign D (owner Q1-Q3): every RPC is one request of the
+        # Every RPC is one request of the
         # action ``method_name``. A grant names the action that asked, so it
         # counts here only when this method's own offer was answered; the
         # work this request creates belongs to it and is listed on its offer.
@@ -115,7 +115,7 @@ def _handle_request(ctx: SidecarContext, request: Any) -> dict[str, Any] | None:
                 vault_writes(getattr(ctx, "vault", None)):
             try:
                 result = spec.handler(ctx, params)
-                # Round 5, Medium 3: a response that reports a batch shows that
+                # A response that reports a batch shows that
                 # batch's queued offer (once), so a press whose work runs later
                 # (a book card's build) asks on the read that follows it.
                 plan_fallback.relay_batch_offers(_reported_batches(result))
@@ -124,7 +124,7 @@ def _handle_request(ctx: SidecarContext, request: Any) -> dict[str, Any] | None:
                 _attach_fallback_offer(exc, _offered(ctx, offers, method_name))
                 raise
             except BaseException:
-                # Review F8: an error that is not a SidecarError keeps the offer too.
+                # An error that is not a SidecarError keeps the offer too.
                 offer = _offered(ctx, offers, method_name)
                 raise
         result = _with_fallback_offer(result, _offered(ctx, offers, method_name))
@@ -194,7 +194,7 @@ def _handle_request(ctx: SidecarContext, request: Any) -> dict[str, Any] | None:
 
 
 def _offered(ctx: SidecarContext, offers: plan_fallback.OfferCollector, method_name: str) -> dict[str, Any] | None:
-    """Mint this response's offer (redesign D): the action that asked, its units, the vault's epoch.
+    """Mint this response's offer: the action that asked, its units, the vault's epoch.
 
     The action is this request's method, or, for an offer relayed from a job
     or a batch, the method that started it (never the poll's). The hint the
@@ -241,7 +241,7 @@ def _reported_batches(value: Any, depth: int = 0) -> list[str]:
 
 
 def _attach_fallback_offer(exc: SidecarError, hint: dict[str, Any] | None) -> None:
-    """Plan-first transport T1: an unavailable ChatGPT-plan route offers OpenRouter.
+    """An unavailable ChatGPT-plan route offers OpenRouter.
 
     The typed hint (``fallback_available``, ``fallback_tasks``,
     ``fallback_profile``) rides on the error's details; the desktop shows
@@ -265,7 +265,7 @@ def _with_fallback_offer(result: Any, hint: dict[str, Any] | None) -> Any:
 
 
 def _foreground(method_name: str):
-    """RW5d P5 (spec §10b.4): a learner-facing method in flight is foreground work, which
+    """A learner-facing method in flight is foreground work, which
     background figure prebuilds yield to (no prebuild starts while it runs)."""
 
     from learnloop.figures.foreground import FOREGROUND_METHODS, foreground
@@ -290,7 +290,7 @@ def _fenced_write_error(ctx: SidecarContext, *, details: dict[str, Any] | None =
     """The writer fence refused a write (``learnloop.db.writer_fence``): the vault was upgraded after this process
     loaded it. Nothing of the write was saved; the context reloads the vault, so a retry runs under the new tag.
 
-    ``details``: what the refused unit of work said about itself (a lesson step, LS4: its lesson, its input's outbox
+    ``details``: what the refused unit of work said about itself (a lesson step: its lesson, its input's outbox
     state and what *Try again* does), passed on to the screen."""
 
     reloaded = True

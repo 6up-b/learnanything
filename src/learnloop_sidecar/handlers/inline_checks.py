@@ -1,7 +1,7 @@
-"""Reader workbench v2 RPCs for checks where the learner reads (spec §3.4, §12.6; mvp-0.69).
+"""Reader workbench v2 RPCs for checks where the learner reads (mvp-0.69).
 
-* ``checks.due_for``: one opaque handle per due delayed check, every due check in the vault and nothing else (the
-  owner's decision on RD7-56: before "check now" nothing names or places what a check is about). Read only.
+* ``checks.due_for``: one opaque handle per due delayed check, every due check in the vault and nothing else
+  (before "check now" nothing names or places what a check is about). Read only.
 * The inline administration protocol (``learnloop.intent.inline_administration``): ``check.begin_inline`` (the item
   Today's check view would serve, served through Today's own session serve so its contract is frozen the same way,
   and the protection with its first veil set, all before the prompt is returned), ``check.protect_more``,
@@ -302,7 +302,7 @@ def check_submit_inline(ctx: SidecarContext, params: SubmitInlineInput) -> dict[
         attempt_type=stuck_attempt_type(item.attempt_types_allowed, hints_used=0),
         assessment_contract_version_id=admin["contract_hash"], latency_seconds=params.latency_seconds,
         active_seconds=params.active_seconds, submission_id=IA.attempt_submission_key(params.submission_id),
-        # A note's veil opened during the check: its words cannot be measured (C2), so the answer is declared primed.
+        # A note's veil opened during the check: its words cannot be measured, so the answer is declared primed.
         primed=IA.notes_opened(admin), self_grade=params.self_grade)
     # The one submit implementation; help shown on this item in this session is folded in by the server, exactly as
     # on the practice screen (taking help makes the answer assisted).

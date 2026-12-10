@@ -80,7 +80,7 @@ class CreateGoalInput(ParamsModel):
     #: Opt out of the resolved-scope guard. Creating a goal that tracks nothing
     #: stays possible, but only as a stated intent, never as a silent default.
     allow_empty_scope: bool = False
-    #: Router objective RO4 (§8.5, landing ruling R2): the dated use weight the goal form asks, optional and
+    #: The dated use weight the goal form asks, optional and
     #: prefilled with the default; left alone (None) the config's default is copied. Ignored below the tag.
     dated_use_weight: float | None = None
 
@@ -200,7 +200,7 @@ def _report_dto(
         payload["pace"] = compute_goal_pace(vault, repository, goal, report).as_dict()
         payload["latest_exam"] = _latest_exam_dto(repository, goal)
         # Reference the current open issued forecast rows (decay/pace) so the
-        # renderer's claims can point at the forecast id (spec §4.1). Read-only:
+        # renderer's claims can point at the forecast id. Read-only:
         # rendering never issues a forecast. Absent when no open row exists.
         active = active_forecasts(repository, goal.id)
         if active:
@@ -221,9 +221,9 @@ def _report_dto(
                 "projected_recall": facet.projected_recall,
                 "predicted_current": facet.predicted_current,
                 "predicted_at_horizon": facet.predicted_at_horizon,
-                # Meas §B2/§E2 (plan 3.2): provenance of the two predicted
-                # numbers above — measured | inferred | claimed | unknown. The
-                # goal surface rendered them unlabelled next to measured recall;
+                # Provenance of the two predicted
+                # numbers above — measured | inferred | claimed | unknown, so the
+                # goal surface never renders them unlabelled next to measured recall;
                 # display only, nothing certifies on it. Gated on the closed
                 # vocabulary at the wire: a label outside the four is a code bug
                 # (nothing persists it), and passing one through would let an
@@ -234,8 +234,8 @@ def _report_dto(
                 "attempts_to_certify": facet.attempts_to_certify,
                 "certification_reachable": facet.certification_reachable,
                 "attempts_is_lower_bound": facet.attempts_is_lower_bound,
-                # KM3 §9.5 dual-axis split (additive): Ready = predicted ability;
-                # Demonstrated = capability-matched direct evidence. KM3b's UI
+                # Dual-axis split (additive): Ready = predicted ability;
+                # Demonstrated = capability-matched direct evidence. The UI
                 # leads ambient surfaces with Ready, goal surfaces with
                 # Demonstrated, never a blended number.
                 "ready": facet.ready,
@@ -412,7 +412,7 @@ def goal_feasibility(ctx: SidecarContext, params: GoalFeasibilityInput) -> dict[
     from learnloop.goals.use_weights import config_defaults
     from learnloop.router_objective_switches import objective_on
 
-    # Router objective RO4 (§8.5, landing ruling R2): what the goal form prefills its optional use-weight field
+    # What the goal form prefills its optional use-weight field
     # with; None below the tag or with the objective off, where the form shows no field.
     use_weight_default = (
         {"dated": config_defaults(vault.config)["dated"]} if objective_on(vault.config) else None
@@ -448,7 +448,7 @@ def get_forecast_track_record(ctx: SidecarContext, params: ForecastTrackRecordIn
 
 @method("get_overconfidence_list", GoalIdInput)
 def get_overconfidence_list(ctx: SidecarContext, params: GoalIdInput) -> dict[str, Any]:
-    """F5 overconfidence list (§4.3): Ready-high / Demonstrated-false facets."""
+    """The overconfidence list: Ready-high / Demonstrated-false facets."""
 
     from learnloop.learner.overconfidence import overconfidence_facets
 
@@ -460,7 +460,7 @@ def get_overconfidence_list(ctx: SidecarContext, params: GoalIdInput) -> dict[st
 
 @method("get_reentry_summary", OptionalGoalInput)
 def get_reentry_summary(ctx: SidecarContext, params: OptionalGoalInput) -> dict[str, Any]:
-    """F7 welcome-back diff (§4.4): survival-first re-entry summary for a goal.
+    """The welcome-back diff: survival-first re-entry summary for a goal.
 
     With no goal id, the nearest active goal is used; when the vault has no
     active goal the panel simply does not show.
@@ -490,7 +490,7 @@ def get_reentry_summary(ctx: SidecarContext, params: OptionalGoalInput) -> dict[
 
 @method("get_decay_pressure", OptionalGoalInput)
 def get_decay_pressure(ctx: SidecarContext, params: OptionalGoalInput) -> dict[str, Any]:
-    """F7 no-goal fallback (§4.5): facets ranked by soonest target crossing."""
+    """The welcome-back no-goal fallback: facets ranked by soonest target crossing."""
 
     from learnloop.scheduling.decay_pressure import decay_pressure
 
@@ -588,9 +588,9 @@ def create_goal(ctx: SidecarContext, params: CreateGoalInput) -> dict[str, Any]:
     from learnloop.router_objective_switches import objective_on
 
     if objective_on(vault.config):
-        # Router objective RO4 (spec §8.5): the goal's use weights, copied from config at creation, so a later
+        # The goal's use weights, copied from config at creation, so a later
         # config change never rewrites this goal's history. Adjustable later (set_goal_use_weight). The dated
-        # weight is the one the goal form asked (landing ruling R2), else the default.
+        # weight is the one the goal form asked, else the default.
         from learnloop.goals.use_weights import copy_at_creation
 
         entry["use_weight"] = copy_at_creation(vault.config, dated=params.dated_use_weight)

@@ -90,7 +90,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_key_state(env_name: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/settings.py), line 96)
 - `_text_recognition_state(config) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/settings.py), line 104) — GLM-OCR (Settings → Ingestion): the z.ai key's state and which backend would read a document now.
 - `_settings_payload(ctx: SidecarContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/settings.py), line 122)
-- `_ingest_provider_name(config) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/settings.py), line 228) — The provider the build plan measures its ceilings against (§3.1).
+- `_ingest_provider_name(config) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/settings.py), line 228) — The provider the build plan measures its ceilings against.
 - `_provider_limits(config) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/settings.py), line 234) — `[ingest.providers.<routed>]` context/output limits.
 - `_validate_model_slug(slug: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/settings.py), line 265)
 - `_cached_catalog_modalities(model: str | None) -> list[str] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/settings.py), line 369) — Declared modalities for an OpenRouter model from the on-disk catalog only.

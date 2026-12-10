@@ -1,10 +1,10 @@
-"""Mobile PR-5 (``spec_mobile_tailnet_v1`` §6.8, T8): who a request comes from.
+"""Who a request comes from.
 
 The device and surface of a request come from the authenticated token, carried
 on the handler context, and never from request parameters. The phone host sets
 ``SidecarContext.request_origin`` around each call
 (:meth:`SidecarContext.acting_as`); the desktop sidecar leaves it ``None``, which
-means the desktop, so every desktop write and response stays as it was.
+means the desktop, so every desktop write and response is what it is without a phone host.
 
 Four things read it:
 
@@ -12,9 +12,9 @@ Four things read it:
   surface (:func:`practice_surface`, :func:`offer_surface`). A session's
   ``owner_device_id`` changes on handoff, so it never says which device made an
   attempt: the request does;
-* **session ownership:** ``SidecarContext.origin_device_id`` (§6.5);
-* **device eligibility:** :func:`device_class` (§6.4);
-* **desktop freshness:** :func:`host_mutation` (PR-7, §3.3).
+* **session ownership:** ``SidecarContext.origin_device_id``;
+* **device eligibility:** :func:`device_class`;
+* **desktop freshness:** :func:`host_mutation`.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from learnloop_sidecar.errors import SidecarError
 #: The surfaces the desktop has always recorded (the stores' own defaults).
 DESKTOP_PRACTICE = "desktop_practice"
 DESKTOP_QUEUE = "desktop_queue"
-#: The surfaces of a phone request (§6.8, G11; mobile v2 §2.2 adds the plan's).
+#: The surfaces of a phone request (its plan step records :func:`plan_surface`'s).
 PHONE_PRACTICE = "phone_practice"
 PHONE_QUEUE = "phone_queue"
 
@@ -44,17 +44,17 @@ class RequestOrigin:
     device_id: str
     surface: str = PHONE
     #: A job the host accepted for this session: its acceptance checked the owner, in the
-    #: transaction that committed the job, and a handoff since does not refuse it (§6.5).
+    #: transaction that committed the job, and a handoff since does not refuse it.
     #: Only the host's job worker sets it, from the accepted row; never a parameter.
     accepted_session_id: str | None = None
-    #: Mobile v2 V3 (owner decision D3): the phone host's kill switch ``phone_probes`` (mobile.toml), which the
-    #: host sets from its own config, never a parameter. False (an origin made without it) is V2's phone.
+    #: The phone host's kill switch ``phone_probes`` (mobile.toml), which the host sets from its own
+    #: config, never a parameter. False (an origin made without it): the phone serves no probes.
     phone_probes: bool = False
-    #: Mobile v2 V4: the phone host's kill switch ``phone_reader`` (mobile.toml), set by the host from its own
+    #: The phone host's kill switch ``phone_reader`` (mobile.toml), set by the host from its own
     #: config, never a parameter. On, the phone's Reader takes the plan's reading blocks it can show, and the
-    #: image, page and asset prompts whose targets the host serves (spec §2.3). False is V3's phone.
+    #: image, page and asset prompts whose targets the host serves. False: the phone has no Reader.
     phone_reader: bool = False
-    #: Mobile v2 V4 (Codex review F5): the host's job this request runs as (``mobile_jobs.id``), set only by the
+    #: The host's job this request runs as (``mobile_jobs.id``), set only by the
     #: host's job worker from the accepted row, never a parameter. An outbox intent's handler commits its rows and
     #: this job's receipt in one transaction (``phone_reader.once_per_job``), so a restart's re-run writes nothing
     #: twice. None for a short request and for the desktop.
@@ -68,21 +68,21 @@ class RequestOrigin:
 
 
 def device_class(origin: RequestOrigin | None) -> str:
-    """The class the eligibility module asks about (§6.4); None is the desktop."""
+    """The class the eligibility module asks about; None is the desktop."""
 
     return DESKTOP if origin is None else origin.surface
 
 
 def phone_probes_on(origin: RequestOrigin | None) -> bool:
-    """Mobile v2 V3 (owner decision D3): a phone origin serves and answers phone-eligible probes, diagnostic and
-    FG1's generated ones, under the probe contract. The host's switch (``phone_probes``, the successor mvp-0.54's);
-    switched off, the phone is V2's exactly. Never true for the desktop, whose serving doesn't change."""
+    """A phone origin serves and answers phone-eligible probes, diagnostic and generated follow-up
+    ones, under the probe contract. The host's switch (``phone_probes``, from the successor mvp-0.54);
+    switched off, the phone serves no probes. Never true for the desktop, whose serving doesn't change."""
 
     return origin is not None and bool(origin.phone_probes)
 
 
 def phone_reader_on(origin: RequestOrigin | None) -> bool:
-    """Mobile v2 V4: a phone origin whose host has its Reader on (``phone_reader``). Never the desktop."""
+    """A phone origin whose host has its Reader on (``phone_reader``). Never the desktop."""
 
     return origin is not None and bool(origin.phone_reader)
 
@@ -100,7 +100,7 @@ def offer_surface(origin: RequestOrigin | None) -> str:
 
 
 def plan_surface(origin: RequestOrigin) -> str:
-    """Mobile v2 §2.2: the surface a phone's plan step and its boundary decisions record. The
+    """The surface a phone's plan step and its boundary decisions record. The
     desktop's plan decisions keep their own (``router.plan_log.SURFACE``); this is never asked
     for a None origin."""
 
@@ -115,7 +115,7 @@ _COMMITTED_REFUSALS = frozenset({"submission_committed"})
 
 
 def bump_for_host(ctx: Any) -> None:
-    """Tell the desktop a host request changed what it shows (PR-7, §3.3).
+    """Tell the desktop a host request changed what it shows.
 
     Attempts and session rows carry no revision of their own, so ``queue_revision``
     is what the desktop's poll sees. The mutation has committed by now: a failed
@@ -123,9 +123,9 @@ def bump_for_host(ctx: Any) -> None:
     owed on its own vault (``SidecarContext.host_bumps_owed``) and the host's next
     request on that vault pays it (:meth:`SidecarContext.acting_as`). Nothing else
     recovers it: the desktop's poll refetches on a token change or a reload, and a
-    window's return only reads (orchestrator ruling R1). A debt dies with the
-    process, so M2's host bumps once at start, which moves the token. The desktop's
-    own writes keep today's behaviour (no origin, no bump): its mutation wrappers
+    window's return only reads. A debt dies with the
+    process, so the phone host bumps once at start, which moves the token. The
+    desktop's own writes do not bump (no origin): its mutation wrappers
     invalidate.
     """
 
@@ -142,14 +142,14 @@ def bump_for_host(ctx: Any) -> None:
 
 
 def host_mutation(handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
-    """A handler whose committed work changes what the desktop shows (PR-7, §3.3).
+    """A handler whose committed work changes what the desktop shows.
 
     The shared operation is the one place the host and the desktop both go, so the
-    bump is here and the M2 host has nothing to remember: its job completions
+    bump is here and the phone host has nothing to remember: its job completions
     (``submit_*``, a clarification's regrade), a skip, a session start, an adopt or
     an end each bump once, after the handler's commit. A typed refusal changed
-    nothing and does not bump. A long job with no RPC of its own (M2b's
-    transcription) calls :func:`bump_for_host` when it completes.
+    nothing and does not bump. A long job with no RPC of its own would call
+    :func:`bump_for_host` when it completes; none exists.
     """
 
     @wraps(handler)

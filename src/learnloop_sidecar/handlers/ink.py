@@ -1,4 +1,4 @@
-"""Reader workbench v2 RPCs: pen and ink (spec §3.4, §10.10). ``ink.save`` (a write batch), ``ink.list`` (the ink of a
+"""Reader workbench v2 RPCs: pen and ink. ``ink.save`` (a write batch), ``ink.list`` (the ink of a
 pad or of a source's margin notes) and ``ink.transcribe`` / ``ink.transcribe_job`` / ``ink.transcribe_cancel`` (a
 reading of an owner's standing strokes as a polled job).
 

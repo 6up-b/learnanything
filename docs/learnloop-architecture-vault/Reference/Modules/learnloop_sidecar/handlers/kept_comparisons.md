@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.kept_comparisons` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench RW4d RPCs: keep a comparison, remove it, reopen it, its marks.
+`learnloop_sidecar.handlers.kept_comparisons` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Comparison keeping RPCs: keep a comparison, remove it, reopen it, its marks.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,11 +57,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/kept_comparisons.py), line 45) — What the Reader's prompt contract adds for RW4d (absent while off).
+- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/kept_comparisons.py), line 45) — What the Reader's prompt contract adds for keeping comparisons (absent while off).
 - `class TakeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/kept_comparisons.py), line 125)
   - `_one_target(self) -> 'TakeInput'` (line 134; internal)
 - `class KeepInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/kept_comparisons.py), line 141)
-- `reader_library_compare_keep(ctx: SidecarContext, params: KeepInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/kept_comparisons.py), line 158) — Keep this comparison: its claims and relations as proposals, with the learner's take (spec §7.8; G43).
+- `reader_library_compare_keep(ctx: SidecarContext, params: KeepInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/kept_comparisons.py), line 158) — Keep this comparison: its claims and relations as proposals, with the learner's take.
 - `class KeptAskInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/kept_comparisons.py), line 198)
 - `reader_library_compare_remove(ctx: SidecarContext, params: KeptAskInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/kept_comparisons.py), line 206) — Remove: the keep's proposals are superseded, never deleted.
 - `reader_library_compare_reopen(ctx: SidecarContext, params: KeptAskInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/kept_comparisons.py), line 219) — A kept comparison's table again (from ``⇄``), from the stored row; no model call.

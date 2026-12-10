@@ -31,7 +31,7 @@ _RECENT_LIMIT = 30
 # Accepted range for every learner-movable `[ingest.budgets]` ceiling, as
 # (min, max, label, error code). Three entry points let a ceiling be moved — the
 # failed-synthesis retry panel, the build-plan per-run override, and Settings →
-# Token budgets — and they previously carried their own copies of these numbers.
+# Token budgets — and one table keeps them from carrying copies that drift.
 # Backend validation bounds; SettingsScreen, OutlineAndPlan and IngestActivity's retry panel read them via
 # `get_settings`.
 BUDGET_BOUNDS: dict[str, tuple[int, int, str, str]] = {
@@ -135,7 +135,7 @@ class StartImportBatchInput(ParamsModel):
     # Multi-source imports carry ranges per source. The top-level pair remains
     # the convenient single-source form used by Quick Add.
     page_ranges: list[SourcePageRangeInput] = []
-    # A build-plan estimate snapshot (§8.6.2) when the batch is started from a plan.
+    # A build-plan estimate snapshot when the batch is started from a plan.
     estimate: dict[str, Any] | None = None
     # Sources the learner opted OUT of the reader loop at ingest setup (e.g.
     # practice exams). Everything else defaults to reader-enabled.
@@ -301,7 +301,7 @@ def cancel_ingest(ctx: SidecarContext, params: IngestJobInput) -> dict[str, Any]
 
 
 # ---------------------------------------------------------------------------
-# Durable batches (spec §6.2/§6.3): Source library + Batch progress screens
+# Durable batches: Source library + Batch progress screens
 # ---------------------------------------------------------------------------
 
 
@@ -412,7 +412,7 @@ def get_ingest_batch(ctx: SidecarContext, params: IngestBatchInput) -> dict[str,
     _reload_applied_batches(ctx, [batch])
     from learnloop.ai import plan_fallback
 
-    # Redesign D: the batch's own offer (its action's, never this read's), once.
+    # The batch's own offer (its action's, never this read's), once.
     plan_fallback.relay_batch_offer(params.batch_id)
     return versioned(batch)
 
@@ -503,7 +503,7 @@ def retry_synthesis(ctx: SidecarContext, params: RetrySynthesisInput) -> dict[st
 
 @method("get_synthesis_candidate", IngestBatchInput)
 def get_synthesis_candidate(ctx: SidecarContext, params: IngestBatchInput) -> dict[str, Any]:
-    """Summarize the preserved synthesis candidate behind a failed batch (§8).
+    """Summarize the preserved synthesis candidate behind a failed batch.
 
     Deterministic and read-only: item counts, summary line, and run lineage from
     ``synthesis_runs.candidate_output_json``, so the learner can decide between
@@ -553,11 +553,11 @@ def get_synthesis_candidate(ctx: SidecarContext, params: IngestBatchInput) -> di
 
 @method("get_source_library")
 def get_source_library(ctx: SidecarContext, _params) -> dict[str, Any]:
-    """The Source library card grid (§5.7): one card per artifact fed by the M1
+    """The Source library card grid: one card per artifact fed by the
     artifact/revision/extraction tables — title, readiness/health line, suggested
     role, and an update-available placeholder.
 
-    UX Phase 1 (docs/specs/ux_learnloop_v1.md §7.2): each card also carries the
+    Each card also carries the
     one learner-facing ``status_line`` (or null), its ``kind_noun`` and the
     subject it is filed under, and ``pending`` lists links an Add is still
     fetching (no card yet)."""
@@ -568,7 +568,7 @@ def get_source_library(ctx: SidecarContext, _params) -> dict[str, Any]:
     if not getattr(ctx, "secondary", False):
         # A build that applied in the background changes what Today and the map
         # read; the shelf is polled while books are prepared, so reload here too.
-        # Never on the phone host's secondary attach: its ingest is the desktop's (D6).
+        # Never on the phone host's secondary attach: its ingest is the desktop's.
         _reload_applied_batches(ctx, ctx.ingest_jobs.list_batches(limit=10))
     vault, repository = ctx.require_vault()
     if not getattr(ctx, "secondary", False):
@@ -584,7 +584,7 @@ def get_source_library(ctx: SidecarContext, _params) -> dict[str, Any]:
         for member in source_set.members
     }
     # Whether text recognition can run: the shelf offers "Read it again with
-    # text recognition" only where it can (usability round 2).
+    # text recognition" only where it can.
     recognition = auto.text_recognition_available(config=vault.config)
     cards: list[dict[str, Any]] = []
     for artifact in repository.all_source_artifacts():
@@ -596,7 +596,7 @@ def get_source_library(ctx: SidecarContext, _params) -> dict[str, Any]:
         runs = repository.extraction_runs_for_revision(current["id"]) if current else []
         completed = [run for run in runs if run.get("status") == "completed"]
         if not completed:
-            # Re-read safety E1: a current revision with no reading still
+            # Re-read safety: a current revision with no reading still
             # shows the reading the book has (its card offers to restore it).
             readable = resolve_extraction_id(repository, artifact["id"])
             fallback = repository.get_extraction_run(readable) if readable else None
@@ -623,24 +623,24 @@ def get_source_library(ctx: SidecarContext, _params) -> dict[str, Any]:
                 "unit_count": counts["unit_count"],
                 "block_count": counts["block_count"],
                 "extraction_status": latest["status"] if latest else None,
-                # Placeholders wired to real signals in later milestones (§5.7).
+                # Placeholders wired to real signals in later milestones.
                 "suggested_role": None,
                 "reader_enabled": bool(artifact.get("reader_enabled", 1)),
                 "update_available": len(revisions) > 1 and current is not None and current["id"] != revisions[-1]["id"],
                 "kind_noun": auto.source_kind_noun(repository, artifact["id"], artifact.get("acquisition_kind")),
                 "text_recognition_available": recognition,
                 "subject_id": subject_by_source.get(artifact["id"]),
-                # The learner reads the subject's title, never its id (usability round 1).
+                # The learner reads the subject's title, never its id.
                 "subject_title": _subject_title(vault, subject_by_source.get(artifact["id"])),
                 "status_line": auto.source_status_line(repository, vault, artifact["id"]),
             }
         )
     if phone:
-        # Mobile v2 V4: the phone's Read tab lists the books its Reader opens, as read only cards: no file
+        # The phone's Read tab lists the books its Reader opens, as read only cards: no file
         # location, and nothing the phone can't open (a book opted out of the Reader, one exam material covers
         # whole). Its presses are the desktop's.
         return versioned({"sources": _phone_cards(vault, repository, cards), "pending": []})
-    # Round 5, Medium 3 (T1 redesign D): a book card's press ("Build now",
+    # A book card's press ("Build now",
     # "Build the whole book", Retry, Add) queues work that meets the plan
     # later; the shelf's refresh shows that work's offer, once, as the action
     # that asked: the newest add, plan and build batch of each card.
@@ -658,7 +658,7 @@ def get_source_library(ctx: SidecarContext, _params) -> dict[str, Any]:
 
 
 def _phone_cards(vault: Any, repository: Any, cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Mobile v2 V4: the library as a phone origin gets it (``get_source_library``)."""
+    """The library as a phone origin gets it (``get_source_library``)."""
 
     from learnloop.content.sources.source_outline import resolve_extraction_id
     from learnloop_sidecar.phone_reader import phone_withheld
@@ -680,7 +680,7 @@ class SourceDeletionInput(ParamsModel):
 
 @method("preview_source_deletion", SourceDeletionInput)
 def preview_source_deletion(ctx: SidecarContext, params: SourceDeletionInput) -> dict[str, Any]:
-    """What deleting this source would remove, cost, and currently block (§4.1).
+    """What deleting this source would remove, cost, and currently block.
 
     Read-only: the Source library shows this before asking for confirmation, so
     the learner sees the study-map citations and collection memberships that go
@@ -698,7 +698,7 @@ def preview_source_deletion(ctx: SidecarContext, params: SourceDeletionInput) ->
 
 @method("delete_source", SourceDeletionInput)
 def delete_source(ctx: SidecarContext, params: SourceDeletionInput) -> dict[str, Any]:
-    """Delete an imported source and everything derived from it (§4.1).
+    """Delete an imported source and everything derived from it.
 
     Destructive and not undoable, so the caller is expected to have shown
     ``preview_source_deletion`` first; the service re-checks the blockers either
@@ -719,7 +719,7 @@ def delete_source(ctx: SidecarContext, params: SourceDeletionInput) -> dict[str,
 
 
 # ---------------------------------------------------------------------------
-# Outline, selection, budget planning, and repair (ING M3, §3/§5.3/§5.7/§8.6)
+# Outline, selection, budget planning, and repair
 # ---------------------------------------------------------------------------
 
 
@@ -762,7 +762,7 @@ class StartExtractionRepairInput(ParamsModel):
 
 @method("get_source_outline", SourceOutlineInput)
 def get_source_outline(ctx: SidecarContext, params: SourceOutlineInput) -> dict[str, Any]:
-    """Deterministic outline of a source's extraction (zero agent runs, §3/§5.7)."""
+    """Deterministic outline of a source's extraction (zero agent runs)."""
 
     _vault, repository = ctx.require_vault()
     extraction_id = resolve_extraction_id(repository, params.extraction_ref)
@@ -791,7 +791,7 @@ class SelectionPreviewInput(ParamsModel):
 @method("get_selection_preview", SelectionPreviewInput)
 def get_selection_preview(ctx: SidecarContext, params: SelectionPreviewInput) -> dict[str, Any]:
     """Byte-exact display markdown for a unit selection — the same
-    ``render_ir_markdown`` output synthesis feeds the model (§2.3), so the
+    ``render_ir_markdown`` output synthesis feeds the model, so the
     learner can inspect what the LLM will see before starting a batch.
     ``selected_unit_ids`` omitted → the persisted selection, or the whole
     document when none exists. Deterministic; zero agent runs."""
@@ -827,7 +827,7 @@ class EffectiveOutlineInput(ParamsModel):
 
 @method("get_effective_outline", EffectiveOutlineInput)
 def get_effective_outline(ctx: SidecarContext, params: EffectiveOutlineInput) -> dict[str, Any]:
-    """Deterministic effective-unit shape after boundary overrides (§5.3).
+    """Deterministic effective-unit shape after boundary overrides.
 
     Zero LLM: walks the persisted IR and folds/partitions units per the learner's
     merge/split intents so the outline screen can render the resulting shape live
@@ -847,7 +847,7 @@ def get_effective_outline(ctx: SidecarContext, params: EffectiveOutlineInput) ->
 
 @method("save_unit_selection", SaveUnitSelectionInput)
 def save_unit_selection_rpc(ctx: SidecarContext, params: SaveUnitSelectionInput) -> dict[str, Any]:
-    """Persist per-extraction unit selection + boundary overrides (§5.3)."""
+    """Persist per-extraction unit selection + boundary overrides."""
 
     _vault, repository = ctx.require_vault()
     try:
@@ -873,7 +873,7 @@ def save_unit_selection_rpc(ctx: SidecarContext, params: SaveUnitSelectionInput)
 
 @method("get_acquisition_preview", AcquisitionPreviewInput)
 def get_acquisition_preview(ctx: SidecarContext, params: AcquisitionPreviewInput) -> dict[str, Any]:
-    """Deterministic acquisition preview — no downloads/extraction/LLM (§8.6.1)."""
+    """Deterministic acquisition preview — no downloads/extraction/LLM."""
 
     vault, repository = ctx.require_vault()
     preview = build_acquisition_preview(repository, vault.config, params.inputs)
@@ -882,7 +882,7 @@ def get_acquisition_preview(ctx: SidecarContext, params: AcquisitionPreviewInput
 
 @method("get_build_plan", BuildPlanInput)
 def get_build_plan(ctx: SidecarContext, params: BuildPlanInput) -> dict[str, Any]:
-    """Deterministic build plan with per-stage token estimates (§8.6.2)."""
+    """Deterministic build plan with per-stage token estimates."""
 
     vault, repository = ctx.require_vault()
     if params.subject_id is not None and params.subject_id not in vault.subjects:
@@ -904,7 +904,7 @@ def get_build_plan(ctx: SidecarContext, params: BuildPlanInput) -> dict[str, Any
 
 @method("start_extraction_repair", StartExtractionRepairInput)
 def start_extraction_repair(ctx: SidecarContext, params: StartExtractionRepairInput) -> dict[str, Any]:
-    """Enqueue a consent-gated extraction-repair batch (§2.5)."""
+    """Enqueue a consent-gated extraction-repair batch."""
 
     vault, repository = ctx.require_vault()
     if repository.get_source_revision(params.revision_id) is None:
@@ -979,7 +979,7 @@ def _source_set_or_error(vault, set_id: str):
 
 @method("list_source_sets", ListSourceSetsInput)
 def list_source_sets(ctx: SidecarContext, _params: ListSourceSetsInput) -> dict[str, Any]:
-    """List source collections (§4.3)."""
+    """List source collections."""
 
     vault, _repository = ctx.require_vault()
     return versioned(
@@ -994,7 +994,7 @@ def list_source_sets(ctx: SidecarContext, _params: ListSourceSetsInput) -> dict[
 
 @method("get_source_set", SourceSetRefInput)
 def get_source_set(ctx: SidecarContext, params: SourceSetRefInput) -> dict[str, Any]:
-    """Show a collection's members, roles, and scopes (§4.3)."""
+    """Show a collection's members, roles, and scopes."""
 
     vault, _repository = ctx.require_vault()
     source_set = _source_set_or_error(vault, params.source_set_id)
@@ -1003,7 +1003,7 @@ def get_source_set(ctx: SidecarContext, params: SourceSetRefInput) -> dict[str, 
 
 @method("upsert_source_set", UpsertSourceSetInput)
 def upsert_source_set_rpc(ctx: SidecarContext, params: UpsertSourceSetInput) -> dict[str, Any]:
-    """Create or update a collection; membership owns role/scope/priority (§4.3)."""
+    """Create or update a collection; membership owns role/scope/priority."""
 
     from learnloop.vault.writer import upsert_source_set
 
@@ -1022,7 +1022,7 @@ def upsert_source_set_rpc(ctx: SidecarContext, params: UpsertSourceSetInput) -> 
 
 @method("get_source_coverage", SourceSetRefInput)
 def get_source_coverage(ctx: SidecarContext, params: SourceSetRefInput) -> dict[str, Any]:
-    """Deterministic coverage + readiness preview for a collection (§9.3)."""
+    """Deterministic coverage + readiness preview for a collection."""
 
     from learnloop.content.synthesis.source_coverage import build_source_coverage
     from learnloop.content.synthesis.coverage_rollup import coverage_rollup
@@ -1056,7 +1056,7 @@ class CreateStudyMapInput(ParamsModel):
 
 @method("create_study_map", CreateStudyMapInput)
 def create_study_map(ctx: SidecarContext, params: CreateStudyMapInput) -> dict[str, Any]:
-    """Bootstrap synthesis: brief -> gated dependency-closed study map (§8, M6).
+    """Bootstrap synthesis: brief -> gated dependency-closed study map.
 
     The proposal is left for review unless ``apply`` is set (which requires the
     vault at mvp-0.7; a legacy vault refuses acceptance with a typed reason)."""
@@ -1102,14 +1102,14 @@ class BuildStudyMapInput(ParamsModel):
     # inventory_output_tokens above stays as the pre-existing shorthand.
     budget_overrides: dict[str, int] = {}
     unlimited_token_budget: bool = False
-    # The brief wizard's exam-prep Goal (§5.1). Only a bootstrap reads it: an
+    # The brief wizard's exam-prep Goal. Only a bootstrap reads it: an
     # append into an existing map makes no goal.
     create_goal: bool = False
 
 
 @method("build_study_map", BuildStudyMapInput)
 def build_study_map_rpc(ctx: SidecarContext, params: BuildStudyMapInput) -> dict[str, Any]:
-    """Enqueue a mode-aware study-map build batch for a collection (§1/§8/§10),
+    """Enqueue a mode-aware study-map build batch for a collection,
     surfaced as a durable Activity batch. This is the in-app, multi-member
     counterpart to Quick add's confirm step (which is single-source).
 
@@ -1186,7 +1186,7 @@ def build_study_map_rpc(ctx: SidecarContext, params: BuildStudyMapInput) -> dict
                 "no_units",
                 f"Member '{member.source_id}' has no units to inventory.",
             )
-        # Curriculum C3 (spec §9.1): a syllabus only scopes a deliverable; it is never read
+        # A syllabus only scopes a deliverable; it is never read
         # for a study map, so none of it is inventoried (synthesis skips it too).
         units = [unit for unit in units if not is_scope_only_role(unit["role"])]
         if not units:
@@ -1263,7 +1263,7 @@ class AppendSourceInput(ParamsModel):
 
 @method("append_source", AppendSourceInput)
 def append_source_rpc(ctx: SidecarContext, params: AppendSourceInput) -> dict[str, Any]:
-    """Update study map: bounded affected-neighborhood append reconciliation (§10)."""
+    """Update study map: bounded affected-neighborhood append reconciliation."""
 
     from learnloop.content.synthesis.source_append import append_source as run_append
     from learnloop.content.synthesis.source_set_synthesis import StudyMapError
@@ -1303,7 +1303,7 @@ class RefreshRevisionInput(ParamsModel):
 
 @method("refresh_revision", RefreshRevisionInput)
 def refresh_revision_rpc(ctx: SidecarContext, params: RefreshRevisionInput) -> dict[str, Any]:
-    """Adopt a new source revision (§10.4). Pinned membership advances only on confirm."""
+    """Adopt a new source revision. Pinned membership advances only on confirm."""
 
     from learnloop.content.pipeline.revision_refresh import refresh_revision
     from learnloop_sidecar.handlers.ai_providers import ready_canonical_ingest_provider
@@ -1336,7 +1336,7 @@ class ExamReadinessInput(ParamsModel):
 
 @method("exam_readiness", ExamReadinessInput)
 def exam_readiness_rpc(ctx: SidecarContext, params: ExamReadinessInput) -> dict[str, Any]:
-    """Lightweight deterministic exam-readiness-by-task-family report (§15)."""
+    """Lightweight deterministic exam-readiness-by-task-family report."""
 
     from learnloop.goals.exam_readiness import exam_readiness_report
 
@@ -1351,7 +1351,7 @@ class MaintenanceFeedInput(ParamsModel):
 
 @method("maintenance_feed", MaintenanceFeedInput)
 def maintenance_feed_rpc(ctx: SidecarContext, params: MaintenanceFeedInput) -> dict[str, Any]:
-    """Generate + return the maintenance feed (§11), deterministic from state."""
+    """Generate + return the maintenance feed, deterministic from state."""
 
     from learnloop.ops.maintenance_feed import generate_maintenance_feed
 
@@ -1373,7 +1373,7 @@ class MaintenanceNoticeActionInput(ParamsModel):
 
 @method("maintenance_notice_action", MaintenanceNoticeActionInput)
 def maintenance_notice_action_rpc(ctx: SidecarContext, params: MaintenanceNoticeActionInput) -> dict[str, Any]:
-    """Dismiss or snooze a notice WITHOUT changing source or curriculum state (§11)."""
+    """Dismiss or snooze a notice WITHOUT changing source or curriculum state."""
 
     from learnloop.ops.maintenance_feed import dismiss_notice, snooze_notice
 
@@ -1391,12 +1391,12 @@ class ListConflictsInput(ParamsModel):
 
 @method("list_source_conflicts", ListConflictsInput)
 def list_source_conflicts_rpc(ctx: SidecarContext, params: ListConflictsInput) -> dict[str, Any]:
-    """List source conflicts by status (§10.2) for the conflict review surface.
+    """List source conflicts by status for the conflict review surface.
 
     Each side is enriched with its resolved ``extraction_id`` and ``span_id``
     (a span locator through the one alias authority, ``span_aliases``; any
     other locator from the cited revision) so the client can open both bounded
-    spans side by side through the M6-UX ``get_span_view``/Open-in-source
+    spans side by side through the ``get_span_view``/Open-in-source
     viewer."""
 
     from learnloop.content.sources.source_outline import resolve_extraction_id
@@ -1441,7 +1441,7 @@ class ResolveConflictInput(ParamsModel):
 
 @method("resolve_source_conflict", ResolveConflictInput)
 def resolve_source_conflict_rpc(ctx: SidecarContext, params: ResolveConflictInput) -> dict[str, Any]:
-    """Resolve an open conflict (§10.2) — never applies either competing side."""
+    """Resolve an open conflict — never applies either competing side."""
 
     from learnloop.content.proposals.conflict_resolution import ConflictResolutionError, conflict_with_audit, resolve_conflict
 
@@ -1471,13 +1471,13 @@ class ConfirmQuickAddInput(ParamsModel):
     # Per-source reader participation chosen in the quick-add compose (None =
     # no opinion; keeps the source's existing/default setting).
     reader_enabled: bool | None = None
-    # The brief wizard's exam-prep Goal (§5.1), made with the map.
+    # The brief wizard's exam-prep Goal, made with the map.
     create_goal: bool = False
 
 
 @method("plan_quick_add", PlanQuickAddInput)
 def plan_quick_add_rpc(ctx: SidecarContext, params: PlanQuickAddInput) -> dict[str, Any]:
-    """Quick add step 1 (§1): the single-confirmation plan for an imported source.
+    """Quick add step 1: the single-confirmation plan for an imported source.
 
     Pure — reads the extracted outline, ToC-selects the relevant scope, suggests a
     role, fills a default brief, and estimates tokens. ``quick_add_requires_import``
@@ -1509,7 +1509,7 @@ def plan_quick_add_rpc(ctx: SidecarContext, params: PlanQuickAddInput) -> dict[s
 
 @method("confirm_quick_add", ConfirmQuickAddInput)
 def confirm_quick_add_rpc(ctx: SidecarContext, params: ConfirmQuickAddInput) -> dict[str, Any]:
-    """Quick add step 2 (§1): the post-confirmation step. Re-plans deterministically
+    """Quick add step 2: the post-confirmation step. Re-plans deterministically
     (honouring an edited role/brief), creates the source set, and enqueues the
     priority [inventory(selected) -> bootstrap_synthesis] build batch."""
 
@@ -1590,7 +1590,7 @@ def confirm_quick_add_rpc(ctx: SidecarContext, params: ConfirmQuickAddInput) -> 
 
 @method("start_inventory", StartInventoryInput)
 def start_inventory(ctx: SidecarContext, params: StartInventoryInput) -> dict[str, Any]:
-    """Enqueue a role-aware unit-inventory batch (§7). Cache hits cost zero tokens."""
+    """Enqueue a role-aware unit-inventory batch. Cache hits cost zero tokens."""
 
     vault, repository = ctx.require_vault()
     if not params.unlimited_token_budget:
@@ -1618,7 +1618,7 @@ def _validate_inventory_output_budget(value: int | None) -> None:
 
 def _artifact_title(artifact: dict[str, Any], revision: dict[str, Any] | None) -> str:
     """The card and Reader title. A local file without a captured title reads
-    as its file name in words, never a ``file://`` URI (UX Phase 1, §7.3)."""
+    as its file name in words, never a ``file://`` URI."""
 
     from learnloop.content.pipeline.add_source import learner_title
 

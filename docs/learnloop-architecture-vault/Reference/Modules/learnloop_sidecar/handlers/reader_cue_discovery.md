@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.reader_cue_discovery` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench RW3b RPCs: discovered cues (spec_reader_workbench_v1 §6.2-6.4).
+`learnloop_sidecar.handlers.reader_cue_discovery` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Discovered cue RPCs.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,34 +53,34 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `remember(ctx: SidecarContext, extraction_id: str, cues: dict[str, Any], *, vault: Any, repository: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 144) — The guide plan's merged cues, kept per source so a tap or an impression is resolved by id without rebuilding the plan (RW3a friction note 5).
-- `class CueDiscoveryJobs` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 249) — Discovery jobs in flight and just finished (in memory), one per source, and the call budget of each source open.
-  - `__init__(self) -> None` (line 253; internal)
-  - `_source_lock(self, sqlite_path: Any, extraction_id: str) -> threading.Lock` (line 261; internal)
-  - `_open(self, source_open_id: str, extraction_id: str, vault: Any) -> _OpenBudget` (line 265; internal)
-  - `running(self, extraction_id: str) -> _Job | None` (line 278; public)
-  - `start(self, ctx: SidecarContext, extraction_id: str, source_open_id: str) -> _Job` (line 283; public)
-  - `get(self, job_id: str) -> _Job | None` (line 362; public)
-- `class CueDiscoveryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 393)
-- `reader_cue_discovery(ctx: SidecarContext, params: CueDiscoveryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 401) — Look for the open source's missing cue links in the background, within the open's one call budget.
-- `class CueDiscoveryJobInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 411)
-- `reader_cue_discovery_job(ctx: SidecarContext, params: CueDiscoveryJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 416) — A discovery job's state, at once (never a wait on the request path).
-- `class CueImpressionEntry(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 454)
-- `class CueImpressionsInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 465)
-- `reader_cue_impressions(ctx: SidecarContext, params: CueImpressionsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 474) — Record impressions (once per visit and cue; the first one stands), each resolved against the plan it was seen on: its arm, density, suppression, seed and propensity as that plan was served (F17).
+- `remember(ctx: SidecarContext, extraction_id: str, cues: dict[str, Any], *, vault: Any, repository: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 145) — The guide plan's merged cues, kept per source so a tap or an impression is resolved by id without rebuilding the plan.
+- `class CueDiscoveryJobs` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 250) — Discovery jobs in flight and just finished (in memory), one per source, and the call budget of each source open.
+  - `__init__(self) -> None` (line 254; internal)
+  - `_source_lock(self, sqlite_path: Any, extraction_id: str) -> threading.Lock` (line 262; internal)
+  - `_open(self, source_open_id: str, extraction_id: str, vault: Any) -> _OpenBudget` (line 266; internal)
+  - `running(self, extraction_id: str) -> _Job | None` (line 279; public)
+  - `start(self, ctx: SidecarContext, extraction_id: str, source_open_id: str) -> _Job` (line 284; public)
+  - `get(self, job_id: str) -> _Job | None` (line 363; public)
+- `class CueDiscoveryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 394)
+- `reader_cue_discovery(ctx: SidecarContext, params: CueDiscoveryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 402) — Look for the open source's missing cue links in the background, within the open's one call budget.
+- `class CueDiscoveryJobInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 412)
+- `reader_cue_discovery_job(ctx: SidecarContext, params: CueDiscoveryJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 417) — A discovery job's state, at once (never a wait on the request path).
+- `class CueImpressionEntry(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 455)
+- `class CueImpressionsInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 466)
+- `reader_cue_impressions(ctx: SidecarContext, params: CueImpressionsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 475) — Record impressions (once per visit and cue; the first one stands), each resolved against the plan it was seen on: its arm, density, suppression, seed and propensity as that plan was served.
 - `class CueTapInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 530)
 - `reader_cue_tap(ctx: SidecarContext, params: CueTapInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 542) — A tap on a Guide or discovered cue while discovery is on.
 
 ### Module constants
 
-- `LOG` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 71)
-- `CUE_DISCOVERY_RPCS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 74)
-- `MAX_KEPT_JOBS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 80)
-- `MAX_KEPT_PLANS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 82)
-- `PLAN_TTL_SECS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 84)
-- `MAX_KEPT_OPENS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 86)
-- `CLIENT_REASONS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 88)
-- `MAX_NOT_RELEVANT_CHARS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 89)
+- `LOG` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 72)
+- `CUE_DISCOVERY_RPCS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 75)
+- `MAX_KEPT_JOBS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 81)
+- `MAX_KEPT_PLANS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 83)
+- `PLAN_TTL_SECS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 85)
+- `MAX_KEPT_OPENS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 87)
+- `CLIENT_REASONS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 89)
+- `MAX_NOT_RELEVANT_CHARS` ([src/learnloop_sidecar/handlers/reader_cue_discovery.py](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 90)
 
 ### Explicit exports
 
@@ -91,21 +91,21 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_require(ctx: SidecarContext)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 92)
-- `_resolve(repository: Any, extraction_id: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 100)
-- `_cache(ctx: SidecarContext) -> dict[str, tuple[Any, dict[str, Any]]]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 111)
-- `class _KeptPlan` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 120) — One cue plan as it was served: what its impressions are resolved by.
-- `_plans(ctx: SidecarContext) -> 'OrderedDict[str, _KeptPlan]'` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 132)
-- `_clock() -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 140)
-- `_kept_plan(ctx: SidecarContext, plan_id: str, *, extraction_id: str, repository: Any) -> _KeptPlan` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 172) — The plan an impression was seen on, or a refusal: unknown (never served, dropped as one of the oldest, or another vault's), expired, or another source's.
-- `_cues_now(ctx: SidecarContext, vault: Any, repository: Any, extraction_id: str, *, fresh: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 187)
-- `_index(cues: dict[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 200) — Every cue of a payload by id: shown, held out or cut by the density budget.
-- `class _Job` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 219)
-- `class _OpenBudget` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 235) — The one judge call budget of one source open (Codex verify F16).
-- `_jobs(ctx: SidecarContext) -> CueDiscoveryJobs` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 367)
-- `_job_payload(job: _Job) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 375)
-- `_text_hash(text: str | None) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 432)
-- `_impression_row(cue: dict[str, Any], *, extraction_id: str, visit_id: str, density: str, shown: bool, reason: str | None, now: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 437)
+- `_require(ctx: SidecarContext)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 93)
+- `_resolve(repository: Any, extraction_id: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 101)
+- `_cache(ctx: SidecarContext) -> dict[str, tuple[Any, dict[str, Any]]]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 112)
+- `class _KeptPlan` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 121) — One cue plan as it was served: what its impressions are resolved by.
+- `_plans(ctx: SidecarContext) -> 'OrderedDict[str, _KeptPlan]'` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 133)
+- `_clock() -> float` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 141)
+- `_kept_plan(ctx: SidecarContext, plan_id: str, *, extraction_id: str, repository: Any) -> _KeptPlan` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 173) — The plan an impression was seen on, or a refusal: unknown (never served, dropped as one of the oldest, or another vault's), expired, or another source's.
+- `_cues_now(ctx: SidecarContext, vault: Any, repository: Any, extraction_id: str, *, fresh: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 188)
+- `_index(cues: dict[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 201) — Every cue of a payload by id: shown, held out or cut by the density budget.
+- `class _Job` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 220)
+- `class _OpenBudget` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 236) — The one judge call budget of one source open.
+- `_jobs(ctx: SidecarContext) -> CueDiscoveryJobs` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 368)
+- `_job_payload(job: _Job) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 376)
+- `_text_hash(text: str | None) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 433)
+- `_impression_row(cue: dict[str, Any], *, extraction_id: str, visit_id: str, density: str, shown: bool, reason: str | None, now: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_cue_discovery.py), line 438)
 
 ## Who imports or calls it
 

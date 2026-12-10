@@ -1,4 +1,4 @@
-"""Knowledge Map Transparency v3 RPCs (spec §5 KM, §9, WB3-6).
+"""Knowledge Map Transparency v3 RPCs.
 
 Strictly display-only, pure deterministic SQL/replay queries, zero model calls.
 Registers:

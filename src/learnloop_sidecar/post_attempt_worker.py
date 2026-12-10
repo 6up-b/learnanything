@@ -1,9 +1,9 @@
-"""The sidecar's post-attempt worker (Slice 1 §11).
+"""The sidecar's post-attempt worker.
 
 Five daemon slots - ``diagnose`` (concurrency 1, strict attempt order),
 ``embed`` (concurrency 1, unordered), ``gaps`` (learner-text gaps,
 concurrency 1, oldest first: ``learner_text_gap_jobs``), ``followup``
-(FG1's generation, concurrency 1: ``followup_generation_jobs``) and ``probe_router``
+(follow-up generation, concurrency 1: ``followup_generation_jobs``) and ``probe_router``
 (the probe router's decisions, concurrency 1: the factors a status read left waiting,
 ``learner_probe.requested``, and the router-owned episodes waiting on their next observation,
 ``probe_continuation.requested``; it runs when asked, never on an idle poll) - drain their queues
@@ -38,7 +38,7 @@ LOG = logging.getLogger(__name__)
 #: without a notify.
 IDLE_POLL_SECONDS = 30.0
 #: SQLITE_BUSY: the sidecar treats lock errors as non-retryable, so the worker
-#: retries them itself with a bounded backoff (§11).
+#: retries them itself with a bounded backoff.
 BUSY_RETRIES = 5
 BUSY_BACKOFF_SECONDS = 0.5
 KINDS = ("diagnose", "embed", "gaps", "followup", "probe_router")
@@ -67,12 +67,12 @@ class PostAttemptWorker:
         self.embedding_factory: Callable[[Any], Any] | None = None
         #: vault -> learner-text gap PipelineClients (test seam; None: the routes).
         self.gap_clients: Callable[[Any], Any] | None = None
-        #: vault -> FG1's generation clients (test seam; None: the routes).
+        #: vault -> follow-up generation clients (test seam; None: the routes).
         self.followup_clients: Callable[[Any], Any] | None = None
-        #: RW5d P5: called after any nonempty gap drain, whatever its jobs' outcome (deferred or
+        #: Called after any nonempty gap drain, whatever its jobs' outcome (deferred or
         #: failed work included, so a poll tick can fire it with nobody at the keyboard): the
         #: prefetch gap trigger, a no-op with figures.prefetch_enabled off, and worker-origin,
-        #: so its pass never retries a plan wait (Codex verify V2). Never fails the drain.
+        #: so its pass never retries a plan wait. Never fails the drain.
         self.after_gaps: Callable[[], None] | None = None
         self.last_errors: list[str] = []
         #: The probe router's decision slot runs when a status read or a start asked for it
@@ -80,7 +80,7 @@ class PostAttemptWorker:
         #: recorded is tried again on the next read, never every 30 seconds.
         self._probe_router_due = False
         #: session id -> seconds the last next-item wait took, until the
-        #: serve that follows it records it (E7).
+        #: serve that follows it records it.
         self._waits: dict[str, float] = {}
 
     def note_wait(self, session_id: str, seconds: float) -> None:
@@ -209,7 +209,7 @@ class PostAttemptWorker:
                 self._changed.notify_all()
             if kind == "diagnose":
                 # An applied diagnosis may have queued a learner-text gap job,
-                # and an ended one moves its follow-up workflow on (FG1).
+                # and an ended one moves its follow-up workflow on.
                 self._wake["gaps"].set()
                 self._wake["followup"].set()
             if result.state in ("released", "lease_lost"):
@@ -223,7 +223,7 @@ class PostAttemptWorker:
         clients = self.gap_clients(vault) if self.gap_clients is not None else None
         while len(outcomes) < max_jobs and not self._stop.is_set():
             result = self._with_busy_retry(
-                # Shutdown stops before the next paid request (review F2): the
+                # Shutdown stops before the next paid request: the
                 # text's budget asks it, and a job it stops is released with
                 # its checkpoint for the next start (the daily cap still holds).
                 lambda: process_next_gap_job(vault.root, repository, owner=self.owner, clients=clients, clock=clock,
@@ -247,8 +247,8 @@ class PostAttemptWorker:
         return outcomes
 
     def _run_followup(self, vault: Any, repository: Any, *, max_jobs: int, clock: Any) -> list[Any]:
-        """FG1: the generation slot, apart from the strictly ordered diagnosis slot, so a
-        later diagnosis is never delayed by a question being written (spec §5 item 1)."""
+        """The follow-up generation slot, apart from the strictly ordered diagnosis slot, so a
+        later diagnosis is never delayed by a question being written."""
 
         from learnloop.followup_run.jobs import process_next_job as process_next_followup_job
 
@@ -294,7 +294,7 @@ class PostAttemptWorker:
                 except sqlite3.OperationalError as exc:
                     if not _is_busy(exc) or attempt == BUSY_RETRIES:
                         raise
-                    # The backoff waits on the stop (FR3-25): a shutdown during it abandons the retry, which wrote
+                    # The backoff waits on the stop: a shutdown during it abandons the retry, which wrote
                     # nothing (the job stays queued, or its lease lapses, and the next start reclaims it), instead
                     # of sleeping past the shutdown's join.
                     if self._stop.wait(BUSY_BACKOFF_SECONDS * (2**attempt)):
@@ -316,7 +316,7 @@ class PostAttemptWorker:
             wake.wait(timeout=IDLE_POLL_SECONDS)
             wake.clear()
 
-    # -- bounded waiting (§11) ------------------------------------------------------
+    # -- bounded waiting ------------------------------------------------------
 
     def wait_for(self, pending: Callable[[], list[str]], timeout: float) -> tuple[list[str], float]:
         """Wait until ``pending()`` is empty or ``timeout`` passes.

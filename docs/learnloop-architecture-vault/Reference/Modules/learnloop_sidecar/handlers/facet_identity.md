@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.facet_identity` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Facet identity (handoff §4): list a run's merges and absorbs, undo one, decide a held reword.
+`learnloop_sidecar.handlers.facet_identity` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Facet identity: list a run's merges and absorbs, undo one, decide a held reword.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,7 +62,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class FacetRewordDecisionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_identity.py), line 31)
 - `list_facet_identity_actions(ctx: SidecarContext, params: ListFacetIdentityActionsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_identity.py), line 37) — Merges and absorbs (newest first), each with whether it can be undone now.
 - `undo_facet_identity_action(ctx: SidecarContext, params: FacetIdentityActionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_identity.py), line 47) — One-tap undo: restore the facets one action replaced, and re-fold their evidence.
-- `decide_facet_reword(ctx: SidecarContext, params: FacetRewordDecisionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_identity.py), line 65) — The owner's one tap on a reword held for confirm (owner, 2026-10-13).
+- `decide_facet_reword(ctx: SidecarContext, params: FacetRewordDecisionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_identity.py), line 65) — The owner's one tap on a reword held for confirm.
 
 ## Internal implementation anchors
 

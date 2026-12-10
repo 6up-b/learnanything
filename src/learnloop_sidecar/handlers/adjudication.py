@@ -1,4 +1,4 @@
-"""Diagnosis adjudication over the sidecar (spec_diagnostic_augmentation_v1 §2 A4).
+"""Diagnosis adjudication over the sidecar.
 
 The store (``learnloop.diagnosis.diagnosis_adjudication``) and the CLI
 (``learnloop diagnosis queue|adjudicate|scoreboard``) already exist; this module
@@ -178,9 +178,9 @@ def _case(vault, repository, entry) -> dict[str, Any]:
             learning_object.title if learning_object is not None else None
         ),
         "practice_item_id": entry.practice_item_id,
-        # The question as the learner was shown it (round 3: a required
+        # The question as the learner was shown it (a required
         # method's instruction rendered after the statement), from the
-        # contract the answer was graded under (method-explicit-3 F3).
+        # contract the answer was graded under.
         "prompt": answered_prompt(item, contract),
         # The learner's work IS the trace the anchor points into; the anchor's
         # offsets are computed against this text, so both travel together.
@@ -227,7 +227,7 @@ def _case(vault, repository, entry) -> dict[str, Any]:
 def adjudication_queue_handler(
     ctx: SidecarContext, params: AdjudicationQueueInput
 ) -> dict[str, Any]:
-    """Attempts owed a diagnosis verdict, highest information first (A4).
+    """Attempts owed a diagnosis verdict, highest information first.
 
     Stratified: learner contests, then abstentions, then the cases the system
     flagged, then an unflagged `sampled` stratum so the eval set is not purely
@@ -319,9 +319,9 @@ def _outcome(repository, effect) -> dict[str, Any]:
 def adjudication_record_handler(
     ctx: SidecarContext, params: AdjudicationRecordInput
 ) -> dict[str, Any]:
-    """Record one considered verdict on one diagnosis, append-only (A4).
+    """Record one considered verdict on one diagnosis, append-only.
 
-    The verdict is recorded first and the §5.6 arm (d) belief effect applied
+    The verdict is recorded first and the arm (d) belief effect applied
     second, in that order and separately, so the eval record can never be lost
     to a failure to move belief state — and so the effect is *returned* rather
     than discarded, which is the only way the overlay can report what actually
@@ -481,7 +481,7 @@ def _group(group: Mapping[str, Any]) -> dict[str, Any]:
 def adjudication_scoreboard_handler(
     ctx: SidecarContext, params: AdjudicationScoreboardInput
 ) -> dict[str, Any]:
-    """The §3 B5 metrics over the active verdicts.
+    """The B5 board's metrics over the active verdicts.
 
     Passthrough, with one shape change: the verdict/stratum count maps become
     lists so their enum keys survive camelCasing. Rates stay ``null`` on an empty

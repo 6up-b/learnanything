@@ -94,7 +94,7 @@ def inspect_entity(ctx: SidecarContext, params: InspectInput) -> dict[str, Any]:
 
 
 def _causes_on_screen(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str) -> None:
-    """FG1c, R1: the inspector shows an attempt's raw causes, whatever is held, so a probe's later answer
+    """The inspector shows an attempt's raw causes, whatever is held, so a probe's later answer
     has to know. Only the desktop has this overlay."""
 
     from learnloop.followup_run.marks import record_inspector_exposure

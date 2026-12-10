@@ -7,7 +7,8 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep ran in waves A to L and covers every file under `src/learnloop/`. Each wave is comment-only and is proved
+The sweep ran in waves A to L over every file under `src/learnloop/`, and in wave M over `src/learnloop_sidecar`,
+`src/learnloop_mcp` and `src/learnloop_mobile`. Each wave is comment-only and is proved
 so, package by package, one commit per package and a separate commit for the regenerated vault notes (line numbers
 move).
 
@@ -1977,7 +1978,9 @@ with the wave whose section lists the strings:
   `ai_contracts.py`), I (`attempts` contracts, `adaptive_difficulty` wire models), K (`diagnosis/split/contract.py`),
   L (`teacher/legacy_turns.py`). Under the algorithm-change playbook: a schema change bumps its version and the pins.
 - Pydantic and config model docstrings: H (`config/schema.py`'s 55 model docstrings, `config/retired.py`), L
-  (`vault/models.py`'s `VaultModel`s). They move the config and vault JSON schemas.
+  (`vault/models.py`'s `VaultModel`s), M (the sidecar's RPC parameter models in `handlers/daily_plan.py`,
+  `figures.py`, `lesson.py`, `library_ask.py`, `passage_union.py`, `practice.py` and `workbench.py`). They move the
+  config, vault and sidecar parameter JSON schemas.
 - Model prompts: G (`content/synthesis/ai_contracts.py`), K (`diagnosis/ai_contracts.py`). They change prompt text
   and prompt versions.
 - Persisted text: H (`params/parameter_registry.py`'s rationale strings, mirrored into every vault's
@@ -1985,7 +1988,10 @@ with the wave whose section lists the strings:
   `db/stores/router.py`'s mechanism descriptions, trace sources), K (`offline_review/spot_check.py`'s adjudication
   rationale, the slice-named version ids). They need the playbook's check that nothing compares or hashes them.
 - CLI help (command docstrings and help strings): E (`cli`, 139 docstrings; `contamination`, `teacher`,
-  `experiments e1`, `embeddings`). A help-text change updates `tests/cli_surface.json` only if a parameter changes.
+  `experiments e1`, `embeddings`), M (`learnloop_mobile/cli.py`'s `report` command). A help-text change updates
+  `tests/cli_surface.json` only if a parameter changes.
+- Identifiers named for a stage, not stale as such: K (the slice-named version ids), M (the mobile allowlist's
+  `milestone` values `"M2"`, `"IH0"`, `"IH3"`).
 - Report, receipt, refusal and log text, free to change: B (`query_student.LABEL_ACQUISITION`), D
   (`router/first_delayed_success.py`'s "not joined yet"), E (`experiments/contextual_embeddings/pins.py`'s
   `price_source`), F (`field/item_content.py`, `field/evaluation.py`, `success_head_analysis.py`), G (`persona_gate.py`,
@@ -2019,3 +2025,190 @@ naming its path, and the package's source-text readers:
 
 The tooling (`rep.py`, `flow.py`, `sentchk.py`, `tally.py`, `strscan.py`, the wave K scans, `runtests.sh`, `runseq.sh`,
 the test lists and the logs) is in `~/.cache/learnloop-csweep/l/`.
+
+## Wave M
+
+Scope: the Python outside `src/learnloop/` that the sweep had not reached: `src/learnloop_sidecar` (117 files, about
+47,000 lines), `src/learnloop_mcp` (6 files) and `src/learnloop_mobile` (11 files), at base `26f7f97835`, one commit
+per group of related modules. `scripts/` was not swept (see "Where wave M stopped"). The method and proofs are wave
+L's (tooling copied to `~/.cache/learnloop-csweep/m/`, base moved to `26f7f97835`), with these changes:
+
+- before any docstring was edited, every way these packages could read one at runtime was looked for. The sidecar's
+  method registry (`registry.method`) stores the handler and its parameter model and reads no docstring; the MCP
+  tools are registered with an explicit `description=` each, so the SDK never falls back to a function's docstring;
+  the mobile host's allowlist and `client_contract` render from data, not from docstrings. What is read: the
+  docstrings of the pydantic parameter and output models (their JSON schema `description`s), the Typer command
+  docstrings of `learnloop_mobile/cli.py` (CLI help) and the module docstring of `learnloop_mcp/__main__.py`
+  (argparse help). Those were left alone and are listed below;
+- a second byte-for-byte check beside the schema dump (2,186 schemas, unchanged): `manifest.py` (new) dumps, offline
+  and with no vault, model or network, the sidecar's method registry (each method's name, parameter model, handler,
+  its held-item and held-attempt doors and the parameter schema: 561 methods), the mobile allowlist and the MCP tool
+  listing (each tool's name, title, description, input and output schema and annotations, and the server's
+  instructions: 6 tools). It was identical to the base before every commit. Set ordering in the allowlist is sorted
+  and `PYTHONHASHSEED` fixed, so two runs of the base dump compare equal;
+- `autoprov.py` was used as in waves K and L, and every hunk it produced was read. It left two new kinds of remnant
+  besides the punctuation the group check catches: a parenthetical alone on a comment line left `#:` (an
+  attribute-comment marker) at the start of a plain comment (`practice.py`, twice), and a parenthetical at the start
+  of a docstring line left a line opening with `,` or `:`. Both were found by reading the diff and the punctuation
+  scan, and rewritten;
+- `extra2.py` (new) is a case-insensitive scan for phrases the earlier scans miss because they are capitalised or
+  plural: "Round 5, Medium 3", "Fix rounds 4 and 5", "rounds 5, 6", "redesign D". It found five such comments in
+  files already committed (`server.py`, `source_identity.py`, `first_run.py`, `workbench.py`, `daily_plan.py`); they
+  went into the leftovers commit;
+- `repn.py` (new) replaces a comment that occurs exactly N times, checked by its count: the same provenance line is
+  repeated above several handlers ("Reader CA6b fix round 5: the passages named are this reading's" eleven times in
+  `reader.py`; "Reader follow-ups Nov 1: the passages as `extraction:span` keys" three times there, twice in
+  `reader_intent.py`, `figures.py` and `workbench.py`);
+- later groups were swept in a copy outside the checkout while a group's tests ran, as in waves K and L, and copied
+  back only after the run had finished; `commit.sh` (new) copies one group's files back, then runs the proof, ruff,
+  `lint-imports`, the schema dump and the manifest before the commit.
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| sidecar core (the 27 top-level modules: `context`, `server`, `serving`, `request_origin`, `phone_reader`, `post_attempt_worker`, `prefetch_runtime`, `polled_jobs`, `background_jobs`, the doors, ...) | 27 | 16 | 189 | 134 | 55 | 1 |
+| Reader handlers (`reader`, `reader_cue_discovery`, `reader_followups`, `reader_intent`, `reader_tutor`, `reading_paths`, `as_printed`, `compare_scope`, `goal_lens`, `kept_comparisons`, `passage_union`, `search`, `side_by_side`, `source_flow`, `source_service`) | 15 | 15 | 253 | 210 | 43 | 0 |
+| library, desk and notes handlers (`library_ask`, `library_exercises`, `library`, `companion`, `companion_ask`, `correspondents`, `deliverables`, `desks`, `ink`, `inline_checks`, `notes`) | 11 | 11 | 144 | 116 | 28 | 0 |
+| practice and session handlers (`practice`, `feedback`, `queue`, `sessions`, `serializers`, `hints`, `remediation`, `followup`, `diagnosis_card`, `learner_gaps`) | 10 | 10 | 326 | 277 | 49 | 1 |
+| plan, goal and measurement handlers (`daily_plan`, `adaptive_difficulty`, `adherence`, `calibration`, `exams`, `facet_detail`, `facet_identity`, `facets`, `first_run`, `goals`, `knowledge_map`, `knowledge_map_v3`, `knowledge_model`, `measurement`, `placement`, `recap`, `router_objective`) | 17 | 17 | 163 | 136 | 27 | 0 |
+| figure, workbench and pad handlers (`figures`, `workbench`, `workbench_help`, `workbench_rw2c`, `pads`, `pads_v3`, `path_v3`, `notebooks`, `animation`, `video`) | 10 | 10 | 221 | 182 | 39 | 0 |
+| lesson and tutor handlers (`lesson`, `tutor_qa`, `teach_back`) | 3 | 3 | 99 | 83 | 16 | 0 |
+| the other handlers (`ingest`, `chatgpt_plan`, `adjudication`, `proposals`, `item_authoring`, ...), with five leftovers in files already swept | 24 | 15 | 96 | 74 | 22 | 0 |
+| `learnloop_mcp` and `learnloop_mobile` | 17 | 14 | 133 | 116 | 17 | 0 |
+
+Blocks counted at the base by `blocks.py`'s rule, as in waves I to L; "kept" means the block's exact text is still in
+the file: mostly `# noqa` directives, ADR-017, the vault's owner ("the owner's backfill", "a mark the owner makes"),
+an algorithm predecessor or successor, `mvp-` tags beside their behaviour, Codex as a provider or route, and the
+model docstrings listed below. Each row was counted when its group was committed, so the five leftovers count as
+kept in the core, plan and figure rows, where they were fixed only by the eighth commit.
+
+### What the ids named
+
+The sidecar's handlers were written against the Reader workbench, mobile, follow-up and teacher specs, so most leaks
+were stage prefixes and section numbers on each handler and parameter. Where an id named a feature, the feature is
+named: `RW1a` the Reader's inquiry (its branches and visits), `RW1b` the intent box and active reading, `RW1c` the
+tutor that looks things up, `RW2a`/`RW2b`/`RW2c` the workbench, its help ladder and its example, passage and
+compare-method switches, `RW3a`/`RW3b` the Guide's margin cues and discovered cues, `RW4a` the library answer,
+`RW4b` exercises from my sources, `RW4d` kept comparisons, `RW5a`/`RW5b` explorable figures and their offers,
+`RW5c` a figure's recheck and rebuild, `RW5d` show-me figures (`P2` the sketch engine, `P2b` the rich tiers, `P3`
+figures inside attempts, `P4b` the teacher's visuals, `P5` the figure prefetch), `RW6a` the recap, `RW6b` the
+Reader's cold follow-ups, `RW7a` reading paths, `RD4`-`RD10` the pad backend, the split menu, the goal lens, the
+lesson windows and follow-along; `CA1` *as printed*, `CA2` the one Ask panel, `CA3` the comparison scope, `CA4` a
+comparison by point, `CA5`/`CA5a` *also in your books* and *find this section*, `CA6` side by side, `CA6b` the
+passage-identity guard; `FG1` the follow-up workflow and its generated probes, `FG1c` the marks panel; `H0`-`H2b`
+hint telemetry, adaptive hints and approach maps; `AD1`-`AD3` adaptive difficulty; `TE1`, `TE1b`, `TE2`, `TE2-log`,
+`TE8a` lessons, lesson suggestions, typed-goal lessons, the episode log and the open-lessons boundaries; `LS1b`-`LS3`
+the polled typed goal and the lesson outbox; `IH3`/`IH7` "Something else would help" and the learner's "learn this";
+`DL0`-`DL2` the daily loop's Start, finite plan and Check once; `R1`/`R2a`/`R2b` the router's logged decision,
+staged frame and mixture; `RO0` rows the router objective's logged facts; `T1` the plan-first transport and its
+OpenRouter offer; mobile `PR-1`-`PR-7`, `V2`-`V4`, `M2a` and `J`-numbers the phone host's secondary attach, request
+origin, session ownership, device eligibility, plan, probes and Reader (phone states once named for a stage, "the
+phone is V2's", now say what the phone does: "the phone serves no probes", "the phone has no Reader"); `S0`-`S5` of
+the canonical-sources service its practice request, exercise import, passage lookup, tool requests and intervention
+record; `C0a`-`C5` of the deliverable curriculum section coverage, deliverables, the daily re-judgment, linked notes
+and the gap-reading opt-in; `Slice 1 M2`/`Slice 2 T6`/`T7` the asynchronous diagnosis, nearest-LO suggestions and
+item-text neighbours. Review findings ("Codex review F3", "re-review F14", "Astra batch review", "orchestrator fix
+F1/F15", "fix round 6", "final verify F2"), rulings ("landing ruling R1", "ruling R1") and dated owner decisions went,
+keeping the rule each introduced where the sentence carried one. "As before" narration became the invariant: "with it
+off the snapshot has no workbench key", "the Reader is byte for byte what it is without this module", "off, the
+compare job delivers its result as finished" (that comment had named a commit hash). Plans went with the stage that
+promised them: `check_door.py`'s "until the client rework moves them behind this door". In `practice.py`, "exactly
+what main records" named the main branch; it now names the answer box.
+
+### Stale claims fixed
+
+- `handlers/hints.py`, module docstring: "no frontend calls them until H2b's panel, so the practice screen is
+  unchanged either way". The desktop's practice screen calls `practice.request_hint` (its adaptive hint panel); the
+  docstring now says the panel calls them while adaptive hints are on.
+- `request_origin.py`, `host_mutation`'s docstring: "A long job with no RPC of its own (M2b's transcription) calls
+  `bump_for_host` when it completes." No such job exists (the mobile allowlist says the answer transcription "has no
+  field"; nothing calls `bump_for_host` but the decorator and the context's owed-bump repayment). It now says such a
+  job would call it and that none exists.
+
+
+### What was kept, and why
+
+- `# noqa` and `# type: ignore` directives with their reasons, untouched; ADR-017.
+- Names the code keys on: `PAD_RD4_RPCS`, `LESSON_TE2_RPCS`, `OPTIONAL_SINCE_RE0`, the mobile allowlist's groups
+  (`_V2`, `_V3`, `_V4`, `_IH0`, `_IH3`, `_LF`, `_wb3_short`) and their `milestone` values (`"M2"`, `"IH0"`, `"IH3"`),
+  `PF-c` (the valid-alternative gate, as in waves K and L), the B5 board, arm (c)/(d) of durable promotion, `TE1`/`TE2`
+  where the shape name is a key (`te2`), `mvp-` tags beside their rule, migration numbers, and "Reader workbench v2"/
+  "v3" as the features' names.
+- Pointers to measurements: `docs/reviews/router-ro0-logging.md` and `router-ro0-codex-review.md` in `queue.py`,
+  the source of the measured cost of reading the decision state.
+- Codex as a provider or route ("the Codex runtime probe", "Codex-authored items"), the vault's owner, an algorithm
+  "predecessor" or "successor", and `tests/...` file names.
+- `handlers/companion.py` says searching history by meaning is "the companion's job, not built yet"; whether that
+  is still true was not checked, and it is not provenance, so it was left.
+
+### Program-read text left alone in wave M
+
+- No pydantic model, Typer command or argparse docstring changed: the schema dump and the manifest were identical
+  before every commit, and the CLI help snapshot test passed.
+- Parameter-model docstrings that carry provenance (JSON schema descriptions of RPC parameters; the dump would move
+  if they changed): `handlers/daily_plan.py` `PlanSomethingElseInput` ("IH3"); `handlers/figures.py` `HostRefInput`
+  ("spec §7.1", "P1", "P3's and P4's"), `FigureRequestV1Input` ("spec §7.1"); `handlers/lesson.py`
+  `LessonPendingInputsInput` ("LS3 (§5.5)"), `LessonInputReleaseInput` ("LS3 (§5.4)"), `LessonGoalInput` ("TE2
+  (§11.5)", "C0b's resolver", "LS1b"), `LessonListInput` ("RD9a (spec §11.1, §12.5)"), `LessonActivityInterval`
+  ("TE2-log, spec §11.6"); `handlers/library_ask.py` `_PinnedCompareInput` ("RW4a/RW4d's", "CA3 off = today"),
+  `LibraryCompareInput` ("Reader CA3, K12; §4.1", "today's exactly"), `_PinnedTutorInput` ("Today's request"),
+  `LibraryAskTutorInput` ("Reader CA3", "Codex re-review F10", "Codex final verify F10"); `handlers/passage_union.py`
+  `MenuObjectInput` ("§9.1"); `handlers/practice.py` `SelfGradeDisclosureInput` ("UX Phase 4 (Codex review F1)"),
+  `HintRevealInput` ("Adaptive hints H0"); `handlers/workbench.py` `WorkbenchExercisePickInput` ("Reader RW4b").
+- CLI help: `learnloop_mobile/cli.py`'s `report` command ("The M2 usage report (spec §9, §10) ... (v2 §4.5)").
+- Identifiers named for stages: the mobile allowlist's `milestone` values above.
+- MCP tool descriptions and server instructions carry no provenance; they were not touched.
+
+The strings above are added, by kind, to the consolidated list in wave L's section ("Data strings to change in one
+follow-up (all waves)").
+
+### Slips, and how they were caught
+
+- Punctuation left at a line start, every one found by the group check's punctuation scan or by reading the diff and
+  rewritten before its group was committed: from `autoprov.py`, `#.` in `reader_cue_discovery.py` and `practice.py`,
+  a docstring line opening with `:` in `reader_tutor.py`, with `;` in `deliverables.py`, with `,` in `workbench.py`
+  and `#,` in `chatgpt_plan.py`, `context.py` and `figures.py`, and the two `#:` remnants in `practice.py` named
+  above; from hand edits that removed a parenthetical without joining its sentence, a line opening with `.` in
+  `figures.py` and with `,` in `practice.py`, a dangling `(` in `sessions.py` and a line opening with `:` in
+  `workbench.py`.
+- A lost sentence end: removing "(Reader RW4b fix round 4, R1)." from `_admit`'s first line in `workbench.py` took
+  the period with it; `sentchk.py` listed the hunk and it was repaired.
+- Rewraps that left one- or two-word lines (`serving.py`, `context.py`): seen in the diff and rewrapped as whole
+  paragraphs.
+- The group commit helper first ran its checks in pipelines without `pipefail`, so a failing proof would not have
+  stopped it. Noticed after the third commit; the proof was run again over every file of the first three commits
+  (53 files, all comment-only) and `pipefail` set before the rest.
+- Case-sensitive scans missed "Round 5, Medium 3", "Round 6", "Fix rounds 4 and 5", "rounds 5, 6" and "redesign D"
+  in five files already committed; `extra2.py` found them and they went into the eighth commit.
+- No code or data string changed in any commit: the proof, the schema dump and the manifest held each time.
+
+### Where wave M stopped
+
+Done: every file of `src/learnloop_sidecar`, `src/learnloop_mcp` and `src/learnloop_mobile`. Commits: `2700d08ac6`
+sidecar core, `f278e8cad7` Reader handlers, `ab0401d4f7` library, desk and notes handlers, `d266b2484c` practice
+and session handlers, `c186aa1996` plan, goal and measurement handlers, `1f6ffb682f` figure, workbench and pad
+handlers, `1446c5883a` lesson and tutor handlers, `af469454ab` the other handlers and the five leftovers,
+`f41e63571f` MCP and mobile, then one vault regeneration for the wave (`d805e5dffc`; the four vault validators pass).
+
+Not done: `scripts/` (38 files, about 19,000 lines, about 170 flagged blocks). Many of its module docstrings are the
+scripts' argparse help (whole, or the first line or paragraph), and several scripts are tools for one stage whose
+id is their subject (`s0_landing.py`, `refactor_measures.py`, `probe_router_report.py`, the desk harness's `--stage
+rd1`..`rd10`), so each block needs the same reading as a package's; it was left for its own wave rather than done in
+a hurry. Still outside every wave: `scripts/`, `tests/` and the apps (see wave L's "What remains outside
+`src/learnloop/`").
+
+Test runs, each at most 20 files, `-n 2`, `-m "not arc_close"` (and `tests/test_ad23_sim.py` left out), one at a time
+in a 4 GB scope, on committed code with no edit during any run; each list is the core and scanner sets (wave B's
+`broad.txt` and `scanners.txt`), the tests that import a changed module directly, the tests that read source text
+and name a changed module, and the tests that walk the sidecar's source:
+
+- sidecar core: 163 files, 13,088 passed, 13 skipped;
+- the Reader, library, practice, plan and figure handlers together: 255 files, 15,976 passed, 16 skipped;
+- the lesson and tutor handlers, the other handlers with the leftovers, and MCP and mobile together: 322 files,
+  15,961 passed, 25 skipped, 4 xfailed;
+- no failure in any run. The three lone tests after each run: `test_identity_pins.py` 376, `test_lesson_steps_ls2_census.py`
+  9, `test_architecture.py` 18, all passed; `ruff check` on the changed files and `lint-imports --no-cache` (56
+  contracts kept) passed before each commit; the schema dump (2,186 schemas) and the manifest (561 methods, 6 tools)
+  were byte-identical before each commit.
+
+The tooling (`manifest.py`, `mancheck.sh`, `extra2.py`, `repn.py`, `commit.sh`, the wave L scans, `runtests.sh`,
+`runseq.sh`, the block listings, the test lists and the logs) is in `~/.cache/learnloop-csweep/m/`.
