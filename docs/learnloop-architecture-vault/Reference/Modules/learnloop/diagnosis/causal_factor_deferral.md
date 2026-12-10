@@ -66,7 +66,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_concrete_refs(factor: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_factor_deferral.py), line 84) — The factor's hydrated non-open-set candidate refs.
-- `_open_factors(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_factor_deferral.py), line 100) — Every open factor, attempt-keyed AND observation-keyed (G15).
+- `_open_factors(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_factor_deferral.py), line 100) — Every open factor, attempt-keyed AND observation-keyed.
 - `_withdraw_candidate_hypothesis(repository: Repository, hypothesis_id: str, *, reason: str, evidence_ref: Mapping[str, Any], clock: Clock | None) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/causal_factor_deferral.py), line 114) — Withdraw one candidate belief by appending a retired hypothesis version.
 - `_factor_signature(repository: Repository, factor: Mapping[str, Any]) -> tuple[set[str], str | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_factor_deferral.py), line 271) — (recurrence keys, learning_object_id) for a factor's concrete refs.
 - `_signature_hypotheses(repository: Repository, learning_object_id: str, statements: set[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_factor_deferral.py), line 296)

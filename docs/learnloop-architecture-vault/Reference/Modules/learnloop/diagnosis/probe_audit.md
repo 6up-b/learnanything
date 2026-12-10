@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.probe_audit` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Probe pilot audit and retirement telemetry (spec_probe_eig_redesign.md §13).
+`learnloop.diagnosis.probe_audit` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Probe audit and retirement telemetry.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,13 +60,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `downstream_outcome_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 238) — Post-episode success proxy: attempt success on the LO before vs after completion.
 - `replay_determinism_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 293) — Pilot integrity check: replay is deterministic and stored observation rows are internally consistent (entropies match their posterior JSON, the realized gain matches the entropy delta).
 - `record_probe_regrade_check(repository: Repository, *, attempt_id: str, regrade_rubric_score: int | None, max_points: int=4, regrade_error_types: list[str] | None=None, attempt_type: str='diagnostic_probe', clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 418) — Classify a regraded response through the observation's own persisted card snapshot and record the (original, regrade) outcome pair.
-- `run_probe_regrade_checks(vault: LoadedVault, repository: Repository, client: Any, *, limit: int=10, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 467) — Re-grade a sample of probe observations and record agreement (§7.6).
-- `grading_confusion_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 547) — Regrade agreement and the (original, regrade) confusion matrix per family version and grader version (§7.6).
+- `run_probe_regrade_checks(vault: LoadedVault, repository: Repository, client: Any, *, limit: int=10, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 467) — Re-grade a sample of probe observations and record agreement.
+- `grading_confusion_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 547) — Regrade agreement and the (original, regrade) confusion matrix per family version and grader version.
 - `calibration_evidence_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 580) — Family calibration rows grouped by evidence source.
 - `shadow_policy_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 610) — Compare the executed selection against logged shadow rankings.
-- `planner_shadow_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 658) — §5.9 routine-planner shadow comparison (§13.3, log-only).
-- `shadow_intent_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 696) — §11.2 intent-first session-composition shadow comparison (log-only).
-- `pilot_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 729) — The full fixture-vault pilot audit (Checkpoint 4).
+- `planner_shadow_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 658) — Routine-planner shadow comparison (log-only).
+- `shadow_intent_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 696) — Intent-first session-composition shadow comparison (log-only).
+- `pilot_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_audit.py), line 729) — The full fixture-vault pilot audit.
 
 ## Internal implementation anchors
 

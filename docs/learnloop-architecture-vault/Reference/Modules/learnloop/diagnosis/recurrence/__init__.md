@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagno
 
 ## Why this module exists
 
-`learnloop.diagnosis.recurrence` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: Slice 2 T1 (M3): recurrence with authority.
+`learnloop.diagnosis.recurrence` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: Recurrence with authority.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

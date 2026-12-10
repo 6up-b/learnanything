@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.signal_quantiles` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Data-relative follow-up gate thresholds (Fable's-take item 1).
+`learnloop.diagnosis.signal_quantiles` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Data-relative follow-up gate thresholds.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

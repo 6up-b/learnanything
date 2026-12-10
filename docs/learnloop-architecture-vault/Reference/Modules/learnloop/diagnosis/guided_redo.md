@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.guided_redo` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Guided partial redo of a failed attempt (owner Fix 3).
+`learnloop.diagnosis.guided_redo` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Guided partial redo of a failed attempt.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

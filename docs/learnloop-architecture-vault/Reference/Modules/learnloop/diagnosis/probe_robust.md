@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.probe_robust` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: mvp-0.8 probe-episode robust cutover glue (spec_p0_measurement_correctness §4.2, change-log entry b').
+`learnloop.diagnosis.probe_robust` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: mvp-0.8 probe-episode robust cutover glue.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,31 +47,31 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/probe_robust.py](../../../../../../src/learnloop/diagnosis/probe_robust.py) |
-| Source lines | 307 |
+| Source lines | 305 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `robust_gate_fixes_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 43) — The robust completion gate fixes (mvp-0.59, ``probe.episode.robust_gate_fixes``): an episode ends on the gate only when the robust stop rule fires on a fragile winner, and the robust selector ranks distinct instruments.
-- `class EpisodeChannel` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 57) — The calibration channel pinned on an episode at open (§4.2, invariant 3).
-- `resolve_episode_channel(repository: Repository, *, learning_object_id: str, clock: Clock | None=None) -> EpisodeChannel` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 68) — Resolve + freeze the coarse calibration channel for an episode (§4.2).
-- `load_pinned_channel(repository: Repository, model_hash: str) -> EpisodeChannel | None` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 155) — Rehydrate the pinned channel from its stored hash for replay (§2.2).
-- `instrument_ensemble(channel: EpisodeChannel, instrument: CompiledInstrument, slot_map: Mapping[str, str], posterior: Mapping[str, float], *, episode_id: str | None) -> tuple[rc.Ensemble, str]` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 192) — Build the deterministic composition ensemble for one candidate on the pinned channel.
-- `coarse_emission(channel: EpisodeChannel, instrument: CompiledInstrument, *, observed_outcome: str, grader_confidence: float | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 222) — The observed joint emission ``E = (coarse_G, confidence_bucket)`` (§3.2).
-- `pinned_decision_posterior(channel: EpisodeChannel, instrument: CompiledInstrument, slot_map: Mapping[str, str], posterior_before: Mapping[str, float], *, observed_outcome: str, grader_confidence: float | None, episode_id: str | None) -> dict[str, object]` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 237) — The immutable decision-time posterior snapshot (§4.2 product 1).
-- `class RobustCandidate` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 274)
-- `robust_selection(channel: EpisodeChannel, candidates: Sequence[RobustCandidate], posterior: Mapping[str, float], *, episode_id: str | None, distinct_instruments: bool=False) -> rc.RobustDecision` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 281) — Robust candidate ranking + stop rule + agreement gate + abstention (§4.2).
+- `robust_gate_fixes_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 42) — The robust completion gate fixes (mvp-0.59, ``probe.episode.robust_gate_fixes``): an episode ends on the gate only when the robust stop rule fires on a fragile winner, and the robust selector ranks distinct instruments.
+- `class EpisodeChannel` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 56) — The calibration channel pinned on an episode at open.
+- `resolve_episode_channel(repository: Repository, *, learning_object_id: str, clock: Clock | None=None) -> EpisodeChannel` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 67) — Resolve + freeze the coarse calibration channel for an episode.
+- `load_pinned_channel(repository: Repository, model_hash: str) -> EpisodeChannel | None` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 153) — Rehydrate the pinned channel from its stored hash for replay.
+- `instrument_ensemble(channel: EpisodeChannel, instrument: CompiledInstrument, slot_map: Mapping[str, str], posterior: Mapping[str, float], *, episode_id: str | None) -> tuple[rc.Ensemble, str]` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 190) — Build the deterministic composition ensemble for one candidate on the pinned channel.
+- `coarse_emission(channel: EpisodeChannel, instrument: CompiledInstrument, *, observed_outcome: str, grader_confidence: float | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 220) — The observed joint emission ``E = (coarse_G, confidence_bucket)``.
+- `pinned_decision_posterior(channel: EpisodeChannel, instrument: CompiledInstrument, slot_map: Mapping[str, str], posterior_before: Mapping[str, float], *, observed_outcome: str, grader_confidence: float | None, episode_id: str | None) -> dict[str, object]` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 235) — The immutable decision-time posterior snapshot.
+- `class RobustCandidate` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 272)
+- `robust_selection(channel: EpisodeChannel, candidates: Sequence[RobustCandidate], posterior: Mapping[str, float], *, episode_id: str | None, distinct_instruments: bool=False) -> rc.RobustDecision` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 279) — Robust candidate ranking + stop rule + agreement gate + abstention.
 
 ### Module constants
 
-- `EPISODE_COARSE_SCHEMA_SLUG` ([src/learnloop/diagnosis/probe_robust.py](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 40)
+- `EPISODE_COARSE_SCHEMA_SLUG` ([src/learnloop/diagnosis/probe_robust.py](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 39)
 
 ## Internal implementation anchors
 
-- `_persist_pinned_channel(repository: Repository, resolved: gc.ResolvedModel, schema_id: str, schema_version: int, *, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 110) — Content-address the pooled channel by its composite hash so :func:`load_pinned_channel` can rehydrate it for replay.
-- `_decision_context_hash(*, episode_id: str | None, candidate_card_version: str | None, slot_map: Mapping[str, str], posterior: Mapping[str, float]) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 176)
+- `_persist_pinned_channel(repository: Repository, resolved: gc.ResolvedModel, schema_id: str, schema_version: int, *, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 108) — Content-address the pooled channel by its composite hash so :func:`load_pinned_channel` can rehydrate it for replay.
+- `_decision_context_hash(*, episode_id: str | None, candidate_card_version: str | None, slot_map: Mapping[str, str], posterior: Mapping[str, float]) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_robust.py), line 174)
 
 ## Who imports or calls it
 

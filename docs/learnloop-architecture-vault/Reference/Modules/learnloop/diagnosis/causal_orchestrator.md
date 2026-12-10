@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.causal_orchestrator` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: P2 causal repair decisions (spec_causal_attribution_v1 §6).
+`learnloop.diagnosis.causal_orchestrator` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Causal repair decisions.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,20 +54,20 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class OrchestratorParameters` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 251) — Resolved orchestrator knobs plus their provenance.
-  - `__getitem__(self, key: str) -> float` (line 259; internal)
-  - `manifest(self) -> dict[str, Any]` (line 262; public)
-- `resolve_orchestrator_parameters(repository: Repository | None) -> OrchestratorParameters` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 272)
-- `class RepairAction` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 289)
-  - `as_dict(self) -> dict[str, str]` (line 293; public)
-- `class RepairStatus` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 298) — The typed union returned by :func:`causal_repair_status` (§6).
-  - `__post_init__(self) -> None` (line 346; internal)
-  - `repair_permitted(self) -> bool` (line 350; public) — True when the causal state allows the targeted repair to run.
-  - `as_dict(self) -> dict[str, Any]` (line 360; public)
-- `causal_repair_status(vault: LoadedVault | None, repository: Repository, *, misconception_id: str, session_id: str | None=None, session_budget_minutes: float | None=None, start_repair: bool=True, clock: Clock | None=None, record_receipt: bool=True, factor_id: str | None=None, attempt_id: str | None=None) -> RepairStatus` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 472) — Resolve — and where safe, START — the repair for one cause.
-- `validate_shown_factor(repository: Repository, *, misconception_id: str, factor_id: str) -> None` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 651) — Raise :class:`CausalRepairError` unless ``factor_id`` is the factor the status of ``misconception_id`` can show: the durable misconception's case factor, or one of the provisional cause's open factors (``_requested_factor``).
-- `repair_classes_for_factor(repository: Repository, factor_id: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 691) — Each hypothesis's repair class on the factor's classified cause set, as the repair status reads it (empty for a factor that is not open or names no repair class).
-- `gather_probe_reads(repository: Repository, *, factor_id: str, attempt_id: str | None, learning_object_id: str | None, session_id: str | None, targeting: Any, repair_class_by_hypothesis: Mapping[str, str], parameters: OrchestratorParameters) -> ProbeProposalReads` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 703) — What the repair status reads about the factor's possible probe, after its mapping checks are settled.
+- `class OrchestratorParameters` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 250) — Resolved orchestrator knobs plus their provenance.
+  - `__getitem__(self, key: str) -> float` (line 258; internal)
+  - `manifest(self) -> dict[str, Any]` (line 261; public)
+- `resolve_orchestrator_parameters(repository: Repository | None) -> OrchestratorParameters` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 271)
+- `class RepairAction` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 288)
+  - `as_dict(self) -> dict[str, str]` (line 292; public)
+- `class RepairStatus` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 297) — The typed union returned by :func:`causal_repair_status`.
+  - `__post_init__(self) -> None` (line 345; internal)
+  - `repair_permitted(self) -> bool` (line 349; public) — True when the causal state allows the targeted repair to run.
+  - `as_dict(self) -> dict[str, Any]` (line 359; public)
+- `causal_repair_status(vault: LoadedVault | None, repository: Repository, *, misconception_id: str, session_id: str | None=None, session_budget_minutes: float | None=None, start_repair: bool=True, clock: Clock | None=None, record_receipt: bool=True, factor_id: str | None=None, attempt_id: str | None=None) -> RepairStatus` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 471) — Resolve — and where safe, START — the repair for one cause.
+- `validate_shown_factor(repository: Repository, *, misconception_id: str, factor_id: str) -> None` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 650) — Raise :class:`CausalRepairError` unless ``factor_id`` is the factor the status of ``misconception_id`` can show: the durable misconception's case factor, or one of the provisional cause's open factors (``_requested_factor``).
+- `repair_classes_for_factor(repository: Repository, factor_id: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 690) — Each hypothesis's repair class on the factor's classified cause set, as the repair status reads it (empty for a factor that is not open or names no repair class).
+- `gather_probe_reads(repository: Repository, *, factor_id: str, attempt_id: str | None, learning_object_id: str | None, session_id: str | None, targeting: Any, repair_class_by_hypothesis: Mapping[str, str], parameters: OrchestratorParameters) -> ProbeProposalReads` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 702) — What the repair status reads about the factor's possible probe, after its mapping checks are settled.
 - `candidate_unservable(vault: Any, repository: Repository, candidate: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 1304) — Why the quick check on ``candidate`` could not be administered now, or None: the executability read the router draws on, the status reads back and acceptance asks again.
 
 ### Module constants
@@ -76,19 +76,19 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `REPAIR_STATUSES` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 164)
 - `EVSI_PROVENANCE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 181)
 - `LOSS_TABLE_REGIME_P2_PROXY` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 192)
-- `NEEDS_DISAMBIGUATION_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 198)
-- `DEFERRED_OFFER_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 202)
-- `DEFERRED_MACHINE_CHECKS_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 206)
-- `SAFE_COMMON_REPAIR_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 210)
-- `BLOCKED_PENDING_REVIEW_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 214)
-- `STARTED_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 218)
-- `ROUTER_PENDING_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 220)
-- `TAKE_QUICK_CHECK` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 224)
-- `TEACH_ME_NOW` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 225)
-- `NOT_NOW` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 226)
-- `CAUSAL_ORCHESTRATOR_POLICY_DEFAULTS` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 232)
-- `_ORCHESTRATOR_POLICY_BOUNDS` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 243)
-- `_UNCOMMITTED_REPAIR_STATES` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 424)
+- `NEEDS_DISAMBIGUATION_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 197)
+- `DEFERRED_OFFER_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 201)
+- `DEFERRED_MACHINE_CHECKS_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 205)
+- `SAFE_COMMON_REPAIR_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 209)
+- `BLOCKED_PENDING_REVIEW_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 213)
+- `STARTED_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 217)
+- `ROUTER_PENDING_MESSAGE` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 219)
+- `TAKE_QUICK_CHECK` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 223)
+- `TEACH_ME_NOW` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 224)
+- `NOT_NOW` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 225)
+- `CAUSAL_ORCHESTRATOR_POLICY_DEFAULTS` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 231)
+- `_ORCHESTRATOR_POLICY_BOUNDS` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 242)
+- `_UNCOMMITTED_REPAIR_STATES` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 423)
 - `ROUTER_DECIDES` ([src/learnloop/diagnosis/causal_orchestrator.py](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 1301)
 
 ### Explicit exports
@@ -111,11 +111,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_with_reveal_spend(repository: Repository, status: RepairStatus) -> RepairStatus` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 393) — Stamp the episode's reveal spend and the budget it is measured against.
-- `_episode_for(repository: Repository, *, case_kind: str, case_ref: str, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 427) — The repair episode for this case — reused, not re-minted.
-- `_actions(status: str, *, offered: bool) -> tuple[RepairAction, ...]` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 458)
-- `_requested_factor(factors: Sequence[Mapping[str, Any]], *, factor_id: str | None, attempt_id: str | None) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 668) — The open factor the caller shows.
-- `_status_for_factor(repository: Repository, *, misconception_id: str, factor: Mapping[str, Any], session_id: str | None, session_budget_minutes: float | None, start_repair: bool, clock: Clock | None, vault: LoadedVault | None=None, record_receipt: bool=True) -> RepairStatus` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 864) — Map a factor to repair status after machine checks and probe valuation.
+- `_with_reveal_spend(repository: Repository, status: RepairStatus) -> RepairStatus` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 392) — Stamp the episode's reveal spend and the budget it is measured against.
+- `_episode_for(repository: Repository, *, case_kind: str, case_ref: str, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 426) — The repair episode for this case — reused, not re-minted.
+- `_actions(status: str, *, offered: bool) -> tuple[RepairAction, ...]` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 457)
+- `_requested_factor(factors: Sequence[Mapping[str, Any]], *, factor_id: str | None, attempt_id: str | None) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 667) — The open factor the caller shows.
+- `_status_for_factor(repository: Repository, *, misconception_id: str, factor: Mapping[str, Any], session_id: str | None, session_budget_minutes: float | None, start_repair: bool, clock: Clock | None, vault: LoadedVault | None=None, record_receipt: bool=True) -> RepairStatus` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 863) — Map a factor to repair status after machine checks and probe valuation.
 - `_routed(repository: Repository, *, vault: Any, finish: Any, reads: ProbeProposalReads, base_inputs: Mapping[str, Any], session_budget_minutes: float | None, start_repair: bool, proposal: Mapping[str, Any]) -> RepairStatus` ([source](../../../../../../src/learnloop/diagnosis/causal_orchestrator.py), line 1323) — The probe router's tag: the facts settle what they settle, and whether the quick check is offered is the router's decision, read back here (``plan_log.learner_probe_decision``), never formed here.
 
 ## Who imports or calls it

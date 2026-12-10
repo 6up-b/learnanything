@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.probe_lifecycle` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Family-version and instance lifecycle transitions (§9.7, Checkpoint 4.7).
+`learnloop.diagnosis.probe_lifecycle` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Family-version and instance lifecycle transitions.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,9 +59,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class FamilyLifecycleAssessment` ([source](../../../../../../src/learnloop/diagnosis/probe_lifecycle.py), line 49)
   - `as_dict(self) -> dict[str, Any]` (line 57; public)
 - `family_lifecycle_metrics(repository: Repository, family_id: str, version: int, vault: LoadedVault | None=None) -> FamilyLifecycleMetrics` ([source](../../../../../../src/learnloop/diagnosis/probe_lifecycle.py), line 76) — Real-learner evidence for one family version (synthetic rows excluded).
-- `evaluate_family_lifecycle(vault: LoadedVault, repository: Repository, family_id: str, version: int) -> FamilyLifecycleAssessment` ([source](../../../../../../src/learnloop/diagnosis/probe_lifecycle.py), line 108) — Recommend a transition for one family version against the §9.7 gates.
+- `evaluate_family_lifecycle(vault: LoadedVault, repository: Repository, family_id: str, version: int) -> FamilyLifecycleAssessment` ([source](../../../../../../src/learnloop/diagnosis/probe_lifecycle.py), line 108) — Recommend a transition for one family version against the lifecycle gates.
 - `apply_family_lifecycle_transition(repository: Repository, *, family_id: str, version: int, to_status: str, reason: dict[str, Any] | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/probe_lifecycle.py), line 190) — Apply one explicit transition and persist its lifecycle event.
-- `revise_family_version(repository: Repository, family_id: str, *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/probe_lifecycle.py), line 223) — Create the next version as a draft copy of the latest template (§9.7).
+- `revise_family_version(repository: Repository, family_id: str, *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/probe_lifecycle.py), line 223) — Create the next version as a draft copy of the latest template.
 - `family_lifecycle_overview(vault: LoadedVault, repository: Repository) -> list[FamilyLifecycleAssessment]` ([source](../../../../../../src/learnloop/diagnosis/probe_lifecycle.py), line 263) — Assessment for every stored family version, for the CLI report.
 
 ### Module constants

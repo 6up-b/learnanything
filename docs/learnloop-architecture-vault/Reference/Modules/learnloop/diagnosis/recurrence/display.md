@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagno
 
 ## Why this module exists
 
-`learnloop.diagnosis.recurrence.display` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The escalated repair as one of the attempt's repair suggestions (Slice 2 §3.7).
+`learnloop.diagnosis.recurrence.display` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The escalated repair as one of the attempt's repair suggestions.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

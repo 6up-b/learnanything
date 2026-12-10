@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.history` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Typed, blind-grade-equivalent history for the diagnoser (Slice 1 §5.2).
+`learnloop.diagnosis.split.history` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Typed, blind-grade-equivalent history for the diagnoser.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/split/history.py](../../../../../../../src/learnloop/diagnosis/split/history.py) |
-| Source lines | 1439 |
+| Source lines | 1438 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,16 +59,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class HistoryAttempt` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 107) — One prior attempt, rendered from blind-grade-equivalent fields only.
   - `key(self) -> tuple[str, str]` (line 154; public)
   - `evidence_units(self) -> list[tuple[frozenset[str], bool]]` (line 157; public) — Each non-pass observation as (facets it bears on, valid measurement?).
-  - `recurrence_invalid_reason(self, targets: Iterable[str]) -> str | None` (line 204; public) — S4 on the overlapping target itself; ``None`` when a citation counts.
+  - `recurrence_invalid_reason(self, targets: Iterable[str]) -> str | None` (line 204; public) — The citation-validity rule on the overlapping target itself; ``None`` when a citation counts.
   - `non_pass(self) -> bool` (line 224; public) — Any non-full criterion, fatal error or error attribution.
   - `cold_unassisted(self) -> bool` (line 230; public)
-  - `valid_measurement(self) -> bool` (line 234; public) — S4: at least one attribution is a valid measurement (or none flagged).
+  - `valid_measurement(self) -> bool` (line 234; public) — Citation validity: at least one attribution is a valid measurement (or none flagged).
   - `facets(self) -> frozenset[str]` (line 241; public)
-  - `failure_facets(self) -> frozenset[str]` (line 244; public) — Where this attempt's blind grade shows a non-pass (S4 overlap).
+  - `failure_facets(self) -> frozenset[str]` (line 244; public) — Where this attempt's blind grade shows a non-pass (the citation-validity overlap).
 - `class HypothesisRecord` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 251) — A typed prior hypothesis, factor or durable misconception (no prose).
 - `class RegistryRecord` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 269) — A durable misconception or a holding-pen candidate the diagnoser may match.
 - `class RepairRecord` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 283) — A repair tried on these facets and how its cold verifications went.
-- `class Neighborhood` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 296) — The LO and its one-hop prerequisite / confusable neighbours (§5.2).
+- `class Neighborhood` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 296) — The LO and its one-hop prerequisite / confusable neighbours.
   - `all_ids(self) -> tuple[str, ...]` (line 305; public)
   - `relation(self, learning_object_id: str) -> str` (line 316; public)
 - `learning_object_neighborhood(vault: LoadedVault, learning_object_id: str) -> Neighborhood` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 330) — One hop over prerequisite and confusable edges, both directions.
@@ -93,34 +93,34 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `_observed_before(self, cold_attempt_id: str, written: datetime | None, before: AttemptRef) -> bool` (line 1107; internal) — A cold verification counts as of ``before`` only when it was recorded before it AND its cold attempt (when known) precedes it.
   - `_repair_as_of(self, entry: tuple[Any, ...], visible_hypotheses: Sequence[HypothesisRecord], before: AttemptRef) -> RepairRecord | None` (line 1116; internal)
   - `_earliest_source(self, error_event_ids: Sequence[str]) -> str | None` (line 1134; internal)
-  - `_from_stored(self, row: Mapping[str, Any], item: PracticeItem | None, points: Mapping[str, float], events: Sequence[Mapping[str, Any]], fatal: Sequence[str], *, has_unassessed: bool=False, contract: Mapping[str, Any] | None=None) -> HistoryAttempt` (line 1144; internal) — A stored joint grade, reduced to blind-grade-equivalent fields (S3).
+  - `_from_stored(self, row: Mapping[str, Any], item: PracticeItem | None, points: Mapping[str, float], events: Sequence[Mapping[str, Any]], fatal: Sequence[str], *, has_unassessed: bool=False, contract: Mapping[str, Any] | None=None) -> HistoryAttempt` (line 1144; internal) — A stored joint grade, reduced to blind-grade-equivalent fields.
   - `attempt(self, attempt_id: str) -> HistoryAttempt | None` (line 1226; public)
   - `ref(self, attempt_id: str) -> AttemptRef | None` (line 1230; public)
   - `all_attempts(self) -> list[HistoryAttempt]` (line 1235; public)
-  - `grading_marks(self) -> dict[str, str]` (line 1239; public) — Each attempt's grading identity as this store read it, in one snapshot with what it shows (``write_provenance.grading_marks``: the payload, the contract and the provenance): a record frozen later names every grading replaced since (diagnosis input provenance, codex review F3 and…
-  - `_cutoff(self, before: AttemptRef) -> datetime | None` (line 1249; internal) — When the decision at ``before`` was made: when its attempt became known (an import's receipt), else when it happened.
-  - `_known_by(self, attempt_id: str, cutoff: datetime | None) -> bool` (line 1255; internal) — RO1 §5.3: True unless the attempt became known after the cutoff (always True with the gate off or below the tag, where nothing is held in ``_known``).
-  - `cutoff(self, before: AttemptRef) -> Cutoff` (line 1261; public) — The evidence cutoff this store reads ``before`` under: the ``history_v1`` preset (attempts by ``(created_at, id)`` and, with ``available_at_reads`` on, known by the target's known time; records written strictly before its completion; corrections now except a causal hypothesis's…
-  - `attempts_before(self, before: AttemptRef, learning_object_ids: Sequence[str] | None=None) -> list[HistoryAttempt]` (line 1272; public)
-  - `_source_before(self, source_attempt_id: str | None, before: AttemptRef) -> bool` (line 1286; internal)
-  - `hypotheses_before(self, before: AttemptRef, learning_object_ids: Sequence[str]) -> list[HypothesisRecord]` (line 1293; public)
-  - `registry_before(self, before: AttemptRef, learning_object_ids: Sequence[str] | None) -> list[RegistryRecord]` (line 1300; public)
-  - `repairs_before(self, before: AttemptRef, facets: Iterable[str] | None) -> list[RepairRecord]` (line 1312; public)
-  - `lagged_attempts(self, before: AttemptRef) -> int` (line 1325; public) — Attempts the cutoff does not show: after it, and (RO1 §5.3) before it but not yet known.
-- `class StaticHistoryStore` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 1335) — An explicit history, e.g.
-  - `__post_init__(self) -> None` (line 1343; internal)
-  - `add(self, attempt: HistoryAttempt) -> None` (line 1347; public)
-  - `replace_attempt(self, attempt: HistoryAttempt) -> None` (line 1351; public)
-  - `attempt(self, attempt_id: str) -> HistoryAttempt | None` (line 1357; public)
-  - `ref(self, attempt_id: str) -> AttemptRef | None` (line 1360; public)
-  - `all_attempts(self) -> list[HistoryAttempt]` (line 1364; public)
-  - `attempts_before(self, before: AttemptRef, learning_object_ids: Sequence[str] | None=None) -> list[HistoryAttempt]` (line 1367; public)
-  - `_before(self, source: str | None, before: AttemptRef) -> bool` (line 1378; internal)
-  - `hypotheses_before(self, before: AttemptRef, learning_object_ids: Sequence[str]) -> list[HypothesisRecord]` (line 1382; public)
-  - `registry_before(self, before: AttemptRef, learning_object_ids: Sequence[str] | None) -> list[RegistryRecord]` (line 1392; public)
-  - `repairs_before(self, before: AttemptRef, facets: Iterable[str] | None) -> list[RepairRecord]` (line 1403; public)
-  - `lagged_attempts(self, before: AttemptRef) -> int` (line 1414; public)
-  - `cutoff(self, before: AttemptRef) -> Cutoff` (line 1417; public) — The ``corrected_before`` preset: attempts strictly before ``before`` in ``(created_at, id)`` order, no known-time gate, records by their source attempt's order.
+  - `grading_marks(self) -> dict[str, str]` (line 1239; public) — Each attempt's grading identity as this store read it, in one snapshot with what it shows (``write_provenance.grading_marks``: the payload, the contract and the provenance): a record frozen later names every grading replaced since (diagnosis input provenance).
+  - `_cutoff(self, before: AttemptRef) -> datetime | None` (line 1248; internal) — When the decision at ``before`` was made: when its attempt became known (an import's receipt), else when it happened.
+  - `_known_by(self, attempt_id: str, cutoff: datetime | None) -> bool` (line 1254; internal) — True unless the attempt became known after the cutoff (always True with the gate off or below the tag, where nothing is held in ``_known``).
+  - `cutoff(self, before: AttemptRef) -> Cutoff` (line 1260; public) — The evidence cutoff this store reads ``before`` under: the ``history_v1`` preset (attempts by ``(created_at, id)`` and, with ``available_at_reads`` on, known by the target's known time; records written strictly before its completion; corrections now except a causal hypothesis's…
+  - `attempts_before(self, before: AttemptRef, learning_object_ids: Sequence[str] | None=None) -> list[HistoryAttempt]` (line 1271; public)
+  - `_source_before(self, source_attempt_id: str | None, before: AttemptRef) -> bool` (line 1285; internal)
+  - `hypotheses_before(self, before: AttemptRef, learning_object_ids: Sequence[str]) -> list[HypothesisRecord]` (line 1292; public)
+  - `registry_before(self, before: AttemptRef, learning_object_ids: Sequence[str] | None) -> list[RegistryRecord]` (line 1299; public)
+  - `repairs_before(self, before: AttemptRef, facets: Iterable[str] | None) -> list[RepairRecord]` (line 1311; public)
+  - `lagged_attempts(self, before: AttemptRef) -> int` (line 1324; public) — Attempts the cutoff does not show: after it, and before it but not yet known.
+- `class StaticHistoryStore` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 1334) — An explicit history, e.g.
+  - `__post_init__(self) -> None` (line 1342; internal)
+  - `add(self, attempt: HistoryAttempt) -> None` (line 1346; public)
+  - `replace_attempt(self, attempt: HistoryAttempt) -> None` (line 1350; public)
+  - `attempt(self, attempt_id: str) -> HistoryAttempt | None` (line 1356; public)
+  - `ref(self, attempt_id: str) -> AttemptRef | None` (line 1359; public)
+  - `all_attempts(self) -> list[HistoryAttempt]` (line 1363; public)
+  - `attempts_before(self, before: AttemptRef, learning_object_ids: Sequence[str] | None=None) -> list[HistoryAttempt]` (line 1366; public)
+  - `_before(self, source: str | None, before: AttemptRef) -> bool` (line 1377; internal)
+  - `hypotheses_before(self, before: AttemptRef, learning_object_ids: Sequence[str]) -> list[HypothesisRecord]` (line 1381; public)
+  - `registry_before(self, before: AttemptRef, learning_object_ids: Sequence[str] | None) -> list[RegistryRecord]` (line 1391; public)
+  - `repairs_before(self, before: AttemptRef, facets: Iterable[str] | None) -> list[RepairRecord]` (line 1402; public)
+  - `lagged_attempts(self, before: AttemptRef) -> int` (line 1413; public)
+  - `cutoff(self, before: AttemptRef) -> Cutoff` (line 1416; public) — The ``corrected_before`` preset: attempts strictly before ``before`` in ``(created_at, id)`` order, no known-time gate, records by their source attempt's order.
 
 ### Module constants
 
@@ -153,7 +153,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_instant(value: Any) -> datetime | None` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 425) — A stored timestamp as an aware UTC instant; unparseable -> None.
-- `class _Written` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 437) — A history record with the instant it was written (F5, as of a cutoff).
+- `class _Written` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 437) — A history record with the instant it was written (as of a cutoff).
 - `_learner_text_candidate_ids(connection: Any, vault: LoadedVault) -> frozenset[str]` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 457) — Holding-pen candidates a learner's text named (learner-text gaps), while the pipeline and its sightings are switched on.
 - `_decode_json(value: Any, default: Any) -> Any` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 475)
 - `_max_points_by_criterion(vault: LoadedVault, item: PracticeItem | None) -> tuple[dict[str, float], float | None]` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 486)
@@ -162,8 +162,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_attribution_alignment(vault: LoadedVault, item: PracticeItem | None, attributions: Sequence[Mapping[str, Any]]) -> tuple[tuple[tuple[str, ...], ...], tuple[tuple[str, ...], ...]]` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 530) — Per attribution: (facets it bears on, criteria it targets).
 - `_target_facets_from(attribution: Mapping[str, Any], vault: LoadedVault) -> list[str]` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 551)
 - `_quote_from(first_divergence: Any) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 562)
-- `_with_confidence(record: HistoryAttempt, tap: Any, hedge: str | None, *, held: bool) -> HistoryAttempt` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 653) — TE0: the attempt with its tap and confidence event (unchanged with neither).
-- `_ledger_marks(connection: Any, vault: Any) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 664) — FG1c: every mark by attempt; none with the kill switch off (the history is its predecessor's).
+- `_with_confidence(record: HistoryAttempt, tap: Any, hedge: str | None, *, held: bool) -> HistoryAttempt` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 653) — The attempt with its tap and confidence event (unchanged with neither).
+- `_ledger_marks(connection: Any, vault: Any) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 664) — Every mark by attempt; none with the kill switch off (the history is then byte for byte as without marks).
 - `_marks_as_of(attempt: HistoryAttempt, before: AttemptRef) -> HistoryAttempt` ([source](../../../../../../../src/learnloop/diagnosis/split/history.py), line 678) — The marks a context cut off at ``before`` could have read: nothing written after it.
 
 ## Who imports or calls it

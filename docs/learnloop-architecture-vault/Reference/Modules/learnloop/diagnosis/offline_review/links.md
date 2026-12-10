@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.di
 
 ## Why this module exists
 
-`learnloop.diagnosis.offline_review.links` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: Import M1 pattern-link verdicts into the vault's ``judgment_ledger`` (§12.1).
+`learnloop.diagnosis.offline_review.links` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: Import the offline review's pattern-link verdicts into the vault's ``judgment_ledger``.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

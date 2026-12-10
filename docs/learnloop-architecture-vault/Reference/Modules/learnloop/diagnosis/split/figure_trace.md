@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.figure_trace` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Reader RW5d P3: the figure trace the diagnoser reads at Submit (spec_reader_show_me_figures_v1 §11.2, §11.4b).
+`learnloop.diagnosis.split.figure_trace` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: The figure trace the diagnoser reads at Submit.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

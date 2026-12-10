@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagno
 
 ## Why this module exists
 
-`learnloop.diagnosis.recurrence.live` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The live T1 step of a diagnose job, and the escalated repair (Slice 2 §3.2, §3.7).
+`learnloop.diagnosis.recurrence.live` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The live recurrence step of a diagnose job, and the escalated repair.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -90,7 +90,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_diagnosis_in_force(repository: Repository, attempt_id: str) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/live.py), line 272) — A blind-graded answer counts only while a completed live diagnosis is in force for its current grade (a regrade that left nothing to explain, or a failed rediagnosis, takes it out); a pre-split answer counts as is.
 - `_shown_repairs(repository: Repository, attempt_ids: list[str]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/live.py), line 282) — Every repair shown for these answers: their feedback's suggestions and any repair an earlier escalation wrote for them.
 - `_as_repair_suggestion(vault: LoadedVault, repository: Repository, repair: Mapping[str, Any], *, attempt_id: str, diagnosis_id: str, rows: list[dict[str, Any]], current_repairs: list[dict[str, Any]]=()) -> tuple[dict[str, Any], dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/live.py), line 423) — The generated repair as a repair suggestion, and its validation.
-- `_request_repair(vault: LoadedVault, *, statement: str, classes: Mapping[str, list[dict[str, Any]]], count: int, earlier_repairs: list[dict[str, Any]], current_repairs: list[dict[str, Any]], writer_factory: ClientFactory | None, spend: ReviewSpend | None, reserve: Reserve | None, cancelled: Cancelled | None, repository: Repository, attempt_id: str, heartbeat: Heartbeat | None=None) -> tuple[dict[str, Any] | None, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/live.py), line 474) — Ask the diagnosis route for a repair with a new operator (§3.7), once.
+- `_request_repair(vault: LoadedVault, *, statement: str, classes: Mapping[str, list[dict[str, Any]]], count: int, earlier_repairs: list[dict[str, Any]], current_repairs: list[dict[str, Any]], writer_factory: ClientFactory | None, spend: ReviewSpend | None, reserve: Reserve | None, cancelled: Cancelled | None, repository: Repository, attempt_id: str, heartbeat: Heartbeat | None=None) -> tuple[dict[str, Any] | None, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/live.py), line 474) — Ask the diagnosis route for a repair with a new operator, once.
 
 ## Who imports or calls it
 

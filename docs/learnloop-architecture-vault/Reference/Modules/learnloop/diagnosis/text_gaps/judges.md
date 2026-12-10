@@ -77,7 +77,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class DeciderKind` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 289)
   - `as_dict(self) -> dict[str, Any]` (line 297; public)
 - `decider_kind(repository: Repository, budget: TextBudget, client: Any, text: LearnerText) -> DeciderKind` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 302) — The Decider's typed kind, appended to ``judgment_ledger`` (judge ``decider``).
-- `reader_version(text: LearnerText) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 343) — The reader's prompt version for this text (RW1b's formative answers have their own task).
+- `reader_version(text: LearnerText) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 343) — The reader's prompt version for this text (missed active-reading answers have their own task).
 - `reader_prompt(text: LearnerText) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 353)
 - `read_text(budget: TextBudget, client: Any, text: LearnerText) -> GapReading` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 364) — One isolated call naming the gap in a stuck answer; ``failed`` on refusal or error.
 - `needed_context(vault: LoadedVault, item: Any, prerequisite_lo: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/judges.py), line 393)

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.card` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: The M2 diagnosis card (Slice 1 §12.2).
+`learnloop.diagnosis.split.card` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: The diagnosis card.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `diagnosis_card(vault: LoadedVault, repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/card.py), line 222) — The card for one attempt (status first; content only when done).
 - `record_card_tap(vault: LoadedVault, repository: Repository, *, attempt_id: str, diagnosis_id: str, response: str, cited_attempt_id: str | None=None, shown_at: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/card.py), line 312)
 - `diagnosis_repairs_debited(repository: Repository, attempt_id: str, diagnosis_id: str) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/split/card.py), line 386) — Were this diagnosis's displayed repairs already charged to the ledger?
-- `debit_displayed_repairs(repository: Repository, *, attempt: Mapping[str, Any], diagnosis: Mapping[str, Any], repair_suggestions: list[Mapping[str, Any]], learning_object_id: str | None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/card.py), line 396) — Reveal accounting when the diagnosis's repairs are displayed (§8).
+- `debit_displayed_repairs(repository: Repository, *, attempt: Mapping[str, Any], diagnosis: Mapping[str, Any], repair_suggestions: list[Mapping[str, Any]], learning_object_id: str | None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/card.py), line 396) — Reveal accounting when the diagnosis's repairs are displayed.
 - `debit_escalated_repairs(repository: Repository, *, attempt: Mapping[str, Any], repair_suggestions: list[Mapping[str, Any]], learning_object_id: str | None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/card.py), line 435) — Charge each shown escalated repair once (basis ``repair_display:escalation:<diagnosis>``).
 
 ### Module constants

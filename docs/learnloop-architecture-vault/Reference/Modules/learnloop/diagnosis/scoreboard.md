@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.scoreboard` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: The §3 B5 scoreboard, assembled (implementation_plan_v1.md items 4.1/4.3/4.4).
+`learnloop.diagnosis.scoreboard` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: The B5 scoreboard, assembled.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,59 +47,59 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py) |
-| Source lines | 1835 |
+| Source lines | 1832 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 129) — One scoreboard row, with the denominator it is a rate over.
-  - `__post_init__(self) -> None` (line 149; internal)
-  - `available(self) -> bool` (line 163; public)
-  - `as_dict(self) -> dict[str, Any]` (line 166; public)
-- `class ColdSuccessTrajectory` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 290) — One learning object's path to its first cold success (or lack of one).
-  - `reached(self) -> bool` (line 300; public)
-- `cold_success_trajectories(repository: Repository, *, success_correctness: float | None=None) -> list[ColdSuccessTrajectory]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 304) — Per learning object: problems served up to the first cold success.
-- `cold_success_metrics(repository: Repository, *, success_correctness: float | None=None) -> tuple[Metric, Metric]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 384) — `problems_to_first_unassisted_success` (B5's PRIMARY) and its minutes companion.
-- `first_delayed_success_metrics(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None, success_correctness: float | None=None) -> tuple[Metric, Metric]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 489) — Calendar days and active learner minutes from enrollment to a first delayed success (A3).
-- `harmful_write_rate(repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 595) — Wrong-facet damage the learner was actually exposed to (B5, target ~0).
-- `cells_cleared_per_question(vault: LoadedVault, repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 730) — Contract cells measured, per question served (Meas §5.7, §0).
-- `class CertificationPrefix` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 840) — The earliest attempt prefix at which one learning object certifies.
-  - `regret(self) -> int | None` (line 854; public)
-- `certification_prefixes(vault: LoadedVault, repository: Repository, *, budget: int=DEFAULT_REPLAY_BUDGET) -> tuple[list[CertificationPrefix], dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 926) — Bisect the earliest certifying prefix for every learning object.
-- `certification_efficiency_metrics(vault: LoadedVault, repository: Repository, *, replay: bool=False, budget: int=DEFAULT_REPLAY_BUDGET) -> tuple[Metric, Metric]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1038) — `questions_to_certification` and `certification_regret` (Meas §5.7).
-- `tokens_per_resolved_diagnostic_episode(repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1201) — Grading tokens per resolved diagnostic episode (B5; C3's revert criterion).
-- `probe_action_change_rate(repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1324) — Probes whose outcome changed the selected repair, over probes administered.
-- `planted_ground_truth(repository: Repository) -> dict[str, dict[str, Any]] | None` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1401) — Licensed B1 labels keyed by attempt, or ``None`` without a license.
-- `planted_vs_adjudicated_agreement(repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1431) — B4 agreement on the planted/adjudicated overlap.
-- `false_certification_rate(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1559) — Composed from item 4.2's producer (Meas §5.7).
-- `measurement_rank_metric(vault: LoadedVault) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1722) — Independent dimensions the item pool can resolve, vs facets declared.
-- `scoreboard(vault: LoadedVault, repository: Repository, *, replay: bool=False, replay_budget: int=DEFAULT_REPLAY_BUDGET, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1762) — The whole §3 B5 board, in B5's frozen order.
+- `class Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 126) — One scoreboard row, with the denominator it is a rate over.
+  - `__post_init__(self) -> None` (line 146; internal)
+  - `available(self) -> bool` (line 160; public)
+  - `as_dict(self) -> dict[str, Any]` (line 163; public)
+- `class ColdSuccessTrajectory` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 287) — One learning object's path to its first cold success (or lack of one).
+  - `reached(self) -> bool` (line 297; public)
+- `cold_success_trajectories(repository: Repository, *, success_correctness: float | None=None) -> list[ColdSuccessTrajectory]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 301) — Per learning object: problems served up to the first cold success.
+- `cold_success_metrics(repository: Repository, *, success_correctness: float | None=None) -> tuple[Metric, Metric]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 381) — `problems_to_first_unassisted_success` (B5's PRIMARY) and its minutes companion.
+- `first_delayed_success_metrics(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None, success_correctness: float | None=None) -> tuple[Metric, Metric]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 486) — Calendar days and active learner minutes from enrollment to a first delayed success.
+- `harmful_write_rate(repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 592) — Wrong-facet damage the learner was actually exposed to (B5, target ~0).
+- `cells_cleared_per_question(vault: LoadedVault, repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 727) — Contract cells measured, per question served.
+- `class CertificationPrefix` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 837) — The earliest attempt prefix at which one learning object certifies.
+  - `regret(self) -> int | None` (line 851; public)
+- `certification_prefixes(vault: LoadedVault, repository: Repository, *, budget: int=DEFAULT_REPLAY_BUDGET) -> tuple[list[CertificationPrefix], dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 923) — Bisect the earliest certifying prefix for every learning object.
+- `certification_efficiency_metrics(vault: LoadedVault, repository: Repository, *, replay: bool=False, budget: int=DEFAULT_REPLAY_BUDGET) -> tuple[Metric, Metric]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1035) — `questions_to_certification` and `certification_regret`.
+- `tokens_per_resolved_diagnostic_episode(repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1198) — Grading tokens per resolved diagnostic episode (the diagnosis-sampling revert criterion).
+- `probe_action_change_rate(repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1321) — Probes whose outcome changed the selected repair, over probes administered.
+- `planted_ground_truth(repository: Repository) -> dict[str, dict[str, Any]] | None` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1398) — Licensed planted labels keyed by attempt, or ``None`` without a license.
+- `planted_vs_adjudicated_agreement(repository: Repository) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1429) — Agreement on the planted/adjudicated overlap.
+- `false_certification_rate(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1556) — Composed from the cold-probe producer.
+- `measurement_rank_metric(vault: LoadedVault) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1719) — Independent dimensions the item pool can resolve, vs facets declared.
+- `scoreboard(vault: LoadedVault, repository: Repository, *, replay: bool=False, replay_budget: int=DEFAULT_REPLAY_BUDGET, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1759) — The whole B5 board, in its frozen order.
 
 ### Module constants
 
-- `SCOREBOARD_VERSION` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 70)
-- `AVAILABILITY` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 91)
-- `UNAVAILABLE` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 99)
-- `B5_ORDER` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 107)
-- `_NON_PROBLEM_ATTEMPT_TYPES` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 286)
-- `HARMFUL_WITHDRAWAL_REASONS` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 581)
-- `HARMFUL_VERDICTS` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 590)
-- `DEFAULT_REPLAY_BUDGET` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 836)
-- `_PROBE_NOW_DECISION` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1317)
-- `_PROBE_RECEIPT_LIMIT` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1321)
-- `_FALSE_CERTIFICATION_PRODUCER` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1543)
+- `SCOREBOARD_VERSION` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 67)
+- `AVAILABILITY` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 88)
+- `UNAVAILABLE` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 96)
+- `B5_ORDER` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 104)
+- `_NON_PROBLEM_ATTEMPT_TYPES` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 283)
+- `HARMFUL_WITHDRAWAL_REASONS` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 578)
+- `HARMFUL_VERDICTS` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 587)
+- `DEFAULT_REPLAY_BUDGET` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 833)
+- `_PROBE_NOW_DECISION` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1314)
+- `_PROBE_RECEIPT_LIMIT` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1318)
+- `_FALSE_CERTIFICATION_PRODUCER` ([src/learnloop/diagnosis/scoreboard.py](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1540)
 
 ## Internal implementation anchors
 
-- `_rate(name: str, *, numerator: float | None, denominator: float | None, unit: str, denominator_label: str, note: str, empty_note: str | None=None, empty_availability: str='no_data', companion_of: str | None=None, detail: Mapping[str, Any] | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 182) — Build a ratio metric, refusing to divide by an empty denominator.
-- `_unavailable(name: str, *, availability: str, unit: str, denominator_label: str, note: str, numerator: float | None=None, denominator: float | None=None, companion_of: str | None=None, detail: Mapping[str, Any] | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 230)
-- `_cell_has_evidence(evidence: Sequence[Any], capability: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 708) — Any observation at all in this cell — positive or negative.
-- `_attempt_boundaries(repository: Repository) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 860) — Every attempt as (created_at, id), chronological — the cutoff axis.
-- `_certified_at_cutoff(vault: LoadedVault, source_path: Path, scratch_dir: Path, boundary_iso: str, index: int) -> frozenset[str]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 873) — Learning objects the authority certifies given attempts up to `boundary_iso`.
-- `_resolve_false_certification_producer() -> Callable[..., Any] | None` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1549)
-- `_adjudication_metrics(repository: Repository) -> tuple[list[Metric], dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1624) — The four metrics the A4 store already produces, composed not recomputed.
+- `_rate(name: str, *, numerator: float | None, denominator: float | None, unit: str, denominator_label: str, note: str, empty_note: str | None=None, empty_availability: str='no_data', companion_of: str | None=None, detail: Mapping[str, Any] | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 179) — Build a ratio metric, refusing to divide by an empty denominator.
+- `_unavailable(name: str, *, availability: str, unit: str, denominator_label: str, note: str, numerator: float | None=None, denominator: float | None=None, companion_of: str | None=None, detail: Mapping[str, Any] | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 227)
+- `_cell_has_evidence(evidence: Sequence[Any], capability: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 705) — Any observation at all in this cell — positive or negative.
+- `_attempt_boundaries(repository: Repository) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 857) — Every attempt as (created_at, id), chronological — the cutoff axis.
+- `_certified_at_cutoff(vault: LoadedVault, source_path: Path, scratch_dir: Path, boundary_iso: str, index: int) -> frozenset[str]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 870) — Learning objects the authority certifies given attempts up to `boundary_iso`.
+- `_resolve_false_certification_producer() -> Callable[..., Any] | None` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1546)
+- `_adjudication_metrics(repository: Repository) -> tuple[list[Metric], dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/scoreboard.py), line 1621) — The four metrics the adjudication store already produces, composed not recomputed.
 
 ## Who imports or calls it
 

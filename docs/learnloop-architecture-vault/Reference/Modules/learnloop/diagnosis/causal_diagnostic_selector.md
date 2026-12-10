@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `duration_estimates_for_repair_classes(repository: Repository, repair_class_ids: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_diagnostic_selector.py), line 31) — Minutes per repair class with an honest source label.
 - `build_causal_loss_table(repository: Repository, *, repair_class_by_hypothesis: Mapping[str, str | None], duration_overrides: Mapping[str, float] | None=None, unresolved_minutes: Mapping[str, Mapping[str, Any]] | None=None) -> tuple[AL.LossTable | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_diagnostic_selector.py), line 73) — L(hypothesis, repair_class) for the factor's concrete hypotheses.
-- `likelihood_regime_for_candidate(repository: Repository, candidate: Mapping[str, Any] | None, *, concrete_hypothesis_ids: Sequence[str]) -> tuple[str, dict[str, Any], dict[str, dict[str, float]] | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_diagnostic_selector.py), line 137) — Classify the §6.2 arm and, for arm B, build the noiseless member.
+- `likelihood_regime_for_candidate(repository: Repository, candidate: Mapping[str, Any] | None, *, concrete_hypothesis_ids: Sequence[str]) -> tuple[str, dict[str, Any], dict[str, dict[str, float]] | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_diagnostic_selector.py), line 137) — Classify the likelihood arm and, for arm B, build the noiseless member.
 
 ### Module constants
 

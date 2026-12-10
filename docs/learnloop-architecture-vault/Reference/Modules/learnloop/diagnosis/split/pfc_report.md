@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.pfc_report` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: PF-c before/after report (Slice 2 §5.5, §5.7: an E1-style report after S1.3).
+`learnloop.diagnosis.split.pfc_report` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Valid-alternative gate (PF-c) before/after report, an E1-style report.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

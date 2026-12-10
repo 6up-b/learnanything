@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py) |
-| Source lines | 922 |
+| Source lines | 918 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,13 +56,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `normalize_text(text: str) -> str` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 33) — Case/whitespace/punctuation-normalized statement for deterministic match.
 - `request_misconception_match(client: OperationClient, context: MisconceptionMatchContext) -> MisconceptionMatch` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 83) — Run the feature-owned misconception matching operation.
-- `normalize_attempt_misconceptions(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, ai_client: object | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 243) — Normalize an attempt's misconception error events into the registry (spec §2.2), with the promotion discipline (§10.3) and compositional records (§10.2) of :func:`_normalize_compositional`.
-- `promote_candidate_if_independent(vault: LoadedVault, repository: Repository, candidate_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 395) — Promote ``candidate_id`` if §5.6 arm (b) is now satisfied; else None.
-- `promote_candidate(vault: LoadedVault, repository: Repository, candidate: dict, *, learning_object, reason: str, clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 446) — Mint a durable compositional misconception from a promoted candidate (§10.2).
-- `materialize_attempt_episode(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 586) — Materialize the attempt's causal episode from what it carries now.
-- `misconception_posterior(vault: LoadedVault, repository: Repository, record: MisconceptionRecord) -> float` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 774) — P(learner still holds ``record``) from persisted evidence (spec §7).
-- `update_misconception_posteriors_and_resolve(vault: LoadedVault, repository: Repository, *, learning_object_id: str, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 840) — Resolve (or reactivate) registry rows on ``learning_object_id`` by posterior (§7).
-- `normalize_and_resolve_attempt(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, ai_client: object | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 885) — Run normalization then posterior resolution for one attempt (spec §2.2 + §7).
+- `normalize_attempt_misconceptions(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, ai_client: object | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 243) — Normalize an attempt's misconception error events into the registry, with the promotion discipline and compositional records of :func:`_normalize_compositional`.
+- `promote_candidate_if_independent(vault: LoadedVault, repository: Repository, candidate_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 392) — Promote ``candidate_id`` if promotion arm (b) is now satisfied; else None.
+- `promote_candidate(vault: LoadedVault, repository: Repository, candidate: dict, *, learning_object, reason: str, clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 442) — Mint a durable compositional misconception from a promoted candidate.
+- `materialize_attempt_episode(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 582) — Materialize the attempt's causal episode from what it carries now.
+- `misconception_posterior(vault: LoadedVault, repository: Repository, record: MisconceptionRecord) -> float` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 770) — P(learner still holds ``record``) from persisted evidence.
+- `update_misconception_posteriors_and_resolve(vault: LoadedVault, repository: Repository, *, learning_object_id: str, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 836) — Resolve (or reactivate) registry rows on ``learning_object_id`` by posterior.
+- `normalize_and_resolve_attempt(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, ai_client: object | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 881) — Run normalization then posterior resolution for one attempt.
 
 ### Module constants
 
@@ -71,26 +71,26 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `MATCH_TASK` ([src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 100)
 - `NEW_BELIEF` ([src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 102)
 - `_NO_REGISTRY_DECISION` ([src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 202)
-- `_PRIOR_FLOOR` ([src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 765)
-- `_PRIOR_CEIL` ([src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 766)
-- `_PROB_EPS` ([src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 767)
+- `_PRIOR_FLOOR` ([src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 761)
+- `_PRIOR_CEIL` ([src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 762)
+- `_PROB_EPS` ([src/learnloop/diagnosis/misconceptions.py](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 763)
 
 ## Internal implementation anchors
 
-- `_confusable_neighbor_concepts(vault: LoadedVault, concept_id: str | None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 40) — Concepts reachable from ``concept_id`` over ``confusable_with`` edges (§2.2.1).
-- `_candidate_misconceptions(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[MisconceptionRecord]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 56) — Registry rows a new attribution on this LO could merge into (spec §2.2.1).
+- `_confusable_neighbor_concepts(vault: LoadedVault, concept_id: str | None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 40) — Concepts reachable from ``concept_id`` over ``confusable_with`` edges.
+- `_candidate_misconceptions(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[MisconceptionRecord]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 56) — Registry rows a new attribution on this LO could merge into.
 - `_decided_match(context: MisconceptionMatchContext, candidates: list[MisconceptionRecord], ai_client: object, *, vault: LoadedVault | None, repository: Repository | None) -> MisconceptionMatch` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 105) — The match the Decider picks at mvp-0.22 (Tier 1), else the LLM's.
 - `_match_misconception(statement: str, candidates: list[MisconceptionRecord], ai_client: object | None, *, learning_object_id: str, vault: LoadedVault | None=None, repository: Repository | None=None) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 155) — Return the id of the registry row ``statement`` belongs to, or ``None`` (new).
-- `_registry_match_id(event: dict, candidates: list[MisconceptionRecord]) -> object` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 205) — Slice 1 §7.3: the diagnosis's ``registry_match`` replaces the call.
+- `_registry_match_id(event: dict, candidates: list[MisconceptionRecord]) -> object` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 205) — In a split vault the diagnosis's ``registry_match`` replaces the call.
 - `_durable_match(event: dict, statement: str, candidates: list[MisconceptionRecord], ai_client: object | None, *, learning_object_id: str, vault: LoadedVault | None=None, repository: Repository | None=None) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 224)
 - `_probe_signature_reproduced(candidate: dict, attempt: dict | None) -> bool` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 272)
 - `_postdictive_trace_consistent(vault: LoadedVault, repository: Repository, event: dict, attempt: dict | None) -> bool` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 280) — Hard-veto only deterministic claims contradicted by elicited full credit.
-- `_promotion_reason(vault: LoadedVault, candidate: dict, attempt: dict | None) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 316) — Which §10.3 condition (if any) promotes ``candidate`` to a durable belief.
-- `_independent_group_count(vault: LoadedVault, candidate: dict) -> int` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 372) — Distinct independent evidence groups behind ``candidate`` (augmentation §8).
-- `_promotion_provenance(vault: LoadedVault, repository: Repository, candidate: dict, *, correction_statement=None) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 505) — What a promoted belief's statement and correction were written from (diagnosis input provenance).
-- `_authored_correction(vault: LoadedVault, target_facet_id: str | None, confused_with_facet_id: str | None) -> tuple[str | None, list[str]]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 549) — Freeze correction copy from reviewed canonical facet contracts.
-- `_normalize_compositional(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, ai_client: object | None, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 617) — mvp-0.7 normalization with promotion discipline (§10.3) and compositional records (§10.2).
-- `_clamp(value: float, low: float, high: float) -> float` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 770)
+- `_promotion_reason(vault: LoadedVault, candidate: dict, attempt: dict | None) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 316) — Which promotion condition (if any) promotes ``candidate`` to a durable belief.
+- `_independent_group_count(vault: LoadedVault, candidate: dict) -> int` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 369) — Distinct independent evidence groups behind ``candidate``.
+- `_promotion_provenance(vault: LoadedVault, repository: Repository, candidate: dict, *, correction_statement=None) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 501) — What a promoted belief's statement and correction were written from (diagnosis input provenance).
+- `_authored_correction(vault: LoadedVault, target_facet_id: str | None, confused_with_facet_id: str | None) -> tuple[str | None, list[str]]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 545) — Freeze correction copy from reviewed canonical facet contracts.
+- `_normalize_compositional(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, ai_client: object | None, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 613) — mvp-0.7 normalization with promotion discipline and compositional records.
+- `_clamp(value: float, low: float, high: float) -> float` ([source](../../../../../../src/learnloop/diagnosis/misconceptions.py), line 766)
 
 ## Who imports or calls it
 

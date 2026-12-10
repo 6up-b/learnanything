@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.causal_activity_policy` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Single authority for causal activity classification (spec §7, P2).
+`learnloop.diagnosis.causal_activity_policy` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Single authority for causal activity classification.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,34 +47,34 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py) |
-| Source lines | 407 |
+| Source lines | 398 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `contamination_class_for_attempt(*, attempt_type: str, primed: bool=False, hints_used: int=0) -> str` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 121) — The contamination class implied by an attempt's own signals.
-- `classify_attempt_activity(*, attempt_type: str, primed: bool=False, hints_used: int=0, near_clone: bool=False, explicit_class: str | None=None) -> CausalActivityPolicy` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 145) — Resolve the full policy for one concrete attempt.
-- `attempt_counts_as_assisted(*, attempt_type: str, primed: bool=False, hints_used: int=0) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 189) — The canonical-projection / facet-timeline assistance test.
-- `gate_unverified_reference(policy: CausalActivityPolicy, reference_status: str | None) -> CausalActivityPolicy` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 210) — C3: an attempt graded against an unverified answer key certifies nothing.
-- `resolve_attempt_activity_policy(*, attempt_type: str, primed: bool=False, hints_used: int=0, recorded: Mapping[str, Any] | None=None, reference_status: str | None=None) -> CausalActivityPolicy` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 231) — See :func:`_resolve_attempt_activity_policy`; ``reference_status`` is the attempt's answer-key signal for the grade in force (C3): ``unverified`` forces ``eligible_for_certification`` off and changes nothing else.
-- `class NearCloneAssessment` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 315) — An auditable near-clone verdict.
-  - `as_dict(self) -> dict[str, Any]` (line 332; public)
-- `assess_near_clone(vault: 'LoadedVault', *, practice_item_id: str, source_practice_item_id: str | None, explicit: bool | None=None) -> NearCloneAssessment` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 342) — Compare the administered item's surface fingerprint against its source.
-- `near_clone_from_selection_components(vault: 'LoadedVault', *, practice_item_id: str, selection_components: Mapping[str, Any] | None) -> NearCloneAssessment` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 392) — ``assess_near_clone`` over a probe presentation's selection components.
+- `contamination_class_for_attempt(*, attempt_type: str, primed: bool=False, hints_used: int=0) -> str` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 114) — The contamination class implied by an attempt's own signals.
+- `classify_attempt_activity(*, attempt_type: str, primed: bool=False, hints_used: int=0, near_clone: bool=False, explicit_class: str | None=None) -> CausalActivityPolicy` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 138) — Resolve the full policy for one concrete attempt.
+- `attempt_counts_as_assisted(*, attempt_type: str, primed: bool=False, hints_used: int=0) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 182) — The canonical-projection / facet-timeline assistance test.
+- `gate_unverified_reference(policy: CausalActivityPolicy, reference_status: str | None) -> CausalActivityPolicy` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 203) — An attempt graded against an unverified answer key certifies nothing.
+- `resolve_attempt_activity_policy(*, attempt_type: str, primed: bool=False, hints_used: int=0, recorded: Mapping[str, Any] | None=None, reference_status: str | None=None) -> CausalActivityPolicy` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 224) — See :func:`_resolve_attempt_activity_policy`; ``reference_status`` is the attempt's answer-key signal for the grade in force: ``unverified`` forces ``eligible_for_certification`` off and changes nothing else.
+- `class NearCloneAssessment` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 308) — An auditable near-clone verdict.
+  - `as_dict(self) -> dict[str, Any]` (line 323; public)
+- `assess_near_clone(vault: 'LoadedVault', *, practice_item_id: str, source_practice_item_id: str | None, explicit: bool | None=None) -> NearCloneAssessment` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 333) — Compare the administered item's surface fingerprint against its source.
+- `near_clone_from_selection_components(vault: 'LoadedVault', *, practice_item_id: str, selection_components: Mapping[str, Any] | None) -> NearCloneAssessment` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 383) — ``assess_near_clone`` over a probe presentation's selection components.
 
 ### Module constants
 
-- `LEGACY_ASSISTED_ATTEMPT_TYPES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 93)
-- `DIAGNOSTIC_ATTEMPT_TYPES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 101)
-- `ASSISTED_ATTEMPT_TYPES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 106)
-- `NEAR_CLONE_BASES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 112)
-- `REFERENCE_STATUSES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 207)
+- `LEGACY_ASSISTED_ATTEMPT_TYPES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 86)
+- `DIAGNOSTIC_ATTEMPT_TYPES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 94)
+- `ASSISTED_ATTEMPT_TYPES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 99)
+- `NEAR_CLONE_BASES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 105)
+- `REFERENCE_STATUSES` ([src/learnloop/diagnosis/causal_activity_policy.py](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 200)
 
 ## Internal implementation anchors
 
-- `_resolve_attempt_activity_policy(*, attempt_type: str, primed: bool=False, hints_used: int=0, recorded: Mapping[str, Any] | None=None) -> CausalActivityPolicy` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 251) — Fail-closed attempt policy from immutable signals plus recorded facts.
+- `_resolve_attempt_activity_policy(*, attempt_type: str, primed: bool=False, hints_used: int=0, recorded: Mapping[str, Any] | None=None) -> CausalActivityPolicy` ([source](../../../../../../src/learnloop/diagnosis/causal_activity_policy.py), line 244) — Fail-closed attempt policy from immutable signals plus recorded facts.
 
 ## Who imports or calls it
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.retrieval` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Hybrid kNN retrieval for the diagnosis context (Slice 1 §9.3–9.4; M1 arm (c)).
+`learnloop.diagnosis.split.retrieval` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Hybrid kNN retrieval for the diagnosis context (the offline review's arm (c)).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `attempt_divergence_text(attempt: HistoryAttempt) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/retrieval.py), line 70)
 - `current_divergence_text(current: CurrentAttempt) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/retrieval.py), line 79)
 - `content_hash(text: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/retrieval.py), line 94)
-- `estimated_embedding_tokens(text: str) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/retrieval.py), line 98) — Same conservative bound the Phase 1 backfill uses.
+- `estimated_embedding_tokens(text: str) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/retrieval.py), line 98) — Same conservative bound the embedding backfill uses.
 - `class EmbeddingHistoryRetriever` ([source](../../../../../../../src/learnloop/diagnosis/split/retrieval.py), line 105) — kNN over ``attempt/divergence`` vectors in one (scratch) database.
   - `__post_init__(self) -> None` (line 118; internal)
   - `model_id(self) -> str` (line 123; public)
@@ -66,7 +66,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `_embed(self, texts: list[str], prefix: str, purpose: str) -> list[list[float]]` (line 129; internal)
   - `prepare(self, attempts: Sequence[HistoryAttempt]) -> int` (line 137; public) — Embed missing divergences; returns how many were newly embedded.
   - `knn(self, current: CurrentAttempt, candidates: Sequence[HistoryAttempt], *, limit: int) -> RetrievalResult` (line 178; public)
-  - `registry_knn(self, current: CurrentAttempt, records: Sequence[RegistryRecord], *, limit: int) -> RegistryShortlist` (line 215; public) — Rank the as-of registry by the current failure (S1.4a shortlist).
+  - `registry_knn(self, current: CurrentAttempt, records: Sequence[RegistryRecord], *, limit: int) -> RegistryShortlist` (line 215; public) — Rank the as-of registry by the current failure (the registry shortlist).
 - `planned_retrieval_requests(sqlite_path: Path, model_id: str, current: CurrentAttempt, *, registry: Sequence[RegistryRecord]=(), failures: Sequence[HistoryAttempt]=(), seen: set[tuple[str, str, str]] | None=None, batch_size: int=32) -> tuple[int, int]` ([source](../../../../../../../src/learnloop/diagnosis/split/retrieval.py), line 300) — Upper bound on one diagnosis's embedding requests: (requests, input tokens).
 
 ### Module constants

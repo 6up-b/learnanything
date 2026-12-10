@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.probe_dialogue` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Short adaptive dialogue microprobes (spec_probe_eig_redesign.md §8.1).
+`learnloop.diagnosis.probe_dialogue` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Short adaptive dialogue microprobes.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,10 +62,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `to_json(self) -> str` (line 117; public)
   - `from_json(cls, payload: str) -> 'DialogueBlockState'` (line 130; public)
   - `completed_turns(self) -> int` (line 151; public)
-- `begin_dialogue_block(vault: LoadedVault, repository: Repository, learning_object_id: str, *, clock: Clock | None=None) -> DialogueBlockState` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 155) — Open a dialogue block against the LO's in-progress episode (§8.1).
+- `begin_dialogue_block(vault: LoadedVault, repository: Repository, learning_object_id: str, *, clock: Clock | None=None) -> DialogueBlockState` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 155) — Open a dialogue block against the LO's in-progress episode.
 - `next_dialogue_turn(vault: LoadedVault, repository: Repository, state: DialogueBlockState, *, ai_client: object | None=None, clock: Clock | None=None) -> tuple[DialogueBlockState, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 190) — Mint and commit the next turn: ephemeral instance + presentation.
 - `record_turn_submitted(state: DialogueBlockState, presentation_id: str) -> DialogueBlockState` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 435)
-- `end_dialogue_block(vault: LoadedVault, repository: Repository, state: DialogueBlockState, *, ai_client: object | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 442) — Block boundary (§5.7): invalidate any unsubmitted turn presentation, then run the ordered block-end hook — release withheld feedback, normalize the block's misconceptions, evaluate the open-set trigger and the completion policy, and route (probe_blocks.end_diagnostic_block).
+- `end_dialogue_block(vault: LoadedVault, repository: Repository, state: DialogueBlockState, *, ai_client: object | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 442) — Block boundary: invalidate any unsubmitted turn presentation, then run the ordered block-end hook — release withheld feedback, normalize the block's misconceptions, evaluate the open-set trigger and the completion policy, and route (probe_blocks.end_diagnostic_block).
 
 ### Module constants
 
@@ -77,7 +77,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `_dialogue_prompt_version() -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 359)
 - `_prior_turns_with_answers(repository: Repository, state: DialogueBlockState) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 365) — The block so far as {kind, prompt_md, learner_answer_md}, oldest first.
-- `_adaptive_turn_surface(vault: LoadedVault, repository: Repository, state: DialogueBlockState, card, kind: str, *, ai_client: object | None) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 390) — LLM-generated (prompt, expected_answer) for one turn, or None to fall back to the parametric template (§8.1 adaptive dialogue).
+- `_adaptive_turn_surface(vault: LoadedVault, repository: Repository, state: DialogueBlockState, card, kind: str, *, ai_client: object | None) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/diagnosis/probe_dialogue.py), line 390) — LLM-generated (prompt, expected_answer) for one turn, or None to fall back to the parametric template.
 
 ## Who imports or calls it
 

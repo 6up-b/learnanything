@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.probe_coverage` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Hypothesis-contrast / family coverage report (spec §9.5, Checkpoint 3.3).
+`learnloop.diagnosis.probe_coverage` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Hypothesis-contrast / family coverage report.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `family_coverage_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_coverage.py), line 35) — Per-LO coverage of instantiable hypothesis contrasts by admitted family/card bindings, with the §9.5 direct+shifted requirement.
+- `family_coverage_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_coverage.py), line 35) — Per-LO coverage of instantiable hypothesis contrasts by admitted family/card bindings, with the direct+shifted requirement.
 
 ### Module constants
 

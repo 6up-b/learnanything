@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `cold_verification_context(vault: LoadedVault | None, repository: Repository, *, episode: Mapping[str, Any], source_attempt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_cold_verification.py), line 29) — Everything ``record_delayed_cold_verification`` will need, resolved NOW.
 - `record_cold_verification_from_task(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], cold_attempt_id: str, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_cold_verification.py), line 139) — Fire the delayed cold verification when a scheduled retry completes.
-- `sweep_expired_cold_retries(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_cold_verification.py), line 318) — Turn silent cold-retry expiries into typed §4.3 dispositions.
+- `sweep_expired_cold_retries(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_cold_verification.py), line 318) — Turn silent cold-retry expiries into typed dispositions.
 
 ## Internal implementation anchors
 

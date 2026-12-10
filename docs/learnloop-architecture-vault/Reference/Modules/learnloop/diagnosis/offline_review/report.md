@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.di
 
 ## Why this module exists
 
-`learnloop.diagnosis.offline_review.report` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: The M1 report: E1-E4 and E6 from one run's scratch copy (Slice 1 §12.1, §13).
+`learnloop.diagnosis.offline_review.report` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: The offline review report: E1-E4 and E6 from one run's scratch copy.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `wilson(successes: int, total: int, z: float=1.96) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 39)
 - `cohen_kappa(pairs: Sequence[tuple[bool, bool]]) -> float | None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 49)
 - `load_run(run_dir: Path) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 88)
-- `current_revisions(diagnosis_rows: Sequence[Mapping[str, Any]], targets: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, str]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 180) — Per target, the judgment revision of its CURRENT candidates (F10).
+- `current_revisions(diagnosis_rows: Sequence[Mapping[str, Any]], targets: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, str]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 180) — Per target, the judgment revision of its CURRENT candidates.
 - `validated_span(divergence: Mapping[str, Any], answer: str | None) -> tuple[int, int] | None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 710) — Where a first divergence sits in the learner's answer, VALIDATED, or None.
 - `align_events(blind: Sequence[Mapping[str, Any]], stored: Sequence[Mapping[str, Any]], answer: str | None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 768) — One-to-one blind -> stored event alignment by validated localization and target.
 - `offline_review_report(run_dir: Path, *, vault: Any | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 912)
@@ -88,7 +88,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_arm_section(data: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 233)
 - `_judge_section(data: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 282)
 - `_planted_section(data: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 360)
-- `_links_section(data: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 454) — Pattern-link trustworthiness per arm (§12.1), from the judge's two passes.
+- `_links_section(data: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 454) — Pattern-link trustworthiness per arm, from the judge's two passes.
 - `_knn_section(data: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 524)
 - `_grade_summary(record: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 552)
 - `_grader_section(data: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/report.py), line 563)

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.settings` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Diagnosis history modes and defaults (Slice 1 §5.2, §12).
+`learnloop.diagnosis.split.settings` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Diagnosis history modes and defaults.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,23 +46,23 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/split/settings.py](../../../../../../../src/learnloop/diagnosis/split/settings.py) |
-| Source lines | 71 |
+| Source lines | 72 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class DiagnosisSettings` ([source](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 24) — §12 ``[diagnosis]`` defaults.
-  - `__post_init__(self) -> None` (line 40; internal)
-  - `with_mode(self, mode: HistoryMode) -> 'DiagnosisSettings'` (line 60; public)
+- `class DiagnosisSettings` ([source](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 25) — ``[diagnosis]`` defaults.
+  - `__post_init__(self) -> None` (line 41; internal)
+  - `with_mode(self, mode: HistoryMode) -> 'DiagnosisSettings'` (line 61; public)
 
 ### Module constants
 
-- `HISTORY_MODES` ([src/learnloop/diagnosis/split/settings.py](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 13)
-- `DIAGNOSIS_PROMPT_VERSION` ([src/learnloop/diagnosis/split/settings.py](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 16)
-- `DIAGNOSIS_CONTEXT_VERSION` ([src/learnloop/diagnosis/split/settings.py](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 18)
-- `DIAGNOSIS_OUTPUT_SCHEMA_VERSION` ([src/learnloop/diagnosis/split/settings.py](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 20)
+- `HISTORY_MODES` ([src/learnloop/diagnosis/split/settings.py](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 14)
+- `DIAGNOSIS_PROMPT_VERSION` ([src/learnloop/diagnosis/split/settings.py](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 17)
+- `DIAGNOSIS_CONTEXT_VERSION` ([src/learnloop/diagnosis/split/settings.py](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 19)
+- `DIAGNOSIS_OUTPUT_SCHEMA_VERSION` ([src/learnloop/diagnosis/split/settings.py](../../../../../../../src/learnloop/diagnosis/split/settings.py), line 21)
 
 ### Explicit exports
 

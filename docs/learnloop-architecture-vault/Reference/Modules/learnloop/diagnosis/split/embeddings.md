@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.embeddings` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: S1.4a/S1.4b embeddings for the diagnoser (Slice 1 §9.3, §9.5).
+`learnloop.diagnosis.split.embeddings` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Embeddings for the diagnoser.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,18 +54,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `hypothesis_text(row: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 67) — Statement + mechanism slug (§9.3).
+- `hypothesis_text(row: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 67) — Statement + mechanism slug.
 - `hypothesis_records(repository: Repository, *, attempt_ids: Iterable[str] | None=None) -> list[EmbeddingRecord]` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 79) — Current heads of every concrete hypothesis (open-set arms excluded).
 - `misconception_record(record_id: str, statement: str) -> EmbeddingRecord | None` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 116) — The ``misconception/statement`` record of one registry entry.
-- `misconception_records(repository: Repository) -> list[EmbeddingRecord]` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 130) — Durable beliefs plus legacy holding-pen rows (§9.3).
-- `divergence_records(vault: LoadedVault, repository: Repository, *, attempt_ids: Iterable[str] | None=None) -> list[EmbeddingRecord]` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 148) — ``attempt/divergence`` for blind-graded non-pass attempts (S1.4b).
+- `misconception_records(repository: Repository) -> list[EmbeddingRecord]` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 130) — Durable beliefs plus legacy holding-pen rows.
+- `divergence_records(vault: LoadedVault, repository: Repository, *, attempt_ids: Iterable[str] | None=None) -> list[EmbeddingRecord]` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 148) — ``attempt/divergence`` for blind-graded non-pass attempts.
 - `db_records(vault: LoadedVault, repository: Repository, selectors: Sequence[str]) -> list[EmbeddingRecord]` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 169) — Records for the DB-backed recipes a backfill selector names.
 - `is_db_selector(selector: str) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 185)
-- `backfill_with_db_recipes(loaded: LoadedVault, *, recipes: Sequence[str] | None=None, **kwargs: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 189) — ``learnloop embeddings backfill`` with Slice 1's DB-backed recipes.
+- `backfill_with_db_recipes(loaded: LoadedVault, *, recipes: Sequence[str] | None=None, **kwargs: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 189) — ``learnloop embeddings backfill`` with the diagnoser's DB-backed recipes.
 - `pending_records(repository: Repository, records: Sequence[EmbeddingRecord], model_id: str) -> list[EmbeddingRecord]` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 228)
 - `class EmbedResult` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 234)
 - `embed_records(client: EmbeddingClient, repository: Repository, records: Sequence[EmbeddingRecord], *, caps: SpendCaps=LIVE_CAPS, batch_size: int=32) -> EmbedResult` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 241) — Embed missing records under a per-job budget; saved batches persist.
-- `record_would_merge(repository: Repository, *, diagnosis_id: str | None, attempt_id: str, model_id: str) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 302) — §9.5: nearest prior hypotheses for each hypothesis this attempt minted.
+- `record_would_merge(repository: Repository, *, diagnosis_id: str | None, attempt_id: str, model_id: str) -> int` ([source](../../../../../../../src/learnloop/diagnosis/split/embeddings.py), line 302) — Nearest prior hypotheses for each hypothesis this attempt minted.
 
 ### Module constants
 

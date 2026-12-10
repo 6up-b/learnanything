@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.reports` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: End-of-M2 report: E5, E7 and the §12.3 learner signals (Slice 1 §13).
+`learnloop.diagnosis.split.reports` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: The diagnosis report (``learnloop diagnose m2-report``): E5, E7 and the learner signals.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -77,7 +77,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_e5(repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/reports.py), line 49) — Would-merge (shadow): do validated citations / kNN neighbours find recurrences exact strings split, and are they right when audited?
 - `_e7(repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/reports.py), line 94)
 - `_signals(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/reports.py), line 181)
-- `_e2_prior_analysis_arms(repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/reports.py), line 234) — E2's ``anchoring_suspect`` rate per prior-analysis arm (learner-blindness relax): completed live diagnoses, grouped by the arm their context receipt records (``unassigned``: written before the arm existed).
+- `_e2_prior_analysis_arms(repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/reports.py), line 234) — E2's ``anchoring_suspect`` rate per prior-analysis arm: completed live diagnoses, grouped by the arm their context receipt records (``unassigned``: written before the arm existed).
 - `_fmt(rate: Mapping[str, Any] | None) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/reports.py), line 288)
 
 ## Who imports or calls it

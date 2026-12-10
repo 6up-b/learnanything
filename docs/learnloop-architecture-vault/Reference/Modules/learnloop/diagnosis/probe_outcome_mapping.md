@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.probe_outcome_mapping` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Versioned probe-outcome -> coarse-class mapping (spec_p0_measurement_correctness §3.1 + Change log 2026-07-18 entry (a)).
+`learnloop.diagnosis.probe_outcome_mapping` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Versioned probe-outcome -> coarse-class mapping.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,28 +47,28 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/probe_outcome_mapping.py](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py) |
-| Source lines | 178 |
+| Source lines | 177 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `coarse_schema_slug(instrument: CompiledInstrument) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 72) — The card-declared coarse outcome schema this instrument maps onto (§3.1).
-- `coarse_class_for_outcome(instrument: CompiledInstrument, outcome: str, *, schema_true_classes: Mapping[str, object] | tuple[str, ...] | frozenset[str] | None=None) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 100) — Deterministically coarsen one fine probe outcome (§3.1).
-- `probe_outcome_mapping(instrument: CompiledInstrument) -> dict[str, str]` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 120) — The full deterministic fine-outcome -> coarse-class table for this card.
-- `mapping_snapshot(instrument: CompiledInstrument) -> dict[str, object]` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 142) — The administration-snapshotted mapping identity (deliverable 1).
-- `coarse_instrument_rows(instrument: CompiledInstrument, slot_map: Mapping[str, str], schema_true_classes: tuple[str, ...]) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 156) — Aggregate the fine ``P(fine_outcome | H_slot)`` instrument rows into coarse ``P(Z_coarse | H_label)`` rows over the schema's true classes (§4.2 P(Z|H,card)).
+- `coarse_schema_slug(instrument: CompiledInstrument) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 71) — The card-declared coarse outcome schema this instrument maps onto.
+- `coarse_class_for_outcome(instrument: CompiledInstrument, outcome: str, *, schema_true_classes: Mapping[str, object] | tuple[str, ...] | frozenset[str] | None=None) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 99) — Deterministically coarsen one fine probe outcome.
+- `probe_outcome_mapping(instrument: CompiledInstrument) -> dict[str, str]` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 119) — The full deterministic fine-outcome -> coarse-class table for this card.
+- `mapping_snapshot(instrument: CompiledInstrument) -> dict[str, object]` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 141) — The administration-snapshotted mapping identity (deliverable 1).
+- `coarse_instrument_rows(instrument: CompiledInstrument, slot_map: Mapping[str, str], schema_true_classes: tuple[str, ...]) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 155) — Aggregate the fine ``P(fine_outcome | H_slot)`` instrument rows into coarse ``P(Z_coarse | H_label)`` rows over the schema's true classes (the P(Z|H,card) rows).
 
 ### Module constants
 
-- `PROBE_COARSE_MAPPING_VERSION` ([src/learnloop/diagnosis/probe_outcome_mapping.py](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 36)
-- `_CORRECT_OUTCOMES` ([src/learnloop/diagnosis/probe_outcome_mapping.py](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 41)
-- `_PARTIAL_OUTCOMES` ([src/learnloop/diagnosis/probe_outcome_mapping.py](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 56)
+- `PROBE_COARSE_MAPPING_VERSION` ([src/learnloop/diagnosis/probe_outcome_mapping.py](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 35)
+- `_CORRECT_OUTCOMES` ([src/learnloop/diagnosis/probe_outcome_mapping.py](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 40)
+- `_PARTIAL_OUTCOMES` ([src/learnloop/diagnosis/probe_outcome_mapping.py](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 55)
 
 ## Internal implementation anchors
 
-- `_base_coarse_class(instrument: CompiledInstrument, outcome: str) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 88)
+- `_base_coarse_class(instrument: CompiledInstrument, outcome: str) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_outcome_mapping.py), line 87)
 
 ## Who imports or calls it
 

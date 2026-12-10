@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.contract` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: The ``DiagnosisProposal`` contract and the diagnoser prompt (Slice 1 §5.3).
+`learnloop.diagnosis.split.contract` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: The ``DiagnosisProposal`` contract and the diagnoser prompt.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -68,8 +68,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `proposal_model_for(mode: str) -> type[DiagnosisProposal] | type[RecitingDiagnosisProposal]` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 175)
 - `as_diagnosis_proposal(value: DiagnosisProposal | RecitingDiagnosisProposal) -> DiagnosisProposal` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 179)
 - `diagnosis_task(mode: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 261)
-- `diagnosis_prompt_version(assembled: AssembledContext) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 268) — The prompt version; ``+workbench-v1`` only when the current attempt carries a workbench step trace (RW2b, spec §5.4); then ``+prior-analysis-v1`` only in the prior-analysis arm's ``on`` arm (learner-blindness relax).
-- `diagnosis_prompt(assembled: AssembledContext) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 289) — The stable instructions first, then the cache-ordered context (§5.2).
+- `diagnosis_prompt_version(assembled: AssembledContext) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 268) — The prompt version; ``+workbench-v1`` only when the current attempt carries a workbench step trace; then ``+prior-analysis-v1`` only in the prior-analysis arm's ``on`` arm (learner-blindness relax).
+- `diagnosis_prompt(assembled: AssembledContext) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 289) — The stable instructions first, then the cache-ordered context.
 - `request_diagnosis_proposal(client: OperationClient, assembled: AssembledContext, *, workspace: Path | None=None, captured_prompt: str | None=None) -> DiagnosisProposal` ([source](../../../../../../../src/learnloop/diagnosis/split/contract.py), line 308) — Run the diagnoser.
 
 ### Module constants

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.longform_trace` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Structured traces for long-form probes (spec_probe_eig_redesign.md §8.2).
+`learnloop.diagnosis.longform_trace` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Structured traces for long-form probes.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,13 +58,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `as_dict(self) -> dict[str, Any]` (line 44; public)
 - `class ObligationAssessment` ([source](../../../../../../src/learnloop/diagnosis/longform_trace.py), line 54)
   - `as_dict(self) -> dict[str, Any]` (line 59; public)
-- `class AssessedTrace` ([source](../../../../../../src/learnloop/diagnosis/longform_trace.py), line 64) — The §8.2 structured trace over one long-form response.
-  - `assessable_mass(self) -> float` (line 74; public) — Evidence mass actually carried by assessed elements — bounded by the task's total mass by construction (§7.7/§16 test 23).
+- `class AssessedTrace` ([source](../../../../../../src/learnloop/diagnosis/longform_trace.py), line 64) — The structured trace over one long-form response.
+  - `assessable_mass(self) -> float` (line 74; public) — Evidence mass actually carried by assessed elements — bounded by the task's total mass by construction.
   - `has_assessable_evidence(self) -> bool` (line 85; public)
   - `as_dict(self) -> dict[str, Any]` (line 90; public)
 - `obligations_from_bindings(bindings: Mapping[str, Any] | None) -> list[TraceObligation]` ([source](../../../../../../src/learnloop/diagnosis/longform_trace.py), line 101) — Parse the card's declared obligations (``bindings["obligations"]``).
 - `outcomes_from_grading_evidence(obligations: Iterable[TraceObligation], evidence_rows: Iterable[Any], criteria_max_points: Mapping[str, float]) -> dict[str, str]` ([source](../../../../../../src/learnloop/diagnosis/longform_trace.py), line 122) — Per-obligation raw outcomes from persisted criterion-level grading.
-- `assess_trace(obligations: list[TraceObligation], outcomes: Mapping[str, str], *, total_task_evidence_mass: float=1.0) -> AssessedTrace` ([source](../../../../../../src/learnloop/diagnosis/longform_trace.py), line 157) — Assess one long-form response against its declared obligations (§8.2).
+- `assess_trace(obligations: list[TraceObligation], outcomes: Mapping[str, str], *, total_task_evidence_mass: float=1.0) -> AssessedTrace` ([source](../../../../../../src/learnloop/diagnosis/longform_trace.py), line 157) — Assess one long-form response against its declared obligations.
 - `classify_trace_outcome(trace: AssessedTrace, obligations: list[TraceObligation], alphabet: tuple[str, ...]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/longform_trace.py), line 239) — Map an assessed trace onto a long-form family's outcome alphabet.
 
 ### Module constants

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.claims` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Claim cards: a hypothesis with its case file (evidence packets spec §4.2, step EP1).
+`learnloop.diagnosis.claims` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Claim cards: a hypothesis with its case file.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -63,7 +63,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class SinceEntry` ([source](../../../../../../src/learnloop/diagnosis/claims.py), line 180) — A later attempt that bears on the claim's skill: sharing a target facet, or its learning object where the claim names no facet.
 - `class ClaimWeight` ([source](../../../../../../src/learnloop/diagnosis/claims.py), line 194) — What the diagnosis and the probes say, side by side and never folded: the diagnosis's prior weight (a normalized verbalized prior, never a measurement), a probe's stored posterior labelled as that, and the learner's latest mark beside them.
 - `class RepairTried` ([source](../../../../../../src/learnloop/diagnosis/claims.py), line 210)
-- `class ClaimLegacy` ([source](../../../../../../src/learnloop/diagnosis/claims.py), line 218) — The counts the old renderings show, labelled as such until EP4 replaces them: the diagnoser's evidence count and "last updated" (the newest version's creation), and chat's counts for and against, which count every cold check and every learner response on the episode whatever it…
+- `class ClaimLegacy` ([source](../../../../../../src/learnloop/diagnosis/claims.py), line 218) — The counts the existing renderings show, labelled as such: the diagnoser's evidence count and "last updated" (the newest version's creation), and chat's counts for and against, which count every cold check and every learner response on the episode whatever it tested.
 - `class Claim` ([source](../../../../../../src/learnloop/diagnosis/claims.py), line 235)
   - `id(self) -> str` (line 258; public)
   - `statement(self) -> str` (line 262; public) — The stored statement.

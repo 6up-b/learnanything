@@ -83,7 +83,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_pair_agreement(connection: Any, task: str, *, since: str | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/report.py), line 56) — LLM vs Decider on the same pair (latest standing verdict of each).
 - `_check_counts(rows: list[Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/report.py), line 83)
 - `_first_checks(vault: LoadedVault, repository: Repository, gaps: list[dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/report.py), line 91) — The created prerequisites' light commitments and their delayed checks.
-- `_card_taps(connection: Any, attempt_ids: set[str], *, since: str | None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/report.py), line 120) — T1's diagnosis-card "not the same mistake" taps on these answers.
+- `_card_taps(connection: Any, attempt_ids: set[str], *, since: str | None) -> int` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/report.py), line 120) — The diagnosis card's "not the same mistake" taps on these answers.
 
 ## Who imports or calls it
 

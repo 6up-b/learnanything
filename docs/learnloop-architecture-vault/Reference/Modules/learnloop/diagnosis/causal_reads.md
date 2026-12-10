@@ -47,18 +47,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/causal_reads.py](../../../../../../src/learnloop/diagnosis/causal_reads.py) |
-| Source lines | 386 |
+| Source lines | 385 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `open_factors_for_hypothesis(repository: Repository, causal_hypothesis_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 48) — Open cause factors on this hypothesis' own learning object (§3.9).
+- `open_factors_for_hypothesis(repository: Repository, causal_hypothesis_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 48) — Open cause factors on this hypothesis' own learning object.
 - `diagnosis_receipt(repository: Repository, attempt_id: str | None) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 153)
-- `probe_burden_minutes(repository: Repository, practice_item_id: str | None, default_minutes: float) -> tuple[float, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 282) — A probe's minutes and their source, as the repair status reads them (the instrument card's expected seconds, else ``default_minutes``): the probe router's continuation prices its next instrument with the same read.
-- `class DiscriminationInputs` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 305) — The two EVSI terms plus where each came from (standing constraint 4).
-- `class CausalRepairError(ValueError)` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 384) — The repair case itself is unusable (no such misconception / candidate).
+- `probe_burden_minutes(repository: Repository, practice_item_id: str | None, default_minutes: float) -> tuple[float, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 281) — A probe's minutes and their source, as the repair status reads them (the instrument card's expected seconds, else ``default_minutes``): the probe router's continuation prices its next instrument with the same read.
+- `class DiscriminationInputs` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 304) — The two EVSI terms plus where each came from.
+- `class CausalRepairError(ValueError)` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 383) — The repair case itself is unusable (no such misconception / candidate).
 
 ### Module constants
 
@@ -71,14 +71,14 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_durable_case_factor(repository: Repository, misconception: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 71) — The open cause factor a durable misconception's case rides on, if any.
-- `_case_repair_class_id(repository: Repository, hypothesis: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 104) — The repair class a factor-less diagnosis case would cold-verify (G14).
+- `_case_repair_class_id(repository: Repository, hypothesis: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 104) — The repair class a factor-less diagnosis case would cold-verify.
 - `_unmapped_case_obligation(hypothesis: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 125) — The typed mapping obligation for a factor-less unmapped diagnosis case.
 - `_receipt_repair_class_id(receipt: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 166) — The repair class one diagnosis receipt commits to, if any.
-- `_repair_class_by_hypothesis(causes: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 192)
-- `_avoided_overteaching_minutes(repository: Repository, *, attempt_id: str | None, repair_class_ids: Sequence[str], default_minutes: float) -> tuple[float, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 206) — Expected teaching minutes a discriminating answer would save, + provenance.
-- `_probe_burden_minutes(repository: Repository, practice_item_id: str | None, default_minutes: float) -> tuple[float, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 259) — Probe burden from the instrument card's own expected seconds, + provenance.
-- `_recent_diagnostic_burden(repository: Repository, learning_object_id: str, window: int) -> int` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 291)
-- `_discrimination_inputs(candidate: Mapping[str, Any] | None, repair_class_by_hypothesis: Mapping[str, str]) -> DiscriminationInputs` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 316) — ``(expected_information_gain, p(information changes the repair))``.
+- `_repair_class_by_hypothesis(causes: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 191)
+- `_avoided_overteaching_minutes(repository: Repository, *, attempt_id: str | None, repair_class_ids: Sequence[str], default_minutes: float) -> tuple[float, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 205) — Expected teaching minutes a discriminating answer would save, + provenance.
+- `_probe_burden_minutes(repository: Repository, practice_item_id: str | None, default_minutes: float) -> tuple[float, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 258) — Probe burden from the instrument card's own expected seconds, + provenance.
+- `_recent_diagnostic_burden(repository: Repository, learning_object_id: str, window: int) -> int` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 290)
+- `_discrimination_inputs(candidate: Mapping[str, Any] | None, repair_class_by_hypothesis: Mapping[str, str]) -> DiscriminationInputs` ([source](../../../../../../src/learnloop/diagnosis/causal_reads.py), line 315) — ``(expected_information_gain, p(information changes the repair))``.
 
 ## Who imports or calls it
 

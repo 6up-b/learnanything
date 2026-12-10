@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagno
 
 ## Why this module exists
 
-`learnloop.diagnosis.recurrence.report` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The M3 signals report (Slice 2 §3.7), after ~2-4 weeks at ``mvp-0.12``.
+`learnloop.diagnosis.recurrence.report` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The recurrence signals report, run after ~2-4 weeks at ``mvp-0.12``.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

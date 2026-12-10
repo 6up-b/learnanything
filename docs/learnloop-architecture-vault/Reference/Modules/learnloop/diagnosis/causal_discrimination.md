@@ -47,37 +47,37 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py) |
-| Source lines | 678 |
+| Source lines | 676 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `pinned_causal_probe(repository: Repository, presentation_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 58)
-- `classify_probe_response(repository: Repository, *, presentation_id: str, observed_features: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 69) — Classify an administered causal probe against its PINNED bundles.
-- `class DiscriminatingObservation` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 129) — One classification, judged: what it may close and what it may not.
-  - `outcome(self) -> str` (line 141; public)
-  - `observation_id(self) -> str | None` (line 145; public)
-  - `as_dict(self) -> dict[str, Any]` (line 148; public)
-- `record_learner_embedded_prediction(repository: Repository, *, factor_id: str, prediction: str, question_event_id: str, attempt_id: str | None=None, practice_item_id: str | None=None, remediation_episode_id: str | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 252) — Record a falsifiable expectation the learner's OWN question asserted.
-- `record_probe_classification(repository: Repository, *, presentation_id: str, observed_features: Mapping[str, Any], feature_source: str, probe_attempt_id: str | None=None, clock: Clock | None=None) -> DiscriminatingObservation` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 331) — Classify an administered probe AND act on the verdict (§6, §7).
-- `deterministic_probe_features(vault: LoadedVault, repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 525) — The graded probe attempt's own criterion outcomes, as a feature vector.
-- `auto_classify_pinned_probe(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> DiscriminatingObservation | None` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 590) — Close the loop automatically when a probe answer can be read by machine.
+- `pinned_causal_probe(repository: Repository, presentation_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 57)
+- `classify_probe_response(repository: Repository, *, presentation_id: str, observed_features: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 68) — Classify an administered causal probe against its PINNED bundles.
+- `class DiscriminatingObservation` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 128) — One classification, judged: what it may close and what it may not.
+  - `outcome(self) -> str` (line 140; public)
+  - `observation_id(self) -> str | None` (line 144; public)
+  - `as_dict(self) -> dict[str, Any]` (line 147; public)
+- `record_learner_embedded_prediction(repository: Repository, *, factor_id: str, prediction: str, question_event_id: str, attempt_id: str | None=None, practice_item_id: str | None=None, remediation_episode_id: str | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 251) — Record a falsifiable expectation the learner's OWN question asserted.
+- `record_probe_classification(repository: Repository, *, presentation_id: str, observed_features: Mapping[str, Any], feature_source: str, probe_attempt_id: str | None=None, clock: Clock | None=None) -> DiscriminatingObservation` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 330) — Classify an administered probe AND act on the verdict.
+- `deterministic_probe_features(vault: LoadedVault, repository: Repository, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 524) — The graded probe attempt's own criterion outcomes, as a feature vector.
+- `auto_classify_pinned_probe(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> DiscriminatingObservation | None` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 588) — Close the loop automatically when a probe answer can be read by machine.
 
 ### Module constants
 
 - `BLIND_PROBE_BASIS` ([src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 39)
-- `OBSERVATION_FEATURE_SOURCES` ([src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 45)
-- `VALIDATOR_OWNED_FEATURE_SOURCES` ([src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 52)
-- `DETERMINISTIC_FEATURE_PREFIX` ([src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 55)
-- `_EMBEDDED_PREDICTION_OUTCOME` ([src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 249)
+- `OBSERVATION_FEATURE_SOURCES` ([src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 44)
+- `VALIDATOR_OWNED_FEATURE_SOURCES` ([src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 51)
+- `DETERMINISTIC_FEATURE_PREFIX` ([src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 54)
+- `_EMBEDDED_PREDICTION_OUTCOME` ([src/learnloop/diagnosis/causal_discrimination.py](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 248)
 
 ## Internal implementation anchors
 
-- `_measured_hypotheses(repository: Repository, classification: Mapping[str, Any], observed_features: Mapping[str, Any]) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 161) — Which of the locked set's concrete hypotheses the observation MEASURED.
-- `_observation_support_scores(classification: Mapping[str, Any], measured: set[str]) -> dict[str, float]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 217) — Support mass a discriminating observation licenses, and nothing more.
-- `_deterministic_probe_features_with_reason(vault: LoadedVault, repository: Repository, attempt_id: str) -> tuple[dict[str, Any], str | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 550)
+- `_measured_hypotheses(repository: Repository, classification: Mapping[str, Any], observed_features: Mapping[str, Any]) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 160) — Which of the locked set's concrete hypotheses the observation MEASURED.
+- `_observation_support_scores(classification: Mapping[str, Any], measured: set[str]) -> dict[str, float]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 216) — Support mass a discriminating observation licenses, and nothing more.
+- `_deterministic_probe_features_with_reason(vault: LoadedVault, repository: Repository, attempt_id: str) -> tuple[dict[str, Any], str | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_discrimination.py), line 548)
 
 ## Who imports or calls it
 

@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `figure_prediction_id(source_id: str) -> tuple[str, bool]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/figure_inputs.py), line 24) — ``(prediction id, whether the source is its later explanation)``.
 - `figure_input_manifest(row: Mapping[str, Any]) -> list[str] | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/figure_inputs.py), line 33) — Every span a figure was built from and its author was sent, or None when the stored lists are unreadable (a caller fails closed): the selection, the region's block, the crop's block and ``input_span_ids`` (the paragraphs around it).
-- `figure_input_keys(row: Mapping[str, Any]) -> dict[str, list[str]] | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/figure_inputs.py), line 56) — Reader RW5d: the retrieved passages a figure was built from, in any source (``input_span_keys_json``), by extraction; None when unreadable (a caller fails closed).
+- `figure_input_keys(row: Mapping[str, Any]) -> dict[str, list[str]] | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/figure_inputs.py), line 56) — The retrieved passages a show-me figure was built from, in any source (``input_span_keys_json``), by extraction; None when unreadable (a caller fails closed).
 
 ### Module constants
 

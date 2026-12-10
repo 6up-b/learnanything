@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.causal_probe_coherence` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: P2 causal probe coherence.
+`learnloop.diagnosis.causal_probe_coherence` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Causal probe coherence.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,51 +47,51 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py) |
-| Source lines | 1927 |
+| Source lines | 1917 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class CausalProbeParameters` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 121) — Resolved probe-policy knobs plus their provenance.
-  - `__getitem__(self, key: str) -> float` (line 134; internal)
-  - `recent_diagnostic_limit(self) -> int` (line 138; public)
-  - `manifest(self) -> dict[str, Any]` (line 141; public)
-- `resolve_causal_probe_parameters(repository: Repository | None) -> CausalProbeParameters` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 151) — Active fitted probe-policy knobs, else the pinned heuristic defaults.
-- `class BundleFeatureRow` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 191) — One declared prediction row.
-  - `matches(self, observed_features: Mapping[str, Any]) -> bool` (line 203; public)
-  - `as_record(self) -> dict[str, Any]` (line 213; public)
-- `class BundleFeatureRowReport` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 218)
-  - `usable(self) -> bool` (line 223; public)
-- `bundle_feature_row_report(predictions: Mapping[str, Any] | None) -> BundleFeatureRowReport` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 255) — Parse every declared feature row plus the typed reasons for the rest.
-- `parse_bundle_feature_rows(predictions: Mapping[str, Any]) -> list[BundleFeatureRow]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 312) — The single parser used by generation, discrimination, and classification.
-- `rows_are_separable(left: Sequence[BundleFeatureRow], right: Sequence[BundleFeatureRow]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 345) — True iff some observation can match exactly one of the two row sets.
-- `class ProbeDecision` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 366)
-  - `as_dict(self) -> dict[str, Any]` (line 381; public)
-- `decide_probe(*, repair_class_ids: Sequence[str | None], common_repair_covers: bool, expected_information_gain: float, probability_information_changes_repair: float, probe_burden_minutes: float, avoided_overteaching_minutes: float, pending_machine_checks: Sequence[str]=(), session_budget_minutes: float | None=None, learner_preference: str='allow', recent_diagnostic_burden: int=0, repository: Repository | None=None, parameters: CausalProbeParameters | None=None) -> ProbeDecision` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 388) — Apply §7's EVSI-flavoured, action-relative probe rule.
-- `repair_class_need_for_factor(repository: Repository, factor_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 443)
-- `rung_divergence_gate(repository: Repository, hypotheses: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 487) — Golden-path cause → repair-rung gate, tri-state (§3.7).
-- `class CausalHypothesisSetPlan` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 581) — An unlocked set plus the provenance of its prior.
-  - `as_hypothesis_set(self, set_id: str | None=None) -> HypothesisSet` (line 595; public)
-- `build_causal_hypothesis_set(repository: Repository, factor_id: str, *, support_scores: Mapping[str, float | None] | None=None) -> CausalHypothesisSetPlan` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 621) — Build the hypothesis-set plan from P1 ids, always with H_OTHER.
-- `lock_causal_hypothesis_set(repository: Repository, factor_id: str, *, probe_phase_id: str | None, algorithm_version: str, support_scores: Mapping[str, float | None] | None=None, clock: Clock | None=None) -> HypothesisSet` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 730)
-- `class BlindGenerationInput` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 779) — The ONLY thing a blind prediction generator ever sees.
-  - `as_payload(self) -> dict[str, Any]` (line 800; public)
-- `generate_blind_prediction_bundle(repository: Repository, *, hypothesis_id: str, item: PracticeItem | Mapping[str, Any], rubric: Any, trace_contract: Any, generator: Callable[[dict[str, Any]], Mapping[str, Any]], model_revision: str, outcome_schema_version: str, generation_agent_run_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 844) — Generate and persist a bundle from a typed, allowlisted blind input.
-- `blind_bundle_discrimination(repository: Repository, *, hypothesis_ids: Sequence[str], practice_item_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 956) — Assess discrimination using only stamped blind bundles.
-- `classify_against_blind_bundles(repository: Repository, *, hypothesis_set_id: str, practice_item_id: str, blind_bundle_ids: Sequence[str], observed_features: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1060) — Classify an administered probe against the bundles PINNED to the probe.
-- `audit_manipulation_contract(repository: Repository, *, source_item: PracticeItem | Mapping[str, Any], candidate_item: PracticeItem | Mapping[str, Any], source_kind: str, adversarial_review: Mapping[str, Any] | None, generation_agent_run_id: str | None=None, reviewer_agent_run_id: str | None=None, require_adversarial: bool=True, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1317) — Run the shared probe/rung structural diff plus independent review.
-- `validate_independent_measurement_contract(measurement_contract: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1409) — Reject parent-weight inheritance and require recompilation or abstention.
-- `create_probe_candidate(repository: Repository, *, factor_id: str, practice_item_id: str, hypothesis_set_id: str, manipulation_audit_id: str, measurement_contract: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1432) — Mint a candidate only after blind discrimination and the diff audit.
-- `candidate_has_current_blind_input_contract(candidate: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1492) — Whether a candidate was minted from the observation-free v2 input.
-- `order_probe_candidates(candidates: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1522) — THE deterministic candidate order, shared by every consumer.
-- `transition_probe_candidate(repository: Repository, candidate_id: str, *, to_status: str, reviewer: str | None=None, reason: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1548) — Enforce candidate → registered → reviewed → active.
-- `classify_causal_activity(repository: Repository, *, attempt_id: str, contamination_class: str, near_clone: bool=False, near_clone_basis: str | None=None, source: str='causal_probe_coherence', detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1622) — Persist the contamination classification for one attempt.
-- `class ColdVerificationPrecondition(ValueError)` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1675) — A §6.2 precondition failed, with the §4.3 disposition it maps to.
-  - `__init__(self, reason: str, message: str, *, detail: Mapping[str, Any] | None=None)` (line 1682; internal)
-- `record_causal_cold_outcome(repository: Repository, *, outcome: str, followup_task_id: str | None=None, remediation_episode_id: str | None=None, case_kind: str | None=None, case_ref: str | None=None, source_attempt_id: str | None=None, cold_attempt_id: str | None=None, repair_class_id: str | None=None, hypothesis_ids: Sequence[str]=(), cold_verification_id: str | None=None, servable_opportunity: bool, detail: Mapping[str, Any] | None=None, scheduled_not_before: str | None=None, scheduled_expires_at: str | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1688) — Write one typed terminal disposition (spec §4.3).
-- `record_delayed_cold_verification(vault: LoadedVault, repository: Repository, *, source_attempt_id: str, cold_attempt_id: str, repair_class_id: str, hypothesis_ids: Sequence[str], avoided_affordances: Sequence[str], diagnosis_support_update: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1750) — Record three separate cold-outcome channels.
+- `class CausalProbeParameters` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 120) — Resolved probe-policy knobs plus their provenance.
+  - `__getitem__(self, key: str) -> float` (line 133; internal)
+  - `recent_diagnostic_limit(self) -> int` (line 137; public)
+  - `manifest(self) -> dict[str, Any]` (line 140; public)
+- `resolve_causal_probe_parameters(repository: Repository | None) -> CausalProbeParameters` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 150) — Active fitted probe-policy knobs, else the pinned heuristic defaults.
+- `class BundleFeatureRow` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 190) — One declared prediction row.
+  - `matches(self, observed_features: Mapping[str, Any]) -> bool` (line 202; public)
+  - `as_record(self) -> dict[str, Any]` (line 212; public)
+- `class BundleFeatureRowReport` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 217)
+  - `usable(self) -> bool` (line 222; public)
+- `bundle_feature_row_report(predictions: Mapping[str, Any] | None) -> BundleFeatureRowReport` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 254) — Parse every declared feature row plus the typed reasons for the rest.
+- `parse_bundle_feature_rows(predictions: Mapping[str, Any]) -> list[BundleFeatureRow]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 311) — The single parser used by generation, discrimination, and classification.
+- `rows_are_separable(left: Sequence[BundleFeatureRow], right: Sequence[BundleFeatureRow]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 344) — True iff some observation can match exactly one of the two row sets.
+- `class ProbeDecision` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 365)
+  - `as_dict(self) -> dict[str, Any]` (line 379; public)
+- `decide_probe(*, repair_class_ids: Sequence[str | None], common_repair_covers: bool, expected_information_gain: float, probability_information_changes_repair: float, probe_burden_minutes: float, avoided_overteaching_minutes: float, pending_machine_checks: Sequence[str]=(), session_budget_minutes: float | None=None, learner_preference: str='allow', recent_diagnostic_burden: int=0, repository: Repository | None=None, parameters: CausalProbeParameters | None=None) -> ProbeDecision` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 386) — Apply the EVSI-flavoured, action-relative probe rule.
+- `repair_class_need_for_factor(repository: Repository, factor_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 441)
+- `rung_divergence_gate(repository: Repository, hypotheses: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 485) — Golden-path cause → repair-rung gate, tri-state.
+- `class CausalHypothesisSetPlan` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 575) — An unlocked set plus the provenance of its prior.
+  - `as_hypothesis_set(self, set_id: str | None=None) -> HypothesisSet` (line 589; public)
+- `build_causal_hypothesis_set(repository: Repository, factor_id: str, *, support_scores: Mapping[str, float | None] | None=None) -> CausalHypothesisSetPlan` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 615) — Build the hypothesis-set plan from causal hypothesis ids, always with H_OTHER.
+- `lock_causal_hypothesis_set(repository: Repository, factor_id: str, *, probe_phase_id: str | None, algorithm_version: str, support_scores: Mapping[str, float | None] | None=None, clock: Clock | None=None) -> HypothesisSet` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 721)
+- `class BlindGenerationInput` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 770) — The ONLY thing a blind prediction generator ever sees.
+  - `as_payload(self) -> dict[str, Any]` (line 791; public)
+- `generate_blind_prediction_bundle(repository: Repository, *, hypothesis_id: str, item: PracticeItem | Mapping[str, Any], rubric: Any, trace_contract: Any, generator: Callable[[dict[str, Any]], Mapping[str, Any]], model_revision: str, outcome_schema_version: str, generation_agent_run_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 835) — Generate and persist a bundle from a typed, allowlisted blind input.
+- `blind_bundle_discrimination(repository: Repository, *, hypothesis_ids: Sequence[str], practice_item_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 947) — Assess discrimination using only stamped blind bundles.
+- `classify_against_blind_bundles(repository: Repository, *, hypothesis_set_id: str, practice_item_id: str, blind_bundle_ids: Sequence[str], observed_features: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1051) — Classify an administered probe against the bundles PINNED to the probe.
+- `audit_manipulation_contract(repository: Repository, *, source_item: PracticeItem | Mapping[str, Any], candidate_item: PracticeItem | Mapping[str, Any], source_kind: str, adversarial_review: Mapping[str, Any] | None, generation_agent_run_id: str | None=None, reviewer_agent_run_id: str | None=None, require_adversarial: bool=True, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1308) — Run the shared probe/rung structural diff plus independent review.
+- `validate_independent_measurement_contract(measurement_contract: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1400) — Reject parent-weight inheritance and require recompilation or abstention.
+- `create_probe_candidate(repository: Repository, *, factor_id: str, practice_item_id: str, hypothesis_set_id: str, manipulation_audit_id: str, measurement_contract: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1423) — Mint a candidate only after blind discrimination and the diff audit.
+- `candidate_has_current_blind_input_contract(candidate: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1483) — Whether a candidate was minted from the observation-free v2 input.
+- `order_probe_candidates(candidates: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1513) — THE deterministic candidate order, shared by every consumer.
+- `transition_probe_candidate(repository: Repository, candidate_id: str, *, to_status: str, reviewer: str | None=None, reason: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1538) — Enforce candidate → registered → reviewed → active.
+- `classify_causal_activity(repository: Repository, *, attempt_id: str, contamination_class: str, near_clone: bool=False, near_clone_basis: str | None=None, source: str='causal_probe_coherence', detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1612) — Persist the contamination classification for one attempt.
+- `class ColdVerificationPrecondition(ValueError)` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1665) — A cold-verification precondition failed, with the typed disposition it maps to.
+  - `__init__(self, reason: str, message: str, *, detail: Mapping[str, Any] | None=None)` (line 1672; internal)
+- `record_causal_cold_outcome(repository: Repository, *, outcome: str, followup_task_id: str | None=None, remediation_episode_id: str | None=None, case_kind: str | None=None, case_ref: str | None=None, source_attempt_id: str | None=None, cold_attempt_id: str | None=None, repair_class_id: str | None=None, hypothesis_ids: Sequence[str]=(), cold_verification_id: str | None=None, servable_opportunity: bool, detail: Mapping[str, Any] | None=None, scheduled_not_before: str | None=None, scheduled_expires_at: str | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1678) — Write one typed terminal disposition.
+- `record_delayed_cold_verification(vault: LoadedVault, repository: Repository, *, source_attempt_id: str, cold_attempt_id: str, repair_class_id: str, hypothesis_ids: Sequence[str], avoided_affordances: Sequence[str], diagnosis_support_update: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1740) — Record three separate cold-outcome channels.
 
 ### Module constants
 
@@ -100,27 +100,27 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `FEATURE_ROW_SKIP_REASONS` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 65)
 - `CLASSIFICATION_OUTCOMES` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 75)
 - `RUNG_GATE_STATES` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 84)
-- `CAUSAL_PROBE_POLICY_DEFAULTS` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 95)
-- `_CAUSAL_PROBE_POLICY_BOUNDS` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 109)
-- `_RUBRIC_CRITERION_FIELDS` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 767)
-- `CANDIDATE_STATUS_RANK` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1505)
-- `CAUSAL_COLD_OUTCOME_STORE_VERSION` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1672)
+- `CAUSAL_PROBE_POLICY_DEFAULTS` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 94)
+- `_CAUSAL_PROBE_POLICY_BOUNDS` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 108)
+- `_RUBRIC_CRITERION_FIELDS` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 758)
+- `CANDIDATE_STATUS_RANK` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1496)
+- `CAUSAL_COLD_OUTCOME_STORE_VERSION` ([src/learnloop/diagnosis/causal_probe_coherence.py](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1662)
 
 ## Internal implementation anchors
 
-- `_jsonable(value: Any) -> Any` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 171)
-- `_canonical(value: Any) -> str` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 181)
-- `_feature_row_from_mapping(source: str, raw: Any) -> tuple[BundleFeatureRow | None, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 227) — Build one row, or a typed skip record.
-- `_rows_conflict(left: BundleFeatureRow, right: BundleFeatureRow) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 323) — True iff the rows disagree on a key they BOTH declare.
-- `_discriminating_row(row: BundleFeatureRow, others: Sequence[BundleFeatureRow]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 339)
-- `_hypothesis_prior_weight(hypothesis: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 604) — The grader's normalized verbalized prior for one hypothesis, or 0.0.
-- `_rubric_criteria(rubric: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 817)
-- `_optional_mapping(value: Any) -> dict | None` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 839)
-- `_cohort_of(bundle: Mapping[str, Any]) -> tuple[str, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 933)
-- `_cohort_record(cohort: tuple[str, str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 940)
-- `_single_cohort(bundles: Iterable[Mapping[str, Any]]) -> tuple[tuple[str, str] | None, list[dict[str, str]]]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 947)
-- `_item_diff(source: Mapping[str, Any], candidate: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1245)
-- `_candidate_separable_pairs(candidate: Mapping[str, Any]) -> int` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1514)
+- `_jsonable(value: Any) -> Any` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 170)
+- `_canonical(value: Any) -> str` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 180)
+- `_feature_row_from_mapping(source: str, raw: Any) -> tuple[BundleFeatureRow | None, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 226) — Build one row, or a typed skip record.
+- `_rows_conflict(left: BundleFeatureRow, right: BundleFeatureRow) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 322) — True iff the rows disagree on a key they BOTH declare.
+- `_discriminating_row(row: BundleFeatureRow, others: Sequence[BundleFeatureRow]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 338)
+- `_hypothesis_prior_weight(hypothesis: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 598) — The grader's normalized verbalized prior for one hypothesis, or 0.0.
+- `_rubric_criteria(rubric: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 808)
+- `_optional_mapping(value: Any) -> dict | None` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 830)
+- `_cohort_of(bundle: Mapping[str, Any]) -> tuple[str, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 924)
+- `_cohort_record(cohort: tuple[str, str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 931)
+- `_single_cohort(bundles: Iterable[Mapping[str, Any]]) -> tuple[tuple[str, str] | None, list[dict[str, str]]]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 938)
+- `_item_diff(source: Mapping[str, Any], candidate: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1236)
+- `_candidate_separable_pairs(candidate: Mapping[str, Any]) -> int` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_coherence.py), line 1505)
 
 ## Who imports or calls it
 

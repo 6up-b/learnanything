@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagno
 
 ## Why this module exists
 
-`learnloop.diagnosis.recurrence.guard` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The same-answer/different-cause guard (Slice 2 §3.6).
+`learnloop.diagnosis.recurrence.guard` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The same-answer/different-cause guard.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,17 +55,17 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class PlantedPair` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 86)
-- `class DiagnoserLink` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 166) — Whether one M1 diagnosis of a planted B answer linked its A answer.
+- `class DiagnoserLink` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 166) — Whether one review-run diagnosis of a planted B answer linked its A answer.
   - `false_merge(self) -> bool` (line 182; public)
 - `class M1Run` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 187)
-- `read_m1_run(run_dir: Path, *, history_mode: str | None=None) -> M1Run` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 209) — An M1 review run's planted same-answer/different-cause cases (Slice 1 S1.0).
-- `suite_from_run(run_dir: Path, *, history_mode: str | None=None) -> list[PlantedPair]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 317) — Planted cases of an M1 review run (Slice 1 S1.0), as guard pairs.
-- `is_link_case(pair: PlantedPair) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 323) — An M1 case whose diagnoser citations are checked (not a statement pair).
-- `record_diagnoser_links(repository: Repository, links: Sequence[DiagnoserLink]) -> int` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 329) — Append each M1 diagnosis's link outcome as a ``diagnoser`` verdict on the planted pair (idempotent).
+- `read_m1_run(run_dir: Path, *, history_mode: str | None=None) -> M1Run` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 209) — An offline review run's planted same-answer/different-cause cases.
+- `suite_from_run(run_dir: Path, *, history_mode: str | None=None) -> list[PlantedPair]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 317) — Planted cases of an offline review run, as guard pairs.
+- `is_link_case(pair: PlantedPair) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 323) — A review-run case whose diagnoser citations are checked (not a statement pair).
+- `record_diagnoser_links(repository: Repository, links: Sequence[DiagnoserLink]) -> int` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 329) — Append each review-run diagnosis's link outcome as a ``diagnoser`` verdict on the planted pair (idempotent).
 - `guard_pairs(suite: Sequence[PlantedPair]) -> list[CandidatePair]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 377)
 - `registered_cases(repository: Repository) -> list[PlantedPair]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 384) — The planted cases registered as required (beyond the built-in suite).
 - `register_suite(repository: Repository, cases: Sequence[PlantedPair]) -> int` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 398) — Make cases required for the switch (idempotent by case id).
-- `guard_suite(*, from_run: Path | None=None, repository: Repository | None=None, history_mode: str | None=None) -> list[PlantedPair]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 413) — The built-in suite, the registered cases, and an M1 run's cases (deduplicated).
+- `guard_suite(*, from_run: Path | None=None, repository: Repository | None=None, history_mode: str | None=None) -> list[PlantedPair]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 413) — The built-in suite, the registered cases, and a review run's cases (deduplicated).
 - `suite_hash(suite: Sequence[PlantedPair]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 431)
 - `guard_status(repository: Repository, *, suite: Sequence[PlantedPair] | None=None, judge_model: str | None=None, history_mode: str | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 466) — Each planted pair's standing verdicts under the current prompt and input.
 - `run_guard(vault: LoadedVault, repository: Repository, *, caps: Any, price_per_million: float | None=None, from_run: Path | None=None, dry_run: bool=False, rerun: bool=False, cancelled: Any=None, judge_client: Any=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 566) — Judge every required planted pair the configured judge has not judged.
@@ -109,7 +109,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_case(expected: str, topic: str, problem: str, answer: str | None, a: str, b: str, quote_a: str | None=None, quote_b: str | None=None) -> PlantedPair` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 99)
 - `_primary_learner_statement(proposal: Mapping[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 193)
 - `_subject(pair: PlantedPair, side: str) -> Subject` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 360)
-- `_diagnoser_link_rows(repository: Repository, *, history_mode: str | None) -> dict[frozenset[str], list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 437) — Recorded M1 diagnoser link outcomes under the CURRENT diagnosis prompt (and, given one, the configured history mode), by planted pair.
+- `_diagnoser_link_rows(repository: Repository, *, history_mode: str | None) -> dict[frozenset[str], list[dict[str, Any]]]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/guard.py), line 437) — Recorded review-run diagnoser link outcomes under the CURRENT diagnosis prompt (and, given one, the configured history mode), by planted pair.
 
 ## Who imports or calls it
 

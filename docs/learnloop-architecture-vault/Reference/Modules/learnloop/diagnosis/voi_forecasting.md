@@ -80,7 +80,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_forecast_failed(repository: Any, site: str, exc: BaseException, decision_ref: Any, receipt_key: str | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/voi_forecasting.py), line 58) — Refactor B7: a forecast that could not be logged leaves a ``voi_forecast`` record (it was a log line only); the decision it describes stands, and the record never raises.
+- `_forecast_failed(repository: Any, site: str, exc: BaseException, decision_ref: Any, receipt_key: str | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/voi_forecasting.py), line 58) — A forecast that could not be logged leaves a ``voi_forecast`` record; the decision it describes stands, and the record never raises.
 - `_route_action_of(repository: Repository, labels: Sequence[str]) -> tuple[Callable[[Mapping[str, float]], str | None], str]` ([source](../../../../../../src/learnloop/diagnosis/voi_forecasting.py), line 70)
 - `_vocabulary_parameters(instrument: CompiledInstrument) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/voi_forecasting.py), line 92)
 - `_coarse_parameters(parameters: Sequence[Mapping[str, Any]] | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/voi_forecasting.py), line 485) — The decision's own parameter list on ``voi_forecasts``' coarse provenance vocabulary: a provenance outside it (the multi-family study's ``evsi_multisim`` recommendations, set by simulation, never measured on this learner) reads ``heuristic`` and keeps its own as ``fine_provenanc…

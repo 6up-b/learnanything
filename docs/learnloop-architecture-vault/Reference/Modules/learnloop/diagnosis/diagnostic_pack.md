@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.diagnostic_pack` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: P2 DIAGNOSTIC track -- the pre-authored diagnostic pack + bounded baseline (spec_p2_narrow_golden_path §5.1, §5.2, §5.3, §12.2; design B.4; migration 083).
+`learnloop.diagnosis.diagnostic_pack` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Golden-path DIAGNOSTIC track -- the pre-authored diagnostic pack + bounded baseline (migration 083).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,20 +54,20 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class InvalidPack(Exception)` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 36) — A pack card cannot be admitted: it is out of the blueprint's bounds, or a plausible grader/likelihood perturbation would change the recommended repair without a disclosure/abstention path (§5.1).
+- `class InvalidPack(Exception)` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 36) — A pack card cannot be admitted: it is out of the blueprint's bounds, or a plausible grader/likelihood perturbation would change the recommended repair without a disclosure/abstention path.
 - `class PackCard` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 43)
   - `as_dict(self) -> dict[str, Any]` (line 49; public)
 - `class PackRecord` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 59)
   - `as_dict(self) -> dict[str, Any]` (line 68; public)
-- `pack_content_hash(*, pack_slug: str, blueprint_version_id: str, cards: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 92) — The timestamp/id-independent content identity of a pack (§12.8 determinism).
-- `assemble_pack(repository: Repository, *, pack_slug: str, blueprint_version_id: str, cards: Sequence[Mapping[str, Any]], clock: Clock | None=None) -> PackRecord` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 122) — Assemble a diagnostic pack from admitted-candidate diagnostic-purpose cards for a reviewed blueprint version (§5.1).
-- `admit_pack_card(repository: Repository, *, pack_id: str, card_slug: str, checks: Mapping[str, Any] | None=None, author: str='owner', clock: Clock | None=None) -> PackRecord` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 162) — Owner admits one reviewed card into the pack (U-028).
-- `review_pack(repository: Repository, *, pack_id: str, checks: Mapping[str, Any] | None=None, author: str='owner', clock: Clock | None=None) -> PackRecord` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 184) — Owner marks the pack reviewed once every card is admitted (§5.1).
+- `pack_content_hash(*, pack_slug: str, blueprint_version_id: str, cards: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 92) — The timestamp/id-independent content identity of a pack (determinism).
+- `assemble_pack(repository: Repository, *, pack_slug: str, blueprint_version_id: str, cards: Sequence[Mapping[str, Any]], clock: Clock | None=None) -> PackRecord` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 122) — Assemble a diagnostic pack from admitted-candidate diagnostic-purpose cards for a reviewed blueprint version.
+- `admit_pack_card(repository: Repository, *, pack_id: str, card_slug: str, checks: Mapping[str, Any] | None=None, author: str='owner', clock: Clock | None=None) -> PackRecord` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 162) — Owner admits one reviewed card into the pack.
+- `review_pack(repository: Repository, *, pack_id: str, checks: Mapping[str, Any] | None=None, author: str='owner', clock: Clock | None=None) -> PackRecord` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 184) — Owner marks the pack reviewed once every card is admitted.
 - `clamp_visible_cap(requested: int | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 212)
-- `pin_pack_to_run(repository: Repository, *, run_id: str, pack_id: str, goal_contract_version_id: str | None=None, visible_cap: int | None=None, probe_episode_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 219) — Pin exactly one reviewed pack to the run at diagnostic entry (§5.2).
-- `enter_baseline(vault: Any, repository: Repository, *, run_id: str, learning_object_id: str, pack_id: str, visible_cap: int | None=None, clock: Clock | None=None, ai_client: object | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 253) — Open one bounded diagnostic episode for the run and pin the pack (§5.2).
-- `boundary_view(repository: Repository, *, run_id: str, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 433) — Render only the facet x capability cells relevant to the target blueprint (§5.3), projected over the pinned baseline episode's P0/P1 evidence.
-- `snapshot_baseline_boundary(repository: Repository, *, run_id: str, clock: Clock | None=None, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 464) — Persist the baseline boundary view as a run artifact at diagnostic-segment close (§5.3 / §8.4).
+- `pin_pack_to_run(repository: Repository, *, run_id: str, pack_id: str, goal_contract_version_id: str | None=None, visible_cap: int | None=None, probe_episode_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 219) — Pin exactly one reviewed pack to the run at diagnostic entry.
+- `enter_baseline(vault: Any, repository: Repository, *, run_id: str, learning_object_id: str, pack_id: str, visible_cap: int | None=None, clock: Clock | None=None, ai_client: object | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 253) — Open one bounded diagnostic episode for the run and pin the pack.
+- `boundary_view(repository: Repository, *, run_id: str, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 433) — Render only the facet x capability cells relevant to the target blueprint, projected over the pinned baseline episode's probe evidence.
+- `snapshot_baseline_boundary(repository: Repository, *, run_id: str, clock: Clock | None=None, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 464) — Persist the baseline boundary view as a run artifact at diagnostic-segment close.
 
 ### Module constants
 
@@ -78,9 +78,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_canonical_cards(cards: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 78)
-- `_reject_unstable_repair(card: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 107) — §5.1 admission gate: reject a card whose recommended repair is unstable under plausible grader/likelihood perturbations unless it carries a disclosure/abstention path.
-- `_recipe_cells(spec: Mapping[str, Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 309) — The ordered, de-duplicated (facet, capability) cells of the blueprint's solution recipes (§5.3).
-- `_baseline_evidence_projection(repository: Repository, run: Mapping[str, Any], spec: Mapping[str, Any], vault: Any=None) -> dict[tuple[str, str], dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 333) — Project the pinned baseline episode's observations onto the recipe cells (§5.3).
+- `_reject_unstable_repair(card: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 107) — Admission gate: reject a card whose recommended repair is unstable under plausible grader/likelihood perturbations unless it carries a disclosure/abstention path.
+- `_recipe_cells(spec: Mapping[str, Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 309) — The ordered, de-duplicated (facet, capability) cells of the blueprint's solution recipes.
+- `_baseline_evidence_projection(repository: Repository, run: Mapping[str, Any], spec: Mapping[str, Any], vault: Any=None) -> dict[tuple[str, str], dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 333) — Project the pinned baseline episode's observations onto the recipe cells.
 - `_load_pack(repository: Repository, pack_id: str, *, minted: bool=True) -> PackRecord` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_pack.py), line 488)
 
 ## Who imports or calls it

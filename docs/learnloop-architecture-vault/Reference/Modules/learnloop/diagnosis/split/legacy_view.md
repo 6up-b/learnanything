@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.legacy_view` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: The stored joint diagnosis, read in the ``DiagnosisProposal`` shape (§6.3).
+`learnloop.diagnosis.split.legacy_view` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: The stored joint diagnosis, read in the ``DiagnosisProposal`` shape.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,23 +47,23 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/split/legacy_view.py](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py) |
-| Source lines | 214 |
+| Source lines | 215 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `legacy_view_from_parts(*, analysis_md: str | None, error_events: Sequence[Mapping[str, Any]], repair_suggestions: Iterable[Mapping[str, Any]], history_attempt_ids: Sequence[str]=(), source: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 87)
-- `legacy_view_from_grading_proposal(proposal: GradingProposal, *, misconception_ids: Sequence[str | None]=(), history_attempt_ids: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 124) — The joint grader's fresh output, in the same reverse mapping.
-- `stored_legacy_view(repository: Repository, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 183) — Arm (a): the joint diagnosis exactly as stored, or ``None`` if none exists.
+- `legacy_view_from_parts(*, analysis_md: str | None, error_events: Sequence[Mapping[str, Any]], repair_suggestions: Iterable[Mapping[str, Any]], history_attempt_ids: Sequence[str]=(), source: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 88)
+- `legacy_view_from_grading_proposal(proposal: GradingProposal, *, misconception_ids: Sequence[str | None]=(), history_attempt_ids: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 125) — The joint grader's fresh output, in the same reverse mapping.
+- `stored_legacy_view(repository: Repository, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 184) — Arm (a): the joint diagnosis exactly as stored, or ``None`` if none exists.
 
 ### Module constants
 
-- `LEGACY_VIEW_MODE` ([src/learnloop/diagnosis/split/legacy_view.py](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 19)
-- `REVIEW_RECEIPT_OWNER_KIND` ([src/learnloop/diagnosis/split/legacy_view.py](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 21)
-- `_CAUSAL_CLASSES` ([src/learnloop/diagnosis/split/legacy_view.py](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 22)
-- `_INSTRUCTIONAL_FIELDS` ([src/learnloop/diagnosis/split/legacy_view.py](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 23)
+- `LEGACY_VIEW_MODE` ([src/learnloop/diagnosis/split/legacy_view.py](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 20)
+- `REVIEW_RECEIPT_OWNER_KIND` ([src/learnloop/diagnosis/split/legacy_view.py](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 22)
+- `_CAUSAL_CLASSES` ([src/learnloop/diagnosis/split/legacy_view.py](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 23)
+- `_INSTRUCTIONAL_FIELDS` ([src/learnloop/diagnosis/split/legacy_view.py](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 24)
 
 ### Explicit exports
 
@@ -77,10 +77,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_decode(value: Any, default: Any) -> Any` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 40)
-- `_event_diagnosis(index: int, event: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 51)
-- `_repair(suggestion: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 77)
-- `_stored_joint_analysis(repository: Repository, attempt_id: str) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 158) — The joint call's ``diagnosis_md`` from its model receipt, when kept.
+- `_decode(value: Any, default: Any) -> Any` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 41)
+- `_event_diagnosis(index: int, event: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 52)
+- `_repair(suggestion: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 78)
+- `_stored_joint_analysis(repository: Repository, attempt_id: str) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/split/legacy_view.py), line 159) — The joint call's ``diagnosis_md`` from its model receipt, when kept.
 
 ## Who imports or calls it
 

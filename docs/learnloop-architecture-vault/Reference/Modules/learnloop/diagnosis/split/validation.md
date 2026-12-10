@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.s
 
 ## Why this module exists
 
-`learnloop.diagnosis.split.validation` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Deterministic validators for ``DiagnosisProposal`` (Slice 1 §5.4, §5.5).
+`learnloop.diagnosis.split.validation` exists within [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] to own the behavior summarized by its module contract: Deterministic validators for ``DiagnosisProposal``.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `unknown_id_count(self) -> int` (line 142; public)
   - `cited_attempt_ids(self) -> list[str]` (line 145; public)
   - `citations_as_dicts(self) -> list[dict[str, Any]]` (line 157; public)
-- `validate_diagnosis_proposal(proposal: DiagnosisProposal, *, assembled: AssembledContext, current: CurrentAttempt, vault: LoadedVault, item: PracticeItem, rubric: Rubric, store: HistoryStore, snapshot_known: KnownIds | None=None) -> ValidatedDiagnosis` ([source](../../../../../../../src/learnloop/diagnosis/split/validation.py), line 225) — Apply every §5.4 rule; return the surviving proposal and the report.
+- `validate_diagnosis_proposal(proposal: DiagnosisProposal, *, assembled: AssembledContext, current: CurrentAttempt, vault: LoadedVault, item: PracticeItem, rubric: Rubric, store: HistoryStore, snapshot_known: KnownIds | None=None) -> ValidatedDiagnosis` ([source](../../../../../../../src/learnloop/diagnosis/split/validation.py), line 225) — Apply every validation rule; return the surviving proposal and the report.
 - `primary_cause(payload: Mapping[str, Any]) -> tuple[dict[str, Any] | None, dict[str, Any] | None]` ([source](../../../../../../../src/learnloop/diagnosis/split/validation.py), line 631) — (event, cause) with the highest stated prior weight; first on ties.
 
 ### Module constants
@@ -91,7 +91,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_trace_checkpoints(item: PracticeItem) -> dict[str, set[str]]` ([source](../../../../../../../src/learnloop/diagnosis/split/validation.py), line 204) — Recipe id -> checkpoint ids of the item's AVAILABLE trace contract.
 - `_facet_of(ref: Any) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/split/validation.py), line 213)
 - `_criterion_of(ref: Any) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/split/validation.py), line 219)
-- `_citation_invalid_reason(prior: HistoryAttempt, targets: set[str]) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/split/validation.py), line 625) — S4: a valid non-pass on an overlapping target, judged per observation.
+- `_citation_invalid_reason(prior: HistoryAttempt, targets: set[str]) -> str | None` ([source](../../../../../../../src/learnloop/diagnosis/split/validation.py), line 625) — Citation validity: a valid non-pass on an overlapping target, judged per observation.
 - `_anchoring(payload: Mapping[str, Any], grade: Mapping[str, Any], known: KnownIds) -> tuple[bool, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/split/validation.py), line 646)
 
 ## Who imports or calls it

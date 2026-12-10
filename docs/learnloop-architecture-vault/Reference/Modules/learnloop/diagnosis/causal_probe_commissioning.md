@@ -47,35 +47,35 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py) |
-| Source lines | 759 |
+| Source lines | 756 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `targeted_criteria(hypothesis: Mapping[str, Any], rubric: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 143) — Candidate-item criterion ids that structurally exercise a hypothesis.
-- `make_target_generator(frame_criterion_ids: Sequence[str]) -> BlindGenerator` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 202) — Blind structural predictions over the rivals' fresh-item target frame.
-- `probe_instrument_class(item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 284) — The instrument CLASS an item would serve as, for the multiplicity cap.
-- `candidate_probe_items(vault: LoadedVault, *, learning_object_id: str, exclude_item_ids: Sequence[str]=()) -> list[PracticeItem]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 303) — Items that could serve as this factor's instrument, best first.
-- `measurement_contract_for_item(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 328) — The item's OWN measurement targets, never the parent's.
-- `commission_probe_instrument(vault: LoadedVault, repository: Repository, *, factor_id: str, candidate_practice_item_id: str | None=None, blind_generator: BlindGenerator | None=None, model_revision: str | None=None, outcome_schema_version: str='deterministic_criterion_features_v1', adversarial_review: Mapping[str, Any] | None=None, generation_agent_run_id: str | None=None, reviewer_agent_run_id: str | None=None, require_adversarial: bool=True, require_divergence: bool=True, manipulation_contract: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 383) — Commission one discriminating instrument for ``factor_id``.
-- `support_scores(repository: Repository, factor: Mapping[str, Any]) -> dict[str, float | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 727) — The factor's receipt support scores, as commissioning reads them (the follow-up lane too).
+- `targeted_criteria(hypothesis: Mapping[str, Any], rubric: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 140) — Candidate-item criterion ids that structurally exercise a hypothesis.
+- `make_target_generator(frame_criterion_ids: Sequence[str]) -> BlindGenerator` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 199) — Blind structural predictions over the rivals' fresh-item target frame.
+- `probe_instrument_class(item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 281) — The instrument CLASS an item would serve as, for the multiplicity cap.
+- `candidate_probe_items(vault: LoadedVault, *, learning_object_id: str, exclude_item_ids: Sequence[str]=()) -> list[PracticeItem]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 300) — Items that could serve as this factor's instrument, best first.
+- `measurement_contract_for_item(vault: LoadedVault, item: PracticeItem) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 325) — The item's OWN measurement targets, never the parent's.
+- `commission_probe_instrument(vault: LoadedVault, repository: Repository, *, factor_id: str, candidate_practice_item_id: str | None=None, blind_generator: BlindGenerator | None=None, model_revision: str | None=None, outcome_schema_version: str='deterministic_criterion_features_v1', adversarial_review: Mapping[str, Any] | None=None, generation_agent_run_id: str | None=None, reviewer_agent_run_id: str | None=None, require_adversarial: bool=True, require_divergence: bool=True, manipulation_contract: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 380) — Commission one discriminating instrument for ``factor_id``.
+- `support_scores(repository: Repository, factor: Mapping[str, Any]) -> dict[str, float | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 724) — The factor's receipt support scores, as commissioning reads them (the follow-up lane too).
 
 ### Module constants
 
-- `COMMISSIONING_POLICY_VERSION` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 62)
-- `MAX_CANDIDATES_PER_FACTOR` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 67)
-- `PREDICTION_BASES` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 75)
-- `COMMISSIONING_OUTCOMES` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 84)
-- `_ALGORITHM_VERSION` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 118)
+- `COMMISSIONING_POLICY_VERSION` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 59)
+- `MAX_CANDIDATES_PER_FACTOR` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 64)
+- `PREDICTION_BASES` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 72)
+- `COMMISSIONING_OUTCOMES` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 81)
+- `_ALGORITHM_VERSION` ([src/learnloop/diagnosis/causal_probe_commissioning.py](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 115)
 
 ## Internal implementation anchors
 
-- `_criterion_ids(payload: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 128)
-- `_is_diagnostic_item(item: PracticeItem) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 277)
-- `_result(outcome: str, **extra: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 374)
-- `_support_scores(repository: Repository, factor: Mapping[str, Any]) -> dict[str, float | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 733) — Support scores from the factor's diagnosis receipt, when it owns any.
+- `_criterion_ids(payload: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 125)
+- `_is_diagnostic_item(item: PracticeItem) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 274)
+- `_result(outcome: str, **extra: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 371)
+- `_support_scores(repository: Repository, factor: Mapping[str, Any]) -> dict[str, float | None]` ([source](../../../../../../src/learnloop/diagnosis/causal_probe_commissioning.py), line 730) — Support scores from the factor's diagnosis receipt, when it owns any.
 
 ## Who imports or calls it
 

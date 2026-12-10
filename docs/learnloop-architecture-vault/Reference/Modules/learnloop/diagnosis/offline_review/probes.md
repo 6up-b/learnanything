@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.di
 
 ## Why this module exists
 
-`learnloop.diagnosis.offline_review.probes` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: E1 grader probes (Slice 1 §13, added 2026-10-11).
+`learnloop.diagnosis.offline_review.probes` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: E1 grader probes.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

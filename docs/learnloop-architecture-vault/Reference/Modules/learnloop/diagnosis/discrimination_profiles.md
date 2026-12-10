@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.discrimination_profiles` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: A5 — discrimination profiles on items (spec_measurement_efficiency_v1 §3.A5).
+`learnloop.diagnosis.discrimination_profiles` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Discrimination profiles on items.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,39 +47,39 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py) |
-| Source lines | 571 |
+| Source lines | 572 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ProfileMatchOutcome(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 81) — The four arms one graded attempt can land on.
-- `payload_profiles(payload: Mapping[str, Any]) -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 118) — Authored profiles off a raw proposal-row payload, normalized and filtered.
-- `item_profiles(item: PracticeItem) -> tuple[DiscriminationProfile, ...]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 154) — Authored profiles off a loaded item, filtered by the same two rules.
-- `profile_prior_payload(profiles: Sequence[DiscriminationProfile]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 165) — What the grader is shown: candidate causes, explicitly labelled as a prior.
-- `class ValidatedProfileMatch` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 196) — One attempt's profile judgement, as the grading validator resolved it.
-  - `as_dict(self) -> dict[str, Any]` (line 207; public)
-- `validate_profile_match(item: PracticeItem, proposal: Any) -> ValidatedProfileMatch` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 218) — Resolve the grader's profile report against the item's authored profiles.
-- `profile_match_telemetry(match: 'ValidatedProfileMatch | Mapping[str, Any] | None') -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 278) — The per-attempt counts ``causal_attribution_audit_report`` aggregates.
-- `class ProfileTailVerdict(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 357) — Which tail, if either, the population is sitting in.
-- `profile_match_fill_rate(repository: Repository, *, since: str | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 369) — ``discrimination_profile_rejection_rate``: A5's two-tailed revert producer.
-- `profile_coverage(vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 508) — How much of the item pool carries profiles at all, by source.
-- `profiles_by_facet(vault: LoadedVault, items: Iterable[PracticeItem] | None=None) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 543) — Canonical facet id -> the profiles authored against it, across the pool.
+- `class ProfileMatchOutcome(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 83) — The four arms one graded attempt can land on.
+- `payload_profiles(payload: Mapping[str, Any]) -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 120) — Authored profiles off a raw proposal-row payload, normalized and filtered.
+- `item_profiles(item: PracticeItem) -> tuple[DiscriminationProfile, ...]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 156) — Authored profiles off a loaded item, filtered by the same two rules.
+- `profile_prior_payload(profiles: Sequence[DiscriminationProfile]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 167) — What the grader is shown: candidate causes, explicitly labelled as a prior.
+- `class ValidatedProfileMatch` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 198) — One attempt's profile judgement, as the grading validator resolved it.
+  - `as_dict(self) -> dict[str, Any]` (line 209; public)
+- `validate_profile_match(item: PracticeItem, proposal: Any) -> ValidatedProfileMatch` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 220) — Resolve the grader's profile report against the item's authored profiles.
+- `profile_match_telemetry(match: 'ValidatedProfileMatch | Mapping[str, Any] | None') -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 280) — The per-attempt counts ``causal_attribution_audit_report`` aggregates.
+- `class ProfileTailVerdict(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 358) — Which tail, if either, the population is sitting in.
+- `profile_match_fill_rate(repository: Repository, *, since: str | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 370) — ``discrimination_profile_rejection_rate``: the profiles' two-tailed revert producer.
+- `profile_coverage(vault: LoadedVault) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 509) — How much of the item pool carries profiles at all, by source.
+- `profiles_by_facet(vault: LoadedVault, items: Iterable[PracticeItem] | None=None) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 544) — Canonical facet id -> the profiles authored against it, across the pool.
 
 ### Module constants
 
-- `DISCRIMINATION_PROFILE_VERSION` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 78)
-- `JUDGED_OUTCOMES` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 108)
-- `NO_PROFILE_APPLIES_FLOOR` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 324)
-- `PROFILE_SATURATION_CEILING` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 340)
-- `MIN_MATCHES_FOR_SATURATION` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 345)
-- `MIN_JUDGED_FOR_VERDICT` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 350)
-- `PROFILE_REJECTION_METRIC` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 354)
+- `DISCRIMINATION_PROFILE_VERSION` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 80)
+- `JUDGED_OUTCOMES` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 110)
+- `NO_PROFILE_APPLIES_FLOOR` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 326)
+- `PROFILE_SATURATION_CEILING` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 341)
+- `MIN_MATCHES_FOR_SATURATION` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 346)
+- `MIN_JUDGED_FOR_VERDICT` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 351)
+- `PROFILE_REJECTION_METRIC` ([src/learnloop/diagnosis/discrimination_profiles.py](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 355)
 
 ## Internal implementation anchors
 
-- `_tail_verdict(rate: float, judged: int, matched: int, concentration: Mapping[str, float]) -> ProfileTailVerdict` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 485) — Which tail the population sits in.
+- `_tail_verdict(rate: float, judged: int, matched: int, concentration: Mapping[str, float]) -> ProfileTailVerdict` ([source](../../../../../../src/learnloop/diagnosis/discrimination_profiles.py), line 486) — Which tail the population sits in.
 
 ## Who imports or calls it
 

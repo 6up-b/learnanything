@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/diagnostic_gate.py](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py) |
-| Source lines | 543 |
+| Source lines | 542 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,12 +57,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `request_diagnostic_trials(client: StructuredTransport, context: Any) -> DiagnosticTrials` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 57) — Generate planted diagnostic trials through the structured transport.
 - `fire_checkpoint(store: Any, client: Any, context: Mapping[str, Any], *, trial: str) -> ModelCheckpoint[DiagnosticFireJudgment]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 74) — One fire judgement's checkpoint: the request key of its rendered prompt and schema under the grader's settings, plus the trial it answers.
 - `request_diagnostic_fire(client: StructuredTransport, *, checkpoints: Any=None, trial: str='', **context: Any) -> bool` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 90) — Semantically judge one simulated diagnostic answer in memory.
-- `class GateResult` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 133) — Beta posteriors + acceptance verdict from a discrimination gate run (§6).
-  - `sensitivity_lb(self, q: float=0.25) -> float` (line 151; public)
-  - `specificity_lb(self, q: float=0.25) -> float` (line 154; public)
-  - `as_dict(self) -> dict[str, Any]` (line 157; public)
-- `run_discrimination_gate(vault: LoadedVault, repository: Repository, *, item: PracticeItem | dict[str, Any], misconception: MisconceptionRecord, grading_client: Any=None, trials: int | None=None, clock: Clock | None=None) -> GateResult` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 289) — Estimate + persist an item's discrimination against ``misconception`` (§6).
-- `backfill_discrimination_rows(vault: LoadedVault, repository: Repository, *, force: bool=False, clock: Clock | None=None) -> list[GateResult]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 469) — Seed measured discrimination rows for every keyed (item, misconception) pair.
+- `class GateResult` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 132) — Beta posteriors + acceptance verdict from a discrimination gate run.
+  - `sensitivity_lb(self, q: float=0.25) -> float` (line 150; public)
+  - `specificity_lb(self, q: float=0.25) -> float` (line 153; public)
+  - `as_dict(self) -> dict[str, Any]` (line 156; public)
+- `run_discrimination_gate(vault: LoadedVault, repository: Repository, *, item: PracticeItem | dict[str, Any], misconception: MisconceptionRecord, grading_client: Any=None, trials: int | None=None, clock: Clock | None=None) -> GateResult` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 288) — Estimate + persist an item's discrimination against ``misconception``.
+- `backfill_discrimination_rows(vault: LoadedVault, repository: Repository, *, force: bool=False, clock: Clock | None=None) -> list[GateResult]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 468) — Seed measured discrimination rows for every keyed (item, misconception) pair.
 
 ### Module constants
 
@@ -70,20 +70,20 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_PUNCT_RE` ([src/learnloop/diagnosis/diagnostic_gate.py](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 53)
 - `_WS_RE` ([src/learnloop/diagnosis/diagnostic_gate.py](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 54)
 - `FIRE_PURPOSE` ([src/learnloop/diagnosis/diagnostic_gate.py](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 71)
-- `BACKFILL_SKIPPED_EXISTING` ([src/learnloop/diagnosis/diagnostic_gate.py](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 440)
-- `BACKFILL_SKIPPED_UNREGISTERED` ([src/learnloop/diagnosis/diagnostic_gate.py](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 441)
+- `BACKFILL_SKIPPED_EXISTING` ([src/learnloop/diagnosis/diagnostic_gate.py](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 439)
+- `BACKFILL_SKIPPED_UNREGISTERED` ([src/learnloop/diagnosis/diagnostic_gate.py](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 440)
 
 ## Internal implementation anchors
 
 - `_normalize(text: str | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 116)
-- `_payload_field(item: PracticeItem | dict[str, Any], key: str) -> Any` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 171)
-- `_item_id(item: PracticeItem | dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 177)
-- `_expected_answer_text(item: PracticeItem | dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 182)
-- `_keyed_fatal_error_ids(item: PracticeItem | dict[str, Any], misconception_id: str) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 190) — Fatal-error ids on the item's rubric keyed to ``misconception_id`` (§5.2.3).
-- `_keyed_fatal_descriptions(item: PracticeItem | dict[str, Any], misconception_id: str) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 214) — ``{id, description}`` for each fatal error keyed to ``misconception_id``.
-- `_diagnostic_trials_context(item: PracticeItem | dict[str, Any], misconception: MisconceptionRecord, *, expected: str, misconception_consistent: str | None, n_trials: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 241) — Token-frugal context for the codex answers-under-belief call (spec §6).
-- `_keyed_fatal_fires(answer: str, *, expected: str, misconception_consistent: str | None, has_keyed_fatal: bool) -> bool` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 262) — Whether the keyed fatal error fires on ``answer`` (deterministic grader).
-- `_existing_row_gate_result(config: Any, row: ItemMisconceptionDiscrimination) -> GateResult` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 444) — A read-only GateResult mirroring an existing discrimination row's verdict.
+- `_payload_field(item: PracticeItem | dict[str, Any], key: str) -> Any` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 170)
+- `_item_id(item: PracticeItem | dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 176)
+- `_expected_answer_text(item: PracticeItem | dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 181)
+- `_keyed_fatal_error_ids(item: PracticeItem | dict[str, Any], misconception_id: str) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 189) — Fatal-error ids on the item's rubric keyed to ``misconception_id``.
+- `_keyed_fatal_descriptions(item: PracticeItem | dict[str, Any], misconception_id: str) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 213) — ``{id, description}`` for each fatal error keyed to ``misconception_id``.
+- `_diagnostic_trials_context(item: PracticeItem | dict[str, Any], misconception: MisconceptionRecord, *, expected: str, misconception_consistent: str | None, n_trials: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 240) — Token-frugal context for the codex answers-under-belief call.
+- `_keyed_fatal_fires(answer: str, *, expected: str, misconception_consistent: str | None, has_keyed_fatal: bool) -> bool` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 261) — Whether the keyed fatal error fires on ``answer`` (deterministic grader).
+- `_existing_row_gate_result(config: Any, row: ItemMisconceptionDiscrimination) -> GateResult` ([source](../../../../../../src/learnloop/diagnosis/diagnostic_gate.py), line 443) — A read-only GateResult mirroring an existing discrimination row's verdict.
 
 ## Who imports or calls it
 

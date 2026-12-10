@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.di
 
 ## Why this module exists
 
-`learnloop.diagnosis.offline_review` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: Slice 1 M1: the offline review of blind grading and history-aware diagnosis.
+`learnloop.diagnosis.offline_review` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: The offline review of blind grading and history-aware diagnosis.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

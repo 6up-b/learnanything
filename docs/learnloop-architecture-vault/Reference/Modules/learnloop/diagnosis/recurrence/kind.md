@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagno
 
 ## Why this module exists
 
-`learnloop.diagnosis.recurrence.kind` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The first match kind: hypothesis recurrence (task ``same_cause``, Slice 2 §3).
+`learnloop.diagnosis.recurrence.kind` exists within [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] to own the behavior summarized by its module contract: The first match kind: hypothesis recurrence (task ``same_cause``).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class HypothesisScope` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/kind.py), line 75)
 - `scope_of(subject: Subject) -> HypothesisScope` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/kind.py), line 84)
 - `hypothesis_subjects(vault: LoadedVault, repository: Repository, *, attempt_ids: Iterable[str] | None=None) -> list[Subject]` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/kind.py), line 94) — Every concrete hypothesis head as a subject (text and hash = its vector's).
-- `compatible(query: Subject, candidate: Subject) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/kind.py), line 162) — §9.5 blocking filter: earlier attempt, same facet (else same LO).
+- `compatible(query: Subject, candidate: Subject) -> bool` ([source](../../../../../../../src/learnloop/diagnosis/recurrence/kind.py), line 162) — Blocking filter: earlier attempt, same facet (else same LO).
 
 ### Module constants
 

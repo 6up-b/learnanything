@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.di
 
 ## Why this module exists
 
-`learnloop.diagnosis.offline_review.spot_check` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: The optional owner spot-check (Slice 1 §12.1 "What the spot-check screens show").
+`learnloop.diagnosis.offline_review.spot_check` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: The optional spot-check by the vault's owner.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

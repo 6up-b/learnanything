@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.calibration_sessions` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Learner-initiated calibration sessions (spec_probe_eig_redesign.md §5.9).
+`learnloop.diagnosis.calibration_sessions` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Learner-initiated calibration sessions.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/calibration_sessions.py](../../../../../../src/learnloop/diagnosis/calibration_sessions.py) |
-| Source lines | 397 |
+| Source lines | 395 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,18 +55,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class CalibrationSessionError(ValueError)` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 31)
-- `graph_propagated_prior(vault: LoadedVault, repository: Repository, learning_object_id: str) -> float | None` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 35) — Prerequisite-only, direction-respecting graph mastery prior (§8.3).
-- `episode_priority_disagreement(vault: LoadedVault, repository: Repository, learning_object_id: str) -> float` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 87) — §5.9/§6.4 planner priority signal: disagreement among the graph-propagated prior, the learner's covering claim, and observed evidence — the spread of whichever of the three signals exist, in [0, 1].
-- `routine_planner_shadow(vault: LoadedVault, repository: Repository, episode_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 113) — §5.9 routine-session diagnostic planner, run in SHADOW mode (§13.3).
-- `start_calibration_session(vault: LoadedVault, repository: Repository, *, session_id: str, goal_id: str | None=None, learning_object_ids: list[str] | None=None, time_budget_minutes: int | None=None, generate_missing: bool=True, open_episodes: bool=True, clock: Clock | None=None, ai_client: object | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 162) — Open a calibration session over a goal scope or an explicit LO list.
-- `calibration_session_progress(vault: LoadedVault, repository: Repository, calibration_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 280) — Progress payload for the calibration UI: per-episode status, blocks completed, elapsed versus budget, and the next target item.
-- `stop_calibration_session(repository: Repository, calibration_id: str, *, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 355)
-- `calibration_cap_lifted(repository: Repository, session_id: str | None, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 361) — Whether the per-session qualifying-observation cap is lifted for this client session (§5.9) — true only inside an active, in-budget calibration session.
+- `graph_propagated_prior(vault: LoadedVault, repository: Repository, learning_object_id: str) -> float | None` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 35) — Prerequisite-only, direction-respecting graph mastery prior.
+- `episode_priority_disagreement(vault: LoadedVault, repository: Repository, learning_object_id: str) -> float` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 85) — Planner priority signal: disagreement among the graph-propagated prior, the learner's covering claim, and observed evidence — the spread of whichever of the three signals exist, in [0, 1].
+- `routine_planner_shadow(vault: LoadedVault, repository: Repository, episode_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 111) — Routine-session diagnostic planner, run in SHADOW mode.
+- `start_calibration_session(vault: LoadedVault, repository: Repository, *, session_id: str, goal_id: str | None=None, learning_object_ids: list[str] | None=None, time_budget_minutes: int | None=None, generate_missing: bool=True, open_episodes: bool=True, clock: Clock | None=None, ai_client: object | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 160) — Open a calibration session over a goal scope or an explicit LO list.
+- `calibration_session_progress(vault: LoadedVault, repository: Repository, calibration_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 278) — Progress payload for the calibration UI: per-episode status, blocks completed, elapsed versus budget, and the next target item.
+- `stop_calibration_session(repository: Repository, calibration_id: str, *, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 353)
+- `calibration_cap_lifted(repository: Repository, session_id: str | None, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 359) — Whether the per-session qualifying-observation cap is lifted for this client session — true only inside an active, in-budget calibration session.
 
 ## Internal implementation anchors
 
-- `_elapsed_minutes(record: ProbeCalibrationSessionRecord, *, clock: Clock | None) -> float` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 377)
-- `_expire_if_over_budget(repository: Repository, record: ProbeCalibrationSessionRecord, *, clock: Clock | None) -> ProbeCalibrationSessionRecord` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 385)
+- `_elapsed_minutes(record: ProbeCalibrationSessionRecord, *, clock: Clock | None) -> float` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 375)
+- `_expire_if_over_budget(repository: Repository, record: ProbeCalibrationSessionRecord, *, clock: Clock | None) -> ProbeCalibrationSessionRecord` ([source](../../../../../../src/learnloop/diagnosis/calibration_sessions.py), line 383)
 
 ## Who imports or calls it
 

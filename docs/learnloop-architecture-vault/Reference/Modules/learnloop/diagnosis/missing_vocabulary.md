@@ -47,31 +47,31 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/missing_vocabulary.py](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py) |
-| Source lines | 465 |
+| Source lines | 463 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `record_missing_vocabulary_notes(repository: Repository, notes: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 133) — Append notes, skipping ones already recorded.
-- `diagnostic_abstention_notes(repository: Repository, *, attempt_id: str, selected_repair_class_id: str | None=None, repair_equivalence_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 162) — Build one note per abstaining attribution on an attempt.
-- `record_diagnostic_abstention_notes(repository: Repository, *, attempt_id: str, selected_repair_class_id: str | None=None, repair_equivalence_id: str | None=None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 243)
-- `authoring_facet_abstention_notes(payload: Mapping[str, Any], *, practice_item_id: str | None=None, detail: Mapping[str, Any] | None=None, version_stamps: Mapping[str, Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 268) — Notes for the criteria of one authored item that named no canonical facet.
-- `record_authoring_facet_abstention_notes(repository: Repository, items: Sequence[Mapping[str, Any]], *, patch_id: str | None=None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 338) — Capture facet abstentions from accepted proposal items (§5.8 rule 4).
-- `missing_vocabulary_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 414) — Note counts by source and reason, plus the diagnostic abstention RATE.
+- `record_missing_vocabulary_notes(repository: Repository, notes: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 131) — Append notes, skipping ones already recorded.
+- `diagnostic_abstention_notes(repository: Repository, *, attempt_id: str, selected_repair_class_id: str | None=None, repair_equivalence_id: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 160) — Build one note per abstaining attribution on an attempt.
+- `record_diagnostic_abstention_notes(repository: Repository, *, attempt_id: str, selected_repair_class_id: str | None=None, repair_equivalence_id: str | None=None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 241)
+- `authoring_facet_abstention_notes(payload: Mapping[str, Any], *, practice_item_id: str | None=None, detail: Mapping[str, Any] | None=None, version_stamps: Mapping[str, Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 266) — Notes for the criteria of one authored item that named no canonical facet.
+- `record_authoring_facet_abstention_notes(repository: Repository, items: Sequence[Mapping[str, Any]], *, patch_id: str | None=None, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 336) — Capture facet abstentions from accepted proposal items.
+- `missing_vocabulary_report(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 412) — Note counts by source and reason, plus the diagnostic abstention RATE.
 
 ### Module constants
 
-- `MISSING_VOCABULARY_NOTE_VERSION` ([src/learnloop/diagnosis/missing_vocabulary.py](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 41)
-- `NOTE_SOURCES` ([src/learnloop/diagnosis/missing_vocabulary.py](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 43)
-- `FACET_ABSTAINING_STATUSES` ([src/learnloop/diagnosis/missing_vocabulary.py](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 51)
+- `MISSING_VOCABULARY_NOTE_VERSION` ([src/learnloop/diagnosis/missing_vocabulary.py](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 39)
+- `NOTE_SOURCES` ([src/learnloop/diagnosis/missing_vocabulary.py](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 41)
+- `FACET_ABSTAINING_STATUSES` ([src/learnloop/diagnosis/missing_vocabulary.py](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 49)
 
 ## Internal implementation anchors
 
-- `_content_id(value: Any) -> str` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 54)
-- `_version_stamps(repository: Repository, attempt_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 61) — The A4 version set, read from durable rows plus in-force constants.
-- `_note_id(note: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 102) — Content-address a note over what makes it the same refusal.
+- `_content_id(value: Any) -> str` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 52)
+- `_version_stamps(repository: Repository, attempt_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 59) — The version set a note records, read from durable rows plus in-force constants.
+- `_note_id(note: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/diagnosis/missing_vocabulary.py), line 100) — Content-address a note over what makes it the same refusal.
 
 ## Who imports or calls it
 

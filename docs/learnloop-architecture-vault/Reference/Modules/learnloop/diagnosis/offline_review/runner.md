@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.di
 
 ## Why this module exists
 
-`learnloop.diagnosis.offline_review.runner` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: Plan, estimate and run the M1 offline review into a scratch copy (§12.1).
+`learnloop.diagnosis.offline_review.runner` exists within [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] to own the behavior summarized by its module contract: Plan, estimate and run the offline review into a scratch copy.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -68,7 +68,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `eligible_attempts(vault: LoadedVault, repository: Repository, *, since: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 267) — Model-graded practice attempts with an error, an answer and a known item.
 - `data_check(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 317)
 - `select_sample(rows: Sequence[Mapping[str, Any]], size: int, seed: int) -> list[Mapping[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 331) — Stratified across LOs and time quartiles; deterministic for a seed.
-- `unavailable_arms(*, embedding_ready: bool, workspace_ready: bool) -> dict[str, str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 372) — Arms the routes cannot run, with the honest reason (§12.1).
+- `unavailable_arms(*, embedding_ready: bool, workspace_ready: bool) -> dict[str, str]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 372) — Arms the routes cannot run, with the honest reason.
 - `plan_review(vault: LoadedVault, repository: Repository, options: ReviewOptions, *, clients: ReviewClients | None=None, skip_arms: Mapping[str, str] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 383) — Targets and a per-route call/token estimate.
 - `estimate_spend(plan: Mapping[str, Any], spend: ReviewSpend) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 517) — The plan's admission estimate per route; ``admissible`` false names why.
 - `class IncompatibleResume(ValueError)` ([source](../../../../../../../src/learnloop/diagnosis/offline_review/runner.py), line 576) — A resume would mix configurations within one run.
@@ -108,8 +108,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `_keep_grade(self, op: Any, context: Any, proposal_json: dict[str, Any], captured: Any, attempt_id: str) -> None` (line 1183; internal)
   - `_grade_checkpoint(self, existing, attempt_id, purpose)` (line 1189; internal)
   - `_diagnosis_checkpoint(self, done, target_id, arm)` (line 1219; internal)
-  - `_joint_history(self, item: PracticeItem, prior: Sequence[HistoryAttempt]) -> list[dict[str, Any]]` (line 1262; internal) — Today's C4 filter (same facet AND same surface family), as of the attempt.
-  - `joint_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, prior: Sequence[HistoryAttempt], purpose: str, stage: str, held_ids: Iterable[str]=()) -> tuple[GradingProposal | None, dict[str, Any] | None]` (line 1289; public) — Today's joint grader (C4 history, causal fields) on one answer.
+  - `_joint_history(self, item: PracticeItem, prior: Sequence[HistoryAttempt]) -> list[dict[str, Any]]` (line 1262; internal) — The live history filter (same facet AND same surface family), as of the attempt.
+  - `joint_grade(self, *, attempt_id: str, item: PracticeItem, answer: str, prior: Sequence[HistoryAttempt], purpose: str, stage: str, held_ids: Iterable[str]=()) -> tuple[GradingProposal | None, dict[str, Any] | None]` (line 1289; public) — The live joint grader (with its learner history and causal fields) on one answer.
   - `real_store(self) -> VaultHistoryStore` (line 1367; public)
   - `stage_grades(self) -> None` (line 1375; public)
   - `_grade_target(self, target: Mapping[str, Any], planted: Mapping[str, PlantedCase], real_store: VaultHistoryStore) -> None` (line 1386; internal)

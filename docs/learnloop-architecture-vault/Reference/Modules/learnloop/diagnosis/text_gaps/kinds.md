@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnos
 
 ## Why this module exists
 
-`learnloop.diagnosis.text_gaps.kinds` exists within [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] to own the behavior summarized by its module contract: The two match kinds learner-text gaps register on T1's shared matcher.
+`learnloop.diagnosis.text_gaps.kinds` exists within [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] to own the behavior summarized by its module contract: The two match kinds learner-text gaps register on the shared matcher.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

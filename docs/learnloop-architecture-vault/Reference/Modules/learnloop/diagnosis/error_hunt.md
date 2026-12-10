@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.error_hunt` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: A3 — error-hunt items (spec_measurement_efficiency_v1 §3.A3).
+`learnloop.diagnosis.error_hunt` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Error-hunt items.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,44 +47,44 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py) |
-| Source lines | 728 |
+| Source lines | 727 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class PlantOutcome(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 86) — What became of one planted error on one attempt.
-- `class PlantResult` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 107) — One plant's outcome, with the report that decided it.
-  - `as_dict(self) -> dict[str, Any]` (line 117; public)
-- `class FalsePositiveReport` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 128) — An error the learner reported that corresponds to no plant.
-  - `as_dict(self) -> dict[str, Any]` (line 140; public)
-- `class ValidatedErrorHunt` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 150) — One attempt's A3 outcome, as the grading validator resolved it.
-  - `planted_total(self) -> int` (line 165; public)
-  - `count(self, outcome: PlantOutcome) -> int` (line 168; public)
-  - `reported_error_on_clean_solution(self) -> bool` (line 172; public) — The §10 case: correct work, and the learner says something is wrong.
-  - `as_dict(self) -> dict[str, Any]` (line 177; public)
-- `validate_error_hunt_report(item: PracticeItem, proposal: Any) -> ValidatedErrorHunt | None` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 264) — Resolve the grader's A3 report against the item's plants.
-- `suppress_facet_failures_on_clean_solution(hunt: ValidatedErrorHunt | None, error_attributions: list[Any], repair_suggestions: list[dict[str, Any]]) -> tuple[list[Any], list[dict[str, Any]], ValidatedErrorHunt | None]` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 340) — Strip facet targets from a clean-solution error hunt's attributions.
-- `record_error_hunt_outcome(repository: Repository, hunt: ValidatedErrorHunt, *, attempt_id: str, learning_object_id: str, grading_prompt_version: str | None=None, vault: Any=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 433) — Persist the outcome and, on the §10 path, mint the misconception candidate.
-- `proofreading_signal(vault: LoadedVault, repository: Repository, *, since: str | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 574) — ``error_hunt_constructed_response_agreement``: A3's revert producer.
-- `error_hunt_outcome_summary(repository: Repository, *, since: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 696) — Descriptive counts over recorded A3 outcomes, including the clean rotation.
+- `class PlantOutcome(StrEnum)` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 85) — What became of one planted error on one attempt.
+- `class PlantResult` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 106) — One plant's outcome, with the report that decided it.
+  - `as_dict(self) -> dict[str, Any]` (line 116; public)
+- `class FalsePositiveReport` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 127) — An error the learner reported that corresponds to no plant.
+  - `as_dict(self) -> dict[str, Any]` (line 139; public)
+- `class ValidatedErrorHunt` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 149) — One attempt's error-hunt outcome, as the grading validator resolved it.
+  - `planted_total(self) -> int` (line 164; public)
+  - `count(self, outcome: PlantOutcome) -> int` (line 167; public)
+  - `reported_error_on_clean_solution(self) -> bool` (line 171; public) — The clean-solution case: correct work, and the learner says something is wrong.
+  - `as_dict(self) -> dict[str, Any]` (line 176; public)
+- `validate_error_hunt_report(item: PracticeItem, proposal: Any) -> ValidatedErrorHunt | None` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 263) — Resolve the grader's error-hunt report against the item's plants.
+- `suppress_facet_failures_on_clean_solution(hunt: ValidatedErrorHunt | None, error_attributions: list[Any], repair_suggestions: list[dict[str, Any]]) -> tuple[list[Any], list[dict[str, Any]], ValidatedErrorHunt | None]` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 339) — Strip facet targets from a clean-solution error hunt's attributions.
+- `record_error_hunt_outcome(repository: Repository, hunt: ValidatedErrorHunt, *, attempt_id: str, learning_object_id: str, grading_prompt_version: str | None=None, vault: Any=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 432) — Persist the outcome and, on the clean-solution path, mint the misconception candidate.
+- `proofreading_signal(vault: LoadedVault, repository: Repository, *, since: str | None=None) -> Metric` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 573) — ``error_hunt_constructed_response_agreement``: the error hunts' revert producer.
+- `error_hunt_outcome_summary(repository: Repository, *, since: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 695) — Descriptive counts over recorded error-hunt outcomes, including the clean rotation.
 
 ### Module constants
 
-- `ERROR_HUNT_VERSION` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 83)
-- `CLEAN_SOLUTION_FALSE_POSITIVE` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 337)
-- `PROOFREADING_SIGNAL_METRIC` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 562)
-- `MIN_PAIRED_FACETS` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 566)
-- `AGREEMENT_FLOOR` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 571)
+- `ERROR_HUNT_VERSION` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 82)
+- `CLEAN_SOLUTION_FALSE_POSITIVE` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 336)
+- `PROOFREADING_SIGNAL_METRIC` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 561)
+- `MIN_PAIRED_FACETS` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 565)
+- `AGREEMENT_FLOOR` ([src/learnloop/diagnosis/error_hunt.py](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 570)
 
 ## Internal implementation anchors
 
-- `_mentions(haystack: str, needle: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 198) — Normalized containment under the shared answer normalizer.
-- `_match_plant(report: Any, plants: Sequence[PlantedError], claimed: set[str]) -> PlantedError | None` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 212) — Which plant, if any, this report is about.
-- `_plant_outcome(report: Any, plant: PlantedError) -> PlantOutcome` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 250) — Repaired, or merely found.
-- `_hunt_provenance(repository: Repository, attempt_id: str) -> Any` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 534)
-- `_candidate_statement(report: FalsePositiveReport) -> str` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 541) — The belief, phrased as a belief, from a false-positive report.
+- `_mentions(haystack: str, needle: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 197) — Normalized containment under the shared answer normalizer.
+- `_match_plant(report: Any, plants: Sequence[PlantedError], claimed: set[str]) -> PlantedError | None` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 211) — Which plant, if any, this report is about.
+- `_plant_outcome(report: Any, plant: PlantedError) -> PlantOutcome` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 249) — Repaired, or merely found.
+- `_hunt_provenance(repository: Repository, attempt_id: str) -> Any` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 533)
+- `_candidate_statement(report: FalsePositiveReport) -> str` ([source](../../../../../../src/learnloop/diagnosis/error_hunt.py), line 540) — The belief, phrased as a belief, from a false-positive report.
 
 ## Who imports or calls it
 

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.quick_check` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: The optional quick check, "Check what I already know" (learner field §5.2, D4).
+`learnloop.diagnosis.quick_check` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: The optional quick check, "Check what I already know".
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `class QuickCheckError(ValueError)` ([source](../../../../../../src/learnloop/diagnosis/quick_check.py), line 83)
 - `start_quick_check(vault: LoadedVault, repository: Repository, *, session_id: str, learning_object_ids: list[str], request_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/quick_check.py), line 116)
-- `next_quick_check_item(vault: LoadedVault, repository: Repository, predictor: Any, *, undecided: set[str], excluded: frozenset[str]=frozenset(), clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/quick_check.py), line 239) — The never-seen item with the largest conditional gain; ties by id (G8).
+- `next_quick_check_item(vault: LoadedVault, repository: Repository, predictor: Any, *, undecided: set[str], excluded: frozenset[str]=frozenset(), clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/quick_check.py), line 239) — The never-seen item with the largest conditional gain; ties by id.
 - `quick_check_progress(vault: LoadedVault, repository: Repository, calibration_session_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/quick_check.py), line 326) — Calibration progress with the quick check's own target and results.
 
 ### Module constants

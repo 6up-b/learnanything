@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.causal_health` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: P2 causal-lane fill / abstention telemetry (contract §8, v1 §12).
+`learnloop.diagnosis.causal_health` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Causal-lane fill / abstention telemetry.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,21 +54,21 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class ChannelHealth` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 73) — Fill / abstention counts for one causal channel.
-  - `missing(self) -> int` (line 82; public)
-  - `fill_rate(self) -> float` (line 86; public)
-  - `abstention_rate(self) -> float` (line 90; public)
-  - `tail(self, min_rows: int) -> str` (line 93; public)
-  - `as_dict(self, min_rows: int=DEFAULT_MIN_ROWS) -> dict[str, Any]` (line 102; public)
-- `causal_lane_health(repository: Repository, *, min_rows: int=DEFAULT_MIN_ROWS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 155) — Fill / abstention rates for every causal channel, plus the triage arms.
+- `class ChannelHealth` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 72) — Fill / abstention counts for one causal channel.
+  - `missing(self) -> int` (line 81; public)
+  - `fill_rate(self) -> float` (line 85; public)
+  - `abstention_rate(self) -> float` (line 89; public)
+  - `tail(self, min_rows: int) -> str` (line 92; public)
+  - `as_dict(self, min_rows: int=DEFAULT_MIN_ROWS) -> dict[str, Any]` (line 101; public)
+- `causal_lane_health(repository: Repository, *, min_rows: int=DEFAULT_MIN_ROWS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 154) — Fill / abstention rates for every causal channel, plus the triage arms.
 - `triage_tier_one_health(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 313) — Count historical triage receipts by the arm that committed each route.
 
 ### Module constants
 
-- `CAUSAL_HEALTH_VERSION` ([src/learnloop/diagnosis/causal_health.py](../../../../../../src/learnloop/diagnosis/causal_health.py), line 53)
-- `DEFAULT_MIN_ROWS` ([src/learnloop/diagnosis/causal_health.py](../../../../../../src/learnloop/diagnosis/causal_health.py), line 56)
-- `CHANNELS` ([src/learnloop/diagnosis/causal_health.py](../../../../../../src/learnloop/diagnosis/causal_health.py), line 58)
-- `TAILS` ([src/learnloop/diagnosis/causal_health.py](../../../../../../src/learnloop/diagnosis/causal_health.py), line 69)
+- `CAUSAL_HEALTH_VERSION` ([src/learnloop/diagnosis/causal_health.py](../../../../../../src/learnloop/diagnosis/causal_health.py), line 52)
+- `DEFAULT_MIN_ROWS` ([src/learnloop/diagnosis/causal_health.py](../../../../../../src/learnloop/diagnosis/causal_health.py), line 55)
+- `CHANNELS` ([src/learnloop/diagnosis/causal_health.py](../../../../../../src/learnloop/diagnosis/causal_health.py), line 57)
+- `TAILS` ([src/learnloop/diagnosis/causal_health.py](../../../../../../src/learnloop/diagnosis/causal_health.py), line 68)
 
 ### Explicit exports
 
@@ -84,9 +84,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `class _Counter` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 115)
-- `_receipt_for(repository: Repository, attempt_id: str) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 138)
-- `_is_open_set(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 147)
+- `class _Counter` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 114)
+- `_receipt_for(repository: Repository, attempt_id: str) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 137)
+- `_is_open_set(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/causal_health.py), line 146)
 
 ## Who imports or calls it
 

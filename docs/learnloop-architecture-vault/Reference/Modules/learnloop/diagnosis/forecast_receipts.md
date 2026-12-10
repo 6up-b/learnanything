@@ -113,7 +113,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_seen_attempts(connection: Any, attempt: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 336) — The attempts created at or after ``attempt`` (not it) visible now.
 - `_has_table(connection: Any, table: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 405)
 - `_assessed(connection: Any, attempt_id: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 411) — Does the attempt's current grade assess anything?
-- `_measured_cold_outcomes(connection: Any, repair_class_id: str | None, *, threshold: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 453) — The measured cold outcomes as their grades stand now (Codex review F3): every measured disposition's cold attempt read through :func:`effective_cold_outcome`; the ones that no longer measure anything are counted by reason, never in the sample.
+- `_measured_cold_outcomes(connection: Any, repair_class_id: str | None, *, threshold: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 453) — The measured cold outcomes as their grades stand now: every measured disposition's cold attempt read through :func:`effective_cold_outcome`; the ones that no longer measure anything are counted by reason, never in the sample.
 
 ## Who imports or calls it
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] · Ro
 
 ## Why this module exists
 
-`learnloop.diagnosis.probe_targeting` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Unresolved-cause-set probe targeting (knowledge-model §11.1).
+`learnloop.diagnosis.probe_targeting` exists within [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] to own the behavior summarized by its module contract: Unresolved-cause-set probe targeting.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,58 +47,58 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py) |
-| Source lines | 860 |
+| Source lines | 861 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `prerequisite_already_demonstrated(vault: LoadedVault, repository: Repository, facet: str, capability: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 112) — True when a facet-capability already has direct/embedded certification.
-- `should_suppress_prerequisite_probe(vault: LoadedVault, repository: Repository, prerequisite: dict[str, str]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 123)
-- `class CauseSetTargeting` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 137) — One open cause set plus its typed repair-mapping state.
-  - `probe_worthy(self) -> bool` (line 159; public) — True only for a genuinely divergent set — never for missing data.
-  - `needs_machine_backfill(self) -> bool` (line 165; public)
-  - `coherence_gate_state(self) -> str` (line 169; public) — The same state spelled in `causal_probe_coherence`'s vocabulary.
-  - `as_dict(self) -> dict[str, Any]` (line 174; public)
-- `concrete_candidate_causes(causes: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 203) — The closed-world arms of a cause set (the open-set arm is never one).
-- `active_candidate_causes(causes: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 209) — Concrete causes still in play — retired/refuted arms cannot be probed.
-- `classify_cause_set(causes: list[dict[str, Any]], *, repository: Repository | None=None, factor_id: str | None=None, attempt_id: str | None=None, memo: dict[str, tuple[str | None, str | None]] | None=None) -> CauseSetTargeting` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 262) — Type one cause set as common-cover / divergent / incomplete mapping.
-- `open_cause_set_states_for_learning_object(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[CauseSetTargeting]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 363) — Every open, open-world cause set on this LO with its typed state.
-- `open_cause_sets_for_learning_object(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 429) — Probe-worthy candidate-cause sets from open factors on this LO.
-- `repair_mapping_backfills(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 451) — Machine-side checks owed before any probe on this LO can be offered.
-- `class RankedInstrument` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 483)
-  - `item_id(self) -> str` (line 488; public)
-- `class InstrumentRanking` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 493) — Ranked eligible instruments plus the rationale that ordered them.
-  - `selected(self) -> Any | None` (line 503; public)
-  - `as_dict(self) -> dict[str, Any]` (line 506; public)
-- `rank_discriminating_instruments(candidate_causes: list[dict[str, Any]], eligible: list[Any], *, repository: Repository | None=None) -> InstrumentRanking` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 621) — Rank eligible instruments for a cause set, repair-class first.
-- `select_discriminating_instrument(candidate_causes: list[dict[str, Any]], eligible: list[Any], *, repository: Repository | None=None) -> Any | None` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 694) — Pick the eligible instrument that best discriminates the candidate causes.
-- `integration_condition_target(vault: LoadedVault, repository: Repository, learning_object: LearningObject) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 715) — Components strong AND integration weak -> probe coordination, not components.
-- `probe_priority(vault: LoadedVault, repository: Repository, learning_object: LearningObject, *, bottleneck: dict[str, Any] | None=None, transfer_target: dict[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 738) — Resolve the §11.1 priority order into one selected diagnostic target.
+- `prerequisite_already_demonstrated(vault: LoadedVault, repository: Repository, facet: str, capability: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 113) — True when a facet-capability already has direct/embedded certification.
+- `should_suppress_prerequisite_probe(vault: LoadedVault, repository: Repository, prerequisite: dict[str, str]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 124)
+- `class CauseSetTargeting` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 138) — One open cause set plus its typed repair-mapping state.
+  - `probe_worthy(self) -> bool` (line 160; public) — True only for a genuinely divergent set — never for missing data.
+  - `needs_machine_backfill(self) -> bool` (line 166; public)
+  - `coherence_gate_state(self) -> str` (line 170; public) — The same state spelled in `causal_probe_coherence`'s vocabulary.
+  - `as_dict(self) -> dict[str, Any]` (line 175; public)
+- `concrete_candidate_causes(causes: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 204) — The closed-world arms of a cause set (the open-set arm is never one).
+- `active_candidate_causes(causes: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 210) — Concrete causes still in play — retired/refuted arms cannot be probed.
+- `classify_cause_set(causes: list[dict[str, Any]], *, repository: Repository | None=None, factor_id: str | None=None, attempt_id: str | None=None, memo: dict[str, tuple[str | None, str | None]] | None=None) -> CauseSetTargeting` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 263) — Type one cause set as common-cover / divergent / incomplete mapping.
+- `open_cause_set_states_for_learning_object(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[CauseSetTargeting]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 364) — Every open, open-world cause set on this LO with its typed state.
+- `open_cause_sets_for_learning_object(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 430) — Probe-worthy candidate-cause sets from open factors on this LO.
+- `repair_mapping_backfills(vault: LoadedVault, repository: Repository, learning_object_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 452) — Machine-side checks owed before any probe on this LO can be offered.
+- `class RankedInstrument` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 484)
+  - `item_id(self) -> str` (line 489; public)
+- `class InstrumentRanking` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 494) — Ranked eligible instruments plus the rationale that ordered them.
+  - `selected(self) -> Any | None` (line 504; public)
+  - `as_dict(self) -> dict[str, Any]` (line 507; public)
+- `rank_discriminating_instruments(candidate_causes: list[dict[str, Any]], eligible: list[Any], *, repository: Repository | None=None) -> InstrumentRanking` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 622) — Rank eligible instruments for a cause set, repair-class first.
+- `select_discriminating_instrument(candidate_causes: list[dict[str, Any]], eligible: list[Any], *, repository: Repository | None=None) -> Any | None` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 695) — Pick the eligible instrument that best discriminates the candidate causes.
+- `integration_condition_target(vault: LoadedVault, repository: Repository, learning_object: LearningObject) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 716) — Components strong AND integration weak -> probe coordination, not components.
+- `probe_priority(vault: LoadedVault, repository: Repository, learning_object: LearningObject, *, bottleneck: dict[str, Any] | None=None, transfer_target: dict[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 739) — Resolve the priority order into one selected diagnostic target.
 
 ### Module constants
 
-- `CAUSE_SET_COMMON_COVER` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 78)
-- `CAUSE_SET_DIVERGENT` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 79)
-- `CAUSE_SET_INCOMPLETE_MAPPING` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 80)
-- `CAUSE_SET_STATES` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 82)
-- `COHERENCE_GATE_STATE` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 88)
-- `MAPPING_BASIS_REPAIR_CLASS` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 95)
-- `MAPPING_BASIS_LEGACY_FACET` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 96)
-- `REPAIR_BASIS_CAUSE_ROW` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 99)
-- `REPAIR_BASIS_HYPOTHESIS_RECORD` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 100)
-- `REPAIR_BASIS_UNRESOLVED` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 101)
-- `_INACTIVE_CAUSE_STATUSES` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 104)
+- `CAUSE_SET_COMMON_COVER` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 79)
+- `CAUSE_SET_DIVERGENT` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 80)
+- `CAUSE_SET_INCOMPLETE_MAPPING` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 81)
+- `CAUSE_SET_STATES` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 83)
+- `COHERENCE_GATE_STATE` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 89)
+- `MAPPING_BASIS_REPAIR_CLASS` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 96)
+- `MAPPING_BASIS_LEGACY_FACET` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 97)
+- `REPAIR_BASIS_CAUSE_ROW` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 100)
+- `REPAIR_BASIS_HYPOTHESIS_RECORD` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 101)
+- `REPAIR_BASIS_UNRESOLVED` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 102)
+- `_INACTIVE_CAUSE_STATUSES` ([src/learnloop/diagnosis/probe_targeting.py](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 105)
 
 ## Internal implementation anchors
 
-- `_is_open_set(cause: Any) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 191)
-- `_resolve_repair_class(cause: dict[str, Any], repository: Repository | None, memo: dict[str, tuple[str | None, str | None]]) -> tuple[str | None, str, str | None]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 222) — Repair class for one cause: inline first, then the hypothesis record.
-- `_candidate_labels(cause: dict[str, Any]) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 521) — Episode hypothesis labels this candidate cause could be observed under.
-- `_candidate_slots(cause: dict[str, Any], eligible: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 541) — Instrument rows this candidate cause can land on, if any are resolvable.
-- `_instrument_action(eligible: Any, keys: frozenset[str] | tuple[str, ...]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 563)
-- `_score_instrument(eligible: Any, actives: list[dict[str, Any]], cause_facets: set[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 573)
+- `_is_open_set(cause: Any) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 192)
+- `_resolve_repair_class(cause: dict[str, Any], repository: Repository | None, memo: dict[str, tuple[str | None, str | None]]) -> tuple[str | None, str, str | None]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 223) — Repair class for one cause: inline first, then the hypothesis record.
+- `_candidate_labels(cause: dict[str, Any]) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 522) — Episode hypothesis labels this candidate cause could be observed under.
+- `_candidate_slots(cause: dict[str, Any], eligible: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 542) — Instrument rows this candidate cause can land on, if any are resolvable.
+- `_instrument_action(eligible: Any, keys: frozenset[str] | tuple[str, ...]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 564)
+- `_score_instrument(eligible: Any, actives: list[dict[str, Any]], cause_facets: set[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_targeting.py), line 574)
 
 ## Who imports or calls it
 

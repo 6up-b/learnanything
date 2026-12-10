@@ -59,8 +59,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class ItemObservationContext` ([source](../../../../../../src/learnloop/diagnosis/probe_hypotheses.py), line 71) — Item-side flags that decide which latent gaps a generic item elicits.
 - `item_observation_context(item: PracticeItem) -> ItemObservationContext` ([source](../../../../../../src/learnloop/diagnosis/probe_hypotheses.py), line 84)
 - `generic_bucket_marginals(label: str, context: ItemObservationContext, *, item_a: float=1.0, item_b: float=0.0, irt: ProbeIRTConfig | None=None) -> dict[str, float]` ([source](../../../../../../src/learnloop/diagnosis/probe_hypotheses.py), line 94) — ``P(score_bucket | hypothesis)`` for a generic (card-less) item.
-- `build_episode_hypothesis_set(vault: LoadedVault, repository: Repository, learning_object_id: str, *, clock: Clock | None=None) -> HypothesisSet` ([source](../../../../../../src/learnloop/diagnosis/probe_hypotheses.py), line 142) — Instantiate the locked cold-start set for one episode (§6.1/§6.2).
-- `strong_prior_claim(vault: LoadedVault, repository: Repository, learning_object_id: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_hypotheses.py), line 260) — Whether the learner made a strong covering claim (§11 fast-path input).
+- `build_episode_hypothesis_set(vault: LoadedVault, repository: Repository, learning_object_id: str, *, clock: Clock | None=None) -> HypothesisSet` ([source](../../../../../../src/learnloop/diagnosis/probe_hypotheses.py), line 142) — Instantiate the locked cold-start set for one episode.
+- `strong_prior_claim(vault: LoadedVault, repository: Repository, learning_object_id: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_hypotheses.py), line 260) — Whether the learner made a strong covering claim (the fast-path input).
 
 ### Module constants
 

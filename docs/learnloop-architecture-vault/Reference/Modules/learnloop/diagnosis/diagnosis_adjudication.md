@@ -47,47 +47,47 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py) |
-| Source lines | 865 |
+| Source lines | 863 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class DiagnosisSnapshot` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 138) — What the system produced, frozen at adjudication time.
-  - `as_dict(self) -> dict[str, Any]` (line 173; public)
-- `anchor_key(anchor: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 203) — A comparable key for a first-divergence anchor.
-- `diagnosis_snapshot(repository: Repository, attempt_id: str) -> DiagnosisSnapshot | None` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 271) — Freeze the system's diagnosis for one attempt, or None if it has none.
-- `class AdjudicationQueueEntry` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 402)
-  - `as_dict(self) -> dict[str, Any]` (line 413; public)
-- `latest_learner_report(repository: Repository, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 427) — The most recent §5.6 typed self-report for an attempt, any factor status.
-- `adjudication_queue(repository: Repository, *, learning_object_id: str | None=None, reasons: Sequence[str] | None=None, limit: int | None=20) -> list[AdjudicationQueueEntry]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 479) — Attempts worth a verdict, highest information first.
-- `append_diagnosis_adjudication(repository: Repository, *, attempt_id: str, verdict: str, adjudicated_anchor: Mapping[str, Any] | None=None, adjudicated_repair_md: str | None=None, adjudicated_repair_class_id: str | None=None, queue_reason: str | None=None, adjudicator_source: str='human_owner', rationale: str | None=None, learner_report_id: str | None=None, supersedes_id: str | None=None, vault: LoadedVault | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 547) — Append one verdict on one diagnosis.
-- `diagnosis_adjudication_scoreboard(repository: Repository, *, group_by: str | None='version', attempt_ids: Sequence[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 760) — The §3 B5 metrics this store owns, over the active verdicts.
-- `adjudicated_ground_truth(repository: Repository, *, attempt_ids: Sequence[str] | None=None) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 832) — Adjudicated labels keyed by attempt — the join key for §3 B4.
+- `class DiagnosisSnapshot` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 135) — What the system produced, frozen at adjudication time.
+  - `as_dict(self) -> dict[str, Any]` (line 170; public)
+- `anchor_key(anchor: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 200) — A comparable key for a first-divergence anchor.
+- `diagnosis_snapshot(repository: Repository, attempt_id: str) -> DiagnosisSnapshot | None` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 268) — Freeze the system's diagnosis for one attempt, or None if it has none.
+- `class AdjudicationQueueEntry` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 399)
+  - `as_dict(self) -> dict[str, Any]` (line 410; public)
+- `latest_learner_report(repository: Repository, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 424) — The most recent typed self-report for an attempt, any factor status.
+- `adjudication_queue(repository: Repository, *, learning_object_id: str | None=None, reasons: Sequence[str] | None=None, limit: int | None=20) -> list[AdjudicationQueueEntry]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 476) — Attempts worth a verdict, highest information first.
+- `append_diagnosis_adjudication(repository: Repository, *, attempt_id: str, verdict: str, adjudicated_anchor: Mapping[str, Any] | None=None, adjudicated_repair_md: str | None=None, adjudicated_repair_class_id: str | None=None, queue_reason: str | None=None, adjudicator_source: str='human_owner', rationale: str | None=None, learner_report_id: str | None=None, supersedes_id: str | None=None, vault: LoadedVault | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 544) — Append one verdict on one diagnosis.
+- `diagnosis_adjudication_scoreboard(repository: Repository, *, group_by: str | None='version', attempt_ids: Sequence[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 757) — The scoreboard metrics this store owns, over the active verdicts.
+- `adjudicated_ground_truth(repository: Repository, *, attempt_ids: Sequence[str] | None=None) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 829) — Adjudicated labels keyed by attempt — the join key for the planted-vs-adjudicated agreement.
 
 ### Module constants
 
-- `ADJUDICATION_STORE_VERSION` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 56)
-- `VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 60)
-- `ABSTENTION_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 70)
-- `FILLED_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 72)
-- `ANCHOR_REQUIRED_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 77)
-- `ANCHOR_SCORED_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 82)
-- `ANCHOR_CORRECT_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 84)
-- `QUEUE_REASONS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 86)
-- `_QUEUE_PRIORITY` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 100)
-- `ADJUDICATOR_SOURCES` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 112)
-- `ANCHOR_KINDS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 118)
-- `_CONFIRMING_REPORT` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 127)
-- `_WHITESPACE` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 129)
+- `ADJUDICATION_STORE_VERSION` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 53)
+- `VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 57)
+- `ABSTENTION_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 67)
+- `FILLED_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 69)
+- `ANCHOR_REQUIRED_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 74)
+- `ANCHOR_SCORED_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 79)
+- `ANCHOR_CORRECT_VERDICTS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 81)
+- `QUEUE_REASONS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 83)
+- `_QUEUE_PRIORITY` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 97)
+- `ADJUDICATOR_SOURCES` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 109)
+- `ANCHOR_KINDS` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 115)
+- `_CONFIRMING_REPORT` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 124)
+- `_WHITESPACE` ([src/learnloop/diagnosis/diagnosis_adjudication.py](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 126)
 
 ## Internal implementation anchors
 
-- `_abstention_state(receipt: Mapping[str, Any], telemetry: Mapping[str, Any]) -> tuple[bool, str]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 231) — Did the diagnosis decline to name a cause, and on what basis?
-- `_queue_reason(snapshot: DiagnosisSnapshot, report: Mapping[str, Any] | None) -> tuple[str, str]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 451)
-- `_empty_group(**identity: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 710)
-- `_finalize(group: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 724)
+- `_abstention_state(receipt: Mapping[str, Any], telemetry: Mapping[str, Any]) -> tuple[bool, str]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 228) — Did the diagnosis decline to name a cause, and on what basis?
+- `_queue_reason(snapshot: DiagnosisSnapshot, report: Mapping[str, Any] | None) -> tuple[str, str]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 448)
+- `_empty_group(**identity: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 707)
+- `_finalize(group: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/diagnosis_adjudication.py), line 721)
 
 ## Who imports or calls it
 

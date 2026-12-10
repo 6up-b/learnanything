@@ -47,25 +47,25 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/text_gaps/tier1.py](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py) |
-| Source lines | 305 |
+| Source lines | 306 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ArgmaxPairExecutor(DeciderPairExecutor)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 90) — The Decider as the authoritative pair judge: the argmax of its distribution decides.
-  - `__init__(self, budget: TextBudget, client: Any) -> None` (line 100; internal)
-  - `__call__(self, prompt: str, result_model: type[SameOrDifferent], purpose: str) -> tuple[SameOrDifferent, str]` (line 104; internal)
-- `judge_all(repository: Repository, kind: Any, pairs: list, *, budget: TextBudget, clients: PipelineClients) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 138) — The Decider's verdict on every pair, the LLM's where it gave none (see the module doc).
-- `ask_needed(vault: LoadedVault, repository: Repository, budget: TextBudget, *, context: Mapping[str, Any], learning_object_id: str, practice_item_id: str, clients: PipelineClients) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 208) — The Decider's "needed?" verdict, else the LLM judge's; ``selected`` is the deciding one.
-- `decide_kind(vault: LoadedVault, repository: Repository, text: LearnerText, budget: TextBudget, clients: PipelineClients, progress: Mapping[str, Any], checkpoint: Callable[..., None]) -> tuple[GapReading | None, DeciderKind, str, str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 266) — The Decider's kind, authoritative; the context model names the gap (``pipeline._decide``).
+- `class ArgmaxPairExecutor(DeciderPairExecutor)` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 91) — The Decider as the authoritative pair judge: the argmax of its distribution decides.
+  - `__init__(self, budget: TextBudget, client: Any) -> None` (line 101; internal)
+  - `__call__(self, prompt: str, result_model: type[SameOrDifferent], purpose: str) -> tuple[SameOrDifferent, str]` (line 105; internal)
+- `judge_all(repository: Repository, kind: Any, pairs: list, *, budget: TextBudget, clients: PipelineClients) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 139) — The Decider's verdict on every pair, the LLM's where it gave none (see the module doc).
+- `ask_needed(vault: LoadedVault, repository: Repository, budget: TextBudget, *, context: Mapping[str, Any], learning_object_id: str, practice_item_id: str, clients: PipelineClients) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 209) — The Decider's "needed?" verdict, else the LLM judge's; ``selected`` is the deciding one.
+- `decide_kind(vault: LoadedVault, repository: Repository, text: LearnerText, budget: TextBudget, clients: PipelineClients, progress: Mapping[str, Any], checkpoint: Callable[..., None]) -> tuple[GapReading | None, DeciderKind, str, str]` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 267) — The Decider's kind, authoritative; the context model names the gap (``pipeline._decide``).
 
 ### Module constants
 
-- `JUDGE_SWITCH` ([src/learnloop/diagnosis/text_gaps/tier1.py](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 82)
-- `KIND_SWITCH` ([src/learnloop/diagnosis/text_gaps/tier1.py](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 83)
-- `ARGMAX_PRODUCER_SUFFIX` ([src/learnloop/diagnosis/text_gaps/tier1.py](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 87)
+- `JUDGE_SWITCH` ([src/learnloop/diagnosis/text_gaps/tier1.py](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 83)
+- `KIND_SWITCH` ([src/learnloop/diagnosis/text_gaps/tier1.py](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 84)
+- `ARGMAX_PRODUCER_SUFFIX` ([src/learnloop/diagnosis/text_gaps/tier1.py](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 88)
 
 ### Explicit exports
 
@@ -81,9 +81,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_failure_status(pair: JudgedPair) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 118)
-- `_record_failures(repository: Repository, kind: Any, pairs: Sequence[Any], *, model: str, statuses: Mapping[int, tuple[str, str | None]]) -> None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 128)
-- `_recorded_kind(repository: Repository, text: LearnerText) -> Decision | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 233) — The Decider's Tier-1 answer already on the ledger for this text's kind, or None.
+- `_failure_status(pair: JudgedPair) -> str` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 119)
+- `_record_failures(repository: Repository, kind: Any, pairs: Sequence[Any], *, model: str, statuses: Mapping[int, tuple[str, str | None]]) -> None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 129)
+- `_recorded_kind(repository: Repository, text: LearnerText) -> Decision | None` ([source](../../../../../../../src/learnloop/diagnosis/text_gaps/tier1.py), line 234) — The Decider's Tier-1 answer already on the ledger for this text's kind, or None.
 
 ## Who imports or calls it
 
