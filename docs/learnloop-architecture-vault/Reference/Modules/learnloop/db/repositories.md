@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py) |
-| Source lines | 3034 |
+| Source lines | 3017 |
 | Owning package | [[Reference/Modules/learnloop/db/_package|learnloop.db]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -90,29 +90,29 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `record_scheduler_slate(self, explanations: Iterable[dict[str, Any]], *, session_id: str | None, algorithm_version: str, requested_limit: int | None=None, session_context: Mapping[str, Any] | None=None, config_snapshot: Mapping[str, Any] | None=None, selection_policy: str='selection_reward_v1', probe_presentation: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 1480; public)
   - `most_recent_ended_at(self, *, stale_open_before: str | None=None) -> str | None` (line 1662; public) — When the learner was last really active outside an open session, or None.
   - `end_open_sessions_except(self, session_id: str, *, clock: Clock | None=None) -> int` (line 1705; public) — End every other open (stale) session at its own last activity.
-  - `session_attempt_counts(self, session_id: str, *, since: str | None=None) -> dict[str, int] | None` (line 1733; public)
-  - `session_attempt_rows(self, session_id: str) -> list[dict[str, Any]]` (line 1761; public) — The session's attempts, oldest first, with what the session finish reads (the same session window as :meth:`session_attempt_counts`).
-  - `review_session_rows(self) -> list[dict[str, Any]]` (line 1787; public) — Reverse-chronological session spine for the Review surface.
-  - `consumer_pins_for_versions(self, version_ids: Sequence[str]) -> list[dict[str, Any]]` (line 1819; public) — UNION projection of every consumer pin whose ``target_contract_version_id`` is in ``version_ids``: probe episodes, assessment reservations, and administrations.
-  - `capture_local_transaction(self, *, source_id: str, client_idempotency_key: str, annotation: Mapping[str, Any] | None, anchor: Mapping[str, Any] | None, interaction_event: Mapping[str, Any], outbox: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any]` (line 1856; public) — The one local-first capture transaction: create annotation + version + anchor + segments, append the typed interaction event, and write ONE durable outbox row -- all in a SINGLE SQLite transaction.
-  - `ensure_outcome_schema(self, *, slug: str, kind: str, clock: Clock | None=None) -> str` (line 1988; public)
-  - `insert_calibration_model(self, *, model: Mapping[str, Any], alphas: Mapping[str, Mapping[str, float]], clock: Clock | None=None) -> str` (line 2005; public) — Insert one immutable model version + its per-Z Dirichlet alpha rows.
-  - `active_interpretation_for_observation(self, observation_id: str) -> dict[str, Any] | None` (line 2083; public)
-  - `grade_head_review(self, observation_id: str, interpretation_id: str) -> dict[str, Any] | None` (line 2095; public) — How a review made this interpretation the observation's head, or None when the grade pipeline wrote it: ``{"kind": "adjudication", "adjudication_id": ...}`` for an adjudication's result, ``{"kind": "quarantine"}`` for a quarantined head, ``{"kind": "review_flag"}`` for a head a…
-  - `pending_grade_reviews(self) -> list[dict[str, Any]]` (line 2123; public) — Active-head grade interpretations flagged for review or quarantined.
-  - `causal_hypotheses_for_learning_object(self, learning_object_id: str, *, statuses: Iterable[str]=('candidate',), latest_only: bool=True, statement_normalized: str | None=None, groups: Mapping[str, str] | None=None) -> list[dict[str, Any]]` (line 2160; public) — Hypothesis heads on an LO; ``statement_normalized`` is a recurrence key.
-  - `expired_cold_retry_tasks_without_outcome(self) -> list[dict[str, Any]]` (line 2212; public) — Expired repair-lane retries whose terminal disposition is unrecorded.
-  - `find_record(self, identifier: str) -> tuple[str, dict[str, Any]] | None` (line 2232; public)
-  - `_insert_practice_attempt(self, connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> None` (line 2270; internal)
-  - `_link_attempt_to_scheduler_candidate(self, connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> None` (line 2361; internal)
-  - `source_auto_build_state(self, source_id: str) -> dict[str, Any]` (line 2411; public) — The book's automatic-build generation and pending reading position (generation 0 and nothing pending when the book has no row yet).
-  - `advance_source_auto_build_generation(self, source_id: str, *, clock: Clock | None=None) -> int` (line 2427; public) — Undo: start a new generation (older builds never apply) and drop any pending reading position.
-  - `delete_source_artifact(self, source_id: str) -> dict[str, int]` (line 2456; public) — Remove a source artifact and everything derived from it, atomically.
-  - `record_depth_transition_atomic(self, *, commitment_id: str, milestone_slug: str, milestone_detail_json: str | None, transition_detail_json: str | None, receipt_key: str, fork_spec: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 2607; public) — Append the ``depth_milestone_reached`` + ``depth_transition_committed`` events AND (when supplied) the fork lineage/edge/state in ONE transaction.
-  - `confirm_golden_path_atomic(self, *, receipt_key: str, blueprint_version_id: str, goal_id: str, goal_contract: Mapping[str, Any], commitment: Mapping[str, Any], run: Mapping[str, Any], reservation: Mapping[str, Any] | None=None, fault_hook: Any=None, clock: Clock | None=None) -> dict[str, Any]` (line 2742; public) — The ONE atomic confirmation.
-  - `failure_triage_routes(self, *, active_only: bool=True) -> list[dict[str, Any]]` (line 3000; public)
-  - `failure_triage_route_for_reason(self, reason: str) -> dict[str, Any] | None` (line 3012; public)
-  - `failure_triage_events_for(self, run_id: str) -> list[dict[str, Any]]` (line 3021; public)
+  - `session_attempt_counts(self, session_id: str, *, since: str | None=None) -> dict[str, int] | None` (line 1716; public)
+  - `session_attempt_rows(self, session_id: str) -> list[dict[str, Any]]` (line 1744; public) — The session's attempts, oldest first, with what the session finish reads (the same session window as :meth:`session_attempt_counts`).
+  - `review_session_rows(self) -> list[dict[str, Any]]` (line 1770; public) — Reverse-chronological session spine for the Review surface.
+  - `consumer_pins_for_versions(self, version_ids: Sequence[str]) -> list[dict[str, Any]]` (line 1802; public) — UNION projection of every consumer pin whose ``target_contract_version_id`` is in ``version_ids``: probe episodes, assessment reservations, and administrations.
+  - `capture_local_transaction(self, *, source_id: str, client_idempotency_key: str, annotation: Mapping[str, Any] | None, anchor: Mapping[str, Any] | None, interaction_event: Mapping[str, Any], outbox: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any]` (line 1839; public) — The one local-first capture transaction: create annotation + version + anchor + segments, append the typed interaction event, and write ONE durable outbox row -- all in a SINGLE SQLite transaction.
+  - `ensure_outcome_schema(self, *, slug: str, kind: str, clock: Clock | None=None) -> str` (line 1971; public)
+  - `insert_calibration_model(self, *, model: Mapping[str, Any], alphas: Mapping[str, Mapping[str, float]], clock: Clock | None=None) -> str` (line 1988; public) — Insert one immutable model version + its per-Z Dirichlet alpha rows.
+  - `active_interpretation_for_observation(self, observation_id: str) -> dict[str, Any] | None` (line 2066; public)
+  - `grade_head_review(self, observation_id: str, interpretation_id: str) -> dict[str, Any] | None` (line 2078; public) — How a review made this interpretation the observation's head, or None when the grade pipeline wrote it: ``{"kind": "adjudication", "adjudication_id": ...}`` for an adjudication's result, ``{"kind": "quarantine"}`` for a quarantined head, ``{"kind": "review_flag"}`` for a head a…
+  - `pending_grade_reviews(self) -> list[dict[str, Any]]` (line 2106; public) — Active-head grade interpretations flagged for review or quarantined.
+  - `causal_hypotheses_for_learning_object(self, learning_object_id: str, *, statuses: Iterable[str]=('candidate',), latest_only: bool=True, statement_normalized: str | None=None, groups: Mapping[str, str] | None=None) -> list[dict[str, Any]]` (line 2143; public) — Hypothesis heads on an LO; ``statement_normalized`` is a recurrence key.
+  - `expired_cold_retry_tasks_without_outcome(self) -> list[dict[str, Any]]` (line 2195; public) — Expired repair-lane retries whose terminal disposition is unrecorded.
+  - `find_record(self, identifier: str) -> tuple[str, dict[str, Any]] | None` (line 2215; public)
+  - `_insert_practice_attempt(self, connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> None` (line 2253; internal)
+  - `_link_attempt_to_scheduler_candidate(self, connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> None` (line 2344; internal)
+  - `source_auto_build_state(self, source_id: str) -> dict[str, Any]` (line 2394; public) — The book's automatic-build generation and pending reading position (generation 0 and nothing pending when the book has no row yet).
+  - `advance_source_auto_build_generation(self, source_id: str, *, clock: Clock | None=None) -> int` (line 2410; public) — Undo: start a new generation (older builds never apply) and drop any pending reading position.
+  - `delete_source_artifact(self, source_id: str) -> dict[str, int]` (line 2439; public) — Remove a source artifact and everything derived from it, atomically.
+  - `record_depth_transition_atomic(self, *, commitment_id: str, milestone_slug: str, milestone_detail_json: str | None, transition_detail_json: str | None, receipt_key: str, fork_spec: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 2590; public) — Append the ``depth_milestone_reached`` + ``depth_transition_committed`` events AND (when supplied) the fork lineage/edge/state in ONE transaction.
+  - `confirm_golden_path_atomic(self, *, receipt_key: str, blueprint_version_id: str, goal_id: str, goal_contract: Mapping[str, Any], commitment: Mapping[str, Any], run: Mapping[str, Any], reservation: Mapping[str, Any] | None=None, fault_hook: Any=None, clock: Clock | None=None) -> dict[str, Any]` (line 2725; public) — The ONE atomic confirmation.
+  - `failure_triage_routes(self, *, active_only: bool=True) -> list[dict[str, Any]]` (line 2983; public)
+  - `failure_triage_route_for_reason(self, reason: str) -> dict[str, Any] | None` (line 2995; public)
+  - `failure_triage_events_for(self, run_id: str) -> list[dict[str, Any]]` (line 3004; public)
 
 ### Module constants
 
@@ -128,7 +128,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `_roll_back_after(connection: sqlite3.Connection, failure: BaseException) -> bool` ([source](../../../../../../src/learnloop/db/repositories.py), line 161) — Roll back after ``failure`` without replacing it; report success.
 - `class _PinnedConnection` ([source](../../../../../../src/learnloop/db/repositories.py), line 184) — Proxy that hands the same SQLite connection to every repository call.
 - `_bindable_plan_presentation(connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/db/repositories.py), line 263) — The ``plan_presentation_id`` an attempt may record, or None.
-- `_learning_object_id_from_target_scope(target_scope: Any) -> str | None` ([source](../../../../../../src/learnloop/db/repositories.py), line 3030)
+- `_learning_object_id_from_target_scope(target_scope: Any) -> str | None` ([source](../../../../../../src/learnloop/db/repositories.py), line 3013)
 
 ## Who imports or calls it
 
@@ -1666,6 +1666,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_identifiability_doctor.py](../../../../../../tests/test_identifiability_doctor.py) — direct import
   - `test_graph_identifiability_report_and_probe_scheduling`
   - `test_pre_first_practice_doctor_watermark`
+- [tests/test_idle_session_limit.py](../../../../../../tests/test_idle_session_limit.py) — direct import
 - [tests/test_import_split_parity.py](../../../../../../tests/test_import_split_parity.py) — direct import
   - `test_author_then_write_writes_what_import_exercises_writes`
 - [tests/test_ingest_eligibility_contract.py](../../../../../../tests/test_ingest_eligibility_contract.py) — direct import

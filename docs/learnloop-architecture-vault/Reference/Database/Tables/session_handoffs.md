@@ -81,6 +81,7 @@ Database triggers:
 ### Repository access surface
 
 - `Repository._record_handoff()`
+- `Repository.end_idle_sessions()`
 - `Repository.session_handoffs()`
 - `Repository.start_session_exclusive()`
 
@@ -106,6 +107,7 @@ Database triggers:
 - `tests/session_ownership_migration_helpers.py`
 - `tests/test_architecture.py`
 - `tests/test_device_eligibility.py`
+- `tests/test_idle_session_limit.py`
 - `tests/test_mobile_handoff.py`
 - `tests/test_session_ownership.py`
 - `tests/test_session_ownership_migration.py`

@@ -147,7 +147,6 @@ Database triggers:
 - `Repository.count_attempts_with_error_type()`
 - `Repository.count_clean_attempts_since()`
 - `Repository.daily_qualifying_attempt_counts_for_learning_objects()`
-- `Repository.end_open_sessions_except()`
 - `Repository.fetch_practice_attempt()`
 - `Repository.find_attempt_id_by_evidence_agent_run()`
 - `Repository.find_record()`
@@ -244,6 +243,7 @@ Database triggers:
 - `src/learnloop/db/stores/probes.py`
 - `src/learnloop/db/stores/remediation.py`
 - `src/learnloop/db/stores/router_suggestions.py`
+- `src/learnloop/db/stores/session_ownership.py`
 - `src/learnloop/db/stores/source_service.py`
 - `src/learnloop/db/stores/write_provenance.py`
 - `src/learnloop/delayed_checks.py`

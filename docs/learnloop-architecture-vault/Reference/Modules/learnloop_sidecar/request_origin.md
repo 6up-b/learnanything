@@ -92,7 +92,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop_sidecar/handlers/inline_checks|learnloop_sidecar.handlers.inline_checks]] — imports `host_mutation`
 - [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `DESKTOP_PRACTICE`, `PHONE_PRACTICE`, `host_mutation`, `phone_probes_on`, `practice_surface`; statically calls `phone_probes_on`, `practice_surface`
 - [[Reference/Modules/learnloop_sidecar/handlers/queue|learnloop_sidecar.handlers.queue]] — imports `offer_surface`, `phone_probes_on`; statically calls `offer_surface`, `phone_probes_on`
-- [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]] — imports `host_mutation`
+- [[Reference/Modules/learnloop_sidecar/handlers/sessions|learnloop_sidecar.handlers.sessions]] — imports `bump_for_host`, `host_mutation`; statically calls `bump_for_host`
 - [[Reference/Modules/learnloop_sidecar/serving|learnloop_sidecar.serving]] — imports `RequestOrigin`, `device_class`, `phone_probes_on`, `phone_reader_on`; statically calls `device_class`, `phone_probes_on`, `phone_reader_on`
 
 ## Dependencies
@@ -135,6 +135,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_committed_refusal_bumps_and_any_other_refusal_does_not`
   - `test_bump_for_host_is_the_desktops_no_op`
   - `test_two_vaults_owe_separately_and_a_failed_retry_stays_owed`
+- [tests/test_idle_session_limit.py](../../../../../tests/test_idle_session_limit.py) — direct import
+  - `test_the_phone_does_not_resume_its_session_idle_past_the_limit`
+  - `test_the_phone_resumes_its_session_idle_under_the_limit`
+  - `test_the_phone_starts_without_being_asked_about_a_desktop_session_idle_past_the_limit`
 - [tests/test_lesson_list_positions.py](../../../../../tests/test_lesson_list_positions.py) — direct import
   - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
   - `test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds`

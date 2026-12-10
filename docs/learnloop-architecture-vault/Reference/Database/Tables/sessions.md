@@ -84,9 +84,11 @@ Indexes and uniqueness:
 
 ### Repository access surface
 
+- `Repository._end_open_sessions_at_last_activity()`
+- `Repository._idle_open_sessions()`
 - `Repository.adopt_session()`
 - `Repository.create_session()`
-- `Repository.end_open_sessions_except()`
+- `Repository.end_idle_sessions()`
 - `Repository.end_session()`
 - `Repository.fetch_session()`
 - `Repository.find_record()`
@@ -124,7 +126,6 @@ Indexes and uniqueness:
 
 ### Direct SQL writers
 
-- `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/practice_state.py`
 - `src/learnloop/db/stores/session_ownership.py`
 
