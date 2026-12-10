@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Adaptive difficulty (``docs/specs/spec_adaptive_difficulty_v1.md``).
+`learnloop.adaptive_difficulty` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Adaptive difficulty.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

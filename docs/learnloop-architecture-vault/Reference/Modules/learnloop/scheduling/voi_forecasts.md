@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.voi_forecasts` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: EVSI calibration Part B: record the forecast every live VOI decision runs on.
+`learnloop.scheduling.voi_forecasts` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: EVSI calibration: record the forecast every live VOI decision runs on.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class ReviewLog` ([source](../../../../../../src/learnloop/scheduling/review_log.py), line 43)
 - `reconstruct_review_log(vault: LoadedVault, repository: Repository) -> ReviewLog` ([source](../../../../../../src/learnloop/scheduling/review_log.py), line 50) — The FSRS fitter's review log (``learnloop fit fsrs``).
 - `review_log_from_attempts(vault: LoadedVault, rows: Iterable[Mapping[str, Any]], *, skip_ungraded: bool=False, held_attempt_ids: Collection[str]=frozenset()) -> ReviewLog` ([source](../../../../../../src/learnloop/scheduling/review_log.py), line 65) — The review log of ``rows`` (``practice_attempts`` rows ordered by item, then time, as ``Repository.list_all_attempts`` returns them).
-- `predicted_retrievability_by_attempt(review_log: ReviewLog, weights: tuple[float, ...]) -> dict[str, float]` ([source](../../../../../../src/learnloop/scheduling/review_log.py), line 133) — FSRS-predicted retrievability at each reviewed attempt (router R1, D12).
+- `predicted_retrievability_by_attempt(review_log: ReviewLog, weights: tuple[float, ...]) -> dict[str, float]` ([source](../../../../../../src/learnloop/scheduling/review_log.py), line 133) — FSRS-predicted retrievability at each reviewed attempt.
 
 ## Internal implementation anchors
 

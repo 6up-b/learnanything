@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.open_world_gate` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 open-world expansion -- the §14.1 DEPENDENCY GATE (executable check only).
+`learnloop.scheduling.open_world_gate` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Open-world expansion -- the DEPENDENCY GATE (executable check only).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,7 +62,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `as_dict(self) -> dict[str, Any]` (line 39; public)
 - `class GateReport` ([source](../../../../../../src/learnloop/scheduling/open_world_gate.py), line 50)
   - `as_dict(self) -> dict[str, Any]` (line 55; public)
-- `evaluate_gate(vault: Any, repository: Repository) -> GateReport` ([source](../../../../../../src/learnloop/scheduling/open_world_gate.py), line 204) — Evaluate the six §14.1 conditions and return a truthful per-condition report.
+- `evaluate_gate(vault: Any, repository: Repository) -> GateReport` ([source](../../../../../../src/learnloop/scheduling/open_world_gate.py), line 204) — Evaluate the six dependency conditions and return a truthful per-condition report.
 
 ### Module constants
 

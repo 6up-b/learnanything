@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.outcomes` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: §5.3's outcome categories: help-adjusted, ordinal, with an explicit censored class.
+`learnloop.adaptive_difficulty.outcomes` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: The outcome categories: help-adjusted, ordinal, with an explicit censored class.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,9 +61,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class EligibilityAnswer` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 75)
 - `class Eligibility` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 81)
   - `resolved(cls, eligible: bool, reason: str | None, category: int | None, *, bound_presentation: bool) -> Eligibility` (line 88; public) — The predecessor's resolved event, without adding fields to its fingerprint.
-- `eligibility(*, attempt_type: str, first_surface: bool, held: bool, unassessed: bool, zero_mass: bool, inputs_excluded: bool, facts: AttemptFacts | None, bound_presentation: bool) -> Eligibility` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 97) — The predecessor's three answers, with its exclusion precedence and D10 intact.
+- `eligibility(*, attempt_type: str, first_surface: bool, held: bool, unassessed: bool, zero_mass: bool, inputs_excluded: bool, facts: AttemptFacts | None, bound_presentation: bool) -> Eligibility` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 97) — The predecessor's three answers, with its exclusion precedence and its repeat exclusion intact.
 - `help_timing(facts: AttemptFacts) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 131)
-- `category(facts: AttemptFacts) -> int | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 144) — ``2``, ``1``, ``0``, :data:`CENSORED`, or None when the attempt is excluded (§5.3).
+- `category(facts: AttemptFacts) -> int | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 144) — ``2``, ``1``, ``0``, :data:`CENSORED`, or None when the attempt is excluded.
 - `unassisted_success(category_value: int | None) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 166) — The binary event: 1 for ``Y = 2``, 0 otherwise; None when excluded.
 - `help_questions_from_rows(rows: Iterable[dict]) -> tuple[HelpQuestion, ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/outcomes.py), line 175)
 

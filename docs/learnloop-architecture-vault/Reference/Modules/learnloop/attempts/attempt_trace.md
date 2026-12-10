@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.attempt_trace` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Attempt trace — the criterion DAG per attempt (KM §9.6, generalizing the longform trace to every multi-facet item).
+`learnloop.attempts.attempt_trace` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Attempt trace — the criterion DAG per attempt (generalizing the longform trace to every multi-facet item).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

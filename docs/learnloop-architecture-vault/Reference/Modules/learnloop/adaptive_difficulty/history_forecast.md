@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.history_forecast` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Router objective RO2: ``llm_history_v1``, the frontier LLM full-history forecaster (spec_router_objective_v1 §6).
+`learnloop.adaptive_difficulty.history_forecast` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: The history card's forecaster: ``llm_history_v1``, the frontier LLM full-history forecaster.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,8 +62,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `freeze_history_inputs(vault: Any, connection: Any, item: Any, *, presentation_id: str, served_at: str, view: Any) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_forecast.py), line 166) — In the serve transaction: the draw and the exact request inputs of its two rungs.
 - `forecast_history_presentation(vault: Any, repository: Any, presentation_id: str, *, clients: Clients | None=None, clock: Clock | None=None, fence: Any=None, live_vault: Callable[[], Any] | None=None) -> list[ForecastOutcome]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_forecast.py), line 241) — ``llm_history_v1`` for one plan presentation: its frozen rungs, H3 first, each sent exactly as frozen.
 - `prompt_for(state: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_forecast.py), line 304) — The request ``llm_history_v1`` sends for one frozen state (the audit's dry run plans it too).
-- `call_tokens(route: Any, prompt: str) -> dict[str, int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_forecast.py), line 525) — What one logical call on ``route`` is charged, as the paid path charges it (Codex review F5): the request is reserved at the route's own output budget (``route.output_tokens``, which :func:`sending.ask_llm` passes on), and its one allowed retry (``max_retries=1``: a provider fai…
-- `expected_calls(vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_forecast.py), line 541) — What one eligible presentation costs (for the owner, before landing): two calls (H3 and the drawn rung), each the frozen card (at most ``history_card_token_budget`` bytes) plus the instructions in, and at most the route's output budget out (``ai.route_output_tokens.ad_forecast_l…
+- `call_tokens(route: Any, prompt: str) -> dict[str, int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_forecast.py), line 525) — What one logical call on ``route`` is charged, as the paid path charges it: the request is reserved at the route's own output budget (``route.output_tokens``, which :func:`sending.ask_llm` passes on), and its one allowed retry (``max_retries=1``: a provider failure at that budge…
+- `expected_calls(vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_forecast.py), line 541) — What one eligible presentation costs (to know before it runs): two calls (H3 and the drawn rung), each the frozen card (at most ``history_card_token_budget`` bytes) plus the instructions in, and at most the route's output budget out (``ai.route_output_tokens.ad_forecast_llm``, e…
 
 ### Module constants
 

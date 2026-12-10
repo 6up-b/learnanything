@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.schedulin
 
 ## Why this module exists
 
-`learnloop.scheduling.intent.feasibility` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: The one "Check once" feasibility gate (DL2 fix round 6, orchestrator ruling).
+`learnloop.scheduling.intent.feasibility` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: The one "Check once" feasibility gate.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `reserved_assessment_items(repository: Any) -> frozenset[str]` ([source](../../../../../../../src/learnloop/scheduling/intent/feasibility.py), line 66) — The practice items whose surface holds a live assessment reservation (the staged frame's own read).
 - `class CheckGate` ([source](../../../../../../../src/learnloop/scheduling/intent/feasibility.py), line 77) — The gate for one intent view: each read once, on first use; the frame's evaluation once, over every due check's candidates together.
   - `__init__(self, vault: Any, repository: Any, *, now: datetime, admission: Callable[[str], Any] | None, candidate_ids: Iterable[str]) -> None` (line 81; internal)
-  - `_protected(self, key: str) -> frozenset[str] | None` (line 103; internal) — One protected set, read once; None when it could not be read (round 7, F22: each input fails closed under its own name).
+  - `_protected(self, key: str) -> frozenset[str] | None` (line 103; internal) — One protected set, read once; None when it could not be read (each input fails closed under its own name).
   - `_frame_refusals(self) -> dict[str, tuple[dict[str, Any], ...]]` (line 120; internal)
   - `refusal(self, item_id: str) -> dict[str, Any] | None` (line 163; public) — Why ``item_id`` can never be a check's item now, or None.
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.projection` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: The projected vault and repository an AD operation hands its readers (the AD23 redesign).
+`learnloop.adaptive_difficulty.projection` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: The projected vault and repository an AD operation hands its readers.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `__init__(self, repository: Any, view: Any) -> None` (line 21; internal)
   - `__getattr__(self, name: str) -> Any` (line 25; internal)
   - `__setattr__(self, name: str, value: Any) -> None` (line 28; internal)
-  - `projection_key(self) -> str` (line 32; public) — What a cache of IR-derived results keys this repository's reads by: its operation's protection epoch (``span_aliases``' memo; the AD23 redesign).
+  - `projection_key(self) -> str` (line 32; public) — What a cache of IR-derived results keys this repository's reads by: its operation's protection epoch (``span_aliases``' memo).
   - `__repr__(self) -> str` (line 40; internal)
   - `load_document_ir(self, extraction_id: str) -> Any` (line 43; public)
   - `span_reanchors_between(self, from_extraction_id: str, to_extraction_id: str) -> list[dict[str, Any]]` (line 46; public)

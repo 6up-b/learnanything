@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.grade_records` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: The grade's decision records (refactor B7, ADR-017): what the grader decided, and when a hold first applied.
+`learnloop.attempts.grade_records` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: The grade's decision records (ADR-017): what the grader decided, and when a hold first applied.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

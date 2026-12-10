@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.effective_observation` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Reliability-aware EffectiveObservation (spec_p0_measurement_correctness §4.3).
+`learnloop.attempts.effective_observation` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Reliability-aware EffectiveObservation.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `shared_certainty_lcb(*, joint_alpha: Mapping[str, Mapping[str, float]], observed_emission: str, calibration_model_hash: str, posterior: Mapping[str, float], projection_algorithm_version: str=SHARED_CERTAINTY_PROJECTION_VERSION, quantile: float | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 51) — THE one canonical certainty LCB (spec §4.3 final ¶).
+- `shared_certainty_lcb(*, joint_alpha: Mapping[str, Mapping[str, float]], observed_emission: str, calibration_model_hash: str, posterior: Mapping[str, float], projection_algorithm_version: str=SHARED_CERTAINTY_PROJECTION_VERSION, quantile: float | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 51) — THE one canonical certainty LCB.
 - `expected_true_score_fraction(posterior: Mapping[str, float], score_fraction: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 107) — ``E[true_score_fraction] = sum_z P(Z|E) * score_fraction[z]``.
 - `class EffectiveObservation` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 118) — The reliability-discounted evidence one graded observation contributes.
   - `epistemic_factor(self) -> float` (line 143; public) — ``certainty_lcb / certainty`` — model-level doubt only (module docstring).
@@ -64,7 +64,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `effective_observation_from_posterior(*, observation_id: str | None, posterior: Mapping[str, float], score_fraction: Mapping[str, float], certainty_lcb: float, attempt_type_mass: float, assistance_discount: float=1.0, familiarity_discount: float=1.0, quarantined: bool=False, unassessable: bool=False, calibration_model_id: str | None=None, calibration_model_hash: str | None=None, calibration_status: str='heuristic', projection_algorithm_version: str | None=None, lineage_model_ids: tuple[str, ...]=()) -> EffectiveObservation` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 180) — Build an EffectiveObservation from an already-computed posterior + LCB.
 - `class EffectiveObservationReferences` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 223) — Bulk-loaded immutable references for one evidence-ledger replay.
 - `load_effective_observation_references(repository: Repository, interpretations: Iterable[Mapping[str, Any] | None]) -> EffectiveObservationReferences` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 234) — Load every DB input needed by ``build_effective_observation`` once.
-- `build_effective_observation(repository: Repository, *, interpretation: Mapping[str, Any] | None, score_fraction: Mapping[str, float], attempt_type_mass: float, assistance_discount: float=1.0, familiarity_discount: float=1.0, observation_id: str | None=None, unassessable: bool=False, references: EffectiveObservationReferences | None=None) -> EffectiveObservation` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 290) — Assemble the EffectiveObservation for a P0.2 calibrated interpretation.
+- `build_effective_observation(repository: Repository, *, interpretation: Mapping[str, Any] | None, score_fraction: Mapping[str, float], attempt_type_mass: float, assistance_discount: float=1.0, familiarity_discount: float=1.0, observation_id: str | None=None, unassessable: bool=False, references: EffectiveObservationReferences | None=None) -> EffectiveObservation` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 290) — Assemble the EffectiveObservation for a calibrated interpretation.
 
 ### Module constants
 
@@ -72,8 +72,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_certainty(posterior: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 94) — 1 - H(p)/log(K): 0 for uniform, 1 for a point mass (§4.3).
-- `_certainty_lcb_for_interpretation(repository: Repository, interpretation: Mapping[str, Any], posterior: Mapping[str, float], *, references: EffectiveObservationReferences | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 381) — Fallback recompute of the shared certainty LCB for a row that predates the persisted ``shared_certainty_lcb`` column (H1, spec §4.3 final ¶).
+- `_certainty(posterior: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 94) — 1 - H(p)/log(K): 0 for uniform, 1 for a point mass.
+- `_certainty_lcb_for_interpretation(repository: Repository, interpretation: Mapping[str, Any], posterior: Mapping[str, float], *, references: EffectiveObservationReferences | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 381) — Fallback recompute of the shared certainty LCB for a row that predates the persisted ``shared_certainty_lcb`` column.
 - `_resolved_lcb_quantile(repository: Repository) -> float` ([source](../../../../../../src/learnloop/attempts/effective_observation.py), line 463)
 
 ## Who imports or calls it

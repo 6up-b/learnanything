@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.schedulin
 
 ## Why this module exists
 
-`learnloop.scheduling.intent.resolution` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: Resolving an item's intent: the most recent choice wins (spec §5.3).
+`learnloop.scheduling.intent.resolution` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: Resolving an item's intent: the most recent choice wins.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,10 +59,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class ItemIntent` ([source](../../../../../../../src/learnloop/scheduling/intent/resolution.py), line 163) — An item's (or an LO's) resolved intent.
   - `uncommitted(self) -> bool` (line 178; public)
   - `excluded(self) -> bool` (line 182; public)
-  - `tier(self) -> int` (line 186; public) — §6.3 / §7: Master and Learn first, then Keep, then uncommitted; Light touch last (and left out of re-entry and admission).
+  - `tier(self) -> int` (line 186; public) — Master and Learn first, then Keep, then uncommitted; Light touch last (and left out of re-entry and admission).
   - `as_dict(self) -> dict[str, Any]` (line 200; public)
 - `uncommitted_intent(targets: Mapping[str, float]) -> ItemIntent` ([source](../../../../../../../src/learnloop/scheduling/intent/resolution.py), line 212)
-- `class Resolution` ([source](../../../../../../../src/learnloop/scheduling/intent/resolution.py), line 221) — §5.3 over a set of commitment snapshots.
+- `class Resolution` ([source](../../../../../../../src/learnloop/scheduling/intent/resolution.py), line 221) — The resolution rule over a set of commitment snapshots.
   - `__init__(self, snapshots: Iterable[CommitmentSnapshot], targets: Mapping[str, float]) -> None` (line 224; internal)
   - `empty(self) -> bool` (line 241; public)
   - `target_for(self, snapshot: CommitmentSnapshot) -> float` (line 244; public)
@@ -73,7 +73,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `for_learning_object(self, learning_object_id: str) -> ItemIntent` (line 298; public) — An LO's own intent: the commitments that target the LO itself.
   - `committed_item_ids(self) -> frozenset[str]` (line 303; public)
   - `committed_learning_object_ids(self) -> frozenset[str]` (line 306; public)
-  - `with_snapshot(self, snapshot: CommitmentSnapshot) -> 'Resolution'` (line 309; public) — The resolution if ``snapshot`` were added (or replaced): the control's preview uses the very rule the queue uses (§5.2).
+  - `with_snapshot(self, snapshot: CommitmentSnapshot) -> 'Resolution'` (line 309; public) — The resolution if ``snapshot`` were added (or replaced): the control's preview uses the very rule the queue uses.
 - `intent_control_commitments(snapshots: Iterable[CommitmentSnapshot]) -> list[CommitmentSnapshot]` ([source](../../../../../../../src/learnloop/scheduling/intent/resolution.py), line 317)
 - `rechosen(snapshot: CommitmentSnapshot, *, at: str, row_id: str, **changes: Any) -> CommitmentSnapshot` ([source](../../../../../../../src/learnloop/scheduling/intent/resolution.py), line 321) — A snapshot as if chosen again at ``at`` (the preview's virtual choice).
 

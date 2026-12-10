@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.controller_store` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 steps 1-2 -- persistence for the staged-controller substrate (spec §3.2).
+`learnloop.scheduling.controller_store` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Persistence for the staged-controller substrate.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `bulk_commitment_rows(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 27) — All commitment header rows in one read.
-- `bulk_exposure_events(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 38) — The whole ``activity_exposure_events`` ledger in one read (the ONE ledger, §3.6).
+- `bulk_exposure_events(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 38) — The whole ``activity_exposure_events`` ledger in one read (the ONE ledger).
 - `upsert_snapshot(repository: Repository, *, snapshot_hash: str, session_id: str | None, body: Mapping[str, Any], param_manifest_hash: str | None, projection_versions: Mapping[str, Any], clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 57) — Persist a snapshot, deduped on its content hash.
 - `snapshot_row(repository: Repository, snapshot_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 91)
 - `create_attention_block(repository: Repository, *, session_id: str | None, commitment_id: str | None, action: str, subtype: str | None, budget_minutes: float, neighborhood: Mapping[str, Any], exit_rules: Any, short_circuit_reason: str | None, content_hash: str, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 109)
@@ -67,7 +67,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `candidates_for_decision(repository: Repository, decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 287)
 - `persist_shadow_prediction(repository: Repository, *, decision_id: str | None, snapshot_hash: str, scorer_kind: str, model_version: str | None, prediction: Mapping[str, Any], usable: bool=True, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 304)
 - `shadow_predictions_for_decision(repository: Repository, decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 330)
-- `persist_experiment_assignment(repository: Repository, *, experiment_id: str, decision_id: str | None, unit_kind: str, unit_id: str | None, variant: str, propensity: float, seed: str, draw: float | None, epsilon_margin: float | None, near_equivalent: bool, design: str, grade: str, candidate_refs: Any=None, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 348) — Write one randomization assignment with its true propensity (§9.3).
+- `persist_experiment_assignment(repository: Repository, *, experiment_id: str, decision_id: str | None, unit_kind: str, unit_id: str | None, variant: str, propensity: float, seed: str, draw: float | None, epsilon_margin: float | None, near_equivalent: bool, design: str, grade: str, candidate_refs: Any=None, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 348) — Write one randomization assignment with its true propensity.
 - `assignments_for_experiment(repository: Repository, experiment_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_store.py), line 388)
 
 ## Internal implementation anchors

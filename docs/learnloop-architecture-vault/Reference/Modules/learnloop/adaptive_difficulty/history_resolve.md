@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.history_resolve` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Router objective RO2's versioned resolver for ``lo_cold_success`` (spec_router_objective_v1 §6.2).
+`learnloop.adaptive_difficulty.history_resolve` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: The history card's versioned resolver for ``lo_cold_success``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `interpolate(curve: Mapping[str, Any], lag_days: float) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 74) — The curve's probability at ``lag_days``: linear in log time between the stated lags; the first lag's value below it; None past the last (censored ``beyond_measured_lag``).
 - `resolve(connection: Any, vault: Any, repository: Any, *, now: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 164) — Every ``lo_cold_success`` curve resolved under both bindings (pure reads; zero model calls).
-- `resolve_curves(connection: Any, vault: Any, repository: Any, groups: Sequence[Mapping[str, Any]], *, now: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 175) — The same event's curves stated outside ``forecast_receipts`` (router objective RO4's per-option policy forecasts on its traces, Codex review F9), resolved by exactly these bindings: each group names its ``plan_presentation_id`` (the block's), ``learning_object_id``, ``forecaster…
+- `resolve_curves(connection: Any, vault: Any, repository: Any, groups: Sequence[Mapping[str, Any]], *, now: str | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 175) — The same event's curves stated outside ``forecast_receipts`` (the LLM policy's per-option forecasts on the objective's traces), resolved by exactly these bindings: each group names its ``plan_presentation_id`` (the block's), ``learning_object_id``, ``forecaster`` and ``curve`` (…
 
 ### Module constants
 
@@ -85,7 +85,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_groups(receipts: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 90) — One forecast curve per presentation and forecaster (the receipts of one call).
 - `class _Uncapped` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 112) — The material view as the reading collectors see it, with nothing on record: each source event is listed whether or not a sweep recorded (or a cap refused) its receipt.
 - `_opportunities(connection: Any, vault: Any, repository: Any, view: Any, *, now: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 132) — Every learning opportunity on any LO up to ``now`` (``id``, ``learning_object_id``, ``at``): the uncapped source events and AD's receipts, one per source row and LO.
-- `_outcome_state(row: Mapping[str, Any], category: int) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 155) — The outcome's help state beside its binary label (spec §6.2: A4's states stay distinct).
+- `_outcome_state(row: Mapping[str, Any], category: int) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 155) — The outcome's help state beside its binary label (A4's states stay distinct).
 - `_resolve_groups(connection: Any, vault: Any, repository: Any, view: Any, groups: Sequence[Mapping[str, Any]], *, now: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 194)
 - `_log_loss(p: float | None, y: float | None) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_resolve.py), line 301)
 

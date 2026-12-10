@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.decay_pressure` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Decay-pressure fallback (spec §4.5, package F7).
+`learnloop.scheduling.decay_pressure` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Decay-pressure fallback.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `as_dict(self) -> dict[str, Any]` (line 37; public)
 - `class DecayPressure` ([source](../../../../../../src/learnloop/scheduling/decay_pressure.py), line 49)
   - `as_dict(self) -> dict[str, Any]` (line 54; public)
-- `decay_pressure(vault: LoadedVault, repository: Repository, *, goal: Goal | None=None, clock: Clock | None=None, target: float | None=None, horizon_days: int | None=None, max_facets: int | None=None) -> DecayPressure` ([source](../../../../../../src/learnloop/scheduling/decay_pressure.py), line 83) — Facets ranked by soonest projected target crossing (§4.5).
+- `decay_pressure(vault: LoadedVault, repository: Repository, *, goal: Goal | None=None, clock: Clock | None=None, target: float | None=None, horizon_days: int | None=None, max_facets: int | None=None) -> DecayPressure` ([source](../../../../../../src/learnloop/scheduling/decay_pressure.py), line 83) — Facets ranked by soonest projected target crossing.
 
 ## Internal implementation anchors
 

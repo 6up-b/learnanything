@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class Protection` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 35) — The held-out predicate, evaluated once per pass.
   - `__contains__(self, practice_item_id: object) -> bool` (line 49; internal)
   - `covers(self, item: Any) -> bool` (line 52; public) — Whether this revision (a current item or a snapshot) is protected.
-  - `covers_identity(self, identity: Any) -> bool` (line 65; public) — Whether a frozen revision identity (:func:`~learnloop.adaptive_difficulty.outside.source_identity`) is protected now: its item id is, or its own source references as frozen lie in held-out material (Codex re-review F11; the same rule as ``held_out_item_ids``).
+  - `covers_identity(self, identity: Any) -> bool` (line 65; public) — Whether a frozen revision identity (:func:`~learnloop.adaptive_difficulty.outside.source_identity`) is protected now: its item id is, or its own source references as frozen lie in held-out material (the same rule as ``held_out_item_ids``).
 - `protection(vault: Any, repository: Any) -> Protection` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 87) — The held-out predicate for one pass (fails closed).
 - `guard(vault: Any, repository: Any, protected: Any=None) -> Protection` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 107) — A caller's :class:`Protection`, or a fresh one (a bare id set adds its ids).
 - `protected_items(vault: Any, repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/protection.py), line 118) — Items made from held-out material, or held for an assessment.

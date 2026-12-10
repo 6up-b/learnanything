@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.serve_inputs` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Frozen serve inputs (spec_adaptive_difficulty_v1 §7.5, §7.3; AD1, switch ``forecast_receipts``).
+`learnloop.adaptive_difficulty.serve_inputs` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Frozen serve inputs (switch ``forecast_receipts``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `never_attempted(connection: Any, practice_item_id: str, served_at: str, *, view: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 61) — No attempt of any kind on the item before (or at) the serve (read through the operation's material view: the served item is visible, or nothing reaches here).
-- `pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connection: Any=None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 71) — §5.3: the item's reveal sum before ``served_at`` already reaches the auto-prime threshold.
+- `pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connection: Any=None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 71) — The item's reveal sum before ``served_at`` already reaches the auto-prime threshold.
 - `z_v1_recalibration(connection: Any, served_at: str, *, view: Any, exclude_hash: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 201) — The logit intercept fitted on past items only: item-scoped ``llm_v1:item`` receipts received before the serve whose revision's first presentation was answered before it.
 - `signal_vector(connection: Any, item: Any, content_hash: str, served_at: str, *, view: Any) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 260)
 - `feature_inputs(connection: Any, item: Any, content_hash: str, served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 280)
@@ -90,7 +90,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_z_llm(item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 124)
 - `_smoothed(rate: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 130)
 - `_z_panel(connection: Any, item: Any, served_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 140)
-- `_outcome_of_first_presentation(connection: Any, content_hash: str, served_at: str, *, attempts: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 176) — §5.3's binary event on a revision's first bound plan presentation, if it completed before ``served_at``; None when there is none or it was pre-exposed.
+- `_outcome_of_first_presentation(connection: Any, content_hash: str, served_at: str, *, attempts: Any) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 176) — The update's binary event on a revision's first bound plan presentation, if it completed before ``served_at``; None when there is none or it was pre-exposed.
 - `_z_v1(connection: Any, content_hash: str, served_at: str, recalibration: Mapping[str, Any], *, view: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 234)
 - `_z_origin(item: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 254)
 - `_audited_value(dimension: str, value: str) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve_inputs.py), line 276)

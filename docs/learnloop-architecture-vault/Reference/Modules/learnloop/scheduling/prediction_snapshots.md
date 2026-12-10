@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.prediction_snapshots` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Prediction snapshots: what a forecast receipt needs to be scored later without reconstruction (EP spec §7.7).
+`learnloop.scheduling.prediction_snapshots` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Prediction snapshots: what a forecast receipt needs to be scored later without reconstruction.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.replay` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: The AD replayer: both views from ledgers and receipts, zero model calls (spec_adaptive_difficulty_v1 §5.6, §11.3).
+`learnloop.adaptive_difficulty.replay` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: The AD replayer: both views from ledgers and receipts, zero model calls.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `lo_view_name(learning_object_id: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 80)
 - `days(value: Any) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 84)
-- `class ReplaySettings` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 99) — Which parts of the subject view run (the switches, and the harness arms of §10.4).
+- `class ReplaySettings` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 99) — Which parts of the subject view run (the switches, and the harness arms).
   - `key(self) -> str` (line 121; public)
   - `priors_version(self) -> str` (line 134; public)
   - `versions(self) -> dict[str, str]` (line 137; public)
@@ -67,16 +67,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class Events` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 212)
   - `ordered(self) -> list[tuple[str, Any]]` (line 227; public)
 - `surface_group(item: Any) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 301) — The item's surface group (mirrors ``substrate.canonical_projection.surface_group_id``, pinned equal by a test): a shared stimulus, source-example or solution-template family, else the legacy surface family, else the item.
-- `forced_failure(attempt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 314) — §5.3's "an empty 'I'm stuck'" row (Codex review F2): only an empty stuck submission, or a historical "I don't know" answer, is a fail whatever its grade.
+- `forced_failure(attempt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 314) — The "an empty 'I'm stuck'" row: only an empty stuck submission, or a historical "I don't know" answer, is a fail whatever its grade.
 - `load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | None=None, settings: ReplaySettings | None=None, view: Any=None) -> Events` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 369) — Read every replay input (no model call; current content only for ``reconstructed_current``).
 - `class Snapshot` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 634) — The replay's result: the subject view, each LO's view, the traces.
   - `state_hash(self) -> str` (line 647; public)
   - `lo_view(self, learning_object_id: str) -> View` (line 654; public) — The LO's view (a fresh prior view when it has no eligible row yet).
 - `observation_kl(view: View, record: M.UpdateRecord) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 742) — The KL of the view's posterior after one answer's observation from its posterior before it (from the label's retirement on: a measure recorded beside surprise, deciding nothing).
-- `class Context` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 765) — What a prequential observer knows about an attempt before its update (the harness, §10.4).
+- `class Context` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 765) — What a prequential observer knows about an attempt before its update (the harness).
 - `class AttemptUpdate` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 781) — The updated in-memory view, numerical observation and existing trace row.
 - `update_attempt(view: View, attempt: AttemptEvent, settings: ReplaySettings=ReplaySettings(), *, trace: bool=True) -> AttemptUpdate` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 789) — Update one view from plain values and return the row the replayer writes.
-- `run(events: Events, settings: ReplaySettings=ReplaySettings(), *, trace: bool=True, observer: Any=None) -> Snapshot` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 833) — Replay the events into both views (§5.6), in fixed order, float64.
+- `run(events: Events, settings: ReplaySettings=ReplaySettings(), *, trace: bool=True, observer: Any=None) -> Snapshot` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 833) — Replay the events into both views, in fixed order, float64.
 - `events_fingerprint(events: Events) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 948) — The digest of everything the replay reads (attempts with their frozen inputs, claims, reading opportunities, the relatedness structure and the vault maps).
 - `snapshot(vault: Any, repository: Any, *, settings: ReplaySettings | None=None, connection: Any=None, as_of: str | None=None, view: Any=None) -> Snapshot` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 976) — The current state (cached per database, vault and settings while the replay's events are unchanged).
 - `clear_cache() -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 1011)
@@ -128,9 +128,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_frozen_signals(row: Mapping[str, Any]) -> dict[str, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 278)
 - `_audited(connection: Any, item: Any, content_hash: str | None, as_of: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 290)
 - `_type_mass(vault: Any, attempt_type: str) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 324)
-- `_exposures(connection: Any, view: Any) -> dict[str, list[float]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 329) — Each LO's exposure times (attempts and reveals) for warmth, read through the material view: an attempt or reveal on a withheld item warms nothing (Codex verify F20).
+- `_exposures(connection: Any, view: Any) -> dict[str, list[float]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 329) — Each LO's exposure times (attempts and reveals) for warmth, read through the material view: an attempt or reveal on a withheld item warms nothing.
 - `_warmth(exposures: Mapping[str, Sequence[float]], lo: str, served: float, own: float | None) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 344) — ``w_t = exp(-Δh / h_w)`` with ``Δh`` the hours since the last exposure to the LO before the serve.
-- `_current_grade_unassessed(evidence: Sequence[Mapping[str, Any]], wholly_unassessed: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 356) — PF-c over the attempt's current grading epoch (``grading_epochs.current_epoch``), never a per-criterion merge of every live epoch (Codex re-review F1): a historical regrade that dropped a verified criterion and left its own criteria unverified measures nothing, though the droppe…
+- `_current_grade_unassessed(evidence: Sequence[Mapping[str, Any]], wholly_unassessed: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 356) — The valid-alternative gate over the attempt's current grading epoch (``grading_epochs.current_epoch``), never a per-criterion merge of every live epoch: a historical regrade that dropped a verified criterion and left its own criteria unverified measures nothing, though the dropp…
 - `_grid(settings: ReplaySettings) -> tuple[P.HyperPoint, ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 664)
 - `_override(bank: M.Bank, settings: ReplaySettings) -> M.Bank` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 671)
 - `_new_subject_view(settings: ReplaySettings, structure: M.Structure) -> View` ([source](../../../../../../src/learnloop/adaptive_difficulty/replay.py), line 678)

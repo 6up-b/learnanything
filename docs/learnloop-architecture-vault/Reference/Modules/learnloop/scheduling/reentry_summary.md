@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.reentry_summary` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Welcome-back diff (spec §4.4, package F7).
+`learnloop.scheduling.reentry_summary` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Welcome-back diff.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class ReentrySummary` ([source](../../../../../../src/learnloop/scheduling/reentry_summary.py), line 50)
   - `as_dict(self) -> dict[str, Any]` (line 60; public)
 - `reentry_session_cap(vault: LoadedVault, repository: Repository, goal: Goal | None, *, clock: Clock | None=None) -> int | None` ([source](../../../../../../src/learnloop/scheduling/reentry_summary.py), line 73) — How many items the re-entry session serves, or ``None`` for no cap.
-- `reentry_summary(vault: LoadedVault, repository: Repository, goal: Goal, *, clock: Clock | None=None, gap_days: int | None=None, top_n: int=3) -> ReentrySummary` ([source](../../../../../../src/learnloop/scheduling/reentry_summary.py), line 96) — Welcome-back diff for ``goal`` (§4.4).
+- `reentry_summary(vault: LoadedVault, repository: Repository, goal: Goal, *, clock: Clock | None=None, gap_days: int | None=None, top_n: int=3) -> ReentrySummary` ([source](../../../../../../src/learnloop/scheduling/reentry_summary.py), line 96) — Welcome-back diff for ``goal``.
 
 ## Internal implementation anchors
 

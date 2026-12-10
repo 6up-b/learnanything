@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.intent_planner` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Intent-first session composition — SHADOW MODE ONLY (knowledge-model §11.2).
+`learnloop.scheduling.intent_planner` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Intent-first session composition — SHADOW MODE ONLY.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class SessionIntent(str, Enum)` ([source](../../../../../../src/learnloop/scheduling/intent_planner.py), line 29)
-- `classify_intent(vault: LoadedVault, item: Any) -> SessionIntent` ([source](../../../../../../src/learnloop/scheduling/intent_planner.py), line 56) — Classify one scheduled candidate into a §11.2 session intent (shadow).
+- `classify_intent(vault: LoadedVault, item: Any) -> SessionIntent` ([source](../../../../../../src/learnloop/scheduling/intent_planner.py), line 56) — Classify one scheduled candidate into a session intent (shadow).
 - `shadow_intent_plan(vault: LoadedVault, queue: list[Any], *, top_k: int=3) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/intent_planner.py), line 74) — Compute the shadow intent + within-intent rankings for a live queue.
 
 ### Module constants

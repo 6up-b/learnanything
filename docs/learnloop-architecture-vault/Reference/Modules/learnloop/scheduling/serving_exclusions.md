@@ -47,44 +47,44 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py) |
-| Source lines | 479 |
+| Source lines | 478 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ServingExclusions` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 88)
-  - `item_ids(self) -> frozenset[str]` (line 118; public) — What routine serving never offers.
-  - `out_of_timing_item_ids(self) -> frozenset[str]` (line 126; public) — What a selector outside the scheduler's timing never offers.
-- `routine_serving_exclusions(vault: Any, repository: Repository, *, now: datetime) -> ServingExclusions` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 132) — The shared exclusion sets, each read once at the caller's instant.
-- `learner_deferred_item_ids(connection: sqlite3.Connection, *, now_iso: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 175) — Items whose latest "Not right now" deferral is still inside its backoff at ``now_iso``, with no attempt since it.
-- `learner_deferrals(connection: sqlite3.Connection, *, now_iso: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 182) — :func:`learner_deferred_item_ids` with each item's deferral time (its latest deferral's ``created_at``).
-- `hold_deferred_followups(pending: list[dict[str, Any]], exclusions: ServingExclusions, withheld: Callable[[str, str], None]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 206) — The follow-up door's "Not right now": a deferred item's follow-up is withheld for the backoff, except a cold measurement (a cold retry, a certification check).
-- `routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions, *, own_check: bool=False) -> str | None` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 236) — Why routine serving never offers ``item`` now, or None.
-- `reachable_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 305) — The routine gate as the build's reachable set asks it: a due generated delayed check (teacher TE6) passes its reservation and parking here, so it reaches the admission, which serves it only as its own Check once (a request) and refuses it to every routine path.
-- `class BuildGates(Protocol)` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 359) — The build's per-item gates after the routine one.
-  - `freshness_gate(self, item: Any, state: Any) -> str | None` (line 364; public) — A diagnostic_probe surface outside an in-progress, unblocked episode.
-  - `device_gate(self, item: Any, state: Any) -> str | None` (line 367; public) — An item this build's device cannot answer (mobile PR-6, a phone's build).
-  - `placement_gate(self, item: Any, state: Any) -> str | None` (line 370; public) — Placement's withholding of an unrequested item (assumed, maintained).
-  - `cold_start_gate(self, item: Any, state: Any) -> str | None` (line 373; public) — An unrequested item on a never-practised LO with nothing to start it.
-  - `probe_gate(self, item: Any, state: Any) -> str | None` (line 376; public) — A diagnostic_probe surface of an in-progress episode that is not a probe this build (surface seen, no binding, its value below its minutes, no information).
-- `admission_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions, gates: BuildGates | None, *, requested: bool, intent_gate: Any=None) -> str | None` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 382) — Why the build does not serve ``item`` now, or None: THE per-item admission predicate (orchestrator ruling R1).
-- `out_of_timing_serving_exclusions(vault: Any, repository: Repository, *, cold_followup_kinds: Iterable[str], reveal_window: timedelta, clock: Clock, exclude_reveal_ids: Iterable[str] | None=None) -> ServingExclusions` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 436) — The routine sets plus the items reserved by unexpired open cold follow-up tasks of ``cold_followup_kinds`` and the items revealed within ``reveal_window`` (the cold retrieval delay), read once at the caller's clock.
+- `class ServingExclusions` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 87)
+  - `item_ids(self) -> frozenset[str]` (line 117; public) — What routine serving never offers.
+  - `out_of_timing_item_ids(self) -> frozenset[str]` (line 125; public) — What a selector outside the scheduler's timing never offers.
+- `routine_serving_exclusions(vault: Any, repository: Repository, *, now: datetime) -> ServingExclusions` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 131) — The shared exclusion sets, each read once at the caller's instant.
+- `learner_deferred_item_ids(connection: sqlite3.Connection, *, now_iso: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 174) — Items whose latest "Not right now" deferral is still inside its backoff at ``now_iso``, with no attempt since it.
+- `learner_deferrals(connection: sqlite3.Connection, *, now_iso: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 181) — :func:`learner_deferred_item_ids` with each item's deferral time (its latest deferral's ``created_at``).
+- `hold_deferred_followups(pending: list[dict[str, Any]], exclusions: ServingExclusions, withheld: Callable[[str, str], None]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 205) — The follow-up door's "Not right now": a deferred item's follow-up is withheld for the backoff, except a cold measurement (a cold retry, a certification check).
+- `routine_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions, *, own_check: bool=False) -> str | None` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 235) — Why routine serving never offers ``item`` now, or None.
+- `reachable_withhold_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions) -> str | None` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 304) — The routine gate as the build's reachable set asks it: a due generated delayed check passes its reservation and parking here, so it reaches the admission, which serves it only as its own Check once (a request) and refuses it to every routine path.
+- `class BuildGates(Protocol)` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 358) — The build's per-item gates after the routine one.
+  - `freshness_gate(self, item: Any, state: Any) -> str | None` (line 363; public) — A diagnostic_probe surface outside an in-progress, unblocked episode.
+  - `device_gate(self, item: Any, state: Any) -> str | None` (line 366; public) — An item this build's device cannot answer (a phone's build).
+  - `placement_gate(self, item: Any, state: Any) -> str | None` (line 369; public) — Placement's withholding of an unrequested item (assumed, maintained).
+  - `cold_start_gate(self, item: Any, state: Any) -> str | None` (line 372; public) — An unrequested item on a never-practised LO with nothing to start it.
+  - `probe_gate(self, item: Any, state: Any) -> str | None` (line 375; public) — A diagnostic_probe surface of an in-progress episode that is not a probe this build (surface seen, no binding, its value below its minutes, no information).
+- `admission_reason(vault: Any, item: Any, state: Any, exclusions: ServingExclusions, gates: BuildGates | None, *, requested: bool, intent_gate: Any=None) -> str | None` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 381) — Why the build does not serve ``item`` now, or None: THE per-item admission predicate.
+- `out_of_timing_serving_exclusions(vault: Any, repository: Repository, *, cold_followup_kinds: Iterable[str], reveal_window: timedelta, clock: Clock, exclude_reveal_ids: Iterable[str] | None=None) -> ServingExclusions` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 435) — The routine sets plus the items reserved by unexpired open cold follow-up tasks of ``cold_followup_kinds`` and the items revealed within ``reveal_window`` (the cold retrieval delay), read once at the caller's clock.
 
 ### Module constants
 
-- `ROUTINE_GATES` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 315)
-- `DEVICE_INELIGIBLE` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 335)
-- `BUILD_GATES` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 338)
-- `ADMISSION_GATES` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 353)
-- `PROBE_RESERVED_GATES` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 356)
+- `ROUTINE_GATES` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 314)
+- `DEVICE_INELIGIBLE` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 334)
+- `BUILD_GATES` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 337)
+- `ADMISSION_GATES` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 352)
+- `PROBE_RESERVED_GATES` ([src/learnloop/scheduling/serving_exclusions.py](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 355)
 
 ## Internal implementation anchors
 
-- `_learner_deferred(vault: Any, repository: Repository, now: datetime) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 166)
-- `_lesson_delayed_due(repository: Repository, now: datetime) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 224) — Teacher TE6's due generated checks (``scheduling.lesson_delayed.due_items``), read at the caller's instant.
-- `_iso(value: Any) -> str` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 432)
+- `_learner_deferred(vault: Any, repository: Repository, now: datetime) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 165)
+- `_lesson_delayed_due(repository: Repository, now: datetime) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 223) — The due generated delayed checks (``scheduling.lesson_delayed.due_items``), read at the caller's instant.
+- `_iso(value: Any) -> str` ([source](../../../../../../src/learnloop/scheduling/serving_exclusions.py), line 431)
 
 ## Who imports or calls it
 

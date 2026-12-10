@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.sending` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: AD's one paid-call path, and the held-out check before each request it sends (spec A8; Codex re-review F11).
+`learnloop.adaptive_difficulty.sending` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: AD's one paid-call path, and the held-out check before each request it sends (spec A8).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/sending.py](../../../../../../src/learnloop/adaptive_difficulty/sending.py) |
-| Source lines | 396 |
+| Source lines | 394 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,24 +57,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class ProtectedContent(AIInterrupted)` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 63) — A request refused before it was sent: something it quotes is protected now.
 - `class StaleSnapshot(ProtectedContent)` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 76) — Refused because the loaded vault changed under the check (a reload, a switch, retries exhausted), not because the content is held out.
 - `class SendGuard` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 84) — One job's held-out check, consulted before each request it sends.
-  - `__init__(self, vault: Any, repository: Any, *, items: Iterable[Any]=(), item_ids: Iterable[str]=(), identities: Iterable[Mapping[str, Any]]=(), protected: Any=None, live_vault: Callable[[], Any] | None=None, epoch: str | None=None) -> None` (line 102; internal)
-  - `stale(self) -> bool` (line 125; public) — The job was refused for a changed snapshot (retryable), not held-out content.
-  - `check(self, purpose: str='request') -> Any` (line 130; public) — Raise :class:`ProtectedContent` when the job may send (or record) nothing more.
-  - `confirm(self, generation: Any, purpose: str='record') -> None` (line 159; public) — Admit, or refuse when the vault was reloaded since ``generation`` was checked.
-  - `_raise_refused(self) -> None` (line 182; internal)
-  - `_refuse_if(self, reason: str | None, purpose: str, kind: type[ProtectedContent]=None) -> None` (line 187; internal)
-  - `_snapshot(self) -> tuple[Any, Any]` (line 195; internal) — ``(the vault loaded now, its reload generation)``, read as one snapshot.
-  - `_protected_now(self) -> tuple[str | None, Any, type[ProtectedContent]]` (line 210; internal) — ``(why it is refused or None, the reload generation judged, the refusal's kind)``.
-  - `_judged(self, vault: Any) -> str | None` (line 242; internal)
-- `before_dispatch() -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 293) — The last confirmation before a request is dispatched (fix round 6, V1-b).
-- `ask_llm(guard: SendGuard, route: Any, client: Any, *, price: float | None, repository: Any, caps: Mapping[str, Any], owner_kind: str, owner_id: str, purpose: str, prompt: str, result_model: Any, metadata: Mapping[str, Any], envelope: Any, contract=None) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 349) — One logical LLM call on ``route`` (its retries included), each attempt checked first.
-- `ask_decider(guard: SendGuard, client: Any, *, config: Any, repository: Any, task: str, state: Any, questions: Mapping[str, Any], owner_id: str, route: str, question_set_version: str, envelope: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 375) — One Decider request (no retry path), checked before it is admitted and before it is sent.
-- `refusal_status(exc: BaseException) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 393) — The outcome status of a refusal: ``stale`` (retryable) or ``protected`` (terminal).
+  - `__init__(self, vault: Any, repository: Any, *, items: Iterable[Any]=(), item_ids: Iterable[str]=(), identities: Iterable[Mapping[str, Any]]=(), protected: Any=None, live_vault: Callable[[], Any] | None=None, epoch: str | None=None) -> None` (line 101; internal)
+  - `stale(self) -> bool` (line 124; public) — The job was refused for a changed snapshot (retryable), not held-out content.
+  - `check(self, purpose: str='request') -> Any` (line 129; public) — Raise :class:`ProtectedContent` when the job may send (or record) nothing more.
+  - `confirm(self, generation: Any, purpose: str='record') -> None` (line 157; public) — Admit, or refuse when the vault was reloaded since ``generation`` was checked.
+  - `_raise_refused(self) -> None` (line 180; internal)
+  - `_refuse_if(self, reason: str | None, purpose: str, kind: type[ProtectedContent]=None) -> None` (line 185; internal)
+  - `_snapshot(self) -> tuple[Any, Any]` (line 193; internal) — ``(the vault loaded now, its reload generation)``, read as one snapshot.
+  - `_protected_now(self) -> tuple[str | None, Any, type[ProtectedContent]]` (line 208; internal) — ``(why it is refused or None, the reload generation judged, the refusal's kind)``.
+  - `_judged(self, vault: Any) -> str | None` (line 240; internal)
+- `before_dispatch() -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 291) — The last confirmation before a request is dispatched.
+- `ask_llm(guard: SendGuard, route: Any, client: Any, *, price: float | None, repository: Any, caps: Mapping[str, Any], owner_kind: str, owner_id: str, purpose: str, prompt: str, result_model: Any, metadata: Mapping[str, Any], envelope: Any, contract=None) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 347) — One logical LLM call on ``route`` (its retries included), each attempt checked first.
+- `ask_decider(guard: SendGuard, client: Any, *, config: Any, repository: Any, task: str, state: Any, questions: Mapping[str, Any], owner_id: str, route: str, question_set_version: str, envelope: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 373) — One Decider request (no retry path), checked before it is admitted and before it is sent.
+- `refusal_status(exc: BaseException) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 391) — The outcome status of a refusal: ``stale`` (retryable) or ``protected`` (terminal).
 
 ### Module constants
 
 - `RELOAD_RETRIES` ([src/learnloop/adaptive_difficulty/sending.py](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 60)
-- `_DISPATCH` ([src/learnloop/adaptive_difficulty/sending.py](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 281)
+- `_DISPATCH` ([src/learnloop/adaptive_difficulty/sending.py](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 279)
 
 ### Explicit exports
 
@@ -90,10 +90,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_root(vault: Any) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 271)
-- `_checked(guard: SendGuard, purpose: str) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 284)
-- `class _GuardGate` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 308) — The guard as the context's request gate, behind the gate already installed.
-- `_sending(guard: SendGuard, envelope: Any) -> Iterator[None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 336)
+- `_root(vault: Any) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 269)
+- `_checked(guard: SendGuard, purpose: str) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 282)
+- `class _GuardGate` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 306) — The guard as the context's request gate, behind the gate already installed.
+- `_sending(guard: SendGuard, envelope: Any) -> Iterator[None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/sending.py), line 334)
 
 ## Who imports or calls it
 

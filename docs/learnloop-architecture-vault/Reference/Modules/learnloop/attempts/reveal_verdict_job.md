@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py) |
-| Source lines | 472 |
+| Source lines | 473 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -60,8 +60,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `open_displays(vault: Any, repository: Any) -> list[str]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 272) — The sweep's displays: answered tutor replies on a practice item with no verdict, whose window is still open (no attempt on the item at or after the display's instant), oldest first.
 - `sweep(vault: Any, repository: Any, *, envelope: Any, client_factory: Callable[[], Any] | None=None, owner: str, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 295) — Judge every open display (:func:`open_displays`) in turn; how many verdicts were stored.
 - `pending_read_statements(practice_item_id: str, *, until: str) -> list[tuple[str, list[Any]]]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 330) — Every statement the pending read runs, with representative parameters (for a query-plan check).
-- `help_reveals(repository: Any, attempt: dict[str, Any], graded_criteria: list[dict[str, Any]] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 430) — What each tutor reply shown in an attempt's window (after the item's previous attempt, up to the attempt) was judged to show, for its feedback, oldest first: each display's status, whether it gave the answer away, and per criterion its judgment with the quote that proves it.
-- `feedback_fields(repository: Any, attempt: dict[str, Any], *, debug_payload: Mapping[str, Any], graded_criteria: list[dict[str, Any]] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 445) — What feedback carries at the tag about tutor help: ``help_reveals``, and ``reveal_primed_by`` (what made the answer practice with help: the verdict, the count, or nothing) only when the window held a judgment input, so an attempt with none serializes exactly as before.
+- `help_reveals(repository: Any, attempt: dict[str, Any], graded_criteria: list[dict[str, Any]] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 431) — What each tutor reply shown in an attempt's window (after the item's previous attempt, up to the attempt) was judged to show, for its feedback, oldest first: each display's status, whether it gave the answer away, and per criterion its judgment with the quote that proves it.
+- `feedback_fields(repository: Any, attempt: dict[str, Any], *, debug_payload: Mapping[str, Any], graded_criteria: list[dict[str, Any]] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 446) — What feedback carries at the tag about tutor help: ``help_reveals``, and ``reveal_primed_by`` (what made the answer practice with help: the verdict, the count, or nothing) only when the window held a judgment input, so an attempt with none serializes as it would without verdicts.
 
 ### Module constants
 

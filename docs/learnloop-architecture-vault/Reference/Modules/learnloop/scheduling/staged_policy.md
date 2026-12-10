@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.staged_policy` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 step 2 -- the transparent staged decision policy (spec §4, design B step 2).
+`learnloop.scheduling.staged_policy` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: The transparent staged decision policy.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,55 +47,55 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py) |
-| Source lines | 1048 |
+| Source lines | 1049 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class AttentionBlock` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 90) — One coherent 5-15 minute block (§4.1).
-  - `content_hash(self) -> str` (line 105; public)
-- `class StagedIntent` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 120) — The one canonical action the §4.2 ladder produced, and which rung fired.
-- `class StateSignals` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 132) — Decision-relevant state signals feeding the §4.2 ladder.
-- `is_short_session(snapshot: cs.ControllerSnapshot) -> bool` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 151) — A short session (§12.2): available minutes are known and below the 5-min lower bound of the coherent attention block.
-- `evaluate_staged_rule(snapshot: cs.ControllerSnapshot, signals: StateSignals) -> StagedIntent` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 216) — The §4.2 global staged rule as an explicit if/elif ladder.
-- `ladder_eligibility(snapshot: cs.ControllerSnapshot, signals: StateSignals, *, short_circuited: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 294) — Every §4.2 rung with whether its condition holds (router R1's staged eligibility).
-- `choose_block(snapshot: cs.ControllerSnapshot, signals: StateSignals, *, continuation: Mapping[str, Any] | None=None, explicit_choice: Mapping[str, Any] | None=None, served_administration: Mapping[str, Any] | None=None) -> tuple[AttentionBlock, StagedIntent]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 370) — Level one (§4.1).
-- `class DiagnosticSelector` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 435) — P4 step 3 within-block ranking context (§6.4).
-- `class DecisionResult` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 732)
-- `decide(vault: LoadedVault, repository: Repository, session: Any | None=None, *, signals: StateSignals | None=None, candidates: Sequence[cs.Candidate] | None=None, continuation: Mapping[str, Any] | None=None, explicit_choice: Mapping[str, Any] | None=None, served_administration: Mapping[str, Any] | None=None, receipt_key: str | None=None, shadow_scorers: Sequence[Callable[[cs.ControllerSnapshot, cs.Candidate | None], Any]] | None=None, record_comparator: bool=True, diagnostic: DiagnosticSelector | None=None, mode: str='shadow', owned_item_refs: set[str] | None=None, clock: Clock | None=None) -> DecisionResult` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 747) — Run one staged decision end to end and persist its full trace (shadow mode).
+- `class AttentionBlock` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 91) — One coherent 5-15 minute block.
+  - `content_hash(self) -> str` (line 106; public)
+- `class StagedIntent` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 121) — The one canonical action the staged ladder produced, and which rung fired.
+- `class StateSignals` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 133) — Decision-relevant state signals feeding the staged ladder.
+- `is_short_session(snapshot: cs.ControllerSnapshot) -> bool` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 152) — A short session: available minutes are known and below the 5-min lower bound of the coherent attention block.
+- `evaluate_staged_rule(snapshot: cs.ControllerSnapshot, signals: StateSignals) -> StagedIntent` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 217) — The global staged rule as an explicit if/elif ladder.
+- `ladder_eligibility(snapshot: cs.ControllerSnapshot, signals: StateSignals, *, short_circuited: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 295) — Every ladder rung with whether its condition holds (the staged eligibility the router logs).
+- `choose_block(snapshot: cs.ControllerSnapshot, signals: StateSignals, *, continuation: Mapping[str, Any] | None=None, explicit_choice: Mapping[str, Any] | None=None, served_administration: Mapping[str, Any] | None=None) -> tuple[AttentionBlock, StagedIntent]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 371) — Level one.
+- `class DiagnosticSelector` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 436) — Within-block ranking context.
+- `class DecisionResult` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 733)
+- `decide(vault: LoadedVault, repository: Repository, session: Any | None=None, *, signals: StateSignals | None=None, candidates: Sequence[cs.Candidate] | None=None, continuation: Mapping[str, Any] | None=None, explicit_choice: Mapping[str, Any] | None=None, served_administration: Mapping[str, Any] | None=None, receipt_key: str | None=None, shadow_scorers: Sequence[Callable[[cs.ControllerSnapshot, cs.Candidate | None], Any]] | None=None, record_comparator: bool=True, diagnostic: DiagnosticSelector | None=None, mode: str='shadow', owned_item_refs: set[str] | None=None, clock: Clock | None=None) -> DecisionResult` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 748) — Run one staged decision end to end and persist its full trace (shadow mode).
 
 ### Module constants
 
-- `STAGED_POLICY_VERSION` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 49)
-- `ATTENTION_BLOCK_MIN_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 53)
-- `ATTENTION_BLOCK_MAX_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 54)
-- `DEFAULT_BLOCK_BUDGET_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 55)
-- `CONTEXT_SWITCH_COST_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 56)
-- `NEGATIVE_AFFECT_DOWNGRADE_THRESHOLD` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 60)
-- `SHORT_SESSION_MAX_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 68)
-- `SHORT_SESSION_PREFERRED_PATTERNS` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 73)
-- `_ACTION_PURPOSES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 78)
-- `IRREVERSIBLE_RUNGS` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 289)
-- `OWNERSHIP_REFUSAL_KEY` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 630)
+- `STAGED_POLICY_VERSION` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 50)
+- `ATTENTION_BLOCK_MIN_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 54)
+- `ATTENTION_BLOCK_MAX_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 55)
+- `DEFAULT_BLOCK_BUDGET_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 56)
+- `CONTEXT_SWITCH_COST_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 57)
+- `NEGATIVE_AFFECT_DOWNGRADE_THRESHOLD` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 61)
+- `SHORT_SESSION_MAX_MINUTES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 69)
+- `SHORT_SESSION_PREFERRED_PATTERNS` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 74)
+- `_ACTION_PURPOSES` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 79)
+- `IRREVERSIBLE_RUNGS` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 290)
+- `OWNERSHIP_REFUSAL_KEY` ([src/learnloop/scheduling/staged_policy.py](../../../../../../src/learnloop/scheduling/staged_policy.py), line 631)
 
 ## Internal implementation anchors
 
-- `_block_budget(snapshot: cs.ControllerSnapshot) -> float` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 159)
-- `_as_short_block(block: AttentionBlock, snapshot: cs.ControllerSnapshot) -> AttentionBlock` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 173) — Mark a block as a short-session completing block (§12.2): one completed activity ends the session, so its single exit rule is ``session_complete_on_one_activity`` and its neighborhood records the short-session budget.
-- `_pick_commitment(snapshot: cs.ControllerSnapshot, *, want_auto: bool=False) -> cs.CommitmentSummary | None` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 191)
-- `_feasible_reviewed_edge(commitment: cs.CommitmentSummary, milestone: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 201) — A reviewed edge originating at the reached milestone, wholly inside the envelope (§5 depth constraints, structural).
-- `_select_within_block(block: AttentionBlock, report: ce.FeasibilityReport, snapshot: cs.ControllerSnapshot | None=None) -> tuple[cs.Candidate | None, str, list[tuple[cs.Candidate, int]]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 450) — Level two (§4.4): apply the block-specific TRANSPARENT selector over the feasible set.
-- `_tiebreak_seed(snapshot_hash: str, experiment_id: str, refs: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 487) — The decision-specific ε tie-break seed (audit M2/F4): derived from the snapshot hash + experiment id + the tied candidate refs so two DIFFERENT decisions draw differently while the SAME decision replays to the same draw.
-- `_diagnostic_candidates(report: ce.FeasibilityReport, diagnostic: DiagnosticSelector) -> tuple[dict[str, cs.Candidate], list[EV.DiagnosticCandidate]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 496) — The feasible candidates that carry diagnostic material, as EVSI candidates.
-- `_record_diagnostic_forecast(vault: LoadedVault, repository: Repository, *, decision_id: str, mode: str, report: ce.FeasibilityReport, diagnostic: DiagnosticSelector, result: EV.RankResult, chosen: cs.Candidate | None, assignment: Mapping[str, Any] | None, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 519) — EVSI calibration Part B: the committed staged diagnostic decision's forecast.
-- `_select_diagnostic(report: ce.FeasibilityReport, diagnostic: DiagnosticSelector, *, repository: Repository | None, clock: Clock | None, snapshot_hash: str | None=None, decision_id: str | None=None) -> tuple[cs.Candidate | None, str, list[tuple[cs.Candidate, int]], EV.RankResult, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 573) — Robust-EVSI-per-minute selection over the feasible set (§6.4).
-- `_apply_ownership(report: ce.FeasibilityReport, owned_item_refs: set[str]) -> tuple[ce.FeasibilityReport, list[str]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 633) — Refuse every feasible candidate the staged controller does not own (§14.2 step 3).
-- `_affect_downgrade(snapshot: cs.ControllerSnapshot, commitment_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 665) — U-011 affect check, evaluated BEFORE any depth edge is considered.
-- `_comparator(vault: LoadedVault, repository: Repository, session: Any | None, feasible_refs: set[str]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 682) — Run the LEGACY scheduler weighted sum in shadow and record its outputs for comparison only (design §B4).
-- `_run_shadow_scorers(scorers: Sequence[Callable[[cs.ControllerSnapshot, cs.Candidate | None], Any]] | None, snapshot: cs.ControllerSnapshot, chosen: cs.Candidate | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 711) — Evaluate injected shadow scorers with ZERO authority (invariant 3).
-- `_why_copy(intent: StagedIntent, block: AttentionBlock, chosen: cs.Candidate | None) -> str` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 1040) — Learner-facing 'why' comes from the staged reason + commitment, never the largest opaque score term (§3.3).
+- `_block_budget(snapshot: cs.ControllerSnapshot) -> float` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 160)
+- `_as_short_block(block: AttentionBlock, snapshot: cs.ControllerSnapshot) -> AttentionBlock` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 174) — Mark a block as a short-session completing block: one completed activity ends the session, so its single exit rule is ``session_complete_on_one_activity`` and its neighborhood records the short-session budget.
+- `_pick_commitment(snapshot: cs.ControllerSnapshot, *, want_auto: bool=False) -> cs.CommitmentSummary | None` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 192)
+- `_feasible_reviewed_edge(commitment: cs.CommitmentSummary, milestone: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 202) — A reviewed edge originating at the reached milestone, wholly inside the envelope (depth constraints, structural).
+- `_select_within_block(block: AttentionBlock, report: ce.FeasibilityReport, snapshot: cs.ControllerSnapshot | None=None) -> tuple[cs.Candidate | None, str, list[tuple[cs.Candidate, int]]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 451) — Level two: apply the block-specific TRANSPARENT selector over the feasible set.
+- `_tiebreak_seed(snapshot_hash: str, experiment_id: str, refs: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 488) — The decision-specific ε tie-break seed: derived from the snapshot hash + experiment id + the tied candidate refs so two DIFFERENT decisions draw differently while the SAME decision replays to the same draw.
+- `_diagnostic_candidates(report: ce.FeasibilityReport, diagnostic: DiagnosticSelector) -> tuple[dict[str, cs.Candidate], list[EV.DiagnosticCandidate]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 497) — The feasible candidates that carry diagnostic material, as EVSI candidates.
+- `_record_diagnostic_forecast(vault: LoadedVault, repository: Repository, *, decision_id: str, mode: str, report: ce.FeasibilityReport, diagnostic: DiagnosticSelector, result: EV.RankResult, chosen: cs.Candidate | None, assignment: Mapping[str, Any] | None, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 520) — EVSI calibration: the committed staged diagnostic decision's forecast.
+- `_select_diagnostic(report: ce.FeasibilityReport, diagnostic: DiagnosticSelector, *, repository: Repository | None, clock: Clock | None, snapshot_hash: str | None=None, decision_id: str | None=None) -> tuple[cs.Candidate | None, str, list[tuple[cs.Candidate, int]], EV.RankResult, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 574) — Robust-EVSI-per-minute selection over the feasible set.
+- `_apply_ownership(report: ce.FeasibilityReport, owned_item_refs: set[str]) -> tuple[ce.FeasibilityReport, list[str]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 634) — Refuse every feasible candidate the staged controller does not own.
+- `_affect_downgrade(snapshot: cs.ControllerSnapshot, commitment_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 666) — Affect check, evaluated BEFORE any depth edge is considered.
+- `_comparator(vault: LoadedVault, repository: Repository, session: Any | None, feasible_refs: set[str]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 683) — Run the LEGACY scheduler weighted sum in shadow and record its outputs for comparison only.
+- `_run_shadow_scorers(scorers: Sequence[Callable[[cs.ControllerSnapshot, cs.Candidate | None], Any]] | None, snapshot: cs.ControllerSnapshot, chosen: cs.Candidate | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 712) — Evaluate injected shadow scorers with ZERO authority.
+- `_why_copy(intent: StagedIntent, block: AttentionBlock, chosen: cs.Candidate | None) -> str` ([source](../../../../../../src/learnloop/scheduling/staged_policy.py), line 1041) — Learner-facing 'why' comes from the staged reason + commitment, never the largest opaque score term.
 
 ## Who imports or calls it
 

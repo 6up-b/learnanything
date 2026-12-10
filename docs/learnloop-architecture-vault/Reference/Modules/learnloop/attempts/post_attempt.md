@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_open_followup_workflow(vault: LoadedVault, repository: Repository, *, result: Any, surface: str | None, session_id: str | None, purpose: str, applied_episode: Any, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/post_attempt.py), line 220) — FG1: the workflow that owns this miss, or None (the predecessor's path).
+- `_open_followup_workflow(vault: LoadedVault, repository: Repository, *, result: Any, surface: str | None, session_id: str | None, purpose: str, applied_episode: Any, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/post_attempt.py), line 220) — The follow-up workflow that owns this miss, or None (the ordinary follow-up path).
 - `_applied_probe_episode_id(vault: LoadedVault, repository: Repository, result: Any, work: dict[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/post_attempt.py), line 256) — The probe episode the attempt was applied under.
 - `_record_normalization_inputs(vault: LoadedVault, repository: Repository, *, result: Any, self_grade: Any, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/attempts/post_attempt.py), line 280) — Write what normalization and follow-up evaluation read back.
 - `_defers_to_block_end(repository: Repository, result: Any, episode: Any) -> bool` ([source](../../../../../../src/learnloop/attempts/post_attempt.py), line 309) — Is this a diagnostic submission inside a block that is still measuring?

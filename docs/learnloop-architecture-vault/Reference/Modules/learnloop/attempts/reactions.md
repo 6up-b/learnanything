@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.reactions` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: 1-tap Metacognitive Friction Chips on attempts (``attempt_reactions``, WB3 DA7).
+`learnloop.attempts.reactions` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: 1-tap Metacognitive Friction Chips on attempts (``attempt_reactions``).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `lookup_return_bridge(connection: sqlite3.Connection, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/reactions.py), line 41) — Resolve the 1-click return bridge (anchored source passage + active desk + ``c``) for an attempt.
 - `record_attempt_reaction(connection: sqlite3.Connection, attempt_id: str, reaction: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reactions.py), line 119) — Append a 1-tap metacognitive friction reaction onto ``attempt_reactions``.
 - `reactions_for_attempt(connection: sqlite3.Connection, attempt_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/reactions.py), line 162) — Return recorded reactions for ``attempt_id`` in chronological order.
-- `format_reactions_for_llm_context(reactions: Sequence[str | Mapping[str, Any]], *, attempt_correctness: float | None=None) -> str` ([source](../../../../../../src/learnloop/attempts/reactions.py), line 184) — Render attempt reactions in plain words for ``TE0`` / Teacher / Companion LLM context.
+- `format_reactions_for_llm_context(reactions: Sequence[str | Mapping[str, Any]], *, attempt_correctness: float | None=None) -> str` ([source](../../../../../../src/learnloop/attempts/reactions.py), line 184) — Render attempt reactions in plain words for Teacher / Companion LLM context.
 
 ### Module constants
 

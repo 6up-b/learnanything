@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.evidence` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Derived per-attempt-type evidence factors (Fable's-take item 3).
+`learnloop.attempts.evidence` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Derived per-attempt-type evidence factors.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,20 +47,20 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/evidence.py](../../../../../../src/learnloop/attempts/evidence.py) |
-| Source lines | 42 |
+| Source lines | 41 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `attempt_evidence_mass(attempt_type: str, config: EvidenceConfig | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/evidence.py), line 18) — Weight of this attempt type on ability-belief updates (mastery EKF).
-- `attempt_surface_exposure(attempt_type: str, config: EvidenceConfig | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/evidence.py), line 27) — Fraction of the item's facet surface this attempt type certifies as probed.
-- `practice_mode_item_coverage(practice_mode: str, config: EvidenceConfig | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/evidence.py), line 38) — Item-side coverage prior when an item has no evidence weights or rubric.
+- `attempt_evidence_mass(attempt_type: str, config: EvidenceConfig | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/evidence.py), line 17) — Weight of this attempt type on ability-belief updates (mastery EKF).
+- `attempt_surface_exposure(attempt_type: str, config: EvidenceConfig | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/evidence.py), line 26) — Fraction of the item's facet surface this attempt type certifies as probed.
+- `practice_mode_item_coverage(practice_mode: str, config: EvidenceConfig | None=None) -> float` ([source](../../../../../../src/learnloop/attempts/evidence.py), line 37) — Item-side coverage prior when an item has no evidence weights or rubric.
 
 ### Module constants
 
-- `DEFAULT_EVIDENCE` ([src/learnloop/attempts/evidence.py](../../../../../../src/learnloop/attempts/evidence.py), line 15)
+- `DEFAULT_EVIDENCE` ([src/learnloop/attempts/evidence.py](../../../../../../src/learnloop/attempts/evidence.py), line 14)
 
 ## Internal implementation anchors
 

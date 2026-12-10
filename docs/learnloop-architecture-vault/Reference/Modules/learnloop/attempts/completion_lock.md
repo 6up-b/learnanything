@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class AttemptCompletionBusy(RuntimeError)` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 33) — Another process kept the completion lock past the timeout.
-- `held_by_this_thread() -> bool` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 37) — This thread holds a completion lock (any database): the lesson lock's order check (``teacher.step_lock``, lesson steps §7.3) refuses to start here.
+- `held_by_this_thread() -> bool` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 37) — This thread holds a completion lock (any database): the lesson lock's order check (``teacher.step_lock``) refuses to start here.
 - `completion_lock_path(sqlite_path: Path) -> Path` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 44) — One lock per database file, however its path is spelled.
 - `attempt_completion_lock(sqlite_path: Path, *, timeout_s: float | None=None) -> Iterator[None]` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 55) — Hold the database's completion lock for the block.
 

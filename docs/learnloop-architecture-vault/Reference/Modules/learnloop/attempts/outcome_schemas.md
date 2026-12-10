@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.outcome_schemas` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Coarse outcome schemas (spec_p0_measurement_correctness §3.1).
+`learnloop.attempts.outcome_schemas` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Coarse outcome schemas.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class BuiltinSchema` ([source](../../../../../../src/learnloop/attempts/outcome_schemas.py), line 38)
   - `content_payload(self) -> dict[str, Any]` (line 48; public)
   - `content_hash(self) -> str` (line 60; public)
-- `ensure_builtin_schemas(repository: Repository, *, clock: Clock | None=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/attempts/outcome_schemas.py), line 125) — Idempotently seed the builtin outcome schemas (§3.1).
+- `ensure_builtin_schemas(repository: Repository, *, clock: Clock | None=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/attempts/outcome_schemas.py), line 125) — Idempotently seed the builtin outcome schemas.
 - `resolve_schema_id(repository: Repository, slug: str, *, clock: Clock | None=None) -> tuple[str, int]` ([source](../../../../../../src/learnloop/attempts/outcome_schemas.py), line 152) — Return ``(schema_id, version)`` for a slug, seeding builtins if absent.
 
 ### Module constants

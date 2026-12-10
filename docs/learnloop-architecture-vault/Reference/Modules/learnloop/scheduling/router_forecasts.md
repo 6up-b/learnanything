@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.router_forecasts` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: The router objective's per-option forecasts as prediction snapshots, read from the trace (evidence packets §7.7.3 item 3, step EP2).
+`learnloop.scheduling.router_forecasts` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: The router objective's per-option forecasts as prediction snapshots, read from the trace.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,20 +46,20 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/router_forecasts.py](../../../../../../src/learnloop/scheduling/router_forecasts.py) |
-| Source lines | 90 |
+| Source lines | 89 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `option_forecasts(connection: Any, decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 42) — One snapshot per option and lag the decision's trace holds a forecast for; empty with no trace or none.
+- `option_forecasts(connection: Any, decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 41) — One snapshot per option and lag the decision's trace holds a forecast for; empty with no trace or none.
 
 ### Module constants
 
-- `KIND` ([src/learnloop/scheduling/router_forecasts.py](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 27)
-- `EVENT` ([src/learnloop/scheduling/router_forecasts.py](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 28)
-- `RESOLVER` ([src/learnloop/scheduling/router_forecasts.py](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 31)
+- `KIND` ([src/learnloop/scheduling/router_forecasts.py](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 26)
+- `EVENT` ([src/learnloop/scheduling/router_forecasts.py](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 27)
+- `RESOLVER` ([src/learnloop/scheduling/router_forecasts.py](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 30)
 
 ### Explicit exports
 
@@ -72,7 +72,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_packet(connection: Any, decision_id: str) -> str | None` ([source](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 34)
+- `_packet(connection: Any, decision_id: str) -> str | None` ([source](../../../../../../src/learnloop/scheduling/router_forecasts.py), line 33)
 
 ## Who imports or calls it
 

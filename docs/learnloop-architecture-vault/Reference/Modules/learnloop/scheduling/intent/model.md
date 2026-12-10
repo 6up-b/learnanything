@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.schedulin
 
 ## Why this module exists
 
-`learnloop.scheduling.intent.model` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: The intent vocabulary (``spec_daily_loop_v1.md`` §5.2) and its snapshots.
+`learnloop.scheduling.intent.model` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: The intent vocabulary and its snapshots.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

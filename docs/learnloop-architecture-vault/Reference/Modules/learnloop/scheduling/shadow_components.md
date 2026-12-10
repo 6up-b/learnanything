@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.shadow_components` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 step 6 (DESCOPED, U-025) -- shadow predictive components + the deferred scored selector (spec_p4_controller_and_scale §7; design §B step 6, §F).
+`learnloop.scheduling.shadow_components` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Shadow predictive components + the deferred scored selector (descoped).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py) |
-| Source lines | 198 |
+| Source lines | 197 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `EVALUATION` |
@@ -56,25 +56,25 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class ComponentPredictions` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 51)
-  - `as_map(self) -> dict[str, float]` (line 57; public)
-- `predict_components(candidate: Any, *, goal_weight: float=1.0) -> ComponentPredictions` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 65) — Deterministic pre-administration predictions for one candidate.
-- `record_shadow_predictions(repository: Repository, *, decision_id: str | None, snapshot_hash: str, predictions: ComponentPredictions, model_version: str='shadow_components_v0', clock: Clock | None=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 87) — Log each predictive component + the composed selector as ZERO-authority shadow predictions.
-- `class PromotionOutcome` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 123)
-  - `__bool__(self) -> bool` (line 128; internal)
-- `promote_action_chooser(*_args: Any, **_kwargs: Any) -> PromotionOutcome` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 132) — STRUCTURAL GUARD (U-025 §7.4).
-- `open_composed_selector_horizon(repository: Repository, *, horizon_days: int=COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 147) — Register (idempotent) the time-box after which unpromoted composed-selector telemetry retires.
-- `retire_expired_telemetry(repository: Repository, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 175) — Retire any open composed-selector horizon whose ``retires_at`` has passed.
+- `class ComponentPredictions` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 50)
+  - `as_map(self) -> dict[str, float]` (line 56; public)
+- `predict_components(candidate: Any, *, goal_weight: float=1.0) -> ComponentPredictions` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 64) — Deterministic pre-administration predictions for one candidate.
+- `record_shadow_predictions(repository: Repository, *, decision_id: str | None, snapshot_hash: str, predictions: ComponentPredictions, model_version: str='shadow_components_v0', clock: Clock | None=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 86) — Log each predictive component + the composed selector as ZERO-authority shadow predictions.
+- `class PromotionOutcome` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 122)
+  - `__bool__(self) -> bool` (line 127; internal)
+- `promote_action_chooser(*_args: Any, **_kwargs: Any) -> PromotionOutcome` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 131) — STRUCTURAL GUARD.
+- `open_composed_selector_horizon(repository: Repository, *, horizon_days: int=COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 146) — Register (idempotent) the time-box after which unpromoted composed-selector telemetry retires.
+- `retire_expired_telemetry(repository: Repository, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 174) — Retire any open composed-selector horizon whose ``retires_at`` has passed.
 
 ### Module constants
 
-- `MONOLITHIC_CHOOSER_PROMOTABLE` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 35)
-- `COMPONENT_PROMOTION_MARGIN` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 38)
-- `COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 42)
+- `MONOLITHIC_CHOOSER_PROMOTABLE` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 34)
+- `COMPONENT_PROMOTION_MARGIN` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 37)
+- `COMPOSED_SELECTOR_TELEMETRY_HORIZON_DAYS` ([src/learnloop/scheduling/shadow_components.py](../../../../../../src/learnloop/scheduling/shadow_components.py), line 41)
 
 ## Internal implementation anchors
 
-- `_parse(iso: str) -> datetime` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 197)
+- `_parse(iso: str) -> datetime` ([source](../../../../../../src/learnloop/scheduling/shadow_components.py), line 196)
 
 ## Who imports or calls it
 

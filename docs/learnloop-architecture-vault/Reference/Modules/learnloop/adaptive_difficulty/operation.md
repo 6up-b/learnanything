@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.operation` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Guarded AD operations: A8 by construction at the data sources (the AD23 redesign, Option B).
+`learnloop.adaptive_difficulty.operation` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Guarded AD operations: A8 by construction at the data sources (the reading rule).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class OperationPoisoned(GuardDenied)` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 84) — An operation in which the guard refused something: its output may not be used, whatever the code inside did with the refusal.
 - `class Guard` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 90) — The operation's SQLite authorizer (see the module docstring).
   - `__post_init__(self) -> None` (line 119; internal)
-  - `_statement_started(self, sql: Any) -> None` (line 123; internal) — SQLite's trace: a statement began running, after its preparation (round 6).
+  - `_statement_started(self, sql: Any) -> None` (line 123; internal) — SQLite's trace: a statement began running, after its preparation.
   - `authorize(self, action: int, arg1: Any, arg2: Any, database: Any, source: Any) -> int` (line 137; public)
   - `_write_access(self, table: str, column: str | None) -> bool` (line 170; internal)
   - `_read(self, table: str, database: Any, column: str | None=None) -> int` (line 177; internal)
@@ -77,7 +77,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `epoch_of(view: Any) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 436) — The protection epoch of a material view (:meth:`MaterialView.epoch`): a digest of everything its projection withholds.
 - `rules(name: Scope) -> Iterator[None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 448) — The rules' read scope: protected tables may be read (the rules' own SQL carries :data:`RULES_MARKER`).
 - `own_write(table: str) -> Iterator[None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 477) — A store writer's own idempotency read of the AD table it writes (its existence check before the insert): allowed for that table only, and only around the writer's call.
-- `suspended() -> Iterator[None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 497) — Leave the operation for a deliberate egress (the AD23 redesign): the send guard re-reads the predicate afresh at each request by design, and a model call may run the incumbent's own work (a reload's maintenance), which never runs inside an operation.
+- `suspended() -> Iterator[None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 497) — Leave the operation for a deliberate egress: the send guard re-reads the predicate afresh at each request by design, and a model call may run the incumbent's own work (a reload's maintenance), which never runs inside an operation.
 - `ad_operation(vault: Any, repository: Any, *, protected: Any=None, connections: tuple[Any, ...]=(), mode: str | None=None, name: str | None=None, savepoint: bool=False, read_only: bool=False) -> Iterator[Operation]` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 538) — Open (or join) the operation for this database (see the module docstring).
 - `take_denials() -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 673) — The guard's denials in this context since the last call (verb, table, reader, entry), and forget them.
 - `optional_operation(vault: Any, repository: Any, *, savepoint: bool=False, read_only: bool=False) -> Iterator[Operation | None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/operation.py), line 700) — The operation, or None with adaptive difficulty off (then nothing opens).

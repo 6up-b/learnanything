@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `item_role(item: Any, practice_mode: str | None) -> str` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 59) — An item's role in the plan: a fresh-evidence check, or ordinary practice.
 - `unavailable(part: str, exc: BaseException) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 67)
-- `freshness_unknown(exc: BaseException) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 74) — P4's own fail-closed refusal of a fresh-evidence item whose surface's freshness cannot be established (here: the exposure ledger could not be read).
+- `freshness_unknown(exc: BaseException) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 74) — The constraint engine's own fail-closed refusal of a fresh-evidence item whose surface's freshness cannot be established (here: the exposure ledger could not be read).
 - `class GateItem` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 86) — A "Check once" candidate as the gate evaluates it: planned in the maintain lane, as a check (``lanes.classify``).
 - `class FrameEvaluation` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 98) — The mandatory verdicts over the items evaluated, and what the frame's annotations read after them (the snapshot, the reservations, the roles).
 - `surfaces_by_item(repository: Any) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/scheduling/frame_constraints.py), line 113)

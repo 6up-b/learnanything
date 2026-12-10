@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.selection` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: The draws: practice in the band, calibration within acceptable difficulty (spec §6.1-6.2).
+`learnloop.adaptive_difficulty.selection` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: The draws: practice in the band, calibration within acceptable difficulty.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -64,18 +64,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `as_dict(self) -> dict[str, Any]` (line 103; public)
 - `seed_for(design: str, key: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 110)
 - `uniform(seed: str) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 114) — A uniform in [0, 1) from the seed (53 bits of a SHA-256).
-- `propensities(scored: Sequence[Scored], constants: SelectionConstants=SelectionConstants()) -> tuple[str, dict[str, float], tuple[str, ...], tuple[str, ...], float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 143) — ``(mode, π, T, O, q)``: the exact propensities of §6.1 step 4 (or §6.2's calibrate rule).
+- `propensities(scored: Sequence[Scored], constants: SelectionConstants=SelectionConstants()) -> tuple[str, dict[str, float], tuple[str, ...], tuple[str, ...], float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 143) — ``(mode, π, T, O, q)``: the exact propensities of the band draw (or the calibrate rule).
 - `draw(scored: Sequence[Scored], *, key: str, design: str=SELECT_VERSION, constants: SelectionConstants=SelectionConstants()) -> Draw` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 173) — The draw, with its propensities logged before it is used (A7).
 - `recompute(row: Mapping[str, Any], constants: SelectionConstants | None=None) -> Draw` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 186) — Recompute a draw from its logged row (G-AD2-19): the scores, the constants and the seed.
-- `feature_level(dimension: str, value: Any) -> int` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 256) — The ordinal level of a feature value on a ladder dimension (§9.1's order).
+- `feature_level(dimension: str, value: Any) -> int` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 256) — The ordinal level of a feature value on a ladder dimension (the ladder's order).
 - `point_key(point: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 265)
-- `entry_point(capability: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 277) — ``e_k``: the default-trajectory waypoint for the capability (§9.1); None for coordination.
+- `entry_point(capability: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 277) — ``e_k``: the default-trajectory waypoint for the capability; None for coordination.
 - `default_target(capability: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 288) — ``e_k`` stepped one level up in complexity and in transfer, bounded by the default trajectory.
 - `envelope_max() -> dict[str, int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 301) — The default trajectory's depth envelope: the hardest level it reaches on each dimension.
 - `within_envelope(point: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 314)
-- `ladder(capability: str, target: Mapping[str, Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 322) — A ladder instance ``L(k, t)`` (§9.1): from ``e_k`` to ``t``, one dimension one level per rung in the fixed order, cycling until every dimension reaches ``t``.
+- `ladder(capability: str, target: Mapping[str, Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 322) — A ladder instance ``L(k, t)``: from ``e_k`` to ``t``, one dimension one level per rung in the fixed order, cycling until every dimension reaches ``t``.
 - `ladder_id(capability: str, target: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 349)
-- `commission_candidates(capability: str, targets: Sequence[Mapping[str, Any] | None]=(None,)) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 357) — ``X_c``: the rungs of every applicable ladder and their one-step neighbours on a single ordinal dimension, clipped to the depth envelope (§6.1).
+- `commission_candidates(capability: str, targets: Sequence[Mapping[str, Any] | None]=(None,)) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/selection.py), line 357) — ``X_c``: the rungs of every applicable ladder and their one-step neighbours on a single ordinal dimension, clipped to the depth envelope.
 
 ### Module constants
 

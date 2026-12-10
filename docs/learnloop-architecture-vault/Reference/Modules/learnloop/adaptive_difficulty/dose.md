@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.dose` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: How many: randomized dose offers in the Reader (spec_adaptive_difficulty_v1 §5.12, D21; switch ``reading_dose_offers``).
+`learnloop.adaptive_difficulty.dose` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: How many: randomized dose offers in the Reader (switch ``reading_dose_offers``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,11 +59,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `as_dict(self) -> dict[str, Any]` (line 86; public)
 - `budget(connection: Any, *, extraction_id: str, section_id: str, now: str, daily: int, view: Any) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/dose.py), line 99) — Why the friction budget has no room (None when it has): one extra per section, ``daily`` a day.
 - `feasible_variants(vault: Any, repository: Any, connection: Any, boundary: Boundary, learning_object_ids: Sequence[str], *, reading_map: Any=None, view: Any=None) -> tuple[list[str], dict[str, str], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/dose.py), line 130) — ``(feasible, infeasible with why, each extra's content)``.
-- `dose_taken(connection: Any, learning_object_ids: Sequence[str], *, view: Any) -> dict[str, int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/dose.py), line 181) — The dose of each offered kind already taken in the window at the decision (the moderator of the randomized dose-response, §5.12): recorded opportunities on the section's LOs since their last graded attempt.
+- `dose_taken(connection: Any, learning_object_ids: Sequence[str], *, view: Any) -> dict[str, int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/dose.py), line 181) — The dose of each offered kind already taken in the window at the decision (the moderator of the randomized dose-response): recorded opportunities on the section's LOs since their last graded attempt.
 - `decide(vault: Any, repository: Any, boundary: Boundary, *, clock: Clock | None=None, reading_map: Any=None, view: Any=None) -> DoseDecision` ([source](../../../../../../src/learnloop/adaptive_difficulty/dose.py), line 232) — At a section boundary: eligibility, the budget, the draw, and its row before anything is shown.
 - `offer_withheld(connection: Any, view: Any, variant: Any, content: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/dose.py), line 317) — Whether a drawn extra's content is withheld now (revalidated before it is shown again).
 - `record_uptake(vault: Any, repository: Any, draw_id: str, kind: str, *, clock: Clock | None=None, view: Any=None) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/dose.py), line 324) — Append ``delivered``, ``not_delivered``, ``taken`` or ``dismissed`` (never changing the draw).
-- `taken_offers(connection: Any, *, view: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/dose.py), line 355) — Each taken extra's content key -> its draw id (a reading opportunity carries the id), from the material view's dose cohort (a withheld extra's draw is not one; fix round 10's self-audit).
+- `taken_offers(connection: Any, *, view: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/dose.py), line 355) — Each taken extra's content key -> its draw id (a reading opportunity carries the id), from the material view's dose cohort (a withheld extra's draw is not one).
 
 ### Module constants
 

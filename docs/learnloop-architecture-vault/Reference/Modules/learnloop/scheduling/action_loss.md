@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.action_loss` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 step 3 -- the minutes-denominated decision-loss table L(h, a) (U-023, spec §6.2).
+`learnloop.scheduling.action_loss` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: The minutes-denominated decision-loss table L(h, a).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,17 +59,17 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `__init__(self, reason: str, detail: Sequence[str] | str=()) -> None` (line 72; internal)
 - `class DurationEstimate` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 79) — One intervention's minutes estimate + its provenance (inspectable).
   - `as_dict(self) -> dict[str, Any]` (line 87; public)
-- `class LossCell` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 97) — One L(h, a) entry with its expected-minutes derivation attached (§6.2).
+- `class LossCell` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 97) — One L(h, a) entry with its expected-minutes derivation attached.
   - `as_dict(self) -> dict[str, Any]` (line 105; public)
-- `class LossTable` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 115) — A frozen, content-hashed, minutes-denominated loss table (§6.2).
+- `class LossTable` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 115) — A frozen, content-hashed, minutes-denominated loss table.
   - `loss(self, hypothesis: str, action: str) -> float` (line 130; public)
   - `expected_loss(self, action: str, posterior: Mapping[str, float]) -> float` (line 140; public)
-  - `argmin_action(self, posterior: Mapping[str, float]) -> str` (line 146; public) — The minimum-expected-loss action under ``posterior`` (§6.3 ``current_loss`` argmin).
-  - `argmin_action_set(self, posterior: Mapping[str, float], *, tol: float=1e-09) -> frozenset[str]` (line 162; public) — All actions whose expected loss is within ``tol`` of the minimum -- the decision-space "same optimal action" set (§6.2), never closeness of values.
+  - `argmin_action(self, posterior: Mapping[str, float]) -> str` (line 146; public) — The minimum-expected-loss action under ``posterior`` (the ``current_loss`` argmin).
+  - `argmin_action_set(self, posterior: Mapping[str, float], *, tol: float=1e-09) -> frozenset[str]` (line 162; public) — All actions whose expected loss is within ``tol`` of the minimum -- the decision-space "same optimal action" set, never closeness of values.
   - `as_dict(self) -> dict[str, Any]` (line 170; public)
 - `attempt_minutes_by_intervention(interventions: Sequence[str], *, repository: Repository | None=None, overrides: Mapping[str, float] | None=None) -> dict[str, DurationEstimate]` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 205) — Per-intervention minutes estimate with provenance.
-- `build_loss_table(*, routes: Sequence[Mapping[str, Any]], hypotheses: Sequence[str] | None=None, repository: Repository | None=None, duration_overrides: Mapping[str, float] | None=None, calibration_label: str='heuristic', scope: str='global', unresolved_minutes: Mapping[str, Mapping[str, Any]] | None=None) -> LossTable` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 243) — Derive L(h, a) from triage-route structure + logged attempt durations (§6.2).
-- `assert_derived(table: LossTable) -> None` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 342) — Registration lint (U-023, spec §16.3): every loss cell must carry a minutes derivation.
+- `build_loss_table(*, routes: Sequence[Mapping[str, Any]], hypotheses: Sequence[str] | None=None, repository: Repository | None=None, duration_overrides: Mapping[str, float] | None=None, calibration_label: str='heuristic', scope: str='global', unresolved_minutes: Mapping[str, Mapping[str, Any]] | None=None) -> LossTable` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 243) — Derive L(h, a) from triage-route structure + logged attempt durations.
+- `assert_derived(table: LossTable) -> None` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 342) — Registration lint: every loss cell must carry a minutes derivation.
 - `raw_cell(hypothesis: str, action: str, minutes: float) -> LossCell` ([source](../../../../../../src/learnloop/scheduling/action_loss.py), line 379) — Construct an UNDERIVED loss cell (a free constant).
 
 ### Module constants

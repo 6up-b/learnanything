@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.controller_snapshot` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 step 1 -- the ControllerSnapshot (spec §3.1, design B step 1).
+`learnloop.scheduling.controller_snapshot` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: The ControllerSnapshot.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,38 +47,38 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py) |
-| Source lines | 414 |
+| Source lines | 413 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Candidate` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 63) — One selection candidate.
-  - `hashable(self) -> dict[str, Any]` (line 95; public)
-- `class CommitmentSummary` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 121)
-  - `hashable(self) -> dict[str, Any]` (line 132; public)
-- `class ControllerSnapshot` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 147)
-  - `commitment(self, commitment_id: str) -> CommitmentSummary | None` (line 167; public)
-- `build_snapshot(vault: LoadedVault, repository: Repository, session: Any | None=None, *, candidates: Sequence[Candidate] | None=None, clock: Clock | None=None) -> ControllerSnapshot` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 269) — Assemble one immutable, content-hashed ControllerSnapshot from bounded bulk reads (§3.1).
-- `persist_snapshot(repository: Repository, snapshot: ControllerSnapshot, *, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 394) — Persist (dedupe on content hash).
+- `class Candidate` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 62) — One selection candidate.
+  - `hashable(self) -> dict[str, Any]` (line 94; public)
+- `class CommitmentSummary` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 120)
+  - `hashable(self) -> dict[str, Any]` (line 131; public)
+- `class ControllerSnapshot` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 146)
+  - `commitment(self, commitment_id: str) -> CommitmentSummary | None` (line 166; public)
+- `build_snapshot(vault: LoadedVault, repository: Repository, session: Any | None=None, *, candidates: Sequence[Candidate] | None=None, clock: Clock | None=None) -> ControllerSnapshot` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 268) — Assemble one immutable, content-hashed ControllerSnapshot from bounded bulk reads.
+- `persist_snapshot(repository: Repository, snapshot: ControllerSnapshot, *, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 393) — Persist (dedupe on content hash).
 
 ### Module constants
 
-- `SNAPSHOT_SCHEMA_VERSION` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 38)
-- `CONSERVATIVE_DURATION_MINUTES` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 43)
-- `_PURPOSE_DIAGNOSTIC` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 46)
-- `_PURPOSE_INSTRUCTIONAL` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 47)
-- `_PURPOSE_PRACTICE` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 48)
-- `_PURPOSE_ASSESSMENT` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 49)
-- `_DIAGNOSTIC_MODES` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 51)
+- `SNAPSHOT_SCHEMA_VERSION` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 37)
+- `CONSERVATIVE_DURATION_MINUTES` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 42)
+- `_PURPOSE_DIAGNOSTIC` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 45)
+- `_PURPOSE_INSTRUCTIONAL` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 46)
+- `_PURPOSE_PRACTICE` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 47)
+- `_PURPOSE_ASSESSMENT` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 48)
+- `_DIAGNOSTIC_MODES` ([src/learnloop/scheduling/controller_snapshot.py](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 50)
 
 ## Internal implementation anchors
 
-- `_purpose_for_mode(practice_mode: str | None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 54)
-- `_controller_param_manifest_hash() -> str` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 174) — Deterministic hash over the registered controller decision/structural params (owner in the controller modules).
-- `_commitment_summary(repository: Repository, commitment_id: str) -> CommitmentSummary | None` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 190)
-- `_candidates_from_vault(vault: LoadedVault, states: Mapping[str, Any]) -> list[Candidate]` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 229) — Every practice item as a staged-controller candidate.
+- `_purpose_for_mode(practice_mode: str | None) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 53)
+- `_controller_param_manifest_hash() -> str` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 173) — Deterministic hash over the registered controller decision/structural params (owned by the controller modules).
+- `_commitment_summary(repository: Repository, commitment_id: str) -> CommitmentSummary | None` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 189)
+- `_candidates_from_vault(vault: LoadedVault, states: Mapping[str, Any]) -> list[Candidate]` ([source](../../../../../../src/learnloop/scheduling/controller_snapshot.py), line 228) — Every practice item as a staged-controller candidate.
 
 ## Who imports or calls it
 

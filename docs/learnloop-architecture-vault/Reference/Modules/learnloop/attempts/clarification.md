@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.clarification` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: A8 clarification channel — one question that resolves a hedged grade.
+`learnloop.attempts.clarification` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: The clarification channel — one question that resolves a hedged grade.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,34 +47,34 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/clarification.py](../../../../../../src/learnloop/attempts/clarification.py) |
-| Source lines | 504 |
+| Source lines | 502 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Clarification` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 78) — One clarification request, with its derived status.
-  - `status(self, *, now: str) -> str` (line 94; public) — ``pending`` | ``awaiting_regrade`` | ``answered`` | ``timed_out``.
-  - `as_dict(self, *, now: str) -> dict[str, Any]` (line 115; public)
-- `row_to_clarification(row: Any) -> Clarification` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 132)
-- `record_clarification(repository: Repository, *, attempt_id: str, clarification: dict[str, Any], agent_run_id: str | None=None, grading_prompt_version: str | None=None, ttl_hours: int=DEFAULT_CLARIFICATION_TTL_HOURS, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 151) — Persist an accepted clarification request; returns its id (or None).
-- `pending_clarification(repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> Clarification | None` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 190) — The attempt's clarification if it is still askable, else None.
-- `answer_clarification(vault: LoadedVault, repository: Repository, *, attempt_id: str, answer_md: str, runtime=None, client=None, grading_source: str='codex', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 207) — Record the learner's answer and re-grade the attempt with it in hand.
-- `resolve_awaiting_regrades(vault: LoadedVault, repository: Repository, *, runtime=None, client=None, grading_source: str='codex', limit: int | None=None, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 340) — Re-drive every clarification whose answer landed but whose re-grade did not.
-- `expire_clarifications(repository: Repository, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 423) — Clear the provisional grade state on every attempt with no live question.
-- `clarification_rate(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 475) — §3.A8's revert criterion, as a metric with an explicit unavailable arm.
+- `class Clarification` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 76) — One clarification request, with its derived status.
+  - `status(self, *, now: str) -> str` (line 92; public) — ``pending`` | ``awaiting_regrade`` | ``answered`` | ``timed_out``.
+  - `as_dict(self, *, now: str) -> dict[str, Any]` (line 113; public)
+- `row_to_clarification(row: Any) -> Clarification` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 130)
+- `record_clarification(repository: Repository, *, attempt_id: str, clarification: dict[str, Any], agent_run_id: str | None=None, grading_prompt_version: str | None=None, ttl_hours: int=DEFAULT_CLARIFICATION_TTL_HOURS, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 149) — Persist an accepted clarification request; returns its id (or None).
+- `pending_clarification(repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> Clarification | None` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 188) — The attempt's clarification if it is still askable, else None.
+- `answer_clarification(vault: LoadedVault, repository: Repository, *, attempt_id: str, answer_md: str, runtime=None, client=None, grading_source: str='codex', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 205) — Record the learner's answer and re-grade the attempt with it in hand.
+- `resolve_awaiting_regrades(vault: LoadedVault, repository: Repository, *, runtime=None, client=None, grading_source: str='codex', limit: int | None=None, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 338) — Re-drive every clarification whose answer landed but whose re-grade did not.
+- `expire_clarifications(repository: Repository, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 421) — Clear the provisional grade state on every attempt with no live question.
+- `clarification_rate(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 473) — The revert criterion, as a metric with an explicit unavailable arm.
 
 ### Module constants
 
-- `DEFAULT_CLARIFICATION_TTL_HOURS` ([src/learnloop/attempts/clarification.py](../../../../../../src/learnloop/attempts/clarification.py), line 56)
-- `CLARIFICATION_RATE_WARN_THRESHOLD` ([src/learnloop/attempts/clarification.py](../../../../../../src/learnloop/attempts/clarification.py), line 64)
-- `CLARIFICATION_RATE_MIN_ATTEMPTS` ([src/learnloop/attempts/clarification.py](../../../../../../src/learnloop/attempts/clarification.py), line 68)
-- `RESOLVED_OUTCOMES` ([src/learnloop/attempts/clarification.py](../../../../../../src/learnloop/attempts/clarification.py), line 74)
+- `DEFAULT_CLARIFICATION_TTL_HOURS` ([src/learnloop/attempts/clarification.py](../../../../../../src/learnloop/attempts/clarification.py), line 54)
+- `CLARIFICATION_RATE_WARN_THRESHOLD` ([src/learnloop/attempts/clarification.py](../../../../../../src/learnloop/attempts/clarification.py), line 62)
+- `CLARIFICATION_RATE_MIN_ATTEMPTS` ([src/learnloop/attempts/clarification.py](../../../../../../src/learnloop/attempts/clarification.py), line 66)
+- `RESOLVED_OUTCOMES` ([src/learnloop/attempts/clarification.py](../../../../../../src/learnloop/attempts/clarification.py), line 72)
 
 ## Internal implementation anchors
 
-- `_latest_grading_revision(repository: Repository, attempt_id: str) -> int | None` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 324) — The highest grading revision now live on ``attempt_id``, or None.
+- `_latest_grading_revision(repository: Repository, attempt_id: str) -> int | None` ([source](../../../../../../src/learnloop/attempts/clarification.py), line 322) — The highest grading revision now live on ``attempt_id``, or None.
 
 ## Who imports or calls it
 

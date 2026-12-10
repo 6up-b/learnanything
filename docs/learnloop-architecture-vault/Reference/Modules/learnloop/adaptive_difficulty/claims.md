@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.claims` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: One durable, fenced claim per piece of AD paid work (Codex review F5, F6).
+`learnloop.adaptive_difficulty.claims` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: One durable, fenced claim per piece of AD paid work.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `audit_key(content_hash: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/claims.py), line 76)
 - `item_forecast_key(content_hash: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/claims.py), line 80)
 - `presentation_key(presentation_id: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/claims.py), line 84)
-- `history_key(presentation_id: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/claims.py), line 88) — Router objective RO2: ``llm_history_v1``'s claim on one presentation (apart from ``llm_v3``'s).
+- `history_key(presentation_id: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/claims.py), line 88) — The history card: ``llm_history_v1``'s claim on one presentation (apart from ``llm_v3``'s).
 - `class FencedRepository` ([source](../../../../../../src/learnloop/adaptive_difficulty/claims.py), line 94) — The repository a claimed unit of work writes through (see the module docstring).
   - `__init__(self, repository: Any, claim: Any) -> None` (line 97; internal)
   - `__getattr__(self, name: str) -> Any` (line 101; internal)
@@ -68,7 +68,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `atomic(self) -> Iterator[None]` (line 109; public)
   - `connection(self) -> Any` (line 113; public)
   - `record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` (line 116; public)
-  - `_start(self, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` (line 123; internal) — AD's start receipt, which fails closed (fix round 8).
+  - `_start(self, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` (line 123; internal) — AD's start receipt, which fails closed.
   - `_close_refused(self, event: dict[str, Any], refusal: BaseException, *, owner_kind: str, owner_id: str) -> None` (line 162; internal)
   - `save_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` (line 181; public)
   - `discard_model_checkpoint(self, cache_key: str, *, result: Any=None) -> None` (line 191; public)

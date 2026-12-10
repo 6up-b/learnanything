@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.schedulin
 
 ## Why this module exists
 
-`learnloop.scheduling.intent.recall_targets` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: Per-intent recall targets at serving time (spec §5.3, Q8).
+`learnloop.scheduling.intent.recall_targets` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: Per-intent recall targets at serving time.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `anchors_from_attempts(rows: Iterable[Mapping[str, Any]], *, held: frozenset[str]=frozenset()) -> dict[str, tuple[str, str]]` ([source](../../../../../../../src/learnloop/scheduling/intent/recall_targets.py), line 77) — ``{item id: (anchor created_at, attempt id)}``: the latest attempt per item that wrote FSRS state (eligible, and not ``held`` for review).
 - `load_anchors(connection: Any) -> dict[str, tuple[str, str]]` ([source](../../../../../../../src/learnloop/scheduling/intent/recall_targets.py), line 96)
 - `class EffectiveDue` ([source](../../../../../../../src/learnloop/scheduling/intent/recall_targets.py), line 107)
-- `effective_due(*, due_at: str | None, anchor_at: str | None, target: float, weights: tuple[float, ...], has_state: bool=True) -> EffectiveDue` ([source](../../../../../../../src/learnloop/scheduling/intent/recall_targets.py), line 114) — §5.3's effective due for one item.
+- `effective_due(*, due_at: str | None, anchor_at: str | None, target: float, weights: tuple[float, ...], has_state: bool=True) -> EffectiveDue` ([source](../../../../../../../src/learnloop/scheduling/intent/recall_targets.py), line 114) — The effective due for one item.
 - `item_effective_due(*, target: float, due_at: str | None, anchor_at: Callable[[], str | None], weights: tuple[float, ...], has_state: bool) -> EffectiveDue` ([source](../../../../../../../src/learnloop/scheduling/intent/recall_targets.py), line 140) — One item's effective due as the plan and the queue read it: the stored ``due_at`` at the 0.90 target (no anchor read), else :func:`effective_due`.
 - `ordinary_due_reader(vault: Any, repository: Any) -> Callable[[str, Any], datetime | None]` ([source](../../../../../../../src/learnloop/scheduling/intent/recall_targets.py), line 163) — ``read(item_id, state)``: one item's effective due as ``IntentServing.effective`` reads it, or None when it has no review date, for a reader outside the queue build.
 

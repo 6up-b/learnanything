@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.trace_evidence` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: A6 opportunistic trace evidence — the elicitation boundary and the reports.
+`learnloop.attempts.trace_evidence` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Opportunistic trace evidence — the elicitation boundary and the reports.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,33 +47,33 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/trace_evidence.py](../../../../../../src/learnloop/attempts/trace_evidence.py) |
-| Source lines | 348 |
+| Source lines | 345 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ElicitationDecision` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 70) — Whether to offer the one-line justification field on this item.
-  - `as_dict(self) -> dict[str, Any]` (line 77; public)
-- `compose_learner_trace(answer_md: str, explanation_md: str | None) -> str` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 109) — Join the answer and the volunteered line into the one trace the grader reads.
-- `volunteered_explanation(trace_md: str | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 124) — The volunteered line inside a composed trace, or None — the exact inverse.
-- `learner_answer_part(trace_md: str | None) -> str` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 143) — The learner's answer inside a composed trace, without the volunteered line: the other half of :func:`volunteered_explanation`'s inverse.
-- `elicited_explanations_in(traces) -> int` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 161) — How many of ``traces`` carry a volunteered explanation.
-- `decide_elicitation(item, *, config, elicitations_this_session: int) -> ElicitationDecision` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 180) — Whether to offer a one-line justification alongside ``item``.
-- `elicitation_reward(exercised_facets, *, explanation_md: str | None=None, learner_answer_md: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 215) — The visible reward for a volunteered explanation, or None.
-- `trace_evidence_report(repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 273) — Concentration + volume of A6 observations, and unexercised supporting mass.
+- `class ElicitationDecision` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 68) — Whether to offer the one-line justification field on this item.
+  - `as_dict(self) -> dict[str, Any]` (line 75; public)
+- `compose_learner_trace(answer_md: str, explanation_md: str | None) -> str` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 106) — Join the answer and the volunteered line into the one trace the grader reads.
+- `volunteered_explanation(trace_md: str | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 121) — The volunteered line inside a composed trace, or None — the exact inverse.
+- `learner_answer_part(trace_md: str | None) -> str` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 140) — The learner's answer inside a composed trace, without the volunteered line: the other half of :func:`volunteered_explanation`'s inverse.
+- `elicited_explanations_in(traces) -> int` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 158) — How many of ``traces`` carry a volunteered explanation.
+- `decide_elicitation(item, *, config, elicitations_this_session: int) -> ElicitationDecision` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 177) — Whether to offer a one-line justification alongside ``item``.
+- `elicitation_reward(exercised_facets, *, explanation_md: str | None=None, learner_answer_md: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 212) — The visible reward for a volunteered explanation, or None.
+- `trace_evidence_report(repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 270) — Concentration + volume of trace observations, and unexercised supporting mass.
 
 ### Module constants
 
-- `UNDERDETERMINED_CAPABILITIES` ([src/learnloop/attempts/trace_evidence.py](../../../../../../src/learnloop/attempts/trace_evidence.py), line 56)
-- `_DECISION_POINT_PROMPT` ([src/learnloop/attempts/trace_evidence.py](../../../../../../src/learnloop/attempts/trace_evidence.py), line 84)
-- `_APPLICABILITY_PROMPT` ([src/learnloop/attempts/trace_evidence.py](../../../../../../src/learnloop/attempts/trace_evidence.py), line 88)
-- `ELICITATION_ANSWER_HEADING` ([src/learnloop/attempts/trace_evidence.py](../../../../../../src/learnloop/attempts/trace_evidence.py), line 106)
+- `UNDERDETERMINED_CAPABILITIES` ([src/learnloop/attempts/trace_evidence.py](../../../../../../src/learnloop/attempts/trace_evidence.py), line 54)
+- `_DECISION_POINT_PROMPT` ([src/learnloop/attempts/trace_evidence.py](../../../../../../src/learnloop/attempts/trace_evidence.py), line 82)
+- `_APPLICABILITY_PROMPT` ([src/learnloop/attempts/trace_evidence.py](../../../../../../src/learnloop/attempts/trace_evidence.py), line 86)
+- `ELICITATION_ANSWER_HEADING` ([src/learnloop/attempts/trace_evidence.py](../../../../../../src/learnloop/attempts/trace_evidence.py), line 103)
 
 ## Internal implementation anchors
 
-- `_field(row: Any, key: str) -> Any` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 264)
+- `_field(row: Any, key: str) -> Any` ([source](../../../../../../src/learnloop/attempts/trace_evidence.py), line 261)
 
 ## Who imports or calls it
 

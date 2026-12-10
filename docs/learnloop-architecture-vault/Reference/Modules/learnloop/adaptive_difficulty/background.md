@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.background` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: AD1's background jobs: never on a request path (spec §8.1 "off the critical path").
+`learnloop.adaptive_difficulty.background` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: AD's background jobs: never on a request path ("off the critical path").
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,18 +47,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/background.py](../../../../../../src/learnloop/adaptive_difficulty/background.py) |
-| Source lines | 548 |
+| Source lines | 547 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `schedule_presentation_forecasts(vault: Any, sqlite_path: Any, presentation_id: str, *, clients: Clients | None=None, builds: Any=None, clock: Any=None, live_vault: Callable[[], Any] | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 115) — ``live_vault``: the provider of the vault loaded now (the sidecar's context's vault at check time), whose held-out predicate each request and record is checked against (fix round 4, V1).
+- `schedule_presentation_forecasts(vault: Any, sqlite_path: Any, presentation_id: str, *, clients: Clients | None=None, builds: Any=None, clock: Any=None, live_vault: Callable[[], Any] | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 115) — ``live_vault``: the provider of the vault loaded now (the sidecar's context's vault at check time), whose held-out predicate each request and record is checked against.
 - `prepare_items(vault: Any, repository: Any, item_ids: Iterable[str], *, clients: Clients | None=None, decider_factory: Callable[[], Any] | None=None, clock: Any=None, fence: Any=None, limit: int=PREPARE_LIMIT, live_vault: Callable[[], Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 153) — Audit, then forecast (``llm_v1:item``), each item's current revision; once each.
-- `schedule_item_preparation(vault: Any, sqlite_path: Any, item_ids: Iterable[str], *, clients: Clients | None=None, builds: Any=None, clock: Any=None, limit: int=PREPARE_LIMIT, live_vault: Callable[[], Any] | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 316) — Queue these items' current revisions for preparation, and start a run if none is running.
-- `changed_revisions(previous: Any, vault: Any) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 506) — The active items whose current revision is new since ``previous`` (the vault as this process last loaded it): published, imported or edited.
-- `schedule_new_revisions(previous: Any, vault: Any, sqlite_path: Any, *, item_ids: Iterable[str] | None=None, clients: Clients | None=None, builds: Any=None, live_vault: Callable[[], Any] | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 517) — Prepare the revisions published, imported or edited since the last load (Codex review F10).
+- `schedule_item_preparation(vault: Any, sqlite_path: Any, item_ids: Iterable[str], *, clients: Clients | None=None, builds: Any=None, clock: Any=None, limit: int=PREPARE_LIMIT, live_vault: Callable[[], Any] | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 315) — Queue these items' current revisions for preparation, and start a run if none is running.
+- `changed_revisions(previous: Any, vault: Any) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 505) — The active items whose current revision is new since ``previous`` (the vault as this process last loaded it): published, imported or edited.
+- `schedule_new_revisions(previous: Any, vault: Any, sqlite_path: Any, *, item_ids: Iterable[str] | None=None, clients: Clients | None=None, builds: Any=None, live_vault: Callable[[], Any] | None=None) -> threading.Thread | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 516) — Prepare the revisions published, imported or edited since the last load.
 
 ### Module constants
 
@@ -68,8 +68,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_INFLIGHT` ([src/learnloop/adaptive_difficulty/background.py](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 60)
 - `_DEFAULT` ([src/learnloop/adaptive_difficulty/background.py](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 61)
 - `_PREPARED` ([src/learnloop/adaptive_difficulty/background.py](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 276)
-- `_SETTLED` ([src/learnloop/adaptive_difficulty/background.py](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 283)
-- `_QUEUES` ([src/learnloop/adaptive_difficulty/background.py](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 313)
+- `_SETTLED` ([src/learnloop/adaptive_difficulty/background.py](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 282)
+- `_QUEUES` ([src/learnloop/adaptive_difficulty/background.py](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 312)
 
 ### Explicit exports
 
@@ -89,12 +89,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_launch(sqlite_path: Any, key: str, job: Callable[[Any], None], *, builds: Any, name: str) -> threading.Thread | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 79)
 - `class _Withheld` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 184) — An item id the material view withholds: prepared as ``protected``, its content never read.
 - `_prepare(vault: Any, repository: Any, items: list[Any], *, clients: Clients | None, decider_factory: Callable[[], Any] | None, clock: Any, fence: Any, live_vault: Callable[[], Any] | None, results: list[dict[str, Any]] | None=None, view: Any=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 191) — Prepare exactly these revisions (each an item as it was found), in order.
-- `_settled(entry: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 286)
-- `class _Queue` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 294) — One vault's preparation queue (fix round 4, V2): the revisions waiting, in arrival order, as ``(item id, revision hash)`` keys only (the AD23 redesign: never content; Codex re-review F12: an edit mid-run queues the new revision beside the old one), and whether its one worker is…
-- `_epoch_now(vault: Any, sqlite_path: Any) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 363) — The vault's protection epoch now (None when the predicate cannot be computed).
-- `_resolve(op: Any, connection: Any, key: tuple[str, str]) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 376) — A queued key as the operation sees it: the current item when its revision is the key's, else the saved revision; :class:`_Withheld` when withheld; None when it is gone.
-- `_admit(queue: _Queue, op: Any, path: str, limit: int, results: list[dict[str, Any]]) -> list[tuple[Any, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 394) — The run's batch, chosen inside its operation (the AD23 redesign; Codex verify F49, F50): every pending key already done at this epoch leaves the queue; a protected or gone one is settled without counting; the first ``limit`` visible ones are taken.
-- `_start_run(sqlite_path: Any, queue: _Queue, *, builds: Any, limit: int) -> threading.Thread | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 437) — One run of at most ``limit`` visible revisions, unless the queue's worker is running.
+- `_settled(entry: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 285)
+- `class _Queue` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 293) — One vault's preparation queue: the revisions waiting, in arrival order, as ``(item id, revision hash)`` keys only (never content; an edit mid-run queues the new revision beside the old one), and whether its one worker is running.
+- `_epoch_now(vault: Any, sqlite_path: Any) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 362) — The vault's protection epoch now (None when the predicate cannot be computed).
+- `_resolve(op: Any, connection: Any, key: tuple[str, str]) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 375) — A queued key as the operation sees it: the current item when its revision is the key's, else the saved revision; :class:`_Withheld` when withheld; None when it is gone.
+- `_admit(queue: _Queue, op: Any, path: str, limit: int, results: list[dict[str, Any]]) -> list[tuple[Any, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 393) — The run's batch, chosen inside its operation: every pending key already done at this epoch leaves the queue; a protected or gone one is settled without counting; the first ``limit`` visible ones are taken.
+- `_start_run(sqlite_path: Any, queue: _Queue, *, builds: Any, limit: int) -> threading.Thread | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/background.py), line 436) — One run of at most ``limit`` visible revisions, unless the queue's worker is running.
 
 ## Who imports or calls it
 

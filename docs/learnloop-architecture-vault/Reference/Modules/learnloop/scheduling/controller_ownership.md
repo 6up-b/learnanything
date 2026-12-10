@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.controller_ownership` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 §14.2 step 3 -- commitment-scoped controller ownership (design §A.2 / §C step 3).
+`learnloop.scheduling.controller_ownership` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Commitment-scoped controller ownership.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,29 +47,29 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/controller_ownership.py](../../../../../../src/learnloop/scheduling/controller_ownership.py) |
-| Source lines | 427 |
+| Source lines | 426 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class NotAP2GoldenPathCommitment(Exception)` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 48) — Refused a staged-ownership assignment for a commitment that is not a P2 golden-path commitment (design §A.2 rule 1: staged owns only commitments with a confirmed goal contract + depth policy + depth envelope).
-- `class StagedOwnedAdministrationRefused(Exception)` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 54) — An administration surface (legacy queue, probe episode, held-out exam) refused to serve a learning object / practice item that a staged-owned P2 commitment owns (design §A.2 rule 3, the dual-authority exclusion).
+- `class NotAP2GoldenPathCommitment(Exception)` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 48) — Refused a staged-ownership assignment for a commitment that is not a golden-path commitment (staged owns only commitments with a confirmed goal contract + depth policy + depth envelope).
+- `class StagedOwnedAdministrationRefused(Exception)` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 54) — An administration surface (legacy queue, probe episode, held-out exam) refused to serve a learning object / practice item that a staged-owned commitment owns (the dual-authority exclusion).
 - `class ExamReservationOwnershipConflict(Exception)` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 61) — A staged-ownership assignment and a held-out exam reservation would cover the same practice item(s).
-- `is_p2_golden_path_commitment(repository: Repository, commitment_id: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 73) — A P2 golden-path commitment has a confirmed goal contract AND a depth policy AND a depth envelope (the three things ``golden_path_confirm`` mints atomically).
+- `is_p2_golden_path_commitment(repository: Repository, commitment_id: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 73) — A golden-path commitment has a confirmed goal contract AND a depth policy AND a depth envelope (the three things ``golden_path_confirm`` mints atomically).
 - `ownership_head(repository: Repository, commitment_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 94)
-- `rebuild_ownership_head(repository: Repository, *, commitment_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 102) — Rebuild the current-owner head projection by folding ``controller_ownership_events`` (design §A.2: the head is a REBUILDABLE projection of the append-only event log, not a source of truth).
-- `resolve_owner(repository: Repository, commitment_id: str) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 161) — The current owner of a commitment.
-- `is_staged_owned(repository: Repository, commitment_id: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 168)
-- `ownership_events(repository: Repository, commitment_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 172)
-- `assign(repository: Repository, *, commitment_id: str, owner: str, reason: str, receipt_id: str | None=None, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 236) — Record a durable ownership transition (append-only + head upsert), atomically.
-- `assign_p2_run(repository: Repository, *, commitment_id: str, reason: str='p2_golden_path_run', detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 273) — Assign a P2 golden-path commitment to the staged controller (design §A.2 rule 1).
-- `staged_owned_commitment_ids(repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 308) — Every commitment whose current head is owned by the staged controller.
-- `staged_owned_refs(repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 318) — The atomic dual-authority exclusion input shared by every administration surface (design §A.2 rule 3): the union of every staged-owned commitment's head targets of kind ``learning_object`` / ``legacy_practice_item`` (raw refs, not resolved against a vault).
-- `is_learning_object_staged_owned(repository: Repository, learning_object_id: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 358) — True when the WHOLE learning object is a head target of a staged-owned commitment (an ``learning_object``-kind ref).
-- `staged_owned_practice_item_ids(vault: Any, repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 366) — The legacy-scheduler EXCLUSION set (design §A.2 rule 3, the coexistence seam): every practice item that belongs to a staged-owned commitment, resolved down from the commitment's head targets (``learning_object`` / ``legacy_practice_item`` kinds).
-- `rollback_to_legacy(repository: Repository, *, reason: str='cutover_rollback', commitment_ids: Sequence[str] | None=None, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 390) — Return owned commitments to the legacy controller atomically under ONE shared receipt (design §C step-3 gate f).
+- `rebuild_ownership_head(repository: Repository, *, commitment_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 102) — Rebuild the current-owner head projection by folding ``controller_ownership_events`` (the head is a REBUILDABLE projection of the append-only event log, not a source of truth).
+- `resolve_owner(repository: Repository, commitment_id: str) -> str` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 160) — The current owner of a commitment.
+- `is_staged_owned(repository: Repository, commitment_id: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 167)
+- `ownership_events(repository: Repository, commitment_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 171)
+- `assign(repository: Repository, *, commitment_id: str, owner: str, reason: str, receipt_id: str | None=None, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 235) — Record a durable ownership transition (append-only + head upsert), atomically.
+- `assign_p2_run(repository: Repository, *, commitment_id: str, reason: str='p2_golden_path_run', detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 272) — Assign a golden-path commitment to the staged controller.
+- `staged_owned_commitment_ids(repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 307) — Every commitment whose current head is owned by the staged controller.
+- `staged_owned_refs(repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 317) — The atomic dual-authority exclusion input shared by every administration surface : the union of every staged-owned commitment's head targets of kind ``learning_object`` / ``legacy_practice_item`` (raw refs, not resolved against a vault).
+- `is_learning_object_staged_owned(repository: Repository, learning_object_id: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 357) — True when the WHOLE learning object is a head target of a staged-owned commitment (an ``learning_object``-kind ref).
+- `staged_owned_practice_item_ids(vault: Any, repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 365) — The legacy-scheduler EXCLUSION set (the coexistence seam): every practice item that belongs to a staged-owned commitment, resolved down from the commitment's head targets (``learning_object`` / ``legacy_practice_item`` kinds).
+- `rollback_to_legacy(repository: Repository, *, reason: str='cutover_rollback', commitment_ids: Sequence[str] | None=None, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 389) — Return owned commitments to the legacy controller atomically under ONE shared receipt.
 
 ### Module constants
 
@@ -80,8 +80,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_append_transition(connection: Any, *, commitment_id: str, to_owner: str, reason: str, receipt_id: str, detail: Mapping[str, Any] | None, now: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 182) — Append one ownership transition + upsert the head, INSIDE an open transaction.
-- `_commitment_refs(repository: Repository, commitment_id: str) -> set[str]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 344) — The head-target refs (learning_object / legacy_practice_item) of ONE commitment.
+- `_append_transition(connection: Any, *, commitment_id: str, to_owner: str, reason: str, receipt_id: str, detail: Mapping[str, Any] | None, now: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 181) — Append one ownership transition + upsert the head, INSIDE an open transaction.
+- `_commitment_refs(repository: Repository, commitment_id: str) -> set[str]` ([source](../../../../../../src/learnloop/scheduling/controller_ownership.py), line 343) — The head-target refs (learning_object / legacy_practice_item) of ONE commitment.
 
 ## Who imports or calls it
 

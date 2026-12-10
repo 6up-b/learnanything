@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.schedulin
 
 ## Why this module exists
 
-`learnloop.scheduling.intent.followup_gate` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: The serve-time gate of Reader RW6b's automatic follow-ups (Codex review F1, F11).
+`learnloop.scheduling.intent.followup_gate` exists within [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] to own the behavior summarized by its module contract: The serve-time gate of the Reader's automatic follow-ups.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/intent/followup_gate.py](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py) |
-| Source lines | 263 |
+| Source lines | 262 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,18 +55,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `independent_reasons(reasons: Iterable[str], *, intent: str, studied: Mapping[str, str | None] | None=None) -> list[str]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 57) — The exposure reasons that exclude an independent check of ``intent``.
-- `owning_retry(vault: Any, rows: Sequence[Mapping[str, Any]], *, facet_id: str, attempt_ids: Iterable[str], learning_object_ids: Iterable[str]) -> Mapping[str, Any] | None` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 81) — The repair ``cold_retry`` that owns this claim, or None (F11).
-- `open_cold_retries(connection: Any, *, now: datetime) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 107) — Repair cold retries still pending or served (unexpired), oldest first.
-- `line_licensing(line: Mapping[str, Any], provenance: Mapping[str, Any]) -> list[dict[str, Any]] | None` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 140) — The licensing questions a ``chosen`` line carries, or None when the line is inconsistent: its ``licensing`` list missing, empty or malformed (round 7, F20: no fallback to a single question; RW6b never landed, so no vault holds a line without one).
-- `licensing_questions(connection: Any, provenance: Mapping[str, Any], commitment_id: str | None, item_id: str | None=None) -> tuple[list[dict[str, Any]], str | None]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 154) — ALL the questions that license this check (round 6), read from its own ``chosen`` line, and ``LICENSING_UNREADABLE`` when the digest row or the line is missing or inconsistent (the caller holds the check).
-- `followup_gate(vault: Any, repository: Any, *, item_id: str, provenance: Mapping[str, Any], valued_at: str, now: datetime, commitment_id: str | None=None, questions: Sequence[Mapping[str, Any]] | None=None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 177) — Why a reader follow-up may not be served cold now, or None (it may).
+- `owning_retry(vault: Any, rows: Sequence[Mapping[str, Any]], *, facet_id: str, attempt_ids: Iterable[str], learning_object_ids: Iterable[str]) -> Mapping[str, Any] | None` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 80) — The repair ``cold_retry`` that owns this claim, or None.
+- `open_cold_retries(connection: Any, *, now: datetime) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 106) — Repair cold retries still pending or served (unexpired), oldest first.
+- `line_licensing(line: Mapping[str, Any], provenance: Mapping[str, Any]) -> list[dict[str, Any]] | None` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 139) — The licensing questions a ``chosen`` line carries, or None when the line is inconsistent: its ``licensing`` list missing, empty or malformed (no fallback to a single question: every line is written with its list).
+- `licensing_questions(connection: Any, provenance: Mapping[str, Any], commitment_id: str | None, item_id: str | None=None) -> tuple[list[dict[str, Any]], str | None]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 153) — ALL the questions that license this check, read from its own ``chosen`` line, and ``LICENSING_UNREADABLE`` when the digest row or the line is missing or inconsistent (the caller holds the check).
+- `followup_gate(vault: Any, repository: Any, *, item_id: str, provenance: Mapping[str, Any], valued_at: str, now: datetime, commitment_id: str | None=None, questions: Sequence[Mapping[str, Any]] | None=None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 176) — Why a reader follow-up may not be served cold now, or None (it may).
 
 ### Module constants
 
 - `VIA` ([src/learnloop/scheduling/intent/followup_gate.py](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 46)
 - `_LABEL_ONLY_FOR_DISCRIMINATE` ([src/learnloop/scheduling/intent/followup_gate.py](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 49)
 - `REPAIR_RETRY_OWNS` ([src/learnloop/scheduling/intent/followup_gate.py](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 50)
-- `LICENSING_UNREADABLE` ([src/learnloop/scheduling/intent/followup_gate.py](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 127)
+- `LICENSING_UNREADABLE` ([src/learnloop/scheduling/intent/followup_gate.py](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 126)
 
 ### Explicit exports
 
@@ -85,9 +85,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Internal implementation anchors
 
 - `_iso(moment: datetime) -> str` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 53)
-- `_facets(vault: Any, item: Any) -> set[str]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 77)
-- `_primary(provenance: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 116)
-- `_shape(entry: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 130) — A licensing question as the gate reads it (a line's ``licensing`` entry or a caller's).
+- `_facets(vault: Any, item: Any) -> set[str]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 76)
+- `_primary(provenance: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 115)
+- `_shape(entry: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/scheduling/intent/followup_gate.py), line 129) — A licensing question as the gate reads it (a line's ``licensing`` entry or a caller's).
 
 ## Who imports or calls it
 

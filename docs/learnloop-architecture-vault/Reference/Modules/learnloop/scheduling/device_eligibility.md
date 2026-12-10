@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.device_eligibility` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Mobile PR-6: which items a device can answer (``spec_mobile_tailnet_v1`` §6.4).
+`learnloop.scheduling.device_eligibility` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: Which items a device can answer.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,12 +57,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `store_name_of(target: str) -> str | None` ([source](../../../../../../src/learnloop/scheduling/device_eligibility.py), line 168) — The store name a link or image target ends in (its query and fragment aside), or None.
 - `llpdf_page(target: str) -> tuple[str, int] | None` ([source](../../../../../../src/learnloop/scheduling/device_eligibility.py), line 176) — ``llpdf://…/sha256-<hex>[#page=N]`` as ``(store name, zero-based page)`` (``#page`` counts from 1, as a PDF's open parameters do; none is the first page); None for any other form.
 - `image_kind(head: bytes) -> str | None` ([source](../../../../../../src/learnloop/scheduling/device_eligibility.py), line 227) — The image type of a file's first bytes (PNG, JPEG, GIF or WebP), or None: the only kinds served as images.
-- `media_served(prompt: str, served: MediaPredicate | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/device_eligibility.py), line 241) — Mobile v2 §2.3: every image, page and asset target of ``prompt`` is one the host serves by content address (a page of a stored PDF, a stored image), so the phone shows the stimulus as the desktop does.
+- `media_served(prompt: str, served: MediaPredicate | None) -> bool` ([source](../../../../../../src/learnloop/scheduling/device_eligibility.py), line 241) — Every image, page and asset target of ``prompt`` is one the host serves by content address (a page of a stored PDF, a stored image), so the phone shows the stimulus as the desktop does.
 - `class DeviceFilter` ([source](../../../../../../src/learnloop/scheduling/device_eligibility.py), line 274) — One queue build's device, and what it held back.
   - `refuses(self, item: Any) -> bool` (line 302; public)
   - `holds_back(self, item: Any) -> bool` (line 306; public) — ``refuses``, for an item the build would otherwise serve.
-- `class PlanStepFilter` ([source](../../../../../../src/learnloop/scheduling/device_eligibility.py), line 330) — Mobile v2 §2.2: the phone's door into the shared plan, which filters at the step.
-  - `serves_reading(self, block: Any) -> bool` (line 363; public) — The device shows this reading block in its own Reader (V4); otherwise it waits for the desktop.
+- `class PlanStepFilter` ([source](../../../../../../src/learnloop/scheduling/device_eligibility.py), line 330) — The phone's door into the shared plan, which filters at the step.
+  - `serves_reading(self, block: Any) -> bool` (line 363; public) — The device shows this reading block in its own Reader; otherwise it waits for the desktop.
   - `holds(self, item: Any) -> str | None` (line 368; public) — Why the device leaves ``item`` for the desktop, or None when it can serve it.
   - `detail(self) -> dict[str, Any]` (line 380; public) — What a decision taken at a boundary under this device records (its ``device`` entry).
   - `held_count(self) -> int` (line 391; public)

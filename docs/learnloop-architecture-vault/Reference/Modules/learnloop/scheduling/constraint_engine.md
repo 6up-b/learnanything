@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.constraint_engine` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 step 1 -- the versioned feasible-set constraint engine (spec §5, design B step 1).
+`learnloop.scheduling.constraint_engine` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: The versioned feasible-set constraint engine.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,17 +54,17 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class ExclusionReason` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 53) — One typed reason a candidate is infeasible or deferred (§5).
+- `class ExclusionReason` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 53) — One typed reason a candidate is infeasible or deferred.
   - `as_dict(self) -> dict[str, Any]` (line 62; public)
 - `class Feasibility` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 73) — The engine output for one candidate: eligible, or a list of exclusions.
   - `eligible(self) -> bool` (line 80; public)
   - `as_dict(self) -> dict[str, Any]` (line 83; public)
 - `class Constraint` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 92) — A versioned constraint definition.
   - `definition(self) -> dict[str, Any]` (line 103; public)
-- `manifest() -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 292) — The frozen, content-hashed manifest of active constraint definitions (§5).
+- `manifest() -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 292) — The frozen, content-hashed manifest of active constraint definitions.
 - `evaluate(candidate: 'Candidate', snapshot: 'ControllerSnapshot', block: 'AttentionBlock | None'=None) -> Feasibility` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 301) — Evaluate every constraint against one candidate.
 - `class FeasibilityReport` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 319)
-- `feasible_set(candidates: Sequence['Candidate'], snapshot: 'ControllerSnapshot', block: 'AttentionBlock | None'=None, *, repository: Repository | None=None, clock: Clock | None=None) -> FeasibilityReport` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 326) — Partition candidates into the feasible set + per-candidate exclusion reasons (§5).
+- `feasible_set(candidates: Sequence['Candidate'], snapshot: 'ControllerSnapshot', block: 'AttentionBlock | None'=None, *, repository: Repository | None=None, clock: Clock | None=None) -> FeasibilityReport` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 326) — Partition candidates into the feasible set + per-candidate exclusion reasons.
 
 ### Module constants
 
@@ -75,15 +75,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_requires_unseen(block: 'AttentionBlock | None') -> bool` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 114) — Fresh-evidence blocks (diagnosis, terminal assessment) require an unseen surface; instruction/practice/maintenance do not (§5, §3.6).
+- `_requires_unseen(block: 'AttentionBlock | None') -> bool` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 114) — Fresh-evidence blocks (diagnosis, terminal assessment) require an unseen surface; instruction/practice/maintenance do not.
 - `_c_active(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 121)
-- `_c_stimulus_renderable(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 129) — Meas §3.A2/§3.A3: the administration surface cannot render this stimulus.
+- `_c_stimulus_renderable(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 129) — The administration surface cannot render this stimulus.
 - `_c_purpose(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 155)
-- `_c_hard_exposure(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 167) — Global exact/hard exposure collision (invariant 11): P1's deterministic authority.
-- `_c_assessment_reservation(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 196) — A surface holding a live assessment reservation may only be served for assessment (P0 leakage/burn rules, §5).
-- `_c_fatigue_budget(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 211) — Remaining minutes + expected duration bound (§5).
-- `_c_same_facet_dispersion(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 230) — Same-facet/near-kin dispersion (§9.1): two fresh-evidence administrations on the same facet/capability/lineage/hard-group/near-kin cannot be back-to-back.
-- `_c_stage_interleaving(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 254) — Stage-aware interleaving (§9.2): acquisition stays coherent, assessment follows the frozen distribution, discrimination/transfer interleave.
+- `_c_hard_exposure(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 167) — Global exact/hard exposure collision: the exposure ledger's deterministic authority.
+- `_c_assessment_reservation(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 196) — A surface holding a live assessment reservation may only be served for assessment (the leakage and burn rules).
+- `_c_fatigue_budget(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 211) — Remaining minutes + expected duration bound.
+- `_c_same_facet_dispersion(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 230) — Same-facet/near-kin dispersion: two fresh-evidence administrations on the same facet/capability/lineage/hard-group/near-kin cannot be back-to-back.
+- `_c_stage_interleaving(candidate, snapshot, block)` ([source](../../../../../../src/learnloop/scheduling/constraint_engine.py), line 254) — Stage-aware interleaving: acquisition stays coherent, assessment follows the frozen distribution, discrimination/transfer interleave.
 
 ## Who imports or calls it
 

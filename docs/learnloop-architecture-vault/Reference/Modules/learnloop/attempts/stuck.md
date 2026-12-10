@@ -62,7 +62,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `record_stuck_reading_judgment(connection: Any, *, attempt_id: str, marker: Mapping[str, Any], judge_model: str | None, prompt_version: str, input_hash: str, created_at: str) -> str` ([source](../../../../../../src/learnloop/attempts/stuck.py), line 194) — Append the grader's reading of a stuck answer to ``judgment_ledger``.
 - `stuck_answers(connection: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/stuck.py), line 314) — Every stuck answer, its text and its CURRENT grader reading (read-only).
 - `stuck_answer(connection: Any, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/stuck.py), line 357) — One stuck answer by its id: the row :func:`stuck_answers` gives it.
-- `stuck_answer_summary(connection: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/stuck.py), line 405) — Aggregate-only owner view: what to watch after mvp-0.13 goes live.
+- `stuck_answer_summary(connection: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/stuck.py), line 405) — Aggregate-only view of stuck answers: what to watch while mvp-0.13 serves.
 
 ### Module constants
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.grader_calibration` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Grader identity + calibration model layer (spec_p0_measurement_correctness §3.2).
+`learnloop.attempts.grader_calibration` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Grader identity + calibration model layer.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,21 +54,21 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `grader_identity_hash(*, provider: str | None, model_revision: str | None, prompt_version: str | None, output_schema_version: str | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 72) — 32-char canonical hash of the grader identity tuple (§3.2).
+- `grader_identity_hash(*, provider: str | None, model_revision: str | None, prompt_version: str | None, output_schema_version: str | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 72) — 32-char canonical hash of the grader identity tuple.
 - `symmetric_mean_confusion(true_classes: Sequence[str], observed_classes: Sequence[str], reliability: float) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 98) — Diagonal ``reliability``, off-diagonal ``(1-r)/(n-1)`` -- exactly the ``probe_families.grader_channel_matrix`` mean the Dirichlet centers on.
 - `heuristic_alphas(*, true_classes: Sequence[str], observed_classes: Sequence[str], reliability: float, concentration: float=PRIOR_CONCENTRATION) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 113) — Spread the symmetric mean over the joint ``(G, conf_bucket)`` cells with a low concentration (wide intervals).
 - `model_content_hash(*, identity: Mapping[str, Any], scope: Mapping[str, Any], alphas: Mapping[str, Mapping[str, float]], status: str) -> str` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 134)
-- `seed_heuristic_priors(repository: Repository, *, clock: Clock | None=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 148) — Idempotently seed the heuristic global + grader-identity priors (§5).
+- `seed_heuristic_priors(repository: Repository, *, clock: Clock | None=None) -> dict[str, str]` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 148) — Idempotently seed the heuristic global + grader-identity priors.
 - `class ResolvedModel` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 297)
   - `emission_likelihoods(self, true_class: str) -> dict[str, float]` (line 308; public)
   - `marginal_confusion(self) -> dict[str, dict[str, float]]` (line 313; public) — P(G | Z): marginalize the joint emission over confidence buckets.
-- `resolve_calibration_model(repository: Repository, *, grader_identity_hash: str | None, outcome_schema_id: str, outcome_schema_version: int, domain: str | None=None, length_bucket: str | None=None, clock: Clock | None=None) -> ResolvedModel` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 337) — Resolve the partial-pooling mixture for a context (§3.2).
+- `resolve_calibration_model(repository: Repository, *, grader_identity_hash: str | None, outcome_schema_id: str, outcome_schema_version: int, domain: str | None=None, length_bucket: str | None=None, clock: Clock | None=None) -> ResolvedModel` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 337) — Resolve the partial-pooling mixture for a context.
 - `posterior_over_true_class(resolved: ResolvedModel, *, observed_class: str, confidence_bucket: str, prior: Mapping[str, float] | None=None) -> dict[str, float]` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 467) — P(Z | E, context) conditioning on the observed emission E=(G, conf_bucket).
-- `certainty(posterior: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 493) — 1 - H(p)/log(k): 0 for uniform, 1 for a point mass (§4.3).
-- `credible_interval(resolved: ResolvedModel, *, observed_class: str, confidence_bucket: str, prior: Mapping[str, float] | None=None, draws: int=ENSEMBLE_DRAWS) -> dict[str, float]` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 512) — Deterministic Dirichlet ensemble interval on the leading-class posterior (§4.2).
+- `certainty(posterior: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 493) — 1 - H(p)/log(k): 0 for uniform, 1 for a point mass.
+- `credible_interval(resolved: ResolvedModel, *, observed_class: str, confidence_bucket: str, prior: Mapping[str, float] | None=None, draws: int=ENSEMBLE_DRAWS) -> dict[str, float]` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 512) — Deterministic Dirichlet ensemble interval on the leading-class posterior.
 - `class ModelPromotionError(ValueError)` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 562) — A model cannot be promoted to the requested status.
-- `validate_promotion(model: Mapping[str, Any], *, to_status: str) -> None` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 566) — Enforce §3.2 promotion rules.
-- `denominator_counts_from_samples(samples: Sequence[Mapping[str, Any]]) -> dict[str, float]` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 600) — IPW-reweighted denominator contribution per sample stream (§4.7).
+- `validate_promotion(model: Mapping[str, Any], *, to_status: str) -> None` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 566) — Enforce the promotion rules.
+- `denominator_counts_from_samples(samples: Sequence[Mapping[str, Any]]) -> dict[str, float]` ([source](../../../../../../src/learnloop/attempts/grader_calibration.py), line 600) — IPW-reweighted denominator contribution per sample stream.
 
 ### Module constants
 

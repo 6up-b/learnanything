@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] · 
 
 ## Why this module exists
 
-`learnloop.scheduling.controller_actions` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: P4 -- the canonical action taxonomy (spec_p4_controller_and_scale §1.1).
+`learnloop.scheduling.controller_actions` exists within [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] to own the behavior summarized by its module contract: The canonical action taxonomy.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,41 +47,41 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py) |
-| Source lines | 70 |
+| Source lines | 69 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `validate(action: str, subtype: str | None) -> None` ([source](../../../../../../src/learnloop/scheduling/controller_actions.py), line 61) — Raise if the action/subtype pair is not in the canonical taxonomy.
+- `validate(action: str, subtype: str | None) -> None` ([source](../../../../../../src/learnloop/scheduling/controller_actions.py), line 60) — Raise if the action/subtype pair is not in the canonical taxonomy.
 
 ### Module constants
 
-- `MEASURE_DIAGNOSTIC` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 17)
-- `INSTRUCT` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 18)
-- `PRACTICE` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 19)
-- `ASSESS_TERMINAL` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 20)
-- `MAINTAIN` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 21)
-- `EXPAND_MODEL` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 22)
-- `STOP` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 23)
-- `ACTIONS` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 25)
-- `COMPLETION_OR_REPAIR` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 31)
-- `INTEGRATION` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 32)
-- `TRANSFER` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 33)
-- `DEPTH_PROGRESSION` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 34)
-- `FLUENCY` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 35)
-- `PRACTICE_SUBTYPES` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 37)
-- `STOP_GOAL_SATISFIED` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 42)
-- `STOP_GOAL_SATISFIED_NO_AUTHORIZED_DEPTH` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 43)
-- `STOP_NO_POSITIVE_ROBUST_VALUE` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 44)
-- `STOP_SAME_ACTION_ACROSS_HYPOTHESES` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 45)
-- `STOP_BURDEN_OR_FATIGUE_CAP` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 46)
-- `STOP_WAITING_FOR_DELAY_OR_FRESH_SURFACE` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 47)
-- `STOP_MODEL_EXPANSION_NEEDED` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 48)
-- `STOP_LEARNER_PAUSED_OR_STOPPED` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 49)
-- `STOP_NO_FEASIBLE_ACTIVITY` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 50)
-- `STOP_REASONS` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 52)
+- `MEASURE_DIAGNOSTIC` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 16)
+- `INSTRUCT` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 17)
+- `PRACTICE` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 18)
+- `ASSESS_TERMINAL` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 19)
+- `MAINTAIN` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 20)
+- `EXPAND_MODEL` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 21)
+- `STOP` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 22)
+- `ACTIONS` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 24)
+- `COMPLETION_OR_REPAIR` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 30)
+- `INTEGRATION` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 31)
+- `TRANSFER` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 32)
+- `DEPTH_PROGRESSION` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 33)
+- `FLUENCY` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 34)
+- `PRACTICE_SUBTYPES` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 36)
+- `STOP_GOAL_SATISFIED` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 41)
+- `STOP_GOAL_SATISFIED_NO_AUTHORIZED_DEPTH` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 42)
+- `STOP_NO_POSITIVE_ROBUST_VALUE` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 43)
+- `STOP_SAME_ACTION_ACROSS_HYPOTHESES` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 44)
+- `STOP_BURDEN_OR_FATIGUE_CAP` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 45)
+- `STOP_WAITING_FOR_DELAY_OR_FRESH_SURFACE` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 46)
+- `STOP_MODEL_EXPANSION_NEEDED` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 47)
+- `STOP_LEARNER_PAUSED_OR_STOPPED` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 48)
+- `STOP_NO_FEASIBLE_ACTIVITY` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 49)
+- `STOP_REASONS` ([src/learnloop/scheduling/controller_actions.py](../../../../../../src/learnloop/scheduling/controller_actions.py), line 51)
 
 ## Internal implementation anchors
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.grade_classifier` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Deterministic, versioned rich-grade -> observed class G classifier (§3.1, §4.1 step 4), plus the confidence/length bucketing (§3.2).
+`learnloop.attempts.grade_classifier` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Deterministic, versioned rich-grade -> observed class G classifier (the grade pipeline's step 4), plus the confidence/length bucketing.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,15 +54,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `bucket_confidence(value: float | None) -> str` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 36) — Map a raw numeric grader confidence to its bucket (§3.2).
-- `exact_word_count(text: str | None) -> int` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 49) — Exact Unicode word count = whitespace-split length over NFC-normalized text (§3.2).
+- `bucket_confidence(value: float | None) -> str` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 36) — Map a raw numeric grader confidence to its bucket.
+- `exact_word_count(text: str | None) -> int` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 49) — Exact Unicode word count = whitespace-split length over NFC-normalized text.
 - `length_bucket(word_count: int) -> str` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 59)
 - `length_bucket_for_text(text: str | None) -> tuple[int, str]` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 69)
 - `class ResponseClassification` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 75)
 - `class SchemaShape` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 82) — The subset of an outcome schema the classifier needs.
 - `schema_shape_from_row(row: Mapping[str, object]) -> SchemaShape` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 90)
-- `classify_response(*, rubric_score: int | None, max_points: int, schema: SchemaShape, has_fatal: bool=False, response_empty: bool=False, signature_matched: bool=False, malformed: bool=False) -> ResponseClassification` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 101) — Map a rich rubric grade to the coarse observed class G (§3.1, §4.1 step 4).
-- `classify_criteria(*, criterion_points: Mapping[str, float], criterion_max: Mapping[str, float]) -> dict[str, str]` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 152) — Map each criterion's ``points_awarded / criterion.points`` onto full/partial/none, and unassessable when max is missing/zero (§3.1).
+- `classify_response(*, rubric_score: int | None, max_points: int, schema: SchemaShape, has_fatal: bool=False, response_empty: bool=False, signature_matched: bool=False, malformed: bool=False) -> ResponseClassification` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 101) — Map a rich rubric grade to the coarse observed class G.
+- `classify_criteria(*, criterion_points: Mapping[str, float], criterion_max: Mapping[str, float]) -> dict[str, str]` ([source](../../../../../../src/learnloop/attempts/grade_classifier.py), line 152) — Map each criterion's ``points_awarded / criterion.points`` onto full/partial/none, and unassessable when max is missing/zero.
 
 ### Module constants
 

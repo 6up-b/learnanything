@@ -98,7 +98,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_stamp(now: datetime | None) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/denial_log.py), line 203)
 - `_safe(version: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/denial_log.py), line 208)
 - `_remove(path: Path) -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/denial_log.py), line 212)
-- `_fsync_write(path: Path, data: bytes, *, exclusive: bool) -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/denial_log.py), line 219) — Write every byte of ``data`` to ``path`` and fsync it, or raise (Codex verify 2: ``os.write`` may write a prefix and return its length).
+- `_fsync_write(path: Path, data: bytes, *, exclusive: bool) -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/denial_log.py), line 219) — Write every byte of ``data`` to ``path`` and fsync it, or raise (``os.write`` may write a prefix and return its length).
 
 ## Who imports or calls it
 

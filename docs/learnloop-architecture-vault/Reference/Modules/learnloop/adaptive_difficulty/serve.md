@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.serve` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: AD1's serve hook (spec_adaptive_difficulty_v1 §7.5, §8.1, §5.11).
+`learnloop.adaptive_difficulty.serve` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: AD's serve hook.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class ServeRecord` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve.py), line 61)
-- `record_plan_serve(vault: Any, repository: Any, *, presentation_id: str, practice_item_id: str, served_at: str) -> ServeRecord | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve.py), line 82) — Record AD1's serve-time receipts for one plan presentation, in the caller's transaction.
+- `record_plan_serve(vault: Any, repository: Any, *, presentation_id: str, practice_item_id: str, served_at: str) -> ServeRecord | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/serve.py), line 82) — Record AD's serve-time receipts for one plan presentation, in the caller's transaction.
 
 ### Module constants
 

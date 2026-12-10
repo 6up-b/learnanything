@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.reading` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Reading and other learning opportunities, frozen in a receipt (spec §5.11, D20, D22; AD1).
+`learnloop.adaptive_difficulty.reading` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Reading and other learning opportunities, frozen in a receipt.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,26 +56,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class VaultReadingMap` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 99) — The default map: ``reader.reader_progression``'s section/span -> LO rule, worked examples by role (``source_retrieval.corpus.role_keys``), facets by the LO's facet union.
   - `__init__(self, vault: Any, repository: Any, view: Any=None) -> None` (line 106; internal)
-  - `_document_ir(self, extraction_id: str) -> Any` (line 130; internal) — The extraction's IR through the reading chokepoint (RO2 landing ruling R6): the material view's ``document_ir`` (none for a reading the withheld material touches, or while the view is unavailable).
+  - `_document_ir(self, extraction_id: str) -> Any` (line 130; internal) — The extraction's IR through the reading chokepoint: the material view's ``document_ir`` (none for a reading the withheld material touches, or while the view is unavailable).
   - `_job(self) -> Any` (line 147; internal) — The objective job's hold as this map's view reads it (:func:`.reading_cache.job_hold`: the view's epoch checked against the job's, a protection change dropping what the job held), or None: switched off (main's map exactly), outside a job, or no epoch to key by.
   - `_held_section(self, job: Any, extraction_id: str, section_id: str) -> tuple[str, ...]` (line 161; internal) — A section's LOs (the caller's withheld rule let it through) from the job's hold, else ``learning_objects_for_section_in_ir`` over the job's IR of the reading, held for the job.
   - `_held_span_section(self, job: Any, extraction_id: str, span_id: str) -> str | None` (line 181; internal) — The section of the job's IR of the reading holding a span (``section_map.section_id_in_ir``), from the reading's span → section map, held for the job.
-  - `_landing_section(self, extraction_id: str, section_id: str) -> list[str]` (line 200; internal) — The landing code's own mapping of a section (main ``e9ceaf8d44``), over the IR this map loads once.
-  - `_landing_span(self, extraction_id: str, span_id: str) -> list[str]` (line 212; internal) — The landing code's own mapping of a span (main ``e9ceaf8d44``), over the IR this map loads once.
+  - `_landing_section(self, extraction_id: str, section_id: str) -> list[str]` (line 200; internal) — The landing code's own mapping of a section, over the IR this map loads once.
+  - `_landing_span(self, extraction_id: str, span_id: str) -> list[str]` (line 212; internal) — The landing code's own mapping of a span, over the IR this map loads once.
   - `los_for_section(self, extraction_id: str, section_id: str) -> list[str]` (line 224; public)
   - `los_for_span(self, extraction_id: str, span_id: str) -> list[str]` (line 237; public)
   - `section_spans(self, extraction_id: str, section_id: str) -> list[str]` (line 252; public)
   - `worked_example_spans(self, extraction_id: str) -> set[str]` (line 255; public)
   - `reading_order(self, extraction_id: str) -> dict[str, int]` (line 267; public)
   - `withheld(self, extraction_id: str, span_id: str | None) -> bool` (line 270; public)
-  - `note_withheld(self, note_id: str) -> bool` (line 275; public) — Whether a note is withheld (a held-out source's canonical note; fix round 13, F43).
+  - `note_withheld(self, note_id: str) -> bool` (line 275; public) — Whether a note is withheld (a held-out source's canonical note).
   - `los_for_note(self, note_id: str) -> list[str]` (line 283; public)
   - `lo_for_item(self, practice_item_id: str) -> str | None` (line 290; public)
   - `facets_for_lo(self, learning_object_id: str) -> list[str]` (line 294; public)
-- `section_learning_objects(vault: Any, repository: Any, extraction_id: str, section_id: str, *, view: Any=None) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 303) — Router objective RO4 (landing, after RO2's ruling R6): a reading section's LOs as AD maps them, for the rollouts' reading action, so its doses land on the LOs AD's reading curve (``reading_dose``) counts: through the map's ``MaterialView.document_ir`` after the sweep's withheld…
+- `section_learning_objects(vault: Any, repository: Any, extraction_id: str, section_id: str, *, view: Any=None) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 303) — The rollouts' reading action: a reading section's LOs as AD maps them, for the rollouts' reading action, so its doses land on the LOs AD's reading curve (``reading_dose``) counts: through the map's ``MaterialView.document_ir`` after the sweep's withheld rule (a reading the withh…
 - `class SweepResult` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 314)
   - `as_dict(self) -> dict[str, Any]` (line 319; public)
-- `occupancy(connection: Any, view: Any) -> dict[tuple[str, str, str], int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 344) — Each capped bucket's occupancy, ``(bucket, LO, day) -> receipts``, counted over the receipts AD's material view sees (Codex verify F44, fix round 13): a receipt from withheld material is, for AD, a receipt never written, so it occupies no slot of a daily cap.
+- `occupancy(connection: Any, view: Any) -> dict[tuple[str, str, str], int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 344) — Each capped bucket's occupancy, ``(bucket, LO, day) -> receipts``, counted over the receipts AD's material view sees: a receipt from withheld material is, for AD, a receipt never written, so it occupies no slot of a daily cap.
 - `sweep(vault: Any, repository: Any, *, as_of: str, sweep_kind: str='serve', sweep_ref: str | None=None, reading_map: ReadingMap | None=None, clock: Clock | None=None, view: Any=None) -> SweepResult` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 406) — Record every listed opportunity written no later than ``as_of``.
 
 ### Module constants
@@ -108,7 +108,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_doses(reading_map: ReadingMap, lo_id: str, named: Sequence[str]) -> dict[str, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 323)
-- `_capped(kind: str, subkind: str) -> tuple[str, int] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 334) — A capped kind's occupancy bucket and its cap per LO and day (§5.11), or None.
+- `_capped(kind: str, subkind: str) -> tuple[str, int] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 334) — A capped kind's occupancy bucket and its cap per LO and day, or None.
 - `_keys(connection: Any, event: _Event, lo_id: str, occupied: dict[tuple[str, str, str], int]) -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 358) — The opportunity's key inside its cap, or None when the cap is full.
 - `_taken_offers(connection: Any, view: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 385)
 - `_offer_for(offers: Mapping[str, str], event: '_Event') -> str | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/reading.py), line 395)

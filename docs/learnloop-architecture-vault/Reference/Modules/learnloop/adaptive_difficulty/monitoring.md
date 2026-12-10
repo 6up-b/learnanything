@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptiv
 
 ## Why this module exists
 
-`learnloop.adaptive_difficulty.monitoring` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Monitoring, never gating (spec_adaptive_difficulty_v1 §10.4, D3): scores, sequences, honest lines, auto-flags.
+`learnloop.adaptive_difficulty.monitoring` exists within [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] to own the behavior summarized by its module contract: Monitoring, never gating: scores, sequences, honest lines, auto-flags.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `log_loss(p: float, y: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 45)
 - `brier(p: float, y: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 50)
-- `bootstrap_interval(values: Sequence[float], *, samples: int=BOOTSTRAP_SAMPLES, seed: str=BOOTSTRAP_SEED, level: float=0.95) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 60) — The percentile bootstrap of a mean (field §7.4's rule as a monitor; D9's margin 0).
+- `bootstrap_interval(values: Sequence[float], *, samples: int=BOOTSTRAP_SAMPLES, seed: str=BOOTSTRAP_SEED, level: float=0.95) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 60) — The percentile bootstrap of a mean (field's rule as a monitor, with a margin of 0).
 - `confidence_sequence(differences: Sequence[float], *, ranges: Sequence[tuple[float, float]] | None=None, bound: float=LOG_LOSS_BOUND, alpha: float=ALPHA) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 125) — An anytime-valid confidence sequence for the running average of the differences' conditional means, ``(1/n) Σ E[X_i | F_{i−1}]`` (amendment A19 of ``docs/reviews/adaptive-difficulty-ad23.md``).
 - `completed_prefix(records: Sequence[Any], unresolved: Sequence[tuple[str, str]]) -> tuple[list[Any], dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 194) — The records a sequence may read: those strictly before the first position whose outcome is not yet known, in the ledger's order ``(created_at, attempt_id)`` (amendment A19).
 - `verdict(sequence: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 208) — "helping" when the challenger's loss is below the comparator's throughout the sequence, "hurting" when above, else "can't tell yet" (the difference is challenger - comparator).

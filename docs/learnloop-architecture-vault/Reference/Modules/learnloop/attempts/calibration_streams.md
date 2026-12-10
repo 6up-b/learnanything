@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root
 
 ## Why this module exists
 
-`learnloop.attempts.calibration_streams` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: The three calibration streams + retrospective bootstrap (§4.7).
+`learnloop.attempts.calibration_streams` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: The three calibration streams + retrospective bootstrap.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,13 +55,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `stratum_for(*, confidence_bucket: str, influence_flag: bool, partial_boundary: bool, domain: str | None, length_bucket: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 46)
-- `inclusion_probability_for(stratum: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 63) — The stratified inclusion probability (§4.7).
-- `should_sample(stratum: Mapping[str, Any], *, key: str, frame_id: str) -> tuple[bool, float]` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 77) — Deterministic stratified draw keyed on (frame_id, key) so the frame is reproducible (§4.7 'the sampling frame and probabilities are logged').
+- `inclusion_probability_for(stratum: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 63) — The stratified inclusion probability.
+- `should_sample(stratum: Mapping[str, Any], *, key: str, frame_id: str) -> tuple[bool, float]` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 77) — Deterministic stratified draw keyed on (frame_id, key) so the frame is reproducible ('the sampling frame and probabilities are logged').
 - `class BootstrapFrame` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 89)
   - `as_dict(self) -> dict[str, Any]` (line 96; public)
-- `build_bootstrap_frame(repository: Repository, *, frame_id: str | None=None, clock: Clock | None=None) -> BootstrapFrame` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 106) — Draw a stratified sample over existing attempt history (§4.7 bootstrap).
-- `record_error_intake_sample(repository: Repository, *, observation_id: str | None, administration_id: str | None, raw_grade_event_id: str | None, stratum: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 166) — Tap a misgraded/ambiguous affect signal into the error-intake stream (§4.7).
-- `record_adjudicated_anchor_sample(repository: Repository, *, observation_id: str | None, administration_id: str | None, raw_grade_event_id: str | None, stratum: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 192) — Log an adjudicated anchor (§4.7): authority-grade single datapoint, inclusion_probability = 1.0.
+- `build_bootstrap_frame(repository: Repository, *, frame_id: str | None=None, clock: Clock | None=None) -> BootstrapFrame` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 106) — Draw a stratified sample over existing attempt history (the bootstrap).
+- `record_error_intake_sample(repository: Repository, *, observation_id: str | None, administration_id: str | None, raw_grade_event_id: str | None, stratum: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 166) — Tap a misgraded/ambiguous affect signal into the error-intake stream.
+- `record_adjudicated_anchor_sample(repository: Repository, *, observation_id: str | None, administration_id: str | None, raw_grade_event_id: str | None, stratum: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 192) — Log an adjudicated anchor: authority-grade single datapoint, inclusion_probability = 1.0.
 
 ### Module constants
 
@@ -73,7 +73,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_partial_credit_boundary(correctness: float | None) -> bool` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 37) — A partial-credit-boundary attempt for stratification (§4.7, §10 param 8): an outcome strictly between full and zero credit.
+- `_partial_credit_boundary(correctness: float | None) -> bool` ([source](../../../../../../src/learnloop/attempts/calibration_streams.py), line 37) — A partial-credit-boundary attempt for stratification: an outcome strictly between full and zero credit.
 
 ## Who imports or calls it
 
