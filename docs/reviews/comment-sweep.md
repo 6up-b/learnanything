@@ -7,7 +7,7 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep runs in waves (A to I so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
+The sweep runs in waves (A to K so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
 separate commit for the regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
@@ -1622,3 +1622,199 @@ run:
 Not done in this wave: `diagnosis`. The tooling (`lr.py`, `rep.py`, `sub.py`, `autoprov.py`, `tr_fix.py` for
 `table_roles`, `resid.py`, `extra.py`, `indent.py`, `wrapc.py`, `datastr.py`, `pf.sh`, `runtests.sh`, the logs and
 the test lists) is in `~/.cache/learnloop-csweep/j/`.
+
+## Wave K
+
+Scope: `src/learnloop/diagnosis/` (127 files, about 76,000 lines), at base `8c86db7475`, one commit per group of
+related modules. The method and proofs are wave J's (tooling copied to `~/.cache/learnloop-csweep/k/`), with these
+changes:
+
+- `autoprov.py` also strips the diagnosis package's augmentation and claim ids (`A1`, `A2`, `A5`, ...) from
+  provenance-only parentheticals; wave I's exception for `A\d` was for adaptive difficulty's claim ids, which this
+  package does not use. Every removal was read in the diff; the ones that left punctuation at a line start (`#.`,
+  `#;`, a docstring line starting with `,`, `.` or `:`) were found by the group check and rewritten;
+- `grp.sh` (new) runs, per group, the comment-only proof with the breadcrumb and `keep:` counts, the residual scan,
+  the extra-phrase scan, the indentation check, the duplicate and long-line check and a punctuation-remnant check
+  (`grep -P`, so `:class:`/`:func:` roles at a line start do not count);
+- `lost.py` (new) lists, per diff hunk, the content words removed and not re-added (provenance words ignored), and
+  `dupadj.py` (new) lists adjacent identical lines in the working file. Together they catch the slip wave J warned
+  about from the other side: a line range that ended one line short or long. Seven such slips happened in this
+  wave (a docstring line lost in `recurrence/benchmarks.py`; a line duplicated or left half-replaced in
+  `calibration_sessions.py`, `diagnosis_adjudication.py` (twice), `split/provenance.py`, `probe_hard_stops.py` and
+  `remediation.py`); each was found by these checks or by reading the edited block and repaired before its group
+  was committed. The indentation check caught one comment line indented a level off (`probe_targeting.py`);
+- `final.py` and `more.py` (new) are tight scans for this package's own provenance vocabulary: `Slice N`, `Meas`,
+  `Aug`, `P0`-`P4`, `T1`, `M1`-`M3`, `S1.4a`, `S3`-`S6`, `G10`-`G15`, `C2`-`C5`, `B1`-`B5`, `RW`/`TE`/`FG`/`IH`/`RO`
+  ids, `PF-c`, `ER-2`, `G3-1`, "standing constraint N", "principle N", "Checkpoint N", "landing step 0", "Fable's
+  take", "break N";
+- while a group's tests ran, the next groups were swept in a copy of the package outside the checkout
+  (`~/.cache/learnloop-csweep/k/work/`, with `GIT_DIR`/`GIT_WORK_TREE` pointed at it for the proof and the diffs,
+  and `GIT_OPTIONAL_LOCKS=0`), and copied back only after the run had finished;
+- the schema base was dumped again at `8c86db7475` (2,186 schemas) and every commit's dump compared byte for byte.
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| causal (`causal_*`) | 11 | 11 | 169 | 144 | 25 | 2 |
+| remediation and follow-ups (`followups`, `remediation`, `guided_redo`, `repair_splice`, `contrast_pairs`, `robust_composition`, `quick_check`, `learner_probe_proposal`) | 8 | 6 | 132 | 103 | 29 | 0 |
+| probes and misconceptions (`probe_*`, `probes`, `misconceptions`, `discrimination_profiles`, `diagnostic_*`) | 28 | 28 | 423 | 353 | 70 | 0 |
+| `offline_review` | 11 | 10 | 49 | 30 | 19 | 0 |
+| `recurrence` | 10 | 10 | 66 | 51 | 15 | 2 |
+| `split` | 21 | 20 | 190 | 163 | 27 | 0 |
+| `text_gaps` | 14 | 14 | 172 | 150 | 22 | 2 |
+| the rest (`scoreboard`, `voi_*`, `error_hunt`, `diagnosis_adjudication`, `claims`, `chain_records`, `grading_hardcases`, ...) | 24 | 19 | 186 | 150 | 36 | 3 |
+
+Blocks counted at the base by the broad regex (`scan.RX`), as in waves I and J; "kept" means the block's exact
+text is still in the file (mostly false positives: "orchestrator" as `causal_orchestrator`, the vault's owner,
+"review" as a review ladder, `today's`, `mvp-` tags beside their behaviour).
+
+### What the ids named
+
+The causal modules' phases are gone: "P2 causal repair decisions" is causal repair decisions, a "P1 cause set" is a
+hypothesis-backed cause set, a "pre-P1"/"P0-era" row a legacy one, "P4 trains on these receipts" a reader that
+trains on them. The augmentation items became what they do: `A1` the structural (deterministic-first) repair
+ordering, `A2` the repair-equivalence grouping key, `A4` the adjudication store, `A5` missing-vocabulary notes,
+`C2` the verifier observations, `C3` k independent diagnosis samples (its field `c3_sample_count` keeps its name),
+`B1`/`B2`/`B3` in `diagnostic_augmentation` the planted evaluation, the realism check and cross-model separation.
+The gap ids `G10`/`G12`/`G14`/`G15` became the factor rules they introduced (ordinary failed attempts with a
+nontrivial error open a factor; the durable-misconception receipt; the factor-less mapping gate; both factor
+families exit the deferral). "Standing constraint 4" is "deterministic quantities outrank model-reported ones",
+"standing constraint 2" "every enum keeps its abstention arm", "principle 8" "machine effort first". `FG1` is
+generate-and-serve or the follow-up workflow, `FG1c` the learner's marks on possible causes, `RO1` availability
+time, `RO5` the randomized open pick, `TE0` the confidence event, `TE2` lessons, `RW1b` missed active-reading
+answers, `RW2b` workbench text, `RW5a`/`RW5d` figure predictions and show-me figures, `H2b` adaptive hints,
+`Curriculum C5`/`C2b` linked notes and their link model, `PF-c` the valid-alternative gate, `T1` the recurrence
+step and its shared matcher (`learnloop.matching`), `M1` the offline review, `M2` the live split and its async
+worker, `S1.4a`/`S1.4b` the registry shortlist and the hybrid attempt index, `S4` the citation-validity rule, `S6`
+the exact fallback, "Phase 5a" the `learnloop embeddings compare` harness, `DL1`'s pseudo-observations the lane
+plan's. Spec sections of the probe redesign, the causal-attribution spec, the measurement-efficiency spec and the
+misconception spec went from comments and docstrings; where a section name carried meaning it became the rule
+("§5.4 exposure rule" the exposure rule, "§10.3 arms" the promotion arms, "§6.2 arm B" arm B, "§9.5 coverage"
+coverage). "Below the tag ... as before" narration became the invariant it carried: with a switch off or below a
+tag, a context, payload or SQL is "byte for byte" what it is without the feature.
+
+### Stale claims fixed
+
+- `causal_probe_commissioning.py`, module docstring: "**none of them had a production caller** ... One producer
+  lights the whole chain", and "only an ACTIVE candidate is servable (`causal_orchestrator` line ~1276)": the
+  docstring now says the module is the production caller and what a factor nothing commissioned lacks; the line
+  number (which no longer pointed at the read) is gone.
+- `recurrence/benchmarks.py`, module docstring and a section header: "Phase 5a's harness is not on this branch's
+  base. Until it merges, `run_bench` is a small local runner ... At merge, the composition root ... calls
+  `register_suites`". The harness is in the tree and `cli/embeddings.py` registers the suites; the docstring says
+  so, and that `run_bench` (`learnloop recurrence bench`) is a local runner with the same contract.
+- `text_gaps/capture.py`, module docstring: "The successor is not admitted by the upgrade chain yet." The capture
+  tag (`mvp-0.82`) is in the successor chain with its activation; the docstring says the adapter is active from
+  the capture tag (`input_capture.enabled`) and the gap reader keeps its uncaptured path below it.
+- `text_gaps/contract.py`, the source-kind comment: "`workbench_text` is admitted by the schema (migration 208) for
+  RW2b, which builds its adapter; until then a queued one is skipped as having nothing to read". The adapter
+  (`sources.workbench_text`) exists and the same comment's next paragraph said so; the comment now names each
+  kind's adapter.
+- `scoreboard.py`: "Until 4.2 lands the metric reports `no_producer`" (the cold-probe producer,
+  `goals.certification_cold_probe`, exists), "planted side is Stage 7" and the `no_producer` remedy "land the
+  producer (Stage 7's planted side, item 4.2's cold probe)" (the planted side is `planted_ground_truth`, the licensed
+  planted evaluation), and "EXPECT A ZERO NUMERATOR TODAY ... current vaults have no rows at all" (now stated as the
+  rule: an empty denominator is `no_data`, not a zero rate).
+- `diagnosis/claims.py` (`ClaimLegacy`): "labelled as such until EP4 replaces them" claimed a replacement nothing
+  schedules; the docstring says only what the counts are. The module docstring's "the new fields are not rendered
+  until EP3/EP4" is now "no rendering shows the case-file fields" (checked: nothing outside `claims.py` reads them).
+
+### What was kept, and why
+
+- Wire models' class docstrings (provider schema text): `split/contract.py` `RegistryMatch` ("§5.3, §7.3"),
+  `DiagnosisRepairSuggestion` ("§4.2"), `PatternClaim` ("shadow in S1 (§8)"). The schema dump is byte-identical
+  after every group.
+- `# decision parameter` breadcrumbs, whole: `robust_composition.py` `LAMBDA_TIME` ("U-023") and the
+  `diagnostic_pack.py` cap-band block ("the §5.2 visible-administration cap band ... P0 decision-parameter registry
+  (design §E)"); counts unchanged in every file. Directives untouched, including `# pragma: no cover - only if 4.2
+  is reverted` in `scoreboard.py`.
+- Names the code or its output keys on: the B5 board (`B5_ORDER`), the recurrence benchmarks `B1`/`B3` (suites
+  `"b1"`/`"b3"`), the offline review's metrics `E1`-`E7` (report headings), `learnloop diagnose m2-report` and
+  `pfc-report` (CLI commands; "PF-c" stays in `split/pfc_report.py`), `c3_sample_count`, arms (a)-(e), (b'), (b0),
+  arm B/C (`arm_b_noiseless_partition`, `arm_c_structural`), Tier 1/tier 2 (`text_gaps/tier1.py`), version labels
+  (`v1`/`v2`/`v3` of the repair policy, bundles and commissioning, scoreboard v2, harness v4), tags beside their
+  behaviour (`mvp-0.8`, `mvp-0.12`, `mvp-0.21`, `mvp-0.27`, `mvp-0.34`, `mvp-0.38`, `mvp-0.44`, `mvp-0.46`,
+  `mvp-0.61`, `mvp-0.64`, `mvp-0.77`, `mvp-0.79`), migration numbers, prompt suffixes (`+workbench-v1`,
+  `+figures-v1`, `+prior-analysis-v1`), and "Reader workbench v2" (the import contracts' own name for the feature).
+- `ADR-017` in `chain_records.py`; `docs/reviews/evsi-multisim.md` in `voi_stopping.py` (the study the three
+  switches and their restore values come from, without its section and rank numbers).
+- The vault's owner (spot-check screens, owner verdicts, `owner` as a judge, "owner only" reports), Codex as a
+  route name, "successor" as an algorithm successor, "re-review" as reviewing a text again (`text_gaps/tier1.py`),
+  measured numbers with their fixture (`fixtures/linear_algebra`: 43 attempts, ~1.5-3 s per cutoff;
+  `tau_followup_nats` re-tuned 6x after the EKF migration).
+
+### Program-read text left alone in wave K
+
+- No pydantic model or Typer command docstring changed: the schema dump is byte-identical after each group, and
+  the CLI help snapshot test passed. `diagnosis` holds no `__doc__` or `getsource` reader; the identity pins
+  (`tests/identity_pins_helpers.py`'s diagnosis rows) hash values, not source text, and passed after each group.
+- Data strings (no edit; stale ones marked):
+  - model prompts in `ai_contracts.py`: the dialogue microprobe prompt "(spec §8.1)" and the planted-learner
+    role-play prompt "(spec §9.6)" (stale: spec sections inside prompt text; changing them changes prompts and
+    prompt versions);
+  - error and reason strings: `causal_orchestrator.py` "pre-P1 cause set has no repair-class mapping ...",
+    `causal_probe_coherence.py` "factor has no concrete P1 causal hypotheses", `probe_targeting.py` "legacy pre-P1
+    cause set spans distinct facets", "legacy pre-P1 cause set has no facet-level divergence", "P1 hypotheses
+    without a resolvable repair class: ", `diagnostic_pack.py` "(§5.1)" in three refusal messages,
+    `probe_families.py` " (§9.3)" in a validation error, `grading_hardcases.py` "P2 requires cells 3-4 from real
+    traces ... not P2" and "(C2/C3 need --ablations)" (stale: phase and spec ids in learner- or author-visible
+    text);
+  - report text: `offline_review/report.py` heading "# Slice 1 M1 offline review report", `split/reports.py`
+    "# Slice 1 M2 report (E5, E7, learner signals)", "## Learner signals (§12.3)", "none in Slice 1 (O10); ...",
+    "T1 reads these as evaluation data", `recurrence/report.py` "# Slice 2 T1: M3 signals", `recurrence/benchmarks.py`
+    "sets T1's blocking cutoff", `split/jobs.py` "Slice 2 T1 inside each diagnose job ...", `scoreboard.py` notes
+    "requires the §5.8.1 prefix replay ...", "(Meas §5.7)", "Aug §3 B5: ...", "plan item 4.2 owns this producer
+    (delayed cold probe, Meas §5.7); not present in this build ...", "composed from item 4.2's producer", "the
+    planted side has no Stage-7 B1 producer run", "migration 130's writer became reachable only at Stage 2.1",
+    `diagnostic_augmentation.py` license reasons "B2 has not licensed this generator family", "B2/B3 passed, but
+    ...", `voi_stopping.py` "docs/reviews/evsi-multisim.md §6.1" (stale: stage, slice, spec and plan ids in report
+    and receipt text);
+  - stored text: `offline_review/spot_check.py` adjudication rationale "Slice 1 M1 spot-check (arm a: stored joint
+    diagnosis)" (stale, and stored in `diagnosis_adjudications`);
+  - identifiers, not stale as such but named for their slice: `slice1-m1-review-v1`, `slice1-m1-report-v1`,
+    `slice1-m2-report-v1`, `slice2-t1-m3-report-v1`, `m1-link-import-v1`, `b1-misconception-hypothesis-v1`.
+
+### Follow-ups
+
+- One data-string change for the strings above. The prompts (`ai_contracts.py`) change prompt text, so they go
+  under the algorithm-change playbook with their prompt versions; the stored rationale and the version ids need the
+  playbook's check that nothing compares or hashes them; the report and error text can change freely.
+- `diagnosis/split/contract.py`'s three wire-model docstrings: a provider-schema change, under the playbook.
+
+### Where a rewrite may have lost nuance
+
+- `causal_attribution.py`: the v1/v2 repair-policy comment keeps what v1 did ("ranked on the self-reports while
+  calling itself structural") as the version label's meaning; which spec item demoted the self-reports is in the
+  commit history.
+- `voi_stopping.py`: the study's ranks 1-3 are now the three switches by name; "rank 4 ... wired at the merge onto
+  main" is now "sits behind `evsi.measured_loss_enabled` (off)".
+- `misconceptions.py` and `probe_completion.py`: the quoted augmentation rule ("six errors on six near-clones of one
+  item are one observation") is kept as the rule, without its source.
+- `text_gaps/judges.py`: "ledger SC-25 records the blank concept ... as its own defect" is now "the blank concept
+  that can leave is a known defect of its own"; the ledger entry is in `docs/reviews/refactor-bug-ledger.md`.
+
+### Where wave K stopped
+
+Done: the whole package, every file of `src/learnloop/diagnosis/`; nothing remains. Commits: `2f3af13626` causal,
+`f8a30cd46e` remediation and follow-ups, `74db48e217` probes and misconceptions, `25f34d44c8` (a spec section left
+in `remediation.py` and checkpoint ids left in `probe_audit.py` and `probe_episodes.py` after those two commits),
+`23a62a7ff8` offline_review, `cb8e2c7999` recurrence, `1b9756251f` split, `c043905e6c` text_gaps, `dcbc0438bc` the
+rest, then one vault regeneration for the wave (`c1a387f15d`; the four vault validators pass).
+
+Test runs, each at most 20 files, `-n 2`, `-m "not arc_close"` (and `tests/test_ad23_sim.py` left out), one at a time
+in a 4 GB scope, on committed code with no edit during any run (later groups were swept in a copy outside the
+checkout meanwhile):
+
+- causal: the core, broad and scanner sets, every test importing a changed module or naming its path, and the
+  package's source-text readers: 164 files, 12,973 passed, 8 skipped, 2 xfailed. (A first launch passed the list
+  by a relative path the runner did not resolve, so only the core, broad and scanner sets ran; the run was
+  repeated with the full list.)
+- remediation and follow-ups with probes and misconceptions, together: 245 files, 13,741 passed, 24 skipped,
+  3 xfailed;
+- offline_review, recurrence, split, text_gaps, the rest and the follow-up commit, together: 396 files, 16,945
+  passed, 26 skipped, 3 xfailed;
+- no failure in any run. The three lone tests after each run: `test_identity_pins.py` 376, `test_lesson_steps_ls2_census.py`
+  9, `test_architecture.py` 18, all passed; `ruff check` on the changed files and `lint-imports --no-cache` (56
+  contracts kept) passed; the schema dump (2,186 schemas) was byte-identical before each commit.
+
+The tooling (`autoprov.py`, `lr.py`, `rep.py`, `sub.py`, `grp.sh`, `lost.py`, `dupadj.py`, `final.py`, `more.py`,
+`runtests.sh`, `runseq.sh`, the block listings, the test lists and the logs) is in `~/.cache/learnloop-csweep/k/`.
