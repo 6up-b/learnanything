@@ -1,27 +1,26 @@
-"""P1 step 6 -- one familiarity namespace + soft-kinship + familiarity_projection_v1
-(spec_p1_shared_substrate §4.1, §4.2, §4.3; standing rules 5 & 7; owner decision A.4).
+"""One familiarity namespace + soft-kinship + familiarity_projection_v1.
 
 Three concerns, one learner-wide ledger:
 
-  * **Namespaced hard-correlation groups** (§4.1). Every membership is
+  * **Namespaced hard-correlation groups**. Every membership is
     ``namespace + value_hash + surface_id``. Namespaces are NEVER interchangeable
     (``svd-1`` in ``source_example`` cannot collide with ``svd-1`` in
     ``solution_recipe``); a surface may belong to MANY groups and ALL are
     considered -- never first-field-wins (fixing the legacy
     ``canonical_projection.surface_group_id`` bug). A missing fingerprint yields
-    ``unknown``, never ``novel`` (§4.1).
-  * **Soft-kinship feature vector** (§4.2): a per-surface feature vector, never a
+    ``unknown``, never ``novel``.
+  * **Soft-kinship feature vector**: a per-surface feature vector, never a
     pre-collapsed group id. ``familiarity_projection_v1`` is a deterministic,
     MONOTONE heuristic over these features -- adding exposure never decreases
-    warmth. Every coefficient/threshold is a registered P0 decision parameter
+    warmth. Every coefficient/threshold is a registered decision parameter
     (``learnloop.params.parameter_registry``).
-  * **Tight-kinship clustering for the evidence cap** (§4.3 + A.4): single-linkage
+  * **Tight-kinship clustering for the evidence cap**: single-linkage
     threshold clustering scoped to a target x capability x angle neighborhood using
     the pairwise warmth score and the registered ``TIGHT_KINSHIP_THRESHOLD``.
 
-Standing rule 5: **salience signals are never learner evidence.** Familiarity
+The standing rule: **salience signals are never learner evidence.** Familiarity
 discounts / withholds evidence and explains warmth; it NEVER mints evidence and
-never directly decides whether an answer was correct (§4.2 last line). A
+never directly decides whether an answer was correct. A
 :class:`Familiarity` result therefore carries an explicit ``affects`` allowlist and
 no correctness/mastery field, and a static test forbids the belief-update modules
 from consuming warmth as a knowledge signal.
@@ -39,7 +38,7 @@ from learnloop.db.repositories import Repository
 # Feature-schema pin (string: structural, not a numeric decision knob).
 FEATURE_SCHEMA_VERSION = "familiarity_v1"
 
-# Launch fingerprint namespaces (§4.1). Never interchangeable.
+# Launch fingerprint namespaces. Never interchangeable.
 NAMESPACES: tuple[str, ...] = (
     "surface_hash",
     "shared_stimulus",
@@ -51,7 +50,7 @@ NAMESPACES: tuple[str, ...] = (
 )
 
 # Namespaces whose membership is a policy-declared HARD group -- an exact match
-# blocks an unseen/independent claim (§4.1). surface_hash is exact-clone; the
+# blocks an unseen/independent claim. surface_hash is exact-clone; the
 # others are declared shared-stimulus / verbatim hard groups.
 HARD_NAMESPACES: frozenset[str] = frozenset(
     {"surface_hash", "shared_stimulus", "verbatim_target", "solution_recipe", "external_artifact"}
@@ -62,8 +61,8 @@ _EXPOSURE_KINDS: frozenset[str] = frozenset(
     {"rendered", "submitted", "feedback_revealed", "shared_stimulus", "externally_reported"}
 )
 
-# What familiarity is allowed to affect (§4.2). Correctness is deliberately absent
-# (standing rule 5 / §4.2: it does not directly change whether an answer was correct).
+# What familiarity is allowed to affect. Correctness is deliberately absent
+# (it does not directly change whether an answer was correct).
 AFFECTS: tuple[str, ...] = (
     "evidence_independence_discount",
     "rotation_need",
@@ -76,10 +75,10 @@ AFFECTS: tuple[str, ...] = (
 # A.4: two surfaces co-cluster when pairwise warmth >= this threshold.
 TIGHT_KINSHIP_THRESHOLD = 0.6  # decision parameter
 
-# §5.3: a rotating surface needs rotation once warmth crosses this.
+# A rotating surface needs rotation once warmth crosses this.
 WARMTH_ROTATION_THRESHOLD = 0.5  # decision parameter
 
-# §4.2: per-feature non-negative warmth coefficients (monotone). Angle proximity
+# Per-feature non-negative warmth coefficients (monotone). Angle proximity
 # (not distance) is used so every coefficient is non-negative and warmth is monotone
 # increasing in each supplied feature.
 V1_COEFFICIENTS: dict[str, float] = {
@@ -108,7 +107,7 @@ def record_memberships(
     memberships: Iterable[Mapping[str, Any]],
     clock: Clock | None = None,
 ) -> list[str]:
-    """Record namespaced hard-group memberships for a surface (§4.1). Idempotent per
+    """Record namespaced hard-group memberships for a surface. Idempotent per
     ``(surface, namespace, value_hash)``. An invalid namespace fails closed."""
 
     out: list[str] = []
@@ -137,7 +136,7 @@ def record_soft_features(
     features: Mapping[str, Any],
     clock: Clock | None = None,
 ) -> str:
-    """Store the §4.2 soft-kinship feature vector for a surface (never a group id)."""
+    """Store the soft-kinship feature vector for a surface (never a group id)."""
 
     return repository.upsert_soft_kinship_features(
         surface_id=surface_id,
@@ -152,11 +151,11 @@ def record_soft_features(
 # ---------------------------------------------------------------------------
 
 def warmth_score(features: Mapping[str, Any]) -> float:
-    """Deterministic monotone warmth in ``[0, 1)`` over the §4.2 feature vector.
+    """Deterministic monotone warmth in ``[0, 1)`` over the feature vector.
 
     ``warmth = 1 - exp(-sum_i coeff_i * feature_i)`` with non-negative coefficients
     and clamped non-negative features -- strictly increasing in each feature, so
-    adding exposure never decreases warmth (§4.2 monotonicity)."""
+    adding exposure never decreases warmth."""
 
     total = 0.0
     for name, coeff in V1_COEFFICIENTS.items():
@@ -220,14 +219,14 @@ def familiarity_projection_v1(
     surface_id: str,
     purpose: str | None = None,
 ) -> Familiarity:
-    """The P1 named familiarity projection (§4.2).
+    """The named familiarity projection.
 
     - reads exposure UNION namespaced memberships (never first-field-wins);
     - a hard collision (exact ``surface_hash`` or any policy-declared hard group)
-      whose sibling has been exposed BLOCKS an unseen/independent claim (§4.1);
+      whose sibling has been exposed BLOCKS an unseen/independent claim;
     - a surface with NO recorded fingerprint memberships is ``unknown``, never
-      ``novel`` (§4.1);
-    - warmth is the monotone soft-kinship score (§4.2).
+      ``novel``;
+    - warmth is the monotone soft-kinship score.
     """
 
     memberships = repository.fingerprint_memberships_for_surface(surface_id)
@@ -255,7 +254,7 @@ def familiarity_projection_v1(
     self_exposed = _surface_exposed(repository, surface_id)
 
     if not memberships:
-        exposure_status = "unknown"  # §4.1: never infer 'novel' from a missing fingerprint
+        exposure_status = "unknown"  # never infer 'novel' from a missing fingerprint
     elif self_exposed or any_sibling_exposed:
         exposure_status = "warm"
     else:
@@ -299,7 +298,7 @@ def familiarity_projection_v1(
 
 
 # ---------------------------------------------------------------------------
-# Tutor / reader-dialogue exposure propagation (U-033, §4.1).
+# Tutor / reader-dialogue exposure propagation.
 # ---------------------------------------------------------------------------
 
 def propagate_tutor_exposure(
@@ -311,7 +310,7 @@ def propagate_tutor_exposure(
 ) -> dict[str, Any]:
     """When an AI explanation is shown, the claims/proof ideas/representations/
     examples it exposed append memberships against their fingerprint groups so a
-    near-term surface reusing those cues reads as warm rather than cold (§4.1).
+    near-term surface reusing those cues reads as warm rather than cold.
 
     An explanation that cannot be fingerprinted degrades to ``unknown`` for the
     surfaces it plausibly touched -- never silently ``novel``."""
@@ -379,17 +378,17 @@ def _pairwise_warmth(
     return warmth_score(combined)
 
 
-#: A surface's laddered-stem identity: ``(stem_id, capability)``. Meas §3.A2.
+#: A surface's laddered-stem identity: ``(stem_id, capability)``.
 StemColumn = tuple[str, str]
 
 
 def _stem_edge(a: StemColumn | None, b: StemColumn | None) -> bool | None:
-    """Does A2's stem rule decide this edge, and how?
+    """Does the laddered-stem rule decide this edge, and how?
 
     ``True`` co-cluster, ``False`` never co-cluster, ``None`` the rule has no
     opinion and warmth decides. Total over the four cases, and deliberately
     silent (``None``) whenever either surface is not a stem part or the two
-    belong to different stems — A2 is a statement about parts of ONE stimulus
+    belong to different stems — the rule is a statement about parts of ONE stimulus
     and has nothing to say about anything else.
     """
 
@@ -407,23 +406,22 @@ def tight_kinship_clusters(
     threshold: float | None = None,
     stem_columns: Mapping[str, StemColumn] | None = None,
 ) -> list[list[str]]:
-    """Single-linkage threshold clustering (A.4). Two surfaces co-cluster iff
+    """Single-linkage threshold clustering. Two surfaces co-cluster iff
     pairwise warmth >= ``threshold`` (default the registered
     ``TIGHT_KINSHIP_THRESHOLD``). Surfaces are iterated in ULID order for
     determinism; the caller scopes ``surface_ids`` to one target x capability x
-    angle neighborhood (§4.3). Returns clusters as sorted id lists.
+    angle neighborhood. Returns clusters as sorted id lists.
 
-    MEAS §3.A2 — LADDERED STEMS, IN THIS RULE AND NOWHERE ELSE
-    ----------------------------------------------------------
+    LADDERED STEMS, IN THIS RULE AND NOWHERE ELSE
+    ---------------------------------------------
     ``stem_columns`` maps a surface to its ``(stem_id, capability)`` when the
     surface is one part of a laddered stem
     (``learnloop.content.authoring.laddered_stems`` builds
-    it). §3.A2's honest treatment: "parts of one stem are **correlated within a
+    it). The honest treatment: parts of one stem are **correlated within a
     cell** (two ``procedure_execution`` parts on one stimulus are close to one
     observation) and **independent across columns** (retrieval and coordination
     on one stimulus are genuinely different measurements). One rule, in the
-    existing implementation, per augmentation §8's 'one code path' requirement —
-    not a parallel notion of kinship."
+    existing implementation (one code path) — not a parallel notion of kinship.
 
     So it is two edge rules inside this one union-find pass, not a second
     clustering:
@@ -436,13 +434,13 @@ def tight_kinship_clusters(
     * **same stem, different capability -> NEVER co-cluster**, whatever the
       warmth features say. This is the edge that would otherwise fire: parts of
       one stem share a stimulus, a source and usually a facet, so warmth is high
-      between them, and the pre-A2 implementation would correctly-by-its-own-
+      between them, and a warmth-only rule would correctly-by-its-own-
       lights collapse a whole capability row into one observation.
 
     Both rules apply ONLY to surfaces present in ``stem_columns``. With the
-    argument omitted — every caller before A2 — this function is byte-identical
-    to what it was, which is what makes the change additive rather than a
-    reinterpretation of existing evidence.
+    argument omitted this function is warmth-only clustering, which is what
+    keeps the stem rules additive rather than a reinterpretation of existing
+    evidence.
     """
 
     cut = TIGHT_KINSHIP_THRESHOLD if threshold is None else threshold
@@ -503,12 +501,12 @@ def evidence_cap_grouping(
     threshold: float | None = None,
     stem_columns: Mapping[str, StemColumn] | None = None,
 ) -> EvidenceCapGrouping:
-    """Independent-group count for the family evidence cap (§4.3): one tight
+    """Independent-group count for the family evidence cap: one tight
     soft-kinship cluster contributes exactly ONE independent group, no matter how
     many variant surfaces it holds. Additional administrations in a cluster add
     diminishing mass and ZERO new independent-group count.
 
-    ``stem_columns`` is Meas §3.A2's laddered-stem identity, passed straight
+    ``stem_columns`` is the laddered-stem identity, passed straight
     through to :func:`tight_kinship_clusters` — the one implementation of
     kinship — so "two parts of one stem at the same capability count as ~one
     independent group; two parts at different capabilities count as two" is a

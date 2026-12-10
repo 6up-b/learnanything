@@ -158,7 +158,7 @@ def _recalibration_entries(repository: Repository) -> list[dict[str, Any]]:
 
     A recalibration collapses to ONE honest entry ("estimates recomputed — your
     evidence unchanged"), never a per-facet flood the learner appears to have
-    caused (§4.9).
+    caused.
     """
 
     return [
@@ -172,7 +172,7 @@ def _recalibration_entries(repository: Repository) -> list[dict[str, Any]]:
             "previous_algorithm_version": change[
                 "previous_algorithm_version"
             ],
-            # Measurement §5.2: name WHICH boundary recomputed the estimates.
+            # Name WHICH boundary recomputed the estimates.
             # A coverage-denominator change moves displayed mastery without
             # touching the evidence or the projection, and an entry that could
             # not say so would be indistinguishable from an algorithm rewrite.
@@ -193,8 +193,8 @@ def _recalibration_entries(repository: Repository) -> list[dict[str, Any]]:
 def _belief_withdrawal_entries(repository: Repository) -> list[dict[str, Any]]:
     """An explicit retraction for each belief the learner was SHOWN and that was withdrawn.
 
-    A6 (spec_diagnostic_augmentation_v1.md §2 A6) is the counterpart of the
-    §5.6 contest affordance: the learner can object, and the system can
+    The belief withdrawal is the counterpart of the
+    contest affordance: the learner can object, and the system can
     apologise. Three properties are load-bearing and all three live in the
     producer:
 
@@ -227,7 +227,7 @@ def _belief_withdrawal_entries(repository: Repository) -> list[dict[str, Any]]:
             "surfaced_at": withdrawal.surfaced_at,
             "surfaced_on": withdrawal.surfaced_on,
             # A successor is reported ALONGSIDE the retraction, never instead
-            # of it — A6 forbids quietly re-stating a withdrawn claim as a
+            # of it — a withdrawn claim is never quietly re-stated as a
             # weaker belief.
             "replacement_belief_id": withdrawal.replacement_belief_id,
             "replacement_statement": withdrawal.replacement_statement,

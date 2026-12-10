@@ -1,10 +1,9 @@
-"""A6: the system must be able to say it was wrong.
+"""Belief withdrawal: the system must be able to say it was wrong.
 
-``spec_diagnostic_augmentation_v1.md`` §2 A6 (plan item 1.4). v1 already gives
-the learner a contest action (§5.6 ``doesnt_fit``) and already gives the system a
-demotion lifecycle (``misconception_disposition_events``, migration 116). The two
-were never connected in the learner's direction: a diagnosis could be asserted to
-the learner, retired later as a misdiagnosis, and the learner would keep holding a
+The learner has a contest action (``doesnt_fit``) and the system has a
+demotion lifecycle (``misconception_disposition_events``, migration 116). Without a
+connection in the learner's direction, a diagnosis could be asserted to the
+learner, retired later as a misdiagnosis, and the learner would keep holding a
 false claim about their own mind. This module is the connection, in two halves:
 
   CAPTURE (``resolve_belief_reference``) — normalizes the belief a presented claim
@@ -19,7 +18,7 @@ false claim about their own mind. This module is the connection, in two halves:
   rather than from an emission ledger. One entry per disposition EVENT, keyed on
   that event's id, regardless of how many times the belief was shown.
 
-Standing constraint 6 is why the capture half exists at all: which claims a
+The capture half exists because which claims a
 learner actually saw cannot be reconstructed after the fact, so the flag is
 written at presentation time and never backfilled.
 """
@@ -37,9 +36,9 @@ from learnloop.db.repositories import Repository
 
 # ── Which claims are BELIEFS ────────────────────────────────────────────────
 #
-# A6 apologises for diagnoses about the learner's mind, not for estimates,
+# A withdrawal apologises for diagnoses about the learner's mind, not for estimates,
 # schedule choices, or ledger facts. A recomputed mastery number is a
-# `recalibration` entry (§4.9); a withdrawn regrade is a ledger correction. Only
+# `recalibration` entry; a withdrawn regrade is a ledger correction. Only
 # a claim that named a false belief can be a misdiagnosis, so this map is
 # deliberately narrow and grows one claim_type at a time.
 BELIEF_CLAIM_TYPES: Mapping[str, str] = {
@@ -62,7 +61,7 @@ _BELIEF_ID_KEYS: tuple[str, ...] = (
 
 # ── The typed withdrawal vocabulary ─────────────────────────────────────────
 #
-# A6 names exactly four things the learner may be told: contradicted by trace /
+# There are exactly four things the learner may be told: contradicted by trace /
 # superseded / adjudicated / retired as misdiagnosed. Migration 116's
 # `disposition` CHECK admits only ('demoted', 'superseded') and its table is
 # guarded by no-update/no-delete triggers, so the four live in the `reason`
@@ -97,8 +96,8 @@ _LEGACY_REASON_ALIASES: Mapping[str, str] = {
 
 # The withdrawal clause, per typed reason. Terse and in the register of the
 # existing system-authored entries ("estimates recomputed — your evidence
-# unchanged"). Every one of these leads with the word "withdrawn": A6 forbids a
-# softened restatement standing in for the retraction.
+# unchanged"). Every one of these leads with the word "withdrawn": a softened
+# restatement never stands in for the retraction.
 WITHDRAWAL_WORDING: Mapping[str, str] = {
     "contradicted_by_trace": (
         "That is withdrawn — your own work contradicted it."
@@ -134,7 +133,7 @@ class BeliefReference:
 class SurfacedBeliefWithdrawal:
     """One learner-visible retraction of one belief the learner was shown.
 
-    ``withdrawn_claim_text`` is what A6 calls "the words the learner was shown".
+    ``withdrawn_claim_text`` is "the words the learner was shown".
     ``claim_text_source`` records whether that is literally true: ``as_shown``
     means it came off the presentation row, ``current_statement`` means the
     presentation predates capture (migration 132) and the live statement is
@@ -219,14 +218,14 @@ def mark_belief_surfaced(
 
     ``present_claims`` covers every Tauri ClaimSurface mount (Feedback's
     diagnosis card, Review's working hypotheses). Repair does not: it renders
-    ``case.statement`` straight into the page, and A6's scope guard is only as
+    ``case.statement`` straight into the page, and the withdrawal's scope guard is only as
     good as the set of surfaces that report to it.
 
     Idempotent and O(1): the row id is a deterministic digest over
     (kind, id, surface, wording), so re-reads of a polled screen collapse onto
     the same row and the FIRST exposure timestamp stands. Returns ``None`` when
-    there is no wording to record — a claim we cannot quote is a claim A6 cannot
-    withdraw, and inventing a row for it would only produce an unnameable
+    there is no wording to record — a claim we cannot quote is a claim that cannot be
+    withdrawn, and inventing a row for it would only produce an unnameable
     apology later.
     """
 
@@ -255,14 +254,14 @@ def record_belief_withdrawal(
     replacement_belief_id: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Withdraw a belief, with a reason from A6's four-value vocabulary.
+    """Withdraw a belief, with a reason from the four-value vocabulary.
 
     The disposition arm is derived, never passed: a caller that had to choose
     between 'demoted' and 'superseded' would eventually record a supersession as
     a demotion and the learner would be told the wrong thing about why.
 
-    ``replacement_belief_id`` is recorded, never substituted. A6: "never quietly
-    re-state it as a weaker belief instead" — the successor rides ALONGSIDE the
+    ``replacement_belief_id`` is recorded, never substituted: never quietly
+    re-state it as a weaker belief instead — the successor rides ALONGSIDE the
     retraction so the feed narrates the withdrawal first and the replacement
     second.
     """
@@ -273,7 +272,7 @@ def record_belief_withdrawal(
             f"withdrawal reason must be one of {WITHDRAWAL_REASONS}, got {reason!r}"
         )
     if replacement_belief_id is not None and replacement_belief_id == belief_id:
-        # Replacing a belief with itself is the in-place rewrite A6 forbids: it
+        # Replacing a belief with itself is a forbidden in-place rewrite: it
         # would let a weakened statement inherit the retracted claim's identity
         # and leave nothing to apologise for.
         raise SurfacedBeliefError("a belief cannot supersede itself")
@@ -287,7 +286,7 @@ def record_belief_withdrawal(
 
 
 def typed_withdrawal_reason(disposition: str, reason: str | None) -> str:
-    """Map a stored (disposition, reason) pair onto A6's four values.
+    """Map a stored (disposition, reason) pair onto the four values.
 
     New writes go through ``record_belief_withdrawal`` and store the typed token
     directly, so this is a no-op for them. Legacy rows resolve through the
@@ -311,8 +310,8 @@ def _withdrawal_statement(
 ) -> str:
     """Name the claim, then withdraw it, then (only then) mention a successor.
 
-    Order is load-bearing. A6's third bullet — "never quietly re-state it as a
-    weaker belief instead" — is violated by any rendering in which the learner
+    Order is load-bearing. The rule "never quietly re-state it as a
+    weaker belief instead" is violated by any rendering in which the learner
     reads the replacement without reading the retraction, so the retraction
     clause is unconditional and always precedes the replacement clause.
     """
@@ -339,7 +338,7 @@ def surfaced_belief_corrections(
     The scope guard lives in the repository join: beliefs with no surfaced
     presentation produce no row, so retiring an internal provisional hypothesis
     stays housekeeping. A row whose claim can be named by neither the
-    presentation nor the live belief is skipped — A6 requires naming the previous
+    presentation nor the live belief is skipped — a withdrawal must name the previous
     claim, and an entry that says "we withdrew something, we cannot say what" is
     the noise the scope guard exists to prevent.
     """

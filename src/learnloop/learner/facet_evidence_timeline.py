@@ -1,4 +1,4 @@
-"""Facet evidence timeline — the Demonstrated curve (KM §9.6 phase 1, §16).
+"""Facet evidence timeline — the Demonstrated curve.
 
 A deterministic, replayable fold over the immutable observation ledger,
 *including* grading supersessions, retired observations and corrected
@@ -8,16 +8,16 @@ annotated correction event — the curve may step down — rather than being
 smoothed away.
 
 The fold is a pure function (:func:`fold_demonstrated_timeline`): recomputing the
-series from scratch is byte-identical to rendering it incrementally (§16), which
+series from scratch is byte-identical to rendering it incrementally, which
 its unit test asserts directly. No snapshot tables, no replay — the sidecar
 extracts observation events from the persisted rows and folds them.
 
-Design notes (deliberate phase-1 simplifications, documented):
+Design notes (deliberate simplifications):
 
 * The plotted quantity is cumulative **certification credit** for the facet: the
   direct, policy-eligible, capability-matched positive pseudo-mass accrued so far —
-  the same primitive the KM2 canonical projection banks (``certification_credit``
-  over ``allocate_success_mass``). Assisted attempts earn zero credit (§5.4), so
+  the same primitive the canonical projection banks (``certification_credit``
+  over ``allocate_success_mass``). Assisted attempts earn zero credit, so
   a hinted attempt is a flat point, not a rise.
 * Independence, correlation-group budgets, and the attempt-wide ceiling use the
   same shared contribution calculator as the canonical projection. The final
@@ -74,7 +74,7 @@ from learnloop.vault.models import LoadedVault
 
 @dataclass(frozen=True)
 class ObservationDerivation:
-    """Per-observation §5.1 receipt line for one (facet, capability) cell.
+    """Per-observation receipt line for one (facet, capability) cell.
 
     Template-renderable, deterministic ingredients of one evidence tick: which
     channel it flowed through, the staged (raw) certification credit vs. what
@@ -113,7 +113,7 @@ class ObservationEvent:
     assisted: bool
     # positive pseudo-mass allocated to the facet in this epoch, per capability
     per_capability_positive: dict[str, float] = field(default_factory=dict)
-    # Meas §3.A1 guard 2: how much of this epoch's banked credit came through the
+    # The embedded-credit cap: how much of this epoch's banked credit came through the
     # embedded (supporting-role) channel, per capability. The fold needs the split
     # because the cap is a statement about the CELL's whole history — an
     # attempt-local cap could pass on every attempt while the cell still ends up
@@ -123,7 +123,7 @@ class ObservationEvent:
     # default preserves the small DB-free fold fixture API.
     authoritative: bool = False
     primed: bool = False
-    # Per-capability §5.1 receipt itemization for this epoch's cells. Empty on the
+    # Per-capability receipt itemization for this epoch's cells. Empty on the
     # DB-free fold fixture path.
     derivation: tuple[ObservationDerivation, ...] = ()
 
@@ -145,9 +145,9 @@ class TimelinePoint:
     # capabilities with cumulative positive credit after this event
     demonstrated_capabilities: tuple[str, ...]
     primed: bool = False
-    # per-capability §5.1 receipt itemization for this observation's own epoch
+    # per-capability receipt itemization for this observation's own epoch
     derivation: tuple[ObservationDerivation, ...] = ()
-    # RW6a review F1/F3 (read-side only, not in ``as_dict``): the credit this
+    # Read-side only (not in ``as_dict``): the credit this
     # attempt contributes after this epoch (a correction replaces it, so an
     # attempt's last point is its effective grading), and every capability's
     # cumulative credit after this event as the ledger banks the cell (the
@@ -155,7 +155,7 @@ class TimelinePoint:
     # predicate as of any moment.
     attempt_credit: float = 0.0
     capability_credit: tuple[tuple[str, float], ...] = ()
-    # RW6a review round 2 F3, round 3 F2 (read-side only, not in ``as_dict``):
+    # Read-side only (not in ``as_dict``):
     # what this attempt's latest grading adds to its cells as the ledger banks
     # them (the embedded-share cap applied) at the END of the curve, against
     # the cells' final totals: the same value on every point of the attempt.
@@ -189,7 +189,7 @@ class FacetTimelineSnapshot:
     grading_by_attempt: dict[str, tuple[GradingEvidenceRecord, ...]]
     contracts_by_id: dict[str, dict[str, Any]]
     merge_map: dict[str, str]
-    # Meas §3.A1 guard 1 / §3.A6: the trace observations that license supporting
+    # The trace observations that license supporting
     # credit, per attempt. The timeline is a SECOND fold over the same ledger the
     # canonical projection banks, and the receipt-exactness invariant
     # (`test_receipt_exactness`) is that the two agree to the float — so any input
@@ -200,7 +200,7 @@ class FacetTimelineSnapshot:
     # projection. Assistance and certification eligibility are intentionally
     # separate: a pure diagnostic is unassisted but still cannot certify.
     activity_by_attempt: dict[str, dict[str, Any]] = field(default_factory=dict)
-    # P0.3 §4.3: the response-level reliability-discounted evidence mass per
+    # The response-level reliability-discounted evidence mass per
     # attempt, computed through the SAME shared helper the canonical projection
     # uses (`p0_effective_evidence_mass`). ``None`` until
     # :func:`vault_timeline_snapshot` (or the fold's own load) attaches it. Same
@@ -276,7 +276,7 @@ def _at_or_before(stamp: str | None, cutoff: str) -> bool:
 def snapshot_as_of(
     snapshot: FacetTimelineSnapshot, cutoff: str, *, vault: LoadedVault | None = None
 ) -> FacetTimelineSnapshot:
-    """The grading ledger as it stood at ``cutoff`` (RW6a review round 2 F1).
+    """The grading ledger as it stood at ``cutoff``.
 
     Keeps only the grading-evidence rows written at or before ``cutoff`` (a
     first grade, a regrade or a correction written later had not happened),
@@ -284,15 +284,15 @@ def snapshot_as_of(
     novelty and discount accounting reads each attempt's latest epoch, so
     replaying this snapshot makes that the latest epoch *at the cutoff*.
 
-    The replay hold (``contract_unrecorded``) is decided as of the cutoff too
-    (round 3 F1). An attempt with no row written after the cutoff has the
+    The replay hold (``contract_unrecorded``) is decided as of the cutoff too.
+    An attempt with no row written after the cutoff has the
     same current epoch then as now, so it keeps the hold the ledger records
     on it now. For an attempt whose current epoch came later, the recorded
     hold describes that later epoch, so the hold is decided from the epoch
     effective at the cutoff by the predicate replay applies when it records
     the hold (:func:`_epoch_held_as_of`): a later contract-bearing regrade
     releasing a hold does not lift it at the cutoff, and a later contractless
-    regrade does not place one there. ``vault`` supplies today's item maximum
+    regrade does not place one there. ``vault`` supplies the current item maximum
     for the predicate's only-grade exception, as replay reads it.
 
     Other inputs (the attempts, trace observations, activity classifications,
@@ -337,11 +337,11 @@ def _epoch_held_as_of(
 
     Held: the current epoch (among the rows standing then) cites no contract,
     and it is not the attempt's only grade (``grading_epochs.only_grade``)
-    made before contracts whose score fits today's item maximum. Production
+    made before contracts whose score fits the current item maximum. Production
     reads that score from the attempt row, which a later grade has since
     overwritten, so here it is the epoch's points as the score is summed
-    (``int(round(sum))``); a fatal-error cap or the PF-c rescale could make
-    the true score differ (a residual recorded in the RW6a review, round 3).
+    (``int(round(sum))``); a fatal-error cap or the unverified-criterion rescale
+    could make the true score differ (a known residual).
     """
 
     from learnloop.grading_epochs import current_epoch, only_grade
@@ -359,7 +359,7 @@ def _epoch_held_as_of(
 
 
 #: The as-of hold for readers outside this module that replay a grade at a
-#: cutoff the same way (Reader RW2c's ``help_outcomes``, its review F6).
+#: cutoff the same way (the workbench's ``help_outcomes``).
 epoch_held_as_of = _epoch_held_as_of
 
 
@@ -445,16 +445,16 @@ def fold_demonstrated_timeline(
 
     Events MUST already be in stable chronological order. The result is a
     deterministic function of the input alone — folding prefixes incrementally
-    yields the identical series (the §16 replay invariant). The one exception
+    yields the identical series (the replay invariant). The one exception
     is the read-side ``attempt_banked_credit`` (outside ``as_dict``), measured
-    against the curve's end by design (RW6a review round 3 F2).
+    against the curve's end by design.
 
-    ``max_embedded_credit_share`` is A1 guard 2 (Meas §3.A1), applied here rather
+    ``max_embedded_credit_share`` is the embedded-credit cap, applied here rather
     than per event because the cap is a statement about a CELL's whole history:
     an attempt-local cap could pass on every attempt while the cell still ends up
     entirely embedded. The plotted number therefore stays exactly what the ledger
     banks — which is the invariant ``test_receipt_exactness`` exists to hold. The
-    1.0 default keeps the DB-free fold fixture API (and any caller predating A1)
+    1.0 default keeps the DB-free fold fixture API (and any caller that passes no cap)
     byte-identical.
     """
 
@@ -574,7 +574,7 @@ def fold_demonstrated_timeline(
             )
         )
 
-    # RW6a review round 3 F2: what each attempt's latest grading adds to its
+    # What each attempt's latest grading adds to its
     # cells at the END of the curve, against the cells' final totals with the
     # embedded-share cap applied (each cell's banked credit with it minus
     # without it). Measured at the attempt's own event instead, a later
@@ -627,9 +627,9 @@ def _epoch_certification_credit(
 ]:
     """Final capped certification credit for every cell in one grading epoch.
 
-    Mirrors the KM2 canonical projection's per-attempt accumulation exactly —
+    Mirrors the canonical projection's per-attempt accumulation exactly —
     localize the criterion DAG, drop unassessable descendants of a first error
-    (share 0, §5.3), allocate each assessable criterion's success pseudo-mass
+    (share 0), allocate each assessable criterion's success pseudo-mass
     across its targets, and replicate the projection's *sequential* surface-group
     marking: a later criterion landing on an already-marked (cell, group) inside
     the same grading state takes the repeat discount, groups are marked only
@@ -653,7 +653,7 @@ def _epoch_certification_credit(
         if row is None or unassessed_evidence_row(row.get("attribution")):
             # Projection v6 mirror: absent evidence is not an observation.
             # Identical skip to the canonical projection, or the two folds
-            # would disagree the moment an attempt is partially graded. A PF-c
+            # would disagree the moment an attempt is partially graded. An
             # unverified criterion is unassessed in the same sense.
             continue
         fraction = 0.0
@@ -676,7 +676,7 @@ def _epoch_certification_credit(
         lambda: defaultdict(float)
     )
     marked: dict[tuple[str, str], set[str]] = defaultdict(set)
-    # Channel per cell for the §5.1 receipt: a cell that ever earns primary
+    # Channel per cell for the receipt: a cell that ever earns primary
     # (direct) credit renders as direct; supporting-only credit as embedded.
     relationship_by_cell: dict[tuple[str, str], str] = {}
 
@@ -708,7 +708,7 @@ def _epoch_certification_credit(
             if item is not None
             else []
         )
-        # Meas §3.A1 guard 1, identical to the projection's split (see there for
+        # The supporting-credit license, identical to the projection's split (see there for
         # why it is a split rather than a filter at each write site).
         targets = [
             target
@@ -719,7 +719,7 @@ def _epoch_certification_credit(
             continue
         pmass = criterion_pseudo_mass(criterion.points, rubric_total, emass)
         if getattr(criterion, "tier", "core") == "transfer":
-            # The projection's D-3 scale (1.0 below the facet-belief successor), so banked credit agrees.
+            # The projection's transfer-tier scale (1.0 below the facet-belief successor), so banked credit agrees.
             pmass *= transfer_scale
         correlation_group = criterion.correlation_group or surface_group
         attribution = attribution_weights(
@@ -763,8 +763,8 @@ def _epoch_certification_credit(
             continue
         raw_attribution = row.get("attribution") if row is not None else None
         if belief_corrections and unverified_evidence_row(raw_attribution):
-            # The projection books no failure for a PF-c shortfall written before the unassessed rule, so it
-            # marks no group: marking one here would discount the next success the belief credits in full.
+            # The projection books no failure for an unverified-criterion shortfall written before the unassessed rule,
+            # so it marks no group: marking one here would discount the next success the belief credits in full.
             continue
         if not attribution and len(targets) == 1 and (not belief_corrections or raw_attribution is None):
             # As the projection: only a failure with no attribution on record falls to its one target. One
@@ -887,7 +887,7 @@ def _observation_events_by_facet(
         evidence_mass_override = (
             p0_masses.get(str(attempt["id"]), 0.0) if p0_masses is not None else None
         )
-        # P2 §4.4: one authority, shared with the canonical projection.
+        # One authority, shared with the canonical projection.
         activity = resolve_attempt_activity_policy(
             attempt_type=attempt["attempt_type"],
             hints_used=int(attempt.get("hints_used") or 0),
@@ -915,7 +915,7 @@ def _observation_events_by_facet(
         # The facets an earlier epoch of this attempt put an event on. A later
         # epoch replaces the attempt's contribution only in the facets it has an
         # event in, so it needs one in each of these even when it no longer
-        # names the facet (a held epoch read against today's rubric, whose
+        # names the facet (a held epoch read against the current rubric, whose
         # criteria may carry no targets; a regrade under a retargeted item):
         # without it the facet keeps credit the projection no longer banks.
         reached_facets: set[str] = set()
@@ -989,7 +989,7 @@ def _observation_events_by_facet(
                     for (facet, capability), credit in embedded_banked.items()
                     if facet == canonical_facet and credit > 0.0
                 }
-                # §5.1 per-observation receipt for this facet's cells: raw vs
+                # Per-observation receipt for this facet's cells: raw vs
                 # capped credit and the binding cap rule, one entry per
                 # capability. Assisted epochs certify nothing, so the channel
                 # is "assisted" (zero credit).
@@ -1062,7 +1062,7 @@ def facet_evidence_timelines(
 
     ``as_of`` replays the grading ledger as it stood at that moment
     (:func:`snapshot_as_of`), for a display asking what was demonstrated then
-    (RW6a "Since last time"); by default it is the ledger now."""
+    (the session recap's "Since last time"); by default it is the ledger now."""
 
     canonical = {
         vault.canonical_facet_id(str(facet_id)) for facet_id in facet_ids
@@ -1095,14 +1095,14 @@ def facet_evidence_timelines(
 def facet_evidence_timeline(
     vault: LoadedVault, repository: Repository, facet_id: str
 ) -> list[TimelinePoint]:
-    """The Demonstrated curve for ``facet_id`` (canonicalized) — the §9.6 phase-1
-    surface. Empty list when the facet has no graded evidence."""
+    """The Demonstrated curve for ``facet_id`` (canonicalized). Empty list when the
+    facet has no graded evidence."""
 
     canonical = vault.canonical_facet_id(facet_id)
     return facet_evidence_timelines(vault, repository, [canonical]).get(canonical, [])
 
 
-# -- §5.1 Ready derivation (B5 phase 2) ---------------------------------------
+# -- Ready derivation ------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -1127,14 +1127,14 @@ class ReadyCapabilitySlice:
 
 @dataclass(frozen=True)
 class ReadyDerivation:
-    """The §5.1 Ready-sentence ingredients, template-rendered from ledger state.
+    """The Ready-sentence ingredients, template-rendered from ledger state.
 
     ``pooled_recall_mean`` is the facet's shared beta belief — the exact
     capability-agnostic quantity the canonical projection banks and the capability
     grid feeds into ``predicted_facet_recall``. It is folded from the capability
     slices (``alpha = 1 + Σ(alpha_c - 1)``, likewise beta), matching the canonical
     state reader byte-for-byte. ``notes`` disclose the ingredients that are *not*
-    folded into this facet-global number (report-not-fabricate, §1.5/§1.6).
+    folded into this facet-global number (report, never fabricate).
     """
 
     pooled_recall_mean: float
@@ -1173,7 +1173,7 @@ def facet_ready_derivation(
     *,
     clock: Clock | None = None,
 ) -> ReadyDerivation:
-    """§5.1 Ready-derivation ingredients for a canonical facet.
+    """Ready-derivation ingredients for a canonical facet.
 
     Reuses the canonical projection's persisted intermediates (the capability-
     sliced ``facet_recall_state`` rows) rather than recomputing an approximation:

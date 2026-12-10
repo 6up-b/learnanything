@@ -1,9 +1,9 @@
-"""Difficulty-miscalibration monitor (spec_irt_difficulty.md §7.4).
+"""Difficulty-miscalibration monitor.
 
 The only N=1-safe signal that an authored/LLM difficulty ``b`` is wrong: a
 persistently one-sided innovation ``y - p`` on an item. This cannot *fit* ``b``
-(theta and b are confounded at N=1, §3) but it *detects* a bad prior and is the
-concrete trigger for Phase C calibration. Reads existing data only — no schema.
+(theta and b are confounded at N=1) but it *detects* a bad prior and is the
+concrete trigger for difficulty calibration. Reads existing data only — no schema.
 """
 
 from __future__ import annotations

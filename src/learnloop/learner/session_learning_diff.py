@@ -69,8 +69,8 @@ def session_learning_diffs(
         session_id: {} for session_id, _start, _end, _start_raw, _end_raw in windows
     }
     # The unassisted attempts whose own points raised each facet in the
-    # session: the session finish credits a topic by them (UX Phase 4, Codex
-    # review F4), never by a facet another topic's answer moved.
+    # session: the session finish credits a topic by them, never by a facet
+    # another topic's answer moved.
     raised_by_session: dict[str, dict[str, set[str]]] = {
         session_id: {} for session_id, _start, _end, _start_raw, _end_raw in windows
     }
@@ -123,7 +123,7 @@ def session_learning_diffs(
             ),
             # The facets counted above, by id, and the attempts whose own
             # unassisted points raised them: the session finish names the
-            # topics of those attempts (UX Phase 4, display only).
+            # topics of those attempts (display only).
             "demonstrated_facet_ids": sorted(
                 facet_id
                 for facet_id, delta in facet_delta_by_session[session_id].items()

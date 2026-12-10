@@ -1,7 +1,6 @@
 """Contract-cell reachability: can *any* authored item observe this cell?
-(spec_measurement_efficiency_v1 §5.8.2, Wave 1 / implementation_plan_v1 item 3.1.)
 
-Step 0 (§5.8.2) measured that on ``fixtures/linear_algebra`` 55 of 64 contract
+A measurement on ``fixtures/linear_algebra`` found 55 of 64 contract
 cells (86%) were unreachable and **zero** integration cells were reachable —
 certification was structurally impossible for 20 of 21 LOs *regardless* of learner
 performance, practice volume, or decision rule. 43 attempts were spent before
@@ -18,18 +17,17 @@ Vocabulary, as it actually exists in the tree:
   ``integration`` component alike). Cells are deduped: the same
   ``(facet, capability)`` requirement repeated across recipes of one LO is one
   cell, one commissioning obligation. Only requirement modalities in
-  :data:`CONTRACT_MODALITIES` count, per knowledge-model §8.2 ("only ``hard`` and
-  exercised ``path_specific`` requirements materially affect task
-  likelihood/attribution"); ``facilitating`` / ``instructional_order`` components
-  are counted separately as ``advisory_component_count`` and never gate anything.
-  This is the definition that reproduces §5.8.2's 64 cells / 19 integration cells
-  exactly.
+  :data:`CONTRACT_MODALITIES` count: only ``hard`` and exercised ``path_specific``
+  requirements materially affect task likelihood/attribution; ``facilitating`` /
+  ``instructional_order`` components are counted separately as
+  ``advisory_component_count`` and never gate anything. This is the definition
+  that reproduces the measured 64 cells / 19 integration cells exactly.
 
 * An **instrument** for a cell is an *active* practice item in the vault whose
   resolved rubric compiles a criterion target onto that facet **at that
   capability** (``capability_mapping.compile_criterion_targets``). That is not a
   proxy for "can produce evidence here" — it is the very same compile the write
-  path uses, and §5.4 credit is structural on the capability axis: "credit accrues
+  path uses, and certification credit is structural on the capability axis: "credit accrues
   only to the ledger cell of the *observed* capability, so retrieval evidence can
   never reach the (facet, method_selection) cell." Diagnostic probes are ordinary
   practice items and are therefore already in the pool; exam-pool entries are
@@ -37,8 +35,8 @@ Vocabulary, as it actually exists in the tree:
   instrument, so no DB read is needed and the report is a pure function of vault
   content.
 
-The four verdicts of §5.8.2 (:class:`ReachabilityVerdict`) plus one explicit
-abstention arm. The output doubles as Stage 5.1's commissioning queue
+Four verdicts (:class:`ReachabilityVerdict`) plus one explicit
+abstention arm. The output doubles as the commissioning queue
 (:meth:`ContractReachabilityReport.commissioning_queue`): each row carries the
 contract that names the cell, the facet, the required capability, the capabilities
 actually available, and the instruments at each, which is everything needed to
@@ -74,7 +72,7 @@ from learnloop.vault.models import (
 # conservative middle capability (not retrieval, not coordination)".
 #
 # Therefore: an instrument authored ABOVE the requirement is a candidate for
-# downward dominance propagation (§5.8.2's B1 remedy — demonstrating the deeper
+# downward dominance propagation (demonstrating the deeper
 # capability implies the shallower one), while an instrument BELOW it can never
 # close the cell, because dominance only propagates downward.
 CAPABILITY_RANK: dict[str, int] = {
@@ -91,7 +89,7 @@ CONTRACT_MODALITIES: frozenset[str] = frozenset({"hard", "path_specific"})
 
 #: Practice-item statuses that count as available instruments. A ``retired`` item
 #: is not an instrument: it cannot be scheduled, so it cannot close a cell. (This
-#: is the pool that reproduces §5.8.2's "of 39 declared facets, only 14 are
+#: is the pool that reproduces the measured "of 39 declared facets, only 14 are
 #: observed by any item".)
 INSTRUMENT_STATUSES: frozenset[str] = frozenset({"active"})
 
@@ -103,25 +101,25 @@ OBSERVING_ROLES: frozenset[str] = frozenset({"primary", "supporting"})
 
 
 class ReachabilityVerdict(StrEnum):
-    """§5.8.2's four verdicts, plus one abstention arm.
+    """Four verdicts, plus one abstention arm.
 
     ``REACHABLE``
         Some active instrument observes this facet at exactly the capability the
         contract names. The cell is closeable by practice today.
     ``MISMATCH_ABOVE``
         Instruments observe the facet, none at the required capability, and at
-        least one sits *higher* on the ladder. Remedy is B1 dominance
+        least one sits *higher* on the ladder. Remedy is dominance
         propagation, not authoring — the evidence exists, the projection just
-        does not carry it downward. §5.8.2 measured this as 1 cell in 25 on the
-        practiced scope, which is why B1 was demoted from Wave 4.
+        does not carry it downward. On the practiced scope this was measured as
+        1 cell in 25, so the propagation is a low-priority remedy.
     ``MISMATCH_BELOW``
         Instruments observe the facet but *every one* of them sits lower on the
         ladder. No amount of practice on them can close the cell; dominance only
         propagates downward. Remedy is real instruments authored at the rung.
     ``NO_INSTRUMENT``
         Nothing in the pool observes this facet at any capability. Remedy is
-        authoring (or admitting the facet was minted without an instrument — D2's
-        separability criterion).
+        authoring (or admitting the facet was minted without an instrument — the
+        facet mint gate's separability criterion).
     ``INDETERMINATE``
         Explicit abstention, NOT one of the four: the contract names a capability
         outside the closed vocabulary, so the cell cannot be placed on the ladder
@@ -140,7 +138,7 @@ class ReachabilityVerdict(StrEnum):
         return self is ReachabilityVerdict.REACHABLE
 
 
-#: Commissioning priority for the Stage 5.1 queue: cheapest remedy first, so the
+#: Commissioning priority for the queue: cheapest remedy first, so the
 #: queue reads top-down as "propagate, then re-rung, then author, then fix the
 #: blueprint". Purely presentational — the verdict is the decision.
 _QUEUE_PRIORITY: dict[ReachabilityVerdict, int] = {
@@ -151,7 +149,7 @@ _QUEUE_PRIORITY: dict[ReachabilityVerdict, int] = {
     ReachabilityVerdict.REACHABLE: 4,
 }
 
-#: What Stage 5.1 has to commission per verdict (§5.8.2's remedy column).
+#: What has to be commissioned per verdict (the remedy for each).
 _REMEDY: dict[ReachabilityVerdict, str] = {
     ReachabilityVerdict.REACHABLE: "none",
     ReachabilityVerdict.MISMATCH_ABOVE: "propagate_downward_dominance",
@@ -182,7 +180,7 @@ class ContractCell:
     def integration(self) -> bool:
         """True when some recipe names this cell as its integration component.
 
-        §5.8.2/§5.8.3: 18 of 19 integration components sat at ``coordination`` and
+        In the measurement, 18 of 19 integration components sat at ``coordination`` and
         zero were reachable, which is what made 20 of 21 LOs uncertifiable.
         """
 
@@ -249,9 +247,9 @@ class CellReachability:
 
 @dataclass(frozen=True)
 class ContractReachabilityReport:
-    """Per-cell verdicts plus §5.8's aggregate proportions.
+    """Per-cell verdicts plus aggregate proportions.
 
-    §5.8's whole argument is stated in shares ("86% unreachable", "0% of
+    The reachability argument is stated in shares ("86% unreachable", "0% of
     integration cells"), so the aggregates are part of the artifact, not a
     convenience: a vault whose reachable share is near zero is not a vault with a
     tuning problem.
@@ -271,7 +269,7 @@ class ContractReachabilityReport:
     #: Components dropped as advisory (``facilitating`` / ``instructional_order``).
     advisory_component_count: int
     #: Registered facets, and how many of them any instrument observes at any
-    #: capability (§5.8.2's ``measurement_rank / facets_declared``).
+    #: capability (``measurement_rank / facets_declared``).
     facets_declared: int
     facets_instrumented: int
     #: Items skipped because the serving surface cannot carry their instrument
@@ -320,7 +318,7 @@ class ContractReachabilityReport:
 
         ``None`` rather than ``1.0``: a legacy vault with no blueprints has
         nothing to certify, and reporting a perfect score for it would be the
-        fake 100% that hides exactly the population Stage 5 needs to find.
+        fake 100% that hides exactly the population commissioning needs to find.
         """
 
         if not self.cells:
@@ -335,7 +333,7 @@ class ContractReachabilityReport:
         return self.integration_counts[str(ReachabilityVerdict.REACHABLE)] / total
 
     def commissioning_queue(self) -> tuple[CellReachability, ...]:
-        """Non-reachable cells, cheapest remedy first (Stage 5.1's input)."""
+        """Non-reachable cells, cheapest remedy first (the commissioning input)."""
 
         return tuple(
             sorted(
@@ -506,13 +504,13 @@ def build_instrument_pool(
     for tests and for asking the counterfactual "what if retired items were
     revived?"; the standing check uses :data:`INSTRUMENT_STATUSES`.
 
-    TWO AXES, NOT ONE (§7.2). "Authored" and "deliverable" are different facts.
+    TWO AXES, NOT ONE. "Authored" and "deliverable" are different facts.
     Status answers the first; ``instrument_serving.unservable_reason`` answers the
     second — whether the serving surface can carry the item's class at all — and
     a cell whose only instrument cannot be served is not reachable, it is blocked
     on a renderer. Counting it as REACHABLE would flip the cell green and hide
-    the gap in the one report Stage 5 built to find gaps. The predicate has no
-    arms today (both retired when their renderer landed), so this costs one
+    the gap in the one report built to find gaps. The predicate has no
+    arms (both retired once their renderers existed), so this costs one
     ``None`` check per item and exists so the next class shipped ahead of its
     surface cannot silently certify.
     """
@@ -625,7 +623,7 @@ def classify_cell(
     required_capability: str,
     observed_capabilities: Iterable[str],
 ) -> ReachabilityVerdict:
-    """The §5.8.2 verdict for one cell, given the capabilities its facet is observed at.
+    """The verdict for one cell, given the capabilities its facet is observed at.
 
     Exact rules:
 
@@ -639,7 +637,7 @@ def classify_cell(
 
     ``MISMATCH_ABOVE`` deliberately wins when a facet is observed both above and
     below the requirement: the cheap remedy (propagate what already exists)
-    exists, and reporting it as a below-shortfall would send Stage 5 to author an
+    exists, and reporting it as a below-shortfall would send commissioning to author an
     instrument it does not need.
     """
 
@@ -666,7 +664,7 @@ def analyze_contract_reachability(
     *,
     statuses: Iterable[str] = INSTRUMENT_STATUSES,
 ) -> ContractReachabilityReport:
-    """Static reachability report over a whole vault (§5.8.2).
+    """Static reachability report over a whole vault.
 
     Deterministic and side-effect free: same vault content in, byte-identical
     report out. A vault with no blueprints yields ``cells == ()`` and a ``None``

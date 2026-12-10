@@ -1,4 +1,4 @@
-"""KM2b consumer re-key: canonical shared facet state read adapter (§7.1).
+"""Canonical shared facet state read adapter.
 
 The thirteen legacy readers of the per-LO ``evidence_facet_recall_state`` table
 were written against a per-``(learning_object_id, facet_id)`` grain. Under
@@ -8,7 +8,7 @@ those capability-sliced canonical rows back into the exact ``FacetRecallState``
 shape the consumers already expect, so each read site calls one wrapper
 instead of a hand-rolled canonical query.
 
-Design (§7.1):
+Design:
 
 * A facet's belief is shared vault-wide; each learning object "sees" the facets
   its practice items exercise. Membership is derived from the curriculum (the
@@ -71,9 +71,9 @@ def facet_belief_corrections_on(config) -> bool:
     success on a massless repeat surface still ends the failure streak, the timeline leaves out what the
     projection leaves out, and each attempt records that it was derived with them.
 
-    They were made before any vault was known to hold the successor, so they share its tag and switch. Every
-    correction asks this predicate (and its tag set, ``FACET_BELIEF_CORRECTION_VERSIONS``) and nothing else:
-    were a vault already at the successor as first landed, a new tag and switch would gate them here alone."""
+    They share the successor's tag and switch: no vault holds the successor without them. Every correction asks
+    this predicate (and its tag set, ``FACET_BELIEF_CORRECTION_VERSIONS``) and nothing else, so giving them a tag
+    and switch of their own would be a change here alone."""
 
     algorithms = getattr(config, "algorithms", None)
     if getattr(algorithms, "algorithm_version", None) not in FACET_BELIEF_CORRECTION_VERSIONS:
@@ -84,8 +84,7 @@ def facet_belief_corrections_on(config) -> bool:
 def canonical_facet_uncertainty_on(vault: LoadedVault) -> bool:
     """A vault that writes and reads per-LO facet uncertainty (the facet-belief successor).
 
-    Below it (or with its switch off) the uncertainty read is empty and nothing writes the table
-    (KM2b's seam)."""
+    Below it (or with its switch off) the uncertainty read is empty and nothing writes the table."""
 
     return facet_belief_fixes_on(vault.config)
 
@@ -157,7 +156,7 @@ def current_facet_uncertainty(state: FacetUncertaintyState | None) -> FacetUncer
 def resolve_canonical_facet(
     vault: LoadedVault, merge_map: dict[str, str], facet_id: str
 ) -> str:
-    """Resolve a facet id to its terminal canonical survivor (§7.1).
+    """Resolve a facet id to its terminal canonical survivor.
 
     Aliases first (``vault.facet_aliases``), then transitive ``facet_merges``.
     A no-op under mvp-0.6 (aliases already applied at write, merge map empty),
@@ -377,12 +376,11 @@ def facet_uncertainty_states_for_lo(
     *,
     statuses: tuple[str, ...] | None = None,
 ) -> list[FacetUncertaintyState]:
-    """Per-LO facet uncertainty states (KM §7.1).
+    """Per-LO facet uncertainty states.
 
     Below the facet-belief successor (mvp-0.58, and the successor with its switch
-    off): KM2b retired the per-LO write and deferred the re-key to KM4, which never
-    shipped it, so this is the empty read. From mvp-0.59 the attempt path writes
-    the rows again, per LO on canonical facet ids, and this reads the successor's
+    off) nothing writes the per-LO rows, so this is the empty read. From mvp-0.59
+    the attempt path writes the rows, per LO on canonical facet ids, and this reads the successor's
     own rows, each facet id resolved through aliases and merges (a facet two
     merged ids both reached keeps its latest row). The key stays per LO because
     replay is per LO and each update's prior is the last: a facet-only row would

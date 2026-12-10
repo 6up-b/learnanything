@@ -81,14 +81,14 @@ def scope_facets(
     LO whose items have not been generated yet reports the empty set and
     disappears from any consumer that treats "no facets" as "not real" — most
     consequentially ``resolve_goal_scope``, which drops it outright. The
-    blueprints (§7.2 requirement recipes) already declare those facets; nothing
-    was reading them here, so a goal over freshly synthesized material resolved
-    to nothing and was created inert.
+    blueprints (requirement recipes) already declare those facets; reading them
+    here keeps a goal over freshly synthesized material from resolving to
+    nothing and being created inert.
 
-    The union is deliberate and makes this strictly additive: every LO that
-    resolved before still resolves (items keep contributing), legacy LOs with no
+    The union is deliberate and makes this strictly additive: every LO with
+    items still resolves (items keep contributing), legacy LOs with no
     blueprints keep their item-derived facets, and item drift outside the
-    blueprint is not silently dropped. Nothing loses scope by this change.
+    blueprint is not silently dropped. No LO loses scope by the union.
     """
 
     facets = required_facets(vault, learning_object_id, repository)
@@ -100,12 +100,11 @@ def scope_facets(
     return facets
 
 
-#: How much of a cell's measurement debt an INFERRED value relieves
-#: (spec_measurement_efficiency_v1 §5.2: "the floor is relieved by inference as
-#: well as direct touch, at the Part II discount").  An inferred cell is not a
-#: measured cell, but it is also not an unexamined one, and the variance floor
-#: should say so.  Part II's inference rules (B1 dominance, B3 entailment) are
-#: Stage 8; until one supplies inferred cells this term is inert, which is
+#: How much of a cell's measurement debt an INFERRED value relieves (the floor
+#: is relieved by inference as well as direct touch, at a discount).  An
+#: inferred cell is not a measured cell, but it is also not an unexamined one,
+#: and the variance floor should say so.  No inference rule (dominance,
+#: entailment) supplies inferred cells, so this term is inert, which is
 #: deliberate — the seam exists so the discount is decided once, in the open,
 #: rather than invented by whichever inference rule ships first.
 INFERRED_CELL_COVERAGE_DISCOUNT = 0.5
@@ -139,7 +138,7 @@ def coverage_denominator_version(
     denominator without changing any file.  Hashing the resolved cell set makes
     the version a function of the thing being versioned.
 
-    Two properties this buys, both load-bearing (§5.2 / A6):
+    Two properties this buys, both load-bearing:
 
     * **Idempotence.** Re-running a backfill, or any later ordinary rebuild,
       recomputes the same frontier and therefore the same version, so no second
@@ -184,11 +183,11 @@ def contract_frontier(
     behaviour instead of silently re-basing them onto a denominator their content
     never declared.
 
-    §5.2: the coverage denominator becomes the contract frontier instead of the
+    The coverage denominator is the contract frontier, not the
     union of active items' ``evidence_facets``.  The variance floor is right in
     principle — you should be less certain about what you have not measured — but
     an item-derived denominator is an artifact of AUTHORING HISTORY, not an
-    obligation, so the floor was punishing the learner for the system's authoring
+    obligation, so the floor would punish the learner for the system's authoring
     activity.  A cell nobody's goal requires is not a measurement debt.
 
     The frontier is the UNION over the LO's blueprint recipes, not the
@@ -198,7 +197,7 @@ def contract_frontier(
     "required cell" in the vault: ``goal_certification.required_capabilities_for_facet``
     already reads the same components, and a second, subtly different frontier
     would be a worse defect than a slightly wide one.  Per-recipe routing belongs
-    with the certification substitution rule (§5.3), which owns "for SOME
+    with the certification substitution rule, which owns "for SOME
     blueprint".
 
     ``required``: the item-derived facets the legacy fallback reads, when the caller already read them (a grade
@@ -339,26 +338,26 @@ def covered_required_fraction(
     aggregate_facet_recall: Mapping[str, FacetRecallState | Mapping[str, Any] | None] | None = None,
     inferred_cells: Mapping[tuple[str, str], float] | None = None,
 ) -> tuple[float, dict[str, Any]]:
-    """Fraction of the contract frontier that carries evidence (§5.2).
+    """Fraction of the contract frontier that carries evidence.
 
     Two denominators live here, and which one applies is a property of the vault:
 
     * **Contract frontier** — the ``(facet, capability)`` cells the LO's blueprint
-      recipes require. This is the §5.2 denominator, and it is per-CELL: a facet
+      recipes require. This is the contract denominator, and it is per-CELL: a facet
       measured at ``retrieval`` when the contract requires ``transfer`` is not a
       covered obligation.
     * **Legacy item-derived facets** — vaults with no authored blueprint
       components use the item-derived facet set, where "nothing required"
-      reports 1.0. §5.2 is strictly additive.
+      reports 1.0. The contract frontier is strictly additive.
 
-    The vacuous case §5.2 names is the first branch's: an LO that DECLARES a
+    The vacuous case is the first branch's: an LO that DECLARES a
     frontier but has no instruments reports 0.0, not the 1.0 an empty
     item-derived ``required`` set would give. Full coverage from zero
     measurement would lower the variance floor; 0.0 raises it.
 
     ``inferred_cells`` maps a cell to its inference confidence and relieves the
-    denominator at :data:`INFERRED_CELL_COVERAGE_DISCOUNT`. No caller supplies it
-    yet (Part II is Stage 8); the parameter exists so the discount is decided in
+    denominator at :data:`INFERRED_CELL_COVERAGE_DISCOUNT`. No caller supplies it;
+    the parameter exists so the discount is decided in
     one place rather than by whichever inference rule ships first.
     """
 

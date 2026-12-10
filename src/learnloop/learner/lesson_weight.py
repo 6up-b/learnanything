@@ -1,12 +1,11 @@
-"""The learned lesson-check weight, the forecast pool and the tap/hedge recalibration (teacher TE1).
+"""The learned lesson-check weight, the forecast pool and the tap/hedge recalibration.
 
-``docs/specs/spec_teacher_v1.md`` §12.1, §12.2 and §18.4 (LP-min). Three learned
-quantities, each a posterior from seeded priors, each DERIVED state recomputed
+Three learned quantities, each a posterior from seeded priors, each DERIVED state recomputed
 in order from receipts and the attempt ledger (one replayer:
 :func:`rebuild_lesson_weight_state`):
 
-**The lesson-check mass** ``m = σ(η)``, ``η = η₀ + u_L + β_c·z_c + β_p·z_p``
-(§12.1). A Gaussian over ``(η₀, β_c, β_p, u_L...)`` per point of the per-LO
+**The lesson-check mass** ``m = σ(η)``, ``η = η₀ + u_L + β_c·z_c + β_p·z_p``.
+A Gaussian over ``(η₀, β_c, β_p, u_L...)`` per point of the per-LO
 offset scale's grid ``τ ∈ {0.1, 0.2, 0.4}`` (AD's ``ad_hyper`` mechanism: grid
 weights ``W_t(τ) ∝ W_{t−1}(τ)·Z_t(τ)`` from uniform). It learns only from later
 cold outcomes on unseen items of the same LO (:func:`qualifying_outcomes`; a
@@ -25,12 +24,12 @@ attempt that left no record falls back to the first-order form (the check
 alone at full reliability, then the drift), named on the trace. An outcome
 that resolves ``n`` checks enters each factor at power ``1/n`` (each varies
 its own mass, the others as recorded), so it counts once.
-The update is AD's §5.6 step (:func:`learnloop.adf_numeric.adf_update`).
+The update is AD's assumed-density step (:func:`learnloop.adf_numeric.adf_update`).
 Filtering, never smoothing: the mass applied to a check is the posterior mean
 of ``σ(η)`` as of that check, recorded on its ``lesson_checks`` row; replay
 reads it back (:func:`lesson_check_mass`), so a past check's mass never moves.
 
-**The forecast pool** (§12.2): ``p_λ = λ·p_B + (1 − λ)·p_A`` on a 21-point grid
+**The forecast pool**: ``p_λ = λ·p_B + (1 − λ)·p_A`` on a 21-point grid
 (numerical resolution) with the seeded prior Beta(1, 4) (basis ``legacy``: the
 parametric weight starts ahead), updated by ``W_t(λ) ∝ W_{t−1}(λ)·p_λ(y)`` when
 a ``lesson_step_retained`` forecast's LO gets its first qualifying cold outcome.
@@ -41,12 +40,12 @@ horizon when the check is entered, and for the resolving item at the outcome's
 horizon when the pool learns (:func:`forecast_p_a`). The pool-implied mass of a check is
 the ``m`` at which the mastery update makes the predicted success equal
 ``p_λ̂`` (:func:`pool_implied_mass`; at λ̂ = 0, or with no forecast for the
-node yet, exactly §12.1's mass).
+node yet, exactly the learned mass).
 
-**The tap/hedge recalibration** (LP-min, §18.4): the tap (1 to 5) maps to a
-probability through ``σ(α + β·logit(map[tap]))`` with today's fixed map as the
-legacy-seeded centre (α ~ N(0, 1), β ~ N(1, 1): ≥ 1 logit on both, the LP
-spec's rule for legacy priors); the grader's hedge read (``hedged`` /
+**The tap/hedge recalibration**: the tap (1 to 5) maps to a
+probability through ``σ(α + β·logit(map[tap]))`` with the fixed map as the
+legacy-seeded centre (α ~ N(0, 1), β ~ N(1, 1): ≥ 1 logit on both, the width
+rule for legacy priors); the grader's hedge read (``hedged`` /
 ``confident``) has one intercept per value, N(0, 1) (centre: chance, "no
 information"). Learned from every graded attempt that carries one (a held
 grade excepted until released), not only lesson checks, as of each check.
@@ -61,7 +60,7 @@ Nothing here writes evidence: it writes only its own DERIVED tables, and the
 mass reaches mastery only through the attempt step's one seam (the recorded
 ``mass_applied`` read by :func:`lesson_check_mass`). Every number below is a
 seeded prior (labelled with its basis), a structural bound or numerical
-resolution (§18.4; registered in ``params.parameter_registry``).
+resolution (registered in ``params.parameter_registry``).
 """
 
 from __future__ import annotations
@@ -95,15 +94,15 @@ from learnloop.db.stores.write_provenance import read_snapshot
 from learnloop.clock import parse_utc
 from learnloop.held_grades import held_for_review_attempts
 
-#: The prior set's identity (``lp_priors_v1``, spec §12.1): a changed prior is a successor.
+#: The prior set's identity (``lp_priors_v1``): a changed prior is a successor.
 PRIORS_VERSION = "lp_priors_v1"
 #: The state's own shape version.
 STATE_VERSION = "lesson_weight_state_v1"
 
-# --- §12.1, seeded priors (lp_priors_v1) ------------------------------------
+# --- the lesson-check mass, seeded priors (lp_priors_v1) ---------------------
 #: η₀'s prior mean: logit of the type's configured mass 0.5 (basis legacy, config/schema evidence masses).
 ETA0_PRIOR_MEAN = 0.0
-#: η₀'s prior sd: the LP spec's width rule for legacy priors (≥ 1 logit; basis legacy).
+#: η₀'s prior sd: the width rule for legacy priors (≥ 1 logit; basis legacy).
 ETA0_PRIOR_SD = 1.0
 #: β_c's and β_p's prior sd (centre "no effect"; basis simulation: the narrowest prior under which a
 #: planted ±0.5-logit effect is still recovered).
@@ -113,15 +112,15 @@ BETA_P_PRIOR_SD = 0.5
 #: points apart); its weights start uniform and are learned.
 TAU_GRID: tuple[float, ...] = (0.1, 0.2, 0.4)
 
-# --- §12.2, the forecast pool -------------------------------------------------
-#: The λ grid's resolution (numerical resolution, §18.4).
+# --- the forecast pool ------------------------------------------------------------
+#: The λ grid's resolution (numerical resolution).
 POOL_GRID_POINTS = 21
 #: Beta(1, 4) over λ (basis legacy: the owner's "the parametric weight starts ahead").
 POOL_PRIOR_ALPHA = 1.0
 POOL_PRIOR_BETA = 4.0
 
 # --- LP-min, the tap/hedge recalibration ---------------------------------------
-#: Today's fixed tap -> probability map (basis legacy: ``goals.exam_calibration``'s
+#: The fixed tap -> probability map (basis legacy: ``goals.exam_calibration``'s
 #: ``_ANSWER_CONFIDENCE_PROBABILITY``; a test pins the two equal).
 TAP_PRIOR_MAP: Mapping[int, float] = {1: 0.10, 2: 0.30, 3: 0.50, 4: 0.70, 5: 0.90}
 #: The recalibration's prior: intercept N(0, 1), slope N(1, 1) (≥ 1 logit on both, basis legacy).
@@ -131,8 +130,8 @@ TAP_SLOPE_PRIOR = (1.0, 1.0)
 HEDGE_INTERCEPT_PRIOR = (0.0, 1.0)
 HEDGE_VALUES: tuple[str, ...] = ("confident", "hedged")
 
-# --- teacher TE6 (mvp-0.80), the generated checks' difficulty offset ------------
-#: δ_gen's prior: N(0, 0.5²) on the logit difficulty scale (spec_teacher_v2 §7.2; basis simulation, centred on "no
+# --- the generated delayed checks' difficulty offset (mvp-0.80) -----------------
+#: δ_gen's prior: N(0, 0.5²) on the logit difficulty scale (basis simulation, centred on "no
 #: difference" between a generated delayed check and the LO's own item parameters it falls back to).
 SOURCE_OFFSET_PRIOR_SD = 0.5
 #: Its grid: numerical resolution, four prior sds either side in 0.05-logit steps.
@@ -238,7 +237,7 @@ class WeightState:
     trace: list[dict[str, Any]] = field(default_factory=list)
     #: (prequential) per resolved factor: log-likelihood under the learned mass and under the fixed 0.5.
     prequential: list[tuple[float, float]] = field(default_factory=list)
-    #: Teacher TE6: δ_gen's log weights on :func:`_offset_grid`, and how many generated-check answers moved it.
+    #: δ_gen's log weights on :func:`_offset_grid`, and how many generated-check answers moved it.
     source_offset: np.ndarray = field(default_factory=_offset_prior_log_w)
     source_offset_updates: int = 0
     source_offset_trace: list[dict[str, Any]] = field(default_factory=list)
@@ -293,7 +292,7 @@ class WeightState:
         return out
 
     def learned_mass(self, learning_object_id: str, z_c: float, z_p: float) -> float:
-        """§12.1's mass as of now: the posterior mean of σ(η) (in (0, 1) by the link)."""
+        """The lesson-check mass as of now: the posterior mean of σ(η) (in (0, 1) by the link)."""
 
         weights = self.tau_weights()
         moments = self.eta_moments(learning_object_id, z_c, z_p)
@@ -328,7 +327,7 @@ def confidence_term(state: WeightState, tap: int | None, hedge: str | None) -> t
 
 
 def prediction_term(p: float | None, band: tuple[float, float]) -> float:
-    """``z_p``: the predicted success on the logit scale, centred at the band's middle (§12.1)."""
+    """``z_p``: the predicted success on the logit scale, centred at the band's middle."""
 
     if p is None:
         return 0.0
@@ -367,7 +366,7 @@ def _scored(y: float, frozen: bool) -> dict[str, Any]:
     """The observation's score fields. Mastery's logit-space update (``mastery.irt.enabled = false``) reads the rubric
     fraction and ignores the override, so at mvp-0.72 the fraction carries the score too: the
     attempt step's ``rubric_score / max_points`` is the recorded correctness exactly. Below the tag, as the
-    predecessor read it."""
+    earlier tags read it."""
 
     return {"rubric_score": float(y) if frozen else 0, "max_points": 1, "soft_score_override": float(y)}
 
@@ -409,7 +408,7 @@ def _days(start: str, end: str) -> float:
     return max(0.0, (b - a).total_seconds() / 86400.0)
 
 
-# --- the LO's recorded trajectory from the check to the outcome (§12.1; review F6) ------------
+# --- the LO's recorded trajectory from the check to the outcome ------------------------------
 
 
 @dataclass(frozen=True)
@@ -889,10 +888,10 @@ def trajectory_success(state: Any, *, a: float, b: float, at: str, mastery_confi
 def pool_implied_mass(sensitivity: CheckSensitivity, target: float, mastery_config: Any, *,
                       a: float | None = None, b: float | None = None, days: float = 0.0,
                       frozen: bool = False) -> float | None:
-    """The mass at which the mastery update makes the predicted success equal ``target`` (§12.2):
+    """The mass at which the mastery update makes the predicted success equal ``target``:
     the success on the committed cold item (``a``, ``b``; the check's own item when not given) at
     the forecast's horizon (``days`` of drift), the same item and horizon ``target``'s ``p_A`` was
-    computed for (review F5).
+    computed for.
 
     A one-dimensional search on the logit scale (the mass lies in (0, 1) by the link); the
     predicted success is monotone in the mass for a fixed grade, so bisection finds it, or the
@@ -941,7 +940,7 @@ def _resolve_check(state: WeightState, check: Mapping[str, Any], outcome: Mappin
 
     With the LO's recorded ``trajectory`` (:func:`recorded_trajectory`), the likelihood recomputes the
     LO's updates from the check's recorded prior with only the check's mass varied: the check keeps its
-    own recorded observation factors, and every intervening update is re-applied as recorded (§12.1).
+    own recorded observation factors, and every intervening update is re-applied as recorded.
     Without one (an attempt left no record), the first-order form: the check alone at full reliability,
     then the drift to the outcome. ``first_order`` (from the facts' tag, :func:`check_application`): that form's
     inputs as the check now stands, in place of the sensitivity stored when it was answered."""
@@ -1009,7 +1008,7 @@ def _resolve_check(state: WeightState, check: Mapping[str, Any], outcome: Mappin
 def forecast_p_a(forecast: Mapping[str, Any], outcome: Mapping[str, Any], mastery_config: Any) -> float:
     """``p_A`` for the outcome that resolves a forecast: the mastery prediction from the state the
     forecast was made at, for the resolving item at the outcome's horizon (both predictors of the same
-    cold outcome, §12.2; review F5). A forecast recorded without its state keeps its recorded ``p_A``."""
+    cold outcome). A forecast recorded without its state keeps its recorded ``p_A``."""
 
     recorded = forecast.get("state") or {}
     if recorded.get("mu") is None or recorded.get("variance") is None or outcome.get("item_a") is None:
@@ -1042,7 +1041,7 @@ def _resolve_forecast(state: WeightState, forecast: Mapping[str, Any], outcome: 
 
 def _update_source_offset(state: WeightState, connection: Any, outcome: Mapping[str, Any],
                           mastery_config: Any) -> dict[str, Any]:
-    """Teacher TE6: δ_gen learned from one generated check's cold answer. Its likelihood is the mastery model's
+    """δ_gen learned from one generated check's cold answer. Its likelihood is the mastery model's
     predicted success on the question as mastery applied it (the recorded prior state, item parameters and instant),
     with the question's difficulty moved by δ: an uncalibrated single use falls back to the LO's own parameters, and
     the draws between vault and generated questions (``teacher.delayed_draw``) let a systematic gap show here instead
@@ -1065,7 +1064,7 @@ def _update_source_offset(state: WeightState, connection: Any, outcome: Mapping[
 
 
 def _generated_check_items(connection: Any) -> frozenset[str]:
-    """Teacher TE6's generated delayed checks (``generated_probe_items`` source ``lesson_delayed``)."""
+    """The generated delayed checks (``generated_probe_items`` source ``lesson_delayed``)."""
 
     if not _table(connection, "generated_probe_items"):
         return frozenset()
@@ -1167,11 +1166,11 @@ def _forecasts(connection: Any) -> list[dict[str, Any]]:
 def qualifying_outcomes(connection: Any, learning_object_ids: Iterable[str], after: str | None,
                         *, order: AttemptOrder, algorithm_version: str | None,
                         until: str | None = None) -> list[dict[str, Any]]:
-    """Graded attempts that can resolve a lesson check (§12.1), in order: on one of the LOs, after
+    """Graded attempts that can resolve a lesson check, in order: on one of the LOs, after
     ``after``, of a cold type (:data:`COLD_ATTEMPT_TYPES`), unprimed, with no hint, the item's first
     attempt, with no reveal row on the item before it, and not a lesson probe answered after its lesson showed
-    text on the topic (teacher TE2, Codex review F2: that answer is not independent, so it resolves nothing; only
-    TE2 writes the exposed source, so nothing recorded before it reads differently). ``order``: the ledger order an
+    text on the topic (that answer is not independent, so it resolves nothing; only lesson probes write the
+    exposed source, so nothing recorded before them reads differently). ``order``: the ledger order an
     item's first use and the result follow, always :func:`outcome_order` for the reader's tag (required: a default
     let two readers define one outcome two ways). From mvp-0.76 (``algorithm_version``, the reader's tag) an answer
     whose recorded mastery application says it was not applied (a verified alternative with nothing assessed) is no
@@ -1212,7 +1211,7 @@ def qualifying_outcomes(connection: Any, learning_object_ids: Iterable[str], aft
         "  AND c.source = ?) "
         f"ORDER BY {order.order_sql(created_at='a.created_at', attempt_id='a.id')}", params).fetchall()
     # A grade held for review is the grader's provisional score: no outcome anywhere (held_grades, the
-    # canonical predicate; review F2). Released, it qualifies again on the next replay.
+    # canonical predicate). Released, it qualifies again on the next replay.
     held = held_for_review_attempts(connection, [row[0] for row in rows]) if rows else frozenset()
     if rows and unapplied_answers_resolve_nothing(algorithm_version):
         records = mastery_applications(connection, [row[0] for row in rows])
@@ -1285,10 +1284,10 @@ def _replay_in_snapshot(state: WeightState, vault: Any, connection: Any, mastery
     checks = [c for c in _checks(connection) if as_of is None or str(c["created_at"]) < as_of]
     forecasts = [f for f in _forecasts(connection) if as_of is None or str(f["created_at"]) < as_of]
     hedges = read_hedges(connection)
-    # At mvp-0.72 the ledger folds in the order mastery applied it; below, as the predecessor did.
+    # At mvp-0.72 the ledger folds in the order mastery applied it; below, in the earlier tags' order.
     order = outcome_order(vault.config.algorithms.algorithm_version, fit=True)
     facts = mastery_facts_recorded(vault.config.algorithms.algorithm_version)
-    # Teacher TE6: a generated check's answer is read with δ̂_gen added to its difficulty, and then moves δ_gen.
+    # A generated check's answer is read with δ̂_gen added to its difficulty, and then moves δ_gen.
     generated = (_generated_check_items(connection) if delayed_generated_on(vault.config.algorithms.algorithm_version)
                  else frozenset())
     offset_trace: list[dict[str, Any]] = []
@@ -1426,7 +1425,7 @@ def _mass_detail(state: WeightState, check: Mapping[str, Any]) -> dict[str, Any]
 def lesson_check_mass(repository: Any, attempt_id: str, attempt_type: str) -> float | None:
     """The mass a lesson check's attempt enters mastery at, as recorded when it was graded; None for
     every other attempt (the type's configured mass applies). Live and replay read this same row,
-    so a past check's mass never changes within a version (§12.1: filtering, never smoothing)."""
+    so a past check's mass never changes within a version (filtering, never smoothing)."""
 
     if attempt_type != LESSON_CHECK_ATTEMPT_TYPE:
         return None
@@ -1461,7 +1460,7 @@ def _state_rows(state: WeightState) -> tuple[list[tuple[Any, ...]], list[tuple[A
             "lambda": round(state.pool_lambda(family), 12)}, sort_keys=True),
             state.pool_updates.get(family, 0), state.through_at, PRIORS_VERSION))
     if state.source_offset_trace:
-        # Teacher TE6: δ_gen, only once a generated check's answer was read (a vault without one keeps its rows).
+        # δ_gen, only once a generated check's answer was read (a vault without one keeps its rows).
         states.append((SOURCE_OFFSET_FAMILY, json.dumps({
             "version": STATE_VERSION, "prior_sd": SOURCE_OFFSET_PRIOR_SD, "grid_points": SOURCE_OFFSET_GRID_POINTS,
             "grid_half_width": SOURCE_OFFSET_GRID_HALF_WIDTH,
@@ -1517,7 +1516,7 @@ def any_lessons(repository: Any) -> bool:
 def tables_through(repository: Any) -> str | None:
     """The instant the DERIVED tables describe: the latest answered lesson check (the live path writes
     them right after each check, so the replayer bounds its replay at the same instant and the two agree
-    row for row whatever happened since; review claim on rebuild equivalence). None: no check yet."""
+    row for row whatever happened since: rebuild equivalence). None: no check yet."""
 
     with repository.connection() as connection:
         if not _table(connection, "lesson_checks"):
@@ -1571,7 +1570,7 @@ def _pool_moments(log_w: np.ndarray) -> tuple[float, float]:
 
 
 def pool_trajectory(trace: Iterable[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]:
-    """The pool weight's trajectory per forecaster (teacher TE2-log, spec_teacher_v1 §11.10): λ̂ and its posterior
+    """The pool weight's trajectory per forecaster (the lesson logging): λ̂ and its posterior
     sd from the seeded prior (``at`` None), then after each ``pool_update`` of the trace (what
     ``lesson_weight_trace`` holds), re-applied in order exactly as :func:`_resolve_forecast` applied it. Read-only."""
 

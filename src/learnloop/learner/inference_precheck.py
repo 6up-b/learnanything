@@ -1,12 +1,12 @@
 """Static cells-converted precheck for measurement inference rules.
 
-Implementation plan item 8.1 applies the measurement spec's §5.8.2 method to
-Wave 4 *before* either inference rule is built:
+It applies the reachability method to the two inference rules *before* either
+is built:
 
-* B1 capability dominance can fill a contract cell when the same facet already
+* Capability dominance can fill a contract cell when the same facet already
   has an instrument at a strictly higher capability.  Those are exactly the
   reachability report's ``MISMATCH_ABOVE`` rows.
-* B3 prerequisite entailment can fill an upstream learning object's contract
+* Prerequisite entailment can fill an upstream learning object's contract
   cells only when a downstream learning object has a directly reachable cell
   and the prerequisite relationship is explicitly typed ``hard``.  A
   ``path_specific`` relationship is reported separately because a static pass
@@ -17,7 +17,7 @@ attempts, learner state, or provider, writes nothing, and applies no inferred
 credit.  Its only job is to answer the go/no-go question: *how many currently
 unreachable contract cells could this rule move?*
 
-The B3 fail-closed rule is load-bearing.  Existing concept prerequisite edges
+The entailment's fail-closed rule is load-bearing.  Existing concept prerequisite edges
 were authored for instructional ordering and predate edge modalities.  Missing
 modality is therefore ``untyped``, never an implicit logical entailment.
 ``instructional_order`` and ``facilitating`` relationships convert zero cells by
@@ -62,7 +62,7 @@ class PrerequisiteDisposition(StrEnum):
 
 @dataclass(frozen=True)
 class DominanceConversion:
-    """One baseline-unreachable cell B1 could fill downward."""
+    """One baseline-unreachable cell capability dominance could fill downward."""
 
     cell: ContractCell
     source_capabilities: tuple[str, ...]
@@ -70,7 +70,7 @@ class DominanceConversion:
 
     @property
     def substitutable_for_certification(self) -> bool:
-        # Measurement §5.3: integration is the assembly claim and always needs a
+        # Integration is the assembly claim and always needs a
         # direct observation.  Inference may still improve its prediction, so it
         # remains in ``cells_converted`` and is split out in the summary.
         return not self.cell.integration
@@ -119,7 +119,7 @@ class EntailmentSource:
 
 @dataclass(frozen=True)
 class EntailmentConversion:
-    """One upstream cell B3 could fill from direct downstream evidence."""
+    """One upstream cell prerequisite entailment could fill from direct downstream evidence."""
 
     cell: ContractCell
     baseline_verdict: ReachabilityVerdict
@@ -171,7 +171,7 @@ class PrerequisiteAudit:
 
 @dataclass(frozen=True)
 class InferencePrecheckReport:
-    """B1/B3 counterfactual conversion counts over one reachability baseline."""
+    """Dominance/entailment counterfactual conversion counts over one reachability baseline."""
 
     baseline: ContractReachabilityReport
     dominance: tuple[DominanceConversion, ...]
@@ -194,7 +194,7 @@ class InferencePrecheckReport:
 
     @property
     def combined_cells_converted(self) -> int:
-        """Guaranteed static union: B1 plus hard-edge B3, without double count."""
+        """Guaranteed static union: dominance plus hard-edge entailment, without double count."""
 
         return len(self._keys(self.dominance) | self._keys(self.hard_entailment))
 
@@ -303,7 +303,7 @@ def _dominance_conversions(
     for row in baseline.by_verdict(ReachabilityVerdict.MISMATCH_ABOVE):
         # nearest_above is sufficient to classify the cell, but every higher
         # capability and its instrument travels with the report so the eventual
-        # B1 implementation can be priced without reconstructing the pool.
+        # dominance rule can be priced without reconstructing the pool.
         source_capabilities = tuple(
             capability
             for capability in row.observed_capabilities
@@ -361,7 +361,7 @@ class _DeclaredPrerequisite:
     source_concept_id: str
     target_concept_id: str
     upstream_learning_object_ids: tuple[str, ...]
-    # Directly reachable downstream cells: the observation B3 would carry up.
+    # Directly reachable downstream cells: the observation entailment would carry up.
     anchors: tuple[CellReachability, ...]
     # Every contract cell of the upstream learning objects, and the unreachable ones.
     upstream_contract_rows: tuple[CellReachability, ...]
@@ -560,9 +560,9 @@ def analyze_inference_precheck(
     *,
     reachability: ContractReachabilityReport | None = None,
 ) -> InferencePrecheckReport:
-    """Price B1 and B3 against the current static contract-cell baseline.
+    """Price dominance and entailment against the current static contract-cell baseline.
 
-    ``reachability`` is injectable so callers already rendering §5.8.2 can reuse
+    ``reachability`` is injectable so callers already rendering reachability can reuse
     the exact same snapshot.  Supplying it changes no semantics.
     """
 

@@ -1,9 +1,6 @@
 """Measurement-provenance labels — measured / inferred / claimed / unknown.
 
-Spec: ``spec_measurement_efficiency_v1.md`` §B2 (three-state labels) and §E2
-(learner claims as priors only); implementation plan item 3.2.
-
-§B2's complaint: ``facet_state_label`` (``facet_diagnostics.py``) decides
+Why: ``facet_state_label`` (``facet_diagnostics.py``) decides
 ``unexamined`` on a raw evidence-mass threshold alone, so a facet the system can
 already predict confidently reads as untouched — and the pooled prediction
 (``selection_rewards.predicted_facet_recall``) then renders right next to
@@ -13,15 +10,15 @@ place that decides which of the four labels a displayed number is licensed to
 carry; render sites read the label, they never re-derive it.
 
 **This is a labelling vocabulary and nothing else.** No threshold, no
-certification decision and no stored belief reads it — §B2's "revert if" is
-precisely *inferred states treated as measured anywhere downstream*, so the
+certification decision and no stored belief reads it — the condition for
+reverting it is *inferred states treated as measured anywhere downstream*, so the
 label travels outward to the UI and stops there. The existing
 ``unexamined | uncertain | known_gap | solid`` diagnostic bucket is a different
 axis (*what* we believe, and the axis certification reads); this axis is *how we
 came to believe it*. Both ride the same rows on surfaces that render a
 prediction, and neither is computed from the other.
 
-Licensing, from §B2/§E2 — enforced only in :func:`classify_measurement_state`:
+Licensing — enforced only in :func:`classify_measurement_state`:
 
 * ``measured`` — direct evidence above the facet mass threshold. Reserved for
   evidence actually observed; nothing derived may claim it.
@@ -31,7 +28,7 @@ Licensing, from §B2/§E2 — enforced only in :func:`classify_measurement_state
   ``predicted_facet_recall`` returns its 0.5 ignorance default when neither
   exists, and labelling ignorance as inference is exactly the confident
   wrongness this vocabulary exists to prevent.
-* ``claimed`` — §E2: a learner claim covers the cell and nothing has been
+* ``claimed`` — a learner claim covers the cell and nothing has been
   observed or pooled. "Claimed, unverified" genuinely is a distinct state from
   unknown; it seeds a prior only, never certifies and never writes mastery.
 * ``unknown`` — absence. No evidence, nothing to pool from, no claim.
@@ -40,9 +37,9 @@ Precedence is ``measured > inferred > claimed > unknown``: a claim is a prior,
 so it can never outrank a number derived from evidence, and a pooled prediction
 never outranks direct evidence over the gate.
 
-The *interval* §B2 asks inferred values to be rendered with remains the existing
-compact ``mean ±√variance`` readout on Practice/Today/Feedback (standing display
-preference); item 3.2 adds the label, not a new interval rendering.
+The *interval* inferred values are rendered with is the existing
+compact ``mean ±√variance`` readout on Practice/Today/Feedback (the standing display
+preference); this module adds the label, not a new interval rendering.
 """
 
 from __future__ import annotations
@@ -99,7 +96,7 @@ def classify_measurement_state(
     * ``mastery_evidence_count`` — the LO EKF's evidence count. Zero means the
       mastery row (claim-seeded or absent) carries no information to pool, which
       is why it cannot license ``inferred``.
-    * ``claim_present`` — §E2 coverage: does a learner claim cover this cell.
+    * ``claim_present`` — claim coverage: does a learner claim cover this cell.
       Accepts a thunk so a caller can defer a per-LO ``covering_learner_claim``
       query to the only branch that needs it; the precedence stays here.
 
@@ -116,6 +113,6 @@ def classify_measurement_state(
         # evidenced LO mastery backbone. The prediction is real inference.
         return INFERRED
     if claim_present() if callable(claim_present) else bool(claim_present):
-        # §E2: claimed, unverified. A prior, distinct from absence.
+        # Claimed, unverified. A prior, distinct from absence.
         return CLAIMED
     return UNKNOWN

@@ -1,6 +1,6 @@
-"""Per-LO mastery EKF (spec_irt_difficulty.md §4).
+"""Per-LO mastery EKF.
 
-KM3 demotion (knowledge-model §9.2): under mvp-0.7 the LO EKF is a
+Under mvp-0.7 the LO EKF is a
 **prediction-only calibration residual**. It adjusts predicted performance
 (consumed through ``selection_rewards.predicted_facet_recall`` as the mastery
 backbone of a component's predicted recall) but carries **no certification
@@ -59,13 +59,13 @@ class MasteryObservation:
     # priming b-offset applied upstream) but last_evidence_at stays on the last
     # cold attempt so the spacing/drift clock is not reset.
     primed: bool = False
-    # Prediction lane is mean-preserving (P1 revision): the EKF's y stays the
+    # Prediction lane is mean-preserving: the EKF's y stays the
     # raw score fraction and grader-channel doubt enters ONLY through
     # interpretation_variance (Var[s(Z)|emission]) added to measurement noise.
     # soft_score_override remains for callers with a genuinely better point
     # observation (e.g. adjudicated regrades) — the attempt path passes None,
-    # because substituting the channel posterior mean E[s(Z)|emission] shrank y
-    # toward the prior and could move mastery against the observed direction.
+    # because substituting the channel posterior mean E[s(Z)|emission] shrinks y
+    # toward the prior and can move mastery against the observed direction.
     soft_score_override: float | None = None
     interpretation_variance: float = 0.0
 
@@ -81,7 +81,7 @@ class MasteryDisplay:
 
 @dataclass(frozen=True)
 class IrtObservation:
-    """The 2PL link linearized at the prior mean (spec_irt_difficulty.md §4.1).
+    """The 2PL link linearized at the prior mean.
 
     Shared by the Channel-1 mastery EKF and the probability-space surprise so
     both read the *same* observation mechanism for a given item.
@@ -97,7 +97,7 @@ class IrtObservation:
 
 @dataclass(frozen=True)
 class MasteryObservationTrace:
-    """Full IRT picture of one mastery update, for debug logging (spec §7.1).
+    """Full IRT picture of one mastery update, for debug logging.
 
     Computed where the EKF math already runs; never re-queries state.
     """
@@ -171,7 +171,7 @@ def initial_mastery_state(
 
 
 def claim_fixes_live(vault) -> bool:
-    """LP-min (a): the claim-fixes successor's kill switch.
+    """The claim-fixes successor's kill switch.
 
     ``mastery.claim_fixes_enabled`` off: every claim seed, re-anchor, merge,
     ranking and replay is the predecessor's exactly. Read defensively because
@@ -197,7 +197,7 @@ def _in_force(claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def after_what_they_replaced(claims: list[dict[str, Any]], keys: dict[str, Any]) -> dict[str, Any]:
     """``keys`` (claim id -> order key, or None for an unordered claim) with each replacing claim after what it replaced.
 
-    Review F2 (successor mvp-0.36): a replacing claim was applied after the
+    From the successor mvp-0.36 a replacing claim is applied after the
     claim it replaced (the replacement and its re-anchor are one transaction
     after the replaced claim's own, ``replace_claim_and_reanchor``), but its
     stamp has second resolution and its ULID is monotonic within one process
@@ -208,9 +208,9 @@ def after_what_they_replaced(claims: list[dict[str, Any]], keys: dict[str, Any])
     the extension is a structural tie-break, no number. Rows written below the
     successor carry no ``superseded_by``: the keys come back unchanged.
 
-    Re-review F4: the edges are resolved with an explicit stack (each claim
+    The edges are resolved with an explicit stack (each claim
     after every claim it replaced), not by recursion, so a replacement chain of
-    any length resolves; the repository reads claims newest first, which made a
+    any length resolves; the repository reads claims newest first, which would make a
     recursive walk as deep as the chain."""
 
     replaced_by: dict[str, list[str]] = {}
@@ -282,23 +282,20 @@ def initial_mastery_state_for_learning_object(
     ``claims_made`` (replay under the claim-fixes successor): the ids of the
     claims made by this point of the stream, so a later claim never seeds an
     earlier observation. ``substrate.replay._ClaimStream`` places each claim
-    among the LO's attempts where it was applied live (review F5, re-review
-    F7). ``None`` reads every claim on record, which live is the same thing:
+    among the LO's attempts where it was applied live. ``None`` reads every
+    claim on record, which live is the same thing:
     no claim is created after now.
 
     Under the successor a claim moves the prior's mean only: the seeded
-    variance never drops below the cold start's (spec §3.0b, "the variance
-    never drops below the prior's"; AD §5.5; review F4). The floor is the
-    configured cold-start variance itself, so no new number.
+    variance never drops below the cold start's (the variance never drops
+    below the prior's). The floor is the configured cold-start variance itself,
+    so no new number.
 
-    Nor does a later claim drop the variance an earlier one left (re-review
-    F8). Live, each re-anchor of a zero-evidence row keeps the row's variance
-    when it is the larger (``_reanchor_in_transaction``). So the seed here is
-    the covering claim's mean with the largest variance that any re-anchoring
-    claim's own seed had at its point, in the order the claims were made. The
-    rebuild of an attempt-free LO, the seed before the first replayed attempt
-    and the activation's re-seed all read this, so each agrees with the live
-    row. A structural ``max`` over seeds already computed, no new number.
+    Nor does a later claim drop the variance an earlier one left. Live, each re-anchor of a zero-evidence row keeps the
+    row's variance when it is the larger (``_reanchor_in_transaction``). So the seed here is the covering claim's mean
+    with the largest variance that any re-anchoring claim's own seed had at its point, in the order the claims were
+    made. The rebuild of an attempt-free LO, the seed before the first replayed attempt and the activation's re-seed all
+    read this, so each agrees with the live row. A structural ``max`` over seeds already computed, no new number.
     """
 
     return seed_for_learning_object(vault, repository, learning_object_id, now_iso, claims_made=claims_made).state
@@ -326,8 +323,8 @@ def seed_for_learning_object(
     if fixes and claims_made is None:
         # Now (live, an attempt-free rebuild, an activation's re-seed): the
         # claims in force seed the mean, and every claim on record, replaced
-        # ones included, is read for the variance the anchors left (review F3:
-        # a replaced anchor re-seeded the row at its own point, as live kept).
+        # ones included, is read for the variance the anchors left (a replaced
+        # anchor re-seeded the row at its own point, as live kept).
         made = covering_claims(vault, repository, learning_object_id, include_superseded=True)
         claims = [claim for claim in made if claim.get("superseded_by") is None]
     else:
@@ -374,7 +371,7 @@ def _claim_seed(vault, claim: dict[str, Any], cold: MasteryState, now_iso: str, 
     """The zero-evidence state ``claim`` seeds."""
 
     mastery_config = vault.config.mastery
-    # Any covering claim seeds the prior (spec_tutor_promotion.md §3 G2): a low
+    # Any covering claim seeds the prior: a low
     # self-rating (e.g. a tutor gap declaration at claimed_level 0.25, or an
     # init-wizard low claim) must move the prior, not silently no-op as it did
     # when this gated on claim_skip_threshold. That threshold keeps its role ONLY
@@ -386,7 +383,7 @@ def _claim_seed(vault, claim: dict[str, Any], cold: MasteryState, now_iso: str, 
     prior_pseudo_count = max(float(claim["prior_pseudo_count"]), 0.25)
     seeded_variance = max(1 / prior_pseudo_count, float(mastery_config.claim_prior_min_variance))
     if fixes:
-        # Mean only (review F4): the claim never makes the prior more certain
+        # Mean only: the claim never makes the prior more certain
         # than the cold start it replaces.
         seeded_variance = max(seeded_variance, cold.logit_variance)
     return MasteryState(
@@ -403,16 +400,16 @@ def _claim_seed(vault, claim: dict[str, Any], cold: MasteryState, now_iso: str, 
 def _retained_cold_variance(
     vault, claims: list[dict[str, Any]], learning_object_id: str, cold: MasteryState, now_iso: str
 ) -> float:
-    """The largest variance a re-anchoring claim's seed left on the zero-evidence row (re-review F8).
+    """The largest variance a re-anchoring claim's seed left on the zero-evidence row.
 
     Each re-anchoring claim on this LO re-seeded the row from the claims made
     by its own point (those before it in the ``(created_at, id)`` order, each
-    replacing claim after the claim it replaced (review F2), then itself).
+    replacing claim after the claim it replaced, then itself).
     Every claim in ``claims`` is placed before the point the caller seeds at,
     so in a zero-evidence stretch that order is the order they were applied
     in. ``claims`` are the claims made by the caller's point, replaced ones
     included (each anchor reads the claims in force at its own point), also
-    when the caller seeds now (review F3)."""
+    when the caller seeds now."""
 
     best = cold.logit_variance
     anchors = [
@@ -422,7 +419,7 @@ def _retained_cold_variance(
         and claim.get("scope_type") == "learning_object"
         and claim.get("scope_id") == learning_object_id
     ]
-    # Each replacing claim after what it replaced (review F2), whatever its stamp and id say.
+    # Each replacing claim after what it replaced, whatever its stamp and id say.
     order = after_what_they_replaced(claims, {str(claim.get("id") or ""): _made_order(claim) for claim in claims})
     for anchor in anchors:
         point = order[str(anchor.get("id") or "")]
@@ -454,14 +451,14 @@ def apply_claim_evidence(
     """Precision-weighted merge of a learner claim into an existing state.
 
     Claims arriving AFTER a mastery row exists (a rung-variant request, a
-    too-easy report) were previously inert — covering_learner_claim only feeds
+    too-easy report) would otherwise be inert — covering_learner_claim only feeds
     first materialization. Treating the claim as a Gaussian observation in
     logit space (mean logit(level), variance 1/pseudo_count) gives learner
     reports standing weight against accumulated evidence: strong on a
     near-prior state, proportionally weaker once real observations exist.
 
-    ``mean_only`` (the claim-fixes successor; AD §5.5, "a claim moves a mean
-    and never shrinks a variance"): the mean moves by the same precision
+    ``mean_only`` (the claim-fixes successor: a claim moves a mean
+    and never shrinks a variance): the mean moves by the same precision
     weights, but the variance is floored at the state's own variance, so a
     self-report never impersonates measured evidence. The floor is the state's
     variance itself (structural: ``max(merged, current)``), no new constant.
@@ -507,18 +504,18 @@ def reanchor_mastery_from_claim(
     claim-fixes successor. ``claims_made`` is replay's: the re-seed reads only
     the claims made by the claim's own point in the stream. Under the
     successor a zero-evidence re-seed also keeps the state's own variance
-    (review F4: the seed is floored at the cold start, and a materialized
+    (the seed is floored at the cold start, and a materialized
     row's variance is never lowered by a claim). Persists and returns the
     updated state.
 
     Under the successor the read and the write are one ``BEGIN IMMEDIATE``
-    transaction (review F1; a savepoint inside a caller's): a concurrent
+    transaction (a savepoint inside a caller's): a concurrent
     attempt's mastery update lands wholly before the read or after the write,
     never between them, so this cannot overwrite it with a stale state.
 
     ``claim_id`` is the live writer's: the claim it just wrote. In the same
     transaction the claim records how many of the LO's attempts had been
-    applied (``learner_claims.applied_after_attempts``, re-review F7), which
+    applied (``learner_claims.applied_after_attempts``), which
     is the claim's place among them for replay. An attempt's id is reserved
     before grading, so a stamp and an id cannot give that place. Replay never
     passes it, and below the successor nothing is recorded.
@@ -564,7 +561,7 @@ def replace_claim_and_reanchor(vault, repository, claim: dict[str, Any], *, cloc
             prior_pseudo_count=float(claim["prior_pseudo_count"]),
             now_iso=utc_now_iso(clock),
             # Under the claim-fixes successor: the claim's place among the LO's
-            # attempts, recorded with its re-anchor (re-review F7).
+            # attempts, recorded with its re-anchor.
             claim_id=claim_id,
         )
     return claim_id
@@ -766,7 +763,7 @@ def _iso(value: datetime) -> str:
 
 
 def observation_weight(observation: MasteryObservation) -> float:
-    """Reliability weight of an observation (spec §4.1).
+    """Reliability weight of an observation.
 
     Low-confidence / self-graded / hinted attempts move ``mu`` less.
     """
@@ -847,7 +844,7 @@ def irt_observation(
     observation: MasteryObservation,
     config: MasteryConfig,
 ) -> IrtObservation:
-    """Linearize the 2PL link at the prior mean (spec §4.1).
+    """Linearize the 2PL link at the prior mean.
 
     ``R_y`` carries the Bernoulli variance ``p(1-p)`` so the ``p(1-p)`` cancels in
     ``K`` and the gain stays well-defined as ``p -> 0/1``.
@@ -915,8 +912,8 @@ def update_mastery_traced(
 ) -> tuple[MasteryState, MasteryObservationTrace]:
     """Difficulty-aware mastery update returning the posterior plus an IRT trace.
 
-    With ``config.irt.enabled`` the probability-space EKF of §4.1 runs; otherwise
-    the legacy logit-space Kalman update is reproduced bit-for-bit (§6.2).
+    With ``config.irt.enabled`` the probability-space EKF runs; otherwise
+    the legacy logit-space Kalman update is reproduced bit-for-bit.
     """
 
     if not config.irt.enabled:
@@ -949,7 +946,7 @@ def _ekf_update_mastery(
     mu_raw = mu_before + obs.kalman_gain * innovation
 
     # Step cap: the single linearization can overshoot on a broad prior with an
-    # extreme observation; K is not bounded by 1 (spec §4.4).
+    # extreme observation; K is not bounded by 1.
     step = mu_raw - mu_before
     step_capped = abs(step) > irt.max_logit_step
     if step_capped:
@@ -1008,7 +1005,7 @@ def _legacy_update_mastery(
     item_b: float,
     item_id: str,
 ) -> tuple[MasteryState, MasteryObservationTrace]:
-    """The pre-IRT logit-space Kalman update, reproduced bit-for-bit (spec §6.2)."""
+    """The pre-IRT logit-space Kalman update, reproduced bit-for-bit."""
 
     y = clamp(observation.rubric_score / max(observation.max_points, 1), 0.02, 0.98)
     z_obs = logit(y)

@@ -1,4 +1,4 @@
-"""Immutable assessment-contract snapshots (knowledge-model §5.2).
+"""Immutable assessment-contract snapshots.
 
 Every presented item resolves to a content-addressed assessment contract that
 freezes item/rubric content, criterion maxima, the dependency DAG, correlation
@@ -77,7 +77,7 @@ def compile_assessment_contract(
     *,
     rubric: Rubric | None = None,
 ) -> dict[str, Any]:
-    """Deterministic assessment-contract content for an item (§5.2).
+    """Deterministic assessment-contract content for an item.
 
     Criterion targets are authored-or-compiled from the mode->capability defaults
     (capability_mapping), so legacy items still snapshot a capability-aware
@@ -150,7 +150,7 @@ def compile_assessment_contract(
     }
     required_method = getattr(item, "required_method", None)
     if required_method is not None:
-        # Method-explicit items (review F1): the method the presented statement
+        # Method-explicit items: the method the presented statement
         # requires, frozen with the contract, so a later repair that adds or
         # changes it never reaches an answer to this presentation (grading
         # and regrading read it from here). Only when set: every other
@@ -159,7 +159,7 @@ def compile_assessment_contract(
             "name": required_method.name,
             "criterion_ids": list(required_method.criterion_ids),
         }
-        # Review F19: the answer-key revision presented, exactly (statement,
+        # The answer-key revision presented, exactly (statement,
         # expected answer and the item's OWN rubric, inline or inherited). A
         # regrade under this contract binds this revision's key status; it
         # cannot be rebuilt from the resolved rubric, which an inherited
@@ -250,7 +250,7 @@ def snapshot_for_presentation(
     clock: Clock | None = None,
     save_revision: bool = True,
 ) -> str:
-    """Ensure an assessment-contract snapshot exists for a presented item (§5.2).
+    """Ensure an assessment-contract snapshot exists for a presented item.
 
     Idempotent (content-addressed): identical item versions reuse one snapshot.
     Returns the snapshot version id.
@@ -260,7 +260,7 @@ def snapshot_for_presentation(
     reads the revision the learner answered even after an edit (or the item itself while it is unchanged). A contract
     frozen at or after a grade (``save_revision`` False) cites it only: the grade's forecast read the vault's item
     itself, and a snapshot written as a side effect of grading would record, in a table adaptive difficulty reads,
-    that an answer (a protected one included) was graded (H3-R25).
+    that an answer (a protected one included) was graded.
     """
 
     contract = compile_assessment_contract(vault, item, rubric=rubric)

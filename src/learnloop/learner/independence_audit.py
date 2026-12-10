@@ -1,31 +1,27 @@
 """Re-check every belief promoted on "independent surface" against the one primitive.
 
-Spec: `spec_diagnostic_augmentation_v1.md` §8 (one implementation of
-independent-group counting) and `spec_causal_attribution_v1.md` §5.6 arm (b),
-narrated through §2 A6's learner-visible correction path.
-
-**What went wrong.** §5.6 arm (b) promotes a provisional belief to a durable,
-learner-wide misconception on "recurrence on a fingerprint-distinct independent
-evidence group". Until now `misconceptions._promotion_reason` decided that by
-counting distinct authored ``surface_family`` strings — the parallel notion
-augmentation §8 forbids in as many words: *"do not grow 'item fingerprint
-family' as a parallel notion. Six errors on six near-clones of one item are one
-observation, everywhere, from one code path."* That code path is
+**The rule, and the stored beliefs it judges.** Durable promotion's arm (b)
+promotes a provisional belief to a durable, learner-wide misconception on
+"recurrence on a fingerprint-distinct independent evidence group". Beliefs were
+promoted by `misconceptions._promotion_reason` counting distinct authored
+``surface_family`` strings — a parallel notion of independence. Independent
+groups are counted in one place: six errors on six near-clones of one item are
+one observation, everywhere, from one code path. That code path is
 ``canonical_projection.surface_group_id``, which collapses a shared stimulus, a
 source-example family and a solution-template family BEFORE falling back to the
 authored string.
 
 So two observations that the projection counts as one could be counted as two at
 the promotion boundary, and the system would write a durable belief about the
-learner on a single observation. Meas §3.A2's laddered stems make that reachable
+learner on a single observation. Laddered stems make that reachable
 by construction rather than by accident — a stem's parts share one stimulus and
 each part is a separate item free to carry its own family string.
 
-**Why this module exists rather than just the fix.** Correcting
+**Why an audit and not only a corrected rule.** The corrected
 ``_promotion_reason`` stops NEW bad promotions. It does nothing about beliefs
 already promoted under the old rule, which are exactly the ones the learner may
-already have been told about — and A6 is explicit that a system whose headline
-outcome is "stop telling people false things about their own minds" must be able
+already have been told about — and a system whose headline outcome is "stop
+telling people false things about their own minds" must be able
 to say it was wrong, in the words the learner was shown. A silent re-derivation
 would leave the learner holding a claim the system no longer believes.
 
@@ -34,19 +30,19 @@ would leave the learner holding a claim the system no longer believes.
 * ``holds`` — recomputed group count is still >= 2. Nothing to do.
 * ``collapsed`` — the promoting evidence resolves to ONE independent group. The
   belief was promoted on a counting error and is withdrawn as
-  ``retired_misdiagnosed``, which is A6's wording for "it was a misdiagnosis and
+  ``retired_misdiagnosed``, the belief withdrawal's wording for "it was a misdiagnosis and
   should not have been shown to you". That is the honest reason: the diagnosis
   may even have been right, but the *evidence for durability* never existed.
 * ``unresolvable`` — the promoting candidate is gone, or names items the vault
   no longer has. Treated as ``collapsed`` for the withdrawal decision, because a
   durable belief whose independence cannot be demonstrated is exactly the claim
-  §5.6's promotion discipline exists to refuse. Reported under its own verdict
+  the promotion discipline exists to refuse. Reported under its own verdict
   so a reader can tell "we checked and it failed" from "we could not check".
 * ``not_arm_b`` — promoted by another arm (probe reproduction, learner
   confirmation, adjudication). Out of scope; this audit has no opinion.
 
 Read-only by default. The apply path is the only writer, it writes through
-``surfaced_beliefs.record_belief_withdrawal`` (the one door A6 narration reads),
+``surfaced_beliefs.record_belief_withdrawal`` (the one door the withdrawal narration reads),
 and it is idempotent because that helper refuses to withdraw a belief whose
 disposition stream already carries this reason.
 """
@@ -66,7 +62,7 @@ from learnloop.vault.models import LoadedVault
 #: verdict) and are deliberately untouched.
 INDEPENDENT_SURFACE_REASON = "independent_surface"
 
-#: A6's wording for a belief that should not have been shown. Chosen over
+#: The withdrawal's wording for a belief that should not have been shown. Chosen over
 #: `contradicted_by_trace` because the learner's work did not contradict
 #: anything — the system's own evidence threshold was miscounted.
 WITHDRAWAL_REASON = "retired_misdiagnosed"
@@ -232,10 +228,10 @@ def apply_independence_audit(
     """Withdraw every belief whose independence does not survive recomputation.
 
     Writes through ``surfaced_beliefs.record_belief_withdrawal`` — the one door
-    A6's narration reads — so a belief the learner was actually SHOWN produces a
+    the withdrawal narration reads — so a belief the learner was actually SHOWN produces a
     ``belief_withdrawn`` feed entry in the words they were shown, and a belief
     nobody saw records the lifecycle fact without generating noise. That split is
-    A6's, not this module's; nothing here decides what the learner is told.
+    the withdrawal's, not this module's; nothing here decides what the learner is told.
 
     Idempotent: the helper refuses a belief whose disposition stream already
     carries this reason, so a second run withdraws nothing and narrates nothing.

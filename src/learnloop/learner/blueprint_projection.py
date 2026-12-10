@@ -1,13 +1,13 @@
-"""Blueprint likelihood projections (knowledge-model §9.2).
+"""Blueprint likelihood projections.
 
 Pure, derived, versioned read-side projection: given an LO's authored
-performance blueprints (§7.2) and the learner's predicted per-facet recall, it
+performance blueprints and the learner's predicted per-facet recall, it
 computes the probability of success on each recipe, blueprint, and the LO as a
 whole. **It writes no evidence** — like every other projection it is a fold over
 already-derived state, recomputed by ``rebuild_derived_state`` and versioned
 with ``algorithm_version``.
 
-Launch likelihood defaults (normative, §9.2):
+Launch likelihood defaults (normative):
 
 * A conjunctive recipe is noisy-AND with a slip and an optional guess floor:
   ``P = guess + (1 - guess - slip) · Π_i p_i`` over its required
@@ -24,7 +24,7 @@ Launch likelihood defaults (normative, §9.2):
 
 Item difficulty, familiarity, scaffold, and testlet effects are deliberately
 **not** terms here — they live in the observation-level modifiers and the
-prediction-only calibration residual (§9.2). Upgrading the likelihood family
+prediction-only calibration residual. Upgrading the likelihood family
 later is a projection recompute, never an evidence migration.
 """
 
@@ -46,7 +46,7 @@ from learnloop.vault.models import (
 # Component recall lookup: (facet, capability) -> predicted recall in [0, 1].
 ComponentRecall = Callable[[str, str], float]
 
-# Requirement modalities that materially gate task likelihood (§8.2). A
+# Requirement modalities that materially gate task likelihood. A
 # ``facilitating`` / ``instructional_order`` component improves performance but
 # can be bypassed, so it never drags a recipe's predicted success down.
 GATING_MODALITIES: frozenset[str] = frozenset({"hard", "path_specific"})
@@ -162,7 +162,7 @@ def _weighted_geometric_mean(pairs: list[tuple[float, float]]) -> float:
 
 
 def guess_floor_for_item(item: PracticeItem, config) -> float:
-    """The selected-response guess floor for an item (§9.2).
+    """The selected-response guess floor for an item.
 
     ``1/n_options`` for multiple choice when the option count is known, else the
     configured ``guess_by_format`` default; ``0`` for constructed response.
@@ -190,7 +190,7 @@ def _n_options(item: PracticeItem) -> int | None:
 
 
 def _gating_conjuncts(recipe: BlueprintRecipe) -> list[RecipeComponent]:
-    """The components that materially gate this recipe's likelihood (§8.2).
+    """The components that materially gate this recipe's likelihood.
 
     ``all_of`` hard/path_specific components plus the integration factor. The
     ``any_of`` alternatives are handled separately (max, not product).
@@ -209,7 +209,7 @@ def project_recipe(
     slip: float,
     guess: float,
 ) -> RecipeProjection:
-    """Success probability for one recipe (§9.2 recipe core)."""
+    """Success probability for one recipe."""
 
     def readiness(component: RecipeComponent, *, gating: bool) -> ComponentReadiness:
         return ComponentReadiness(
@@ -294,7 +294,7 @@ def project_lo_readiness(
     slip: float,
     guess: float = 0.0,
 ) -> LoReadiness:
-    """``readiness(lo) = Σ blueprint.weight × P(success)`` (§9.2), weight-normalized.
+    """``readiness(lo) = Σ blueprint.weight × P(success)``, weight-normalized.
 
     ``guess`` defaults to 0 (the representative task for LO readiness is treated
     as constructed response); item-level projections pass the item's format
@@ -347,7 +347,7 @@ def project_lo_readiness(
 def item_exercised_recipes(
     vault: LoadedVault, item: PracticeItem, learning_object: LearningObject
 ) -> list[BlueprintRecipe]:
-    """Recipes an item exercises, via its criteria ``recipe_ids`` (§5.1/§7.2).
+    """Recipes an item exercises, via its criteria ``recipe_ids``.
 
     Falls back to every recipe of the LO's blueprints when no criterion names a
     recipe — the item is treated as exercising any valid method.
@@ -373,7 +373,7 @@ def predict_item_success(
     learning_object: LearningObject,
     component_recall: ComponentRecall,
 ) -> float | None:
-    """P(success) on a specific item via the blueprint recipes it exercises (§9.2).
+    """P(success) on a specific item via the blueprint recipes it exercises.
 
     Applies the item's selected-response guess floor. Returns None when the LO
     has no blueprints (caller keeps the legacy prediction path).

@@ -1,11 +1,11 @@
 """Mode->capability defaults, criterion-target compilation, and the launch
-observation-mass allocation rule (knowledge-model §5.1/§5.4).
+observation-mass allocation rule.
 
 This module is deterministic and adds zero provider tokens. It compiles legacy
 content (criteria without authored ``targets``) into the new capability-aware
 observation contract; authored targets always override the defaults. No belief
 state is written here — allocation is a pure compile function whose consumer
-(the mvp-0.7 write path) lands with KM2.
+is the mvp-0.7 write path.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from learnloop.vault.models import CAPABILITY_VOCABULARY, CriterionTarget, PracticeItem, Rubric
 
-# Default capability mapping for existing practice modes (§5.1). Used only when
+# Default capability mapping for existing practice modes. Used only when
 # recreating fixtures / compiling legacy content; authored criterion targets
 # always override. Keyed by practice mode; the transfer-tier override handles
 # teach_back's transfer criteria (method_selection).
@@ -47,7 +47,7 @@ MODE_CAPABILITY_DEFAULTS: dict[str, str] = {
 # conservative middle capability (not retrieval, not coordination).
 DEFAULT_CAPABILITY = "schema_interpretation"
 
-# Role weights for splitting success mass across a criterion's targets (§5.4).
+# Role weights for splitting success mass across a criterion's targets.
 ROLE_WEIGHTS: dict[str, float] = {"primary": 1.0, "supporting": 0.3}
 
 
@@ -56,7 +56,7 @@ def is_valid_capability(capability: str) -> bool:
 
 
 def default_capability_for(practice_mode: str, *, tier: str = "core") -> str:
-    """The default observed capability for a practice mode / rubric tier (§5.1).
+    """The default observed capability for a practice mode / rubric tier.
 
     Transfer-tier criteria on any mode default to ``method_selection`` (the
     transfer-tier "which method/theorem applies" discrimination style).
@@ -71,7 +71,7 @@ def _observed_capability(item: PracticeItem, tier: str) -> str:
     """Capability a criterion of ``tier`` observes on ``item``.
 
     A ``transfer``-tier criterion deliberately probes past the item's own
-    waypoint (§5.1), so it keeps the tier default; every other criterion follows
+    waypoint, so it keeps the tier default; every other criterion follows
     the item's authored capability when it names one in the closed vocabulary.
     """
 
@@ -88,7 +88,7 @@ def compile_criterion_targets(
     *,
     resolved_rubric: Rubric | None = None,
 ) -> list[CriterionTarget]:
-    """Targets a criterion observes, authored-or-compiled (§5.1).
+    """Targets a criterion observes, authored-or-compiled.
 
     Authored ``criterion.targets`` win verbatim. Otherwise legacy content is
     compiled: each evidence facet the criterion is mapped to (via
@@ -98,10 +98,10 @@ def compile_criterion_targets(
 
     The item's own ``capability`` outranks the practice-mode default because it
     is the depth-rung annotation the item was authored AT, while the mode default
-    is a coarse guess from a free-text mode string. Ignoring it filed every
+    is a coarse guess from a free-text mode string. Ignoring it would file every
     rung-targeted ``constructed_response`` item's evidence under
     ``procedure_execution`` regardless of the capability it actually probed, so
-    blueprint components declared at other capabilities stayed ``unexamined`` no
+    blueprint components declared at other capabilities would stay ``unexamined`` no
     matter how much practice landed on them.
     """
 
@@ -116,7 +116,7 @@ def compile_criterion_targets(
     mapped = item.criterion_facet_weights.get(criterion.id)
     # Once an author explicitly declares measurement status, an empty mapping
     # is an honest abstention. The whole-item fallback remains only for legacy
-    # criteria whose measurement status predates P0b.
+    # criteria that declare no measurement status.
     facets = list(mapped) if mapped else ([] if measurement_status is not None else list(item.evidence_facets))
     role = "supporting" if measurement_status == "supporting" else "primary"
     return [
@@ -137,7 +137,7 @@ def allocate_success_mass(
     targets: list[CriterionTarget],
     criterion_pseudo_mass: float,
 ) -> list[TargetAllocation]:
-    """Split a criterion's success pseudo-mass across its targets by role (§5.4).
+    """Split a criterion's success pseudo-mass across its targets by role.
 
     ``primary`` weight 1.0, ``supporting`` 0.3, normalized to sum to 1, then
     scaled by ``criterion_pseudo_mass``. Pure function; writes nothing.
@@ -168,9 +168,9 @@ def criterion_pseudo_mass(criterion_points: float, rubric_total: float, evidence
     return evidence_mass * (criterion_points / rubric_total)
 
 
-# -- First-error localization (§5.3), generalized from longform_trace ----------
+# -- First-error localization, generalized from longform_trace ----------
 
-# Assistance channels that earn zero certification credit (§5.4/§6): a facet is
+# Assistance channels that earn zero certification credit: a facet is
 # not *demonstrated* when the answer was hinted, scaffolded, or exposed.
 UNASSISTED = "unassisted"
 ASSISTED_CHANNELS: frozenset[str] = frozenset({"hinted", "scaffolded", "answer_exposed"})
@@ -194,7 +194,7 @@ class LocalizedCriterion:
 
 
 def localize_criterion_outcomes(outcomes: list[CriterionOutcome]) -> list[LocalizedCriterion]:
-    """First-error localization over a criterion dependency DAG (§5.3).
+    """First-error localization over a criterion dependency DAG.
 
     - A criterion is *unassessable* (evidence share 0) when any criterion it
       transitively depends on failed — its valid evaluation depended on that
@@ -240,7 +240,7 @@ def localize_criterion_outcomes(outcomes: list[CriterionOutcome]) -> list[Locali
     return localized
 
 
-# -- Bounded certification credit (§5.4, the four quantities) -------------------
+# -- Bounded certification credit (the four quantities) -------------------------
 
 
 def certification_credit(
@@ -250,7 +250,7 @@ def certification_credit(
     assistance: str,
 ) -> float:
     """Credit for one observation = its pseudo-mass iff direct/embedded and
-    unassisted; zero otherwise (§5.4 quantity 2).
+    unassisted; zero otherwise.
 
     Capability-matching is structural: credit accrues only to the ledger cell of
     the *observed* capability, so retrieval evidence can never reach the
@@ -272,7 +272,7 @@ def group_budget(
     evidence_mass: float,
     overrides: Mapping[str, float] | None = None,
 ) -> float:
-    """Per-(attempt_type, correlation-group) certification budget (§5.4 q.3).
+    """Per-(attempt_type, correlation-group) certification budget.
 
     Defaults to ``evidence_mass(attempt_type)``; ``[evidence.certification].group_budgets``
     overrides by ``"attempt_type:group"`` or bare ``"group"``.
@@ -296,7 +296,7 @@ def cap_certification_by_group(
     overrides: Mapping[str, float] | None = None,
     max_groups_per_attempt: int,
 ) -> dict[str, float]:
-    """Apply the per-group cap and the attempt-wide ceiling (§5.4 q.3/q.4).
+    """Apply the per-group cap and the attempt-wide ceiling.
 
     Each correlation group's summed credit is capped at its ``group_budget``;
     the total across groups is then capped at
@@ -322,7 +322,7 @@ def unregistered_facet_errors(
     known_facets: Mapping[str, object] | set[str],
     facet_ids,
 ) -> list[str]:
-    """Facet ids in ``facet_ids`` that are not registered (item gate, §3.2).
+    """Facet ids in ``facet_ids`` that are not registered (the item gate).
 
     Mirrors ``probe_instance_generation.instance_gate_errors``: returns a list of
     human-readable error strings (empty when every facet is registered). The

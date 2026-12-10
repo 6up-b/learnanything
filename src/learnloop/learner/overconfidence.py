@@ -1,4 +1,4 @@
-"""Overconfidence list (spec §4.3, package F5).
+"""Overconfidence list.
 
 Facets the model predicts the learner is Ready on while they have **not** been
 Demonstrated — the "you think you know this" set. Deterministic read model over
@@ -6,7 +6,7 @@ Demonstrated — the "you think you know this" set. Deterministic read model ove
 weight`` and gated on a minimum evidence mass so cold-start noise can't populate
 the list.
 
-The Ready/Demonstrated split is never blended (KM3 §9.5): a facet qualifies only
+The Ready/Demonstrated split is never blended: a facet qualifies only
 when its predicted recall at the goal horizon clears the goal's own target
 (``ready`` is high) *and* it carries no capability-matched certification credit
 (``demonstrated`` is false).
@@ -81,7 +81,7 @@ def overconfidence_facets(
     clock: Clock | None = None,
     min_evidence_mass: float | None = None,
 ) -> list[OverconfidentFacet]:
-    """Ready-high / Demonstrated-false facets for ``goal``, ranked (§4.3)."""
+    """Ready-high / Demonstrated-false facets for ``goal``, ranked."""
 
     if min_evidence_mass is None:
         min_evidence_mass = vault.config.hypothesis.overconfidence_min_evidence_mass

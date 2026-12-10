@@ -1,14 +1,14 @@
-"""Assessment identifiability doctor (knowledge-model §11.3).
+"""Assessment identifiability doctor.
 
-This is the real check the M5 synthesis-gate stubbed. It analyzes a criterion /
-facet-capability / recipe / planted-profile neighborhood for the SEVEN §11.3
-non-identifiability warnings and, per §11.3, emits a **generate-discriminator
+This is the check behind the synthesis gate's identifiability hook. It analyzes a criterion /
+facet-capability / recipe / planted-profile neighborhood for the SEVEN
+non-identifiability warnings and emits a **generate-discriminator
 need FIRST** (anchor/contrast probe or item, through the existing generation-
 needs machinery). A coarsening recommendation is produced only when no
 distinguishing assessment exists AND the instructional repairs are identical —
-while everything is still pre-lock and cheap to change (§3.4).
+while everything is still pre-lock and cheap to change.
 
-The same :func:`analyze_identifiability` runs against two views (§11.3):
+The same :func:`analyze_identifiability` runs against two views:
 
 1. a **synthesis-time** proposal view (:func:`build_proposal_view`), the
    discriminator-first quality gate;
@@ -16,7 +16,7 @@ The same :func:`analyze_identifiability` runs against two views (§11.3):
    a subject's persisted registry neighborhood so distinctions are coarsened
    before evidence starts accruing against them.
 
-The seven §11.3 warnings, mapped to :attr:`IdentifiabilityFinding.check`:
+The seven warnings, mapped to :attr:`IdentifiabilityFinding.check`:
 
 1. duplicate target signatures that always co-occur;
 2. missing anchor/contrast criteria for a facet-capability;
@@ -26,7 +26,7 @@ The seven §11.3 warnings, mapped to :attr:`IdentifiabilityFinding.check`:
 6. component weakness vs integration weakness with identical signatures;
 7. all evidence from one representation / source example / testlet.
 
-The analysis is deterministic and adds zero provider tokens (§12.9).
+The analysis is deterministic and adds zero provider tokens.
 """
 
 from __future__ import annotations
@@ -48,14 +48,14 @@ class ProposalView:
     criterion_targets: list[dict[str, Any]] = field(default_factory=list)
     # {facet, capability, blueprint_id?, recipe_id?, integration?} required by recipes
     recipe_components: list[dict[str, Any]] = field(default_factory=list)
-    # KM5 §11.3 checks 3/5/6/7 (all optional; empty on legacy/minimal views):
+    # Checks 3/5/6/7 (all optional; empty on legacy/minimal views):
     # {blueprint_id, recipe_id, integration_facet?, integration_capability?}
     recipes: list[dict[str, Any]] = field(default_factory=list)
     # {id, facets: tuple[str,...], outcome_signature: tuple[str,...]}
     planted_profiles: list[dict[str, Any]] = field(default_factory=list)
     # criterion_id -> representation/source-example/testlet fingerprint signature
     criterion_fingerprints: dict[str, str] = field(default_factory=dict)
-    # Meas §D1 measurement_rank only: practice item id -> canonical facet ids that
+    # measurement_rank only: practice item id -> canonical facet ids that
     # item observes (its ``evidence_facets``). Empty on the synthesis-time
     # proposal view, which has no item pool yet — rank then reads criteria alone.
     # Deliberately NOT read by the seven checks: they judge whether *grading*
@@ -74,7 +74,7 @@ class IdentifiabilityFinding:
     message: str
     suggested_action: str
     detail: str = ""
-    check: int = 0  # 1..7 — which §11.3 warning fired
+    check: int = 0  # 1..7 — which warning fired
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -102,13 +102,13 @@ def _criteria_by_facet(view: ProposalView) -> dict[str, set[str]]:
     return signatures
 
 
-# --- Meas §D1: measurement_rank ---------------------------------------------
+# --- measurement_rank ---------------------------------------------------------
 #
-# "The number of independent dimensions the item pool can actually resolve,
+# The number of independent dimensions the item pool can actually resolve,
 # against the number of facets declared. If 40 facets resolve to 12 dimensions,
 # the system is charging the learner 40 facets' worth of questions for 12 facets'
 # worth of information, and that number should be visible rather than inferred
-# from frustration."
+# from frustration.
 #
 # INDEPENDENCE, as implemented: a facet's *measurement signature* is the set of
 # observation units that can see it — every criterion signature (correlation
@@ -116,26 +116,26 @@ def _criteria_by_facet(view: ProposalView) -> dict[str, set[str]]:
 # check 1 compares) plus every practice item whose ``evidence_facets`` names it.
 # Two facets are the SAME dimension iff those sets are identical: nothing in the
 # pool ever moves one without moving the other, so no evidence can separate them
-# — this is check 1's behavioural criterion (standing constraint 11), counted
+# — this is check 1's behavioural criterion, counted
 # instead of reported pairwise. Identical signatures therefore contribute ONE
 # dimension, not two. A facet with an EMPTY signature contributes ZERO: nothing
 # observes it, so it is not a resolvable dimension at all.
 #
-# The deficit therefore has two distinguishable causes, and §5.8.2 measured them
-# to be very different sizes on the real vault — 25 of 39 facets uninstrumented,
-# zero synonymous pairs — so the report names both rather than one total:
-#   * ``deficit_from_unobserved`` — declared, never observed (D2's problem);
+# The deficit therefore has two distinguishable causes, measured to be very
+# different sizes on a real vault — 25 of 39 facets uninstrumented, zero
+# synonymous pairs — so the report names both rather than one total:
+#   * ``deficit_from_unobserved`` — declared, never observed (the facet mint gate's problem);
 #   * ``deficit_from_collapse``  — observed, but indistinguishable from another
-#     facet (D1's problem, the merge candidates).
+#     facet (the merge candidates).
 #
 # Analysis only. Computing or publishing the rank proposes nothing and merges
-# nothing: collapse candidates surface for review (§D1 "review, never
-# auto-merge"), and only ``schedule_discriminating_probes`` — driven by the seven
+# nothing: collapse candidates surface for review (review, never
+# auto-merge), and only ``schedule_discriminating_probes`` — driven by the seven
 # checks, never by the rank — persists anything.
 
 
 def _measurement_signatures(view: ProposalView) -> dict[str, frozenset[str]]:
-    """facet id -> the set of observation units that can see it (§D1).
+    """facet id -> the set of observation units that can see it.
 
     Union of criterion signatures and observing items. Keys cover every facet
     named by an observer, whether or not the facet is also declared.
@@ -177,7 +177,7 @@ def declared_facets(view: ProposalView) -> set[str]:
 
 @dataclass(frozen=True)
 class MeasurementRank:
-    """§D1's published ratio: resolvable dimensions vs facets declared.
+    """The published ratio: resolvable dimensions vs facets declared.
 
     ``deficit`` is stated outright (``facets_declared - independent_dimensions``)
     rather than left to the reader to subtract, and split by cause. Report-only:
@@ -189,15 +189,15 @@ class MeasurementRank:
     deficit: int
     deficit_from_unobserved: int
     deficit_from_collapse: int
-    # Declared but observed by nothing — uninstrumented, not synonymous (§D2).
+    # Declared but observed by nothing — uninstrumented, not synonymous.
     unobserved_facets: tuple[str, ...] = ()
-    # Groups of ≥2 declared facets sharing one measurement signature: the D1
+    # Groups of ≥2 declared facets sharing one measurement signature: the
     # collapse candidates, offered to review and never merged from here.
     collapsed_groups: tuple[tuple[str, ...], ...] = ()
 
     @property
     def rank_ratio(self) -> float | None:
-        """``measurement_rank / facets_declared`` (§5.8.2 reports 14/39 = 0.36)."""
+        """``measurement_rank / facets_declared`` (14/39 = 0.36 in one measured vault)."""
 
         if self.facets_declared <= 0:
             return None
@@ -219,7 +219,7 @@ class MeasurementRank:
 
 
 def measurement_rank(view: ProposalView) -> MeasurementRank:
-    """Count independent measurement dimensions against facets declared (§D1).
+    """Count independent measurement dimensions against facets declared.
 
     See the block comment above for what "independent" means as implemented.
     Deterministic, read-only, and merge-free.
@@ -417,7 +417,7 @@ def _check_planted_profiles(
 
     Two distinct planted misconception/cause profiles whose ideal observable
     outcome signature is identical cannot be told apart by grading: emit a
-    contrast-probe discriminator (KM4 target/confused_with parameterization).
+    contrast-probe discriminator (target/confused_with parameterization).
     """
 
     findings: list[IdentifiabilityFinding] = []
@@ -689,7 +689,7 @@ def build_registry_view(
     *,
     misconception_records: list[Any] | None = None,
 ) -> ProposalView:
-    """Build the identifiability view from a subject's persisted registry (§11.3).
+    """Build the identifiability view from a subject's persisted registry.
 
     This is the pre-first-practice doctor input: the same seven checks run over
     the locked-in facets, blueprints/recipes, rubric criterion targets, and
@@ -765,7 +765,7 @@ def build_registry_view(
     rubrics: list[tuple[str, Any, Any]] = [
         (f"rubric:{mode}", rubric, None) for mode, rubric in vault.default_rubrics.items()
     ]
-    # Meas §D1 measurement_rank input (item pool observations), gathered in the
+    # measurement_rank input (item pool observations), gathered in the
     # same scoped pass. Canonical facet ids so an alias-named item lands on the
     # declared facet it actually observes.
     item_observations: dict[str, tuple[str, ...]] = {}
@@ -813,7 +813,7 @@ def build_registry_view(
 
 
 def _item_fingerprint(item: Any) -> str | None:
-    """A representation/source/testlet signature for check 7 (§6 fingerprint)."""
+    """A representation/source/testlet signature for check 7 (the evidence fingerprint)."""
 
     fp = getattr(item, "evidence_fingerprint", None)
     if fp is not None:
@@ -837,7 +837,7 @@ def _planted_profiles_from_registry(
     """Compositional misconception records as planted profiles for check 3.
 
     A compositional record's ideal outcome signature is its expected error
-    signatures (§10.2); two records over the same confusion with identical
+    signatures; two records over the same confusion with identical
     signatures cannot be discriminated.
     """
 
@@ -865,7 +865,7 @@ def _planted_profiles_from_registry(
     return profiles
 
 
-# --- graph-identifiability report + probe scheduling (§11.3) -----------------
+# --- graph-identifiability report + probe scheduling -----------------
 
 
 def calculate_registry_hash(view: ProposalView) -> str:
@@ -873,7 +873,7 @@ def calculate_registry_hash(view: ProposalView) -> str:
 
     Changes iff a facet's repairs, a criterion target, a recipe, an integration
     factor, a fingerprint, or a planted profile changed — exactly the inputs the
-    seven checks read. Drives the pre-first-practice watermark (§11.3).
+    seven checks read. Drives the pre-first-practice watermark.
     """
 
     import hashlib
@@ -955,7 +955,7 @@ def graph_identifiability_report(
     schedule_probes: bool = False,
     clock: Any = None,
 ) -> dict[str, Any]:
-    """Run the §11.3 doctor over each subject's registry neighborhood.
+    """Run the identifiability doctor over each subject's registry neighborhood.
 
     Reports non-identifiable distinctions as unresolved bundles (never false
     facet-specific precision) and, when ``schedule_probes`` is set, schedules a
@@ -963,7 +963,7 @@ def graph_identifiability_report(
     machinery (a coarsen need only when repairs are identical and no distinguishing
     assessment exists).
 
-    Also publishes Meas §D1's ``measurement_rank`` per subject — analysis only,
+    Also publishes ``measurement_rank`` per subject — analysis only,
     computed off the same view, and never a reason to schedule or apply anything.
     """
 
@@ -988,7 +988,7 @@ def graph_identifiability_report(
         total_dimensions += rank.independent_dimensions
         scheduled: list[dict[str, Any]] = []
         if schedule_probes and repository is not None and sid is not None:
-            # Findings schedule probes; the rank never does (§D1 review-only).
+            # Findings schedule probes; the rank never does (review-only).
             scheduled = schedule_discriminating_probes(repository, sid, findings, clock=clock)
             total_scheduled += len(scheduled)
         subjects_out.append(
@@ -998,9 +998,9 @@ def graph_identifiability_report(
                 "findings": [f.as_dict() for f in findings],
                 "unresolved_bundles": _bundle_findings(findings),
                 "scheduled_probes": scheduled,
-                # Meas §D1, plan 3.4. Published even when there are no findings:
-                # an uninstrumented facet trips no check yet still costs a
-                # dimension, which is the §5.8.2 result on the real vault.
+                # Published even when there are no findings: an uninstrumented
+                # facet trips no check yet still costs a dimension, which is what
+                # was measured on a real vault.
                 "measurement_rank": rank.as_dict(),
                 "counts": {
                     "findings": len(findings),
@@ -1041,7 +1041,7 @@ def schedule_discriminating_probes(
     *,
     clock: Any = None,
 ) -> list[dict[str, Any]]:
-    """Persist a discriminating probe / coarsen need per finding (§11.3).
+    """Persist a discriminating probe / coarsen need per finding.
 
     Reuses the synthesis generation-needs machinery (deduped on
     ``(subject_id, need_kind, target_key)``), so re-running the doctor over an

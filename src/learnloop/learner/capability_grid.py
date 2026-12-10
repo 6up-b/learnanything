@@ -1,4 +1,4 @@
-"""Capability grid — facet × capability heatmap for an LO neighborhood (KM §9.6).
+"""Capability grid — facet × capability heatmap for an LO neighborhood.
 
 Each cell encodes the dual axis for a (facet, capability) pair:
 
@@ -6,11 +6,11 @@ Each cell encodes the dual axis for a (facet, capability) pair:
   meeting the shared certification threshold; the honest answer to
   "certified for retrieval but never tested on selection".
 * **Ready** — the pooled expected-performance prediction over the shared facet
-  mean (capability-agnostic at launch, §4.2, so the same Ready value tiles a
+  mean (capability-agnostic, so the same Ready value tiles a
   facet's row; certification is the axis that discriminates capabilities).
 * **untested** — no direct evidence has touched this capability cell at all.
-* **measurement_state** — Meas §B2/§E2 provenance of the Ready number:
-  ``measured | inferred | claimed | unknown``. §B2 names this grid explicitly —
+* **measurement_state** — provenance of the Ready number:
+  ``measured | inferred | claimed | unknown``. This grid needs it most —
   it renders Ready for untested cells, and an inference shown as if measured is
   the defect. Facet-level like Ready itself, so it tiles the row with it.
 
@@ -50,7 +50,7 @@ class GridCell:
     direct_negative_mass: float
     ready: float                   # pooled prediction (capability-agnostic)
     tested: bool                   # any direct evidence touched this cell
-    # Provenance of ``ready`` (Meas §B2/§E2). Facet-level, exactly like ``ready``
+    # Provenance of ``ready``. Facet-level, exactly like ``ready``
     # — labelling it from this cell's capability-scoped mass would say "measured"
     # over a number that is facet-pooled. Display only; ``demonstrated`` and the
     # certification credit are untouched by it.
@@ -127,7 +127,7 @@ def capability_grid(
     mastery = repository.mastery_state(learning_object_id)
     blend_count = vault.config.recall_coverage.facet_blend_evidence_count
     min_mass = vault.config.recall_coverage.min_facet_evidence_mass
-    # §E2 claim coverage for the ``claimed`` arm — one LO, so one lazy lookup,
+    # Claim coverage for the ``claimed`` arm — one LO, so one lazy lookup,
     # skipped entirely unless some facet row reaches that arm.
     claim_covers: bool | None = None
 
@@ -152,7 +152,7 @@ def capability_grid(
         )
 
     def ready_state_for(facet: str) -> str:
-        """Meas §B2/§E2 provenance of ``ready_for(facet)`` — same ingredients."""
+        """Provenance of ``ready_for(facet)`` — same ingredients."""
 
         return classify_measurement_state(
             evidence_mass=_facet_mass(facet),
@@ -204,7 +204,7 @@ def capability_grid(
 def lo_blueprint_readiness(
     vault: LoadedVault, repository: Repository, learning_object_id: str
 ) -> LoReadiness | None:
-    """Per-LO blueprint recipe readiness (§9.2) for the recipe-tree surface.
+    """Per-LO blueprint recipe readiness for the recipe-tree surface.
 
     Delegates to the same projection the goal report uses, so the LO-detail
     "why not ready" tree and the goal banner agree. None when the LO has no

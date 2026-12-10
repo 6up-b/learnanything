@@ -103,12 +103,12 @@ def present_claims(
     for candidate in ordered:
         claim_ref = canonical_claim_ref(candidate.get("claim_ref"))
         claim_version = str(candidate["claim_version"])
-        # A6 capture (spec_diagnostic_augmentation_v1.md §2 A6, migration 132).
+        # Belief-withdrawal capture (migration 132).
         # Resolve the belief from the RAW ref, before canonicalization json-encodes
         # the structured shape the Feedback surface sends, and keep the wording the
-        # learner is about to read. `claim_text` has always been accepted by the
-        # sidecar and silently dropped; it is the only record of what was on screen
-        # once synthesis re-authors the belief's statement.
+        # learner is about to read. The sidecar accepts `claim_text`, and it is kept
+        # here: it is the only record of what was on screen once synthesis
+        # re-authors the belief's statement.
         belief = resolve_belief_reference(str(candidate["claim_type"]), candidate.get("claim_ref"))
         claim_text = str(candidate.get("claim_text") or "").strip() or None
         belief_kind = belief.kind if belief is not None else None
@@ -180,7 +180,7 @@ def present_claims(
             belief_id=belief_id,
             # "Surfaced" means dispatched with affordances AND reported visible.
             # A card the attention budget suppressed was authored, not shown, and
-            # A6's scope guard forbids apologising for it.
+            # the withdrawal's scope guard forbids apologising for it.
             surfaced_to_learner=suppression_reason is None and bool(visible_at),
             clock=clock,
         )

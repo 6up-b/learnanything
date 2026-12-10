@@ -1,9 +1,9 @@
-"""Residual-dependence diagnostics (knowledge-model §8.4).
+"""Residual-dependence diagnostics.
 
 Report-only, deterministic structure hints derived from the observation ledger
 and the canonical capability ledger. Residual dependence is *diagnostic*, never
 permission for opaque propagation: this module proposes reviewed graph/recipe
-mutations, it NEVER rewrites authored structure (§8.4). Per §8.4 it flags:
+mutations, it NEVER rewrites authored structure. It flags:
 
 * positive residual dependence between facets sharing tasks -> a missing facet
   or testlet factor;
@@ -12,7 +12,7 @@ mutations, it NEVER rewrites authored structure (§8.4). Per §8.4 it flags:
 * context-specific residuals (capability-sliced or surface-sliced divergence) ->
   a transfer / capability-divergence hint;
 * indistinguishable facet response signatures -> an identifiability referral
-  (hand off to the §11.3 doctor).
+  (hand off to the identifiability doctor).
 
 The report feeds review; it mutates nothing. Deterministic: a pure fold over
 persisted evidence, so re-running yields the same suggestions.
@@ -219,7 +219,7 @@ def _context_divergence_suggestions(
 def _identifiability_referrals(
     vault: LoadedVault, repository: Repository, subject_id: str | None
 ) -> list[dict[str, Any]]:
-    """Indistinguishable response signatures -> hand off to the §11.3 doctor."""
+    """Indistinguishable response signatures -> hand off to the identifiability doctor."""
 
     from learnloop.learner.identifiability import analyze_identifiability, build_registry_view
 
@@ -256,7 +256,7 @@ def _identifiability_referrals(
 def residual_dependence_report(
     vault: LoadedVault, repository: Repository, *, subject_id: str | None = None
 ) -> dict[str, Any]:
-    """The §8.4 residual-dependence diagnostics report (report-only, deterministic)."""
+    """The residual-dependence diagnostics report (report-only, deterministic)."""
 
     scoped_los: set[str] | None = None
     scoped_facets: set[str] | None = None

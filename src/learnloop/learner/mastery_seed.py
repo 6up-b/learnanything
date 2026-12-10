@@ -2,7 +2,7 @@
 replayed).
 
 Below the tag nothing is recorded: replay seeds a practised learning object from the claims made before its first
-attempt and an attempt-free one from the claims in force at rebuild time, as the predecessor did. At the tag:
+attempt and an attempt-free one from the claims in force at rebuild time. At the tag:
 
 * the writer that first persists a learning object's mastery records every claim its seed considered, in the same
   transaction (``captured_at_materialization``): vault sync (:func:`materialize_mastery`), an attempt applied to a
@@ -11,9 +11,9 @@ attempt and an attempt-free one from the claims in force at rebuild time, as the
 * replay and the attempt-free rebuild seed from the record and then apply only the re-anchoring claims made after it,
   so a claim that does not re-anchor (a changed starting level, a manual claim) reaches no row materialized before it,
   live or rebuilt;
-* a learning object without a record is seeded the predecessor's way. The mvp-0.67 upgrade froze that seeding for
-  every learning object it found (``legacy_reconstructed``); the rows stay and are read as recorded, and the upgrade's
-  own code left with the second version floor.
+* a learning object without a record is seeded as below the tag. The mvp-0.67 upgrade froze that seeding for
+  every learning object it found (``legacy_reconstructed``); the rows stay and are read as recorded (the upgrade is
+  below the version floor, so no code runs it).
 
 The seed itself stays pure (``mastery.seed_for_learning_object``): asking for a hypothetical prior records nothing.
 """

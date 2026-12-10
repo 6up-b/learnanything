@@ -127,8 +127,8 @@ def scale_coverage_for_graded_criteria(
     mapping exists, ``criterion_points`` is empty (no criterion information:
     legacy behavior kept), or every criterion is graded and core-tier.
 
-    ``criterion_facet_weights`` overrides the item's map (PF-c passes
-    :func:`target_criterion_facet_weights`); None keeps it.
+    ``criterion_facet_weights`` overrides the item's map (the unverified-criterion
+    path passes :func:`target_criterion_facet_weights`); None keeps it.
     """
 
     if rubric is None or not rubric.criteria or not criterion_points:
@@ -216,7 +216,7 @@ def resolve_reliability(
     attempt_type_mass: float | None = None,
 ) -> ReliabilityResult:
     """``attempt_type_mass``: this attempt's own mass when one was recorded for it (a lesson check's
-    learned mass, teacher TE1 §12.1); None uses the type's configured mass."""
+    learned mass); None uses the type's configured mass."""
 
     grader_confidence_factor = clamp(grader_confidence)
     hint_mastery_factor = _hint_policy_product(item.hint_policy.mastery_alpha_dampening_by_hint, hints_used, default=1.0)
@@ -250,8 +250,8 @@ def derive_facet_outcomes(
     criteria = {criterion.id: criterion for criterion in rubric.criteria}
     max_points = max(float(rubric.max_points), 1.0)
     attributed_failed_facets = _error_attributed_facets(error_attributions)
-    # ``criterion_facet_weights`` overrides the item's map (PF-c passes
-    # ``target_criterion_facet_weights``); None keeps it.
+    # ``criterion_facet_weights`` overrides the item's map (the unverified-criterion
+    # path passes ``target_criterion_facet_weights``); None keeps it.
     criterion_facet_weights = (
         dict(criterion_facet_weights)
         if criterion_facet_weights is not None
@@ -377,7 +377,7 @@ def familiarity_discount_from_attempts(
 
 
 def _resolve_error_impact_config(config: LearnLoopConfig, error_type: str):
-    """Look up an ``[error_impacts]`` entry, resolving legacy keys via §10.1.
+    """Look up an ``[error_impacts]`` entry, resolving legacy keys.
 
     A direct hit wins (mvp-0.6 legacy names and new-vocab TOMLs alike), so legacy
     behavior is byte-identical. Under mvp-0.7 the grader emits canonical mechanism
@@ -772,7 +772,7 @@ def target_criterion_facet_weights(
 ) -> dict[str, dict[str, float]]:
     """Each criterion's item facets, read from the rubric's observation contract.
 
-    PF-c (review F1): with a criterion left unassessed, the attempt step and
+    With a criterion left unassessed (an unverified one), the attempt step and
     the learner field must drop exactly the facet evidence the canonical
     projection drops, so they read the same criterion -> facet map it does:
     ``compile_criterion_targets`` (authored targets; else the authored
