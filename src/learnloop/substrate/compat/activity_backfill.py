@@ -1,13 +1,13 @@
-"""Deterministic, idempotent backfill of the activity lineage substrate (§7.1).
+"""Deterministic, idempotent backfill of the activity lineage substrate.
 
 Runs as a SERVICE function, never inside the migration (migration 065 creates
-only empty tables). Re-runnable on a copy of any fixture vault (§9.6 line 1): the
+only empty tables). Re-runnable on a copy of any fixture vault: the
 ensure_* writers are content-addressed and synthetic administrations/exposures
 key on ``activity_observations.attempt_id`` and existing rows, so a second run
 inserts nothing new. Historical rows are timestamped at their RECORDED time
 (attempt.created_at), never now(), so byte stability holds across re-runs.
 
-Substrate slice of §7.1 (steps 1-4):
+The substrate's part of the backfill (steps 1-4):
 
 1. Each PracticeItem -> a default legacy ``practice`` family/card/surface. Items
    used for a probe or exam additionally get a purpose-specific diagnostic or
@@ -32,7 +32,7 @@ made, and none are added.
 
 Steps 5-7 (raw-grade/interpretation conversion, exam-pool reservation
 conversion, calibration seeding + registry) belong to the grading/calibration
-packages and are out of P0.1 scope; the substrate columns they need already exist.
+packages, not here; the substrate columns they need exist.
 """
 
 from __future__ import annotations
@@ -192,7 +192,7 @@ def answers_without_grade_record(vault: LoadedVault, repository: Repository) -> 
     presentation or a lesson asked the question; a presentationless probe records none by design) and an imported
     exam answer graded once (an import records none). A sitting's answer is recorded by the sitting's own write, so
     one without its record is reported too; an exam answer regraded is the channel's from the evidence reading fixes
-    (K5-11, the rule of ``attempts.replay_reading.replaced_exam_purpose``)."""
+    (the rule of ``attempts.replay_reading.replaced_exam_purpose``)."""
 
     from learnloop.algorithm_versions import evidence_reading_fixes_on
     from learnloop.grading_epochs import graded_more_than_once
@@ -236,7 +236,7 @@ def backfill_activity_substrate(
     *,
     clock: Clock | None = None,
 ) -> BackfillReport:
-    """Backfill migration-065 tables from the vault + legacy SQL (§7.1 steps 1-4)."""
+    """Backfill migration-065 tables from the vault + legacy SQL."""
 
     report = BackfillReport()
     items: dict[str, PracticeItem] = dict(vault.practice_items)
@@ -355,8 +355,8 @@ def backfill_activity_substrate(
         report.families.add(family_id)
 
     # --- Step 3b: probe presentations -> synthetic diagnostic administration +
-    # exposure events (§7.1 step 3, "presentations become administrations and
-    # exposure events without changing their historical ids"). Idempotent: keyed on
+    # exposure events (presentations become administrations and exposure events
+    # without changing their historical ids). Idempotent: keyed on
     # the presentation id stored in the administration snapshot; reuses the
     # per-attempt pattern above. A presentation whose source item is gone is skipped
     # (the attempt-level step 4 still reconstructs an unverifiable surface for it).
@@ -528,7 +528,7 @@ def backfill_activity_substrate(
             clock=attempt_clock,
         )
 
-        # §3.8: attempt-duration interaction event where the attempt path records one.
+        # Attempt-duration interaction event where the attempt path records one.
         latency = attempt.get("latency_seconds")
         if latency is not None:
             repository.append_interaction_event(

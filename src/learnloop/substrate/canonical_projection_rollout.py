@@ -7,11 +7,11 @@ therefore leave one ``derived_state_rebuilds`` marker.  Keeping the marker next
 to the startup refresh prevents the cache write and its learner-visible
 recalibration contract from drifting apart.
 
-**The fold is skipped when nothing it reads changed** (followups-nov1c B; fix 2 of
-the facet-table rewrite investigation, ``docs/reviews/followups-oct31.md``). Every
-load and reload used to fold the whole observation ledger even when the facet
-writers then wrote nothing (substrate facet write-on-change). The startup refresh
-now takes a fingerprint of every input the fold reads *before* reading any of
+**The fold is skipped when nothing it reads changed** (the facet-table rewrite
+investigation is in ``docs/reviews/followups-oct31.md``). Folding the whole
+observation ledger on every load and reload is wasted work when the facet writers
+then write nothing (they write on change only). The startup refresh
+takes a fingerprint of every input the fold reads *before* reading any of
 them, and skips the fold when it equals the fingerprint a previous fold in this
 process left behind (:func:`fold_inputs_fingerprint`):
 
@@ -35,7 +35,7 @@ the same fingerprint would recompute the same rows and write nothing. A fold tha
 wrote (a new attempt, a projection change, a stamp) is not remembered, and the next
 start folds again. Nothing is persisted (an in-process memo): the first start of a
 process always folds. A projection-version boundary (no current baseline) always
-folds, and stamps as before.
+folds, and stamps.
 """
 
 from __future__ import annotations

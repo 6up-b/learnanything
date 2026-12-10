@@ -1,4 +1,4 @@
-"""KM2 canonical belief projection (§5.3/§5.4/§6/§7.1).
+"""Canonical belief projection.
 
 Recomputes the canonical shared facet belief state (`facet_recall_state`) and
 the capability-sliced certification ledger (`facet_capability_evidence`) as a
@@ -53,24 +53,24 @@ if TYPE_CHECKING:
 FAILURE_THRESHOLD = 0.40
 
 # A repeated observation on an already-seen surface/correlation group is not
-# fresh independent evidence (§6): its inference mass is discounted and it adds
+# fresh independent evidence: its inference mass is discounted and it adds
 # no new independent-surface group. Overridable via [evidence.correlation].
 DEFAULT_REPEAT_SURFACE_DISCOUNT = 0.25
 
-# PF-c (Slice 1 M2): a criterion the valid-alternative gate recorded as
+# Unverified criteria: a criterion the valid-alternative gate recorded as
 # UNVERIFIED (the final answer verified against the reference, and no error
 # was located in the learner's words). Its ``attribution_json`` carries this
 # block reason.
 #
-# Two interpretations exist, and each row names its own (review F5):
+# Two interpretations exist, and each row names its own:
 #
-# * written under the UNASSESSED rule (owner decision 2026-10-12) - the block
+# * written under the UNASSESSED rule - the block
 #   carries ``UNVERIFIED_INTERPRETATION_KEY: UNASSESSED_INTERPRETATION``. The
 #   route never exercised the criterion's skill, so like a criterion nobody
 #   graded (projection v6) it produces no outcome at all: no positive or
 #   negative facet evidence, no unresolved failure, and the attempt's persisted
 #   grade is over the assessed criteria only;
-# * written before it (the M2 implementation; no key) - the grade kept the
+# * written before it (no key) - the grade kept the
 #   grader's points, which are credited, and the shortfall is blocked from
 #   negative evidence and from the unresolved-cause gate.
 #
@@ -78,11 +78,11 @@ DEFAULT_REPEAT_SURFACE_DISCOUNT = 0.25
 # regrade writes the attempt again under the current rule (the upgrade path).
 #
 # The stamp and its two row tests are defined in the dependency-free
-# ``learnloop.outcome_contract`` (held-grade-evidence: the held-grade predicate,
+# ``learnloop.outcome_contract`` (the held-grade predicate,
 # ``learnloop.held_grades``, reads them, and learner and placement code read it
 # without an edge into this package); they are re-exported here unchanged. The
-# attempt-level PF-c read (``pfc_assessment``, ``pfc_assessments``) lives in that
-# leaf too (data capture A3: the board reads it), re-exported below.
+# attempt-level unverified-criterion read (``pfc_assessment``, ``pfc_assessments``) lives in that
+# leaf too (the data-capture board reads it), re-exported below.
 from learnloop.outcome_contract import (  # noqa: E402 - re-exported beside their rule
     UNASSESSED_INTERPRETATION,  # noqa: F401  re-exported: other modules import it from here
     UNVERIFIED_CRITERION_BLOCK,  # noqa: F401  re-exported: other modules import it from here
@@ -101,7 +101,7 @@ from learnloop.held_grades import (  # noqa: E402 - re-exported beside PF-c's st
 )
 
 
-# Assistance channels that certify nothing (§5.4/§6).
+# Assistance channels that certify nothing.
 #
 # DEPRECATED as a decision point: the attempt-type set alone cannot see
 # ``primed`` or ``hints_used``. Re-exported from the single authority for
@@ -109,13 +109,13 @@ from learnloop.held_grades import (  # noqa: E402 - re-exported beside PF-c's st
 # ``resolve_attempt_activity_policy`` for decisions.
 ASSISTED_ATTEMPT_TYPES = _ASSISTED_ATTEMPT_TYPES
 
-# P2 §4.4 canonical projection semantics version. Bumped whenever the fold over
+# Canonical projection semantics version. Bumped whenever the fold over
 # the observation ledger changes what it derives from unchanged evidence, so a
 # rebuild surfaces as ONE deliberate recalibration boundary
 # (``derived_state_rebuild_version_changes`` -> learner review feed) instead of
 # a silent retro-change.
 #
-#   v1  (implicit, pre-P2) attempt-type-only assistance test.
+#   v1  (implicit) attempt-type-only assistance test.
 #   v2  causal activity policy: ``diagnostic_probe`` and any ``primed`` attempt
 #       count as assisted, so historical probe/primed attempts stop minting
 #       certification credit and independent surface groups on rebuild.
@@ -132,13 +132,13 @@ ASSISTED_ATTEMPT_TYPES = _ASSISTED_ATTEMPT_TYPES
 #       evidence under ``procedure_execution`` whatever capability it was
 #       authored at, so blueprint components declared at other capabilities could
 #       never be retired. Rebuilding moves mass between (facet, capability) cells.
-# v5 (Meas §3.A1, plan 6.1): supporting targets confer credit only where A6
-# trace evidence shows the facet exercised, and each cell's certification credit
+# v5: supporting targets confer credit only where the
+# trace observations show the facet exercised, and each cell's certification credit
 # is capped at `max_embedded_credit_share` embedded. Both change stored belief
 # with no new learner evidence, so the version bump is what routes it through
-# 1.4's "estimates recomputed, your evidence unchanged" recalibration entry
+# the "estimates recomputed, your evidence unchanged" recalibration entry
 # instead of the numbers silently moving under the learner.
-# v6 (stabilization A3): a criterion with NO grading-evidence row produces NO
+# v6: a criterion with NO grading-evidence row produces NO
 #     outcome. Before v6 a missing row read as fraction 0.0 -> passed=False, so
 #     absent data banked negative mass, advanced consecutive-failure runs, and
 #     could open unresolved-cause factors — confident wrongness manufactured
@@ -146,13 +146,13 @@ ASSISTED_ATTEMPT_TYPES = _ASSISTED_ATTEMPT_TYPES
 #     row with zero points is unchanged: that is a real observed failure.
 #     Rebuilding an affected vault removes phantom negative mass, which is why
 #     it is a versioned boundary rather than a silent correction.
-# v7 (pipeline audit): ``primed`` is part of the canonical observation ledger.
+# v7: ``primed`` is part of the canonical observation ledger.
 #     The policy has classified a primed redo as assisted since v2, but the
 #     repository projection omitted that column, so every replay supplied the
 #     policy's false default and a successful repair-assisted retry could mint
 #     certification credit.  Rebuilding removes that ineligible credit without
 #     changing the immutable attempt, hence the explicit recalibration boundary.
-# v8 (pipeline audit): certification eligibility is distinct from assistance.
+# v8: certification eligibility is distinct from assistance.
 #     A pure diagnostic is deliberately displayed as unassisted, but the causal
 #     activity policy has always declared it ineligible to certify. Before v8
 #     the projection used ``not assisted`` as a proxy for eligibility and could
@@ -169,20 +169,20 @@ def p0_effective_evidence_mass(
     attempt_type_mass: float,
     references: EffectiveObservationReferences | None = None,
 ) -> float:
-    """THE mvp-0.8 response-level evidence-mass discount (P0.3 §4.3), shared by
+    """THE mvp-0.8 response-level evidence-mass discount, shared by
     both evidence folds.
 
     The calibrated channel scales evidence authority/mass only — direction is
-    owned by the non-superseded ``grading_evidence`` revisions (ruling A,
-    2026-07-27): the ledger is the single directional authority, and the
+    owned by the non-superseded ``grading_evidence`` revisions: the ledger is
+    the single directional authority, and the
     interpretation channel carries confidence, never direction. A correction
-    that changes what happened (regrade, A8 clarification, grade-points
+    that changes what happened (regrade, clarification, grade-points
     adjudication) enters as a superseding evidence revision; the interpretation
-    chain may only change how much the observation weighs. Direction no longer
-    comes from the response posterior, so its aleatoric certainty moves to the
+    chain may only change how much the observation weighs. Direction does not
+    come from the response posterior, so its aleatoric certainty moves to the
     authority term: combined with ``EffectiveObservation``'s epistemic factor
     this yields the shared certainty LCB as the total response-level mass
-    discount. An attempt with no active interpretation (legacy, pre-P0.2)
+    discount. An attempt with no active interpretation (legacy)
     contributes zero reliable mass — never a silent full-credit.
 
     The canonical projection and the facet evidence timeline both call this
@@ -206,7 +206,7 @@ def p0_effective_evidence_mass(
 
 
 def surface_group_id(item: PracticeItem) -> str:
-    """The correlation/surface group an item's evidence belongs to (§6).
+    """The correlation/surface group an item's evidence belongs to.
 
     Vault-wide: a shared stimulus/testlet, source-example family, or
     solution-template family collapses near-clones (even under different LOs)
@@ -244,7 +244,7 @@ class _CapAcc:
     direct_negative_mass: float = 0.0
     embedded_positive_mass: float = 0.0
     embedded_negative_mass: float = 0.0
-    # Meas §3.A1 guard 2 (migration 141): certification credit is banked split by
+    # The embedded-credit cap (migration 141): certification credit is banked split by
     # relationship so the embedded-share cap can be applied per cell at the end.
     # ``certification_credit`` remains the one number Demonstrated reads; it is
     # computed from these two, never accumulated directly.
@@ -270,7 +270,7 @@ class _HistoricalCriterion:
 def transfer_tier_mass_scale(config: Any, tier: str | None) -> float:
     """The evidence-mass multiplier a criterion of ``tier`` carries in the canonical belief.
 
-    From the facet-belief successor (mvp-0.59, D-3) a transfer-tier criterion's whole pseudo-mass, success and
+    From the facet-belief successor (mvp-0.59) a transfer-tier criterion's whole pseudo-mass, success and
     failure alike, is ``teach_back.transfer_evidence_multiplier`` of a core one's, as the legacy per-LO coverage
     scaled it; read from config at projection time, like the repeat-surface discount. Off, or below the tag, 1.0.
     The facet evidence timeline applies the same scale, so banked credit and the Demonstrated curve agree."""
@@ -458,7 +458,7 @@ def observed_unresolved_failure(
     attribution: Mapping[tuple[str, str], float],
 ) -> bool:
     """True when an OBSERVED failure has multiple candidate causes and no
-    resolving attribution (§5.3) — the condition that opens an
+    resolving attribution — the condition that opens an
     unresolved-cause factor.
 
     The gate reads the observed/authoritative outcome, never the calibrated
@@ -544,7 +544,7 @@ def _open_candidate_causes(
         #
         # A synthesized arm for a target the authored cause already names is
         # suppressed: it would restate that cause in the facet vocabulary under
-        # indictment (§5.3) and add an arm no instrument can separate from it.
+        # indictment and add an arm no instrument can separate from it.
         claimed = {
             _target_ref_key(candidate.get("target_ref")) for candidate in candidates
         }
@@ -588,10 +588,10 @@ def _adjudicated_score_fraction(
     """Observed-outcome override when an adjudication heads the interpretation
     chain.
 
-    Under ruling A (2026-07-27) a direction-flipping adjudication ALSO writes a
-    superseding ``grading_evidence`` revision, so for post-ruling adjudications
-    this override agrees with the ledger by construction. It is kept for the
-    adjudications recorded BEFORE the ruling, whose direction lives only in the
+    A direction-flipping adjudication ALSO writes a
+    superseding ``grading_evidence`` revision, so for such adjudications
+    this override agrees with the ledger by construction. It is kept for
+    older adjudications that wrote no revision, whose direction lives only in the
     interpretation chain: the observed-failure gate reads the adjudicated class
     (the argmax of the head posterior, so a bounded-trust blend that fails to
     flip the leading class also leaves the observed outcome unchanged). Returns
@@ -641,7 +641,7 @@ def project_canonical_facet_state(
     second by its application sequence), strictly before it or including it. Replay recomputes an attempt
     with the whole ledger on disk; a bounded fold gives it the belief cache
     the live write read (``before``) and left (``through``), so a rebuild
-    equals live state (rebuild equivalence, 2026-10-25). A bounded fold
+    equals live state (rebuild equivalence). A bounded fold
     reconciles the unresolved-cause factors as the live write did, inserting
     the bounded ledger's and retiring only open factors of attempts inside the
     bound: a factor of a later attempt is never retired against a ledger that
@@ -649,7 +649,7 @@ def project_canonical_facet_state(
     whole-ledger projection every replay ends with (nothing an attempt
     computes reads them).
 
-    The fold reads the authoritative events ledger (P0.3 §4.3) and feeds a
+    The fold reads the authoritative events ledger and feeds a
     reliability-discounted EffectiveObservation: the certainty LCB multiplies
     the evidence mass BEFORE the existing caps / localization / assistance
     discounts bind. Reliability never creates mass. Each attempt contributes
@@ -659,10 +659,10 @@ def project_canonical_facet_state(
 
     The facet-belief successor (mvp-0.59, ``facet_belief_fixes_on``) changes three
     bookings and nothing else: a success at or above ``FAILURE_THRESHOLD`` resets
-    the cell's failure streak whatever its failure mass (D-1); a transfer-tier
-    criterion's pseudo-mass carries ``transfer_tier_mass_scale`` (D-3); and a total
+    the cell's failure streak whatever its failure mass; a transfer-tier
+    criterion's pseudo-mass carries ``transfer_tier_mass_scale``; and a total
     failure books coverage (independent and raw mass) where its failure mass
-    lands, the attributed targets at their share (D-6). Off, or below the tag,
+    lands, the attributed targets at their share. Off, or below the tag,
     the fold is mvp-0.58's exactly."""
 
     from learnloop.attempts.outcome_schemas import (
@@ -711,7 +711,7 @@ def project_canonical_facet_state(
 
     def resolve(facet_id: str) -> str:
         canonical = vault.canonical_facet_id(facet_id)
-        # Transitive merge resolution over aliases (§7.1); no beta mass copied.
+        # Transitive merge resolution over aliases; no beta mass copied.
         current = canonical
         seen: set[str] = set()
         while current in merge_map and current not in seen:
@@ -719,7 +719,7 @@ def project_canonical_facet_state(
             current = merge_map[current]
         return current
 
-    # Meas §3.A1 guard 1 / §3.A6: the trace observations that license supporting
+    # The trace observations that license supporting
     # credit. Read once for the whole fold — this is a raw log, so a rebuild sees
     # exactly what the grader reported at attempt time and never re-derives it
     # (the replay path makes no provider call, so a recompute would silently drop
@@ -777,7 +777,7 @@ def project_canonical_facet_state(
         emass = attempt_evidence_mass(attempt["attempt_type"], vault.config.evidence)
         # The response-level calibrated channel scales evidence authority/mass
         # only. Direction reads the non-superseded grading_evidence revisions —
-        # the ledger is the directional authority (ruling A; rationale in the
+        # the ledger is the directional authority (rationale in the
         # shared helper's docstring). Corrections arrive as superseding
         # revisions, so the fraction below is always the corrected direction.
         emass = p0_effective_evidence_mass(
@@ -819,12 +819,12 @@ def project_canonical_facet_state(
                 # from the outcome list as passed, so an ungraded parent neither
                 # manufactures its own failure nor suppresses its descendants'
                 # observed evidence.
-                # PF-c: a criterion written under the unassessed rule (owner
-                # decision 2026-10-12) is unassessed in exactly this sense: its
+                # A criterion written under the unassessed rule (an unverified
+                # one) is unassessed in exactly this sense: its
                 # kept points earn no credit and its shortfall is no failure.
                 # Only blind grades (the diagnosis split, mvp-0.10) write the block,
-                # so joint vaults fold as before; a row written before the rule
-                # falls through to its M2 reading below.
+                # so joint vaults never meet it; a row written before the rule
+                # falls through to its original reading below.
                 continue
             fraction = 0.0
             if criterion.points > 0:
@@ -850,25 +850,26 @@ def project_canonical_facet_state(
         staged_embedded: dict[str, dict[tuple[str, str], float]] = defaultdict(
             lambda: defaultdict(float)
         )
-        # Guard 1: facets this attempt's trace actually showed exercised (A6).
-        # An attempt with no A6 observations yields an empty set, which is the
-        # correct reading of "no evidence the facet was exercised" — so before
-        # A6 has a producer every supporting target is unexercised and confers
-        # nothing, which is the direction the guard exists to fail in.
+        # Guard 1: facets this attempt's trace actually showed exercised (trace
+        # observations). An attempt with none yields an empty set, which is the
+        # correct reading of "no evidence the facet was exercised" — so without a
+        # producer of trace observations every supporting target is unexercised and
+        # confers nothing, which is the direction the guard exists to fail in.
         exercised_facets = {
             resolve(str(row["facet_id"]))
             for row in exercised_by_attempt.get(str(attempt["attempt_id"]), ())
         }
-        # Matching is on the facet, never the ``(facet, capability)`` cell: A6
-        # reports "the trace shows this facet being used", and which capability
+        # Matching is on the facet, never the ``(facet, capability)`` cell: a trace
+        # observation reports "the trace shows this facet being used", and which capability
         # that use counts at is decided by the criterion's authored target — a
         # deterministic quantity — not by the grader's report. Deciding the cell
-        # from a model-reported field would invert standing constraint 8.
+        # from a model-reported field would let a model's report decide what is
+        # deterministic.
 
         for outcome in outcomes:
             local = localized[outcome.criterion_id]
             if not local.assessable:
-                continue  # descendant of a first error: evidence share 0 (§5.3)
+                continue  # descendant of a first error: evidence share 0
             criterion = criteria_by_id[outcome.criterion_id]
             row = evidence_by_criterion.get(criterion.id)
             raw_fraction = 0.0
@@ -880,7 +881,7 @@ def project_canonical_facet_state(
             authored_targets = list(criterion.targets)
             if not authored_targets:
                 continue
-            # Meas §3.A1 guard 1: an unexercised supporting claim is not part of
+            # Guard 1: an unexercised supporting claim is not part of
             # this criterion's observation contract for THIS attempt. Splitting
             # the list here rather than filtering at each write site is what
             # keeps the guard from *costing* measurement: `allocate_success_mass`
@@ -896,7 +897,8 @@ def project_canonical_facet_state(
             ]
             pmass = criterion_pseudo_mass(criterion.points, rubric_total, emass)
             if belief_fixes and criterion.tier == "transfer":
-                # D-3: the whole observation is lighter, so success and failure are discounted alike.
+                # The transfer-tier scale: the whole observation is lighter, so success and failure are discounted
+                # alike.
                 pmass *= transfer_scale
             corr_group = criterion.correlation_group or group_key
             # The record guard 1 owes: what the discarded claims WOULD have
@@ -924,8 +926,8 @@ def project_canonical_facet_state(
             observed_fraction = (
                 adjudicated_fraction if adjudicated_fraction is not None else raw_fraction
             )
-            # PF-c row written before the unassessed rule (review F5): read as
-            # the M2 implementation wrote it - its kept points are credited
+            # An unverified-criterion row written before the unassessed rule: read as
+            # it was written - its kept points are credited
             # above, and the shortfall is neither negative facet evidence nor
             # an observed unresolved failure. (Rows written under the rule
             # never get here.)
@@ -972,10 +974,10 @@ def project_canonical_facet_state(
                 positive = w * fraction
                 if positive <= 0:
                     if belief_corrections and fraction >= FAILURE_THRESHOLD and alloc.pseudo_mass > 0:
-                        # D-1 for a success on a repeat surface discounted to nothing: the failure branch
+                        # The streak reset for a success on a repeat surface discounted to nothing: the failure branch
                         # counts a repeat failure toward the streak whatever its discounted mass, so the
                         # repeat success must end it the same way. Only cells already folded: a new one has
-                        # no streak. (A massless attempt type, pseudo-mass 0, keeps the predecessor's reading.)
+                        # no streak. (A massless attempt type, pseudo-mass 0, keeps the reading below the successor.)
                         for scope in (None, attempt["practice_item_id"]):
                             existing = recall.get((facet, capability, scope))
                             if existing is not None:
@@ -1010,7 +1012,7 @@ def project_canonical_facet_state(
                     acc.raw_mass += alloc.pseudo_mass
                     acc.last_observed_at = created_at
                     if belief_fixes and fraction >= FAILURE_THRESHOLD:
-                        # D-1: the failure branch below never runs on full marks, so a success ends the
+                        # The streak reset: the failure branch below never runs on full marks, so a success ends the
                         # streak here (the follow-up gate's repeated-facet-failure reads it).
                         acc.consecutive_failures = 0
 
@@ -1050,7 +1052,7 @@ def project_canonical_facet_state(
                     acc.beta += negative
                     acc.last_observed_at = created_at
                     if belief_fixes and fraction <= 0:
-                        # D-6: a total failure booked no coverage in the success loop; it is an
+                        # Coverage for a total failure: it booked none in the success loop; it is an
                         # observation of this cell all the same, at the share its failure mass takes.
                         acc.independent_mass += pmass * share * discount if is_new_group else 0.0
                         acc.raw_mass += pmass * share
@@ -1115,7 +1117,7 @@ def project_canonical_facet_state(
             "direct_negative_mass": acc.direct_negative_mass,
             "embedded_positive_mass": acc.embedded_positive_mass,
             "embedded_negative_mass": acc.embedded_negative_mass,
-            # Guard 2 (§3.A1): applied once, per cell, over the whole history —
+            # Guard 2: applied once, per cell, over the whole history —
             # not per attempt, because "what fraction of this cell came from
             # embedded evidence" is a statement about the cell, and an
             # attempt-local cap could pass every attempt while the cell still
@@ -1153,7 +1155,7 @@ def project_canonical_facet_state(
         clock=clock,
         refresh_attempt_ids=refresh_factor_candidates_for,
     )
-    # KM5 §4.2: lazy capability-residual activation is derived from the same
+    # Lazy capability-residual activation is derived from the same
     # just-written ledgers (a no-op unless [capabilities].residual_activation_enabled),
     # so it runs on every path that recomputes canonical state — live attempts and
     # replay alike — and a rebuild reproduces activation deterministically.
@@ -1163,7 +1165,7 @@ def project_canonical_facet_state(
 def project_capability_residuals(
     vault: LoadedVault, repository: Repository, *, clock: Clock | None = None
 ) -> None:
-    """Derive lazy capability-residual activation state (§4.2, KM5; DEFAULT OFF).
+    """Derive lazy capability-residual activation state (DEFAULT OFF).
 
     A pure fold over the just-written canonical ledgers (``facet_capability_evidence``
     for the capability slices, pooled into a per-facet shared parent) plus the set
@@ -1299,9 +1301,9 @@ def _sync_unresolved_cause_factors(
 
     Keyed by observation_id (stable per grading revision), so a re-run neither
     duplicates nor loses an open cause set. Factors whose failure no longer
-    appears are retired; new ambiguous failures are inserted (§5.3).
+    appears are retired; new ambiguous failures are inserted.
 
-    Coexistence with the bounded-deferral exits (G15): an observation-keyed
+    Coexistence with the bounded-deferral exits: an observation-keyed
     factor the deferral machinery closed with a ``resolution_kind``
     (repair_confirmed / escalated_unrepaired / expired_unengaged) must stay
     closed even while its failure still appears in the projection —
@@ -1334,7 +1336,7 @@ def _sync_unresolved_cause_factors(
         }
     for observation_id in sorted(retirable):
         repository.retire_unresolved_cause_factor(observation_id, clock=clock)
-    # Slice 1 §7.1: a blind attempt's factor opens at grade time with only the
+    # A blind attempt's factor opens at grade time with only the
     # synthesized facet arms, because its candidate causes arrive later with the
     # asynchronous diagnosis. When that diagnosis lands, the worker re-projects
     # with ``refresh_attempt_ids`` so the still-OPEN factor carries exactly the

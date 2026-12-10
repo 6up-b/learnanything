@@ -1,4 +1,4 @@
-"""P0.3 projection cutover + reinterpretation receipts (spec §4.2, §7.2).
+"""Projection cutover + reinterpretation receipts.
 
 Activating the mvp-0.8 authority-propagation projection records a
 ``derived_state_rebuilds`` receipt and NEVER rewrites raw history. When a later
@@ -7,8 +7,8 @@ conclusion for an observation, a ``measurement_reinterpretation`` measurement
 event is appended and current downstream state is rebuilt -- the immutable
 decision-time interpretation rows are untouched (append-only discipline).
 
-The default projection version is NOT flipped here; that cutover is P0.5's job
-(design §5). This module builds the activation + reinterpretation machinery.
+The default projection version is NOT flipped here (the vault's algorithm
+version decides it); this module builds the activation + reinterpretation machinery.
 """
 
 from __future__ import annotations
@@ -36,12 +36,12 @@ def activate_p0_projection(
     from_version: str = KM_ALGORITHM_VERSION,
     clock: Clock | None = None,
 ) -> str:
-    """Rebuild + record activation of the mvp-0.8 projection (§7.2).
+    """Rebuild + record activation of the mvp-0.8 projection.
 
     Runs the (idempotent) canonical projection under mvp-0.8 and writes a
     ``derived_state_rebuilds`` row from ``from_version`` to mvp-0.8. Raw history is
     never rewritten; on a projection failure the last-good named projection stays
-    readable and the failed rebuild is surfaced to the caller (§7.3)."""
+    readable and the failed rebuild is surfaced to the caller."""
 
     algorithm_version = vault.config.algorithms.algorithm_version
     ledger = repository.canonical_observation_ledger_v2()
@@ -72,7 +72,7 @@ def activate_p0_projection(
 
 def leading_conclusion(interpretation: Mapping[str, Any] | None) -> str | None:
     """The leading actionable conclusion of an interpretation: the top true class of
-    its response posterior (§2.3)."""
+    its response posterior."""
 
     if interpretation is None:
         return None
@@ -92,7 +92,7 @@ def record_reinterpretation_if_changed(
     clock: Clock | None = None,
 ) -> str | None:
     """Append a ``measurement_reinterpretation`` event when the leading actionable
-    conclusion changed between two interpretations (§2.3). Returns the event id, or
+    conclusion changed between two interpretations. Returns the event id, or
     None when the conclusion is unchanged. The historical interpretation rows are
     never mutated -- only a new append-only event is written."""
 

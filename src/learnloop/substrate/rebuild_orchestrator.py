@@ -1,4 +1,4 @@
-"""R2 umbrella for rebuilding every declared derived-state family.
+"""The umbrella for rebuilding every declared derived-state family.
 
 Each replayer stays independently callable from its own startup, upgrade,
 and maintenance sites.  This module only composes them for an explicit
@@ -70,7 +70,7 @@ class ReplayerResult:
 
 @dataclass(frozen=True, slots=True)
 class OrchestratedRebuildResult:
-    """Whole-vault rebuild result plus the R3 completeness evidence."""
+    """Whole-vault rebuild result plus the completeness evidence."""
 
     algorithm_version: str
     rebuilt_learning_objects: int
@@ -126,7 +126,7 @@ DERIVED_STATE_REPLAYERS: tuple[DerivedStateReplayer, ...] = (
     # ledger rows.  It is an ordered rebuild prerequisite but intentionally
     # claims no DERIVED table: the resulting observations are replay inputs.
     DerivedStateReplayer("activity_substrate", frozenset()),
-    # Slice 2 T1: recurrence groups read only raw ledgers (hypotheses,
+    # Recurrence groups read only raw ledgers (hypotheses,
     # diagnoses, verdicts, card taps), and learner replay's normalization
     # reads the groups, so they are rebuilt before it.
     DerivedStateReplayer(
@@ -181,39 +181,39 @@ DERIVED_STATE_REPLAYERS: tuple[DerivedStateReplayer, ...] = (
     DerivedStateReplayer(
         "family_memory", frozenset({"family_memory_state"}), ("learning_state",),
     ),
-    # PF-b symbolic fingerprints of family members: vault content plus persisted
+    # Symbolic fingerprints of problem-family members: vault content plus persisted
     # skeletons and sandbox outputs; never a model call or a generator run.
     DerivedStateReplayer("item_fingerprints", frozenset({"item_fingerprints"})),
-    # Slice 2 T6: the FTS5 keyword index over source blocks, recomputed from the
+    # The FTS5 keyword index over source blocks, recomputed from the
     # block ledger alone (no model, no embedding, no learner state).
     DerivedStateReplayer("source_block_fts", frozenset({"source_block_fts"})),
-    # Router R1: R_next / R_cold / S per logged decision, from router_decisions,
-    # the attempt and reveal ledgers, PF-c states, session ends and the vault's
+    # The router decision log: R_next / R_cold / S per logged decision, from router_decisions,
+    # the attempt and reveal ledgers, unverified-criterion states, session ends and the vault's
     # servable items per learning object (raw inputs and content only), with
-    # each outcome's coldness covariates (owner decision D12: exposures from
+    # each outcome's coldness covariates (exposures from
     # the attempt, reveal, tutor-question and source-exposure ledgers, and the
     # FSRS fold of the attempt ledger under the fitted weights).
     DerivedStateReplayer("router_outcomes", frozenset({"router_outcomes"})),
-    # Canonical sources S5: what retrieval showed or served, joined to the
+    # Retrieval intervention outcomes: what retrieval showed or served, joined to the
     # attempts that followed (persisted rows only; no model call).
     DerivedStateReplayer(
         "retrieval_intervention_outcomes", frozenset({"retrieval_intervention_outcomes"}), ("learning_state",),
     ),
-    # Adaptive difficulty AD2+AD3 (migration 214; spec §5.6, §11.3): AD's
+    # Adaptive difficulty (migration 214): AD's
     # posterior in both views and its per-attempt trace, from the attempt
     # ledger, AD's receipts (the reading receipt through the firewall's
     # carve-out), the audit and relatedness ledger rows and the claims; zero
-    # model calls. It writes only these two tables (A2).
+    # model calls. It writes only these two tables.
     DerivedStateReplayer("adaptive_difficulty", frozenset({"ad_state", "ad_attempt_trace"})),
-    # Spec §8.3: each item forecast receipt joined to its bound attempt and
-    # scored, with §5.3's event read as the AD replayer reads it.
+    # Each item forecast receipt joined to its bound attempt and
+    # scored, with the attempt's event read as the AD replayer reads it.
     DerivedStateReplayer("item_forecast_scores", frozenset({"item_forecast_scores"})),
-    # Local contextual retrieval P1a (migration 220): the fusion posterior per
+    # Local contextual retrieval (migration 220): the fusion posterior per
     # context, refitted from the append-only retrieval_feedback receipts in
     # order (deterministic: no random step, fitted_at from the inputs). It
     # reads receipts only, never learner state, and changes no evidence.
     DerivedStateReplayer("retrieval_fusion_posteriors", frozenset({"retrieval_fusion_posteriors"})),
-    # Teacher TE1 (migration 234; spec_teacher_v1 §12.1, §12.2, §18.1): the
+    # The teacher (migration 234): the
     # learned lesson-check weight, the forecast pool and the tap/hedge
     # recalibration, recomputed in order from the lesson receipts, the
     # forecast receipts and the attempt ledger (zero model calls). Mastery
@@ -224,7 +224,7 @@ DERIVED_STATE_REPLAYERS: tuple[DerivedStateReplayer, ...] = (
         frozenset({"lesson_weight_state", "lesson_weight_trace", "confidence_calibration_state"}),
         ("learning_state",),
     ),
-    # Reader workbench v2 (migration 262; spec §7.6): the passages each tutor exchange and each
+    # Passage spans (migration 262): the passages each tutor exchange and each
     # read learner text are tied to, from the exchanges' recorded Reader events, the gap ledger and
     # their sources (authored questions, workbench sessions, note links, items' source passages), with
     # each row's anchor quality. Zero model calls; display and protection only, never evidence.
@@ -544,8 +544,8 @@ def _run_family_memory(
         # The canonical outcome view with the complete coldness derivation
         # (interaction signals included): the rows evaluation replays.
         with context.repository.connection() as connection:
-            # RW2d: a rebuild never reads the workbench tables (RW2a's W1);
-            # the attempt rows it folds do not depend on them.
+            # A rebuild never reads the workbench tables (the scratchpad is not
+            # evidence); the attempt rows it folds do not depend on them.
             return load_effective_replay_rows(
                 connection, context.vault, legacy_fallback=PROJECTION_LEGACY_FALLBACK,
                 include_workbench=False,
@@ -605,7 +605,7 @@ def _run_router_outcomes(
         # mvp-0.17: grades the proofs route check holds for review are no
         # outcome, and apply no review in the covariate's fold (as live).
         held = held_for_review_attempts(connection) if logged else frozenset()
-        # Owner decision D12: each outcome attempt's FSRS-predicted
+        # Each outcome attempt's FSRS-predicted
         # retrievability, the fitting job's chain of the attempt ledger under
         # the vault's current FSRS weights (ungraded answers skipped).
         retrievability = (
@@ -621,7 +621,7 @@ def _run_router_outcomes(
             retrievability_by_attempt=retrievability,
             held_attempt_ids=held,
             outcome_version=version,
-            # A rebuild reads what the live derivation reads, so it can't bring back a false cold label (R1).
+            # A rebuild reads what the live derivation reads, so it can't bring back a false cold label.
             reader_exposures=(
                 reading_exposures.for_version(connection, context.vault, context.repository, version) if logged else []
             ),
@@ -721,8 +721,8 @@ _RUNNERS = {
 
 
 #: Guardrail (keep): at most this many replayer passes per rebuild when the
-#: recurrence group map learner replay read changes under it (rebuild-
-#: equivalence Codex review F3). A changed map re-runs the passes; one more
+#: recurrence group map learner replay read changes under it. A changed map
+#: re-runs the passes; one more
 #: change after the last pass still restamps the projection on its inputs.
 #: Not a model parameter: it bounds rebuild cost, and a group map that moves
 #: three times in one rebuild is a builder defect, not a learner state.
@@ -783,7 +783,7 @@ def rebuild_all_derived_state(
         for problem in integrity_problems(connection, at_tag=captured):
             logging.getLogger(__name__).warning("%s (run `learnloop doctor`)", problem)
     # From the capture tag on replay reproduces what live recorded: a text-write record or an input capture it
-    # would append is refused (the integrity error names the live repair), never backfilled from today's rows.
+    # would append is refused (the integrity error names the live repair), never backfilled from current rows.
     with no_provenance_writes(captured):
         return _rebuild_all_derived_state(vault, repository, learning_object_ids=learning_object_ids, clock=clock,
                                           require_complete_attempt_coverage=require_complete_attempt_coverage)
@@ -811,7 +811,7 @@ def _rebuild_all_derived_state(
     # changed). Stale rows still go with the clears.
     stamps = repository.rebuild_stamp_snapshot(REBUILD_STAMPED_TABLES)
     results = _run_replayers(context)
-    # Rebuild-equivalence Codex review F3: the recurrence groups are rebuilt
+    # Rebuild equivalence: the recurrence groups are rebuilt
     # before learner replay (its normalization reads them), but learner replay
     # can append causal-hypothesis versions, which are recurrence inputs. The
     # rebuild finishes that reconciliation itself, so the rebuild right after
@@ -853,7 +853,7 @@ def _rebuild_all_derived_state(
         replayed_attempts=learning.replayed_attempts,
         canonical_projection_version=CANONICAL_PROJECTION_VERSION,
         coverage_denominator_version=coverage_denominator_version(vault, repository),
-        # Router objective RO1 (spec §5.5): the switches this replay derived
+        # The router objective's receipts: the switches this replay derived
         # persisted state under, the projection's defaults snapshot doctor reads.
         projection_switches=projection_switches(vault.config),
         clock=clock,

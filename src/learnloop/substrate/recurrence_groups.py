@@ -1,14 +1,14 @@
-"""Recurrence groups (Slice 2 T1, spec_embedding_consumers_v1 §3.4).
+"""Recurrence groups.
 
 The ``hypothesis_recurrence_*`` projection is rebuilt deterministically from
 raw ledgers, with no model and no embedding call:
 
 * **exact classes**: every concrete causal-hypothesis episode belongs to the
   class of its ``statement_normalized`` (the old key; always grouped);
-* **validated diagnoser citations** (Slice 1 §5.4) of each attempt's live
+* **validated diagnoser citations** of each attempt's live
   diagnosis in force, resolved to statement classes;
 * **``same_cause`` verdicts** in ``judgment_ledger`` (the judge, the owner's
-  M1 verdicts, ...) plus the diagnosis card's "not the same mistake" taps.
+  imported attempt-level verdicts, ...) plus the diagnosis card's "not the same mistake" taps.
   The highest-authority verdict per pair wins: owner > verifier > llm =
   diagnoser > learner_card. Within one tier a ``different`` beats a ``same``
   whatever their order (a judge's ``different`` is never overridden by a
@@ -60,15 +60,15 @@ from learnloop.recurrence import GROUP_RECURRENCE_KEY_VERSION, group_key_for, no
 from learnloop.vault.models import LoadedVault
 
 BUILDER_VERSION = GROUP_RECURRENCE_KEY_VERSION
-#: Authority when verdicts conflict (§3.1). ``exact_key`` verdicts never join
+#: Authority when verdicts conflict. ``exact_key`` verdicts never join
 #: classes: the exact key is the base, not an edge.
 AUTHORITY = {"owner": 4, "verifier": 3, "llm": 2, "diagnoser": 2, "decider": 2, "learner_card": 1}
-#: How a labelled pair came to be judged (B3, second review F3). A label is
+#: How a labelled pair came to be judged (for the recall benchmark). A label is
 #: evidence about the embedding shortlist only when the shortlist did not
 #: choose the pair: the same-cause judge (live and backlog) only ever sees
 #: pairs the shortlist nominated, so its verdicts measure nothing about the
 #: shortlist's recall. Citations and taps were nominated by the diagnoser's
-#: links, M1's attempt-level verdicts by the M1 diagnoser's links.
+#: links, the imported attempt-level verdicts by the importing diagnoser's links.
 NOMINATED_BY_SHORTLIST = "shortlist"
 NOMINATED_BY_CITATION = "diagnoser_citation"
 NOMINATED_BY_M1_LINK = "m1_link"
@@ -274,7 +274,7 @@ class _Build:
     reviews: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: (diagnosed attempt, cited attempt) -> resolved (anchor class, cited class, anchor episode, cited episode).
     citation_pairs: dict[tuple[str, str], list[tuple[str, str, str | None, str | None]]] = field(default_factory=dict)
-    #: Episode-level labelled pairs (for B3): (left episode, right episode, verdict, judge, ref).
+    #: Episode-level labelled pairs (for the recall benchmark): (left episode, right episode, verdict, judge, ref).
     labelled: list[dict[str, Any]] = field(default_factory=list)
 
     def review(self, case_kind: str, *, left: str | None, right: str | None, source: str | None,
@@ -322,7 +322,7 @@ class _Build:
 
         The attempt pair is (the diagnosed attempt's class, the cited
         attempt's class, their episodes): what an attempt-level verdict on
-        the same two answers (a card tap, an M1 import) is about.
+        the same two answers (a card tap, an imported link) is about.
         """
 
         attempt_id = str(diagnosis["attempt_id"])
@@ -429,7 +429,7 @@ def _source_judgments(build: _Build, connection: Any) -> None:
         if verdict is None or judge not in AUTHORITY:
             continue
         if judge == "decider":
-            # Only Tier-1's authoritative, attempt-level M1 link judgments.
+            # Only Tier-1's authoritative, attempt-level imported link judgments.
             # Historical/general same_cause second opinions remain evidence
             # for agreement reports and never acquire authority on replay.
             from learnloop.algorithm_versions import DECIDER_TIER1_VERSIONS
@@ -483,15 +483,15 @@ def _source_judgments(build: _Build, connection: Any) -> None:
             pairs = [(left_class, right_class, build.index.representative(left_attempt, left_class),
                       build.index.representative(right_attempt, right_class))]
         for left_class, right_class, left_episode, right_episode in pairs:
-            # Attempt-level verdicts are M1's (import-links): on the links the
-            # M1 diagnoser wrote, never on embedding-shortlisted pairs.
+            # Attempt-level verdicts are the imported ones (import-links): on the links the
+            # importing diagnoser wrote, never on embedding-shortlisted pairs.
             build.edge(left_class, right_class, verdict=verdict, judge=judge, source="judgment", ref=ref,
                        occurred_at=occurred, left_episode=left_episode, right_episode=right_episode,
                        nominated_by=NOMINATED_BY_M1_LINK)
 
 
 def _source_registry_disagreements(build: _Build, diagnoses: Sequence[Mapping[str, Any]]) -> None:
-    """§3.5: the diagnoser's registry match vs the top-1 neighbour by embedding."""
+    """The diagnoser's registry match vs the top-1 neighbour by embedding."""
 
     for diagnosis in diagnoses:
         retrieval = (diagnosis.get("retrieval") or {}).get("registry_retrieval") or {}
@@ -531,7 +531,7 @@ class GroupBuild:
     reviews: list[dict[str, Any]]
     labelled: list[dict[str, Any]]
     group_count: int
-    #: The union's inputs, for replaying it with a subset of sources (B3).
+    #: The union's inputs, for replaying it with a subset of sources (the recall benchmark).
     classes: list[str] = field(default_factory=list)
     class_order: dict[str, Any] = field(default_factory=dict)
     edges: list[UnionEdge] = field(default_factory=list)
@@ -674,7 +674,7 @@ def prepare_recurrence_groups(repository: Repository) -> dict[str, Any]:
 
 
 def activate_recurrence_groups(vault: LoadedVault, repository: Repository) -> dict[str, Any]:
-    """Put prepared groups in force once the vault's config switch has landed.
+    """Put prepared groups in force once the vault's config switch is set.
 
     A cheap flip when the inputs are unchanged since preparation; otherwise a
     full rebuild. Does nothing (and the map stays empty) unless the vault's

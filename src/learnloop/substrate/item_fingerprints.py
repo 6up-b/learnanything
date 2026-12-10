@@ -1,4 +1,4 @@
-"""Deterministic symbolic fingerprints for PF items (Slice 2 §5.4, migration 174).
+"""Deterministic symbolic fingerprints for problem-family items (migration 174).
 
 A fingerprint is a set of namespaced exact keys in the 077 vocabulary
 (``learner.familiarity.NAMESPACES``); namespaces are never interchangeable.
@@ -10,7 +10,7 @@ The freshness gate uses them two ways:
 * **suspect keys nominate** a pair for the LLM isomorph judge, regardless of any
   embedding score: the same final answer and quantities (``verbatim_target``),
   the same sympy normal form, or the same skeleton technique sequence
-  (``solution_recipe``). A suspect key never rejects on its own (R1/R2).
+  (``solution_recipe``). A suspect key never rejects on its own.
 
 ``item_fingerprints`` is DERIVED and holds rows only for practice-family members,
 so a vault without families rebuilds unchanged. The replayer reads vault content
@@ -31,7 +31,7 @@ from learnloop.vault.hashes import practice_item_hash, skeleton_content_hash
 from learnloop.vault.models import LoadedVault, PracticeItem
 
 # v2: a skeleton component names its model AND prompt version (one row per
-# persisted skeleton; two versions from one model used to collide).
+# persisted skeleton; under v1 two versions from one model collided).
 FINGERPRINT_VERSION = "pf-fingerprint-v2"
 FINAL_ANSWER_PREFIX = "Final answer:"
 WORKED_SOLUTION_PREFIX = "Worked solution:"

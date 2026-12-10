@@ -1,4 +1,4 @@
-"""The outcome join for retrieval interventions (spec_source_practice_and_probes_v1 §11.2; S5).
+"""The outcome join for retrieval interventions.
 
 DERIVED, rebuilt by exactly one replayer (``retrieval_intervention_outcomes``
 in :mod:`learnloop.substrate.rebuild_orchestrator`): zero model calls, persisted
@@ -9,7 +9,7 @@ intervention, never the clock). Per intervention:
   session (or, without one, the UTC day), its correctness and whether it was
   assisted;
 * ``R_cold``: the next attempt that passes the intervention's research
-  coldness rule, as one of the decision-value spec's outcome states (§4.3).
+  coldness rule, as one of the decision-value outcome states.
   A submitted "don't know" is an unaided answer
   (``cold_dont_know``, counted as a failure); declining the proposal
   (a ``skipped`` tap) with no attempt is ``learner_declined``. Pending
@@ -24,10 +24,10 @@ intervention, never the clock). Per intervention:
 
 A grade held for review (mvp-0.17's route check, mvp-0.20's own-route rule;
 THE predicate, ``held_grades.held_for_review_attempts``) is no evidence here
-either (merge onto main, held-grade-evidence): a held next attempt has no correctness,
+either: a held next attempt has no correctness,
 bucket or posterior movement, and a held cold attempt is
 ``grade_held_for_review`` (unmeasured, with no correctness), never a success
-or failure. It still occupies its place in the search, as main's dataset
+or failure. It still occupies its place in the search, as the dataset
 labels do: the attempt happened, so a later one is not the next cold one.
 
 Associations, not causes: nothing reads these rows to serve.
@@ -301,7 +301,7 @@ def outcome_for(intervention: Mapping[str, Any], attempts: Sequence[Mapping[str,
                     row["actual_minutes"] = round(float(attempt["latency_seconds"]) / 60.0, 4)
                 _observation(row, valuation, likelihood)
             break
-    # The next INDEPENDENT attempt (§11.2): assisted attempts and attempts
+    # The next INDEPENDENT attempt: assisted attempts and attempts
     # contaminated by an exposure in the cold delay before them are skipped,
     # never allowed to mask a later independent one.
     on_targets = [other for other in interventions_seen
@@ -352,8 +352,8 @@ def _entropy(distribution: Mapping[str, float]) -> float:
 
 def _observation(row: dict[str, Any], valuation: Mapping[str, Any],
                  likelihood: Mapping[str, Mapping[str, float]] | None) -> None:
-    """What the observed bucket implies, from persisted rows only (§11.4 items
-    2 and 3; Codex re-review F11): the posterior on the target hypotheses by
+    """What the observed bucket implies, from persisted rows only: the posterior
+    on the target hypotheses by
     Bayes' rule over the check's own member-0 likelihood (the model's implied
     movement, labelled so; calibration compares it with the predicted EIG),
     and the decision's action after the observation from the persisted
@@ -398,8 +398,8 @@ def _overlaps(other: Mapping[str, Any], items: set[str], facets: set[str], vault
 
 def outcomes_as_of(vault: LoadedVault, connection: Any, as_of: datetime, *,
                    grades: Mapping[str, tuple[Any, bool]]) -> dict[str, dict[str, Any]]:
-    """Every intervention's outcome AS IT STOOD at ``as_of`` (S5's own
-    historical read; Reader RW2c fix round 2, 5), keyed by intervention id.
+    """Every intervention's outcome AS IT STOOD at ``as_of`` (the outcomes'
+    own historical read), keyed by intervention id.
 
     The persisted rows are the replayer's reading at its own reference time
     (the newest attempt or intervention), so a later regrade, a later

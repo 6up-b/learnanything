@@ -123,9 +123,9 @@ def inspect_collection(connection: sqlite3.Connection, *, splits: dict[str, Any]
             cohort[f"{field}_observed"] += call[field] is not None
         cohort["duration_observed"] += call["finished_at"] is not None
     attempt_by_id = {row["id"]: row for row in attempts}
-    # PF-c: the review reason is informational once the grade is over the
+    # Unverified criteria: the review reason is informational once the grade is over the
     # assessed criteria; whether any were assessed is read from the evidence,
-    # for every attempt, whatever its review reason says (review F7).
+    # for every attempt, whatever its review reason says.
     from learnloop.substrate.canonical_projection import pfc_assessments
 
     pfc_states = (

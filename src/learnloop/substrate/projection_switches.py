@@ -20,7 +20,7 @@ FACET_BELIEF_FIXES_SNAPSHOT_KEY = "facet_diagnostic.canonical_belief_fixes"
 
 
 def projection_switches(config: Any) -> dict[str, bool]:
-    """What a whole-vault rebuild derived persisted state under (§5.5): whether the factor was removed, and from the
+    """What a whole-vault rebuild derived persisted state under: whether the factor was removed, and from the
     facet-belief successor (mvp-0.59) whether its fixes were on (the per-LO facet uncertainty and every attempt's
     stored reading of the belief follow a switch change only at the next whole-vault rebuild). Below that tag the
     record is the predecessor's, one key."""

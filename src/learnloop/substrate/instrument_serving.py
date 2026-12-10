@@ -1,8 +1,5 @@
 """Which instrument classes the serving surface can actually carry.
 
-Spec: ``spec_measurement_efficiency_v1.md`` §3.A2/§3.A3; implementation plan item
-6.4, and the Stage 6 adversarial review that found the gap.
-
 **The defect this exists to prevent.** An instrument whose whole stimulus lives
 on a contract the serving surface does not render produces a *silent* failure,
 not a hard one: the learner sees a prompt referring to material that is not on
@@ -18,19 +15,18 @@ every selection and presentation boundary (scheduler, exam pool, probe episodes,
 remediation, follow-ups, the staged controller's constraint set, the cold probe,
 and the sidecar's direct-open handlers), none of which may import the others.
 
-**RETIRED ARMS — the seam is empty on purpose.** It carried two arms:
-``error_hunt_solution_not_rendered`` (§3.A3) and
-``laddered_stem_stimulus_not_rendered`` (§3.A2). Both are gone, because the fact
-they asserted became false: ``handlers/serializers.item_presentation`` emits
+**NO ARMS — the seam is empty on purpose.** No instrument class ships ahead of
+its renderer: ``handlers/serializers.item_presentation`` emits
 ``error_hunt_worked_solution`` and ``laddered_stem_stimulus`` blocks and
 ``components/ItemPresentation.tsx`` renders them on practice, exam and golden-path
-surfaces. Deleting the arms — rather than flipping a flag — is the retirement
-protocol this module has always documented, and the inverted tests in
+surfaces, so the arms that refused them (``error_hunt_solution_not_rendered``,
+``laddered_stem_stimulus_not_rendered``) are deleted. Deleting an arm — rather than
+flipping a flag — is the retirement protocol, and the inverted tests in
 ``tests/test_instrument_serving.py`` and
 ``tests/test_instrument_servability_journeys.py`` are what make the deletion a
 visible decision rather than a quiet loosening.
 
-Deliberately NOT a config flag, then or now. A flag would make "can the app show
+Deliberately NOT a config flag. A flag would make "can the app show
 this?" a preference; it is a fact about the code. The next instrument class that
 ships ahead of its renderer adds an arm to :data:`UnservableReason` and a remedy
 to :data:`UNSERVABLE_REMEDIES`, and reaches all ~10 boundaries at once because
@@ -65,11 +61,11 @@ UNSERVABLE_REMEDIES: dict[str, str] = {}
 def unservable_reason(item) -> UnservableReason | None:
     """Why ``item`` must not be scheduled, or None when it can be served.
 
-    Returns ``None`` for everything today — see the module docstring: both arms
-    retired when their renderer landed. The function and its ~10 call sites stay
+    Returns ``None`` for everything — see the module docstring: the seam has no
+    arms. The function and its ~10 call sites stay
     as the seam, because the question ("can this surface carry this instrument
     class?") outlives any particular answer and re-threading it through every
-    boundary later is exactly how the Stage 6 gap happened the first time.
+    boundary later is how such a gap opens.
 
     Pure and dependency-free so the scheduler, the exam pool, the probe picker
     and the sidecar handlers can each call it without importing one another.

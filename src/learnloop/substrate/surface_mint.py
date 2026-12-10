@@ -1,28 +1,27 @@
-"""P1 step 7 -- mint/gate infrastructure + durable pre-mint jobs
-(spec_p1_shared_substrate §5.2, §5.3, §5.6; §9.3, §9.7).
+"""Mint/gate infrastructure + durable pre-mint jobs.
 
 Generalizes the probe_instance_generation mint/gate (instance_gate_errors,
 generate_instances_for_episode, approve_probe_instance, run_llm_family_gate) into a
 purpose-agnostic surface mint/gate, keeping the diagnostic objective/lifecycle
-distinct (probe families keep their identifiability/likelihood gates -- §5.1).
+distinct (probe families keep their identifiability/likelihood gates).
 
 Non-negotiables enforced here:
 
-  * **Rendering and minting are separate transactions** (§5.3). Minting runs off the
-    attempt hot path through a durable, leased job queue (migration 078, 033 pattern):
+  * **Rendering and minting are separate transactions**. Minting runs off the
+    attempt hot path through a durable, leased job queue (migration 078, migration 033's job pattern):
     exactly one worker drains at a time; an expired lease is recovered. A cache race
     may waste a candidate but may never double-administer or manufacture novelty.
-  * **Opening an admitted administration calls no generator/LLM** (§9.7). Nothing on
+  * **Opening an admitted administration calls no generator/LLM**. Nothing on
     the administration-open path touches this module; :func:`request_candidates` only
     ENQUEUES a job for a worker to run later.
-  * **Attempt submission is usable when mint workers are down** (§9.7): a pending mint
+  * **Attempt submission is usable when mint workers are down**: a pending mint
     request never blocks a response; the current admitted surface stays servable while
-    its lifecycle permits (§7.5).
-  * **The §5.2 gates** (nine in the spec; its difficulty-bounds gate, which read a
+    its lifecycle permits.
+  * **The mint gates** (the difficulty-bounds gate, which read a
     difficulty label, is gone) run on every generated candidate; results are append-only
     with inputs/versions/reviewer/failure reasons. A failed candidate is retained for
     audit but is never servable.
-  * **Rotation is warmth/cadence-triggered** (§5.3): keep the admitted surface until
+  * **Rotation is warmth/cadence-triggered**: keep the admitted surface until
     the warmth projection or exposure cadence requests rotation; retain one admitted
     next + at most one spare; never mint for an inactive/retired card. If no candidate
     passes, serve familiar practice with disclosed reduced evidence -- never "fresh".
@@ -44,14 +43,14 @@ from learnloop.substrate.activities import canonical_json
 MINT_GATE_POLICY_VERSION = "mint_gate_v2"
 MINT_GENERATOR_VERSION = "surface_generator_v1"
 
-# §5.3 rotation cadence (~2-3 administrations) -- a registered heuristic, not an
+# Rotation cadence (~2-3 administrations) -- a registered heuristic, not an
 # invariant. A rotating surface rotates once its warmth OR its exposure cadence asks.
 ROTATION_CADENCE_ADMINISTRATIONS = 2  # decision parameter
 
-# §5.3 spare policy: retain one admitted next surface + at most one spare by default.
+# Spare policy: retain one admitted next surface + at most one spare by default.
 SPARE_SURFACE_COUNT = 1  # decision parameter
 
-# The §5.2 gates, in order. Every generated surface -- regardless of purpose --
+# The mint gates, in order. Every generated surface -- regardless of purpose --
 # must pass all applicable gates; the last (comparative-vs-anchor) applies only when
 # rotating against an anchor.
 GATE_NAMES: tuple[str, ...] = (
@@ -66,7 +65,7 @@ GATE_NAMES: tuple[str, ...] = (
 )
 
 # Purposes whose credit is unseen/independent -- a hard collision with an exposed
-# sibling is disqualifying leakage (§4.1, §4.3, §5.2 gate 4).
+# sibling is disqualifying leakage.
 _UNSEEN_CREDIT_PURPOSES: frozenset[str] = frozenset({"assessment", "diagnostic"})
 
 
@@ -111,7 +110,7 @@ class GateResult:
 
 
 # ---------------------------------------------------------------------------
-# Enqueue / claim / resolve -- the durable job surface (§5.6, 033 pattern).
+# Enqueue / claim / resolve -- the durable job surface (migration 033's job pattern).
 # ---------------------------------------------------------------------------
 
 def request_candidates(
@@ -125,7 +124,7 @@ def request_candidates(
     token_cost: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Enqueue a durable, idempotent pre-mint job (§5.6). This is the ONLY entry the
+    """Enqueue a durable, idempotent pre-mint job. This is the ONLY entry the
     render/administration path may call, and it merely records intent -- it runs no
     generator and never blocks a response. Idempotent on
     ``(card_version, anchor, requested_angle, generator, gate_policy)``.
@@ -150,7 +149,7 @@ def claim_next_mint_job(
     lease_seconds: int = 300,
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
-    """Claim the next pending mint job under a lease (§5.6, 033 pattern). Returns None
+    """Claim the next pending mint job under a lease (migration 033's job pattern). Returns None
     when another worker holds a live lease or nothing is pending. Off the hot path."""
 
     now = utc_now_iso(clock)
@@ -167,7 +166,7 @@ def claim_next_mint_job(
 
 
 # ---------------------------------------------------------------------------
-# The §5.2 gates.
+# The mint gates.
 # ---------------------------------------------------------------------------
 
 def _card_bounds(repository: Repository, card_version_id: str) -> dict[str, Any]:
@@ -209,7 +208,7 @@ def run_all_gates(
     request: Mapping[str, Any],
     candidate: Mapping[str, Any],
 ) -> GateResult:
-    """Run the §5.2 gates on a generated candidate. Structural correctness flags come
+    """Run the mint gates on a generated candidate. Structural correctness flags come
     from the generator/candidate payload (default True -- a well-formed generator
     supplies them); the novelty/leakage gates read the authoritative exposure ledger,
     so no caller can bypass them. Rotating candidates additionally face the comparative
@@ -217,7 +216,7 @@ def run_all_gates(
     """
 
     card_version_id = request["card_version_id"]
-    # B2: the persisted anchor is the '' sentinel when there is no anchor (NOT NULL
+    # The persisted anchor is the '' sentinel when there is no anchor (NOT NULL
     # DEFAULT ''); normalize it back to None so "no anchor" is never read as rotating.
     anchor_surface_id = request.get("anchor_surface_id") or None
     rotating = anchor_surface_id is not None
@@ -226,7 +225,7 @@ def run_all_gates(
     outcomes: list[GateOutcome] = []
 
     # 1. card-contract equivalence: the candidate targets the SAME immutable card
-    #    version (the contract identity), so it makes the same semantic claim (§3.5).
+    #    version (the contract identity), so it makes the same semantic claim.
     same_contract = candidate.get("card_version_id", card_version_id) == card_version_id
     outcomes.append(
         GateOutcome("card_contract_equivalence", same_contract,
@@ -244,7 +243,7 @@ def run_all_gates(
                                 None if ok else "rubric_not_applicable"))
 
     # 4. purpose-specific leakage. For an unseen/independent-credit purpose, a hard
-    #    collision with an already-exposed sibling is disqualifying leakage (§4.1).
+    #    collision with an already-exposed sibling is disqualifying leakage.
     leakage_ok = True
     leakage_reason: str | None = None
     cand_surface_id = candidate.get("surface_id")
@@ -284,7 +283,7 @@ def run_all_gates(
     outcomes.append(GateOutcome("safety_provenance", ok,
                                 None if ok else "safety_or_provenance_invalid"))
 
-    # 8. comparative check against the anchor when rotating (§5.2 gate 9).
+    # 8. comparative check against the anchor when rotating.
     if rotating:
         anchor = repository.fetch_surface(anchor_surface_id)
         comp_ok = True
@@ -313,7 +312,7 @@ def run_all_gates(
 
 def _stale_lease_result(request: Mapping[str, Any], reason: str) -> GateResult:
     """A non-admitting result for a job that is no longer this worker's to process
-    (B1 fencing). No state is written; the surface is neither admitted nor rejected."""
+    (lease fencing). No state is written; the surface is neither admitted nor rejected."""
 
     return GateResult(
         gate_policy_version=request.get("gate_policy_version", MINT_GATE_POLICY_VERSION),
@@ -335,7 +334,7 @@ def process_mint_job(
     candidate surface is recorded either way (retained for audit; never servable when
     rejected). Off the hot path -- an exception here never reaches the attempt writer.
 
-    B1: re-reads the request and refuses to process a job that is no longer ``running``
+    Lease fencing: re-reads the request and refuses to process a job that is no longer ``running``
     under this worker's fencing ``lease_epoch``. A re-run of a terminal request, or a
     slow-but-alive worker whose lease was re-claimed, gets a non-admitting result and
     writes NOTHING -- so one claimed request can never yield two rotation-eligible
@@ -377,7 +376,7 @@ def _mark_surface_admitted(
     repository: Repository, *, surface_id: str, gate_result: GateResult, admitted: bool,
     clock: Clock | None = None,
 ) -> None:
-    """Raw authoring write -- private (B5). Only :func:`admit_candidate`, which requires
+    """Raw authoring write -- private. Only :func:`admit_candidate`, which requires
     a passing :class:`GateResult`, may reach it. Flips a surface between admitted +
     rotation-eligible and un-admitted (rotation-ineligible)."""
 
@@ -398,10 +397,10 @@ def admit_candidate(
     lease_epoch: int | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """Admit a gate-passing candidate into the pool (§5.2). Marks the surface authoring
+    """Admit a gate-passing candidate into the pool. Marks the surface authoring
     row admitted + rotation-eligible so the rotation policy can serve it next.
 
-    B5: admission REQUIRES a non-None :class:`GateResult` with ``admitted=True``; a
+    Admission REQUIRES a non-None :class:`GateResult` with ``admitted=True``; a
     caller cannot bypass the gates by calling this with no result. The raw authoring
     write is private (:func:`_mark_surface_admitted`)."""
 
@@ -410,7 +409,7 @@ def admit_candidate(
             "admit_candidate requires a passing GateResult (admitted=True); "
             f"got {None if gate_result is None else gate_result.first_failure!r}"
         )
-    # B1: if this request previously admitted a DIFFERENT surface (a re-claim after
+    # If this request previously admitted a DIFFERENT surface (a re-claim after
     # lease expiry produced a new candidate), the overwrite un-admits the prior one so
     # exactly one surface stays rotation-eligible per request.
     prior = repository.surface_mint_request(request_id)
@@ -448,7 +447,7 @@ def reject_candidate(
     lease_epoch: int | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """Reject a gate-failing candidate (§5.2). Retained for audit, never servable."""
+    """Reject a gate-failing candidate. Retained for audit, never servable."""
 
     repository.resolve_surface_mint_request(
         request_id=request_id, status="rejected",
@@ -459,14 +458,14 @@ def reject_candidate(
 
 
 # ---------------------------------------------------------------------------
-# Retirement -> obsolete queued mint work (§5.6, §9.3).
+# Retirement -> obsolete queued mint work.
 # ---------------------------------------------------------------------------
 
 def obsolete_mint_work_for_card_versions(
     repository: Repository, card_version_ids: Sequence[str], *, clock: Clock | None = None
 ) -> int:
-    """Card/family retirement makes not-yet-terminal mint work ``obsolete`` (§5.6).
-    Never spends further minting on an inactive/retired card (§5.3)."""
+    """Card/family retirement makes not-yet-terminal mint work ``obsolete``.
+    Never spends further minting on an inactive/retired card."""
 
     return repository.obsolete_surface_mint_requests_for_card_versions(
         list(card_version_ids), clock=clock
@@ -474,11 +473,11 @@ def obsolete_mint_work_for_card_versions(
 
 
 # ---------------------------------------------------------------------------
-# Fixed / rotating surface policies (§5.3).
+# Fixed / rotating surface policies.
 # ---------------------------------------------------------------------------
 
 def _administration_count(repository: Repository, surface_id: str) -> int:
-    """Administrations of the CARD this surface belongs to (§5.3 cadence). A single
+    """Administrations of the CARD this surface belongs to (the rotation cadence). A single
     surface is rendered at most once (expose-at-most-once), so cadence is counted at the
     card-version level: how many of the card's surfaces have been administered."""
 
@@ -512,7 +511,7 @@ def rotation_decision(
     warmth_threshold: float | None = None,
     cadence: int | None = None,
 ) -> RotationDecision:
-    """Decide whether a rotating surface needs rotation (§5.3): rotate once the warmth
+    """Decide whether a rotating surface needs rotation: rotate once the warmth
     projection crosses the registered threshold OR the exposure cadence is reached.
     ``fixed`` surfaces never rotate (the caller checks the surface policy first)."""
 
@@ -530,6 +529,6 @@ def rotation_decision(
 def needs_rotation(repository: Repository, *, surface_id: str) -> bool:
     authoring = repository.activity_surface_authoring(surface_id)
     if authoring is not None and authoring.get("surface_policy") == "fixed":
-        # Fixed does not mean fresh, but it never auto-rotates (§5.3).
+        # Fixed does not mean fresh, but it never auto-rotates.
         return False
     return rotation_decision(repository, surface_id=surface_id).needs_rotation

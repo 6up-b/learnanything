@@ -1,25 +1,24 @@
-"""P1 step 5 -- purpose-specific administration adapters (spec_p1_shared_substrate
-§3.10, standing rule 4, invariants 8/9).
+"""Purpose-specific administration adapters.
 
-Standing rule 4: **there is no universal "incorrect answer" pipeline.** The
+The standing rule: **there is no universal "incorrect answer" pipeline.** The
 administration's immutable family PURPOSE (never ``attempt_type`` or UI route)
 selects the adapter, and each adapter defines its own scheduling / evidence /
-familiarity / lifecycle semantics per the §3.10 matrix:
+familiarity / lifecycle semantics per this matrix:
 
 | purpose       | scheduling                         | evidence                              | familiarity   | lifecycle                    |
 |---------------|------------------------------------|---------------------------------------|---------------|------------------------------|
 | diagnostic    | no practice schedule update        | only frozen-episode / declared facet  | full exposure | consumed forever             |
 | instructional | progression-path/exposure; no lapse| no unassisted certification           | full exposure | reusable per policy          |
 | practice      | card-level review when eligible    | context/familiarity/reliability weight| full exposure | reusable; rotate lazily      |
-| assessment    | no practice FSRS                   | terminal distribution/certification   | full exposure | P0 assessment burn rules     |
+| assessment    | no practice FSRS                   | terminal distribution/certification   | full exposure | assessment burn rules        |
 
 FSRS remains **predictive scheduling only**; only the practice adapter, and only
 on an eligible observation, applies it.
 
 **The attempt hot path.** ``attempts.apply_attempt`` applies its FSRS review
 through the practice adapter's eligibility (:func:`hot_path_applies_practice_review`):
-an eligible practice observation is reviewed as before, an ineligible one leaves
-the card's scheduling state as it was (§3.8).
+an eligible practice observation is reviewed, an ineligible one leaves
+the card's scheduling state as it was.
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ from learnloop.scheduling.fsrs import FSRS6_DEFAULT_WEIGHTS
 PURPOSES: tuple[str, ...] = ("diagnostic", "instructional", "practice", "assessment")
 
 class PurposeMismatch(Exception):
-    """An administration was routed to the wrong adapter (§7.5 purpose mismatch)."""
+    """An administration was routed to the wrong adapter (a purpose mismatch)."""
 
 
 class OpportunisticDiagnosisRejected(Exception):
@@ -46,8 +45,8 @@ class OpportunisticDiagnosisRejected(Exception):
 
 @dataclass(frozen=True)
 class AdministrationEffects:
-    """The three intentionally-different projections + lifecycle for one purpose
-    (§1, §3.10). Two projections may disagree by design."""
+    """The three intentionally-different projections + lifecycle for one purpose.
+    Two projections may disagree by design."""
 
     purpose: str
     updates_practice_schedule: bool
@@ -111,7 +110,7 @@ class DiagnosticAdapter(Adapter):
         )
 
     def update_episode(self, *, committed_episode_id: str | None) -> str:
-        """Invariant 8 / §9.4: an episode update requires a committed diagnostic
+        """An episode update requires a committed diagnostic
         presentation. No opportunistic diagnosis."""
 
         if not committed_episode_id:
@@ -167,7 +166,7 @@ class PracticeAdapter(Adapter):
         weights: tuple[float, ...] = FSRS6_DEFAULT_WEIGHTS,
         clock: Clock | None = None,
     ) -> dict[str, Any] | None:
-        """Card-level review, ONLY when the observation is eligible (§3.8, §3.10).
+        """Card-level review, ONLY when the observation is eligible.
         Quarantined / out-of-band observations leave card state unchanged."""
 
         if not eligible or review_event is None:
@@ -257,7 +256,7 @@ def project_administration(
 ) -> ProjectionResult:
     """Resolve the purpose adapter and project scheduling in one fail-safe unit.
 
-    Fail-safe (§7.5 partial projection failure): an adapter/projection error keeps
+    Fail-safe on a partial projection failure: an adapter/projection error keeps
     the raw events and returns ``deferred=True`` (a deterministic rebuild can be
     re-run) -- it NEVER raises into the attempt writer. Familiarity/exposure is the
     caller's concern (always full exposure); this focuses on the scheduling delta,
@@ -301,6 +300,6 @@ def hot_path_applies_practice_review(*, attempt_type: str, eligible: bool = True
     adapter's eligibility semantics. ``apply_attempt`` is reached only by ordinary
     practice attempts (diagnostic-probe/exam are excluded upstream); for an
     eligible one the review applies, while an ineligible (quarantined /
-    out-of-band) observation leaves card state unchanged (§3.8)."""
+    out-of-band) observation leaves card state unchanged."""
 
     return PracticeAdapter().effects(eligible=eligible, failed=False).applies_fsrs_review

@@ -66,14 +66,13 @@ class ShadowRebuildResult:
     live_database_sha256_before: str
     live_database_sha256_after: str
     #: The schedule projections before and after (every row, unchanged ones included), for the
-    #: serving report a caller composes (``learnloop.daily_plan.schedule_effects``, router objective
-    #: RO1 §5.5). Not part of :meth:`as_dict`.
+    #: serving report a caller composes (``learnloop.daily_plan.schedule_effects``). Not part of
+    #: :meth:`as_dict`.
     schedule_before: Mapping[tuple[Any, ...], Mapping[str, Any]] = field(default_factory=dict)
     schedule_after: Mapping[tuple[Any, ...], Mapping[str, Any]] = field(default_factory=dict)
     #: What the caller's ``observe`` read of each side (the live database under the baseline config,
-    #: the replayed copy under the candidate), or None without one. Router objective RO1 (codex
-    #: review F2, F3): serving's own reads, which the substrate may not make itself (import contract
-    #: L4/L5). Not part of :meth:`as_dict`.
+    #: the replayed copy under the candidate), or None without one: serving's own reads, which the
+    #: substrate may not make itself (the import contracts). Not part of :meth:`as_dict`.
     observed_before: Any = None
     observed_after: Any = None
     #: The follow-up gate's records on ``attempt_surprise`` (what the live gate queued, held back and read), compared

@@ -1,14 +1,14 @@
-"""Activity lineage substrate services (spec_p0_measurement_correctness §3.5-§3.8).
+"""Activity lineage substrate services.
 
 This is the service boundary for the FINAL generic activity substrate (migration
 065): resolve a legacy item to family/card/surface, reserve a surface, open an
-administration atomically at render (the burn boundary, §4.5), append
+administration atomically at render (the burn boundary), append
 exposure/feedback/lifecycle events, evaluate held-out eligibility against the ONE
-shared familiarity ledger (§3.6), retire an activity with a reason record (§3.7),
-and log interaction events (§3.8). SQL lives in ``db/repositories.py``; this
+shared familiarity ledger, retire an activity with a reason record,
+and log interaction events. SQL lives in ``db/repositories.py``; this
 module holds the decisions.
 
-The three presentation-identity hashes (§3.5) are split here from the monolithic
+The three presentation-identity hashes are split here from the monolithic
 ``assessment_contract_versions.contract_hash``:
 
 - ``card_contract_hash`` -- the semantic claim (target, response contract, rubric
@@ -19,7 +19,7 @@ The three presentation-identity hashes (§3.5) are split here from the monolithi
 
 All three reuse the 32-char unprefixed convention of
 ``assessment_contracts._content_hash`` so a legacy contract hash and a freshly
-split card hash live in one hash family (required by the §7.1 backfill mapping).
+split card hash live in one hash family (required by the activity backfill's mapping).
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from learnloop.db.repositories import Repository
 from learnloop.learner.assessment_contracts import compile_assessment_contract
 from learnloop.vault.models import LoadedVault, PracticeItem
 
-# Purposes are immutable per family (§3.5, invariant §1.1). Diagnostic and
+# Purposes are immutable per family. Diagnostic and
 # assessment renders consume unseen status; instructional/practice enter the
 # shared ledger but do not consume the object.
 _CONSUMING_PURPOSES = frozenset({"diagnostic", "assessment"})
@@ -48,7 +48,7 @@ _PURPOSE_TO_LEGACY_KIND = {
     "instructional": "synthetic",
 }
 
-# provenance (§3.7) -> interaction-event origin (§3.8) mapping.
+# provenance -> interaction-event origin mapping.
 _PROVENANCE_TO_ORIGIN = {
     "learner_action": "learner",
     "affect_signal_escalation": "system",
@@ -66,8 +66,8 @@ class SurfaceAlreadyReserved(Exception):
 
 class ExposureCollisionAtRender(Exception):
     """Raised when an assessment render collides with a prior exposure inside the
-    burn lock (§4.5, §7.3 "exposure collision at render -> refuse ... and replace
-    with a fresh eligible surface")."""
+    burn lock (an exposure collision at render refuses and is replaced with a
+    fresh eligible surface)."""
 
     def __init__(self, surface_id: str, reason: str):
         super().__init__(f"exposure collision at render for {surface_id}: {reason}")
@@ -99,13 +99,13 @@ def _algorithm_version(explicit: str | None) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Hash boundaries (§3.5). Inputs are the compiled assessment contract (reused
+# Hash boundaries. Inputs are the compiled assessment contract (reused
 # from assessment_contracts.compile_assessment_contract) partitioned into the
 # semantic card payload and the exact surface payload.
 # ---------------------------------------------------------------------------
 
 def card_semantic_payload(contract: Mapping[str, Any], *, purpose: str) -> dict[str, Any]:
-    """The semantic-claim partition of a compiled contract (§3.5 card_contract_hash).
+    """The semantic-claim partition of a compiled contract (``card_contract_hash``).
 
     Everything that, if changed, is a new claim about what a response
     demonstrates -- but NOT the exact wording/parameters/media (those go to the
@@ -170,7 +170,7 @@ def card_semantic_payload(contract: Mapping[str, Any], *, purpose: str) -> dict[
 
 
 def surface_payload(contract: Mapping[str, Any]) -> dict[str, Any]:
-    """The exact-presentation partition of a compiled contract (§3.5 surface_hash)."""
+    """The exact-presentation partition of a compiled contract (``surface_hash``)."""
 
     return {
         "prompt": contract.get("prompt"),
@@ -181,7 +181,7 @@ def surface_payload(contract: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def fingerprint_of(contract: Mapping[str, Any]) -> str | None:
-    """Shared-stimulus/near-clone key (§3.6 rule 2) from the evidence fingerprint.
+    """Shared-stimulus/near-clone key from the evidence fingerprint.
 
     None when the item declares no fingerprint (a bare item has no shared-stimulus
     key and cannot collide by near-clone).
@@ -263,7 +263,7 @@ class Administration:
 
 @dataclass(frozen=True)
 class RenderRefused:
-    """No fresh eligible surface remained after an exposure collision (§4.5)."""
+    """No fresh eligible surface remained after an exposure collision."""
 
     surface_id: str
     reason: str
@@ -273,7 +273,7 @@ class RenderRefused:
 
 
 # ---------------------------------------------------------------------------
-# Resolution (§3.5, §7.1 step 1)
+# Resolution
 # ---------------------------------------------------------------------------
 
 def resolve_legacy_item(
@@ -291,7 +291,7 @@ def resolve_legacy_item(
     probe/exam reuse mints a purpose-specific adapter card+surface referencing the
     same legacy item with the EXACT identical ``surface_hash`` (only the card's
     task-regime purpose differs), so the shared ledger blocks manufactured
-    novelty (§7.1 step 1).
+    novelty.
     """
 
     contract = compile_assessment_contract(vault, item, rubric=rubric)
@@ -349,13 +349,13 @@ def resolve_legacy_item(
 
 
 # ---------------------------------------------------------------------------
-# Held-out eligibility (§3.6) -- the four rules against the ONE shared ledger.
+# Held-out eligibility -- the four rules against the ONE shared ledger.
 # ---------------------------------------------------------------------------
 
 def evaluate_held_out_eligibility(
     repository: Repository, *, surface: Mapping[str, Any], purpose: str
 ) -> Eligibility:
-    """The four §3.6 rules against ``activity_exposure_events`` (the ONE ledger)."""
+    """The four eligibility rules against ``activity_exposure_events`` (the ONE ledger)."""
 
     surface_id = surface["id"]
     sh = surface["surface_hash"]
@@ -390,7 +390,7 @@ def evaluate_held_out_eligibility(
 
 
 # ---------------------------------------------------------------------------
-# Reservation (§4.5)
+# Reservation
 # ---------------------------------------------------------------------------
 
 def reserve_surface(
@@ -403,9 +403,9 @@ def reserve_surface(
     target_support_hash: str | None = None,
     clock: Clock | None = None,
 ) -> Reservation:
-    """Reserve a surface from the pinned target's frozen distribution (§4.5).
+    """Reserve a surface from the pinned target's frozen distribution.
 
-    Snapshots the eligibility decision (§3.6) and appends a ``reserve`` lifecycle
+    Snapshots the eligibility decision and appends a ``reserve`` lifecycle
     event. Raises :class:`SurfaceAlreadyReserved` on the live-uniqueness conflict.
     """
 
@@ -445,7 +445,7 @@ def cancel_reservation(
 ) -> str:
     """Cancel a reservation. Returns ``released_unseen`` when the surface is still
     pristine (no exposure event) -- restoring it to availability -- else
-    ``cancelled`` (the surface stays burned). Implements §4.5 / §9.5 line 1."""
+    ``cancelled`` (the surface stays burned)."""
 
     reservation = repository.fetch_reservation(reservation_id)
     if reservation is None:
@@ -462,7 +462,7 @@ def cancel_reservation(
         return "cancelled"
 
     # Atomically claim the release: only a still-'reserved' reservation transitions
-    # (L8). If we lost the race to a concurrent render or cancel, do NOT release.
+    # If we lost the race to a concurrent render or cancel, do NOT release.
     claimed = repository.close_surface_reservation(
         reservation_id=reservation_id, status="released_unseen",
         expected_status="reserved", clock=clock,
@@ -472,7 +472,7 @@ def cancel_reservation(
 
     # Re-check exposure INSIDE the won transition: a render that burned the surface
     # between our first read and the compare-and-set means the surface is no longer
-    # pristine, so we must NOT emit a release_unseen lifecycle event (§4.5/§9.5).
+    # pristine, so we must NOT emit a release_unseen lifecycle event.
     if repository.exposures_for_surface(surface_id):
         return "cancelled"
 
@@ -486,7 +486,7 @@ def cancel_reservation(
 
 
 # ---------------------------------------------------------------------------
-# Render / burn (§4.5) -- the atomic boundary.
+# Render / burn -- the atomic boundary.
 # ---------------------------------------------------------------------------
 
 def open_administration(
@@ -507,18 +507,18 @@ def open_administration(
     enforce_eligibility: bool | None = None,
     clock: Clock | None = None,
 ) -> Administration:
-    """The atomic render/burn boundary (§4.5). Rechecks eligibility, computes the
+    """The atomic render/burn boundary. Rechecks eligibility, computes the
     ``administration_snapshot_hash``, and opens the administration once. Under a
     concurrent second render the loser returns the winner's administration
-    (expose-at-most-once, §9.5).
+    (expose-at-most-once).
 
     For ``purpose == 'assessment'`` (unless ``enforce_eligibility`` is overridden)
-    the §3.6 collision check is re-run INSIDE the burn lock and a collision
+    the collision check is re-run INSIDE the burn lock and a collision
     REFUSES the render (raises :class:`ExposureCollisionAtRender`) instead of
     burning a colliding surface. When ``head_support_hash`` is supplied and differs
     from the pinned ``target_support_hash``, the administration is stamped
     ``eligibility_json.support_representative = false`` (the older version may still
-    certify but is labeled unrepresentative of the new head; §4.5) -- the reserve is
+    certify but is labeled unrepresentative of the new head) -- the reserve is
     neither retargeted nor destroyed."""
 
     surface = repository.fetch_surface(resolved.surface_id)
@@ -528,7 +528,7 @@ def open_administration(
     if enforce_eligibility is None:
         enforce_eligibility = resolved.purpose == "assessment"
 
-    # Recheck eligibility immediately before render (§4.5). The verdict is pinned
+    # Recheck eligibility immediately before render. The verdict is pinned
     # into the snapshot for audit; for assessment it is ALSO enforced in-lock.
     eligibility = evaluate_held_out_eligibility(
         repository, surface=surface, purpose=resolved.purpose
@@ -539,7 +539,7 @@ def open_administration(
         row = repository.fetch_reservation(reservation.reservation_id)
         resolved_goal_id = row["goal_id"] if row is not None else None
 
-    # Target-head support compatibility (§4.5): mark unrepresentative when the head
+    # Target-head support compatibility: mark unrepresentative when the head
     # support hash has moved since the reservation pinned its support hash.
     support_representative = True
     if head_support_hash is not None and target_support_hash is not None:
@@ -617,7 +617,7 @@ def render_assessment_with_replacement(
     clock: Clock | None = None,
 ) -> Administration | RenderRefused:
     """Draw the next eligible surface from the pinned target's frozen distribution
-    on an exposure collision (§4.5, §7.3 row 7). Reserves + renders each candidate
+    on an exposure collision. Reserves + renders each candidate
     in order; on :class:`ExposureCollisionAtRender` moves to the next; returns
     :class:`RenderRefused` when none remain."""
 
@@ -668,10 +668,10 @@ def append_practice_successor_proposal(
     reason: str | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Record a practice-successor PROPOSAL after a failed assessment with feedback
-    (§4.5, §9.5 line 4). Appends a ``practice_successor_minted`` lifecycle event
+    """Record a practice-successor PROPOSAL after a failed assessment with feedback.
+    Appends a ``practice_successor_minted`` lifecycle event
     marked ``detail.stage='proposal'``. The assessment purpose and burn state are
-    never changed (invariant 7); P1 may later mint the linked practice surface."""
+    never changed; the surface mint may later mint the linked practice surface."""
 
     return repository.append_surface_lifecycle_event(
         surface_id=surface_id,
@@ -684,7 +684,7 @@ def append_practice_successor_proposal(
 
 
 # ---------------------------------------------------------------------------
-# Exposure / feedback / observation / lifecycle wrappers (§3.5, §3.6)
+# Exposure / feedback / observation / lifecycle wrappers
 # ---------------------------------------------------------------------------
 
 def append_exposure(
@@ -723,7 +723,7 @@ def append_feedback(
     clock: Clock | None = None,
 ) -> str:
     """Append a ``feedback_revealed`` exposure. ``timing='before_response'`` makes
-    the administration ineligible for terminal credit (§4.5, §9.5 line 3) -- that
+    the administration ineligible for terminal credit -- that
     verdict is recorded on the observation via :func:`append_observation`."""
 
     return repository.append_exposure_event(
@@ -742,7 +742,7 @@ def append_feedback(
 def evidence_eligibility_for(
     *, purpose: str, feedback_condition: str | None
 ) -> tuple[str, str]:
-    """Purpose+feedback -> (evidence_eligibility, reason) for an observation (§3.6/§4.5).
+    """Purpose+feedback -> (evidence_eligibility, reason) for an observation.
 
     Feedback revealed before response yields no terminal credit; instructional
     administrations are categorically ineligible for unassisted certification.
@@ -772,7 +772,7 @@ def append_observation(
     clock: Clock | None = None,
 ) -> str:
     """Record one response/attempt observation with its purpose-specific evidence
-    eligibility, and anchor a ``response_appended`` measurement event (§3.5, §4.1)."""
+    eligibility, and anchor a ``response_appended`` measurement event."""
 
     eligibility, reason = evidence_eligibility_for(
         purpose=purpose, feedback_condition=feedback_condition
@@ -797,7 +797,7 @@ def append_observation(
 
 
 # ---------------------------------------------------------------------------
-# Retirement (§3.7)
+# Retirement
 # ---------------------------------------------------------------------------
 
 def retire_with_reason(
@@ -812,10 +812,10 @@ def retire_with_reason(
     replacement_proposal: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Retire a family/card/surface (§3.7). Appends a ``retire`` lifecycle event for
-    each affected surface, a ``retirement_reason`` interaction event (§3.8), and a
+    """Retire a family/card/surface. Appends a ``retire`` lifecycle event for
+    each affected surface, a ``retirement_reason`` interaction event, and a
     ``retirement_records`` row. Deletes NOTHING -- learner state, facet evidence,
-    source relationships, and goals are untouched (§3.7 invariant)."""
+    source relationships, and goals are untouched."""
 
     if scope == "surface":
         if surface_id is None:
@@ -878,7 +878,7 @@ def retire_with_reason(
 
 
 # ---------------------------------------------------------------------------
-# Interaction-event envelope (§3.8) -- the single writer + convenience shims.
+# Interaction-event envelope -- the single writer + convenience shims.
 # ---------------------------------------------------------------------------
 
 def log_interaction_event(
@@ -898,12 +898,12 @@ def log_interaction_event(
     occurred_at: str | None = None,
     received_at: str | None = None,
 ) -> str:
-    """The single writer for the Layer-5 interaction envelope (§3.8).
+    """The single writer for the Layer-5 interaction envelope.
 
-    ``occurred_at``, ``received_at`` (RO0 row 5): when it happened and when the server had it, where the caller
+    ``occurred_at``, ``received_at``: when it happened and when the server had it, where the caller
     knows them, so an offline or batched capture keeps the gap.
 
-    F1: reader/reading kinds are auto-stamped ``authority_class='salience_only'``
+    Reader/reading kinds are auto-stamped ``authority_class='salience_only'``
     by construction here -- membership in ``READING_EVENT_KINDS`` is the single
     source of truth, so no reader write can forget the firewall stamp. Non-reader
     kinds (``attempt_duration`` etc.) keep their own semantics and are untouched."""
@@ -941,7 +941,7 @@ def log_attempt_duration(
     origin: str = "learner",
     clock: Clock | None = None,
 ) -> str:
-    """Log an attempt duration (§3.8, review-burden accounting / stop-mode cost)."""
+    """Log an attempt duration (review-burden accounting / stop-mode cost)."""
 
     return log_interaction_event(
         repository,
@@ -956,19 +956,19 @@ def log_attempt_duration(
 
 
 # ===========================================================================
-# P1 step 3 -- family/card contract extensions (spec_p1_shared_substrate §3.6, §3.7)
+# Family/card contract extensions
 #
-# Owner decision A.1: extend the P0 (migration 065) immutable family/card version
-# rows via side tables keyed by the P0 version id -- NEVER rename or ALTER the
-# immutable P0 rows (they stay byte-frozen for replay). These functions ADD to this
-# module; no P0 symbol above is renamed (P0 §3.5 guarantee).
+# Extend migration 065's immutable family/card version rows via side tables keyed
+# by their version id -- NEVER rename or ALTER the immutable rows (they stay
+# byte-frozen for replay). These functions ADD to this module; no symbol above is
+# renamed.
 # ===========================================================================
 
-# The four immutable authoring purposes (§3.5, invariant 2). A family is authored
+# The four immutable authoring purposes. A family is authored
 # as exactly one; it never transitions to another purpose in place.
 _AUTHORING_PURPOSES = frozenset({"diagnostic", "instructional", "practice", "assessment"})
 
-# Typed cross-purpose link kinds (§3.6). A link connects families; it never re-labels
+# Typed cross-purpose link kinds. A link connects families; it never re-labels
 # a card/surface, and never points a family at its own identity (invariant 2).
 _CROSS_PURPOSE_LINK_KINDS = frozenset(
     {"diagnoses_for", "teaches_for", "practices_for", "assesses_for"}
@@ -981,7 +981,7 @@ _P1_CAPABILITIES = frozenset(
 
 class FamilyPurposeImmutable(Exception):
     """A family's authoring purpose cannot change in place; cross-purpose reuse must
-    create a separately gated family (§1.1 invariant 2, §9.1)."""
+    create a separately gated family."""
 
     def __init__(self, family_id: str, existing: str, requested: str):
         super().__init__(
@@ -994,7 +994,7 @@ class FamilyPurposeImmutable(Exception):
 
 
 class CrossPurposeIdentityReuse(Exception):
-    """A cross-purpose link tried to reuse the same activity identity (§9.1)."""
+    """A cross-purpose link tried to reuse the same activity identity."""
 
 
 class InvalidAuthoring(Exception):
@@ -1021,13 +1021,13 @@ def author_family_version(
     cross_purpose_links: Sequence[Mapping[str, Any]] | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Stage 1-3 of the §5.1 authoring transaction: resolve target + policy/pattern
+    """Stages 1-3 of the authoring transaction: resolve target + policy/pattern
     and create a DRAFT family version (idempotent on ``(family_id, version)``) plus
     its authoring side row. Failure before activation leaves an inspectable draft and
-    no schedulable partial object (§5.1, §7.5); call :func:`activate_family_version`
+    no schedulable partial object; call :func:`activate_family_version`
     to activate. Re-running with identical inputs yields the SAME family_version_id.
 
-    Enforces family-purpose immutability (§9.1): a family already authored under one
+    Enforces family-purpose immutability: a family already authored under one
     purpose cannot be re-authored under another in place."""
 
     if authoring_purpose not in _AUTHORING_PURPOSES:
@@ -1067,7 +1067,7 @@ def author_family_version(
 
 
 def activate_family_version(repository: Repository, *, family_version_id: str) -> None:
-    """Activate a drafted family version (§5.1 stage 6). Idempotent."""
+    """Activate a drafted family version (the authoring transaction's stage 6). Idempotent."""
 
     if repository.activity_family_authoring(family_version_id) is None:
         raise InvalidAuthoring(f"no authoring draft for family version: {family_version_id}")
@@ -1093,7 +1093,7 @@ def _validate_cross_purpose_links(
         if not target_family_id:
             raise InvalidAuthoring("cross-purpose link requires target_family_id")
         if own_family_id is not None and target_family_id == own_family_id:
-            # A cross-purpose link never reuses the same activity identity (§9.1).
+            # A cross-purpose link never reuses the same activity identity.
             raise CrossPurposeIdentityReuse(
                 f"cross-purpose link {kind!r} cannot point at the family's own identity"
             )
@@ -1108,7 +1108,7 @@ def link_cross_purpose_families(
     links: Sequence[Mapping[str, Any]],
     clock: Clock | None = None,
 ) -> list[dict[str, Any]]:
-    """Attach typed cross-purpose family links (§3.6). Links families; never reuses a
+    """Attach typed cross-purpose family links. Links families; never reuses a
     card/surface identity. Merges onto any existing links on the authoring row."""
 
     authoring = repository.activity_family_authoring(family_version_id)
@@ -1145,8 +1145,8 @@ def pin_card_authoring(
     calibration_metadata: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """Pin the P1 card-version authoring contract (§3.7) as a side row keyed by the
-    P0 immutable card version id. The 065 ``activity_card_versions`` row is untouched."""
+    """Pin the card-version authoring contract as a side row keyed by the
+    immutable card version id. The 065 ``activity_card_versions`` row is untouched."""
 
     if capability is not None and capability not in _P1_CAPABILITIES:
         raise InvalidAuthoring(f"invalid capability: {capability!r}")
@@ -1178,7 +1178,7 @@ def inspect_angle_coverage(
     repository: Repository, family_version_id: str
 ) -> dict[str, Any]:
     """Inspect a family version's declared angle inventory and coverage targets
-    (§5.4, §6 CLI parity). Returns empty structures when nothing is pinned."""
+    (CLI parity). Returns empty structures when nothing is pinned."""
 
     authoring = repository.activity_family_authoring(family_version_id)
     if authoring is None:

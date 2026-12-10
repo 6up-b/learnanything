@@ -1,18 +1,17 @@
-"""P1 step 2 -- capability aliases, TaskFeatures, and the ActivityPattern registry
-(spec_p1_shared_substrate §3.3, §3.4, §3.5).
+"""Capability aliases, TaskFeatures, and the ActivityPattern registry.
 
 Three closed contracts land here:
 
   * the **closed five-capability vocabulary** and its versioned ``capability_aliases``
     registry -- legacy values map to a canonical capability; an unknown value fails
-    NEW authoring and remains visible as ``legacy_unmapped`` in replay only (§3.3);
-  * the immutable **TaskFeature schema** (§3.4);
-  * the curated **ActivityPattern registry** (§3.5) -- a reviewed instructional
+    NEW authoring and remains visible as ``legacy_unmapped`` in replay only;
+  * the immutable **TaskFeature schema**;
+  * the curated **ActivityPattern registry** -- a reviewed instructional
     protocol, NOT an LLM prompt. Each version declares its allowed purposes,
-    cognitive operation, induced U-035 ``learning_process`` (closed, ROUTING-ONLY),
+    cognitive operation, induced ``learning_process`` (closed, ROUTING-ONLY),
     capabilities, target kinds, completion/response contract, mint gates, etc.
 
-U-035 routing-only enforcement (§3.5): ``learning_process`` is surfaced in the
+Routing-only enforcement: ``learning_process`` is surfaced in the
 "why this activity?" routing DTO (:func:`routing_metadata`) but is categorically
 excluded from any evidence/projection input path. :func:`evidence_semantics` -- the
 only projection-facing DTO this module exposes -- never carries it, and a test
@@ -28,18 +27,18 @@ from learnloop.clock import Clock
 from learnloop.db.repositories import Repository
 from learnloop.substrate.activities import canonical_hash, canonical_json
 
-# The closed five-capability vocabulary (§3.3). Every criterion target, blueprint
+# The closed five-capability vocabulary. Every criterion target, blueprint
 # component, card contract, observation contribution, and boundary cell uses one.
 CAPABILITIES: frozenset[str] = frozenset(
     {"retrieval", "schema_interpretation", "procedure_execution", "method_selection", "coordination"}
 )
 
-# The closed cognitive-operation vocabulary (§3.5).
+# The closed cognitive-operation vocabulary.
 OPERATIONS: frozenset[str] = frozenset(
     {"retrieve", "discriminate", "generate", "compare", "explain", "set_up", "apply", "reflect", "create"}
 )
 
-# The closed U-035 induced-learning-process vocabulary (§3.5). ROUTING-ONLY.
+# The closed induced-learning-process vocabulary. ROUTING-ONLY.
 LEARNING_PROCESSES: frozenset[str] = frozenset(
     {
         "prior_knowledge_activation",
@@ -63,11 +62,11 @@ CALIBRATION_STATUSES: frozenset[str] = frozenset(
 
 LEGACY_UNMAPPED = "legacy_unmapped"
 
-# Structural version pins (owner decision A / §D). Not tunable knobs.
+# Structural version pins. Not tunable knobs.
 CAPABILITY_ALIAS_REGISTRY_VERSION = 1
 TASK_FEATURE_SCHEMA_VERSION = 1
 
-# The launch TaskFeature schema (§3.4).
+# The launch TaskFeature schema.
 _TASK_FEATURE_DIMENSIONS: dict[str, Any] = {
     "complexity": {"kind": "ordinal", "range": [0, 4]},
     "transfer": {"kind": "enum", "values": ["same_context", "near", "far", "novel_combination"]},
@@ -88,8 +87,8 @@ _TASK_FEATURE_DIMENSIONS: dict[str, Any] = {
     "span": {"kind": "enum", "values": ["atomic", "single_step", "multi_step", "whole_task"]},
 }
 
-# Legacy capability aliases seeded at registry v1 (§3.3). Identity for the five
-# canonical values; a handful of pre-P1 synonyms map into the closed vocabulary.
+# Legacy capability aliases seeded at registry v1. Identity for the five
+# canonical values; a handful of older synonyms map into the closed vocabulary.
 _LEGACY_ALIASES: dict[str, str | None] = {
     **{c: c for c in CAPABILITIES},
     "recall": "retrieval",
@@ -106,12 +105,12 @@ _LEGACY_ALIASES: dict[str, str | None] = {
 
 
 class InvalidPattern(Exception):
-    """A pattern version declared a value outside a closed vocabulary (§3.5, §9.1)."""
+    """A pattern version declared a value outside a closed vocabulary."""
 
 
 class InvalidCoordinationUse(Exception):
     """``coordination`` used outside a blueprint integration component / whole-task
-    criterion that cites one (§3.3, §9.1)."""
+    criterion that cites one."""
 
 
 class UnknownPatternVersion(Exception):
@@ -132,7 +131,7 @@ class ActivityPatternVersion:
     version: int
     allowed_purposes: tuple[str, ...]
     operation: str
-    learning_process: str  # U-035, routing-only -- NEVER an evidence input.
+    learning_process: str  # routing-only -- NEVER an evidence input.
     allowed_target_kinds: tuple[str, ...]
     allowed_capabilities: tuple[str, ...]
     completion_semantics: dict[str, Any]
@@ -151,7 +150,7 @@ class ActivityPatternVersion:
 
 
 # ---------------------------------------------------------------------------
-# Capability alias registry (§3.3)
+# Capability alias registry
 # ---------------------------------------------------------------------------
 
 def ensure_capability_alias_registry(
@@ -180,7 +179,7 @@ def map_capability(
     *,
     registry_version: int = CAPABILITY_ALIAS_REGISTRY_VERSION,
 ) -> str:
-    """Map a legacy capability value to the closed vocabulary (§3.3). A canonical
+    """Map a legacy capability value to the closed vocabulary. A canonical
     value maps to itself; an unknown value returns ``legacy_unmapped`` (it fails NEW
     authoring but stays visible in historical replay)."""
 
@@ -193,7 +192,7 @@ def map_capability(
 
 
 # ---------------------------------------------------------------------------
-# TaskFeature schema (§3.4)
+# TaskFeature schema
 # ---------------------------------------------------------------------------
 
 def ensure_builtin_task_feature_schema(
@@ -216,7 +215,7 @@ def ensure_builtin_task_feature_schema(
 def validate_task_features(
     repository: Repository, schema_version_id: str, features: Mapping[str, Any]
 ) -> tuple[bool, list[str]]:
-    """Validate a TaskFeature vector against a schema version (§3.4)."""
+    """Validate a TaskFeature vector against a schema version."""
 
     schema_row = repository.task_feature_schema_version(schema_version_id)
     if schema_row is None:
@@ -247,7 +246,7 @@ def validate_task_features(
 
 
 # ---------------------------------------------------------------------------
-# Pattern registry (§3.5)
+# Pattern registry
 # ---------------------------------------------------------------------------
 
 def _validate_pattern_fields(fields: Mapping[str, Any]) -> None:
@@ -261,11 +260,11 @@ def _validate_pattern_fields(fields: Mapping[str, Any]) -> None:
     capabilities = list(fields.get("allowed_capabilities") or [])
     bad = [c for c in capabilities if c not in CAPABILITIES]
     if bad:
-        # Invalid/unknown capabilities fail new authoring (§9.1).
+        # Invalid/unknown capabilities fail new authoring.
         raise InvalidPattern(f"invalid capabilities: {bad!r}")
     if "coordination" in capabilities and not fields.get("integration_component"):
         # coordination is valid only for a blueprint integration component or a
-        # whole-task criterion that cites one (§3.3, §9.1).
+        # whole-task criterion that cites one.
         raise InvalidCoordinationUse(
             "coordination requires an integration_component / whole-task criterion"
         )
@@ -274,7 +273,7 @@ def _validate_pattern_fields(fields: Mapping[str, Any]) -> None:
 
 
 def _pattern_content_hash(pattern_slug: str, fields: Mapping[str, Any]) -> str:
-    # B8: the content hash deliberately EXCLUDES the version integer so that
+    # The content hash deliberately EXCLUDES the version integer so that
     # UNIQUE(pattern_id, content_hash) is a real dedup backstop -- two version integers
     # carrying identical content collide at the storage layer instead of both landing.
     body = {
@@ -334,7 +333,7 @@ def register_pattern_version(
     status: str = "draft",
     clock: Clock | None = None,
 ) -> ActivityPatternVersion:
-    """Register an immutable, content-addressed pattern version (§3.5). Fails closed
+    """Register an immutable, content-addressed pattern version. Fails closed
     on any value outside a closed vocabulary and on illegitimate coordination use."""
 
     _validate_pattern_fields(fields)
@@ -369,7 +368,7 @@ def candidate_within_bounds(
     capability: str | None = None,
     target_kind: str | None = None,
 ) -> bool:
-    """Fail closed (§3.5): a candidate that invents an operation, capability, target
+    """Fail closed: a candidate that invents an operation, capability, target
     kind, or purpose outside the pattern's declared bounds is rejected. An LLM may
     fill declared slots; it may not invent a new operation/evidence rule."""
 
@@ -393,7 +392,7 @@ def candidate_within_bounds(
 # ---------------------------------------------------------------------------
 
 def routing_metadata(version: ActivityPatternVersion) -> dict[str, Any]:
-    """The "why this activity?" routing DTO (§3.5). Carries ``learning_process`` --
+    """The "why this activity?" routing DTO. Carries ``learning_process`` --
     controller-side routing metadata stating why this experience is served now."""
 
     return {
@@ -405,7 +404,7 @@ def routing_metadata(version: ActivityPatternVersion) -> dict[str, Any]:
 
 
 # The set of evidence/projection-facing keys. ``learning_process`` is DELIBERATELY
-# absent (U-035, §3.5): it must never be readable from any evidence/projection input.
+# absent: it must never be readable from any evidence/projection input.
 _EVIDENCE_INPUT_KEYS: tuple[str, ...] = (
     "pattern_slug",
     "allowed_capabilities",
@@ -417,7 +416,7 @@ _EVIDENCE_INPUT_KEYS: tuple[str, ...] = (
 
 def evidence_semantics(version: ActivityPatternVersion) -> dict[str, Any]:
     """The ONLY projection-facing DTO this module exposes. It never carries
-    ``learning_process`` (U-035 routing-only rule, §3.5)."""
+    ``learning_process`` (the routing-only rule)."""
 
     payload = {
         "pattern_slug": version.pattern_slug,
@@ -426,16 +425,16 @@ def evidence_semantics(version: ActivityPatternVersion) -> dict[str, Any]:
         "response_contract": version.response_contract,
         "completion_semantics": version.completion_semantics,
     }
-    assert "learning_process" not in payload  # U-035 guard (§3.5)
+    assert "learning_process" not in payload  # the routing-only guard
     return payload
 
 
 # ---------------------------------------------------------------------------
-# Builtin launch patterns (§3.5)
+# Builtin launch patterns
 # ---------------------------------------------------------------------------
 
 def _launch_pattern_defs() -> dict[str, dict[str, Any]]:
-    """The reviewed launch patterns (§3.5). Minimal but well-formed declarations;
+    """The reviewed launch patterns. Minimal but well-formed declarations;
     the owner reviews/expands them, but they satisfy the closed vocabularies."""
 
     def base(**over: Any) -> dict[str, Any]:
@@ -505,8 +504,8 @@ def _launch_pattern_defs() -> dict[str, dict[str, Any]]:
 def ensure_builtin_patterns(
     repository: Repository, *, clock: Clock | None = None
 ) -> dict[str, ActivityPatternVersion]:
-    """Seed the reviewed launch patterns (§3.5), idempotent + content-addressed
-    (mirrors the P0.2 ``ensure_builtin_schemas`` precedent). Patterns are activated
+    """Seed the reviewed launch patterns, idempotent + content-addressed
+    (mirrors ``ensure_builtin_schemas``). Patterns are activated
     so the family construction rule can resolve them."""
 
     ensure_capability_alias_registry(repository, clock=clock)
@@ -521,7 +520,7 @@ def ensure_builtin_patterns(
 
 
 # ---------------------------------------------------------------------------
-# Adapter: admitted probe templates -> diagnostic-only patterns (§3.5, §7.3)
+# Adapter: admitted probe templates -> diagnostic-only patterns
 # ---------------------------------------------------------------------------
 
 

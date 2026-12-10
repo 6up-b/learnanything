@@ -282,9 +282,9 @@ def _validate_attach_judgments(connection: Any, vault: LoadedVault, family: Acti
 def attach_to_family(vault: LoadedVault, repository: Repository, family_id: str, item_id: str,
                      relation: str, *, proposal_id: str, judgment_ids: Sequence[str],
                      rationale: str = "", clock: Clock | None = None) -> str:
-    """Add one unfamilied item to an EXISTING family (canonical sources S1, §7.4).
+    """Add one unfamilied item to an EXISTING family (the exercise import).
 
-    ``apply_family`` only creates families; this is PF publication's pattern
+    ``apply_family`` only creates families; this is problem-family publication's pattern
     (``append_membership`` with the decision's ledger id) under
     ``apply_family``'s recover and undo discipline: the plan is recorded in the
     ledger and ``family_proposals`` before the YAML patch to ``family_id`` and

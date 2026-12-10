@@ -108,30 +108,30 @@ def _restore_debug_audit_events(
 
 
 class _ClaimStream:
-    """Claims replayed where they were applied live (LP-min (a); AD §5.5).
+    """Claims replayed where they were applied live (the claim-fixes successor).
 
-    The predecessor seeded a replayed LO from the claims in force at rebuild
-    time, so a claim written after an attempt seeded that attempt's prior, and
-    a re-anchoring claim made after the first attempt was lost (or became the
+    Below the successor a replayed LO is seeded from the claims in force at rebuild
+    time, so a claim written after an attempt seeds that attempt's prior, and
+    a re-anchoring claim made after the first attempt is lost (or becomes the
     seed). Here:
 
     * the seed is materialized just before the first attempt from the claims
       made by then (``claims_made``), exactly the state the attempt path would
       otherwise construct from them (with the variance earlier re-anchors
-      left, re-review F8);
+      left);
     * each later claim from a re-anchoring source
       (``mastery.REANCHORING_CLAIM_SOURCES``) re-anchors at its own point
       through the live function, before any attempt after it.
 
-    A claim's point is the number of the LO's attempts applied before it
-    (re-review F7). Under the successor the live re-anchor records it in the
+    A claim's point is the number of the LO's attempts applied before it.
+    Under the successor the live re-anchor records it in the
     claim's own transaction (``learner_claims.applied_after_attempts``): an
     attempt's id is minted when grading starts and its stamp when its grade
     commits, so an attempt graded while a gap committed has an earlier id
     and the same stamp, yet applied after the gap. A claim without that
     record (written below the successor, by a source that does not re-anchor,
-    or before the column) is placed by the shared ``(created_at, id)`` order
-    (review F5): after every attempt that sorts before it. Claims at one point
+    or before the column) is placed by the shared ``(created_at, id)`` order:
+    after every attempt that sorts before it. Claims at one point
     keep their ``(created_at, id)`` order.
 
     From mvp-0.67 a learning object whose first mastery seed was recorded
@@ -139,7 +139,7 @@ class _ClaimStream:
     opens (``seeded_with``: the ids of the claims the record considered).
     The stream then seeds nothing, applies every re-anchoring claim placed
     before the first attempt at its own point too, and never applies a
-    claim the record already holds: replay no longer invents the seed's time.
+    claim the record already holds: replay does not invent the seed's time.
 
     A re-claim replaces the earlier claim of its source on its scope. Below
     the successor mvp-0.36 the replaced row was deleted, so it is not
@@ -148,9 +148,9 @@ class _ClaimStream:
     ``superseded_by``: it is placed and applied like any claim, and every
     point at or after the replacing claim's reads the replacing claim in its
     place. The replacing claim was applied after the one it replaces (its
-    replacement and re-anchor are one transaction, review F1), and replay
-    places it after it whatever its stamp and id say (review F2:
-    ``mastery.after_what_they_replaced``; a ULID is monotonic within one
+    replacement and re-anchor are one transaction), and replay
+    places it after it whatever its stamp and id say
+    (``mastery.after_what_they_replaced``; a ULID is monotonic within one
     process only).
     """
 
@@ -183,7 +183,7 @@ class _ClaimStream:
         # own point; the seed and each re-anchor read a replaced claim only
         # until the claim that replaced it was made (``mastery._in_force``).
         claims = learner_mastery.covering_claims(vault, repository, learning_object_id, include_superseded=True)
-        # Each replacing claim after the claim it replaced (review F2): a
+        # Each replacing claim after the claim it replaced: a
         # replacement from another process in the same second, at the same
         # attempt count, may carry an id that sorts first.
         positions: dict[str, tuple[int, float, str] | None] = learner_mastery.after_what_they_replaced(
@@ -231,7 +231,7 @@ class _ClaimStream:
             self._reanchor(position, claim)
 
     def _made_by(self, before) -> frozenset[str]:
-        """The covering claims placed by a point: unordered ones always (as before the fix)."""
+        """The covering claims placed by a point: unordered ones always (as below the successor)."""
 
         return frozenset(
             claim_id for claim_id, position in self._positions.items() if position is None or before(position)
@@ -266,7 +266,7 @@ def _claim_position(
     key = _order_key(claim)
     recorded = claim.get("applied_after_attempts")
     if recorded is not None and claim.get("scope_type") == "learning_object" and claim.get("scope_id") == learning_object_id:
-        # Where the live re-anchor applied it (re-review F7).
+        # Where the live re-anchor applied it.
         before = min(int(recorded), len(attempt_keys))
     else:
         before = sum(1 for attempt_key in attempt_keys if attempt_key < key)
@@ -304,14 +304,11 @@ def replay_learning_object(
     the calibration identity of its new grade; every other attempt replays
     under the identity its ledgers record.
 
-    The whole replay is ONE transaction (``Repository.atomic``; a savepoint
-    inside a caller's own, such as the umbrella rebuild's or a regrade's), from
-    its first read to its closing projection (rebuild-equivalence Codex review
-    F1). Each replayed attempt leaves the vault-wide canonical cache folded
-    only through its own ledger position, and the reset LO is empty until its
-    attempts are back, so nothing of that is ever visible to another
-    connection; an interruption rolls back to the state before the replay,
-    lifecycle flags included, so a retry starts from it.
+    The whole replay is ONE transaction (``Repository.atomic``; a savepoint inside a caller's own, such as the umbrella
+    rebuild's or a regrade's), from its first read to its closing projection (rebuild equivalence). Each replayed
+    attempt leaves the vault-wide canonical cache folded only through its own ledger position, and the reset LO is empty
+    until its attempts are back, so nothing of that is ever visible to another connection; an interruption rolls back to
+    the state before the replay, lifecycle flags included, so a retry starts from it.
 
     ``clock`` stamps what the closing whole-ledger projection writes (each
     attempt's own writes carry the attempt's time).
@@ -385,7 +382,7 @@ def _replay_learning_object(
         attempt["id"]: repository.attempt_debug_payload(attempt["id"])
         for attempt in attempts
     }
-    # Rebuild equivalence (2026-10-25): ``practice_item_state.active`` is the
+    # Rebuild equivalence: ``practice_item_state.active`` is the
     # item's serving lifecycle, which the reset below deletes with the row.
     # The attempt path re-derives only its own part of it (a diagnostic probe
     # closes after its administration); a deactivation by the lifecycle's
@@ -411,9 +408,9 @@ def _replay_learning_object(
     if recorded_seed is not None:
         stamp = str(attempts[0]["created_at"]) if attempts and attempts[0].get("created_at") else utc_now_iso(clock)
         repository.upsert_mastery_state(learner_mastery.recorded_seed_state(vault, recorded_seed, stamp))
-    # LP-min (a), the claim-fixes successor: claims enter the attempt stream at
+    # The claim-fixes successor: claims enter the attempt stream at
     # their own time. Off, or below the tag: None, and the first attempt seeds
-    # from the claims in force now, exactly as the predecessor.
+    # from the claims in force now, exactly as below the successor.
     claim_stream = _ClaimStream.open(
         vault, repository, learning_object_id, attempts,
         seeded_with=recorded_seed.claim_ids if recorded_seed is not None else None,
@@ -462,7 +459,7 @@ def _replay_learning_object(
         # A re-anchoring claim made after the last attempt merges too, as it
         # did live at its own time.
         claim_stream.finish()
-    # FG1 §4.2: the burn ledger, read not re-derived. An unanswered generated probe stays
+    # Generated follow-up probes: the burn ledger, read not re-derived. An unanswered generated probe stays
     # retired after a rebuild, and nothing is generated here.
     from learnloop.followup_serve.identity import closed_probe_ids
 
@@ -473,7 +470,7 @@ def _replay_learning_object(
             and item.learning_object_id == learning_object_id
         }
     )
-    # spec §7: registry links survive replay (persisted misconception_id on the
+    # Registry links survive replay (persisted misconception_id on the
     # error events is re-threaded through GradeAttribution). Replay never
     # re-normalizes, but it re-derives resolution status deterministically from
     # the replayed attempts so a rebuilt vault matches the live one.
@@ -484,19 +481,19 @@ def _replay_learning_object(
     )
     # Each replayed attempt left the canonical cache folded through its own
     # ledger position (the cache its live write left), so a replay always
-    # ends with a whole-ledger projection: here, or (the R2 umbrella) once
+    # ends with a whole-ledger projection: here, or (the rebuild umbrella) once
     # after every LO has replayed, inside the same transaction (no other
     # connection sees a bounded fold).
-    # KM2 §7.1: canonical shared belief is vault-level, so it is recomputed as a
+    # Canonical shared belief is vault-level, so it is recomputed as a
     # whole-ledger projection (no-op under mvp-0.6). Idempotent and deterministic,
     # so replaying any subset of LOs reproduces byte-identical canonical state.
     if project_canonical_state:
         from learnloop.substrate.canonical_projection import project_canonical_facet_state
 
-        # project_canonical_facet_state also derives KM5 §4.2 capability-residual
+        # project_canonical_facet_state also derives capability-residual
         # activation from the same event history (a no-op unless
         # [capabilities].residual_activation_enabled), so a rebuild reproduces
-        # activation deterministically with the feature on or off.  The R2
+        # activation deterministically with the feature on or off.  The rebuild
         # umbrella disables this per-LO refresh and runs the vault-wide projector
         # once after every LO has replayed; direct callers refresh per LO by
         # default.
@@ -539,13 +536,13 @@ def rebuild_derived_state(
         rebuilt.append(learning_object_id)
         replayed_attempts += result.replayed_attempts
     scope = "learning_object" if learning_object_ids else "all"
-    # P2 §4.4: the canonical projection's own semantics version is recorded
+    # The canonical projection's own semantics version is recorded
     # alongside the vault algorithm version, so a projection change that
     # retro-changes derived facet state from unchanged evidence surfaces as one
     # deliberate recalibration boundary rather than silently.
     from learnloop.substrate.canonical_projection import CANONICAL_PROJECTION_VERSION
 
-    # Measurement §5.2: the coverage denominator is a third, independent
+    # The coverage denominator is a third, independent
     # recalibration boundary — it moves DISPLAYED mastery (through the variance
     # floor) without touching the evidence or the projection. The version is
     # content-addressed on the effective frontier, so an ordinary rebuild that
@@ -563,7 +560,7 @@ def rebuild_derived_state(
             replayed_attempts=replayed_attempts,
             canonical_projection_version=CANONICAL_PROJECTION_VERSION,
             coverage_denominator_version=coverage_denominator_version(vault, repository),
-            # Router objective RO1 (spec §5.5): what this replay derived due dates under.
+            # The router objective's receipts: what this replay derived due dates under.
             projection_switches=projection_switches(vault.config),
             clock=clock,
         )

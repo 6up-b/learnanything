@@ -441,8 +441,8 @@ def _cold_receipt_status(derived: dict[str, Any], observed: dict[str, Any], *, h
     `indeterminate` or `right_censored_expired`) is the status. A receipt that
     records no disposition falls back to its qualification, so a qualified but
     unscored receipt reads as unscorable rather than unqualified. A cold
-    attempt whose grade is held for review (``held``, THE predicate:
-    held-grade-evidence F6) is never observed: coldness qualifies the
+    attempt whose grade is held for review (``held``, THE predicate) is never
+    observed: coldness qualifies the
     attempt, not its grade, and nothing validated the grade.
     """
     qualified = derived.get("qualifies_as_cold_retrieval")
@@ -477,7 +477,7 @@ def _r_next(
         "outcome_manual_review": future.get("manual_review"),
         "outcome_manual_review_reason": future.get("manual_review_reason"),
         "outcome_pfc_assessment": (pfc_states or {}).get(future["id"]),
-        # held-grade-evidence F6: THE held predicate, as every label reader.
+        # THE held predicate, as every label reader.
         "outcome_grade_held_for_review": future["id"] in held,
         "source_session_id": source.get("session_id"),
         "outcome_session_id": future.get("session_id"),
@@ -528,9 +528,9 @@ def outcome_records(connection: sqlite3.Connection) -> list[dict[str, Any]]:
 
     attempts = read("practice_attempts")
     attempt_by_id = {row["id"]: row for row in attempts}
-    # PF-c: an informational review reason, unless nothing was assessed. The
+    # Unverified criteria: an informational review reason, unless nothing was assessed. The
     # state is read from the evidence of every attempt, whatever its review
-    # reason says (review F7).
+    # reason says.
     from learnloop.held_grades import held_for_review_attempts
     from learnloop.substrate.canonical_projection import pfc_assessments
 
@@ -539,7 +539,7 @@ def outcome_records(connection: sqlite3.Connection) -> list[dict[str, Any]]:
         if "grading_evidence" in tables
         else {}
     )
-    # held-grade-evidence F6: a held grade is no observed label, R_next or R_cold.
+    # A held grade is no observed label, R_next or R_cold.
     held = held_for_review_attempts(connection) if "grading_evidence" in tables else frozenset()
     history_by_learning_object = _index_by(attempts, "learning_object_id")
     final_receipts_by_source = _index_by((row for row in read("coldness_receipts") if row["stage"] == "final"), "source_attempt_id")

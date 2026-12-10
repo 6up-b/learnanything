@@ -1,27 +1,27 @@
-"""P1 step 4 -- edit classification, durable card-lineage state, and the
-authoritative card-level scheduling projection (spec_p1_shared_substrate §3.7, §3.8).
+"""Edit classification, durable card-lineage state, and the
+authoritative card-level scheduling projection.
 
-Three concerns land here, all keyed to the P0 (migration 065) immutable card
-versions but never altering them (owner decision A.1):
+Three concerns live here, all keyed to migration 065's immutable card
+versions but never altering them:
 
-  * :func:`classify_edit` -- the §3.7 normalized-component comparator returning
+  * :func:`classify_edit` -- the normalized-component comparator returning
     ``surface_preserving`` / ``fork_required`` / ``review_required``. It is
     deterministic and CONSERVATIVE: an unprovable edit is parked for review and
-    NEVER defaults to preserving scheduling state (§3.7, §9.2).
+    NEVER defaults to preserving scheduling state.
   * lineage identity + append-only edges (minor_successor / semantic_fork /
     split_from / merged_from). A ``minor_successor`` retains the lineage's
     scheduling state; a ``semantic_fork`` starts a NEW lineage + NEW
     ``activity_card_state`` with an evidence-informed prior but **no inherited
-    certification or stability** (§3.7).
+    certification or stability**.
   * :func:`rebuild_card_state` -- the card-state projection is rebuildable from
     its authoritative review-event stream (standing rule: every projection is
     rebuildable from events). Corrupting the legacy ``practice_item_state`` cache
-    cannot alter an authoritative rebuild (§9.5).
+    cannot alter an authoritative rebuild.
 
-    B8 -- authoritative store: the review-event stream stored in
+    Authoritative store: the review-event stream stored in
     ``activity_card_state.projection_head_json.reviews`` IS the authoritative store
     for the FSRS replay, not a mere cache. This is the deliberately smaller choice
-    over re-sourcing every rebuild from the P0 observation ledger: the scheduling
+    over re-sourcing every rebuild from the observation ledger: the scheduling
     fields (difficulty/stability/retrievability/due) are the disposable projection,
     while ``projection_head.reviews`` is the durable, append-grown event list the
     projection is folded from. A rebuild reads those events and never trusts the
@@ -50,13 +50,13 @@ from learnloop.scheduling.fsrs import (
 LINEAGE_CLASSIFIER_VERSION = "lineage_classifier_v1"
 
 # Card-contract components whose change is a MATERIAL contract change -> fork
-# (§3.7 fork_required list). Compared after normalization.
+# (the fork_required list). Compared after normalization.
 SEMANTIC_COMPONENTS: tuple[str, ...] = (
     "target",
     "capability",
     "response_contract",
     "rubric_semantics",
-    # B8: the answer key / worked solution is a material contract component -- changing
+    # The answer key / worked solution is a material contract component -- changing
     # what counts as correct is a semantic change, never a cosmetic one.
     "answer_key",
     "solution",
@@ -68,7 +68,7 @@ SEMANTIC_COMPONENTS: tuple[str, ...] = (
     "evidence_eligibility",
 )
 
-# Components whose change CANNOT change classification (§3.7 surface_preserving
+# Components whose change CANNOT change classification (the surface_preserving
 # list): wording/formatting cleanup, equivalent diagram, parameter-pool
 # adjustment inside declared bounds, generator bug fix, rubric clarification.
 COSMETIC_COMPONENTS: tuple[str, ...] = (
@@ -103,7 +103,7 @@ class EditClassification:
 def classify_edit(
     prev_contract: Mapping[str, Any], new_contract: Mapping[str, Any]
 ) -> EditClassification:
-    """Classify a proposed card edit (§3.7).
+    """Classify a proposed card edit.
 
     - any changed SEMANTIC component -> ``fork_required``;
     - only cosmetic components (or nothing) changed AND every non-cosmetic key is
@@ -126,9 +126,9 @@ def classify_edit(
         sorted(key for key in all_keys - known if prev.get(key) != new.get(key))
     )
 
-    # B8: a purported rubric CLARIFICATION (cosmetic) cannot ride along with a real
+    # A purported rubric CLARIFICATION (cosmetic) cannot ride along with a real
     # rubric_semantics delta -- that combination is ambiguous and unprovable, so it is
-    # parked for review rather than silently forked or preserved (§3.7, §9.2).
+    # parked for review rather than silently forked or preserved.
     if prev.get("rubric_clarification") != new.get("rubric_clarification") and (
         prev.get("rubric_semantics") != new.get("rubric_semantics")
     ):
@@ -179,7 +179,7 @@ def append_minor_successor(
     clock: Clock | None = None,
 ) -> str:
     """Append a surface-preserving successor version INSIDE the lineage; scheduling
-    state is retained on the same lineage (§3.7)."""
+    state is retained on the same lineage."""
 
     return repository.append_card_lineage_edge(
         lineage_id=lineage_id,
@@ -209,7 +209,7 @@ def fork_card(
 ) -> dict[str, Any]:
     """Fork: a NEW lineage + a NEW ``activity_card_state`` row that inherits an
     evidence-informed *difficulty* prior at most, and NEVER inherits stability or
-    certification (§3.7). Returns the new lineage id + state id.
+    certification. Returns the new lineage id + state id.
 
     ``predecessor_lineage_id`` (if given) records provenance via a semantic_fork
     edge into the new lineage; the predecessor lineage's state is untouched.
@@ -329,7 +329,7 @@ def rebuild_card_state(
     When ``review_events`` is not supplied it is read from the stored projection
     head (``projection_head_json.reviews``) -- the events are authoritative, the
     scheduling fields are the projection. This is independent of the legacy
-    ``practice_item_state`` cache (§9.5).
+    ``practice_item_state`` cache.
     """
 
     if review_events is None:

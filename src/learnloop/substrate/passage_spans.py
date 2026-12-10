@@ -1,4 +1,4 @@
-"""The two DERIVED span projections (spec §7.6): which passages each tutor exchange
+"""The two DERIVED span projections: which passages each tutor exchange
 (``question_event_spans``) and each read learner text (``learner_text_gap_spans``) are tied to.
 
 Each source has its own recipe, and none invents locality. A row records its anchor quality:
@@ -273,7 +273,7 @@ def _table(connection: Any, name: str) -> bool:
 
 
 def gap_rows(connection: Any, vault: Any, gap: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """One read learner text's rows, by its source kind's recipe (spec §7.6's table)."""
+    """One read learner text's rows, by its source kind's recipe."""
 
     kind = str(gap.get("source_kind") or "")
     source_id = str(gap.get("source_id") or "")
