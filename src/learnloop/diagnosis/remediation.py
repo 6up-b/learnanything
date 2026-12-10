@@ -143,7 +143,7 @@ def start_remediation_episode(
 ) -> dict[str, Any]:
     """Start the repair episode, or raise the typed causal hold.
 
-    Thin adapter over ``causal_orchestrator.causal_repair_status`` (§6): the
+    Thin adapter over ``causal_orchestrator.causal_repair_status``: the
     orchestrator owns the decision, records the probe-decision receipt, and
     creates the episode when the causal state permits it. Callers that want the
     learner offer (message + "Take the quick check" / "Teach me now" /

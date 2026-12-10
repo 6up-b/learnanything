@@ -287,7 +287,7 @@ def downstream_outcome_report(repository: Repository) -> dict[str, Any]:
     }
 
 
-# --- Replay determinism (Checkpoint 4.1) -----------------------------------------------
+# --- Replay determinism ----------------------------------------------------------------
 
 
 def replay_determinism_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]:
@@ -723,7 +723,7 @@ def shadow_intent_report(repository: Repository) -> dict[str, Any]:
     }
 
 
-# --- Pilot bundle (Checkpoint 4.1) ---------------------------------------------------------
+# --- Pilot bundle --------------------------------------------------------------------------
 
 
 def pilot_report(vault: LoadedVault, repository: Repository) -> dict[str, Any]:

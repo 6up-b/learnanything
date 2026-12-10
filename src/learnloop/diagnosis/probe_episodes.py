@@ -1098,7 +1098,7 @@ def eligible_instruments(
             instrument.expected_seconds,
             overhead_seconds=episode_config.selection_overhead_seconds,
         )
-        # Below mvp-0.77 (Checkpoint 5.2): a family that already produced an observation this episode multiplied
+        # Below mvp-0.77 (the family redundancy penalty): a family that already produced an observation this episode multiplied
         # the ranking score by a hand-set penalty per prior observation, logged as its own component. From the tag
         # the ranking is the expected information over the observed posterior alone, which already
         # conditions on what that observation showed; the basis is recorded with the selected instrument.
