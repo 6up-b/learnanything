@@ -25,8 +25,8 @@ class FindPracticeInput(ParamsModel):
     practice_modes: list[str] = Field(default_factory=list)
     exclude_item_ids: list[str] = Field(default_factory=list)
     rerank: bool | None = None
-    # Canonical sources S0-S2a: what the request is for, which arms answer it,
-    # the rival hypotheses it targets and the exact filters (§8.1).
+    # What the request is for, which arms answer it,
+    # the rival hypotheses it targets and the exact filters.
     intent: str | None = None
     kinds: str | None = None
     target_hypotheses: list[dict[str, str]] = Field(default_factory=list)
@@ -67,7 +67,7 @@ FRONTEND_CALLER_KINDS = frozenset({"tutor", "plan", "dl3_box", "reader"})
 def find_practice_rpc(ctx: SidecarContext, params: FindPracticeRpcInput) -> dict[str, Any]:
     """Ranked practice proposals for a request; the scheduler still serves.
 
-    With a ``caller`` (the tutor's "Practice this", the plan, DL3's box, the
+    With a ``caller`` (the tutor's "Practice this", the plan, the daily loop's box, the
     Reader), the server rebuilds the caller's context from its own records,
     so a request can narrow but never widen what that context allows."""
     vault, repository = ctx.require_vault()

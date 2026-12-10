@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.deliverables` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Deliverable curriculum C0b RPCs: the deliverable's scope, its path across books, the Guide's slice, the learner's overrides and "Am I ready?" (spec_deliverable_curriculum_v1 §5, §7.1-§7.5, §8.5, §12).
+`learnloop_sidecar.handlers.deliverables` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Deliverable curriculum RPCs: the deliverable's scope, its path across books, the Guide's slice, the learner's overrides and "Am I ready?" Desktop only (pinned in tests/test_mobile_allowlist.py).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -50,41 +50,41 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/deliverables.py](../../../../../../src/learnloop_sidecar/handlers/deliverables.py) |
-| Source lines | 802 |
+| Source lines | 801 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `refresh_for_plan(ctx: SidecarContext, vault: Any, repository: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 355) — Curriculum C1 (spec §7.6): start the daily quiet re-judgment of the nearest deliverable's stale path before the plan is built (every plan RPC calls this first; it starts at most once a local day per vault in this sidecar).
-- `curriculum_deliverables(ctx: SidecarContext, _params: ParamsModel) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 550) — The learner's deliverables and their scope lines (no model call).
-- `class CreateDeliverableInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 558)
-- `curriculum_create_deliverable(ctx: SidecarContext, params: CreateDeliverableInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 573) — A new deliverable from the learner's sentence, resolved at once (pressed).
-- `class SetScopeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 589)
-- `curriculum_set_scope(ctx: SidecarContext, params: SetScopeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 601) — One more scope input in the learner's words, then the resolution and the goal's scope.
-- `class GoalInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 623)
-- `curriculum_scope(ctx: SidecarContext, params: GoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 628) — The deliverable's scope lines (no model call).
-- `class ScopeDecideInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 638)
-- `curriculum_scope_decide(ctx: SidecarContext, params: ScopeDecideInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 647) — *add it* / *no* on a phrase not in the library: an LO is created only on the learner's yes.
-- `class SetDepthInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 662)
-- `curriculum_set_depth(ctx: SidecarContext, params: SetDepthInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 668) — "How deep for this?" (asked once; the newest stands).
-- `class PathInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 687)
-- `curriculum_path(ctx: SidecarContext, params: PathInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 695) — The deliverable's path across books (at once; any judgment runs in the background).
-- `class GuideSliceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 702)
-- `curriculum_guide_slice(ctx: SidecarContext, params: GuideSliceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 709) — The Guide's slice of a deliverable's path for this reading (``status: none``: RW7a's card).
-- `class PathOverrideInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 732)
-- `curriculum_path_override(ctx: SidecarContext, params: PathOverrideInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 742) — A path line's choice: kept across re-judgments; marks nothing as known.
-- `curriculum_ready(ctx: SidecarContext, params: GoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 757) — The answer to "am I ready?": per topic demonstrated, likely (a prediction) or untested.
-- `curriculum_ready_check(ctx: SidecarContext, params: GoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 768) — The pressed "Am I ready?": one Check once per topic not shown and not already waiting.
-- `class AlsoAboutInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 778)
-- `curriculum_also_about(ctx: SidecarContext, params: AlsoAboutInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 785) — *also about…* in the learner's words: resolved to a topic and kept as their correction.
+- `refresh_for_plan(ctx: SidecarContext, vault: Any, repository: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 354) — Start the daily quiet re-judgment of the nearest deliverable's stale path before the plan is built (every plan RPC calls this first; it starts at most once a local day per vault in this sidecar).
+- `curriculum_deliverables(ctx: SidecarContext, _params: ParamsModel) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 549) — The learner's deliverables and their scope lines (no model call).
+- `class CreateDeliverableInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 557)
+- `curriculum_create_deliverable(ctx: SidecarContext, params: CreateDeliverableInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 572) — A new deliverable from the learner's sentence, resolved at once (pressed).
+- `class SetScopeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 588)
+- `curriculum_set_scope(ctx: SidecarContext, params: SetScopeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 600) — One more scope input in the learner's words, then the resolution and the goal's scope.
+- `class GoalInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 622)
+- `curriculum_scope(ctx: SidecarContext, params: GoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 627) — The deliverable's scope lines (no model call).
+- `class ScopeDecideInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 637)
+- `curriculum_scope_decide(ctx: SidecarContext, params: ScopeDecideInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 646) — *add it* / *no* on a phrase not in the library: an LO is created only on the learner's yes.
+- `class SetDepthInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 661)
+- `curriculum_set_depth(ctx: SidecarContext, params: SetDepthInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 667) — "How deep for this?" (asked once; the newest stands).
+- `class PathInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 686)
+- `curriculum_path(ctx: SidecarContext, params: PathInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 694) — The deliverable's path across books (at once; any judgment runs in the background).
+- `class GuideSliceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 701)
+- `curriculum_guide_slice(ctx: SidecarContext, params: GuideSliceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 708) — The Guide's slice of a deliverable's path for this reading (``status: none``: the reading path's card).
+- `class PathOverrideInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 731)
+- `curriculum_path_override(ctx: SidecarContext, params: PathOverrideInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 741) — A path line's choice: kept across re-judgments; marks nothing as known.
+- `curriculum_ready(ctx: SidecarContext, params: GoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 756) — The answer to "am I ready?": per topic demonstrated, likely (a prediction) or untested.
+- `curriculum_ready_check(ctx: SidecarContext, params: GoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 767) — The pressed "Am I ready?": one Check once per topic not shown and not already waiting.
+- `class AlsoAboutInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 777)
+- `curriculum_also_about(ctx: SidecarContext, params: AlsoAboutInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 784) — *also about…* in the learner's words: resolved to a topic and kept as their correction.
 
 ### Module constants
 
-- `LOG` ([src/learnloop_sidecar/handlers/deliverables.py](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 60)
-- `DELIVERABLE_RPCS` ([src/learnloop_sidecar/handlers/deliverables.py](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 63)
-- `_REGISTRY_LOCK` ([src/learnloop_sidecar/handlers/deliverables.py](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 139)
+- `LOG` ([src/learnloop_sidecar/handlers/deliverables.py](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 59)
+- `DELIVERABLE_RPCS` ([src/learnloop_sidecar/handlers/deliverables.py](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 62)
+- `_REGISTRY_LOCK` ([src/learnloop_sidecar/handlers/deliverables.py](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 138)
 
 ### Explicit exports
 
@@ -94,26 +94,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_require(ctx: SidecarContext) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 79)
-- `_require_read(ctx: SidecarContext) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 91) — ``_require`` for a read (the goal band and lens): the same refusal, no recovery.
-- `_error(exc: Exception) -> SidecarError` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 101)
-- `_reload(ctx: SidecarContext) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 106)
-- `class _Work` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 114) — One vault's background curriculum work, in memory: coverage per goal, path judgments per (goal, depth, state key), and the OpenRouter offer each failure made (T1).
-- `_work(ctx: SidecarContext) -> _Work` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 142)
-- `_spawn(ctx: SidecarContext, name: str, run: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 153)
-- `_unit(vault: Any, label: str) -> tuple[Any, Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 161)
-- `_cover(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 170) — Judge the coverage the deliverable's LOs owe (never judged yet), in the background.
-- `_claim_path(work: _Work, goal_id: str, depth: str, state_key: str) -> Iterator[bool]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 235) — C1's daily refresh entering the coalescing set (``_Work.judging``) for one deliverable's path state: yields False while a judgment for it is running (the Guide's: nothing is sent), else marks it running for the Guide to see (its open then starts no second judgment) and clears th…
-- `_judge_path(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, depth: str, state_key: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 257)
-- `_token(kind: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 322) — A claim's owner: unique per job (fix round 4), so a job transfers and releases only its own claims, never another job's of the same kind.
-- `_release(work: _Work, key: tuple[str, str, str], token: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 329) — Drop ``key``'s claim if ``token`` still holds it.
-- `_move_claim(work: _Work, held: tuple[str, str, str], wanted: tuple[str, str, str], token: str) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 337) — The Guide's job moving its claim from the key it was started for (``held``) to the key of the inputs it prepared (``wanted``), immediately before its call: False when another job (the daily refresh, or another Guide job) is running ``wanted``, so this one sends nothing.
-- `_relay(work: _Work, key: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 433)
-- `_readmit_coverage(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, current: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 442) — A coverage admission refusal (capped, unpriced, unrouted, models off) holds only while its condition does (RW7a's rule; Codex review F6): asked again on each read, before any call.
-- `_path_state(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, *, judge: bool, retry: bool) -> tuple[dict[str, Any] | None, bool, dict[str, Any] | None]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 467) — ``(judging, covering, coverage failure)`` for the deliverable now, starting what it owes: the coverage of its LOs first, then (once no coverage is running) the path judgment.
-- `_likely(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 530) — AD's labelled prediction per LO for "Am I ready?" (None while AD does not predict).
-- `_after_scope(ctx: SidecarContext, goal_id: str, result: DL.ScopeResult) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 564)
-- `_path(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, *, judge: bool, retry: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 679)
+- `_require(ctx: SidecarContext) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 78)
+- `_require_read(ctx: SidecarContext) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 90) — ``_require`` for a read (the goal band and lens): the same refusal, no recovery.
+- `_error(exc: Exception) -> SidecarError` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 100)
+- `_reload(ctx: SidecarContext) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 105)
+- `class _Work` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 113) — One vault's background curriculum work, in memory: coverage per goal, path judgments per (goal, depth, state key), and the OpenRouter offer each failure made.
+- `_work(ctx: SidecarContext) -> _Work` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 141)
+- `_spawn(ctx: SidecarContext, name: str, run: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 152)
+- `_unit(vault: Any, label: str) -> tuple[Any, Any, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 160)
+- `_cover(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 169) — Judge the coverage the deliverable's LOs owe (never judged yet), in the background.
+- `_claim_path(work: _Work, goal_id: str, depth: str, state_key: str) -> Iterator[bool]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 234) — The daily refresh entering the coalescing set (``_Work.judging``) for one deliverable's path state: yields False while a judgment for it is running (the Guide's: nothing is sent), else marks it running for the Guide to see (its open then starts no second judgment) and clears the…
+- `_judge_path(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, depth: str, state_key: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 256)
+- `_token(kind: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 321) — A claim's owner: unique per job, so a job transfers and releases only its own claims, never another job's of the same kind.
+- `_release(work: _Work, key: tuple[str, str, str], token: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 328) — Drop ``key``'s claim if ``token`` still holds it.
+- `_move_claim(work: _Work, held: tuple[str, str, str], wanted: tuple[str, str, str], token: str) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 336) — The Guide's job moving its claim from the key it was started for (``held``) to the key of the inputs it prepared (``wanted``), immediately before its call: False when another job (the daily refresh, or another Guide job) is running ``wanted``, so this one sends nothing.
+- `_relay(work: _Work, key: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 432)
+- `_readmit_coverage(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, current: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 441) — A coverage admission refusal (capped, unpriced, unrouted, models off) holds only while its condition does (the reading path's rule): asked again on each read, before any call.
+- `_path_state(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, *, judge: bool, retry: bool) -> tuple[dict[str, Any] | None, bool, dict[str, Any] | None]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 466) — ``(judging, covering, coverage failure)`` for the deliverable now, starting what it owes: the coverage of its LOs first, then (once no coverage is running) the path judgment.
+- `_likely(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 529) — AD's labelled prediction per LO for "Am I ready?" (None while AD does not predict).
+- `_after_scope(ctx: SidecarContext, goal_id: str, result: DL.ScopeResult) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 563)
+- `_path(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, *, judge: bool, retry: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/deliverables.py), line 678)
 
 ## Who imports or calls it
 

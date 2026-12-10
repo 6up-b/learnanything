@@ -75,7 +75,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_keyed_item_id(key: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/item_authoring.py), line 46) — The card a client's idempotency key names (one key, one card).
 - `_root(ctx: SidecarContext)` ([source](../../../../../../src/learnloop_sidecar/handlers/item_authoring.py), line 91)
 - `_variant_request_payload(row: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/item_authoring.py), line 96)
-- `_queue_key_recheck(ctx: SidecarContext, practice_item_id: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/item_authoring.py), line 240) — Canonical sources S1 (§7.3a, D20): an edited exercise import is unverified until a check of its NEW prompt, key and rubric passes; with ``exercise_verification`` on, that check is queued here (in the background).
+- `_queue_key_recheck(ctx: SidecarContext, practice_item_id: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/item_authoring.py), line 240) — An edited exercise import is unverified until a check of its NEW prompt, key and rubric passes; with ``exercise_verification`` on, that check is queued here (in the background).
 
 ## Who imports or calls it
 

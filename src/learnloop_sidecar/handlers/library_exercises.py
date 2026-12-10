@@ -1,13 +1,13 @@
-"""Reader workbench RW4b RPCs: exercises from my sources (spec_reader_workbench_v1 §7.4; UX §4.6).
+"""Exercises-from-my-sources RPCs.
 
 The Reader's VIEW of the canonical-sources service's textbook-exercise
-candidates (its S1), composed from that service's own functions and never
-re-implemented here (G53):
+candidates, composed from that service's own functions and never
+re-implemented here:
 
 * ``reader.exercise_candidates``: for the textbook exercises a
   ``find_practice`` proposal offered the Reader, whether each may still be
   shown, and what the service's exposure rule
-  (``instructional/exposure.py:independent_check_eligibility``, §5.4 there)
+  (``instructional/exposure.py:independent_check_eligibility``)
   says about it. A candidate the rule marks carries the reason's label and is
   never offered as a check on your own (the Reader opens it as practice
   beside the book). Exam and held-out material is dropped (the one exam
@@ -15,14 +15,14 @@ re-implemented here (G53):
 * ``reader.find_exercises``: the learner-initiated fallback when
   ``find_practice`` finds nothing ("find an exercise in my sources"):
   ``find_sources`` under the Reader's caller (``reading``, derived on the
-  server, G19) over the question's learning objects, exercise blocks of the
+  server) over the question's learning objects, exercise blocks of the
   teaching scope only (never worked examples, whose solution sits beside
-  them: the sources spec's D14), each widened to its exercise region (the
+  them), each widened to its exercise region (the
   service's ``exercise_regions``). Choosing one runs the Reader's existing
-  ``import_exercises`` (``reader.import_exercise``'s request, G34). The shown
+  ``import_exercises`` (``reader.import_exercise``'s request). The shown
   regions are recorded as exposure after their own exposure was read.
 
-**Never on the request path** (W12, as RW4a's library jobs): the exposure
+**Never on the request path** (as the library answer's jobs): the exposure
 rule's one judge (``worked_example_equivalence``) and the fallback's
 retrieval (its query embedding and rewrite) may call a model, so each RPC
 validates its request at once and then answers with a library job
@@ -36,7 +36,7 @@ exposure rows of what the fallback showed. Desktop only (pinned in
 tests/test_mobile_allowlist.py). Kill switches: ``library_exercises.enabled``
 (the view; off, both RPCs refuse and the prompt contract has no
 ``library_exercises`` key) and ``library_exercises.fallback_enabled`` (the
-fallback; the spec retires it once the service's candidates are live, so it
+fallback, meant to retire once the service's candidates are live, so it
 defaults off).
 """
 from __future__ import annotations
@@ -64,12 +64,12 @@ LIBRARY_EXERCISE_RPCS: tuple[str, ...] = (
 
 #: The intent the Reader reads the exposure rule under. A check on your own is
 #: the learner's unaided attempt with the book hidden; the rule's
-#: ``discriminate`` reading is the one the spec's §7.4 names (its page read, its
+#: ``discriminate`` reading is the one that matches it (its page read, its
 #: solution or a revealed sibling seen, an equivalent worked example studied),
 #: with a merely related worked example kept as a label, not an exclusion.
 EXPOSURE_INTENT = "discriminate"
 
-#: What the learner is told, one honest line per reason the rule gives (§5.4).
+#: What the learner is told, one honest line per reason the rule gives.
 EXPOSURE_LABELS: tuple[tuple[str, str], ...] = (
     ("attempted", "you've already tried this one"),
     ("revealed", "you've seen this question's answer"),
@@ -86,7 +86,7 @@ FALLBACK_LIMIT = 5
 
 
 def exercises_enabled(vault: Any) -> bool:
-    """The candidate view exists: its own switch inside RW4a's library answer."""
+    """The candidate view exists: its own switch inside the library answer."""
 
     from learnloop.source_retrieval import library_ask as LA
 
@@ -98,7 +98,7 @@ def fallback_enabled(vault: Any) -> bool:
 
 
 def prompt_contract_fields(vault: Any) -> dict[str, Any]:
-    """What the Reader's prompt contract adds for RW4b (absent while off)."""
+    """What the Reader's prompt contract adds for exercises from my sources (absent while off)."""
 
     if not exercises_enabled(vault):
         return {}
@@ -143,7 +143,7 @@ def exposure_view(vault: Any, repository: Any, candidate: dict[str, Any], *,
         "label": label,
         "note": RELATED_NOTE if verdict.get("label") == RELATED_NOTE else None,
         # How "use this one" opens it: an exposed exercise is practice beside
-        # the book, never a check on your own (§7.4).
+        # the book, never a check on your own.
         "offered_as": "practice" if reasons else "check_on_your_own",
         "exposure_rule_version": verdict.get("exposure_rule_version") or EXPOSURE_RULE_VERSION,
     }
@@ -159,8 +159,8 @@ def _proposal_candidate(entry: dict[str, Any], span_ids: list[str], lo_ids: list
                         read: ExerciseStatement) -> dict[str, Any]:
     """A proposal's exercise as the exposure rule reads it: the same input at
     display, at the pick and at admission, so the rule's one judge answers a
-    second reading from its ledger. Its statement is the one reader's (fix
-    round 4, R4), bounded as the arm bounds a proposal's."""
+    second reading from its ledger. Its statement is the one reader's,
+    bounded as the arm bounds a proposal's."""
 
     return {"extraction_id": str(entry.get("extraction_id")), "span_ids": list(span_ids), "key": entry.get("key"),
             "statement": _preview(read.text), "learning_object_ids": list(lo_ids)}
@@ -174,9 +174,9 @@ def _preview(text: str) -> str:
     return text if len(text) <= STATEMENT_CHARS else text[:STATEMENT_CHARS - 1] + "…"
 
 
-# -- the one reader of an exercise's statement (fix rounds 4 and 5, R4/R2) -------------------------------
+# -- the one reader of an exercise's statement -------------------------------
 # It lives in ``learnloop.content.sources.exercise_statements`` (shared with
-# S1's import worker and its selection); RW4b reads statements only through it.
+# the exercise import worker and its selection); this module reads statements only through it.
 
 #: The verdict when the rule could not be read at the pick: practice beside the
 #: book (fail closed), never a check on your own.
@@ -204,14 +204,14 @@ def _own_listing_events(repository: Any, event_ids: list[str], extraction_id: st
 
 def pick_exposure(vault: Any, repository: Any, pick: dict[str, Any], *,
                   practice_item_id: str | None = None) -> dict[str, Any] | None:
-    """The exposure rule read again for a picked exercise (Codex review F3): at
+    """The exposure rule read again for a picked exercise: at
     the pick, which decides how it opens, and at admission, which the problem
     then shows. The same candidate the list read (the judge answers from its
     ledger unless something new was studied since). None when the exercise is
     not one the proposal proposed (its import refuses it anyway); a rule that
     cannot be read fails closed, as practice beside the book.
 
-    ``practice_item_id`` (fix round 5, R3; Codex final verify F11): at
+    ``practice_item_id``: at
     admission, the item the import wrote and bound. The rule then reads the
     item too (its attempts, its own and its family's revealed answers, its
     impressions) as well as the source spans, with the originating proposal's
@@ -283,11 +283,11 @@ class ExerciseCandidatesInput(ParamsModel):
 
 
 def _start_job(ctx: SidecarContext, kind: str, work: Any) -> dict[str, Any]:
-    """RW4a's library job runner: the work runs off the request path, on its own repository.
+    """The library job runner: the work runs off the request path, on its own repository.
 
     Every read of an exercise job's result (``reader.library_job``, and the
-    first answer) goes through :func:`deliver_exercise_result` (fix round 6,
-    F7): a candidate held out since the job finished never goes out."""
+    first answer) goes through :func:`deliver_exercise_result`: a candidate
+    held out since the job finished never goes out."""
 
     from learnloop_sidecar.handlers.library_ask import _job_payload, _jobs
 
@@ -296,8 +296,8 @@ def _start_job(ctx: SidecarContext, kind: str, work: Any) -> dict[str, Any]:
 
 
 def deliver_exercise_result(ctx: SidecarContext, result: dict[str, Any]) -> dict[str, Any]:
-    """A finished exercise job's result as it may go out NOW (Reader RW4b
-    fix round 6, F7): each candidate's region is read again through the one
+    """A finished exercise job's result as it may go out NOW: each
+    candidate's region is read again through the one
     statement reader, at delivery. A candidate whose region is exam or
     held-out material now (or cannot be read) is dropped and counted as
     withheld, so neither its statement nor its permission to render the
@@ -357,7 +357,7 @@ def reader_exercise_candidates(ctx: SidecarContext, params: ExerciseCandidatesIn
         withheld = 0
         for entry, span_ids in entries:
             extraction_id = str(entry.get("extraction_id"))
-            # Read through the one reader (R4): a region held out now, or a
+            # Read through the one reader: a region held out now, or a
             # predicate that cannot be read, leaves the candidate out.
             read = read_exercise_statement(vault, worker_repo, extraction_id, span_ids)
             if read is None:
@@ -387,7 +387,7 @@ class FindExercisesInput(ParamsModel):
 
 @method("reader.find_exercises", FindExercisesInput)
 def reader_find_exercises(ctx: SidecarContext, params: FindExercisesInput) -> dict[str, Any]:
-    """"Find an exercise in my sources" (§7.4's fallback): exercise regions of
+    """"Find an exercise in my sources" (the fallback): exercise regions of
     the teaching scope over the question's learning objects, each with the
     request "use this one" sends to the Reader's own import. Answers with a
     library job."""
@@ -463,14 +463,14 @@ def _fallback_candidates(vault: Any, repository: Any, hits: Any, lo_ids: list[st
         candidate["import_request"] = {
             "extraction_id": candidate["extraction_id"], "source_id": candidate["source_id"],
             "revision_id": candidate["revision_id"],
-            # Reader CA6b fix round 6: the selection names its reading (span ids repeat across books).
+            # The selection names its reading (span ids repeat across books).
             "raw_selection": {**selection_for_region(repository, candidate["extraction_id"], candidate["span_ids"],
                                                      vault=vault), "extraction_id": candidate["extraction_id"]},
             **({"learning_object_id": lo_ids[0]} if len(lo_ids) == 1 else {}),
         }
         candidate.pop("learning_object_ids", None)
-    # Reading is never blocked, and what it showed is recorded (the sources
-    # spec's §5.1 `reading`): the exposure rule then reads these rows.
+    # Reading is never blocked, and what it showed is recorded (as `reading`
+    # exposure): the exposure rule then reads these rows.
     shown = [f"{candidate['extraction_id']}:{span}" for candidate in candidates for span in candidate["span_ids"]]
     recorded: dict[str, str] = {}
     if shown:

@@ -1,16 +1,16 @@
-"""Reader workbench RW4d RPCs: keep a comparison, remove it, reopen it, its marks.
+"""Comparison keeping RPCs: keep a comparison, remove it, reopen it, its marks.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py). No model call:
-each reads the stored comparison (the sources spec's ``source_comparisons``
+each reads the stored comparison (its ``source_comparisons``
 row) and writes, on the learner's press only, source-object proposals through
 ``reader.source_objects`` (``source_retrieval.kept_comparisons``). Nothing here
 writes a concept edge, facet merge, prerequisite, LO change, attempt,
 evidence, mastery, FSRS, scheduler state or a plan.
 
 Kill switch ``reader_compare.keep_enabled``: off, every RPC here refuses,
-the prompt contract has no ``compare_keep`` key, and RW4a's compare and RW1c's
-tutor offers are as they were. A follow-up on a library ask is bound by the
-ask's stored caller (RW4a's ``follow_up_caller``): while a cold administration
+the prompt contract has no ``compare_keep`` key, and the library compare and
+the tutor's offers have no keep. A follow-up on a library ask is bound by the
+ask's stored caller (``follow_up_caller``): while a cold administration
 of its item is open nothing is kept or reopened; a tutor comparison likewise
 by its request's stored item.
 
@@ -18,7 +18,7 @@ An existing keep is checked by its own persisted caller (:func:`_row_guard`),
 whichever RPC or ask names it: a tutor keep by the tutor keep's switch and its
 request's cold attempt, a library keep by the library keep's switch and its
 ask's binding. Reopening it, adding a take to it and its ``⇄`` mark follow the
-same rule (Codex verify of fix round 1, F4).
+same rule.
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ KEPT_COMPARISON_RPCS: tuple[str, ...] = (
 
 
 def prompt_contract_fields(vault: Any) -> dict[str, Any]:
-    """What the Reader's prompt contract adds for RW4d (absent while off)."""
+    """What the Reader's prompt contract adds for keeping comparisons (absent while off)."""
 
     library = KC.keep_enabled(vault)
     tutor = KC.tutor_keep_enabled(vault)
@@ -126,7 +126,7 @@ class TakeInput(ParamsModel):
     text: str = Field(min_length=1, max_length=KC.MAX_TAKE_CHARS)
     #: One passage key (a claim) or two (a pair), as the table's rows name them.
     keys: list[str] = Field(default_factory=list, max_length=2)
-    #: Reader CA4 (a keep by point): the row the take is on, or the whole comparison.
+    #: A keep by point: the row the take is on, or the whole comparison.
     point_id: str | None = Field(default=None, max_length=40)
     about: Literal["comparison"] | None = None
 
@@ -148,7 +148,7 @@ class KeepInput(ParamsModel):
     #: a take on an older kept comparison stays on it. Omitted: the ask's latest.
     comparison_id: str | None = None
     takes: list[TakeInput] = Field(default_factory=list, max_length=KC.MAX_TAKES)
-    #: Reader CA4 (a comparison by point): the rows the learner hid. Before Keep
+    #: A comparison by point: the rows the learner hid. Before Keep
     #: they are left out; after it a newly hidden row's proposals are superseded
     #: and a row shown again is proposed again. Omitted: unchanged.
     hidden_points: list[str] | None = Field(default=None, max_length=200)
@@ -157,7 +157,7 @@ class KeepInput(ParamsModel):
 @method("reader.library_compare_keep", KeepInput)
 def reader_library_compare_keep(ctx: SidecarContext, params: KeepInput) -> dict[str, Any]:
     """Keep this comparison: its claims and relations as proposals, with the
-    learner's take (spec §7.8; G43). A second press adds only new takes."""
+    learner's take. A second press adds only new takes."""
 
     if (params.ask_id is None) == (params.tool_call_id is None):
         raise SidecarError("validation_error", "Name the library question or the tutor's comparison to keep.")

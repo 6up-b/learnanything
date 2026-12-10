@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.background_jobs` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The asynchronous jobs a sidecar context starts from a request (test-thread-leak review F1).
+`learnloop_sidecar.background_jobs` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The asynchronous jobs a sidecar context starts from a request.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -50,27 +50,27 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/background_jobs.py](../../../../../src/learnloop_sidecar/background_jobs.py) |
-| Source lines | 163 |
+| Source lines | 162 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class BackgroundJobs` ([source](../../../../../src/learnloop_sidecar/background_jobs.py), line 71) — The request-started job threads of one sidecar context.
-  - `__init__(self) -> None` (line 74; internal)
-  - `epoch(self) -> int` (line 79; public) — The epoch a job starting now belongs to (capture it before building the job's cancellation predicate, and pass it to :meth:`spawn`).
-  - `closed_since(self, epoch: int) -> bool` (line 86; public) — Whether the context was closed after a job of ``epoch`` started.
-  - `spawn(self, target: Callable[[], Any], *, name: str, epoch: int | None=None) -> threading.Thread` (line 92; public) — Start ``target`` on a daemon thread owned by this context: a close cancels it (its requests refused from then on) and joins it, bounded.
-  - `cancel(self) -> list[threading.Thread]` (line 120; public) — End the current epoch: every job started so far is cancelled.
-  - `close(self, timeout: float=CLOSE_JOIN_SECONDS) -> None` (line 129; public) — Cancel every job started so far, then join them for at most ``timeout`` seconds in all.
-  - `running(self) -> list[threading.Thread]` (line 145; public)
-- `background_jobs(ctx: Any) -> BackgroundJobs` ([source](../../../../../src/learnloop_sidecar/background_jobs.py), line 150) — ``ctx``'s job registry (a stand-in context without one gets its own).
+- `class BackgroundJobs` ([source](../../../../../src/learnloop_sidecar/background_jobs.py), line 70) — The request-started job threads of one sidecar context.
+  - `__init__(self) -> None` (line 73; internal)
+  - `epoch(self) -> int` (line 78; public) — The epoch a job starting now belongs to (capture it before building the job's cancellation predicate, and pass it to :meth:`spawn`).
+  - `closed_since(self, epoch: int) -> bool` (line 85; public) — Whether the context was closed after a job of ``epoch`` started.
+  - `spawn(self, target: Callable[[], Any], *, name: str, epoch: int | None=None) -> threading.Thread` (line 91; public) — Start ``target`` on a daemon thread owned by this context: a close cancels it (its requests refused from then on) and joins it, bounded.
+  - `cancel(self) -> list[threading.Thread]` (line 119; public) — End the current epoch: every job started so far is cancelled.
+  - `close(self, timeout: float=CLOSE_JOIN_SECONDS) -> None` (line 128; public) — Cancel every job started so far, then join them for at most ``timeout`` seconds in all.
+  - `running(self) -> list[threading.Thread]` (line 144; public)
+- `background_jobs(ctx: Any) -> BackgroundJobs` ([source](../../../../../src/learnloop_sidecar/background_jobs.py), line 149) — ``ctx``'s job registry (a stand-in context without one gets its own).
 
 ### Module constants
 
-- `LOG` ([src/learnloop_sidecar/background_jobs.py](../../../../../src/learnloop_sidecar/background_jobs.py), line 40)
-- `CLOSE_JOIN_SECONDS` ([src/learnloop_sidecar/background_jobs.py](../../../../../src/learnloop_sidecar/background_jobs.py), line 44)
+- `LOG` ([src/learnloop_sidecar/background_jobs.py](../../../../../src/learnloop_sidecar/background_jobs.py), line 39)
+- `CLOSE_JOIN_SECONDS` ([src/learnloop_sidecar/background_jobs.py](../../../../../src/learnloop_sidecar/background_jobs.py), line 43)
 
 ### Explicit exports
 
@@ -82,7 +82,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _ClosingGate` ([source](../../../../../src/learnloop_sidecar/background_jobs.py), line 47) — Refuses a job's physical model requests once its epoch has ended; an outer gate (installed by the job itself) is admitted first and settled on a refusal, so nothing it reserved is kept for a request never sent.
+- `class _ClosingGate` ([source](../../../../../src/learnloop_sidecar/background_jobs.py), line 46) — Refuses a job's physical model requests once its epoch has ended; an outer gate (installed by the job itself) is admitted first and settled on a refusal, so nothing it reserved is kept for a request never sent.
 
 ## Who imports or calls it
 

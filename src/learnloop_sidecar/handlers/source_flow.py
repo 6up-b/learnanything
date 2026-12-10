@@ -1,4 +1,4 @@
-"""Reader Workbench v3 RPCs for In-Text Flow Instruments & FormulaDAG (FI1–FI4).
+"""Reader Workbench v3 RPCs for In-Text Flow Instruments & FormulaDAG.
 
 Registers:
 - ``source.flow.ensure_symbols``: polled background job extracting/caching

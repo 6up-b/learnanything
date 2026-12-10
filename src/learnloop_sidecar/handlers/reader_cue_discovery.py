@@ -1,4 +1,4 @@
-"""Reader workbench RW3b RPCs: discovered cues (spec_reader_workbench_v1 §6.2-6.4).
+"""Discovered cue RPCs.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py). With
 ``cues.discovery_enabled`` the guide plan's ``cues`` carry the discovered
@@ -14,8 +14,8 @@ these RPCs add:
   the Reader's ``source_open_id`` (minted once per open of a source), and all
   the jobs of one open draw on ONE call budget,
   ``cues.max_calls_per_source_open``: re-asks, new targets, failures and
-  retries included, so a new ``targets_key`` never refills it (Codex verify
-  F16). Over every open, remount, reload and restart, a source's judge calls
+  retries included, so a new ``targets_key`` never refills it. Over every
+  open, remount, reload and restart, a source's judge calls
   in any rolling 24 hours stay within ``cues.max_calls_per_source_per_day``,
   counted from the durable receipts (``PC.discovery_calls_last_24h``); a source's
   discovery jobs run one at a time, so that count is exact in this process.
@@ -27,21 +27,22 @@ these RPCs add:
   batch names the cue plan it was seen on (``discovery.plan_id``, issued
   with every plan the sidecar serves) and is resolved against that plan as
   it was served, kept here unchanged, never against the plan as it is now
-  (a density change before the flush, Codex verify F17); an unknown or
+  (a density change before the flush, say); an unknown or
   expired plan id is refused and nothing is stored.
-* ``reader.cue_tap`` names the plan the cue was first seen on in the visit
-  (round 5, F17): an impression the tap must create takes that plan's kept
+* ``reader.cue_tap`` names the plan the cue was first seen on in the visit:
+  an impression the tap must create takes that plan's kept
   metadata, never the current plan's; with an unknown or expired plan the
   tap is recorded and its impression part is refused.
 * ``reader.cue_tap``: a tap on any cue while discovery is on (open, check me,
   try this step first, not relevant and its undo): one salience-only event,
   a ``learner_card`` verdict on ``passage_cue`` and the impression's first
-  response. "Check me" proposes one item as RW3a's does; "try this step
-  first" opens RW1b's next-step question in the Reader (a learner pick).
+  response. "Check me" proposes one item as a Guide cue's does; "try this step
+  first" opens active reading's next-step question in the Reader (a learner pick).
 
 Display only: nothing here writes evidence, mastery, grading, scheduling or a
 plan. Off (``cues.enabled`` or ``cues.discovery_enabled`` false) every RPC here
-refuses with ``cues_disabled`` and the guide plan is RW3a's, byte for byte.
+refuses with ``cues_disabled`` and the guide plan is byte for byte what it is
+without discovery.
 """
 from __future__ import annotations
 
@@ -78,7 +79,7 @@ CUE_DISCOVERY_RPCS: tuple[str, ...] = (
     "reader.cue_tap",
 )
 MAX_KEPT_JOBS = 32
-#: Cue plans kept for the impressions queued on them (the newest; F17).
+#: Cue plans kept for the impressions queued on them (the newest).
 MAX_KEPT_PLANS = 256
 #: A kept plan older than this is expired: its impressions are refused.
 PLAN_TTL_SECS = 12 * 60 * 60
@@ -143,17 +144,17 @@ def _clock() -> float:
 
 def remember(ctx: SidecarContext, extraction_id: str, cues: dict[str, Any], *, vault: Any, repository: Any) -> None:
     """The guide plan's merged cues, kept per source so a tap or an impression
-    is resolved by id without rebuilding the plan (RW3a friction note 5).
+    is resolved by id without rebuilding the plan.
 
     Kept with the loaded vault they were computed on: a reload or a vault
     switch publishes a new one, and its switches (``cues.try_first_enabled``
-    among them) decide afresh, so cues kept from before it are never used
-    (Codex re-review F15). Within one load they are reused as before.
+    among them) decide afresh, so cues kept from before it are never used.
+    Within one load they are reused.
 
     Each plan is also given an id (``discovery.plan_id``) and kept, unchanged
     (a deep copy), under it: the Reader's impressions name the plan they were
     seen on and are resolved against it, whatever the plan is by the time
-    they are sent (Codex verify F17)."""
+    they are sent."""
 
     from learnloop.ids import new_ulid
 
@@ -226,14 +227,14 @@ class _Job:
     result: dict[str, Any] | None = None
     error: SidecarError | None = None
     cancelled: bool = False
-    #: Plan-first transport T1: the OpenRouter offer the job's requests made
+    #: The OpenRouter offer the job's requests made
     #: (a ``plan_fallback`` hint), relayed by the read that finds it done.
     fallback_offer: dict[str, Any] | None = None
 
 
 @dataclass
 class _OpenBudget:
-    """The one judge call budget of one source open (Codex verify F16).
+    """The one judge call budget of one source open.
 
     Every job of the open draws on ``budget``: a re-ask, a job for new
     targets, a failure and a retry alike, so a new ``targets_key`` never
@@ -255,7 +256,7 @@ class CueDiscoveryJobs:
         self._kept: dict[str, _Job] = {}
         self._opens: OrderedDict[str, _OpenBudget] = OrderedDict()
         #: One lock per (vault database, source): its jobs run one at a time,
-        #: so the daily count each reads is the receipts' own (F16).
+        #: so the daily count each reads is the receipts' own.
         self._sources: dict[tuple[str, str], threading.Lock] = {}
 
     def _source_lock(self, sqlite_path: Any, extraction_id: str) -> threading.Lock:
@@ -308,9 +309,9 @@ class CueDiscoveryJobs:
         embedder = getattr(ctx, "cue_embedder", None)
 
         def cancelled() -> bool:
-            """Asked before each target and each request (Codex review F1):
+            """Asked before each target and each request:
             the job ends on a cancel, shutdown, the context's close (EOF
-            included: test-thread-leak review F1), a reload or a vault switch
+            included), a reload or a vault switch
             (the generation it started on is no longer the published one),
             or once discovery is switched off in the vault loaded now."""
 
@@ -320,7 +321,7 @@ class CueDiscoveryJobs:
             current = provider()
             return current is None or not PC.discovery_enabled(current)
 
-        # T1 landing (redesign D): the job belongs to the action whose request started it,
+        # The job belongs to the action whose request started it,
         # and carries that action's token when it is granted (taken here, in the request).
         from learnloop.ai import plan_fallback as _plan_fallback
 
@@ -333,13 +334,13 @@ class CueDiscoveryJobs:
             from learnloop.ai.execution import record_model_calls
             from learnloop.db.repositories import Repository
 
-            # Plan-first transport T1: the job's thread has no RPC collector;
+            # The job's thread has no RPC collector;
             # it keeps its own offers and the read that finds it done relays them.
             with plan_fallback.unit(grant, origin, stamp) as offers:
                 try:
                     worker_repo = Repository.attach(sqlite_path)
                     # One job of this source at a time, on the open's one budget
-                    # and under the source's daily cap (F16).
+                    # and under the source's daily cap.
                     with source_lock, record_model_calls(worker_repo, owner_kind="sidecar_rpc",
                                                          owner_id=f"reader.cue_discovery:{job.job_id}"):
                         opened.cancelled = cancelled
@@ -393,7 +394,7 @@ def _job_payload(job: _Job) -> dict[str, Any]:
 class CueDiscoveryInput(ParamsModel):
     extraction_id: str
     #: The Reader's id for this open of the source (minted once per open): its
-    #: jobs share one call budget (F16).
+    #: jobs share one call budget.
     source_open_id: str = Field(min_length=1, max_length=80)
 
 
@@ -465,7 +466,7 @@ class CueImpressionEntry(ParamsModel):
 class CueImpressionsInput(ParamsModel):
     extraction_id: str
     visit_id: str = Field(min_length=1, max_length=80)
-    #: The cue plan these impressions were seen on (``discovery.plan_id``; F17).
+    #: The cue plan these impressions were seen on (``discovery.plan_id``).
     plan_id: str = Field(min_length=1, max_length=80)
     entries: list[CueImpressionEntry] = Field(default_factory=list, max_length=200)
 
@@ -474,7 +475,7 @@ class CueImpressionsInput(ParamsModel):
 def reader_cue_impressions(ctx: SidecarContext, params: CueImpressionsInput) -> dict[str, Any]:
     """Record impressions (once per visit and cue; the first one stands),
     each resolved against the plan it was seen on: its arm, density,
-    suppression, seed and propensity as that plan was served (F17)."""
+    suppression, seed and propensity as that plan was served."""
 
     from learnloop.clock import utc_now_iso
     from learnloop.db.stores import reader_cue_links as store
@@ -507,8 +508,7 @@ def reader_cue_impressions(ctx: SidecarContext, params: CueImpressionsInput) -> 
             # What the server decides, it records, whatever the client says;
             # a held-out cue the Reader's own rules would not have drawn (the
             # spacing or the restored line, applied to held-out cues as to
-            # drawn ones) is recorded with that reason, outside both arms
-            # (Codex review F4).
+            # drawn ones) is recorded with that reason, outside both arms.
             if where == "holdout":
                 shown, reason = False, entry.reason if entry.reason in CLIENT_REASONS else "holdout"
             elif where == "density":
@@ -531,7 +531,7 @@ class CueTapInput(ParamsModel):
     extraction_id: str
     cue_id: str
     action: str
-    #: The cue plan the cue was first seen on in this visit (F17, round 5):
+    #: The cue plan the cue was first seen on in this visit:
     #: an impression this tap creates takes that plan's kept metadata.
     plan_id: str = Field(min_length=1, max_length=80)
     text: str | None = None
@@ -554,7 +554,7 @@ def reader_cue_tap(ctx: SidecarContext, params: CueTapInput) -> dict[str, Any]:
     try:
         # A drawn mark resolves through the plan's cues kept for this reading;
         # the plan is built only for a cue not among them (a "not relevant"
-        # being undone), never for an ordinary tap (RW3a friction note 5).
+        # being undone), never for an ordinary tap.
         found_now = _index(_cues_now(ctx, vault, repository, extraction_id)).get(params.cue_id)
         cached = found_now[1] if found_now is not None and found_now[0] == "mark" else None
         if cached is not None and not PC.protection(vault, repository, extraction_id).allows(
@@ -566,7 +566,7 @@ def reader_cue_tap(ctx: SidecarContext, params: CueTapInput) -> dict[str, Any]:
             if params.action == "try_first" and cue.get("relation") != "try_first":
                 raise SidecarError("validation_error", "Only a try-this-step-first note offers that.")
             if cue.get("relation") == "try_first" and not PC.try_first_enabled(vault):
-                # The switch as loaded now decides, whatever was kept (F15).
+                # The switch as loaded now decides, whatever was kept.
                 raise SidecarError("validation_error", "Try this step first is switched off.")
             right_kind = PC.TARGET_RIGHT_KIND
         else:
@@ -584,7 +584,7 @@ def reader_cue_tap(ctx: SidecarContext, params: CueTapInput) -> dict[str, Any]:
     impression = None
     if params.visit_id and response_kind is not None:
         # The impression part is resolved against the plan the cue was seen
-        # on, never the plan as it is now (F17, round 5): a missing
+        # on, never the plan as it is now: a missing
         # impression is created from that plan's kept metadata, and with an
         # unknown or expired plan nothing is written here (the tap above
         # stands, with no metadata invented).

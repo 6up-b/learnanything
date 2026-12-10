@@ -1,4 +1,4 @@
-"""Reader workbench v2 RPC: ``companion.history`` (spec §3.4, §8.5), every tutor exchange by day and
+"""Reader workbench v2 RPC: ``companion.history``, every tutor exchange by day and
 desk, newest first, a page at a time.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py). Read only; no model call (the search by
@@ -21,7 +21,7 @@ COMPANION_RPCS: tuple[str, ...] = ("companion.history",)
 
 
 class CompanionHistoryInput(ParamsModel):
-    # ``from`` is a Python keyword; the wire name stays the spec's.
+    # ``from`` is a Python keyword; the wire name stays ``from``.
     date_from: date | None = Field(default=None, alias="from")
     date_to: date | None = Field(default=None, alias="to")
     desk_id: str | None = None

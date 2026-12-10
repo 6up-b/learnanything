@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.hints` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Adaptive hints H2a RPCs: hints written for the learner's work (spec_adaptive_hints_v1 §4.1, §5, §7.1).
+`learnloop_sidecar.handlers.hints` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Adaptive hint RPCs: hints written for the learner's work.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/hints.py](../../../../../../src/learnloop_sidecar/handlers/hints.py) |
-| Source lines | 548 |
+| Source lines | 546 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -59,21 +59,21 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `get(self, job_id: str) -> _HintJob | None` (line 157; public)
 - `class RequestHintInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 185)
 - `request_hint(ctx: SidecarContext, params: RequestHintInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 204) — Ask for a hint written for the learner's work (a job; see the module).
-- `class HintJobInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 436)
-- `hint_job(ctx: SidecarContext, params: HintJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 441) — A hint job's state, at once (never a wait on the request path).
-- `cancel_hint(ctx: SidecarContext, params: HintJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 456) — Cancel a hint request before it is shown: it is never delivered, and its row stays ``shown = 0`` (it counts nothing).
-- `class DiscriminateAnswerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 469)
-- `answer_discriminating(ctx: SidecarContext, params: DiscriminateAnswerInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 480) — Record the learner's answer to a discriminating question (fire and forget: the screen never waits on it).
-- `class SetHelpStyleInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 521)
-- `set_help_style(ctx: SidecarContext, params: SetHelpStyleInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 526) — Write the one stored help-style preference every surface reads (``[hints] help_style``, spec D5): from the hint panel's "⋯" menu and from Settings.
+- `class HintJobInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 434)
+- `hint_job(ctx: SidecarContext, params: HintJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 439) — A hint job's state, at once (never a wait on the request path).
+- `cancel_hint(ctx: SidecarContext, params: HintJobInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 454) — Cancel a hint request before it is shown: it is never delivered, and its row stays ``shown = 0`` (it counts nothing).
+- `class DiscriminateAnswerInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 467)
+- `answer_discriminating(ctx: SidecarContext, params: DiscriminateAnswerInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 478) — Record the learner's answer to a discriminating question (fire and forget: the screen never waits on it).
+- `class SetHelpStyleInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 519)
+- `set_help_style(ctx: SidecarContext, params: SetHelpStyleInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 524) — Write the one stored help-style preference every surface reads (``[hints] help_style``): from the hint panel's "⋯" menu and from Settings.
 
 ### Module constants
 
 - `LOG` ([src/learnloop_sidecar/handlers/hints.py](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 59)
 - `HINT_SERVICE_RPCS` ([src/learnloop_sidecar/handlers/hints.py](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 62)
 - `MAX_KEPT_JOBS` ([src/learnloop_sidecar/handlers/hints.py](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 69)
-- `HINT_PANEL_RPCS` ([src/learnloop_sidecar/handlers/hints.py](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 517)
-- `HELP_STYLES` ([src/learnloop_sidecar/handlers/hints.py](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 518)
+- `HINT_PANEL_RPCS` ([src/learnloop_sidecar/handlers/hints.py](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 515)
+- `HELP_STYLES` ([src/learnloop_sidecar/handlers/hints.py](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 516)
 
 ### Explicit exports
 
@@ -90,15 +90,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_as_sidecar_error(exc: BaseException) -> SidecarError` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 162)
 - `_jobs(ctx: SidecarContext) -> HintJobs` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 173)
 - `_immediate(result: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 181)
-- `_figure_provider(vault: Any, repository: Any, item: Any) -> Callable[[Any], Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 255) — Reader RW5d P3 (§11.4): the chooser's ``explore_figure`` precondition read, given to the hint service only while ``figures.help_kind_enabled`` is on, and never on a check on your own (as no hint is offered there unasked: G-SM17).
+- `_figure_provider(vault: Any, repository: Any, item: Any) -> Callable[[Any], Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 255) — The chooser's ``explore_figure`` precondition read, given to the hint service only while ``figures.help_kind_enabled`` is on, and never on a check on your own (as no hint is offered there unasked).
 - `_job_payload(ctx: SidecarContext, job: _HintJob) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 290) — The job as the wire reads it; the read that returns a ready hint delivers it.
 - `_figure_reveal(repository: Any, item: Any, figure_id: str) -> tuple[float, str]` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 321) — A served figure's key overlap (its model-written text and readouts, :func:`learnloop.figures.help.reveal_text`) and its reveal basis.
 - `_figure_deliverable(vault: Any, repository: Any, assist_id: str) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 333) — Whether a prepared row may be shown now: every row but a chooser's figure; that one only with ``figures.help_kind_enabled`` on, its figure not withheld now and its item not cold now (rechecked at delivery, as a figure build's delivery is).
 - `class _RevealNotRecorded(Exception)` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 362) — The shown hint's reveal could not be written (rolls the delivery back).
-- `_deliver(ctx: SidecarContext, practice_item_id: str, assist_id: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 366) — Show the prepared row and write its key overlap to the reveal ledger (§5: ``tutor_answer`` with basis ``hint:<kind>:L<level>``) in ONE transaction (review round 2, V4): a hint is never shown without its reveal.
-- `_schedule_merge(ctx: SidecarContext, vault: Any, repository: Any, practice_item_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 422) — H1's lazy learner-route merge after a hint is shown (H2a review F9): background, with H1's locks, claim, lease, envelope and kill switches; never delays or fails the delivery.
-- `_require_job(ctx: SidecarContext, job_id: str) -> _HintJob` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 447)
-- `_queue_learner_text(ctx: SidecarContext, vault: Any, repository: Any, assist_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 503) — Queue a ``hint_feedback`` learner text (H2b, migration 212) and wake the post-attempt worker's ``gaps`` slot.
+- `_deliver(ctx: SidecarContext, practice_item_id: str, assist_id: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 366) — Show the prepared row and write its key overlap to the reveal ledger (``tutor_answer`` with basis ``hint:<kind>:L<level>``) in ONE transaction: a hint is never shown without its reveal.
+- `_schedule_merge(ctx: SidecarContext, vault: Any, repository: Any, practice_item_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 420) — The lazy learner-route merge after a hint is shown: background, with the approach maps' locks, claim, lease, envelope and kill switches; never delays or fails the delivery.
+- `_require_job(ctx: SidecarContext, job_id: str) -> _HintJob` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 445)
+- `_queue_learner_text(ctx: SidecarContext, vault: Any, repository: Any, assist_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/hints.py), line 501) — Queue a ``hint_feedback`` learner text (migration 212) and wake the post-attempt worker's ``gaps`` slot.
 
 ## Who imports or calls it
 

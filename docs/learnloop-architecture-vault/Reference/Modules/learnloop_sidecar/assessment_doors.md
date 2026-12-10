@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.assessment_doors` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The sidecar's door for items an assessment holds: every method that takes an item id refuses a held one unless it administers it (owner, 2026-12-03: a lesson's delayed check is held as an exam item is, so all help is refused).
+`learnloop_sidecar.assessment_doors` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The sidecar's door for items an assessment holds: every method that takes an item id refuses a held one unless it administers it (a lesson's delayed check is held as an exam item is, so all help is refused).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

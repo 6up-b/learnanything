@@ -1,5 +1,5 @@
-"""Reader workbench v2 RPCs: scratchpads (spec §3.4, §10). ``pad.get``, ``pad.list`` and ``pad.apply`` (RD0); and
-RD4's backend: ``pad.submit_block``, ``pad.proposals``, ``proposal.label``, ``pad.drain`` and the carried questions
+"""Reader workbench v2 RPCs: scratchpads. ``pad.get``, ``pad.list`` and ``pad.apply``; and
+the pad backend: ``pad.submit_block``, ``pad.proposals``, ``proposal.label``, ``pad.drain`` and the carried questions
 (``carried.carry``, ``carried.list``, ``carried.mark``).
 
 Desktop only (pinned in tests/test_mobile_allowlist.py). A pad is the learner's own writing, never evidence: its
@@ -33,9 +33,9 @@ from learnloop_sidecar.workbench_protection import block_places, check_placed_qu
 
 LOG = logging.getLogger(__name__)
 
-#: Every RPC this module registered in RD0 (pinned desktop-only).
+#: The pad RPCs proper (pinned desktop-only).
 PAD_RPCS: tuple[str, ...] = ("pad.get", "pad.list", "pad.apply")
-#: RD4's (pinned desktop-only).
+#: The pad backend's (pinned desktop-only).
 PAD_RD4_RPCS: tuple[str, ...] = (
     "pad.submit_block", "pad.proposals", "proposal.label", "pad.drain", "carried.carry", "carried.list",
     "carried.mark",
@@ -150,7 +150,7 @@ def pad_apply_handler(ctx: SidecarContext, params: PadApplyInput) -> dict[str, A
     return versioned(reply)
 
 
-# -- submitting a block (spec §10.9) ------------------------------------------------------------------------------
+# -- submitting a block ------------------------------------------------------------------------------
 
 
 class SubmitTarget(ParamsModel):
@@ -312,7 +312,7 @@ def pad_submit_block_handler(ctx: SidecarContext, params: PadSubmitBlockInput) -
     return _submission_reply(row, duplicate=False, entry=entry)
 
 
-# -- proposals and their labels (spec §10.6) ----------------------------------------------------------------------
+# -- proposals and their labels ----------------------------------------------------------------------
 
 
 class PadProposalsInput(ParamsModel):
@@ -353,7 +353,7 @@ def proposal_label_handler(ctx: SidecarContext, params: ProposalLabelInput) -> d
     return versioned(out)
 
 
-# -- the desk drain and carried questions (spec §10.12) -----------------------------------------------------------
+# -- the desk drain and carried questions -----------------------------------------------------------
 
 
 class PadDrainInput(ParamsModel):

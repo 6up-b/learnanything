@@ -1,12 +1,12 @@
 """The sidecar's door for items an assessment holds: every method that takes an item id refuses a held one unless it
-administers it (owner, 2026-12-03: a lesson's delayed check is held as an exam item is, so all help is refused).
+administers it (a lesson's delayed check is held as an exam item is, so all help is refused).
 
 An item is held (``content.sources.exam_material.held_items``) while its administration runs: an exam item until its
 pool is released, a lesson's delayed check from its serve to its answer. ``registry.method`` runs
 :func:`refuse_held_item` before the handler of every method whose parameters name an item, so a hint, an explanation,
 the printed copy, a figure, a teach-back, a rung variant, the tutor or an edit shows and sends nothing of a held item,
-and a method added later starts refused for it without a rule of its own. An exam item used to be protected from
-these doors only by never being served outside its sitting. Kept apart from ``serving`` (which imports the registry
+and a method added later starts refused for it without a rule of its own. Serving an exam item only in its sitting
+does not keep it from these doors, which take an id. Kept apart from ``serving`` (which imports the registry
 through the request origin) so the registry depends on it without a cycle.
 """
 

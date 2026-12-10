@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.as_printed` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader CA1: the problem as printed on the desktop (ux_reader_compare_ask_v1 §8, K15).
+`learnloop_sidecar.handlers.as_printed` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: The problem as printed on the desktop.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class AsPrintedInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 42)
 - `class TranscriptionReportInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 47)
-- `cold_now(vault: Any, repository: Any, practice_item_id: str) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 63) — The item is administered on your own now (D46: nothing locates it): a due cold follow-up on it, an active diagnostic presentation of it, or DL2's due "Check once" served cold (F1: the first two need no commitment).
+- `cold_now(vault: Any, repository: Any, practice_item_id: str) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 63) — The item is administered on your own now (and then nothing locates it): a due cold follow-up on it, an active diagnostic presentation of it, or a due "Check once" served cold (the first two need no commitment).
 - `practice_as_printed(ctx: SidecarContext, params: AsPrintedInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 111)
 - `practice_report_transcription(ctx: SidecarContext, params: TranscriptionReportInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 140)
 
@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_origin(repository: Any, item: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 52) — The item's print with its solution guard's full reader (Astra batch review): every block's effective role, a solution region's body included.
+- `_origin(repository: Any, item: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 52) — The item's print with its solution guard's full reader: every block's effective role, a solution region's body included.
 - `_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 59)
 - `_source_title(repository: Any, source_id: str | None, extraction_id: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/as_printed.py), line 85) — The book's learner title (``add_source.learner_title``: its display title, else its file name in words), so a book imported without a title is named as the Library names it rather than "your book".
 

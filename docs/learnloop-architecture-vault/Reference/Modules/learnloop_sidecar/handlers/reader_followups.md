@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.reader_followups` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench RW6b part 1: cold follow-ups (spec_reader_workbench_v1 §9.3; UX §4.8-§4.9, S15).
+`learnloop_sidecar.handlers.reader_followups` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Cold follow-ups in the Reader.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,28 +46,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/reader_followups.py](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py) |
-| Source lines | 193 |
+| Source lines | 192 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `prepare_followups(ctx: SidecarContext, vault: Any, repository: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 65) — Before the day's plan: re-value the pending follow-ups (once a local day, no model call) and start planning any ended session in the background.
-- `class ReaderFollowupsInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 127)
-- `reader_followups(ctx: SidecarContext, params: ReaderFollowupsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 135) — "Coming up": a dated timeline, never a count.
-- `class FollowupUndoInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 148)
-- `reader_followup_undo(ctx: SidecarContext, params: FollowupUndoInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 154) — Undo one scheduled check; ``reason`` is the optional "why?".
-- `class FollowupUndoAllInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 164)
-- `reader_followup_undo_all(ctx: SidecarContext, params: FollowupUndoAllInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 170)
-- `class FollowupRestoreInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 178)
-- `reader_followup_restore(ctx: SidecarContext, params: FollowupRestoreInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 183) — Undo a retirement (or an undo): the check is pending again.
+- `prepare_followups(ctx: SidecarContext, vault: Any, repository: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 64) — Before the day's plan: re-value the pending follow-ups (once a local day, no model call) and start planning any ended session in the background.
+- `class ReaderFollowupsInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 126)
+- `reader_followups(ctx: SidecarContext, params: ReaderFollowupsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 134) — "Coming up": a dated timeline, never a count.
+- `class FollowupUndoInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 147)
+- `reader_followup_undo(ctx: SidecarContext, params: FollowupUndoInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 153) — Undo one scheduled check; ``reason`` is the optional "why?".
+- `class FollowupUndoAllInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 163)
+- `reader_followup_undo_all(ctx: SidecarContext, params: FollowupUndoAllInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 169)
+- `class FollowupRestoreInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 177)
+- `reader_followup_restore(ctx: SidecarContext, params: FollowupRestoreInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 182) — Undo a retirement (or an undo): the check is pending again.
 
 ### Module constants
 
-- `READER_RW6B_RPCS` ([src/learnloop_sidecar/handlers/reader_followups.py](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 37)
-- `JOB_NAME` ([src/learnloop_sidecar/handlers/reader_followups.py](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 43)
-- `_PLANNING` ([src/learnloop_sidecar/handlers/reader_followups.py](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 44)
+- `READER_RW6B_RPCS` ([src/learnloop_sidecar/handlers/reader_followups.py](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 36)
+- `JOB_NAME` ([src/learnloop_sidecar/handlers/reader_followups.py](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 42)
+- `_PLANNING` ([src/learnloop_sidecar/handlers/reader_followups.py](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 43)
 
 ### Explicit exports
 
@@ -79,9 +79,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_now() -> datetime` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 47)
-- `_search(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 51)
-- `_valuer(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 59)
+- `_now() -> datetime` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 46)
+- `_search(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 50)
+- `_valuer(vault: Any, repository: Any) -> Any` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_followups.py), line 58)
 
 ## Who imports or calls it
 

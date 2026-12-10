@@ -29,7 +29,7 @@ class ProposeGraphEditsInput(ParamsModel):
 
 @method("propose_graph_edits", ProposeGraphEditsInput)
 def propose_graph_edits_handler(ctx: SidecarContext, params: ProposeGraphEditsInput) -> dict[str, Any]:
-    """Compile user graph edits into ONE pending proposal batch (design "Write path").
+    """Compile user graph edits into ONE pending proposal batch.
 
     Provider ``user``, purpose ``graph_editor``, summary = ``rationale``; every
     edit becomes a pending proposal item validated identically to Codex-authored
@@ -65,8 +65,7 @@ def queue_restructure_request_handler(
 
     Records a ``restructure_request`` generation-need that surfaces in the
     maintenance feed. There is no split endpoint yet; merges apply directly
-    (``propose_facet_merge``). Facet locks, which this used to require, were
-    removed (owner, 2026-10-12)."""
+    (``propose_facet_merge``). No facet lock is needed: facets have none."""
 
     vault, _repository = ctx.require_vault()
     try:

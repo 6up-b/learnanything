@@ -1,4 +1,4 @@
-"""Reader workbench RW1b: the intent box and active reading (spec_reader_workbench_v1 §4.2-§4.5).
+"""The Reader's intent box and active reading.
 
 The intent box's router:
 
@@ -31,7 +31,7 @@ off): ``reader_intent.enabled`` (the box and its router; with
 (speculative routings are not made), ``reader_active_reading.enabled`` (the
 active-reading RPCs), ``reader_formative.enabled`` (no learner text is
 queued). Held-out material is never sent to a model, the Decider included.
-Desktop only (pinned in tests/test_mobile_allowlist.py; spec D20).
+Desktop only (pinned in tests/test_mobile_allowlist.py).
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ RW1B_RPCS = (
 
 
 def intent_enabled(vault: Any) -> bool:
-    """The intent box is on: its switch and RW1a's inquiry (its rail and shared parts)."""
+    """The intent box is on: its switch and the Reader's inquiry (its rail and shared parts)."""
 
     return bool(vault.config.reader_intent.enabled) and RD.inquiry_enabled(vault)
 
@@ -86,7 +86,7 @@ def active_reading_enabled(vault: Any) -> bool:
 
 
 def prompt_contract_fields(vault: Any) -> dict[str, Any]:
-    """What the Reader's prompt contract adds for RW1b (absent while off, so
+    """What the Reader's prompt contract adds for the intent box (absent while off, so
     the wire is unchanged)."""
 
     fields: dict[str, Any] = {}
@@ -167,7 +167,7 @@ class _Running:
     routing: RI.Routing | None = None
     error: str | None = None
     #: A fate asked while the routing ran (the text changed, the box closed),
-    #: recorded by the worker once the routing lands (Codex review F12).
+    #: recorded by the worker once the routing lands.
     lock: threading.Lock = field(default_factory=threading.Lock)
     pending_fate: str | None = None
     #: Set when the worker is finished, its deferred fate included.
@@ -251,7 +251,7 @@ class IntentRoutings:
             run()
         else:
             # Owned by the context: its close cancels the job's further requests
-            # and joins it, bounded (test-thread-leak review F1).
+            # and joins it, bounded.
             background_jobs(ctx).spawn(run, name=f"reader-intent-{routing_id}")
         return running
 
@@ -272,7 +272,7 @@ def _routing_payload(running: _Running) -> dict[str, Any]:
     if not running.done.is_set():
         return {"routing_id": running.routing_id, "state": "pending", "speculative": running.speculative}
     if running.routing is None:
-        # The routing itself broke: Ask, as for any failure (G3).
+        # The routing itself broke: Ask, as for any failure.
         fallback = RI.Routing(running.routing_id, RI.DEFAULT_ACTION, RI.FALLBACK, running.speculative,
                               reason="failed")
         return {"state": "done", **fallback.as_dict()}
@@ -287,7 +287,7 @@ class ReaderRouteIntentInput(ParamsModel):
     speculative: bool = False
     # The learner's own notes: the Decider is offered the anchor-free actions only.
     notes: bool = False
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=200)
 
@@ -301,7 +301,7 @@ def reader_route_intent(ctx: SidecarContext, params: ReaderRouteIntentInput) -> 
     spans = [str(span) for span in params.span_ids if span]
     if not spans:
         raise SidecarError("validation_error", "A routing needs the selection's passages.")
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=extraction_id, span_ids=spans, reading_span_keys=params.span_keys)
     _refuse_held_out(vault, repository, extraction_id, spans)
     text = params.text.strip()
@@ -450,7 +450,7 @@ class ReaderActiveQuestionInput(ParamsModel):
     extraction_id: str
     span_ids: list[str]
     style: str
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=200)
 
@@ -468,7 +468,7 @@ def reader_active_question(ctx: SidecarContext, params: ReaderActiveQuestionInpu
         raise SidecarError("validation_error", f"Unknown question style {params.style!r}.")
     extraction_id = _extraction(repository, params.extraction_id)
     spans = [str(span) for span in params.span_ids if span]
-    # Reader CA6b fix round 5: the passages named are this reading's (fail closed).
+    # The passages named are this reading's (fail closed).
     require_identity(repository, extraction_id=extraction_id, span_ids=spans, reading_span_keys=params.span_keys)
     try:
         view = RQC.selection_view(repository, extraction_id=extraction_id, anchor_span_ids=spans, style=params.style)
@@ -497,8 +497,8 @@ def reader_active_question(ctx: SidecarContext, params: ReaderActiveQuestionInpu
         return versioned(response)
     from learnloop.ai import plan_fallback
 
-    # Under the passage check's own price, as its job resolves it (fix round
-    # L1): no offer or grant the job would refuse.
+    # Under the passage check's own price, as its job resolves it: no offer or
+    # grant the job would refuse.
     with plan_fallback.priced_by(RQC.PASSAGE_CHECK_PRICE_SETTING):
         _provider, runtime, client = ready_canonical_ingest_provider(vault)
     if client is None:
@@ -549,7 +549,7 @@ def reader_active_question_action(ctx: SidecarContext, params: ReaderActiveQuest
 
     vault, repository = _require_active(ctx)
     try:
-        # The self-check and its learner-text job are one write (review F7).
+        # The self-check and its learner-text job are one write.
         row, formative_job = AR.record_action(
             vault, repository, question_id=params.question_id, action=params.action,
             response_md=params.response, self_check=params.self_check,

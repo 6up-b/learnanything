@@ -86,7 +86,7 @@ def unservable_error(refused: Unservable) -> SidecarError:
 
 
 class LoadedVaultProvider:
-    """A context's loaded vault (called) and its reload generation (AD1 fix round 5, V1)."""
+    """A context's loaded vault (called) and its reload generation."""
 
     def __init__(self, context: "SidecarContext") -> None:
         self._context = context
@@ -98,7 +98,7 @@ class LoadedVaultProvider:
         return self.snapshot()[1]
 
     def snapshot(self) -> tuple[LoadedVault | None, int]:
-        """``(vault, generation)``, read together under the publication lock (fix round 6, V1-a)."""
+        """``(vault, generation)``, read together under the publication lock."""
 
         with self._context._vault_lock:
             return self._context.vault, int(self._context.vault_generation)
@@ -108,7 +108,7 @@ class LoadedVaultProvider:
 
         The comparison runs under the publication lock, so no reload is
         published between reading it and the admission it decides; the lock
-        is held for this comparison only (fix round 6, V1-a)."""
+        is held for this comparison only."""
 
         if not self._context.serving():
             return False
@@ -130,58 +130,58 @@ class SidecarContext:
     exam_grading: ExamGradingManager = field(
         default_factory=ExamGradingManager, repr=False
     )
-    # Slice 1 M2 (§11): drains the durable diagnose/embed queue off the request
+    # Drains the durable diagnose/embed queue off the request
     # path. Starts lazily when a submit queues a job (joint vaults never start it).
     post_attempt_worker: PostAttemptWorker = field(
         default_factory=PostAttemptWorker, repr=False
     )
-    # Adaptive hints H1 (fix round 2, M4): the approach-map builds a serve
+    # The approach-map builds a serve
     # starts belong to the loaded vault. Opening another vault, shutdown and
     # EOF drain them (bounded) and fence their late writes.
     map_builds: BackgroundBuilds = field(default_factory=BackgroundBuilds, repr=False)
-    # test-thread-leak review F1: the jobs a request starts on a thread of its
+    # The jobs a request starts on a thread of its
     # own (Reader cue discovery, library asks, reading-path judgments, intent
     # routings, hints, coverage). ``close`` cancels and joins them (bounded).
     background_jobs: BackgroundJobs = field(default_factory=BackgroundJobs, repr=False)
     # The notebook runtime (sandboxed marimo servers and their frame proxies), made on the first notebook.open.
     # A vault switch stops the previous vault's sessions and ``close`` stops them all (bounded).
     notebook_runtime: Any = field(default=None, repr=False)
-    # Adaptive difficulty AD1 (fix round 5, V1): bumped every time the loaded
+    # Bumped every time the loaded
     # vault object is replaced (a load, a reload, a re-read after recovery or
     # adoption). A background job's protection check reads it before and
     # after it builds the held-out predicate from the loaded vault, and its
     # request and record admissions compare it, so a reload in between is
     # never judged by the vault it replaced.
     vault_generation: int = field(default=0, repr=False)
-    # Fix round 6 (V1-a): the vault and its generation are published together
+    # The vault and its generation are published together
     # under this lock, and read together (``loaded_vault.snapshot()``), so no
     # reader sees the new vault with the old generation. Held for those few
     # instructions only, never across loading, protection, a model call or
     # an SQLite commit.
     _vault_lock: Any = field(default_factory=threading.Lock, repr=False, compare=False)
-    # Mobile PR-1 (spec_mobile_tailnet_v1 §3.1): True once the vault was
+    # True once the vault was
     # attached by :meth:`load_secondary`. Every later reload of this context
     # stays secondary; only an explicit :meth:`load` makes it primary.
     secondary: bool = field(default=False, repr=False)
     # The content fingerprint the secondary's last load was verified against
     # (the same before and after it), and when the vault was last known to
-    # match it (``time.monotonic()``): the start of the G12 freshness window.
+    # match it (``time.monotonic()``): the start of the freshness window.
     # It advances only on a comparison that matched or a reload that
     # succeeded, so a failed refresh is retried by the next request.
     content_fingerprint: str | None = field(default=None, repr=False)
     _verified_queue_revision: int | None = field(default=None, repr=False, compare=False)
     _fingerprint_checked_at: float = field(default=float("-inf"), repr=False, compare=False)
-    # Mobile PR-5 (spec_mobile_tailnet_v1 §6.8): who the request being handled
+    # Who the request being handled
     # comes from. The host sets it around each call (:meth:`acting_as`); the
     # desktop sidecar leaves it None, which means the desktop. Handlers read
-    # it; parameters never carry it. A context belongs to one worker thread
-    # (§3.1), so it never describes another thread's request.
+    # it; parameters never carry it. A context belongs to one worker thread,
+    # so it never describes another thread's request.
     request_origin: RequestOrigin | None = field(default=None, repr=False)
     # The vaults (``vault_root``) where a host mutation committed and its
     # queue_revision bump failed. A host request on that vault pays it, and only
-    # that vault's (request_origin.bump_for_host, Codex review F4, Sol verify V3).
+    # that vault's (request_origin.bump_for_host).
     host_bumps_owed: set[Path] = field(default_factory=set, repr=False)
-    # Teacher v2 TE8a: ``(vault root, local day)`` of this process's last plan build that was a new day's first (a
+    # ``(vault root, local day)`` of this process's last plan build that was a new day's first (a
     # boundary for open lessons, ``lesson_boundaries``).
     lessons_reconciled_on: tuple[str, str] | None = field(default=None, repr=False)
     # Why the bound vault is not served, or None. Set when a reload of it is refused below the oldest supported
@@ -246,19 +246,19 @@ class SidecarContext:
             self.map_builds.close()
             # Its notebook servers too: nothing of one vault answers in another.
             self._stop_notebooks(str(target))
-            # followups-nov1c B: the previous vault's fold memo and its watcher go too.
+            # The previous vault's fold memo and its watcher go too.
             forget_fold_memo()
-            # Plan-first transport T1 (review F4): "Use OpenRouter instead" was
+            # "Use OpenRouter instead" was
             # the previous vault's; the new one is asked again.
             from learnloop.ai import plan_fallback
 
             plan_fallback.revoke_all()
-        # Adaptive difficulty AD1 (Codex review F10): a reload of the same
+        # A reload of the same
         # vault compares its items with these, to prepare new revisions.
         previous = self.vault if self.vault_root is not None and target == self.vault_root else None
         with self._stops_serving_when_refused(target):
             vault = load_vault(target)
-            # LP-min (a) (claim-fixes re-review F2): an upgrade that died after
+            # An upgrade that died after
             # publishing the successor's config and before its commit left a
             # journal; the opener completes that activation before anything
             # serves or re-projects the vault, or raises InterruptedActivation,
@@ -275,10 +275,10 @@ class SidecarContext:
         self.refusal = None
         self.map_builds.bind(self.repository.sqlite_path)
         # Finish a facet merge or undo that a previous process left mid-flight
-        # before anything reads or re-projects the vault (facet identity F12).
+        # before anything reads or re-projects the vault.
         recovered_facets = _recover_facet_identity_actions(self.vault_root, self.repository)
-        # Then finish a proposal apply left mid-flight (K3.5, crash windows
-        # W2-W6), before ingest binds or anything syncs, serves or accepts on a
+        # Then finish a proposal apply left mid-flight (in any of its crash
+        # windows), before ingest binds or anything syncs, serves or accepts on a
         # half-applied vault. An intent whose files changed since is marked
         # conflicted and kept for the owner, never written over.
         recovered_applies = _recover_apply_intents(self.vault_root, self.repository)
@@ -302,17 +302,17 @@ class SidecarContext:
         # A reader question kept as a reference (no active LO cited its passage
         # when it was written) becomes practice once one does. Every study-map
         # apply ends in this (re)load, right after state sync, so this is where a
-        # newly added or linked LO first becomes visible (daily-loop follow-up).
+        # newly added or linked LO first becomes visible.
         # Kill switch: tutor_qa.adopt_reference_questions (checked by the sweep).
         if _adopt_reference_questions(self.vault, self.repository):
             self.vault = load_vault(self.vault_root)
             sync_vault_state(self.vault, self.repository)
             self.repository.bump_queue_revision()
         self.post_attempt_worker.bind(self._worker_target)
-        # RW5d P5 (spec §10b.2): a nonempty gap drain is the prefetch gap trigger
+        # A nonempty gap drain is the figure prefetch gap trigger
         # (a no-op with figures.prefetch_enabled off, and never here on a
         # secondary host, which takes load_secondary). Worker-origin: not learner
-        # activity, whatever the drain's jobs did (Codex verify V2).
+        # activity, whatever the drain's jobs did.
         self.post_attempt_worker.after_gaps = self._prefetch_gaps
         # Canonical facet state is a deterministic cache over the immutable
         # attempt ledger. Re-project on app load so vaults activated by the old
@@ -322,7 +322,7 @@ class SidecarContext:
         # the refresh cannot silently move learner-visible estimates.
         refresh_canonical_projection_on_startup(self.vault, self.repository)
         # Self-heal certificates earned before the live attempt hook existed.
-        # The §5.7 scheduler is idempotent per content-addressed certificate and
+        # The cold-probe scheduler is idempotent per content-addressed certificate and
         # reports unmeasurable certificates rather than inventing a probe.
         from learnloop.goals.certification_cold_probe import (
             schedule_certification_cold_probes,
@@ -330,14 +330,14 @@ class SidecarContext:
 
         schedule_certification_cold_probes(self.vault, self.repository)
         self.prepare_new_revisions(previous)
-        # RO0 row 11: status lives in the vault's YAML, so a change is detected at load (it never fails an open).
+        # Goal status lives in the vault's YAML, so a change is detected at load (it never fails an open).
         goal_lifecycle.sweep(self.vault, self.repository)
         # Startup maintenance probes the Codex runtime, which (for the HTTP provider)
         # can launch the server and block up to startup_timeout_seconds. Skip it on
         # refreshes that only need fresh vault/DB state, not a runtime health pass.
         if maintenance:
             run_startup_maintenance(self.vault, self.repository)
-            # Adaptive hints H2b (review F4, F5): work a previous process
+            # Hint work a previous process
             # committed the source of and never queued or finished.
             self.reconcile_hint_work()
             # A shown tutor reply never judged for what it gave away (a process that ended first, or a reply from
@@ -345,15 +345,15 @@ class SidecarContext:
             from learnloop_sidecar import reveal_judgments
 
             reveal_judgments.sweep_at_open(self)
-            # FG1 §10: with the switch off, open workflows settle as skipped; on, a pending
+            # With the follow-up switch off, open workflows settle as skipped; on, a pending
             # one gets the job a previous process committed and never handed off.
             self.settle_followup_workflows_when_off()
             # A previous process may have left queued or leased jobs; resume.
             self.resume_post_attempt_jobs()
             # ... and imported exercises' key checks it never committed
-            # (canonical sources, Codex review F5).
+            # (canonical sources).
             self.recover_import_key_checks()
-            # UX Phase 1 (review F7): reading progress that arrived while a
+            # Reading progress that arrived while a
             # book's questions were being built, and the process ended first.
             try:
                 from learnloop.content.pipeline.add_source import reconcile_reading_builds
@@ -361,7 +361,7 @@ class SidecarContext:
                 reconcile_reading_builds(self.ingest_jobs)
             except Exception:  # noqa: BLE001 - never block opening the library
                 _LOGGER.warning("could not act on pending reading progress", exc_info=True)
-            # Mobile v2 D6: sections finished on the phone while this app was closed build
+            # Sections finished on the phone while this app was closed build
             # their questions here, as this app's own completion would have; so do sections
             # finished before their book's topics were in, whose build settled meanwhile.
             try:
@@ -372,14 +372,13 @@ class SidecarContext:
                 _LOGGER.warning("could not build a phone-finished section's questions", exc_info=True)
             # A book's preparation the previous process queued and never ran:
             # a build it queued (settling the reading request it answered),
-            # then ended before its worker started (reading-hardening Codex
-            # review 2, F1). Independent of any reading request; the reading
+            # then ended before its worker started. Independent of any reading request; the reading
             # sweep checks again on every pass.
             try:
                 self.ingest_jobs.resume_book_preparation()
             except Exception:  # noqa: BLE001 - never block opening the library
                 _LOGGER.warning("could not resume a book's queued preparation", exc_info=True)
-            # Teacher v2 TE8a: the desktop opened the vault, a boundary for its open lessons, once the open is done.
+            # The desktop opened the vault, a boundary for its open lessons, once the open is done.
             from learnloop_sidecar.lesson_boundaries import at_boundary
 
             at_boundary(self, self.vault, self.repository, "open")
@@ -387,12 +386,11 @@ class SidecarContext:
     def load_secondary(self, vault_path: str | Path, *, bind_ingest: bool = False) -> None:
         """Attach to a vault another process is primary for, writing nothing while attaching.
 
-        Mobile PR-1 (spec_mobile_tailnet_v1 §3.1, §3.3): the mobile host's
-        workers, and with storage PR-8 the desktop while the hub service runs,
+        The mobile host's workers, and the desktop while the hub service runs,
         attach this way. The vault's files are loaded for reading and the
         database is attached only if its schema is exactly this code's
         (``schema_mismatch`` otherwise: the primary migrates). None of
-        :meth:`load`'s primary duties run (storage spec §6.2): no migration,
+        :meth:`load`'s primary duties run: no migration,
         facet-identity recovery, content sync, reference-question adoption,
         ingest binding or lease recovery, post-attempt worker, projection
         refresh, cold-probe scheduling, background preparation of new
@@ -403,8 +401,8 @@ class SidecarContext:
         they do on a primary. Every :meth:`reload` of it (handlers reload
         after their writes) attaches the same way again.
 
-        ``bind_ingest`` is the spec's seam for a restricted ingest binding
-        (mobile M3's question-promotion runner, storage PR-8's submit-only
+        ``bind_ingest`` is the seam for a restricted ingest binding
+        (a phone's question-promotion runner, a submit-only
         mode). Neither exists yet, so True is refused rather than binding
         the full runner.
         """
@@ -418,12 +416,12 @@ class SidecarContext:
         target = Path(vault_path).resolve()
         if self.vault_root is not None and not self.secondary:
             # A primary's ingest runner, worker and background builds are bound
-            # to its vault; demoting one is the primary role's job (storage PR-8).
+            # to its vault; demoting one is the primary role's job.
             raise SidecarError(
                 "vault_loaded_as_primary",
                 "This context holds its vault as the primary; it cannot attach as a secondary.",
             )
-        # A settled snapshot only (review F1): the primary rewrites YAML in
+        # A settled snapshot only: the primary rewrites YAML in
         # place, and a source-sets file read mid-rewrite parses as no source
         # sets, so exam protection would vanish from the published vault.
         # ``load_vault`` is looked up at call time (tests patch this module's).
@@ -462,7 +460,7 @@ class SidecarContext:
         self.secondary = True
         self.content_fingerprint = loaded.fingerprint
         # The window starts when the snapshot was verified against the files,
-        # after the load, never when it began (review F4).
+        # after the load, never when it began.
         revision = repository.queue_revision()["revision"]
         self._verified_queue_revision = revision if vault_content_fingerprint(target) == loaded.fingerprint else None
         self._fingerprint_checked_at = loaded.verified_at
@@ -472,7 +470,7 @@ class SidecarContext:
     def refresh_if_content_changed(self, *, now: float | None = None) -> bool:
         """Reload a secondary context when another process changed the vault's files.
 
-        Run before each request (mobile spec §3.1, G12). The fingerprint is
+        Run before each request. The fingerprint is
         compared immediately on a new queue revision, otherwise every ``CONTENT_FINGERPRINT_TTL_SECONDS`` after the
         vault was last known current, so a change is seen by the first request
         at most that long after it. A mismatch reloads with
@@ -480,7 +478,7 @@ class SidecarContext:
 
         A reload that fails (an unparseable config, a schema this code would
         have to migrate, files still changing) raises, and the window does not
-        advance (review F2): every later request compares and tries again, so
+        advance: every later request compares and tries again, so
         none is served from the old vault while the change stands.
         """
 
@@ -499,7 +497,7 @@ class SidecarContext:
         return True
 
     def reconcile_hint_work(self) -> None:
-        """Adaptive hints H2b, at a vault's open (review F4, F5): queue the
+        """At a vault's open, queue the
         replies to hints and discriminating answers whose learner-text job
         never committed, and start, in the background, the outcome placements
         of hinted attempts that never got one (a process that ended before
@@ -516,7 +514,7 @@ class SidecarContext:
         except Exception:  # noqa: BLE001 - never block opening the vault
             _LOGGER.warning("could not queue unread replies to hints", exc_info=True)
         try:
-            # Curriculum C5: the linked notes' snapshots with no reading yet (with the
+            # The linked notes' snapshots with no reading yet (with the
             # learner's opt-in only; switched off no note row is read).
             from learnloop.diagnosis.text_gaps.jobs import enqueue_learner_notes
 
@@ -524,7 +522,7 @@ class SidecarContext:
         except Exception:  # noqa: BLE001 - never block opening the vault
             _LOGGER.warning("could not queue linked notes for gaps", exc_info=True)
         try:
-            # Reader workbench v2 (mvp-0.68): a scratchpad's standing words with no reading yet (committed while
+            # Pads (mvp-0.68): a scratchpad's standing words with no reading yet (committed while
             # emission could not run), and gaps read from words since replaced or removed, set aside.
             from learnloop.pads.emission import reconcile as reconcile_pad_text
             from learnloop_sidecar.check_hold import open_check
@@ -543,8 +541,7 @@ class SidecarContext:
             _LOGGER.warning("could not resume outcome placements", exc_info=True)
 
     def prepare_new_revisions(self, previous: LoadedVault | None, item_ids: list[str] | None = None) -> None:
-        """Adaptive difficulty AD1 (spec §7.2, §8.2; Codex review F10): the
-        feature audit and ``llm_v1:item`` of item revisions published,
+        """The item feature audit and ``llm_v1:item`` of item revisions published,
         imported or edited since the last load (or the watcher's changed
         items), in the background on the vault's build registry. Never
         blocks or fails the reload."""
@@ -562,7 +559,7 @@ class SidecarContext:
         if previous is None and item_ids is None:
             return  # a first open schedules nothing (the owner's backfill comes first)
         try:
-            # AD2+AD3 (spec §5.10): a subject whose content changed is re-proposed
+            # A subject whose content changed is re-proposed
             # (only after the owner's backfill adopted a coupling version for it).
             from learnloop.adaptive_difficulty.relatedness_jobs import schedule_reproposals
 
@@ -575,8 +572,7 @@ class SidecarContext:
 
     @property
     def loaded_vault(self) -> "LoadedVaultProvider":
-        """The provider of the vault loaded now (adaptive difficulty AD1, fix
-        rounds 4 and 5, V1): a background job checks its requests against this
+        """The provider of the vault loaded now: a background job checks its requests against this
         vault's held-out predicate at each check, not the one it was started
         with, so a same-vault reload's source-set or exam-scope edit is seen;
         its ``generation()`` is :attr:`vault_generation`."""
@@ -596,16 +592,16 @@ class SidecarContext:
         The jobs requests started (:attr:`background_jobs`: Reader cue
         discovery, library asks, reading-path judgments, intent routings,
         hints, coverage) are cancelled first, before anything is joined: none
-        sends another model request from then on (review F1). Then the ingest
+        sends another model request from then on. Then the ingest
         drain, its quick checks and the reading sweep, the exam graders, the
         post-attempt worker's three slots (a gap or diagnosis job in flight
-        stops before its next paid request, review F2), the approach-map
+        stops before its next paid request), the approach-map
         builds and the router's carried valuations (each ends at its
         rollouts' next action; none of them is recorded in a later trace) are
         each told to stop and joined for a bounded time (never hangs), and
         last the cancelled jobs are joined, bounded too. A thread
-        that outlived its context kept polling the vault it was started for:
-        in one test process that was hundreds of threads (test-thread-leak).
+        that outlives its context keeps polling the vault it was started for:
+        in one test process that came to hundreds of threads.
         Idempotent; a later ``load``, request or submit starts work again, as
         after ``shutdown``."""
 
@@ -618,7 +614,7 @@ class SidecarContext:
         self._stop_notebooks(None, closing=True)
         self.background_jobs.close()
         _forget_reading_choice()
-        # followups-nov1c B: the canonical fold's memo and its database watcher.
+        # The canonical fold's memo and its database watcher.
         forget_fold_memo()
 
     def _stop_notebooks(self, vault_key: str | None, *, closing: bool = False) -> None:
@@ -704,7 +700,7 @@ class SidecarContext:
             try:
                 # A check under a live lease is someone's running check; it is
                 # retried only once its lease lapses (a dead process's lease
-                # outlives it by at most CHECK_LEASE_SECONDS; Codex re-review F9).
+                # outlives it by at most CHECK_LEASE_SECONDS).
                 while True:
                     report = recover_import_checks(root, repository)
                     wait = report.get("retry_after_seconds")
@@ -751,7 +747,7 @@ class SidecarContext:
         from learnloop.followup_serve.queue import pending_jobs as pending_followup_jobs
 
         if pending_followup_jobs(self.repository):
-            # FG1 generation left by a previous process, or queued at an episode's entry.
+            # Follow-up generation left by a previous process, or queued at an episode's entry.
             self.post_attempt_worker.notify()
 
     def _resume_probe_router(self) -> None:
@@ -779,7 +775,7 @@ class SidecarContext:
             raise SidecarError("vault_not_loaded", "No vault has been initialized.")
         if self.secondary:
             # A secondary never takes on primary duties by reloading
-            # (mobile PR-1; storage spec §6.2: first attach, reload and switch).
+            # (first attach, reload and switch alike).
             self.load_secondary(self.vault_root)
             return
         self.load(self.vault_root, maintenance=maintenance)
@@ -894,7 +890,7 @@ class SidecarContext:
                     if existing == item:
                         continue
                     vault.practice_items[item.id] = item
-                    # Mobile PR-2: the same targeted write as a full sync, so an
+                    # The same targeted write as a full sync, so an
                     # attempt committed by another process between this read
                     # and the write keeps its scheduling fields.
                     _outcome, active = reconcile_practice_item_state(
@@ -1027,7 +1023,7 @@ class SidecarContext:
 
 
 def _forget_reading_choice() -> None:
-    """Curriculum C1 (fix round 4): drop the plan's memoized reading choice and close its
+    """Drop the plan's memoized reading choice and close its
     database watcher when a context loads, attaches, switches or closes, so a database
     restored at the same path is never watched through the old file."""
 
@@ -1074,7 +1070,7 @@ def _recover_facet_identity_actions(vault_root: Path, repository: Repository) ->
 
 
 def _recover_apply_intents(vault_root: Path, repository: Repository) -> bool:
-    """Finish proposal applies left mid-flight (K3.5); True when the vault files may have changed.
+    """Finish proposal applies left mid-flight; True when the vault files may have changed.
 
     With no pending intent this is one query and writes nothing. A failure, or
     an intent found conflicted, never blocks opening the vault: the intent stays
@@ -1115,7 +1111,7 @@ def subjects_practised_first(vault: LoadedVault) -> list[str]:
 
     Screens that default to the first subject (Today's tutor subject,
     Maintain) keep the learner's own subject when Add files a new book under a
-    new subject that happens to sort first (UX Phase 1 usability round 1, U10).
+    new subject that happens to sort first.
     """
 
     items: dict[str, int] = {}
@@ -1140,7 +1136,7 @@ def vault_summary(vault: LoadedVault) -> dict[str, Any]:
             "schema_version": vault.config.schema_version,
             "algorithm_version": vault.config.algorithms.algorithm_version,
             "subjects": subjects_practised_first(vault),
-            # The learner reads titles, never ids (usability round 1, U10). A
+            # The learner reads titles, never ids. A
             # list, not a map: ids are data and must not be camel-cased.
             "subject_titles": [
                 {"id": subject_id, "title": vault.subjects[subject_id].metadata.title}
@@ -1181,13 +1177,13 @@ def _lessons_active(vault: LoadedVault) -> bool:
 
 
 def _teacher_dto(vault: LoadedVault) -> dict[str, Any]:
-    """TE1's ``lessons`` while lessons may open; TE1b's ``suggestions`` while Today may suggest one; TE2's ``te2``
+    """``lessons`` while lessons may open; ``suggestions`` while Today may suggest one; ``te2``
     (lessons may open on a typed goal and Today offers "Continue your lesson") with ``lessons``, which the desktop
     still reads (absent otherwise)."""
 
     if not _lessons_active(vault):
         return {}
-    # Teacher TE3b: ``suggestions`` while TE1b's suggestions are on, where the objective serves the offers too (the
+    # ``suggestions`` while lesson suggestions are on, where the objective serves the offers too (the
     # card then shows only a Start whose lesson never opened).
     from learnloop.daily_plan.lesson_suggestion import suggestions_enabled
 
@@ -1201,32 +1197,31 @@ def config_dto(vault: LoadedVault) -> dict[str, Any]:
             "schema_version": config.schema_version,
             "algorithm_version": config.algorithms.algorithm_version,
             "storage": {"sqlite_path": config.storage.sqlite_path},
-            # Teacher TE1's kill switch (and its successor's tag): "Teach me this" shows only while
-            # lessons may open; absent otherwise, so with it off the snapshot is what it was. TE1b's
-            # ``suggestions`` (Today's suggestion card) rides inside it, present only while on.
+            # The lessons' kill switch (and its successor's tag): "Teach me this" shows only while
+            # lessons may open; absent otherwise, so with it off the snapshot has no teacher key. The lesson
+            # suggestion's ``suggestions`` (Today's suggestion card) rides inside it, present only while on.
             **_teacher_dto(vault),
-            # UX Phase 4's kill switch (display only): "simple" practice and
-            # feedback surfaces, or "classic" for the screens as they were.
-            # UX Phase 2's kill switch (display only): the four-place shell,
-            # or "classic" for the ten-tab shell as it was.
+            # Two display-only switches: "simple" practice and feedback
+            # surfaces, or "classic" for the older screens; the four-place
+            # shell, or "classic" for the ten-tab shell.
             "ui": {"practice_feedback": config.ui.practice_feedback, "shell": config.ui.shell},
-            # Reader workbench RW2a's kill switch: present only while on, so
-            # with it off the snapshot is exactly what it was before RW2a.
-            # Reader workbench RW2b's kill switch rides inside it: "Check my
+            # The workbench's kill switch: present only while on, so
+            # with it off the snapshot has no workbench key.
+            # The workbench help switch rides inside it: "Check my
             # work" and the help ladder, ``help`` present only while
-            # workbench.help_enabled is on (absent, RW2a's workbench renders
-            # exactly as before); ``bridge``: "compare with the book". The
+            # workbench.help_enabled is on (absent, the workbench renders
+            # without them); ``bridge``: "compare with the book". The
             # ladder's hints need the hint service (the ``hints`` key below).
             **({"workbench": {"enabled": True, "open_session_days": config.workbench.open_session_days,
-                              # IH6: closing a problem re-reads the plan, which was holding its boundary for
-                              # it (present only while on: off, closing refetches nothing, as before).
+                              # Closing a problem re-reads the plan, which was holding its boundary for
+                              # it (present only while on: off, closing refetches nothing).
                               **({"open_item": True} if workbench_is_open_item_on(config) else {}),
                               **({"help": {"enabled": True, "bridge": bool(config.workbench.bridge_enabled),
-                                           # RW2b fix round 13: the symbolic switch, so a
+                                           # The symbolic switch, so a
                                            # mounted workbench gates marks already shown.
                                            "symbolic": bool(config.workbench.symbolic_checks_enabled),
-                                           # Reader RW2c's switches, each present only
-                                           # while on (off: the snapshot is as before).
+                                           # The workbench's example, method and passage
+                                           # switches, each present only while on.
                                            **({"examples": True} if config.workbench.examples_enabled
                                               else {}),
                                            **({"compare_methods": True}
@@ -1235,35 +1230,35 @@ def config_dto(vault: LoadedVault) -> dict[str, Any]:
                                               else {})}}
                                  if config.workbench.help_enabled else {})}}
                if config.workbench.enabled else {}),
-            # Reader workbench RW6a's two kill switches: present only while one
-            # of them is on, so with both off the snapshot is what it was. They
-            # depend on RW1a's reader_inquiry.enabled (its sessions and chips):
-            # with that off the key is absent too (review F10).
+            # The recap's two kill switches: present only while one
+            # of them is on, so with both off the key is absent. They
+            # depend on reader_inquiry.enabled (its sessions and chips):
+            # with that off the key is absent too.
             **({"recap": {"enabled": config.recap.enabled, "wrap_up_enabled": config.recap.wrap_up_enabled}}
                if (config.recap.enabled or config.recap.wrap_up_enabled) and config.reader_inquiry.enabled
                else {}),
-            # Adaptive hints H2b: the practice screen's hint panel. Present only
+            # The practice screen's adaptive hint panel. Present only
             # while adaptive hints are on (hints.adaptive_enabled, and the
-            # telemetry their rows need), so with them off the snapshot is
-            # exactly what it was and the screen is the base's (G-H1).
+            # telemetry their rows need), so with them off the key is
+            # absent and the screen has no adaptive panel.
             **({"hints": {"adaptive_enabled": True,
                           "authored_offer_after_seconds": config.hints.authored_offer_after_seconds,
                           "help_style": config.hints.help_style}}
                if config.hints.adaptive_enabled and config.hints.telemetry_enabled else {}),
-            # Reader CA2 (ux_reader_compare_ask_v1 §7): the one Ask panel.
+            # The one Ask panel.
             # Present only while ask.panel_enabled is on, so with it off the
-            # snapshot is exactly what it was and every host is the overlay's.
+            # key is absent and every host keeps the overlay.
             # ``help_style`` is the stored preference Ask's mode follows.
-            # Reader RW5d P3: ``figures`` (present only while
+            # ``figures`` (present only while
             # figures.help_kind_enabled is on): the panel's show me ▸ on
             # practice, feedback and the workbench, with its cost line.
             **({"ask": {"panel_enabled": True, "help_style": config.hints.help_style,
                         **({"figures": True} if _figures_help(vault) else {})}}
                if config.ask.panel_enabled else {}),
-            # Adaptive difficulty AD1 (spec §12, §11.2): the practice screen's
+            # The practice screen's
             # rating tap and first-hint progress marker. Present only while
-            # one of them is on, so with both off the snapshot is exactly
-            # what it was before AD1 and the screen sends neither.
+            # one of them is on, so with both off the keys are absent
+            # and the screen sends neither.
             **_adaptive_difficulty_dto(config),
             "scheduler": {
                 "forgetting_risk_weight": config.scheduler.forgetting_risk_weight,
@@ -1388,16 +1383,16 @@ def _settings_ready(vault: LoadedVault) -> bool:
     network) and independent of the grading override. The embedding route counts
     only once embeddings are enabled: a disabled opt-in feature is not a missing
     setting. Each route is checked under its own task, so an embedding profile on
-    a generation route (or the reverse) reads as not ready. A list route (PF-b's
+    a generation route (or the reverse) reads as not ready. A list route (problem-family generation's
     ``pf_proposers`` and ``pf_solver_panel``) is checked profile by profile.
     The same holds for the judgment routes: the router routes count once the
-    router has a consumer (R2), the llm_probability routes once the offline
+    router has a consumer, the llm_probability routes once the offline
     harness is on."""
 
     config = vault.config
     routing = config.ai.routing
     probability_on = bool(config.field.enabled and config.field.llm_probability_enabled)
-    # Router R2b: the router's routes count once the model mixture serves
+    # The router's routes count once the model mixture serves
     # Today (mvp-0.24, router.mode = "mixture"); before, they have no consumer.
     from learnloop.daily_plan.policy import mixture_active
     from learnloop.daily_plan.router_runtime import models_disabled
@@ -1483,9 +1478,9 @@ def session_snapshot(repository: Repository, session_id: str) -> dict[str, Any] 
     if row is None:
         return None
     checkpoint = repository.fetch_session_checkpoint(session_id)
-    # Mobile PR-7 (§3.3, §6.5): who holds the session, for the desktop's
+    # Who holds the session, for the desktop's
     # session_moved detection and the phone's adopt. Present only once a session
-    # has left the desktop, so a desktop session's reply is what it always was;
+    # has left the desktop, so a desktop session's reply has no ownership keys;
     # absent reads as the desktop at generation 0.
     owner = row.get("owner_device_id")
     generation = int(row.get("owner_generation") or 0)
@@ -1527,7 +1522,7 @@ def checkpoint_dto(row: dict[str, Any]) -> dict[str, Any]:
             if isinstance(candidate_submission_id, str) and candidate_submission_id.strip():
                 submission_id = candidate_submission_id.strip()
     envelope = teach_back_envelope(row.get("current_answer"))
-    # UX Phase 4 (Codex review F1): the trace a plain self-grade froze before
+    # The trace a plain self-grade froze before
     # it showed a full answer, so a resumed draft reopens locked to it.
     from learnloop_sidecar.handlers.sessions import draft_self_grade_disclosure
 
@@ -1545,16 +1540,16 @@ def checkpoint_dto(row: dict[str, Any]) -> dict[str, Any]:
     earlier_opened = bool(current_item) and draft_earlier_opened(row, practice_item_id=str(current_item))
     return to_camel(
         {
-            # Reader CA2 (Codex review F1): *earlier on this question* was
+            # *Earlier on this question* was
             # opened on this draft (its one hint is the submit's, server-side).
             **({"earlier_opened": True} if earlier_opened else {}),
-            # Adaptive difficulty AD1 (§11.2): the draft's first-hint progress
+            # The draft's first-hint progress
             # marker, present only when one was kept for this retry key.
             **({"first_hint_progress": marker} if marker is not None else {}),
-            # AD1 fix round 5 (V4): a hint was seen on this draft; present
+            # A hint was seen on this draft; present
             # only when one was, for this retry key.
             **({"hint_seen": True} if hint_seen else {}),
-            # Reader CA1: the original page was opened before Submit on this
+            # The original page was opened before Submit on this
             # draft (it counts as the book); present only when it was.
             **({"page_seen": True} if page_seen else {}),
             "current_practice_item_id": row.get("current_practice_item_id"),
@@ -1563,7 +1558,7 @@ def checkpoint_dto(row: dict[str, Any]) -> dict[str, Any]:
             "submission_id": submission_id,
             # mvp-0.13: the draft was being written after "I'm stuck".
             "declared_stuck": declared_stuck,
-            # Router R2a (review F5): the daily-plan presentation the draft
+            # The daily-plan presentation the draft
             # answers, restored with it after a restart.
             "plan_presentation_id": plan_presentation_id,
             "self_grade_disclosure": (

@@ -13,7 +13,7 @@ from learnloop_sidecar.registry import METHOD_REGISTRY, method
 class InitializeParams(ParamsModel):
     vault_path: str
     client_version: str | None = None
-    # UX Phase 1 (§6.1, Q1): the desktop's default library (~/LearnLoop) is
+    # The desktop's default library (~/LearnLoop) is
     # created silently on first launch. Only the shell's default asks for this;
     # an explicit or remembered path that is missing still fails.
     create_if_missing: bool = False

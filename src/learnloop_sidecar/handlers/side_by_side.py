@@ -1,4 +1,4 @@
-"""Reader CA6: side by side (ux_reader_compare_ask_v1 §6.4, X9, K14, C5).
+"""Side by side in the Reader.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py).
 
@@ -7,7 +7,7 @@ Desktop only (pinned in tests/test_mobile_allowlist.py).
   now (a reading or section that is exam or held-out material is refused,
   never shown), with its neighbouring readable sections so the pane can move
   on. Every block returned is a delivered passage: one ``source_exposure`` row
-  each (context ``library``, as CA5a's peek), recorded before the text is
+  each (context ``library``, as the corresponding-section peek's), recorded before the text is
   returned (``span_view.record_span_exposures``). It also names the reading's
   revision, so a highlight or note made in the second pane goes to its own
   book through the ordinary ``reader.capture``.
@@ -15,14 +15,14 @@ Desktop only (pinned in tests/test_mobile_allowlist.py).
 Which section the pane opens on and where *follow along* takes it are the
 Reader's, from ``reader.correspondents`` (judged coverage only for following:
 an unchecked search hit never moves a pane). The Reader records
-``side_by_side_opened`` and ``follow_along_moved`` (and CA5a's deferred
+``side_by_side_opened`` and ``follow_along_moved`` (and the deferred
 ``corresponding_section_peeked`` / ``corresponding_section_opened``) through
 ``reader.log_activity`` as salience-only ``reader_action_invoked`` events.
 
 Kill switch ``reader.side_by_side.enabled`` (respecting ``curriculum.enabled``,
 which gates the data, and the Reader itself): off, the Reader's prompt
 contract has no ``side_by_side`` key, nothing here answers and the Reader is
-exactly as before CA6. No model call; nothing here writes a plan, evidence,
+exactly what it is without it. No model call; nothing here writes a plan, evidence,
 mastery, FSRS, scheduler state, provenance or anything served.
 """
 from __future__ import annotations
@@ -44,7 +44,7 @@ SIDE_BY_SIDE_RPCS: tuple[str, ...] = (
 
 
 def side_by_side_enabled(vault: Any) -> bool:
-    """Reader CA6's switch (``reader.side_by_side.enabled``), respecting
+    """Side by side's switch (``reader.side_by_side.enabled``), respecting
     ``curriculum.enabled`` (which gates the correspondence data) and the Reader."""
 
     reader = getattr(vault.config, "reader", None)
@@ -53,8 +53,8 @@ def side_by_side_enabled(vault: Any) -> bool:
 
 
 def prompt_contract_fields(vault: Any) -> dict[str, Any]:
-    """What the Reader's prompt contract adds for CA6 (absent while off, so the
-    Reader is exactly as before): side by side may be opened."""
+    """What the Reader's prompt contract adds for side by side (absent while off, so the
+    Reader is exactly what it is without it): side by side may be opened."""
 
     if not side_by_side_enabled(vault):
         return {}
@@ -92,7 +92,7 @@ def reader_side_by_side_section(ctx: SidecarContext, params: SideBySideSectionIn
     except SC.CoverageError as exc:
         raise SidecarError(exc.code, str(exc)) from exc
     # The reading's revision, so a highlight or note made in the second pane
-    # goes to its own book (reader.capture needs it; Codex review F1).
+    # goes to its own book (reader.capture needs it).
     run = repository.get_extraction_run(resolved)
     view["revision_id"] = run.get("revision_id") if run else None
     # The other book's own TeX macros: the second pane renders its formulas with them, never the open book's.

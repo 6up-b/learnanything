@@ -1,4 +1,4 @@
-"""Reader Workbench v3 scratchpad & craft RPCs (WB3 WC1–WC6, spec §4, §9).
+"""Reader Workbench v3 scratchpad & craft RPCs.
 
 Registers:
 - ``pad.compare_table.{create_from_compare,add_source,add_row,refresh_cell}``

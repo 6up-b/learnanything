@@ -144,7 +144,7 @@ def _unit_readiness(vault: Path, values: dict[str, str]) -> dict[str, Any]:
 
 
 def policy_example(https_port: int = 443) -> dict[str, Any]:
-    """An optional narrowing recipe (D12: not required). Placeholders only;
+    """An optional narrowing recipe (not required). Placeholders only;
     never discover or alter an owner's access policy."""
     return {
         "hosts": {
@@ -235,7 +235,7 @@ def doctor(config: Any, *, env_file: Path | None = None) -> dict[str, Any]:
         except Exception:
             check("capture_storage", False, "Could not inspect devices and originals read-only.")
 
-    # The phone's app is built on this machine and is not in git (§3.4). Not fatal: the Shortcut
+    # The phone's app is built on this machine and is not in git. Not fatal: the Shortcut
     # and capture work without it.
     from learnloop_mobile.config import APP_DIR
 
@@ -260,12 +260,12 @@ def doctor(config: Any, *, env_file: Path | None = None) -> dict[str, Any]:
                 "untagged": not peer.get("Tags"),
             })
         check("tailnet_devices", True, "The phone must remain user-owned and untagged.")
-        # Spec §4.7: surfaced, never fatal (e.g. broken MagicDNS on the desktop).
+        # Surfaced, never fatal (e.g. broken MagicDNS on the desktop).
         for warning in status.get("Health") or []:
             checks.append({"name": "tailscale_health", "status": "warning", "detail": str(warning)})
     except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError):
         check("tailnet_devices", False, "Could not list owner devices using tailscale status/whois.")
-    # The tailnet policy is deliberately not checked (spec §4.7, D12): the
+    # The tailnet policy is deliberately not checked: the
     # tailnet is single-user and general phone → desktop access is intended.
     return {
         "ok": not any(item["status"] == "failed" for item in checks),

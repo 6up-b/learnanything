@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.facet_detail` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Graph/knowledge-map editor read RPCs (§3.4 facet history, §8 graphs, §9.6 UI).
+`learnloop_sidecar.handlers.facet_detail` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Graph/knowledge-map editor read RPCs.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,10 +58,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class FacetIdInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 44)
-- `get_facet_detail(ctx: SidecarContext, params: FacetIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 49) — Facet contract + history + blueprint membership + evidence (§9.6).
+- `get_facet_detail(ctx: SidecarContext, params: FacetIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 49) — Facet contract + history + blueprint membership + evidence.
 - `list_facets(ctx: SidecarContext, _params) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 139) — Lightweight facet list for autocomplete pickers, sorted by id.
 - `class PreviewBlueprintReadinessParams(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 155)
-- `preview_blueprint_readiness(ctx: SidecarContext, params: PreviewBlueprintReadinessParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 163) — Current-vs-proposed LO readiness for an edited blueprint payload (§9.2).
+- `preview_blueprint_readiness(ctx: SidecarContext, params: PreviewBlueprintReadinessParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 163) — Current-vs-proposed LO readiness for an edited blueprint payload.
 
 ## Internal implementation anchors
 
@@ -69,7 +69,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_facet_evidence(vault, repository, facet_id: str, item_los: list[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 224) — Capability ledger + facet-global readiness/evidence-mass for a facet.
 - `_facet_readiness(vault, repository, facet_id: str, item_los: list[str]) -> tuple[float | None, float | None]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 249) — Facet-global predicted recall, averaged over LOs exercising the facet.
 - `_readiness_summary(readiness) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 290) — The ``{readiness, bottleneck}`` pair the blast-radius panel renders.
-- `_identifiability_warnings(vault, learning_object) -> list[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 301) — Identifiability findings that touch this LO's facet neighborhood (§11.3).
+- `_identifiability_warnings(vault, learning_object) -> list[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 301) — Identifiability findings that touch this LO's facet neighborhood.
 - `_affected_goals(vault, repository, learning_object_id: str) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop_sidecar/handlers/facet_detail.py), line 319) — Active goals whose resolved scope includes this LO (or its facets).
 
 ## Who imports or calls it

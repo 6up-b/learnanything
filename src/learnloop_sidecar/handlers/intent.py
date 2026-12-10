@@ -1,4 +1,4 @@
-"""Daily-loop DL2 RPCs: the single intent control (spec §5.2) and deadlines (§5.4).
+"""RPCs for the single intent control and deadlines.
 
 ``get_intent`` returns a scope's current setting and, for every choice, the
 plain-language consequence ("replaces your earlier setting on …") and the
@@ -8,8 +8,8 @@ commitments API. ``set_intent_deadline`` adds or moves a deadline (a learner
 goal linked by the commitment version's ``goal_id``) and reloads the vault.
 
 Desktop only (never on the phone allowlist). ``get_intent`` still answers
-``"enabled": true``, which the desktop control reads (intent's kill switch
-went once every vault was past ``mvp-0.29``).
+``"enabled": true``, which the desktop control reads (intent has no kill
+switch: every vault is past ``mvp-0.29``).
 """
 
 from __future__ import annotations

@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.request_origin` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Mobile PR-5 (``spec_mobile_tailnet_v1`` §6.8, T8): who a request comes from.
+`learnloop_sidecar.request_origin` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Who a request comes from.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,14 +59,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class RequestOrigin` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 41) — One authenticated caller: the paired device and the surface it runs.
   - `__post_init__(self) -> None` (line 63; internal)
-- `device_class(origin: RequestOrigin | None) -> str` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 70) — The class the eligibility module asks about (§6.4); None is the desktop.
-- `phone_probes_on(origin: RequestOrigin | None) -> bool` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 76) — Mobile v2 V3 (owner decision D3): a phone origin serves and answers phone-eligible probes, diagnostic and FG1's generated ones, under the probe contract.
-- `phone_reader_on(origin: RequestOrigin | None) -> bool` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 84) — Mobile v2 V4: a phone origin whose host has its Reader on (``phone_reader``).
+- `device_class(origin: RequestOrigin | None) -> str` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 70) — The class the eligibility module asks about; None is the desktop.
+- `phone_probes_on(origin: RequestOrigin | None) -> bool` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 76) — A phone origin serves and answers phone-eligible probes, diagnostic and generated follow-up ones, under the probe contract.
+- `phone_reader_on(origin: RequestOrigin | None) -> bool` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 84) — A phone origin whose host has its Reader on (``phone_reader``).
 - `practice_surface(origin: RequestOrigin | None) -> str` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 90) — ``entry_surface`` of an attempt and of a submission's binding.
 - `offer_surface(origin: RequestOrigin | None) -> str` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 96) — ``entry_surface`` of a published scheduler offer.
-- `plan_surface(origin: RequestOrigin) -> str` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 102) — Mobile v2 §2.2: the surface a phone's plan step and its boundary decisions record.
-- `bump_for_host(ctx: Any) -> None` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 117) — Tell the desktop a host request changed what it shows (PR-7, §3.3).
-- `host_mutation(handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 144) — A handler whose committed work changes what the desktop shows (PR-7, §3.3).
+- `plan_surface(origin: RequestOrigin) -> str` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 102) — The surface a phone's plan step and its boundary decisions record.
+- `bump_for_host(ctx: Any) -> None` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 117) — Tell the desktop a host request changed what it shows.
+- `host_mutation(handler: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]` ([source](../../../../../src/learnloop_sidecar/request_origin.py), line 144) — A handler whose committed work changes what the desktop shows.
 
 ### Module constants
 

@@ -27,10 +27,10 @@ class ProposeFacetMergeInput(ParamsModel):
 
 @method("get_subject_registry", SubjectRegistryInput)
 def get_subject_registry_handler(ctx: SidecarContext, params: SubjectRegistryInput) -> dict[str, Any]:
-    """Registry review (§5.7): facet-contract cards (claim/conditions/examples/
+    """Registry review: facet-contract cards (claim/conditions/examples/
     non-goals/error-signatures/repairs/status/version) and identifiability
     warnings from the synthesis generation-needs. Every card can be merged:
-    facet identity locks were removed (owner, 2026-10-12)."""
+    facets have no identity locks."""
 
     vault, repository = ctx.require_vault()
     try:

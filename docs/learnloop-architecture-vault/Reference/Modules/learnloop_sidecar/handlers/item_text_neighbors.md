@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.item_text_neighbors` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Item-text neighbours for the knowledge map (Slice 2 T7; display only).
+`learnloop_sidecar.handlers.item_text_neighbors` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Item-text neighbours for the knowledge map (display only).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class ItemTextNeighbors` ([source](../../../../../../src/learnloop_sidecar/handlers/item_text_neighbors.py), line 33) — Per-item ``(neighbour id, similarity)`` lists plus their coverage.
   - `summary(self) -> dict[str, object]` (line 51; public)
-- `ranking_model(configured: str, coverage: Mapping[str, frozenset[str]]) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/item_text_neighbors.py), line 64) — The model whose stored vectors rank the spokes (Slice 2 §4).
+- `ranking_model(configured: str, coverage: Mapping[str, frozenset[str]]) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/item_text_neighbors.py), line 64) — The model whose stored vectors rank the spokes.
 - `item_text_neighbors(vault: LoadedVault, sqlite_path: Path, *, limit: int) -> ItemTextNeighbors` ([source](../../../../../../src/learnloop_sidecar/handlers/item_text_neighbors.py), line 79) — Top ``limit`` item-text neighbours of every item with a current stem vector.
 
 ### Module constants

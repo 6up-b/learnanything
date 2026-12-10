@@ -25,13 +25,13 @@ from learnloop_sidecar.serving import origin_ineligibility
 
 
 class SessionStartInput(ParamsModel):
-    # Daily-loop DL0 (§6.6): neither client sends energy or sleep any more; both
+    # Neither client sends energy or sleep any more; both
     # stay accepted for old clients, and the scheduler logs ``energy=None``.
     energy: str | None = None
     sleep_quality: float | None = None
     available_minutes: int | None = None
     notes_md_path: str | None = None
-    #: §6.5's "start fresh": the id of the open session another device owns, read from
+    #: "Start fresh": the id of the open session another device owns, read from
     #: its ``session_open_elsewhere`` snapshot. A stale id gets that refusal again.
     replace: str | None = None
 
@@ -69,7 +69,7 @@ class AskAvailabilityInput(ParamsModel):
 
 @method("record_ask_availability", AskAvailabilityInput)
 def record_ask_availability(ctx: SidecarContext, params: AskAvailabilityInput) -> dict[str, Any]:
-    """RO0 row 3 (spec_router_objective_v1 §4): the practice screen says Ask's availability changed on an item it
+    """The practice screen says Ask's availability changed on an item it
     shows (a diagnostic check's contract loaded, say). An impression event, never an update of the presentation;
     the same state again writes nothing. Fire and forget: it never fails the screen."""
 
@@ -87,11 +87,11 @@ def start_session(ctx: SidecarContext, params: SessionStartInput) -> dict[str, A
 
     resolve_due_forecasts(repository)
     issue_goal_forecasts(vault, repository)
-    # Mobile PR-4 (§6.5): the new session and the end of every other one are
+    # The new session and the end of every other one are
     # one BEGIN IMMEDIATE transaction, so interleaved starts from two
     # processes leave exactly one open session. A session another device owns
     # is never ended silently: ``session_open_elsewhere`` carries its snapshot
-    # (the desktop's adopt / start fresh prompt is M2's).
+    # (for the client's adopt or start fresh prompt).
     with owned_session_errors():
         session_id = repository.start_session_exclusive(
             {
@@ -104,7 +104,7 @@ def start_session(ctx: SidecarContext, params: SessionStartInput) -> dict[str, A
             params.replace,
             settle_checkpoint=lambda stale: settle_self_grade_disclosure(repository, stale),
         )
-    # RO0 rows 7 and 8: a session this start just ended and nobody reported is inferred; this one's availability
+    # A session this start just ended and nobody reported is inferred; this one's availability
     # is stamped before its first block.
     session_receipts.sweep_unreported(vault, repository, trigger="start_session")
     session_receipts.record_availability(vault, repository, session_id, available_minutes=params.available_minutes,
@@ -112,7 +112,7 @@ def start_session(ctx: SidecarContext, params: SessionStartInput) -> dict[str, A
     snapshot = session_snapshot(repository, session_id)
     if snapshot is None:
         raise SidecarError("internal", "Session was created but could not be read.")
-    # Teacher v2 TE8a: a boundary for the open lessons, after the response is built.
+    # A boundary for the open lessons, after the response is built.
     at_boundary(ctx, vault, repository, "session_start")
     return snapshot
 
@@ -120,14 +120,13 @@ def start_session(ctx: SidecarContext, params: SessionStartInput) -> dict[str, A
 @method("adopt_session", AdoptSessionInput)
 @host_mutation
 def adopt_session(ctx: SidecarContext, params: AdoptSessionInput) -> dict[str, Any]:
-    """Move the open session to the request's device (§6.5), keeping its id, its
+    """Move the open session to the request's device, keeping its id, its
     checkpoint, its caps and its offer binding.
 
-    The operation PR-4 built, reached through the request origin. A draft on a
+    The session store's adopt, reached through the request origin. A draft on a
     current item the adopting device cannot answer refuses the adopt
-    (``current_item_desktop_only``, §6.4), so adopting never loses a draft; with
-    no draft it proceeds, and opening that item is what is refused. The desktop's
-    "adopt it back" prompt and the phone's allowlist entry are M2's.
+    (``current_item_desktop_only``), so adopting never loses a draft; with
+    no draft it proceeds, and opening that item is what is refused.
     """
 
     vault, repository = ctx.require_vault()
@@ -177,10 +176,10 @@ def continue_without_frozen_self_grade(repository, session_id: str, *, device_id
 
 @method("get_start_summary", EmptyParams)
 def get_start_summary(ctx: SidecarContext, _params: EmptyParams) -> dict[str, Any]:
-    """What Start shows before a session begins (daily-loop DL0).
+    """What Start shows before a session begins.
 
-    Minutes only (§6.6): the remembered budget (the last session's minutes, else
-    25 on a fresh vault), the one-tap chips, and the streak (§8), read fresh so
+    Minutes only: the remembered budget (the last session's minutes, else
+    25 on a fresh vault), the one-tap chips, and the streak, read fresh so
     the badge's "today" state is never left over from before ``start_session``.
     Read-only: nothing here is served or persisted.
     """
@@ -223,7 +222,7 @@ def clear_session_checkpoint(ctx: SidecarContext, params: SessionIdInput) -> dic
 
 
 class SessionEndInput(SessionIdInput):
-    #: RO0 row 7: why, where the client knows (an interruption, losing the foreground). Absent: the plan's state says.
+    #: Why, where the client knows (an interruption, losing the foreground). Absent: the plan's state says.
     end_reason: str | None = None
 
 
@@ -249,7 +248,7 @@ def _attempts_since_continued(ctx: SidecarContext, repository, session_id: str) 
 @host_mutation
 def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
     vault, repository = ctx.require_vault()
-    # Mobile PR-4: the owner check, the end and the checkpoint clear are one
+    # The owner check, the end and the checkpoint clear are one
     # transaction; ending an ended session still returns it unchanged.
     with owned_session_errors():
         row = repository.end_session_owned(
@@ -282,7 +281,7 @@ def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
             "cold_checks_completed": cold_checks["completed"],
             "cold_checks_passed": cold_checks["passed"],
             "streak": repository.session_day_streak(),
-            # UX Phase 4: the calm session finish names what was practised, in
+            # The calm session finish names what was practised, in
             # the knowledge well's words (display only, never evidence).
             "topics": _session_topics(vault, repository, params.session_id, demonstrated_attempt_ids),
             # What comes next, dated, as Today says it at this instant (a snapshot).
@@ -290,7 +289,7 @@ def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
             **learning_diff,
         }
     )
-    # Teacher v2 TE8a: a boundary for the open lessons, after the response is built.
+    # A boundary for the open lessons, after the response is built.
     at_boundary(ctx, vault, repository, "session_end")
     return response
 
@@ -302,13 +301,13 @@ _ASSISTED_ATTEMPT_TYPES = frozenset({"hinted_attempt", "guided_walkthrough", "re
 
 def _session_topics(vault, repository, session_id: str, demonstrated_attempt_ids) -> list[dict[str, Any]]:
     """The topics the session practised, each with how it went, in the ○ ◌ ●
-    vocabulary (``docs/specs/ux_learnloop_v1.md`` §7.5, session end):
+    vocabulary of the session end:
 
     * ``on_your_own`` (●): one of the topic's OWN answers in the session
       earned certification credit (the session diff's ``demonstrated_attempt_ids``:
       the unassisted attempts whose points raised a facet the session
       demonstrated). A facet another topic's answer raised credits that topic
-      only (Codex review F4), and a held answer earns nothing;
+      only, and a held answer earns nothing;
     * ``with_help`` (◌): otherwise, an answer that earned points with help
       (hints, a primed retry or a walkthrough) whose grade is not held.
 
@@ -383,7 +382,7 @@ def _session_topics(vault, repository, session_id: str, demonstrated_attempt_ids
 
 #: ``patch_checkpoint``'s default for a field the caller does not touch.
 _KEEP: Any = object()
-#: Adaptive difficulty AD1: the practice draft RPC's "leave the marker as it is".
+#: The practice draft RPC's "leave the marker as it is".
 KEEP_MARKER: Any = _KEEP
 KEEP_HINT_SEEN: Any = _KEEP
 KEEP_EARLIER_OPENED: Any = _KEEP
@@ -403,24 +402,24 @@ def patch_checkpoint(
 ) -> None:
     """Merge ``params`` into the session's checkpoint.
 
-    ``plan_presentation_id`` (router R2a, review F5): the daily-plan
+    ``plan_presentation_id``: the daily-plan
     presentation a practice draft answers, kept in the practice envelope with
     the draft's retry key, so a draft resumed after a restart still submits
     bound to it. Only the practice draft RPC passes it; every save replaces
     it (None clears it), so a later draft never inherits an earlier one's.
 
-    ``self_grade_disclosure`` (UX Phase 4, Codex review F1): the trace a plain
+    ``self_grade_disclosure``: the trace a plain
     self-grade froze before it showed a full answer
     (:func:`with_self_grade_disclosure`). It stays with its draft while the
     draft keeps its item and retry key; a draft that replaces it settles its
     exposure in the reveal ledger first (:func:`settle_self_grade_disclosure`).
 
-    Mobile PR-4 (§6.5): the read-merge-write is one ``BEGIN IMMEDIATE``
+    The read-merge-write is one ``BEGIN IMMEDIATE``
     transaction, so two writers never merge into the same stale checkpoint,
     and it starts with the ownership check: ``device_id`` (the request
     origin's, ``SidecarContext.origin_device_id``; None is the desktop) must own the
     session, or the patch fails with ``session_moved``. It has no default, so
-    no caller checks against the desktop by omission (Codex review F3).
+    no caller checks against the desktop by omission.
     """
 
     with repository.atomic():
@@ -499,11 +498,11 @@ def _patch_checkpoint_locked(
 
 
 def ownership_error(error: SessionOwnershipError) -> SidecarError:
-    """The sidecar's form of a refused session operation (mobile PR-4).
+    """The sidecar's form of a refused session operation.
 
     ``not_found`` and an ended session keep the codes and messages the
     desktop has always received; ``session_moved``, ``session_open_elsewhere``
-    and ``current_item_desktop_only`` are new, not retryable, and carry the
+    and ``current_item_desktop_only`` are the ownership refusals, not retryable, and carry the
     owner snapshot as details.
     """
 
@@ -530,7 +529,7 @@ def _require_owned(
 def require_owned_session(
     ctx: SidecarContext, repository, session_id: str, *, expected_generation: int | None = None
 ) -> dict[str, Any]:
-    """The open session, if the request's device owns it (mobile PR-4, §6.5).
+    """The open session, if the request's device owns it.
 
     Every session-scoped write calls it at its acceptance boundary:
     checkpoint updates and clears, draft saves, self-grade disclosures (both
@@ -546,7 +545,7 @@ def require_owned_session(
 
     origin = ctx.request_origin
     if origin is not None and origin.accepted_session_id == session_id:
-        # A job's acceptance is where its ownership was checked (the host, §6.3, §6.5). A
+        # A job's acceptance is where its ownership was checked (by the host). A
         # session that has ended since is still refused below, as any write to one is.
         session = repository.fetch_session(session_id)
         owner = session.get("owner_device_id") if session is not None else None
@@ -559,7 +558,7 @@ _MOVED_KEYS = ("session_id", "owner_device_id", "owner_label", "owner_generation
 
 def _require_pinned(repository, pinned: tuple[str, int], device_id: str | None,
                     current: dict[str, Any] | None) -> None:
-    """Landing ruling R1: the session a phone's sessionless write pinned at its start, still open, still
+    """The session a phone's sessionless write pinned at its start, still open, still
     this device's at the generation pinned, and still the open session; ``session_moved`` otherwise,
     carrying the open session's owner (the pinned one's when none is open)."""
 
@@ -590,7 +589,7 @@ def _require_pinned(repository, pinned: tuple[str, int], device_id: str | None,
 def _pin_open_session(repository, device_id: str | None) -> Callable[[], None]:
     """A phone's sessionless check, pinned now and run later (each call raises ``session_moved``).
 
-    Codex re-review of V2, F6: the open session this write was accepted against is pinned with its generation, so
+    The open session this write was accepted against is pinned with its generation, so
     a handoff during the step's slow work (even one adopted back) refuses the commit, as a named session's does. A
     session opened since is checked for its owner."""
 
@@ -600,7 +599,7 @@ def _pin_open_session(repository, device_id: str | None) -> Callable[[], None]:
     def no_session_elsewhere() -> None:
         current = repository.most_recent_open_session()
         if pinned is not None:
-            # Landing ruling R1 (final verify, F6 reopened): the pinned session is revalidated on
+            # The pinned session is revalidated on
             # its own, not through the current-session lookup: gone, ended, moved (even back) or
             # replaced by another open session, the write was accepted against a session that is
             # no longer where it was, and commits nothing.
@@ -615,24 +614,24 @@ def _pin_open_session(repository, device_id: str | None) -> Callable[[], None]:
 
 
 def refuse_moved_session(ctx: SidecarContext, repository, session_id: str | None) -> Callable[[], None] | None:
-    """Mobile v2 §5.6 (PR-4's open list, mobile-m2a §3 item 9): a session-keyed write outside
+    """A session-keyed write outside
     practice (a plan step, a tutor question, a lesson suggestion's answer) from a device that does
     not own the session is refused with ``session_moved``, as practice writes are.
 
-    The desktop (a None origin): only the move is new. A write naming no session, an unknown
-    session or an ended one keeps what it did before (those writes never required an open
-    session), so the desktop's own session answers exactly as it did.
+    The desktop (a None origin): only a moved session is refused. A write naming no session, an unknown
+    session or an ended one goes through (those writes never required an open
+    session), so the desktop's own session answers as it does with no phone.
 
-    A phone (Codex review of V2, F1): a write naming no open session (none, an unknown one, an
+    A phone: a write naming no open session (none, an unknown one, an
     ended one) still changes the shared plan, so it is refused while another device owns the open
     session. With no session open, or its own, the phone's pre-session writes (a minutes chip) go
     through.
 
-    Returns the same check, to repeat inside each transaction that commits the write (F6): what
+    Returns the same check, to repeat inside each transaction that commits the write: what
     was decided before slow work (a queue build, a boundary's model call) commits only if the
     session has not moved since, not even back (``expected_generation``). A phone's sessionless
-    write pins the open session it started against and revalidates that one on its own (landing
-    ruling R1): gone, ended, moved or replaced, it is refused. None when nothing was checked (the
+    write pins the open session it started against and revalidates that one on its own:
+    gone, ended, moved or replaced, it is refused. None when nothing was checked (the
     desktop, with no open session named).
     """
 
@@ -647,7 +646,7 @@ def refuse_moved_session(ctx: SidecarContext, repository, session_id: str | None
         return no_session_elsewhere
     device_id = ctx.origin_device_id
     if origin is not None and origin.accepted_session_id == session_id:
-        # A job accepted for this session: its acceptance checked the owner (§6.3, §6.5).
+        # A job accepted for this session: its acceptance checked the owner.
         device_id = session.get("owner_device_id")
     generation = int(session.get("owner_generation") or 0)
     with owned_session_errors():
@@ -663,13 +662,13 @@ def refuse_moved_session(ctx: SidecarContext, repository, session_id: str | None
 
 def phone_claim_owner(ctx: SidecarContext, repository, session_id: str | None, *,
                       phone_probes: bool) -> Callable[[], None] | None:
-    """Mobile v2 V3 (Codex review of V3, F1): what a phone door checks in the transaction that burns a generated
+    """What a phone door checks in the transaction that burns a generated
     probe (``serving.refuse_generated_probe_door``'s ``owned``): the named session is this device's, or, for a
     sessionless door, no other device owns the open session (:func:`refuse_moved_session`'s pin). A probe's one
     administration is the session owner's, so a phone the learner has left can't take the desktop's. None for the
     desktop and for a phone that serves no probe (whose doors never burn), so neither changes.
 
-    Codex re-review of V3, F1: what is checked is pinned when the door starts and only run in the transaction (so a
+    What is checked is pinned when the door starts and only run in the transaction (so a
     door that burns nothing, an ordinary item, is refused nothing). A named session is pinned with its owner's
     generation and must still be open and this device's at that generation: one ended since (the desktop adopted
     and ended it, or the phone did) or moved, even back, is refused, never let through as a sessionless write would
@@ -683,7 +682,7 @@ def phone_claim_owner(ctx: SidecarContext, repository, session_id: str | None, *
     session = repository.fetch_session(session_id)
     device_id = ctx.origin_device_id
     if session is not None and origin.accepted_session_id == session_id:
-        # A job accepted for this session: its acceptance checked the owner (§6.3, §6.5).
+        # A job accepted for this session: its acceptance checked the owner.
         device_id = session.get("owner_device_id")
     generation = int(session.get("owner_generation") or 0) if session is not None else None
 
@@ -737,7 +736,7 @@ def _with_declared_stuck(focus: dict[str, Any] | None, declared_stuck: bool) -> 
 
 def _with_plan_presentation_id(focus: dict[str, Any] | None, presentation_id: str | None) -> dict[str, Any]:
     """Store the draft's daily-plan presentation in the practice envelope
-    (router R2a; no schema change). A blank or absent id clears it."""
+    (no schema change). A blank or absent id clears it."""
 
     payload = dict(focus or {})
     practice = payload.get("practice")
@@ -752,7 +751,7 @@ def _with_plan_presentation_id(focus: dict[str, Any] | None, presentation_id: st
 
 
 def _with_first_hint_progress(focus: dict[str, Any] | None, marker: str | None) -> dict[str, Any]:
-    """Adaptive difficulty AD1 (§11.2): keep the draft's first-hint progress
+    """Keep the draft's first-hint progress
     marker in the practice envelope with the retry key it was set under (no
     schema change), so a restored draft keeps it and another draft never
     inherits it. None clears it."""
@@ -770,7 +769,7 @@ def _with_first_hint_progress(focus: dict[str, Any] | None, marker: str | None) 
 
 
 def _with_hint_seen(focus: dict[str, Any] | None, seen: Any) -> dict[str, Any]:
-    """Adaptive difficulty AD1 fix round 5 (V4): keep "a hint was seen on this
+    """Keep "a hint was seen on this
     draft" in the practice envelope with the retry key it was set under (no
     schema change), so a draft restored without a first-hint marker knows
     the first hint's timing is unknown. Anything but True clears it."""
@@ -789,7 +788,7 @@ def _with_hint_seen(focus: dict[str, Any] | None, seen: Any) -> dict[str, Any]:
 
 def _with_keyed_flag(focus: dict[str, Any] | None, name: str, value: Any) -> dict[str, Any]:
     """A flag kept in the practice envelope under the retry key it was set
-    under (Reader CA1's ``pageSeen``, as ``hintSeen``); anything but True
+    under (``pageSeen``, as ``hintSeen``); anything but True
     clears it."""
 
     payload = dict(focus or {})
@@ -805,7 +804,7 @@ def _with_keyed_flag(focus: dict[str, Any] | None, name: str, value: Any) -> dic
 
 
 def _with_earlier_opened(focus: dict[str, Any] | None, opened: Any) -> dict[str, Any]:
-    """Reader CA2 (K6, Q2; Codex review F1): *earlier on this question* was
+    """*Earlier on this question* was
     opened before Submit on this draft, kept in the practice envelope with
     the retry key it was opened under (no schema change), so the one
     hint-equivalent it costs survives a restart and a move into steps: the
@@ -819,15 +818,15 @@ def _with_earlier_opened(focus: dict[str, Any] | None, opened: Any) -> dict[str,
     stored = practice.get("earlierOpened")
     if opened is True and isinstance(key, str) and key.strip() and not (
             isinstance(stored, dict) and stored.get("submissionId") == key.strip()):
-        # A marker already kept for this key stays as it is (re-review F1:
-        # one carried into steps keeps ``carriedTo``, so it counts once).
+        # A marker already kept for this key stays as it is (one carried
+        # into steps keeps ``carriedTo``, so it counts once).
         practice["earlierOpened"] = {"submissionId": key.strip()}
     payload["practice"] = practice
     return payload
 
 
 def draft_page_seen(practice: dict[str, Any] | None, submission_id: str | None) -> bool:
-    """Reader CA1: whether a saved draft records the original page opened
+    """Whether a saved draft records the original page opened
     before Submit under ``submission_id``."""
 
     if not isinstance(practice, dict) or not submission_id:
@@ -852,7 +851,7 @@ def _draft_earlier_marker(checkpoint: dict[str, Any] | None, practice_item_id: s
 
 def draft_earlier_opened(checkpoint: dict[str, Any] | None, *, practice_item_id: str) -> bool:
     """Whether the session's saved draft on ``practice_item_id`` opened an
-    earlier attempt's help under its current retry key (Codex review F1).
+    earlier attempt's help under its current retry key.
     The panel reads it to say the opening is already counted."""
 
     return _draft_earlier_marker(checkpoint, practice_item_id) is not None
@@ -861,7 +860,7 @@ def draft_earlier_opened(checkpoint: dict[str, Any] | None, *, practice_item_id:
 def draft_earlier_uncarried(checkpoint: dict[str, Any] | None, *, practice_item_id: str) -> bool:
     """Whether the draft's opening is not marked carried yet (opened, and
     :func:`carry_earlier_opened` has not recorded the first problem it moved
-    onto). Counting no longer reads it (orchestrator fix F15/F1): the draft's
+    onto). Counting does not read it: the draft's
     marker and the problem's ``earlier_opened_at`` are ORed, one per attempt."""
 
     marker = _draft_earlier_marker(checkpoint, practice_item_id)
@@ -870,7 +869,7 @@ def draft_earlier_uncarried(checkpoint: dict[str, Any] | None, *, practice_item_
 
 def carry_earlier_opened(repository, session_id: str | None, *, practice_item_id: str,
                          workbench_session_id: str) -> bool:
-    """Codex re-review F1: the practice screen hands its draft to the steps,
+    """The practice screen hands its draft to the steps,
     so the opening's one hint moves onto the unfinished workbench, where it
     lives as a carried answer-box hint (``workbench_sessions.carried_hints``,
     durable whatever the session's later drafts or sessions). The draft's
@@ -957,7 +956,7 @@ def _bound_plan_presentation(focus: dict[str, Any] | None, current_item: Any, *,
 def draft_plan_presentation(checkpoint: dict[str, Any] | None, *, practice_item_id: str,
                             submission_id: str | None) -> str | None:
     """The presentation a saved draft named, when ``submission_id`` is that
-    draft's retry key on ``practice_item_id`` (router R2a, review F5) and the
+    draft's retry key on ``practice_item_id`` and the
     presentation was saved for that item and key, else None."""
 
     if not checkpoint or not submission_id or checkpoint.get("current_practice_item_id") != practice_item_id:
@@ -978,7 +977,7 @@ def draft_plan_presentation(checkpoint: dict[str, Any] | None, *, practice_item_
 
 def checkpoint_plan_presentation(checkpoint: dict[str, Any] | None, *, practice_item_id: str) -> str | None:
     """The presentation the checkpoint's saved draft of ``practice_item_id`` answers, under the
-    draft's own retry key, or None (mobile v2 J6; Codex re-review of V2, F5)."""
+    draft's own retry key, or None."""
 
     focus = (checkpoint or {}).get("focus_block_state")
     practice = focus.get("practice") if isinstance(focus, dict) else None

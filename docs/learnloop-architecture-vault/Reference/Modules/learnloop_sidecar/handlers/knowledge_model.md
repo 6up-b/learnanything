@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.knowledge_model` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: KM3b provenance-UI RPCs (knowledge-model §9.6).
+`learnloop_sidecar.handlers.knowledge_model` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Knowledge-model provenance UI RPCs.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,9 +60,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class AttemptIdInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_model.py), line 25)
 - `class LearningObjectIdInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_model.py), line 29)
 - `class FacetIdInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_model.py), line 33)
-- `get_attempt_trace(ctx: SidecarContext, params: AttemptIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_model.py), line 38) — Criterion-DAG trace for one attempt (§9.6 attempt trace view).
-- `get_capability_grid(ctx: SidecarContext, params: LearningObjectIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_model.py), line 49) — Facet × capability grid + blueprint recipe tree for one LO (§9.6).
-- `get_facet_evidence_timeline(ctx: SidecarContext, params: FacetIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_model.py), line 66) — The Demonstrated curve for a facet + its cross-links (§9.6 phase 1).
+- `get_attempt_trace(ctx: SidecarContext, params: AttemptIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_model.py), line 38) — Criterion-DAG trace for one attempt (the attempt trace view).
+- `get_capability_grid(ctx: SidecarContext, params: LearningObjectIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_model.py), line 49) — Facet × capability grid + blueprint recipe tree for one LO.
+- `get_facet_evidence_timeline(ctx: SidecarContext, params: FacetIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/knowledge_model.py), line 66) — The Demonstrated curve for a facet + its cross-links.
 
 ## Internal implementation anchors
 

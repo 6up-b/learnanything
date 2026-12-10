@@ -1,27 +1,26 @@
-"""Reader workbench RW2b RPCs: "Check my work" and the help ladder (spec_reader_workbench_v1 §5.2-5.6).
+"""The workbench's "Check my work" and help ladder RPCs.
 
 The adapter around :mod:`learnloop.workbench.check` (the check) and the
 one hint service's workbench surface (:mod:`learnloop.hints.service`,
-:mod:`learnloop.hints.workbench`, adaptive hints H3). Desktop only (pinned in
+:mod:`learnloop.hints.workbench`). Desktop only (pinned in
 ``tests/test_mobile_allowlist.py``); every RPC refuses ``help_disabled``
 before reading or writing anything while ``workbench.help_enabled`` (or
-``workbench.enabled``) is off, so the RW2a workbench is exactly as before.
+``workbench.enabled``) is off, so the workbench is exactly what it is without help.
 
 **Never on the request path.** A check and a hint take seconds and the
-sidecar is serial, so (as H2a's hints and RW4a's library asks)
+sidecar is serial, so (as the adaptive hints and the library asks)
 ``workbench.check``, ``workbench.suggest_help`` and ``workbench.request_help``
 answer at once with a job and ``workbench.help_job`` reads it.
 
 **Shown when delivered.** The read that returns a ready check or hint
-DELIVERS it (:func:`learnloop.hints.workbench.deliver_workbench`, inside H2a's
+DELIVERS it (:func:`learnloop.hints.workbench.deliver_workbench`, inside the hint service's
 delivery and fence): its prepared ``help_assists`` row becomes shown, and a
 hint's key overlap writes its ``tutor_answer`` reveal with basis
 ``workbench_hint:<kind>:L<n>`` in the same transaction (the authored kind
-exempt, H2b's ruling). A row stamped by its problem's submit is never
+exempt). A row stamped by its problem's submit is never
 delivered after; a row written later and shown while the submit grades is
-counted by the attempt's transactional refold (fix round 1, F1); none is
-shown once the attempt commits (G-H3). Every read re-checks the switches
-(F13).
+counted by the attempt's transactional refold; none is
+shown once the attempt commits. Every read re-checks the switches.
 A delivered hint in the Reader starts the bridge to the book in the background
 (``workbench.bridge_enabled``), which never delays the hint.
 """
@@ -61,7 +60,7 @@ WORKBENCH_HELP_RPCS: tuple[str, ...] = (
     "workbench.help_state",
 )
 CHECK, SUGGEST, HINT, BRIDGE = "check", "suggest", "hint", "bridge"
-#: Reader RW2c's job kinds (read through ``workbench.help_job`` too): the
+#: The example and compare job kinds (read through ``workbench.help_job`` too): the
 #: worked example in the learner's route, and compare methods' lines.
 EXAMPLE, COMPARE = "example", "compare"
 #: The searched passages, shown when their job is read (counted by neither).
@@ -97,7 +96,7 @@ def _meta(ctx: SidecarContext) -> dict[str, _JobMeta]:
 def _guard(ctx: SidecarContext):
     """The common switch guard of all eight RPCs: with ``workbench.help_enabled``
     (or ``workbench.enabled``) off, refuse ``help_disabled`` before anything is
-    read or changed (fix round 4, item 7: ``workbench.cancel_help`` too)."""
+    read or changed (``workbench.cancel_help`` too)."""
 
     vault, repository = ctx.require_vault()
     if not help_module.help_enabled(vault):
@@ -106,7 +105,7 @@ def _guard(ctx: SidecarContext):
 
 
 def _live_symbolic_switch(ctx: SidecarContext) -> Callable[[], bool]:
-    """Fix round 12: the sidecar's CURRENT ``workbench.symbolic_checks_enabled``
+    """The sidecar's CURRENT ``workbench.symbolic_checks_enabled``
     (after a reload too), for a job that outlives a switch change."""
 
     def read() -> bool:
@@ -126,7 +125,7 @@ def _require(ctx: SidecarContext, session_id: str, *, bound: bool = True, open_:
         raise SidecarError(exc.code, exc.message) from exc
     if open_ and session["status"] != "open":
         raise SidecarError("not_open", "This problem isn't open; reopen it to keep working.")
-    # Reader RW4b fix round 5 (R2): help on a picked exercise whose region is
+    # Help on a picked exercise whose region is
     # held out now reads and sends nothing of it (the workbench's one gate).
     from learnloop_sidecar.handlers.workbench import _refuse_withheld_exercise
 
@@ -169,7 +168,7 @@ def _diagnostic_block(repository: Any, item: Any) -> bool:
 
 
 def _queue_stuck(ctx: SidecarContext, vault: Any, repository: Any, session_id: str) -> None:
-    """In-session updates (§5.2): the stuck steps' newest text to learner-text gaps."""
+    """In-session updates: the stuck steps' newest text to learner-text gaps."""
 
     try:
         if help_module.queue_stuck_texts(vault, repository, session_id):
@@ -286,7 +285,7 @@ class RequestHelpInput(ParamsModel):
     request: Literal["more", "feedback", "book_way", "smaller_step"] = "more"
     #: The rung taken (1-5) on "more"; absent on a reply or a pick.
     taken_level: int | None = Field(default=None, ge=1, le=5)
-    #: The rung the ladder suggested (logged; §5.5).
+    #: The rung the ladder suggested (logged).
     offered_level: int | None = Field(default=None, ge=1, le=5)
     #: The suggestion's ``hint_choice`` judgment (its draw), when it landed.
     suggestion_id: str | None = None
@@ -331,7 +330,7 @@ def request_help(ctx: SidecarContext, params: RequestHelpInput) -> dict[str, Any
         answered=answered_row, offered_level=params.offered_level, suggestion_id=params.suggestion_id,
         symbolic_now=_live_symbolic_switch(ctx))
     if params.request == "feedback" and params.feedback_step_id and feedback_step is None:
-        # The picked step is recorded on every reply (§5.7), and moves the
+        # The picked step is recorded on every reply, and moves the
         # hint only for "that's not where I'm stuck".
         context = replace(context, feedback_step=params.feedback_step_id)
     request = HintRequestV1(
@@ -352,14 +351,14 @@ def request_help(ctx: SidecarContext, params: RequestHelpInput) -> dict[str, Any
                                            chooser_client_factory=factory, seed=seed, cancelled=cancelled,
                                            claim_verifier=verifier)
         payload = result.as_dict()
-        # Reader §5.3 (F14): the hint's claims as checked, each labelled.
+        # The hint's claims as checked, each labelled.
         # Stored as decided; every read remaps them with the CURRENT switch
-        # (``_payload``: fix round 11).
+        # (``_payload``).
         payload["claims"] = help_module.served_claims(worker_repo, result.assist_id, symbolic_enabled=True)
         payload["steps"] = labels
         payload["step_line"] = hint_workbench.step_labels(context)["line"]
         if result.status == hint_service.UNAVAILABLE and result.reason in help_module.WRITER_DOWN_REASONS:
-            # UX §5.6: a capped or unavailable writer says so; rung 3 still
+            # A capped or unavailable writer says so; rung 3 still
             # serves the item's own hints while they last.
             payload["message"] = help_module.unavailable_message(result.reason, authored_left=bool(item.hints))
         if request.request == "feedback" and (request.feedback_text or "").strip() and result.assist_id:
@@ -434,7 +433,7 @@ def _payload(ctx: SidecarContext, job_id: str) -> dict[str, Any]:
     _vault, repository = ctx.require_vault()
     if job is None or meta is None or job.sqlite_path != str(repository.sqlite_path):
         raise SidecarError("not_found", "That request is no longer kept; ask again.")
-    # Reader RW4b fix round 6 (F7): a kept help job is delivered only while
+    # A kept help job is delivered only while
     # its problem's statement may be shown. A picked exercise held out since
     # the job was asked refuses ``exercise_withheld``, and an undelivered job
     # is cancelled so it is never delivered later.
@@ -452,14 +451,14 @@ def _payload(ctx: SidecarContext, job_id: str) -> dict[str, Any]:
     base = {"job_id": job.job_id, "kind": meta.kind}
     with job.lock:
         if meta.kind == BRIDGE and not job.delivered and not bool(_vault.config.workbench.bridge_enabled):
-            # F13: the bridge's switch went off while it searched.
+            # The bridge's switch went off while it searched: a job whose switch goes off is never delivered.
             job.cancelled = True
         if meta.kind == EXAMPLE and not job.delivered and not bool(_vault.config.workbench.examples_enabled):
-            # RW2c: the example's switch went off while it searched (F13's rule).
+            # The example's switch went off while it searched (the same rule).
             job.cancelled = True
         if meta.kind == COMPARE and not job.delivered:
-            # RW2c review F8: compare methods' switch went off while its lines
-            # were written: nothing is delivered (F13's rule).
+            # Compare methods' switch went off while its lines
+            # were written: nothing is delivered (the same rule).
             from learnloop.workbench.compare_methods import compare_enabled
 
             if not compare_enabled(_vault):
@@ -481,7 +480,7 @@ def _payload(ctx: SidecarContext, job_id: str) -> dict[str, Any]:
                     result["bridge_job_id"] = _start_bridge(ctx, meta, str(result["assist_id"]))
                     job.result = {**(job.result or {}), "bridge_job_id": result["bridge_job_id"]}
                     if bool(_vault.config.workbench.examples_enabled):
-                        # RW2c: the worked example in the learner's route, in
+                        # The worked example in the learner's route, in
                         # the background after a level-3+ hint (key absent
                         # while the switch is off).
                         from learnloop_sidecar.handlers.workbench_rw2c import start_example_after_hint
@@ -489,7 +488,7 @@ def _payload(ctx: SidecarContext, job_id: str) -> dict[str, Any]:
                         try:
                             result["example_job_id"] = start_example_after_hint(
                                 ctx, meta, result, after_job_id=result["bridge_job_id"])
-                        except Exception as exc:  # noqa: BLE001 - fix round 3 (L8): the hint is delivered
+                        except Exception as exc:  # noqa: BLE001 - fix round 3: the hint is delivered
                             # An example that cannot start never fails the read
                             # of a delivered hint: logged, recorded as none.
                             log_event("workbench_example_start_failed", practice_item_id=meta.practice_item_id,
@@ -513,12 +512,12 @@ def _payload(ctx: SidecarContext, job_id: str) -> dict[str, Any]:
             # The record line names the book as soon as the passage shows.
             result["record"] = _record(ctx, meta.session_id)
         if meta.kind == CHECK and job.delivered:
-            # The record line and footer name the check (G62).
+            # The record line and footer name the check.
             result["record"] = _record(ctx, meta.session_id)
         if meta.kind == HINT and job.delivered:
             result["record"] = _record(ctx, meta.session_id)
         if meta.kind == HINT:
-            # Fix round 11: the cached payload's claims as read NOW (the switch
+            # The cached payload's claims as read NOW (the switch
             # may have changed since the job finished), and the current switch.
             from learnloop.symbolic_view import hint_result_view, switch
 
@@ -528,10 +527,10 @@ def _payload(ctx: SidecarContext, job_id: str) -> dict[str, Any]:
 
 
 def _rw2c_fields_now(vault: Any, kind: str, result: dict[str, Any]) -> dict[str, Any]:
-    """RW2c fix round 2 (3): a cached job result carries RW2c's fields only
+    """A cached job result carries the example and passage fields only
     while their switches are on NOW (a reload may have turned them off since
     the job finished): a hint's example job, a bridge's draw and book, an
-    example's draw. Off, the payload is the base code's."""
+    example's draw. Off, the payload has none of them."""
 
     from learnloop.workbench import route_example
 
@@ -557,7 +556,7 @@ def _record(ctx: SidecarContext, session_id: str) -> dict[str, Any]:
 def help_job(ctx: SidecarContext, params: HelpJobInput) -> dict[str, Any]:
     """A check, suggestion, hint or bridge job's state, at once (never a wait).
 
-    The switches are read again here (fix round 1, F13): with
+    The switches are read again here: with
     ``workbench.help_enabled`` off (a reload while a job was pending) the job
     is cancelled before anything is delivered, counted or bridged, and the
     read refuses ``help_disabled``; a bridge waiting while
@@ -568,7 +567,7 @@ def help_job(ctx: SidecarContext, params: HelpJobInput) -> dict[str, Any]:
     except SidecarError as refused:
         if refused.code != "help_disabled":
             raise
-        # F13: a pending job is cancelled, so it is never delivered later.
+        # A pending job is cancelled, so it is never delivered later.
         job = _jobs(ctx).get(params.job_id)
         if job is not None:
             with job.lock:
@@ -582,9 +581,9 @@ def help_job(ctx: SidecarContext, params: HelpJobInput) -> dict[str, Any]:
 def cancel_help(ctx: SidecarContext, params: HelpJobInput) -> dict[str, Any]:
     """Cancel a check or hint before it is shown: never delivered, its row
     stays unshown and counts nothing. A delivered one stays. With help
-    switched off it refuses ``help_disabled`` before looking the job up (fix
-    round 4, item 7); a pending job is then cancelled by its next read
-    (``workbench.help_job``, F13), so nothing is delivered."""
+    switched off it refuses ``help_disabled`` before looking the job up; a
+    pending job is then cancelled by its next read
+    (``workbench.help_job``), so nothing is delivered."""
 
     _guard(ctx)
     job = _jobs(ctx).get(params.job_id)
@@ -601,10 +600,10 @@ def cancel_help(ctx: SidecarContext, params: HelpJobInput) -> dict[str, Any]:
 
 
 def _start_bridge(ctx: SidecarContext, meta: _JobMeta, hint_assist_id: str) -> str | None:
-    """"Compare with the book" (§5.2 bridging): in the background after a
+    """"Compare with the book" (bridging): in the background after a
     hint is shown in the Reader, never delaying it. Off the Reader the book is
     not beside the problem, so only the learner's own "show me the book's way"
-    looks it up (owner, 2026-11-08), and the passage shown counts the book."""
+    looks it up, and the passage shown counts the book."""
 
     vault, repository = ctx.require_vault()
     if not bool(vault.config.workbench.bridge_enabled):
@@ -623,13 +622,13 @@ def _start_bridge(ctx: SidecarContext, meta: _JobMeta, hint_assist_id: str) -> s
     def work(worker_repo: Any, _cancelled: Callable[[], bool]) -> dict[str, Any]:
         from learnloop.workbench.bridge import bridge_for_hint
 
-        # F9: the search is one of the problem's calls (reserved before it
+        # The search is one of the problem's calls (reserved before it
         # runs) and its metered calls join the workbench's daily envelope.
         return bridge_for_hint(vault, worker_repo, workbench_session_id=meta.session_id,
                                hint_assist_id=hint_assist_id, item=item, provider=provider,
                                envelope=check_module.daily_envelope(vault, worker_repo),
                                max_calls=int(vault.config.workbench.max_calls_per_session),
-                               # RW2c: the logged draw between verified passages.
+                               # The logged draw between verified passages.
                                draw_enabled=bool(vault.config.workbench.passage_draw_enabled),
                                seed=getattr(ctx, "passage_draw_seed", None))
 
@@ -661,7 +660,7 @@ class WorkbenchDiscriminateInput(ParamsModel):
 
 @method("workbench.answer_discriminating", WorkbenchDiscriminateInput)
 def answer_discriminating(ctx: SidecarContext, params: WorkbenchDiscriminateInput) -> dict[str, Any]:
-    """The learner's answer to a question before a hint (§5.8): an assist row
+    """The learner's answer to a question before a hint: an assist row
     on the question's step, never a step and never the submitted answer; it
     moves no posterior and writes no probe observation."""
 
@@ -685,7 +684,7 @@ class WorkbenchHelpStyleInput(ParamsModel):
 
 @method("workbench.set_help_style", WorkbenchHelpStyleInput)
 def set_help_style(ctx: SidecarContext, params: WorkbenchHelpStyleInput) -> dict[str, Any]:
-    """The header's help style for this problem only (D31); null follows the
+    """The header's help style for this problem only; null follows the
     stored preference again. It changes only the suggestion."""
 
     vault, repository, _session, _item = _require(ctx, params.session_id, bound=False)
@@ -702,7 +701,7 @@ class WorkbenchHelpStateInput(ParamsModel):
 
 @method("workbench.help_state", WorkbenchHelpStateInput)
 def help_state(ctx: SidecarContext, params: WorkbenchHelpStateInput) -> dict[str, Any]:
-    """What a resumed problem restores (§5.1 "the same assistance history"):
+    """What a resumed problem restores ("the same assistance history"):
     the last shown check and every shown hint under its step."""
 
     vault, repository, session, _item = _require(ctx, params.session_id, bound=False, open_=False)
@@ -722,8 +721,8 @@ def help_state(ctx: SidecarContext, params: WorkbenchHelpStateInput) -> dict[str
         "help_style": session.get("help_style"),
         "stored_help_style": vault.config.hints.help_style,
         "hints_enabled": adaptive_enabled(vault.config),
-        # RW2c: "Show me a similar example" and its results, only while
-        # workbench.examples_enabled is on (absent: the state is as before).
+        # "Show me a similar example" and its results, only while
+        # workbench.examples_enabled is on (absent otherwise).
         **_example_state(vault, repository, session),
     }))
 

@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class SubjectRegistryInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/registry.py), line 16)
 - `class ProposeFacetMergeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/registry.py), line 20)
-- `get_subject_registry_handler(ctx: SidecarContext, params: SubjectRegistryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/registry.py), line 29) — Registry review (§5.7): facet-contract cards (claim/conditions/examples/ non-goals/error-signatures/repairs/status/version) and identifiability warnings from the synthesis generation-needs.
+- `get_subject_registry_handler(ctx: SidecarContext, params: SubjectRegistryInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/registry.py), line 29) — Registry review: facet-contract cards (claim/conditions/examples/ non-goals/error-signatures/repairs/status/version) and identifiability warnings from the synthesis generation-needs.
 - `propose_facet_merge_handler(ctx: SidecarContext, params: ProposeFacetMergeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/registry.py), line 44) — Merge (or coarsen) two facets now, with a one-tap undo.
 
 ## Internal implementation anchors

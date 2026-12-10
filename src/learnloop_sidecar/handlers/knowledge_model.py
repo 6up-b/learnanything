@@ -1,4 +1,4 @@
-"""KM3b provenance-UI RPCs (knowledge-model §9.6).
+"""Knowledge-model provenance UI RPCs.
 
 Thin handlers over the pure read-side services: attempt trace (criterion DAG),
 capability grid + recipe tree per LO, and the facet evidence drawer's Demonstrated
@@ -36,7 +36,7 @@ class FacetIdInput(ParamsModel):
 
 @method("get_attempt_trace", AttemptIdInput)
 def get_attempt_trace(ctx: SidecarContext, params: AttemptIdInput) -> dict[str, Any]:
-    """Criterion-DAG trace for one attempt (§9.6 attempt trace view)."""
+    """Criterion-DAG trace for one attempt (the attempt trace view)."""
 
     vault, repository = ctx.require_vault()
     trace = build_attempt_trace(vault, repository, params.attempt_id)
@@ -47,7 +47,7 @@ def get_attempt_trace(ctx: SidecarContext, params: AttemptIdInput) -> dict[str, 
 
 @method("get_capability_grid", LearningObjectIdInput)
 def get_capability_grid(ctx: SidecarContext, params: LearningObjectIdInput) -> dict[str, Any]:
-    """Facet × capability grid + blueprint recipe tree for one LO (§9.6)."""
+    """Facet × capability grid + blueprint recipe tree for one LO."""
 
     vault, repository = ctx.require_vault()
     if params.learning_object_id not in vault.learning_objects:
@@ -64,7 +64,7 @@ def get_capability_grid(ctx: SidecarContext, params: LearningObjectIdInput) -> d
 
 @method("get_facet_evidence_timeline", FacetIdInput)
 def get_facet_evidence_timeline(ctx: SidecarContext, params: FacetIdInput) -> dict[str, Any]:
-    """The Demonstrated curve for a facet + its cross-links (§9.6 phase 1)."""
+    """The Demonstrated curve for a facet + its cross-links."""
 
     vault, repository = ctx.require_vault()
     canonical = vault.canonical_facet_id(params.facet_id)

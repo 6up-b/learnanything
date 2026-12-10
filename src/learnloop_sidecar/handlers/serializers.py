@@ -35,7 +35,7 @@ from learnloop_sidecar.errors import SidecarError
 #: one ``intervention_followup`` component, and ``ScheduledItem.followup_kind``
 #: carries the originating lane. ``ScheduledItem``s built without that field
 #: (tests) recover the lane from the plain-English reason the scheduler puts
-#: first. That matters: a §5.7 certification cold probe is a held-out validity
+#: first. That matters: a certification cold probe is a held-out validity
 #: check on something already certified, not a repair retry, and collapsing the
 #: two makes the UI narrate a validity check as an intervention.
 _FOLLOWUP_KIND_BY_REASON: dict[str, str] = {
@@ -68,7 +68,7 @@ def scheduled_item_dtos(
     """Serialize a queue with two bulk state reads, independent of its size.
 
     ``now`` pins the due/later split to one instant and ``item_states`` to one
-    read of the item states (router R1 computes the offer's head with the same
+    read of the item states (the router computes the offer's head with the same
     ones); by default each is read here.
     """
 
@@ -193,9 +193,8 @@ PRESENTATION_BLOCK_KINDS = (
 def item_presentation(item: PracticeItem) -> dict[str, Any]:
     """Everything the learner must SEE to answer ``item``, as ONE structure.
 
-    Spec: ``spec_measurement_efficiency_v1.md`` §3.A2/§3.A3, and the Stage 6
-    adversarial review that found two instrument classes shipped through the
-    vault, wire, service and persistence layers with no renderer at all.
+    Without it, two instrument classes (laddered stems and error hunts) could pass
+    through the vault, wire, service and persistence layers with no renderer at all.
 
     WHY THIS IS A LIST OF TYPED BLOCKS AND NOT THREE MORE DTO FIELDS. The defect
     ``learnloop.substrate.instrument_serving`` exists to contain is a
@@ -218,7 +217,7 @@ def item_presentation(item: PracticeItem) -> dict[str, Any]:
     the material to make. Refusing here is louder than that and strictly safer:
     the serve fails with a reason instead of manufacturing harmful evidence.
 
-    The refusal is a data-level check and stays after rendering support lands: it
+    The refusal is a data-level check and stays where rendering support exists: it
     is the arm ``instrument_serving.unservable_reason`` cannot make, because that
     predicate answers "can the app render this class at all", not "does this item
     carry the content".
@@ -256,7 +255,7 @@ def item_presentation(item: PracticeItem) -> dict[str, Any]:
 
     blocks.append({"kind": "prompt", "markdown": item.prompt, "label": None})
 
-    # Method-explicit items (round 3): the instruction is rendered from the
+    # Method-explicit items: the instruction is rendered from the
     # item's required_method field as its own block after the statement,
     # never stored in, read from or removed from the statement, so nothing
     # the statement quotes stands for it. The assessment contract snapshotted
@@ -285,7 +284,7 @@ def item_presentation(item: PracticeItem) -> dict[str, Any]:
                 "kind": "error_hunt_worked_solution",
                 "markdown": hunt.worked_solution_md,
                 # Deliberately says nothing about how many errors are in it, or
-                # whether there are any: §3.A3 forbids declaring the error count,
+                # whether there are any: the error-hunt contract forbids declaring the error count,
                 # and the clean rotation ("a rotation that sometimes presents
                 # correct work") is what kills the "there is always an error"
                 # strategy. A label reading "find the mistakes" would leak both.
@@ -298,8 +297,8 @@ def item_presentation(item: PracticeItem) -> dict[str, Any]:
 
 
 def answered_presentation(item: PracticeItem, contract: Mapping[str, Any] | None) -> dict[str, Any] | None:
-    """The presentation of the question a recorded answer was given
-    (method-explicit-3 review F3), for a screen that reviews that answer.
+    """The presentation of the question a recorded answer was given,
+    for a screen that reviews that answer.
 
     When the contract the answer was graded under governs (it froze a
     required method, or the item has one now:
@@ -307,7 +306,7 @@ def answered_presentation(item: PracticeItem, contract: Mapping[str, Any] | None
     presentation with its ``prompt`` block the contract's statement and its
     ``required_method_instruction`` block the contract's method (none when
     the contract froze none). None otherwise: the screen shows the item's
-    own presentation, as before.
+    own presentation.
     """
 
     current = getattr(item, "required_method", None)
@@ -334,7 +333,7 @@ def practice_item_detail(
 ) -> dict[str, Any]:
     """An item's detail. ``administer``: this is a real serve (a session serve,
     behind the cold-check guard), and opens the cold administration of an
-    active cold task (UX Phase 4 round 6). A read (feedback, the inspector, a
+    active cold task. A read (feedback, the inspector, a
     sibling or primed-item preview) never opens one or writes its receipt.
     ``draft``: the serving session's (``reveal_ledger.serving_draft``), read by the administration's receipt."""
 
@@ -357,7 +356,7 @@ def practice_item_detail(
         item.id, kind="cold_retry"
     )
     if administer and active_cold_retry is not None:
-        # Migration 149 stage 1: serving the detail for an item carrying an
+        # Serving the detail for an item carrying an
         # active cold-retry task IS the administration open — record the
         # coldness snapshot (window state, surface eligibility, selection
         # basis, render-time exposure scan). Idempotent per task, and a
@@ -415,7 +414,7 @@ def practice_item_detail(
             "evidence_facets": item.evidence_facets,
             "evidence_weights": item.evidence_weights,
             "prompt": item.prompt,
-            # The shared §3.A2/§3.A3 presentation payload. `prompt` above stays
+            # The shared instrument presentation payload. `prompt` above stays
             # for the surfaces that legitimately want only the question text
             # (the inspector's one-line preview, retire dialogs, card controls);
             # anything ASKING the learner to answer must render `presentation`,
@@ -460,10 +459,10 @@ def practice_item_detail(
                     else None
                 )
             ),
-            # Learner field F2: the practice screen offers "I know this" (a
+            # The practice screen offers "I know this" (a
             # routing preference, labelled as such) only while placement is on.
             "placement_active": _placement_active(vault),
-            # Canonical sources S1: a textbook exercise's provenance and its
+            # A textbook exercise's provenance and its
             # answer key's honest label (absent for every other item).
             **_canonical_exercise_dto(repository, item),
         }
@@ -488,7 +487,7 @@ def _canonical_exercise_dto(repository: Repository, item: Any) -> dict[str, Any]
         revision_id = canonical.revision_id or (artifact["current_revision_id"] if artifact is not None else None)
         revision = (connection.execute("SELECT * FROM source_revisions WHERE id=?", (revision_id,)).fetchone()
                     if revision_id else None)
-    # Reader CA1 polish: the book's learner title (its file name in words when
+    # The book's learner title (its file name in words when
     # it has no display title), as the Library names it.
     title = learner_title(dict(artifact), dict(revision) if revision is not None else None).strip() \
         if artifact is not None else ""
@@ -552,11 +551,11 @@ def learning_object_detail(vault: LoadedVault, repository: Repository, learning_
             "confusable_concepts": confusable_concepts,
             "tags": learning_object.tags,
             "mastery": mastery_dto(repository, learning_object.id, vault),
-            # Raw on-disk requirement recipes (§7.2) so the recipe-tree editor can
+            # Raw on-disk requirement recipes so the recipe-tree editor can
             # seed and round-trip the exact all_of/any_of/integration/modality
             # structure; to_camel camelCases the keys (all_of -> allOf).
             "blueprints": list(learning_object.blueprints),
-            # Learner field F2: "assumed known (not tested)" and the self-report
+            # "Assumed known (not tested)" and the self-report
             # and quick-check controls the inspector offers while placement is on.
             "placement": _learning_object_placement(vault, repository, learning_object.id),
         }
@@ -717,7 +716,7 @@ def attempt_detail(vault: LoadedVault, repository: Repository, attempt_id: str) 
             "scheduler_candidate_id": attempt.get("scheduler_candidate_id"),
             "created_at": attempt["created_at"],
             "feedback": feedback,
-            # Debug-only P1 audit surface. The learner-facing feedback bundle
+            # Debug-only causal audit surface. The learner-facing feedback bundle
             # receives the narrower claim-checked projection below. None while
             # the item is held: the episode quotes the diagnosis of the answer.
             "causal_episode": None if held else causal_episode_for_attempt(repository, attempt_id),
@@ -892,7 +891,7 @@ def feedback_bundle(
                 "status": record.status,
             }
             break
-    # §2.1 regrade ledger fact: when this attempt's grading history carries a
+    # Regrade ledger fact: when this attempt's grading history carries a
     # persisted regrade (a grading epoch after the original), surface the
     # old→new receipt so the ledger card renders on a fresh load — not only
     # transiently after an in-screen trigger_regrade. Template-rendered fact.
@@ -906,7 +905,7 @@ def feedback_bundle(
         float(raw_auto_primed) if isinstance(raw_auto_primed, (int, float)) else None
     )
     regrade_marker = repository.attempt_regrade_marker(attempt_id)
-    # UX Phase 4 (round 3 F9): what the grade now stands on, and what the
+    # What the grade now stands on, and what the
     # grade it replaced stood on (see ``_epoch_grading_record``).
     grading_record, replaced_record = _grading_records(repository, attempt_id)
     regrade = None
@@ -925,11 +924,11 @@ def feedback_bundle(
             "max_points": max_points,
             "regraded_at": regrade_marker["at"],
             "direction": regrade_direction,
-            # UX Phase 4 (Codex review F6): the grade the regrade replaced was
+            # The grade the regrade replaced was
             # held for review, so its score was the grader's provisional one
             # and the history never shows it.
             "old_held": _regrade_replaced_held(repository, attempt_id),
-            # Each side out of its own grade's maximum (final verification F9):
+            # Each side out of its own grade's maximum:
             # the replaced grade's and the current one's, when recorded or the
             # item's is what it graded against; None when not known. Classic
             # keeps ``max_points`` (the item's) on both sides.
@@ -952,19 +951,19 @@ def feedback_bundle(
             "practice_item_id": item.id,
             "learning_object_id": attempt["learning_object_id"],
             "learning_object_title": learning_object.title if learning_object is not None else attempt["learning_object_id"],
-            # UX Phase 4 (display only): a grade held for review (THE held
+            # Display only: a grade held for review (THE held
             # predicate, ``learnloop.held_grades``) is the grader's provisional
             # score, no evidence anywhere, so the surface says "held for
             # review" and never shows that score.
             "held_for_review": attempt_grade_held(repository, attempt_id),
             # The learner's own answer and volunteered line, apart, so feedback
-            # can show "you wrote" beside a full answer (§7.5).
+            # can show "you wrote" beside a full answer.
             "learner_answer_md": learner_answer_part(trace_md),
             "learner_explanation_md": volunteered_explanation(trace_md),
             # The question as it was given, for the screen that shows it beside
             # the answers: a method-explicit answer's frozen statement and its
-            # rendered instruction (method-explicit-3 F3), or the frozen
-            # statement of an item edited since (Codex review F5); None when
+            # rendered instruction, or the frozen
+            # statement of an item edited since; None when
             # the item's own presentation is the question it was given.
             "answered_presentation": _answered_presentation_or_none(
                 item,
@@ -972,8 +971,7 @@ def feedback_bundle(
                 if contract is not None
                 else None,
             ),
-            # The answer key, criteria and maximum the grade stands on (Codex
-            # review F5, re-review F9, round 3 F9): feedback shows "a full
+            # The answer key, criteria and maximum the grade stands on: feedback shows "a full
             # answer", the criteria lines and the score out of these, never
             # today's key beside yesterday's grade, nor yesterday's key beside
             # a regrade that read today's. ``answered_source`` says where they
@@ -984,7 +982,7 @@ def feedback_bundle(
             # Sent directly, so the screen never falls back to an item it
             # loaded before a regrade. The criteria are rows carrying their
             # id, never a map keyed by it: the bundle's camel-casing would
-            # rename an id like ``criterion_correct_selection`` (re-review F8).
+            # rename an id like ``criterion_correct_selection``.
             "answered_source": grading_record["source"],
             "answered_expected_answer": grading_record["expected_answer"],
             "answered_criteria": grading_record["criteria"],
@@ -1014,7 +1012,7 @@ def feedback_bundle(
             "feedback_shown_count": metadata.get("shown_count", 0),
             "feedback_first_shown_at": metadata.get("first_shown_at"),
             "feedback_last_shown_at": metadata.get("last_shown_at"),
-            # Slice 2 T1: an escalated repair written at a recurrence group's
+            # An escalated repair written at a recurrence group's
             # K-th answer leads (its eliciting question gets the response box).
             "repair_suggestions": _displayed_repairs(vault, repository, attempt_id, metadata),
             # Server truth for the "redo the part you missed" button: computed
@@ -1054,7 +1052,7 @@ def feedback_bundle(
             # Tutor questions that counted as hints on this attempt ("N
             # questions counted as hints" in the feedback UI).
             "question_hint_equivalents": hint_equivalents_for_attempt(repository, attempt),
-            # KM3 §9.6 unresolved-cause diagnostic card: ambiguous localized
+            # The unresolved-cause diagnostic card: ambiguous localized
             # failures whose candidate causes imply different repairs. The UI
             # offers a one-tap "run a short diagnostic" targeting the cause set.
             "unresolved_causes": [
@@ -1082,7 +1080,7 @@ def feedback_bundle(
                 for factor in repository.unresolved_cause_factors_for_attempt(attempt_id)
             ],
             "matched_misconception": matched_misconception,
-            # P1 receipt-checked, claim-typed overlay. The original feedback
+            # Receipt-checked, claim-typed overlay. The original feedback
             # generation remains unchanged; this is the authority/display gate.
             "causal_feedback": causal_feedback,
             # Persisted regrade ledger fact (None unless the attempt's grading
@@ -1137,7 +1135,7 @@ def held_attempt_projection(bundle: Mapping[str, Any], kind: str) -> dict[str, A
 
 
 def _diagnosis_status_field(repository: Repository, attempt_id: str) -> dict[str, Any]:
-    """Slice 1 §11: ``diagnosis_status`` when the attempt queued a diagnosis.
+    """``diagnosis_status`` when the attempt queued a diagnosis.
 
     Absent otherwise (joint vaults), so their bundle is unchanged and the
     feedback view never polls for a diagnosis that does not exist.
@@ -1179,7 +1177,7 @@ def _answered_presentation_or_none(item: PracticeItem, contract: Mapping[str, An
     never refused over the question's display).
 
     Feedback also shows the frozen statement of an item whose prompt was
-    edited after the answer (Codex review F5), so the question sits beside the
+    edited after the answer, so the question sits beside the
     answer key it was given with.
     """
 
@@ -1202,8 +1200,8 @@ def _answered_presentation_or_none(item: PracticeItem, contract: Mapping[str, An
         return None
 
 
-#: Where the key, criteria and maximum a grade stands on come from (UX Phase
-#: 4, round 3 F9). Nothing is inferred about which version of the item an
+#: Where the key, criteria and maximum a grade stands on come from. Nothing is
+#: inferred about which version of the item an
 #: epoch read:
 #:
 #: * ``contract``: the epoch cites the assessment contract it read (a first
@@ -1227,7 +1225,7 @@ def _grading_epochs(repository: Repository, attempt_id: str) -> list[list[Gradin
     mvp-0.26, every new epoch carries the attempt's next revision and
     supersedes every live row), never by a first-seen stamp; earlier epochs
     follow their last row's ``(created_at, revision, id)``, so a regrade
-    stamped in its original's second still sorts after it (Codex re-review F9).
+    stamped in its original's second still sorts after it.
     """
 
     from learnloop.grading_epochs import ordered_epochs
@@ -1276,7 +1274,7 @@ def _epoch_grading_record(
     attempt_id: str,
     epoch: list[GradingEvidenceRecord],
 ) -> dict[str, Any]:
-    """What one grading epoch stands on (UX Phase 4, round 3 F9): its cited
+    """What one grading epoch stands on: its cited
     contract, exactly; else ``unrecorded`` (an epoch written before regrade
     contracts, mvp-0.26: every later grading cites its contract)."""
 
@@ -1315,8 +1313,8 @@ def _grading_records(
 
 def _answered_criteria(contract: Mapping[str, Any] | None) -> list[dict[str, Any]] | None:
     """``[{"criterion_id", "description", "points_possible"}]`` as the grading
-    contract froze them (Codex review F5), or None without one. Rows, not a
-    map keyed by id: the id is data and survives camel-casing (re-review F8)."""
+    contract froze them, or None without one. Rows, not a
+    map keyed by id: the id is data and survives camel-casing."""
 
     if contract is None:
         return None
@@ -1335,7 +1333,7 @@ def _answered_criteria(contract: Mapping[str, Any] | None) -> list[dict[str, Any
 
 
 def _answered_max_points(contract: Mapping[str, Any] | None) -> int | None:
-    """The grading contract's maximum score (re-review F9), or None without one."""
+    """The grading contract's maximum score, or None without one."""
 
     if contract is None:
         return None
@@ -1348,7 +1346,7 @@ def _answered_max_points(contract: Mapping[str, Any] | None) -> int | None:
 
 
 def _regrade_replaced_held(repository: Repository, attempt_id: str) -> bool:
-    """Was the grade the latest regrade replaced held for review (Codex review F6)?
+    """Was the grade the latest regrade replaced held for review?
 
     THE held predicate evaluated on that grade: a blind record of the attempt
     held it (``held_grades.record_held_for_review``) and nothing in that
@@ -1388,7 +1386,7 @@ def _latest_evidence_per_criterion(rows: list[GradingEvidenceRecord]) -> list[Gr
 
     A regrade of a model-graded attempt leaves the original model rows live
     beside its own (it supersedes the self-grade tier), and the feedback rubric
-    showed every criterion twice (UX usability round 1, M-b). The attempt's
+    would show every criterion twice. The attempt's
     grade, and every fold that reads "the latest epoch", is the regrade's, so
     the display shows that row. The ledger itself is untouched (display only).
     """
@@ -1557,7 +1555,7 @@ def practice_item_state_dto(repository: Repository, practice_item_id: str) -> di
 def rubric_dto(rubric: Rubric | None) -> dict[str, Any] | None:
     """The resolved rubric, criteria dumped WHOLE.
 
-    ``model_dump()`` already carries A1's authored observation contract —
+    ``model_dump()`` already carries the authored observation contract —
     ``targets`` (facet/capability/role) and ``depends_on`` — and the frontend
     type is what was hiding them. Nothing is filtered here on purpose: a rubric
     the app cannot fully inspect is one whose authored measurement claims can

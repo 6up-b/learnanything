@@ -130,7 +130,7 @@ class SubmitTeachBackTurnInput(ParamsModel):
     # Client-requested early finish: grade whatever has been asked so far.
     finish: bool = False
     latency_seconds: int | None = None
-    #: Recognition and effort RE0: active seconds over the conversation (see ``SubmitAttemptInput``).
+    #: Active seconds over the conversation (see ``SubmitAttemptInput``).
     active_seconds: int | None = Field(default=None, ge=0)
 
 
@@ -145,7 +145,7 @@ def start_teach_back(ctx: SidecarContext, params: StartTeachBackInput) -> dict[s
     """
 
     vault, repository = ctx.require_vault()
-    require_owned_session(ctx, repository, params.session_id)  # mobile PR-4
+    require_owned_session(ctx, repository, params.session_id)
     item = _require_teach_back_item(vault, params.practice_item_id)
     refuse_unservable_item(vault, item)
     refuse_held_out_item(vault, repository, item)
@@ -209,7 +209,7 @@ def submit_teach_back_turn_on(ctx: SidecarContext, params: SubmitTeachBackTurnIn
     """
 
     vault, repository = ctx.require_vault()
-    require_owned_session(ctx, repository, params.session_id)  # mobile PR-4
+    require_owned_session(ctx, repository, params.session_id)
     item = _require_teach_back_item(vault, params.practice_item_id)
     state = _load_state(repository, params.session_id, item.id)
     offer = _conversation_offer(
@@ -299,7 +299,7 @@ def filter_unready_teach_back_items(
     grading cannot grade a transcript), so the item is only offered when both
     halves are available. The readiness probes only run when the queue
     actually contains a teach_back item. ``offerable`` replaces the probe with
-    the caller's own (router R1 shares one probe between this filter and the
+    the caller's own (the router shares one probe between this filter and the
     offer's head rule).
     """
 
@@ -324,9 +324,8 @@ def teach_back_offerable(vault, *, grading_provider_override: str | None = None)
 
     A readiness probe (the Today queue's and the daily plan's teach-back
     filter), not the feature: it makes no "Use OpenRouter instead" offer
-    (plan-first transport T1, landing onto main: the owner asks only when a
-    feature the learner used could not run), but a yes to starting a
-    teach-back (redesign D: the action ``start_teach_back``) still counts, so
+    (the offer is made only when a feature the learner used could not run),
+    but a yes to starting a teach-back (the action ``start_teach_back``) still counts, so
     a granted teach-back is offered again. ``start_teach_back`` resolves its
     provider itself and asks.
     """
@@ -427,7 +426,7 @@ def _finish(
             session_id=params.session_id,
         ),
         lambda: _log_attempt_recorded(repository, params.session_id, result.transcript_md, result.attempt),
-        # Router R2c (spec §15.1): summarize the graded dialogue into the
+        # Summarize the graded dialogue into the
         # learner-state card's typed evidence, off the hot path.
         lambda: _schedule_router_summary(vault, repository, result.attempt.attempt_id),
     ):

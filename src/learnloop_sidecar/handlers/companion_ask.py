@@ -1,5 +1,5 @@
-"""Reader workbench v2 RPCs: ``companion.ask``, ``companion.ask_job`` and ``companion.ask_cancel``
-(spec §3.4, §8.6): the companion's question as a polled job.
+"""Reader workbench v2 RPCs: ``companion.ask``, ``companion.ask_job`` and ``companion.ask_cancel``:
+the companion's question as a polled job.
 
 ``companion.ask`` takes the ``reader.ask`` input plus where it was asked (``request_id``, the desk,
 the surface, selected pad blocks, a notebook). On the request it gates the question and builds its
@@ -86,13 +86,13 @@ class CompanionAskInput(ReaderAskInput):
     pad_block_ids: list[str] = Field(default_factory=list, max_length=MAX_PAD_BLOCKS)
     notebook_ref: str | None = Field(default=None, min_length=1, max_length=512)
     #: The goal in view on the desk (the goal lens's: the desk's goal, else the vault's primary one, unless the
-    #: learner turned the lens off), sent to the tutor as its sentence and depth (owner decision 2026-11-23).
+    #: learner turned the lens off), sent to the tutor as its sentence and depth.
     goal_id: str | None = Field(default=None, min_length=1)
-    #: WB3 DA2: optional 1-line pre-reveal hunch (gentle System-2 CFF; never reaches the blind grader).
+    #: Optional 1-line pre-reveal hunch (gentle System-2 CFF; never reaches the blind grader).
     learner_hunch: str | None = Field(default=None, max_length=MAX_HUNCH_CHARS)
-    #: WB3 FI5: span IDs pinned in the same-book pin strip when ``c`` is summoned.
+    #: Span IDs pinned in the same-book pin strip when ``c`` is summoned.
     pinned_span_ids: list[str] = Field(default_factory=list, max_length=MAX_PINNED_SPANS)
-    #: WB3 FI1: symbols/FormulaDAG nodes looked up within the last 120s for notation vs. concept disambiguation.
+    #: Symbols/FormulaDAG nodes looked up within the last 120s for notation vs. concept disambiguation.
     recent_symbol_lookups: list[str] = Field(default_factory=list, max_length=MAX_RECENT_SYMBOLS)
 
 

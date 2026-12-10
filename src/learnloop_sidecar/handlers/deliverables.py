@@ -1,6 +1,5 @@
-"""Deliverable curriculum C0b RPCs: the deliverable's scope, its path across books, the
+"""Deliverable curriculum RPCs: the deliverable's scope, its path across books, the
 Guide's slice, the learner's overrides and "Am I ready?"
-(spec_deliverable_curriculum_v1 §5, §7.1-§7.5, §8.5, §12).
 
 Desktop only (pinned in tests/test_mobile_allowlist.py).
 
@@ -9,33 +8,33 @@ Desktop only (pinned in tests/test_mobile_allowlist.py).
 * ``curriculum.create_deliverable``: a new learner goal from the learner's sentence
   (and deadline), resolved at once (pressed: route ``deliverable_scope_resolver``).
 * ``curriculum.set_scope``: one more scope input (text, a topic list, a passage, a
-  correction), then the resolution and the goal's facet scope (§5.3: the new RPC that
-  writes a goal's scope). A protected passage is refused first (G-C2).
+  correction), then the resolution and the goal's facet scope (this RPC writes a goal's
+  scope). A protected passage is refused first.
 * ``curriculum.scope`` / ``curriculum.scope_decide``: the scope lines; *add it* / *no*
   on a phrase not in the library (``create_goal_lo``; the learner's yes is the decision).
 * ``curriculum.set_depth``: "How deep for this?" (asked once).
 * ``curriculum.path`` / ``curriculum.guide_slice``: the deliverable's path, and its
   slice for the open book (the Guide's path card shows it; ``status: none`` leaves the
-  card to RW7a). A stale path is judged in the background (route
+  card to the reading path). A stale path is judged in the background (route
   ``deliverable_path_judge``); the view never waits on it.
 * ``curriculum.path_override``: *use this one instead*, *read it anyway*, *skip it*,
   *I know this, check me later* (a Check once commitment) or ``none``.
 * ``curriculum.ready`` / ``curriculum.ready_check``: "Am I ready?": the line per topic,
   and the pressed button that adds one Check once per untested topic.
 * ``curriculum.also_about``: the learner's "also about…" words on a section, resolved
-  by the scope resolver and kept as C0a's correction.
+  by the scope resolver and kept as a coverage correction.
 
-**T1 (plan-first):** a request's own call (the resolver in ``create_deliverable``,
+**Plan-first:** a request's own call (the resolver in ``create_deliverable``,
 ``set_scope``, ``also_about``) offers OpenRouter keyed by that RPC when the plan is
-down (redesign D: the offer is the grant). The work a request spawns (the coverage of
+down (the offer is the grant). The work a request spawns (the coverage of
 a scope change's LOs, a path judgment) captures the request's unit at creation, so a
 grant on that RPC covers it in this session; otherwise it waits for the plan, and its
 next read relays the offer once. Nothing spawned asks on its own.
 
 Kill switch ``curriculum.enabled``: off, every RPC here refuses, no call is made, and
-the Guide is RW7a's exactly. Display only: nothing here writes a plan, evidence,
-mastery, FSRS or scheduler state; the checks are learner-pressed commitments DL2's
-unchanged rule serves.
+the Guide shows only the reading path. Display only: nothing here writes a plan, evidence,
+mastery, FSRS or scheduler state; the checks are learner-pressed commitments the
+ordinary Check once rule serves.
 """
 from __future__ import annotations
 
@@ -81,7 +80,7 @@ def _require(ctx: SidecarContext) -> tuple[Any, Any]:
     if not DL.enabled(vault):
         raise SidecarError("curriculum_disabled", "The deliverable curriculum is off (curriculum.enabled = false).")
     # A publication a stopped process left half done (goals.yaml and its receipt) is
-    # finished first (Codex review F8); goals.yaml changed, the vault is read again.
+    # finished first; goals.yaml changed, the vault is read again.
     if DL.recover_publications(vault.root, repository):
         ctx.reload(maintenance=False)
         vault, repository = ctx.require_vault()
@@ -113,24 +112,24 @@ def _reload(ctx: SidecarContext) -> tuple[Any, Any]:
 
 class _Work:
     """One vault's background curriculum work, in memory: coverage per goal, path judgments
-    per (goal, depth, state key), and the OpenRouter offer each failure made (T1)."""
+    per (goal, depth, state key), and the OpenRouter offer each failure made."""
 
     def __init__(self) -> None:
         self.lock = threading.Lock()
         self.covering: dict[str, dict[str, Any]] = {}
         #: The (LO, attempt key) pairs this sidecar already tried to cover per goal: an LO with no candidate writes
         #: no row, so without this every read would search for it again. Keyed by the statement and the library
-        #: (``DP.attempt_keys``): a changed LO (Codex review F5), or a reading added or changed
+        #: (``DP.attempt_keys``): a changed LO, or a reading added or changed
         #: since, is tried again.
         self.attempted: dict[str, set[tuple[str, str | None]]] = {}
         #: Path judgments per (goal, depth, path state key): ``running`` while one is in
         #: flight, else the failure the Guide shows. The one coalescing set of the Guide's
-        #: judgments and C1's daily refresh (Codex review fix round 2, Medium 5): either
+        #: judgments and the daily refresh: either
         #: one finding the other's key running sends nothing. (The state key already
         #: names the depth; the depth is kept for the Guide's offers, keyed alike.)
         self.judging: dict[tuple[str, str, str], dict[str, Any]] = {}
         self.offers: dict[Any, dict[str, Any]] = {}
-        #: C1's daily quiet re-judgment: the local day it was last started for this vault,
+        #: The daily quiet re-judgment: the local day it was last started for this vault,
         #: and its last result (statuses only).
         self.refresh_day: str | None = None
         self.refresh: dict[str, Any] = {}
@@ -170,7 +169,7 @@ def _unit(vault: Any, label: str) -> tuple[Any, Any, Any]:
 def _cover(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str) -> None:
     """Judge the coverage the deliverable's LOs owe (never judged yet), in the background.
 
-    Captures the spawning request's unit (T1): a grant on that RPC covers it; otherwise
+    Captures the spawning request's unit: a grant on that RPC covers it; otherwise
     it waits for the plan, and the path's next read relays the offer once."""
 
     work = _work(ctx)
@@ -233,7 +232,7 @@ def _cover(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str) -> No
 
 @contextmanager
 def _claim_path(work: _Work, goal_id: str, depth: str, state_key: str) -> Iterator[bool]:
-    """C1's daily refresh entering the coalescing set (``_Work.judging``) for one
+    """The daily refresh entering the coalescing set (``_Work.judging``) for one
     deliverable's path state: yields False while a judgment for it is running (the
     Guide's: nothing is sent), else marks it running for the Guide to see (its open then
     starts no second judgment) and clears the mark when the refresh is done. The refresh
@@ -277,14 +276,14 @@ def _judge_path(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, 
         claimed = key
         with plan_fallback.unit(grant, origin, stamp) as offers:
             try:
-                # The vault as it is when the job runs, not when it was spawned (Codex
-                # review F1); protection is checked again before every request and the write.
+                # The vault as it is when the job runs, not when it was spawned; protection
+                # is checked again before every request and the write.
                 current = live_vault()
                 if current is None or Path(current.root).resolve() != root:
                     outcome = {"state": "failed", "reason": "vault_switched", "message": SC.STALE_MESSAGE}
                 else:
                     worker = Repository.attach(sqlite_path)
-                    # The inputs prepared here are the ones sent (fix round 3, Medium 3): the
+                    # The inputs prepared here are the ones sent: the
                     # claim moves to their key immediately before the call, and the judge
                     # gathers nothing again. Another job holding that key sends it instead.
                     inputs = DP.path_inputs(current, worker, goal_id)
@@ -306,7 +305,7 @@ def _judge_path(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, 
         offer = offers.hint() if outcome is not None else None
         with work.lock:
             # Only this job's own claim is released or replaced by its failure: a key it
-            # moved away from, or one another job holds now, is left alone (fix round 4).
+            # moved away from, or one another job holds now, is left alone.
             mine = (work.judging.get(claimed) or {}).get("by") == token
             if outcome is None:
                 if mine:
@@ -320,7 +319,7 @@ def _judge_path(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, 
 
 
 def _token(kind: str) -> str:
-    """A claim's owner: unique per job (fix round 4), so a job transfers and releases only
+    """A claim's owner: unique per job, so a job transfers and releases only
     its own claims, never another job's of the same kind."""
 
     return f"{kind}:{uuid.uuid4().hex}"
@@ -339,7 +338,7 @@ def _move_claim(work: _Work, held: tuple[str, str, str], wanted: tuple[str, str,
     key of the inputs it prepared (``wanted``), immediately before its call: False when
     another job (the daily refresh, or another Guide job) is running ``wanted``, so this
     one sends nothing. Either way ``held`` is released if ``token`` still holds it; after
-    the move this job never touches ``held`` again (fix round 4)."""
+    the move this job never touches ``held`` again."""
 
     if held == wanted:
         return True
@@ -353,14 +352,14 @@ def _move_claim(work: _Work, held: tuple[str, str, str], wanted: tuple[str, str,
 
 
 def refresh_for_plan(ctx: SidecarContext, vault: Any, repository: Any) -> None:
-    """Curriculum C1 (spec §7.6): start the daily quiet re-judgment of the nearest
+    """Start the daily quiet re-judgment of the nearest
     deliverable's stale path before the plan is built (every plan RPC calls this first;
     it starts at most once a local day per vault in this sidecar). It runs in the
     background (the plan never waits on a model, and the sidecar answers one request at a
     time): ``plan_fallback.quiet`` (the plan only, no OpenRouter offer, no grant). A plan
-    built meanwhile follows RW7b with a receipt that says ``stale``, and takes the
+    built meanwhile follows the reading path's step with a receipt that says ``stale``, and takes the
     deliverable's step once the path is fresh while its reading has no reading history
-    (C1's invariant, ``engine._reading_follows_fresh_choice``). It shares the Guide's
+    (``engine._reading_follows_fresh_choice``). It shares the Guide's
     coalescing set (:func:`_claim_path`): with the Guide's judgment for the same
     deliverable and path state running, it sends nothing. With the plan down it ends
     ``unavailable`` and nothing asks. Never raises into the plan."""
@@ -397,10 +396,10 @@ def refresh_for_plan(ctx: SidecarContext, vault: Any, repository: Any) -> None:
         from learnloop.db.repositories import Repository
 
         def gate_on(now_vault: Any = None) -> bool:
-            # C1's complete gate (fix round 5, Medium 2): asked before the job starts and
+            # The deliverable plan's complete gate: asked before the job starts and
             # before its claim on the vault as it is now (no vault given), then of each
             # snapshot the coverage guard admits, before each request and in the write
-            # (Reader follow-ups Nov 1: the gate and protection read one snapshot).
+            # (the gate and protection read one snapshot).
             from learnloop.daily_plan.engine import deliverable_plan_active
 
             if now_vault is None:
@@ -442,7 +441,7 @@ def _relay(work: _Work, key: Any) -> None:
 def _readmit_coverage(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str,
                       current: dict[str, Any]) -> dict[str, Any]:
     """A coverage admission refusal (capped, unpriced, unrouted, models off) holds only
-    while its condition does (RW7a's rule; Codex review F6): asked again on each read,
+    while its condition does (the reading path's rule): asked again on each read,
     before any call. Lifted, the failure and the attempts it marked are dropped, so the
     coverage starts again; still refused, today's wording is kept."""
 
@@ -468,8 +467,8 @@ def _path_state(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, 
                 retry: bool) -> tuple[dict[str, Any] | None, bool, dict[str, Any] | None]:
     """``(judging, covering, coverage failure)`` for the deliverable now, starting what it
     owes: the coverage of its LOs first, then (once no coverage is running) the path
-    judgment. A failed coverage check is returned so the view shows it with *try again*
-    (Codex review F6); ``retry`` drops it and starts again."""
+    judgment. A failed coverage check is returned so the view shows it with *try again*;
+    ``retry`` drops it and starts again."""
 
     work = _work(ctx)
     with work.lock:
@@ -707,7 +706,7 @@ class GuideSliceInput(ParamsModel):
 
 @method("curriculum.guide_slice", GuideSliceInput)
 def curriculum_guide_slice(ctx: SidecarContext, params: GuideSliceInput) -> dict[str, Any]:
-    """The Guide's slice of a deliverable's path for this reading (``status: none``: RW7a's card)."""
+    """The Guide's slice of a deliverable's path for this reading (``status: none``: the reading path's card)."""
 
     from learnloop.content.sources.source_outline import resolve_extraction_id
     from learnloop_sidecar.handlers.reader import _require_source_reader, _source_id_for_extraction

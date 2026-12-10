@@ -1,6 +1,6 @@
-"""Reader workbench v2 RPCs: desks (spec §3.4, §5). ``desk.state`` and ``desk.apply``.
+"""Reader workbench v2 RPCs: desks. ``desk.state`` and ``desk.apply``.
 
-Desktop only (pinned in tests/test_mobile_allowlist.py; the phone's desks are deferred, spec §17). No
+Desktop only (pinned in tests/test_mobile_allowlist.py; the phone has no desks). No
 model call; workflow data, never evidence. ``desk.apply`` follows the write protocol
 (``learnloop.desks.protocol``): one batch per call, applied once and in order, with its stored reply.
 """

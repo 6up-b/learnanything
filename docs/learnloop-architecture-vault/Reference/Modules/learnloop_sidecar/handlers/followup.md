@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.followup` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: FG1's RPCs: what the feedback screen's Next and its held feedback read (spec §6).
+`learnloop_sidecar.handlers.followup` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: The follow-up workflow's RPCs: what the feedback screen's Next and its held feedback read.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,11 +61,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class HypothesisExposureInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 22)
 - `class HypothesisMarkInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 30)
 - `followup_status(ctx: SidecarContext, params: FollowupInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 52)
-- `followup_next(ctx: SidecarContext, params: FollowupInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 70) — Next pressed (§6.1): wait, open the probe, or go on with the plan or the queue.
+- `followup_next(ctx: SidecarContext, params: FollowupInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 70) — Next pressed: wait, open the probe, or go on with the plan or the queue.
 - `followup_continue_without(ctx: SidecarContext, params: FollowupInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 96)
 - `followup_show_anyway(ctx: SidecarContext, params: FollowupInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 104)
-- `record_hypothesis_exposure(ctx: SidecarContext, params: HypothesisExposureInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 112) — FG1c, spec_router_objective_v1 §4 row 6: the client's display event.
-- `record_hypothesis_mark(ctx: SidecarContext, params: HypothesisMarkInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 125) — FG1c, spec §7: one optional mark, appended.
+- `record_hypothesis_exposure(ctx: SidecarContext, params: HypothesisExposureInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 112) — The marks panel's display event from the client.
+- `record_hypothesis_mark(ctx: SidecarContext, params: HypothesisMarkInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/followup.py), line 125) — One optional mark, appended.
 
 ## Internal implementation anchors
 

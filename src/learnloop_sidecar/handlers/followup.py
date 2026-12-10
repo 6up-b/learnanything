@@ -1,4 +1,4 @@
-"""FG1's RPCs: what the feedback screen's Next and its held feedback read (spec §6).
+"""The follow-up workflow's RPCs: what the feedback screen's Next and its held feedback read.
 
 Absent a workflow, nothing here changes any reply: ``followup_status`` answers
 ``{"enabled": false}`` and the feedback bundle carries no ``followup`` key.
@@ -56,7 +56,7 @@ def followup_status(ctx: SidecarContext, params: FollowupInput) -> dict[str, Any
     vault = _fresh_vault(ctx, vault, repository, params.attempt_id)
     from learnloop.followup_serve.gates import generate_and_serve_on
 
-    # FG1 §10 as amended by mobile v2 V3 (D3): the phone's line says its question waits for the desktop only while the
+    # The phone's line says its question waits for the desktop only while the
     # phone serves none (phone_probes off, or below its tag); with it, the phone reads the desktop's line.
     phone = ctx.request_origin is not None and not phone_probes_on(ctx.request_origin)
     current = view(vault, repository, params.attempt_id, phone=phone) if generate_and_serve_on(vault.config) else None
@@ -68,14 +68,14 @@ def followup_status(ctx: SidecarContext, params: FollowupInput) -> dict[str, Any
 
 @method("followup_next", FollowupInput)
 def followup_next(ctx: SidecarContext, params: FollowupInput) -> dict[str, Any]:
-    """Next pressed (§6.1): wait, open the probe, or go on with the plan or the queue."""
+    """Next pressed: wait, open the probe, or go on with the plan or the queue."""
 
     from learnloop.followup_run.serving import next_action, plan_will_place
 
     vault, repository = ctx.require_vault()
     vault = _fresh_vault(ctx, vault, repository, params.attempt_id)
     if ctx.request_origin is not None and not phone_probes_on(ctx.request_origin):
-        # Mobile v2 V3: a phone that serves no probe (phone_probes off, or below its tag) goes on, as V2's did; its
+        # A phone that serves no probe (phone_probes off, or below its tag) goes on; its
         # question is the desktop's. Nothing is written for it.
         return versioned(to_camel({"action": "continue", "line": None, "practice_item_id": None,
                                    "presentation_id": None}))
@@ -110,7 +110,7 @@ def followup_show_anyway(ctx: SidecarContext, params: FollowupInput) -> dict[str
 
 @method("record_hypothesis_exposure", HypothesisExposureInput)
 def record_hypothesis_exposure(ctx: SidecarContext, params: HypothesisExposureInput) -> dict[str, Any]:
-    """FG1c, spec_router_objective_v1 §4 row 6: the client's display event. A refused receipt rolls
+    """The marks panel's display event from the client. A refused receipt rolls
     back alone with a warning, so this never fails."""
 
     from learnloop.followup_run.marks import record_exposure
@@ -123,7 +123,7 @@ def record_hypothesis_exposure(ctx: SidecarContext, params: HypothesisExposureIn
 
 @method("record_hypothesis_mark", HypothesisMarkInput)
 def record_hypothesis_mark(ctx: SidecarContext, params: HypothesisMarkInput) -> dict[str, Any]:
-    """FG1c, spec §7: one optional mark, appended. Returns the panel's new read."""
+    """One optional mark, appended. Returns the panel's new read."""
 
     from learnloop.followup_run.marks import MarkRefused, record_mark
 

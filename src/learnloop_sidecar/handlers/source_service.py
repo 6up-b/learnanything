@@ -1,7 +1,7 @@
-"""Canonical-sources service RPCs (spec_source_practice_and_probes_v1).
+"""Canonical-sources service RPCs.
 
 Desktop only (pinned in tests/test_mobile_allowlist.py). Tools propose and
-existing serving paths serve (SC1): nothing here writes attempts, evidence,
+existing serving paths serve: nothing here writes attempts, evidence,
 mastery, FSRS, scheduler state or plan items.
 """
 from __future__ import annotations
@@ -44,7 +44,7 @@ class RecordImpressionsInput(ParamsModel):
 
 @method("record_proposal_impressions", RecordImpressionsInput)
 def record_proposal_impressions_rpc(ctx: SidecarContext, params: RecordImpressionsInput) -> dict[str, Any]:
-    """Fire-and-forget after render: which proposals a surface showed (§6.5)."""
+    """Fire-and-forget after render: which proposals a surface showed."""
 
     vault, repository = ctx.require_vault()
     try:
@@ -71,7 +71,7 @@ class GetSourceExerciseImportInput(ParamsModel):
 
 @method("import_source_exercise", ImportSourceExerciseInput)
 def import_source_exercise_rpc(ctx: SidecarContext, params: ImportSourceExerciseInput) -> dict[str, Any]:
-    """A learner picked a textbook exercise proposal: queue its import (S1, §6.3).
+    """A learner picked a textbook exercise proposal: queue its import.
 
     The selection (the usage verdict) is recorded at once; the job authors the
     exercise around its verbatim statement, checks the key within the time box
@@ -87,10 +87,10 @@ def import_source_exercise_rpc(ctx: SidecarContext, params: ImportSourceExercise
 
 def queue_source_exercise_import(ctx: SidecarContext, vault: Any, repository: Any, *, proposal_id: str,
                                  extraction_id: str, span_ids: list[str]) -> dict[str, str]:
-    """The learner's pick of a textbook exercise proposal, queued (S1, §7.2):
+    """The learner's pick of a textbook exercise proposal, queued:
     the import row, the selection's usage verdict and the job. Shared by
-    ``import_source_exercise`` and the workbench's "use this one" (Reader
-    RW4b), which opens the problem at once and binds it when the job wrote
+    ``import_source_exercise`` and the workbench's "use this one", which
+    opens the problem at once and binds it when the job wrote
     the item. Returns ``import_id`` and ``batch_id``; raises ``SidecarError``."""
 
     from learnloop.db.stores.source_service import insert_import
@@ -114,7 +114,7 @@ def queue_source_exercise_import(ctx: SidecarContext, vault: Any, repository: An
                       revision_id=entry.get("revision_id"), label=entry.get("label"))
     record_exercise_pick(repository, proposal_id=proposal_id, entry=entry)
     # What the exercise was proposed for travels with the job, so the authored
-    # draft is validated against it and its correction returned (re-review F7).
+    # draft is validated against it and its correction returned.
     request = interactive_import_request(vault, repository, proposal_id, entry,
                                          estimator=plan_minutes_estimator(vault, repository))
     batch_id = ctx.ingest_jobs.enqueue_source_exercise_import(
@@ -211,7 +211,7 @@ def server_caller(ctx: SidecarContext, caller: CallerInput) -> Any:
 
 @method("find_sources", FindSourcesInput)
 def find_sources_rpc(ctx: SidecarContext, params: FindSourcesInput) -> dict[str, Any]:
-    """Verbatim passages for an intent, under the caller's derived policy (S3, §9)."""
+    """Verbatim passages for an intent, under the caller's derived policy."""
 
     from learnloop.instructional.sources import propose_sources
     from learnloop.source_retrieval.policy import PolicyRefused
@@ -236,8 +236,8 @@ def find_sources_rpc(ctx: SidecarContext, params: FindSourcesInput) -> dict[str,
 
 @method("compare_sources", CompareSourcesInput)
 def compare_sources_rpc(ctx: SidecarContext, params: CompareSourcesInput) -> dict[str, Any]:
-    """How the learner's sources treat one question: quote-verified, no consensus (S3, §9.4).
-    RW4d's whole-comparison rule applies (Reader follow-ups Nov 1): a comparison any
+    """How the learner's sources treat one question: quote-verified, no consensus.
+    The whole-comparison rule applies: a comparison any
     of whose contributing passages is protected now is refused whole
     (``comparison_withheld``)."""
 
@@ -266,7 +266,7 @@ class RunSourceToolInput(ParamsModel):
 
 @method("run_source_tool", RunSourceToolInput)
 def run_source_tool_rpc(ctx: SidecarContext, params: RunSourceToolInput) -> dict[str, Any]:
-    """Run a tool request a tutor answer carried (S4, §10.3), under the caller
+    """Run a tool request a tutor answer carried, under the caller
     context stored with the request: the policy cannot change between the
     answer and the run. find_practice and find_sources run when the offer is
     shown; compare_sources when it is tapped."""
@@ -294,7 +294,7 @@ class RecordSourceOfferShownInput(ParamsModel):
 
 @method("record_source_offer_shown", RecordSourceOfferShownInput)
 def record_source_offer_shown_rpc(ctx: SidecarContext, params: RecordSourceOfferShownInput) -> dict[str, Any]:
-    """Fire-and-forget when a passage offer is opened or a comparison is shown (S5, §11.1)."""
+    """Fire-and-forget when a passage offer is opened or a comparison is shown."""
 
     from learnloop.instructional.interventions import offer_shown
 

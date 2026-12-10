@@ -1,4 +1,4 @@
-"""The HTTP side of ``POST /rpc`` (spec §6.2): pure translation, no I/O.
+"""The HTTP side of ``POST /rpc``: pure translation, no I/O.
 
 The sidecar speaks JSON-RPC and the phone speaks ``{ok, result}`` or ``{ok, error}``,
 the ``CommandError`` shape the desktop client already normalizes. Nothing here runs a
@@ -10,7 +10,7 @@ import hashlib
 import json
 from typing import Any, Mapping
 
-#: §6.2's table. A typed refusal the table does not name is 409: the request was
+#: The status table. A typed refusal the table does not name is 409: the request was
 #: understood and the state says no (``item_retired``, ``session_ended``,
 #: ``held_out_material``, ``clarification_unanswerable``, …). The body's stable code
 #: is what a client acts on.
@@ -83,7 +83,7 @@ def flat_error(response: Mapping[str, Any]) -> dict | None:
 
 
 def canonical_hash(params: Mapping[str, Any]) -> str:
-    """§6.3: sorted-key JSON of the validated params, so a retry's spelling cannot conflict."""
+    """Sorted-key JSON of the validated params, so a retry's spelling cannot conflict."""
 
     encoded = json.dumps(params, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()

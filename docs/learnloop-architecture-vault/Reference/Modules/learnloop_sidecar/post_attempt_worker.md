@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.post_attempt_worker` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The sidecar's post-attempt worker (Slice 1 §11).
+`learnloop_sidecar.post_attempt_worker` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The sidecar's post-attempt worker.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -68,7 +68,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `run_pending(self, kind: str='diagnose', *, max_jobs: int=100, clock: Any=None) -> list[Any]` (line 164; public) — Synchronously run runnable jobs of ``kind`` (tests and drains).
   - `_run_supplied(self, kind: str, vault: Any, sqlite_path: Any, *, max_jobs: int, clock: Any) -> list[Any]` (line 175; internal)
   - `_run_gaps(self, vault: Any, repository: Any, *, max_jobs: int, clock: Any) -> list[Any]` (line 219; internal)
-  - `_run_followup(self, vault: Any, repository: Any, *, max_jobs: int, clock: Any) -> list[Any]` (line 249; internal) — FG1: the generation slot, apart from the strictly ordered diagnosis slot, so a later diagnosis is never delayed by a question being written (spec §5 item 1).
+  - `_run_followup(self, vault: Any, repository: Any, *, max_jobs: int, clock: Any) -> list[Any]` (line 249; internal) — The follow-up generation slot, apart from the strictly ordered diagnosis slot, so a later diagnosis is never delayed by a question being written.
   - `_run_probe_router(self, vault: Any, repository: Any, *, max_jobs: int, clock: Any) -> list[Any]` (line 270; internal) — The probe router's decisions, off the request loop: the learner lane's a status read left waiting, then the continuations router-owned episodes wait on.
   - `_with_busy_retry(self, work: Callable[[], Any]) -> Any` (line 285; internal)
   - `_loop(self, kind: str) -> None` (line 304; internal)

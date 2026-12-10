@@ -1,4 +1,4 @@
-"""Reader workbench v2 RD10 RPCs: follow-along and suggested video chapters (spec §7.5, §7.9).
+"""Reader workbench v2 RPCs: follow-along and suggested video chapters.
 
 * ``reader.follow_along``: what a book window follows at a video's time (no model call, no write;
   ``learnloop.source_retrieval.follow_along``): the video's section with its time bounds, the accepted chapter, and per

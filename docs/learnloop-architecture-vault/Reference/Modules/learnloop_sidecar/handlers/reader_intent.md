@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.reader_intent` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench RW1b: the intent box and active reading (spec_reader_workbench_v1 §4.2-§4.5).
+`learnloop_sidecar.handlers.reader_intent` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: The Reader's intent box and active reading.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,9 +53,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `intent_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_intent.py), line 78) — The intent box is on: its switch and RW1a's inquiry (its rail and shared parts).
+- `intent_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_intent.py), line 78) — The intent box is on: its switch and the Reader's inquiry (its rail and shared parts).
 - `active_reading_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_intent.py), line 84)
-- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_intent.py), line 88) — What the Reader's prompt contract adds for RW1b (absent while off, so the wire is unchanged).
+- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_intent.py), line 88) — What the Reader's prompt contract adds for the intent box (absent while off, so the wire is unchanged).
 - `class IntentRoutings` ([source](../../../../../../src/learnloop_sidecar/handlers/reader_intent.py), line 192) — Routings in flight and just made, kept for reading back (in memory).
   - `__init__(self) -> None` (line 195; internal)
   - `start(self, ctx: SidecarContext, vault: Any, repository: Any, *, text: str, quote: str, extraction_id: str, span_ids: list[str], speculative: bool, notes: bool=False) -> _Running` (line 199; public)

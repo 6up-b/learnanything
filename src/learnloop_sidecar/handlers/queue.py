@@ -89,7 +89,7 @@ _RELOAD_BATCH_WINDOW = 8
 
 
 class QueueRevisionInput(ParamsModel):
-    # Mobile PR-7, ruling R2: the desktop reads the token on every screen and reloads
+    # The desktop reads the token on every screen and reloads
     # only where Today's poll ran. While it holds, a completed job stays owed for the
     # first read without this, which reloads and answers ``reloaded``.
     hold_reload: bool = False
@@ -112,7 +112,7 @@ def get_queue_revision(ctx: SidecarContext, params: QueueRevisionInput) -> dict[
         for job_id in completed:
             ctx.ingest_jobs.mark_reloaded(job_id)
     _vault, repository = ctx.require_vault()
-    # ``reloaded`` (mobile PR-7): this read moved the vault, so what the client
+    # ``reloaded``: this read moved the vault, so what the client
     # has is stale even though the revision did not change. Absent otherwise.
     return versioned({**repository.queue_revision(), **({"reloaded": True} if completed else {})})
 
@@ -120,7 +120,7 @@ def get_queue_revision(ctx: SidecarContext, params: QueueRevisionInput) -> dict[
 def prepare_queue_build(ctx: SidecarContext, vault: Any, repository: Any, session_id: str | None) -> None:
     """What every Today queue build does first (``get_today_queue`` and the plan)."""
 
-    # Project understanding M1 (spec §3.2): the plan-build capture sweep. Git
+    # The plan-build capture sweep of enrolled project repos. Git
     # only, throttled, never raises, and a no-op when no repo is enrolled.
     auto_sweep(
         vault.root,
@@ -134,17 +134,17 @@ def prepare_queue_build(ctx: SidecarContext, vault: Any, repository: Any, sessio
     # the Today refresh.
     with repository.pinned():
         queue_accepted_diagnostic_followups(repository)
-    # Daily-loop DL2: a "Check once" an attempt answered is satisfied (the
+    # A "Check once" an attempt answered is satisfied (the
     # commitment's own disposition; serving already reads it so). A no-op
     # without commitments.
     settle_answered_checks(vault, repository)
-    # Data capture A2: a measurement's due, offered, answered and unavailable states; it never
+    # A measurement's due, offered, answered and unavailable states; it never
     # blocks the queue.
     try:
         objectives.settle(vault, repository)
     except Exception:  # noqa: BLE001 - a record of states never fails the queue
         logging.getLogger(__name__).warning("data capture: measurement states were not settled", exc_info=True)
-    # Reader RW6b: re-value the pending cold follow-ups before the day's plan
+    # Re-value the Reader's pending cold follow-ups before the day's plan
     # (no model call) and plan any ended reader session in the background.
     prepare_followups(ctx, vault, repository)
     _wait_for_session_diagnoses(ctx, vault, repository, session_id)
@@ -154,12 +154,12 @@ def prepare_queue_build(ctx: SidecarContext, vault: Any, repository: Any, sessio
 def get_today_queue(ctx: SidecarContext, params: QueueInput) -> dict[str, Any]:
     vault, repository = ctx.require_vault()
     prepare_queue_build(ctx, vault, repository, params.session_id)
-    # Owner decision P6: after a break the session is the welcome-back panel's
+    # After a break the session is the welcome-back panel's
     # "N refreshers" -- the scheduler's top N picks, never more (a smaller
     # requested limit still wins). The panel reads the cap back from this reply.
-    # Daily-loop DL1 (daily_plan_v1): while the finite plan serves, re-entry is
-    # the plan's own small automatic session (§7), so this full list -- one key
-    # away from the plan -- is never capped (L3: picks from it are honoured).
+    # While the finite daily plan (daily_plan_v1) serves, re-entry is
+    # the plan's own small automatic session, so this full list -- one key
+    # away from the plan -- is never capped (picks from it are honoured).
     reentry_cap = (
         None
         if plan_active(vault)
@@ -234,8 +234,8 @@ def get_today_queue(ctx: SidecarContext, params: QueueInput) -> dict[str, Any]:
             "total_items": len(dtos),
             "deferred_cold_checks": deferrals,
             "reentry_refresher_cap": reentry_cap,
-            # Mobile PR-6 (§6.4, D6): "N items waiting for the desktop". Absent
-            # for the desktop, whose reply stays byte-identical (G9).
+            # "N items waiting for the desktop". Absent
+            # for the desktop, whose reply stays byte-identical.
             **(
                 {}
                 if ctx.request_origin is None
@@ -247,9 +247,9 @@ def get_today_queue(ctx: SidecarContext, params: QueueInput) -> dict[str, Any]:
 
 
 def _with_followup_head(ctx: SidecarContext, vault: Any, repository: Any, queue: list[ScheduledItem]) -> list[ScheduledItem]:
-    """FG1 §5.1: with no plan, a ready generated probe goes to the head of the queue, and the
-    offer that lists it is the logged decision. On the desktop, and from mobile v2 V3 (D3, with
-    ``phone_probes``) on the phone too, each listing only a question it can open: none already
+    """With no plan, a ready generated probe goes to the head of the queue, and the
+    offer that lists it is the logged decision. On the desktop, and with
+    ``phone_probes`` on the phone too, each listing only a question it can open: none already
     served on the other device, and on the phone none it can't show."""
 
     from learnloop.daily_plan.engine import plan_active
@@ -279,9 +279,8 @@ def _with_followup_head(ctx: SidecarContext, vault: Any, repository: Any, queue:
 
 
 def _desktop_followups(ctx: SidecarContext, vault: Any, repository: Any) -> int:
-    """FG1 §10: a pending generated probe is the desktop's; it joins the phone's "waiting" line. From mobile v2 V3
-    (D3, with ``phone_probes``) only one the phone can't open waits there: served on the desktop, or one it can't
-    show."""
+    """A pending generated probe is the desktop's; it joins the phone's "waiting" line. With ``phone_probes``
+    only one the phone can't open waits there: served on the desktop, or one it can't show."""
 
     from learnloop.followup_serve.workflow import desktop_waiting_count, session_rows
 
@@ -301,14 +300,14 @@ def _desktop_followups(ctx: SidecarContext, vault: Any, repository: Any) -> int:
 
 
 def _wait_for_session_diagnoses(ctx: SidecarContext, vault: Any, repository: Any, session_id: str | None) -> None:
-    """Slice 1 §11: a bounded wait so a fast click still gets the diagnosis.
+    """A bounded wait so a fast click still gets the diagnosis.
 
     When this session has a live diagnosis queued or running, the next-item
     queue build waits up to ``diagnosis.next_item_wait_seconds`` for the
     worker to settle it, then proceeds regardless. The wait is remembered
     for the session; whether the diagnosis was there is recorded when an
     item is actually SERVED (:func:`record_diagnosis_serve`), because a queue
-    refresh serves nothing (review F10).
+    refresh serves nothing.
     """
 
     if not session_id:
@@ -325,14 +324,14 @@ def _wait_for_session_diagnoses(ctx: SidecarContext, vault: Any, repository: Any
 
 
 def record_diagnosis_serve(ctx: SidecarContext, repository: Any, session_id: str) -> None:
-    """E7: one receipt per serve that follows a diagnosis-bearing answer.
+    """One receipt per serve that follows a diagnosis-bearing answer.
 
     The population is every item served in a session after an attempt whose
     live diagnosis is required, so a serve whose diagnosis already landed (no
     wait at all) counts as served WITH it. ``served_without_diagnosis`` is
     set, and those attempts named, when any required diagnosis is not in
     force at the serve: still queued or running, failed, or skipped for
-    budget (review F13). An attempt a regrade left with nothing to explain
+    budget. An attempt a regrade left with nothing to explain
     (``not_needed``) is outside the population. Telemetry: a failure here
     never fails the serve.
     """
@@ -369,7 +368,7 @@ def explain_practice_item_handler(ctx: SidecarContext, params: PracticeItemInput
 def open_queue_item(ctx: SidecarContext, params: PracticeItemInput) -> dict[str, Any]:
     """Open one item by id, or refuse with the reason it cannot be rendered.
 
-    Meas §3.A2/§3.A3. ``serve_due_queue`` keeps unrenderable instruments out of
+    ``serve_due_queue`` keeps unrenderable instruments out of
     the queue, but this method takes an id, not a queue position: a deep link, a
     restored session, an inspector jump or a stale client all reach an item the
     queue would never have offered. Without the guard the learner gets the
@@ -415,7 +414,7 @@ def open_queue_item(ctx: SidecarContext, params: PracticeItemInput) -> dict[str,
         )
     # An unknown id still belongs to `practice_item_detail`'s typed not_found;
     # only a KNOWN-but-unrenderable item takes the branch above.
-    # A serve: the cold administration opens here, behind the guard (round 6).
+    # A serve: the cold administration opens here, behind the guard.
     detail = practice_item_detail(vault, repository, params.practice_item_id, administer=True)
     if eligibility is not None:
         detail["eligibility"] = eligibility_dto(eligibility)
@@ -423,7 +422,7 @@ def open_queue_item(ctx: SidecarContext, params: PracticeItemInput) -> dict[str,
 
 
 def revalidate_cold_check(vault, repository, practice_item_id: str, *, draft=None):
-    """A serve revalidates a cold check (UX Phase 4 rounds 5 and 6; the one
+    """A serve revalidates a cold check (the one
     eligibility decision, ``scheduler.cold_check_serve_decision``). A due cold
     task whose hold time clears (a routine display, a reveal since it was
     scheduled) is deferred until it lifts; one the item can no longer take
@@ -479,7 +478,7 @@ def _served_head(dtos: list[dict[str, Any]]) -> str | None:
     return None
 
 
-# -- Router R1: every published Today offer is a logged decision ---------------
+# -- Every published Today offer is a logged decision ---------------------------
 
 
 def offer_trace_for(vault: Any, session_id: str | None) -> OfferTrace | None:
@@ -495,15 +494,14 @@ def offer_trace_for(vault: Any, session_id: str | None) -> OfferTrace | None:
 
 
 def today_head_served(vault: Any) -> bool:
-    """Whether Today serves the queue's head (router R1's chosen candidate).
+    """Whether Today serves the queue's head (the router's chosen candidate).
 
     While the legacy queue is Today (below mvp-0.14, or ``plan.enabled =
     false``), Today focuses (and "Next" opens) the first item of its first
-    non-empty section: that head is served. While daily-loop DL1's finite plan
+    non-empty section: that head is served. While the finite daily plan
     serves Today, this list is the full list one key away from the plan (picks
     from it go through ``plan_learner_pick``), so its builds are logged with no
-    chosen candidate (``not_served``) and every bind from it is a learner pick
-    (R1 review F3, wired when R1 merged after DL1).
+    chosen candidate (``not_served``) and every bind from it is a learner pick.
     """
 
     return not plan_active(vault)
@@ -590,7 +588,7 @@ class _OfferHeadRule:
 
 
 def _in_progress_draft(repository: Any, session_id: str | None) -> dict[str, Any] | None:
-    """The session's saved, unsubmitted draft, if any (router R1's "continue")."""
+    """The session's saved, unsubmitted draft, if any (the router's "continue")."""
 
     if session_id is None:
         return None
@@ -620,7 +618,7 @@ def publish_offer(
 ) -> tuple[list[ScheduledItem], list[dict[str, Any]]]:
     """Filter, serialize and publish one Today offer; returns (items, dtos).
 
-    ``alongside`` (mobile PR-4, Codex review F1): session writes that commit
+    ``alongside``: session writes that commit
     in one transaction with the offer. It runs first in that transaction, so
     raising refuses the offer too (a skip re-checks the session's owner there
     and clears its checkpoint). Everything slow (the build, the readiness
@@ -629,9 +627,9 @@ def publish_offer(
     Teach-back items dead-end without their AI provider, so they are dropped
     from the offered queue while it is down; ``removed_ids`` are dropped too (a
     skipped item). The resulting list is what ``finalize_scheduler_offer``
-    records as offered, and router R1's decision row commits with that receipt.
+    records as offered, and the router's decision row commits with that receipt.
     An item a phone cannot answer never gets here: its build held it back
-    (mobile PR-6, ``serving.device_filter``).
+    (``serving.device_filter``).
     The list, its DTOs and the decision's head rule read the item states once
     and probe teach-back readiness at most once, so the logged decision
     describes exactly the list that was published.
@@ -652,7 +650,7 @@ def publish_offer(
     unlogged: BaseException | None = None
     if trace is not None and trace.slate_id is not None:
         try:
-            # M2a (open item 3): a phone has no plan. It shows this list and "Next" opens its
+            # A phone has no plan. It shows this list and "Next" opens its
             # head, so its head is served under any plan, and a bind to another row is a pick.
             head_served = ctx.request_origin is not None or today_head_served(vault)
             head_rule = _OfferHeadRule(
@@ -690,7 +688,7 @@ def publish_offer(
     if isinstance(unlogged, OfferHeadMismatch) and probe_router_fixes_on(vault.config.algorithms.algorithm_version):
         # mvp-0.77: a logged propensity is exactly the served distribution, so an offer whose recomposition
         # does not reproduce the head it would show is refused, never published without its decision; the record
-        # names both heads. Below the tag it was published unlogged (mvp-0.76's).
+        # names both heads. Below the tag it is published unlogged.
         _record_unlogged_offer(repository, unlogged, slate_id=trace.slate_id if trace else None,
                                surface=offer_surface(ctx.request_origin))
         raise SidecarError("offer_not_decided", "Today's list could not be put together. Please try again.",
@@ -723,7 +721,7 @@ def publish_offer(
 
 
 def _record_unlogged_offer(repository: Any, exc: BaseException, *, slate_id: str | None, surface: Any) -> None:
-    """Refactor B3 (the map's S12): a Today offer published without its router decision leaves a ``today_offer``
+    """A Today offer published without its router decision leaves a ``today_offer``
     record, ``failed``: a head mismatch names both heads, any other failure its type and where; its parent is the
     build's ``slate`` record. In the offer's transaction when it has one; never raises."""
 
@@ -744,8 +742,8 @@ def _record_unlogged_offer(repository: Any, exc: BaseException, *, slate_id: str
 
 
 def _offer_prefilter(vault: Any, repository: Any, decision: Mapping[str, Any], trace: Any, queue: Any) -> Callable[[Any], Any] | None:
-    """Data capture A1: the build's prefilter, ready to link in the transaction that commits the offer's
-    decision (Codex review F8: apart from it, a crash between the two left the decision no receipt, and the
+    """The build's prefilter, ready to link in the transaction that commits the offer's
+    decision (apart from it, a crash between the two would leave the decision no receipt, and the
     build's trace is in memory only). Built before that transaction opens; never the offer's failure."""
 
     from learnloop.data_capture import prefilter
@@ -753,7 +751,7 @@ def _offer_prefilter(vault: Any, repository: Any, decision: Mapping[str, Any], t
     from learnloop.diagnosis.voi_stopping import FORECAST_VERSION
     from learnloop.router_objective import decision_state
 
-    # RO0 rows 9 and 13, read here as well, before the offer's transaction opens.
+    # The offer's decision state, read here as well, before the offer's transaction opens.
     state = _offer_state(vault, repository, decision, trace)
     material = None
     if receipts_on(vault.config):
@@ -803,7 +801,7 @@ def _offer_state(vault: Any, repository: Any, decision: Mapping[str, Any], trace
         minutes[item_id] = ({"minutes": float(expected), "minutes_source": "expected_minutes"} if expected
                             else {"minutes_source": "missing"})
     # This offer served its head, so it is a decision and keeps the belief it was made on: replay can't give that back,
-    # since field's ``as_of`` keeps the latest grading epoch (Codex review F3). Only with the plan off does Today come here,
+    # since field's ``as_of`` keeps the latest grading epoch. Only with the plan off does Today come here,
     # so the read's cost falls on that configuration (measured: docs/reviews/router-ro0-codex-review.md).
     return decision_state.prepare(
         vault, repository, candidates=candidates, session_id=decision.get("session_id") or getattr(trace, "session_id", None),

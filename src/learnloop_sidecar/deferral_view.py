@@ -30,8 +30,8 @@ def deadline_check(vault: Any, repository: Any, practice_item_id: str, *, now: d
     * a due cold retry or certification check (``not_before`` passed, window open) that the one eligibility decision
       administers cold now: a check whose item cannot be cold now (its answer shown since it was set, practised since,
       or a display still covering it) is served as practice, so it is no measurement at this serve;
-    * a due "Check once" (DL2; a lesson's delayed check is one) taken cold now;
-    * the day's randomized check (RO5), open in today's plan;
+    * a due "Check once" (a lesson's delayed check is one) taken cold now;
+    * the day's randomized check, open in today's plan;
     * an item an assessment holds (``exam_material.held_items``: reserved for a goal's exam, or a lesson's delayed
       check from its serve to its answer), or one made from held-out material.
 

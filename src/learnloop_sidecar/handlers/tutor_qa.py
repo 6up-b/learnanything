@@ -48,7 +48,7 @@ class AskTutorQuestionInput(ParamsModel):
     note_id: str | None = None
     session_id: str | None = None
     seconds_into_attempt: float | None = None
-    # §13.4 generating-process context (probe redesign Checkpoint 4.6): all
+    # Generating-process context: all
     # optional; persisted verbatim on the question event for later contextual
     # likelihood calibration.
     preceding_tutor_move: str | None = None
@@ -59,14 +59,14 @@ class AskTutorQuestionInput(ParamsModel):
     hints_used_before: int | None = None
     direct_explanation_request: bool = False
     attempt_progress: str | None = None
-    # RO0 row 1 (spec_router_objective_v1 §4): whether the answer is on the learner's screen now. Only the
+    # Whether the answer is on the learner's screen now. Only the
     # screen knows, so it is the client's word or unknown.
     answer_visible_now: bool | None = None
-    # Canonical sources S4 (§10.3), "Explain this with my work": the passages
+    # "Explain this with my work": the passages
     # the learner chose (span keys "<extraction>:<span>") and their current draft.
     pinned_span_keys: list[str] = Field(default_factory=list, max_length=20)
     learner_draft_md: str | None = Field(default=None, max_length=8000)
-    # Reader CA2 (ux_reader_compare_ask_v1 §7, K5/K7; ``ask.panel_enabled``):
+    # With ``ask.panel_enabled``:
     # the attempt's key (the practice thread is the attempt's), the workbench
     # session a Work-in-Steps question is asked from (validated against the
     # item on the server), the step it is about, and a one-question answer
@@ -93,9 +93,9 @@ class GetTutorTranscriptInput(ParamsModel):
     attempt_id: str | None = None
     note_id: str | None = None
     session_id: str | None = None
-    # Reader CA2 (K5): the attempt's key; its thread only.
+    # The attempt's key; its thread only.
     submission_id: str | None = Field(default=None, max_length=200)
-    # Codex review F6: the unfinished workbench the thread is asked from (the
+    # The unfinished workbench the thread is asked from (the
     # server derives its key and practice session, the same in every host).
     workbench_session_id: str | None = Field(default=None, max_length=200)
 
@@ -176,7 +176,7 @@ def ask_tutor_question(ctx: SidecarContext, params: AskTutorQuestionInput) -> di
                     details={"event_id": event_id}, retryable=False,
                 )
             # The remaining count of the attempt the question was asked in
-            # (its stored key; owner 2026-10-26: per attempt).
+            # (its stored key: the budget is per attempt).
             key = (event.get("source_context") or {}).get("attempt_key") or {}
             used, limit = question_usage(
                 vault, repository, context=event["context"],
@@ -187,13 +187,13 @@ def ask_tutor_question(ctx: SidecarContext, params: AskTutorQuestionInput) -> di
                 aliases=(attempt_aliases(repository, event.get("practice_item_id"), key.get("submission_id"),
                                          key.get("workbench_session_id"))
                          if isinstance(key, dict) and event["context"] == "practice" else None),
-                # As the transcript reads it: no bound on a subscription route (F8).
+                # As the transcript reads it: no bound on a subscription route.
                 metered=not (event["context"] == "practice" and ask_panel_enabled(vault)
                              and _tutor_route_subscription(vault)),
             )
             response = {key: event.get(key) for key in (
                 "note_id", "answer_md", "question_type", "facets", "hint_equivalent", "leak_suspected",
-                # Reader CA2: the mode it was written in, as the first answer said.
+                # The mode it was written in, as the first answer said.
                 "answer_mode",
             )}
             response.update(event_id=event_id, remaining=None if limit is None else max(0, limit - used),
@@ -219,7 +219,7 @@ def ask_tutor_question(ctx: SidecarContext, params: AskTutorQuestionInput) -> di
                 "The tutor is disabled during teach-back — the AI plays the student.",
                 retryable=False,
             )
-    # Mobile v2 §5.6 (PR-4's open list): a question bound to a session another device now holds is
+    # A question bound to a session another device now holds is
     # refused before anything is asked or written. A replayed capture above only answers what was.
     from learnloop_sidecar.handlers.sessions import refuse_moved_session
 
@@ -277,7 +277,7 @@ def ask_tutor_question(ctx: SidecarContext, params: AskTutorQuestionInput) -> di
             practice_item_id=params.practice_item_id,
             attempt_id=params.attempt_id,
             note_id=note_id,
-            # Codex review F10: a workbench question's practice session is
+            # A workbench question's practice session is
             # the server's (the workbench submit's own rule).
             session_id=panel_ask.session_id if panel_ask.bound else params.session_id,
             seconds_into_attempt=params.seconds_into_attempt,
@@ -293,21 +293,21 @@ def ask_tutor_question(ctx: SidecarContext, params: AskTutorQuestionInput) -> di
                 "attempt_progress": params.attempt_progress,
                 "answer_visible_now": params.answer_visible_now,
             },
-            # Slice 2 T6: question-dependent, verified source spans (kill switch
+            # Question-dependent, verified source spans (kill switch
             # source_retrieval.enabled; any failure keeps the linked spans).
-            # S4's "Explain this with my work" pins the learner's chosen spans.
+            # "Explain this with my work" pins the learner's chosen spans.
             source_span_provider=_span_provider(vault, repository, params, cold=panel_ask.cold),
             learner_draft_md=params.learner_draft_md,
-            # Tutor delivery fixes (Codex review F1): the numbered blocks a
+            # Tutor delivery fixes: the numbered blocks a
             # linked span cites pass the teaching scope's item exclusions.
             linked_reference_filter=linked_reference_filter,
-            # Canonical sources S4: the answer's typed tool requests (None when
-            # source_service.tutor_tools is off: S0's tutor byte for byte).
+            # The answer's typed tool requests (None when
+            # source_service.tutor_tools is off: the tutor is then byte for byte what it is without tools).
             tool_request_handler=_tool_request_handler(vault),
             **({"answer_mode": panel_ask.answer_mode} if panel_ask.answer_mode is not None else {}),
             **({"submission_id": panel_ask.submission_id, "workbench_session_id": panel_ask.workbench_session_id,
                 "about_step": params.about_step, "attempt_aliases": panel_ask.aliases,
-                # Codex review F2 (K9): worked help is never served on the spot.
+                # Worked help is never served on the spot.
                 "worked_help_check": _worked_help_check}
                if params.context == "practice" and ask_panel_enabled(vault) else {}),
         )
@@ -338,12 +338,12 @@ def ask_tutor_question(ctx: SidecarContext, params: AskTutorQuestionInput) -> di
         "facets": result["facets"],
         "hint_equivalent": result["hint_equivalent"],
         "leak_suspected": result["leak_suspected"],
-        # ING M8 (§9.2): source-span citations; chips open Open-in-source.
+        # Source-span citations; chips open Open-in-source.
         "citations": result.get("citations", []),
         "remaining": result["remaining"],
-        # Reader CA2 (§7.4): the mode the answer was written in (None: today's).
+        # The mode the answer was written in (None: the default).
         "answer_mode": result.get("answer_mode"),
-        # Codex review F2 (K9): a withheld worked answer's take step.
+        # A withheld worked answer's take step.
         **({"take_offer": result["take_offer"]} if result.get("take_offer") else {}),
         # Learner-text gaps: the question is read for a named gap off the
         # request path; the overlay polls get_learner_text_gap.
@@ -361,8 +361,7 @@ def ask_tutor_question(ctx: SidecarContext, params: AskTutorQuestionInput) -> di
 @dataclass(frozen=True)
 class PanelAsk:
     """What the server derives for one practice or feedback question while
-    ``ask.panel_enabled`` (Reader CA2 §7.4, K5, K7; Codex review F3, F6,
-    F10), never from the client's word: the answer mode, the validated
+    ``ask.panel_enabled``, never from the client's word: the answer mode, the validated
     workbench, the attempt's key and practice session, and whether the item
     is under a cold administration."""
 
@@ -371,7 +370,7 @@ class PanelAsk:
     submission_id: str | None = None
     session_id: str | None = None
     cold: bool = False
-    #: Astra batch review: the attempt's other identities (the answer box's
+    #: The attempt's other identities (the answer box's
     #: draft handed into Work in Steps), read as its own by budget and thread.
     aliases: AttemptAliases | None = None
 
@@ -382,24 +381,24 @@ class PanelAsk:
 
 def _ask_panel_inputs(ctx: SidecarContext, vault: Any, repository: Any, params: Any, *,
                       transcript: bool = False) -> PanelAsk:
-    """Reader CA2 (§7.4, K7): the :class:`PanelAsk` of a practice or feedback
+    """The :class:`PanelAsk` of a practice or feedback
     question (or transcript) while ``ask.panel_enabled``.
 
     The mode is the help style's (``hints.help_style``; a workbench session's
-    per-problem style wins, spec D31) unless the learner changed it for this
+    per-problem style wins) unless the learner changed it for this
     one question. The workbench session must be bound to the question's item;
-    a client cannot name another problem's. Codex review F6: an unfinished
+    a client cannot name another problem's. An unfinished
     workbench is one attempt in every host, so its key is the server's
     (``workbench:<id>``, the workbench submit's) unless the practice screen's
     answer box handed its own key to the steps; its practice session is the
     workbench submit's rule (the named open one, the session's, the most
     recent open one, else a new one), so a question asked from the Reader
-    with no practice session open still counts at the submit (F10). Codex
-    review F3: the cold status is the server's; a cold item grounds in
+    with no practice session open still counts at the submit. The cold
+    status is the server's; a cold item grounds in
     nothing (``cold_attempt``), and a workbench question on it counts only
-    when substantive (Reader CA2's one help rule).
+    when substantive (the Ask panel's one help rule).
     Off, or another context: an empty :class:`PanelAsk` and the question goes
-    out exactly as before."""
+    out as it does without the panel."""
 
     answer_mode_param = getattr(params, "answer_mode", None)
     if params.context not in ("practice", "feedback") or not ask_panel_enabled(vault):
@@ -447,7 +446,7 @@ def _ask_panel_inputs(ctx: SidecarContext, vault: Any, repository: Any, params: 
 
 def attempt_aliases(repository: Any, practice_item_id: str | None, submission_id: str | None,
                     workbench_session_id: str | None) -> AttemptAliases | None:
-    """Astra batch review (Medium): the other identities of the attempt a
+    """The other identities of the attempt a
     practice question names (``reader.workbench.attempt_identities``: the
     answer box's draft handed into Work in Steps, resumed in the Reader), so
     its thread and its per-attempt budget are one in every host. None
@@ -464,7 +463,7 @@ def attempt_aliases(repository: Any, practice_item_id: str | None, submission_id
 
 
 def _worked_help_check(answer_md: str, item: Any) -> list[str]:
-    """Codex review F2 (K9): the hint service's leak control at levels 1-3
+    """The hint service's leak control at levels 1-3
     (``hints.contracts.leak_flags``) for an Ask answer before it is shown."""
 
     from learnloop.hints.contracts import leak_flags
@@ -489,10 +488,10 @@ def _item_cold(vault: Any, repository: Any, practice_item_id: str) -> bool:
 
 def _with_offers(vault: Any, repository: Any, response: dict[str, Any], event_id: str,
                  tool_requests: list[dict[str, Any]]) -> None:
-    """Canonical sources S0 (§6.2): a deterministic "Practice this" request the
-    frontend runs once the answer is on screen. S4 (§10.3): the tutor's typed
+    """A deterministic "Practice this" request the
+    frontend runs once the answer is on screen, and the tutor's typed
     requests (present only when it wrote some); its own find_practice request
-    replaces S0's. A recovered response is built the same way, from the rows."""
+    replaces the deterministic one. A recovered response is built the same way, from the rows."""
 
     response["practice_request"] = (None if any(entry.get("tool") == "find_practice" for entry in tool_requests)
                                     else tutor_practice_request(vault, repository, event_id))
@@ -512,7 +511,7 @@ def _stored_tool_requests(repository: Any, event_id: str | None) -> list[dict[st
 
 
 def _record_citations(vault: Any, repository: Any, event_id: str) -> None:
-    """S5: a tutor answer citing retrieved spans is an intervention (best effort)."""
+    """A tutor answer citing retrieved spans is an intervention (best effort)."""
 
     from learnloop.instructional.interventions import record_tutor_citations
 
@@ -526,7 +525,7 @@ def _record_citations(vault: Any, repository: Any, event_id: str) -> None:
 
 def _span_provider(vault: Any, repository: Any, params: AskTutorQuestionInput, *, cold: bool = False) -> Any:
     if cold:
-        # Codex review F3 (K7): during a cold administration the server's
+        # During a cold administration the server's
         # policy is ``cold_attempt``: nothing is retrieved or grounded, on
         # every host (``reader.ask``'s rule).
         return PinnedSpanProvider([], cold=True)
@@ -547,7 +546,7 @@ def _tool_request_handler(vault: Any) -> Any:
 
 
 def _tutor_intent_for(vault: Any, repository: Any, *, context: str, item: Any) -> dict[str, Any] | None:
-    """Canonical sources S3: remediate when the item's LO has an active misconception."""
+    """Remediate when the item's LO has an active misconception."""
 
     from learnloop.instructional.sources import tutor_intent_for
 
@@ -575,7 +574,7 @@ class PreviewTutorOpeningInput(ParamsModel):
 
 @method("preview_tutor_opening", PreviewTutorOpeningInput)
 def preview_tutor_opening(ctx: SidecarContext, params: PreviewTutorOpeningInput) -> dict[str, Any]:
-    """A proactive tutor opening for a just-closed diagnostic block (§12.1).
+    """A proactive tutor opening for a just-closed diagnostic block.
 
     Best-effort and ephemeral: unlike ``ask_tutor_question`` this never raises
     on an unready provider or a missing decision — it degrades to
@@ -643,7 +642,7 @@ def promote_tutor_question(ctx: SidecarContext, params: PromoteTutorQuestionInpu
             "validation_error", "Only answered tutor turns can be promoted."
         )
     if answer_withheld(event):
-        # Codex re-review F12: a withheld worked answer is taken from the
+        # A withheld worked answer is taken from the
         # ladder, never promoted (nor saved) from Ask.
         raise SidecarError("validation_error", WITHHELD_NOT_SAVED)
     if params.intent not in {"practice", "gap"}:
@@ -738,7 +737,7 @@ def get_tutor_transcript(ctx: SidecarContext, params: GetTutorTranscriptInput) -
     panel_ask = (_ask_panel_inputs(ctx, vault, repository, params, transcript=True)
                  if panel and params.context == "practice" else PanelAsk())
     try:
-        # The practice budget is the attempt's (owner, 2026-10-26: B3's rule),
+        # The practice budget is the attempt's,
         # read with the keys of the thread shown below.
         used, limit = question_usage(
             vault,
@@ -751,16 +750,16 @@ def get_tutor_transcript(ctx: SidecarContext, params: GetTutorTranscriptInput) -
             submission_id=panel_ask.submission_id if panel else None,
             workbench_session_id=panel_ask.workbench_session_id,
             aliases=panel_ask.aliases,
-            # Codex review F8 (owner 2026-10-26): no request bound on a subscription route.
+            # No request bound on a subscription route.
             metered=not (panel and params.context == "practice" and _tutor_route_subscription(vault)),
         )
     except TutorQAError as exc:
         raise SidecarError("validation_error", str(exc)) from exc
     if params.context == "practice":
-        # Owner capture 2026-10-25 (B3): the current attempt's thread; a
-        # reattempt starts a fresh one (earlier turns stay on record). Reader
-        # CA2 (K5): with the panel, keyed by the attempt's submission id, or
-        # (Codex review F6) the unfinished workbench the server names.
+        # The current attempt's thread; a
+        # reattempt starts a fresh one (earlier turns stay on record). With
+        # the panel, keyed by the attempt's submission id, or
+        # the unfinished workbench the server names.
         events = practice_thread_events(
             repository, practice_item_id=params.practice_item_id,
             session_id=panel_ask.session_id if panel_ask.bound else params.session_id,
@@ -781,7 +780,7 @@ def get_tutor_transcript(ctx: SidecarContext, params: GetTutorTranscriptInput) -
             context="library", note_id=params.note_id, answer_status="answered"
         )
     # Attach persisted promotion state per turn so the overlay renders result
-    # chips instead of the promote button on remount (spec §2 idempotency).
+    # chips instead of the promote button on remount (idempotency).
     # saved_note_id already rides along on each event row (migration 027).
     promotions = repository.question_promotions_for_events(
         [event["id"] for event in events]
@@ -792,7 +791,7 @@ def get_tutor_transcript(ctx: SidecarContext, params: GetTutorTranscriptInput) -
     for event in events:
         event["promotion"] = promotions.get(event["id"])
         event["promotion_request"] = promotion_requests.get(event["id"])
-        # Codex review F2: a withheld worked answer is restored as its take step.
+        # A withheld worked answer is restored as its take step.
         event["answer_md"] = delivered_answer_md(event)
     payload: dict[str, Any] = {"events": events, "remaining": None if limit is None else max(0, limit - used)}
     if panel and params.context in ("practice", "feedback"):
@@ -804,8 +803,8 @@ def get_tutor_transcript(ctx: SidecarContext, params: GetTutorTranscriptInput) -
 
 def _tutor_route_subscription(vault: Any) -> bool:
     """Is the tutor's route a subscription transport (Codex, the ChatGPT
-    plan)? Read from the route's profile, building no client (Codex review
-    F8, kept by the owner 2026-10-26: such a route has no request bound)."""
+    plan)? Read from the route's profile, building no client (such a route
+    has no request bound)."""
 
     from learnloop.ai.routing import provider_for_task
     from learnloop.ai.spend import is_subscription_transport
@@ -820,7 +819,7 @@ def _tutor_route_subscription(vault: Any) -> bool:
 
 def _help_record(repository: Any, params: GetTutorTranscriptInput, panel_ask: PanelAsk,
                  thread: list[dict[str, Any]]) -> dict[str, Any]:
-    """Reader CA2 (§7.5, K8; Codex review F7): the attempt's help record as
+    """The attempt's help record as
     Submit will fold it, in order, read from what is stored (never the
     panel's memory): every question Submit counts (the item's window, which
     may hold a question asked on an earlier serving of the item), this
@@ -853,7 +852,7 @@ def _help_record(repository: Any, params: GetTutorTranscriptInput, panel_ask: Pa
         items.append({"kind": "question", "at": event["created_at"], "counts": counted,
                       "event_id": event["id"], "this_attempt": str(event["id"]) in in_thread})
     items.extend(_shown_assists(repository, item_id, session_id, panel_ask.submission_id))
-    # Orchestrator fix F1/F15: once the draft moved into steps an open
+    # Once the draft moved into steps an open
     # problem of the item carries the opening as its own component (never in
     # the authored count the screen gets back), so it is still the server's
     # to add, whatever session or draft the record is read for.
@@ -896,7 +895,7 @@ def _shown_assists(repository: Any, item_id: str, session_id: str | None,
             rows = connection.execute(
                 "SELECT id, assist_kind, level, hint_kind, counted_by, requested_at, shown_at FROM help_assists "
                 "WHERE practice_item_id = ? AND submission_id = ? AND attempt_id IS NULL AND shown = 1 "
-                # RW5d P3: a figure opened on the attempt (one hint-equivalent).
+                # A figure opened on the attempt (one hint-equivalent).
                 "AND assist_kind IN ('hint', 'check', 'figure') ORDER BY requested_at, id",
                 (item_id, submission_id),
             ).fetchall()
@@ -907,7 +906,7 @@ def _shown_assists(repository: Any, item_id: str, session_id: str | None,
         level = row["level"]
         worked = level is not None and int(level) >= 4
         out.append({
-            # Codex re-review F14: the row's id, so the screen reconciles its
+            # The row's id, so the screen reconciles its
             # own hint entries with the record by identity.
             "assist_id": row["id"],
             "kind": "worked" if worked else row["assist_kind"],
@@ -920,13 +919,13 @@ def _shown_assists(repository: Any, item_id: str, session_id: str | None,
 
 
 def _earlier(vault: Any, repository: Any, params: GetTutorTranscriptInput) -> dict[str, Any]:
-    """Reader CA2 (§7.3, K6, Q2): *earlier on this question*. Before Submit
+    """*Earlier on this question*. Before Submit
     (the practice context) opening one counts as one hint (said first; the
     screen records the opening on its draft and the submit counts it from
-    there, Codex review F1); after Submit (the feedback context) it is free.
+    there); after Submit (the feedback context) it is free.
     During a check on your own it is absent, and ``cold`` says so (the same
-    server derivation as the question's policy, F3). The help style rides
-    along for the panel (§7.4)."""
+    server derivation as the question's policy). The help style rides
+    along for the panel."""
 
     item_id = params.practice_item_id
     if params.context == "feedback" and params.attempt_id:
@@ -949,7 +948,7 @@ def _earlier(vault: Any, repository: Any, params: GetTutorTranscriptInput) -> di
 
 def _served_cold(vault: Any, repository: Any, practice_item_id: str) -> bool:
     """Is the item served as a check on your own now (a due "Check once"
-    served cold, or a due cold follow-up)? Server-derived (U11: nothing from
+    served cold, or a due cold follow-up)? Server-derived (nothing from
     before shows on a cold check)."""
 
     from learnloop.clock import SystemClock

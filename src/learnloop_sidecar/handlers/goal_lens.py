@@ -1,4 +1,4 @@
-"""Reader workbench v2 RD6 RPCs: the goal lens (spec §3.4, §12.2-§12.5, §12.8).
+"""The goal lens RPCs.
 
 * ``goal.band``: one goal's band: the goal in the learner's words, its LOs as dots in path order with
   readiness from cold checks (demonstrated, likely, untested), the LOs beyond the chosen depth, the
@@ -12,7 +12,7 @@
   (the same protection as the band's).
 
 Display of the real model: no model call, and nothing is started (the background coverage and path
-judgment start where they do today, from ``curriculum.path`` and the Guide). Nothing here writes
+judgment start elsewhere, from ``curriculum.path`` and the Guide). Nothing here writes
 evidence, a plan, mastery or scheduler state; the only write is the section choice's ledger verdict.
 Desktop only (pinned in tests/test_mobile_allowlist.py). Off with ``curriculum.enabled``, as the path is.
 """
@@ -84,12 +84,12 @@ def _settled(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str) -> 
 
 
 def masked_checks(repository: Any, due: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Which due checks' LOs the replies mask: the one place that decides it (spec §12.6.1, D15).
+    """Which due checks' LOs the replies mask: the one place that decides it.
 
-    Only the check an open inline administration holds (the owner's decision on RD7-56). Before "check now" nothing
-    may say or place what a due check is about, and masking a due LO's dot, its sections or its chapters would point
-    at it by elimination; the book and the companion are unveiled before begin anyway, so masking then protected
-    nothing. D15's earlier rule (every due check, from its due date) is ``return due``."""
+    Only the check an open inline administration holds. Before "check now" nothing may say or place what a due check
+    is about, and masking a due LO's dot, its sections or its chapters would point at it by elimination; the book and
+    the companion are unveiled before begin anyway, so masking then protected nothing. The stricter rule (every due
+    check, from its due date) would be ``return due``."""
 
     from learnloop.db.stores import check_administrations as store
 
@@ -111,8 +111,8 @@ def _checks(vault: Any, repository: Any, goal_id: str
 
 
 def protection_now(vault: Any, repository: Any) -> tuple[GL.Protection, str | None]:
-    """What no workbench reply may say now (the checks :func:`masked_checks` masks, whatever the goal; spec §12.6.1,
-    D15) and when the next check falls due (a reply cached by the client is read again then). The goal lens,
+    """What no workbench reply may say now (the checks :func:`masked_checks` masks, whatever the goal) and when the
+    next check falls due (a reply cached by the client is read again then). The goal lens,
     follow-along, the video chapters and the companion's and lesson's goal sentence all mask through it."""
 
     view = serving_view(vault, repository)
@@ -160,7 +160,7 @@ class GoalBandInput(ParamsModel):
 
 @method("goal.band", GoalBandInput)
 def goal_band(ctx: SidecarContext, params: GoalBandInput) -> dict[str, Any]:
-    """The goal band (§12.2) and the path view's data (§12.5)."""
+    """The goal band and the path view's data."""
 
     vault, repository = curriculum._require_read(ctx)
     other = _not_a_deliverable(vault, repository, params.goal_id)
@@ -201,7 +201,7 @@ class GoalLensInput(ParamsModel):
 
 @method("goal.lens", GoalLensInput)
 def goal_lens(ctx: SidecarContext, params: GoalLensInput) -> dict[str, Any]:
-    """Each section's level for the goal across one reading, or the visible range of it (§12.3)."""
+    """Each section's level for the goal across one reading, or the visible range of it."""
 
     from learnloop.content.sources.source_outline import resolve_extraction_id
     from learnloop.reader import reader_dialogue as RD
