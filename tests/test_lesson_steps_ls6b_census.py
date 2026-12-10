@@ -1,23 +1,23 @@
-"""The evidence order's census: every function (or module body) under ``src/`` that names an exposure or help table,
-a shared exposure reader or a lifecycle writer is classified (an unclassified one fails, and so does a classified one
-that is gone), with the decision it feeds and the case that will tell its switched read from today's; each ordered
-table has exactly one insert and it takes its place; every caller of the application step names its capture source
-or "never"; every caller of a capture entry point is a classified source. And the gate that keeps the records inert:
-nothing outside the capture and order modules reads the new tables, the place or the draft's record id (SQL resolved
-through module constants, f-strings and imported names), every ``SELECT *`` of an ordered table or the admissions
-hides the new column, and the link is written only for a new attempt (never by replay, a regrade or a rebuild). Each
-detector is shown to fire on a synthetic snippet. Static: nothing runs."""
+"""The evidence order's census: every function (or module body) under ``src/`` and ``scripts/`` that names an exposure
+or help table, a shared exposure reader or a lifecycle writer is classified (an unclassified one fails, and so does a
+classified one that is gone), with the decision it feeds and the case that will tell its switched read from today's;
+each ordered table has exactly one insert and it takes its place; every caller of the application step names its
+capture source or "never"; every caller of a capture entry point is a classified source. And the gate that keeps the
+records inert: nothing outside the capture and order modules reads the new tables, the place or the draft's record id
+(SQL resolved through module constants, f-strings, ``+`` chains, quoted names and imported names); every ``SELECT *``
+of an ordered table or the admissions hides the new column; every reader of a table named at run time is classified
+(and those that say they hide, do); nothing writes an application. Each detector is shown to fire on a synthetic
+snippet. Static: nothing runs."""
 
 from __future__ import annotations
 
-import ast
 
 import pytest
 
 from tests.lesson_steps_ls6b_census_helpers import (
-    SRC,
     capture_callers,
     census_owners,
+    generic_readers,
     modules,
     new_object_readers,
     sites,
@@ -73,7 +73,7 @@ READERS: dict[str, tuple[str, str]] = {
     "learnloop.adaptive_difficulty.report:_delayed_exposures": (LIVE, "AD's serve-time inputs and training history"),
     "learnloop.adaptive_difficulty.serve_inputs:pre_exposed": (LIVE, "AD's serve-time inputs and training history"),
     "learnloop.adaptive_difficulty.serve_inputs:pre_exposed.read": (LIVE, "AD's serve-time inputs and training history"),
-    "learnloop.attempts.attempts:_apply_attempt_in_transaction": (SUB, "the application's exposure reads; the record's link"),
+    "learnloop.attempts.attempts:_apply_attempt_in_transaction": (SUB, "the application's exposure reads (links nothing)"),
     "learnloop.attempts.attempts:_resolve_attempt_target": (SUB, "the door's and the application's submit decision; the practice door's capture"),
     "learnloop.attempts.attempts:auto_primed_draft": (SUB, "the submission's forced priming"),
     "learnloop.attempts.attempts:reveal_total_for_submission": (NOT_DECISION, "no production caller"),
@@ -213,7 +213,7 @@ READERS: dict[str, tuple[str, str]] = {
     "learnloop.db.writer_fence:<module>": (INFRA, "the writer fence's registry"),
     "learnloop.delayed_checks:revealed_items": (LIVE, "items a delayed check withholds"),
     "learnloop.delayed_completion:help_question": (LIVE, "a delayed completion's help question (by module)"),
-    "learnloop.diagnosis.causal_attribution:record_eliciting_response": (OWN, "the causal report's independence; its capture"),
+    "learnloop.diagnosis.causal_attribution:record_eliciting_response": (OWN, "the causal report's independence (captures nothing)"),
     "learnloop.diagnosis.followups:_recheck_source_first_independence": (LIVE, "a follow-up's independence recheck"),
     "learnloop.diagnosis.probe_episodes:_reread_exposure": (OWN, "probe observations admitted"),
     "learnloop.diagnosis.probe_episodes:known_exposure": (OWN, "probe observations admitted"),
@@ -378,9 +378,9 @@ READERS: dict[str, tuple[str, str]] = {
     "learnloop.teacher.brief:_brief_item_ids": (LIVE, "lesson-side accounting, receipts, screens and briefs"),
     "learnloop.teacher.brief:_history": (LIVE, "lesson-side accounting, receipts, screens and briefs"),
     "learnloop.teacher.brief:_lesson_exposure": (LIVE, "lesson-side accounting, receipts, screens and briefs"),
-    "learnloop.teacher.checks:<module>": (WRITER, "a lesson check's row (re-teaching); its capture plumbing"),
-    "learnloop.teacher.checks:record_answered_check": (WRITER, "a lesson check's row (re-teaching); its capture plumbing"),
-    "learnloop.teacher.checks:withdraw_check": (WRITER, "a lesson check's row (re-teaching); its capture plumbing"),
+    "learnloop.teacher.checks:<module>": (WRITER, "a lesson check's row (re-teaching)"),
+    "learnloop.teacher.checks:record_answered_check": (WRITER, "a lesson check's row (re-teaching)"),
+    "learnloop.teacher.checks:withdraw_check": (WRITER, "a lesson check's row (re-teaching)"),
     "learnloop.teacher.delayed:commit_checks": (LIVE, "lesson-side accounting, receipts, screens and briefs"),
     "learnloop.teacher.delayed_generated:_write": (LIFECYCLE, "a generated check's screen event"),
     "learnloop.teacher.delayed_generated:exposure_of": (LIVE, "lesson-side accounting, receipts, screens and briefs"),
@@ -447,6 +447,9 @@ READERS: dict[str, tuple[str, str]] = {
     "learnloop_sidecar.handlers.workbench:_stamp_help_rows": (WRITER, "the workbench's help rows bound or stamped"),
     "learnloop_sidecar.handlers.workbench_help:<module>": (WRITER, "workbench help's delivery"),
     "learnloop_sidecar.handlers.workbench_help:_deliver": (WRITER, "workbench help's delivery"),
+    "scripts.reveal_stored_collect:collect": (NOT_DECISION, "a maintenance or research script (by module)"),
+    "scripts.reveal_verdict_agreement:<module>": (NOT_DECISION, "a maintenance or research script (by module)"),
+    "scripts.reveal_verdict_agreement:report": (NOT_DECISION, "a maintenance or research script (by module)"),
 }
 
 #: The one insert into each ordered table: each takes its place in the statement.
@@ -477,18 +480,20 @@ SOURCES = {
     "freeze's record)",
     "learnloop.attempts.attempts:complete_codex_graded_attempt": "never (inner: the outer door captured)",
     "learnloop.attempts.attempts:complete_empty_stuck_attempt": "never (inner: the outer door captured)",
-    "learnloop.attempts.attempts:apply_attempt": "the link to the draft's record, in the application",
+    "learnloop.attempts.attempts:apply_attempt": "never (the application links no record)",
     "learnloop.attempts.attempts:replay_existing_attempt": "never (replay re-applies an attempt in place)",
-    "learnloop.goals.exam_session:_apply_and_complete": "exam_answer (captured at Next or the CLI's answer)",
-    "learnloop.tutor.teach_back:_grade_and_apply_transcript": "teach_back_close (captured at the close)",
-    "learnloop.teacher.checks:record_answered_check": "lesson_check_answer (captured before grading)",
-    "learnloop.teacher.probes:record_answer": "lesson_probe_answer (captured before grading)",
-    "learnloop.goals.exam_seeding:seed_exam_attempts": "historical (at application)",
-    "learnloop.attempts.observations:_emit_attempt": "historical (at application)",
-    "learnloop.content.authoring.rung_variants:request_rung_variant": "historical (at application)",
-    "learnloop.learner.recall_calibration:_attempt": "historical (at application)",
-    "learnloop.sim.runner:_simulate_one_attempt": "historical (at application)",
-    "learnloop.sim.diagnostic_validation:_submit_response": "historical (at application)",
+    "learnloop.goals.exam_session:_apply_and_complete": "never (exam answers are written inside their own transactions)",
+    "learnloop.tutor.teach_back:_grade_and_apply_transcript": "teach_back_close (captured at the close, its own "
+    "transaction before grading)",
+    "learnloop.teacher.checks:record_answered_check": "lesson_check_answer (captured before grading, its own "
+    "transaction)",
+    "learnloop.teacher.probes:record_answer": "lesson_probe_answer (captured before grading, its own transaction)",
+    "learnloop.goals.exam_seeding:seed_exam_attempts": "never (a historical writer; its record waits for decisions that read it)",
+    "learnloop.attempts.observations:_emit_attempt": "never (a historical writer; its record waits for decisions that read it)",
+    "learnloop.content.authoring.rung_variants:request_rung_variant": "never (a historical writer; its record waits for decisions that read it)",
+    "learnloop.learner.recall_calibration:_attempt": "never (a historical writer; its record waits for decisions that read it)",
+    "learnloop.sim.runner:_simulate_one_attempt": "never (a historical writer; its record waits for decisions that read it)",
+    "learnloop.sim.diagnostic_validation:_submit_response": "never (a historical writer; its record waits for decisions that read it)",
 }
 DOOR_CALLS = frozenset({
     "apply_attempt", "_apply_attempt_in_transaction", "complete_attempt_with_ai_fallback",
@@ -498,24 +503,13 @@ DOOR_CALLS = frozenset({
 
 #: Every caller of a capture entry point outside the capture module, and what it captures.
 CAPTURE_SITES = {
-    "learnloop.attempts.attempts:_resolve_attempt_target": "practice_door, at a live door's first decision",
-    "learnloop.attempts.attempts:_apply_attempt_in_transaction": "the application link (a historical capture first)",
-    "learnloop.attempts.attempts:<module>": "re-exports for writers outside the package",
-    "learnloop_sidecar.handlers.practice:record_self_grade_disclosure": "self_grade_freeze, after the freeze is saved",
-    "learnloop.goals.exam_session:_queue_exam_answer": "exam_answer, in Next's transaction",
-    "learnloop.goals.exam_session:_record_exam_answer": "exam_answer, for the CLI's new answer",
-    "learnloop.goals.exam_session:_apply_and_complete": "the Next record, looked up for its attempt",
+    "learnloop.attempts.attempts:_resolve_attempt_target": "practice_door, at a live door's first decision, before "
+    "grading, outside any transaction",
+    "learnloop.attempts.attempts:<module>": "re-export for teach-back's close",
+    "learnloop_sidecar.handlers.practice:record_self_grade_disclosure": "self_grade_freeze, after the checkpoint commits",
     "learnloop.tutor.teach_back:finish_teach_back": "teach_back_close, before grading",
     "learnloop.teacher.service:_answer_check": "lesson_check_answer, before grading",
     "learnloop.teacher.probes:record_answer": "lesson_probe_answer, before grading",
-    "learnloop.attempts.reveal_ledger:capture_eliciting_response": "re-export for the causal report's writer",
-    "learnloop.diagnosis.causal_attribution:record_eliciting_response": "eliciting_response and its report's link",
-    "learnloop.goals.exam_seeding:seed_exam_attempts": "historical writer",
-    "learnloop.attempts.observations:_emit_attempt": "historical writer",
-    "learnloop.content.authoring.rung_variants:request_rung_variant": "historical writer",
-    "learnloop.learner.recall_calibration:_attempt": "historical writer",
-    "learnloop.sim.runner:_simulate_one_attempt": "historical writer",
-    "learnloop.sim.diagnostic_validation:_submit_response": "historical writer",
 }
 
 #: The only owners outside the capture and order modules that may name a new object, and why none of them decides.
@@ -527,8 +521,78 @@ ALLOWED_NEW_READERS = {
     "learnloop.attempts.attempts:AttemptDraft": "the record id's field",
     "learnloop.attempts.cold_outcomes:_admit": "a new admission names the record its door captured",
     "learnloop.db.stores.cold_submissions:insert_admission": "the admission's insert, the column hidden from its row",
-    "learnloop.teacher.checks:prepare_check_attempt": "hands the check answer's record id to its draft",
     **{owner: f"the ordered insert into {table}: it writes the place" for owner, table in ORDERED_INSERTS.items()},
+}
+
+
+#: Every reader of a table named at run time (``FROM {table}``), and why its rows never hand on the place: it hides the
+#: column, it never meets an ordered table, it reads named columns or an aggregate, or it is infrastructure that shows
+#: every column on purpose.
+HIDES, NOT_ORDERED, NAMED, INFRASTRUCTURE = "hides the place", "never an ordered table", "named columns or an " \
+    "aggregate", "infrastructure: every column, on purpose"
+GENERIC_READERS = {
+    "learnloop.adaptive_difficulty.material_view:MaterialView.rows": HIDES,
+    "learnloop.adaptive_difficulty.material_view:MaterialView.lookup": HIDES,
+    "learnloop.adaptive_difficulty.material_view:MaterialView._entity_withheld": "rows read by keep() only, never "
+    "returned",
+    "learnloop.adaptive_difficulty.material_view:MaterialView._figure_prediction_withheld": NOT_ORDERED,
+    "learnloop.adaptive_difficulty.material_view:MaterialView._opportunity_withheld": "lesson receipts; rows read by "
+    "keep() only",
+    "learnloop.adaptive_difficulty.material_view:MaterialView.assessment_contract": NAMED,
+    "learnloop.adaptive_difficulty.material_view:MaterialView.protected_reading_counts": NAMED,
+    "learnloop.attempts.facts:_select": HIDES,
+    "learnloop.companion.hunch:answered_this_serving": NAMED,
+    "learnloop.daily_plan.router_card:CardGatherer._interaction": NAMED,
+    "learnloop.data_capture.reading_exposures:_Rows.rows": NOT_ORDERED,
+    "learnloop.data_capture.reading_exposures:_revision.stamp": NAMED,
+    "learnloop.db.evidence_order:<module>": "the allocator's maxima",
+    "learnloop.db.migrate:_rows_held": NAMED,
+    "learnloop.db.repositories:Repository.clear_derived_projection_tables": NAMED,
+    "learnloop.db.repositories:Repository.rebuild_stamp_snapshot": NAMED,
+    "learnloop.db.repositories:Repository.keep_unchanged_rebuild_stamps": NAMED,
+    "learnloop.db.repositories:Repository.consumer_pins_for_versions": NAMED,
+    "learnloop.db.repositories:Repository.find_record": NOT_ORDERED,
+    "learnloop.db.stores.collection:_check_evidence_reference": NAMED,
+    "learnloop.db.stores.data_capture:reading_receipts": NAMED,
+    "learnloop.db.stores.diagnosis_review:review_rows": NOT_ORDERED,
+    "learnloop.db.stores.facet_projection:_projection_changes": NAMED,
+    "learnloop.db.stores.recurrence:projection_present": NAMED,
+    "learnloop.db.stores.recurrence:input_fingerprint_parts": NAMED,
+    "learnloop.db.stores.span_projection_reads:rows_for": NOT_ORDERED,
+    "learnloop.db.stores.span_projection_reads:rows_on_readings": NOT_ORDERED,
+    "learnloop.db.stores.workspace_batches:find_receipt": NAMED,
+    "learnloop.db.stores.write_provenance:grading_marks": NAMED,
+    "learnloop.field.probability_states:StateRenderer._mutable_rows": NAMED,
+    "learnloop.field.signals:load_interaction_signals.rows": NOT_ORDERED,
+    "learnloop.goals.goal_series_store:_distinct_column": NAMED,
+    "learnloop.learner_context:_belief": NAMED,
+    "learnloop.ops.capture_report:_row_count": NAMED,
+    "learnloop.ops.doctor:_check_deprecated_tables": NAMED,
+    "learnloop.router_objective.miss_cause:ledger_mark": NAMED,
+    "learnloop.router_objective.report:_first": NAMED,
+    "learnloop.router_objective.report:_active_days": NAMED,
+    "learnloop.serve_eligibility:verdict_given_items": NAMED,
+    "learnloop.serve_eligibility:items_shown": NAMED,
+    "learnloop.serve_eligibility:shown_exists": NAMED,
+    "learnloop.serve_eligibility:rows_shown": NAMED,
+    "learnloop.serve_eligibility:total_shown": NAMED,
+    "learnloop.substrate.data_quality:rows": NAMED,
+    "learnloop.substrate.dataset:_ordered_table_rows": "the dataset export: exports the place with its table",
+    "learnloop.substrate.rebuild_orchestrator:_rows_in": NAMED,
+    "learnloop.substrate.shadow_rebuild:learner_state_snapshot": NAMED,
+    "learnloop.substrate.shadow_rebuild:_ledger_counts": NAMED,
+    "learnloop.teacher.brief:_brief_item_ids": NAMED,
+    "learnloop.teacher.brief:_lesson_exposure": NAMED,
+    "learnloop.teacher.cold_report:report": NAMED,
+    "learnloop.why.reader:_bad_rows": NAMED,
+    "learnloop_sidecar.handlers.sqlite_admin:sqlite_tables": NAMED,
+    "learnloop_sidecar.handlers.sqlite_admin:sqlite_table": INFRASTRUCTURE,
+    "scripts.ad_surprise_kl:rows": NOT_ORDERED,
+    "scripts.rebuild_against_base:_rows": INFRASTRUCTURE,
+    "scripts.reveal_stored_collect:rows": HIDES,
+    "scripts.sanitize_migration_head_fixture:sweep": NAMED,
+    "scripts.sanitize_migration_head_fixture:_rowid_digest": INFRASTRUCTURE,
+    "scripts.table_review:copy_facts": NAMED,
 }
 
 
@@ -580,18 +644,21 @@ def test_every_select_star_of_an_ordered_table_or_the_admissions_hides_the_new_c
     assert sorted(unhidden_star_readers(src)) == []
 
 
-def test_the_link_is_written_only_for_a_new_attempt():
-    tree = ast.parse((SRC / "learnloop/attempts/attempts.py").read_text(encoding="utf-8"))
-    function = next(node for node in ast.walk(tree)
-                    if isinstance(node, ast.FunctionDef) and node.name == "_apply_attempt_in_transaction")
-    guarded = []
-    for branch in ast.walk(function):
-        if isinstance(branch, ast.If) and ast.unparse(branch.test) == "not attempt.replace_existing":
-            guarded += [node for statement in branch.body for node in ast.walk(statement)
-                        if isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "link_application"]
-    every = [node for node in ast.walk(function)
-             if isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "link_application"]
-    assert every and every == guarded, "the link must sit under `if not attempt.replace_existing`"
+def test_every_reader_of_a_run_time_table_is_classified_and_those_that_hide_do(src):
+    found = generic_readers(src)
+    assert sorted(set(found) - set(GENERIC_READERS)) == [], "an unclassified reader of a table named at run time"
+    assert sorted(set(GENERIC_READERS) - set(found)) == [], "a classified reader is gone"
+    assert sorted(owner for owner, why in GENERIC_READERS.items() if why == HIDES and not found[owner]) == []
+
+
+def test_nothing_links_a_record_to_its_attempt(src):
+    """A record is captured beside an answer, never joined to its transaction: no source writes an application."""
+
+    import re
+
+    insert = re.compile(r"INSERT\s+(?:OR\s+\w+\s+)?INTO\s+evidence_submission_applications\b", re.IGNORECASE)
+    writers = {site.owner for site in sites(src) if any(insert.search(text) for text in site.texts)}
+    assert writers == set()
 
 
 # -- The gate's detectors fire --------------------------------------------------------------------------------------------
@@ -629,3 +696,17 @@ def test_the_gate_detects_an_unclassified_capture_caller():
                                  '    return evidence_capture.at_practice_door(v, r, d, item=None, '
                                  'learning_object_id=None, inputs=None, decision=None)\n'}
     assert capture_callers(snippet) == {"learnloop.fake:sneaky"}
+
+
+def test_the_gate_detects_a_quoted_and_a_composed_select_star():
+    snippet = {"learnloop.fake": 'def quoted(connection):\n'
+                                 '    return connection.execute(\'SELECT * FROM "reveal_events"\').fetchall()\n\n\n'
+                                 'def composed(connection):\n'
+                                 '    return connection.execute("SELECT * " + "FROM lesson_checks").fetchall()\n'}
+    assert unhidden_star_readers(snippet) == {"learnloop.fake:quoted", "learnloop.fake:composed"}
+
+
+def test_the_gate_detects_a_reader_of_a_table_named_at_run_time():
+    snippet = {"learnloop.fake": 'def any_table(connection, table):\n'
+                                 '    return connection.execute(f"SELECT * FROM {table}").fetchall()\n'}
+    assert generic_readers(snippet) == {"learnloop.fake:any_table": False}

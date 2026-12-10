@@ -1,12 +1,15 @@
-"""Submission records: one per (source, key, revision), where the revision is the payload and the assessment it is
-bound to; an unkeyed live invocation is its own identity; a lesson's check references are the lesson's own; a resend
-to an applied key captures nothing; a self-grade's final submission stands on its freeze's record only when key, item,
-trace and interpretation match; the CLI's preflight captures nothing; the cold-submission admission names a record
-only when it is created. Every source's new attempt (or report) is linked to a record of its own source, every historical writer's to
-a historical one; an answer staged before records existed, or whose capture was skipped, has none; replay, a regrade
-and a rebuild capture and link nothing. Fakes only."""
+"""Submission records: one per (source, key, revision), where the revision is the payload and the effective assessment
+it is bound to (an inherited default rubric included); an unkeyed live invocation is its own identity; a lesson's
+check references are the lesson's own; a resend to an applied key captures nothing; a self-grade's final submission
+stands on its newest freeze record only when key, item, trace, interpretation and assessment all match; the CLI's
+preflight captures nothing; the cold-submission admission names a record only when it is created. Each part of a
+record says where its values came from (decided at the door, read at capture, observed by the door, not evaluated),
+and its anchors say which were read. No record is ever applied or linked; a record is found for its attempt by its
+key and item. Replay and a rebuild write none. Fakes only."""
 
 from __future__ import annotations
+
+import json
 
 import pytest
 
@@ -15,16 +18,15 @@ from learnloop.attempts.attempts import AttemptDraft, EligibilityRefused, valida
 from tests.lesson_steps_ls6a_helpers import admissions
 from tests.lesson_steps_ls6b_helpers import (
     ITEM,
-    JOURNEYS,
     LO,
     applications,
     basic,
+    deterministic,
     due_cold_task,
     help_rows,
     live_submit,
     records,
     rows,
-    stub_capture,
 )
 
 
@@ -52,7 +54,6 @@ def test_a_resend_of_the_same_revision_finds_its_record_and_changed_words_make_a
     assert stored[0]["revision_hash"] != stored[1]["revision_hash"]
     assert {row["interpretation"] for row in stored} == {"legacy"}
     assert {row["capture_version"] for row in stored} == {evidence_capture.CAPTURE_VERSION}
-    assert all(row["id"].startswith("es_") for row in stored)
 
 
 def test_unchanged_words_under_an_edited_item_are_another_revision(tmp_path):
@@ -66,6 +67,23 @@ def test_unchanged_words_under_an_edited_item_are_another_revision(tmp_path):
     other = evidence_capture.at_lesson_check(env.vault, env.repository, lesson_id="les_a", check_ref="c1",
                                              item=edited, answer="the same words")
     assert first == again and other not in (None, first)
+
+
+def test_unchanged_words_under_a_changed_default_rubric_are_another_revision(tmp_path):
+    """An item with no rubric of its own is graded by its practice mode's default rubric: a change there changes the
+    assessment, so the same words are another revision."""
+
+    env = basic(tmp_path)
+    inherited = env.vault.practice_items[ITEM].model_copy(update={"grading_rubric": None})
+    default = env.vault.rubric_for_item(env.vault.practice_items[ITEM])
+    env.vault.default_rubrics[inherited.practice_mode] = default
+    assert env.vault.rubric_for_item(inherited) is default
+    first = evidence_capture.at_lesson_check(env.vault, env.repository, lesson_id="les_d", check_ref="c1",
+                                             item=inherited, answer="the same words")
+    env.vault.default_rubrics[inherited.practice_mode] = default.model_copy(update={"max_points": default.max_points + 1})
+    second = evidence_capture.at_lesson_check(env.vault, env.repository, lesson_id="les_d", check_ref="c1",
+                                              item=inherited, answer="the same words")
+    assert None not in (first, second) and first != second
 
 
 def test_two_lessons_check_references_are_their_own(tmp_path):
@@ -86,10 +104,8 @@ def test_an_unkeyed_invocation_is_its_own_identity_and_its_nested_doors_capture_
     assert len(stored) == 2 and {row["keyed"] for row in stored} == {0}
     assert all(row["submission_key"].startswith("unkeyed:") for row in stored)
     assert len({row["submission_key"] for row in stored}) == 2
-    attempts = rows(env.repository, "SELECT id, submission_id FROM practice_attempts ORDER BY created_at, id")
+    attempts = rows(env.repository, "SELECT submission_id FROM practice_attempts")
     assert [row["submission_id"] for row in attempts] == [None, None]  # the draft's own key is never changed
-    assert sorted(row["submission_id"] for row in applications(env.repository)) == sorted(
-        row["id"] for row in stored)
 
 
 def test_the_cli_preflight_captures_nothing(tmp_path):
@@ -119,98 +135,53 @@ def test_a_failed_capture_leaves_the_admission_without_a_record(tmp_path, monkey
     assert admission["evidence_submission_id"] is None and records(env.repository) == []
 
 
-def _journey(tmp_path, name):
+def test_a_practice_record_is_found_by_its_attempts_key_and_item_and_nothing_is_linked(tmp_path):
+    env = basic(tmp_path)
+    due_cold_task(env)
+    live_submit(env, _draft(submission_id="sub_found"))
+    (record,) = records(env.repository)
+    (attempt,) = rows(env.repository, "SELECT id, submission_id, practice_item_id FROM practice_attempts")
+    assert (record["submission_key"], record["practice_item_id"]) == (attempt["submission_id"],
+                                                                      attempt["practice_item_id"])
+    assert record["measurement_key"].startswith("followup_task:")
+    assert applications(env.repository) == []
+
+
+def test_each_part_of_a_record_says_where_its_values_came_from(tmp_path):
+    env = basic(tmp_path)
+    due_cold_task(env)
+    live_submit(env, _draft())
+    (record,) = records(env.repository)
+    help_json, measurement = json.loads(record["help_json"]), json.loads(record["measurement_json"])
+    assert help_json["door"]["status"] == "door_decision"
+    assert {help_json[part]["status"] for part in ("fold_rows", "held_rows", "question_hints")} == {"not_evaluated"}
+    assert measurement["decision"]["status"] == "door_decision"
+    assert measurement["key"] == {"status": "read_at_capture", "value": record["measurement_key"]}
+    assert json.loads(record["anchors_json"]) == {"legacy_position_anchor": "read_at_capture",
+                                                  "last_attempt": "read_at_capture", "frontier_cutoff": "not_evaluated",
+                                                  "time_anchor": "not_evaluated"}
+    assert record["frontier_cutoff"] is None and record["time_anchor_at"] is None
+
+
+def test_a_hint_delivered_after_the_doors_count_is_a_row_read_at_capture_beside_the_doors_count(tmp_path,
+                                                                                                monkeypatch):
+    """The door folds its hints; another hint is shown before the capture; the record keeps the door's count as the
+    door decided it and the new row as read at capture, each labelled, never merged into one observation."""
+
+    from tests.lesson_steps_ls6b_helpers import JOURNEYS
+
+    with monkeypatch.context() as patch:
+        deterministic(patch)
+        JOURNEYS["hinted_practice"](tmp_path, patch)
     from learnloop.db.repositories import Repository
 
-    JOURNEYS[name](tmp_path)
-    return Repository(tmp_path / "vault" / "state.sqlite")
-
-
-def _linked(repository):
-    return {row["owner_id"]: (row["owner_kind"], row["interpretation"]) for row in applications(repository)}
-
-
-def _sources(repository):
-    return {row["id"]: row["source"] for row in records(repository)}
-
-
-def test_every_live_door_links_its_new_attempt_to_a_practice_door_record(tmp_path):
-    repository = _journey(tmp_path, "cold_answered")
-    (attempt,) = rows(repository, "SELECT id FROM practice_attempts WHERE submission_id = 'sub_cold'")
-    (application,) = applications(repository)
-    assert application["owner_id"] == attempt["id"] and application["interpretation"] == "legacy"
-    assert _sources(repository)[application["submission_id"]] == "practice_door"
-    (record,) = records(repository)
-    assert record["measurement_key"].startswith("followup_task:")
-
-
-@pytest.mark.parametrize("name, source, count", [
-    ("exam_sitting", "exam_answer", 2), ("teach_back", "teach_back_close", 1),
-    ("lesson_check", "lesson_check_answer", 1), ("lesson_probe", "lesson_probe_answer", 1),
-    ("exam_seeding", "historical", 3)])
-def test_each_source_links_its_attempts_to_records_of_its_own_source(tmp_path, name, source, count):
-    repository = _journey(tmp_path, name)
-    sources = _sources(repository)
-    linked = [row for row in applications(repository) if sources[row["submission_id"]] == source]
-    assert len(linked) == count
-    expected = "historical" if source == "historical" else "legacy"
-    assert {(row["owner_kind"], row["interpretation"]) for row in linked} == {("attempt", expected)}
-    attempts = {row["id"] for row in rows(repository, "SELECT id FROM practice_attempts")}
-    assert {row["owner_id"] for row in linked} <= attempts
-
-
-def test_the_eliciting_answer_links_its_report(tmp_path):
-    repository = _journey(tmp_path, "eliciting")
-    (record,) = records(repository)
-    (application,) = applications(repository)
-    report = rows(repository, "SELECT id FROM causal_attribution_reports")[-1]
-    assert record["source"] == "eliciting_response" and record["owner_kind"] == "causal_report"
-    assert (application["owner_kind"], application["owner_id"]) == ("causal_report", report["id"])
-
-
-def test_a_self_grade_final_stands_on_its_freeze_and_an_edited_one_is_captured_anew(tmp_path):
-    repository = _journey(tmp_path, "self_grade_freeze")
-    sources = _sources(repository)
-    assert sorted(sources.values()) == ["self_grade_freeze"]
-    (application,) = applications(repository)
-    assert sources[application["submission_id"]] == "self_grade_freeze"
-    (freeze,) = records(repository)
-    assert freeze["help_json"] == '{"status":"not_evaluated"}' and help_rows(repository) == []
-
-
-def test_an_exam_answer_staged_before_records_existed_is_applied_without_a_link(tmp_path, monkeypatch):
-    from learnloop.clock import FrozenClock
-    from learnloop.goals.exam_session import finish_exam, queue_exam_answer, record_exam_answer
-    from tests.exam_session_helpers import _grade, _reserved_and_started
-    from tests.lesson_steps_ls6b_helpers import FIXED
-
-    vault, repository, session = _reserved_and_started(tmp_path)
-    session_id = session["session_id"]
-    with monkeypatch.context() as patch:  # staged by a binary that captured nothing
-        stub_capture(patch)
-        queue_exam_answer(vault, repository, session_id, "pi_exam_a", answer_md="A")
-    record_exam_answer(vault, repository, session_id, "pi_exam_a", answer_md="A", resolved_grade=_grade(4))
-    finish_exam(vault, repository, session_id, clock=FrozenClock(FIXED))
-    assert records(repository) == [] and applications(repository) == []
-    assert rows(repository, "SELECT COUNT(*) AS n FROM practice_attempts WHERE attempt_type = 'exam_attempt'")[0][
-        "n"] == 1
-
-
-def test_a_skipped_live_capture_is_never_recorded_historical(tmp_path, monkeypatch):
-    env = basic(tmp_path)
-    monkeypatch.setattr(evidence_capture, "revision_hash", lambda *args: 1 / 0)
-    live_submit(env, _draft())
-    assert records(env.repository) == [] and applications(env.repository) == []
-
-
-def test_replay_a_regrade_and_a_rebuild_capture_and_link_nothing(tmp_path):
-    from learnloop.substrate.replay import rebuild_derived_state
-    from learnloop.vault.loader import load_vault
-
-    repository = _journey(tmp_path, "exam_seeding")
-    before = (records(repository), applications(repository), help_rows(repository))
-    rebuild_derived_state(load_vault(tmp_path / "vault"), repository)
-    assert (records(repository), applications(repository), help_rows(repository)) == before
+    repository = Repository(tmp_path / "vault" / "state.sqlite")
+    practice = [row for row in records(repository) if row["source"] == "practice_door"]
+    assert practice
+    help_json = json.loads(practice[-1]["help_json"])
+    assert help_json["door"]["status"] == "door_decision" and help_json["fold_rows"]["status"] == "read_at_capture"
+    counted = {row["counted_as"] for row in help_rows(repository) if row["submission_id"] == practice[-1]["id"]}
+    assert counted <= {"hint", "primed", "none", "held", "worked"}
 
 
 def _sidecar_session(tmp_path):
@@ -218,6 +189,7 @@ def _sidecar_session(tmp_path):
 
     env = basic(tmp_path)
     ctx = sidecar(env.root)
+    ctx.post_attempt_worker.autostart = False
     return env, ctx, call(ctx, "start_session", {"availableMinutes": 25})["sessionId"], call
 
 
@@ -227,24 +199,79 @@ def _submit_rpc(call, ctx, session_id, answer, key):
         "hintsUsed": 0, "selfGrade": {"criterionPoints": {"correctness": 4}, "confidence": 4}, "submissionId": key})
 
 
+def _freeze(call, ctx, session_id, key, answer):
+    call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": ITEM, "answerMd": answer,
+                                      "submissionId": key})
+    call(ctx, "record_self_grade_disclosure", {"sessionId": session_id, "practiceItemId": ITEM, "submissionId": key,
+                                               "answerMd": answer})
+
+
 def test_a_resend_to_an_applied_key_returns_todays_result_and_captures_nothing(tmp_path):
     env, ctx, session_id, call = _sidecar_session(tmp_path)
     first = _submit_rpc(call, ctx, session_id, "U Sigma V transpose", "sub_resend")
     again = _submit_rpc(call, ctx, session_id, "an edited answer under the same key", "sub_resend")
     assert again["attemptId"] == first["attemptId"]
     assert [row["submission_key"] for row in records(env.repository)] == ["sub_resend"]
-    assert len(applications(env.repository)) == 1
+
+
+def test_a_self_grade_final_stands_on_its_freeze_when_everything_matches(tmp_path):
+    env, ctx, session_id, call = _sidecar_session(tmp_path)
+    _freeze(call, ctx, session_id, "sub_same", "frozen words")
+    _submit_rpc(call, ctx, session_id, "frozen words", "sub_same")
+    assert [row["source"] for row in records(env.repository)] == ["self_grade_freeze"]
 
 
 def test_an_edited_self_grade_final_is_captured_anew_beside_its_freeze(tmp_path):
     env, ctx, session_id, call = _sidecar_session(tmp_path)
-    key = "sub_edited"
-    call(ctx, "save_practice_draft", {"sessionId": session_id, "practiceItemId": ITEM, "answerMd": "frozen words",
-                                      "submissionId": key})
-    call(ctx, "record_self_grade_disclosure", {"sessionId": session_id, "practiceItemId": ITEM, "submissionId": key,
-                                               "answerMd": "frozen words"})
-    _submit_rpc(call, ctx, session_id, "words edited after the key was shown", key)
-    sources = _sources(env.repository)
-    assert sorted(sources.values()) == ["practice_door", "self_grade_freeze"]
-    (application,) = applications(env.repository)
-    assert sources[application["submission_id"]] == "practice_door"
+    _freeze(call, ctx, session_id, "sub_edited", "frozen words")
+    _submit_rpc(call, ctx, session_id, "words edited after the key was shown", "sub_edited")
+    assert sorted(row["source"] for row in records(env.repository)) == ["practice_door", "self_grade_freeze"]
+
+
+def test_an_item_edited_between_the_freeze_and_the_final_is_captured_anew(tmp_path):
+    from learnloop.vault.writer import upsert_practice_item
+
+    env, ctx, session_id, call = _sidecar_session(tmp_path)
+    _freeze(call, ctx, session_id, "sub_item", "frozen words")
+    payload = env.vault.practice_items[ITEM].model_dump(mode="json", exclude_none=True)
+    upsert_practice_item(env.root, {**payload, "expected_answer": "An edited model answer."})
+    ctx.load(env.root)
+    _submit_rpc(call, ctx, session_id, "frozen words", "sub_item")
+    assert sorted(row["source"] for row in records(env.repository)) == ["practice_door", "self_grade_freeze"]
+
+
+def test_a_final_stands_on_the_freeze_of_its_own_assessment_never_an_older_one(tmp_path):
+    """Two freezes of the same words under one key, before and after an edit of the item: a final graded under the
+    edited item stands on the later freeze (the older one is under another assessment), and under the original item
+    on the earlier one."""
+
+    from types import SimpleNamespace
+
+    env = basic(tmp_path)
+    item = env.vault.practice_items[ITEM]
+    edited = item.model_copy(update={"expected_answer": "Another model answer."})
+    before, after = (evidence_capture.at_self_grade_freeze(env.vault, env.repository, item=version, session_id="sess",
+                                                           submission_id="sub_twice", answer_md="frozen words",
+                                                           explanation_md=None) for version in (item, edited))
+    assert None not in (before, after) and before != after
+
+    def final(version):
+        return evidence_capture.at_practice_door(
+            env.vault, env.repository, _draft(submission_id="sub_twice", learner_answer_md="frozen words"),
+            item=version, rubric=env.vault.rubric_for_item(version), learning_object_id=LO,
+            inputs=SimpleNamespace(at="2026-12-10T09:00:00Z"),
+            decision=SimpleNamespace(verdict="admit", reason=None, task_ids=()), measurement_key=lambda: None)
+
+    assert final(edited).evidence_submission_id == after
+    assert final(item).evidence_submission_id == before
+
+
+def test_replay_and_a_rebuild_write_no_record(tmp_path):
+    from learnloop.substrate.replay import rebuild_derived_state
+
+    env = basic(tmp_path)
+    due_cold_task(env)
+    live_submit(env, _draft())
+    before = (records(env.repository), help_rows(env.repository))
+    rebuild_derived_state(env.vault, env.repository)
+    assert (records(env.repository), help_rows(env.repository)) == before

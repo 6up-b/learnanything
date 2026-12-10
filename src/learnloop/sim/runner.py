@@ -41,7 +41,6 @@ from learnloop.db.repositories import Repository
 from learnloop.vault.repository import vault_repository
 from learnloop.ids import new_ulid
 from learnloop.attempts.attempts import (
-    historical_writer,
     ApplyAttemptInput,
     AttemptDraft,
     GradeAttribution,
@@ -555,7 +554,6 @@ def _track_goals_end_of_day(
     return at_risk_by_goal
 
 
-@historical_writer
 def _simulate_one_attempt(
     vault: LoadedVault,
     repository: Repository,

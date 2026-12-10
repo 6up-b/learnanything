@@ -54,6 +54,7 @@ from learnloop.adaptive_difficulty import protected_tables as _T
 from learnloop.adaptive_difficulty import protection as _predicate
 from learnloop.adaptive_difficulty.protection import Protection
 from learnloop.content.sources.exam_material import reference_keys
+from learnloop.db import evidence_order
 
 LOG = logging.getLogger(__name__)
 
@@ -324,7 +325,8 @@ class MaterialView:
             return []
         sql = f"/* ad-rules */ SELECT {_select(table)} FROM {table}" + (f" WHERE {where}" if where else "") + (
             f" ORDER BY {order}" if order else "") + (f" LIMIT {int(limit)}" if limit is not None else "")
-        return self.filter(connection, table, _rows(connection, sql, args))
+        # An exposure row's place in the evidence order is no input of AD's: the rows stay as they were before it.
+        return self.filter(connection, table, [evidence_order.hide(row) for row in _rows(connection, sql, args)])
 
     def published_panels(self, connection: Any) -> dict[str, dict[str, Any]]:
         """Each published PF item's latest published candidate the view keeps (``published_at``, then id,
@@ -367,8 +369,8 @@ class MaterialView:
 
         if not _has_table(connection, table):
             return "missing", None
-        return self._status(connection, table, _rows(
-            connection, f"/* ad-rules */ SELECT {_select(table)} FROM {table} WHERE {where}", args),
+        return self._status(connection, table, [evidence_order.hide(row) for row in _rows(
+            connection, f"/* ad-rules */ SELECT {_select(table)} FROM {table} WHERE {where}", args)],
             stale_as_missing=stale_as_missing)
 
     def _status(self, connection: Any, table: str, found: list[dict[str, Any]], *,

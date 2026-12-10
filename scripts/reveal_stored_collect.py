@@ -8,6 +8,8 @@ import hashlib
 import json
 from typing import Any
 
+from learnloop.db import evidence_order
+
 KINDS = ("tutor", "hint", "teacher", "reader")
 VERSION = "reveal-stored-v1"
 
@@ -61,7 +63,8 @@ def rows(connection, table):
     if not connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
         return []
     # The table names are literals supplied by this module, never CLI input.
-    return [dict(row) for row in connection.execute(f'SELECT * FROM "{table}"')]
+    # An exposure row's place in the evidence order is not part of what this collection reads.
+    return [evidence_order.hide(dict(row)) for row in connection.execute(f'SELECT * FROM "{table}"')]
 
 
 def collect(vault, connection):

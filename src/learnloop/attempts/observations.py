@@ -7,7 +7,7 @@ from ruamel.yaml import YAML
 
 from learnloop.clock import Clock
 from learnloop.db.repositories import Repository
-from learnloop.attempts.attempts import AttemptDraft, AttemptResult, SelfGradeInput, complete_self_graded_attempt, historical_writer
+from learnloop.attempts.attempts import AttemptDraft, AttemptResult, SelfGradeInput, complete_self_graded_attempt
 from learnloop.vault.models import LoadedVault
 
 _yaml = YAML(typ="safe")
@@ -142,7 +142,6 @@ def record_observation(
     )
 
 
-@historical_writer
 def _emit_attempt(
     vault: LoadedVault,
     repository: Repository,

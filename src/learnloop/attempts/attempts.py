@@ -275,8 +275,8 @@ class AttemptDraft:
     # everywhere else: availability is then ``created_at``. Never read by
     # grading, FSRS, mastery or the projection; replay keeps the stored column.
     received_at: str | None = None
-    # Its submission record (``attempts.evidence_capture``), or None: read only by the record's link in the
-    # application and by the cold-submission admission that creates a row; no decision reads it.
+    # Its submission record (``attempts.evidence_capture``), or None: read only by the cold-submission admission
+    # that creates a row, to name the record; no decision reads it.
     evidence_submission_id: str | None = None
 
 
@@ -641,9 +641,8 @@ class AttemptApplication:
 #: not depend on which lane happens to be loaded. One definition, in the
 #: eligibility decision (``learnloop.serve_eligibility``).
 COLD_FOLLOWUP_TASK_KINDS: frozenset[str] = serve_eligibility.COLD_FOLLOWUP_TASK_KINDS
-# The submission record's entry points for writers outside this package that reach it through this module already.
-capture_exam_answer, staged_exam_record = evidence_capture.at_exam_answer, evidence_capture.staged_exam_record
-capture_teach_back_close, historical_writer = evidence_capture.at_teach_back_close, evidence_capture.historical
+# Teach-back's close reaches the submission record through this module, whose edge from the tutor is already frozen.
+capture_teach_back_close = evidence_capture.at_teach_back_close
 
 
 def complete_attempt_with_codex_fallback(
@@ -2763,9 +2762,9 @@ def _resolve_attempt_target(
         )
         if not at_application and cold_outcomes.first_live_decision():  # its record: best effort, read by no decision
             draft = evidence_capture.at_practice_door(
-                vault, repository, draft, item=item, learning_object_id=learning_object.id, inputs=inputs,
-                decision=decision, measurement_key=lambda: cold_outcomes.measurement_key(repository, inputs, decision),
-                clock=clock)
+                vault, repository, draft, item=item, rubric=rubric, learning_object_id=learning_object.id,
+                inputs=inputs, decision=decision,
+                measurement_key=lambda: cold_outcomes.measurement_key(repository, inputs, decision))
         # The record of a cold submission (no decision changes): a live door's first decision, then each later one.
         words, stage = cold_outcomes.decide(repository, draft, inputs, decision, at_application=at_application,
                                             clock=clock)
@@ -3226,7 +3225,6 @@ def _apply_attempt_in_transaction(
     )
     if not attempt.replace_existing:
         record_attempt_knowledge(repository, application.result.attempt_id, attempt.draft, clock=clock)
-        evidence_capture.link_application(vault, repository, attempt, application.result.attempt_id, clock=clock)
         # A tracked cold submission's disposition, in this transaction: it exists exactly when the attempt does.
         cold_outcomes.record_applied(repository, application.result.attempt_id,
                                      delayed_exposed=delayed_exposure is not None, clock=clock)

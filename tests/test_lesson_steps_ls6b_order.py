@@ -18,7 +18,6 @@ from tests.lesson_steps_ls2_helpers import wait_for_file
 from tests.lesson_steps_ls6b_helpers import (
     ITEM,
     LO,
-    applications,
     basic,
     child_done,
     live_submit,
@@ -141,8 +140,7 @@ def test_deleting_the_largest_exposure_row_never_frees_a_place_a_record_has_seen
     live_submit(env, AttemptDraft(practice_item_id=ITEM, learner_answer_md="an answer", submission_id="sub_seen",
                                   entry_surface="desktop_practice"))
     (record,) = records(repository)
-    (application,) = applications(repository)
-    assert record["exposure_cutoff"] == 1 == application["applied_position"]
+    assert record["exposure_cutoff"] == 1
     with repository.connection() as connection:  # as a source's deletion takes its exposure rows with it
         connection.execute("DELETE FROM source_exposure_events WHERE id = 'see_top'")
         connection.commit()
@@ -207,15 +205,14 @@ def test_backups_the_snapshot_and_the_jsonl_keep_places_and_records_and_a_rebuil
     words = "Unmistakable learner words about U, Sigma and V."
     live_submit(env, AttemptDraft(practice_item_id=ITEM, learner_answer_md=words, submission_id="sub_export",
                                   entry_surface="desktop_practice"))
-    before = (records(env.repository), applications(env.repository))
+    before = records(env.repository)
     rebuild_derived_state(env.vault, env.repository)
-    assert (records(env.repository), applications(env.repository)) == before
+    assert records(env.repository) == before
     out = tmp_path / "export"
     export_dataset(env.repository.sqlite_path, out)
     exported = [json.loads(line) for line in (out / "evidence_submissions.jsonl").read_text().splitlines()]
     assert [row["submission_key"] for row in exported] == ["sub_export"]
     assert words in exported[0]["payload_json"]  # the learner's words travel in the dataset, as the owner allowed
-    assert (out / "evidence_submission_applications.jsonl").read_text().strip()
     assert (out / "evidence_submission_help.jsonl").exists()
     copy = tmp_path / "backup.sqlite"
     backup_database(env.repository.sqlite_path, copy)
@@ -223,4 +220,59 @@ def test_backups_the_snapshot_and_the_jsonl_keep_places_and_records_and_a_rebuil
         with closing(connect(database, read_only=True)) as connection:
             assert connection.execute("SELECT evidence_seq FROM reveal_events WHERE id = 'rev_kept'").fetchone()[0] == 1
             assert connection.execute("SELECT COUNT(*) FROM evidence_submissions").fetchone()[0] == 1
-            assert connection.execute("SELECT COUNT(*) FROM evidence_submission_applications").fetchone()[0] == 1
+            assert connection.execute("SELECT COUNT(*) FROM evidence_submission_applications").fetchone()[0] == 0
+
+
+def _instructions(connection, statement, parameters=()):
+    """The VM instructions one statement runs (SQLite's progress handler, called on every instruction)."""
+
+    counted = [0]
+
+    def count():
+        counted[0] += 1
+        return 0
+
+    connection.set_progress_handler(count, 1)
+    try:
+        connection.execute(statement, parameters)
+    finally:
+        connection.set_progress_handler(None, 0)
+    return counted[0]
+
+
+def test_a_help_rows_membership_check_costs_the_same_however_many_rows_its_record_has(tmp_path):
+    """Each help row's guard looks its record up once: the last row of a record with many rows costs what the last
+    row of a record with few rows costs (a count of the earlier rows would grow with them)."""
+
+    env = basic(tmp_path)
+    costs = {}
+    with closing(connect(env.repository.sqlite_path)) as connection:
+        for size in (8, 512):
+            record_id = f"es_cost_{size}"
+            connection.execute(
+                "INSERT INTO evidence_submissions (id, source, submission_key, keyed, owner_kind, payload_version, "
+                "payload_json, binding_json, revision_hash, help_json, help_row_count, measurement_json, "
+                "capture_version, interpretation, algorithm_version, exposure_cutoff, verdict_watermark, "
+                "anchors_json, finalized_at) VALUES (?, 'practice_door', ?, 1, 'attempt', 'v', '{}', '{}', ?, '{}', ?, "
+                "'{}', 'test', 'legacy', 'test', 0, 0, '{}', '2026-12-10T09:00:00Z')",
+                (record_id, record_id, record_id, size))
+            connection.executemany(
+                "INSERT INTO evidence_submission_help (submission_id, ordinal, help_kind, help_id, counted_as) "
+                "VALUES (?, ?, 'help_assist', ?, 'hint')", [(record_id, n, f"ha_{n:06d}") for n in range(size - 1)])
+            costs[size] = _instructions(
+                connection, "INSERT INTO evidence_submission_help (submission_id, ordinal, help_kind, help_id, "
+                "counted_as) VALUES (?, ?, 'help_assist', 'ha_last', 'hint')", (record_id, size - 1))
+        connection.rollback()
+    # The same work up to the B-tree's depth: 64 times the earlier rows cost well under twice as much.
+    assert costs[512] < costs[8] * 2, costs
+
+
+def test_the_two_anchors_a_capture_reads_are_bounded_index_lookups(tmp_path):
+    from learnloop.db.stores import evidence_submissions as store
+
+    env = basic(tmp_path)
+    with closing(connect(env.repository.sqlite_path)) as connection:
+        for statement in (store.LAST_ATTEMPT, store.LEGACY_POSITION):
+            plan = [str(row[3]) for row in connection.execute(f"EXPLAIN QUERY PLAN {statement}", (ITEM,))]
+            assert plan and all(line.startswith("SEARCH") for line in plan), plan
+            assert not any("TEMP B-TREE" in line for line in plan), plan

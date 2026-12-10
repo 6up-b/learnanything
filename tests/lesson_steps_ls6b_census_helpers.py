@@ -12,7 +12,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[1] / "src"
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+SCRIPTS = ROOT / "scripts"
 
 #: The census's exposure and help tables.
 TABLES = ("reveal_events", "reveal_verdicts", "reveal_judgment_inputs", "reveal_watermarks", "lesson_checks",
@@ -36,14 +38,17 @@ STAR_TABLES = ("reveal_events", "reveal_judgment_inputs", "lesson_checks", "sour
                "cold_submission_admissions")
 #: The capture's entry points, under every name a caller can reach them by.
 CAPTURE_CALLS = frozenset({
-    "at_practice_door", "at_self_grade_freeze", "at_exam_answer", "staged_exam_record", "at_teach_back_close",
-    "at_lesson_check", "at_lesson_probe", "at_eliciting_response", "link_application", "historical_writer",
-    "capture_exam_answer", "capture_teach_back_close", "capture_eliciting_response"})
+    "at_practice_door", "at_self_grade_freeze", "at_teach_back_close", "at_lesson_check", "at_lesson_probe",
+    "capture_teach_back_close"})
 #: The modules that may read the new objects freely: the order, the record store and the capture.
 CAPTURE_MODULES = frozenset({"learnloop.db.evidence_order", "learnloop.db.stores.evidence_submissions",
                              "learnloop.attempts.evidence_capture"})
 
 _STAR = re.compile(r"SELECT\s+(?:DISTINCT\s+)?(?:\w+\.)?\*|,\s*\w+\.\*", re.IGNORECASE)
+#: A table name as SQL may spell it: bare, double-quoted, back-quoted or bracketed.
+_QUOTED = r"[\"`\[]?{name}[\"`\]]?"
+#: A SELECT whose table is not in the text at all: an f-string field (``FROM {table}``) the scan could not resolve.
+_GENERIC = re.compile(r"\bSELECT\b[^;]*?\bFROM\s+[\"`\[]?\{\}", re.IGNORECASE | re.DOTALL)
 
 
 @dataclass(frozen=True)
@@ -106,8 +111,31 @@ def _field_text(part: ast.AST, local: dict[str, str], aliases: dict[str, dict[st
 
 
 def modules(root: Path = SRC) -> dict[str, str]:
-    return {".".join(path.relative_to(root).with_suffix("").parts): path.read_text(encoding="utf-8")
-            for path in sorted(root.rglob("*.py"))}
+    """Every module under ``src/`` and the scripts beside it (``scripts.<name>``)."""
+
+    found = {".".join(path.relative_to(root).with_suffix("").parts): path.read_text(encoding="utf-8")
+             for path in sorted(root.rglob("*.py"))}
+    if root == SRC and SCRIPTS.is_dir():
+        found.update({"scripts." + ".".join(path.relative_to(SCRIPTS).with_suffix("").parts):
+                      path.read_text(encoding="utf-8") for path in sorted(SCRIPTS.rglob("*.py"))})
+    return found
+
+
+def _composed(node: ast.AST, local: dict[str, str], aliases: dict[str, dict[str, str]]) -> str | None:
+    """A ``+`` chain of strings as one text (``"SELECT * " + "FROM " + TABLE``), or None when a part is not one."""
+
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = _composed(node.left, local, aliases), _composed(node.right, local, aliases)
+        return None if left is None or right is None else left + right
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.Name):
+        return local.get(node.id, "{}")
+    if isinstance(node, ast.JoinedStr):
+        return "".join(part.value if isinstance(part, ast.Constant) else _field_text(part, local, aliases)
+                       for part in node.values)
+    return "{}"
+
 
 
 _CACHE: dict[tuple[tuple[str, int], ...], tuple[Site, ...]] = {}
@@ -144,6 +172,10 @@ def _scan_module(module: str, tree: ast.Module, local: dict[str, str],
             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 name = child.name if owner == "<module>" else f"{owner}.{child.name}"
             entry = slot(f"{module}:{owner}")
+            if isinstance(child, ast.BinOp) and isinstance(child.op, ast.Add):
+                composed = _composed(child, local, aliases)
+                if composed is not None:
+                    entry["texts"].append(composed)
             if isinstance(child, ast.JoinedStr):
                 # An f-string as one text: its literal parts and the constants its fields name.
                 entry["texts"].append("".join(
@@ -209,15 +241,23 @@ def unhidden_star_readers(sources: dict[str, str]) -> set[str]:
         if site.owner.split(":", 1)[0] in CAPTURE_MODULES:
             continue
         for text in site.texts:  # one statement's text: a SELECT * and its FROM in the same string
-            if _STAR.search(text) and any(re.search(rf"\bFROM\s+{table}\b", text, re.IGNORECASE)
+            if _STAR.search(text) and any(re.search(rf"\bFROM\s+{_QUOTED.format(name=table)}(?:\W|$)", text,
+                                                    re.IGNORECASE)
                                           for table in STAR_TABLES) and not site.hides:
                 found.add(site.owner)
     return found
 
 
+def generic_readers(sources: dict[str, str]) -> dict[str, bool]:
+    """Owners that select from a table named at run time (``FROM {table}``), with whether each hides the place:
+    such a reader can meet an ordered table whatever its text says, so each is classified by name."""
+
+    return {site.owner: site.hides for site in sites(sources)
+            if any(_GENERIC.search(text) for text in site.texts)}
+
+
 #: The names a capture entry point is re-exported under: a reference (a decorator, an alias) reaches it too.
-CAPTURE_ALIASES = frozenset({"historical_writer", "capture_exam_answer", "staged_exam_record",
-                             "capture_teach_back_close", "capture_eliciting_response"})
+CAPTURE_ALIASES = frozenset({"capture_teach_back_close"})
 
 
 def capture_callers(sources: dict[str, str]) -> set[str]:
@@ -230,4 +270,4 @@ def capture_callers(sources: dict[str, str]) -> set[str]:
 
 
 __all__ = ["CAPTURE_ALIASES", "CAPTURE_CALLS", "CAPTURE_MODULES", "HELPERS", "NEW_TOKENS", "SRC", "STAR_TABLES", "Site", "TABLES",
-           "capture_callers", "census_owners", "modules", "new_object_readers", "sites", "unhidden_star_readers"]
+           "capture_callers", "census_owners", "generic_readers", "modules", "new_object_readers", "sites", "unhidden_star_readers"]
