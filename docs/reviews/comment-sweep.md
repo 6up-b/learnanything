@@ -1448,3 +1448,177 @@ each group (`test_identity_pins.py` 376, `test_lesson_steps_ls2_census.py` 9, `t
 attempt at the group run broke when a file was edited while it ran; the whole group was run again on committed
 code, with no edit during any run. Wave I's tooling is in `~/.cache/learnloop-csweep/i/` (`lr.py`, `autoprov.py`,
 `autocite_ad.py`, `resid.py`/`resid_ad.py`, `ctx.py`, `chk.sh`, `pf.sh`, the edit specs in `edits/`, the logs).
+
+## Wave J
+
+Scope: `daily_plan` and `db` (Python only) under `src/learnloop/`, at base `b6663a910f`, one commit per package.
+`migrations/*.sql` and every SQL text inside Python strings were not touched (tokenize COMMENT tokens and AST
+docstrings only, so an SQL comment inside an executed string is never matched). `diagnosis` is its own wave. The
+method and proofs are wave I's (tooling copied to `~/.cache/learnloop-csweep/j/`), with these changes:
+
+- `autoprov.py` keeps `ADR-NNN` references (wave I's token rule took `ADR-017` for a stage id) and was reviewed
+  removal by removal. Two kinds of its removals were wrong and were repaired by hand: `(FTS5 BM25)` in
+  `db/stores/source_block_fts.py` (a real index kind, not an id) was put back, and a parenthetical that ended a line
+  or started one left a stray `.`, `,` or `:` at the start of the next line, sometimes with the indentation's last
+  space gone (`lanes.py`, `records.py`, `adherence/rings.py`, and in `db`
+  `stores/source_service.py`, `stores/learner_gaps.py`, `stores/held_out_signals.py`, `repositories.py`,
+  `stores/activity.py`, `stores/content.py`, `stores/remediation.py`): every line that came out starting with
+  punctuation was found by a scan (or by `indent.py`) and rewritten;
+- `rep.py` (exact old/new block replacement) and `sub.py` (a substring replacement that must hit exactly one comment
+  or docstring line) joined `lr.py`. A first `lr.py` pass on `learner_action.py` used line numbers from before an
+  earlier call in the same file and replaced a `def` line; the comment-only proof refused the file (a syntax error)
+  and it was repaired from the base text before anything else ran. After that, every second call in a file used
+  freshly printed numbers or `rep.py`;
+- `indent.py` (new) compares the indentation of each rewritten comment line with the line it replaced; it found
+  comment lines indented one level off in `daily_plan/engine.py` and `db/repositories.py` (fixed), and the
+  punctuation remnants above; `wrapc.py` rewrapped full-line comments a rewrite had pushed past 120 characters;
+- `extra.py` (new) adds phrases the strict regex missed and that this wave's packages use: "the follow-up batch",
+  "Router speed stage 2", "landing ruling", `main e9ceaf8d44`, "item N", "row N", "Mobile v2", "UX Phase",
+  "Refactor B3", "evidence packets", "as before", "the predecessor's";
+- while the `daily_plan` tests ran, `db` was swept in a copy outside the checkout
+  (`~/.cache/learnloop-csweep/j/dbwork/db`) and copied back once the run had finished, so no file under test was
+  edited during a run;
+- the schema base was dumped again at `b6663a910f` (2,186 schemas) and every commit's dump compared byte for byte.
+
+| Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| daily_plan | 55 (52 edited) | 946 | 766 | 0 | 180 | 3 |
+| db | 113 (89 edited) | 792 | 661 | 0 | 131 | 2 |
+
+Blocks counted at the base by the broad regex (`scan.RX`), as in wave I; "kept" means the block's exact text is
+still in the file (most kept blocks are false positives of the broad regex: "spec" as a figure spec, an owner of a
+lease, FSRS reviews, "today's").
+
+### daily_plan
+
+The stage ids were the features' names, so each became the feature: `DL1` the lane plan (its pair `legacy_lanes_v1`
+and `lane_quota_v1`, its book order, its recency rule), `DL2` the intent (its gate, its "Check once", its
+`reading_allowed`), `U4` the furthest-read order, `RW7b` the reading path (the per-book path), `C1` the deliverable
+path (`C0b`/`C0a`/`C2` the deliverable curriculum), `R1` the router's decision log, `R2a` the staged frame and the
+router's card, `R2b`/`R2c` the mixture, its models and the restraint gate, `P4` the staged controller (its ladder and
+constraint engine), `RO0` the decision state and receipts ("rows 9 and 13" the state and the VOI verdict, "row 7"
+the stop-override receipt, "row 10" the check-delay receipt), `RO1` availability time, `RO2` the history card's
+rungs, `RO4` the router objective, `RO5` the randomized checks and the stop coin, `RO6` the learned tail, `TE1b` the
+lesson suggestions, `TE3a` the lesson curve, `TE3b` lesson offers, `TE6` generated delayed checks, `TE8a` open
+lessons, `IH2` the follow-up contest (lessons and follow-ups in one decision), `IH3` "Something else would help",
+`IH4` the preference models, `IH6` the open-workbench hold, `FG1` generated follow-up probes, `FG1c` possible-cause
+lists, `SG1`/`SG2` the miss-cause sensor and slopes, "the follow-up batch" the mvp-0.50 switches (`merged_sessions`,
+`carried_in_prefetch`, `pooled_connections`, ...), "data capture A1/A2" the prefilter and the decision measurements,
+mobile `V3`/`V4`/`J5`/`J6` the phone host and its reader. "The predecessor's" became what it names (the order
+without the path, the boundary without offers, the card without the section); where it carried a byte-for-byte
+invariant the invariant stays ("a card with none keeps the version and bytes it has without the section").
+`objective_seeds.numeric_seed`'s "the draws are main's (with both off, main's exactly)" now says the draws are the
+same whatever the seed-neutral switches are, and the same as for a snapshot without them.
+
+### db
+
+`table_roles.py`'s per-table comments ("Adaptive difficulty AD2+AD3 (migration 214; spec §5.6, §11.2)", "Router
+objective RO4 (migration 246; spec_router_objective_v1 §8.8)", "Reader RW5d P5 (migration 237; ...)", "WB3
+(migration 277)") now name the feature and keep the migration number (adaptive difficulty, router objective traces,
+figure prefetch, daily adherence). The registry entries and role names are untouched. The `P0`/`P1`/`P2`/`P3` and
+"step N" section headers in `stores/activity.py`, `stores/goals.py`, `stores/task_blueprints.py` and
+`repositories.py` became the subject and the migration ("Capability aliases, task features, activity patterns
+(migration 073)"). The method-explicit history in `stores/source_service.py` keeps what persisted data needs (a
+method revision's hash once left the method out, the *legacy identity*, and checks and contracts written before the
+identity was recorded are read under compatibility rules) and drops the branch narration. `writer_fence.py` keeps
+"predecessor" and "successor": they are its activation's from-tag and to-tag, and `advance` takes a `predecessor`
+argument.
+
+### Stale claims fixed
+
+- `daily_plan/types.py`, `IntentView`: "DL1 has no intent control (DL2 builds it), so every LO is uncommitted:
+  today's behaviour". Intent control exists; the docstring says that with no intent control every LO is uncommitted.
+- `daily_plan/learner_action.py`, module docstring: "Its use in a model is IH4's, not this stage's." The choice and
+  acceptance models read the preference through what `offered_json` freezes (`_frozen_inputs`); the docstring says so.
+- `daily_plan/router_chooser.py`: "Data capture A5 (mvp-0.44): no model is set up ..." on a branch that no tag gates;
+  the tag is gone from the comment. `objective_chooser.py`'s "The older `llm` chooser and its limited card are no
+  longer served" was narration and was deleted.
+- `db/table_roles.py`, `ad_reading_opportunities`: "Nothing reads them until the AD2+AD3 firewall carve-out". AD's
+  reading, replay and history card read them through the salience firewall's carve-out; the comment says so.
+- `db/stores/source_service.py`: "Only vaults that ran this unmerged branch have either: main has no required
+  method", "every check on main", "every item on main". Required methods are on main; the docstrings now say which
+  vaults hold legacy-identity checks and contracts (those frozen before the identity was recorded).
+
+### What was kept, and why
+
+- `ADR-017` (the decision-record ADR) in `daily_plan/boundary_records.py`, `plan_records.py` and `db/table_roles.py`.
+- Gate ids a test or the pre-registration names: `G-C4` (`tests/test_curriculum_c1_plan_follows_path.py`), `G-H10`,
+  `G-H17`; AD's claim ids `A8` (protection) and `A2` in `daily_plan/ad_slot.py`, `estimates.py` and
+  `db/stores/ad_serving.py`, as wave I kept them.
+- The module's own numbered steps and phases: the AD slot's phases 1-4 and checks 0-4 (`ad_slot.py`,
+  `slot_facts.py`), the split's step 4 (`split.py`), the golden path's steps 1-5 (`repositories.py`).
+- Version labels and tags the code keys on: `daily_plan_v1`, `lane_quota_v1`, `staged_frame_v1`,
+  `reading_path_plan_v1`/`v2`, `router_llm_choice_v3`, card `v2`/`v3`, the history card's `H0`-`H3`, `mvp-0.21`,
+  `mvp-0.44`, `mvp-0.50`, `mvp-0.55`, `mvp-0.56`, `mvp-0.80` beside the behaviour they start; migration numbers that
+  state schema facts.
+- "Slip or gap" (the miss-cause feature's name), "Codex grading"/"Codex on the ChatGPT plan" (route names), the
+  owner of a lease, a reservation or a receipt (`owner_kind`), "landed" for a landed commission.
+- `writer_fence.py`'s pointer to `docs/reviews/refactor-writer-fence.md`, its design note.
+- `# decision parameter` breadcrumbs and `keep:` markers: counts unchanged in every file.
+
+### Program-read text left alone in wave J
+
+- No pydantic model, wire model or Typer command docstring changed: the schema dump is byte-identical after each
+  package, and the CLI help snapshot test passed.
+- Data strings (no edit; stale ones marked):
+  - `daily_plan/learner_probe.py` `OWNER_DECISIONS` status `"decided by the owner 2026-11-20 (option f)"` (stale: a
+    date and an option id in a stored status);
+  - log messages with stage ids: `engine.py` `"IH2: the lesson offer of a follow-up's decision was not built"`,
+    `"router objective RO5: the day's checks were not drawn"`, `"router objective RO5: the day's check was not
+    placed"`, `"teacher TE3b: the boundary's lesson offer was not built"`; `objective_chooser.py` `"router objective
+    RO5: the session's minutes were not read for the stop coin"`; `objective_inputs.py` `"router objective RO5: the
+    combiner's checks were not read"`, `"router objective RO5: the check's sensors for %s were not read"` (stale:
+    stage ids in log lines);
+  - trace and receipt text with stage ids: `lesson_offer.py` `"TE1b's acceptance model's posterior predictive,
+    moment-matched to a Beta"`, `objective_chooser.py` `"no randomized checks exist before RO5, so no score forms and
+    w stays at its prior"` and `"RO0's receipts are off: ..."`, `objective_inputs.py` `"adaptive_difficulty subject
+    view (fitted posterior moments; RO5 §9 item 7)"`, `"RO4's placeholder plus the curve's learned shift from its
+    prior"`, `"... (no return model before RO5: ...)"`, `"; with LOs holding a pending lesson delayed check (teacher
+    TE3b)"`, and the stop-coin estimand note `"... (realized treatment: Codex review F3; the observational form is
+    rejected, T9)"` (all stale: stage ids, a spec section and a review finding in stored or displayed text);
+  - `db/stores/router.py` mechanism descriptions: `"randomization_layer epsilon tie-break (P4 §9.3, persisted before
+    selection)"`, `"router objective RO4's learned mix of the LLM policy and the numeric policy ..."`, `"teacher
+    TE1b's day draw over instruct(lesson) candidates: ..."` (stale: stage ids and a spec section).
+
+### Follow-ups
+
+- One data-string change for the strings above (log, trace and receipt text). The stored ones (the mechanism
+  descriptions, `OWNER_DECISIONS`' status, the trace source labels) need the algorithm-change playbook's check that
+  nothing compares or hashes them before they change.
+- `diagnosis` (2,152 broad-regex blocks at wave E's count) is the next wave.
+
+### Where a rewrite may have lost nuance
+
+- `daily_plan/learner_probe.py`: "at the owner's decisions of 2026-11-20 (option f: decision 1 ..., decision 2 ...,
+  decision 3 ...)" is now the three settings themselves, named by `OWNER_DECISIONS`; which option of the design they
+  were is in the commit history.
+- `daily_plan/objective_job.py` `pooled` and the `held_ad_link` docstring in `objective_chooser.py`: "off, main
+  e9ceaf8d44's job, at its time per build" and "the batch's landing code (... at the landing's time per draw)" are
+  now "the job at its unpooled time per build" and "the link computed at each draw"; the commit they were measured
+  against is gone from the files.
+- `db/stores/source_service.py`: the legacy-matching comment kept the reason (an amount and a second-resolution time
+  could match another request's receipt) and dropped the verify run's id.
+
+### Where wave J stopped
+
+Done, one commit per package (`dc8a17e1c9` daily_plan, `b3396d9aa8` db), then one vault regeneration for the
+group (`f0253f6d83`; the four vault validators pass). Test runs, each at most 20 files, `-n 2`, `-m "not arc_close"`
+(and `tests/test_ad23_sim.py` left out), one at a time in a 4 GB scope, on committed code with no edit during any
+run:
+
+- `daily_plan`: the core set, the broad and scanner sets, every test importing a changed module or naming its path,
+  and the package's source-text readers: 315 files, 14,972 passed, 14 skipped, 3 xfailed, no failure;
+- `db`: `db` sits under nearly every test (1,242 files import `Repository` or `connect`), so the run took the
+  same core, broad and scanner sets, the importers of every changed module other than `repositories`,
+  `connection`, `migrate`, `copies`, `records`, `scopes` and `table_roles`, the tests importing those directly, the
+  tests named for the database, stores, migrations, table roles, the writer fence, connections, copies, SQLite,
+  durability and WAL, and the package's source-text readers: 452 files, 16,833 passed, 59 skipped, 6 xfailed, no
+  failure. A change proved comment-only by the AST, token-stream and code-line checks cannot change behaviour, so
+  the run looks for readers of the text; the orchestrator's landing gate runs the rest;
+- the three lone tests after each package: `test_identity_pins.py` 376, `test_lesson_steps_ls2_census.py` 9,
+  `test_architecture.py` 18, all passed; `ruff check` on the changed files and `lint-imports --no-cache` (56
+  contracts kept) passed; the schema dump was byte-identical after each package.
+
+Not done in this wave: `diagnosis`. The tooling (`lr.py`, `rep.py`, `sub.py`, `autoprov.py`, `tr_fix.py` for
+`table_roles`, `resid.py`, `extra.py`, `indent.py`, `wrapc.py`, `datastr.py`, `pf.sh`, `runtests.sh`, the logs and
+the test lists) is in `~/.cache/learnloop-csweep/j/`.
