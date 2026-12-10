@@ -17,31 +17,31 @@ outbox sent. YouTube is never contacted: its embed URL is answered by a local st
 other outside request is refused. WebKit is the target engine (WebKitGTK in the packaged app); the
 Playwright WebKit build is not installed here, so this harness runs Chromium only.
 
-The overview's run (RD2) adds: the zoom's last frame against the committed overview, and back, as
+The overview's run (`--only overview`) adds: the zoom's last frame against the committed overview, and back, as
 screenshots compared under a documented tolerance (a pixel counts as changed when a channel differs by
 more than PIXEL_THRESHOLD; at most MAX_CHANGED_SHARE of the stage may change); the four ways back
 restoring the reading layout within 1 px; every navigation path keeping the selection inside the view;
 the alt + wheel zoom and ctrl+drag on the background; a zoom's frames writing only transforms,
 opacities, visibility and the selection's edge, inserting no element and touching no custom property;
-previews logging nothing; the laptop rail. It records the zoom's frame times as information (the owner
-deferred the frame budget). Pillow compares the screenshots (`--with pillow`).
+previews logging nothing; the laptop rail. It records the zoom's frame times as information (no frame
+budget is set). Pillow compares the screenshots (`--with pillow`).
 
-The goal run (RD6, `?goal=1`) adds the RD6 deep links' equivalents: the band under the top bar, the marks'
-colours, widths and their gap to the text, dimming and nodim, the why on core, supporting, skippable and later passages,
-the depth set through curriculum.set_depth, the path view opened with `p` and read it anyway stored, a paper's marks and
-head, a pad stack's goal line, and one whole-reading goal.lens per reading in view.
+The goal run (`--only goal`, `?goal=1`) adds the equivalents of the mockup's goal-lens deep links: the band under the
+top bar, the marks' colours, widths and their gap to the text, dimming and nodim, the why on core, supporting, skippable
+and later passages, the depth set through curriculum.set_depth, the path view opened with `p` and read it anyway stored,
+a paper's marks and head, a pad stack's goal line, and one whole-reading goal.lens per reading in view.
 
-The pads' run (RD4) adds the RD4 deep links' equivalents (the running pad, the sticky tabs' merge and
-fillets, the § row's hover fade, the submitted tag, ⓘ, the editor writing through pad.apply, the pad menu,
+The pads' run (`--only pads`) adds the equivalents of the mockup's pad deep links (the running pad, the sticky tabs'
+merge and fillets, the § row's hover fade, the submitted tag, ⓘ, the editor writing through pad.apply, the pad menu,
 lift out, a sketch block's tools, arrange and split, a passage's ✎ link, the saved question's ◌, the drain) and display
-math in the companion's answer. The display-math run (`?latex=1`, spec §13.4 rule 5) renders tall and wide
-equations in every pad block kind at three widths and in a hover card, and measures each equation's ink
-against its nearest clipping ancestor below the window's scroller, before and after a resize.
+math in the companion's answer. The display-math run (`--only latex`, `?latex=1`) renders tall and wide equations in
+every pad block kind at three widths and in a hover card, and measures each equation's ink against its nearest clipping
+ancestor below the window's scroller, before and after a resize.
 
-The checks' run (RD7, `?checks=1` and `?checks=open`) adds the inline cold check: the closed marker with no cues,
-"check now" sending what is visible, the veils (every non-source window whole, the covered passages, the companion)
-with nothing moved, the pills and "show it anyway" with its cost, search and the companion waiting, the answer and its
-reason, the veils lifted, and a restart's open check centred near the top with "not now".
+The checks' run (`--only checks`, `?checks=1` and `?checks=open`) adds the inline cold check: the closed marker with no
+cues, "check now" sending what is visible, the veils (every non-source window whole, the covered passages, the
+companion) with nothing moved, the pills and "show it anyway" with its cost, search and the companion waiting, the
+answer and its reason, the veils lifted, and a restart's open check centred near the top with "not now".
 
 Exit status: 0 when every check passes, 1 otherwise. Screenshots go to --shots when given.
 """
@@ -85,8 +85,8 @@ window.addEventListener("message", (event) => {
 });
 </script></body></html>"""
 
-# The screenshot tolerance for the commit-identity check (spec §6.3, §18.3): rasterising text and 1 px
-# borders under a transform and after a layout differs a little; anything larger is a different frame.
+# The screenshot tolerance for the commit-identity check: rasterising text and 1 px borders under a transform and after
+# a layout differs a little; anything larger is a different frame.
 PIXEL_THRESHOLD = 24
 MAX_CHANGED_SHARE = 0.001
 
@@ -547,7 +547,7 @@ async def run_overview(page: Page, base: str, results: Results, shots: Path | No
     restored["click"] = same(reading, await slot_rects(page))
     results.check("the four ways back restore the reading layout within 1 px", all(restored.values()), restored)
 
-    # The frame trace of one alt+o zoom (information: the owner deferred the frame budget).
+    # The frame trace of one alt+o zoom (information only: no frame budget is set).
     await page.keyboard.press("Alt+o")
     await settle(page, 900)
     times = await page.evaluate("() => window.__deskDebug.zoomFrameTimes()")
@@ -659,7 +659,7 @@ async def sample_rects(page: Page, ms: int) -> list[dict[str, float]]:
 
 
 async def run_companion(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """The companion and search (spec §8, §9.3; the RD3 deep links' equivalents)."""
+    """The companion and search (the equivalents of the mockup's companion and search deep links)."""
     await page.goto(f"{base}/desk-harness.html")
     await page.wait_for_selector("[data-desk-window]")
     await settle(page, 1500)
@@ -791,7 +791,7 @@ async def run_companion(page: Page, base: str, results: Results, shots: Path | N
     moved = await page.evaluate("() => document.querySelector('.desk-search-sel')?.style.top")
     results.check("↑ glides the selection block to the row above", sel_top != moved, [sel_top, moved])
     # The pointer's hover response while an answer generates (the fake tutor held): a row under the pointer
-    # takes the selection. Pad marks' hover cards arrive with pads; this is the hover there is now.
+    # takes the selection.
     generating = await page.locator('.desk-companion [data-exchange-status="asking"]').count()
     hover_ms = await page.evaluate("""async () => { const rows = [...document.querySelectorAll('.desk-search .r')]; const row = rows[rows.length - 1];
       const t0 = performance.now(); row.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
@@ -830,10 +830,10 @@ async def run_companion(page: Page, base: str, results: Results, shots: Path | N
     results.check("no error reached the shell's error line (companion run)", errors == [], errors)
 
 
-# The display-math measurement (spec §13.4 rule 5): each equation's ink (the union of the client rects of
-# KaTeX's .vlist and .mord spans) against the visible rect of its nearest clipping ancestor below the window's
-# own scroller, with at least 3 px of room above and 5 px below; a wide equation is fitted (scale >= 0.75) or
-# sits in a horizontal scroller whose bar is visible and which keeps the full height.
+# The display-math measurement: each equation's ink (the union of the client rects of KaTeX's .vlist and .mord spans)
+# against the visible rect of its nearest clipping ancestor below the window's own scroller, with at least 3 px of room
+# above and 5 px below; a wide equation is fitted (scale >= 0.75) or sits in a horizontal scroller whose bar is visible
+# and which keeps the full height.
 MATH_SCROLLERS = ".pscroller, .pscroll, .desk-companion .body, .desk-thread, [data-desk-window]"
 MEASURE_MATH = """([scope, scrollers]) => {
   const out = [];
@@ -877,7 +877,7 @@ async def measure_math(page: Page, scope: str) -> list[dict[str, Any]]:
 
 
 async def run_latex(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """Display math in every container is never clipped (spec §13.4; an owner rule)."""
+    """Display math in every container is never clipped."""
     await page.goto(f"{base}/desk-harness.html?latex=1")
     await page.wait_for_selector("[data-latex-column] .katex-display")
     await page.evaluate("document.fonts.ready")
@@ -918,7 +918,7 @@ async def run_latex(page: Page, base: str, results: Results, shots: Path | None)
 
 
 async def run_pads(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """The pads (spec §10; the RD4 deep links' equivalents) and display math in the companion's bubbles."""
+    """The pads (the equivalents of the mockup's pad deep links) and display math in the companion's bubbles."""
     await page.goto(f"{base}/desk-harness.html")
     await page.wait_for_selector("[data-desk-window]")
     await settle(page, 1500)
@@ -1079,8 +1079,8 @@ async def run_pads(page: Page, base: str, results: Results, shots: Path | None) 
     await shot(page, shots, "pads-drain")
     await page.keyboard.press("Escape")
 
-    # Display math in the companion's bubbles (§13.4): ask about a passage, with a question naming math (the
-    # book, beside the pads now, takes the focus first).
+    # Display math in the companion's bubbles: ask about a passage, with a question naming math (the book, beside the
+    # pads now, takes the focus first).
     await page.keyboard.press("Alt+l")
     await settle(page, 500)
     await select_passage(page, "largest score")
@@ -1101,7 +1101,7 @@ async def run_pads(page: Page, base: str, results: Results, shots: Path | None) 
 
 
 async def run_menus(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """The context menu (spec §9.1; RD5): one menu on a passage, promoted rows by passage, judged rows from the job."""
+    """The context menu: one menu on a passage, promoted rows by passage, judged rows from the job."""
     await page.goto(f"{base}/desk-harness.html")
     await page.wait_for_selector('[data-desk-window="fx_w_book"] [data-span-id]')
     await settle(page, 1500)
@@ -1127,7 +1127,7 @@ async def run_menus(page: Page, base: str, results: Results, shots: Path | None)
     head = await page.locator(".desk-menu .mh").first.inner_text()
     rows_first = await page.locator(".desk-menu .pro .mi").all_inner_texts()
     results.check("a right-click on a passage opens one menu (the window's own stays shut), headed by its kind and words", count == 1 and old == 0 and head.startswith("a passage · “"), [count, old, head[:60]])
-    # Placed 2 px down and right of the pointer (§4.3's menu placement), 360 wide, in the mockup's face and colours.
+    # Placed 2 px down and right of the pointer (the mockup's placement), 360 wide, in the mockup's face and colours.
     at = await page.evaluate("() => window.__menuAt")
     menu_box = await page.locator(".desk-menu:not(.submenu)").bounding_box()
     look = await page.locator(".desk-menu:not(.submenu)").evaluate("(m) => { const cs = getComputedStyle(m); return [cs.backgroundColor, cs.borderTopColor, cs.borderRadius, cs.boxShadow, cs.fontSize, cs.fontFamily.split(',')[0]]; }")
@@ -1225,8 +1225,8 @@ async def run_intent(page: Page, base: str, results: Results, shots: Path | None
     await page.keyboard.press("Escape")
     await page.mouse.click(5, 300)
     await settle(page, 300)
-    # Ctrl+drag boxes over the book's text (the Reader's marquee, spec §7.1): releasing ctrl commits the boxes' words
-    # as one selection in the window, and the desks take neither the drag (no zoom scrub) nor the chord.
+    # Ctrl+drag boxes over the book's text (the Reader's marquee): releasing ctrl commits the boxes' words as one
+    # selection in the window, and the desks take neither the drag (no zoom scrub) nor the chord.
     box = await page.evaluate("""() => { const ps = [...document.querySelectorAll('[data-desk-window="fx_w_book"] [data-span-id]')].filter((e) => e.textContent.includes('largest score') || e.textContent.includes('Adding the same constant'));
       ps[0].scrollIntoView({ block: 'center' }); const a = ps[0].getBoundingClientRect(); return { x: a.x, y: a.y, w: a.width, h: a.height }; }""")
     box_before = await page.locator('[data-desk-window="fx_w_book"] [data-intent-box]').count()
@@ -1242,8 +1242,8 @@ async def run_intent(page: Page, base: str, results: Results, shots: Path | None
     results.check("ctrl+drag boxes over a book window's text commit their words as one selection there (its intent box), and the desks neither zoom nor take the chord",
                   box_before == 0 and marquee["box"] and marquee["overview"] == "off" and not marquee["zooming"], [box_before, marquee])
 
-    # A claim of the open book in the companion's answer peeks in the book's window (spec §21.1): its detour strip
-    # shows where the learner was, in the desk's dark tokens on the window's dark, and alt+← walks back to it.
+    # A claim of the open book in the companion's answer peeks in the book's window: its detour strip shows where the
+    # learner was, in the desk's dark tokens on the window's dark, and alt+← walks back to it.
     await page.goto(f"{base}/desk-harness.html")
     await page.wait_for_selector("[data-desk-window]")
     await settle(page, 1500)
@@ -1268,8 +1268,8 @@ async def run_intent(page: Page, base: str, results: Results, shots: Path | None
     restored = await calls(page, "reader_restore_source")
     results.check("alt+← in that window walks back to where the learner was", len(restored) == 1, restored)
 
-    # A margin note written with n shows in the book's margin at once (spec §7.1: "›" 30 px left of the text, drawn by
-    # CSS so a selection never quotes it), and opens a card under its passage with the learner's words.
+    # A margin note written with n shows in the book's margin at once ("›" 30 px left of the text, drawn by CSS so a
+    # selection never quotes it), and opens a card under its passage with the learner's words.
     target = page.locator('[data-desk-window="fx_w_book"] [data-span-id]', has_text="largest score").first
     await target.scroll_into_view_if_needed()
     await target.hover()
@@ -1329,8 +1329,8 @@ async def run_intent(page: Page, base: str, results: Results, shots: Path | None
 
     # A quick check placed before a section (`?checks=1`) shows in the book's window under the section's opening.
     # The learner comes back with the book saved past its first section, as this step needs. The earlier steps leave
-    # it inside section 1, where a check is not yet left behind: before WB3 the reading's guide that `p` pinned over
-    # the window's top pushed the saved place on to section 2 as a side effect, and this step depended on it.
+    # it inside section 1, where a check is not yet left behind, so the saved place is set here rather than left to a
+    # side effect of an earlier step.
     await page.evaluate("""() => localStorage.setItem('learnloop.reader.position.fx_src_softmax',
       JSON.stringify({ extractionId: 'fx_ext_softmax', spanId: 'fx_ext_softmax_s2_2' }))""")
     await page.goto(f"{base}/desk-harness.html?checks=1")
@@ -1379,7 +1379,7 @@ async def why_after_hover(page: Page, selector: str) -> dict[str, Any] | None:
 
 
 async def run_goal(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """The goal lens (RD6, spec §12): the RD6 deep links' equivalents on the synthetic goal (`?goal=1`)."""
+    """The goal lens: the equivalents of the mockup's goal-lens deep links on the synthetic goal (`?goal=1`)."""
     await page.goto(f"{base}/desk-harness.html?goal=1")
     await page.wait_for_selector(".goalband")
     await settle(page, 2000)
@@ -1524,7 +1524,7 @@ async def scroll_stack_to(page: Page, key: str) -> None:
 async def run_lessonscreen(page: Page, base: str, results: Results, shots: Path | None) -> None:
     """The lesson screen remade (`?lessonscreen=1`, frame="screen"): the outline as a right rail on a wide window and as
     a strip with "outline ▸" on a narrow one, the teacher's prose in the reading face, and one primary action. A step runs
-    through lesson.turn with the waiting line, as on main (no Cancel in this stage)."""
+    through lesson.turn with the waiting line, and the wait offers no Cancel."""
 
     await page.goto(f"{base}/desk-harness.html?lessonscreen=1")
     await page.wait_for_selector("[data-testid='lesson-screen'] [data-testid='lesson-teacher-voice']")
@@ -1576,9 +1576,9 @@ async def run_lessonscreen(page: Page, base: str, results: Results, shots: Path 
 
 
 async def run_lesson(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """Teacher lessons as windows (RD9a, spec §11.1): a finished lesson replayed in its stack tab with no turn, the
-    paused window reading nothing, the additions under it, and a lesson asked for from a selection landing in the
-    desk's stack (`?lesson=1`)."""
+    """Teacher lessons as windows: a finished lesson replayed in its stack tab with no turn, the paused window reading
+    nothing, the additions under it, and a lesson asked for from a selection landing in the desk's stack
+    (`?lesson=1`)."""
     await page.goto(f"{base}/desk-harness.html?lesson=1")
     await page.wait_for_selector("[data-desk-window]")
     await settle(page, 1500)
@@ -1679,10 +1679,9 @@ async def scroll_reading(page: Page, window_id: str, span_id: str) -> None:
 
 
 async def run_pairs(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """Side by side as paired windows (spec §21.1 "Two windows in view, or a pair", §5.2) on the fixture with
-    correspondents (`?pairs=1`), on the backprop desk (its book alone): Ctrl+\\ opens the first correspondent paired,
-    the learner's scroll across a section moves the other window once, Ctrl+Shift+L stops following, F6 moves the
-    focus."""
+    """Side by side as paired windows on the fixture with correspondents (`?pairs=1`), on the backprop desk (its book
+    alone): Ctrl+\\ opens the first correspondent paired, the learner's scroll across a section moves the other window
+    once, Ctrl+Shift+L stops following, F6 moves the focus."""
     await page.goto(f"{base}/desk-harness.html?pairs=1")
     await page.wait_for_selector("[data-desk-window]")
     await page.get_by_role("button", name="backprop", exact=True).click()
@@ -1761,9 +1760,9 @@ async def run_pairs(page: Page, base: str, results: Results, shots: Path | None)
 
 
 async def run_video(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """Video and carried polish (RD10, spec §7.4, §7.5, §7.9, §10.12) on the fixture with coverage (`?video=1`): the
-    following chip, the followed passage and the scroll, `u`, the suggested chapters and their ticks, `alt+;`, and a
-    carried question beside a related passage."""
+    """Video and following along on the fixture with coverage (`?video=1`): the following chip, the followed passage and
+    the scroll, `u`, the suggested chapters and their ticks, `alt+;`, and a carried question beside a related
+    passage."""
     await page.goto(f"{base}/desk-harness.html?video=1")
     await page.wait_for_selector("[data-desk-window]")
     await page.wait_for_selector(f"{BOOK} .desk-pane-head .fchip", timeout=8000)
@@ -1841,9 +1840,9 @@ async def run_video(page: Page, base: str, results: Results, shots: Path | None)
 
 
 async def run_problem(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """RW2 on a problem pad (spec §15.2, §21.1 "Workbench (RW2a–d)"): "work through this" on a selection in the book
-    opens the problem on a problem pad in the desk's stack, hosting the workbench; a step saves, the help ladder
-    opens, and Submit hands the attempt to feedback (`?problem=1`, the fake sidecar's minimal workbench)."""
+    """The workbench on a problem pad: "work through this" on a selection in the book opens the problem on a problem pad
+    in the desk's stack, hosting the workbench; a step saves, the help ladder opens, and Submit hands the attempt to
+    feedback (`?problem=1`, the fake sidecar's minimal workbench)."""
     await page.goto(f"{base}/desk-harness.html?problem=1")
     await page.wait_for_selector("[data-desk-window]")
     await settle(page, 1500)
@@ -1908,10 +1907,10 @@ async def open_problem_from_book(page: Page) -> None:
 
 
 async def run_inkhelp(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """Handwritten work on a problem pad (owner decision 2026-11-23) with the fake workbench and GLM-OCR reading
-    (`?problem=1&inkhelp=1`): each line's reading becomes a step of the problem through the workbench's step writer,
-    shown as the line with its reading quiet under it; the check's ◇ opens the ladder on the line, saying once that
-    help reads LearnLoop's reading; the learner's correction under the line replaces the step's text."""
+    """Handwritten work on a problem pad with the fake workbench and GLM-OCR reading (`?problem=1&inkhelp=1`): each
+    line's reading becomes a step of the problem through the workbench's step writer, shown as the line with its reading
+    quiet under it; the check's ◇ opens the ladder on the line, saying once that help reads LearnLoop's reading; the
+    learner's correction under the line replaces the step's text."""
     await page.goto(f"{base}/desk-harness.html?problem=1&inkhelp=1")
     await page.wait_for_selector("[data-desk-window]")
     await settle(page, 1500)
@@ -1965,9 +1964,8 @@ async def run_inkhelp(page: Page, base: str, results: Results, shots: Path | Non
 
 
 async def run_showme(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """Show me in the companion (spec §13.1, §21.1 "Figures and Show me"): the menu's Show me on a passage puts the
-    figure in the companion, live, with view source, move to pad and not useful, and nothing in a pad until
-    it is moved there."""
+    """Show me in the companion: the menu's Show me on a passage puts the figure in the companion, live, with view
+    source, move to pad and not useful, and nothing in a pad until it is moved there."""
     await page.goto(f"{base}/desk-harness.html")
     await page.wait_for_selector('[data-desk-window="fx_w_book"] [data-span-id]')
     await settle(page, 1500)
@@ -2017,11 +2015,11 @@ DIALOG_INSIDE_JS = """() => { const d = document.querySelector('.ck-ask'); if (!
 
 
 async def run_checks(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """Inline cold checks (RD7, spec §12.6) on the fixture's due check hosted at the book's fifth section (`?checks=1`):
-    the desk's one marker, placed at no passage and naming nothing, "check now" sending the handle and what is visible, the veils (every non-source window whole, the
-    covered passages, the companion), nothing moving, the pill and "show it anyway" with its cost, the companion and
-    search waiting, the answer and its reason, the veils lifted; then a restart's administration whose host is not on
-    the desks (`?checks=open`): the card centred near the top, and "not now"."""
+    """Inline cold checks on the fixture's due check hosted at the book's fifth section (`?checks=1`): the desk's one
+    marker, placed at no passage and naming nothing, "check now" sending the handle and what is visible, the veils
+    (every non-source window whole, the covered passages, the companion), nothing moving, the pill and "show it anyway"
+    with its cost, the companion and search waiting, the answer and its reason, the veils lifted; then a restart's
+    administration whose host is not on the desks (`?checks=open`): the card centred near the top, and "not now"."""
     await page.goto(f"{base}/desk-harness.html?checks=1")
     await page.wait_for_selector("[data-check-marker]", timeout=8000)
     await settle(page, 900)
@@ -2063,7 +2061,7 @@ async def run_checks(page: Page, base: str, results: Results, shots: Path | None
       const b = document.querySelector("{BOOK} [data-span-id='fx_ext_softmax_s1_1']").getBoundingClientRect(); return [a.x - b.x, a.y - b.y, a.width, a.height]; }}""")
     results.check("nothing above the card moves in the book", head_before == head_after, [head_before, head_after])
     pills = await page.evaluate("() => [...document.querySelectorAll('[data-check-veils] .ck-pill')].map((p) => { const s = getComputedStyle(p); return [p.textContent, s.fontSize, s.backgroundColor, s.borderTopColor, s.borderTopLeftRadius]; })")
-    # A book's passage is hidden; anything else is closed (the pill's words since the selective veil).
+    # A book's passage is hidden; anything else is closed (the selective veil's two wordings).
     results.check("each veil has its pill (10.5 px, the reference's paper and border, 10 px radius)",
                   len(pills) >= 2 and all(p[0] in ("hidden while you answer · show it", "closed while you answer · open it") and p[1:] == ["10.5px", "rgba(247, 245, 240, 0.92)", "rgb(216, 210, 196)", "10px"] for p in pills), pills)
     card = await page.evaluate(f"() => {{ const c = document.querySelector(\"{BOOK} [data-check-card='inline']\"); return {{ text: c.textContent, focus: document.activeElement?.className ?? '' }}; }}")
@@ -2335,10 +2333,10 @@ MARKER_PLACE_JS = """() => { const m = document.querySelector('[data-check-marke
 
 
 async def due_not_begun(page: Page, base: str, results: Results, shots: Path | None) -> None:
-    """A check due and not begun (the owner's decision on RD7-56): no element's text, title, label or data attribute
-    holds the check's commitment, its LO, its handle or a check attribute naming a passage; the desk's one marker is in
-    no window and at no passage, in the same place and words whether the check's host is the book (`?checks=1`) or the
-    paper (`?checks=paper`), and the same on every desk; the overview's miniatures carry no marker."""
+    """A check due and not begun: no element's text, title, label or data attribute holds the check's commitment, its
+    LO, its handle or a check attribute naming a passage; the desk's one marker is in no window and at no passage, in
+    the same place and words whether the check's host is the book (`?checks=1`) or the paper (`?checks=paper`), and the
+    same on every desk; the overview's miniatures carry no marker."""
 
     secrets = ["fx_cm_grad", "fx_cm_scaled", "fx_lo_grad", "fx_lo_scaled", "chk_"]
     places = {}
@@ -2382,7 +2380,7 @@ async def run_veilsweep(page: Page, base: str, results: Results, shots: Path | N
     labelled panel, an image, a page canvas painted with the key). At each, nothing of the covered passages, the pads
     or the key is visible, titled, labelled or painted; the canvas's pixels are compared with the page without it.
     The other direction too: the question is readable, the answer box takes typing, and an uncovered passage reads."""
-    # `preparing=1`: a book still being prepared has its window on the desk (the Reader's retirement, phase 2 step 2).
+    # `preparing=1`: a book still being prepared has its window on the desk.
     await page.goto(f"{base}/desk-harness.html?checks=1&preparing=1")
     await page.wait_for_selector("[data-check-marker]", timeout=8000)
     await page.wait_for_selector("[data-desk-window='fx_w_prep'] [role='status']", timeout=8000)
@@ -2393,7 +2391,7 @@ async def run_veilsweep(page: Page, base: str, results: Results, shots: Path | N
     phrases.append(["answer key", "p_k - [k = y]"])
     results.check("veil walk: the phrases to look for (the covered passages and the pads' lines) are read from the page first",
                   sum(1 for kind, _ in phrases if kind == "covered passage") >= 2 and sum(1 for kind, _ in phrases if kind == "pad line") >= 1, phrases[:6])
-    # Due and not begun: nothing on the page names or places the check (the owner's decision on RD7-56).
+    # Due and not begun: nothing on the page names or places the check.
     await due_not_begun(page, base, results, shots)
     await page.goto(f"{base}/desk-harness.html?checks=1&preparing=1")
     await page.wait_for_selector("[data-check-marker]", timeout=8000)

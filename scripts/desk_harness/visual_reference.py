@@ -46,10 +46,10 @@ from run import DIST, INK_JOT_STROKE_JS, open_problem_from_book, route_outside, 
 # The mockup's design viewport and the laptop it folds for (the shelf becomes a rail below 1400 px).
 VIEWPORTS = {"design": {"width": 1440, "height": 900}, "laptop": {"width": 1280, "height": 800}}
 
-# Geometry is compared within 2 px. The smallest design quantities in §4.3 are the 9 px order grade, the
-# 10 px slot gap and 14 px insets, so 2 px still catches every departure from a stated value, while it
-# absorbs what is not a design difference: sub-pixel rounding of percentages (52 % of the stage) and the
-# variable fonts' line boxes, which the app ships where the mockup fetched static cuts (±1 px per line).
+# Geometry is compared within 2 px. The smallest design quantities in the mockup are the 9 px order grade, the 10 px
+# slot gap and 14 px insets, so 2 px still catches every departure from a stated value, while it absorbs what is not a
+# design difference: sub-pixel rounding of percentages (52 % of the stage) and the variable fonts' line boxes, which the
+# app ships where the mockup fetched static cuts (±1 px per line).
 GEOMETRY_TOLERANCE_PX = 2.0
 
 # The share of pixels counted as changed uses the harness's own threshold (run.py PIXEL_THRESHOLD): a
@@ -64,8 +64,9 @@ GEOM_KEYS = {"box": ("x", "y", "w", "h"), "pos": ("x", "y", "h"), "yh": ("y", "h
 
 @dataclass(frozen=True)
 class Decided:
-    """A departure from the mockup the owner chose: its rows stay in findings__<stage>.json, marked with the decision,
-    and are counted apart from the differences (the mockup is not recaptured; it stays the design's reference)."""
+    """A departure from the mockup taken on purpose as the design: its rows stay in findings__<stage>.json, marked with
+    the decision, and are counted apart from the differences (the mockup is not recaptured; it stays the design's
+    reference)."""
 
     why: str
     regions: frozenset[str]
@@ -75,11 +76,11 @@ class Decided:
 
 
 DECIDED: tuple[Decided, ...] = (
-    # One paper for the book and the pads (owner, 2026-11-24; desk.css --desk-pad-paper).
+    # One paper for the book and the pads (desk.css --desk-pad-paper).
     Decided("one paper for the book and the pads (owner, 2026-11-24)",
             frozenset({"pad_paper", "pad_tab_open", "ink_pad_paper", "lesson_body"}),
             frozenset({"background", "background_eff"}), app="#f7f5f0"),
-    # The merged pad tab spans the paper with no fillets (owner, 2026-12-03, WB3V-14: "I like the flat look for now").
+    # The merged pad tab spans the paper with no fillets: the flat look is the chosen one.
     Decided("the flat merged pad tab, no fillets (owner, 2026-12-03)", frozenset({"pad_tab"}),
             frozenset({"background", "background_eff", "border_left_color", "border_right_color", "border_top_color",
                        "border_bottom_width", "radius"}), states=frozenset({"tabs=distance,pad=2,padf=0.4"})),
@@ -87,7 +88,7 @@ DECIDED: tuple[Decided, ...] = (
 
 
 def decided(state: str, difference: dict[str, Any]) -> str | None:
-    """The owner's decision a difference is, or None."""
+    """The design decision a difference is, or None."""
     for rule in DECIDED:
         if (difference.get("region") in rule.regions and difference.get("prop") in rule.props
                 and (rule.app is None or difference.get("app") == rule.app)
@@ -178,7 +179,7 @@ region("goal_mark_sup", "[data-window-kind='source'] .gm.gl-sup:not(.gl-paper)",
 region("goal_mark_skip", "[data-window-kind='source'] .gm.gl-skip:not(.gl-paper)", "width", skip=MARK_SKIP)
 region("goal_mark_later", "[data-window-kind='source'] .gm.gl-later:not(.gl-paper)", "width", skip=MARK_SKIP)
 region("goal_mark_on", "[data-window-kind='source'] .gm.on", "width", skip=MARK_SKIP)
-# Dimmed text: its colour (the prose's own type and box are the book window's, VR-3, VR-4).
+# Dimmed text: its colour (the prose's own type and box are the book window's).
 region("goal_text_dimmed", "[data-window-kind='source'] [data-span-id].gl-dim", "none",
        skip=("font", "padding", "radius", "background", "background_eff", "box_shadow", "border_left_width", "border_left_color"))
 region("goal_why", ".gwhy.on", "width")
@@ -210,7 +211,7 @@ region("goal_path_primary_why", ".gp-prim .gp-why", "none")
 region("goal_path_alt", ".gp-alt", "width")
 region("goal_path_skip", ".gp-s", "width")
 region("goal_path_skip_head", ".skipg .gp-gh", "none")
-# The row's own box, colours and type are the shelf's (RD1; its interface face is VR-1): only the goal's additions here.
+# The row's own box, colours and type are the shelf's (compared in RD1): only the goal's additions here.
 region("goal_shelf_row", ".desk-shelf .desk-src.g-core", "none", skip=("padding", "radius", "box_shadow", "background", "background_eff", "font"))
 region("goal_shelf_mark_core", ".desk-shelf .desk-src.g-core > .gm.sh", "width", skip=MARK_SKIP)
 region("goal_shelf_mark_sup", ".desk-shelf .desk-src.g-sup > .gm.sh", "width", skip=MARK_SKIP)
@@ -219,7 +220,7 @@ region("goal_shelf_line", ".desk-shelf .desk-src.g-core > .gwl", "height")
 region("goal_shelf_line_skip", ".desk-shelf .desk-src.g-skip > .gwl", "height")
 region("goal_shelf_range", ".desk-shelf .desk-src .bar .gr", "height", skip=MARK_SKIP)
 region("goal_transcript_mark", "[data-window-kind='video'] .tp.g-sup .tx > .gm.gl-tx", "width", skip=MARK_SKIP)
-# Dimmed cue text: its colour (the cues' own type and box are the video window's, VR-5).
+# Dimmed cue text: its colour (the cues' own type and box are the video window's).
 region("goal_transcript_dimmed", "[data-window-kind='video'] .tp.gl-dim .tx [data-transcript-span]", "none",
        skip=("font", "padding", "radius", "background", "background_eff", "box_shadow", "border_bottom_width", "border_bottom_color"))
 region("goal_transcript_head", "[data-window-kind='video'] .gtcall:not(.off)", "none")
@@ -417,10 +418,10 @@ region("ink_read_label", ".desk-pads .ocrl2 .ocrt", "height")
 region("ink_read_tex", ".desk-pads .ocrl2 .ocrtex", "none")
 region("ink_hint", ".desk-pads .hint2", "none")
 
-# ── handwritten work on a problem pad (owner decision 2026-11-23; `#pen=ladder`): the ladder is the workbench's own
-# (unchanged), so only what the reference's ladder says of the ink is compared: the open ◇ in the line's gutter
-# (its `.hmk.open`), the quiet line the ladder opens with (its `.lh`, ours the note that help reads LearnLoop's
-# reading) and the line's reading (its `.lread`, ours the line's "read as" under the ink).
+# ── handwritten work on a problem pad (`#pen=ladder`): the ladder is the workbench's own (unchanged), so only what the
+# reference's ladder says of the ink is compared: the open ◇ in the line's gutter (its `.hmk.open`), the quiet line the
+# ladder opens with (its `.lh`, ours the note that help reads LearnLoop's reading) and the line's reading (its `.lread`,
+# ours the line's "read as" under the ink).
 region("auto:button.open", ".desk-pads .hmk[data-ink-help]", "none")
 region("auto:div.lh", ".desk-pads .ink-help-note[data-ink-help-note='reading']", "none")
 region("auto:div.lread", ".desk-pads [data-ink-step] .ocrl2", "none")
@@ -987,8 +988,8 @@ CHECK_HOST = "[data-desk-window='fx_w_book'] [data-span-id='fx_ext_softmax_s5_1'
 
 
 async def check_now_at_host(page: Page, block: str) -> None:
-    """The due check's one marker is the desk's, at no window and no passage (RD7-56 (b)): its "check now" opens the
-    card at the host passage, so the host is brought into view first, as the desk harness does."""
+    """The due check's one marker is the desk's, at no window and no passage: its "check now" opens the card at the host
+    passage, so the host is brought into view first, as the desk harness does."""
     await page.locator("[data-check-marker]").wait_for(timeout=8000)
     await page.locator(CHECK_HOST).evaluate(f"(p) => p.scrollIntoView({{ block: '{block}' }})")
     await wait(page, 600)
@@ -1162,9 +1163,9 @@ GOAL_PATH = ("goal_path", "goal_path_left", "goal_path_h3", "goal_path_scope", "
 STATES: list[State] = [
     State("plain", "rd1", d_plain, SHELL + WINDOWS + ("comp_panel", "comp_closed_tab")),
     State("desk=1", "rd1", d_desk1, SHELL + WINDOWS),
-    # Side by side as paired windows (spec §21.1, §5.2). The reference has no state with two windows in one slot (its
-    # "stack" is tabs); `desk=1` is its state with two reading windows in view, compared for the windows' colours,
-    # tokens and type, never their geometry (a pair stacks top and bottom by §5.2).
+    # Side by side as paired windows. The reference has no state with two windows in one slot (its "stack" is tabs);
+    # `desk=1` is its state with two reading windows in view, compared for the windows' colours, tokens and type, never
+    # their geometry (a pair stacks top and bottom).
     State("pair", "pairs", d_pair, tuple(name for name in WINDOWS if not name.startswith("video_")), query="?pairs=1", geometry=False, reference="desk=1",
           note="the mockup's two windows in view against the desks' pair: colour, tokens and type only"),
     State("focus=3", "rd1", d_focus3, SHELL + WINDOWS),
@@ -1220,8 +1221,9 @@ STATES: list[State] = [
     # check (RD7's); only the companion's line is compared here.
     State("goal=check", "rd6", d_goal_companion, ("goal_comp_ctx", "comp_ctx"), variant="arxiv_v2_goal", query="?goal=1",
           note="only the companion's context line; the check itself is RD7's"),
-    # The Teacher lesson's tab open in the stack (RD9a). The reference was captured with the notebook served: its
-    # frame holds the notebook, ours the lesson itself (RD9b brings the notebook), so the frame is compared as a box.
+    # The Teacher lesson's tab open in the stack. The reference was captured with the notebook served: its frame holds
+    # the notebook, this page's the lesson itself (the notebook in the frame is notebook.py's to compare), so the frame
+    # is compared as a box.
     State("tabs=distance,pad=3", "rd9", d_lesson_tab, LESSON, query="?lesson=1",
           note="the frame's content is the notebook in the reference and the lesson itself here (RD9b)"),
     # Follow-along's chip on the book (RD10), against the reference's plain view, and the suggested chapters under the
@@ -1237,7 +1239,8 @@ STATES: list[State] = [
     State("pen=strike", "rd8", d_pen("strike"), PEN + ("pen_stroke_strike",)),
     # Inline cold checks (RD7): the card at the host passage (the goal lens's callout opened), answered, and the card
     # centred near the top after a restart. The reference's card names the check's LO and provenance; ours shows none
-    # (spec §12.6.1 and P3 invariant 10), so its text differs and only the boxes, colours and type are compared.
+    # (a cold check names nothing that could cue the answer), so its text differs and only the boxes, colours and
+    # type are compared.
     State("goal=check,rd7", "rd7", d_check_inline, ("auto:div.open", "auto:textarea.gqa", "auto:div.gqv", "auto:div.veiled", "comp_panel"),
           variant="arxiv_v2_goal", reference="goal=check", query="?goal=1&checks=1",
           note="the reference's card names its LO and provenance; ours withholds them (§12.6.1)"),
@@ -1515,7 +1518,7 @@ def summarise(results: list[dict[str, Any]]) -> str:
                      + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())) + f"; token rows {len(r['tokens'])}")
     # The count a record quotes: findings__<run>.json's rows per stage (one row per region, property and pair of
     # values, so a difference with other values at the laptop size is a row of its own).
-    # A row the owner decided (DECIDED) is no difference: it is counted on its own.
+    # A row a design decision covers (DECIDED) is no difference: it is counted on its own.
     per_stage: dict[str, dict[str, int]] = {}
     decided_rows: dict[str, int] = {}
     for row in aggregate(results):
