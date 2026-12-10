@@ -138,6 +138,20 @@ Changed: the status lines, §6 (heading, preamble, §6.1A reduced to a pointer, 
 §18 (a row), §19 (a paragraph). Revision 8's text of each, Option A's section included, is kept verbatim in the record's
 appendix E.
 
+**What changed in revision 9.1 (LS6b-1 only; 2026-12-10, before the build).** A scoped design review of LS6b-1
+(record, "LS6b-1: built", the checklist) found that revision 9 did not yet make an inert landing: (1) no failure
+contract for a shadow write (a capture or link failure, a trigger or the writer fence could fail an answer, and the
+fence's refusal is a `BaseException`); (2) capture ids drawn from `new_ulid()` would shift the router's next decision id
+and seed; (3) the allocator's `1 + MAX` had no index for its global maxima; (4) no key recipe for unkeyed practice and
+teach-back submissions, lesson-local check references or an edited assessment; (5) LS6a's admission identity and the new
+revision identity were not reconciled; (6) "read the fold again" is not a field contract; (7) adaptive difficulty's
+second registry (`protected_tables.COLUMNS`) was missed; (8) parent and link integrity, every unique identity's
+no-replace guard and the admission's foreign key were missing; (9) the differential proof could pass with a
+non-inert landing; (10) the storage cost of full payloads was unstated. Each was checked in the code (record). Revision
+9.1 changes only §6.1B's LS6b-1 contract: B2 (the allocator's indexes and SQL shape), B3 (the revision identity covers
+the binding; LS6a's admissions), B11 (the static gate's reach), B12 (the DDL as built), B16 (new: the capture contract:
+failure, ids, keys, fields, storage) and §13.8's LS6b-1 steps and invariants. LS6b-2's text is unchanged.
+
 **Built from five reviews.** Design D ("accept, then resume in a job; cancel stops further requests") and design v2
 ("the whole turn in a job, one lock per vault") were reviewed "redesign" (their notes and stage record are on branch
 `ux/cancellable-lesson-steps`, `docs/reviews/ux-cancellable-lesson-steps-design.md` and
@@ -487,7 +501,13 @@ gains `evidence_seq INTEGER`, unique where not null.
 
 - *Allocation.* A row's place is `1 + MAX` over every `evidence_seq` of the four tables, every recorded
   `evidence_submissions.exposure_cutoff` and every `evidence_submission_applications.applied_position`, computed by a
-  subquery inside the row's own INSERT (one SQL fragment owned by `db/evidence_order.py`). A writing statement takes
+  subquery inside the row's own INSERT (one SQL fragment owned by `db/evidence_order.py`). *Its shape (revision 9.1):*
+  six independent aggregate lookups, each `COALESCE((SELECT MAX(c) FROM t WHERE c IS NOT NULL), 0)` on a column that
+  leads an index (the four partial unique `evidence_seq` indexes, whose `WHERE evidence_seq IS NOT NULL` the lookup
+  repeats so the planner may use them; `idx_evidence_submissions_cutoff`; `idx_evidence_submission_applications_position`),
+  combined by SQLite's scalar `MAX(a, b, c, d, e, f)`, never a union of ledger rows aggregated afterwards. Each lookup is
+  an index endpoint read (SQLite's min/max optimization), so an insert costs six index seeks however many rows, placed
+  or NULL, the ledgers hold; a test reads the query plan on a vault with a large NULL population. A writing statement takes
   SQLite's write lock before it reads, so places follow commit order across connections and processes; this is how
   `reveal_verdicts.seq` is already assigned, and migration 261's rowid order rests on the same fact (a transaction that
   read before its first write and finds the database changed fails with `SQLITE_BUSY_SNAPSHOT` rather than taking a
@@ -495,7 +515,10 @@ gains `evidence_seq INTEGER`, unique where not null.
   whatever connection a store is handed (`insert_check` and `record_input` take a connection; `insert_reveal_event` opens
   the repository's), inside a caller's `atomic()` or not, so no store opens a transaction of its own for it.
 - *Rollback.* A rolled-back row takes its place with it; the place may be used again by a later row, and nothing
-  committed ever carried it (no record can have read an uncommitted row).
+  committed ever carried it. (A read on the same connection can see an uncommitted row; the protection is that such a
+  reader shares the row's transaction and rolls back with it, so no committed record carries a place that was rolled
+  back.) Places follow commit order across transactions and insertion order within one; a savepoint rolled back inside
+  a transaction frees its places for the transaction's later rows.
 - *Deletion.* `source_exposure_events` rows are deleted with their source (`Repository.delete_source_artifact`). Because
   recorded cutoffs and application positions are in the maximum, a deleted row can never free a place at or below one a
   record has seen; a place above every record is harmless to reuse.
@@ -517,13 +540,25 @@ gains `evidence_seq INTEGER`, unique where not null.
 immutable by trigger, writer-fenced), with two children, `evidence_submission_help` (B7) and
 `evidence_submission_applications`; columns in B12.
 
-- *The server-owned revision* is (`source`, `submission_key`, `payload_hash`). `submission_key` is the door's key after
-  `answering_key` (its successor key included), the exam answer's id, the teach-back conversation id, the lesson's check
-  reference or the probe's attempt id, the causal report's id, or, for a historical writer, its attempt id.
-  `payload_json` holds the evidence-bearing payload itself (per source, B4; the learner's text included);
-  `payload_hash` is SHA-256 over its canonical JSON with `payload_version` prefixed: a new hash with its own tests, never
-  the disclosure trace hash. `binding_json` holds the assessment (contract version, the item's content hash, the rubric
-  revision, the asked criteria, the lesson references).
+- *The server-owned revision* is (`source`, `submission_key`, `revision_hash`) (revision 9.1: `revision_hash`, not
+  `payload_hash`). `submission_key` follows B16's recipe per source (the door's key after `answering_key`, its successor
+  key included; the exam answer's persisted id; the teach-back conversation id; the lesson's check reference **namespaced
+  by the lesson**; the probe's attempt id namespaced by the lesson; the causal report's id; a historical writer's attempt
+  id; and for an unkeyed live invocation a shadow-only identity, B16). `payload_json` holds the evidence-bearing payload
+  itself (per source, B16; the learner's text included); `binding_json` holds the assessment (per source, B16: the
+  contract version, the item's reference content hash, which covers its prompt, expected answer and rubric, the asked
+  criteria, the lesson references). `revision_hash` is SHA-256 over `payload_version`, a newline and the canonical JSON
+  of `{"binding": …, "payload": …}`: unchanged words under an edited item or rubric are another revision, so a lookup
+  that finds a record has found exactly this payload under exactly this assessment. A new hash with its own tests,
+  never the disclosure trace hash and never LS6a's `payload_hash`.
+- *LS6a's admissions* (revision 9.1). LS6a's admission identity (`submission_id`, `payload_hash` = the trace hash,
+  `measurement_key`) and its de-duplication do not change. An admission row names a record
+  (`evidence_submission_id`) only when the call that **creates** that admission captured one; an admission that already
+  existed (a resend) is returned unchanged and is never taken as the acceptance of the record the resend captured
+  (whose words may match while its declarations differ); admissions written before migration 285 stay NULL (they are
+  append-only). LS6b-2's `submit_order` admissions use a domain-separated identity in the same TEXT column
+  (`revision:<revision_hash>` in `payload_hash`), so a legacy admission keyed by its trace hash and a tagged one keyed by
+  its full revision can never collide; no migration is needed for it.
 - *Changed words under an old key* are a new revision: a new record with its own cutoff, decided like any submission.
   Every idempotency mechanism stays keyed as today: at most one attempt per key (migration 053's index), so the first
   revision applied owns the key, and every other revision of it is superseded. A resend whose key already has an
@@ -669,7 +704,14 @@ records, unchanged in meaning).
   tokens (the exposure and help tables, `evidence_seq`, the reader helpers, the lifecycle writers) maps every enclosing
   function to an entry of `READERS` (class, decision, expected-decision case); an unclassified function fails, a
   classified one that no longer exists fails. In LS6b-1 it also fails on any function outside the capture modules that
-  reads the new tables or `evidence_seq`.
+  reads the new tables or `evidence_seq`. *Its reach (revision 9.1):* strings are resolved through module-level
+  constants (`f"SELECT * FROM {INPUTS}"` is a read of `reveal_judgment_inputs`), module-level SQL is scanned as well as
+  functions, `SELECT *` over an ordered table or the admissions counts as a read of the new column unless the function
+  hides it (`evidence_order.hide`), every caller of a capture function is a classified source, and the draft's
+  `evidence_submission_id` is read only by the link writer and LS6a's admission writer. Legitimate infrastructure
+  readers (the schema's role registry, the two AD registries, the writer fence's registry, the dataset export and
+  backups, which walk every table) are listed by name, not by pattern. Mutation self-tests prove the gate detects an
+  aliased read through a module constant and a decision branching on the draft's record id.
 - *The behavioural gate* (LS6b-2): one fixture, with exposure rows before Submit, during grading (committed by a child
   process) and after application, stamped in one second, a verdict on each, a re-teaching check, a routine display, help
   requested before and shown after Submit, an exam answer applied after a later practice answer, a legacy attempt and an
@@ -692,55 +734,96 @@ records, unchanged in meaning).
   (`shown_before_sql` in lesson weight), the help fold and the withdrawal hold; each makes a named case fail.
 - *Live and rebuild:* every SUB, OWN and HIST case is asserted live and after a rebuild.
 
-**B12. Storage (LS6b-1's migration), roles, AD classes, export.**
+**B12. Storage (LS6b-1's migration, as built: revision 9.1), roles, AD classes, export.** The DDL of
+`migrations/285_evidence_order_and_submissions.sql`, its two writer-fence triggers abbreviated:
 
 ```sql
--- A row's place in the one evidence order a submission's cutoff is compared with: one more than the largest place
--- used so far, assigned inside the inserting statement (the write lock orders it). NULL: written before the order
--- existed, read by its stamp.
+-- One evidence order for exposure rows, and the record of what each submission was when it became final at the server.
+--
+-- The successor of 284 (boundary debts and the cold-submission receipts).
+--
+-- evidence_seq (reveal_events, reveal_judgment_inputs, lesson_checks, source_exposure_events): a row's place in the one
+-- order a submission's exposure cutoff is compared with. It is one more than the largest place used so far, counting
+-- every recorded cutoff and application position as used, and it is assigned inside the inserting statement, which
+-- holds SQLite's write lock before it reads, so places follow commit order across connections and processes. A
+-- deleted row can never free a place at or below one a record has seen, because recorded cutoffs and positions stay in
+-- the maximum. NULL: written before the order existed (or by a binary from before this migration), read by its stamp.
+-- The partial unique index makes each place unique and lets the allocator's MAX be an index endpoint read.
 ALTER TABLE reveal_events ADD COLUMN evidence_seq INTEGER;
 CREATE UNIQUE INDEX idx_reveal_events_evidence_seq ON reveal_events(evidence_seq) WHERE evidence_seq IS NOT NULL;
--- (the same column and index on reveal_judgment_inputs, lesson_checks and source_exposure_events)
+ALTER TABLE reveal_judgment_inputs ADD COLUMN evidence_seq INTEGER;
+CREATE UNIQUE INDEX idx_reveal_judgment_inputs_evidence_seq ON reveal_judgment_inputs(evidence_seq)
+  WHERE evidence_seq IS NOT NULL;
+ALTER TABLE lesson_checks ADD COLUMN evidence_seq INTEGER;
+CREATE UNIQUE INDEX idx_lesson_checks_evidence_seq ON lesson_checks(evidence_seq) WHERE evidence_seq IS NOT NULL;
+ALTER TABLE source_exposure_events ADD COLUMN evidence_seq INTEGER;
+CREATE UNIQUE INDEX idx_source_exposure_events_evidence_seq ON source_exposure_events(evidence_seq)
+  WHERE evidence_seq IS NOT NULL;
 
--- What a submission was when it became final at the server, kept whole so that every later decision about it reads
--- the same answer, binding, help and knowledge. One row per source, key and payload: a changed payload is a new row.
+-- evidence_submissions (RAW_LEDGER, append-only, new): what a submission was when its evidence became final at the
+-- server, kept whole so that a later decision about it can read the same answer, assessment, help and knowledge. One
+-- row per (source, key, revision): revision_hash covers the payload and the assessment it is bound to, so changed
+-- words, or unchanged words under an edited item or rubric, are a new row; a resend of the same revision finds the
+-- row and adds nothing. keyed = 0: an unkeyed live invocation's shadow-only identity, never shared with another
+-- invocation. interpretation is how decisions read the submission, fixed at capture by the tag the capturing process
+-- writes under (legacy: today's rules; historical: a bounded window at the writer's own instant; submit_order: as of
+-- this record), which is why the writer fence guards its insert. exposure_cutoff is the evidence order's maximum and
+-- verdict_watermark the largest reveal verdict seq, both read under the capture's write lock; the anchors are read in
+-- the same transaction from the item's attempts and their applications (NULL: nothing to anchor to), each id paired
+-- with its time. help_row_count closes the help membership at capture: the child rows can never outgrow it.
+-- Learner text is in payload_json; exported in the dataset JSONL with the other ledgers.
 CREATE TABLE evidence_submissions (
   id TEXT PRIMARY KEY NOT NULL,
   source TEXT NOT NULL CHECK (source IN ('practice_door', 'self_grade_freeze', 'exam_answer', 'teach_back_close',
     'lesson_check_answer', 'lesson_probe_answer', 'eliciting_response', 'historical')),
   submission_key TEXT NOT NULL,
+  keyed INTEGER NOT NULL CHECK (keyed IN (0, 1)),
   practice_item_id TEXT,
   learning_object_id TEXT,
   session_id TEXT,
   owner_kind TEXT NOT NULL CHECK (owner_kind IN ('attempt', 'causal_report')),
   payload_version TEXT NOT NULL,
   payload_json TEXT NOT NULL CHECK (json_valid(payload_json) AND json_type(payload_json) = 'object'),
-  payload_hash TEXT NOT NULL,
   binding_json TEXT NOT NULL CHECK (json_valid(binding_json) AND json_type(binding_json) = 'object'),
+  revision_hash TEXT NOT NULL,
   help_json TEXT NOT NULL CHECK (json_valid(help_json) AND json_type(help_json) = 'object'),
+  help_row_count INTEGER NOT NULL CHECK (help_row_count >= 0),
   measurement_key TEXT,
   measurement_json TEXT NOT NULL CHECK (json_valid(measurement_json) AND json_type(measurement_json) = 'object'),
   capture_version TEXT NOT NULL,
-  -- How decisions read this submission; fixed at capture by the tag the capturing process writes under.
   interpretation TEXT NOT NULL CHECK (interpretation IN ('legacy', 'submit_order', 'historical')),
   algorithm_version TEXT NOT NULL,
   exposure_cutoff INTEGER NOT NULL CHECK (exposure_cutoff >= 0),
   verdict_watermark INTEGER NOT NULL CHECK (verdict_watermark >= 0),
-  frontier_cutoff INTEGER,
-  legacy_position_anchor INTEGER,
+  frontier_cutoff INTEGER CHECK (frontier_cutoff IS NULL OR frontier_cutoff >= 0),
+  legacy_position_anchor INTEGER CHECK (legacy_position_anchor IS NULL OR legacy_position_anchor >= 0),
   time_anchor_attempt_id TEXT,
   time_anchor_at TEXT,
   last_attempt_id TEXT,
   last_attempt_at TEXT,
   finalized_at TEXT NOT NULL,
-  UNIQUE (source, submission_key, payload_hash)
+  UNIQUE (source, submission_key, revision_hash),
+  CHECK ((time_anchor_attempt_id IS NULL) = (time_anchor_at IS NULL)),
+  CHECK ((last_attempt_id IS NULL) = (last_attempt_at IS NULL))
 );
+CREATE INDEX idx_evidence_submissions_cutoff ON evidence_submissions(exposure_cutoff);
 CREATE INDEX idx_evidence_submissions_item ON evidence_submissions(practice_item_id, exposure_cutoff);
 CREATE INDEX idx_evidence_submissions_measurement ON evidence_submissions(measurement_key)
   WHERE measurement_key IS NOT NULL;
+CREATE TRIGGER evidence_submissions_no_update BEFORE UPDATE ON evidence_submissions
+BEGIN SELECT RAISE(ABORT, 'evidence_submissions is append-only'); END;
+CREATE TRIGGER evidence_submissions_no_delete BEFORE DELETE ON evidence_submissions
+BEGIN SELECT RAISE(ABORT, 'evidence_submissions is append-only'); END;
+-- REPLACE can bypass delete triggers when recursive_triggers is off: every unique identity is guarded.
+CREATE TRIGGER evidence_submissions_no_replace BEFORE INSERT ON evidence_submissions
+WHEN EXISTS (SELECT 1 FROM evidence_submissions WHERE id = NEW.id OR
+ (source = NEW.source AND submission_key = NEW.submission_key AND revision_hash = NEW.revision_hash))
+BEGIN SELECT RAISE(ABORT, 'evidence_submissions identity is immutable'); END;
+-- writer_fence_evidence_submissions_insert: the writer fence's standard insert trigger on evidence_submissions (as migration 281's)
 
--- The help a submission had taken when it became final, by id, so its application attaches exactly these rows and a
--- later answer can count what came after.
+-- evidence_submission_help (RAW_LEDGER, append-only, new): the help a submission had taken when it became final, by
+-- row id, so an application can attach exactly these rows and a later answer can count what came after. Written with
+-- its record in one capture and never later: once a record has its declared number of rows no row can be added.
 CREATE TABLE evidence_submission_help (
   submission_id TEXT NOT NULL REFERENCES evidence_submissions(id),
   help_kind TEXT NOT NULL CHECK (help_kind IN ('help_assist', 'question_event')),
@@ -749,9 +832,26 @@ CREATE TABLE evidence_submission_help (
   PRIMARY KEY (submission_id, help_kind, help_id)
 );
 CREATE INDEX idx_evidence_submission_help_row ON evidence_submission_help(help_kind, help_id);
+CREATE TRIGGER evidence_submission_help_no_update BEFORE UPDATE ON evidence_submission_help
+BEGIN SELECT RAISE(ABORT, 'evidence_submission_help is append-only'); END;
+CREATE TRIGGER evidence_submission_help_no_delete BEFORE DELETE ON evidence_submission_help
+BEGIN SELECT RAISE(ABORT, 'evidence_submission_help is append-only'); END;
+CREATE TRIGGER evidence_submission_help_no_replace BEFORE INSERT ON evidence_submission_help
+WHEN EXISTS (SELECT 1 FROM evidence_submission_help WHERE submission_id = NEW.submission_id
+ AND help_kind = NEW.help_kind AND help_id = NEW.help_id)
+BEGIN SELECT RAISE(ABORT, 'evidence_submission_help identity is immutable'); END;
+CREATE TRIGGER evidence_submission_help_closed BEFORE INSERT ON evidence_submission_help
+WHEN NOT EXISTS (SELECT 1 FROM evidence_submissions WHERE id = NEW.submission_id)
+ OR (SELECT COUNT(*) FROM evidence_submission_help WHERE submission_id = NEW.submission_id)
+    >= (SELECT help_row_count FROM evidence_submissions WHERE id = NEW.submission_id)
+BEGIN SELECT RAISE(ABORT, 'evidence_submission_help membership is closed at capture'); END;
 
--- Which record an attempt or causal report was applied from, written with it; the item's frontier and anchors are
--- read from here.
+-- evidence_submission_applications (RAW_LEDGER, append-only, new): which record an attempt or a causal report was
+-- applied from, written in the application's own transaction; applied_position is the evidence order's maximum then.
+-- A later reader finds an attempt's record here, and a future capture reads the item's frontier and anchors from here.
+-- An application must agree with its record (owner kind, item and interpretation), so no application can carry
+-- another record's anchors. owner_id names no foreign key: a regrade or a replay re-applies attempts in place, and the
+-- link must outlive any such rewrite.
 CREATE TABLE evidence_submission_applications (
   owner_kind TEXT NOT NULL CHECK (owner_kind IN ('attempt', 'causal_report')),
   owner_id TEXT NOT NULL,
@@ -762,27 +862,52 @@ CREATE TABLE evidence_submission_applications (
   applied_at TEXT NOT NULL,
   PRIMARY KEY (owner_kind, owner_id)
 );
+CREATE INDEX idx_evidence_submission_applications_position ON evidence_submission_applications(applied_position);
 CREATE INDEX idx_evidence_submission_applications_item
   ON evidence_submission_applications(practice_item_id, interpretation, applied_position);
 CREATE INDEX idx_evidence_submission_applications_record ON evidence_submission_applications(submission_id);
+CREATE TRIGGER evidence_submission_applications_no_update BEFORE UPDATE ON evidence_submission_applications
+BEGIN SELECT RAISE(ABORT, 'evidence_submission_applications is append-only'); END;
+CREATE TRIGGER evidence_submission_applications_no_delete BEFORE DELETE ON evidence_submission_applications
+BEGIN SELECT RAISE(ABORT, 'evidence_submission_applications is append-only'); END;
+CREATE TRIGGER evidence_submission_applications_no_replace BEFORE INSERT ON evidence_submission_applications
+WHEN EXISTS (SELECT 1 FROM evidence_submission_applications WHERE owner_kind = NEW.owner_kind
+ AND owner_id = NEW.owner_id)
+BEGIN SELECT RAISE(ABORT, 'evidence_submission_applications identity is immutable'); END;
+CREATE TRIGGER evidence_submission_applications_own_record BEFORE INSERT ON evidence_submission_applications
+WHEN NOT EXISTS (SELECT 1 FROM evidence_submissions WHERE id = NEW.submission_id AND owner_kind = NEW.owner_kind
+ AND interpretation = NEW.interpretation AND practice_item_id IS NEW.practice_item_id)
+BEGIN SELECT RAISE(ABORT, 'an evidence submission application must agree with its record'); END;
+-- writer_fence_evidence_submission_applications_insert: the writer fence's standard insert trigger on evidence_submission_applications (as migration 281's)
 
--- The measured admission names the record it admitted (NULL for an admission written before records existed).
-ALTER TABLE cold_submission_admissions ADD COLUMN evidence_submission_id TEXT;
+-- The measured admission names the record its creating call captured (NULL for an admission written before records
+-- existed, for a resend's existing admission, and when the capture was skipped). Set only at insert: the table is
+-- append-only.
+ALTER TABLE cold_submission_admissions ADD COLUMN evidence_submission_id TEXT REFERENCES evidence_submissions(id);
 ```
 
-The three tables carry no-update, no-delete and no-replace triggers; `evidence_submissions` and
-`evidence_submission_applications` carry the writer fence's insert trigger (their `interpretation` depends on the tag).
+Changes from revision 9's DDL, each from the scoped review: `revision_hash` replaces `payload_hash` and covers the
+binding (B3); `keyed` marks a shadow-only identity (B16); `help_row_count` and the `evidence_submission_help_closed`
+trigger make the help membership one indivisible capture (no later append); the two global-maximum indexes
+(`idx_evidence_submissions_cutoff`, `idx_evidence_submission_applications_position`) make the allocator's lookups
+index reads (B2); paired anchor nullability and nonnegative anchors; a no-replace guard on **every** unique identity
+(the record's natural key included, so `INSERT OR IGNORE` is never relied on: the capture looks up first); the
+application's `own_record` trigger (owner kind, item and interpretation must agree with the record); and the
+admission's nullable foreign key.
 
 | Object | Role | Rebuild | AD | JSONL export |
 |---|---|---|---|---|
-| `evidence_seq` (four tables) | the table's own | not cleared | `metadata` in `column_classes.py` (all four tables are AD-classified; the completeness test requires it) | with its table |
+| `evidence_seq` (four tables) | the table's own | not cleared | `metadata` in `column_classes.py` for all four tables, **and** a `value` in `protected_tables.COLUMNS` for `reveal_events`, `reveal_judgment_inputs` and `source_exposure_events` (both registries' completeness tests require it; `lesson_checks` is `DENIED` there, so it has no protected-column entry) | with its table |
 | `evidence_submissions` | `RAW_LEDGER` | not cleared, never written by replay | outside `protected_tables.ROLES` (AD reads it not) unless Q33: then `PROTECTED` by item, `payload_json`, `binding_json`, `help_json`, `measurement_json` as `content`, the rest `metadata` | **exported** (Q27: learner text allowed) |
 | `evidence_submission_help` | `RAW_LEDGER` | as above | as above; all `metadata` | exported |
 | `evidence_submission_applications` | `RAW_LEDGER` | as above | as above; all `metadata` | exported |
 | `cold_submission_admissions.evidence_submission_id` | `RECEIPT` (the table's) | not cleared | — | with its table |
 
-The collection version does not move for added files (migrations 282 and 284 added exported tables the same way);
-step 1 confirms. Backups and `snapshot.sqlite` keep everything.
+The two fenced pairs (`evidence_submissions`, `evidence_submission_applications`, INSERT) are registered in
+`writer_fence.GUARDED`. The collection version does not move for added files (migrations 282 and 284 added exported
+tables the same way); the build confirms. Backups and `snapshot.sqlite` keep everything. Existing readers that select
+`*` from an ordered table or the admissions hide the new column (`evidence_order.hide`), so every existing read returns
+exactly the keys it returned before.
 
 **B13. The tag and rebuild.** LS6b-2's tag, `Link(tag, idempotent_projection)`: only new `submit_order` captures change
 meaning; `legacy` and `historical` evidence keeps its interpretation, so a vault upgraded to the tag rebuilds the same
@@ -803,6 +928,77 @@ gone for `submit_order` answers. **What B does not fix:** a display committed be
 §9.8; evidence from before the tag; the moment of the press before the request reaches the server; selective veils'
 content rules; self-graded scores given after the key is shown (an immutable trace prevents substitution, not
 dishonest scoring); external help.
+
+**B16. LS6b-1's capture contract (revision 9.1).** It binds every `legacy` and `historical` capture and link; LS6b-2
+restates it for `submit_order`, whose decisions depend on the record and so cannot be best effort.
+
+- *Failure: best effort, never a new failure.* A capture before grading (the practice door, the freeze, teach-back's
+  close, a lesson's check and probe answers) runs in its own short `atomic()`; a capture inside an existing transaction
+  (exam Next, the CLI's exam answer, the eliciting answer, a historical writer's capture at application) and every
+  application link run in a savepoint of it (a nested `atomic()`). An ordinary failure (any `Exception`: a constraint, a
+  trigger, a busy database after the connection's busy timeout, a defect) rolls back the shadow unit only, is logged by
+  source and exception kind (never the learner's words), and leaves the draft's record id None, so no link is written
+  and the attempt is read `legacy`. Before any shadow write, under that unit's write lock, the capture asks the writer
+  fence's own rule without raising and without counting a refusal (`writer_fence.would_refuse`) and skips the write for
+  a stale binding, so the fence's `BaseException` is never raised by a shadow write: no refusal is introduced before a
+  path's first authoritative fenced write (the exam answer and the freeze checkpoint are unfenced today). A refusal of
+  an existing authoritative write is never caught. Nothing returned by a capture is read by a decision: the only value
+  that leaves it is the record id on the draft, read only by the link writer and LS6a's admission writer.
+- *Lock time and the attainable contract.* The capture before grading adds one `BEGIN IMMEDIATE` transaction to the
+  answer's path: its wait for the writer lock is bounded by the connection's busy timeout (after which the capture is
+  skipped, the answer unchanged), and its own work is a fixed set of indexed reads (the revision lookup, the six
+  maxima, the verdict maximum, the anchors, the measurement read, the help rows) and 1 + (help rows) inserts; each
+  ordered insert adds six index seeks; each application adds one link insert (one savepoint). The stage record states
+  the measured cost. What is guaranteed is: for the same order of authoritative operations, unchanged decision logic
+  and unchanged effects on every table that existed before migration 285, bounded overhead, and no shadow-induced
+  refusal. No synchronous write can make every wall-clock interleaving identical: the capture holds the writer lock for
+  its duration, so a concurrent writer can wait for it (or, past its own busy timeout, fail as it would behind any other
+  writer), and an answer's grading starts that much later.
+- *Ids.* Every record id (`es_` + a ULID) and every shadow-only identity comes from the capture module's own
+  `ids.UlidStream`, never `new_ulid()`, a `keyed_ulid` of an authoritative row, a seed or a sequence; LS6-B5 checks
+  that the next authoritative id, the router's draw seed and its selected arm are the same with capture on or off.
+- *Keys* (`submission_key`, `keyed`):
+
+| Source | `submission_key` | Unkeyed fallback |
+|---|---|---|
+| `practice_door` | the draft's `submission_id` after `answering_key` (a successor key included) | none sent (CLI, TUI): `unkeyed:<stream id>`, minted once per tracked live invocation at its first decision and carried on the draft (as the record id) through its nested fallback and graded doors; a separate invocation is another identity (`keyed = 0`); the draft's `submission_id` is never changed |
+| `self_grade_freeze` | the freeze's `submission_id` (the RPC refuses a blank one) | — |
+| `exam_answer` | the exam answer's persisted id, read back after its insert (the store returns none and keeps an existing row) | — |
+| `teach_back_close` | `conversation_id` | none: `unkeyed:<stream id>` per close request (`keyed = 0`), as its paid-result recovery treats it |
+| `lesson_check_answer` | `lesson:<lesson_id>:check:<check_ref>` (check refs are lesson-local, `c1`, `c2`, …) | — |
+| `lesson_probe_answer` | `lesson:<lesson_id>:probe:<attempt_id>` | — |
+| `eliciting_response` | the causal report's id | — |
+| `historical` | the attempt's id | — |
+
+- *Fields.* `payload_version` names the payload's shape per source (`<source>/1`); `capture_version` names the whole
+  capture contract (`ls6b1/1`). JSON `null` is an unknown field, never `0`, `false` or `{}`; an anchor that cannot be
+  read is NULL. Status words: `observed` (read at capture, a fact), `door_decision` (the decision the door took before
+  the capture, recorded as taken), `not_evaluated` (LS6b-1 decides nothing there: no admission, entitlement, frozen
+  help or measurement binding is manufactured).
+
+| Source | `payload_json` | `binding_json` | `help_json` (and help rows) | `measurement_json` |
+|---|---|---|---|---|
+| `practice_door` | `learner_answer_md` (the composed trace), `attempt_type`, `declared_stuck`, `declared_dont_know`, `elicited_explanation_md`, `probe_presentation_id`, `plan_presentation_id`, `answer_confidence`, `entry_surface` | `practice_item_id`, `assessment_contract_version_id`, `item_reference_hash` (`reference_content_hash`: prompt, expected answer, rubric, required method) | `observed`: the draft's `hints_used`, `primed`, `auto_primed_reveal_total` as the door decided them, and the server fold's scalars (null without a fold); rows: the fold's own row definition (`help_assists._fold_rows`, keyed or keyless) read on the capture connection under its lock (`hint` levels 1-3, `primed` levels 4-5), and the fold's held union and worked rows as the door observed them (`held`, `worked`); question hints: `question_hint_ids: null` (not collected) | `door_decision`: the key (`followup_task:<id>`, `lesson_delayed:…` or null), the verdict, reason and task ids of the door's decision and its instant |
+| `self_grade_freeze` | `learner_answer_md` (the composed trace), `answer_md`, `explanation_md`, `trace_hash` | `practice_item_id`, `item_reference_hash` | `not_evaluated` | `not_evaluated` |
+| `exam_answer` | `answer_md`, `exam_session_id` | `practice_item_id`, `item_reference_hash` | `not_evaluated` | `not_evaluated` |
+| `teach_back_close` | `transcript_md`, `asked_criterion_ids` | `practice_item_id`, `item_reference_hash`, `asked_criterion_ids` | `not_evaluated` | `not_evaluated` |
+| `lesson_check_answer` | `answer`, `check_ref` | `practice_item_id`, `item_reference_hash`, `lesson_id`, `check_ref` | `not_evaluated` | `not_evaluated` |
+| `lesson_probe_answer` | `answer`, `probe_id` | `practice_item_id`, `item_reference_hash`, `lesson_id`, `probe_id` | `not_evaluated` | `not_evaluated` |
+| `eliciting_response` | `response_md`, `suggestion_index`, `suggestion_id`, `factor_id`, `attempt_id` | `practice_item_id`, `attempt_id` | `not_evaluated` | `not_evaluated` |
+| `historical` | `learner_answer_md`, `attempt_type`, `entry_surface`, `evidence_origin` | `practice_item_id`, `item_reference_hash` (null when the item is gone) | `observed`: the attempt's `hints_used` and `primed` as applied | `not_evaluated` |
+
+  The knowledge (`exposure_cutoff`, `verdict_watermark`) and the anchors are read under the capture's lock for every
+  source: `F` (the largest cutoff among the item's `submit_order` applications: NULL while none exists), `A` (the
+  largest `applied_position` among its `legacy` applications), `T` (its latest attempt with no link or a `historical`
+  one) and `P` (its latest attempt), each attempt by `created_at` then id (the tie-break is the id; the window rules read
+  only the time). For a historical capture, written in the application's transaction after its attempt row, `T` and
+  `P` exclude that attempt itself. `stamp_watermark`, the fold, its refold and every decision are untouched: the
+  record's watermark and help are shadow.
+- *Storage.* Full payloads are permanent extra copies: a teach-back transcript, a composed trace and each edited
+  revision of an unsuccessful submission are stored again, and the export carries them twice (in `snapshot.sqlite` and
+  in the JSONL). The payload is canonicalized and hashed in Python before the capture's transaction opens. No size
+  limit is set in LS6b-1; if one is ever set, an over-limit capture is skipped observably (logged, no record), never
+  truncated or refused. The stage record states measured sizes for representative cases.
 
 ### 6.2 Boundaries: a boundary that meets a step becomes a durable debt
 
@@ -1513,61 +1709,88 @@ two frontend lines; eleven invariants, four with subprocess cases. About LS3's s
 **LS6b (Option B, chosen 2026-12-10; revision 9, draft): two landings.** Revision 8's LS6b invariants (LS6-B1 to
 LS6-B12) and Option A's line are kept in the record's appendix E; the numbering below replaces them.
 
-**LS6b-1: records and order (migration 285, no tag, no decision changes).** One implementer, in this order; each step
-runs its affected tests (`scripts/affected_tests.py`), ruff, lint-imports and the identity pins.
+**LS6b-1: records and order (migration 285, no tag, no decision changes; revision 9.1).** One implementer, in this
+order; each step runs its affected tests (`scripts/affected_tests.py`), ruff, lint-imports and the identity pins.
 
-0. **Census re-check.** Re-run the record's search (census tables 1 to 4) at the branch's base; write
+0. **Census re-check, and this contract.** Revision 9.1 written first (B2, B3, B11, B12, B16 and these steps), so the
+   migration built is the one specified. Re-run the record's search (census tables 1 to 4) at the branch's base; write
    `tests/test_lesson_steps_ls6b_census.py` with `READERS` (every function the search finds, its class, its decision,
-   its LS6b-2 case), `WRITERS` (every ordered or help writer) and `SOURCES` (every caller of the application step, from
-   LS6a's `DOORS`, each with its capture source or "never"); an unclassified or vanished entry fails.
-1. **Migration 285** (§6.1B B12): the four columns and indexes, the three tables with their triggers and fence
-   triggers, the admission's column. Roles in `db/table_roles.py`; the four columns in `column_classes.py`; the head
-   fixture upgraded in place by CLAUDE.md's procedure; the added objects subtracted in the earlier migrations' upgrade
-   diffs; the database references regenerated after the commits.
-2. **The order** (`db/evidence_order.py`): the `NEXT` fragment and `cutoff(connection)`; the four stores' INSERTs take
-   the place (`insert_reveal_event`, `reveal_verdicts.record_input`, `lessons.insert_check`,
-   `insert_source_exposure_event`). Nothing else changes in those stores.
-3. **The capture** (`db/stores/evidence_submissions.py`, `attempts/evidence_capture.py`): the canonical payload per source
-   and its hash; in one `atomic()`: the lookup of the revision, then the cutoff, the verdict watermark, the anchors, the
-   measurement's state and the help ids (computed by the same functions the door's fold uses, read again here), and the
-   insert. Interpretation `legacy` for live sources, `historical` for historical ones.
-4. **Capture at every source** of B4 (census table 2), each through the one capture function; the draft carries the
-   record's id (`AttemptDraft.evidence_submission_id`, read only by step 5); LS6a's admission writes
-   `evidence_submission_id`. `stamp_watermark`, the fold, the refold and every decision stay exactly as on main.
-5. **The application link** in `_apply_attempt_in_transaction` (beside `record_attempt_knowledge`) and in the causal
-   report's insert, with `applied_position`.
+   its LS6b-2 case; readers, writers and infrastructure apart; module-level SQL included), `WRITERS` (every ordered or
+   help writer) and `SOURCES` (every caller of the application step, from LS6a's `DOORS`, each with its capture source
+   or "never", and every caller of a capture function); an unclassified or vanished entry fails.
+1. **Migration 285** (§6.1B B12, as built): the four columns and indexes, the three tables with their triggers and fence
+   triggers, the admission's column with its foreign key. Roles in `db/table_roles.py`; the four columns in
+   `column_classes.py` and three in `protected_tables.COLUMNS`; the two fenced pairs in `writer_fence.GUARDED`; the
+   head fixture upgraded in place by CLAUDE.md's procedure; the added objects subtracted (and the five altered tables
+   named) in the earlier migrations' upgrade diffs; the database references regenerated after the commits.
+2. **The order** (`db/evidence_order.py`): the `NEXT` fragment (six indexed maxima, B2), `cutoff(connection)` and
+   `hide(row)`; the four stores' INSERTs take the place (`insert_reveal_event`, `reveal_verdicts.record_input`,
+   `lessons.insert_check`, `insert_source_exposure_event`); the five readers that select `*` hide the column. Nothing
+   else changes in those stores.
+3. **The capture** (`db/stores/evidence_submissions.py`, `attempts/evidence_capture.py`): B16's payload, binding and
+   key per source, the revision hash computed before the transaction; in one unit (its own `atomic()` or a savepoint):
+   the fence asked without raising, the lookup of the revision (a found record is returned as it is: no child is
+   appended), the cutoff, the verdict watermark, the anchors, the measurement and the help rows (read on that
+   connection), and the inserts. Interpretation `legacy` for live sources, `historical` for historical ones. Ids from
+   the module's own stream. Every failure is B16's.
+4. **Capture at every source** of B4 and B16, each through the capture module; the draft carries the record's id
+   (`AttemptDraft.evidence_submission_id`, read only by step 5 and LS6a's admission writer); LS6a's admission writes
+   `evidence_submission_id` only when it creates the admission. `stamp_watermark`, the fold, the refold and every
+   decision stay exactly as on main.
+5. **The application link** in `_apply_attempt_in_transaction` (beside `record_attempt_knowledge`, in a savepoint)
+   and in the eliciting answer's transaction, with `applied_position`; a historical writer's capture at application.
 6. **Recovery as deduplication:** a resend of the same revision finds its record and captures nothing new; nothing
    else reads it.
-7. **The proofs:** LS6-B1 to LS6-B7 below, including the differential test.
+7. **The proofs:** LS6-B1 to LS6-B7 below, including the differential test and a base-main comparison.
 8. **The landing gate** (the orchestrator's).
 
-**LS6b-1 invariants:**
+**LS6b-1 invariants** (revision 9.1 amends each as the scoped review asked):
 
-- **LS6-B1** the order: places follow commit order across two processes; a rolled-back row leaves no committed row with
-  its place; deleting the largest `source_exposure_events` row never lets a later place fall at or below a recorded
-  cutoff; a backup and the export's snapshot keep every place (subprocess, default).
-- **LS6-B2** one capture transaction: a record's cutoff, watermark, anchors, help ids and measurement state are read
-  under one write lock; a display, verdict or help delivery committed by another process during a capture lands wholly
-  before or wholly after it (subprocess).
-- **LS6-B3** identity: one record per (source, key, payload); changed words under a key are a second revision; a resend
-  to an applied key returns today's result and captures nothing; a freeze record is reused only for the same key, item,
-  trace hash and interpretation; the CLI preflight captures nothing (default).
+- **LS6-B1** the order: places follow commit order across two processes and are increasing within one transaction;
+  each of the four stores allocates, on a repository connection and on a supplied one, inside a caller's `atomic()`
+  and alone; several inserts in one transaction take consecutive places; a rolled-back savepoint frees its places for
+  the transaction's later rows and a rolled-back transaction leaves no committed row with its place; deleting the
+  largest `source_exposure_events` row never lets a later place fall at or below a recorded cutoff or application
+  position; each of the six lookups is an index read on a vault with a large NULL population (query plan); a backup
+  and the export's snapshot keep every place (subprocess, default).
+- **LS6-B2** one capture unit: a record's cutoff, watermark, anchors, help rows and measurement are read under one
+  write lock on one connection; a display, verdict or help delivery committed by another process during a capture
+  lands wholly before or wholly after it (subprocess). Each transaction, not each logical display: a tutor display
+  spans commits by design.
+- **LS6-B3** identity: one record per (source, key, revision); changed words under a key are a second revision, and an
+  edited item or rubric under unchanged words too; an unkeyed invocation gets its own identity and its nested doors
+  capture nothing more; two lessons' `c1` with the same words are two records; a resend to an applied key returns
+  today's result and captures nothing; a freeze record is reused only for the same key, item, trace hash and
+  interpretation; the CLI preflight captures nothing; LS6a's admission names a record only when created, and a resend's
+  existing admission is unchanged; record ids come from their own stream (default).
 - **LS6-B4** every source: each live door's new attempt has a link naming a live-source record, each historical
-  writer's a `historical` one; replay, a regrade, an adjudication and a rebuild capture and link nothing (static census
+  writer's a `historical` one, and an eliciting answer's report a link to its record; an exam answer staged before
+  migration 285 and a capture that failed or was skipped have no link (read `legacy`), and no uncaptured live answer is
+  ever recorded `historical`; replay, a regrade, an adjudication and a rebuild capture and link nothing (static census
   + default).
 - **LS6-B5** decision inertness (the differential proof): the same journeys (the LS6a measurement fixtures, a cold task
   answered and refused, a generated check, a self-grade with a freeze, an exam sitting, a teach-back, a lesson check and
-  probe, an eliciting answer, a historical import) are run with the capture as landed and with the capture and the
-  order stubbed to write nothing (a test switch), under a frozen clock and ids mapped by creation order; every table
-  that existed before migration 285 is equal row for row, its new columns aside. Statically, no function outside the
-  capture and order modules reads the new tables or `evidence_seq` (the census test). `stamp_watermark` is unchanged and
-  the identity pins pass (default, static).
-- **LS6-B6** preservation and export: the JSONL holds the three tables (the payload's learner text included, by Q27), a
-  backup keeps every new object, a rebuild clears none and writes none (default).
-- **LS6-B7** the census's completeness (static).
+  probe, an eliciting answer, a historical import) are run with the capture as landed and with the capture, the link
+  and the order stubbed to write nothing (a test switch), under a frozen clock and seeded ids, with **authoritative ids
+  kept, not normalized**: every table that existed before migration 285 is equal row for row, its new columns aside,
+  and the returned results and errors are equal; the next authoritative id, a router draw's seed and its arm are equal.
+  Failure injection at the parent, help and link writes, a stale writer-fence binding, a busy database, a duplicate
+  request, an unkeyed request, an outer rollback and a deterministic concurrent schedule each leave the answer's
+  result and the pre-285 tables as the stub does. A base-main comparison (the same journeys run on the branch's base,
+  recorded in the stage record) closes the case the two arms cannot: a change that is unconditional in the shared
+  code. Statically, no function outside the capture and order modules reads the new tables or `evidence_seq` (the
+  census test). `stamp_watermark` is unchanged and the identity pins pass (default, static, subprocess).
+- **LS6-B6** preservation and export: the JSONL holds the three tables (the payload's learner text included, by Q27),
+  pre-285 rows keep NULL places and existing admissions keep NULL records, children and links agree with their parents
+  (the triggers refuse a disagreeing link and a late help row), a source deletion keeps every record, a backup keeps
+  every new object, the upgraded head fixture holds the new objects empty with its rows unchanged, a rebuild clears
+  none and writes none (default).
+- **LS6-B7** the census's completeness (static), with mutation self-tests: an aliased read of an ordered column through
+  a module constant, a `SELECT *` that does not hide the column, an unclassified caller of a capture function and a
+  decision on the draft's record id each fail the gate.
 
-**LS6b-1 size:** one migration, a small order module, four one-line store changes, a capture module and store, calls
-at nine sources, one link write, three test files; about LS6a's size.
+**LS6b-1 size:** one migration, a small order module, four one-line store changes and five hidden columns, a capture
+module and store, calls at nine sources, one link write, three test files and a helper; about LS6a's size.
 
 **LS6b-2: decisions as of Submit (no migration, one tag).** In this order:
 
