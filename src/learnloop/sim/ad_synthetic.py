@@ -981,6 +981,67 @@ def _last_needed(order: Sequence[str], couplings: Mapping[str, Mapping[str, floa
     return out
 
 
+#: The coordinate G-AD3-6's registered figures were drawn with that banks no longer hold: the difficulty label's
+#: weight, which sat among the signal weights in ``P.ALPHA_PRIORS``'s order. Nothing in this simulation reads it (no
+#: item carries the label's signal and its prior is independent of every other coordinate), but the truth is drawn as
+#: one block of normals per learner, so its column still decides where every later draw falls.
+REGISTERED_TRUTH_EXTRA = f"alpha:{P.LABEL_SIGNAL}"
+
+
+def registered_truth_normals(rng: np.random.Generator, seeds: int, names: Sequence[str]) -> np.ndarray:
+    """Standard normals for the truth bank's coordinates ``names``, drawn as G-AD3-6's registered figures drew them.
+
+    Those figures were drawn with :data:`REGISTERED_TRUTH_EXTRA` among the coordinates: ``seeds`` rows of
+    ``len(names) + 1`` normals, row by row. Drawing the same block and dropping that coordinate's column gives the
+    remaining coordinates the values they had and leaves the generator where the figures' answer order, served points
+    and outcomes were drawn from; drawing ``len(names)`` columns would silently redraw every learner. The column's
+    position is where the coordinate sat in the bank's shared order (the feature weights, then the signal weights
+    in ``P.ALPHA_PRIORS``'s order), so a bank whose coordinates no longer start that way is refused rather than drawn.
+    """
+
+    registered = [name for name, _mean, _var in (*P.BETA_PRIORS, *P.ALPHA_PRIORS)]
+    position = registered.index(REGISTERED_TRUTH_EXTRA)
+    expected = registered[:position] + registered[position + 1:]
+    if REGISTERED_TRUTH_EXTRA in names or list(names[:len(expected)]) != expected:
+        raise AssertionError(
+            f"G-AD3-6's truth bank no longer starts with the registered shared coordinates less "
+            f"{REGISTERED_TRUTH_EXTRA!r} ({expected} expected, {list(names[:len(expected)])} found), so the "
+            f"registered learners cannot be drawn")
+    return np.delete(rng.normal(size=(seeds, len(names) + 1)), position, axis=1)
+
+
+@dataclass
+class HyperparameterTruth:
+    """G-AD3-6's synthetic vault and learners at one grid point, and the generator positioned after their draws."""
+
+    vault: Cluster
+    structure: VaultStructure
+    specs: dict[str, ItemSpec]
+    bank: M.Bank
+    view: View
+    draws: np.ndarray
+    rng: np.random.Generator
+
+
+def hyperparameter_truth(point: P.HyperPoint, *, seeds: int = 25, seed: str = "g-ad3-6") -> HyperparameterTruth:
+    """The truth G-AD3-6 starts from: the cluster vault (correct proposal), every LO's coordinates created in LO
+    order, and each learner drawn from the model's joint prior at ``point`` (:func:`registered_truth_normals`)."""
+
+    vault = Cluster(4)
+    couplings, loadings = proposal(vault, "correct")
+    structure = structure_for(vault, couplings, loadings)
+    rng = rng_for(f"{seed}:{point.key()}")
+    bank = M.Bank((point,), groups=1, structure=structure)
+    view = View(bank, subject_view=True)
+    specs = {lo: cell_spec(lo, vault.facet(lo), "retrieval", loadings=structure.loadings(f"rev:{lo}"))
+             for lo in vault.los}
+    for lo in vault.los:
+        view.ensure(specs[lo], 0.0)
+    chol = np.linalg.cholesky(bank.S[0] + 1e-12 * np.eye(bank.d))
+    draws = bank.mu[0][None, :] + registered_truth_normals(rng, seeds, bank.names) @ chol.T
+    return HyperparameterTruth(vault, structure, specs, bank, view, draws, rng)
+
+
 def hyperparameters_learned(point: P.HyperPoint, *, seeds: int = 25, answers: int = 300,
                             seed: str = "g-ad3-6") -> np.ndarray:
     """G-AD3-6: per seed, the posterior weight on the generating point and its grid neighbours
@@ -988,21 +1049,11 @@ def hyperparameters_learned(point: P.HyperPoint, *, seeds: int = 25, answers: in
     (correct proposal), the truth drawn from the model at that point (amendment A9: every LO's
     coordinates created in LO order up front, at ladder points drawn uniformly)."""
 
-    vault = Cluster(4)
-    couplings, loadings = proposal(vault, "correct")
-    structure = structure_for(vault, couplings, loadings)
+    truth = hyperparameter_truth(point, seeds=seeds, seed=seed)
+    vault, structure, specs, rng = truth.vault, truth.structure, truth.specs, truth.rng
+    truth_bank, truth_view, names, draws = truth.bank, truth.view, truth.bank.names, truth.draws
     grid = P.hyper_grid()
     neighbours = np.array([_chebyshev(point, other) <= 1 for other in grid])
-    rng = rng_for(f"{seed}:{point.key()}")
-    truth_bank = M.Bank((point,), groups=1, structure=structure)
-    truth_view = View(truth_bank, subject_view=True)
-    specs = {lo: cell_spec(lo, vault.facet(lo), "retrieval", loadings=structure.loadings(f"rev:{lo}"))
-             for lo in vault.los}
-    for lo in vault.los:
-        truth_view.ensure(specs[lo], 0.0)
-    names = truth_bank.names
-    chol = np.linalg.cholesky(truth_bank.S[0] + 1e-12 * np.eye(truth_bank.d))
-    draws = truth_bank.mu[0][None, :] + rng.normal(size=(seeds, truth_bank.d)) @ chol.T
     arm = Arm("ad_threshold@subject", seeds, grid, structure=structure)
     for lo in vault.los:
         arm.ensure(specs[lo])
@@ -1259,10 +1310,12 @@ __all__ = [
     "CensoringResult",
     "Cluster",
     "DOWNTURN",
+    "HyperparameterTruth",
     "Incumbent",
     "KINDS",
     "MINUTES",
     "Pool",
+    "REGISTERED_TRUTH_EXTRA",
     "ReaderResult",
     "RecoveryResult",
     "RelatedResult",
@@ -1276,12 +1329,14 @@ __all__ = [
     "draw_truth",
     "feature_time_correlation",
     "fitted_useful_dose",
+    "hyperparameter_truth",
     "hyperparameters_learned",
     "own_answers_before_band",
     "pool_points",
     "proposal",
     "readers",
     "recovery",
+    "registered_truth_normals",
     "related_topics",
     "rng_for",
     "sample_category",
