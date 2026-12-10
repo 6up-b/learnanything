@@ -303,6 +303,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_request_is_a_job_and_the_read_that_returns_it_shows_it`
   - `test_with_no_draft_in_the_request_the_session_checkpoints_draft_is_read`
 - [tests/test_host_queue_revision.py](../../../../../tests/test_host_queue_revision.py) — direct import
+- [tests/test_idle_session_limit.py](../../../../../tests/test_idle_session_limit.py) — direct import
 - [tests/test_ignition_step_is_the_plans_own_next_step.py](../../../../../tests/test_ignition_step_is_the_plans_own_next_step.py) — direct import
   - `test_reading_the_ignition_card_records_nothing_and_pressing_it_is_the_plans_recorded_serve`
 - [tests/test_instruct_handoff_ih1.py](../../../../../tests/test_instruct_handoff_ih1.py) — direct import

@@ -121,7 +121,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/router_objective/report|learnloop.router_objective.report]] | [[Reference/Modules/learnloop/router_objective/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/router_objective/rollouts|learnloop.router_objective.rollouts]] | [[Reference/Modules/learnloop/router_objective/rollouts#^module-purpose|purpose]] | `ACTIVE` | 4 | 27 |
 | [[Reference/Modules/learnloop/router_objective/scores|learnloop.router_objective.scores]] | [[Reference/Modules/learnloop/router_objective/scores#^module-purpose|purpose]] | `ACTIVE` | 5 | 9 |
-| [[Reference/Modules/learnloop/router_objective/sessions|learnloop.router_objective.sessions]] | [[Reference/Modules/learnloop/router_objective/sessions#^module-purpose|purpose]] | `ACTIVE` | 2 | 4 |
+| [[Reference/Modules/learnloop/router_objective/sessions|learnloop.router_objective.sessions]] | [[Reference/Modules/learnloop/router_objective/sessions#^module-purpose|purpose]] | `ACTIVE` | 2 | 5 |
 | [[Reference/Modules/learnloop/router_objective/stop_coin|learnloop.router_objective.stop_coin]] | [[Reference/Modules/learnloop/router_objective/stop_coin#^module-purpose|purpose]] | `ACTIVE` | 8 | 14 |
 | [[Reference/Modules/learnloop/router_objective/tail_data|learnloop.router_objective.tail_data]] | [[Reference/Modules/learnloop/router_objective/tail_data#^module-purpose|purpose]] | `ACTIVE` | 5 | 14 |
 | [[Reference/Modules/learnloop/router_objective/tail_report|learnloop.router_objective.tail_report]] | [[Reference/Modules/learnloop/router_objective/tail_report#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
@@ -137,7 +137,7 @@ For system intent, use [[Architecture Overview]].
 ### This package imports
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 36 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 17 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 18 static module edges
 - [[Reference/Modules/learnloop/router/_package|learnloop.router]] — 9 static module edges
 - [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] — 6 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 5 static module edges
@@ -183,7 +183,7 @@ flowchart LR
     n_learnloop_ops["learnloop.ops"]
     n_learnloop_daily_plan -->|55| center
     center -->|36| n_learnloop
-    center -->|17| n_learnloop_db_stores
+    center -->|18| n_learnloop_db_stores
     n_learnloop_sidecar_handlers -->|13| center
     center -->|9| n_learnloop_router
     n_learnloop_cli -->|6| center

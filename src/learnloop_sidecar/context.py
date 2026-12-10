@@ -293,6 +293,11 @@ class SidecarContext:
             poll_interval_seconds=runner_config.poll_interval_seconds,
         )
         sync_vault_state(self.vault, self.repository)
+        # A session idle past the limit is ended as the vault opens, before the rest of this open and every request
+        # after it, so none of them takes it as the current one.
+        from learnloop_sidecar.handlers.sessions import end_idle_sessions
+
+        end_idle_sessions(self, self.repository)
         # The Reader workbench's passage projections, projected once for a vault that had history before
         # they existed (whatever its algorithm tag); later exchanges and gaps write through.
         try:

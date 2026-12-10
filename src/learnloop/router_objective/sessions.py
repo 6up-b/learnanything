@@ -23,6 +23,7 @@ from typing import Any
 from learnloop.clock import Clock, SystemClock, utc_now_iso
 from learnloop.data_capture.gates import objective_receipts_on
 from learnloop.db.stores import router_objective as store
+from learnloop.db.stores.session_ownership import SESSION_IDLE_LIMIT
 from learnloop.ids import new_ulid
 #: A plan block the plan itself numbered: a stop's receipt row has no ordinal.
 from learnloop.plan_refs import STOP_FOR_TODAY as _STOP_ACTION
@@ -236,7 +237,8 @@ def record_stop_acceptance(vault: Any, repository: Any, *, session_id: str | Non
 def sweep_unreported(vault: Any, repository: Any, *, trigger: str, clock: Clock | None = None) -> int:
     """Recovery: every session with an availability row that has ended with no end row gets one, inferred. A process
     can't report its own crash. A session another device replaced ended by the one-open-session rule, and says so.
-    Only sessions with an availability row: nothing is backfilled. Returns how many it wrote."""
+    A session the idle limit ended was left, not replaced: it is recorded as an abandoned session is, and says the
+    limit found it. Only sessions with an availability row: nothing is backfilled. Returns how many it wrote."""
 
     written = 0
     try:
@@ -247,21 +249,44 @@ def sweep_unreported(vault: Any, repository: Any, *, trigger: str, clock: Clock 
                 "SELECT s.id, s.ended_at, a.plan_id FROM session_receipts a JOIN sessions s ON s.id = a.session_id "
                 "WHERE a.kind = 'availability' AND s.ended_at IS NOT NULL AND NOT EXISTS ("
                 "SELECT 1 FROM session_receipts e WHERE e.session_id = s.id AND e.kind = 'end')").fetchall()
+            handoffs = store.table_present(connection, "session_handoffs")
             for row in rows:
                 session_id = str(row[0])
-                replaced = connection.execute(
-                    "SELECT 1 FROM session_handoffs WHERE session_id = ? AND kind = 'replace' LIMIT 1", (session_id,)
-                ).fetchone() is not None if store.table_present(connection, "session_handoffs") else False
+                replaced, idle = _replace_handoffs(connection, session_id, str(row[1])) if handoffs else (False, False)
                 plan = _session_plan(connection, session_id, clock)
+                detail: dict[str, Any] = {"recovered_by": trigger}
+                if replaced:
+                    detail["replaced"] = True
+                elif idle:
+                    detail["idle_limit"] = True
                 written += 1 if store.insert_session_receipt(connection, {
                     **_base(session_id=session_id, kind=END, at=utc_now_iso(clock)),
                     "end_reason": RULE if replaced else APP_CLOSED, "end_basis": EXPLICIT if replaced else INFERRED,
                     "ended_at": row[1], **_in_force(connection, plan),
-                    "detail_json": _dumps({"recovered_by": trigger, **({"replaced": True} if replaced else {})}),
+                    "detail_json": _dumps(detail),
                 }) else 0
     except Exception:  # noqa: BLE001 - a receipt never blocks a session
         logger.warning("router objective: the sessions' ends were not swept", exc_info=True)
     return written
+
+
+def _replace_handoffs(connection: Any, session_id: str, ended_at: str) -> tuple[bool, bool]:
+    """``(replaced, idle)`` for a session's ``replace`` handoffs, told apart by stored instants alone.
+
+    The idle limit keeps a session's checkpoint as a ``replace`` handoff too (the table allows no other kind), but it
+    ends only sessions whose last activity, their ``ended_at``, is more than the limit before it, so its handoff comes
+    more than the limit after ``ended_at``. A start fresh can never meet such a session (the idle limit ends it
+    first), so its handoff comes within the limit. Compared by julianday on SQLite's whole-millisecond instants, so a
+    handoff exactly at the limit is a start fresh's, as the limit itself keeps that session open."""
+
+    limit = f"+{int(SESSION_IDLE_LIMIT.total_seconds())} seconds"
+    row = connection.execute(
+        "SELECT COALESCE(MAX(julianday(at) <= julianday(:ended, :limit)), 0), "
+        "COALESCE(MAX(julianday(at) > julianday(:ended, :limit)), 0) "
+        "FROM session_handoffs WHERE session_id = :session AND kind = 'replace'",
+        {"ended": ended_at, "limit": limit, "session": session_id},
+    ).fetchone()
+    return bool(row[0]), bool(row[1])
 
 
 __all__ = [

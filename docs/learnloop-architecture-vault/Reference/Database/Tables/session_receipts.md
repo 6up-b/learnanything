@@ -121,6 +121,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/router_objective_migration_helpers.py`
+- `tests/test_idle_session_limit.py`
 - `tests/test_mobile_v2_landing_fixes.py`
 - `tests/test_mobile_v2_objective_stop.py`
 - `tests/test_mobile_v2_rereview_fixes.py`

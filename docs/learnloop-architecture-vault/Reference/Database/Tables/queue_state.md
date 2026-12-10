@@ -122,6 +122,7 @@ Indexes and uniqueness:
 - `tests/test_daily_plan_build.py`
 - `tests/test_first_questions_today.py`
 - `tests/test_host_queue_revision.py`
+- `tests/test_idle_session_limit.py`
 - `tests/test_learner_text_gaps_review.py`
 - `tests/test_mobile_handoff.py`
 - `tests/test_mobile_jobs.py`

@@ -47,37 +47,37 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py) |
-| Source lines | 272 |
+| Source lines | 297 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `record_availability(vault: Any, repository: Any, session_id: str, *, available_minutes: float | None=None, device: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 107) — Row 8, stamped at the session's start, before its first block is served.
-- `record_end(vault: Any, repository: Any, session_id: str, *, reason: str | None=None, ended_at: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 159) — Row 7, explicit: the learner's own ending.
-- `record_stop_override(vault: Any, repository: Any, *, session_id: str | None, plan_id: str, via: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 188) — The learner went on past a finished plan: the offered stop, overridden.
-- `record_stop_acceptance(vault: Any, repository: Any, *, session_id: str | None, plan_id: str, stop_decision_id: str, via: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 208) — The learner took a stop a device was offered while the plan stays open for work held for the desktop (*Done for today* on a pending stop).
-- `sweep_unreported(vault: Any, repository: Any, *, trigger: str, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 236) — Recovery: every session with an availability row that has ended with no end row gets one, inferred.
+- `record_availability(vault: Any, repository: Any, session_id: str, *, available_minutes: float | None=None, device: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 108) — Row 8, stamped at the session's start, before its first block is served.
+- `record_end(vault: Any, repository: Any, session_id: str, *, reason: str | None=None, ended_at: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 160) — Row 7, explicit: the learner's own ending.
+- `record_stop_override(vault: Any, repository: Any, *, session_id: str | None, plan_id: str, via: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 189) — The learner went on past a finished plan: the offered stop, overridden.
+- `record_stop_acceptance(vault: Any, repository: Any, *, session_id: str | None, plan_id: str, stop_decision_id: str, via: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 209) — The learner took a stop a device was offered while the plan stays open for work held for the desktop (*Done for today* on a pending stop).
+- `sweep_unreported(vault: Any, repository: Any, *, trigger: str, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 237) — Recovery: every session with an availability row that has ended with no end row gets one, inferred.
 
 ### Module constants
 
-- `RECEIPT_VERSION` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 32)
-- `AVAILABILITY` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 33)
-- `END` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 34)
-- `STOP_RESPONSE` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 35)
-- `EXPLICIT` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 36)
-- `INFERRED` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 37)
-- `OFFERED_STOP_ACCEPTED` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 38)
-- `OFFERED_STOP_OVERRIDDEN` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 39)
-- `UNPROMPTED_STOP` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 40)
-- `APP_CLOSED` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 41)
-- `FOREGROUND_LOST` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 42)
-- `EXTERNAL_INTERRUPTION` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 43)
-- `RULE` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 44)
-- `UNKNOWN` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 45)
-- `CLIENT_END_REASONS` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 47)
-- `MISSING` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 50)
+- `RECEIPT_VERSION` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 33)
+- `AVAILABILITY` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 34)
+- `END` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 35)
+- `STOP_RESPONSE` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 36)
+- `EXPLICIT` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 37)
+- `INFERRED` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 38)
+- `OFFERED_STOP_ACCEPTED` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 39)
+- `OFFERED_STOP_OVERRIDDEN` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 40)
+- `UNPROMPTED_STOP` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 41)
+- `APP_CLOSED` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 42)
+- `FOREGROUND_LOST` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 43)
+- `EXTERNAL_INTERRUPTION` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 44)
+- `RULE` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 45)
+- `UNKNOWN` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 46)
+- `CLIENT_END_REASONS` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 48)
+- `MISSING` ([src/learnloop/router_objective/sessions.py](../../../../../../src/learnloop/router_objective/sessions.py), line 51)
 
 ### Explicit exports
 
@@ -107,15 +107,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_dumps(value: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 53)
-- `_base(*, session_id: str | None, kind: str, at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 57)
-- `_today(clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 62)
-- `_todays_plan(connection: Any, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 66)
-- `_session_plan(connection: Any, session_id: str | None, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 75) — The plan this session's newest block belongs to, else today's.
-- `_in_force(connection: Any, plan: dict[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 88) — The plan, its newest numbered block and its newest stop decision.
-- `_ready(vault: Any, connection: Any) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 103)
-- `_derived_reason(plan: dict[str, Any] | None, *, stop_accepted: bool=False) -> str` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 138) — The plan's own state, when no client said: a finished plan had offered the stop the learner took, and so had an open one whose pending stop this session accepted (``stop_accepted``).
-- `_accepted_here(connection: Any, session_id: str, stop_decision_id: str | None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 147) — This session accepted the stop in force (a ``stop_response`` naming it, accepted) and nothing overrode it since.
+- `_dumps(value: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 54)
+- `_base(*, session_id: str | None, kind: str, at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 58)
+- `_today(clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 63)
+- `_todays_plan(connection: Any, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 67)
+- `_session_plan(connection: Any, session_id: str | None, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 76) — The plan this session's newest block belongs to, else today's.
+- `_in_force(connection: Any, plan: dict[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 89) — The plan, its newest numbered block and its newest stop decision.
+- `_ready(vault: Any, connection: Any) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 104)
+- `_derived_reason(plan: dict[str, Any] | None, *, stop_accepted: bool=False) -> str` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 139) — The plan's own state, when no client said: a finished plan had offered the stop the learner took, and so had an open one whose pending stop this session accepted (``stop_accepted``).
+- `_accepted_here(connection: Any, session_id: str, stop_decision_id: str | None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 148) — This session accepted the stop in force (a ``stop_response`` naming it, accepted) and nothing overrode it since.
+- `_replace_handoffs(connection: Any, session_id: str, ended_at: str) -> tuple[bool, bool]` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 273) — ``(replaced, idle)`` for a session's ``replace`` handoffs, told apart by stored instants alone.
 
 ## Who imports or calls it
 
@@ -132,6 +133,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `SystemClock`, `utc_now_iso`; calls `SystemClock`, `utc_now_iso`
 - [[Reference/Modules/learnloop/data_capture/gates|learnloop.data_capture.gates]] — imports `objective_receipts_on`; calls `objective_receipts_on`
 - [[Reference/Modules/learnloop/db/stores/router_objective|learnloop.db.stores.router_objective]] — imports `module`; calls `insert_session_receipt`, `table_present`
+- [[Reference/Modules/learnloop/db/stores/session_ownership|learnloop.db.stores.session_ownership]] — imports `SESSION_IDLE_LIMIT`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 - [[Reference/Modules/learnloop/plan_refs|learnloop.plan_refs]] — imports `STOP_FOR_TODAY`
 
@@ -153,6 +155,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_idle_session_limit.py](../../../../../../tests/test_idle_session_limit.py) — direct import
+  - `test_a_replace_handoff_exactly_the_limit_after_the_end_is_a_start_fresh`
+  - `test_a_session_another_device_started_fresh_over_is_still_recorded_as_replaced`
+  - `test_the_end_receipt_of_a_closed_session_records_an_abandoned_session_at_its_last_activity`
 - [tests/test_modelling_findings_router.py](../../../../../../tests/test_modelling_findings_router.py) — direct import
   - `test_11_the_stop_acceptance_beta_counts_what_the_kappa_likelihood_counts`
 - [tests/test_ro0_gate.py](../../../../../../tests/test_ro0_gate.py) — direct import

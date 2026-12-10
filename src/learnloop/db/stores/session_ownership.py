@@ -19,6 +19,11 @@ from it under the write lock:
 * :meth:`require_session_owner` is the check every session-scoped write makes
   inside its own transaction: a write from a device that does not own the
   session fails with ``session_moved``. Reads are unrestricted.
+* :meth:`end_idle_sessions` ends every open session idle for longer than
+  :data:`SESSION_IDLE_LIMIT`, at its last activity, keeping its checkpoint in
+  ``session_handoffs`` as starting fresh does. Every place that would
+  otherwise take an open session as the current one calls it first (a start,
+  the desktop's attach, a session read), so no surface resumes one.
 
 ``owner_device_id`` NULL is the desktop. The device a request comes from is
 the request origin's, never a parameter.
@@ -28,15 +33,33 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping
+from datetime import timedelta
 from typing import Any
 
-from learnloop.clock import Clock, utc_now_iso
+from learnloop.clock import Clock, FrozenClock, SystemClock, utc_now_iso
 from learnloop.ids import new_ulid
 
 #: The owner label of a session no device owns.
 DESKTOP_LABEL = "desktop"
 #: How much of a draft's first line a snapshot carries.
 DRAFT_PREVIEW_CHARS = 120
+#: How long an open session may sit with no activity and still be the current one. A session left open (the app
+#: closed mid-session, a laptop asleep) is not one sitting: resumed after a long break it would show a long-gone
+#: question first and its end would count the whole break as session time and the earlier answers as tonight's.
+#: Past this the session is ended where the learner stopped. The owner chose one week.
+SESSION_IDLE_LIMIT = timedelta(weeks=1)
+
+#: Where an open session's learner stopped: its last attempt or checkpoint write, else its start. Both a start
+#: ending the other open sessions and the idle limit end a session here, so a session never ends later than its own
+#: activity: stamping "now" would stretch it over the whole break and reset the welcome-back gap. Evaluated in a
+#: statement over ``sessions``.
+SESSION_LAST_ACTIVITY_SQL = """MAX(
+      sessions.started_at,
+      COALESCE((SELECT MAX(attempt.created_at) FROM practice_attempts attempt
+                WHERE attempt.session_id = sessions.id), sessions.started_at),
+      COALESCE((SELECT checkpoint.updated_at FROM session_checkpoints checkpoint
+                WHERE checkpoint.session_id = sessions.id), sessions.started_at)
+    )"""
 
 
 class SessionOwnershipError(Exception):
@@ -189,9 +212,16 @@ class SessionOwnershipStoreMixin:
         transaction, on the checkpoint of every session about to end (the
         sidecar settles a pending self-grade disclosure there). Returns the
         new session's id.
+
+        Sessions idle past :data:`SESSION_IDLE_LIMIT` are ended first
+        (:meth:`end_idle_sessions`), so the rules above see only sessions
+        still in use.
         """
 
         with self.atomic():
+            # A session idle past the limit is no longer anyone's current one: it never blocks this start as
+            # ``session_open_elsewhere`` and needs no "start fresh" to end.
+            self.end_idle_sessions(owner_device_id, settle_checkpoint=settle_checkpoint, clock=clock)
             with self.connection() as connection:
                 open_rows = [
                     dict(row)
@@ -314,6 +344,80 @@ class SessionOwnershipStoreMixin:
             )
             return self.session_owner_snapshot(self.fetch_session(session_id) or session)
 
+    def end_idle_sessions(
+        self,
+        closed_by: str | None,
+        *,
+        settle_checkpoint: Callable[[dict[str, Any]], None] | None = None,
+        clock: Clock | None = None,
+    ) -> list[str]:
+        """End every open session whose last activity is more than
+        :data:`SESSION_IDLE_LIMIT` ago, at that activity; returns their ids.
+
+        Each one's checkpoint, with any draft, is kept in ``session_handoffs``
+        first, as starting fresh keeps a replaced session's (a ``replace``
+        to ``closed_by``, the device whose start or read found it), and
+        ``settle_checkpoint`` runs on it as on a session a start ends. The
+        session ends by the rule a start ends the other open sessions by
+        (:data:`SESSION_LAST_ACTIVITY_SQL`).
+
+        Idempotent, and safe from two processes: the idle sessions are read
+        again under the write lock, so of two processes closing the same
+        session one ends it and the other finds it ended and does nothing.
+        With nothing idle it only reads, so the reads that call it take no
+        write lock in the common case. Inside another ``atomic()`` it is part
+        of that transaction.
+        """
+
+        cutoff = utc_now_iso(FrozenClock((clock or SystemClock()).now() - SESSION_IDLE_LIMIT))
+        if not self._idle_open_sessions(cutoff):
+            return []
+        with self.atomic():
+            idle = self._idle_open_sessions(cutoff)
+            if not idle:
+                return []
+            now = utc_now_iso(clock)
+            for row in idle:
+                checkpoint = self.fetch_session_checkpoint(str(row["id"]))
+                self._record_handoff(
+                    session_id=str(row["id"]), kind="replace",
+                    from_device_id=row.get("owner_device_id"), to_device_id=closed_by,
+                    generation=int(row.get("owner_generation") or 0), checkpoint=checkpoint, at=now,
+                )
+                if settle_checkpoint is not None and checkpoint is not None:
+                    settle_checkpoint(checkpoint)
+            ids = [str(row["id"]) for row in idle]
+            self._end_open_sessions_at_last_activity(
+                f"id IN ({', '.join('?' for _ in ids)})", tuple(ids), clock=clock
+            )
+        return ids
+
+    def _idle_open_sessions(self, cutoff: str) -> list[dict[str, Any]]:
+        # julianday, not text order: the instants compared come from several writers' formats.
+        with self.connection() as connection:
+            return [
+                dict(row)
+                for row in connection.execute(
+                    f"SELECT * FROM sessions WHERE ended_at IS NULL "
+                    f"AND julianday({SESSION_LAST_ACTIVITY_SQL}) < julianday(?) ORDER BY started_at, id",
+                    (cutoff,),
+                ).fetchall()
+            ]
+
+    def _end_open_sessions_at_last_activity(
+        self, where_sql: str, params: tuple[Any, ...], *, clock: Clock | None = None
+    ) -> int:
+        """End the open sessions ``where_sql`` selects at their last activity; returns how many."""
+
+        with self.connection() as connection:
+            cursor = connection.execute(
+                f"UPDATE sessions SET ended_at = {SESSION_LAST_ACTIVITY_SQL}, updated_at = ? "
+                f"WHERE ended_at IS NULL AND ({where_sql})",
+                (utc_now_iso(clock), *params),
+            )
+            connection.commit()
+            return cursor.rowcount
+
     def end_session_owned(
         self,
         session_id: str,
@@ -361,3 +465,4 @@ class SessionOwnershipStoreMixin:
             )
             owned.commit()
         return handoff_id
+

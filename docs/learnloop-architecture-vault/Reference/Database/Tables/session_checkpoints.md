@@ -19,6 +19,7 @@ source_paths:
   - "src/learnloop/companion/hunch.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/practice_state.py"
+  - "src/learnloop/db/stores/session_ownership.py"
   - "src/learnloop/intent/inline_administration.py"
   - "src/learnloop/attempts/reveal_ledger.py"
   - "src/learnloop/cli/app.py"
@@ -80,7 +81,6 @@ Indexes and uniqueness:
 - `Repository.clear_practice_checkpoint_for_item()`
 - `Repository.clear_session_checkpoint()`
 - `Repository.deactivate_practice_item_serving()`
-- `Repository.end_open_sessions_except()`
 - `Repository.fetch_session_checkpoint()`
 - `Repository.find_record()`
 - `Repository.most_recent_ended_at()`
@@ -92,6 +92,7 @@ Indexes and uniqueness:
 - `src/learnloop/companion/hunch.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/practice_state.py`
+- `src/learnloop/db/stores/session_ownership.py`
 - `src/learnloop/intent/inline_administration.py`
 
 ### Direct SQL writers
@@ -127,6 +128,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/test_idle_session_limit.py`
 - `tests/test_motivation_anchor_waits_for_a_recorded_answer.py`
 - `tests/test_serving_draft_exemption.py`
 - `tests/test_agent_runs.py`
@@ -146,7 +148,6 @@ Indexes and uniqueness:
 - `tests/test_session_ownership.py`
 - `tests/test_show.py`
 - `tests/test_sidecar_contract.py`
-- `tests/test_sidecar_item_authoring.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -101,6 +101,7 @@ Indexes and uniqueness:
 - `tests/device_eligibility_helpers.py`
 - `tests/test_device_eligibility.py`
 - `tests/test_host_queue_revision.py`
+- `tests/test_idle_session_limit.py`
 - `tests/test_mobile_host_coexistence.py`
 - `tests/test_mobile_pairing.py`
 - `tests/test_pr4_superseded_claims_landing.py`
