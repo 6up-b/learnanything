@@ -19,6 +19,21 @@ CREATE UNIQUE INDEX idx_lesson_checks_evidence_seq ON lesson_checks(evidence_seq
 ALTER TABLE source_exposure_events ADD COLUMN evidence_seq INTEGER;
 CREATE UNIQUE INDEX idx_source_exposure_events_evidence_seq ON source_exposure_events(evidence_seq)
   WHERE evidence_seq IS NOT NULL;
+-- The place is a second unique identity on each of these tables: an INSERT OR REPLACE naming a taken place would
+-- delete the row that holds it (past the append-only triggers, which REPLACE does not fire) and give its place, one a
+-- record may already have seen, to another row. So a place is given once.
+CREATE TRIGGER reveal_events_place_given_once BEFORE INSERT ON reveal_events
+WHEN NEW.evidence_seq IS NOT NULL AND EXISTS (SELECT 1 FROM reveal_events WHERE evidence_seq = NEW.evidence_seq)
+BEGIN SELECT RAISE(ABORT, 'reveal_events evidence_seq is given once'); END;
+CREATE TRIGGER reveal_judgment_inputs_place_given_once BEFORE INSERT ON reveal_judgment_inputs
+WHEN NEW.evidence_seq IS NOT NULL AND EXISTS (SELECT 1 FROM reveal_judgment_inputs WHERE evidence_seq = NEW.evidence_seq)
+BEGIN SELECT RAISE(ABORT, 'reveal_judgment_inputs evidence_seq is given once'); END;
+CREATE TRIGGER lesson_checks_place_given_once BEFORE INSERT ON lesson_checks
+WHEN NEW.evidence_seq IS NOT NULL AND EXISTS (SELECT 1 FROM lesson_checks WHERE evidence_seq = NEW.evidence_seq)
+BEGIN SELECT RAISE(ABORT, 'lesson_checks evidence_seq is given once'); END;
+CREATE TRIGGER source_exposure_events_place_given_once BEFORE INSERT ON source_exposure_events
+WHEN NEW.evidence_seq IS NOT NULL AND EXISTS (SELECT 1 FROM source_exposure_events WHERE evidence_seq = NEW.evidence_seq)
+BEGIN SELECT RAISE(ABORT, 'source_exposure_events evidence_seq is given once'); END;
 
 -- evidence_submissions (RAW_LEDGER, append-only, new): what a submission was when its evidence became final at the
 -- server, kept whole so that a later decision about it can read the same answer, assessment, help and knowledge. One
@@ -107,9 +122,10 @@ CREATE TRIGGER evidence_submission_help_no_update BEFORE UPDATE ON evidence_subm
 BEGIN SELECT RAISE(ABORT, 'evidence_submission_help is append-only'); END;
 CREATE TRIGGER evidence_submission_help_no_delete BEFORE DELETE ON evidence_submission_help
 BEGIN SELECT RAISE(ABORT, 'evidence_submission_help is append-only'); END;
+-- Both unique identities: the row's help and its ordinal (REPLACE at a taken ordinal would swap the row in place).
 CREATE TRIGGER evidence_submission_help_no_replace BEFORE INSERT ON evidence_submission_help
 WHEN EXISTS (SELECT 1 FROM evidence_submission_help WHERE submission_id = NEW.submission_id
- AND help_kind = NEW.help_kind AND help_id = NEW.help_id)
+ AND ((help_kind = NEW.help_kind AND help_id = NEW.help_id) OR ordinal = NEW.ordinal))
 BEGIN SELECT RAISE(ABORT, 'evidence_submission_help identity is immutable'); END;
 CREATE TRIGGER evidence_submission_help_closed BEFORE INSERT ON evidence_submission_help
 WHEN NOT EXISTS (SELECT 1 FROM evidence_submissions WHERE id = NEW.submission_id AND NEW.ordinal < help_row_count)

@@ -10,7 +10,7 @@ HELP = "evidence_submission_help"
 APPLICATIONS = "evidence_submission_applications"
 ORDERED_TABLES = ("reveal_events", "reveal_judgment_inputs", "lesson_checks", "source_exposure_events")
 EVIDENCE_ORDER_ADDED_OBJECTS = frozenset({
-    *(f"idx_{table}_evidence_seq" for table in ORDERED_TABLES),
+    *(f"idx_{table}_evidence_seq" for table in ORDERED_TABLES), *(f"{table}_place_given_once" for table in ORDERED_TABLES),
     RECORDS, f"sqlite_autoindex_{RECORDS}_1", f"sqlite_autoindex_{RECORDS}_2", f"idx_{RECORDS}_cutoff",
     f"idx_{RECORDS}_item", f"idx_{RECORDS}_measurement", f"{RECORDS}_no_update", f"{RECORDS}_no_delete",
     f"{RECORDS}_no_replace", f"writer_fence_{RECORDS}_insert",

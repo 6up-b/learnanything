@@ -136,12 +136,36 @@ def test_help_membership_is_closed_at_capture(head):
     head.execute(columns + "('es_1', 0, 'help_assist', 'ha_1', 'hint')")
     with pytest.raises(sqlite3.IntegrityError, match="closed"):  # never an ordinal past the declared rows
         head.execute(columns + "('es_1', 1, 'help_assist', 'ha_2', 'hint')")
-    with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"):  # never a second row at a taken ordinal
+    with pytest.raises(sqlite3.IntegrityError, match="immutable"):  # never a second row at a taken ordinal
         head.execute(columns + "('es_1', 0, 'help_assist', 'ha_2', 'hint')")
     with pytest.raises(sqlite3.IntegrityError, match="closed"):  # never without its record
         head.execute(columns + "('es_missing', 0, 'help_assist', 'ha_3', 'hint')")
     with pytest.raises(sqlite3.IntegrityError, match="append-only"):
         head.execute(f"DELETE FROM {HELP}")
+
+
+def test_replace_never_swaps_a_help_row_on_either_of_its_identities(head):
+    _record(head, "es_help", help_rows=1)
+    head.execute(f"INSERT INTO {HELP} VALUES ('es_help', 0, 'help_assist', 'original', 'hint')")
+    for statement in (  # a taken ordinal under another help id, and the same help at another ordinal
+            f"INSERT OR REPLACE INTO {HELP} VALUES ('es_help', 0, 'help_assist', 'replacement', 'primed');",
+            f"INSERT OR REPLACE INTO {HELP} VALUES ('es_help', 0, 'help_assist', 'original', 'primed');"):
+        with pytest.raises(sqlite3.IntegrityError, match="immutable"):
+            head.execute(statement)
+    assert head.execute(f"SELECT ordinal, help_id, counted_as FROM {HELP}").fetchall() == [(0, "original", "hint")]
+
+
+def test_replace_never_takes_a_place_another_row_holds(head):
+    columns = "(id, extraction_id, span_id, context, section_path_json, created_at, evidence_seq)"
+    head.execute(f"INSERT INTO source_exposure_events {columns} "
+                 "VALUES ('se_1', 'ext', 's1', 'reader', '[]', '2026-12-10T09:00:00Z', 1)")
+    with pytest.raises(sqlite3.IntegrityError, match="given once"):
+        head.execute(f"INSERT OR REPLACE INTO source_exposure_events {columns} "
+                     "VALUES ('se_2', 'ext', 's2', 'reader', '[]', '2026-12-10T09:00:00Z', 1)")
+    assert head.execute("SELECT id FROM source_exposure_events").fetchall() == [("se_1",)]
+    for table in ORDERED_TABLES:
+        sql = head.execute("SELECT sql FROM sqlite_master WHERE name = ?", (f"{table}_place_given_once",)).fetchone()
+        assert sql is not None and "NEW.evidence_seq" in sql[0], table
 
 
 def test_an_application_must_agree_with_its_record_and_is_append_only(head):
