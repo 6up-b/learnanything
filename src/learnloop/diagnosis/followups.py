@@ -48,11 +48,11 @@ INTERVENTION_ACTION = "intervention_followup"
 #: Default for ``applied_probe_episode_id``: use the LO's currently open episode.
 CURRENT_EPISODE = object()
 
-# Journey B decision verbs whose receipt IS the feedback surface's commonRepair
+# Common-repair decision verbs whose receipt IS the feedback surface's commonRepair
 # card. Receipts are per-factor: one of these on the attempt's factor means the
 # lane was already consulted, and consulting again would append a duplicate
 # decision for the same view (`insert_causal_probe_decision_receipt` never
-# deduplicates by design — frequency is P4 training signal).
+# deduplicates by design — frequency is training signal for a learned policy).
 COMMON_REPAIR_DECISIONS = (
     "skip_common_repair",
     "skip_action_equivalent",
@@ -117,7 +117,7 @@ class InterventionSelection:
     diagnostic_focus: dict[str, Any] | None
     open_facets: list[str]
     slate: list[dict[str, Any]]
-    # spec §4: misconception routing outcomes. ``misconception_gate_blocked`` is
+    # Misconception routing outcomes. ``misconception_gate_blocked`` is
     # True when an active misconception with no discriminating candidate forced
     # ``no_suitable_item`` even though a facet-eligible paraphrase existed;
     # ``eligible_slate_size`` is the count of gate-passing candidates after the
@@ -125,7 +125,7 @@ class InterventionSelection:
     misconception_gate_blocked: bool = False
     active_misconception_ids: list[str] | None = None
     eligible_slate_size: int = 0
-    # Meas §3.A2/§3.A3: candidates dropped before ranking because the practice
+    # Candidates dropped before ranking because the practice
     # surface cannot render their stimulus. A sibling of the existing "why this
     # item was not chosen" fields, not a parallel channel: like
     # ``misconception_gate_blocked`` it explains an empty or thinned slate, and
@@ -180,7 +180,7 @@ def evaluate_intervention_followup(
     manual_override: bool = False,
     clock: Clock | None = None,
 ) -> FollowupDecision:
-    """Intervention follow-up evaluator from the recall-coverage spec.
+    """Intervention follow-up evaluator for recall coverage.
 
     It records all satisfied trigger reasons, queues at most one item, and
     persists an intervention need when a trigger has no suitable item.
@@ -413,9 +413,9 @@ def evaluate_intervention_followup(
                 attempt_id, triggered_actions=triggered, suppressed_actions=suppressed, gate_diagnostics=gate
             )
             # The decision's own immutable receipt (one row per decision on
-            # this attempt; review F1 reopened). The follow-up's
-            # decision_features row stays mvp-0.16's: written only for a queue
-            # or a need, so a later manual follow-up still writes it.
+            # this attempt). The follow-up's decision_features row is written
+            # only for a queue or a need (the mvp-0.16 rule), so a later manual
+            # follow-up still writes it.
             _record_followup_value_decision(
                 vault, repository, attempt_id=attempt_id, learning_object_id=learning_object_id,
                 session_id=session_id, outcome=f"suppressed_{reason}", decision=voi_body,
@@ -467,7 +467,7 @@ def evaluate_intervention_followup(
         repository.update_attempt_surprise_actions(
             attempt_id, triggered_actions=triggered, suppressed_actions=suppressed, gate_diagnostics=gate
         )
-        # spec §4.1/§4.2: distinguish "the misconception discrimination gate demoted
+        # Distinguish "the misconception discrimination gate demoted
         # the only facet-eligible candidate" from a plain empty candidate pool.
         need_outcome = (
             "created_need_no_discriminator"
@@ -560,7 +560,7 @@ def evaluate_negative_surprise_followup(
 ) -> FollowupDecision:
     """Decide whether a negative-surprise follow-up Practice Item should fire.
 
-    Implements the §10 gate. When a follow-up fires, the chosen item id is
+    Implements the negative-surprise gate. When a follow-up fires, the chosen item id is
     recorded in ``attempt_surprise.triggered_actions_json``; when blocked, the
     reason is recorded in ``attempt_surprise.suppressed_actions_json``.
     """
@@ -602,18 +602,18 @@ def evaluate_attempt_intervention_followup(
 ) -> FollowupDecision:
     """Run the full post-attempt intervention policy for one attempt result.
 
-    ``insertion_only`` (FG1): the workflow that owned this attempt settled on the
-    practice lane or its fallback, so the predecessor's insertion runs now. The
+    ``insertion_only``: the follow-up workflow that owned this attempt settled on the
+    practice lane or its fallback, so only the queue insertion runs now. The
     evidence-side hooks already ran when the attempt completed, and do not run twice.
 
-    ``defer_diagnosis_hooks`` (Slice 1 §7.2, split vaults): the grade-keyed
+    ``defer_diagnosis_hooks`` (split vaults): the grade-keyed
     hooks run here as always, but the diagnosis-dependent common-repair
     consultation is left to the diagnosis worker (``run_post_diagnosis_hooks``),
     because the factors and hypotheses it reads exist only after the diagnosis.
 
     ``applied_probe_episode_id`` names the probe episode the attempt was
     applied under (None: none). A resumed completion passes it, because the
-    episode open now may be a later one; the default reads the open episode,
+    episode open at that point may be a later one; the default reads the open episode,
     which is correct when this runs right after the attempt was applied.
 
     This is the shared UI/CLI entrypoint. It threads the derived attempt debug
@@ -621,14 +621,14 @@ def evaluate_attempt_intervention_followup(
     target facets, probe state, and cold-start evidence are handled consistently
     outside the CLI.
 
-    Unless ``normalization_prepared``, registry normalization + resolution (spec
-    §2.2/§4.3/§7) run here first, after error persistence and before
+    Unless ``normalization_prepared``, registry normalization + resolution
+    run here first, after error persistence and before
     evaluation, so a just-diagnosed belief is visible to routing and the
     hypothesis prior. The post-attempt pipeline normalizes before calling this,
     outside its transaction. Replay never re-normalizes (it does not run this
     path); persisted ``misconception_id`` links survive rebuilds.
 
-    §5.7 block boundary semantics: for an attempt inside an active diagnostic
+    Block boundary semantics: for an attempt inside an active diagnostic
     block (a diagnostic submission that consumed a committed presentation),
     follow-up evaluation, follow-up queue insertion, and misconception
     normalization are DEFERRED to the block-end hook
@@ -667,7 +667,7 @@ def evaluate_attempt_intervention_followup(
             clock=clock,
         )
     if not insertion_only:
-        # §6.5 re-probe trigger: repeated prediction errors on a settled LO signal
+        # Re-probe trigger: repeated prediction errors on a settled LO signal
         # model misspecification and reopen probing (live path only, never replay).
         from learnloop.diagnosis.probe_episodes import maybe_reprobe_for_predictive_failure
 
@@ -710,7 +710,7 @@ def evaluate_attempt_intervention_followup(
 
     if episode_ignored(vault, repository, open_episode):
         # An unanswered opening episode placement ignores is not a probe phase:
-        # it is never served (owner decision 2026-10-12).
+        # it is never served.
         open_episode = None
     probe_unfamiliar_probability = _probe_unfamiliar_probability(
         vault,
@@ -765,14 +765,14 @@ def run_deferred_block_repair_hooks(
     session_id: str | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """§5.7 block-end resumption of the deferred per-attempt causal hooks.
+    """Block-end resumption of the deferred per-attempt causal hooks.
 
     ``evaluate_attempt_intervention_followup`` defers everything for an
-    attempt inside an active diagnostic block, and nothing ever resumed the
-    causal-orchestrator hooks — so no decision receipt (``skip_common_repair``
-    / ``skip_action_equivalent`` / ``start_durable_repair``) was ever recorded
-    for in-block probe attempts, and the block-review surface had no repair
-    recommendation to read. ``probe_blocks.end_diagnostic_block`` calls this
+    attempt inside an active diagnostic block. Without this resumption no
+    decision receipt (``skip_common_repair`` / ``skip_action_equivalent`` /
+    ``start_durable_repair``) would be recorded for in-block probe attempts,
+    and the block-review surface would have no repair recommendation to read.
+    ``probe_blocks.end_diagnostic_block`` calls this
     once per released attempt, AFTER misconception normalization so
     factors/hypotheses/durable records are settled.
 
@@ -811,21 +811,21 @@ def _run_causal_orchestrator_hooks(
     include_cold_verification: bool = True,
     include_common_repair: bool = True,
 ) -> None:
-    """Live-path P2 hooks: the machine-check producer and cold verification.
+    """Live-path causal hooks: the machine-check producer and cold verification.
 
     Both are deliberately here rather than in ``apply_attempt``:
 
     * ``sweep_machine_checks`` is the PRODUCER for the ``deferred_machine_checks``
-      arm (causal spec §6). ``probe_targeting.repair_mapping_backfills`` emits
-      typed backfill obligations and nothing consumed them; this turns them into
-      queued ``causal_machine_checks`` the orchestrator reads, and auto-closes
-      the ones whose obligation has gone away.
+      arm. ``probe_targeting.repair_mapping_backfills`` emits typed backfill
+      obligations; this turns them into queued ``causal_machine_checks`` the
+      orchestrator reads, and auto-closes the ones whose obligation has gone
+      away.
     * ``record_cold_verification_from_task`` fires the delayed cold verification
-      when a scheduled remediation retry completes (§6.2), reading the source
+      when a scheduled remediation retry completes, reading the source
       attempt / factor / hypothesis set / repair class / avoided affordances off
       the follow-up task record rather than reconstructing them.
     * ``auto_classify_pinned_probe`` closes the classification -> resolution edge
-      when a causal probe answer is machine-readable: it writes the §7
+      when a causal probe answer is machine-readable: it writes the
       discriminating-observation receipt and resolves the factor. It declines
       with a decline record whenever the pinned bundles declare features no
       deterministic sensor can supply, because an exact-key matcher handed an
@@ -833,7 +833,7 @@ def _run_causal_orchestrator_hooks(
       open-set evidence out of a probe that was never read.
 
     Never replay: this function runs only from the live post-attempt path, and
-    it never raises — a P2 bookkeeping failure must not fail an attempt.
+    it never raises — a causal bookkeeping failure must not fail an attempt.
     """
 
     from learnloop.diagnosis import chain_records
@@ -921,7 +921,7 @@ def _run_causal_orchestrator_hooks(
 def attempt_followup_grade(
     vault: LoadedVault, repository: Repository, attempt: Mapping[str, Any]
 ) -> tuple[bool, str]:
-    """FG1: (is this a miss, its grade revision). Blind records and joint grades use the
+    """The follow-up workflow's (is this a miss, its grade revision). Blind records and joint grades use the
     one ``needs_diagnosis`` rule, so a workflow opens exactly where a live diagnosis
     would explain something."""
 
@@ -940,7 +940,7 @@ def enqueue_post_attempt_diagnosis(
     attempt_id: str,
     clock: Clock | None = None,
 ) -> str | None:
-    """Slice 1 §11: the last sync post-attempt step queues the diagnosis.
+    """The last sync post-attempt step queues the diagnosis.
 
     The post-attempt pipeline's seam into the diagnosis domain (the job
     itself lives in ``diagnosis.split.jobs``); returns the new job id.
@@ -961,7 +961,7 @@ def enqueue_post_attempt_learner_text(
     """Learner-text gaps: queue a non-empty stuck answer when it is recorded.
 
     Every stuck answer with text is read for a named gap, graded right or
-    wrong, diagnosed or not (Codex review F8). Read through the stuck marker
+    wrong, diagnosed or not. Read through the stuck marker
     (``diagnosis.text_gaps.sources.StuckTextSource``); never fails the attempt.
     """
 
@@ -985,7 +985,7 @@ def run_post_diagnosis_hooks(
     session_id: str | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """Slice 1 §7.2 worker half: the diagnosis-dependent hooks.
+    """The worker half of the split post-attempt hooks: the diagnosis-dependent hooks.
 
     Runs after a diagnosis is persisted and materialized: the machine-check
     sweep again (new factors may lack repair mappings) and the common-repair
@@ -1023,13 +1023,12 @@ def _consult_common_repair(
     session_id: str | None,
     clock: Clock | None,
 ) -> None:
-    """Journey B delivery: consult the repair lane once, post-attempt.
+    """Common-repair delivery: consult the repair lane once, post-attempt.
 
     ``decide_probe``'s ``skip_common_repair`` / ``skip_action_equivalent`` arms
-    were reachable only from a learner-initiated read ("Teach me now", the
-    Repair screen), so a factor whose plausible causes share one repair produced
-    no recommendation anywhere — ambiguity never forced a question because the
-    lane was never consulted at all. This consults it exactly once per attempt
+    are otherwise reachable only from a learner-initiated read ("Teach me now",
+    the Repair screen), so a factor whose plausible causes share one repair
+    would produce no recommendation anywhere. This consults it exactly once per attempt
     that leaves an open factor with a NON-divergent cause set; the decision
     receipt it records is what the feedback surface then reads, so re-viewing
     feedback never re-decides. Divergent and incomplete-mapping factors stay
@@ -1041,7 +1040,7 @@ def _consult_common_repair(
 
     Idempotent per factor: a common-repair decision receipt already recorded on
     one of this attempt's factors means the lane was consulted (whether by the
-    live per-attempt path or the §5.7 block-end resumption), and this returns
+    live per-attempt path or the block-end resumption), and this returns
     without re-deciding — the receipt table appends by design, so the guard
     lives here.
     """
@@ -1101,10 +1100,10 @@ def common_repair_recommendation(
     surface: str = "feedback_common_repair",
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
-    """Journey B read: the already-decided common-repair card for one attempt.
+    """Common-repair read: the already-decided common-repair card for one attempt.
 
     Shared by the feedback bundle (``handlers.feedback._attach_common_repair``)
-    and the §5.7 block-end released-feedback payload — both read the decision
+    and the block-end released-feedback payload — both read the decision
     receipt the post-attempt/block-end consultation recorded
     (``_consult_common_repair``); neither ever calls the orchestrator, so
     re-viewing a surface cannot mint another receipt. Divergent and
@@ -1143,7 +1142,7 @@ def common_repair_recommendation(
     )
     if not misconception_id:
         return None
-    # A6 capture: this card names the belief and its fix outside a ClaimSurface
+    # Claim-rendering capture: this card names the belief and its fix outside a ClaimSurface
     # mount, so stamp exactly as the Repair screen's `_case_dto` does — durable
     # beliefs only; a provisional belief has no disposition lifecycle to be
     # withdrawn from.
@@ -1176,7 +1175,7 @@ def _probe_unfamiliar_probability(
     episode: Any,
 ) -> float | None:
     """``episode`` is the LO's open episode as the caller read it: None for an
-    unanswered opening episode placement ignores (owner decision 2026-10-12),
+    unanswered opening episode placement ignores,
     whose untouched prior must not feed the intervention trigger."""
 
     if float(result.correctness or 0.0) >= 1.0:
@@ -1554,7 +1553,7 @@ def _active_misconceptions(
     gate_facets: set[str],
     tau_severe_error: float,
 ) -> list[MisconceptionRecord]:
-    """Active registry beliefs that gate diagnostic routing (spec §4.1).
+    """Active registry beliefs that gate diagnostic routing.
 
     Status ``active``, severity >= ``tau_severe_error``, and ``facet_ids``
     intersecting the diagnostic gate facets — PLUS any belief attributed on *this*
@@ -1584,12 +1583,12 @@ def _active_misconceptions(
 def _demonstrated_facets(
     vault: LoadedVault, repository: Repository, learning_object_id: str
 ) -> list[str]:
-    """Facets the learner has already passed, snapshotted for review (spec §5.3).
+    """Facets the learner has already passed, snapshotted for review.
 
     Deterministic definition (the inverse of :func:`_is_known_gap_state`): a facet
     whose uncertainty state is ``resolved`` with its ``facet_solid`` hypothesis on
     top. Read once at need-creation and snapshotted into ``diagnostic_focus`` so
-    the §5.3 review validates identically regardless of when it runs (replay-safe).
+    the prerequisite review validates identically regardless of when it runs (replay-safe).
     """
 
     demonstrated: list[str] = []
@@ -1614,11 +1613,11 @@ def _augment_diagnostic_focus_with_misconceptions(
     learning_object_id: str,
     source_practice_item_id: str,
 ) -> dict[str, Any]:
-    """Snapshot belief + §5.3 prerequisite context into the need's focus (spec §4).
+    """Snapshot belief + prerequisite review context into the need's focus.
 
     Additive JSON keys (payload is already JSON): the active misconception ids and
     statements, their implicated facets, the demonstrated facets, and the source
-    item id + ``surface_family`` — enough for review (§5.3) to validate without any
+    item id + ``surface_family`` — enough for review to validate without any
     live learner state.
     """
 
@@ -1642,14 +1641,14 @@ def _misconception_discrimination(
     active_mcs: list[MisconceptionRecord],
     tau_power: float,
 ) -> tuple[bool, float, float]:
-    """``(discriminates, best_J_lb, misconception_eig)`` for a candidate (spec §4.1).
+    """``(discriminates, best_J_lb, misconception_eig)`` for a candidate.
 
     A candidate is diagnostic-eligible iff its Youden-J lower bound against >=1
     active belief clears ``tau_discrimination_power``. ``J_lb`` reads the estimated
     discrimination row when present, else the bridge default (a rubric fatal error
     that links the belief but has no estimated row yet — the same bridge probes.py
     uses). When eligible, the misconception dimension is fed into the ranking
-    through the calibrated EIG conditionals (§3), NOT a flat bonus, so a 0.9/0.95
+    through the calibrated EIG conditionals, NOT a flat bonus, so a 0.9/0.95
     discriminator outranks a 0.6/0.7 one; the facet-EIG terms are left untouched.
     """
 
@@ -1684,7 +1683,7 @@ def _misconception_discrimination(
 
 
 #: The follow-up chooser's own diagnostic-eligibility gate, public so the
-#: canonical-sources need step (S2b) can apply the chooser's rule to a draft
+#: canonical-sources need step can apply the chooser's rule to a draft
 #: instead of inventing an authority of its own.
 misconception_discrimination = _misconception_discrimination
 
@@ -1703,7 +1702,7 @@ def _choose_intervention_item(
     tau_severe_error: float = 0.0,
     clock: Clock | None = None,
 ) -> InterventionSelection:
-    # Meas §3.A2/§3.A3: the follow-up after a failed attempt is a selection path,
+    # The follow-up after a failed attempt is a selection path,
     # so an item whose stimulus the practice surface cannot render is skipped and
     # another is chosen. Skipping every candidate leaves `candidate=None`, which
     # this function's caller already handles correctly — it records an
@@ -1807,7 +1806,7 @@ def _choose_intervention_item(
             **diagnostic_focus,
             "open_facets": open_facets,
             # Question-adjusted marginal snapshot per gate facet: the frozen
-            # belief state a generated probe must discriminate (spec: authoring
+            # belief state a generated probe must discriminate (authoring
             # designs the item whose outcomes separate these hypotheses).
             "target_facet_marginals": {
                 state.facet_id: state.hypothesis_marginal
@@ -1816,7 +1815,7 @@ def _choose_intervention_item(
             },
         }
 
-    # spec §4.1: active registry beliefs that gate diagnostic routing for this LO.
+    # Active registry beliefs that gate diagnostic routing for this LO.
     active_mcs = _active_misconceptions(
         repository,
         learning_object_id,
@@ -1826,7 +1825,7 @@ def _choose_intervention_item(
     )
     active_misconception_ids = [record.id for record in active_mcs]
     if active_mcs:
-        # spec §4.1/§5.3: snapshot the belief ids/statements + the prerequisite
+        # Snapshot the belief ids/statements + the prerequisite
         # review context (demonstrated facets, source item/surface) into the need.
         diagnostic_focus = _augment_diagnostic_focus_with_misconceptions(
             diagnostic_focus,
@@ -1964,12 +1963,12 @@ def _choose_intervention_item(
             }
         )
 
-    # spec §4.1: misconception discrimination gate — layered ON TOP of the facet
+    # Misconception discrimination gate — layered ON TOP of the facet
     # gates above. A candidate stays eligible only if it discriminates >=1 active
     # belief (J_lb >= tau_discrimination_power); passing candidates feed their
     # misconception EIG into the ranking so genuine discriminators outrank
     # coverage lookalikes. When it demotes the only facet-eligible candidate we
-    # route to no_suitable_item rather than queue a paraphrase (§4.1).
+    # route to no_suitable_item rather than queue a paraphrase.
     misconception_gate_active = bool(active_mcs) and vault.config.scheduler.followup.require_misconception_discrimination
     misconception_filtered = False
     if misconception_gate_active:
@@ -1992,9 +1991,9 @@ def _choose_intervention_item(
                 row["filtered_reason"] = "no_misconception_discrimination"
                 misconception_filtered = True
 
-    # Canonical sources §5.4 / §8.5 item 4: an item a need was fulfilled with
-    # from the learner's own textbook was checked for independence when it
-    # was retrieved; the follow-up re-checks it now, immediately before it is
+    # An item a need was fulfilled with from the learner's own textbook was
+    # checked for independence when it was retrieved; the follow-up re-checks
+    # it immediately before it is
     # committed as an independent check. A contaminated one is not served as
     # one (``exposed_since_valuation``): the next candidate is chosen, or a
     # need is recorded and the caller re-queries.
@@ -2112,7 +2111,7 @@ def _intervention_value(
     with ``rank_feasible``'s ranking and stop rule decides; otherwise the
     robust EIG in minutes against each candidate's minutes. The slate's own
     ranking does not pick: a cheaper candidate that pays is chosen over a
-    costlier winner of the old ranking, and the site stops only when the best
+    costlier winner of the slate's ranking, and the site stops only when the best
     remaining candidate does not pay (``SiteDecision.chosen``).
     """
 
@@ -2184,7 +2183,7 @@ def _intervention_value(
 
 def _select_slate_candidate(selection: InterventionSelection, item: PracticeItem) -> InterventionSelection:
     """The selection with ``item`` queued: the slate rows say which one was
-    selected (the value's pick), keeping the old ranking in ``final_rank``."""
+    selected (the value's pick), keeping the slate's ranking in ``final_rank``."""
 
     for row in selection.slate:
         row["selected"] = str(row.get("practice_item_id")) == item.id
@@ -2419,7 +2418,7 @@ def current_same_item_failure_streak(repository: Repository, practice_item_id: s
     """Trailing attempt-level failure streak for one Practice Item.
 
     The repository returns newest first, so the first success is the natural
-    boundary. Historical failures before that success no longer describe a
+    boundary. Failures before that success do not describe a
     *repeated current failure* and must not contribute to the intervention gate.
     """
 
@@ -2431,7 +2430,7 @@ def current_same_item_failure_streak(repository: Repository, practice_item_id: s
         repository, repository.list_recent_attempts_by_practice_item(practice_item_id, limit=20)
     ):
         if attempt.get(HELD_ROW_KEY):
-            # held-grade-evidence F9: a held grade (THE predicate) is neither
+            # A held grade (THE predicate) is neither
             # a failure nor the success that ends a streak.
             continue
         if not _attempt_is_failure(attempt):
@@ -2534,9 +2533,9 @@ def _record_followup_decision_features(
             ),
             "diagnostic_focus": selection.diagnostic_focus,
             "manual_trigger": manual_trigger,
-            # Meas §3.A2/§3.A3: present only when something was actually refused,
-            # so every pre-existing decision record is byte-identical and a
-            # non-empty key is a real signal rather than noise on every row.
+            # Present only when something was actually refused, so a decision
+            # with nothing refused keeps the record it has without the key, and
+            # a non-empty key is a real signal rather than noise on every row.
             **(
                 {"unservable_skips": selection.unservable_skips}
                 if selection.unservable_skips
@@ -2554,7 +2553,7 @@ def _record_followup_decision_features(
                 if selection.administered_diagnostic_skips
                 else {}
             ),
-            # spec §4.2: surface a thin eligible slate (pool-of-one silently zeroes
+            # Surface a thin eligible slate (pool-of-one silently zeroes
             # predictive_eig) and the active-misconception context when routing gated.
             **(
                 {
@@ -2592,7 +2591,7 @@ def _record_followup_value_decision(
     ``evsi.forecast_logging``), keyed by its receipt row, so each decision is
     logged once however many decisions the attempt sees. It describes the
     queued candidate (``committed``) or, on a suppression, value's best
-    (``nominal_best``); main's ``followup_selection`` forecast of a queued
+    (``nominal_best``); the ``followup_selection`` forecast of a queued
     follow-up's target facet stays its own site."""
 
     from learnloop.diagnosis.voi_forecasting import record_value_decision_forecast
@@ -2610,7 +2609,7 @@ def _record_followup_value_decision(
         algorithm_version=vault.config.algorithms.algorithm_version,
         clock=clock,
     )
-    # Refactor B7: the decision's record beside its receipt, in the trace the follow-up's jobs continue (break 6).
+    # The decision's record beside its receipt, so the follow-up's later router decision is reached through its trace.
     from learnloop.diagnosis import chain_records
 
     chain_records.record_followup_value(

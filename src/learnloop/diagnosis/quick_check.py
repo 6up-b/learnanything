@@ -1,11 +1,11 @@
-"""The optional quick check, "Check what I already know" (learner field §5.2, D4).
+"""The optional quick check, "Check what I already know".
 
 A learner-initiated calibration session (``start_calibration_session`` with an
 explicit LO list and the quick check's budget) that is never prompted. It
 serves at most ``placement.quick_check_k`` (4) ordinary cold items within
 ``placement.quick_check_budget_minutes`` (8), chosen one at a time by the
 active predictor's ``conditional_gain`` over the LOs still undecided (with the
-incumbent this is the plain per-LO information; a Phase 4 challenger plugs in
+incumbent this is the plain per-LO information; a challenger predictor plugs in
 through the same interface). It stops early once every LO is decided.
 
 Each item the check serves is persisted as a presentation (at most k per
@@ -245,7 +245,7 @@ def next_quick_check_item(
     excluded: frozenset[str] = frozenset(),
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
-    """The never-seen item with the largest conditional gain; ties by id (G8)."""
+    """The never-seen item with the largest conditional gain; ties by id."""
 
     candidates = _candidate_items(
         vault, repository, undecided, _attempted_item_ids(repository), excluded, clock=clock,

@@ -1,18 +1,18 @@
-"""A4 — contrast pairs (spec_measurement_efficiency_v1 §3.A4). Plan item 6.4.
+"""Contrast pairs.
 
 THE HYPOTHESIS
 --------------
-"Two prompts differing in exactly one requirement. The *difference* in outcome
+Two prompts differing in exactly one requirement. The *difference* in outcome
 identifies the facet with the learner's general ability held constant, which is
 why it buys more per minute than two independent items — it removes the nuisance
-parameter instead of averaging over it." §3.A4's stated hypothesis:
-*facet-level identifiability findings close; per-facet posterior variance falls
-faster per question than on matched independent items.*
+parameter instead of averaging over it. The hypothesis is that facet-level
+identifiability findings close, and per-facet posterior variance falls faster
+per question than on matched independent items.
 
 THE REVERT CRITERION, AND THE CODE THAT MEASURES IT
 --------------------------------------------------
-"*Revert if:* within-pair outcome differences are dominated by order effects —
-check by randomizing which member is served first."
+Revert if within-pair outcome differences are dominated by order effects —
+checked by randomizing which member is served first.
 
 Two pieces ship together, because the criterion is unmeasurable without both:
 
@@ -27,30 +27,30 @@ Two pieces ship together, because the criterion is unmeasurable without both:
 
 COMMISSIONED, NOT MERELY PERMITTED
 ----------------------------------
-§3.A4: "``identifiability.analyze_identifiability`` already finds facet pairs no
-instrument separates, and those findings become contrast-pair authoring
-requests." :func:`commission_contrast_pairs` is that turn, and it follows
+``identifiability.analyze_identifiability`` finds facet pairs no instrument
+separates, and those findings become contrast-pair authoring requests.
+:func:`commission_contrast_pairs` is that turn, and it follows
 ``learnloop.content.authoring.contract_commissioning`` deliberately — same
 shape, same discipline:
 a typed disposition per finding, deferrals kept **in the queue** with a reason
 rather than dropped, and an ``as_dict()`` payload narrow enough to hand an
-authoring model. A queue that silently omits its uncommissionable rows is how
-§5.8.2's 18 coordination obligations went unnoticed for 43 attempts.
+authoring model. A queue that silently omits its uncommissionable rows hides
+obligations that then go unmet.
 
 Not every finding is a contrast pair, and saying so is most of the value:
 
 * check 1 (two facets always observed together) and check 3 (two planted
   profiles with identical ideal outcomes) are exactly what a pair separates;
 * check 4 (capability confounding within one facet) is a *rung* problem — the
-  remedy is an item at the isolated capability, which is item 5.1's commissioning
-  path, not a pair;
+  remedy is an item at the isolated capability, which is the rung-commissioning
+  path (``contract_commissioning``), not a pair;
 * a ``coarsen_distinction`` finding says no assessment can separate the two AND
   the repairs are identical. Commissioning a pair there would manufacture a
-  distinction D1 has already judged not worth having.
+  distinction the identifiability analysis has already judged not worth having.
 
 THREE GATES, NOT THREE SUGGESTIONS
 ----------------------------------
-§3.A4 lists its non-triviality constraints as "all gates rather than guidance",
+The non-triviality constraints are all gates rather than guidance,
 and :class:`ContrastPairGate` implements them at the ``row_transform`` seam every
 other authoring gate rides:
 
@@ -58,14 +58,13 @@ other authoring gate rides:
    its values — checked by masking numerals out of both expected answers and
    requiring what remains to still differ;
 2. **exactly one differing component**, declared, and symmetric across members;
-3. the §3.0 persona clause (the belief-holder must fail exactly one member) which
+3. the persona clause (the belief-holder must fail exactly one member) which
    ``learnloop.content.authoring.persona_gate`` already owns and this module
    does not duplicate.
 
-§3.A4's band gate (both members independently in the target difficulty band)
-compared the members' declared difficulty labels with a band in label units. No
-authoring prompt asks for a label any more, so it would check nothing and is
-gone; the prompt still asks for two members close to each other in difficulty.
+There is no band gate (both members in the target difficulty band): no authoring
+prompt asks for a difficulty label, so comparing labels would check nothing; the
+prompt asks for two members close to each other in difficulty.
 
 The non-adjacency rule is a *serving* constraint, not an authoring one, so it
 lives in :func:`plan_contrast_pair_serving` with the randomization.
@@ -109,12 +108,11 @@ def pair_key(item_id: str, counterpart_id: str) -> str:
 
 
 #: What a pair's member-order draw is seeded on. ``session``: the session and
-#: the pair, so the order varies across sessions (A4's draw everywhere but a
+#: the pair, so the order varies across sessions (the draw everywhere but a
 #: staged plan). ``pair``: the pair alone, so a pair keeps one order in every
 #: session; the draw still varies across pairs, which is where the
 #: order-effect check reads it (one serving order per pair). A staged plan
-#: draws per pair, since its blocks must be the same whatever the session
-#: (owner rule 2026-10-13; plan-determinism Codex review F1).
+#: draws per pair, since its blocks must be the same whatever the session.
 SEED_PER_SESSION = "session"
 SEED_PER_PAIR = "pair"
 
@@ -149,9 +147,9 @@ class ContrastPairDisposition(StrEnum):
         queues. A pair here would buy a second observation of the confound.
     ``DEFER_COARSENING``
         A ``coarsen_distinction`` finding: no assessment separates the two AND
-        the instructional repairs are identical. §D1 says review, never
-        auto-merge — and commissioning an instrument to preserve a distinction
-        D1 has proposed retiring is spending measurement on vocabulary debt.
+        the instructional repairs are identical. Coarsening is reviewed, never
+        auto-merged — and commissioning an instrument to preserve a distinction
+        proposed for retirement is spending measurement on vocabulary debt.
     ``DEFER_MISSING_ANCHOR``
         Check 2: a required cell no criterion primarily observes. There is
         nothing to contrast *with* until one instrument exists; the remedy is
@@ -207,7 +205,7 @@ def _disposition_for(finding: IdentifiabilityFinding) -> ContrastPairDisposition
 class ContrastPairRequest:
     """One authoring request: separate these two things with one manipulation."""
 
-    #: The finding verbatim — the identity, message and suggested action 3.1's
+    #: The finding verbatim — the identity, message and suggested action the
     #: reachability rows carry for the same reason: the request must be traceable
     #: back to the measurement that asked for it.
     finding: IdentifiabilityFinding
@@ -217,8 +215,8 @@ class ContrastPairRequest:
     queue_rank: int
     subject_id: str | None
     reason: str | None
-    #: §3.A5's third named consumer, and the reason A4 and A5 interlock: the
-    #: authored discrimination profiles standing on this request's facets. Two
+    #: The authored discrimination profiles standing on this request's facets,
+    #: where contrast pairs and discrimination profiles interlock. Two
     #: profiles on one facet with the same ``fails_criteria`` are exactly the
     #: pair a manipulation should separate, and handing them to the authoring
     #: model turns "these two facets are non-identifiable" into "here is what a
@@ -265,7 +263,7 @@ class ContrastPairRequest:
 
 @dataclass(frozen=True)
 class ContrastPairCommissionPlan:
-    """The commissioning queue for A4, in finding order, deferrals included."""
+    """The commissioning queue for contrast pairs, in finding order, deferrals included."""
 
     requests: tuple[ContrastPairRequest, ...]
 
@@ -371,15 +369,15 @@ class PairGateReason(StrEnum):
     the gate went; nothing reads a recorded reason back into this enum.)"""
 
     PAIR_SEPARATES = "pair_separates"
-    #: §3.A4 gate 2. The expected answers differ only in their numbers, so the
+    #: The expected answers differ only in their numbers, so the
     #: manipulation changed values rather than the structure of the answer.
     MANIPULATION_CHANGES_ONLY_VALUES = "manipulation_changes_only_values"
-    #: §3.A4's structural requirement. `contrast_of` with no
+    #: The structural requirement. `contrast_of` with no
     #: `differing_component`, or two members declaring different components.
     DIFFERING_COMPONENT_MISSING_OR_ASYMMETRIC = "differing_component_missing_or_asymmetric"
     #: `contrast_of` names an item that is neither in this batch nor in the vault.
     COUNTERPART_UNRESOLVED = "counterpart_unresolved"
-    #: More than two rows claim one pair key. §3.A4 is "two prompts differing in
+    #: More than two rows claim one pair key. A pair is "two prompts differing in
     #: exactly one requirement"; a third makes "the difference" undefined. Judging
     #: the first two and recording their verdict against the rest would admit or
     #: refuse a row on evidence about a different item, so the whole group is
@@ -391,18 +389,18 @@ _DIGITS = "0123456789"
 
 
 def answer_skeleton(text: str) -> str:
-    """The expected answer with every numeral masked (§3.A4 gate 2's test).
+    """The expected answer with every numeral masked (the structure gate's test).
 
-    "The manipulation must change the *structure* of the correct answer — does a
+    The manipulation must change the *structure* of the correct answer — does a
     precondition hold, is the theorem applicable — never merely its values.
-    Different numbers is a clone."
+    Different numbers is a clone.
 
     Masking digits and comparing what remains is the cheapest honest test of
     that: two answers whose skeletons are identical differ only in values,
     whatever the prompts say. It under-fires (a structural change expressible
     purely in numbers — "3" vs "no solution" written as "0" — passes), which is
     the right direction for a gate that blocks: a false block costs an author a
-    real pair, and §3.0's persona clause still has to separate the members
+    real pair, and the persona clause still has to separate the members
     afterwards.
     """
 
@@ -440,7 +438,7 @@ def judge_pair(
     first: Mapping[str, Any],
     second: Mapping[str, Any],
 ) -> PairVerdict:
-    """§3.A4's structural authoring gates over one pair's payloads: one declared,
+    """The structural authoring gates over one pair's payloads: one declared,
     symmetric differing component, and expected answers that differ in structure,
     not only in their numbers."""
 
@@ -467,7 +465,7 @@ def judge_pair(
 
 
 class ContrastPairGate:
-    """§3.A4's authoring gates as a ``row_transform`` (the seam every gate rides).
+    """The contrast-pair authoring gates as a ``row_transform`` (the seam every gate rides).
 
     Chained after ``PersonaGate`` in every generation route, and deliberately
     separate from it: the persona gate answers "does the belief-holder fail
@@ -511,7 +509,7 @@ class ContrastPairGate:
                 self._resolve_single(key, members[0])
                 continue
             if len(members) > 2:
-                # §3.A4 is "two prompts differing in exactly one requirement".
+                # A pair is "two prompts differing in exactly one requirement".
                 # Three rows claiming one pair key is an authoring error, and
                 # judging the first two would silently record someone else's
                 # verdict against the extras — a row admitted or refused on
@@ -591,10 +589,10 @@ def _payload_of(item: PracticeItem) -> dict[str, Any]:
 
 
 class AdjacencyBasis(StrEnum):
-    """Why the two members were or were not served adjacent (§3.A4)."""
+    """Why the two members were or were not served adjacent."""
 
     SEPARATED_BY_INTERLEAVING = "separated_by_interleaving"
-    #: §3.A4's own exception: "unless the surfaces differ enough that the
+    #: The adjacency exception: "unless the surfaces differ enough that the
     #: manipulation is not salient". Read off `surface_family`, the vault's
     #: existing surface identity, rather than a fresh judgement.
     SURFACES_DIFFER_SUFFICIENTLY = "surfaces_differ_sufficiently"
@@ -661,7 +659,7 @@ def plan_contrast_pair_serving(
 
     The separation test is positional and honest: members are "separated" when at
     least one other item sits between them in the served order, OR when their
-    ``surface_family`` values differ (§3.A4's own exception — a manipulation is
+    ``surface_family`` values differ (the adjacency exception — a manipulation is
     not salient across two different surfaces). A queue with nothing else in it
     reports ``QUEUE_TOO_SHORT_TO_SEPARATE`` rather than pretending it separated
     them.
@@ -793,7 +791,7 @@ ORDER_EFFECT_METRIC = "contrast_pair_order_effect"
 MIN_COMPLETED_PAIRS = 5  # decision parameter
 
 #: Above this share of the within-pair outcome difference attributable to serving
-#: order, the pair is measuring order rather than the manipulation — §3.A4's
+#: order, the pair is measuring order rather than the manipulation — the
 #: revert direction.
 ORDER_DOMINANCE_CEILING = 0.50  # decision parameter
 
@@ -807,7 +805,7 @@ ORDER_EFFECT_ALPHA = 0.05
 def contrast_pair_order_effect(
     vault: LoadedVault, repository: Repository, *, since: str | None = None
 ) -> Metric:
-    """``contrast_pair_order_effect``: A4's revert producer.
+    """``contrast_pair_order_effect``: the contrast pairs' revert producer.
 
     DEFINITION
     ----------
@@ -819,7 +817,7 @@ def contrast_pair_order_effect(
       first), consistently, regardless of which member it is.
 
     The value is ``order_wins / completed_pairs``: the share of within-pair
-    differences explained by serving order alone. §3.A4's revert direction is
+    differences explained by serving order alone. The revert direction is
     this rising above :data:`ORDER_DOMINANCE_CEILING`.
 
     ``detail.randomization_balance`` is the second half, and it is not optional:

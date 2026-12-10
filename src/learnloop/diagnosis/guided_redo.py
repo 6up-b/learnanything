@@ -1,4 +1,4 @@
-"""Guided partial redo of a failed attempt (owner Fix 3).
+"""Guided partial redo of a failed attempt.
 
 After a wrong attempt whose grading produced a repair selection, the learner can
 redo ONLY the part where the mistake was made: the server-recomposed
@@ -7,7 +7,7 @@ learner rewrites just the repaired portion. The composed answer is submitted as
 a PRIMED attempt on the SAME item — priming semantics already exist
 (``contamination_class='repair_activity'``, asymmetric mastery updates) — and,
 when an open remediation episode exists for the diagnosed case, the redo binds
-as that episode's primed attempt so the §6.2 cold retry on a *different*
+as that episode's primed attempt so the cold retry on a *different*
 surface is scheduled exactly as in the sibling-item treatment flow.
 
 When NO open episode exists for the diagnosed case, one is established through
@@ -142,7 +142,7 @@ def _bind_episode_to_redo(
     so the existing sibling flow is untouched. The cold item is re-picked from
     the case ranking and must sit in a different surface group from the
     ORIGINAL item (which is what the redo primes), mirroring
-    ``start_remediation_treatment``'s §6.2 rule.
+    ``start_remediation_treatment``'s different-surface rule.
     """
 
     from learnloop.substrate.canonical_projection import surface_group_id
@@ -216,9 +216,9 @@ def _establish_episode(
 ) -> bool:
     """Mint an open episode for the attempt's diagnosed case, where permitted.
 
-    Episodes used to be minted only by the Repair overlay, so a redo taken
-    directly from the feedback screen bound nothing and its primed submit was a
-    silent dead end. This goes through the sanctioned entry —
+    Without it only the Repair overlay mints an episode, so a redo taken
+    directly from the feedback screen would bind nothing and its primed submit
+    would be a silent dead end. This goes through the sanctioned entry —
     ``start_remediation_episode`` → ``causal_repair_status(start_repair=True)``
     — with the case resolved exactly as :func:`_case_candidates` orders them:
     the matched durable misconception for misconception-kind diagnoses, the

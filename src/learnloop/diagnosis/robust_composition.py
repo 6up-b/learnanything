@@ -1,4 +1,4 @@
-"""Robust diagnostic composition (spec_p0_measurement_correctness §4.2).
+"""Robust diagnostic composition.
 
 Replaces the point grader channel + point instrument likelihoods with a pinned
 robust composition. For a fixed calibration-model draw ``m`` and observed grader
@@ -8,16 +8,16 @@ emission ``E = (G, conf_bucket)``::
 
 ``P(Z | H, card)`` is the hand-authored instrument row (probe card conditional or,
 for the reliability path, the identity mapping); ``P_m(E | Z, ctx)`` is one row of
-the resolved calibration model's joint Dirichlet alpha (P0.2 ``ResolvedModel``).
+the resolved calibration model's joint Dirichlet alpha (``ResolvedModel``).
 
 The model's Dirichlet posterior is evaluated with a **deterministic ensemble**:
 the posterior-mean member plus ``ROBUST_DRAW_COUNT`` draws seeded from a SHA-256
 over the pinned calibration-model hash and the decision-context hash. The ensemble
 also perturbs each hand-authored instrument row with a Dirichlet draw (robustness
-analysis, NOT calibration -- U-014). The robust statistic is the empirical
+analysis, NOT calibration). The robust statistic is the empirical
 ``ROBUST_QUANTILE`` (10th) percentile.
 
-Two consumers share the identical composition object (invariant 3, §9.1): candidate
+Two consumers share the identical composition object: candidate
 EIG (marginalize over the emission alphabet) and the observed update (evaluate at the
 realized E). Stopping/abstention use robust net value, not the per-second rank.
 
@@ -36,8 +36,8 @@ from typing import Mapping, Sequence
 from learnloop.substrate.activities import canonical_hash
 
 # ---------------------------------------------------------------------------
-# Decision parameters (§4.2, §7). All heuristic; the planted-learner suite is
-# the mechanism gate for promotion to simulation_validated (registered in P0.5).
+# Decision parameters. All heuristic; the planted-learner suite is the
+# mechanism gate for promotion to simulation_validated.
 # ---------------------------------------------------------------------------
 
 ROBUST_DRAW_COUNT = 128  # decision parameter: heuristic
@@ -56,7 +56,7 @@ VALUE_PER_NAT_MINUTES = 60.0  # decision parameter: heuristic
 
 
 def _seed_int(calibration_model_hash: str, decision_context_hash: str) -> int:
-    """Stable, platform-independent seed from the pinned hashes (§1.4).
+    """Stable, platform-independent seed from the pinned hashes.
 
     SHA-256 over ``model_hash|decision_context_hash`` -> first 8 bytes big-endian.
     A change to any pinned input or registered parameter produces a NEW hash and
@@ -80,7 +80,7 @@ def decision_context_hash(
     perturbation_concentration: float = INSTRUMENT_PERTURBATION_CONCENTRATION,
 ) -> str:
     """Canonical 32-char hash pinning the decision inputs + registered params so
-    the ensemble is a pure function of the pinned decision (§1.4)."""
+    the ensemble is a pure function of the pinned decision."""
 
     return canonical_hash(
         {
@@ -105,13 +105,13 @@ def _dirichlet(rng: random.Random, alpha: Sequence[float]) -> list[float]:
 
 
 def robust_quantile(values: Sequence[float], quantile: float = ROBUST_QUANTILE) -> float:
-    """Empirical lower quantile (§4.2). ``quantile`` is the fraction in the tail
+    """Empirical lower quantile. ``quantile`` is the fraction in the tail
     (0.10 -> 10th percentile)."""
 
     if not values:
         return 0.0
     ordered = sorted(values)
-    # Nearest-rank (ceil) lower quantile (L4): the smallest value whose rank covers
+    # Nearest-rank (ceil) lower quantile: the smallest value whose rank covers
     # a ``quantile`` fraction of the sample. ``ceil(q*n)-1`` is the 0-based index.
     idx = max(0, min(len(ordered) - 1, math.ceil(quantile * len(ordered)) - 1))
     return ordered[idx]
@@ -125,7 +125,7 @@ def compose_emission_over_hypotheses(
     emission_given_z: Mapping[str, Mapping[str, float]],
     instrument_rows: Mapping[str, Mapping[str, float]],
 ) -> dict[str, dict[str, float]]:
-    """``P(E | H) = sum_z P(E | Z) P(Z | H, card)`` (§1.2).
+    """``P(E | H) = sum_z P(E | Z) P(Z | H, card)``.
 
     ``emission_given_z``: ``{Z: {E: prob}}`` (a single model draw / posterior mean).
     ``instrument_rows``: ``{H_slot: {Z: prob}}`` (authored / perturbed card rows).
@@ -175,7 +175,7 @@ def _perturb_instrument(
     instrument_rows: Mapping[str, Mapping[str, float]],
     concentration: float,
 ) -> dict[str, dict[str, float]]:
-    """Dirichlet perturbation around each authored instrument row (§4.2). This is
+    """Dirichlet perturbation around each authored instrument row. This is
     robustness analysis, not calibration -- it never writes back to any model."""
 
     perturbed: dict[str, dict[str, float]] = {}
@@ -217,11 +217,11 @@ def build_ensemble(
     quantile: float = ROBUST_QUANTILE,
     perturbation_concentration: float = INSTRUMENT_PERTURBATION_CONCENTRATION,
 ) -> Ensemble:
-    """Build the deterministic composition ensemble (§1.3).
+    """Build the deterministic composition ensemble.
 
     Member 0 is the posterior mean + authored instrument rows (the anchor). Members
     1..``draw_count`` each draw ``P(E|Z)`` from the model's Dirichlet posterior and
-    perturb the instrument rows, then compose per §1.2. Seeded from the pinned
+    perturb the instrument rows, then compose them. Seeded from the pinned
     hashes so the ensemble is reproducible for audit; replay reads snapshots."""
 
     seed = _seed_int(calibration_model_hash, decision_context_hash)
@@ -309,7 +309,7 @@ def observed_update(
 
 
 # ---------------------------------------------------------------------------
-# Robust ranking, stopping, agreement gate, abstention (§3)
+# Robust ranking, stopping, agreement gate, abstention
 # ---------------------------------------------------------------------------
 
 class EnsembleShapeError(ValueError):
@@ -323,7 +323,7 @@ class EnsembleShapeError(ValueError):
 @dataclass(frozen=True)
 class RobustDecision:
     """Robust products of one selection decision, snapshotted so historical
-    replay never re-runs the ensemble (§2.1/§3.3)."""
+    replay never re-runs the ensemble."""
 
     chosen_slot: str | None
     robust_eig_per_second: float
@@ -385,7 +385,7 @@ def evaluate_selection(
     agreement_threshold: float = ENSEMBLE_ACTION_AGREEMENT_THRESHOLD,
     distinct_instruments: bool = False,
 ) -> RobustDecision:
-    """Robust selection over candidate instruments (§3.1/§3.2).
+    """Robust selection over candidate instruments.
 
     ``candidates``: ``[(slot_or_id, ensemble, expected_seconds), ...]``. Chooses the
     top robust EIG/sec candidate, tests its 10th-pct advantage over the runner-up,
@@ -403,7 +403,7 @@ def evaluate_selection(
     if len(sizes) > 1:
         # Members are paired by index below; unequal credible sets would index
         # past the end or silently read a prefix. Mixed shapes are
-        # evaluate_selection_credible_sets' (canonical sources S2a).
+        # evaluate_selection_credible_sets'.
         raise EnsembleShapeError(sorted(sizes))
 
     scored = [
@@ -427,7 +427,7 @@ def evaluate_selection(
         # A single candidate has no runner-up; its advantage is its own robust value.
         lcb_advantage = best_score
 
-    # Stop rule (§4.2): LCB(EVSI) <= lambda_time*expected_minutes + burden_cost, all
+    # Stop rule: LCB(EVSI) <= lambda_time*expected_minutes + burden_cost, all
     # in minutes. EVSI = value_per_nat * robust EIG (nats) of the best candidate.
     best_eig_series = [
         expected_information_gain(member, posterior) for member in best_ens.members
@@ -469,7 +469,7 @@ def evaluate_selection(
             best_slot, best_score, lcb_advantage, agreement_fraction, False, False, "act"
         )
     # Fragile action: fails the robust action gate -> abstain / ask for a stronger
-    # instrument (§4.4). Do not stop; park for a better instrument.
+    # instrument. Do not stop; park for a better instrument.
     return RobustDecision(
         best_slot, best_score, lcb_advantage, agreement_fraction, False, True,
         "couldnt_reliably_distinguish",
@@ -487,7 +487,7 @@ def evaluate_series_selection(
     agreement_threshold: float = ENSEMBLE_ACTION_AGREEMENT_THRESHOLD,
     distinct_instruments: bool = False,
 ) -> RobustDecision:
-    """The robust selection rule over independent credible sets (canonical sources S2a, §8.3.4).
+    """The robust selection rule over independent credible sets.
 
     ``candidates``: ``[(ref, eig_nats_per_member, expected_seconds), ...]``, each
     candidate's members an equally weighted credible set of its OWN (nothing is
@@ -564,7 +564,7 @@ def evaluate_selection_credible_sets(
     distinct_instruments: bool = False,
 ) -> RobustDecision:
     """:func:`evaluate_selection` for candidates whose credible sets differ in size
-    or construction (canonical sources S2a, §8.3.4). Each candidate's members
+    or construction. Each candidate's members
     are its own independent credible set; see :func:`evaluate_series_selection`."""
 
     series = [(ref, [expected_information_gain(member, posterior) for member in ens.members], secs)
@@ -578,7 +578,7 @@ def evaluate_selection_credible_sets(
 
 
 # ---------------------------------------------------------------------------
-# Certainty ensemble (§4.3) -- LCB of certainty over the calibration Dirichlet
+# Certainty ensemble -- LCB of certainty over the calibration Dirichlet
 # ---------------------------------------------------------------------------
 
 def _certainty(posterior: Mapping[str, float]) -> float:
@@ -603,7 +603,7 @@ def certainty_lcb(
     quantile: float = ROBUST_QUANTILE,
 ) -> float:
     """Lower credible bound of ``certainty = 1 - H(P(Z|E))/log K`` across the
-    calibration ensemble (§4.3). Deterministic/point posteriors -> 1; a uniform
+    calibration ensemble. Deterministic/point posteriors -> 1; a uniform
     P(Z|E) -> 0. Seeded from the pinned model + decision-context hash."""
 
     classes = sorted(joint_alpha.keys())
@@ -622,12 +622,12 @@ def certainty_lcb(
             return 0.0
         return _certainty({z: v / total for z, v in unnormalized.items()})
 
-    # Member 0 is the posterior-MEAN P(E|Z) (M2): the un-drawn anchor. A symmetric
+    # Member 0 is the posterior-MEAN P(E|Z): the un-drawn anchor. A symmetric
     # uniform joint_alpha yields an identical P(E|Z) for every Z, so the mean
     # posterior is exactly the (uniform) prior -> certainty 0. Every random draw
     # breaks that symmetry and reports spurious positive certainty, so the mean
     # member (and the floor below) is what makes a uniform interpretation yield a
-    # certainty LCB of 0 and thus zero certification mass (§4.3, §9.2).
+    # certainty LCB of 0 and thus zero certification mass.
     point_certainty = _posterior_certainty(_normalized_mean_emission(joint_alpha))
 
     seed = _seed_int(calibration_model_hash, decision_context_hash)

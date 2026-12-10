@@ -53,7 +53,7 @@ COLD_RETRY_WINDOW = timedelta(days=30)
 #: falling short of "the answer was simply given"; a vault free to raise it to
 #: 1.0 could call an outright answer transfer a repair.
 #:
-#: Measured, not enforced, in this slice: nothing refuses a repair or a
+#: Measured, not enforced: nothing refuses a repair or a
 #: verification on budget. The spend travels on the repair status and on the
 #: cold-scheduling context so the eventual verification can say the episode was
 #: over-budget rather than pretending it was not.
@@ -68,7 +68,7 @@ class RemediationBlocked(RemediationError):
     """A repair that the causal state holds back, with its typed status.
 
     Carries the full :class:`~learnloop.diagnosis.causal_orchestrator.RepairStatus`
-    so a caller can render the §6 learner copy and actions instead of a bare
+    so a caller can render the learner copy and actions instead of a bare
     string. ``str(exc)`` is the learner-facing message.
     """
 
@@ -191,13 +191,14 @@ def prescribe_remediation(
 ) -> dict[str, Any]:
     """Prescribe the passages a repair overlay shows.
 
-    ``passage_provider`` (canonical sources S3, injected by the adapter: this
+    ``passage_provider`` (injected by the adapter: this
     package never imports the service) ranks and verifies passages for the
     misconception, at most one per role. When it is absent, returns nothing,
-    or fails, today's first linked span per facet is used, so the prescription
-    is byte-identical (G11), except that a link into exam or held-out material
-    (the one exam predicate, ``content.sources.exam_material``) is never the
-    passage a repair teaches from (exam protection, 2026-10-13).
+    or fails, the first linked span per facet is used, so the prescription is
+    byte for byte what it is without a provider, except that a link into exam
+    or held-out material (the one exam predicate,
+    ``content.sources.exam_material``) is never the passage a repair teaches
+    from (exam protection).
     """
     episode = repository.remediation_episode(episode_id)
     if episode is None:
@@ -348,7 +349,7 @@ def record_prescription_delivery(
 
 #: An item attempted within this window is still "hot" — serving it again as the
 #: primed half of a repair pair measures short-term memory of the question, not
-#: the repair. Mirrors the lane's own §6.2 day boundary: the cold retry is not
+#: the repair. Mirrors the lane's own day boundary: the cold retry is not
 #: schedulable before +1 day for exactly the same reason.
 RECENT_ATTEMPT_WINDOW = timedelta(days=1)
 
@@ -377,8 +378,8 @@ def _case_target_checkpoint_ids(
     Misconception/candidate cases read the newest diagnosing attempt's receipt
     (`repair_selection` / `common_repair_cover` live there): the repair class's
     `item_step` target_refs carry `checkpoint_id`s, which is the
-    checkpoint-precise targeting signal the facet-overlap ranking used to
-    ignore. A diagnosis-kind case has no misconception-linked receipt path —
+    checkpoint-precise targeting signal facet overlap alone would miss. A
+    diagnosis-kind case has no misconception-linked receipt path —
     its case_ref IS the causal hypothesis id, so the hypothesis's own
     `repair_class_id` resolves through the durable
     `causal_repair_class_definitions` store (migration 133) instead. Empty for
@@ -459,7 +460,7 @@ def _rank_items(
     4. least recently practiced;
     5. item id (stable tie-break).
 
-    Meas §3.A2/§3.A3: an item whose stimulus the practice surface cannot render
+    An item whose stimulus the practice surface cannot render
     is not schedulable, and a repair episode is the worst place to break that
     rule. The primed/cold pair is the *measurement* of whether the repair took;
     serving an error hunt whose worked solution never reaches the surface means
@@ -616,14 +617,14 @@ def start_remediation_treatment(
             )
         raise RemediationError("no practice item is available for this repair")
     primed = ranked[0]
-    # §4.3 / spec §6.2: the cold retry is only a verification if it lands on an
+    # The cold retry is only a verification if it lands on an
     # independent surface. Prefer the best-ranked item in a DIFFERENT surface
     # group; when none exists, record that fact now (cold_item_id stays unset)
     # instead of scheduling a retry the consume-time guard is bound to reject.
     from learnloop.substrate.canonical_projection import surface_group_id
 
     primed_surface = surface_group_id(primed)
-    # Exam protection (owner default 2026-10-13): an item whose own material
+    # Exam protection: an item whose own material
     # the learner was already shown (a reveal of its answer outside its own
     # attempt's feedback, its exercise or book solution read in a source, its
     # prompt rendered in a proposal), or one made from held-out material, is
@@ -687,7 +688,7 @@ def _independent_cold_item(
     first cold item with it (excluding the primed surface), and the cold-retry
     reschedule (``mvp-0.38``) picks a fresh retry's with it (excluding every
     surface the episode already used, then skipping any surface already
-    hard-contaminated since the primed attempt: Codex review F1)."""
+    hard-contaminated since the primed attempt)."""
 
     return next(iter(_independent_cold_candidates(vault, repository, candidates,
                                                   excluded_surfaces=excluded_surfaces)), None)
@@ -716,7 +717,7 @@ def _record_unbound_primed_disposition(
     vault: LoadedVault | None = None,
     clock: Clock | None = None,
 ) -> None:
-    """Typed §4.3 disposition for a primed repair attempt with NO episode.
+    """Typed disposition for a primed repair attempt with NO episode.
 
     Only fires when the attempt's own diagnosis receipt selected a repair
     class: that is the mark of primed *repair activity* (a guided redo or a
@@ -834,16 +835,16 @@ def record_remediation_attempt(
     ``mvp-0.38``) an assisted due cold retry schedule its fresh retry.
     """
 
-    # The cold-retry reschedule (mvp-0.38, owner decision 2026-10-25): help
-    # taken on a due repair cold retry ends it now and schedules one fresh
-    # retry. Live only (``vault``): replay and a regrade pass none, so they
-    # schedule nothing. Off, below the tag, or for any other attempt it does
-    # nothing and the predecessor's branches below run exactly as before.
+    # The cold-retry reschedule (mvp-0.38): help taken on a due repair cold
+    # retry ends it now and schedules one fresh retry. Live only (``vault``):
+    # replay and a regrade pass none, so they schedule nothing. Off, below the
+    # tag, or for any other attempt it does nothing and the branches below run
+    # unchanged.
     if vault is not None:
         try:
             # A savepoint of the attempt's transaction: a failure here rolls
             # the whole reschedule back (the retry stays open for the next
-            # serve to withdraw, as the predecessor leaves it) and never fails
+            # serve to withdraw) and never fails
             # the attempt.
             with repository.atomic():
                 reschedule_assisted_cold_retry(vault, repository, attempt, clock=clock)
@@ -855,7 +856,7 @@ def record_remediation_attempt(
             str(attempt["practice_item_id"])
         )
         if episode is None:
-            # G6: a primed attempt that carries a diagnosed repair class but
+            # A primed attempt that carries a diagnosed repair class but
             # found no episode (the guided redo's held/blocked arm, or any
             # primed retry taken with the repair lane closed) must not vanish —
             # nothing downstream would ever say why no cold retry exists.
@@ -900,8 +901,8 @@ def record_remediation_attempt(
         if not cold_item_id or cold_item_id == str(attempt["practice_item_id"]):
             # No independent surface existed when treatment picked the pair
             # (or a legacy episode reused the primed item). Scheduling would
-            # only manufacture a verification the §6.2 guard rejects on
-            # consume days later — record the typed §4.3 disposition now.
+            # only manufacture a verification the consume-time guard rejects
+            # days later — record the typed disposition now.
             from learnloop.diagnosis.causal_probe_coherence import (
                 record_causal_cold_outcome,
             )
@@ -961,23 +962,22 @@ def record_remediation_attempt(
         repository.update_remediation_episode(
             episode["id"], state="cold_scheduled", primed_attempt_id=attempt["id"], clock=clock
         )
-        # §6.2: resolve the cold-verification inputs NOW and carry them on the
+        # Resolve the cold-verification inputs NOW and carry them on the
         # task. When the retry lands days later, the factor may have closed and
-        # the receipt may be stale; reconstructing them then is exactly the
-        # "future caller" assumption that left this channel unwired.
+        # the receipt may be stale, so they could not be reconstructed then.
         from learnloop.diagnosis.causal_cold_verification import cold_verification_context
 
         context = cold_verification_context(
             None, repository, episode=episode, source_attempt=attempt
         )
         # What this episode spent from the reveal budget, resolved at schedule
-        # time like the rest of the §6.2 context. The verification lands days
+        # time like the rest of the carried context. The verification lands days
         # later, by which point more reveals may have accumulated against the
         # episode; the number carried here is the spend the SCHEDULING decision
         # saw, and `reveal_over_budget` is the fact a later reader would
         # otherwise have to re-derive from a constant it cannot see. Nothing is
-        # blocked on it in this slice — an over-budget episode still schedules
-        # its cold retry, it just cannot later claim nobody noticed.
+        # blocked on it — an over-budget episode still schedules its cold
+        # retry, and the record shows the over-spend.
         spend = episode_reveal_spend(repository, str(episode["id"]))
         context = dict(context) | {
             "reveal_spend": spend,
@@ -985,8 +985,8 @@ def record_remediation_attempt(
             "reveal_over_budget": spend > EPISODE_REVEAL_BUDGET,
         }
         # A diagnosis-kind episode whose context resolves no repair class would
-        # schedule a 30-day retry doomed to land `missing_chain` at verification
-        # (§4.3). New episodes can no longer be minted unmapped, but episodes
+        # schedule a 30-day retry doomed to land `missing_chain` at verification.
+        # The orchestrator's mapping gate mints no unmapped episode, but episodes
         # created before that gate — or through other entry points — still reach
         # here; record the refusal now instead of wasting the measurement.
         if str(episode.get("case_kind") or "") == "diagnosis" and not context.get(
@@ -1063,23 +1063,23 @@ def record_remediation_attempt(
 
     # An exam sitting that happens to serve the cold item must not silently
     # consume the one cold measurement: the sitting is proctored, time-pressured
-    # context — not the unassisted later-session retrieval the §6.2 receipt
+    # context — not the unassisted later-session retrieval the cold-verification receipt
     # claims — and burning the task on it leaves the episode "completed" on
     # contaminated evidence. Same taxonomy split the dual-write chokepoint uses
     # (`exam_evidence` / `exam_attempt`, migrations 018/022).
     if "exam" in str(attempt.get("attempt_type") or ""):
         return
-    # Reader CA2 (mvp-0.34, §15 Q4): an attempt that took help is practice with
-    # help, never the unassisted cold measurement, so it leaves the task open
-    # (the next serve withdraws it as practised since scheduled). Before the
-    # successor submit refused such an attempt on a cold task, so no recorded
-    # attempt reaches here assisted: this changes nothing for them.
+    # From mvp-0.34 an attempt that took help is practice with help, never the
+    # unassisted cold measurement, so it leaves the task open (the next serve
+    # withdraws it as practised since scheduled). Below the tag submit refused
+    # such an attempt on a cold task, so no recorded attempt from then reaches
+    # here assisted.
     if assisted_attempt(attempt):
         return
 
     # Ask for the repair lane by name (migration 139 added a second `kind` to the
     # same table). An unfiltered read returns whichever row sorts first, so a
-    # queued §5.7 certification probe on the same item could shadow the cold
+    # queued certification probe on the same item could shadow the cold
     # retry this function exists to consume.
     task = repository.active_followup_task_for_item(
         str(attempt["practice_item_id"]),
@@ -1122,8 +1122,8 @@ def reschedule_assisted_cold_retry(
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
     """Help taken on a due repair cold retry: end it and schedule ONE fresh
-    cold retry for the same repair (owner decision 2026-10-25, Reader CA2
-    follow-up Q4; ``mvp-0.38``). Returns the fresh task, or None.
+    cold retry for the same repair (``mvp-0.38``). Returns the fresh task, or
+    None.
 
     Acts only with a vault (replay and a regrade pass none: nothing is
     scheduled) and when ``attempt`` is assisted (:func:`assisted_attempt`: hints, a hinted
@@ -1135,7 +1135,7 @@ def reschedule_assisted_cold_retry(
     * the assisted retry is withdrawn now with the existing typed disposition
       (``withdraw_cold_measurement``: ``unmeasurable_no_held_out_surface``,
       reason ``cold_check_help_taken``, ``detail.stage = "submit"``) instead of
-      at the next serve, where the predecessor withdraws it as practised;
+      at the next serve, where it would be withdrawn as practised;
     * unless that retry was itself a fresh one (its context carries
       :data:`ASSISTED_RESCHEDULE_CONTEXT_KEY`): one fresh retry per chain, a
       structural bound (keep), so help taken on every retry never schedules
@@ -1145,21 +1145,21 @@ def reschedule_assisted_cold_retry(
       excluding the primed surface and the assisted retry's (the receipt's
       surface novelty fails on any surface already attempted), skipping any
       surface already hard-contaminated since the primed attempt (its answer
-      seen or its group administered: the final receipt's own scan, Codex
-      review F1); none left is recorded as a refused opportunity
+      seen or its group administered: the final receipt's own scan);
+      none left is recorded as a refused opportunity
       (``no_independent_surface``, or ``no_uncontaminated_surface`` when the
       exposure history ruled them all out) and the repair stays unmeasurable;
     * its timing is the lane's existing rule, read from the attempt that took
       the help (the latest exposure): due ``COLD_RETRIEVAL_DELAY`` after it,
       open for ``COLD_RETRY_WINDOW`` (no new delay);
     * it carries the withdrawn retry's scheduling-time context unchanged (the
-      repair's primed source attempt, repair class, hypotheses: §6.2), plus
+      repair's primed source attempt, repair class, hypotheses), plus
       where it came from, so the coldness receipt scans from the primed
       attempt and records the assisted attempt as the co-intervention it is.
       The episode's cold item moves to the fresh surface (reveal attribution
       follows it); the episode stays ``cold_scheduled``;
     * the fresh retry records its own repair forecast (bound to it, in the
-      same transaction; Codex review F2), so a measured replacement resolves
+      same transaction), so a measured replacement resolves
       in ``learnloop diagnosis calibration`` while the withdrawn retry's
       forecast censors.
 
@@ -1261,7 +1261,7 @@ def _reschedule_assisted_cold_retry(
     independent = _independent_cold_candidates(
         vault, repository, [item for item in ranked if item.id not in excluded_ids], excluded_surfaces=excluded,
     )
-    # Codex review F1: the fresh retry keeps the primed source attempt, so its
+    # The fresh retry keeps the primed source attempt, so its
     # final receipt scans from it. A surface whose answer the learner saw, or
     # whose group they were administered, since then is already a hard
     # contamination there: skip it (first clean one in rank order) rather than
@@ -1329,11 +1329,11 @@ def _reschedule_assisted_cold_retry(
         clock=clock,
     )
     repository.update_remediation_episode(episode_id, cold_item_id=fresh_item.id, clock=clock)
-    # Codex review F2: the replacement gets its own repair forecast, bound to
+    # The replacement gets its own repair forecast, bound to
     # its own task in this scheduling transaction (the receipt key carries the
     # task, so the withdrawn retry's forecast stays as written and censors on
     # its disposition). It is the primed attempt's forecast, as the original
-    # was: the repair class and hypotheses are the carried §6.2 context.
+    # was: the repair class and hypotheses are the carried context.
     if source_attempt is not None:
         _repair_forecast(
             vault, repository, source_attempt,
@@ -1350,7 +1350,7 @@ def _reschedule_assisted_cold_retry(
 
 def assisted_attempt(attempt: Mapping[str, Any]) -> bool:
     """Did the attempt take help (hints, a hinted type) or see its answer
-    (primed)? Such an attempt never answers a cold measurement (Reader CA2)."""
+    (primed)? Such an attempt never answers a cold measurement."""
 
     return (
         int(attempt.get("hints_used") or 0) > 0
@@ -1382,15 +1382,15 @@ def withdraw_cold_measurement(
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
     """Withdraw an open cold measurement its selected surface can no longer
-    give a cold reading (the one eligibility decision, ``mvp-0.27``; Codex
-    review F2): the item's answer was shown with no lapse (submit primes it
+    give a cold reading (the one eligibility decision, ``mvp-0.27``): the
+    item's answer was shown with no lapse (submit primes it
     until an attempt, and an attempt on it is a hard exposure of the cold item
     in the receipt's scan), or the item was attempted since the check was set.
 
-    Re-timing such a check only promised a measurement that could not be
-    cold, and spent the learner's answer on it. So it ends now, honestly:
+    Re-timing such a check would only promise a measurement that could not be
+    cold, and spend the learner's answer on it. So it ends now, honestly:
 
-    * a repair ``cold_retry`` records its typed §4.3 disposition
+    * a repair ``cold_retry`` records its typed disposition
       (:data:`WITHDRAWN_COLD_RETRY_OUTCOME`, no servable independent
       opportunity, ``detail.stage = stage`` (``"serve"``; ``"submit"`` when the
       cold-retry reschedule ends an assisted retry in its attempt's step) with
@@ -1406,8 +1406,8 @@ def withdraw_cold_measurement(
     status guard). Returns the task as it now stands, or None when it was not
     open.
 
-    The task is read and checked inside that transaction (Codex re-review
-    F5): a submit may consume it between a caller's look and the lock, with
+    The task is read and checked inside that transaction: a submit may
+    consume it between a caller's look and the lock, with
     its consume-time disposition still to be written, and the one-row-per-task
     outcome index would then keep this withdrawal's label on a consumed task
     for good. Under ``BEGIN IMMEDIATE`` a consume either committed first (so
@@ -1440,7 +1440,7 @@ def withdraw_cold_measurement(
                 repair_class_id=str(context.get("repair_class_id") or "") or None,
                 hypothesis_ids=[str(value) for value in context.get("hypothesis_ids") or []],
                 # The surface stopped being an independent opportunity before
-                # it was administered (spec §4.3: only a genuine one
+                # it was administered (only a genuine one
                 # right-censors).
                 servable_opportunity=False,
                 detail={
