@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.report` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The learned lesson-check weight's report lines (spec_teacher_v1 §12.1 "Kill switch and monitoring").
+`learnloop.teacher.report` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The learned lesson-check weight's report lines.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `report(vault: Any, repository: Any, *, today: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/report.py), line 44)
-- `lesson_report(vault: Any, repository: Any, *, today: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/report.py), line 302) — TE2-log's report lines (spec §11.10), read-only: lessons (opened, closed by reason, active and elapsed minutes apart with the intervals missing, delayed checks committed, due, answered and their results), episodes (by kind; probes generated, refused, retired and answered; detour…
+- `lesson_report(vault: Any, repository: Any, *, today: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/report.py), line 302) — The episode log's report lines, read-only: lessons (opened, closed by reason, active and elapsed minutes apart with the intervals missing, delayed checks committed, due, answered and their results), episodes (by kind; probes generated, refused, retired and answered; detours by r…
 
 ### Module constants
 
@@ -78,7 +78,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_lessons_part(vault: Any, repository: Any, connection: Any, today: str) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 146)
 - `_episodes_part(episodes: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 203)
 - `_coverage_part(episodes: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 237)
-- `_forecasts_part(vault: Any, connection: Any, today: str) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 249) — ``lesson_probe_correct`` against the probes' grades; ``lesson_node_held`` against natural outcomes (the first qualifying cold outcome: self-selected) and, apart, against RO5's randomized checks (each with its ``r``).
+- `_forecasts_part(vault: Any, connection: Any, today: str) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 249) — ``lesson_probe_correct`` against the probes' grades; ``lesson_node_held`` against natural outcomes (the first qualifying cold outcome: self-selected) and, apart, against the router's randomized checks (each with its ``r``).
 
 ## Who imports or calls it
 

@@ -72,7 +72,7 @@ class Goal(VaultModel):
     # remain useful without one: consumers may derive a narrower exam/practice
     # quest from the rest of the goal contract.
     intent_sentence: str | None = None
-    # WB3: user-chosen workbench posture per Goal ('syllabus' source-first vs. 'quest' work-first / fiery).
+    # User-chosen workbench posture per Goal ('syllabus' source-first vs. 'quest' work-first / fiery).
     # Omitted when default ('syllabus') so existing vault YAML / identity pins remain byte-identical.
     posture: Literal["syllabus", "quest"] = Field(default="syllabus", exclude_if=lambda v: v == "syllabus")
     # Distinguishes a learner-authored operational goal from one created merely
@@ -87,7 +87,7 @@ class Goal(VaultModel):
     facet_scope: GoalFacetScope = Field(default_factory=GoalFacetScope)
     due_at: str | None = None
     exam: GoalExamConfig = Field(default_factory=GoalExamConfig)
-    # Controlled-writer mirror of the confirmed terminal-contract head (P0.4 §3.4).
+    # Controlled-writer mirror of the confirmed terminal-contract head.
     # Written ONLY by goal_contracts.confirm/append_* -- direct YAML draft edits
     # never touch these. None on unconfirmed goals + all legacy vaults.
     confirmed_contract_head_id: str | None = None
@@ -252,7 +252,7 @@ class RubricCriterion(VaultModel):
     # what-ifs) and carry a reduced, symmetric evidence-mass multiplier.
     # Existing vault files omit the field and default to "core".
     tier: Literal["core", "transfer"] = "core"
-    # Knowledge-model §5.1 observation contract (all optional for legacy items;
+    # The criterion's observation contract (all optional for legacy items;
     # authored ``targets`` always override the mode->capability default mapping).
     targets: list[CriterionTarget] = Field(default_factory=list)
     depends_on: list[str] = Field(default_factory=list)
@@ -267,7 +267,7 @@ class RubricFatalError(VaultModel):
     id: str
     description: str
     max_grade: int
-    # Optional link to a registry belief (spec §1.2): when set, this fatal error
+    # Optional link to a registry belief: when set, this fatal error
     # is the signature a holder of the misconception trips. Absent on legacy items.
     misconception_id: str | None = None
 
@@ -309,7 +309,7 @@ class DefaultRubric(VaultModel):
     rubric: Rubric
 
 
-# Requirement modality (knowledge-model §8.2): only ``hard`` and exercised
+# Requirement modality: only ``hard`` and exercised
 # ``path_specific`` requirements materially affect task likelihood/attribution.
 RequirementModality = Literal["hard", "path_specific", "facilitating", "instructional_order"]
 
@@ -358,12 +358,12 @@ class LearningObject(VaultModel):
     summary: str
     prerequisites: list[str] = Field(default_factory=list)
     confusables: list[str] = Field(default_factory=list)
-    # Knowledge-model §7.2 AND/OR requirement recipes. Flat ``evidence_facets``
+    # AND/OR requirement recipes. Flat ``evidence_facets``
     # (used for search/legacy compat) is derived from these by the loader, never
     # the source of readiness math. Absent on legacy LOs.
     blueprints: list[Blueprint] = Field(default_factory=list)
     difficulty_prior: float | None = Field(default=None, ge=0.0, le=1.0)
-    # Provenance of difficulty_prior; non-hashed metadata (spec §6.1), not item content.
+    # Provenance of difficulty_prior; non-hashed metadata, not item content.
     difficulty_source: Literal["author", "llm_estimate", "empirical", "calibrated"] | None = None
     tags: list[str] = Field(default_factory=list)
     provenance: Provenance = Field(default_factory=Provenance)
@@ -381,9 +381,9 @@ def recipe_components(recipe: "BlueprintRecipe") -> list["RecipeComponent"]:
 
 
 def learning_object_facet_union(lo: "LearningObject") -> list[str]:
-    """Derived flat union of every facet referenced by an LO's blueprints (§7.2).
+    """Derived flat union of every facet referenced by an LO's blueprints.
 
-    This replaces a hand-authored flat ``evidence_facets`` list: it is used for
+    It stands in for a hand-authored flat ``evidence_facets`` list: it is used for
     search and legacy compatibility only, never as the source of readiness math.
     Deterministic (first-seen order).
     """
@@ -501,12 +501,12 @@ class DiscriminationProfile(VaultModel):
 
     id: str
     #: The belief in learner-model terms -- what the learner thinks is TRUE, not
-    #: a description of the wrong answer. (spec §2.1 G1's distinction, which the
-    #: grading contract already enforces on ``misconception_statement``.)
+    #: a description of the wrong answer. (The distinction the grading contract
+    #: also enforces on ``misconception_statement``.)
     hypothesis: str
     #: What a holder of ``hypothesis`` writes on THIS item. Categorically
     #: distinct from ``expected_answer``, or the item is blind to the belief it
-    #: claims to profile and §3.0's gate blocks it.
+    #: claims to profile and the planted-persona gate blocks it.
     observable_signature: str
     #: Registry link when the hypothesis is a known belief. Absent for a facet
     #: error-signature profile or a genuinely novel candidate.
@@ -514,14 +514,14 @@ class DiscriminationProfile(VaultModel):
     #: The facet whose claim the hypothesis contradicts, when it is facet-scoped.
     facet_id: str | None = None
     #: Rubric criteria a holder of this hypothesis loses points on. Analysis
-    #: input for A4 commissioning (two profiles with the same set are exactly
+    #: input for contrast-pair commissioning (two profiles with the same set are exactly
     #: identifiability check 3's "equivalent planted profiles"); never a grading
     #: constraint.
     fails_criteria: list[str] = Field(default_factory=list)
     #: Free-text cues that separate this profile from its neighbours in a trace.
     distinguishing_features: list[str] = Field(default_factory=list)
     #: Where the profile came from. ``authored`` is admitted (a novel candidate
-    #: is legitimate) but is the arm A4 commissioning prefers to replace, because
+    #: is legitimate) but is the arm contrast-pair commissioning prefers to replace, because
     #: a registry-linked profile can be checked against evidence elsewhere.
     source: Literal[
         "misconception_registry", "facet_error_signature", "authored"
@@ -541,9 +541,9 @@ class DifferingComponent(VaultModel):
     facet: str
     capability: str
     #: Prose statement of what changes in the STRUCTURE of the correct answer --
-    #: does a precondition hold, is the theorem applicable. §3.A4 forbids a
-    #: manipulation that changes only values: "different numbers is a clone, and
-    #: kinship will correctly refuse to count it twice anyway."
+    #: does a precondition hold, is the theorem applicable. A manipulation that
+    #: changes only values does not make a pair: different numbers is a clone, and
+    #: kinship will correctly refuse to count it twice anyway.
     structural_change: str | None = None
 
 
@@ -569,7 +569,7 @@ class PlantedError(VaultModel):
     step_ref: str
     source: Literal["misconception_registry", "facet_error_signature"]
     #: The registry text that was planted, verbatim. Persona planting and the
-    #: §3.0 invisibility check both compare against this exact string, so a
+    #: persona gate's invisibility check both compare against this exact string, so a
     #: paraphrase here silently weakens the gate.
     error_signature: str
     #: What a correct repair must produce. Non-empty, always: see the class note.
@@ -677,8 +677,8 @@ class ActivityFamily(VaultModel):
     learning_object_id: str
     idea_statement: str
     retrieval_target: str
-    # Spec §5.1: generator programs, the ensemble path (§5.3), source-anchored
-    # spans or owner-authored families.
+    # Generator programs, the ensemble path, source-anchored spans or
+    # owner-authored families.
     source_kind: Literal["generator", "ensemble", "source_anchored", "authored"] = "authored"
     reference: FamilyReference = Field(default_factory=FamilyReference)
     generator: dict[str, Any] | None = None
@@ -768,17 +768,17 @@ class PracticeItem(VaultModel):
     prompt: str
     expected_answer: str | dict[str, Any]
     difficulty: float | None = Field(default=None, ge=0.0, le=1.0)
-    # Provenance of difficulty; non-hashed metadata (spec §6.1), not item content.
-    # ``solver_panel``: a PF-b per-variant offset from the solve rate of a panel
-    # of models (Slice 2 §5.4); LLM self-labels never set it.
+    # Provenance of difficulty; non-hashed metadata, not item content.
+    # ``solver_panel``: a per-variant offset from the solve rate of a panel
+    # of models; LLM self-labels never set it.
     difficulty_source: Literal[
         "author", "llm_estimate", "empirical", "calibrated", "solver_panel"
     ] | None = None
-    # Daily-loop DL1 (spec_daily_loop_v1 §6.4): the author's (usually an LLM's)
-    # estimate of the minutes needed to answer, the starting guess the
-    # learner's own durations shrink away from. A planning label only: never
-    # evidence, outside ``practice_item_hash``, and omitted when null so items
-    # written before it (and their snapshot hashes) are unchanged.
+    # The author's (usually an LLM's) estimate of the minutes needed to
+    # answer, the starting guess the learner's own durations shrink away from.
+    # A planning label only: never evidence, outside ``practice_item_hash``,
+    # and omitted when null so items without it (and their snapshot hashes)
+    # keep their bytes.
     expected_minutes: float | None = Field(
         default=None, gt=0.0, le=240.0, exclude_if=lambda value: value is None
     )
@@ -788,7 +788,7 @@ class PracticeItem(VaultModel):
     retrieval_demand: float | None = Field(default=None, ge=0.0, le=1.0)
     transfer_distance: float | None = Field(default=None, ge=0.0, le=1.0)
     scaffold_level: float | None = Field(default=None, ge=0.0, le=1.0)
-    # Depth-rung metadata (spec v2 §4 / spec_p1 §3.4): the closed-vocab
+    # Depth-rung metadata: the closed-vocab
     # capability + the item's point in task-feature space, stamped by the rung-
     # targeted generation path. Optional so pre-rung vault files load unchanged.
     capability: Literal[
@@ -799,35 +799,35 @@ class PracticeItem(VaultModel):
     task_feature_schema: str | None = None
     surface_family: str | None = None
     evidence_fingerprint: EvidenceFingerprint = Field(default_factory=EvidenceFingerprint)
-    # spec §5.2.2: for generated diagnostics, the categorically-divergent answer a
+    # For generated diagnostics, the categorically-divergent answer a
     # holder of the targeted belief would give. Round-trips through patches so the
     # sim gate and review policy can read it off the applied item. None otherwise.
     misconception_consistent_answer: str | None = None
-    # Meas §3.A5: per plausible candidate hypothesis, what a holder of that
-    # hypothesis visibly produces. Extends the single authored link an item can
-    # carry today (`RubricFatalError.misconception_id`, one fatal error -> one
-    # belief) from a boolean detector to the *shape* of the wrong answer. Empty
-    # on every item authored before A5, which is why it is a list and not a
-    # required contract.
+    # Per plausible candidate hypothesis, what a holder of that hypothesis
+    # visibly produces. Extends the single authored link an item can carry
+    # (`RubricFatalError.misconception_id`, one fatal error -> one belief) from a
+    # boolean detector to the *shape* of the wrong answer. Empty on items
+    # authored without profiles, which is why it is a list and not a required
+    # contract.
     discrimination_profiles: list[DiscriminationProfile] = Field(default_factory=list)
-    # Meas §3.A4: the pair binding. `contrast_of` names the other member and
+    # The contrast pair's binding. `contrast_of` names the other member and
     # `differing_component` names the ONE requirement they differ on, so the
     # analysis is structural rather than inferred. Both are set on both members.
     contrast_of: str | None = None
     differing_component: DifferingComponent | None = None
-    # Meas §3.A3: the worked solution with its registry-planted errors, or the
+    # The worked solution with its registry-planted errors, or the
     # clean rotation. Present only on error-hunt items.
     error_hunt: ErrorHuntContract | None = None
-    # Meas §3.A2: this item's place in a laddered stem. `laddered_stem.stem_id`
+    # This item's place in a laddered stem. `laddered_stem.stem_id`
     # mirrors `evidence_fingerprint.shared_stimulus_id`; the kinship rule reads
     # the fingerprint, this carries the authoring intent (part order, count, and
     # the stimulus text a renderer shows once).
     laddered_stem: LadderedStemContract | None = None
     repair_targets: list[str] = Field(default_factory=list)
     grading_rubric: Rubric | None = None
-    # Owner rule 2026-10-13 (method-explicit items): the method this item's
-    # statement requires, when its target IS that method. Omitted when null,
-    # so items without one serialize (and hash) exactly as before.
+    # Method-explicit items: the method this item's statement requires, when
+    # its target IS that method. Omitted when null, so items without one
+    # serialize (and hash) as if the field did not exist.
     required_method: RequiredMethod | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -842,7 +842,7 @@ class PracticeItem(VaultModel):
 
     family_id: str | None = None
     variant_relation: VariantRelation | None = None
-    # Canonical sources S1 (§7.4): the textbook exercise this item presents.
+    # The textbook exercise this item presents.
     # Outside ``practice_item_hash`` and omitted when null, so items without it
     # serialize byte-identically.
     canonical_exercise: CanonicalExercise | None = Field(
@@ -870,7 +870,7 @@ def discriminates(item: "PracticeItem", rubric: "Rubric | None" = None) -> dict[
     """Item-level view of which misconceptions this item's fatal errors catch.
 
     Derived (not authored): maps ``misconception_id`` -> [fatal_error_id] from the
-    ``misconception_id`` links on the resolved rubric's fatal errors (spec §1.2).
+    ``misconception_id`` links on the resolved rubric's fatal errors.
     ``rubric`` defaults to the item's own ``grading_rubric``; pass the resolved
     rubric when the item inherits fatal errors from a default rubric.
     """
@@ -904,7 +904,7 @@ class ErrorTypesFile(VaultModel):
     error_types: list[ErrorType] = Field(default_factory=list)
 
 
-# Closed, domain-general capability vocabulary (knowledge-model §4.1). Stored
+# Closed, domain-general capability vocabulary. Stored
 # as TEXT everywhere and validated in app code (doctor), never as a DB/pydantic
 # enum, so extension stays additive.
 CAPABILITY_VOCABULARY: tuple[str, ...] = (

@@ -44,7 +44,7 @@ VERSION = "lesson_from_check_v1"
 ABOUT = ("What the short check on this topic found just before this lesson opened. Topic-level only: the check's "
          "questions and the learner's answers to them are not given and must not be asked about.")
 
-#: The template hypotheses' gaps in plain words (``diagnosis.probe_hypotheses``, §6.1).
+#: The template hypotheses' gaps in plain words (``diagnosis.probe_hypotheses``).
 _TEMPLATE_WORDS = {
     H_UNFAMILIAR: ("not_learned_yet", "has not learned this topic yet"),
     H_SURFACE_ONLY: ("surface_only", "knows the surface of this topic but not why it works"),

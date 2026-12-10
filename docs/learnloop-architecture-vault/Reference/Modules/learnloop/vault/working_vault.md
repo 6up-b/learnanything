@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.vault.working_vault` exists within [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] to own the behavior summarized by its module contract: An explicit mark on the owner's live working vaults (storage S0).
+`learnloop.vault.working_vault` exists within [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] to own the behavior summarized by its module contract: An explicit mark on the owner's live working vaults.
 
 The authoritative system-level explanation remains in [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,20 +46,20 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/vault/working_vault.py](../../../../../../src/learnloop/vault/working_vault.py) |
-| Source lines | 73 |
+| Source lines | 72 |
 | Owning package | [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `marker_path(root: Path) -> Path` ([source](../../../../../../src/learnloop/vault/working_vault.py), line 28)
-- `mark_working_vault(root: Path, *, reason: str) -> Path` ([source](../../../../../../src/learnloop/vault/working_vault.py), line 32) — Mark ``root`` as a live working vault (idempotent; rewrites the identity).
-- `working_vault_marker_reason(root: Path) -> str | None` ([source](../../../../../../src/learnloop/vault/working_vault.py), line 53) — Why ``root`` is a marked live working vault, or None (no mark, or a copy's).
+- `marker_path(root: Path) -> Path` ([source](../../../../../../src/learnloop/vault/working_vault.py), line 27)
+- `mark_working_vault(root: Path, *, reason: str) -> Path` ([source](../../../../../../src/learnloop/vault/working_vault.py), line 31) — Mark ``root`` as a live working vault (idempotent; rewrites the identity).
+- `working_vault_marker_reason(root: Path) -> str | None` ([source](../../../../../../src/learnloop/vault/working_vault.py), line 52) — Why ``root`` is a marked live working vault, or None (no mark, or a copy's).
 
 ### Module constants
 
-- `MARKER_PARTS` ([src/learnloop/vault/working_vault.py](../../../../../../src/learnloop/vault/working_vault.py), line 25)
+- `MARKER_PARTS` ([src/learnloop/vault/working_vault.py](../../../../../../src/learnloop/vault/working_vault.py), line 24)
 
 ### Explicit exports
 

@@ -65,7 +65,7 @@ class VaultPaths:
     def note_path(self, subject_id: str, note_id: str) -> Path:
         return self.subject_dir(subject_id) / "notes" / f"{note_id}.md"
 
-    # --- Vault-level source library (spec_source_ingestion_v2 §4.1) ----------
+    # --- Vault-level source library ------------------------------------------
     # New canonical sources live at vault level, not under subjects/<id>/notes/.
     # Legacy subject-scoped source notes remain readable in place forever.
 
@@ -76,7 +76,7 @@ class VaultPaths:
     @property
     def source_sets_path(self) -> Path:
         # source_sets.yaml co-located with the vault-level source library, since
-        # members pin sources/<source_id> revisions (spec_source_ingestion_v2 §4.3).
+        # members pin sources/<source_id> revisions.
         return self.root / "sources" / "source_sets.yaml"
 
     def source_dir(self, source_id: str) -> Path:
@@ -100,7 +100,7 @@ class VaultPaths:
 
     @property
     def animations_dir(self) -> Path:
-        # content-addressed rendered explainer mp4s (spec_fork_features §2)
+        # content-addressed rendered explainer mp4s
         return self.root / "media" / "animations"
 
 

@@ -1,40 +1,40 @@
-"""Teacher v2 TE6: a lesson's delayed retention check, generated (spec_teacher_v2 §7.2-§7.3; owner 2026-11-20).
+"""A lesson's delayed retention check, generated.
 
-On the owner's vault every delayed check went missing: the vault had no unseen question on the LOs lessons land. From
-mvp-0.80 a landed node's retention check is a **commitment** made when the node lands, whatever exists yet, with a
-visible state (``being_written``, ``ready``, ``missing``, ``exposed``, ``answered``), recorded event by event in
-``lesson_delayed_checks`` (migration 279; read by the receipt, the brief and the delivery reader):
+A vault often has no unseen question on the LOs a lesson lands, so a retention check left to the vault would go
+missing. From mvp-0.80 a landed node's retention check is a **commitment** made when the node lands, whatever exists
+yet, with a visible state (``being_written``, ``ready``, ``missing``, ``exposed``, ``answered``), recorded event by
+event in ``lesson_delayed_checks`` (migration 279; read by the receipt, the brief and the delivery reader):
 
-1. **The source is a logged draw, not a rule** (§7.2, owner Q2). Where the delayed picker has a vault item for the
+1. **The source is a logged draw, not a rule.** Where the delayed picker has a vault item for the
    node, a fair coin (:data:`VAULT_SHARE`) chooses between that item and a generated question, its seed, draw and
    propensity on the commitment; where it has none, generated (propensity 1). The draw is a function of the lesson and
    the node alone, so the node's retention forecast, its check's mass and the close read the same source.
 2. **Generated from landing.** A durable job (``followup_generation_jobs`` kind ``lesson_delayed``, key
-   ``lesson_delayed:<lesson>:<node>:retention``) authors the question through FG1's operation (the plan route only: a
-   metered client is sent nothing). The author gets the LO and its taught facets as the target, never the lesson's
-   transcript. FG1's output checks admit it and it is **sealed** (``db.stores.lesson_delayed_sealed``): no practice
-   item, no file, no row an item reader queries holds it until it is served. While the plan route is down the job
-   waits for it, until the check's date.
+   ``lesson_delayed:<lesson>:<node>:retention``) authors the question through follow-up generation's operation (the
+   plan route only: a metered client is sent nothing). The author gets the LO and its taught facets as the target,
+   never the lesson's transcript. Follow-up generation's output checks admit it and it is **sealed**
+   (``db.stores.lesson_delayed_sealed``): no practice item, no file, no row an item reader queries holds it until it is
+   served. While the plan route is down the job waits for it, until the check's date.
 3. **Screened against the whole lesson** at its close (or, when written after the close, as it is admitted), three
    gates beyond admission (:func:`screen`): the question's word pairs and lineage against everything the lesson
    displayed (``teacher.delayed.question_overlap`` at the house exposure threshold, reused); the lesson's own checks
    as the comparator (a question whose answer one of the lesson's checks already gave is the same check); and whether
-   the answer appears in what the lesson showed. That last is the Decider's shared reveal judgment in the spec; that
-   judgment is not built yet, so its lexical stand-in decides (``span_answer_overlap`` at the tutor's leak threshold,
-   recorded as :data:`REVEAL_JUDGE`). Where that stand-in cannot establish independence (an answer it cannot
-   measure, an object the lesson displayed) the verdict is ``uncertain``, never ``passed``. A question that fails or
-   is uncertain is withdrawn and the check is ``missing`` with the gate.
+   the answer appears in what the lesson showed. That last is decided by a lexical stand-in for the Decider's shared
+   reveal judgment (``attempts.reveal_judgment``, which this screen does not call): ``span_answer_overlap`` at the
+   tutor's leak threshold, recorded as :data:`REVEAL_JUDGE`. Where that stand-in cannot establish independence (an
+   answer it cannot measure, an object the lesson displayed) the verdict is ``uncertain``, never ``passed``. A question
+   that fails or is uncertain is withdrawn and the check is ``missing`` with the gate.
 4. **Ready:** a Check once commitment (``test_me_later``) on the question, dated by retrievability as the vault path
-   is. On or after its date, the first serving build of Today makes it an ordinary parked item with FG1's
-   single-use identity in the transaction that records it ``served`` (``scheduling.lesson_delayed_serve``); from then
-   it is served only as its own Check once (:func:`serve_refusal`), cold, burned at first open. An LO re-taught or an
-   answer shown since its commitment makes it ``exposed`` instead (recorded, never served). Once answered it is never
-   served again (the burn), never a practice item and never a delayed-check candidate (``delayed_checks.candidates``
-   leaves out every generated question).
+   is. On or after its date, the first serving build of Today makes it an ordinary parked item with follow-up
+   generation's single-use identity in the transaction that records it ``served`` (``scheduling.lesson_delayed_serve``);
+   from then it is served only as its own Check once (:func:`serve_refusal`), cold, burned at first open. An LO
+   re-taught or an answer shown since its commitment makes it ``exposed`` instead (recorded, never served). Once
+   answered it is never served again (the burn), never a practice item and never a delayed-check candidate
+   (``delayed_checks.candidates`` leaves out every generated question).
 5. **Fail honestly:** a question still not written at the date (route down, refusals, a failed screen) is ``missing``
    with its reason, and the commitment stays on the lesson's record.
 
-**Teacher v2 TE8a (from the open-lessons tag): a check a partial receipt committed is screened when it is served.**
+**From the open-lessons tag, a check a partial receipt committed is screened when it is served.**
 Its lesson may go on after the receipt, so no screen before the check's date can know what the lesson will show. The
 job writes its question and does not screen it (:func:`partial_commitment`). On or after its date the serving build
 asks for the screen (``scheduling.lesson_delayed_serve``), and the job runs it in one write transaction
@@ -47,7 +47,7 @@ it as against any of the lesson's items (``teacher.service._record_reveals``): a
 an item-specific reveal, so a later answer is not cold. While it waits for its screen the check is neither ``missing``
 nor served (``scheduling.lesson_delayed.waits_for_serve_screen``).
 
-Transfer checks stay the vault picker's (TE6b generates them).
+Transfer checks are always the vault picker's.
 """
 
 from __future__ import annotations
@@ -85,9 +85,10 @@ from learnloop.teacher.delayed_draw import DRAW_VERSION, VAULT_SHARE, source_dra
 SCREEN_VERSION = "lesson_delayed_screen_v2"
 #: What an admitted question's event records.
 ADMISSION_VERSION = "lesson_delayed_admission_v1"
-#: The reveal judgment that decided gate 3: the Decider's shared judgment is not built, so its lexical stand-in.
+#: The reveal judgment that decided gate 3: a lexical stand-in, since this screen does not call the Decider's.
 REVEAL_JUDGE = "lexical_stand_in:span_answer_overlap"
-#: How the author is told where the question goes (data, never instructions; FG1's ``router_decision`` slot).
+#: How the author is told where the question goes (data, never instructions; follow-up generation's
+#: ``router_decision`` slot).
 DECISION = {"origin": "lesson_delayed", "chosen": "delayed_retention_check", "timing": "days_later",
             "note": "a lesson taught this topic; days later the learner answers one question on it alone, cold"}
 
@@ -133,7 +134,7 @@ def at_close(vault: Any, repository: Any, *, lesson_id: str, entries: Sequence[d
     """The close's part (in its transaction): each retention entry of the receipt (``teacher.delayed.commit_checks``)
     gets its commitment and events. A vault item's check is ``ready`` now; a generated one is screened now if its
     question was admitted, else it stays ``being_written`` and the job screens it when it lands. The entries are
-    updated in place with each check's state; returns warnings for the receipt. ``exposure`` None (TE8a, a partial
+    updated in place with each check's state; returns warnings for the receipt. ``exposure`` None (a partial
     receipt): a generated check is screened when it is served, never here."""
 
     from learnloop.followup_serve import queue
@@ -141,7 +142,7 @@ def at_close(vault: Any, repository: Any, *, lesson_id: str, entries: Sequence[d
     warnings: list[str] = []
     for entry in entries:
         if entry.get("purpose") != PURPOSE or not entry.get("node_id") or "draw" not in entry:
-            # No draw: a node closed below the tag keeps its predecessor's check and writes no ledger row.
+            # No draw: a node closed below the tag keeps its vault-only check and writes no ledger row.
             continue
         node, lo = str(entry["node_id"]), str(entry["learning_object_id"])
         draw = dict(entry.get("draw") or {})
@@ -178,7 +179,7 @@ def at_close(vault: Any, repository: Any, *, lesson_id: str, entries: Sequence[d
 @dataclass(frozen=True)
 class Exposure:
     """Everything the lesson displayed (its words, cited passages and recap), the lineage of the vault items it
-    showed, and its own checks' questions and solutions. ``unrecoverable`` (TE8a): items the lesson displayed whose
+    showed, and its own checks' questions and solutions. ``unrecoverable``: items the lesson displayed whose
     content could not be read back; the screen refuses on any (fail closed)."""
 
     texts: tuple[str, ...]
@@ -207,7 +208,7 @@ def _answer_text(value: Any) -> str:
     return value if isinstance(value, str) else json.dumps(value, sort_keys=True)
 
 
-#: TE8a: the gate when content the lesson displayed cannot be read back (a probe item gone): nothing can be judged.
+#: The gate when content the lesson displayed cannot be read back (a probe item gone): nothing can be judged.
 UNRECOVERABLE_GATE = "displayed_content_unrecoverable"
 #: The screen's verdict when its lexical stand-in cannot establish independence (never a cold measurement).
 UNCERTAIN = "uncertain"
@@ -236,8 +237,7 @@ def screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]:
        ``0``, ``No``), or it asks about a numeric object the lesson displayed (a worked example restated in other
        words keeps its matrix; word pairs miss it). The receipt says ``uncertain``, never ``passed``, and the check
        is not a cold measurement. Neither test is a tuned number: the first is the stand-in's own domain, the second
-       a shared object; both only make the screen stricter (an owner's call until the Decider's reveal judgment
-       replaces the stand-in)."""
+       a shared object; both only make the screen stricter."""
 
     from learnloop.delayed_checks import lineage
     from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD
@@ -296,7 +296,7 @@ def screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expos
 
 def screen_at_serve(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, turn: int, due: str,
                     dated_by: Any = None, clock: Clock | None = None) -> str:
-    """TE8a: a check a partial receipt committed, screened when it is served (module docstring), in the caller's write
+    """A check a partial receipt committed, screened when it is served (module docstring), in the caller's write
     transaction: ``exposure`` is everything its lesson displayed up to its latest turn ``turn``. The screen is recorded
     with that turn (``lesson_delayed_screens``); a first pass makes the check ``ready`` (its commitment), a failure
     ``exposed`` with the gate. Returns the state. It never claims or publishes: the serving build alone does."""
@@ -332,7 +332,7 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
         # turn and append-only, so one written now would keep a later passing screen at the same turn from counting.
         return check.recorded_state()[0]
     if at_turn is not None:
-        # TE8a: every screen at serve is its own record, with the lesson turn it read (the serving build publishes the
+        # Every screen at serve is its own record, with the lesson turn it read (the serving build publishes the
         # check only while that turn of its latest passing screen is still the lesson's latest).
         from learnloop.clock import utc_now_iso
 
@@ -370,7 +370,7 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
 
 
 # =============================================================================
-# The job (FG1's worker slot)
+# The job (a follow-up generation worker slot)
 # =============================================================================
 
 
@@ -433,14 +433,14 @@ def deferred_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[s
     with repository.connection() as connection:
         lesson = store.lesson(connection, lesson_id) or {}
     # Only where screens at serve exist (a lesson opened at the open-lessons tag): below it a written question whose
-    # job runs after its date is missing, as before.
+    # job runs after its date is missing.
     if not lesson.get("closed_at") or not open_lessons_on(lesson.get("algorithm_version")):
         return None
     return receipt_entry(repository, lesson_id, node_id)
 
 
 def partial_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None:
-    """TE8a: the node's retention entry (its date) when a partial receipt committed its check, else None: such a check
+    """The node's retention entry (its date) when a partial receipt committed its check, else None: such a check
     is screened when it is served, never when its question is written or its lesson closes."""
 
     with repository.connection() as connection:

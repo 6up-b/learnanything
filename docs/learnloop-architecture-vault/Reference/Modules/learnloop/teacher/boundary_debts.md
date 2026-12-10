@@ -47,28 +47,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py) |
-| Source lines | 215 |
+| Source lines | 216 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Receipts` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 51) — How the lesson service writes partial receipts, handed in by it (``teacher.service.PARTIAL_RECEIPTS``) so this module never imports the service: ``owed(repository, lesson_id)``, read without a write transaction; ``write(vault, repository, lesson_id, boundary=, origin=, clock=)``…
-- `outstanding(repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 62)
-- `record(repository: Any, *, boundary: str, origin: str | None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 67) — One debt, in its own short transaction.
-- `drain(vault: Any, repository: Any, *, by: str, receipts: Receipts, clock: Clock | None=None) -> list[str] | None` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 74) — Repay every outstanding debt: each open lesson's partial receipt and the debts' repaid marks, in one transaction.
-- `at_boundary(vault: Any, repository: Any, *, boundary: str, origin: str | None, receipts: Receipts, clock: Clock | None=None, spawn: Callable[..., Any] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 125) — A desktop boundary's partial receipts (module docstring); the lessons written now.
-- `wait_and_drain(vault: Any, repository: Any, *, receipts: Receipts, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None) -> list[str] | None` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 171) — The waiter's work: block on the lesson lock held shared, holding nothing else, until the step that kept the boundary out lets go, then repay what is still outstanding (an admission or a boundary may have repaid it first).
-- `start_waiter(vault: Any, repository: Any, *, receipts: Receipts, clock: Clock | None=None, spawn: Callable[..., Any] | None=None) -> Any` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 187) — Start :func:`wait_and_drain` in the background.
+- `class Receipts` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 52) — How the lesson service writes partial receipts, handed in by it (``teacher.service.PARTIAL_RECEIPTS``) so this module never imports the service: ``owed(repository, lesson_id)``, read without a write transaction; ``write(vault, repository, lesson_id, boundary=, origin=, clock=)``…
+- `outstanding(repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 63)
+- `record(repository: Any, *, boundary: str, origin: str | None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 68) — One debt, in its own short transaction.
+- `drain(vault: Any, repository: Any, *, by: str, receipts: Receipts, clock: Clock | None=None) -> list[str] | None` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 75) — Repay every outstanding debt: each open lesson's partial receipt and the debts' repaid marks, in one transaction.
+- `at_boundary(vault: Any, repository: Any, *, boundary: str, origin: str | None, receipts: Receipts, clock: Clock | None=None, spawn: Callable[..., Any] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 126) — A desktop boundary's partial receipts (module docstring); the lessons written now.
+- `wait_and_drain(vault: Any, repository: Any, *, receipts: Receipts, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None) -> list[str] | None` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 172) — The waiter's work: block on the lesson lock held shared, holding nothing else, until the step that kept the boundary out lets go, then repay what is still outstanding (an admission or a boundary may have repaid it first).
+- `start_waiter(vault: Any, repository: Any, *, receipts: Receipts, clock: Clock | None=None, spawn: Callable[..., Any] | None=None) -> Any` ([source](../../../../../../src/learnloop/teacher/boundary_debts.py), line 188) — Start :func:`wait_and_drain` in the background.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 40)
-- `BY_WAITER` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 43)
-- `BY_ADMISSION` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 44)
-- `BY_BOUNDARY` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 45)
-- `HOLDER_KIND` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 47)
+- `LOG` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 41)
+- `BY_WAITER` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 44)
+- `BY_ADMISSION` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 45)
+- `BY_BOUNDARY` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 46)
+- `HOLDER_KIND` ([src/learnloop/teacher/boundary_debts.py](../../../../../../src/learnloop/teacher/boundary_debts.py), line 48)
 
 ### Explicit exports
 

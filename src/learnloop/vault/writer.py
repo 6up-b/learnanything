@@ -106,7 +106,8 @@ PRACTICE_ITEM_ORDER = [
     "trace_contract",
     "variant_contract",
     "teach_back_source",
-    # Meas §3.A2-§3.A5 instrument contracts. Placed before `prompt` because they
+    # The instrument contracts (laddered stem, error hunt, contrast pair,
+    # discrimination profiles). Placed before `prompt` because they
     # are what the item IS, not decoration on it: an error-hunt's worked solution
     # and a laddered stem's stimulus are read together with the prompt, and a
     # contrast pair is unreadable without its counterpart id in view.
@@ -293,7 +294,7 @@ def upsert_practice_item(
     target_path = paths.practice_item_path(primary_subject, practice_item_id)
     # Read, merge, validate and publish inside the vault mutation lock, the
     # critical section family apply/undo also holds: neither can publish a file
-    # read before the other's write (review F1). Re-entrant for callers that
+    # read before the other's write. Re-entrant for callers that
     # already hold it (proposal accept, family operations).
     with vault_mutation_lock(vault.root, purpose="practice_item_write"):
         current_path = _locate_entity_path(vault.root, "practice-items", practice_item_id)
@@ -376,7 +377,7 @@ def upsert_facet(
     *,
     clock: Clock | None = None,
 ) -> Path:
-    """Create or update a canonical facet in facets.yaml (knowledge-model §3.2).
+    """Create or update a canonical facet in facets.yaml.
 
     Facets are the semantic registry entries source-set synthesis mints. The
     write validates through the EvidenceFacet model and (re)computes the
@@ -433,7 +434,7 @@ def upsert_source_set(
     *,
     clock: Clock | None = None,
 ) -> Path:
-    """Create or update a source set in sources/source_sets.yaml (§4.3).
+    """Create or update a source set in sources/source_sets.yaml.
 
     Membership owns role/scope/priority — this is the one source of truth. The
     write is validated through the SourceSet model and round-trips untouched
@@ -473,10 +474,9 @@ def _record_exam_qualification(sqlite_path: Path, source_ids: set[str], *, clock
     """Before a write ends these books' exam membership in the set, record
     their held-out signals whose role was not recorded (signals migration 204
     backfilled) as exam material, so the change never releases protection
-    they gave (``db.stores.held_out_signals``; Codex review of exam protection
-    by extraction identity, F3). A write that makes them exam material records
-    them too, and so does the app when it opens the vault, so a later hand
-    edit of the file releases nothing (re-review F3). A database that cannot
+    they gave (``db.stores.held_out_signals``). A write that makes them exam
+    material records them too, and so does the app when it opens the vault, so
+    a later hand edit of the file releases nothing. A database that cannot
     record it refuses the change (fail closed); a vault with no database, or
     one not migrated to 204, has nothing to record."""
 

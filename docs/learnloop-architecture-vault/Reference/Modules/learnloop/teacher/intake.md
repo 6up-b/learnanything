@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.intake` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Lesson steps LS3 (spec_lesson_steps_background_v1 §5): durable input, the lesson's outbox.
+`learnloop.teacher.intake` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Durable input for lesson steps: the lesson's outbox.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,28 +55,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `submission_key(lesson_id: str, ref: str) -> str` ([source](../../../../../../src/learnloop/teacher/intake.py), line 75)
-- `class InputReused(ValueError)` ([source](../../../../../../src/learnloop/teacher/intake.py), line 96) — The request id was already used for another input (§5.5).
+- `class InputReused(ValueError)` ([source](../../../../../../src/learnloop/teacher/intake.py), line 96) — The request id was already used for another input.
 - `class ReplacementRefused(ValueError)` ([source](../../../../../../src/learnloop/teacher/intake.py), line 100) — ``replaces`` names no input these words may replace: another lesson's, another action's or another question's, or one already used.
 - `class IntakeLost(RuntimeError)` ([source](../../../../../../src/learnloop/teacher/intake.py), line 105) — The input's row was no longer pending when its terminal state was written: the transaction rolls back.
 - `split(action: str, payload: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 109) — (the action's reference, its words) from what the client sent.
-- `missing_binding(action: str, ref: Mapping[str, Any], based_on_seq: int | None) -> str | None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 117) — The binding an input under a request id lacks (§5.2), or None.
-- `input_hash(*, lesson_id: str | None, action: str, ref: Mapping[str, Any], based_on_seq: int | None, payload: Mapping[str, Any], replaces: str | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/intake.py), line 127) — The input's identity (§5.1): lesson, action, reference, revision, words, and the input it replaces.
+- `missing_binding(action: str, ref: Mapping[str, Any], based_on_seq: int | None) -> str | None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 117) — The binding an input under a request id lacks, or None.
+- `input_hash(*, lesson_id: str | None, action: str, ref: Mapping[str, Any], based_on_seq: int | None, payload: Mapping[str, Any], replaces: str | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/intake.py), line 127) — The input's identity: lesson, action, reference, revision, words, and the input it replaces.
 - `find(repository: Any, request_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 138)
 - `answer(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 145) — What the screen is told of an input: its id, its state and what it names.
 - `refusal(row: Mapping[str, Any]) -> tuple[str, str]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 152) — (error code, words) a ``returned`` input is answered with.
-- `class Intake` ([source](../../../../../../src/learnloop/teacher/intake.py), line 161) — The handle a lesson step's sites write the input's terminal state through (§5.3).
+- `class Intake` ([source](../../../../../../src/learnloop/teacher/intake.py), line 161) — The handle a lesson step's sites write the input's terminal state through.
   - `acknowledge(self, connection: Any, state: str, row_id: str | None, *, disposition: str | None=None) -> None` (line 172; public) — Inside the caller's transaction: the input's terminal state, naming ``row_id``.
   - `journaled(self, connection: Any, row_id: str) -> None` (line 184; public)
   - `settle(self, connection: Any, row_id: str | None) -> None` (line 187; public)
   - `done(self, connection: Any, row_id: str | None) -> None` (line 190; public)
-  - `refuse(self, repository: Any, disposition: str) -> None` (line 193; public) — ``returned`` with ``disposition``, in its own transaction; the words stay (§5.4).
+  - `refuse(self, repository: Any, disposition: str) -> None` (line 193; public) — ``returned`` with ``disposition``, in its own transaction; the words stay.
 - `replacement_problem(connection: Any, replaces: str, *, lesson_id: str, action: str, ref: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 200) — Why ``replaces`` cannot be replaced by an input of ``lesson_id``, ``action`` and ``ref`` (None: it can).
 - `replace(connection: Any, request_id: str, *, lesson_id: str, action: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 217) — A journaled replacement's predecessor: a returned one's words are released; one still pending (the learner sent edited words under a new id) is returned ``replaced`` and released, since its words were sent again.
-- `resolve_other(connection: Any, request_id: str | None, state: str, row_id: str | None, *, disposition: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/intake.py), line 231) — Inside the caller's transaction: another pending input's terminal state (the close's rule, §5.3).
-- `admit(repository: Any, *, request_id: str, lesson_id: str, hash_lesson_id: str | None, action: str, ref: Mapping[str, Any], based_on_seq: int | None, replaces: str | None, payload: Mapping[str, Any], clock: Clock | None, run: str=RUN_ID) -> Intake | dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 242) — Under the lesson lock: the input's row, written before any work (§5.2).
+- `resolve_other(connection: Any, request_id: str | None, state: str, row_id: str | None, *, disposition: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/intake.py), line 231) — Inside the caller's transaction: another pending input's terminal state (the close's rule).
+- `admit(repository: Any, *, request_id: str, lesson_id: str, hash_lesson_id: str | None, action: str, ref: Mapping[str, Any], based_on_seq: int | None, replaces: str | None, payload: Mapping[str, Any], clock: Clock | None, run: str=RUN_ID) -> Intake | dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 242) — Under the lesson lock: the input's row, written before any work.
 - `reused_or_terminal(repository: Any, *, request_id: str, hash_lesson_id: str | None, action: str, ref: Mapping[str, Any], based_on_seq: int | None, payload: Mapping[str, Any], replaces: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 273) — Before the lock: a terminal row of the same input (answered from at once, whatever step runs), or None.
-- `pending_inputs(repository: Any, *, lesson_id: str | None=None, request_ids: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 289) — ``lesson.pending_inputs`` (§5.5), model-free and read-only: every input whose words are still the learner's to act on (``pending``, or ``returned`` with its words), one lesson's or the vault's, each with whether its lesson exists (an opening that died before its lesson row) and…
-- `release(repository: Any, request_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 357) — ``lesson.input_release`` (§5.4): the learner discards an input's words.
+- `pending_inputs(repository: Any, *, lesson_id: str | None=None, request_ids: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 289) — ``lesson.pending_inputs``, model-free and read-only: every input whose words are still the learner's to act on (``pending``, or ``returned`` with its words), one lesson's or the vault's, each with whether its lesson exists (an opening that died before its lesson row) and whether…
+- `release(repository: Any, request_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 357) — ``lesson.input_release``: the learner discards an input's words.
 
 ### Module constants
 
@@ -123,7 +123,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_outcome(repository: Any, row: Mapping[str, Any], *, exists: bool, working: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 317) — LS4 (§8.3): what resending a pending input would meet, from the receipts its own work started: a typed command's retrieval or resolution (``input:<id>``) and an opening's plan before its lesson row (``opening:<lesson>``, under the lesson id minted for it).
+- `_outcome(repository: Any, row: Mapping[str, Any], *, exists: bool, working: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 317) — What resending a pending input would meet, from the receipts its own work started: a typed command's retrieval or resolution (``input:<id>``) and an opening's plan before its lesson row (``opening:<lesson>``, under the lesson id minted for it).
 - `_unknown(request_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 332) — A request id the outbox never received (``state`` None): nothing of it reached the lesson.
 - `_drop_own_submission(connection: Any, row: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 338) — A discarded pending answer's saved submission goes with it, in the discard's transaction, only while the saved one is still this request's (a newer submission under the same question is kept).
 

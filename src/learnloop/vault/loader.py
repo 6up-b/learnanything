@@ -85,7 +85,7 @@ def _load_markdown_model(
 
 
 #: Why vault loads are refused in this context (an adaptive-difficulty operation: it reads only its
-#: projected vault; the AD23 redesign), or None.
+#: projected vault), or None.
 _LOADS_FORBIDDEN: ContextVar[str | None] = ContextVar("vault_loads_forbidden", default=None)
 
 
@@ -102,7 +102,7 @@ def vault_loads_forbidden(reason: str | None) -> Iterator[None]:
 
 #: Seconds a secondary process reuses a content fingerprint before it stats the
 #: vault's files again: the freshness bound for a change another process made
-#: (mobile spec §3.1, G12). A guardrail on stat cost, not a model parameter.
+#: A guardrail on stat cost, not a model parameter.
 CONTENT_FINGERPRINT_TTL_SECONDS = 2.0
 #: The kinds of file :func:`load_vault` reads (YAML, the TOML config, Markdown
 #: subjects and notes).
@@ -134,10 +134,10 @@ def content_files(root: Path) -> dict[str, tuple[int, int]]:
     ``Path`` operations follow them, and every name a file is reachable by is
     kept: a directory with two names (``a-sources -> sources``) is listed
     under both, so a check that looks a file up by the name the loader uses
-    (the empty source-sets check) always finds it (re-review F5). Only a link
+    (the empty source-sets check) always finds it. Only a link
     back to a directory on its own path (a cycle) is not descended.
 
-    Link topology is part of the set (re-review F3): each symlink to a
+    Link topology is part of the set: each symlink to a
     directory or a content file has an entry of its own, ``<path>`` +
     :data:`LINK_ENTRY_SUFFIX`, holding its target's ``(st_dev, st_ino)``, so
     retargeting a link changes the fingerprint even when the new target's
@@ -194,8 +194,8 @@ def vault_content_fingerprint(root: Path) -> str:
 
     A secondary process (``SidecarContext.load_secondary``, the chat runtime)
     compares it with the one taken before its last load and reloads on a
-    difference. The mobile spec's count-and-newest-mtime form is contained in
-    it; path and size also catch a rename, or a copy that keeps an older mtime,
+    difference. A count-and-newest-mtime check is contained in it; path and
+    size also catch a rename, or a copy that keeps an older mtime,
     and each symlink's target identity catches a retargeted link.
     The database is never fingerprinted: WAL makes its mtime meaningless, and
     every connection reads it fresh.
@@ -220,7 +220,7 @@ class SettledLoad:
     must not be trusted for protection. ``verified_at`` is the
     ``time.monotonic()`` reading taken just before the after-load fingerprint
     was collected: the snapshot is known current as of then, so a freshness
-    window (G12) starts there, never at publication.
+    window starts there, never at publication.
     """
 
     vault: LoadedVault
@@ -281,8 +281,8 @@ def _source_sets_caught_empty(root: Path, vault: LoadedVault, files: dict[str, t
         return True
     found = files.get(relative)
     if found is None:
-        # Not in the snapshot under the loader's name (re-review F5: never assume
-        # "not empty" from a missing entry): look at the file itself.
+        # Not in the snapshot under the loader's name (never assume "not
+        # empty" from a missing entry): look at the file itself.
         try:
             return os.stat(path).st_size == 0
         except FileNotFoundError:
@@ -400,9 +400,9 @@ def load_vault(
 
     if relations_file:
         # A learner-text gap edge whose switch is off stays in the file but
-        # out of the loaded graph (its kill switch, Codex review F10). Read
-        # once the LOs are: a created LO's provenance names the creation
-        # edges written before their origin was recorded (re-review F7).
+        # out of the loaded graph (its kill switch). Read once the LOs are: a
+        # created LO's provenance names the creation edges written before
+        # their origin was recorded.
         creations = learner_text_gap_creations(loaded.learning_objects.values())
         loaded.edges = [
             edge for edge in relations_file.edges if learner_text_gap_edge_in_effect(config, edge, creations)
@@ -562,9 +562,9 @@ def _canonicalized_practice_item_facets(loaded: LoadedVault, item: PracticeItem)
         "repair_targets": repair_targets,
     }
     # Every other facet reference resolves through the aliases too (a facet
-    # merged into another keeps its id as an alias; facet identity, handoff §4).
-    # Only references that ARE aliases change, so a vault without alias
-    # references loads exactly as before.
+    # merged into another keeps its id as an alias). Only references that ARE
+    # aliases change, so a vault without alias references loads exactly as
+    # written.
     rubric = item.grading_rubric
     if rubric is not None and any(
         target.facet != canonical(target.facet) for criterion in rubric.criteria for target in criterion.targets
@@ -602,8 +602,8 @@ def _collapsed_alias_targets(targets: list[Any], canonical: Any) -> list[Any]:
     both facets of a merge) are one observation of one cell: kept once, at the
     first position, with the stronger role (``primary`` over ``supporting``).
     Otherwise the projection would split the criterion's mass over two copies,
-    discount the second as a repeat, and read one cause of a failure as two
-    (review F1). Duplicates authored without an alias are left as written.
+    discount the second as a repeat, and read one cause of a failure as two.
+    Duplicates authored without an alias are left as written.
     """
 
     out: list[Any] = []
@@ -748,7 +748,7 @@ def load_practice_item_file(
 
 # Error types seeded into every new vault's errors/error_types.yaml.
 # `recall_failure` is the deterministic attribution for `dont_know` attempts
-# (see ``learnloop.attempts.attempts`` and spec §"Attempt-type handling");
+# (see ``learnloop.attempts.attempts``);
 # seeding it means
 # its severity and misconception flag are defined rather than falling back to
 # the loader defaults when a don't-know writes an error event.

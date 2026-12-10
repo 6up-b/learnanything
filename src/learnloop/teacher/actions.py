@@ -1,6 +1,6 @@
-"""The teacher's read actions (spec_teacher_v1 §9, §9.1, §9.2; curriculum C4's ``read_note``).
+"""The teacher's read actions.
 
-Policy comes from the caller, never from arguments (§9.1): the lesson is caller
+Policy comes from the caller, never from arguments: the lesson is caller
 kind ``teacher``; with no check open its policy is ``reading``; with a lesson
 check open, ``assisted_practice`` bound to the check's minted item (its
 committed solution is filtered out of every result). Every result passes the
@@ -17,9 +17,9 @@ same protection the brief does:
   the brief, through ``learner_protection`` (an exam or protected attempt keeps
   its result and shows no question and no answer; a withheld item's question is
   never shown; an earlier lesson's recap only while what that lesson relied on is
-  still teachable, :func:`learnloop.teacher.brief.recap_admissible`). Owner principle 2026-11-01: the learner's questions, answers
+  still teachable, :func:`learnloop.teacher.brief.recap_admissible`). The learner's questions, answers
   and history are not private from the teacher; only the grader stays blind;
-* ``read_note`` (C4, ``teacher.brief.use_deliverable`` and ``notes.enabled``):
+* ``read_note`` (``teacher.brief.use_deliverable`` and ``notes.enabled``):
   one of the learner's linked notes, labelled as their own voice.
 """
 
@@ -115,7 +115,7 @@ def read_source(vault: Any, repository: Any, state: Any, refs: list[str]) -> dic
     for ref in refs:
         if ref in state.book.passages:
             passage = state.book.passages[ref]
-            # An alias is read back only while its passage is still teachable (review F4): the
+            # An alias is read back only while its passage is still teachable: the
             # library's protection NOW, not when the passage was first delivered.
             if ref in state.book.revoked or not passage_teachable(library, str(passage["extraction_id"]),
                                                                   str(passage["span_id"])):
@@ -261,7 +261,7 @@ def read_history(vault: Any, repository: Any, state: Any, refs: list[str]) -> di
             else:
                 out.append({"id": ref, "refused": "unknown history id"})
     if lessons:
-        # An earlier lesson's recap through today's protection, as the brief takes it (followups batch 5, A).
+        # An earlier lesson's recap through the current protection, as the brief takes it.
         from learnloop.teacher.brief import admitted_recap, protection_state
         from learnloop.teacher.notes import notes_still_deliverable
 

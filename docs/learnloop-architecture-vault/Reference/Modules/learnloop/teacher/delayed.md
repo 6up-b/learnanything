@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.delayed` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Delayed cold and transfer checks (spec_teacher_v1 §13): code picks the items and the dates, never the model.
+`learnloop.teacher.delayed` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Delayed cold and transfer checks: code picks the items and the dates, never the model.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,33 +47,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py) |
-| Source lines | 386 |
+| Source lines | 385 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `question_overlap(shown: str, question: str) -> float` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 70) — The share of a question's word pairs (numbers kept: a matrix is part of the question) that the shown text contains, in 0..1: 1 for a question reproduced as it stands, near 0 for teaching that only shares its topic's vocabulary.
-- `shown_vault_items(vault: Any, texts: Iterable[str]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 81) — Vault items whose question the lesson's displayed text reproduces (a vault question reused as a check, or quoted in teaching), at the house exposure threshold (the auto-prime rule), in id order.
-- `taught_facets(vault: Any, learning_object_ids: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 100)
-- `measures_facet(vault: Any, item: Any, facets: set[str]) -> bool` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 111) — Whether a criterion of the item's rubric measures one of ``facets`` (its targets, else the item's declared facets: KM §9.3's "a criterion that visibly exercises it").
-- `presentation(item: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 132)
-- `pick(vault: Any, repository: Any, items: Sequence[Any], *, seed_key: str='') -> Any | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 138) — The candidate pitched nearest the band's middle (the house prior); module docstring.
-- `retention_seed_key(lesson_id: str, learning_object_id: str, node_id: str | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 144) — The retention check's draw: its commit and the lesson forecast about it share it (§12.2).
-- `node_seed(vault: Any, node_id: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 153) — The node's identity in its retention seed from the corrections' tag (mvp-0.73); None below it.
-- `retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Sequence[Mapping[str, Any]], exclude: Iterable[str], withheld: Any, attempted: set[str], revealed: set[str], excluded_lineage: set[str], fixed: Mapping[str, str | None] | None=None) -> list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 161) — Each landed node's retention pick, in landing order: ``(node, lo, item or None, pick receipt)``.
-- `reserved_check_items(vault: Any, repository: Any, *, at: str | None=None) -> frozenset[str]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 200) — Teacher v2 TE8a: the shared reservation (``delayed_checks.reserved_items``): every item an unanswered lesson check is committed on, which the allocation, the forecast's reference, availability and the dry minutes all leave out.
-- `held_item(entry: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 210) — Teacher v2 TE8a: the vault item a retention entry a partial receipt committed holds in the lesson's allocation: its committed item, or for a generated check the vault pick its draw recorded (none when it had none).
-- `commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequence[Mapping[str, Any]], goal_learning_object_ids: Sequence[str], lesson_items_by_lo: Mapping[str, Sequence[str]], shown_items: Iterable[str], taught_learning_objects: Sequence[str]=(), forecast_items: Mapping[str, str] | None=None, draw_for: Callable[[str, Any | None], Mapping[str, Any]] | None=None, clock: Clock | None=None, fixed: Mapping[str, Mapping[str, Any]] | None=None, dated_from: str | None=None, with_transfer: bool=True) -> tuple[list[dict[str, Any]], list[str]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 220) — Commit one retention check per landed node with an LO and one transfer check; returns ``(delayed_checks, warnings)`` for the receipt.
+- `question_overlap(shown: str, question: str) -> float` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 69) — The share of a question's word pairs (numbers kept: a matrix is part of the question) that the shown text contains, in 0..1: 1 for a question reproduced as it stands, near 0 for teaching that only shares its topic's vocabulary.
+- `shown_vault_items(vault: Any, texts: Iterable[str]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 80) — Vault items whose question the lesson's displayed text reproduces (a vault question reused as a check, or quoted in teaching), at the house exposure threshold (the auto-prime rule), in id order.
+- `taught_facets(vault: Any, learning_object_ids: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 99)
+- `measures_facet(vault: Any, item: Any, facets: set[str]) -> bool` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 110) — Whether a criterion of the item's rubric measures one of ``facets`` (its targets, else the item's declared facets: a criterion that visibly exercises the facet).
+- `presentation(item: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 131)
+- `pick(vault: Any, repository: Any, items: Sequence[Any], *, seed_key: str='') -> Any | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 137) — The candidate pitched nearest the band's middle (the house prior); module docstring.
+- `retention_seed_key(lesson_id: str, learning_object_id: str, node_id: str | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 143) — The retention check's draw: its commit and the lesson forecast about it share it.
+- `node_seed(vault: Any, node_id: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 152) — The node's identity in its retention seed from the corrections' tag (mvp-0.73); None below it.
+- `retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Sequence[Mapping[str, Any]], exclude: Iterable[str], withheld: Any, attempted: set[str], revealed: set[str], excluded_lineage: set[str], fixed: Mapping[str, str | None] | None=None) -> list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 160) — Each landed node's retention pick, in landing order: ``(node, lo, item or None, pick receipt)``.
+- `reserved_check_items(vault: Any, repository: Any, *, at: str | None=None) -> frozenset[str]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 199) — The shared reservation (``delayed_checks.reserved_items``): every item an unanswered lesson check is committed on, which the allocation, the forecast's reference, availability and the dry minutes all leave out.
+- `held_item(entry: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 209) — The vault item a retention entry a partial receipt committed holds in the lesson's allocation: its committed item, or for a generated check the vault pick its draw recorded (none when it had none).
+- `commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequence[Mapping[str, Any]], goal_learning_object_ids: Sequence[str], lesson_items_by_lo: Mapping[str, Sequence[str]], shown_items: Iterable[str], taught_learning_objects: Sequence[str]=(), forecast_items: Mapping[str, str] | None=None, draw_for: Callable[[str, Any | None], Mapping[str, Any]] | None=None, clock: Clock | None=None, fixed: Mapping[str, Mapping[str, Any]] | None=None, dated_from: str | None=None, with_transfer: bool=True) -> tuple[list[dict[str, Any]], list[str]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 219) — Commit one retention check per landed node with an LO and one transfer check; returns ``(delayed_checks, warnings)`` for the receipt.
 
 ### Module constants
 
-- `PURPOSES` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 56)
-- `GENERATED_SLOT` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 58)
-- `VAULT_ITEM_GONE` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 60)
-- `DEPTH_PRESET` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 61)
-- `VIA` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 62)
+- `PURPOSES` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 55)
+- `GENERATED_SLOT` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 57)
+- `VAULT_ITEM_GONE` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 59)
+- `DEPTH_PRESET` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 60)
+- `VIA` ([src/learnloop/teacher/delayed.py](../../../../../../src/learnloop/teacher/delayed.py), line 61)
 
 ### Explicit exports
 
@@ -98,7 +98,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_bigrams(text: str) -> set[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 65)
+- `_bigrams(text: str) -> set[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/delayed.py), line 64)
 
 ## Who imports or calls it
 

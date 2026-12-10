@@ -1,6 +1,6 @@
-"""The learned lesson-check weight's report lines (spec_teacher_v1 §12.1 "Kill switch and monitoring").
+"""The learned lesson-check weight's report lines.
 
-Read-only (``learnloop teacher report``; TE2 adds the lesson rows). Nothing
+Read-only (``learnloop teacher report``; :func:`lesson_report` adds the lesson rows). Nothing
 switches on any of these numbers: they show how far each learned quantity has
 moved off its seeded prior, and how much its prior still decides.
 
@@ -11,15 +11,15 @@ moved off its seeded prior, and how much its prior still decides.
 * **Prequential log loss:** of the learned mass and of the fixed 0.5, side by
   side, over every resolved check (each scored before its own update).
 * **The pool weight** λ̂ per forecaster, and the tap/hedge recalibration beside
-  today's fixed map.
+  the fixed map in use.
 
-Teacher TE2-log (§11.10) adds: the pool weight's trajectory per forecaster (λ̂ and
+The episode log adds: the pool weight's trajectory per forecaster (λ̂ and
 its posterior sd from the seeded prior through every update of the trace
 ``lesson_weight_trace`` holds, so an earlier doctrine's or model's posterior stays
 in view); the lessons (opened, closed by reason, active and elapsed minutes apart
 with the intervals missing, delayed checks); the episodes; the probe and placement
 forecasts scored, natural and randomized outcomes apart and labelled; and the
-coverage of item 5's fields (:func:`lesson_report`).
+coverage of the episode log's fields (:func:`lesson_report`).
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def report(vault: Any, repository: Any, *, today: str | None = None) -> dict[str
 
 
 # =============================================================================
-# Teacher TE2-log (spec_teacher_v1 §11.10): the lessons, episodes, forecasts and coverage
+# The episode log: the lessons, episodes, forecasts and coverage
 # =============================================================================
 
 #: Item 5's fields, as the coverage line counts them (an episode "has" a field when its column is set).
@@ -212,7 +212,7 @@ def _episodes_part(episodes: list[dict[str, Any]]) -> tuple[dict[str, Any], list
                   "refused": sum(1 for row in probes if row["close_reason"] == "refused"),
                   "retired": sum(1 for row in probes if row["close_reason"] == "retired"),
                   "answered": sum(1 for row in probes if row["outcome_attempt_id"])}
-    # Teacher TE2 (migration 248): refusals by their reason, and how many were served.
+    # Probes (migration 248): refusals by their reason, and how many were served.
     reasons = Counter(str(row.get("refusal_reason") or "unknown") for row in probes if row["close_reason"] == "refused")
     probe_part["refused_by_reason"] = dict(reasons)
     probe_part["served"] = sum(1 for row in probes if row["outcome_attempt_id"] or (
@@ -248,7 +248,7 @@ def _coverage_part(episodes: list[dict[str, Any]]) -> tuple[dict[str, Any], list
 
 def _forecasts_part(vault: Any, connection: Any, today: str) -> tuple[dict[str, Any], list[str]]:
     """``lesson_probe_correct`` against the probes' grades; ``lesson_node_held`` against natural outcomes (the first
-    qualifying cold outcome: self-selected) and, apart, against RO5's randomized checks (each with its ``r``)."""
+    qualifying cold outcome: self-selected) and, apart, against the router's randomized checks (each with its ``r``)."""
 
     from learnloop.evsi_calibration.forecast_report import resolved_receipts
     from learnloop.scheduling.forecast_receipts import LESSON_NODE_HELD
@@ -268,7 +268,7 @@ def _forecasts_part(vault: Any, connection: Any, today: str) -> tuple[dict[str, 
     if held and _has(connection, "policy_experiment_assignments"):
         from learnloop.router_objective import checks as RC
 
-        # As of the end of ``today`` (RO5's closure: a read never moves with later activity).
+        # As of the end of ``today`` (the randomized checks' closure: a read never moves with later activity).
         completed = [slot for slot in RC.resolve(connection, through=today) if slot.status == "completed"
                      and slot.attempt_id
                      and slot.outcome is not None]
@@ -300,11 +300,11 @@ def _forecasts_part(vault: Any, connection: Any, today: str) -> tuple[dict[str, 
 
 
 def lesson_report(vault: Any, repository: Any, *, today: str | None = None) -> dict[str, Any]:
-    """TE2-log's report lines (spec §11.10), read-only: lessons (opened, closed by reason, active and elapsed minutes
+    """The episode log's report lines, read-only: lessons (opened, closed by reason, active and elapsed minutes
     apart with the intervals missing, delayed checks committed, due, answered and their results), episodes (by kind;
     probes generated, refused, retired and answered; detours by repair with the unlogged ones; gaps by kind and
     outcome), forecasts (probe and placement forecasts scored, natural and randomized apart, each labelled) and the
-    coverage of item 5's fields. Nothing in it decides anything."""
+    coverage of the episode log's fields. Nothing in it decides anything."""
 
     from learnloop.db.stores import lessons as store
 

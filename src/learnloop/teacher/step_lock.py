@@ -64,13 +64,13 @@ LOCK_NAME = "lesson-step.lock"
 ADMISSION_LOCK_NAME = "lesson-admission.lock"
 EXCLUSIVE = "exclusive"
 SHARED = "shared"
-#: §16 ``admission_wait``: the connection's ``busy_timeout`` (other holders hold the lock briefly: one transaction, or
+#: The admission wait: the connection's ``busy_timeout`` (other holders hold the lock briefly: one transaction, or
 #: one submission).
 ADMISSION_WAIT_S = BUSY_TIMEOUT_MS / 1000.0
 #: How often a waiting acquire tries again: the vault mutation lock's own poll.
 _POLL_INTERVAL_S = vault_lock._POLL_INTERVAL_S
 
-#: What a lesson writer says when the lock file cannot be opened (§7.6).
+#: What a lesson writer says when the lock file cannot be opened.
 UNAVAILABLE_MESSAGE = "Lessons can't be changed on this vault right now."
 
 
@@ -103,7 +103,7 @@ class LessonBusy(StepLockError):
 
 
 class StepLockUnavailable(StepLockError):
-    """The lock file cannot be created or opened: every holder is refused (§7.6)."""
+    """The lock file cannot be created or opened: every holder is refused."""
 
 
 class StepWaitCancelled(StepLockError):
@@ -111,7 +111,7 @@ class StepWaitCancelled(StepLockError):
 
 
 class LockOrderViolation(RuntimeError):
-    """The lesson lock was asked for out of order (§7.3), or again on a thread that holds it, without its token."""
+    """The lesson lock was asked for out of order, or again on a thread that holds it, without its token."""
 
 
 def lock_path(sqlite_path: Path | str) -> Path:
@@ -121,17 +121,17 @@ def lock_path(sqlite_path: Path | str) -> Path:
 
 
 def background_capable() -> bool:
-    """Whether lesson steps may run in the background here (§7.6): only with cross-process ``flock``."""
+    """Whether lesson steps may run in the background here: only with cross-process ``flock``."""
 
     return fcntl is not None
 
 
-# -- the order (§7.3) ------------------------------------------------------------------------------------------------
+# -- the order -------------------------------------------------------------------------------------------------------
 
 
 def check_order(repository: Any | None) -> None:
     """Refuse to take the lesson lock inside a transaction of ``repository``, inside the vault mutation lock or inside
-    the completion lock: those are taken after it, never before (§7.3)."""
+    the completion lock: those are taken after it, never before."""
 
     if repository is not None and _in_transaction(repository):
         raise LockOrderViolation("the lesson lock is taken before any transaction, never inside one")
@@ -216,8 +216,8 @@ class StepToken:
 
 
 class _LiveTokens:
-    """Every token not yet released, in this process, whichever thread holds it now (review fix: a token handed to
-    another thread and released there no longer counts as held by the thread that acquired it)."""
+    """Every token not yet released, in this process, whichever thread holds it now (a token handed to
+    another thread and released there does not count as held by the thread that acquired it)."""
 
     def __init__(self) -> None:
         self._guard = threading.Lock()
@@ -258,7 +258,7 @@ def acquire(repository: Any, *, mode: str, wait_s: float | None, kind: str, less
     background holder; ``cancelled`` is asked between tries and :class:`StepWaitCancelled` raised when it says stop).
     ``token``: a token the caller already holds for this database in a covering mode is returned as it is (re-entrancy
     by token). Raises :class:`LessonBusy` when the wait ends without the lock, :class:`StepLockUnavailable` when the
-    file cannot be opened, and :class:`LockOrderViolation` out of order (§7.3)."""
+    file cannot be opened, and :class:`LockOrderViolation` out of order."""
 
     if mode not in (EXCLUSIVE, SHARED):
         raise ValueError(f"unknown lock mode {mode!r}")
@@ -482,7 +482,7 @@ def running_step(sqlite_path: Path | str) -> Holder | None:
         os.close(descriptor)
 
 
-# -- without fcntl: in-process only (§7.6) ---------------------------------------------------------------------------
+# -- without fcntl: in-process only ----------------------------------------------------------------------------------
 
 
 class _MemoryLock:

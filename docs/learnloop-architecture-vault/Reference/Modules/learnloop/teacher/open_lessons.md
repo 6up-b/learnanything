@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.open_lessons` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Teacher v2 TE8a: a lesson left open leaves a partial record at each desktop boundary (spec_teacher_v2 §8.3 D, §7.2 step 1; docs/reviews/teacher-te8a.md).
+`learnloop.teacher.open_lessons` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: A lesson left open leaves a partial record at each desktop boundary.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,28 +47,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py) |
-| Source lines | 142 |
+| Source lines | 140 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `lesson_on(lesson: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 66) — Whether the lesson leaves partial receipts: opened at the open-lessons tag or later, and still open.
-- `may_write(vault: Any, repository: Any, origin: str | None) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 74) — Whether a partial receipt may be written now (module docstring): the desktop's origin, at the tag, on a writable repository and outside every other transaction.
-- `last_activity(connection: Any, lesson_id: str) -> tuple[int, str] | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 84) — The lesson's last turn's ``seq`` and its last journalled activity (that turn, or the lesson screen's last foreground interval when it ended later), or None (no turn).
-- `write_at_boundary(vault: Any, repository: Any, *, origin: str | None, boundary: str, writer: Callable[..., bool], clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 115) — Write, by ``writer(vault, repository, lesson_id, boundary=..., origin=..., clock=...)`` (``teacher.service.write_partial_receipt``), the partial receipt of every open lesson opened at the tag that landed a node since its last one; returns the lessons written.
+- `lesson_on(lesson: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 64) — Whether the lesson leaves partial receipts: opened at the open-lessons tag or later, and still open.
+- `may_write(vault: Any, repository: Any, origin: str | None) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 72) — Whether a partial receipt may be written now (module docstring): the desktop's origin, at the tag, on a writable repository and outside every other transaction.
+- `last_activity(connection: Any, lesson_id: str) -> tuple[int, str] | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 82) — The lesson's last turn's ``seq`` and its last journalled activity (that turn, or the lesson screen's last foreground interval when it ended later), or None (no turn).
+- `write_at_boundary(vault: Any, repository: Any, *, origin: str | None, boundary: str, writer: Callable[..., bool], clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 113) — Write, by ``writer(vault, repository, lesson_id, boundary=..., origin=..., clock=...)`` (``teacher.service.write_partial_receipt``), the partial receipt of every open lesson opened at the tag that landed a node since its last one; returns the lessons written.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 52)
-- `PARTIAL_RECEIPT_VERSION` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 55)
-- `DESKTOP` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 57)
-- `AT_SESSION_END` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 59)
-- `AT_SESSION_START` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 60)
-- `AT_OPEN` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 61)
-- `AT_NEW_DAY` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 62)
-- `BOUNDARIES` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 63)
+- `LOG` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 50)
+- `PARTIAL_RECEIPT_VERSION` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 53)
+- `DESKTOP` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 55)
+- `AT_SESSION_END` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 57)
+- `AT_SESSION_START` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 58)
+- `AT_OPEN` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 59)
+- `AT_NEW_DAY` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 60)
+- `BOUNDARIES` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 61)
 
 ### Explicit exports
 
@@ -88,7 +88,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_stamp(value: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 105) — An instant in the ledger's own form (``clock.utc_now_iso``'s), so stamps compare as text in SQL too.
+- `_stamp(value: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 103) — An instant in the ledger's own form (``clock.utc_now_iso``'s), so stamps compare as text in SQL too.
 
 ## Who imports or calls it
 

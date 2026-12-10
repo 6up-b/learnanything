@@ -1,4 +1,4 @@
-"""Teacher TE6's vault-or-generated draw for a landed node's retention check (spec_teacher_v2 §7.2; owner Q2).
+"""The vault-or-generated draw for a landed node's retention check.
 
 A leaf: the node's retention forecast (``teacher.checks.cold_reference``), its check's mass and the lesson's close
 read the same draw, and none of them may reach the lesson service. A single-use generated question is never
@@ -15,7 +15,7 @@ from typing import Any
 
 #: The draw's rule (a changed rule is a new version).
 DRAW_VERSION = "delayed_source_draw_v1"
-#: Owner, 2026-11-20 (Q2): where a vault question exists, vault and generated are drawn 50/50.
+#: Where a vault question exists, vault and generated are drawn 50/50.
 VAULT_SHARE = 0.5
 VAULT, GENERATED = "vault", "generated"
 

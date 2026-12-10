@@ -1,16 +1,16 @@
-"""Teacher TE2's switch, prompt and turn shape (spec_teacher_v1 rev 5 §9, §11.3, §11.5, §11.7, §11.8, §18.3).
+"""The TE2 lesson shape: its switch, prompt and turn shape.
 
 One successor (mvp-0.51), serving wherever lessons are on (``teacher.enabled``):
 
-* **The turn grows** (§9): ``serve_probe {node, readings, p}`` (:mod:`.probes`) and ``propose_gap {ref, gap_kind,
+* **The turn grows:** ``serve_probe {node, readings, p}`` (:mod:`.probes`) and ``propose_gap {ref, gap_kind,
   gap}`` (:mod:`.topics`), with the doctrine's versioned TE2 paragraph (``doctrine/te2/v1.md``) and the prompt
   version suffix :data:`PROMPT_SUFFIX`. A turn under the paragraph is a new doctrine version, so its forecasts are a
-  new §12.2 forecaster family (:func:`doctrine_family`).
+  new forecaster family (:func:`doctrine_family`).
 * **The transcript names the learner's turns** (``ref: t<seq>``) so a ``propose_gap`` can point at the words it
   files; a probe's steps enter the transcript as code's (``probe_requested``, ``probe_ready``, ``probe_result``, ...).
 * **The brief** is ``lesson_brief_v2`` (:func:`brief_extras`): no vault probe headers (probes are generated), each
   node says whether a delayed check can be committed on it ("an unseen question exists" or "none yet", no item
-  named), and ``where_you_left_off`` carries the last lesson's latest plan on these topics (§11.8).
+  named), and ``where_you_left_off`` carries the last lesson's latest plan on these topics.
 
 A lesson opened before it (brief ``lesson_brief_v1``) keeps TE1's prompt, schema and actions to its close
 (:func:`lesson_te2`).
@@ -41,9 +41,9 @@ from learnloop.teacher.contracts import (
 TE2_VERSION = "teacher_te2_v1"
 PROMPT_SUFFIX = "+te2-v1"
 BRIEF_VERSION_V2 = "lesson_brief_v2"
-#: The surface a lesson's probe is claimed on (FG1's burn ledger names it).
+#: The surface a lesson's probe is claimed on (follow-up generation's burn ledger names it).
 LESSON_SURFACE = "lesson"
-#: What the brief says of a node's delayed check (§8.1 rev 5; no item named).
+#: What the brief says of a node's delayed check (no item named).
 UNSEEN_EXISTS = "an unseen question exists"
 UNSEEN_NONE = "none yet"
 WHERE_YOU_LEFT_OFF = "where you left off"
@@ -88,7 +88,7 @@ def prompt_version(base: str, te2: bool, goal_topics: bool = False) -> str:
 
 
 def doctrine_family(doctrine: str, te2: bool, goal_topics: bool = False) -> str:
-    """§12.2: a turn under the TE2 paragraph is a different forecaster (its own λ posterior)."""
+    """A turn under the TE2 paragraph is a different forecaster (its own λ posterior)."""
 
     doctrine = f"{doctrine}+{TE2_VERSION}" if te2 else doctrine
     return f"{doctrine}+{GOAL_VERSION}" if goal_topics else doctrine
@@ -118,8 +118,8 @@ def _with_goal_topics(model: type[TeacherTurnV1]) -> type[TeacherTurnV1]:
 
 
 def stored_turn(data: Mapping[str, Any] | None) -> TeacherTurnV1:
-    """A stored accepted turn read back: TE1's widest shape when it validates (so a TE1 turn reads back exactly as
-    before), else TE2's widest (a turn holding a TE2 request)."""
+    """A stored accepted turn read back: TE1's widest shape when it validates (so a TE1 turn reads back in its own
+    shape), else TE2's widest (a turn holding a TE2 request)."""
 
     try:
         return TeacherTurnVisualsEpisodesV1.model_validate(dict(data or {}))
@@ -134,7 +134,7 @@ def learner_ref(entry: Mapping[str, Any]) -> str:
 
 
 # =============================================================================
-# The brief's TE2 version (§8.1 rev 5, §11.8)
+# The brief's TE2 version
 # =============================================================================
 
 
@@ -152,7 +152,7 @@ def delayed_check_words(vault: Any, repository: Any, learning_object_id: str, *,
 def where_you_left_off(vault: Any, repository: Any, learning_object_ids: Sequence[str], *, exclude: str | None,
                        notes_check: Any = None) -> dict[str, Any] | None:
     """The newest earlier lesson on these LOs with a stored plan: its latest plan version, labelled "where you left
-    off" (§11.8). Shown only while that lesson's recap may be (the plan's statements were its displayed text:
+    off". Shown only while that lesson's recap may be (the plan's statements were its displayed text:
     :func:`learnloop.teacher.brief.recap_admissible`); None otherwise."""
 
     from learnloop.db.stores import lessons as store

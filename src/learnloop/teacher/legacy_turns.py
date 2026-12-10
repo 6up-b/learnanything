@@ -1,22 +1,21 @@
-"""The lesson contracts (spec_teacher_v1 §8): the brief, the teacher's turn, the receipt, and the actions.
+"""The lesson contracts: the brief, the teacher's turn, the receipt, and the actions.
 
-* ``LessonBriefV1`` (code -> teacher, §8.1) is built by :mod:`.brief` as a plain
+* ``LessonBriefV1`` (code -> teacher) is built by :mod:`.brief` as a plain
   mapping with :data:`BRIEF_VERSION`; it is the only learner context at open.
-* :class:`TeacherTurnV1` (desktop teacher -> code, §8.2) is one strict-schema
+* :class:`TeacherTurnV1` (desktop teacher -> code) is one strict-schema
   object per model turn: a message, an optional prediction, an optional check,
-  and zero or more action requests (§9: one message plus requests).
-* ``LessonReceiptV1`` (teacher -> ledger, §8.3) is built by :mod:`.service`
+  and zero or more action requests (one message plus requests).
+* ``LessonReceiptV1`` (teacher -> ledger) is built by :mod:`.service`
   with :data:`RECEIPT_VERSION`.
 
-The teacher's actions (§9) are one strict request model: ``read_source``,
-``find_sources``, ``find_practice``, ``read_history``, ``read_note`` (curriculum
-C4), ``write_plan``, ``forecast`` and ``close``; ``pose_prediction`` and
+The teacher's actions are one strict request model: ``read_source``,
+``find_sources``, ``find_practice``, ``read_history``, ``read_note``,
+``write_plan``, ``forecast`` and ``close``; ``pose_prediction`` and
 ``pose_check`` are the turn's own ``prediction`` and ``check`` fields. No action
 grades, writes evidence, picks or dates a delayed check, creates an edge or
-reads protected material: no field exists for any of them (§9).
+reads protected material: no field exists for any of them.
 
-Reader RW5d P4b (the teacher's manipulatives, ``spec_reader_show_me_figures_v1``
-§6.5, §10.4): with ``teacher.visuals`` on, the turn is :class:`TeacherTurnVisualsV1`,
+The teacher's manipulatives: with ``teacher.visuals`` on, the turn is :class:`TeacherTurnVisualsV1`,
 which adds the optional ``visual`` (:class:`TeacherVisualV1`: the goal the teacher
 writes from the brief and the delivered passages it rests on, or a planned node's
 visual), and ``write_plan`` nodes may carry a planned ``visual``
@@ -33,7 +32,7 @@ from pydantic import Field
 
 from learnloop.ai.schemas import WireModel
 
-#: The brief's, the turn's and the receipt's versions (§8).
+#: The brief's, the turn's and the receipt's versions.
 BRIEF_VERSION = "lesson_brief_v1"
 TURN_VERSION = "teacher_turn_v1"
 RECEIPT_VERSION = "lesson_receipt_v1"
@@ -47,7 +46,7 @@ ACTIONS: tuple[str, ...] = (
 READ_ACTIONS = frozenset({"read_source", "find_sources", "find_practice", "read_history", "read_note"})
 CLOSE_REASONS: tuple[str, ...] = (
     "goal_reached", "learner_stop", "budget", "plan_unavailable", "teacher_contract_failure",
-    # The vault's protection state changed since the brief was built (ruling R1): code's, never the teacher's.
+    # The vault's protection state changed since the brief was built: code's, never the teacher's.
     "protection_changed",
 )
 #: Close reasons the teacher itself may give (the others are code's).
@@ -129,7 +128,7 @@ class TeacherTurnV1(WireModel):
     requests: list[ActionRequestV1] = Field(default_factory=list, max_length=8)
 
 
-# --- Reader RW5d P4b: the teacher's manipulatives (teacher.visuals) ------------------------------
+# --- the teacher's manipulatives (teacher.visuals) -----------------------------------------------
 
 #: The passages a visual may rest on (the figure service keeps at most this many grounding passages:
 #: ``learnloop.figure_admission.GROUNDING_PASSAGES``; keep, a prompt size).
@@ -168,11 +167,11 @@ class TeacherTurnVisualsV1(TeacherTurnV1):
     visual: TeacherVisualV1 | None = None
 
 
-# --- Teacher TE2-log: the episode log (teacher.episode_log) ----------------------------------------
+# --- the episode log (teacher.episode_log) ---------------------------------------------------------
 
-#: A detour's repair (spec §11.7, §18.4 ``keep``: a logging vocabulary, not a parameter).
+#: A detour's repair (``keep``: a logging vocabulary, not a parameter).
 DETOUR_REPAIRS: tuple[str, ...] = ("repair_in_place", "insert_foundation", "reteach")
-#: The actions with ``teacher.episode_log`` on: TE1's plus ``note_detour`` (logging only, §9).
+#: The actions with ``teacher.episode_log`` on: TE1's plus ``note_detour`` (logging only).
 EPISODE_ACTIONS: tuple[str, ...] = (*ACTIONS, "note_detour")
 _EpisodeAction = Literal[
     "read_source", "find_sources", "find_practice", "read_history", "read_note", "write_plan", "forecast", "close",
@@ -181,7 +180,7 @@ _EpisodeAction = Literal[
 
 
 class PlanNodeEpisodesV1(PlanNodeV1):
-    #: The teacher's forecast that the learner would answer a cold question on the node right now (§9, §11.3).
+    #: The teacher's forecast that the learner would answer a cold question on the node right now.
     p_held: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
@@ -219,10 +218,10 @@ class TeacherTurnVisualsEpisodesV1(TeacherTurnVisualsV1):
     requests: list[ActionRequestVisualsEpisodesV1] = Field(default_factory=list, max_length=8)
 
 
-# --- Teacher TE2: probes and gaps (rev 5 §9, §11.3, §11.7) ----------------------------------------------
+# --- TE2 lessons: probes and gaps -----------------------------------------------------------------------
 
-#: The actions TE2 adds: a generated single-use probe (FG1's generation path, lesson origin) and a gap filed from
-#: the learner's words (the text-gap pipeline, ``source_kind = 'lesson'``).
+#: The actions a TE2 lesson adds: a generated single-use probe (follow-up generation's path, lesson origin) and a gap
+#: filed from the learner's words (the text-gap pipeline, ``source_kind = 'lesson'``).
 TE2_ACTIONS: tuple[str, ...] = ("serve_probe", "propose_gap")
 GAP_KINDS: tuple[str, ...] = ("prerequisite", "misconception")
 #: The readings a probe may tell apart (a prompt size, ``keep``): one is "held or not held"; two or more are rivals.

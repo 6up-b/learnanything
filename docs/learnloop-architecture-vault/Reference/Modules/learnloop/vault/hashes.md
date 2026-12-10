@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/vault/hashes.py](../../../../../../src/learnloop/vault/hashes.py) |
-| Source lines | 85 |
+| Source lines | 84 |
 | Owning package | [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -55,10 +55,10 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 
 - `content_hash(fields: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/vault/hashes.py), line 23)
 - `practice_item_hash(practice_item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/vault/hashes.py), line 28)
-- `reference_content_hash(practice_item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/vault/hashes.py), line 52) — What an answer-key check verified (canonical sources S1, §7.3a): the prompt, the expected answer, the grading rubric and, when set, the required method (method-explicit-3 review F1).
-- `skeleton_content_hash(prompt: str, expected_answer: str | dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/vault/hashes.py), line 61) — The item text a PF solution skeleton describes (``item_skeletons.content_hash``).
-- `activity_family_hash(family: ActivityFamily) -> str` ([source](../../../../../../src/learnloop/vault/hashes.py), line 72) — Authored family content has its own revision hash, never the item hash.
-- `item_revision(item: PracticeItem) -> tuple[str, str]` ([source](../../../../../../src/learnloop/vault/hashes.py), line 77) — ``(content_hash, item_json)``: the revision's ``practice_item_snapshots`` serialization.
+- `reference_content_hash(practice_item: PracticeItem) -> str` ([source](../../../../../../src/learnloop/vault/hashes.py), line 52) — What an answer-key check verified: the prompt, the expected answer, the grading rubric and, when set, the required method.
+- `skeleton_content_hash(prompt: str, expected_answer: str | dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/vault/hashes.py), line 60) — The item text a PF solution skeleton describes (``item_skeletons.content_hash``).
+- `activity_family_hash(family: ActivityFamily) -> str` ([source](../../../../../../src/learnloop/vault/hashes.py), line 71) — Authored family content has its own revision hash, never the item hash.
+- `item_revision(item: PracticeItem) -> tuple[str, str]` ([source](../../../../../../src/learnloop/vault/hashes.py), line 76) — ``(content_hash, item_json)``: the revision's ``practice_item_snapshots`` serialization.
 
 ## Internal implementation anchors
 

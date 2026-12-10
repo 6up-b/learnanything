@@ -7,8 +7,9 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep runs in waves (A to K so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
-separate commit for the regenerated vault notes (line numbers move).
+The sweep ran in waves A to L and covers every file under `src/learnloop/`. Each wave is comment-only and is proved
+so, package by package, one commit per package and a separate commit for the regenerated vault notes (line numbers
+move).
 
 ## What counts as leakage, and what is kept
 
@@ -1818,3 +1819,203 @@ checkout meanwhile):
 
 The tooling (`autoprov.py`, `lr.py`, `rep.py`, `sub.py`, `grp.sh`, `lost.py`, `dupadj.py`, `final.py`, `more.py`,
 `runtests.sh`, `runseq.sh`, the block listings, the test lists and the logs) is in `~/.cache/learnloop-csweep/k/`.
+
+## Wave L
+
+Scope: the last two packages under `src/learnloop/`, `teacher` (34 files, about 15,000 lines) and `vault` (16 files,
+about 5,000 lines), at base `c2af235499`, one commit per group of related modules; then a check of every package and
+top-level module against the per-wave tables, and the one leftover file that check found. The method and proofs are
+wave K's (tooling copied to `~/.cache/learnloop-csweep/l/`, base moved to `c2af235499`), with these changes:
+
+- every edit went through `rep.py` (exact old text, which must occur once, and its replacement), anchored on text,
+  never on line ranges; the one line that occurs twice in `service.py` (the same comment above two broad handlers) was
+  replaced by a two-occurrence replacement checked by its count;
+- `flow.py` (new) re-wraps a rewritten docstring or comment line longer than 120 characters by carrying the overflow
+  onto the next line of the same paragraph, cascading, so a rewrite leaves no long line;
+- `sentchk.py` (new) lists diff hunks whose rewrite has fewer sentence ends than the original. It exists because of
+  this wave's one slip: removing "(review F1)." at the start of a docstring line in `vault/loader.py` took the
+  sentence's period with it ("... read one cause of a failure as two Duplicates authored ..."); reading the edited
+  block caught it before the group was checked, and every hunk the scan then listed was read (each a sentence removed
+  or merged on purpose). `lost.py`, `dupadj.py`, `indent.py` and the punctuation scan found nothing in this wave;
+- while a group's tests ran, later groups were swept in a copy outside the checkout
+  (`~/.cache/learnloop-csweep/l/work/`, proofs with `GIT_DIR`/`GIT_WORK_TREE` pointed at it) and copied back only
+  after the run had finished;
+- the schema base was dumped again at `c2af235499` (2,186 schemas) and every commit's dump compared byte for byte.
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| teacher/lesson steps (`step_lock`, `intake`, `paid_work`, `inventory`, `boundary_debts`, `delayed_drain`, `cold_report`) | 7 | 4 | 38 | 29 | 9 | 0 |
+| teacher/delayed checks and probes (`delayed`, `delayed_draw`, `delayed_generated`, `from_check`, `checks`, `diagnosed_sources`, `probes`) | 7 | 7 | 65 | 54 | 11 | 2 |
+| teacher/brief and prompt (`brief`, `contracts`, `doctrines`, `te2`, `episodes`, `visuals`, `topics`, `displays`, `carried`, `notes`, `exposure`, `summaries`, `compaction`, `guards`, `actions`, `open_lessons`, `report`, `legacy_turns`, `__init__`) | 19 | 18 | 118 | 86 | 32 | 0 |
+| teacher/service | 1 | 1 | 223 | 195 | 28 | 0 |
+| vault | 16 | 12 | 98 | 74 | 24 | 1 |
+| leftover: `tutor/question_queue.py` | 1 | 1 | 6 | 2 | 4 | 0 |
+
+Blocks counted at the base by the broad regex plus the narration phrases (`blocks.py`'s rule), as in waves I to K;
+"kept" means the block's exact text is still in the file: mostly false positives ("landed node", the vault's owner,
+"predecessor" as a lesson's earlier lesson or an algorithm predecessor, `mvp-` tags beside their behaviour), the
+directives, the wire-model and `VaultModel` class docstrings, and the TE1/TE2 shape names below.
+
+### What the ids named
+
+The teacher package's comments were written against two specs and the lesson-steps stages, so most leaks were
+section numbers (`§5.3`, `§7.4`, `§8.3`, `§11.3`, `§12.2`) and stage labels used as prefixes ("LS3 (§5.3): ...",
+"TE8a: ...", "Teacher TE2 (rev 5 §11.8): ..."), which went with nothing to replace them. Where an id named a
+feature, the feature is named: `FG1` is follow-up generation (its authoring operation, single-use identity,
+first-serve claim, burn ledger), `TE2-log` the episode log, `TE6` the generated delayed checks (mvp-0.80,
+`delayed_generated.on`), `TE8a` the open-lessons tag's partial receipts, `TE1b` the lesson suggestion, `IH2` the
+`plan_interrupt` offer, `IH3` the learner's "learn this" choice, `IH7` the diagnosed-sources switch, `RO5` the
+router's randomized checks, `RW5d P4b` the teacher's manipulatives (visuals), `C0b` the typed-goal resolver and
+`goals.goal_lo.create_goal_lo`, `C4`/`C2b` the deliverable in play and the linked notes, "a T1 grant" one OpenRouter
+grant (`ai.plan_fallback`), "§12.2's pool" the forecast pool, "§8.3" the lesson receipt. In `vault`, the `Meas §3.A2`
+to `§3.A5` instrument contracts became the laddered stem, error hunt, contrast pair and discrimination profiles, `A4
+commissioning` contrast-pair commissioning, `PF-b` problem-family generation (`ops.pf_generation`), `Slice 2 T4`'s
+record kinds the contamination check's (`cli.contamination`). Rulings ("landing ruling R1", "ruling R2 (b)"),
+review findings ("Codex review F3", "re-review F14", "review 3 M1", "K6-7", "FR3-18", "UX-115", "refactor B8") and
+dated owner decisions went, keeping the rule they introduced where the sentence carried one. "As before" narration
+became the invariant: "Off, the brief is byte for byte what it is without diagnosed sources", "a lesson opened below
+the tag gets no partial receipt", "a node closed below the tag keeps its vault-only check".
+
+### Stale claims fixed
+
+- `teacher/delayed_generated.py`, module docstring and `REVEAL_JUDGE`'s comment: "That last is the Decider's shared
+  reveal judgment in the spec; that judgment is not built yet, so its lexical stand-in decides", and "(an owner's call
+  until the Decider's reveal judgment replaces the stand-in)". The judgment exists (`attempts.reveal_judgment`); this
+  screen does not call it. The comments now say the screen uses a lexical stand-in for it.
+- `teacher/delayed.py`, module docstring: "RW6b's valuation replaces this picker when it lands (one producer)": no
+  valuation replaces or is scheduled to replace the picker (`delayed_checks.pick_with_receipt` is the one producer);
+  the sentence went. "The transfer check stays this picker's (TE6b)" and, in `delayed_generated.py`, "(TE6b generates
+  them)" promised generated transfer checks nothing builds; both now say the transfer check is always the picker's.
+- `vault/required_method.py`, `CRITERIA_BY_FACT_RULE_VERSION`'s comment: "v2: the model no longer writes the
+  instruction; LearnLoop appends it", against the module's own rule that no writer appends it; it now says LearnLoop
+  renders it from the field.
+
+### What was kept, and why
+
+- `TE1` and `TE2` where they name the two lesson shapes the code branches on: `teacher/te2.py`, `lesson_te2`,
+  `TE2_VERSION = "teacher_te2_v1"`, the `doctrine/te2/` paragraph, `brief`'s `lesson_brief_v1`/`v2`, "TE1's prompt
+  byte for byte". They are version labels the behaviour depends on, as wave A kept the author contract's `V1`-`V3`.
+- `# keep: a contract guardrail, spec §18.4` on `service.MAX_CONTRACT_FAILURES` (a `keep:` marker, whole); the
+  `(``keep``: ...)` classification in `legacy_turns.DETOUR_REPAIRS` and in `service`'s module docstring; directives,
+  including `step_lock.py`'s `# pragma: no cover - non-POSIX degradation (§7.6)`.
+- `PF-c` in top-level modules (`outcome_contract.py`, `held_grades.py`): the valid-alternative gate's name in code
+  (`PFC_REVIEW_REASON`, `pfc_assessment`), as wave K kept it in `split/pfc_report.py`; "PF variant" in
+  `required_method.py` (`ops.pf_publish`).
+- The vault's owner ("owner-authored families", "decided by the owner", "the owner's live working vaults"), "landed
+  node" and "landing order" (a lesson's node lands), an algorithm "successor"/"predecessor", "exam protection by
+  extraction identity" (a feature name), migration numbers, `mvp-0.73`/`mvp-0.80` beside their rules.
+- `doctrine/*.md` (model prompt text the doctrine hash covers) was not opened for edits.
+- `test_lesson_steps_ls2_census.py` reads `service.view_lesson`'s source segment and checks `SL.acquire` comes before
+  `recover(`: no rewrite in that function adds either string. The census passed after every group.
+
+### Program-read text left alone in wave L
+
+- No pydantic model or Typer command docstring changed: the schema dump is byte-identical after each group, the CLI
+  help snapshot test passed, and `test_identity_pins.py` (which dumps `teacher.service.wire_model(...)`'s schema and
+  the teacher prompt) passed after each run.
+- Wire-model class docstrings (provider schema text, identity-pinned through `wire_model`): `teacher/legacy_turns.py`
+  `CriterionV1` ("owner rule 2026-10-13"), `PredictionV1` ("§10 item 7"), `CheckV1` ("§8.2"), `ActionRequestV1`
+  ("§9"), `TeacherTurnV1` ("§8.2"), `PlannedVisualV1` ("spec §10.4"), `TeacherVisualV1` ("spec §6.5"),
+  `ActionRequestEpisodesV1` ("§11.7") (stale: spec sections and a dated rule in schema text).
+- `VaultModel` class docstrings in `vault/models.py` (JSON schema descriptions of the vault's file models):
+  `SourceSetScope`, `SourceSetMember` ("§4.3", "2026-10-15"), `SourceSet`, `CriterionTarget` ("knowledge-model
+  §5.1"), `RecipeComponent`, `BlueprintRecipe`, `Blueprint` ("§7.2"), `EvidenceFingerprint` ("knowledge-model §6"),
+  `DiscriminationProfile` ("Meas §3.A5", "A4's commissioning", "§3.0's planted-persona gate", "Causal §0 root cause
+  8", "Today"), `DifferingComponent` ("an A4 contrast pair", "Meas §3.A4"), `PlantedError` ("an A3 worked solution",
+  "§11", "the §3.0 gate"), `ErrorHuntContract` ("§3.A3", "§10"), `LadderedStemContract` ("Meas §3.A2", "Standing
+  constraint 8", "§5.8.2", "augmentation §8"), `RequiredMethod` ("owner rule, 2026-10-13", "redesign, 2026-10-14",
+  "round 3"), `CanonicalExercise` ("canonical sources S1, §7.4", "PF-b variant"), `FacetProvenance` and
+  `EvidenceFacet` ("§3.2") (all stale as provenance; a change moves the vault models' schemas).
+- Data strings (no edit; stale ones marked): `teacher/report.py`'s report line "placement forecasts against RO5's
+  randomized checks" (stale: a stage id in report text). The learner copy (`intake.RETURNED_WORDS`, `probes.WAITING`,
+  `paid_work.RESULT_UNSAVED_LINE`, `service.BUSY_MESSAGE`, `topics.PROTECTED_LINE`), the delayed-check `DECISION`
+  note sent to the author, the vault's seeded error types and templates: none carries provenance.
+
+### Every package under `src/learnloop/`, and the wave that swept it
+
+| Wave | Packages |
+|---|---|
+| A | `figures`, `ingest`, `reader` |
+| B | `source_retrieval`, `notebook_runtime`, `notebook_authoring`, `hints`, `why`, `desks`, `matching`, `recognition` |
+| C | `tutor` (but `question_queue.py`, done in L), `workbench`, `pads`, `intent`, `followup_run`, `followup_serve` |
+| D | `router`, `router_objective`, `passage_union`, `companion`, the top-level modules but `algorithm_versions.py` |
+| E | `experiments`, `cli`, `curriculum`, `instructional`, `ai` |
+| F | `field`, `local_embeddings`, `evsi_calibration`, `sim`, `practice_index`, `projects`, `tui`, `remote`, `capture`, `data_capture` (but `gates.py`, done in G) |
+| G | `content` (`sources`, `proposals`, `facet_identity`, `pipeline`, `synthesis`, `authoring`), `data_capture/gates.py` |
+| H | `goals`, `placement`, `params`, `config`, `learner`, `substrate`, `ops` |
+| I | `algorithm_versions.py`, `scheduling`, `attempts`, `adaptive_difficulty` |
+| J | `daily_plan`, `db` |
+| K | `diagnosis` |
+| L | `teacher`, `vault`, `tutor/question_queue.py` |
+
+All 52 packages and every top-level module are covered. Wave C's other skipped file, `router/why.py`, was swept with
+`router` in wave D. A residual scan of the whole tree (`final.py`) still lists hits in swept packages; they are what
+earlier waves kept on purpose (CLI command help in `cli/app.py`, wire models in the `ai_contracts.py` files,
+`figures/source_check_harness.py`'s hashed text, the recurrence benchmarks' suite names, `PF-c`, a Numerical Recipes
+section in `numeric.py`, a dated example inside a reason string in `router_objective_switches.py`).
+
+### What remains outside `src/learnloop/`
+
+Not swept by any wave: `src/learnloop_sidecar` (the sidecar; its handlers carry the same kinds of leak, for example
+`handlers/chatgpt_plan.py`'s "plan-first transport T1 ... redesign D", `handlers/ingest.py`'s "Round 5, Medium 3 (T1
+redesign D)", `context.py`'s "(review F4)", `handlers/followup.py`'s "FG1 §10 as amended by mobile v2 V3 (D3)"),
+`src/learnloop_mcp` and `src/learnloop_mobile`, `tests/` (about 1,400 files: test docstrings name stages throughout,
+and several tests key on their own names, such as `test_lesson_steps_ls2_census.py`), `scripts/`, and the apps
+(`apps/learnloop-tauri`: TypeScript and Rust comments, for example `api/dto.ts`'s "IH7 (the owner's decision 2)").
+Each needs its own proofs: the TypeScript and Rust have no AST proof in this tooling, and a test's file name is
+part of its identity (`scripts/affected_tests.py`, the gate partition, the censuses that name each other), so test
+files can have their comments swept but not their names changed.
+
+### Data strings to change in one follow-up (all waves)
+
+Every wave left text the program reads; changing it is a deliberate data change, not a comment sweep. Consolidated,
+with the wave whose section lists the strings:
+
+- Provider wire-model class docstrings and field `description=` texts (schema bytes, some in identity pins): B
+  (`SourceComparisonV2`, `WorkbenchHintWriterOutputV1`), C (`tutor/ai_contracts.py`, `pads` op models), D
+  (`router/requests.py`), E (`curriculum`, `instructional`, `ai`), G (`content/proposals` and `content/synthesis`
+  `ai_contracts.py`), I (`attempts` contracts, `adaptive_difficulty` wire models), K (`diagnosis/split/contract.py`),
+  L (`teacher/legacy_turns.py`). Under the algorithm-change playbook: a schema change bumps its version and the pins.
+- Pydantic and config model docstrings: H (`config/schema.py`'s 55 model docstrings, `config/retired.py`), L
+  (`vault/models.py`'s `VaultModel`s). They move the config and vault JSON schemas.
+- Model prompts: G (`content/synthesis/ai_contracts.py`), K (`diagnosis/ai_contracts.py`). They change prompt text
+  and prompt versions.
+- Persisted text: H (`params/parameter_registry.py`'s rationale strings, mirrored into every vault's
+  `parameter_registry` rows; `config/template.py`'s TOML comment, new vaults only), J (`OWNER_DECISIONS`' status,
+  `db/stores/router.py`'s mechanism descriptions, trace sources), K (`offline_review/spot_check.py`'s adjudication
+  rationale, the slice-named version ids). They need the playbook's check that nothing compares or hashes them.
+- CLI help (command docstrings and help strings): E (`cli`, 139 docstrings; `contamination`, `teacher`,
+  `experiments e1`, `embeddings`). A help-text change updates `tests/cli_surface.json` only if a parameter changes.
+- Report, receipt, refusal and log text, free to change: B (`query_student.LABEL_ACQUISITION`), D
+  (`router/first_delayed_success.py`'s "not joined yet"), E (`experiments/contextual_embeddings/pins.py`'s
+  `price_source`), F (`field/item_content.py`, `field/evaluation.py`, `success_head_analysis.py`), G (`persona_gate.py`,
+  `facet_identity/actions.py`'s `UNDO_LIMITS`, `patches.py`, `facet_candidates.py`, `source_append.py`), H
+  (`placement/report.py`, `ops` messages), I (`scheduling/open_world_gate.py`, `attempts/coldness_receipt.py`,
+  `adaptive_difficulty` report and log lines), J (`daily_plan` log, trace and receipt text), K (`diagnosis` error,
+  reason and report text), L (`teacher/report.py`'s "RO5's randomized checks").
+
+### Where wave L stopped
+
+Done: every file of `src/learnloop/teacher/` and `src/learnloop/vault/`, and `tutor/question_queue.py`; nothing
+remains under `src/learnloop/`. Commits: `d178bda25d` lesson steps, `d1ea4a07ab` delayed checks and probes,
+`3e3d0aa202` brief and prompt, `d6a52005fc` service, `75770360eb` vault, `ad532c4c7d` `tutor/question_queue.py`,
+then one vault regeneration for the wave (`c80e186922`; the four vault validators pass).
+
+Test runs, each at most 20 files, `-n 2`, `-m "not arc_close"` (and `tests/test_ad23_sim.py` left out), one at a time
+in a 4 GB scope, on committed code with no edit during any run (later groups were swept in the copy meanwhile); each
+list is the core and scanner sets (wave B's `broad.txt` and `scanners.txt`), every test importing a changed module or
+naming its path, and the package's source-text readers:
+
+- lesson steps: 84 files, 11,094 passed, 2 skipped;
+- delayed checks and probes with brief and prompt, together: 165 files, 12,355 passed, 2 skipped, 4 xfailed;
+- service, vault and `tutor/question_queue.py`, together: 286 files, 15,281 passed, 47 skipped, 4 xfailed. For
+  `vault`, the importers of `loader.py`, `paths.py` and `writer.py` (about 1,050 test files: nearly every test loads
+  a vault) were not all run; the list took the importers of the other changed vault modules, the tests named for
+  the loader, writer, paths, secondary attach, coordinated migrations, required method and lifecycle, and the
+  source-text readers that name `learnloop/vault/`;
+- no failure in any run. The three lone tests after each run: `test_identity_pins.py` 376, `test_lesson_steps_ls2_census.py`
+  9, `test_architecture.py` 18, all passed; `ruff check` on the changed files and `lint-imports --no-cache` (56
+  contracts kept) passed before each commit; the schema dump (2,186 schemas) was byte-identical before each commit.
+
+The tooling (`rep.py`, `flow.py`, `sentchk.py`, `tally.py`, `strscan.py`, the wave K scans, `runtests.sh`, `runseq.sh`,
+the test lists and the logs) is in `~/.cache/learnloop-csweep/l/`.

@@ -1,11 +1,10 @@
-"""An explicit mark on the owner's live working vaults (storage S0).
+"""An explicit mark on the owner's live working vaults.
 
-Before S0 a working vault was recognised by git tracking its database
-(``fixtures/linear_algebra``, ``probability``, ``arxiv_v2``), and
-``learnloop ai compare`` refused to write receipts and judgments into one in
-place. S0 moves those vaults out of the checkout to ``~/learnloop-vaults/``,
-where git tracks nothing, so ``scripts/s0_landing.py move-out`` marks each one
-here instead (Codex review of S0, F3).
+``learnloop ai compare`` refuses to write receipts and judgments into a live
+working vault in place. The working vaults live outside every checkout
+(``~/learnloop-vaults/``), where git tracks nothing, so nothing about the
+directory tells one apart; ``scripts/s0_landing.py move-out`` writes this mark
+into each one instead.
 
 The mark names the vault it was written for: its resolved path and its
 directory's device and inode. A vault is a working vault when either still

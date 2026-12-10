@@ -4,7 +4,7 @@ The open lessons' partial receipts (``teacher.open_lessons``) are written at fou
 lesson's journal and commits retention checks from it, so it must not land beside a step that is still appending to
 that journal. A boundary therefore tries the vault's lesson lock **shared**, without waiting:
 
-* free: it writes as before (repaying first any debt still outstanding, in the same pass);
+* free: it writes its receipts at once (repaying first any debt still outstanding, in the same pass);
 * held by a step: it inserts one ``lesson_boundary_debts`` row and returns at once, and starts a **waiter**: a
   background thread that blocks on the shared lock, holding nothing else, and repays the debt when the step lets go,
   with no further request needed.
@@ -21,8 +21,9 @@ boundary failed its attempt is committed before the next admission takes the les
 
 The debt lives in the vault's database: it survives the recording context, a vault switch (the next opening of the
 vault is a boundary, which repays it) and process death. A lesson closed meanwhile is skipped (its close committed its
-nodes). A receipt means what it meant before: what had landed when it is written, dated from the lesson's own last
-activity, never backdated. A rebuild or replay never drains a debt (nothing there calls this module).
+nodes). A receipt a drain writes means what one written at its boundary means: what had landed when it is written,
+dated from the lesson's own last activity, never backdated. A rebuild or replay never drains a debt (nothing there
+calls this module).
 """
 
 from __future__ import annotations

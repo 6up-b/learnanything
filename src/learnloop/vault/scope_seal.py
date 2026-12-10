@@ -1,5 +1,5 @@
 """The seal binding a source-set member's scope to the reading it names
-(exam protection by extraction identity, docs/reviews/exam-protection-identity.md).
+(exam protection by extraction identity).
 
 A member's scope lists unit ids, and unit ids are positional: they mean
 something only on the reading they were chosen on

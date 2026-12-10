@@ -1,25 +1,25 @@
-"""Lesson steps LS3 (spec_lesson_steps_background_v1 §5): durable input, the lesson's outbox.
+"""Durable input for lesson steps: the lesson's outbox.
 
 What the learner sends to a lesson step goes into ``lesson_inputs`` before any work, keyed by the request id the client
 mints before it sends and reuses on every resend of the same input, bound to its lesson, its exact reference (the open
 check, probe, prediction or offer it answers, an opening's entry) and its revision (the lesson's last row the screen had
-shown). The row is admitted under the vault's lesson lock (§7), then validated there (§5.2); its terminal state is
-written in the transaction of the lesson row it names (§5.3), through :class:`Intake`:
+shown). The row is admitted under the vault's lesson lock, then validated there; its terminal state is written in the
+transaction of the lesson row it names, through :class:`Intake`:
 
 * ``journaled``: the input itself is recorded in a journal row (``acknowledge(connection, JOURNALED, row_id)``);
 * ``done``: a control action, naming the durable row its work produced;
 * ``settled``: the lesson already holds exactly this input or decision (decided by exact identity, never by "a later
   row"), naming that row;
 * ``returned``: the input cannot be used; the disposition says why. Its words stay until the learner discards them or a
-  replacement naming it in ``replaces`` is journaled (§5.4).
+  replacement naming it in ``replaces`` is journaled.
 
 A ``pending`` row is work that never reached a terminal state (a failure before journaling, or a run that ended): the
-same id is resent only then, and only by the learner's act (§5.5). The same id with another input is
+same id is resent only then, and only by the learner's act. The same id with another input is
 ``request_reused``. Terminal rows lose their words and are kept indefinitely (tombstones), so a retry of a lost response
 is answered exactly, after any restart or from another instance.
 
-No lesson row gains a key, so no transcript, prompt, checkpoint key or identity pin moves. Transport state: no rule and
-no AD reader reads the outbox, and it takes no algorithm tag.
+The outbox adds no key to a lesson row, so no transcript, prompt, checkpoint key or identity pin depends on it.
+Transport state: no rule and no AD reader reads the outbox, and it takes no algorithm tag.
 """
 
 from __future__ import annotations
@@ -37,10 +37,10 @@ from learnloop.teacher import step_lock as SL
 
 JOURNALED, DONE, SETTLED, RETURNED, PENDING = store.JOURNALED, store.DONE, store.SETTLED, store.RETURNED, store.PENDING
 
-#: This process's run: a ``pending`` row admitted by another run, with no step working on it, is orphaned (§5.1).
+#: This process's run: a ``pending`` row admitted by another run, with no step working on it, is orphaned.
 RUN_ID = f"run_{new_ulid().lower()}"
 
-#: The keys of each action's reference (§5.1 ``ref_json``) and of its words (``payload_json``), as the client sends them.
+#: The keys of each action's reference (``ref_json``) and of its words (``payload_json``), as the client sends them.
 REFERENCE_KEYS: dict[str, tuple[str, ...]] = {
     "answer_prediction": ("prediction_ref",),
     "answer_check": ("check_ref",),
@@ -55,9 +55,9 @@ WORD_KEYS: dict[str, tuple[str, ...]] = {
     "open": ("goal_text",),
 }
 
-#: The binding each referenced action must carry when it has a request id (§5.2): a resend under the same id is then
+#: The binding each referenced action must carry when it has a request id: a resend under the same id is then
 #: bound to exactly what it was written for, never to whatever is open by then. Without an id (older callers) a missing
-#: binding is accepted as before.
+#: binding is accepted.
 REQUIRED_BINDINGS: dict[str, str] = {
     "reply": "based_on_seq",
     "answer_prediction": "prediction_ref",
@@ -76,7 +76,7 @@ def submission_key(lesson_id: str, ref: str) -> str:
     return f"{SUBMISSION_PURPOSE}:{lesson_id}:{ref}"
 
 
-#: What a returned input says, by its disposition, when it is answered again (a retry of a lost response, §5.5).
+#: What a returned input says, by its disposition, when it is answered again (a retry of a lost response).
 RETURNED_WORDS: dict[str, str] = {
     "empty": "Write something first.",
     "probe_open": "Submit your answer to the quick question to continue the lesson.",
@@ -94,7 +94,7 @@ DISPOSITION_CODES: dict[str, str] = {"empty": "validation_error"}
 
 
 class InputReused(ValueError):
-    """The request id was already used for another input (§5.5)."""
+    """The request id was already used for another input."""
 
 
 class ReplacementRefused(ValueError):
@@ -115,7 +115,7 @@ def split(action: str, payload: Mapping[str, Any]) -> tuple[dict[str, Any], dict
 
 
 def missing_binding(action: str, ref: Mapping[str, Any], based_on_seq: int | None) -> str | None:
-    """The binding an input under a request id lacks (§5.2), or None."""
+    """The binding an input under a request id lacks, or None."""
 
     key = REQUIRED_BINDINGS.get(action)
     if key is None:
@@ -126,7 +126,7 @@ def missing_binding(action: str, ref: Mapping[str, Any], based_on_seq: int | Non
 
 def input_hash(*, lesson_id: str | None, action: str, ref: Mapping[str, Any], based_on_seq: int | None,
                payload: Mapping[str, Any], replaces: str | None = None) -> str:
-    """The input's identity (§5.1): lesson, action, reference, revision, words, and the input it replaces. The same id
+    """The input's identity: lesson, action, reference, revision, words, and the input it replaces. The same id
     with another one is ``request_reused``; an opening's minted lesson id is not part of it (the client never saw it)."""
 
     body = json.dumps({"lesson_id": lesson_id, "action": action, "ref": dict(ref), "based_on_seq": based_on_seq,
@@ -159,7 +159,7 @@ def refusal(row: Mapping[str, Any]) -> tuple[str, str]:
 
 @dataclass
 class Intake:
-    """The handle a lesson step's sites write the input's terminal state through (§5.3)."""
+    """The handle a lesson step's sites write the input's terminal state through."""
 
     request_id: str
     lesson_id: str
@@ -171,7 +171,7 @@ class Intake:
 
     def acknowledge(self, connection: Any, state: str, row_id: str | None, *, disposition: str | None = None) -> None:
         """Inside the caller's transaction: the input's terminal state, naming ``row_id``. A journaled replacement
-        releases the words of the input it replaces (§5.4)."""
+        releases the words of the input it replaces."""
 
         now = utc_now_iso(self.clock)
         if not store.resolve(connection, self.request_id, state=state, result_turn_id=row_id, disposition=disposition,
@@ -191,7 +191,7 @@ class Intake:
         self.acknowledge(connection, DONE, row_id)
 
     def refuse(self, repository: Any, disposition: str) -> None:
-        """``returned`` with ``disposition``, in its own transaction; the words stay (§5.4)."""
+        """``returned`` with ``disposition``, in its own transaction; the words stay."""
 
         with repository.atomic():
             self.acknowledge(repository.connection(), RETURNED, None, disposition=disposition)
@@ -230,7 +230,7 @@ def replace(connection: Any, request_id: str, *, lesson_id: str, action: str, cl
 
 def resolve_other(connection: Any, request_id: str | None, state: str, row_id: str | None, *,
                   disposition: str | None = None, clock: Clock | None = None) -> bool:
-    """Inside the caller's transaction: another pending input's terminal state (the close's rule, §5.3). Nothing when
+    """Inside the caller's transaction: another pending input's terminal state (the close's rule). Nothing when
     the row is absent or no longer pending."""
 
     if not request_id:
@@ -242,7 +242,7 @@ def resolve_other(connection: Any, request_id: str | None, state: str, row_id: s
 def admit(repository: Any, *, request_id: str, lesson_id: str, hash_lesson_id: str | None, action: str,
           ref: Mapping[str, Any], based_on_seq: int | None, replaces: str | None, payload: Mapping[str, Any],
           clock: Clock | None, run: str = RUN_ID) -> Intake | dict[str, Any]:
-    """Under the lesson lock: the input's row, written before any work (§5.2). A new id is inserted ``pending``; a
+    """Under the lesson lock: the input's row, written before any work. A new id is inserted ``pending``; a
     ``pending`` row of the same input is taken up again by this run (its opening keeps the lesson id minted for it); a
     terminal row is returned as it is, to be answered from (a retry of a lost response). Raises :class:`InputReused`
     for the same id with another input, and :class:`ReplacementRefused` for a ``replaces`` naming no input these words
@@ -288,7 +288,7 @@ def reused_or_terminal(repository: Any, *, request_id: str, hash_lesson_id: str 
 
 def pending_inputs(repository: Any, *, lesson_id: str | None = None,
                    request_ids: Sequence[str] = ()) -> dict[str, Any]:
-    """``lesson.pending_inputs`` (§5.5), model-free and read-only: every input whose words are still the learner's to act
+    """``lesson.pending_inputs``, model-free and read-only: every input whose words are still the learner's to act
     on (``pending``, or ``returned`` with its words), one lesson's or the vault's, each with whether its lesson exists
     (an opening that died before its lesson row) and whether a step is working on it now; and, for ``request_ids``, each
     one's state (None: the outbox never received it)."""
@@ -315,7 +315,7 @@ def pending_inputs(repository: Any, *, lesson_id: str | None = None,
 
 
 def _outcome(repository: Any, row: Mapping[str, Any], *, exists: bool, working: str | None) -> dict[str, Any] | None:
-    """LS4 (§8.3): what resending a pending input would meet, from the receipts its own work started: a typed command's
+    """What resending a pending input would meet, from the receipts its own work started: a typed command's
     retrieval or resolution (``input:<id>``) and an opening's plan before its lesson row (``opening:<lesson>``, under the
     lesson id minted for it). None while a step works on it, once it is not pending, or when no receipt names it."""
 
@@ -355,7 +355,7 @@ def _drop_own_submission(connection: Any, row: Mapping[str, Any]) -> None:
 
 
 def release(repository: Any, request_id: str, *, clock: Clock | None = None) -> dict[str, Any]:
-    """``lesson.input_release`` (§5.4): the learner discards an input's words. A ``returned`` row's words are released;
+    """``lesson.input_release``: the learner discards an input's words. A ``returned`` row's words are released;
     a ``pending`` row is returned ``discarded`` with its words released, so it is never resent; a row already terminal
     keeps what it is. Holds the lesson lock shared (bounded by the admission wait), so no step working on the input can
     overlap it. Raises :class:`step_lock.LessonBusy` / :class:`step_lock.StepLockUnavailable`."""

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.summaries` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Reader workbench RD9a (spec §11.1, §12.5): what a lesson window's tab and the path view's Teacher lesson row say about a lesson, read from what the lesson recorded.
+`learnloop.teacher.summaries` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: What a lesson window's tab and the path view's Teacher lesson row say about a lesson, read from what the lesson recorded.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

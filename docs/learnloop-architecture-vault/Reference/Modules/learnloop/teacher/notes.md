@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.notes` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Curriculum C4: the learner's linked notes in a lesson (spec_deliverable_curriculum_v1 §8.2, §10.2, §10.4).
+`learnloop.teacher.notes` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The learner's linked notes in a lesson.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,9 +54,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `your_notes(vault: Any, repository: Any, learning_object_ids: Sequence[str]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/teacher/notes.py), line 25) — Per LO, headers of the learner's linked notes (title, heading, date, one line): their own voice (C4).
+- `your_notes(vault: Any, repository: Any, learning_object_ids: Sequence[str]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/teacher/notes.py), line 25) — Per LO, headers of the learner's linked notes (title, heading, date, one line): their own voice.
 - `read_note(vault: Any, repository: Any, state: Any, refs: list[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/notes.py), line 52)
-- `notes_still_deliverable(vault: Any, repository: Any, note_refs: Sequence[str]) -> bool` ([source](../../../../../../src/learnloop/teacher/notes.py), line 84) — Whether every note a lesson was given (``n:<link id>``: a ``your_notes`` header or a ``read_note`` text) could still be given now, so an earlier lesson's recap may carry what it took from them (followups batch 5, Codex review F2; :func:`learnloop.teacher.brief.recap_admissible`…
+- `notes_still_deliverable(vault: Any, repository: Any, note_refs: Sequence[str]) -> bool` ([source](../../../../../../src/learnloop/teacher/notes.py), line 84) — Whether every note a lesson was given (``n:<link id>``: a ``your_notes`` header or a ``read_note`` text) could still be given now, so an earlier lesson's recap may carry what it took from them (:func:`learnloop.teacher.brief.recap_admissible` calls it by injection).
 
 ### Explicit exports
 

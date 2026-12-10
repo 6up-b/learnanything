@@ -85,7 +85,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - `class Blueprint(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 341) — A performance blueprint over one or more requirement recipes (§7.2).
 - `class LearningObject(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 349)
 - `recipe_components(recipe: 'BlueprintRecipe') -> list['RecipeComponent']` ([source](../../../../../../src/learnloop/vault/models.py), line 374) — Every facet-capability component of a recipe, integration included.
-- `learning_object_facet_union(lo: 'LearningObject') -> list[str]` ([source](../../../../../../src/learnloop/vault/models.py), line 383) — Derived flat union of every facet referenced by an LO's blueprints (§7.2).
+- `learning_object_facet_union(lo: 'LearningObject') -> list[str]` ([source](../../../../../../src/learnloop/vault/models.py), line 383) — Derived flat union of every facet referenced by an LO's blueprints.
 - `class HintPolicy(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 399)
 - `class EvidenceFingerprint(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 406) — Global surface/correlation fingerprint (knowledge-model §6).
 - `class TraceRecipe(VaultModel)` ([source](../../../../../../src/learnloop/vault/models.py), line 421)

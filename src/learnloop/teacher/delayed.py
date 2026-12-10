@@ -1,7 +1,7 @@
-"""Delayed cold and transfer checks (spec_teacher_v1 §13): code picks the items and the dates, never the model.
+"""Delayed cold and transfer checks: code picks the items and the dates, never the model.
 
-One mechanism (W13): DL2's Check once (``test_me_later`` commitments, the path
-RW1b's reconstruct already uses), served cold in Today with no source, hint or
+One mechanism: the Check once (``test_me_later`` commitments, the path active
+reading's reconstruct also uses), served cold in Today with no source, hint or
 tutor; the answer is an ordinary attempt with full evidence and FSRS.
 
 * **Retention:** one per landed node that has an LO: a vault item of that LO
@@ -9,12 +9,12 @@ tutor; the answer is an ordinary attempt with full evidence and FSRS.
   elsewhere reaching the auto-prime threshold: it could not be taken cold), was
   never shown in this lesson and shares no lineage with an item the lesson
   showed (its family, its contrast pair, its shared stimulus, its source
-  exercise: §13's "a family the lesson didn't show"; review F7), is not
+  exercise: a family the lesson didn't show), is not
   withheld (exam, held-out, reserved, a pending check) and is servable (no
   lesson item: those stay in their lesson). An item the lesson "showed" is one
   whose question its displayed text reproduces (:func:`shown_vault_items`: a
   vault question reused as a check, or quoted in teaching).
-* **Transfer:** one per lesson (§13; review F8), only where the relation is
+* **Transfer:** one per lesson, only where the relation is
   established: an item on an LO downstream of a landed one whose rubric
   measures a taught facet (a criterion's facet targets, else the item's
   facets, meet a landed LO's facets), else an item on a goal LO whose recorded
@@ -22,22 +22,21 @@ tutor; the answer is an ordinary attempt with full evidence and FSRS.
   every item the lesson showed and every check already picked. Otherwise the
   transfer check is reported unavailable, never filled by a look-alike.
 * **The pick** among candidates is the item whose predicted success is nearest
-  the middle of adaptive difficulty's band (the house pitch prior, §10 item 7).
-  RW6b's valuation replaces this picker when it lands (one producer). The
-  prediction is the item's own (data capture A6, mvp-0.44), and an exact tie is a
+  the middle of adaptive difficulty's band (the house pitch prior). The
+  prediction is the item's own (from mvp-0.44), and an exact tie is a
   uniform draw whose seed, draw and probability 1/n are on the check's receipt
   (:func:`pick_with_receipt`).
-* **Dates from retrievability** (owner, 2026-10-24): the first day the LO's
+* **Dates from retrievability:** the first day the LO's
   predicted retrievability falls to ``R*`` (``teacher.delayed.target_retrievability``,
   a seeded prior, basis ``published``), by FSRS from the stability the lesson's
   own checks left on the LO; with no FSRS state, the seeded fallbacks (3 days for
   retention, 7 for transfer, basis ``legacy``); never later than
   ``teacher.delayed.max_wait_days`` (``keep``).
 * **No fitting item:** below mvp-0.80, recorded on the receipt as missing (the existing need step may generate one as
-  an ordinary item). From mvp-0.80 (teacher v2 TE6) the retention check is not left to the vault: where a vault item
-  exists, a logged draw chooses between it and a generated question, and where none exists the check is generated
-  (:mod:`learnloop.teacher.delayed_generated`: authored by FG1's operation, never by the teacher, and reserved for its
-  check). The transfer check stays this picker's (TE6b).
+  an ordinary item). From mvp-0.80 the retention check is not left to the vault: where a vault item exists, a logged
+  draw chooses between it and a generated question, and where none exists the check is generated
+  (:mod:`learnloop.teacher.delayed_generated`: authored by follow-up generation's operation, never by the teacher, and
+  reserved for its check). The transfer check is always this picker's.
 """
 
 from __future__ import annotations
@@ -54,9 +53,9 @@ from learnloop.delayed_checks import revealed_items as _revealed
 from learnloop.teacher.brief import downstream_learning_objects
 
 PURPOSES = ("retention", "transfer")
-#: A plan slot whose check is generated (TE6): no vault item is committed for it.
+#: A plan slot whose check is generated: no vault item is committed for it.
 GENERATED_SLOT = object()
-#: The fallback policy when a node drawn to the vault has no vault item left by the close (TE6).
+#: The fallback policy when a node drawn to the vault has no vault item left by the close.
 VAULT_ITEM_GONE = "vault_item_gone"  # scheduling.lesson_delayed.VAULT_ITEM_GONE
 DEPTH_PRESET = "keep_in_touch"
 VIA = "lesson"
@@ -110,7 +109,7 @@ def taught_facets(vault: Any, learning_object_ids: Iterable[str]) -> set[str]:
 
 def measures_facet(vault: Any, item: Any, facets: set[str]) -> bool:
     """Whether a criterion of the item's rubric measures one of ``facets`` (its targets, else the item's
-    declared facets: KM §9.3's "a criterion that visibly exercises it")."""
+    declared facets: a criterion that visibly exercises the facet)."""
 
     from learnloop.attempts.grading import resolved_rubric
 
@@ -142,7 +141,7 @@ def pick(vault: Any, repository: Any, items: Sequence[Any], *, seed_key: str = "
 
 
 def retention_seed_key(lesson_id: str, learning_object_id: str, node_id: str | None = None) -> str:
-    """The retention check's draw: its commit and the lesson forecast about it share it (§12.2). From the corrections'
+    """The retention check's draw: its commit and the lesson forecast about it share it. From the corrections'
     tag (mvp-0.73) each landed node's check has its own (``node_id``): two nodes on one LO sharing one draw would make the
     second pick a function of the first, its recorded propensity not its real one."""
 
@@ -165,14 +164,14 @@ def retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Seque
     """Each landed node's retention pick, in landing order: ``(node, lo, item or None, pick receipt)``. A pick is
     excluded from every later node's candidates, so two nodes on one LO never receive one item. The one allocation
     the commitment (:func:`commit_checks`) and each node's retention forecast (``teacher.checks.cold_reference``, from
-    the outcome fixes' tag, FR3-15) read, so a forecast names the item and the propensity its check is committed.
+    the outcome fixes' tag) read, so a forecast names the item and the propensity its check is committed.
 
-    ``fixed`` (teacher v2 TE8a): the nodes whose checks a partial receipt already committed, each with the vault item
+    ``fixed``: the nodes whose checks a partial receipt already committed, each with the vault item
     it holds (its committed item, or a generated check's would-be vault pick recorded in its draw; None: none). Such
     a node is not picked again: its item is the one it holds, taken before any later node's pick, so an answer to that
     item since (which drops it from the candidates) never moves a later node's allocation. Every held item is excluded
     from every new pick, including a held node that is not among ``nodes`` or comes after a new one. Its receipt is
-    ``{"fixed": True}``. Empty, this is the allocation as it always was."""
+    ``{"fixed": True}``. Empty, no node is held and every node is picked in landing order."""
 
     held = dict(fixed or {})
     # Every held item is out of every new pick from the start, whatever the nodes' order or the nodes given: a node
@@ -198,7 +197,7 @@ def retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Seque
 
 
 def reserved_check_items(vault: Any, repository: Any, *, at: str | None = None) -> frozenset[str]:
-    """Teacher v2 TE8a: the shared reservation (``delayed_checks.reserved_items``): every item an unanswered lesson check
+    """The shared reservation (``delayed_checks.reserved_items``): every item an unanswered lesson check
     is committed on, which the allocation, the forecast's reference, availability and the dry minutes all leave out.
     Empty below the open-lessons tag."""
 
@@ -208,7 +207,7 @@ def reserved_check_items(vault: Any, repository: Any, *, at: str | None = None) 
 
 
 def held_item(entry: Mapping[str, Any]) -> str | None:
-    """Teacher v2 TE8a: the vault item a retention entry a partial receipt committed holds in the lesson's allocation:
+    """The vault item a retention entry a partial receipt committed holds in the lesson's allocation:
     its committed item, or for a generated check the vault pick its draw recorded (none when it had none)."""
 
     if entry.get("source") == "generated":
@@ -231,14 +230,14 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
     check's retention forecast (``checks.cold_reference``) named; when the allocation commits another (the item was
     answered meanwhile), the entry records the forecast's item and the mismatch (the check's mass stands).
 
-    ``draw_for(node id, vault pick or None)`` (TE6, from mvp-0.80): the node's vault-or-generated draw, or None for a
-    node whose allocation is its predecessor's (landed before the tag). A node drawn generated, or drawn vault with no
+    ``draw_for(node id, vault pick or None)`` (from mvp-0.80): the node's vault-or-generated draw, or None for a node
+    landed before the tag, whose check is its vault pick alone. A node drawn generated, or drawn vault with no
     vault item left by the close, commits no vault item: its entry says ``source: generated`` with its date and its
     draw as it was made, plus ``realized`` (the source, its propensity and the fallback policy) when the fallback
     decided, and ``teacher.delayed_generated.at_close`` gives it its question. Its would-be pick is not given to
     another node, so the allocation stays the one each node's forecast read.
 
-    Teacher v2 TE8a: ``fixed`` maps the landed nodes a partial receipt already committed to their entries there (the
+    ``fixed`` maps the landed nodes a partial receipt already committed to their entries there (the
     vault item each holds, :func:`held_item`): they keep their allocation, commit nothing here, and their LOs still
     count for the transfer check. ``dated_from``: the instant the checks are dated from (a partial receipt's: the lesson's
     last activity; default now). ``with_transfer=False`` commits no transfer check (a partial receipt: the lesson's one transfer check is
@@ -253,7 +252,7 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
     shown_vault = [vault.practice_items[i] for i in sorted(used) if i in vault.practice_items]
     shown_lineage: set[str] = set().union(*(lineage(item) for item in shown_vault)) if shown_vault else set()
     shown_presentations = {p for p in (presentation(item) for item in shown_vault) if p}
-    # TE8a: an item another check is committed on and still waits on is no candidate (by id: its lineage stays open).
+    # An item another check is committed on and still waits on is no candidate (by id: its lineage stays open).
     used |= reserved_check_items(vault, repository, at=utc_now_iso(clock))
     fixed_entries = {str(node_id): dict(entry) for node_id, entry in (fixed or {}).items()}
     held = {node_id: held_item(entry) for node_id, entry in fixed_entries.items()}

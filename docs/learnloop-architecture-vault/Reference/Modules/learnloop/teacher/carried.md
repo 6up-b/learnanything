@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.carried` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The learner's open carried questions in a lesson's brief (owner decision 2026-11-23: "carried questions: Teacher context only").
+`learnloop.teacher.carried` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The learner's open carried questions in a lesson's brief: teacher context only.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,26 +47,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py) |
-| Source lines | 97 |
+| Source lines | 96 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `for_brief(repository: Any, library: Any, teachable: Callable[[Any, str, str], bool]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/carried.py), line 46) — The brief's ``carried_questions`` entry, or None when no question is open.
-- `in_brief(brief: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/carried.py), line 84)
-- `instructions(text: str, on: bool) -> str` ([source](../../../../../../src/learnloop/teacher/carried.py), line 88)
-- `prompt_version(base: str, on: bool) -> str` ([source](../../../../../../src/learnloop/teacher/carried.py), line 92)
+- `for_brief(repository: Any, library: Any, teachable: Callable[[Any, str, str], bool]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/carried.py), line 45) — The brief's ``carried_questions`` entry, or None when no question is open.
+- `in_brief(brief: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/carried.py), line 83)
+- `instructions(text: str, on: bool) -> str` ([source](../../../../../../src/learnloop/teacher/carried.py), line 87)
+- `prompt_version(base: str, on: bool) -> str` ([source](../../../../../../src/learnloop/teacher/carried.py), line 91)
 
 ### Module constants
 
-- `VERSION` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 27)
-- `PROMPT_SUFFIX` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 29)
-- `MAX_QUESTIONS` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 31)
-- `OPEN_STATES` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 33)
-- `ABOUT` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 35)
-- `PARAGRAPH` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 38)
+- `VERSION` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 26)
+- `PROMPT_SUFFIX` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 28)
+- `MAX_QUESTIONS` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 30)
+- `OPEN_STATES` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 32)
+- `ABOUT` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 34)
+- `PARAGRAPH` ([src/learnloop/teacher/carried.py](../../../../../../src/learnloop/teacher/carried.py), line 37)
 
 ### Explicit exports
 

@@ -1,11 +1,10 @@
-"""Reader RW5d P4b: the teacher's manipulatives (``spec_reader_show_me_figures_v1`` §6.5, §10.4;
-``spec_teacher_v1`` §8.2, §10 "Instruments over description").
+"""The teacher's manipulatives: figures a lesson shows, instruments over description.
 
 With ``teacher.visuals`` on (and figures and "show me" on, and the lesson's host able to build a
 figure), a teacher turn may carry a ``visual`` and ``write_plan`` nodes a planned one
 (:mod:`.contracts`). Code completes the teacher's words into a ``FigureRequestV1``:
 
-* origin ``teacher``, ``goal_author`` ``teacher`` (never the client's; G-SM5), the goal the
+* origin ``teacher``, ``goal_author`` ``teacher`` (never the client's), the goal the
   teacher wrote from the brief;
 * host: the lesson (``lesson_id`` and the step's node), caller kind ``teacher`` with the lesson's
   derived policy (``reading``; ``assisted_practice`` bound to the minted item while a lesson check
@@ -60,7 +59,7 @@ Builder = Callable[[Any], Any]
 
 def active(vault: Any) -> bool:
     """``teacher.visuals``, under ``figures.enabled`` (a teacher's figure is a goal, which "show me"
-    builds: spec §7.1)."""
+    builds)."""
 
     from learnloop.figure_admission import figures_enabled, teacher_visuals_enabled
 
@@ -95,7 +94,7 @@ def turn_model(visuals: bool) -> type[TeacherTurnV1]:
 
 
 def stored_turn(data: Mapping[str, Any] | None) -> TeacherTurnV1:
-    """A stored accepted turn, read back (TE1's shape, the visuals shape and TE2-log's episode fields all
+    """A stored accepted turn, read back (TE1's shape, the visuals shape and the episode log's fields all
     validate: the widest stored shape)."""
 
     from learnloop.teacher.contracts import TeacherTurnVisualsEpisodesV1
@@ -143,7 +142,7 @@ def resolve(state: Any, turn_obj: TeacherTurnV1) -> dict[str, Any] | None:
 
 
 def _anchor_problem(state: Any, anchors: Sequence[str], where: str) -> str | None:
-    """By location (TE2-log landing, ruling R1 (b)): the anchors' indices, never their text."""
+    """By location: the anchors' indices, never their text."""
 
     if not anchors:
         return f"{where} needs one to three anchors: passage aliases you were given (S3)"
@@ -221,12 +220,11 @@ _UNAVAILABLE = frozenset({"unavailable", "unrouted", "unpriced", "capped", "mode
 
 
 def _budget_refused(state: Any, exc: BaseException) -> bool:
-    """The LESSON's spend envelope refused a request of the build (§17): the lesson closes ``budget``.
+    """The LESSON's spend envelope refused a request of the build: the lesson closes ``budget``.
 
     Only the lesson's own gate says so (its ``refusal``). A ``SpendLimitExceeded`` from anywhere else, the
     figures' daily envelope (``figures.max_daily_cost_usd``, which the figure service reports as
-    ``capped``) above all, only leaves this visual unavailable and the lesson goes on (followups batch 5,
-    E: any ``SpendLimitExceeded`` in the chain used to close the whole lesson)."""
+    ``capped``) above all, only leaves this visual unavailable and the lesson goes on."""
 
     gate = getattr(state, "gate", None)
     return gate is not None and getattr(gate, "refusal", None) is not None
@@ -238,8 +236,8 @@ def _base(resolved: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def not_built_for_protection(resolved: Mapping[str, Any]) -> dict[str, Any]:
-    """The record of a visual not built because the lesson's protection state changed since its brief
-    (Codex review F1): its saved goal may carry words of a passage that is now exam or held-out material,
+    """The record of a visual not built because the lesson's protection state changed since its brief:
+    its saved goal may carry words of a passage that is now exam or held-out material,
     which the figure service's check of the visual's own anchors cannot see, so nothing is sent."""
 
     return {**_base(resolved), "status": WITHHELD, "code": "protection_changed",
@@ -295,9 +293,9 @@ def figure_row(repository: Any, figure_id: str) -> dict[str, Any] | None:
 
 
 def figure_text(row: Mapping[str, Any] | None) -> str:
-    """The figure's words and displayed values as the lesson shows it (P3's reveal text over the stored
+    """The figure's words and displayed values as the lesson shows it (the figure's reveal text over the stored
     spec or program **without its predictions**: a lesson suppresses them, :func:`lesson_view`), so a
-    hidden prediction's prompt is neither exposure nor a reason to withhold the figure (Codex review F2)."""
+    hidden prediction's prompt is neither exposure nor a reason to withhold the figure."""
 
     from learnloop.figures.help import reveal_text
 
@@ -333,7 +331,7 @@ def lesson_view(vault: Any, repository: Any, figure_id: str, *, reverify: bool =
     figure service's view with **no predictions** (suppressed in a lesson) and no fuller version (a
     lesson host is grammar and sketch only).
 
-    ``reverify`` False (lesson steps LS2, the read-only view, which writes nothing): a sketch that still needs verifying
+    ``reverify`` False (the read-only view, which writes nothing): a sketch that still needs verifying
     under this engine (a verdict the ledger would record) is withheld for now (None) rather than shown with its stale
     check lines; the next view that holds the lesson lock verifies and shows it."""
 

@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 ## Public API
 
 - `open_vault_repository(vault_root: Path, sqlite_path: Path, *, migrations_dir: Path | None=None, clock: Clock | None=None, timeout_s: float=DEFAULT_TIMEOUT_S) -> Repository` ([source](../../../../../../src/learnloop/vault/repository.py), line 43) — Migrate and attach a repository under the vault mutation lock.
-- `complete_interrupted_activation(vault_root: Path, sqlite_path: Path) -> None` ([source](../../../../../../src/learnloop/vault/repository.py), line 69) — Complete an activation a dead process left journalled, or raise (LP-min (a), re-review F2).
+- `complete_interrupted_activation(vault_root: Path, sqlite_path: Path) -> None` ([source](../../../../../../src/learnloop/vault/repository.py), line 69) — Complete an activation a dead process left journalled, or raise.
 - `vault_repository(paths: VaultPaths) -> Repository` ([source](../../../../../../src/learnloop/vault/repository.py), line 87) — The vault's repository for code below an entry point.
 - `vault_writes(vault: LoadedVault | None)` ([source](../../../../../../src/learnloop/vault/repository.py), line 122) — The writer fence's scope for work computed from ``vault``: every connection to its database opened inside (and every repository made inside) writes under ``vault``'s tag, whatever the process loaded since.
 - `config_behind_database(vault: LoadedVault) -> str | None` ([source](../../../../../../src/learnloop/vault/repository.py), line 132) — Plain words for a config that disagrees with the database's tag (restored from an older copy, or edited by hand), or None.

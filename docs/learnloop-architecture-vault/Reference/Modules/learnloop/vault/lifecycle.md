@@ -56,12 +56,12 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - `created_from_learner_text(learning_object: Any) -> bool` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 51)
 - `learner_text_gap_creations(learning_objects: Iterable[Any]) -> frozenset[tuple[str, str]]` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 62) — (concept, learner text) of every LO the learner-text gap pipeline created.
 - `learner_text_gap_edge_origin(edge: Any, creations: Collection[tuple[str, str]]=frozenset()) -> str | None` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 75) — ``match`` or ``creation`` for an edge the learner-text gap pipeline added; None for every other edge.
-- `learner_text_gap_edge_in_effect(config: Any, edge: Any, creations: Collection[tuple[str, str]]=frozenset()) -> bool` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 96) — Is this relation edge part of the loaded vault (Codex review F10)?
+- `learner_text_gap_edge_in_effect(config: Any, edge: Any, creations: Collection[tuple[str, str]]=frozenset()) -> bool` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 96) — Is this relation edge part of the loaded vault?
 - `adopted_by_reference_sweep(item: PracticeItem) -> bool` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 125) — True for a card the reader's reference-question sweep adopted.
 - `learning_object_serving_block(vault: LoadedVault, learning_object_id: str | None) -> str | None` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 132) — Why the LO's items may not be served now, or ``None`` when they may.
 - `learning_object_servable(vault: LoadedVault, learning_object_id: str | None) -> bool` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 149)
 - `practice_item_serving_block(vault: LoadedVault, item: PracticeItem) -> str | None` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 153) — Why this item may not be served now, or ``None`` when it may.
-- `minted_for_lesson(item: PracticeItem) -> bool` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 171) — True for a lesson check's held item (teacher TE1).
+- `minted_for_lesson(item: PracticeItem) -> bool` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 171) — True for a lesson check's held item.
 - `practice_item_servable(vault: LoadedVault, item: PracticeItem) -> bool` ([source](../../../../../../src/learnloop/vault/lifecycle.py), line 178)
 
 ### Module constants

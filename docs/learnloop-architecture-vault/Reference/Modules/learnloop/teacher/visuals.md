@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: 
 
 ## Why this module exists
 
-`learnloop.teacher.visuals` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Reader RW5d P4b: the teacher's manipulatives (``spec_reader_show_me_figures_v1`` §6.5, §10.4; ``spec_teacher_v1`` §8.2, §10 "Instruments over description").
+`learnloop.teacher.visuals` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: The teacher's manipulatives: figures a lesson shows, instruments over description.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,42 +47,42 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py) |
-| Source lines | 387 |
+| Source lines | 385 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 61) — ``teacher.visuals``, under ``figures.enabled`` (a teacher's figure is a goal, which "show me" builds: spec §7.1).
-- `on(vault: Any, builder: Builder | None) -> bool` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 70) — Whether this lesson call offers visuals: the switches, and a host that can build a figure.
-- `paragraph() -> str` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 77) — The doctrine's visuals paragraph (versioned; appended to the doctrine only when on).
-- `instructions(doctrine: str, visuals: bool) -> str` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 83)
-- `prompt_version(visuals: bool) -> str` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 87)
-- `turn_model(visuals: bool) -> type[TeacherTurnV1]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 91) — The strict output schema of a turn: TE1's off, with the ``visual`` on.
-- `stored_turn(data: Mapping[str, Any] | None) -> TeacherTurnV1` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 97) — A stored accepted turn, read back (TE1's shape, the visuals shape and TE2-log's episode fields all validate: the widest stored shape).
-- `resolve(state: Any, turn_obj: TeacherTurnV1) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 126) — The turn's visual as code builds it: ``{goal, anchors, node, planned}``, or None (none asked).
-- `contract_problem(state: Any, turn_obj: TeacherTurnV1) -> str | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 157) — A visual or planned visual the lesson cannot build, as a correctable refusal (None: fine), naming the field by its location (request and node index), never by the model's text.
-- `displayed(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 185) — The visual goals a turn may show the learner (the figure's line quotes its goal): the turn's own and every planned one, so each passes the lesson's guards before it is stored.
-- `figure_request(state: Any, resolved: Mapping[str, Any], *, caller: Any) -> Any` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 202) — The ``FigureRequestV1`` code completes from the teacher's words (module docstring).
-- `not_built_for_protection(resolved: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 240) — The record of a visual not built because the lesson's protection state changed since its brief (Codex review F1): its saved goal may carry words of a passage that is now exam or held-out material, which the figure service's check of the visual's own anchors cannot see, so nothin…
-- `build(vault: Any, repository: Any, state: Any, resolved: Mapping[str, Any], builder: Builder | None, *, caller: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 249) — Build the step's figure: ``{status, figure_id?, reason?, code?}`` (never raises a refusal; a spend refusal of the lesson's envelope propagates, so the lesson closes with ``budget``).
-- `figure_row(repository: Any, figure_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 287)
-- `figure_text(row: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 297) — The figure's words and displayed values as the lesson shows it (P3's reveal text over the stored spec or program **without its predictions**: a lesson suppresses them, :func:`lesson_view`), so a hidden prediction's prompt is neither exposure nor a reason to withhold the figure (…
-- `summary(row: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 316) — What the teacher is told a shown figure is: its tier, what it demonstrates and what the learner can move (names, labels, ranges and defaults), read from the stored spec or program.
-- `lesson_view(vault: Any, repository: Any, figure_id: str, *, reverify: bool=True) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 331) — A lesson figure as the lesson shows it NOW, or None (gone, held out since, switched off): the figure service's view with **no predictions** (suppressed in a lesson) and no fuller version (a lesson host is grammar and sketch only).
+- `active(vault: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 60) — ``teacher.visuals``, under ``figures.enabled`` (a teacher's figure is a goal, which "show me" builds).
+- `on(vault: Any, builder: Builder | None) -> bool` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 69) — Whether this lesson call offers visuals: the switches, and a host that can build a figure.
+- `paragraph() -> str` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 76) — The doctrine's visuals paragraph (versioned; appended to the doctrine only when on).
+- `instructions(doctrine: str, visuals: bool) -> str` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 82)
+- `prompt_version(visuals: bool) -> str` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 86)
+- `turn_model(visuals: bool) -> type[TeacherTurnV1]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 90) — The strict output schema of a turn: TE1's off, with the ``visual`` on.
+- `stored_turn(data: Mapping[str, Any] | None) -> TeacherTurnV1` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 96) — A stored accepted turn, read back (TE1's shape, the visuals shape and the episode log's fields all validate: the widest stored shape).
+- `resolve(state: Any, turn_obj: TeacherTurnV1) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 125) — The turn's visual as code builds it: ``{goal, anchors, node, planned}``, or None (none asked).
+- `contract_problem(state: Any, turn_obj: TeacherTurnV1) -> str | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 156) — A visual or planned visual the lesson cannot build, as a correctable refusal (None: fine), naming the field by its location (request and node index), never by the model's text.
+- `displayed(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 184) — The visual goals a turn may show the learner (the figure's line quotes its goal): the turn's own and every planned one, so each passes the lesson's guards before it is stored.
+- `figure_request(state: Any, resolved: Mapping[str, Any], *, caller: Any) -> Any` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 201) — The ``FigureRequestV1`` code completes from the teacher's words (module docstring).
+- `not_built_for_protection(resolved: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 238) — The record of a visual not built because the lesson's protection state changed since its brief: its saved goal may carry words of a passage that is now exam or held-out material, which the figure service's check of the visual's own anchors cannot see, so nothing is sent.
+- `build(vault: Any, repository: Any, state: Any, resolved: Mapping[str, Any], builder: Builder | None, *, caller: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 247) — Build the step's figure: ``{status, figure_id?, reason?, code?}`` (never raises a refusal; a spend refusal of the lesson's envelope propagates, so the lesson closes with ``budget``).
+- `figure_row(repository: Any, figure_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 285)
+- `figure_text(row: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 295) — The figure's words and displayed values as the lesson shows it (the figure's reveal text over the stored spec or program **without its predictions**: a lesson suppresses them, :func:`lesson_view`), so a hidden prediction's prompt is neither exposure nor a reason to withhold the…
+- `summary(row: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 314) — What the teacher is told a shown figure is: its tier, what it demonstrates and what the learner can move (names, labels, ranges and defaults), read from the stored spec or program.
+- `lesson_view(vault: Any, repository: Any, figure_id: str, *, reverify: bool=True) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 329) — A lesson figure as the lesson shows it NOW, or None (gone, held out since, switched off): the figure service's view with **no predictions** (suppressed in a lesson) and no fuller version (a lesson host is grammar and sketch only).
 
 ### Module constants
 
-- `VISUALS_VERSION` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 44)
-- `VISUALS_PROMPT_VERSION` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 46)
-- `_PARAGRAPH` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 47)
-- `SHOWN` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 50)
-- `FAILED` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 51)
-- `WITHHELD` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 52)
-- `UNAVAILABLE` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 53)
-- `STATUSES` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 54)
-- `_UNAVAILABLE` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 220)
+- `VISUALS_VERSION` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 43)
+- `VISUALS_PROMPT_VERSION` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 45)
+- `_PARAGRAPH` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 46)
+- `SHOWN` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 49)
+- `FAILED` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 50)
+- `WITHHELD` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 51)
+- `UNAVAILABLE` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 52)
+- `STATUSES` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 53)
+- `_UNAVAILABLE` ([src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py), line 219)
 
 ### Explicit exports
 
@@ -116,10 +116,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_plan_visual(state: Any, turn_obj: TeacherTurnV1, node_id: str) -> Any | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 109) — The planned visual of ``node_id``: this turn's own ``write_plan`` first, else the stored plan.
-- `_anchor_problem(state: Any, anchors: Sequence[str], where: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 145) — By location (TE2-log landing, ruling R1 (b)): the anchors' indices, never their text.
-- `_budget_refused(state: Any, exc: BaseException) -> bool` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 223) — The LESSON's spend envelope refused a request of the build (§17): the lesson closes ``budget``.
-- `_base(resolved: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 235)
+- `_plan_visual(state: Any, turn_obj: TeacherTurnV1, node_id: str) -> Any | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 108) — The planned visual of ``node_id``: this turn's own ``write_plan`` first, else the stored plan.
+- `_anchor_problem(state: Any, anchors: Sequence[str], where: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 144) — By location: the anchors' indices, never their text.
+- `_budget_refused(state: Any, exc: BaseException) -> bool` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 222) — The LESSON's spend envelope refused a request of the build: the lesson closes ``budget``.
+- `_base(resolved: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 233)
 
 ## Who imports or calls it
 
