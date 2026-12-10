@@ -1,25 +1,25 @@
-"""Instruct hand-off IH7 (spec_instruct_handoff_v1 §7c): the sections a lesson opened after a miss also reads.
+"""The sections a lesson opened after a miss also reads.
 
 A lesson opened from an offer or a suggestion (``origin = 'router'``) with a recent miss on its topics behind it
-also loads the source sections that match the diagnosed confusion, beside the topic's linked sections. On Nov 8 the
-offer was for rendering decision regions (linked: a short code listing) and the confusion was softmax against
-``argmax``, which chapter 3 discusses. This module only chooses sections; the brief renders them
+also loads the source sections that match the diagnosed confusion, beside the topic's linked sections: an offer for
+rendering decision regions may link only a short code listing while the diagnosed confusion, softmax against
+``argmax``, is discussed in another chapter. This module only chooses sections; the brief renders them
 (:func:`learnloop.teacher.brief.build_brief`), and nothing here changes what the router decides.
 
 **The miss behind a lesson** is read from what the lesson's origin already records, with no new time constant: the
-lesson's ``origin_ref`` is the decision (an offer drawn at a plan block, an IH2 ``plan_interrupt`` offer, or a TE1b
+lesson's ``origin_ref`` is the decision (an offer drawn at a plan block, a ``plan_interrupt`` offer, or a lesson
 suggestion; all are ``router_decisions`` rows) and its goal topics are the response's. The miss is the latest attempt
 on those topics made at or before the decision. It counts only if a live diagnosis is in force for it: a pending,
 failed, superseded or absent diagnosis leaves the lesson as it was and the record says which. No score or stuck flag
 is read, so an attempt that was correct simply has no diagnosis. A lesson the learner starts from a Reader selection
 or on a typed topic is ``learner_pick`` with no ``origin_ref``: nothing links it to a miss, so it is unchanged.
 
-**A lesson the learner asked for** (the owner's decision 2, Nov 9: "definitely use the latest miss on that topic"): one
-started from IH3's "learn this" is ``learner_pick`` too, and its opening names the preference (``preference_ref``). The
+**A lesson the learner asked for** reads the latest miss on its topics: one started from the learner's "learn this"
+choice is ``learner_pick`` too, and its opening names the preference (``preference_ref``). The
 ledger must say it was a request for a lesson on exactly these topics (``router_learner_preferences``, kind ``lesson``),
 else nothing is added and the record says so. A request opens one lesson: the first opening that accepts it consumes it
 (its open turn names it), and a later opening with the same id reads nothing and its record names the lesson that used
-it. Its miss is the attempt the learner was looking at when they asked (the preference's ``attempt_id``, review 3 M1),
+it. Its miss is the attempt the learner was looking at when they asked (the preference's ``attempt_id``),
 else the latest attempt on its topics known before the lesson opens. An attempt with no diagnosis at all (a correct
 answer has none) is passed over to the next older one; the first that has one is the miss, and if its diagnosis is
 still being written, failed or no longer applies, the lesson opens without diagnosed sections and the record says why.
@@ -72,12 +72,12 @@ STATEMENT_CHARS = 600
 
 NO_ORIGIN = "the lesson's offer is not on record"
 NO_MISS = "no attempt on these topics before the offer"
-#: The owner's decision 2 (Nov 9): a lesson the learner asked for ("learn this").
+#: Why a lesson the learner asked for ("learn this") adds nothing: the ledger holds no such request.
 NO_REQUEST = "the learner's request for this lesson is not on record"
 NO_DIAGNOSED_MISS = "no attempt on these topics has a diagnosis in force before the lesson opened"
 #: Review 3, m3: a request opens one lesson.
 REQUEST_USED = "this request already opened a lesson"
-#: Review 3, M1: why an attempt was passed over on the way to the miss (``passed_over``).
+#: Why an attempt was passed over on the way to the miss (``passed_over``).
 NOT_A_MISS = "that attempt has no diagnosis (a correct answer has none)"
 NOT_ON_TOPIC = "the attempt the learner was looking at is not on this lesson's topics"
 NOT_KNOWN = "the attempt the learner was looking at is not on record before the lesson opened"
@@ -312,7 +312,7 @@ def _statements(vault: Any, repository: Any, connection: Any, past: Any, attempt
 
 
 def _asked_lesson(connection: Any, preference_id: str, learning_object_ids: Sequence[str]) -> dict[str, Any] | None:
-    """The learner's "learn this" (IH3's ``router_learner_preferences`` row) when it names a lesson on exactly these
+    """The learner's "learn this" (its ``router_learner_preferences`` row) when it names a lesson on exactly these
     topics, else None: the client names the preference, and the ledger is what says it was a request for this lesson."""
 
     from learnloop.db.stores import router as router_store
@@ -359,12 +359,12 @@ def _attempt(row: Sequence[Any]) -> dict[str, Any]:
 def _asked_miss(connection: Any, repository: Any, config: Any, preference: Mapping[str, Any],
                 learning_object_ids: Sequence[str], at: str
                 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None, list[dict[str, str]]]:
-    """The owner's decision 2 (Nov 9): the miss behind a lesson the learner asked for, as ``(attempt, live diagnosis, why
-    none, passed over)``. First the attempt the learner was looking at (the preference's ``attempt_id``, review 3 M1),
-    then the attempts on the lesson's topics known before the lesson opens (THE availability predicate, as
-    :func:`_miss`), latest first. An attempt with no diagnosis at all is passed over (a correct answer has none); the
-    first with one is the miss: its live diagnosis in force (``Repository.current_live_diagnosis``), or why it has none
-    (pending, failed, superseded), and then no older miss is read. No score, stuck flag or time constant is read."""
+    """The miss behind a lesson the learner asked for, as ``(attempt, live diagnosis, why none, passed over)``. First
+    the attempt the learner was looking at (the preference's ``attempt_id``), then the attempts on the lesson's topics
+    known before the lesson opens (THE availability predicate, as :func:`_miss`), latest first. An attempt with no
+    diagnosis at all is passed over (a correct answer has none); the first with one is the miss: its live diagnosis in
+    force (``Repository.current_live_diagnosis``), or why it has none (pending, failed, superseded), and then no older
+    miss is read. No score, stuck flag or time constant is read."""
 
     from learnloop.db.attempt_availability import attempt_time_sql
 
@@ -410,10 +410,10 @@ def follow(vault: Any, repository: Any, library: Any, *, origin: str, origin_ref
     (a learner's own start: nothing to say, so no record). ``in_hand``: the sections the lesson already gets (the
     topic's linked ones, a Reader selection first among them), which are never added twice.
 
-    ``preference_ref`` (the owner's decision 2 of Nov 9): a ``learner_pick`` lesson the learner asked for through IH3's
-    "learn this" names its preference, and reads the miss the learner asked from, else the latest miss on its topics
-    before the lesson opens (``at``) (:func:`_asked_miss`). The first opening consumes the request: a later one reads
-    nothing and says which lesson used it. A Reader selection or a typed topic names none, so it is unchanged."""
+    ``preference_ref``: a ``learner_pick`` lesson the learner asked for through "learn this" names its preference,
+    and reads the miss the learner asked from, else the latest miss on its topics before the lesson opens (``at``)
+    (:func:`_asked_miss`). The first opening consumes the request: a later one reads nothing and says which lesson
+    used it. A Reader selection or a typed topic names none, so it is unchanged."""
 
     if origin == "router" and origin_ref:
         asked = False
@@ -507,7 +507,7 @@ def follow(vault: Any, repository: Any, library: Any, *, origin: str, origin_ref
 
 
 def consumed_preference(record: Mapping[str, Any]) -> str | None:
-    """The request a lesson's opening consumes (review 3, m3): one its record accepted and no earlier lesson used."""
+    """The request a lesson's opening consumes: one its record accepted and no earlier lesson used."""
 
     asked = record.get("asked") if isinstance(record, Mapping) else None
     if not isinstance(asked, Mapping) or asked.get("already_opened_lesson"):

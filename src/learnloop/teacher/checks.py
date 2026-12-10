@@ -1,4 +1,4 @@
-"""Lesson checks (spec_teacher_v1 §12, §12.1, §12.2): minted, held, graded blind, entered at a learned mass.
+"""Lesson checks: minted, held, graded blind, entered at a learned mass.
 
 * **Minted held items.** A check the teacher poses becomes a practice item
   (``origin = codex_proposal``, ``mechanism = teacher_lesson_v1``, the lesson and
@@ -12,10 +12,10 @@
 * **Recorded** as one ``reconstruction_after_walkthrough`` attempt (assisted: it
   never certifies and never answers a Check once; not primed: no double discount)
   through the shared attempt step, and one ``lesson_checks`` row with the mass it
-  enters mastery at and every weight input (§8.3 ``weight_inputs``).
-* **The mass** (:func:`check_mass`): §12.1's learned mass as of the check (the
+  enters mastery at and every weight input (``weight_inputs``).
+* **The mass** (:func:`check_mass`): the learned mass as of the check (the
   posterior mean of σ(η)), the pool-implied mass when the teacher already
-  forecast this node's retention (§12.2).
+  forecast this node's retention.
 * **Withdrawn** (:func:`withdraw_check`): help during an open check that gave the
   solution away (overlap at the auto-prime threshold) ends the check with no
   attempt: an answer after the solution was shown is not the learner's effort.
@@ -118,7 +118,7 @@ def lesson_item(item: Any) -> bool:
 # --- the mass ---------------------------------------------------------------------
 
 
-#: :func:`cold_reference`'s default: the node closes now, so its vault-or-generated draw is taken (TE6).
+#: :func:`cold_reference`'s default: the node closes now, so its vault-or-generated draw is taken.
 DRAW_AT_LANDING = object()
 
 
@@ -126,20 +126,20 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
                    exclude: Sequence[str], lesson_item_ids: Sequence[str], node_id: str | None = None,
                    prior_nodes: Sequence[Mapping[str, Any]] = (), draw: Any = DRAW_AT_LANDING,
                    fixed: Mapping[str, str | None] | None = None) -> dict[str, Any]:
-    """The committed cold item a node's retention forecast is about, as of now (§12.2; review F5): the
+    """The committed cold item a node's retention forecast is about, as of now: the
     item the delayed retention check would commit (``teacher.delayed``'s candidate rule and picker,
     excluding the lesson's own and shown items and their lineage), its IRT parameters (the LO's when no
     item fits), and the horizon the check would be dated at (``delayed.due_days``).
 
     ``prior_nodes``: the nodes landed before this one, in landing order (``{"id", "lo_id"}``). From the outcome fixes'
-    tag (FR3-15) the item is the one the commitment's allocation (``delayed.retention_picks``) gives this node after
+    tag the item is the one the commitment's allocation (``delayed.retention_picks``) gives this node after
     them, and the reference carries its pick receipt (the logged propensity); below it the node's pick alone.
 
-    ``draw`` (TE6): at the node's landing (the default) its draw is taken; read later (an inline check answered after
-    it landed), the draw its landing committed, or None for a node landed below the tag, whose reference stays its
-    predecessor's allocation (a draw taken now would read an allocation its forecast never had).
+    ``draw``: at the node's landing (the default) its draw is taken; read later (an inline check answered after it
+    landed), the draw its landing committed, or None for a node landed below the tag, whose reference stays the
+    vault-only allocation it had (a draw taken now would read an allocation its forecast never had).
 
-    ``fixed`` (TE8a): the nodes a partial receipt committed, with the vault item each holds
+    ``fixed``: the nodes a partial receipt committed, with the vault item each holds
     (``delayed.retention_picks``): the allocation keeps them, as the next commitment will."""
 
     from learnloop.algorithm_versions import delayed_generated_on, retention_forecast_shares_allocation
@@ -151,7 +151,7 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
     lineage: set[str] = set().union(*(D.lineage(i) for i in shown)) if shown else set()
     withheld = withheld_items(vault, repository)
     attempted, revealed = D._attempted(repository), D._revealed(repository, lesson_id)
-    # TE8a: the items unanswered lesson checks are committed on are no candidates (by id; empty below the tag).
+    # The items unanswered lesson checks are committed on are no candidates (by id; empty below the tag).
     exclude = [*exclude, *sorted(D.reserved_check_items(vault, repository) - set(exclude))]
     pick: dict[str, Any] | None = None
     if retention_forecast_shares_allocation(vault.config.algorithms.algorithm_version):
@@ -169,7 +169,7 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
             seed_key=D.retention_seed_key(lesson_id, learning_object_id, D.node_seed(vault, node_id)))
     taken = None
     if node_id is not None and delayed_generated_on(vault.config.algorithms.algorithm_version):
-        # TE6: the node's check is the vault item or a generated question by the logged draw; a generated one is
+        # The node's check is the vault item or a generated question by the logged draw; a generated one is
         # unknown until written, so the reference is the LO's own item parameters (an uncalibrated single use).
         from learnloop.teacher.delayed_draw import GENERATED, source_draw
 
@@ -269,7 +269,7 @@ def grade_checkpoint_key(attempt_id: str, item_id: str, answer: str) -> str:
 
 def grade_capture(vault: Any, repository: Any, client: Any, *, recovery: Any, context: Any, run_id: str,
                   legacy_key: str, revisions: Mapping[str, Any]) -> Any:
-    """The capture of one lesson grade (lesson steps spec §8.1): at the capture tag the paid-result row
+    """The capture of one lesson grade: at the capture tag the paid-result row
     (``lesson_check:<attempt>``, the complete request's hash, binding ``run_id``) in state ``retained``; below it the
     grade under the answer's identity, as it was kept. Retried while busy within the grader's own request allowance."""
 
@@ -319,7 +319,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
     from learnloop.attempts.ai_contracts import GradingProposal
 
     # The grade is kept under the answer's identity (the attempt id it is graded for, the item, the exact text) the
-    # moment it returns, in the transaction that finishes its receipt (LS4), before the answer's write: a crash between
+    # moment it returns, in the transaction that finishes its receipt, before the answer's write: a crash between
     # the two reuses it, so one answer is graded (and paid for) once. Another text is another identity, graded on its own.
     from learnloop.attempts import grading_support, paid_grades, paid_results
 
@@ -329,7 +329,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
     recovery = paid_grades.operation(vault, "lesson_check", attempt_id)
     request = {"client": client, "sample_count": 1, "revisions": paid_grades.revisions(vault, None)}
     graded = build_grading_context(vault, item, attempt_id=attempt_id, learner_answer_md=answer)
-    # LS4 (§8.1): a grade captured but not validated (``retained``) is validated again, never asked for again.
+    # A grade captured but not validated (``retained``) is validated again, never asked for again.
     paid = grading_support.find_paid(repository, recovery, lambda _binding: vault_request_context(graded),
                                      retained=True, **request)
     key = grade_checkpoint_key(attempt_id, item.id, answer)
@@ -351,7 +351,7 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
             "prompt_template": "grading", **vault_grading_run_identity(context),
             "started_at": utc_now_iso(clock), "status": "running",
         })
-        # LS4 (§8.1): the grade is stored (``retained``) in the transaction that finishes its receipt, before it is
+        # The grade is stored (``retained``) in the transaction that finishes its receipt, before it is
         # validated; a capture that cannot commit raises ``ResultNotSaved`` past every handler here.
         capture = grade_capture(vault, repository, client, recovery=recovery, context=context, run_id=run_id,
                                 legacy_key=key, revisions=request["revisions"])

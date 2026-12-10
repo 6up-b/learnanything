@@ -1,23 +1,24 @@
-"""Teacher TE2: probes inside a lesson (spec_teacher_v1 rev 5 §11.3, §9 ``serve_probe``, §9.1, §11.9, §18.2).
+"""Probes inside a lesson.
 
 ``serve_probe {node, readings, p}`` asks LearnLoop for one question, written for this learner, served cold:
 
 1. **The request** (:func:`request`), in one transaction with the accepted turn's other effects: a ``serve_probe``
    ledger entry (the readings' words, after the output guards; the probe's ref and the attempt id minted now), the
    ``lesson_probe_correct`` forecast receipt (bound to that attempt id, so written BEFORE the probe can be served),
-   FG1's generation job (kind ``lesson``, deduplicated on (lesson, node)) and one ``probe`` episode row (TE2-log's
-   log, behind ``teacher.episode_log``).
-2. **Generation** is FG1's authoring operation on the frontier route, in the background worker
-   (``learnloop.followup_run.lesson_probe``); it reports back through :func:`record_ready` (the item, FG1's
-   single-use identity with ``source = 'lesson'``, and its admission receipt) or :func:`record_refused` (why no
-   question: a reserved-question match, protection unreadable, not admitted, the route, its two runs failed).
-3. **Serving** (:func:`serve`): when the lesson shows a ready probe, FG1's atomic first-serve claim burns it (surface
-   ``lesson``) and the question opens like any cold question: no sources, no tutor, the teacher silent (§9.1
-   ``cold_attempt``: no teacher call is made and no read action runs until the grade is back).
+   follow-up generation's job (kind ``lesson``, deduplicated on (lesson, node)) and one ``probe`` episode row (the
+   episode log, behind ``teacher.episode_log``).
+2. **Generation** is follow-up generation's authoring operation on the frontier route, in the background worker
+   (``learnloop.followup_run.lesson_probe``); it reports back through :func:`record_ready` (the item, follow-up
+   generation's single-use identity with ``source = 'lesson'``, and its admission receipt) or :func:`record_refused`
+   (why no question: a reserved-question match, protection unreadable, not admitted, the route, its two runs failed).
+3. **Serving** (:func:`serve`): when the lesson shows a ready probe, follow-up generation's atomic first-serve claim
+   burns it (surface ``lesson``) and the question opens like any cold question: no sources, no tutor, the teacher
+   silent (``cold_attempt``: no teacher call is made and no read action runs until the grade is back).
 4. **The answer** (:func:`record_answer`): the blind grader sees the answer only; one ``diagnostic_probe`` attempt
    through the attempts path (full evidence under the existing admissibility rule), its independence read from the
    reveal ledger's topic-wide check (an answer after the lesson showed text on the topic is recorded as not
-   independent, as FG1 records an exposed probe answer), then the item is retired so no door ever opens it again.
+   independent, as follow-up generation records an exposed probe answer), then the item is retired so no door ever opens
+   it again.
 5. **Retired unused** (:func:`retire`) on "Teach it anyway" or at the lesson's close: its queued job never runs, a
    generated item is retired, a late generator's item is retired when it lands.
 
@@ -53,10 +54,10 @@ ENTRY_SURFACE = "lesson"
 EVIDENCE_ORIGIN = "lesson_probe"
 #: What the learner reads (code-owned words, no jargon).
 PREPARING = "Preparing a question on this…"
-#: A ready question shown to a desk window (spec §11.1; the owner's interim until RD7's administration guard): it is
-#: administered on the full lesson screen, never in a window, so a window's read leaves it unserved.
+#: A ready question shown to a desk window: it is administered on the full lesson screen, never in a window, so a
+#: window's read leaves it unserved.
 WAITING = "A quick question is waiting · it is asked on the lesson screen"
-#: A ready question while a lesson step holds the lesson lock (lesson steps LS2 §7.4): the read-only view serves nothing.
+#: A ready question while a lesson step holds the lesson lock: the read-only view serves nothing.
 WAITING_FOR_STEP = "A quick question is waiting"
 
 _HELD = ContextVar("lesson_probe_serving_held", default=False)
@@ -171,8 +172,8 @@ def contract_problem(vault: Any, state: Any, turn_obj: Any, index: int, request:
 
 
 def logged_fields(turn_obj: Any) -> list[tuple[str, str]]:
-    """``(location, text)`` of a TE2 request's words a ledger entry or a row keeps: a probe's readings and node, a
-    gap's words and ref. They pass the output guards and the identifier guard before the turn is accepted."""
+    """``(location, text)`` of a probe or gap request's words a ledger entry or a row keeps: a probe's readings and
+    node, a gap's words and ref. They pass the output guards and the identifier guard before the turn is accepted."""
 
     out: list[tuple[str, str]] = []
     for index, request in enumerate(getattr(turn_obj, "requests", None) or []):
@@ -261,7 +262,7 @@ def record_ready(vault: Any, repository: Any, *, lesson_id: str, node_id: str, i
     (the probe was retired, or its lesson closed, while the model wrote) retires the item at once: it is never
     served. Returns whether the probe can now be served.
 
-    ``terminal`` (lesson steps LS2 §7.5, the worker's): the generation job's terminal state, written in the same
+    ``terminal`` (the worker's): the generation job's terminal state, written in the same
     transaction as the entry (or the late retirement), so no outcome is left owed once the job is terminal."""
 
     from learnloop.followup_serve import identity
@@ -311,13 +312,13 @@ def record_refused(vault: Any, repository: Any, *, lesson_id: str, node_id: str,
     return written
 
 
-#: The job error the probe worker records when the lesson lock file could not be opened (lesson steps LS2, §7.6).
+#: The job error the probe worker records when the lesson lock file could not be opened.
 LOCK_UNAVAILABLE_ERROR = "lesson_lock_unavailable"
 
 
 def reconcile_lock_failures(vault: Any, repository: Any, lesson_id: str, turns: Sequence[Mapping[str, Any]], *,
                             clock: Clock | None = None) -> bool:
-    """LS2 review fix: a probe whose generation job ended ``failed`` because the lesson lock could not be opened is
+    """A probe whose generation job ended ``failed`` because the lesson lock could not be opened is
     still ``preparing`` (nothing could be written into the lesson then). Called by a lesson step or a writing view, under
     the lesson lock: its refusal is recorded now (``generation_failed``: the teacher is told "couldn't prepare that
     question"), with no new generation. Returns whether one was recorded."""
@@ -360,11 +361,11 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
           clock: Clock | None = None, account: Callable[..., list[dict[str, Any]]] | None = None
           ) -> dict[str, Any] | None:
     """The question the screen may show now: a served probe again (the same administration), or a ready one served
-    now (FG1's atomic first-serve claim, surface ``lesson``, and its ``probe_served`` entry, before any text leaves).
-    None when no probe is open or ready, the lesson is closed, or the claim is refused (then the probe is retired).
-    Only the question: never its key or rubric.
+    now (follow-up generation's atomic first-serve claim, surface ``lesson``, and its ``probe_served`` entry, before any
+    text leaves). None when no probe is open or ready, the lesson is closed, or the claim is refused (then the probe is
+    retired). Only the question: never its key or rubric.
 
-    ``account`` (teacher v2 TE8a, the lesson service's, from the open-lessons tag): the display accounting the question
+    ``account`` (the lesson service's, from the open-lessons tag): the display accounting the question
     gets when it is first served, in the ``probe_served`` entry's transaction. It writes the reveals of the other items
     whose answers the question states (the lesson's committed vault items, its published generated checks), linked
     to the probe's own attempt (its answer's independence leaves them out, :func:`record_answer`), and their frozen
@@ -402,7 +403,7 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
         from learnloop.teacher.exposure import EXPOSURE_KEY, exposed_identities
 
         with repository.atomic():
-            # Teacher TE3a landing ruling R1: the served question's revision, frozen on the record that shows it.
+            # The served question's revision, frozen on the record that shows it.
             identities = exposed_identities(loaded, [probe.item_id])
             if account is not None:
                 shown = account(item.prompt, exclude=(probe.item_id,), vault_now=loaded, attempt_id=probe.attempt_id)
@@ -432,9 +433,9 @@ def retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequen
            probe: Probe, *, reason: str, clock: Clock | None = None,
            on_retired: Callable[[Any, str], None] | None = None) -> None:
     """Retire an unanswered probe unused ("Teach it anyway", the lesson's close, an unservable item): its queued job
-    is skipped, a generated item retired (FG1's ledger: no door opens it again), a ``probe_retired`` entry, and its
-    episode closed ``retired``. ``on_retired(connection, turn_id)`` runs in the ``probe_retired`` entry's transaction
-    (lesson steps LS3: "Teach it anyway"'s input is done, naming it)."""
+    is skipped, a generated item retired (follow-up generation's ledger: no door opens it again), a ``probe_retired``
+    entry, and its episode closed ``retired``. ``on_retired(connection, turn_id)`` runs in the ``probe_retired`` entry's
+    transaction ("Teach it anyway"'s input is done, naming it)."""
 
     from learnloop.followup_serve import identity, queue
 
@@ -481,17 +482,17 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
     """The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at
     full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried
     into the attempt's activity class), the item retired (never served again), the ``probe_result`` entry and the
-    episode closed ``answered``, all in ONE transaction (Codex review F3). Returns the result as the teacher and the
+    episode closed ``answered``, all in ONE transaction. Returns the result as the teacher and the
     screen read it.
 
     Idempotent: a probe already answered returns its recorded result; an attempt already recorded under the probe's
     attempt id (an interrupted earlier write) is finished from the stored row, with no second grade and no second
     insert. ``answer`` None (the view's recovery) never grades: only such a stored attempt is finished.
 
-    ``account`` (teacher v2 TE8a, the lesson service's, from the open-lessons tag): the display accounting the shown
+    ``account`` (the lesson service's, from the open-lessons tag): the display accounting the shown
     feedback gets in this transaction (its reveals), its frozen identities kept on the result.
 
-    ``on_answer(connection, turn_id)`` (lesson steps LS3): runs in that one transaction with the learner's answer turn
+    ``on_answer(connection, turn_id)``: runs in that one transaction with the learner's answer turn
     (the one written now, or the one already recording this text), so the answer's input is journaled with it."""
 
     from learnloop.attempts.attempts import with_grade_forecast, ApplyAttemptInput, AttemptDraft, apply_attempt
@@ -554,9 +555,9 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
             amount = max(answer_leak_overlap(text, item.expected_answer) for text in taught)
             record_reveal_strict(repository, practice_item_id=item.id, source_kind="tutor_answer", amount=amount,
                                  learning_object_id=item.learning_object_id, basis=f"lesson:{lesson_id}", clock=clock)
-        # The reveal ledger's topic-wide check, as of this answer (FG1 records an exposed probe answer the same
-        # way; a stored attempt as of its own instant), read inside the write lock so no reveal lands between it
-        # and the attempt.
+        # The reveal ledger's topic-wide check, as of this answer (follow-up generation records an exposed probe answer
+        # the same way; a stored attempt as of its own instant), read inside the write lock so no reveal lands between
+        # it and the attempt.
         produced_at = str(stored["created_at"]) if stored is not None else now
         # What the answer decides by of the reveal verdicts: the watermark its attempt records (stamped here, under
         # the same lock), or, for an answer already stored, what that attempt recorded knowing.
@@ -622,9 +623,9 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
 def finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *,
                     clock: Clock | None = None, account: Callable[..., list[dict[str, Any]]] | None = None) -> bool:
     """The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is
-    not (an interrupted write before Codex review F3's one transaction) is finished from the stored attempt, so
-    its result reaches the feed and the teacher (``probe_result`` is a teacher-call boundary). Returns whether one
-    was finished."""
+    not (an interrupted write left by a version that wrote the two in separate transactions) is finished from the stored
+    attempt, so its result reaches the feed and the teacher (``probe_result`` is a teacher-call boundary). Returns
+    whether one was finished."""
 
     if lesson.get("closed_at") is not None:
         return False
