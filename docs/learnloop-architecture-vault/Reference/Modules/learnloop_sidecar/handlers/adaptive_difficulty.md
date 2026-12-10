@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.adaptive_difficulty` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Adaptive difficulty AD2+AD3's desktop RPCs (spec_adaptive_difficulty_v1 §5.12, §9.5, §12).
+`learnloop_sidecar.handlers.adaptive_difficulty` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Adaptive difficulty's desktop RPCs.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,13 +58,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class ReaderDoseOfferInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 38)
-- `reader_dose_offer(ctx: SidecarContext, params: ReaderDoseOfferInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 52) — The dose arm's draw at a section boundary (§5.12): ``offer`` is the extra to show, or null.
+- `reader_dose_offer(ctx: SidecarContext, params: ReaderDoseOfferInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 52) — The dose arm's draw at a section boundary: ``offer`` is the extra to show, or null.
 - `class ReaderDoseOfferEventInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 149)
 - `reader_dose_offer_event(ctx: SidecarContext, params: ReaderDoseOfferEventInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 155) — Record that the offer was delivered, not delivered, taken or dismissed.
 - `class AdaptiveDifficultyReadinessInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 182)
 - `adaptive_difficulty_readiness(ctx: SidecarContext, params: AdaptiveDifficultyReadinessInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 187) — An LO's readiness lines (predictions; "untested" where it has no answer of its own).
 - `class AdaptiveDifficultyWhyItemInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 207)
-- `adaptive_difficulty_why_item(ctx: SidecarContext, params: AdaptiveDifficultyWhyItemInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 212) — "Why this item" (§12): ``{"why": null}`` when no AD draw chose the served item.
+- `adaptive_difficulty_why_item(ctx: SidecarContext, params: AdaptiveDifficultyWhyItemInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adaptive_difficulty.py), line 212) — "Why this item": ``{"why": null}`` when no AD draw chose the served item.
 
 ### Module constants
 

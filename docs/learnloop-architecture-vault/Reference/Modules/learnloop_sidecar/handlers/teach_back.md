@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/teach_back.py](../../../../../../src/learnloop_sidecar/handlers/teach_back.py) |
-| Source lines | 577 |
+| Source lines | 576 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -65,13 +65,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_finish(ctx: SidecarContext, vault, repository, params: SubmitTeachBackTurnInput, state: TeachBackState) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 347)
-- `_schedule_router_summary(vault, repository, attempt_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 455)
-- `_existing_attempt_payload(vault, repository, state: TeachBackState, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 461) — Response for a finish retry whose attempt was already recorded.
-- `_conversation_offer(repository, params, bound_offer: str | None) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 510) — The scheduler offer this conversation answers, validating a new one.
-- `_require_teach_back_item(vault, practice_item_id: str)` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 543)
-- `_load_state(repository, session_id: str, practice_item_id: str) -> TeachBackState | None` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 555)
-- `_persist_state(ctx: SidecarContext, repository, session_id: str, state: TeachBackState) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 566)
+- `_finish(ctx: SidecarContext, vault, repository, params: SubmitTeachBackTurnInput, state: TeachBackState) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 346)
+- `_schedule_router_summary(vault, repository, attempt_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 454)
+- `_existing_attempt_payload(vault, repository, state: TeachBackState, attempt_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 460) — Response for a finish retry whose attempt was already recorded.
+- `_conversation_offer(repository, params, bound_offer: str | None) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 509) — The scheduler offer this conversation answers, validating a new one.
+- `_require_teach_back_item(vault, practice_item_id: str)` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 542)
+- `_load_state(repository, session_id: str, practice_item_id: str) -> TeachBackState | None` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 554)
+- `_persist_state(ctx: SidecarContext, repository, session_id: str, state: TeachBackState) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/teach_back.py), line 565)
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.lesson_boundaries` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: Teacher v2 TE8a: the desktop boundaries at which open lessons leave partial receipts (``teacher.open_lessons``).
+`learnloop_sidecar.lesson_boundaries` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The desktop boundaries at which open lessons leave partial receipts (``teacher.open_lessons``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

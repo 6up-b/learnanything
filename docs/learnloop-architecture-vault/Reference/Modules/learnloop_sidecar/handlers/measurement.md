@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/measurement.py](../../../../../../src/learnloop_sidecar/handlers/measurement.py) |
-| Source lines | 423 |
+| Source lines | 422 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -61,19 +61,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class GenerateCommissioningPracticeInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 41)
 - `class TransitionCausalProbeCandidateInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 52)
 - `class ApplyIntegrationBackfillInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 59)
-- `get_measurement_health(ctx: SidecarContext, _params: EmptyParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 219) — Stage 0–6 plus the Stage 8.1 precheck for the Tauri Maintain view.
-- `schedule_certification_cold_probes_handler(ctx: SidecarContext, params: ScheduleCertificationColdProbesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 268)
-- `transition_causal_probe_candidate_handler(ctx: SidecarContext, params: TransitionCausalProbeCandidateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 284)
-- `apply_integration_backfill_handler(ctx: SidecarContext, params: ApplyIntegrationBackfillInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 302) — Apply reviewed D3 coordination edits and narrate the recalibration.
-- `generate_commissioning_practice(ctx: SidecarContext, params: GenerateCommissioningPracticeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 337) — Author practice for the commissioning queue's authorable gaps.
+- `get_measurement_health(ctx: SidecarContext, _params: EmptyParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 218) — The measurement health panels plus the inference precheck for the Tauri Maintain view.
+- `schedule_certification_cold_probes_handler(ctx: SidecarContext, params: ScheduleCertificationColdProbesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 267)
+- `transition_causal_probe_candidate_handler(ctx: SidecarContext, params: TransitionCausalProbeCandidateInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 283)
+- `apply_integration_backfill_handler(ctx: SidecarContext, params: ApplyIntegrationBackfillInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 301) — Apply reviewed coordination edits and narrate the recalibration.
+- `generate_commissioning_practice(ctx: SidecarContext, params: GenerateCommissioningPracticeInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 336) — Author practice for the commissioning queue's authorable gaps.
 
 ## Internal implementation anchors
 
 - `_integration_backfill(vault)` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 63)
 - `_integration_backfill_payload(vault) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 70)
 - `_causal_probe_review_queue(repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 85)
-- `_instrument_audit_payload(vault, repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 132) — Every Meas §3 instrument class's REVERT criterion, plus A4 commissioning.
-- `_facet_mint_gate_payload(vault) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 199)
+- `_instrument_audit_payload(vault, repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 132) — Every measurement instrument class's REVERT criterion, plus contrast-pair commissioning.
+- `_facet_mint_gate_payload(vault) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/measurement.py), line 198)
 
 ## Who imports or calls it
 

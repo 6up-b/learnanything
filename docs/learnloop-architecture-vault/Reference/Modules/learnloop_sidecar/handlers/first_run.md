@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.first_run` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: UX Phase 1 RPCs: one Add, the AI connection sheet, and the book card's actions.
+`learnloop_sidecar.handlers.first_run` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: First-run RPCs: one Add, the AI connection sheet, and the book card's actions.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/first_run.py](../../../../../../src/learnloop_sidecar/handlers/first_run.py) |
-| Source lines | 578 |
+| Source lines | 577 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -67,7 +67,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class ConnectAiInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 205)
 - `connect_ai(ctx: SidecarContext, params: ConnectAiInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 238) — Connect an AI for every use case (``chatgpt``, ``openrouter``), or record the learner's one OK to use AI (``current``) and resume what waited for it.
 - `class SourceActionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 326)
-- `source_action(ctx: SidecarContext, params: SourceActionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 377) — Run the one action a book card's status line (or its details) offers.
+- `source_action(ctx: SidecarContext, params: SourceActionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 376) — Run the one action a book card's status line (or its details) offers.
 
 ### Module constants
 
@@ -79,14 +79,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_status_route(vault) -> core.AuthoringRoute` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 51) — The build's route for a status read: no "Use OpenRouter instead" offer (re-review F1).
+- `_status_route(vault) -> core.AuthoringRoute` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 51) — The build's route for a status read: no "Use OpenRouter instead" offer.
 - `_connection_payload(ctx: SidecarContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 160)
 - `_route_every_use_case(updates: dict[tuple[str, ...], Any], target: str, tiers: dict[str, str] | None=None) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 211)
 - `_written_plan_model(vault) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 221) — The slug written under ``[ai.providers.chatgpt] model`` in the vault's file ("" when unset).
-- `_allow_file_upload(ctx: SidecarContext, flow: str | None=None) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 350) — The separate OK for sending whole files out (spec §6.6, review F1), recorded once with its date like the connection's OK.
-- `_latest_import_pages(repository, source_id: str) -> list[int] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 531)
-- `_web_reread_plan(ctx: SidecarContext, vault, repository, source_id: str, artifact) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 537) — What reading a web page again reads and carries; refuses a book whose reading is not a web page's old one, and one whose saved copy changed or went missing.
-- `_reread_plan(ctx: SidecarContext, vault, repository, source_id: str, artifact) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 558) — What reading this book again reads, costs and carries; refuses at once when its original file changed or went missing (re-read safety E1).
+- `_allow_file_upload(ctx: SidecarContext, flow: str | None=None) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 350) — The separate OK for sending whole files out, recorded once with its date like the connection's OK.
+- `_latest_import_pages(repository, source_id: str) -> list[int] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 530)
+- `_web_reread_plan(ctx: SidecarContext, vault, repository, source_id: str, artifact) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 536) — What reading a web page again reads and carries; refuses a book whose reading is not a web page's old one, and one whose saved copy changed or went missing.
+- `_reread_plan(ctx: SidecarContext, vault, repository, source_id: str, artifact) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/first_run.py), line 557) — What reading this book again reads, costs and carries; refuses at once when its original file changed or went missing (re-read safety).
 
 ## Who imports or calls it
 

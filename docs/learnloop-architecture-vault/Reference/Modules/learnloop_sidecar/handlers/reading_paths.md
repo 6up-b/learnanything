@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.reading_paths` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench RW7a RPCs: the Guide's reading path (spec_reader_workbench_v1 §10.1).
+`learnloop_sidecar.handlers.reading_paths` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: The Guide's reading path RPCs.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,11 +57,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 44) — What the Reader's prompt contract adds for RW7a (absent while off).
+- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 44) — What the Reader's prompt contract adds for reading paths (absent while off).
 - `class ReadingPathInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 214)
 - `reader_reading_path(ctx: SidecarContext, params: ReadingPathInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 224) — The Guide's reading path for this reading (at once; a judgment runs in the background).
 - `class ReadingPathDepthInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 231)
-- `reader_reading_path_set_depth(ctx: SidecarContext, params: ReadingPathDepthInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 237) — "How deep do you want to go?" for the source; DL2's intent is not written.
+- `reader_reading_path_set_depth(ctx: SidecarContext, params: ReadingPathDepthInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 237) — "How deep do you want to go?" for the source; the daily loop's intent is not written.
 - `class ReadingPathOverrideInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 248)
 - `reader_reading_path_override(ctx: SidecarContext, params: ReadingPathOverrideInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 257) — "Read it anyway" / "skip it": kept, and marks nothing as known.
 
@@ -83,7 +83,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class _Judgments` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 74) — Judgments in flight or failed, by (reading, depth, state key), in memory.
 - `_judgments(ctx: SidecarContext) -> _Judgments` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 85)
 - `_start(ctx: SidecarContext, vault: Any, repository: Any, extraction_id: str, depth: str, state_key: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 93)
-- `_readmit(ctx: SidecarContext, vault: Any, repository: Any, state_key: tuple[str, str, str], current: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 152) — An admission refusal (capped, unpriced, unrouted, models off) holds only while its condition does (Codex review F4): each read asks again, before any call, against today's envelope and the vault's config now.
+- `_readmit(ctx: SidecarContext, vault: Any, repository: Any, state_key: tuple[str, str, str], current: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 152) — An admission refusal (capped, unpriced, unrouted, models off) holds only while its condition does: each read asks again, before any call, against today's envelope and the vault's config now.
 - `_view(ctx: SidecarContext, vault: Any, repository: Any, extraction_id: str, *, judge: bool, retry: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/reading_paths.py), line 178)
 
 ## Who imports or calls it

@@ -59,8 +59,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class EntityProvenanceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/provenance.py), line 14)
 - `class SpanViewInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/provenance.py), line 19)
-- `get_span_view_handler(ctx: SidecarContext, params: SpanViewInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/provenance.py), line 32) — Open-in-source viewer data (§9.2): span text + page/bbox/polygon geometry, section path, neighboring spans, and same-page spans.
-- `get_entity_provenance_handler(ctx: SidecarContext, params: EntityProvenanceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/provenance.py), line 58) — Entity provenance view (§9.2): supporting sources with spans, semantic vs assessment-alignment authority (separated), staleness, conflicts, notation, and the synthesis run that introduced the entity.
+- `get_span_view_handler(ctx: SidecarContext, params: SpanViewInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/provenance.py), line 32) — Open-in-source viewer data: span text + page/bbox/polygon geometry, section path, neighboring spans, and same-page spans.
+- `get_entity_provenance_handler(ctx: SidecarContext, params: EntityProvenanceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/provenance.py), line 58) — Entity provenance view: supporting sources with spans, semantic vs assessment-alignment authority (separated), staleness, conflicts, notation, and the synthesis run that introduced the entity.
 
 ## Internal implementation anchors
 

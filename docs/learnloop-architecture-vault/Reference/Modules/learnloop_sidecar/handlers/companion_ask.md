@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.companion_ask` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench v2 RPCs: ``companion.ask``, ``companion.ask_job`` and ``companion.ask_cancel`` (spec §3.4, §8.6): the companion's question as a polled job.
+`learnloop_sidecar.handlers.companion_ask` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench v2 RPCs: ``companion.ask``, ``companion.ask_job`` and ``companion.ask_cancel``: the companion's question as a polled job.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

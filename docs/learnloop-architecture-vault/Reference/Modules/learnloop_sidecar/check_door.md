@@ -69,11 +69,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Module constants
 
-- `CHECK_OPEN` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 37)
-- `CLOSED_MESSAGE` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 38)
-- `CLOSED` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 41)
-- `COMPARE` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 44)
-- `BOOK` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 52)
+- `CHECK_OPEN` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 36)
+- `CLOSED_MESSAGE` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 37)
+- `CLOSED` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 40)
+- `COMPARE` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 43)
+- `BOOK` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 51)
 - `BOOK_GROUPS` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 65)
 - `ROW_STRUCTURE` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 68)
 - `GRANTED` ([src/learnloop_sidecar/check_door.py](../../../../../src/learnloop_sidecar/check_door.py), line 71)

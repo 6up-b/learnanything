@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] · Root: 
 
 ## Why this module exists
 
-`learnloop_sidecar.source_identity` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The sidecar's one call into the Reader's passage-identity guard (Reader CA6b fix round 5): every persisting handler that takes passage ids with a reading calls ``require_identity`` before it writes anything, and a mismatch becomes the typed ``span_extraction_mismatch`` error (no…
+`learnloop_sidecar.source_identity` exists within [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] to own the behavior summarized by its module contract: The sidecar's one call into the Reader's passage-identity guard: every persisting handler that takes passage ids with a reading calls ``require_identity`` before it writes anything, and a mismatch becomes the typed ``span_extraction_mismatch`` error (nothing written).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

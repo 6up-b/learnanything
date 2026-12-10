@@ -71,7 +71,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `chatgpt_plan_acknowledge_welcome(ctx: SidecarContext, _params: EmptyParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/chatgpt_plan.py), line 166)
 - `chatgpt_plan_resume(ctx: SidecarContext, _params: EmptyParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/chatgpt_plan.py), line 172)
 - `class UseFallbackParams(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/chatgpt_plan.py), line 177)
-- `ai_use_fallback(ctx: SidecarContext, params: UseFallbackParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/chatgpt_plan.py), line 187) — The learner chose "Use OpenRouter instead" on one offer (plan-first transport T1, redesign D).
+- `ai_use_fallback(ctx: SidecarContext, params: UseFallbackParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/chatgpt_plan.py), line 187) — The learner chose "Use OpenRouter instead" on one offer.
 
 ### Module constants
 

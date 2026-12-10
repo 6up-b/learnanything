@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/exams.py](../../../../../../src/learnloop_sidecar/handlers/exams.py) |
-| Source lines | 575 |
+| Source lines | 573 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -58,24 +58,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class FinishExamInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 59)
 - `get_answer_calibration(ctx: SidecarContext, _params: EmptyParams) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 64)
 - `get_exam_status(ctx: SidecarContext, params: GoalIdInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 74)
-- `start_exam_handler(ctx: SidecarContext, params: StartExamInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 299)
-- `submit_exam_answer(ctx: SidecarContext, params: SubmitExamAnswerInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 322)
-- `finish_exam_handler(ctx: SidecarContext, params: FinishExamInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 377)
+- `start_exam_handler(ctx: SidecarContext, params: StartExamInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 298)
+- `submit_exam_answer(ctx: SidecarContext, params: SubmitExamAnswerInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 321)
+- `finish_exam_handler(ctx: SidecarContext, params: FinishExamInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 376)
 
 ### Module constants
 
-- `_LEARNER_TRACE_FIELDS` ([src/learnloop_sidecar/handlers/exams.py](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 433)
+- `_LEARNER_TRACE_FIELDS` ([src/learnloop_sidecar/handlers/exams.py](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 432)
 
 ## Internal implementation anchors
 
 - `_session_snapshot(ctx: SidecarContext, view: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 122)
-- `_grade_and_record_exam_answer(vault, repository, client, *, session_id: str, practice_item_id: str, answer_md: str, serving: Callable[[], bool] | None=None) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 177) — Resolve one persisted answer and attach its grade idempotently.
-- `_schedule_exam_answer_grading(ctx: SidecarContext, *, vault, repository, session_id: str, practice_item_id: str, answer_md: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 226)
-- `_schedule_pending_exam_grading(ctx: SidecarContext, session_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 260) — Resume durable ungraded rows without delaying the exam snapshot.
-- `_raise_exam_grading_error(exc: Exception) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 279)
-- `_learner_repair_dto(suggestion: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 442) — The learner-facing subset of one validated repair suggestion.
-- `_item_review_fields(vault, answer: dict[str, Any] | None, practice_item_id: str, *, contract: dict[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 469) — Post-sitting review payload for one exam item.
-- `_report_dto(vault, repository, report: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 514)
+- `_grade_and_record_exam_answer(vault, repository, client, *, session_id: str, practice_item_id: str, answer_md: str, serving: Callable[[], bool] | None=None) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 176) — Resolve one persisted answer and attach its grade idempotently.
+- `_schedule_exam_answer_grading(ctx: SidecarContext, *, vault, repository, session_id: str, practice_item_id: str, answer_md: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 225)
+- `_schedule_pending_exam_grading(ctx: SidecarContext, session_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 259) — Resume durable ungraded rows without delaying the exam snapshot.
+- `_raise_exam_grading_error(exc: Exception) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 278)
+- `_learner_repair_dto(suggestion: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 441) — The learner-facing subset of one validated repair suggestion.
+- `_item_review_fields(vault, answer: dict[str, Any] | None, practice_item_id: str, *, contract: dict[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 468) — Post-sitting review payload for one exam item.
+- `_report_dto(vault, repository, report: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/exams.py), line 512)
 
 ## Who imports or calls it
 

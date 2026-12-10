@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.adjudication` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Diagnosis adjudication over the sidecar (spec_diagnostic_augmentation_v1 §2 A4).
+`learnloop_sidecar.handlers.adjudication` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Diagnosis adjudication over the sidecar.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,9 +61,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class AdjudicatedAnchorInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adjudication.py), line 84)
 - `class AdjudicationRecordInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adjudication.py), line 93)
 - `class AdjudicationScoreboardInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/adjudication.py), line 104)
-- `adjudication_queue_handler(ctx: SidecarContext, params: AdjudicationQueueInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adjudication.py), line 227) — Attempts owed a diagnosis verdict, highest information first (A4).
-- `adjudication_record_handler(ctx: SidecarContext, params: AdjudicationRecordInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adjudication.py), line 319) — Record one considered verdict on one diagnosis, append-only (A4).
-- `adjudication_scoreboard_handler(ctx: SidecarContext, params: AdjudicationScoreboardInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adjudication.py), line 481) — The §3 B5 metrics over the active verdicts.
+- `adjudication_queue_handler(ctx: SidecarContext, params: AdjudicationQueueInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adjudication.py), line 227) — Attempts owed a diagnosis verdict, highest information first.
+- `adjudication_record_handler(ctx: SidecarContext, params: AdjudicationRecordInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adjudication.py), line 319) — Record one considered verdict on one diagnosis, append-only.
+- `adjudication_scoreboard_handler(ctx: SidecarContext, params: AdjudicationScoreboardInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/adjudication.py), line 481) — The B5 board's metrics over the active verdicts.
 
 ### Module constants
 

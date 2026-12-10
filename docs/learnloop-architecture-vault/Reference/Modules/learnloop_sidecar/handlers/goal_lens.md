@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.goal_lens` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench v2 RD6 RPCs: the goal lens (spec §3.4, §12.2-§12.5, §12.8).
+`learnloop_sidecar.handlers.goal_lens` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: The goal lens RPCs.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,13 +53,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `masked_checks(repository: Any, due: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 86) — Which due checks' LOs the replies mask: the one place that decides it (spec §12.6.1, D15).
-- `protection_now(vault: Any, repository: Any) -> tuple[GL.Protection, str | None]` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 113) — What no workbench reply may say now (the checks :func:`masked_checks` masks, whatever the goal; spec §12.6.1, D15) and when the next check falls due (a reply cached by the client is read again then).
+- `masked_checks(repository: Any, due: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 86) — Which due checks' LOs the replies mask: the one place that decides it.
+- `protection_now(vault: Any, repository: Any) -> tuple[GL.Protection, str | None]` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 113) — What no workbench reply may say now (the checks :func:`masked_checks` masks, whatever the goal) and when the next check falls due (a reply cached by the client is read again then).
 - `class GoalBandInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 157)
-- `goal_band(ctx: SidecarContext, params: GoalBandInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 162) — The goal band (§12.2) and the path view's data (§12.5).
+- `goal_band(ctx: SidecarContext, params: GoalBandInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 162) — The goal band and the path view's data.
 - `class GoalLensInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 184)
   - `_range(self) -> GoalLensInput` (line 193; internal)
-- `goal_lens(ctx: SidecarContext, params: GoalLensInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 203) — Each section's level for the goal across one reading, or the visible range of it (§12.3).
+- `goal_lens(ctx: SidecarContext, params: GoalLensInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 203) — Each section's level for the goal across one reading, or the visible range of it.
 - `class SectionChoiceInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 233)
 - `goal_section_choice(ctx: SidecarContext, params: SectionChoiceInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 244) — *Read it anyway* on a section the lens dims, for this goal (``none`` clears it).
 - `class GoalChoicesInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/goal_lens.py), line 267)

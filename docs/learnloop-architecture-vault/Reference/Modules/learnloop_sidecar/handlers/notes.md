@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.notes` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Deliverable curriculum C2 RPCs: the learner's notes, linked (spec_deliverable_curriculum_v1 §10, §12 C2; C2b: the vault's own notes, in every vault).
+`learnloop_sidecar.handlers.notes` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Linked-notes RPCs: the learner's notes, linked to what they read (the vault's own notes, in every vault).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,8 +57,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 75) — What the Reader's prompt contract adds for C2 (absent while ``notes.enabled`` is off).
-- `queue_note_gaps(ctx: SidecarContext, vault: Any, repository: Any) -> int` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 91) — Curriculum C5: queue the linked notes' current snapshots for the gap pipeline and wake its worker (no model call here); follow-ups Nov 2: first set aside the gaps read from a note no longer linked (``jobs.retract_unlinked_notes``).
+- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 75) — What the Reader's prompt contract adds for linked notes (absent while ``notes.enabled`` is off).
+- `queue_note_gaps(ctx: SidecarContext, vault: Any, repository: Any) -> int` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 91) — Queue the linked notes' current snapshots for the gap pipeline and wake its worker (no model call here), first setting aside the gaps read from a note no longer linked (``jobs.retract_unlinked_notes``).
 - `class GoalInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 242)
 - `notes_path(ctx: SidecarContext, params: GoalInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 250) — The notes on a deliverable's path lines, by topic (no model call in the request).
 - `class ExtractionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 267)
@@ -78,7 +78,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class HiddenInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 413)
 - `notes_hidden(ctx: SidecarContext, params: HiddenInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 418) — The note links the learner hid, newest first (Settings; *show again* is ``notes.decide`` ``keep``).
 - `class GapsInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 426)
-- `notes_set_gaps(ctx: SidecarContext, params: GapsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 431) — Curriculum C5's opt-in from Settings (owner Q9: off by default): writes ``notes.gaps_enabled``.
+- `notes_set_gaps(ctx: SidecarContext, params: GapsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 431) — The gap-reading opt-in from Settings (off by default): writes ``notes.gaps_enabled``.
 
 ### Module constants
 
@@ -104,7 +104,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class _Work` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 135) — One vault's background note linking, in memory: per deliverable, the (day, path) it last started for, and that run's state.
 - `_work(ctx: SidecarContext) -> _Work` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 148)
 - `_spawn(ctx: SidecarContext, name: str, run: Any) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 159)
-- `_link(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, targets: list[NL.Target], *, retry: bool) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 167) — Start the deliverable's note linking in the background: once a local day per path (its topics and their passages), again after a run that waited for its model, once ``NL.WAITING_RETRY_SECONDS`` have passed since it stopped (Codex re-review F14: the reads polling a waiting run ne…
+- `_link(ctx: SidecarContext, vault: Any, repository: Any, goal_id: str, targets: list[NL.Target], *, retry: bool) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 167) — Start the deliverable's note linking in the background: once a local day per path (its topics and their passages), again after a run that waited for its model, once ``NL.WAITING_RETRY_SECONDS`` have passed since it stopped (so the reads polling a waiting run never restart it eac…
 - `_meaning_reason(vault: Any) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/notes.py), line 337)
 
 ## Who imports or calls it

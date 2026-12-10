@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.side_by_side` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader CA6: side by side (ux_reader_compare_ask_v1 §6.4, X9, K14, C5).
+`learnloop_sidecar.handlers.side_by_side` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Side by side in the Reader.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,8 +57,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `side_by_side_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/side_by_side.py), line 46) — Reader CA6's switch (``reader.side_by_side.enabled``), respecting ``curriculum.enabled`` (which gates the correspondence data) and the Reader.
-- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/side_by_side.py), line 55) — What the Reader's prompt contract adds for CA6 (absent while off, so the Reader is exactly as before): side by side may be opened.
+- `side_by_side_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/side_by_side.py), line 46) — Side by side's switch (``reader.side_by_side.enabled``), respecting ``curriculum.enabled`` (which gates the correspondence data) and the Reader.
+- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/side_by_side.py), line 55) — What the Reader's prompt contract adds for side by side (absent while off, so the Reader is exactly what it is without it): side by side may be opened.
 - `class SideBySideSectionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/side_by_side.py), line 64)
 - `reader_side_by_side_section(ctx: SidecarContext, params: SideBySideSectionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/side_by_side.py), line 71) — One section of the other book for the second pane (no model call).
 

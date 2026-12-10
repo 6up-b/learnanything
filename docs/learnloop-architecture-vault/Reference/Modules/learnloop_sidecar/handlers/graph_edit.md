@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/handlers/graph_edit.py](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py) |
-| Source lines | 110 |
+| Source lines | 109 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -59,11 +59,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class GraphEditItemInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 18)
 - `class ProposeGraphEditsInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 25)
-- `propose_graph_edits_handler(ctx: SidecarContext, params: ProposeGraphEditsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 31) — Compile user graph edits into ONE pending proposal batch (design "Write path").
+- `propose_graph_edits_handler(ctx: SidecarContext, params: ProposeGraphEditsInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 31) — Compile user graph edits into ONE pending proposal batch.
 - `class QueueRestructureRequestInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 54)
 - `queue_restructure_request_handler(ctx: SidecarContext, params: QueueRestructureRequestInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 61) — Queue a durable split (or merge) request for any facets.
-- `class ResolveEdgeDirectionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 84)
-- `resolve_edge_direction_handler(ctx: SidecarContext, params: ResolveEdgeDirectionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 91) — Resolve an ``ambiguous_edge_direction`` notice into a concept_edge edit.
+- `class ResolveEdgeDirectionInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 83)
+- `resolve_edge_direction_handler(ctx: SidecarContext, params: ResolveEdgeDirectionInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/graph_edit.py), line 90) — Resolve an ``ambiguous_edge_direction`` notice into a concept_edge edit.
 
 ## Internal implementation anchors
 

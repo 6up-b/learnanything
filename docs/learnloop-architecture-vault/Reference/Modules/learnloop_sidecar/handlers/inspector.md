@@ -62,7 +62,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_causes_on_screen(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 96) — FG1c, R1: the inspector shows an attempt's raw causes, whatever is held, so a probe's later answer has to know.
+- `_causes_on_screen(ctx: SidecarContext, vault: Any, repository: Any, attempt_id: str) -> None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 96) — The inspector shows an attempt's raw causes, whatever is held, so a probe's later answer has to know.
 - `_note_detail(vault: Any, identifier: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 106)
 - `_note_title(body: str) -> str | None` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 137)
 - `_unshown_items(repository: Any) -> frozenset[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/inspector.py), line 145) — Items the inspector neither shows nor lists: a single-use question still reserved for its administration (a workflow's probe, a lesson's), and an item held for an assessment (``exam_material.held_items``: an exam item, a lesson's delayed check until it is answered).

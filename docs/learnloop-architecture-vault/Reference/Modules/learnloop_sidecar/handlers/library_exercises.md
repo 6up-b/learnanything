@@ -39,7 +39,7 @@ Up: [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.ha
 
 ## Why this module exists
 
-`learnloop_sidecar.handlers.library_exercises` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Reader workbench RW4b RPCs: exercises from my sources (spec_reader_workbench_v1 §7.4; UX §4.6).
+`learnloop_sidecar.handlers.library_exercises` exists within [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] to own the behavior summarized by its module contract: Exercises-from-my-sources RPCs.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,18 +57,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `exercises_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 88) — The candidate view exists: its own switch inside RW4a's library answer.
+- `exercises_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 88) — The candidate view exists: its own switch inside the library answer.
 - `fallback_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 96)
-- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 100) — What the Reader's prompt contract adds for RW4b (absent while off).
+- `prompt_contract_fields(vault: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 100) — What the Reader's prompt contract adds for exercises from my sources (absent while off).
 - `exposure_view(vault: Any, repository: Any, candidate: dict[str, Any], *, proposal_id: str | None, own_listing_event_ids: frozenset[str]=frozenset()) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 120) — The sources service's exposure rule for one exercise, as the Reader shows it.
-- `pick_exposure(vault: Any, repository: Any, pick: dict[str, Any], *, practice_item_id: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 205) — The exposure rule read again for a picked exercise (Codex review F3): at the pick, which decides how it opens, and at admission, which the problem then shows.
+- `pick_exposure(vault: Any, repository: Any, pick: dict[str, Any], *, practice_item_id: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 205) — The exposure rule read again for a picked exercise: at the pick, which decides how it opens, and at admission, which the problem then shows.
 - `pick_entry(exposure: dict[str, Any] | None, requested: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 261) — How a picked exercise opens, from the server's verdict: exposed, as practice beside the book (``work_through``); unexposed, as your own attempt with the book hidden (``practice_this``).
 - `class CandidateKey(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 275)
 - `class ExerciseCandidatesInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 280)
-- `deliver_exercise_result(ctx: SidecarContext, result: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 298) — A finished exercise job's result as it may go out NOW (Reader RW4b fix round 6, F7): each candidate's region is read again through the one statement reader, at delivery.
+- `deliver_exercise_result(ctx: SidecarContext, result: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 298) — A finished exercise job's result as it may go out NOW: each candidate's region is read again through the one statement reader, at delivery.
 - `reader_exercise_candidates(ctx: SidecarContext, params: ExerciseCandidatesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 327) — The proposal's textbook exercises the Reader may show, each with its exposure (the sources service's rule) and how "use this one" offers it.
 - `class FindExercisesInput(ParamsModel)` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 380)
-- `reader_find_exercises(ctx: SidecarContext, params: FindExercisesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 389) — "Find an exercise in my sources" (§7.4's fallback): exercise regions of the teaching scope over the question's learning objects, each with the request "use this one" sends to the Reader's own import.
+- `reader_find_exercises(ctx: SidecarContext, params: FindExercisesInput) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 389) — "Find an exercise in my sources" (the fallback): exercise regions of the teaching scope over the question's learning objects, each with the request "use this one" sends to the Reader's own import.
 
 ### Module constants
 
@@ -103,7 +103,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_proposal_candidate(entry: dict[str, Any], span_ids: list[str], lo_ids: list[str], read: ExerciseStatement) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 158) — A proposal's exercise as the exposure rule reads it: the same input at display, at the pick and at admission, so the rule's one judge answers a second reading from its ledger.
 - `_preview(text: str) -> str` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 169) — A candidate's statement as a list shows it (the arm's display bound).
 - `_own_listing_events(repository: Any, event_ids: list[str], extraction_id: str, span_ids: list[str]) -> frozenset[str]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 186) — Of the ids a fallback candidate came back with, those that really are its own listing's exposure rows (``library_exercises``, its spans): anything else the client names is ignored.
-- `_start_job(ctx: SidecarContext, kind: str, work: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 285) — RW4a's library job runner: the work runs off the request path, on its own repository.
+- `_start_job(ctx: SidecarContext, kind: str, work: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 285) — The library job runner: the work runs off the request path, on its own repository.
 - `_fallback_candidates(vault: Any, repository: Any, hits: Any, lo_ids: list[str], limit: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop_sidecar/handlers/library_exercises.py), line 417)
 
 ## Who imports or calls it
