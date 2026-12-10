@@ -47,7 +47,7 @@ def _optional_case_payload(repository, misconception_id: str) -> dict[str, Any] 
 
     A causal hold is usually resolved for a *provisional* belief (a causal
     hypothesis id), which has no `misconceptions` row. That must not turn the
-    typed §6 status into a `not_found` error — the whole point of this path is
+    typed hold status into a `not_found` error — the whole point of this path is
     that the learner sees the hold reason, not a lookup failure. It resolves the
     provisional belief through the same projection the episode reads, so the
     held repair still names the belief it is about.
@@ -70,7 +70,7 @@ def _case_dto(repository, case: Any, *, durable: bool) -> dict[str, Any]:
     Tauri `RemediationCaseDto` reads them by name — and a provisional belief
     simply has no correction statement and no promotion history yet.
 
-    A6 capture (spec_diagnostic_augmentation_v1.md §2 A6): RepairScreen prints
+    Claim capture: RepairScreen prints
     `statement` directly rather than through a ClaimSurface, so this is the one
     diagnosis surface `present_claims` cannot see. Flag it here — only for the
     DURABLE case, because a provisional belief has no `misconceptions` row and so
@@ -101,9 +101,9 @@ def _episode_case_payload(repository, episode: dict[str, Any]) -> dict[str, Any]
     """The case a remediation episode repairs, of EITHER kind.
 
     `remediation_episodes.case_kind` is `misconception` or `diagnosis`, and the
-    P2 orchestrator opens diagnosis-kind episodes whose `case_ref` is a causal
+    causal repair orchestrator opens diagnosis-kind episodes whose `case_ref` is a causal
     hypothesis id with no `misconceptions` row. Looking that id up as a durable
-    misconception raised `not_found`, so every causal repair episode 404'd the
+    misconception would raise `not_found`, so every causal repair episode would 404 the
     moment the surface tried to read it. `remediation.episode_case` already
     resolves both kinds — this is the same resolution, shaped for the wire.
     """
@@ -165,10 +165,10 @@ def start_remediation_handler(ctx: SidecarContext, params: MisconceptionInput) -
         )
     except RemediationBlocked as exc:
         # A causal hold is a STATE, not an error. Returning it as a normal
-        # result is what lets the learner see the §6 copy and its actions
-        # ("Take the quick check" / "Teach me now" / "Not now"); the previous
-        # `invalid_request` raise surfaced as a developer-language toast and was
-        # the whole learner-visible contact with the P2 lane.
+        # result is what lets the learner see the hold copy and its actions
+        # ("Take the quick check" / "Teach me now" / "Not now"); an
+        # `invalid_request` raise would surface as a developer-language toast and be
+        # the whole learner-visible contact with causal repair.
         return versioned(
             {
                 "episode": None,
@@ -201,7 +201,7 @@ class ProbeOfferInput(ParamsModel):
     misconception_id: str | None = None
     session_id: str | None = None
     #: The causal probe decision receipt the offer came from (``causal_repair_status``); never a router decision,
-    #: which FG1 passes to ``accept_probe_offer`` as ``router_decision_id``.
+    #: which the follow-up workflow passes to ``accept_probe_offer`` as ``router_decision_id``.
     decision_receipt_id: str | None = None
 
 
@@ -209,7 +209,7 @@ class ProbeOfferInput(ParamsModel):
 def causal_repair_status_handler(
     ctx: SidecarContext, params: RepairStatusInput
 ) -> dict[str, Any]:
-    """The single P2 repair-orchestration read (spec §6).
+    """The single causal repair-orchestration read.
 
     One service call, not one RPC per low-level function: it resolves the open
     factor, discharges/queues machine checks, records the probe decision, and
@@ -340,7 +340,7 @@ def prescribe_remediation_handler(ctx: SidecarContext, params: EpisodeInput) -> 
         record_prescription_delivery(
             repository, episode,
             exposure_fields=exposure.fields(vault.config, repository, context="remediation_delivery"))
-        # Canonical sources S5: ranked passages delivered are an intervention.
+        # Ranked passages delivered are an intervention.
         from learnloop.instructional.interventions import record_remediation_delivery
 
         record_remediation_delivery(vault, repository, episode)

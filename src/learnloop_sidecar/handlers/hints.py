@@ -1,11 +1,11 @@
-"""Adaptive hints H2a RPCs: hints written for the learner's work (spec_adaptive_hints_v1 §4.1, §5, §7.1).
+"""Adaptive hint RPCs: hints written for the learner's work.
 
-Desktop only (pinned in tests/test_mobile_allowlist.py); no frontend calls
-them until H2b's panel, so the practice screen is unchanged either way.
+Desktop only (pinned in tests/test_mobile_allowlist.py); the practice screen's
+adaptive hint panel calls them while adaptive hints are on.
 
 **Never on the request path.** The sidecar is serial and a written hint takes
-seconds (the chooser's 3 s time box, then the writer), so, as RW4a's library
-jobs (Codex review F6 there), ``practice.request_hint`` answers at once with a
+seconds (the chooser's 3 s time box, then the writer), so, as the library
+answer's jobs, ``practice.request_hint`` answers at once with a
 job, and the draft flushes and other RPCs are answered meanwhile. An
 immediate answer (adaptive hints off, a diagnostic block) is ``done`` at once
 with no job thread and no model call.
@@ -16,13 +16,13 @@ wait). The read that returns a ready hint DELIVERS it: its prepared
 and a key overlap writes the ``reveal_events`` ``tutor_answer`` row with basis
 ``hint:<kind>:L<level>`` in the same transaction (the reveal ledger's writer
 is the attempt package's, so it is written here; a failed reveal write shows
-nothing and leaves the job deliverable, review round 2, V4). ``practice.cancel_hint`` before delivery (the screen
+nothing and leaves the job deliverable). ``practice.cancel_hint`` before delivery (the screen
 took the item's own hint instead) leaves the row ``shown = 0``: it counts
-nothing (G-H3). A crash before delivery leaves it unshown too. A read after
+nothing. A crash before delivery leaves it unshown too. A read after
 the submission committed its attempt (the hint finished before or after the
-submit) delivers nothing and answers without the hint's text (review F1):
-its count could no longer be taken. A delivered hint schedules H1's lazy
-learner-route merge in the background (§4.3.1 row 3, review F9).
+submit) delivers nothing and answers without the hint's text:
+its count could no longer be taken. A delivered hint schedules the lazy
+learner-route merge in the background.
 
 **Counted at submit.** ``submit_attempt`` and ``submit_dont_know`` fold the
 submission's shown server rows (``learnloop_sidecar.handlers.practice``):
@@ -83,10 +83,10 @@ class _HintJob:
     error: SidecarError | None = None
     cancelled: bool = False
     delivered: bool = False
-    #: Plan-first transport T1: the OpenRouter offer the job's requests made
+    #: The OpenRouter offer the job's requests made
     #: (a ``plan_fallback`` hint), relayed by the read that finds it done.
     fallback_offer: dict[str, Any] | None = None
-    #: A ready hint the read could not deliver (H2a review F1): the
+    #: A ready hint the read could not deliver: the
     #: delivery outcome, and the job answers without the hint from then on.
     refused: str | None = None
 
@@ -110,7 +110,7 @@ class HintJobs:
             while len(self._kept) > MAX_KEPT_JOBS:
                 self._kept.pop(next(iter(self._kept)))
 
-        # T1 landing (redesign D): the job belongs to the action whose request started it,
+        # The job belongs to the action whose request started it,
         # and carries that action's token when it is granted (taken here, in the request).
         from learnloop.ai import plan_fallback as _plan_fallback
 
@@ -122,7 +122,7 @@ class HintJobs:
         epoch = owned.epoch()
 
         def cancelled() -> bool:
-            # ``practice.cancel_hint``, or the context's close (test-thread-leak review F1).
+            # ``practice.cancel_hint``, or the context's close.
             if owned.closed_since(epoch):
                 return True
             with job.lock:
@@ -132,7 +132,7 @@ class HintJobs:
             from learnloop.ai.execution import record_model_calls
             from learnloop.db.repositories import Repository
 
-            # Plan-first transport T1: the job's thread has no RPC collector;
+            # The job's thread has no RPC collector;
             # it keeps its own offers and the read that finds it done relays them.
             with plan_fallback.unit(grant, origin, stamp) as offers:
                 try:
@@ -195,7 +195,7 @@ class RequestHintInput(ParamsModel):
     feedback_shortcut: Literal["not_where_stuck", "too_big", "learner_route", "notation"] | None = None
     feedback_text: str | None = Field(default=None, max_length=4000)
     feedback_selection: str | None = Field(default=None, max_length=4000)
-    #: The worked-help picks only: 4 or 5 (a Hint press serves levels 1-3, D17).
+    #: The worked-help picks only: 4 or 5 (a Hint press serves levels 1-3).
     taken_level: int | None = Field(default=None, ge=4, le=5)
     seconds_on_item: float | None = Field(default=None, ge=0)
 
@@ -215,12 +215,12 @@ def request_hint(ctx: SidecarContext, params: RequestHintInput) -> dict[str, Any
     item = vault.practice_items.get(params.practice_item_id)
     if item is None:
         raise SidecarError("not_found", f"Practice item {params.practice_item_id} not found.")
-    # Mobile PR-4 (Codex review F3): the hint job's acceptance boundary. The
+    # The hint job's acceptance boundary. The
     # device the session moved away from starts no model-backed work on it
     # (``session_moved``); a job accepted before a handoff completes.
     require_owned_session(ctx, repository, params.session_id)
     if _in_diagnostic_block(repository, item):
-        # Probe redesign §5.5 (G-H14): no hint during a diagnostic block, and
+        # No hint during a diagnostic block, and
         # no model is asked.
         return _immediate(hint_service.HintResultV1(
             status=hint_service.REFUSED, reason="diagnostic_block",
@@ -243,7 +243,7 @@ def request_hint(ctx: SidecarContext, params: RequestHintInput) -> dict[str, Any
                                            cancelled=cancelled,
                                            **({"figure_provider": figure_provider} if figure_provider else {}))
         if request.request == "feedback" and (request.feedback_text or "").strip() and result.assist_id:
-            # H2b (spec §9): the reply's text is learner text, queued now so a
+            # The reply's text is learner text, queued now so a
             # gap it names can join the next hint's rivals.
             _queue_learner_text(ctx, vault, worker_repo, result.assist_id)
         return result.as_dict()
@@ -253,10 +253,10 @@ def request_hint(ctx: SidecarContext, params: RequestHintInput) -> dict[str, Any
 
 
 def _figure_provider(vault: Any, repository: Any, item: Any) -> Callable[[Any], Any] | None:
-    """Reader RW5d P3 (§11.4): the chooser's ``explore_figure`` precondition
+    """The chooser's ``explore_figure`` precondition
     read, given to the hint service only while ``figures.help_kind_enabled``
     is on, and never on a check on your own (as no hint is offered there
-    unasked: G-SM17). The figures already opened in this attempt (their
+    unasked). The figures already opened in this attempt (their
     "not right?" versions included) are left out."""
 
     from learnloop.figure_admission import help_kind_enabled
@@ -305,14 +305,14 @@ def _job_payload(ctx: SidecarContext, job: _HintJob) -> dict[str, Any]:
             if outcome == hint_service.SHOWN:
                 job.delivered = True
             elif outcome == hint_service.REVEAL_NOT_RECORDED:
-                # Nothing was shown (review round 2, V4); the job stays
+                # Nothing was shown; the job stays
                 # deliverable, so a later read tries again.
                 result = hint_service.undelivered_result(str(result["assist_id"]), outcome).as_dict()
             else:
                 job.refused = outcome
         if job.refused is not None:
-            # Never the text of a hint the ledger did not record as shown
-            # (G-H3): the submission it was written for is already committed.
+            # Never the text of a hint the ledger did not record as shown:
+            # the submission it was written for is already committed.
             result = hint_service.undelivered_result(str(result.get("assist_id") or ""), job.refused).as_dict()
         result["shown"] = job.delivered
     return versioned({**base, "state": "done", "result": result})
@@ -365,11 +365,11 @@ class _RevealNotRecorded(Exception):
 
 def _deliver(ctx: SidecarContext, practice_item_id: str, assist_id: str) -> str:
     """Show the prepared row and write its key overlap to the reveal ledger
-    (§5: ``tutor_answer`` with basis ``hint:<kind>:L<level>``) in ONE
-    transaction (review round 2, V4): a hint is never shown without its
+    (``tutor_answer`` with basis ``hint:<kind>:L<level>``) in ONE
+    transaction: a hint is never shown without its
     reveal. A failed reveal write rolls the shown mark back and answers
     ``REVEAL_NOT_RECORDED`` (nothing shown; a later read retries). Then, once
-    shown, schedule the lazy learner-route merge (§4.3.1 row 3, in the
+    shown, schedule the lazy learner-route merge (in the
     background). Returns the delivery outcome: only ``SHOWN`` lets the hint's
     text reach the surface."""
 
@@ -377,11 +377,11 @@ def _deliver(ctx: SidecarContext, practice_item_id: str, assist_id: str) -> str:
 
     vault, repository = ctx.require_vault()
     # The item as loaded now: a hint written for an item since removed or
-    # changed is refused before it is marked shown (round 3, W5), so its
+    # changed is refused before it is marked shown, so its
     # reveal is always written against the item it was written for.
     item = vault.practice_items.get(practice_item_id)
     if not _figure_deliverable(vault, repository, assist_id):
-        # RW5d P3 (Codex review F5): a chooser's figure line is shown only
+        # A chooser's figure line is shown only
         # while figures in attempts are on, the figure is not held out and
         # the item is not under a check on your own now; else nothing is
         # shown and the prepared row stays unshown (it counts nothing).
@@ -389,12 +389,10 @@ def _deliver(ctx: SidecarContext, practice_item_id: str, assist_id: str) -> str:
     try:
         with repository.atomic():
             outcome, row = hint_service.deliver_hint(repository, assist_id, item=item)
-            # H2b, the authored-reveal ruling: an authored hint the service
-            # serves leaves the evidence the client's reveal of the same hint
-            # leaves, which writes no reveal row (spec §3.2; §10.1 successor
-            # 3 keeps authored reveals out of the ledger in v1). It still
-            # counts at level 3 as a server row. Every other kind keeps §5's
-            # tutor_answer reveal.
+            # An authored hint the service serves leaves the evidence the client's
+            # reveal of the same hint leaves, which writes no reveal row (authored
+            # reveals stay out of the ledger). It still counts at level 3 as a server
+            # row. Every other kind keeps the tutor_answer reveal.
             if outcome == hint_service.SHOWN and row is not None and item is not None \
                     and row.get("hint_kind") and row.get("level") \
                     and not hint_service.reveal_exempt(str(row["hint_kind"])):
@@ -402,7 +400,7 @@ def _deliver(ctx: SidecarContext, practice_item_id: str, assist_id: str) -> str:
                     amount = hint_service.reveal_amount(item, hint_service.shown_text(item, row))
                     basis = hint_service.reveal_basis(str(row["hint_kind"]), int(row["level"]))
                     if row.get("assist_kind") == "figure" and row.get("figure_id"):
-                        # RW5d P3 (§11.2): a served figure's reveal reads the
+                        # A served figure's reveal reads the
                         # figure's own text, with basis figure:<id>.
                         amount, basis = _figure_reveal(repository, item, str(row["figure_id"]))
                     record_reveal_strict(
@@ -420,8 +418,8 @@ def _deliver(ctx: SidecarContext, practice_item_id: str, assist_id: str) -> str:
 
 
 def _schedule_merge(ctx: SidecarContext, vault: Any, repository: Any, practice_item_id: str) -> None:
-    """H1's lazy learner-route merge after a hint is shown (H2a review F9):
-    background, with H1's locks, claim, lease, envelope and kill switches;
+    """The lazy learner-route merge after a hint is shown:
+    background, with the approach maps' locks, claim, lease, envelope and kill switches;
     never delays or fails the delivery."""
 
     try:
@@ -486,7 +484,7 @@ def answer_discriminating(ctx: SidecarContext, params: DiscriminateAnswerInput) 
     vault, repository = ctx.require_vault()
     if not adaptive_enabled(vault.config):
         return versioned({"recorded": False, "reason": "adaptive_disabled", "assist_id": None})
-    require_owned_session(ctx, repository, params.session_id)  # mobile PR-4 (Codex review F3)
+    require_owned_session(ctx, repository, params.session_id)
     try:
         recorded = hint_service.record_discriminate_answer(
             vault, repository, practice_item_id=params.practice_item_id, session_id=params.session_id,
@@ -495,13 +493,13 @@ def answer_discriminating(ctx: SidecarContext, params: DiscriminateAnswerInput) 
     except HintRequestError as exc:
         raise SidecarError(exc.code, str(exc), details={"field": exc.field} if exc.field else None) from exc
     if recorded.get("assist_id"):
-        # H2b (spec §9): a discriminating answer is learner text too.
+        # A discriminating answer is learner text too.
         _queue_learner_text(ctx, vault, repository, str(recorded["assist_id"]))
     return versioned(recorded)
 
 
 def _queue_learner_text(ctx: SidecarContext, vault: Any, repository: Any, assist_id: str) -> None:
-    """Queue a ``hint_feedback`` learner text (H2b, migration 212) and wake
+    """Queue a ``hint_feedback`` learner text (migration 212) and wake
     the post-attempt worker's ``gaps`` slot. Never fails the hint."""
 
     try:
@@ -513,7 +511,7 @@ def _queue_learner_text(ctx: SidecarContext, vault: Any, repository: Any, assist
         log_event("hint_feedback_enqueue_failed", assist_id=assist_id, error=type(exc).__name__)
 
 
-#: H2b: the hint panel's help-style editor (the "⋯" menu and Settings).
+#: The hint panel's help-style editor (the "⋯" menu and Settings).
 HINT_PANEL_RPCS: tuple[str, ...] = ("practice.set_help_style",)
 HELP_STYLES = ("let_me_struggle", "balanced", "guide_me")
 
@@ -525,12 +523,12 @@ class SetHelpStyleInput(ParamsModel):
 @method("practice.set_help_style", SetHelpStyleInput)
 def set_help_style(ctx: SidecarContext, params: SetHelpStyleInput) -> dict[str, Any]:
     """Write the one stored help-style preference every surface reads
-    (``[hints] help_style``, spec D5): from the hint panel's "⋯" menu and from
+    (``[hints] help_style``): from the hint panel's "⋯" menu and from
     Settings. The narrowest write there is: no generic config write exists
     (each Settings section has its own RPC), so this one key goes through the
     comment-preserving settings store and the vault reloads, as
     ``reader.set_cue_preferences`` does. A stated preference the chooser
-    weighs, never a block (§4.5). No change, no write."""
+    weighs, never a block. No change, no write."""
 
     from learnloop.ops.settings_store import SettingsStoreError, apply_config_updates
 
