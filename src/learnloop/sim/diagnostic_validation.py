@@ -42,8 +42,8 @@ from learnloop.clock import FrozenClock
 from learnloop.db.repositories import Repository
 from learnloop.vault.repository import vault_repository
 from learnloop.ids import new_ulid
-from learnloop.attempts import evidence_capture
 from learnloop.attempts.attempts import (
+    historical_writer,
     ApplyAttemptInput,
     AttemptDraft,
     GradeAttribution,
@@ -582,7 +582,7 @@ def _run_one_episode(
     )
 
 
-@evidence_capture.historical
+@historical_writer
 def _submit_response(
     vault,
     repository: Repository,

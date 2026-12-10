@@ -129,6 +129,53 @@ def pre_record_tables(sqlite_path: Path) -> dict[str, list[tuple[Any, ...]]]:
         return out
 
 
+# -- A second process --------------------------------------------------------------------------------------------------
+
+CHILD = r"""
+import json, sys, time
+from pathlib import Path
+
+from learnloop.db.repositories import Repository
+
+job = json.loads(sys.argv[1])
+repository = Repository.attach(Path(job["db"]))
+event = {"id": job["id"], "practice_item_id": job["item"], "learning_object_id": job.get("lo"),
+         "source_kind": "tutor_answer", "amount": 0.5, "basis": "lesson:les_child"}
+if job["op"] == "insert":
+    # Another process's display: its marker, then its row (which waits for any writer holding the lock).
+    Path(job["marker"]).write_text("inserting", encoding="utf-8")
+    repository.insert_reveal_event(event)
+elif job["op"] == "hold":
+    # A transaction that places its row, then holds the write lock until the test lets it commit.
+    with repository.atomic():
+        repository.insert_reveal_event(event)
+        Path(job["marker"]).write_text("holding", encoding="utf-8")
+        go = Path(job["go"])
+        deadline = time.monotonic() + 120
+        while not go.exists() and time.monotonic() < deadline:
+            time.sleep(0.01)
+print(json.dumps(True))
+"""
+
+
+def start_child(op: str, **job: Any) -> Any:
+    import json
+    import os
+    import subprocess
+    import sys
+
+    repo = Path(__file__).resolve().parents[1]
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = os.pathsep.join([str(repo), str(repo / "src"), environment.get("PYTHONPATH", "")])
+    return subprocess.Popen([sys.executable, "-c", CHILD, json.dumps({"op": op, **job})], stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True, env=environment, cwd=str(repo))
+
+
+def child_done(child: Any) -> None:
+    _out, err = child.communicate(timeout=240)
+    assert child.returncode == 0, err[-4000:]
+
+
 # -- Journeys -----------------------------------------------------------------------------------------------------------
 
 
@@ -267,7 +314,51 @@ def journey_self_grade_freeze(tmp_path: Path) -> list[str]:
     return out
 
 
+def _teach_back_client() -> Any:
+    from learnloop.attempts.ai_contracts import GradingProposal
+    from learnloop.tutor.ai_contracts import TeachBackQuestion
+    from tests.structured_ai import JointGraderAlsoBlind, StructuredClientFake
+
+    class TeachBackFake(JointGraderAlsoBlind, StructuredClientFake):
+        """Canned naive-student questions and full points on every asked criterion."""
+
+        provider_name = "fake_teach_back"
+        provider_type = "fake"
+        model = "fake-model"
+
+        def run_teach_back_question(self, context: Any) -> Any:
+            return TeachBackQuestion(question_md=f"Wait, why {context.criterion_id}?")
+
+        def run_grading_proposal(self, context: Any) -> Any:
+            criteria = context.rubric["criteria"]
+            return GradingProposal.model_validate({
+                "attempt_id": context.attempt_id, "practice_item_id": context.practice_item_id,
+                "rubric_score": max(0, min(4, int(round(sum(float(c["points"]) for c in criteria))))),
+                "criterion_evidence": [{"criterion_id": c["id"], "points_awarded": float(c["points"]),
+                                        "evidence": "Covered."} for c in criteria],
+                "fatal_errors": [], "error_attributions": [], "grader_confidence": 0.9})
+
+    return TeachBackFake()
+
+
+def journey_teach_back(tmp_path: Path) -> list[str]:
+    from learnloop.tutor.teach_back import begin_teach_back, finish_teach_back, next_question, record_answer
+    from tests.teach_back_helpers import TEACH_ITEM_ID, _setup
+
+    _root, vault, repository = _setup(tmp_path)
+    client = _teach_back_client()
+    clock = clock_module.FrozenClock(FIXED)
+    state = begin_teach_back(vault, repository, vault.practice_items[TEACH_ITEM_ID],
+                             opening_md="SVD factors any matrix into rotate, scale, rotate.", clock=clock)
+    for answer in ("Because the singular values are nonnegative.", "U and V are orthogonal."):
+        state, _question = next_question(vault, state, client)
+        record_answer(state, answer)
+    return [_outcome(lambda: finish_teach_back(vault, repository, state, client, conversation_id="conv_ls6b",
+                                               clock=clock).attempt)]
+
+
 JOURNEYS: dict[str, Callable[[Path], list[str]]] = {
+    "teach_back": journey_teach_back,
     "cold_answered": journey_cold_answered,
     "cold_refused_then_unkeyed": journey_cold_refused_then_unkeyed,
     "exam_sitting": journey_exam_sitting,
@@ -290,6 +381,6 @@ def first_difference(left: dict[str, list[tuple[Any, ...]]],
     return None
 
 
-__all__ = ["APPLICATIONS", "first_difference", "FIXED", "HELP", "ITEM", "JOURNEYS", "LO", "NEW_COLUMNS", "NEW_TABLES", "RECORDS",
+__all__ = ["APPLICATIONS", "CHILD", "child_done", "first_difference", "start_child", "FIXED", "HELP", "ITEM", "JOURNEYS", "LO", "NEW_COLUMNS", "NEW_TABLES", "RECORDS",
            "applications", "basic", "deterministic", "due_cold_task", "help_rows", "live_submit",
            "pre_record_tables", "records", "rows", "stub_capture"]

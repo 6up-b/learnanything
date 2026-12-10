@@ -195,3 +195,64 @@ def test_an_outer_rollback_takes_the_shadow_writes_with_it(tmp_path):
     finally:
         capture_module.at_eliciting_response = real
     assert records(env.repository) == [] and applications(env.repository) == []
+
+
+def _differs(tmp_path, monkeypatch, mutation):
+    """Whether the differential comparison of the cold journey tells the landed code, with ``mutation`` applied,
+    from the stub."""
+
+    _run(tmp_path / "warm", "cold_answered", stubbed=True, monkeypatch=monkeypatch)
+    with monkeypatch.context() as patch:
+        mutation(patch)
+        landed = _run(tmp_path / "mutated", "cold_answered", stubbed=False, monkeypatch=patch)
+    stubbed = _run(tmp_path / "clean", "cold_answered", stubbed=True, monkeypatch=monkeypatch)
+    return landed[0] != stubbed[0] or landed[1] != stubbed[1] or first_difference(landed[2], stubbed[2]) is not None
+
+
+def test_the_proof_detects_a_capture_that_draws_an_authoritative_id(tmp_path, monkeypatch):
+    def mutation(patch):
+        patch.setattr(evidence_capture, "_unkeyed", lambda: f"unkeyed:{new_ulid()}")
+        original = evidence_capture._write
+
+        def drawing(repository, source, build, *, clock):
+            new_ulid()
+            return original(repository, source, build, clock=clock)
+
+        patch.setattr(evidence_capture, "_write", drawing)
+
+    assert _differs(tmp_path, monkeypatch, mutation)
+
+
+def test_the_proof_detects_a_capture_that_writes_an_existing_table(tmp_path, monkeypatch):
+    def mutation(patch):
+        original = evidence_capture._practice_help
+
+        def writing(draft):
+            read = original(draft)
+
+            def help_and_write(connection):
+                connection.execute("INSERT INTO reveal_events(id, practice_item_id, source_kind, amount, created_at) "
+                                   "VALUES ('rev_injected', ?, 'tutor_answer', 0.1, '2026-12-10T09:00:00Z')",
+                                   (draft.practice_item_id,))
+                return read(connection)
+
+            return help_and_write
+
+        patch.setattr(evidence_capture, "_practice_help", writing)
+
+    assert _differs(tmp_path, monkeypatch, mutation)
+
+
+def test_the_proof_detects_a_decision_that_branches_on_the_record(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    def mutation(patch):
+        original = evidence_capture.at_practice_door
+
+        def priming(vault, repository, draft, **kwargs):
+            captured = original(vault, repository, draft, **kwargs)
+            return replace(captured, primed=True) if captured.evidence_submission_id else captured
+
+        patch.setattr(evidence_capture, "at_practice_door", priming)
+
+    assert _differs(tmp_path, monkeypatch, mutation)
