@@ -1,18 +1,18 @@
-"""Reader workbench RW5a RPCs: explorable figures (spec_reader_workbench_v1 §8; UX §4.7, W11).
+"""Explorable figure RPCs.
 
 * ``reader.figure_request``: "make this explorable" on a selection (an
-  equation, a figure block, a short passage) or a region of a figure; RW5b:
+  equation, a figure block, a short passage) or a region of a figure;
   or on an offer (``origin`` ``library`` | ``tutor`` with ``offer_ref``, the
   block the organizer's or the tutor's stored judgment said was explorable). Checked
   at once on the request path (the switches; exam and held-out material is
   refused before any job or model call, the one predicate); then the build
-  runs off the request path as a job (RW4a's runner): reuse by input hash,
+  runs off the request path as a job (the library job runner): reuse by input hash,
   the author (at most two attempts) and verification (structure, invariants,
-  shaded areas; no source check in RW5a), every request admitted by the
+  shaded areas; matching the source is ``source_check``'s), every request admitted by the
   build's FiguresGate against the vault loaded now.
 * ``reader.figure_revise``: "not right?" with the learner's note, a new
   version superseding the shown one (the earlier one is kept).
-* ``reader.figure_recheck`` (RW5c §10.4): a code-only recheck of a stored
+* ``reader.figure_recheck``: a code-only recheck of a stored
   figure when it is opened, read back with ``reader.figure_job``.
 * ``reader.figure_job`` / ``reader.figure_job_cancel``: read a build at once
   (never a wait), or cancel it (a cancelled build never answers; a paid call
@@ -22,25 +22,25 @@
 * ``reader.figure_predict`` / ``reader.figure_explain``: the prediction before
   the first change and its optional "what changed?" (formative only).
 
-* ``figure.request`` (Reader RW5d P1, spec_reader_show_me_figures_v1 §7.1):
+* ``figure.request``:
   the one request for every host, ``FigureRequestV1``: a goal in the
-  learner's words (``goalText``), an optional anchor (today's request), where
+  learner's words (``goalText``), an optional anchor (what ``reader.figure_request`` takes), where
   the learner was reading (``readingAt``, the home of a figure with no
-  passage), the host references (each verified here; P1's hosts are the
-  Reader's) and ``offerRef`` (RW5b's, and the tutor answer whose stored
+  passage), the host references (each verified here) and ``offerRef`` (an
+  offer's, or the tutor answer whose stored
   ``figure_goal`` a tutor goal must equal). ``goal_author`` is never taken
   from the client, and a client never states its policy: the caller is
   derived here, and a check on your own (``coldActive``, or a cold caller)
-  or an attempt host refuses (P3 owns figures in attempts).
+  or an attempt host refuses outside figures in attempts (below).
   ``reader.figure_request`` stays as a thin wrapper for anchor-only requests.
-  The build job is read with ``reader.figure_job`` as before; its origin (T1
-  redesign D: the offer is the grant) is the RPC method that started it.
+  The build job is read with ``reader.figure_job``; its origin (the offer is
+  the grant) is the RPC method that started it.
 
-* RW5d P3 (spec §6.4, §11.2-§11.4, ``figures.help_kind_enabled``): figures
-  inside attempts. ``figure.request`` with origin ``ask`` and an attempt
+* Figures inside attempts (``figures.help_kind_enabled``).
+  ``figure.request`` with origin ``ask`` and an attempt
   host (``hostRef.itemId`` with ``submissionId`` and ``sessionId``: the
   practice answer box; ``workbenchSessionId``: a workbench problem;
-  ``attemptId``: feedback) is the CA2 Ask panel's *show me*: built under
+  ``attemptId``: feedback) is the Ask panel's *show me*: built under
   ``assisted_practice`` for the item (feedback: the item's post-attempt
   policy), never from its own blocks; on an open attempt the delivered
   figure writes one ``help_assists`` figure row (one hint-equivalent at
@@ -119,16 +119,16 @@ def prompt_contract_fields(vault: Any) -> dict[str, Any]:
     figures: dict[str, Any] = {"predictions": True, "region": True, "revisions": True, "offers": True,
                                "show_me": True}
     if sketch_ready(vault):
-        # RW5d P2: present only where the sealed engine can run.
+        # Present only where the sealed sketch engine can run.
         figures["sketch"] = True
     if help_kind_enabled(vault):
-        # RW5d P3: present only while figures in attempts are on, so off the
-        # contract is P2b's key for key.
+        # Present only while figures in attempts are on, so off the
+        # contract has no such key.
         figures["help"] = True
     if rich_tiers_enabled(vault) and (state := manim_opt_in_state(vault)) != "unavailable":
-        # RW5d P2b: present only while the rich tiers are on and the Manim tier
+        # Present only while the rich tiers are on and the Manim tier
         # concerns this machine (so off, or where Manim can't run, the contract
-        # is P2's key for key), with its opt-in state: "ask" (never asked: the
+        # has no such key), with its opt-in state: "ask" (never asked: the
         # press shows allow · not now once), "standing" or "declined".
         figures["rich"] = {"manim_opt_in": state}
     return {"figures": figures}
@@ -210,21 +210,21 @@ def deliver_figure(ctx: SidecarContext, result: dict[str, Any]) -> dict[str, Any
     attempt = result.pop("_attempt", None)
     figure = result.get("figure") or {}
     # Rechecked on the stored row: every span the author was sent, the
-    # paragraphs around the selection included (Codex review F1).
+    # paragraphs around the selection included.
     if figure and figure_withheld(vault, repository, str(figure.get("figure_id") or "")):
         if figure.get("figure_id"):
             FR.write_withheld_once(repository, str(figure["figure_id"]), FR.WITHHELD_AT_DELIVERY, where="delivery")
         return {"figure": None, "reused": False, "withheld": True}
     if figure:
-        # Follow-ups Nov 2: the kept view's fuller version is rebuilt from the
+        # The kept view's fuller version is rebuilt from the
         # current rows (rechecked like any figure as it goes out), never the
         # one read when the build finished.
         figure = FV.redelivered_view(vault, repository, figure)
         result = {**result, "figure": figure}
     if attempt is not None and figure:
-        # RW5d P3: a figure on an attempt host is recorded as it goes out (one
+        # A figure on an attempt host is recorded as it goes out (one
         # hint-equivalent per figure per attempt, and its reveal), or not shown.
-        # Codex review F5: with figures in attempts switched off since the
+        # With figures in attempts switched off since the
         # build was admitted, nothing of it is delivered (record_attempt_figure
         # rechecks the switch too, for figure.open and the chooser's line).
         if not help_kind_enabled(vault):
@@ -235,20 +235,20 @@ def deliver_figure(ctx: SidecarContext, result: dict[str, Any]) -> dict[str, Any
         result["help"] = help_line
         result["figure"] = attempt_view(figure)
     if attempt is not None:
-        # Ruling R1: no rich pending line on an attempt host (no rich job starts there).
+        # No rich pending line on an attempt host (no rich job starts there).
         result.pop("rich", None)
     return result
 
 
 def _wake_gap_worker(ctx: SidecarContext) -> Any:
     """A queued learner-text job wakes the post-attempt worker's ``gaps``
-    slot, which starts lazily (Codex review F6)."""
+    slot, which starts lazily."""
 
     return lambda _job_id: ctx.post_attempt_worker.notify()
 
 
 def _rich_spawner(ctx: SidecarContext, vault: Any, *, granted: bool = True) -> Any:
-    """RW5d P2b (spec §8.6, SM9): how a build starts its rich job on the
+    """How a build starts its rich job on the
     durable queue. Taken here, in the pressed request: the press's token and
     action when that action is granted for this session (the grant covers
     the job), else none (the job belongs to no action: it makes no offer and
@@ -259,7 +259,7 @@ def _rich_spawner(ctx: SidecarContext, vault: Any, *, granted: bool = True) -> A
     jobs = getattr(ctx, "ingest_jobs", None)
     if jobs is None or not hasattr(jobs, "enqueue_figure_rich"):
         return None
-    # ``granted`` False (Codex review F8: a recovered intent, started from a
+    # ``granted`` False (a recovered intent, started from a
     # read): no action's grant, whatever this request carries.
     token = plan_fallback.unit_token(vault.root) if granted else None
     origin = plan_fallback.unit_origin() if token is not None else None
@@ -278,9 +278,9 @@ def _start(ctx: SidecarContext, request: FQ.FigureRequest, *, attempt: dict[str,
     vault, _repository = _require(ctx)
     _JOB_STARTED.set(True)
     author = getattr(ctx, "figure_author_client", None)
-    # RW5d: the grounding retrieval (the sources service's, unset; a fake in tests).
+    # The grounding retrieval (the sources service's, unset; a fake in tests).
     find = getattr(ctx, "figure_find_sources", None)
-    # RW5d P3 ruling R1: an attempt host's tiers name no rich one (no rich
+    # An attempt host's tiers name no rich one (no rich
     # spawner, so no rich tier on the author's menu, no rich job and no
     # fuller version); rich (Manim) figures stay Reader-side.
     rich_here = attempt is None or RICH.rich_on_menu(FQ.ATTEMPT_HOST_TIERS)
@@ -297,7 +297,7 @@ def _start(ctx: SidecarContext, request: FQ.FigureRequest, *, attempt: dict[str,
 
         try:
             # Every request is admitted against the vault loaded NOW (the
-            # build's FiguresGate), not the one captured here. RW5d P5: a
+            # build's FiguresGate), not the one captured here. A
             # pressed build is foreground work (background prebuilds yield).
             if block_ids:
                 refuse_protected(vault, worker_repo, block_places(vault, worker_repo, block_ids))
@@ -309,10 +309,10 @@ def _start(ctx: SidecarContext, request: FQ.FigureRequest, *, attempt: dict[str,
             raise _refused(exc) from exc
         result: dict[str, Any] = {"figure": outcome.view, "reused": outcome.reused}
         if outcome.rich is not None:
-            # RW5d P2b: only a rich figure is being built (its pending line).
+            # Only a rich figure is being built (its pending line).
             result["rich"] = outcome.rich
         if attempt is not None:
-            # RW5d P3: the verified host, read by the delivery (never sent out).
+            # The verified host, read by the delivery (never sent out).
             result["_attempt"] = dict(attempt)
         return result
 
@@ -330,21 +330,21 @@ class FigureRequestInput(ParamsModel):
     extraction_id: str
     span_ids: list[str] = Field(default_factory=list, max_length=40)
     region: RegionInput | None = None
-    #: RW5b: "make this explorable" pressed on an offer (``library`` | ``tutor``);
+    #: "Make this explorable" pressed on an offer (``library`` | ``tutor``);
     #: ``offer_ref`` names the judgment that offered it (the library question,
     #: or the tutor answer's question event).
     origin: Literal["selection", "library", "tutor"] = "selection"
     offer_ref: str | None = Field(default=None, max_length=200)
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=41)
 
 
 def offered_spans(vault: Any, repository: Any, origin: str, offer_ref: str | None) -> set[tuple[str, str]]:
     """The ``(extraction_id, span_id)`` blocks the judgment ``offer_ref`` said
-    were explorable: the library organizer's notes (RW4a) or the Reader tutor's
-    answer (RW1c), as stored, each confirmed by the verdict's own
-    ``judgment_ledger`` row (Codex review F3: the append-only ledger, not the
+    were explorable: the library organizer's notes or the Reader tutor's
+    answer, as stored, each confirmed by the verdict's own
+    ``judgment_ledger`` row (the append-only ledger, not the
     output's JSON alone, says what the judge decided). Read from stored
     outputs only: the press makes no model call, and a block the judge did not
     offer is refused."""
@@ -369,11 +369,11 @@ def offered_spans(vault: Any, repository: Any, origin: str, offer_ref: str | Non
         with closing(connect(repository.sqlite_path, read_only=True)) as connection:
             ledger = judgments_by_ids(connection, [str(note.get("ledger_id") or "") for note in notes
                                                    if note.get("ledger_id")])
-        # The note's ledger row is the judgment (fix round 2, F8): the
+        # The note's ledger row is the judgment: the
         # organizer's own task, on this very block, recording yes. Its left id
         # is not compared with this ask: a second identical ask is answered
         # from the ledger (rows keyed by the request, never the ask), and
-        # RW4d's fork copies the notes under a new id, so a row's left id is
+        # a kept comparison's fork copies the notes under a new id, so a row's left id is
         # the ask that first paid for the judgment, not every ask showing it.
         said = {(str(note["key"]).split(":", 1)[0], str(note["key"]).split(":", 1)[1]) for note in notes
                 if LA.ledger_explorable(found := ledger.get(str(note.get("ledger_id") or "")))
@@ -391,12 +391,12 @@ def offered_spans(vault: Any, repository: Any, origin: str, offer_ref: str | Non
 
 
 def tutor_figure_goal(repository: Any, offer_ref: str | None) -> dict[str, Any] | None:
-    """RW5d: the ``figure_goal`` the Reader tutor's stored answer ``offer_ref``
+    """The ``figure_goal`` the Reader tutor's stored answer ``offer_ref``
     wrote (its text and the cited spans it grounds in), read from the stored
     output only (as :func:`offered_spans` reads its explorable blocks): the
-    press makes no model call, and a goal the answer did not write is refused
-    (G-SM5). Confirmed by the goal's own ``judgment_ledger`` row (Codex review
-    F6: the append-only ledger, not the event's JSON alone, says what the
+    press makes no model call, and a goal the answer did not write is refused.
+    Confirmed by the goal's own ``judgment_ledger`` row (the append-only
+    ledger, not the event's JSON alone, says what the
     tutor offered): a view whose goal or grounding differs from it is refused."""
 
     from learnloop.figure_admission import tutor_figure_goal_offered
@@ -417,19 +417,20 @@ def _same_goal(left: str | None, right: str | None) -> bool:
     return " ".join(str(left or "").split()) == " ".join(str(right or "").split()) != ""
 
 
-#: The lesson references are P4's (the attempt, workbench and feedback ones are P3's: origin ``ask``).
+#: The lesson references belong to lesson figures (the attempt, workbench and feedback ones to figures in attempts:
+#: origin ``ask``).
 _LATER_HOST_REFS = ("lesson_id", "node_id")
 
 
 def _host_caller(vault: Any, repository: Any, *, origin: str, host_ref: dict[str, Any],
                  offer_ref: str | None) -> Any | None:
     """The caller a request's question-event reference determines, or None
-    when it names none (Codex review F2). Every supplied question event, from
+    when it names none. Every supplied question event, from
     any origin (``hostRef.questionEventId``, and a tutor offer's ``offerRef``),
     is resolved on the server through ``caller_for_question_event``: the
     restriction it was asked under (cold, or bound to an item) is the
-    request's, so the caller's policy refuses it below. P1's hosts are the
-    Reader's: a question asked anywhere else is refused here."""
+    request's, so the caller's policy refuses it below. Outside attempts the
+    hosts are the Reader's: a question asked anywhere else is refused here."""
 
     from dataclasses import replace
 
@@ -450,7 +451,7 @@ def _host_caller(vault: Any, repository: Any, *, origin: str, host_ref: dict[str
         caller = caller_for_question_event(vault, repository, named[0])
     except PolicyRefused as exc:
         raise SidecarError("not_found", str(exc)) from exc
-    # The caller kind follows the origin (spec §7.2): the tutor's for a tutor
+    # The caller kind follows the origin: the tutor's for a tutor
     # press, the Reader's otherwise; the event's restriction is kept either way.
     return caller if origin == "tutor" else replace(caller, kind="reader")
 
@@ -481,7 +482,7 @@ def _admitted_request(ctx: SidecarContext, *, origin: str, extraction_id: str | 
     from learnloop_sidecar.handlers.library_ask import reader_caller
 
     vault, repository = _require(ctx)
-    # Reader CA6b fix round 5: the anchor's passages and the reading place are
+    # The anchor's passages and the reading place are
     # their readings' own (fail closed, before any job).
     if extraction_id:
         require_identity(repository, extraction_id=extraction_id,
@@ -489,20 +490,20 @@ def _admitted_request(ctx: SidecarContext, *, origin: str, extraction_id: str | 
     if reading_at and reading_at.get("extraction_id"):
         require_identity(repository, extraction_id=str(reading_at["extraction_id"]), span_ids=[reading_at.get("span_id")])
     if origin in FQ.SERVICE_ORIGINS:
-        # RW5d P4b: a lesson's figure is the lesson service's (lesson.turn); the
+        # A lesson's figure is the lesson service's (lesson.turn); the
         # prefetch service's is in-process only. No RPC names either origin.
         raise SidecarError("validation_error", f"Figures with origin {origin!r} are not made here.")
     goal = " ".join(str(goal_text or "").split()) or None
     if origin == "ask" or any(host_ref.get(name) for name in ATTEMPT_HOST_REFS):
-        # RW5d P3: the Ask panel on practice, feedback and the workbench.
+        # The Ask panel on practice, feedback and the workbench.
         if origin != "ask" or extraction_id or span_ids or region:
             raise SidecarError("validation_error", "A figure on practice, feedback or the workbench comes from "
                                                    "the Ask panel's show me, with no passage.")
         return _request_attempt_figure(ctx, vault, repository, goal=goal, host_ref=host_ref,
                                        take_step=take_step)
     if cold_active:
-        # SM4: nothing is shown or built during a check on your own (taking a
-        # figure as help there is P3's take step, on the practice hosts).
+        # Nothing is shown or built during a check on your own (taking a
+        # figure as help there is the take step, on the practice hosts).
         raise SidecarError("cold_check", "Figures aren't shown during a check on your own.")
     later = [name for name in _LATER_HOST_REFS if host_ref.get(name)]
     if later:
@@ -513,21 +514,21 @@ def _admitted_request(ctx: SidecarContext, *, origin: str, extraction_id: str | 
     keys: list[tuple[str, str]] | None = None
     if origin == "tutor" and goal is not None:
         # The tutor's goal: only the one its stored answer wrote, grounded in
-        # that answer's cited passages; the press is the grant (SM9).
+        # that answer's cited passages; the press is the grant.
         stored = tutor_figure_goal(repository, offer_ref)
         if anchored or stored is None or not _same_goal(stored.get("text"), goal):
             raise SidecarError("not_offered", "That figure goal was not offered by the tutor's answer.")
         goal_author = "tutor"
         keys = [(str(key[0]), str(key[1])) for key in stored.get("span_keys") or () if len(key) == 2]
     elif origin != "selection" and origin != "show_me":
-        # RW5b: an offered figure is one block the judgment offered, no region, no goal.
+        # An offered figure is one block the judgment offered, no region, no goal.
         offered = offered_spans(vault, repository, origin, offer_ref)
         wanted = {(str(extraction_id), str(span)) for span in span_ids}
         if goal is not None or region is not None or len(wanted) != 1 or not wanted <= offered:
             raise SidecarError("not_offered", "That passage was not offered as an explorable figure.")
     elif goal is not None:
         goal_author = "learner"
-    # The references are validated as supplied (re-review F2): a tutor goal's
+    # The references are validated as supplied: a tutor goal's
     # ``offerRef`` and a different ``hostRef.questionEventId`` are refused
     # together, never one overwritten by the other first.
     caller = _host_caller(vault, repository, origin=origin, host_ref=host_ref, offer_ref=offer_ref)
@@ -552,7 +553,7 @@ def _admitted_request(ctx: SidecarContext, *, origin: str, extraction_id: str | 
                                             "span_count": len(request.span_ids), "via": origin},
            extraction_id=request.extraction_id)
     if request.goal_text is not None:
-        # RW5d (salience only): never the words, only that they were given and with what.
+        # Salience only: never the words, only that they were given and with what.
         _event(repository, "show_me_requested", {"extraction_id": request.extraction_id, "via": origin,
                                                  "anchored": FQ.anchored(request),
                                                  "goal_author": request.goal_author},
@@ -568,8 +569,8 @@ def _admitted_request(ctx: SidecarContext, *, origin: str, extraction_id: str | 
 def reader_figure_request(ctx: SidecarContext, params: FigureRequestInput) -> dict[str, Any]:
     """"Make this explorable": refused at once for held-out material or a
     switch that is off; otherwise a build job (read it with reader.figure_job).
-    RW5d: a thin wrapper over :func:`figure_request`'s path for an anchor-only
-    request (RW5a/b's callers are unchanged)."""
+    A thin wrapper over :func:`figure_request`'s path for an anchor-only
+    request."""
 
     region = {"span_id": params.region.span_id, "bbox": list(params.region.bbox)} if params.region else None
     return _request_figure(ctx, origin=params.origin, extraction_id=params.extraction_id,
@@ -581,7 +582,7 @@ class AnchorInput(ParamsModel):
     extraction_id: str
     span_ids: list[str] = Field(default_factory=list, max_length=40)
     region: RegionInput | None = None
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=41)
 
@@ -598,7 +599,7 @@ class HostRefInput(ParamsModel):
     question_event_id: str | None = Field(default=None, max_length=200)
     item_id: str | None = Field(default=None, max_length=200)
     submission_id: str | None = Field(default=None, max_length=200)
-    #: RW5d P3: the practice session the answer box's attempt is in (its
+    #: The practice session the answer box's attempt is in (its
     #: hints fold by it, so its figure row carries it).
     session_id: str | None = Field(default=None, max_length=200)
     workbench_session_id: str | None = Field(default=None, max_length=200)
@@ -620,13 +621,13 @@ class FigureRequestV1Input(ParamsModel):
     offer_ref: str | None = Field(default=None, max_length=200)
     #: The Reader's own cold flag (a check on your own is open): it only ever narrows.
     cold_active: bool = False
-    #: RW5d P3: the take step's token (``figure.take_step``) on a check on your own.
+    #: The take step's token (``figure.take_step``) on a check on your own.
     take_step_token: str | None = Field(default=None, max_length=200)
 
 
 @method("figure.request", FigureRequestV1Input)
 def figure_request(ctx: SidecarContext, params: FigureRequestV1Input) -> dict[str, Any]:
-    """RW5d P1 "show me": one request for every host (module docstring); a build job."""
+    """"Show me": one request for every host (module docstring); a build job."""
 
     anchor = params.anchor
     if params.block_ids:
@@ -648,15 +649,15 @@ def figure_request(ctx: SidecarContext, params: FigureRequestV1Input) -> dict[st
 class FigureReviseInput(ParamsModel):
     figure_id: str
     note: str = Field(default="", max_length=2000)
-    #: RW5d P2b (spec §8.5): on an animation, "try a different kind of figure"
+    #: On an animation, "try a different kind of figure"
     #: (the note re-runs the tier choice instead of going to the rich author).
     different_kind: bool = False
-    #: RW5d P3 (Codex review F4): the attempt host the figure is open on now
+    #: The attempt host the figure is open on now
     #: (the Ask panel or the chooser's line), verified here like a request's;
     #: absent: the host the figure was asked on, as it stands now.
     host_ref: HostRefInput | None = None
     take_step_token: str | None = Field(default=None, max_length=200)
-    #: RW5c (§6.6, Codex review F3): *rebuild* a figure whose stated claim differs
+    #: *Rebuild* a figure whose stated claim differs
     #: from the book: a new version told the difference in code's words (no note).
     rebuild: bool = False
 
@@ -685,15 +686,15 @@ def _admitted_revision(ctx: SidecarContext, params: FigureReviseInput) -> dict[s
         raise SidecarError("validation_error", "A revision's host is an attempt host (practice, feedback or the "
                                                "workbench).")
     try:
-        # RW5d: a show-me figure keeps its goal, home and grounding.
+        # A show-me figure keeps its goal, home and grounding.
         revision = FB.rebuild_request(vault, repository, base) if params.rebuild else \
             FB.revision_request(repository, base, params.note)
         revision.different_kind = bool(params.different_kind)
         if current or FQ.attempt_hosted(revision):
-            # RW5d P3: a figure open on an attempt host is revised there, under
+            # A figure open on an attempt host is revised there, under
             # the host as it stands now (submitted since: free; cold: its take
             # step), and the new version is the same figure for the count.
-            # Codex review F4: the host is the one it is open on NOW when the
+            # The host is the one it is open on NOW when the
             # panel names it (a Reader figure opened from the chooser's line),
             # else the one it was asked on.
             from learnloop.source_retrieval.policy import derive_policy
@@ -725,7 +726,7 @@ class FigureRecheckInput(ParamsModel):
 
 @method("reader.figure_recheck", FigureRecheckInput)
 def reader_figure_recheck(ctx: SidecarContext, params: FigureRecheckInput) -> dict[str, Any]:
-    """RW5c (§10.4): a stored grammar figure opened with no check at the current
+    """A stored grammar figure opened with no check at the current
     certification version: code rechecks it off the request path, with no model
     client, admitted against the switch before its sandbox run and before its
     write. Read with ``reader.figure_job``; ``{"state": "none"}`` when none is due."""
@@ -785,14 +786,14 @@ class FiguresInput(ParamsModel):
 @method("reader.figures", FiguresInput)
 def reader_figures(ctx: SidecarContext, params: FiguresInput) -> dict[str, Any]:
     """The open source's figures as the Reader shows them (no model call).
-    RW5d P2b: each quick figure carries its fuller version's state, and the
+    Each quick figure carries its fuller version's state, and the
     rich builds with no quick figure are listed as pending lines; a build
     waiting for the plan is asked again (at most once per interval, never an
     offer)."""
 
     vault, repository = _require(ctx)
     if rich_tiers_enabled(vault):
-        # Codex review F8: a quick figure whose rich job's intent committed but
+        # A quick figure whose rich job's intent committed but
         # whose job never started (a stop between the two) starts it now.
         try:
             FB.resume_rich_intents(vault, repository, params.extraction_id,
@@ -804,8 +805,8 @@ def reader_figures(ctx: SidecarContext, params: FiguresInput) -> dict[str, Any]:
     if rich_tiers_enabled(vault):
         pending = FL.rich_pending(vault, repository, params.extraction_id)
         payload["rich_pending"] = pending
-        # Codex re-review F17: a speculative prebuild waiting for the plan lists no line
-        # (review F10), so it is found apart from the lines and asked again the same way.
+        # A speculative prebuild waiting for the plan lists no line,
+        # so it is found apart from the lines and asked again the same way.
         speculative = [{"state": "waiting_for_plan", "rich_job_id": job_id}
                        for job_id in FL.prefetch_plan_waits(vault, repository, params.extraction_id)]
         _retry_plan_waits(ctx, [*(line for line in pending), *((figure.get("fuller") or {}) for figure in figures),
@@ -814,10 +815,10 @@ def reader_figures(ctx: SidecarContext, params: FiguresInput) -> dict[str, Any]:
 
     if P.prefetch_switch(vault) and FL.prefetch_pending(vault, repository, params.extraction_id,
                                                         pass_running=prefetch_pass_running(ctx)):
-        # RW5d P5 (Codex review F11): a prebuild still to come for this source;
+        # A prebuild still to come for this source;
         # the Reader reads its figures again, paced, while it is (absent
-        # otherwise, and always with figures ahead of need off). Codex re-review
-        # F18: only active work (a pass running now, a prebuild's rich job queued
+        # otherwise, and always with figures ahead of need off). Only
+        # active work (a pass running now, a prebuild's rich job queued
         # or running) and never on battery, so the reads end with the work.
         payload["prefetch_pending"] = True
     return versioned(payload)
@@ -852,7 +853,7 @@ class RichCancelInput(ParamsModel):
 
 @method("figure.rich_cancel", RichCancelInput)
 def figure_rich_cancel(ctx: SidecarContext, params: RichCancelInput) -> dict[str, Any]:
-    """RW5d P2b: cancel a rich build (the fuller animation, or a rich-only
+    """Cancel a rich build (the fuller animation, or a rich-only
     figure's pending line). Only the rich job: a quick figure stays. A paid
     call already sent finishes and keeps its receipt; nothing is stored."""
 
@@ -878,12 +879,12 @@ class RichRetryInput(ParamsModel):
 
 @method("figure.rich_retry", RichRetryInput)
 def figure_rich_retry(ctx: SidecarContext, params: RichRetryInput) -> dict[str, Any]:
-    """RW5d P2b (Codex review F9): try a rich build again that ended with no
+    """Try a rich build again that ended with no
     row (interrupted when LearnLoop stopped, or stopped with code's reason).
     The same job is requeued (its payload and request identity: a paid answer
     is recovered, never paid for twice); a cancelled build is not.
 
-    Codex re-review F14: a correction of an animation whose job stored a
+    A correction of an animation whose job stored a
     failure is asked again instead: the same correction, a new generation
     (the rich author asked afresh), started here (no author call: it goes
     straight to the rich job, whose id is answered)."""
@@ -898,7 +899,7 @@ def figure_rich_retry(ctx: SidecarContext, params: RichRetryInput) -> dict[str, 
     job = repository.get_ingest_job(params.rich_job_id)
     if job is not None and job.get("job_type") == RICH.RICH_JOB_TYPE \
             and RICH.attempt_hosted_job(repository, job.get("payload") or {}):
-        # Ruling R1: an attempt host's rich job (a legacy one) is never asked again.
+        # An attempt host's rich job (a legacy one) is never asked again.
         raise SidecarError("validation_error", RICH_READER_ONLY)
     revision = FB.rich_revision_retry(vault, repository, params.rich_job_id)
     if revision is not None:
@@ -928,7 +929,7 @@ class ManimOptInInput(ParamsModel):
 
 @method("figure.manim_opt_in", ManimOptInInput)
 def figure_manim_opt_in(ctx: SidecarContext, params: ManimOptInInput) -> dict[str, Any]:
-    """RW5d P2b (spec §9b.3, Q17): the standing opt-in for Manim figures,
+    """The standing opt-in for Manim figures,
     asked once inline on a press: "allow" writes ``figures.manim_opt_in =
     "standing"`` with the date; "not now" writes ``"declined"`` (Manim stays
     off the menu and is not asked again; settings can change it, and
@@ -981,9 +982,9 @@ def reader_figure_predict(ctx: SidecarContext, params: FigurePredictInput) -> di
 
 
 def _prediction_assist(vault: Any, repository: Any, figure_id: str) -> str | None:
-    """RW5d P3 (Codex review F7): the open attempt's figure row a prediction
+    """The open attempt's figure row a prediction
     is made under (:func:`learnloop.figures.help.open_assist_for`), while
-    figures in attempts are on; else None (formative only, as before)."""
+    figures in attempts are on; else None (formative only)."""
 
     from learnloop.db.connection import connect
     from learnloop.figures.help import open_assist_for
@@ -1016,16 +1017,16 @@ def reader_figure_explain(ctx: SidecarContext, params: FigureExplainInput) -> di
 
 
 # ---------------------------------------------------------------------------
-# RW5d P3: figures inside attempts (spec §6.4, §11.2-§11.4)
+# Figures inside attempts
 # ---------------------------------------------------------------------------
 
-#: The take step's refusals and lines (§11.3).
+#: The take step's refusals and lines.
 TAKE_STEP_REQUIRED = "take_step_required"
 
 
 @dataclass(frozen=True)
 class AttemptHost:
-    """An attempt host's verified references (§7.1: each resolved on the
+    """An attempt host's verified references (each resolved on the
     server, never the client's word): ``practice`` (the answer box: its
     submission key and practice session), ``workbench`` (a problem bound to
     the item) or ``feedback`` (a committed attempt, or a submission that has
@@ -1071,13 +1072,13 @@ class AttemptHost:
 HELP_OFF_MESSAGE = "Figures on practice, feedback and the workbench are switched off (figures.help_kind_enabled)."
 
 
-#: RW5d P3 ruling R1: what an attempt host answers for a rich (Manim) figure.
+#: What an attempt host answers for a rich (Manim) figure.
 RICH_READER_ONLY = ("Animations are made and opened in the Reader only; on practice, feedback and the "
                     "workbench a figure is a quick one.")
 
 
 def attempt_view(view: dict[str, Any]) -> dict[str, Any]:
-    """A figure's view as an attempt host shows it (ruling R1): never its
+    """A figure's view as an attempt host shows it: never its
     fuller (Manim) version, which stays Reader-side."""
 
     if view and view.get("fuller") is not None and not RICH.rich_on_menu(FQ.ATTEMPT_HOST_TIERS):
@@ -1086,7 +1087,7 @@ def attempt_view(view: dict[str, Any]) -> dict[str, Any]:
 
 
 def _refuse_rich(row: dict[str, Any] | None) -> None:
-    """Ruling R1: a rich figure is never opened or revised on an attempt host."""
+    """A rich figure is never opened or revised on an attempt host."""
 
     if row is not None and FV.rich_row(row) and not RICH.rich_on_menu(FQ.ATTEMPT_HOST_TIERS):
         raise SidecarError("validation_error", RICH_READER_ONLY)
@@ -1098,7 +1099,7 @@ def _help_required(vault: Any) -> None:
 
 
 def _help_off_line(attempt: dict[str, Any]) -> dict[str, Any]:
-    """Codex review F5: what a delivery answers when figures in attempts were
+    """What a delivery answers when figures in attempts were
     switched off between the request and the delivery (nothing shown, nothing
     recorded)."""
 
@@ -1107,8 +1108,8 @@ def _help_off_line(attempt: dict[str, Any]) -> dict[str, Any]:
 
 def attempt_aliases(repository: Any, item_id: str, submission_id: str | None,
                     workbench_session_id: str | None) -> tuple[frozenset[str], frozenset[str]]:
-    """Codex review F3: every identity of the one attempt in progress
-    (Reader CA2's aliases, ``reader.workbench.attempt_identities``): the answer
+    """Every identity of the one attempt in progress
+    (the Ask panel's aliases, ``reader.workbench.attempt_identities``): the answer
     box's draft keys handed into Work in Steps and the workbenches they were
     handed into, so a figure is counted once across every host of the
     attempt. A handoff that cannot be read raises (never read as none)."""
@@ -1121,7 +1122,7 @@ def attempt_aliases(repository: Any, item_id: str, submission_id: str | None,
 
 def _token_row_matches(row: dict[str, Any] | None, *, item_id: str, session_id: str | None, kind: str,
                        submissions: frozenset[str], workbenches: frozenset[str]) -> bool:
-    """Whether a take step's row is this attempt's (Codex review F1): the
+    """Whether a take step's row is this attempt's: the
     same item, unattached, under one of the attempt's identities (its
     aliases included), and, for an answer-box row, in the same practice
     session as the request."""
@@ -1144,7 +1145,7 @@ def _item_cold(vault: Any, repository: Any, item_id: str) -> bool:
 def take_step_available(vault: Any, repository: Any, item_id: str) -> bool:
     """Whether a check on your own on ``item_id`` takes help (the ladder's
     take step, as the hint panel's): a "Check once" served cold with the
-    help header, or a due cold follow-up under Reader CA2's conversion rule.
+    help header, or a due cold follow-up under the Ask panel's conversion rule.
     Never an item reserved for a
     held-out exam, and never a measured view whose safeguards refuse help: a
     figure is then refused, as a hint is."""
@@ -1168,7 +1169,7 @@ def take_step_available(vault: Any, repository: Any, item_id: str) -> bool:
 
 def _committed_attempt(repository: Any, item_id: str, submission_id: str | None, *,
                        session_id: str | None) -> dict[str, Any] | None:
-    """The attempt ``submission_id`` committed, or None (Codex re-review F1).
+    """The attempt ``submission_id`` committed, or None.
     A committed key is feedback only for its own attempt: this item's, and,
     on the answer box, in the session named. Another item's key, or the key
     under another session, is refused rather than made free."""
@@ -1192,8 +1193,8 @@ def _committed_attempt(repository: Any, item_id: str, submission_id: str | None,
 
 
 def _sole_open_session(repository: Any, session_id: str) -> None:
-    """Codex re-review F1: the answer box's session is the one open session.
-    Mobile PR-4 keeps exactly one (``start_session_exclusive`` ends every
+    """The answer box's session is the one open session.
+    The session store keeps exactly one (``start_session_exclusive`` ends every
     other in the same transaction), so a submission key's Submit can only be
     accepted in it: a figure row under any other session would attach by key
     without its fold counting it. A second open session (legacy state or a
@@ -1211,7 +1212,7 @@ def _sole_open_session(repository: Any, session_id: str) -> None:
 
 def _attempt_host(ctx: SidecarContext, vault: Any, repository: Any, host_ref: dict[str, Any], *,
                   take_step: str | None = None, for_take_step: bool = False) -> AttemptHost:
-    """Resolve an attempt host's references on the server (§7.1, §7.2)."""
+    """Resolve an attempt host's references on the server."""
 
     from learnloop.db.connection import connect
     from learnloop.db.stores import help_assists as HA
@@ -1249,15 +1250,15 @@ def _attempt_host(ctx: SidecarContext, vault: Any, repository: Any, host_ref: di
                                    session_id=session_id if kind == "practice" else None)
     if committed is not None:
         # Submitted since: the attempt is over, so a figure is free (feedback),
-        # bound to the attempt the key committed (Codex re-review F1).
+        # bound to the attempt the key committed.
         if for_take_step:
             raise SidecarError("validation_error", "This answer was already submitted: show me is free now.")
         return AttemptHost(kind="feedback", item_id=item_id, submission_id=submission_id,
                            attempt_id=committed["id"])
     if kind == "practice":
-        # Codex review F1: the practice session is resolved on the server, as
+        # The practice session is resolved on the server, as
         # a hint request's is: it exists, is open and this device owns it
-        # (mobile PR-4's acceptance boundary), and the submission key is not
+        # (the session's acceptance boundary), and the submission key is not
         # already another session's (the attach at Submit matches the key
         # alone, the fold the session too: a row under a session the attempt
         # is not in would attach uncounted).
@@ -1284,7 +1285,7 @@ def _attempt_host(ctx: SidecarContext, vault: Any, repository: Any, host_ref: di
 
 
 def _attempt_caller(vault: Any, repository: Any, host: AttemptHost) -> Any:
-    """The caller an attempt host determines (§7.2): an open attempt
+    """The caller an attempt host determines: an open attempt
     retrieves under ``assisted_practice`` for its item (a converted check
     too: its take step made it practice with help), feedback under the
     item's post-attempt policy; caller kind ``learner`` (origin ``ask``)."""
@@ -1311,7 +1312,7 @@ def _attempt_caller(vault: Any, repository: Any, host: AttemptHost) -> Any:
 
 def _request_attempt_figure(ctx: SidecarContext, vault: Any, repository: Any, *, goal: str | None,
                             host_ref: dict[str, Any], take_step: str | None) -> dict[str, Any]:
-    """The Ask panel's *show me* on an attempt host (§6.4): verified, the
+    """The Ask panel's *show me* on an attempt host: verified, the
     caller derived, a check on your own refused without its take step, then a
     build job whose delivery records the figure on the attempt."""
 
@@ -1324,7 +1325,7 @@ def _request_attempt_figure(ctx: SidecarContext, vault: Any, repository: Any, *,
     caller = _attempt_caller(vault, repository, host)
     policy, _why = derive_policy(caller)
     if policy == "cold_attempt":
-        # §11.3, G-SM16: a cold policy is never bypassed by a crafted request.
+        # A cold policy is never bypassed by a crafted request.
         raise SidecarError(TAKE_STEP_REQUIRED, "On a check on your own, a figure makes this practice with help: "
                                                "take the step first.")
     try:
@@ -1362,7 +1363,7 @@ def _reveal_written(connection: Any, item_id: str, basis: str) -> bool:
 
 def record_attempt_figure(ctx: SidecarContext, attempt: dict[str, Any], figure_id: str, *,
                           chooser_row: str | None = None) -> dict[str, Any]:
-    """§11.2: a figure going out on an attempt host. On an open attempt, one
+    """A figure going out on an attempt host. On an open attempt, one
     ``help_assists`` figure row per figure (its versions and fuller version
     are one figure) per attempt, a take step's row naming the first, and the
     ``tutor_answer`` reveal with basis ``figure:<id>`` when its text overlaps
@@ -1383,7 +1384,7 @@ def record_attempt_figure(ctx: SidecarContext, attempt: dict[str, Any], figure_i
         "kind", "item_id", "submission_id", "session_id", "workbench_session_id", "attempt_id", "cold",
         "take_step_id")})
     if not help_kind_enabled(vault):
-        # Codex review F5: switched off since the request (a delivery, an open,
+        # Switched off since the request (a delivery, an open,
         # a chooser line): nothing shown, nothing recorded.
         return _help_off_line(attempt)
     if not host.counts:
@@ -1393,11 +1394,11 @@ def record_attempt_figure(ctx: SidecarContext, attempt: dict[str, Any], figure_i
         return {"host": host.kind, "status": "not_recorded",
                 "message": "This item changed since, so the figure isn't shown on it."}
     try:
-        # Codex review F3: every host of the one attempt (the answer box's key
+        # Every host of the one attempt (the answer box's key
         # handed into Work in Steps, and back): one row per figure across them.
         submissions, workbenches = attempt_aliases(repository, item.id, host.submission_id,
                                                    host.workbench_session_id)
-        # Codex review F6: a workbench figure keeps the work it was opened
+        # A workbench figure keeps the work it was opened
         # against (step ids and content hashes, never the text), so its own
         # unaided continuation is measured as a hint's or an example's is.
         snapshot = _workbench_snapshot(repository, host.workbench_session_id) if host.kind == "workbench" else None
@@ -1409,7 +1410,7 @@ def record_attempt_figure(ctx: SidecarContext, attempt: dict[str, Any], figure_i
                         "status": "free"}
             if FV.rich_row(figure_store.figure(connection, figure_id) or {}) \
                     and not RICH.rich_on_menu(FQ.ATTEMPT_HOST_TIERS):
-                # Ruling R1: a rich figure is never recorded (or shown) on an attempt host.
+                # A rich figure is never recorded (or shown) on an attempt host.
                 return {"host": host.kind, "status": "not_recorded", "message": RICH_READER_ONLY}
             root = chain_root(connection, figure_id)
             mine = HA.open_figure_rows(connection, practice_item_id=host.item_id, submission_ids=submissions,
@@ -1489,7 +1490,7 @@ class TakeStepInput(ParamsModel):
 
 @method("figure.take_step", TakeStepInput)
 def figure_take_step(ctx: SidecarContext, params: TakeStepInput) -> dict[str, Any]:
-    """§11.3, G-SM16: *show me* on a check on your own. The take step
+    """*Show me* on a check on your own. The take step
     converts the attempt first (a ``help_assists`` figure row, the one
     hint-equivalent, banner *Practice with help ◌ — you asked for a figure*)
     and answers its token; only a request carrying it is built, under
@@ -1515,7 +1516,7 @@ def figure_take_step(ctx: SidecarContext, params: TakeStepInput) -> dict[str, An
     submissions, workbenches = attempt_aliases(repository, item.id, host.submission_id, host.workbench_session_id)
     with repository.atomic():
         connection = repository.connection()
-        # One take step per attempt, across its hosts (Codex review F3).
+        # One take step per attempt, across its hosts.
         existing = next((row for row in HA.open_figure_rows(
             connection, practice_item_id=item.id, submission_ids=submissions, workbench_session_ids=workbenches)
             if row.get("request") == "take_step" and _token_row_matches(
@@ -1545,7 +1546,7 @@ class FigureOpenInput(ParamsModel):
 
 @method("figure.open", FigureOpenInput)
 def figure_open(ctx: SidecarContext, params: FigureOpenInput) -> dict[str, Any]:
-    """§11.4: open a stored figure on an attempt host (the chooser's
+    """Open a stored figure on an attempt host (the chooser's
     ``explore_figure`` line lands as one line that opens it). Only a figure
     that is shown and not withheld now, never one built from the item's own
     blocks; recorded as any figure on the host (one per attempt, its reveal).
@@ -1566,7 +1567,7 @@ def figure_open(ctx: SidecarContext, params: FigureOpenInput) -> dict[str, Any]:
     figure_id = params.figure_id
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         stored = figure_store.figure(connection, figure_id) if figure_store.has_tables(connection) else None
-    # Ruling R1: a rich (Manim) figure, a fuller version included, is never
+    # A rich (Manim) figure, a fuller version included, is never
     # opened on an attempt host.
     _refuse_rich(stored)
     try:

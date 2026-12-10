@@ -1,4 +1,4 @@
-"""Reader workbench RW2a RPCs: the resumable scratchpad (spec_reader_workbench_v1 §5.1).
+"""The Reader workbench's RPCs: the resumable scratchpad.
 
 The adapter around :mod:`learnloop.reader.workbench`. It adds what needs the
 sidecar: the exercise import a selected problem waits on (enqueued with the
@@ -8,16 +8,16 @@ the one submit implementation (``practice.submit_attempt_on``) with the
 workbench's entry surface, so it is graded, diagnosed and admitted by the one
 eligibility decision exactly like every other answer.
 
-Reader RW4b: a textbook exercise the learner picked from a ``find_practice``
-proposal ("use this one", spec §7.4) opens the same way, on its verbatim
-statement, with the sources service's own import (S1, the helper
+A textbook exercise the learner picked from a ``find_practice``
+proposal ("use this one") opens the same way, on its verbatim
+statement, with the sources service's own import (the helper
 ``import_source_exercise`` uses) behind it instead of ``reader.import_exercise``;
 it binds only once that import wrote the item, and a refused import binds
 nothing. Its view carries ``source_exercise`` (the import and the key's honest
 status); every other problem's view is unchanged.
 
 Every RPC refuses ``workbench_disabled`` while ``workbench.enabled`` is off,
-before reading or writing anything. Desktop only (spec D20).
+before reading or writing anything. Desktop only.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ from learnloop_sidecar.source_identity import require_identity
 
 T = TypeVar("T")
 
-#: Reader RW4b fix round 4 (R1): the RPC this module adds for a picked
+#: The RPC this module adds for a picked
 #: exercise's admission (pinned desktop-only in tests/test_mobile_allowlist.py).
 EXERCISE_ADMISSION_RPCS: tuple[str, ...] = ("workbench.admit",)
 
@@ -63,7 +63,7 @@ def _run(fn: Callable[..., T], *args: Any, **kwargs: Any) -> T:
 
 
 def _question_hints(vault, repository, session: dict[str, Any]) -> int:
-    """The tutor questions the submit's existing fold will add (G62)."""
+    """The tutor questions the submit's existing fold will add."""
 
     item_id = session.get("practice_item_id")
     if not item_id or session.get("status") != "open" or item_id not in vault.practice_items:
@@ -75,7 +75,7 @@ def _question_hints(vault, repository, session: dict[str, Any]) -> int:
     try:
         # No practice session open yet: the submit opens one, so only the
         # questions that count in the item's window whatever the session (a
-        # bound Reader question, RW1c fix round 4, F1) will be added.
+        # bound Reader question) will be added.
         return int(hint_equivalents_for_submission(repository, item_id, practice_session,
                                                    item_window_only=not practice_session))
     except Exception:  # noqa: BLE001 - a display line never fails a read
@@ -83,7 +83,7 @@ def _question_hints(vault, repository, session: dict[str, Any]) -> int:
 
 
 def _earlier_hints(vault, repository, session: dict[str, Any]) -> int:
-    """Reader CA2 (Codex review F1; orchestrator fix F1/F15): the earlier
+    """The earlier
     attempt's opened help the submit's server side will add, its own
     component in the record line: carried onto an open problem of the item
     (``earlier_opened_at``), or still on the answer box's draft. One per
@@ -158,7 +158,7 @@ def _ensure_contract(vault, repository, session_id: str) -> None:
     except Exception:  # noqa: BLE001 - without a snapshot the submit takes the current one, as before
         return
     # The subject a submit now would record on the attempt (its first, else
-    # the field's 'default'), frozen with the contract (RW2d re-review F3).
+    # the field's 'default'), frozen with the contract.
     subjects = list(vault.subjects_for_item(item) or [])
     _run(WB.ensure_contract, repository, session_id, version_id,
          subject_id=str(subjects[0]) if subjects else "default")
@@ -203,7 +203,7 @@ def _presentation(vault, repository, row: dict[str, Any]) -> dict[str, Any] | No
 
 
 def _source_exercise_view(vault, repository, row: dict[str, Any]) -> dict[str, Any] | None:
-    """A textbook exercise picked from a proposal (Reader RW4b): its import and
+    """A textbook exercise picked from a proposal: its import and
     the answer key's honest status (the sources service's effective status of
     the item as written, so a later check or an edit shows). None for every
     other problem, whose view is unchanged."""
@@ -244,7 +244,7 @@ def _source_exercise_view(vault, repository, row: dict[str, Any]) -> dict[str, A
 
 def _view(vault, repository, session_id: str, *, parts: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """THE one builder of every workbench response that carries a problem's
-    statement (Reader RW4b fix round 5, R2): a picked textbook exercise's
+    statement: a picked textbook exercise's
     statement is revalidated through the one statement reader here, before
     anything of it is built, and a withheld one refuses
     (``exercise_withheld``) whatever the RPC."""
@@ -258,9 +258,9 @@ def _view(vault, repository, session_id: str, *, parts: list[dict[str, Any]] | N
         extra["source_exercise"] = source_exercise
     picked = WB.exercise_pick(row)
     if picked is not None:
-        # RW4b: a textbook exercise the learner picked. ``due``: its import
+        # A textbook exercise the learner picked. ``due``: its import
         # bound the problem and the learner pick of that item is still owed,
-        # whichever visit or restart sees it first (Codex review F2).
+        # whichever visit or restart sees it first.
         extra["exercise_pick"] = {
             "proposal_id": picked.get("proposal_id"),
             "exposure": picked.get("exposure"),
@@ -279,8 +279,8 @@ def _view(vault, repository, session_id: str, *, parts: list[dict[str, Any]] | N
 
 
 def _carried_server_hints(repository, session: dict[str, Any]) -> int:
-    """The answer box's shown server hints the problem's submit will fold
-    (H2b fix round 3, ruling R1), every level: what the record line names
+    """The answer box's shown server hints the problem's submit will fold,
+    every level: what the record line names
     before Submit. The same window the submit folds: the open problem's
     practice session and item, the rows requested since the item's last
     attempt there, whatever their key. A read; never writes."""
@@ -315,12 +315,12 @@ def _answer(payload: dict[str, Any]) -> dict[str, Any]:
     return {"version": 1, **payload}
 
 
-# -- the exercise import a selected problem waits on (UX S2) ----------------------------------------
+# -- the exercise import a selected problem waits on ------------------------------------------------
 
 
 #: The stored import request of a textbook exercise the learner picked from a
-#: ``find_practice`` proposal (Reader RW4b, spec §7.4): the sources service's
-#: import path (S1), not ``reader.import_exercise``.
+#: ``find_practice`` proposal: the sources service's
+#: import path, not ``reader.import_exercise``.
 SOURCE_EXERCISE_KIND = WB.SOURCE_EXERCISE_KIND
 
 
@@ -336,7 +336,7 @@ def _enqueue_import(ctx: SidecarContext, vault, repository, request: dict[str, A
     region = _picked_region(request)
     if region is not None:
         # The import reads the exercise's statement: only through the one
-        # reader, re-checked now (fix round 4, R4).
+        # reader, re-checked now.
         from learnloop_sidecar.handlers import library_exercises as LX
 
         if LX.read_exercise_statement(vault, repository, region[0], region[1]) is None:
@@ -357,7 +357,7 @@ def _enqueue_import(ctx: SidecarContext, vault, repository, request: dict[str, A
 
     if not RD.reader_enabled(vault):
         raise SidecarError("reader_disabled", "The reader is switched off, so this problem cannot be set up.")
-    # The picked exercise's record (RW4b) is the workbench's, never the import's.
+    # The picked exercise's record is the workbench's, never the import's.
     params = ReaderImportExerciseInput.model_validate(
         {key: value for key, value in request.items() if key != WB.EXERCISE_PICK_KEY})
     return enqueue_exercise_import(ctx, vault, repository, params)
@@ -372,7 +372,7 @@ def _import_job(ctx: SidecarContext, repository, batch_id: str) -> dict[str, Any
         return None
     from learnloop.ai import plan_fallback
 
-    # Redesign D: the batch's own offer (its action's, never this read's), once.
+    # The batch's own offer (its action's, never this read's), once.
     plan_fallback.relay_batch_offer(batch_id)
     job = jobs[0]
     if job.get("status") == "completed" and ctx.ingest_jobs.needs_reload(job["id"]):
@@ -390,7 +390,7 @@ def _job_parts(job: dict[str, Any]) -> list[dict[str, Any]]:
         if item_id:
             parts.append({"practiceItemId": item_id, "title": item.get("title") or "", "prompt": item.get("prompt") or ""})
     if not parts and result.get("status") == "written" and result.get("practiceItemId"):
-        # A textbook exercise's import (S1) writes one item, only once its key
+        # A textbook exercise's import writes one item, only once its key
         # was checked within the time box (or labelled "being checked").
         parts.append({"practiceItemId": result["practiceItemId"], "title": result.get("label") or "", "prompt": ""})
     return parts
@@ -417,7 +417,7 @@ class WorkbenchSourceExerciseInput(ParamsModel):
     proposal_id: str
     extraction_id: str
     span_ids: list[str] = Field(min_length=1, max_length=40)
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=40)
 
@@ -439,27 +439,27 @@ class WorkbenchOpenInput(ParamsModel):
     #: The answer box's hints the learner saw before working in steps.
     carried_hints: int = 0
     #: The practice screen's open practice session, whose draft the steps
-    #: take over (re-review F1: an earlier attempt's help it opened is
+    #: take over (an earlier attempt's help it opened is
     #: carried onto the problem by the server, never by the client's count).
     practice_session_id: str | None = None
-    #: A book a problem the learner left for the answer box counted (review F2).
+    #: A book a problem the learner left for the answer box counted.
     carried_book: bool = False
-    #: Astra batch review: the answer box's draft key (its ``submissionId``)
+    #: The answer box's draft key (its ``submissionId``)
     #: handed to the steps from the practice screen or the plan, recorded on
     #: the problem so its Ask thread and budget stay one attempt's whichever
     #: host resumes it. Beside the draft's checkpoint key, never instead.
     submission_id: str | None = Field(default=None, max_length=200)
     #: The serve the problem answers ("check me", the practice screen's
-    #: serve), kept on the session so a resume still submits as it (F13).
+    #: serve), kept on the session so a resume still submits as it.
     #: One pair: naming either replaces both, nulls included; naming neither
-    #: keeps the pair the session holds (F15).
+    #: keeps the pair the session holds.
     scheduler_candidate_id: str | None = None
     plan_presentation_id: str | None = None
     stem_md: str | None = None
     practice_item_id: str | None = None
     extraction_id: str | None = None
     span_ids: list[str] = []
-    #: Reader follow-ups Nov 1: the passages as ``extraction:span`` keys, formed where
+    #: The passages as ``extraction:span`` keys, formed where
     #: they were taken; each must name this request's reading (None: not sent).
     span_keys: list[str] | None = Field(default=None, max_length=200)
     parent_session_id: str | None = None
@@ -468,11 +468,11 @@ class WorkbenchOpenInput(ParamsModel):
     #: A selected problem that is not an item yet: the reader.import_exercise
     #: request the workbench enqueues and binds when it lands.
     import_request: dict[str, Any] | None = None
-    #: Reader RW4b: a textbook exercise picked from a find_practice proposal
+    #: A textbook exercise picked from a find_practice proposal
     #: ("use this one"). The stem is its verbatim statement; the sources
-    #: service's import (S1) runs in the background and binds when it wrote the item.
+    #: service's import runs in the background and binds when it wrote the item.
     source_exercise: WorkbenchSourceExerciseInput | None = None
-    #: Reader RW4b: the fallback's exercise ("use this one" beside its
+    #: The fallback's exercise ("use this one" beside its
     #: ``import_request``), so the server reads its exposure and records the pick.
     exercise_pick: WorkbenchExercisePickInput | None = None
 
@@ -507,7 +507,7 @@ class WorkbenchSubmitInput(ParamsModel):
     practice_session_id: str | None = None
     answer_confidence: int | None = None
     latency_seconds: int | None = None
-    #: Recognition and effort RE0: active seconds on the problem (see ``SubmitAttemptInput``).
+    #: Active seconds on the problem (see ``SubmitAttemptInput``).
     active_seconds: int | None = Field(default=None, ge=0)
     scheduler_candidate_id: str | None = None
     plan_presentation_id: str | None = None
@@ -539,7 +539,7 @@ class WorkbenchOpenProblemsInput(ParamsModel):
 
 
 def _require_open_identity(repository: Any, params: WorkbenchOpenInput) -> None:
-    """Reader CA6b fix round 5: a problem's passages are the reading it opens
+    """A problem's passages are the reading it opens
     on, its import request is that reading's own selection (source, revision,
     reading and nodes agree), and a source exercise's passages are its
     reading's. Refused (``span_extraction_mismatch``) before anything is written."""
@@ -581,11 +581,11 @@ def workbench_open(ctx: SidecarContext, params: WorkbenchOpenInput) -> dict[str,
     carried = max(0, int(params.carried_hints or 0))
     serve = _named_serve(params)
     if params.session_id:
-        # RW4b fix round 4, R3: a resume opens the problem it names, by its id,
+        # A resume opens the problem it names, by its id,
         # and only that problem: one asked for with another item, or for
         # another book than the one it is on, is refused; and a picked
         # exercise whose region is exam or held-out material now is not shown
-        # again (R4, the one statement reader; its steps are kept).
+        # again (the one statement reader; its steps are kept).
         named = _run(WB.session_row, repository, params.session_id)
         if params.practice_item_id and named.get("practice_item_id") != params.practice_item_id:
             raise SidecarError("validation_error", "That problem is for another item.",
@@ -666,7 +666,7 @@ _DRAFT_HANDOFF_ORIGINS = frozenset({"practice", "plan"})
 
 
 def _draft_earlier(repository, params: WorkbenchOpenInput, practice_item_id: str | None) -> tuple[str | None, int]:
-    """Codex re-review F1: ``(practice session, 1)`` when the practice
+    """``(practice session, 1)`` when the practice
     screen's draft of the item, handed to the steps now, opened an earlier
     attempt's help under its current key (``sessions.draft_earlier_opened``),
     else ``(None, 0)``. Carried again onto any problem the draft moves into
@@ -696,13 +696,13 @@ def _draft_earlier(repository, params: WorkbenchOpenInput, practice_item_id: str
 
 
 def _handed_draft_keys(repository, params: WorkbenchOpenInput, practice_item_id: str | None) -> list[str]:
-    """Astra batch review (Medium): the answer box's draft keys an open from
+    """The answer box's draft keys an open from
     the practice screen or the plan hands to the steps: the key the screen
     names, and the key of the draft its practice session holds on the item
     (the one the screen names while open, else the most recent open one),
     read from the server's checkpoint. Either alone is enough; a key only
     ever adds the draft's questions to the problem's attempt. Recorded in the
-    open's (or resume's) own transaction (Codex review F4): a handoff that
+    open's (or resume's) own transaction: a handoff that
     cannot be written fails the open, never exposes the problem without it."""
 
     if params.origin not in _DRAFT_HANDOFF_ORIGINS or not practice_item_id:
@@ -728,7 +728,7 @@ def _handed_draft_keys(repository, params: WorkbenchOpenInput, practice_item_id:
 def _carry_earlier(repository, draft_session: str | None, earlier: int, row: dict[str, Any]) -> None:
     """Record on the draft that its opening now lives on the problem (its
     own component, ``earlier_opened_at``: never the authored reveals'
-    ``carried_hints``, orchestrator fix F15), so the checkpoint never
+    ``carried_hints``), so the checkpoint never
     counts it again."""
 
     if not earlier or not draft_session:
@@ -746,14 +746,14 @@ def _carry_earlier(repository, draft_session: str | None, earlier: int, row: dic
 
 def _picked_exercise(vault, repository, params: WorkbenchOpenInput, request: dict[str, Any],
                      stem: str) -> tuple[str, str, dict[str, Any]]:
-    """What a textbook exercise the learner picked opens as (Reader RW4b),
+    """What a textbook exercise the learner picked opens as,
     decided here rather than by the card that offered it: its complete
-    statement, read through the one statement reader (fix round 4, R4: an
+    statement, read through the one statement reader (an
     exercise held out since its card was shown is refused before anything of
-    it is read or returned; Codex review F4: the card's is a preview), how it
-    opens from the exposure rule read now (F3: exposed since it was shown, it
+    it is read or returned; the card's is a preview), how it
+    opens from the exposure rule read now (exposed since it was shown, it
     opens as practice beside the book), and the pick's record kept on the
-    problem (F2)."""
+    problem."""
 
     from learnloop_sidecar.handlers import library_exercises as LX
 
@@ -805,7 +805,7 @@ def _picked_region(request: dict[str, Any] | None) -> tuple[str, list[str]] | No
 
 def _refuse_withheld_exercise(vault, repository, row: dict[str, Any]) -> None:
     """A picked exercise's statement is built only while its region may be
-    shown (fix rounds 4 and 5): every status, a submitted problem's too."""
+    shown: every status, a submitted problem's too."""
 
     if not WB.statement_cleared(vault, repository, row):
         raise SidecarError(EXERCISE_WITHHELD, EXERCISE_WITHHELD_MESSAGE)
@@ -822,7 +822,7 @@ class ReaderImportSelection(ParamsModel):
 
 
 def _named_serve(params: ParamsModel) -> dict[str, str | None] | None:
-    """The serve a request names, as one pair (review F15): ``None`` when it
+    """The serve a request names, as one pair: ``None`` when it
     names neither identifier (keep the pair the session holds), else both,
     an explicit null included (replace the pair)."""
 
@@ -875,7 +875,7 @@ def workbench_leave(ctx: SidecarContext, params: WorkbenchSessionInput) -> dict[
 
 
 def _queue_stuck_texts(ctx: SidecarContext, vault, repository, session_id: str) -> None:
-    """RW2b in-session updates (§5.2): a stuck step's newest text goes to
+    """In-session updates: a stuck step's newest text goes to
     learner-text gaps when Leave or Submit sends it. Off with the help."""
 
     from learnloop.workbench import ladder as workbench_help
@@ -890,8 +890,8 @@ def _queue_stuck_texts(ctx: SidecarContext, vault, repository, session_id: str) 
 
 
 def _schedule_map(ctx: SidecarContext, vault, repository, session_id: str) -> None:
-    """RW2b (§5.2): the bound item's approach map is built in the background
-    (H1's ``build_on_serve``, its switches, locks and envelope). Off with the help."""
+    """The bound item's approach map is built in the background
+    (the approach maps' ``build_on_serve``, its switches, locks and envelope). Off with the help."""
 
     from learnloop.hints import workbench as hint_workbench
     from learnloop.workbench import ladder as workbench_help
@@ -994,7 +994,7 @@ def _kept_offer(repository, candidate_id: str | None, practice_session_id: str, 
     """The scheduler offer kept on the session, when it is still an
     unanswered offer of this item in the session the submit runs in; a stale
     one (answered elsewhere, another session after a restart) is dropped, so
-    the attribution it carried never fails the submit (review F13)."""
+    the attribution it carried never fails the submit."""
 
     if not candidate_id:
         return None
@@ -1027,7 +1027,7 @@ def _practice_session(ctx: SidecarContext, repository, requested: str | None) ->
     return str(start_session(ctx, SessionStartInput())["sessionId"])
 
 
-# -- RW4b fix round 4, R1: the exercise's admission, one server operation ---------------------------------
+# -- the exercise's admission, one server operation -------------------------------------------------------
 
 #: A submit on a picked exercise whose learner pick could not be made and
 #: served now: nothing was submitted, the problem stays open, try again.
@@ -1035,9 +1035,9 @@ ADMISSION_PENDING = "admission_pending"
 
 
 def _admit(ctx: SidecarContext, session_id: str, requested_practice_session: str | None) -> str | None:
-    """Admit a picked exercise's item as the learner's pick, for THIS problem
-    (Reader RW4b fix round 4, R1). Keyed by the workbench session id, never by
-    the item (Codex final verify F10), under the vault mutation lock:
+    """Admit a picked exercise's item as the learner's pick, for THIS problem.
+    Keyed by the workbench session id, never by
+    the item, under the vault mutation lock:
 
     1. the problem is read by its id and must still owe its pick (bound to
        the item its import wrote, open, not admitted, its region readable);
@@ -1046,17 +1046,17 @@ def _admit(ctx: SidecarContext, session_id: str, requested_practice_session: str
        under the admission's own idempotency key (``admission_key``, derived
        from the workbench session id). The plan writes the pick's block, its
        serve, its keyed receipt and the proposal's delivery in ONE
-       transaction (fix round 6), and the step is then kept on the problem
+       transaction, and the step is then kept on the problem
        (``picked``);
     4. the item is served in that session (the practice screen's serve,
        which records a plan-off proposal's delivery) and kept as ``served``,
-       in one transaction (fix round 6);
+       in one transaction;
     5. in one transaction: that serve is stored on THIS problem, with the
        practice session, the exposure read again (the bound item's own
-       attempts and family reveals counted, fix round 5, R3), and
+       attempts and family reveals counted), and
        ``admitted_at``.
 
-    Idempotent (fix rounds 5 and 6): a retry after any failure completes
+    Idempotent: a retry after any failure completes
     only what is missing. A pick already kept is never made again; a pick
     whose record was lost is found by its keyed receipt, under any plan, with
     its original presentation; a serve already kept is not repeated. A problem admitted already returns its
@@ -1116,7 +1116,7 @@ def _admit(ctx: SidecarContext, session_id: str, requested_practice_session: str
             # delivery (as the shell's serve did); the plan on: its pick did.
             origin = {} if picked_stage.get("plan_enabled") or not proposal_id else {
                 "proposal_id": proposal_id, "source_exercise_import_id": import_id}
-            # Fix round 6 (F13): the serve, a plan-off proposal's delivery and
+            # The serve, a plan-off proposal's delivery and
             # the ``served`` record commit in ONE transaction, so a failure
             # between them leaves nothing written and the retry serves once.
             with repository.atomic():
@@ -1135,7 +1135,7 @@ def _admit(ctx: SidecarContext, session_id: str, requested_practice_session: str
 
 def admission_key(session_id: str) -> str:
     """The learner pick's durable idempotency identity for a picked exercise's
-    admission (fix round 5, R1): derived from the workbench session id, kept
+    admission: derived from the workbench session id, kept
     with the pick's plan receipt, so a retried admission finds its pick."""
 
     return f"workbench_admission:{session_id}"
@@ -1143,8 +1143,8 @@ def admission_key(session_id: str) -> str:
 
 @method("workbench.admit", WorkbenchAdmitInput)
 def workbench_admit(ctx: SidecarContext, params: WorkbenchAdmitInput) -> dict[str, Any]:
-    """Make a picked exercise's owed learner pick, for the problem named
-    (Reader RW4b fix round 4, R1): see ``_admit``. Answers the problem as it
+    """Make a picked exercise's owed learner pick, for the problem named:
+    see ``_admit``. Answers the problem as it
     now stands and the practice session it was admitted in."""
 
     _require(ctx)
@@ -1158,7 +1158,7 @@ def workbench_admit(ctx: SidecarContext, params: WorkbenchAdmitInput) -> dict[st
 
 @method("workbench.submit", WorkbenchSubmitInput)
 def workbench_submit(ctx: SidecarContext, params: WorkbenchSubmitInput) -> dict[str, Any]:
-    """Submit the work through the ordinary attempt path (spec §5.4).
+    """Submit the work through the ordinary attempt path.
 
     The answer is the live steps in order; ``hints_used`` is the session's
     hint-equivalents (the book when it counted, the answer box's hints shown
@@ -1173,14 +1173,14 @@ def workbench_submit(ctx: SidecarContext, params: WorkbenchSubmitInput) -> dict[
 
     vault, repository = _require(ctx)
     row = _run(WB.session_row, repository, params.session_id)
-    # The gate before anything is admitted, graded or stored (fix round 5, R2).
+    # The gate before anything is admitted, graded or stored.
     _refuse_withheld_exercise(vault, repository, row)
     admitted_in: str | None = None
     if row["status"] == "open" and WB.exercise_pick_due(row):
-        # RW4b fix round 4, R2: a picked exercise's owed pick is made, served
+        # A picked exercise's owed pick is made, served
         # and recorded on the problem before anything is submitted; when it
         # cannot be, nothing is submitted and the problem stays open to retry
-        # (Codex final verify F2: never a submission that leaves it owed).
+        # (never a submission that leaves it owed).
         try:
             admitted_in = _admit(ctx, params.session_id, params.practice_session_id)
         except SidecarError as exc:
@@ -1206,12 +1206,12 @@ def workbench_submit(ctx: SidecarContext, params: WorkbenchSubmitInput) -> dict[
                 "session": _view(vault, repository, params.session_id),
                 "practiceSession": session_snapshot(repository, practice_session_id) if practice_session_id else None,
             })
-    # RW2b (§5.4, G-H3): the submission's admission time on the problem's
-    # help rows FIRST (a row stamped then is never delivered after); H0's own
+    # The submission's admission time on the problem's
+    # help rows FIRST (a row stamped then is never delivered after); the hint telemetry's own
     # stamp in the submit then keeps this one. A row written after the stamp
     # and shown while the submit grades is counted by the attempt's
-    # transactional refold of the open problem's help (fix round 1, F1:
-    # ``ServerHintFold.held_reader``), and none is shown once the attempt
+    # transactional refold of the open problem's help
+    # (``ServerHintFold.held_reader``), and none is shown once the attempt
     # commits under the submission's key (``help_assists.mark_shown``).
     _stamp_help_rows(repository, params.session_id, params.latency_seconds)
     plan = _run(WB.submission_plan, repository, params.session_id)
@@ -1222,7 +1222,7 @@ def workbench_submit(ctx: SidecarContext, params: WorkbenchSubmitInput) -> dict[
     # practice session (while it is open; else the submit's own rule).
     practice_session_id = _practice_session(ctx, repository, admitted_in if _session_open(repository, admitted_in)
                                             else params.practice_session_id)
-    # The serve is one pair (review F15): the one the request names, both
+    # The serve is one pair: the one the request names, both
     # identifiers, or else the one the session kept, both identifiers. An
     # admitted exercise's kept serve is its admission's: a named one never
     # replaces it.
@@ -1254,7 +1254,7 @@ def workbench_submit(ctx: SidecarContext, params: WorkbenchSubmitInput) -> dict[
         plan_presentation_id=plan_presentation_id,
         declared_stuck=plan.composed.declared_stuck,
     )
-    # H2b fix round 3, ruling R1: the attempt folds the answer box's shown
+    # The attempt folds the answer box's shown
     # server hints by the keyless window (its practice session and item,
     # since the item's last attempt there, whatever their key) and takes
     # exactly those rows in its own transaction.
@@ -1274,10 +1274,10 @@ def workbench_submit(ctx: SidecarContext, params: WorkbenchSubmitInput) -> dict[
 
 
 def _close_answer_box_draft(repository, practice_session_id: str, practice_item_id: str) -> None:
-    """Owner capture 2026-10-25 (B3, B4): the steps answered the item, so the
+    """The steps answered the item, so the
     practice screen's draft of it in this session (the answer box the
     learner left for steps: its retry key, its hints, its offer binding) is
-    superseded, as an answer-box submit acknowledges its own. Left, it was
+    superseded, as an answer-box submit acknowledges its own. Left, it would be
     restored when the item opened again: the earlier hints shown as this
     attempt's, and a submit under a key whose offer this attempt answered.
     A draft of another item is left alone. A failure is logged, never raised
@@ -1310,7 +1310,7 @@ def _stamp_help_rows(repository, session_id: str, latency_seconds: int | None) -
 
 
 def _bind_help_rows(repository, session_id: str, plan, *, attempt_id: str, practice_session_id: str) -> None:
-    """RW2b: the practice session (set at Submit, the schema's rule) and the
+    """The practice session (set at Submit, the schema's rule) and the
     attempt on the problem's help rows, after the attempt committed. A
     failure is logged, never raised (the attempt and its counts are made)."""
 
@@ -1332,7 +1332,7 @@ def _bind_help_rows(repository, session_id: str, plan, *, attempt_id: str, pract
 
 @method("workbench.session_for_attempt", WorkbenchAttemptInput)
 def workbench_session_for_attempt(ctx: SidecarContext, params: WorkbenchAttemptInput) -> dict[str, Any]:
-    """The submitted problem behind an attempt, for back-from-feedback (UX S6);
+    """The submitted problem behind an attempt, for back-from-feedback;
     ``null`` for every attempt the workbench did not write."""
 
     vault, repository = _require(ctx)
@@ -1353,7 +1353,7 @@ def workbench_for_item(ctx: SidecarContext, params: WorkbenchItemInput) -> dict[
 @method("workbench.for_source", WorkbenchSourceInput)
 def workbench_for_source(ctx: SidecarContext, params: WorkbenchSourceInput) -> dict[str, Any]:
     """The source's open or abandoned problems: the ``✎`` marks, the rail and
-    RW6a's recap (``unfinished`` past ``workbench.open_session_days``)."""
+    the recap (``unfinished`` past ``workbench.open_session_days``)."""
 
     vault, repository = _require(ctx)
     rows = WB.sessions_for_source(repository, params.extraction_id, now=datetime.now(UTC),
@@ -1364,12 +1364,12 @@ def workbench_for_source(ctx: SidecarContext, params: WorkbenchSourceInput) -> d
 
 @method("workbench.open_problems", WorkbenchOpenProblemsInput)
 def workbench_open_problems(ctx: SidecarContext, params: WorkbenchOpenProblemsInput) -> dict[str, Any]:
-    """UX Phase 3 (spec ux_learnloop_v1 §7.1, §10 3.3): Today's unfinished
+    """Today's unfinished
     problems ("Exercise 5.9 -- 3 steps written · resume"), newest first, each
     with the source it opens in. A pure read; a problem whose source is gone,
     or whose statement is held out now, is left out.
 
-    Fix round 1 (F3): so is a problem worked on an earlier reading of its
+    So is a problem worked on an earlier reading of its
     book (the book was read again since). The Reader opens a book on its
     current reading, where that problem's anchors are another reading's
     spans and the workbench cannot reopen it; the Reader's own marks list the
@@ -1392,7 +1392,7 @@ def workbench_open_problems(ctx: SidecarContext, params: WorkbenchOpenProblemsIn
 
 
 def _cleared(vault, repository, summaries: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """A list's problems whose statement may be shown (fix round 5, R2): a
+    """A list's problems whose statement may be shown: a
     picked exercise whose region is held out now is left out of the list
     (its steps are kept; it cannot be resumed while it is withheld)."""
 

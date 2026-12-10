@@ -1,16 +1,16 @@
-"""Reader workbench RW2c RPCs: what helps this learner (spec_reader_workbench_v1 §5.10, G39, G40).
+"""The workbench's "what helps this learner" RPCs: examples, passages and compare methods.
 
 The adapter around :mod:`learnloop.workbench.route_example`,
 :mod:`learnloop.workbench.passage_draw` and
 :mod:`learnloop.workbench.compare_methods`. Desktop only (pinned in
-``tests/test_mobile_allowlist.py``). Every RPC goes through RW2b's guard
+``tests/test_mobile_allowlist.py``). Every RPC goes through the help guard
 (``workbench.help_enabled``, ``workbench.enabled``) and then its own switch,
 refusing before reading or writing anything:
 
 * ``workbench.show_example``: "Show me a similar example" on the step in
   focus (a job, read with ``workbench.help_job``); ``examples_unavailable``
-  while ``workbench.examples_enabled`` is off or the sources spec's S3 is
-  absent;
+  while ``workbench.examples_enabled`` is off or the sources service's passage
+  lookup is absent;
 * ``workbench.another_passage``: the next option of a shown bridge or
   example whose draw logged options (no search, no call; a learner pick);
 * ``workbench.compare_offer``: whether "Compare with the book's method" is
@@ -40,8 +40,8 @@ from learnloop_sidecar.handlers import workbench_help as help_rpcs
 from learnloop_sidecar.registry import method
 
 #: How long the example after a hint waits for its sibling bridge job before
-#: taking its own place among the problem's calls (the bridge, RW2b's, goes
-#: first; past this the bridge's row is long written, F9).
+#: taking its own place among the problem's calls (the bridge goes
+#: first; past this the bridge's row is long written).
 BRIDGE_WAIT_SECONDS = 60.0
 
 #: Every RPC this module registers (pinned desktop-only).
@@ -70,7 +70,7 @@ def _example_work(ctx: SidecarContext, vault: Any, *, session_id: str, item: Any
             # The bridge takes its place among the problem's calls first, so
             # under the per-problem cap an example never displaces it.
             after.done.wait(BRIDGE_WAIT_SECONDS)
-        # Fix round 2 (1): the wait can outlast a switch change, a reload or a
+        # The wait can outlast a switch change, a reload or a
         # cancel. Before its place is reserved or anything is searched, the
         # job is checked again against its cancel flag and the CURRENT vault
         # (its switches, routes and caps), never the one captured at the start.
@@ -95,8 +95,8 @@ def _example_work(ctx: SidecarContext, vault: Any, *, session_id: str, item: Any
 def _live_example_vault(ctx: SidecarContext, worker_repo: Any, session_id: str, item_id: str) -> Any | None:
     """The sidecar's CURRENT vault while an example may still be searched for
     the problem: the same database, help and examples (with the sources
-    spec's S3) on, the item still there and the problem's statement not
-    withheld; otherwise None (fix round 2, 1)."""
+    service's passage lookup) on, the item still there and the problem's statement not
+    withheld; otherwise None."""
 
     try:
         live, repository = ctx.require_vault()
@@ -149,7 +149,7 @@ class ShowExampleInput(ParamsModel):
 
 @method("workbench.show_example", ShowExampleInput)
 def show_example(ctx: SidecarContext, params: ShowExampleInput) -> dict[str, Any]:
-    """"Show me a similar example" (§5.10): a job, read with ``workbench.help_job``."""
+    """"Show me a similar example": a job, read with ``workbench.help_job``."""
 
     vault, repository, session, item = help_rpcs._require(ctx, params.session_id)
     if not route_example.available(vault) or session.get("origin") != "reader":
@@ -199,7 +199,7 @@ def another_passage(ctx: SidecarContext, params: AnotherPassageInput) -> dict[st
 
 
 def _withheld_options(vault: Any, repository: Any, item: Any, session_id: str, assist_id: str) -> set[str]:
-    """Fix round 2 (2): the cached options of the passage on screen that may
+    """The cached options of the passage on screen that may
     not be shown NOW (exam or held-out material, the item's own passages, an
     exercise or solution, the answer; :func:`passage_draw.option_withheld`),
     read before the pick's transaction, with no search and no model call."""
@@ -258,8 +258,8 @@ def open_compare_methods(ctx: SidecarContext, params: CompareInput) -> dict[str,
     client = getattr(ctx, "workbench_check_client", None)
 
     def work(worker_repo: Any, cancelled: Callable[[], bool]) -> dict[str, Any]:
-        # Fix round 3 (L4): the CURRENT vault and switches, at the start and
-        # again just before the call (as the example worker, fix round 2, 1).
+        # The CURRENT vault and switches, at the start and
+        # again just before the call (as the example worker does).
         live = _live_compare_vault(ctx, worker_repo)
         if live is None:
             return {"status": "unavailable", "assist_id": assist_id, "reason": "disabled",
@@ -270,7 +270,7 @@ def open_compare_methods(ctx: SidecarContext, params: CompareInput) -> dict[str,
 
     job_id = None
     if comparison.get("lines") is None and row is not None:
-        # Review F7: one generation per comparison. A reopen while its job is
+        # One generation per comparison. A reopen while its job is
         # pending (or done with the lines) is handed that job; a new job starts
         # only when none is kept or the last one ended without lines. The row's
         # own claim (compare_methods) keeps any second worker from calling.
@@ -289,7 +289,7 @@ def open_compare_methods(ctx: SidecarContext, params: CompareInput) -> dict[str,
 
 def _live_compare_vault(ctx: SidecarContext, worker_repo: Any) -> Any | None:
     """The sidecar's CURRENT vault while compare methods may still call:
-    the same database, help and compare methods on; else None (L4)."""
+    the same database, help and compare methods on; else None."""
 
     from learnloop.workbench.compare_methods import compare_enabled
 
@@ -303,7 +303,7 @@ def _live_compare_vault(ctx: SidecarContext, worker_repo: Any) -> Any | None:
 
 
 def _refuse_withheld_attempt(vault: Any, repository: Any, attempt_id: str) -> None:
-    """Fix round 3 (L6): the compare RPCs pass the workbench's statement gate
+    """The compare RPCs pass the workbench's statement gate
     (``_refuse_withheld_exercise``) on the attempt's problem, as every
     statement-bearing workbench RPC does."""
 

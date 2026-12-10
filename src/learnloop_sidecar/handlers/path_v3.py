@@ -1,4 +1,4 @@
-"""Reading Path v3 & Goal Posture RPCs (spec §2, §9, WB3-1).
+"""Reading Path v3 & Goal Posture RPCs.
 
 Desktop only: workflow & display helpers, zero model calls, zero mastery/FSRS/evidence writes.
 Registers:
