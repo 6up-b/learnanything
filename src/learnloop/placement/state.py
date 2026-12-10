@@ -1,8 +1,8 @@
-"""Placement state (learner field §5.2): what is assumed known, and what happened.
+"""Placement state: what is assumed known, and what happened.
 
 Everything here is read from immutable rows: ``assumption_decisions`` and
 ``assumption_returns`` (RECEIPT), ``practice_attempts``, ``reveal_events``,
-``coldness_receipts`` and the Slice 1 M2 diagnosis ledgers
+``coldness_receipts`` and the blind grading split's diagnosis ledgers
 (``blind_grade_records``, ``attempt_diagnoses``), plus two facts of the live
 diagnose jobs (WORKFLOW rows, never deleted): when the first was queued, and
 the write-once hold stamp the split's former kill switch put on them
@@ -11,10 +11,10 @@ An assumption's outcome is never written back; its resolution (the receipt)
 names the answer, the reason and what the diagnosis read:
 
 - a miss on the LO after the decision (an answer short of clean full marks)
-  is decided by the diagnosis, early or on schedule (owner decision
-  2026-10-12): it is kept only on a positive non-gap reading (a slip, an
-  item-contract or grader-interpretation problem, the interaction rather than
-  knowledge, or an unassessed PF-c criterion): assumed before
+  is decided by the diagnosis, early or on schedule: it is kept only on a
+  positive non-gap reading (a slip, an item-contract or grader-interpretation
+  problem, the interaction rather than knowledge, or an unassessed unverified
+  criterion): assumed before
   ``first_review_due``, in maintenance from it on (the check resolves, reason
   recorded). A knowledge gap (``causal_class = learner_state`` on a
   ``valid_measurement`` attribution), or a diagnosis that leaves any part of
@@ -29,9 +29,9 @@ names the answer, the reason and what the diagnosis read:
   ``awaiting_diagnosis_attempt_id``), at most ``rules.DIAGNOSIS_WAIT_DAYS``
   from the miss's first diagnose job; then, or when no diagnosis can arrive
   (a stored hold, a joint grade, the diagnoser failed, was budget-skipped or
-  rejected), today's rule applies (back to learning, reason
+  rejected), the default rule applies (back to learning, reason
   ``no_diagnosis`` with the fallback named). Learner-side help (hints,
-  priming, "don't know", assistance) is not a grading question: today's rule,
+  priming, "don't know", assistance) is not a grading question: the default rule,
   reason ``learner_side``, at once, even while an earlier miss waits;
 - a clean answer before ``first_review_due`` is early practice (an explicit,
   learner-requested exception to the review interval): recorded, never the
@@ -46,8 +46,8 @@ names the answer, the reason and what the diagnosis read:
 Grades are read from the attempt row, where a blind grade lands like a joint
 one and a regrade (which also re-queues the diagnosis) replaces it in place;
 ``grading_evidence``'s current rows name the unverified criteria. So a regrade
-that changes whether an answer is a miss at all is still read live (Phase 6's
-merged semantics); one that leaves it a miss does not reopen its decision.
+that changes whether an answer is a miss at all is still read live; one that
+leaves it a miss does not reopen its decision.
 
 Each miss's decision has a time (``MissVerdict.decided_at``): the deciding
 diagnosis row, the hold, the wait deadline, or the answer itself. Learner-side help or
@@ -55,7 +55,7 @@ diagnosis row, the hold, the wait deadline, or the answer itself. Learner-side h
 the outcome, however that diagnosis reads when it lands, so a receipt does not
 change after the fact.
 
-PF-c is read from its own records (:func:`pfc_unverified_attempt_ids`):
+Unverified criteria are read from their own records (:func:`pfc_unverified_attempt_ids`):
 ``grading_evidence``'s current rows carry the unverified stamp, and the latest
 blind grade record's ``assessed_shortfall`` says whether anything assessed fell
 short.
@@ -118,7 +118,7 @@ from learnloop.placement.rules import (
 )
 from learnloop.vault.models import LoadedVault
 
-#: Placement intents (field §5.2): the routing an LO is under right now.
+#: Placement intents: the routing an LO is under right now.
 INTENT_ASSUMED = "assumed"
 INTENT_MAINTENANCE = "maintenance"
 INTENT_LEARNING = "learning"
@@ -127,7 +127,7 @@ PLACEMENT_TABLES = ("assumption_decisions", "assumption_returns", "placement_qui
 
 
 def placement_active(vault: LoadedVault) -> bool:
-    """F2 serves with its kill switch on."""
+    """Placement serves with its kill switch on."""
 
     return bool(vault.config.placement.enabled)
 
@@ -148,7 +148,7 @@ def gap_commitments_active(vault: LoadedVault) -> bool:
 
     A live change behind ``learner_text_gaps.create_prerequisites_enabled``,
     not version-gated: the commitments exist only for LOs the pipeline
-    created, so off restores the predecessor's routing exactly.
+    created, so off restores the routing without them exactly.
     """
 
     section = getattr(vault.config, "learner_text_gaps", None)
@@ -167,7 +167,7 @@ OPENING_EPISODE_TRIGGER = "initial"
 
 
 def opening_probes_ignored(vault: LoadedVault) -> bool:
-    """Whether unanswered opening episodes are ignored (owner decision 2026-10-12).
+    """Whether unanswered opening episodes are ignored.
 
     Under placement with ``placement.initial_probes = false``, an opening
     episode an earlier version opened and the learner never answered is not an
@@ -175,7 +175,7 @@ def opening_probes_ignored(vault: LoadedVault) -> bool:
     Nothing rewrites or closes it until the learner or an error acts on its LO
     (a door that opens an episode adopts it instead:
     ``probe_episodes.adopt_ignored_opening_episode``), so
-    ``placement.enabled = false`` restores the predecessor exactly, and
+    ``placement.enabled = false`` restores serving through opening episodes exactly, and
     ``placement.initial_probes = true`` serves opening probes again.
     """
 
@@ -185,9 +185,8 @@ def opening_probes_ignored(vault: LoadedVault) -> bool:
 def unevidenced_return_active(vault: LoadedVault) -> bool:
     """Whether an answered item with no due time, on an LO with no evidence, starts as learning (mvp-0.56).
 
-    The rule exists because placement stopped serving through the opening episode that used to keep such an LO in
-    the queue, so it acts only where those episodes are ignored: ``placement.initial_probes = true`` keeps its promise
-    of the predecessor's serving."""
+    The rule exists because an ignored opening episode no longer keeps such an LO in the queue, so it acts only where
+    those episodes are ignored: ``placement.initial_probes = true`` keeps serving through opening episodes unchanged."""
 
     return opening_probes_ignored(vault) and bool(vault.config.placement.unevidenced_return)
 
@@ -298,7 +297,7 @@ class Assumption:
     early_answers: int = 0
     #: Clean (or kept) answers from the due date on that the independence rule rejected.
     ineligible_answers: int = 0
-    #: Why it resolved (owner decision 2026-10-12): ``clean`` (full marks) or a
+    #: Why it resolved: ``clean`` (full marks) or a
     #: kept reason (slip, item_contract, interaction_context, unassessed) for
     #: ``passed``; knowledge_gap, no_gap_attributed, learner_side or
     #: no_diagnosis for ``failed``; i_dont_know_this for ``returned``.
@@ -333,7 +332,7 @@ class LearningObjectIntent:
     #: assumed | check_passed | check_missed | missed_in_maintenance | i_dont_know_this
     reason: str
     assumption_id: str | None = None
-    #: Why, in the owner's terms (2026-10-12): for maintenance after the check,
+    #: Why: for maintenance after the check,
     #: ``clean`` or the kept reason; for learning, knowledge_gap,
     #: no_gap_attributed, learner_side, no_diagnosis or i_dont_know_this. None
     #: while assumed.
@@ -491,7 +490,7 @@ def _criterion_maxima(connection: Any, contract_ids: Iterable[str]) -> dict[tupl
 def _latest_grading_supports(connection: Any, attempt_ids: Iterable[str]) -> dict[str, Mapping[str, Any]]:
     """Each attempt's latest blind grade record's ``grading_support``.
 
-    The latest record is the grade that wrote the attempt's current PF-c rows
+    The latest record is the grade that wrote the attempt's current unverified-criterion rows
     (a regrade appends a superseding record beside its new evidence). A
     pre-170 database has no blind grades.
     """
@@ -519,12 +518,12 @@ def _latest_grading_supports(connection: Any, attempt_ids: Iterable[str]) -> dic
 
 
 def pfc_unverified_attempt_ids(connection: Any) -> frozenset[str]:
-    """Attempts whose current grade placement reads as PF-c *unassessed*.
+    """Attempts whose current grade placement reads as *unassessed* (unverified criteria only).
 
-    Read from PF-c's own records, never from ``manual_review_reason``: since
-    the PF-c unassessed rule (owner decision 2026-10-12) that reason is a
-    non-blocking log, recorded only when it is the grade's sole review concern,
-    so a PF-c grade may carry another reason, or none once a review is cleared.
+    Read from the unverified criteria's own records, never from ``manual_review_reason``:
+    under the unassessed rule that reason is a non-blocking log, recorded only when it is
+    the grade's sole review concern, so such a grade may carry another reason, or none
+    once a review is cleared.
 
     Each criterion's current evidence is its latest unsuperseded
     ``grading_evidence`` row in write order (a regrade appends rows and may
@@ -537,8 +536,8 @@ def pfc_unverified_attempt_ids(connection: Any) -> frozenset[str]:
       verdict, ``grading_support.assessed_shortfall`` on the attempt's latest
       blind grade record (a below-full criterion that is not unverified, or an
       attribution the gate left in force: still a miss);
-    - rows written before the rule (Slice 1 M2: an unmarked stamp, no
-      ``assessed_shortfall``) keep M2's reading: no other current criterion is
+    - rows written before the rule (an unmarked stamp, no
+      ``assessed_shortfall``) keep their original reading: no other current criterion is
       below its maximum. A verified criterion whose maximum cannot be read (no
       assessment contract on the attempt) is not counted as a located error.
     """
@@ -602,7 +601,7 @@ def pfc_unverified_attempt_ids(connection: Any) -> frozenset[str]:
             pre_rule.append(attempt_id)
     if not pre_rule:
         return frozenset(result)
-    # Written before the rule (M2): a located error is a verified criterion
+    # Written before the rule: a located error is a verified criterion
     # below its maximum.
     maxima = _criterion_maxima(connection, (cid for attempt_id in pre_rule for cid in contracts[attempt_id]))
 
@@ -652,7 +651,7 @@ def load_answers(
     classes = _contamination_classes(connection, (str(row["id"]) for row in rows))
     unverified = pfc_unverified_attempt_ids(connection) if rows else frozenset()
     if rows:
-        # held-grade-evidence: a grade held for review (THE predicate) is
+        # A grade held for review (THE predicate) is
         # unassessed here too (nothing assessed, nothing validated): never a
         # clean correct answer, never a graded miss.
         from learnloop.held_grades import held_for_review_attempts
@@ -716,7 +715,7 @@ def diagnosis_waits_run_out(connection: Any, now_iso: str) -> int:
     """How many misses' diagnosis waits have run out at ``now_iso``, by the rule
     :func:`load_miss_verdicts` applies (live diagnose jobs only, a payload naming no mode
     being live; the deadline ``DIAGNOSIS_WAIT_DAYS`` after the first; run out strictly
-    after it). Curriculum C1's memo fingerprints it (``daily_plan.reading_choice``): the
+    after it). The reading choice's memo fingerprints it (``daily_plan.reading_choice``): the
     deadline decides a waiting miss with no write, so the count moves exactly when
     placement's answer can. Counts every attempt with live diagnose jobs, decided or not."""
 
@@ -736,24 +735,24 @@ def load_miss_verdicts(
     *,
     now_iso: str,
 ) -> dict[str, MissVerdict]:
-    """How the diagnosis decides each graded miss (owner decision 2026-10-12).
+    """How the diagnosis decides each graded miss.
 
-    A miss is decided once (Codex review F4, re-review F3), by the first of
+    A miss is decided once, by the first of
     three events, each read from a row that does not change once written:
 
     - the attempt's FIRST live diagnosis that read the blind grade current
       when it landed (``Repository._diagnosis_concerns_grade``; a completed
       one must be in force at landing, ``Repository._diagnosis_in_force``):
       completed, its reading (:func:`placement.rules.diagnosis_reason`);
-      failed, budget-skipped, rejected or not needed, today's rule saying
+      failed, budget-skipped, rejected or not needed, the default rule saying
       which. A diagnosis of a grade a regrade had already superseded decides
       nothing;
     - a hold the split's former kill switch recorded on one of the miss's
       live diagnose jobs (the first ``payload.split_held_at``, write-once,
-      stored history now): today's rule (``split_disabled``), decided at the
+      stored history now): the default rule (``split_disabled``), decided at the
       hold;
     - the wait deadline, ``DIAGNOSIS_WAIT_DAYS`` after the miss's first live
-      diagnose job (its ``created_at``), once it has passed: today's rule
+      diagnose job (its ``created_at``), once it has passed: the default rule
       (``diagnosis_unavailable``), decided at the deadline.
 
     A later regrade, ``diagnose retry``, re-queue or release (``last_error``
@@ -761,7 +760,7 @@ def load_miss_verdicts(
     them:
 
     - not blind-graded (a joint grade, recognized by its missing blind
-      record): no diagnosis can arrive, today's rule;
+      record): no diagnosis can arrive, the default rule;
     - a live job queued or leased (in flight): pending;
     - no live job queued: ``not_diagnosed``, with the answer (a blind grade
       means the split was on when it was graded).
@@ -857,7 +856,7 @@ def load_miss_verdicts(
             ),
             default=None,
         )
-        # Whichever came first decides, once (Codex re-review F3): the deciding
+        # Whichever came first decides, once: the deciding
         # diagnosis landing, the stored hold, or the wait deadline (once it has
         # passed).
         events: list[tuple[tuple[str, str], str]] = []
@@ -873,7 +872,7 @@ def load_miss_verdicts(
             verdicts[attempt_id] = fallback(FALLBACK_DIAGNOSIS_UNAVAILABLE, decided_at=deadline)
             continue
         if first == "held":
-            # The kill switch held its diagnosis: today's rule, decided at the
+            # The kill switch held its diagnosis: the default rule, decided at the
             # hold. A later release or the diagnosis landing afterwards does
             # not change it.
             assert held is not None
@@ -1058,7 +1057,7 @@ def _learner_side_before(
 ) -> AnswerFacts | None:
     """The first answer after ``answers[after]`` with learner-side help that was
     recorded before the earlier miss's decision ``landed`` (and before ``stop``,
-    a return). Learner-side help is today's rule at once (Codex review F8): it
+    a return). Learner-side help is the default rule at once: it
     returns the LO without waiting on the earlier miss's diagnosis, and the
     decision stays with it however that diagnosis reads when it lands."""
 
@@ -1129,8 +1128,8 @@ def _resolve(
             break
         verdict: MissVerdict | None = None
         if not answer.learner_clean:
-            # A miss, early or on schedule (an unassessed PF-c grade included):
-            # the diagnosis decides it (owner decision 2026-10-12), once.
+            # A miss, early or on schedule (an unassessed unverified-criterion grade
+            # included): the diagnosis decides it, once.
             verdict = decide_miss(answer, graded)
             landed = _landed(verdict, answer)
             # While its decision had not landed, learner-side help or "I don't
@@ -1151,7 +1150,7 @@ def _resolve(
                 # The decision waits on the diagnosis; the LO stays assumed.
                 return replace(base, awaiting_diagnosis_attempt_id=answer.attempt_id, **counts())
             if verdict.outcome == MISS_TO_LEARNING:
-                # A knowledge gap (or today's rule, said so) quietly returns
+                # A knowledge gap (or the default rule, said so) quietly returns
                 # the LO to learning, early or on schedule.
                 return replace(
                     base, status="failed", resolved_at=answer.created_at, resolving_attempt_id=answer.attempt_id,
@@ -1227,7 +1226,7 @@ def _intent(
             outcome_reason=decision.resolution_reason, resolution=decision.resolution,
         )
     # Passed: maintenance until a later miss the diagnosis attributes to a
-    # knowledge gap (a lapse) returns it (owner decision 2026-10-12).
+    # knowledge gap (a lapse) returns it.
     resolving = next(
         (index for index, answer in enumerate(answers) if answer.attempt_id == decision.resolving_attempt_id), None,
     )
@@ -1240,7 +1239,7 @@ def _intent(
         helped = _learner_side_before(later, after=index, landed=_landed(verdict, answer))
         if helped is not None:
             # Learner-side help while this miss's diagnosis had not landed: a
-            # lapse at once (Codex review F8).
+            # lapse at once.
             return LearningObjectIntent(
                 learning_object_id, INTENT_LEARNING, helped.created_at, "missed_in_maintenance", decision.id,
                 outcome_reason=REASON_LEARNER_SIDE,
@@ -1345,13 +1344,13 @@ def load_placement_state_from_connection(
     """Placement state over one connection.
 
     ``now_iso`` bounds the wait on a queued diagnosis
-    (``rules.DIAGNOSIS_WAIT_DAYS``). It is required (Codex review F9): a
+    (``rules.DIAGNOSIS_WAIT_DAYS``). It is required: a
     caller that forgot it would silently wait forever.
 
     Learner-text gaps: ``gap_commitments`` adds created prerequisites' light
     commitments (:func:`gap_commitments_active`); ``gap_checks`` applies
     mvp-0.16's sooner checks (:func:`gap_sooner_checks_active`). Both default
-    off, so every other caller reads exactly the predecessor's state.
+    off, so every other caller reads the state without them.
     """
 
     if not placement_tables_present(connection):
@@ -1421,11 +1420,11 @@ def load_placement_state(
 
 
 def prerequisite_learning_objects(vault: LoadedVault, learning_object_id: str) -> set[str]:
-    """LOs on the concepts this LO declares as prerequisites (field §5.2 order).
+    """LOs on the concepts this LO declares as prerequisites (the placement order).
 
     Declared by the LO's own ``prerequisites`` (concept ids) or by a
     ``prerequisite`` relation edge into its concept. Direction is respected;
-    no other relation type orders anything (knowledge model §8.1, G5)."""
+    no other relation type orders anything."""
 
     learning_object = vault.learning_objects.get(learning_object_id)
     if learning_object is None:
@@ -1491,7 +1490,7 @@ def choose_check_items(
 
     Never-attempted items first; among them the median predicted success
     (lower median), so the check is neither the easiest nor the hardest item.
-    Ties by item id. Deterministic given the predictor snapshot (G8).
+    Ties by item id. Deterministic given the predictor snapshot.
     """
 
     attempted = set(attempted_item_ids)

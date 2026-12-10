@@ -1,4 +1,4 @@
-"""Pure placement rules (learner field §5.2): no store, model or vault access.
+"""Pure placement rules: no store, model or vault access.
 
 The fast-track predicate mirrors report 2's simulation (``field.evaluation``):
 an LO's first answers must all be cold, unhinted, unprimed, unhelped and
@@ -7,7 +7,7 @@ on the LO (``field.signals.blocks_fast_track``, the one shared rule), and the
 active predictor must give ``P(theta_L > theta_known) >= q``.
 
 Every input a decision reads is a plain value here, so a stored receipt can be
-replayed through :func:`fast_track_verdict` to recompute it (G8).
+replayed through :func:`fast_track_verdict` to recompute it.
 
 Independence is the existing rule, not a new one: ``placement.state`` asks
 ``attempts.reveal_ledger.production_admissibility`` (and any final coldness
@@ -15,19 +15,19 @@ receipt) for each answer it is about to count and stores the result on the
 answer's facts. An answer whose independence was never evaluated is not clean:
 the rule fails closed.
 
-Grades are read as the Slice 1 split records them: a blind grade and a regrade
-both land on the attempt row (a regrade in place), and PF-c's unverified
-criteria are unassessed (owner decision 2026-10-12): neither credit nor
+Grades are read as the blind grading split records them: a blind grade and a
+regrade both land on the attempt row (a regrade in place), and the
+valid-alternative gate's unverified criteria are unassessed: neither credit nor
 failure. An answer whose only shortfall is on criteria the valid-alternative
 gate recorded unverified is *unassessed* (:attr:`AnswerFacts.unassessed`):
 no failure evidence, and skipped by fast-track and the quick check, as the
 field's outcome view leaves it unmeasured. Its attempt row may read full
-marks (the grade is over the assessed criteria only), so placement reads PF-c
-from its own records - the stamp on the evidence rows and the gate's
+marks (the grade is over the assessed criteria only), so placement reads the
+unverified criteria from their own records - the stamp on the evidence rows and the gate's
 ``assessed_shortfall`` - never from the grade or the review reason
 (``placement.state.pfc_unverified_attempt_ids``). At the first review (and in
-maintenance) it keeps the topic, with the reason ``unassessed`` (owner
-decision 2026-10-12, :func:`decide_miss`).
+maintenance) it keeps the topic, with the reason ``unassessed``
+(:func:`decide_miss`).
 
 Misses on an assumed or maintained LO are decided by the diagnosis, not by
 full marks (:func:`decide_miss`, :func:`diagnosis_reason`): once, by the first
@@ -53,13 +53,13 @@ CLEAN_ATTEMPT_TYPES = frozenset({"independent_attempt", "open_text", "diagnostic
 IGNORED_ATTEMPT_TYPES = frozenset({"skip", "guided_walkthrough"})
 #: Contamination classes in which instruction reached the attempt.
 ASSISTED_CLASSES = frozenset({"repair_activity", "instructional_diagnostic"})
-#: The ``negative_evidence_blocked`` reason PF-c's valid-alternative gate
+#: The ``negative_evidence_blocked`` reason the valid-alternative gate
 #: persists on an unverified criterion's grading evidence. The same value as
 #: ``substrate.canonical_projection.UNVERIFIED_CRITERION_BLOCK`` (pinned by a
 #: test): placement may not import ``substrate``, which already imports it.
 PFC_UNVERIFIED_BLOCK = "valid_alternative_unverified"
 #: The key and value an unverified row's stamp carries when it was written
-#: under the unassessed rule (owner decision 2026-10-12); a row from before the
+#: under the unassessed rule; a row from before the
 #: rule has no key. The same values as ``substrate.canonical_projection``'s
 #: ``UNVERIFIED_INTERPRETATION_KEY`` / ``UNASSESSED_INTERPRETATION`` (pinned by
 #: a test).
@@ -69,7 +69,7 @@ _FULL_MARKS = 1.0 - 1e-9
 
 
 def theta_known(known_probability: float) -> float:
-    """logit(known_probability), on the ability scale (field D6: logit(.75))."""
+    """logit(known_probability), on the ability scale (logit(.75) for .75)."""
 
     return log(known_probability / (1.0 - known_probability))
 
@@ -96,7 +96,7 @@ class AnswerFacts:
     reveal_event_id: str | None = None
     #: Start of the window the independence check scanned (exclusive).
     independence_since: str | None = None
-    #: PF-c: the current grade falls short only on criteria the
+    #: The current grade falls short only on criteria the
     #: valid-alternative gate recorded unverified (the final answer verified;
     #: nothing assessed fell short). Unassessed: not a measurement.
     grade_unverified: bool = False
@@ -118,7 +118,7 @@ class AnswerFacts:
     def learner_clean(self) -> bool:
         """Full marks with no help on the learner's side: no hints, priming,
         "don't know", assistance or manual-review flag, on a graded answer
-        whose grade is verified (never a PF-c unverified one)."""
+        whose grade is verified (never an unverified-criterion one)."""
 
         return (
             self.learner_side_clean
@@ -131,7 +131,7 @@ class AnswerFacts:
 
     @property
     def unassessed(self) -> bool:
-        """A learner-clean answer whose grade is PF-c unverified: no failure
+        """A learner-clean answer whose grade is unverified (the valid-alternative gate's): no failure
         evidence. It never counts toward (or blocks) fast-track and the quick
         check; at the first review it keeps the topic (:func:`decide_miss`)."""
 
@@ -149,7 +149,7 @@ class AnswerFacts:
     def graded_miss(self) -> bool:
         """A miss whose only problem is the grade: no help on the learner's
         side, but short of full marks (or flagged for review). The diagnosis
-        decides what it means (owner decision 2026-10-12)."""
+        decides what it means."""
 
         return self.learner_side_clean and not self.learner_clean and not self.unassessed
 
@@ -236,9 +236,9 @@ def fast_track_verdict(
     q: float,
     known_threshold: float,
 ) -> FastTrackVerdict:
-    """Field §5.2 fast-track on an LO's answers so far, in time order.
+    """Fast-track on an LO's answers so far, in time order.
 
-    Unassessed answers (PF-c unverified grades) are skipped: they neither count
+    Unassessed answers (unverified-criterion grades) are skipped: they neither count
     toward the minimum nor block, as the field leaves them unmeasured."""
 
     answers = tuple(answer for answer in answers if not answer.unassessed)
@@ -253,7 +253,7 @@ def fast_track_verdict(
         return FastTrackVerdict(False, "too_few_answers", len(answers), None)
     if tuple(blocking_signal_ids):
         # Help before starting, a confusion question or a suspected leak on the
-        # LO: it is taught, never fast-tracked on early answers (field §3.1).
+        # LO: it is taught, never fast-tracked on early answers.
         return FastTrackVerdict(False, "blocked_by_signal", len(answers), None)
     p = known_probability(region, known_threshold)
     if p is None:
@@ -275,11 +275,11 @@ def check_verdict(answer: AnswerFacts) -> str:
     complement of report 2's miss, ``outcome < 1``). ``fail``: anything the
     learner did not answer cleanly (partial marks, hints, priming, "don't
     know", assistance). ``ineligible``: a clean answer the independence rule
-    rejects, or an unassessed one (a PF-c unverified grade). ``independence``
+    rejects, or an unassessed one (an unverified-criterion grade). ``independence``
     must already be evaluated for the check's window.
 
     What a ``fail`` or an unassessed answer does to the LO is the diagnosis's
-    call (:func:`decide_miss`, owner decision 2026-10-12): only a knowledge gap
+    call (:func:`decide_miss`): only a knowledge gap
     returns it to learning.
     """
 
@@ -294,7 +294,7 @@ def check_verdict(answer: AnswerFacts) -> str:
 
 # -- misses on an assumed or maintained LO: decided by the diagnosis ----------
 #
-# Owner decision 2026-10-12 (Slice A Phase 6 open question 3): the first-review
+# The first-review
 # check and a lapse in maintenance are decided by the diagnosis, not by full
 # marks. Sometimes the question does not make clear what the rubric expects of
 # a perfect answer, so a miss can just mean the learner did not know it had to
@@ -307,12 +307,11 @@ MISS_PENDING = "pending"  # the diagnosis has not landed: the decision waits
 
 #: Why. Only a positive non-gap reading keeps the LO: a slip, an item-contract
 #: (or grader-interpretation) problem, the interaction rather than knowledge, or
-#: an unassessed (PF-c unverified) criterion. A knowledge gap returns it to
+#: an unassessed (unverified) criterion. A knowledge gap returns it to
 #: learning, and so does a diagnosis that leaves any part of the miss without a
 #: non-gap reading (``no_gap_attributed``: the diagnoser abstained, the grader
 #: left a validity unknown, or a fatal error no attribution names): the
-#: diagnosis did not decide it, so today's rule applies (Codex review F5 and
-#: re-review F4, fail closed).
+#: diagnosis did not decide it, so the default rule applies (fail closed).
 REASON_KNOWLEDGE_GAP = "knowledge_gap"
 REASON_SLIP = "slip"
 REASON_ITEM_CONTRACT = "item_contract"
@@ -320,7 +319,7 @@ REASON_INTERACTION_CONTEXT = "interaction_context"
 REASON_UNASSESSED = "unassessed"
 REASON_NO_GAP_ATTRIBUTED = "no_gap_attributed"
 KEPT_REASONS = frozenset({REASON_SLIP, REASON_ITEM_CONTRACT, REASON_INTERACTION_CONTEXT, REASON_UNASSESSED})
-#: Today's rule (any miss returns the LO to learning), said so on the receipt:
+#: The default rule (any miss returns the LO to learning), said so on the receipt:
 #: no diagnosis can arrive (``fallback`` names why), or the answer was not an
 #: unaided cold answer (hints, priming, "don't know", assistance, a walkthrough
 #: reconstruction or a teach-back): the learner's side, not a grading question.
@@ -337,11 +336,11 @@ FALLBACK_REJECTED = "diagnosis_rejected"
 FALLBACK_NOT_DIAGNOSED = "not_diagnosed"
 #: The diagnosis did not land within :data:`DIAGNOSIS_WAIT_DAYS` of the miss's
 #: first live diagnose job (provider never ready, the queue held behind a stuck
-#: job, the split switched off and on): today's rule, decided at the deadline.
+#: job, the split switched off and on): the default rule, decided at the deadline.
 FALLBACK_DIAGNOSIS_UNAVAILABLE = "diagnosis_unavailable"
-#: How long a graded miss waits on its diagnosis (Codex review F3). A diagnosis
+#: How long a graded miss waits on its diagnosis. A diagnosis
 #: that lands later does not change the decision made at the deadline. A
-#: hard-coded bound for now, like ``placement.fast_track_q``; versioned with
+#: hard-coded bound, like ``placement.fast_track_q``; versioned with
 #: :data:`RULES_VERSION`.
 DIAGNOSIS_WAIT_DAYS = 7
 #: Blind-grade validity scopes that put the miss on the item, not the learner.
@@ -406,21 +405,16 @@ def diagnosis_reason(
     *,
     unread_fatal_errors: Iterable[str] = (),
 ) -> str:
-    """The diagnosis's reading of a graded miss (Slice 1 M2 vocabulary).
+    """The diagnosis's reading of a graded miss (the diagnosis ledgers' vocabulary).
 
-    A knowledge gap is ``causal_class = learner_state`` on a
-    ``valid_measurement`` attribution; one is enough. Otherwise the LO is kept
-    only when EVERY attribution has a positive non-gap reading (Codex
-    re-review F4): an item-contract or grader-interpretation attribution names
-    the item, a ``transient_execution`` class on a valid measurement a slip,
-    and an ``interaction_context`` attribution the presentation rather than
-    knowledge. One attribution without such a reading (the diagnoser
-    abstained on a valid measurement, or the grader left the validity
-    unknown), no attribution at all, or a fatal error no attribution names
-    (``unread_fatal_errors``: the diagnosis never read it) is
-    ``no_gap_attributed``, which returns the LO to learning
-    (:data:`KEPT_REASONS`). A kept miss is labelled by its strongest reading:
-    item contract, then slip, then interaction context.
+    A knowledge gap is ``causal_class = learner_state`` on a ``valid_measurement`` attribution; one is enough. Otherwise
+    the LO is kept only when EVERY attribution has a positive non-gap reading: an item-contract or grader-interpretation
+    attribution names the item, a ``transient_execution`` class on a valid measurement a slip, and an
+    ``interaction_context`` attribution the presentation rather than knowledge. One attribution without such a reading
+    (the diagnoser abstained on a valid measurement, or the grader left the validity unknown), no attribution at all, or
+    a fatal error no attribution names (``unread_fatal_errors``: the diagnosis never read it) is ``no_gap_attributed``,
+    which returns the LO to learning (:data:`KEPT_REASONS`). A kept miss is labelled by its strongest reading: item
+    contract, then slip, then interaction context.
     """
 
     indexes = sorted(set(attribution_scopes) | set(event_classes))

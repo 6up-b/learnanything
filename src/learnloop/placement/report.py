@@ -1,4 +1,4 @@
-"""Report 3: the assumption report (learner field §7.3, after F2).
+"""Report 3: the assumption report (the learner field's third report).
 
 Read-only and aggregate-only: counts and rates per source, never learner text
 and never per-LO identities. The first review's outcome is joined from
@@ -34,7 +34,7 @@ OBLIGATION_OUTCOMES = (
     "items_used_as_checks",
 )
 SOURCES = ("self_report", "fast_track", "predictor", "quick_check")
-#: The daily-loop spec's flat per-item bound when no duration is known.
+#: A flat per-item bound when no duration is known.
 DEFAULT_MINUTES_PER_ITEM = 3.0
 
 CONFOUNDS = (
@@ -167,7 +167,7 @@ def placement_report(connection: Any, vault: Any, *, now_iso: str | None = None)
             "returned_by_learner": statuses["returned"],
             "first_review_miss_rate": round(statuses["failed"] / resolved, 6) if resolved else None,
             "first_review_miss_rate_wilson_ci95": _wilson(statuses["failed"], resolved),
-            # The raw rate before the diagnosis decides (Phase 6's original
+            # The raw rate before the diagnosis decides (the plain full-marks
             # miss): any first review short of clean full marks, kept or not.
             "first_review_full_marks_misses": _full_marks_misses(rows),
             "first_review_full_marks_miss_rate": (
@@ -182,7 +182,7 @@ def placement_report(connection: Any, vault: Any, *, now_iso: str | None = None)
             ),
             "early_practice_answers": sum(a.early_answers for a in rows),
             "ineligible_check_answers": sum(a.ineligible_answers for a in rows),
-            # Owner decision 2026-10-12: the first review is decided by the
+            # The first review is decided by the
             # diagnosis. ``passed`` = into maintenance, clean or kept.
             "passed_clean": sum(a.status == "passed" and a.resolution_reason == "clean" for a in rows),
             "kept_by_diagnosis": sum(
@@ -311,7 +311,7 @@ def placement_report(connection: Any, vault: Any, *, now_iso: str | None = None)
 
 def _full_marks_misses(rows: Any) -> int:
     """Resolved first reviews whose answer fell short of clean full marks:
-    returned to learning, or kept by the diagnosis (an unassessed PF-c answer
+    returned to learning, or kept by the diagnosis (an unassessed unverified-criterion answer
     is no failure evidence, so it is not one)."""
 
     return sum(

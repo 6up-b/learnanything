@@ -1,25 +1,25 @@
-"""Assumed-known decisions (learner field §5.2): receipts, never evidence.
+"""Assumed-known decisions: receipts, never evidence.
 
 Four sources mark an LO "assumed known (not tested)":
 
 - ``self_report``: "I know this" on an LO, its chapter or an item, or "too
-  easy" on an item. Acts immediately (D5).
-- ``fast_track``: the LO's first answers pass the fast-track rule (D6).
+  easy" on an item. Acts immediately.
+- ``fast_track``: the LO's first answers pass the fast-track rule.
 - ``predictor``: an activated cross-LO challenger is confident before any
   attempt. The incumbent ``mastery_ekf`` shares nothing across LOs, so this
-  source cannot fire until a challenger is activated (field §7.4).
+  source cannot fire until a challenger is activated.
 - ``quick_check``: the optional "Check what I already know".
 
 "I don't know this" appends a return. Every learner self-report is also an
 owner verdict, appended to ``judgment_ledger`` (task ``placement_override``) in
 the same transaction as its receipt and linked to it. Nothing here writes
-grading evidence, mastery, facet state, certification, coldness or FSRS state
-(F2, G7): the only writes are ``assumption_decisions``, ``assumption_returns``,
+grading evidence, mastery, facet state, certification, coldness or FSRS state:
+the only writes are ``assumption_decisions``, ``assumption_returns``,
 the ledger verdicts, the quick check's queue rows, the practice draft of a card
 the learner skipped with "I know this", and the queue revision so Today
-refreshes; and, at reader workbench RW2d's successor, ``field_signal_receipts``
-(what the predecessor's derivation and rule would have decided where the
-workbench signals changed a fast-track or quick-check verdict).
+refreshes; and, with the workbench signals live, ``field_signal_receipts``
+(what the derivation without workbench rows, and the rule on it, would have
+decided where the workbench signals changed a fast-track or quick-check verdict).
 """
 from __future__ import annotations
 
@@ -160,7 +160,7 @@ def _append_override(
     receipt_id: str | None,
     now_iso: str,
 ) -> str:
-    """The learner's placement verdict as an owner judgment (Slice A §3 rule 3).
+    """The learner's placement verdict as an owner judgment.
 
     One question per LO; each new verdict supersedes the previous one, so the
     ledger's head is the learner's current stated intent. The rationale links
@@ -351,7 +351,7 @@ def reconcile_fast_track(
             | set(state.returned_learning_object_ids)
             | _quick_check_scopes(connection)
         )
-        # Unassessed answers (PF-c unverified grades) neither count nor block,
+        # Unassessed answers (unverified-criterion grades) neither count nor block,
         # exactly as ``fast_track_verdict`` reads them.
         candidates = sorted(
             lo for lo, answers in answers_by_lo.items()
@@ -363,7 +363,7 @@ def reconcile_fast_track(
         )
         if not candidates:
             return []
-        # RW2d: the predecessor's blocking too (the same mapping unless the
+        # The blocking without workbench rows too (the same mapping unless the
         # workbench signals are live), for the receipts below.
         blocking, predecessor_blocking = blocking_with_predecessor(connection, vault, answers_by_lo)
         # The existing independence rule, evaluated only for the candidates'
@@ -423,7 +423,7 @@ def _fast_track_receipt(
     blocking: Sequence[str],
     predecessor_blocking: Sequence[str],
 ) -> None:
-    """RW2d: the old rule's verdict on the predecessor's blocking signals, beside this one's."""
+    """The rule's verdict on the blocking signals without workbench rows, beside this one's."""
 
     if not field_signal_receipts.table_present(connection):
         return
@@ -450,7 +450,7 @@ def reconcile_predictor_assumptions(
     """The ``predictor`` source: confident before any attempt.
 
     Only a predictor with cross-LO sharing can know an untested LO, and only an
-    activated challenger has it (field §5.2, §7.4). Under the incumbent
+    activated challenger has it. Under the incumbent
     ``mastery_ekf`` this returns nothing, whatever a claim-seeded prior says.
     """
 
@@ -654,7 +654,7 @@ def finish_quick_check_split(
         blocking, predecessor_blocking = blocking_with_predecessor(connection, vault, load_answers(connection))
     predictor = active_predictor(vault, repository, now_iso=now_iso)
     split = quick_check_split(vault, predictor, scope=scope, answers_by_lo=answers, blocking=blocking, state=state)
-    # RW2d: the split the predecessor's blocking signals give (the same split
+    # The split the blocking signals without workbench rows give (the same split
     # unless the workbench signals changed a scoped LO's blocking).
     predecessor_split = split if all(
         blocking.get(lo, ()) == predecessor_blocking.get(lo, ()) for lo in scope

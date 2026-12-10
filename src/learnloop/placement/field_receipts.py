@@ -1,11 +1,10 @@
-"""RW2d's receipts: what the predecessor's derivation and rule would have decided.
+"""Workbench-signal receipts: what the derivation without workbench rows would have decided.
 
-The learner field's F3 asks a change to what is served to write receipts,
-"including what the old rule would have done where that is cheap to
-compute" (spec_reader_workbench_v1 §5.11, G41). RW2d's workbench signals can
+A change to what is served writes receipts, including what the old rule
+would have done where that is cheap to compute. The workbench signals can
 only add blocking signals to an LO, so a decision they change is one the old
 rule took on fewer blocking signals: re-running that rule on the
-predecessor's blocking set (``placement.signals.blocking_with_predecessor``)
+blocking set without workbench rows (``placement.signals.blocking_with_predecessor``)
 is cheap, and the receipt keeps both verdicts side by side. Pure builders;
 the callers write in their own decision transaction
 (``db.stores.field_signal_receipts``).
@@ -38,7 +37,7 @@ def receipt_row(
     now_iso: str,
 ) -> dict[str, Any]:
     """One ``field_signal_receipts`` row; its key repeats only for the same
-    decision, LO, workbench signal set and predecessor verdict."""
+    decision, LO, workbench signal set and verdict without workbench rows."""
 
     signal_ids = sorted(set(blocking) - set(predecessor_blocking))
     digest = hashlib.sha256(json.dumps(

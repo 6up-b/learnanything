@@ -1,13 +1,13 @@
-"""The active learner predictor as placement consumes it (field §4.1, G10).
+"""The active learner predictor as placement consumes it.
 
 Placement reads predictions only through the ``LearnerPredictor`` contract.
-At launch the active predictor is the incumbent ``mastery_ekf`` (D1): the
+The active predictor is the incumbent ``mastery_ekf``: the
 per-LO 2PL EKF that LearnLoop already maintains in ``learning_object_mastery``.
 This adapter serves that persisted state live; it never re-fits, observes or
 writes. Offline replay uses the field harness's own ``mastery_ekf`` arm.
 
 ``cross_lo_sharing`` is False: the incumbent propagates nothing across LOs, so
-it can never assume an LO before any attempt (field §5.2 "prediction" source).
+it can never assume an LO before any attempt (the ``predictor`` source).
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ LIVE_INCUMBENT_VERSION = "live-mastery-ekf-v1"
 
 
 class PredictorNotActivatable(ValueError):
-    """The configured active predictor has no live adapter (needs Phase 4)."""
+    """The configured active predictor has no live adapter (only the incumbent has one)."""
 
 
 def _sigmoid(value: float) -> float:
@@ -56,11 +56,11 @@ class LiveMasteryPredictor:
         self._states = dict(mastery_states if mastery_states is not None else repository.mastery_states())
         self._now_iso = now_iso
         self._priors: dict[str, MasteryState] = {}
-        # With the fields arc C retired: the version (a forecast's label, a VOI
-        # receipt's key through the valuation state) stays the one recorded before.
+        # ``identity_dump`` leaves retired config fields out, so the version (a forecast's
+        # label, a VOI receipt's key through the valuation state) does not move when one is retired.
         mastery = identity_dump(vault.config.mastery)
         # Without the difficulty label the same config predicts without an item term: another predictor than the
-        # label-reading one, so the version names it (C1; constant since the version floor passed the retirement).
+        # label-reading one, so the version names it (constant: every supported vault is past the label's retirement).
         self.version_hash = sha256(
             json.dumps({"implementation": LIVE_INCUMBENT_VERSION, "mastery": mastery, "item_term": "none"},
                        sort_keys=True, separators=(",", ":")).encode()
@@ -172,7 +172,7 @@ def active_predictor(
     """The configured ``field.active_predictor``, served live.
 
     Only the incumbent exists live. Activating a challenger is its own
-    algorithm successor (field §7.4, Slice A Phase 4), which adds its adapter.
+    algorithm version, which adds its adapter.
     """
 
     name = vault.config.field.active_predictor

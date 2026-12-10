@@ -1,12 +1,11 @@
-"""Claim feedback on the review that resolves it (LP-min (a); LPQ9).
+"""Claim feedback on the review that resolves it.
 
-spec_learned_parameters_v1 §3.0b item 7 and LPQ9 (decided 2026-10-24, the
-recommended default): when a review resolves a scope the learner marked as
+When a review resolves a scope the learner marked as
 known ("I know this", or "too easy" on an item: a ``self_report``
 assumption), that review's feedback says so in one quiet line: "You marked
 this as known; this check: missed". Accuracy feedback on a claim is what
-raised self-assessment validity (D1). Nothing else is shown: no score, no
-calibration figure, no trait label (ITS sweep P4).
+raises self-assessment validity. Nothing else is shown: no score, no
+calibration figure, no trait label.
 
 Display only, read after grading from the placement ledger: the line is
 never an input to grading, to mastery or to the resolution itself, and the
@@ -17,10 +16,9 @@ resolving attempt yet, so its line appears once the diagnosis decides it (on
 the next open of that review's feedback). Placement is read as it stands NOW,
 not at the review's own time: a miss the diagnosis wait decides (its deadline
 passes with the diagnosis still queued) is resolved only after the review, so
-the review is matched by ``resolving_attempt_id`` against the current state
-(re-review F9).
+the review is matched by ``resolving_attempt_id`` against the current state.
 
-Ships with the claim-fixes successor and under its kill switch
+Gated with the claim fixes, under their kill switch
 (``learnloop.learner.mastery.claim_fixes_live``); placement off, nothing.
 """
 
