@@ -2,12 +2,12 @@
 
 Recipes are not evidence and do not inspect attempts, answers or learner state.
 Adding a record kind or field means declaring its text here, not guessing in a
-caller. A recipe is named ``record_kind/field`` (Slice 2 R3/§12: ``item/stem``,
+caller. A recipe is named ``record_kind/field`` (``item/stem``,
 ``item/skeleton``, ``facet/dossier_scope`` ...), so one kind can carry several
 independently versioned fields.
 
 Most recipes read authored vault content. The four ``facet/dossier_*`` recipes
-read persisted paid dossiers (``facet_dossiers``, Slice 2 §5.9) for each
+read persisted paid dossiers (``facet_dossiers``) for each
 facet's CURRENT content; they never call a model and yield nothing until a
 dossier has been generated. They yield the text of EVERY dossier revision
 written for the facet's current content (one record id, several content
@@ -15,10 +15,11 @@ hashes), because which revision serves depends on the facet's current sources,
 which only the practice index can compute. Retrieval then reads exactly the
 selected revision's vector by its content hash.
 
-``item/skeleton`` likewise reads persisted paid output: Phase 5a's (PF-b) LLM
-solution skeletons (``item_skeletons``) for each item's CURRENT text, one per
-item. It never calls a model and yields nothing for an item PF-b has not
-skeletonized, so it covers the items PF-b generated or judged, not the bank.
+``item/skeleton`` likewise reads persisted paid output: problem-family
+generation's LLM solution skeletons (``item_skeletons``, ``ops.pf_generation``)
+for each item's CURRENT text, one per item. It never calls a model and yields
+nothing for an item problem-family generation has not skeletonized, so it
+covers the items it generated or judged, not the bank.
 """
 from __future__ import annotations
 
@@ -234,7 +235,7 @@ def _dossier_field(field: str) -> Callable[[LoadedVault], Iterator[tuple[str, st
 
 
 def _item_skeletons(loaded: LoadedVault) -> Iterator[tuple[str, str]]:
-    """PF-b's persisted LLM skeletons for each item's CURRENT text (Slice 2 §5.4).
+    """Problem-family generation's persisted LLM skeletons for each item's CURRENT text.
 
     Reads ``item_skeletons`` (paid output, never regenerated here) keyed by the
     item text's content hash; one skeleton per item, newest prompt version
@@ -293,7 +294,7 @@ EMBEDDING_RECIPES: Mapping[str, EmbeddingRecipe] = _registry(
         "answers, hints, grading material and learner responses.",
         _item_stems,
     ),
-    # Slice 2 T5 (§8, §12): the synthesis-written concept definition and each
+    # The synthesis-written concept definition and each
     # distinct instructional repair, for nominations and the repair shadow.
     EmbeddingRecipe(
         "concept", "definition", 1,
@@ -307,7 +308,7 @@ EMBEDDING_RECIPES: Mapping[str, EmbeddingRecipe] = _registry(
         "keyed by the repair text's digest; excludes every other facet field.",
         _facet_repairs,
     ),
-    # Learner-text gaps (implementation_handoffs §4): the vault-wide LO
+    # Learner-text gaps: the vault-wide LO
     # shortlist a named missing prerequisite is matched against.
     EmbeddingRecipe(
         "learning_object", "statement", 1,
@@ -334,7 +335,7 @@ def select_recipes(
 
     ``None`` selects every registered recipe; unknown selectors are refused.
     ``registry`` selects from a consumer's own declared recipe set (for
-    example Slice 2 T4's contamination record kinds) instead of the default
+    example the contamination check's record kinds, ``cli.contamination``) instead of the default
     vault-content registry; it is never merged into the default backfill.
     """
     recipes = EMBEDDING_RECIPES if registry is None else registry

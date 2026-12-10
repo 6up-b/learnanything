@@ -1,10 +1,10 @@
-"""Deterministic semantic fingerprint for content facets (knowledge-model §3.2).
+"""Deterministic semantic fingerprint for content facets.
 
 The fingerprint is a hash of a facet's *normalized semantic contract* — kind,
 claim, conditions, examples, non-goals, error signatures, and instructional
 repairs. It proposes cross-vault reuse/equivalence when importing or comparing
-vaults; it NEVER asserts equivalence (that requires a reviewed import mapping,
-§3.4). Naming/lifecycle fields (id, aliases, status, version, provenance,
+vaults; it NEVER asserts equivalence (that requires a reviewed import
+mapping). Naming/lifecycle fields (id, aliases, status, version, provenance,
 concept_id, tags, title, description) are excluded so a rename or wording
 refinement of surrounding metadata never changes identity.
 """

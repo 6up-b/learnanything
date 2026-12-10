@@ -3,13 +3,13 @@
 ``LearningObject.status`` is the learner's lifecycle switch: ``active``,
 ``dormant`` (parked) or ``resolved`` (done). Only an ``active`` LO's items may be
 served; a dormant or resolved LO has been put away by the learner, and bringing
-its items back would ignore that choice (daily-loop audit 2026-10-11).
+its items back would ignore that choice.
 
 A card the reader's reference-question sweep adopted
 (``reader.reader_authoring.adopt_reference_questions``) is served only while
 its kill switch ``tutor_qa.adopt_reference_questions`` is on. Off restores the
 baseline queue: the card stays in the vault, active and linked to its question,
-and turning the switch back on serves it again (re-review F8).
+and turning the switch back on serves it again.
 
 Every serving door asks this one module: the scheduler's candidate loop and its
 by-id follow-up lane, the exam pool, the probe pool and the re-probe producer,
@@ -37,11 +37,11 @@ REFERENCE_ADOPTION_DISABLED = "reference_adoption_disabled"
 #: Versioned provenance of a prerequisite the learner-text gap pipeline created
 #: (``provenance.mechanism`` on the LO). Its items are served only while
 #: ``learner_text_gaps.create_prerequisites_enabled`` (and the pipeline) is on:
-#: off restores the predecessor's queue; the LO stays in the vault.
+#: off, its items leave the queue; the LO stays in the vault.
 LEARNER_TEXT_GAP_MECHANISM = "learner_text_gap_v1"
 LEARNER_TEXT_GAP_DISABLED = "learner_text_gap_disabled"
-#: Versioned provenance of a teacher TE1 lesson check (``provenance.mechanism`` on the item;
-#: spec_teacher_v1 §12: minted items stay lesson-only in v1). Such an item is never served by any
+#: Versioned provenance of a teacher lesson check (``provenance.mechanism`` on the item: minted
+#: items stay lesson-only). Such an item is never served by any
 #: routine door: it is answered only inside its lesson. No item carries it below the teacher's
 #: successor, so every other item's serving is unchanged at every version.
 TEACHER_LESSON_MECHANISM = "teacher_lesson_v1"
@@ -76,7 +76,7 @@ def learner_text_gap_edge_origin(edge: Any, creations: Collection[tuple[str, str
     """``match`` or ``creation`` for an edge the learner-text gap pipeline
     added; None for every other edge.
 
-    An edge written before the origin was recorded has none (re-review F7):
+    An edge written before the origin was recorded has none:
     it is a creation's edge when its prerequisite concept is the one the
     same learner text created (``creations``, from the created LO's
     provenance, which names the text), else a match's.
@@ -96,7 +96,7 @@ def learner_text_gap_edge_origin(edge: Any, creations: Collection[tuple[str, str
 def learner_text_gap_edge_in_effect(
     config: Any, edge: Any, creations: Collection[tuple[str, str]] = frozenset(),
 ) -> bool:
-    """Is this relation edge part of the loaded vault (Codex review F10)?
+    """Is this relation edge part of the loaded vault?
 
     Every edge is, except a ``prerequisite`` edge the learner-text gap
     pipeline added (``provenance.mechanism == learner_text_gap_v1``) while
@@ -106,7 +106,7 @@ def learner_text_gap_edge_in_effect(
     ``create_prerequisites_enabled``, both need ``enabled``. Off, the edge
     stays in ``concepts/relations.yaml`` but nothing reads it (placement
     order, declared prerequisites, the diagnoser's neighbourhood, the map):
-    the predecessor's graph exactly.
+    exactly the graph without the pipeline's edges.
     """
 
     origin = learner_text_gap_edge_origin(edge, creations)
@@ -156,7 +156,7 @@ def practice_item_serving_block(vault: LoadedVault, item: PracticeItem) -> str |
     Its LO's block first (``learning_object_serving_block``), then
     ``"reference_adoption_disabled"`` for a sweep-adopted card while
     ``tutor_qa.adopt_reference_questions`` is off, then ``"lesson_hold"`` for a
-    teacher lesson's check item (held to its lesson, spec_teacher_v1 §12)."""
+    teacher lesson's check item (held to its lesson)."""
 
     block = learning_object_serving_block(vault, item.learning_object_id)
     if block is not None:
@@ -169,7 +169,7 @@ def practice_item_serving_block(vault: LoadedVault, item: PracticeItem) -> str |
 
 
 def minted_for_lesson(item: PracticeItem) -> bool:
-    """True for a lesson check's held item (teacher TE1)."""
+    """True for a lesson check's held item."""
 
     extra: dict[str, Any] = item.provenance.model_extra or {}
     return extra.get("mechanism") == TEACHER_LESSON_MECHANISM

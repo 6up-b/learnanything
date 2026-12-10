@@ -1,4 +1,4 @@
-"""Fact-phrased rubric criteria and required methods (owner rule, 2026-10-13).
+"""Fact-phrased rubric criteria and required methods.
 
 **The rule.** A rubric criterion names the FACT a step establishes ("shows the
 determinant is zero"), not the METHOD used to establish it ("uses cofactor
@@ -12,26 +12,26 @@ item's own statement requires it explicitly ("Use {method} in your answer."),
 the item records it as :class:`~learnloop.vault.models.RequiredMethod`, and
 only the criteria that record lists may grade use of the method.
 
-**One structured authority (redesign, 2026-10-14).** The item's
+**One structured authority.** The item's
 ``required_method`` field, frozen in the assessment contract the learner
 answered, is the ONLY thing grading, regrading and replay read. No grader
-parses the prompt to decide whether a method applies: every round of a
-free-text statement reader found new phrasings ("In the worked example, using
+parses the prompt to decide whether a method applies: a free-text statement
+reader keeps meeting new phrasings ("In the worked example, using
 X gives 13", "without having to use X", LaTeX-wrapped instructions, "which"
 clauses).
 
-**The instruction is rendered, never stored (round 3, 2026-10-14).** The
+**The instruction is rendered, never stored.** The
 canonical sentence ("Use {name} in your answer.") is generated from the field
 and rendered as a separate block wherever the item is shown or sent: the
 presentation's ``required_method_instruction`` block on every answering
 surface, and the grader's question (:func:`presented_prompt`, from the frozen
 contract). The stored statement never contains it, no writer appends it, no
 validation looks for it, and nothing finds, keeps or removes it by matching
-text: every such matcher was defeated by the statement's own words (a
-quotation of the sentence taken for the instruction, review F14; a sentence
-inside a quotation deleted when the field was cleared, F18 and F21). A
-statement written under the earlier rule that still ends with the sentence is
-left as it is (the learner sees the sentence twice; grading is unaffected).
+text: such a matcher is defeated by the statement's own words (a quotation of
+the sentence taken for the instruction; a sentence inside a quotation deleted
+when the field is cleared). A stored statement that still ends with the
+sentence (written before the sentence was rendered) is left as it is (the
+learner sees the sentence twice; grading is unaffected).
 
 This module is the rule's dependency-neutral vocabulary, shared by every
 writer (generation paths), the grader, doctor and the repair report:
@@ -75,11 +75,11 @@ from typing import Any, Callable, Iterable, Literal, Mapping, Sequence
 
 #: The rule's vocabulary version, cited by every generation prompt that
 #: carries :data:`CRITERIA_BY_FACT_GUIDANCE` (its prompt versions moved with it).
-#: v2 (review F14 reopened): the model no longer writes the instruction;
-#: LearnLoop appends it.
+#: v2: the model never writes the instruction; LearnLoop renders it from
+#: the field.
 CRITERIA_BY_FACT_RULE_VERSION = "criteria-by-fact-v2"
 #: The instruction a method item is presented with, rendered from its field
-#: (never stored in its statement; round 3).
+#: (never stored in its statement).
 METHOD_INSTRUCTION_TEMPLATE = "Use {name} in your answer."
 
 #: The shared generation guidance (each path cites it in its prompt).
@@ -124,7 +124,7 @@ def _squash(text: str) -> str:
     return " ".join(folded.split()).casefold()
 
 
-# -- the instruction, rendered from the field (round 3) ---------------------------------
+# -- the instruction, rendered from the field -------------------------------------------
 
 
 def _method_name(method: Any) -> str | None:
@@ -145,7 +145,7 @@ def method_instruction(method: Any) -> str | None:
     ``method`` is the item's ``required_method`` field or the mapping an
     assessment contract froze (``contract["required_method"]``). The
     instruction is generated from the field and never stored in, read from
-    or removed from the item's statement (round 3): every surface that shows
+    or removed from the item's statement: every surface that shows
     the item and the grader's view of the question render it as a separate
     block after the statement, so nothing the statement says (a quotation of
     the sentence, an inline copy written under an earlier rule) ever stands
@@ -179,7 +179,7 @@ def presented_prompt(prompt: Any, method: Any) -> str:
 
 def fit_presented_prompt(prompt: Any, method: Any, limit: int, clip: Callable[[str, int], str]) -> str:
     """:func:`presented_prompt` on one line within ``limit`` characters, the
-    instruction always whole (method-explicit-3 review F5).
+    instruction always whole.
 
     For a surface that shows or sends a shortened question (a model
     context's character budget, a one-line preview). ``clip(text, limit)``
@@ -202,7 +202,7 @@ def fit_presented_prompt(prompt: Any, method: Any, limit: int, clip: Callable[[s
 
 def answered_prompt(item: Any, contract: Mapping[str, Any] | None) -> str | None:
     """The question an answer was given, as a reader of that answer is shown
-    it (method-explicit-3 review F3): exam review, adjudication, the
+    it: exam review, adjudication, the
     diagnoser and its history, review exports.
 
     ``contract`` is the assessment contract the answer was graded under (its
@@ -213,9 +213,9 @@ def answered_prompt(item: Any, contract: Mapping[str, Any] | None) -> str | None
     if any. That is the question the learner was shown and the grader read
     (``build_grading_context``), whatever the item says now: a method cleared
     or renamed since keeps the sentence the learner saw, and a method added
-    since shows none. Every other answer reads the item as it is now
-    (unchanged: an item without a required method is shown exactly as
-    before). None when there is neither an item nor a governing contract.
+    since shows none. Every other answer reads the item as it is now (an
+    item without a required method is shown as its prompt alone). None when there is neither an item nor a governing
+    contract.
     """
 
     statement, method = answered_question(item, contract)
@@ -275,7 +275,7 @@ def rewrites_decided_statement(existing: Any, prompt: Any) -> bool:
     method (decided once, by the import's judgment or the owner, on THAT
     statement) and ``prompt`` is a different text (whitespace aside). Such a
     decision binds the statement it judged: keeping it for a new statement
-    would enforce a method nobody decided the new one requires (review F15),
+    would enforce a method nobody decided the new one requires,
     so a writer refuses the rewrite; the owner clears the requirement first
     (``learnloop grading required-method --clear``).
     """
@@ -386,8 +386,8 @@ def advisory_statement_flag(prompt: Any, name: str) -> AdvisoryFlag | None:
     ("You may use X", "X or any other method", "for example by X")?
 
     Flags only, for doctor and the repair report's owner review: it never
-    decides grading, a writer's field or a publication (redesign
-    2026-10-14; the field is the one authority). A conservative regex over
+    decides grading, a writer's field or a publication (the field is the
+    one authority). A conservative regex over
     the occurrences of the name; ``None`` means it saw nothing, not that
     the statement agrees with the field.
     """
@@ -676,7 +676,7 @@ def normalize_required_method(
 
     The statement itself is never read to decide, and never written: the
     instruction is rendered from the field wherever the item is shown or
-    sent (round 3; :func:`presented_prompt`), so a generated prompt is
+    sent (:func:`presented_prompt`), so a generated prompt is
     stored exactly as generated. Anything else drops the field. A payload
     without one is left as it is.
     """
@@ -733,10 +733,9 @@ def inherit_required_method(payload: dict[str, Any], parent: Any) -> list[str]:
     parent's own statement was (a textbook parent's ``source`` decision is
     about the book's wording, not the variant's), and the variant's stem is
     stored as generated: its instruction is rendered from the copied field
-    wherever it is shown (round 3). Nothing here reads the stem: whether it
+    wherever it is shown. Nothing here reads the stem: whether it
     prohibits or contradicts the method is the one-time publication judgment
-    (``ops.pf_publish``), which refuses such a variant before this runs
-    (redesign 2026-10-14; review F10).
+    (``ops.pf_publish``), which refuses such a variant before this runs.
     """
 
     method = getattr(parent, "required_method", None)
@@ -769,9 +768,9 @@ class RequiredMethodProblem:
 def required_method_problems(item: Any, rubric: Any) -> list[RequiredMethodProblem]:
     """What doctor reports for one item under the rule.
 
-    Structural checks of the field (redesign 2026-10-14). The statement is
+    Structural checks of the field. The statement is
     never checked for the instruction: it is rendered from the field
-    wherever the item is shown or sent (round 3), so an ``instruction``
+    wherever the item is shown or sent, so an ``instruction``
     item is stated by construction.
 
     * ``required_method:undecided`` (error): a ``source`` item with no

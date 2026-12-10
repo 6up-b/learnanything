@@ -5,15 +5,15 @@ Only the vault's migration coordinator upgrades a vault's database
 lock it applies the migrations, then records the held-out signals the vault's
 exam membership qualifies. ``Repository(path)`` knows no vault, so it creates
 a database or attaches to a current one and refuses to upgrade one
-(``UncoordinatedMigrationError``; exam protection identity, F3 final).
+(``UncoordinatedMigrationError``).
 
 * An entry point (a CLI command, the sidecar, the TUI, a script) opens the
   vault with :func:`open_vault_repository`: every open upgrades and records.
 * Code below an entry point that has the vault opens it with
-  :func:`vault_repository`: a current database is attached as before, without
+  :func:`vault_repository`: a current database is attached directly, without
   the lock; one that is missing or behind is opened through the coordinator.
 * Both first complete an activation a dead process left journalled
-  (:func:`complete_interrupted_activation`; LP-min (a), re-review F2), or
+  (:func:`complete_interrupted_activation`), or
   raise, so no entry point serves a half-activated vault. Every other attach
   refuses one (``learnloop.activation_journal``).
 
@@ -67,7 +67,7 @@ def open_vault_repository(
 
 
 def complete_interrupted_activation(vault_root: Path, sqlite_path: Path) -> None:
-    """Complete an activation a dead process left journalled, or raise (LP-min (a), re-review F2).
+    """Complete an activation a dead process left journalled, or raise.
 
     A process that died between publishing the claim-fixes successor's config
     and committing its database left the successor's label over the
@@ -105,7 +105,7 @@ def vault_repository(paths: VaultPaths) -> Repository:
                 return Repository(paths.sqlite_path)
             except UncoordinatedMigrationError:
                 pass
-        # Missing, behind, or an interrupted activation to complete (re-review F2).
+        # Missing, behind, or an interrupted activation to complete.
         return open_vault_repository(paths.root, paths.sqlite_path)
 
 
