@@ -21,6 +21,7 @@ from learnloop_sidecar.post_attempt_worker import KINDS
 import learnloop_sidecar.handlers  # noqa: F401 -- register methods before registry reads
 from learnloop_sidecar.registry import METHOD_REGISTRY
 
+from tests.evidence_shadow_helpers import SHADOW_TABLES, shown
 from tests.helpers import append_config_toml, create_basic_vault
 
 
@@ -115,12 +116,17 @@ def _deterministic_ids(monkeypatch) -> None:
 
 
 def _dump(database: Path) -> dict[str, list[str]]:
+    """Every table's rows but the help telemetry's own and the submission records' (whose only difference between two
+    runs is the id each record draws from the capture's own stream, never restarted between runs)."""
+
     with closing(sqlite3.connect(database)) as connection:
+        connection.row_factory = sqlite3.Row
         tables = [name for (name,) in connection.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
         return {
-            table: sorted(_scrub(list(row), database.parent) for row in connection.execute(f'SELECT * FROM "{table}"'))
-            for table in tables if table != "help_assists"
+            table: sorted(_scrub(list(shown(table, dict(row)).values()), database.parent)
+                          for row in connection.execute(f'SELECT * FROM "{table}"'))
+            for table in tables if table != "help_assists" and table not in SHADOW_TABLES
         }
 
 

@@ -35,6 +35,7 @@ from learnloop.attempts.grading import resolved_rubric
 from learnloop.clock import FrozenClock
 
 from tests.diagnosis_fakes import ReviewFakeClient
+from tests.evidence_shadow_helpers import SHADOW_TABLES, shown
 from tests.regrade_contract_replay_helpers import PointsGrader, _regrade
 from tests.split_live_helpers import split_vault, submit
 
@@ -197,14 +198,14 @@ def table_rows(sqlite_path: Path) -> dict[str, list[str]]:
             name for (name,) in connection.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
             )
-            if not _SKIPPED_TABLE.search(name)
+            if not _SKIPPED_TABLE.search(name) and name not in SHADOW_TABLES
         ]
         out: dict[str, list[str]] = {}
         for table in tables:
             cursor = connection.execute(f'SELECT * FROM "{table}"')
             columns = [column[0] for column in cursor.description]
             out[table] = sorted(
-                json.dumps(dict(zip(columns, (plain(cell) for cell in row), strict=True)), sort_keys=True)
+                json.dumps(shown(table, dict(zip(columns, (plain(cell) for cell in row), strict=True))), sort_keys=True)
                 for row in cursor
             )
         return out

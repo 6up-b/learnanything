@@ -20,6 +20,7 @@ from learnloop.diagnosis import probe_presentations as presentations
 from tests.figure_build_golden_helpers import (
     DURATION_KEYS, _TIME, _Tokens, freeze_ids, freeze_wall, written,
 )
+from tests.evidence_shadow_helpers import SHADOW_TABLES, hidden_columns
 from tests.helpers import NOW, admit_probe_instrument_card
 from tests.km2_write_path_helpers import KM2_OLD_TAG
 from tests import pinned_draws
@@ -27,7 +28,7 @@ from tests import pinned_draws
 CLOCK = FrozenClock(NOW)
 LO = "lo_svd_definition"
 # A superset avoids silently excluding writes delegated to another package.
-TABLES = tuple(sorted(TABLE_ROLES))
+TABLES = tuple(sorted(set(TABLE_ROLES) - SHADOW_TABLES))
 # Only identifier-shaped strings may vary between the two ID sequences. Numbers,
 # including seeds and scores, must agree; fixed-input hashes remain literal.
 IDENTITY = re.compile(
@@ -61,7 +62,8 @@ def snapshot(repository):
         return value
 
     with repository.connection() as connection:
-        return {table: {int(row["_rowid"]): {k: decoded(k, row[k]) for k in row.keys() if k != "_rowid"}
+        return {table: {int(row["_rowid"]): {k: decoded(k, row[k]) for k in row.keys()
+                                             if k != "_rowid" and k not in hidden_columns(table)}
                         for row in connection.execute(f'SELECT rowid AS _rowid, * FROM "{table}" ORDER BY rowid')}
                 for table in TABLES}
 
