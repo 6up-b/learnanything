@@ -543,7 +543,7 @@ GENERIC_READERS = {
     "learnloop.attempts.facts:_select": HIDES,
     "learnloop.companion.hunch:answered_this_serving": NAMED,
     "learnloop.daily_plan.router_card:CardGatherer._interaction": NAMED,
-    "learnloop.data_capture.reading_exposures:_Rows.rows": NOT_ORDERED,
+    "learnloop.data_capture.reading_exposures:_Rows.rows": HIDES,
     "learnloop.data_capture.reading_exposures:_revision.stamp": NAMED,
     "learnloop.db.evidence_order:<module>": "the allocator's maxima",
     "learnloop.db.migrate:_rows_held": NAMED,
@@ -576,7 +576,9 @@ GENERIC_READERS = {
     "learnloop.serve_eligibility:shown_exists": NAMED,
     "learnloop.serve_eligibility:rows_shown": NAMED,
     "learnloop.serve_eligibility:total_shown": NAMED,
-    "learnloop.substrate.data_quality:rows": NAMED,
+    "learnloop.substrate.data_quality:rows": "every column unless named, but its only callers (the quality report "
+    "and the dataset export's outcome records) read attempt, cold-measurement, label and question tables, none "
+    "ordered",
     "learnloop.substrate.dataset:_ordered_table_rows": "the dataset export: exports the place with its table",
     "learnloop.substrate.rebuild_orchestrator:_rows_in": NAMED,
     "learnloop.substrate.shadow_rebuild:learner_state_snapshot": NAMED,
@@ -659,6 +661,18 @@ def test_nothing_links_a_record_to_its_attempt(src):
     insert = re.compile(r"INSERT\s+(?:OR\s+\w+\s+)?INTO\s+evidence_submission_applications\b", re.IGNORECASE)
     writers = {site.owner for site in sites(src) if any(insert.search(text) for text in site.texts)}
     assert writers == set()
+
+
+def test_no_source_sets_a_transaction_scoped_pragma_a_capture_would_reset():
+    """A capture's own COMMIT resets ``defer_foreign_keys`` on its connection. No caller sets it, so that is a limit
+    on paper only; a source that starts setting it makes the limit real and must face this test first."""
+
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    setters = sorted(str(path.relative_to(root)) for directory in ("src", "scripts")
+                     for path in (root / directory).rglob("*.py") if "defer_foreign_keys" in path.read_text().lower())
+    assert setters == []
 
 
 # -- The gate's detectors fire --------------------------------------------------------------------------------------------

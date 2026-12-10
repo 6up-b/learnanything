@@ -276,3 +276,37 @@ def test_the_two_anchors_a_capture_reads_are_bounded_index_lookups(tmp_path):
             plan = [str(row[3]) for row in connection.execute(f"EXPLAIN QUERY PLAN {statement}", (ITEM,))]
             assert plan and all(line.startswith("SEARCH") for line in plan), plan
             assert not any("TEMP B-TREE" in line for line in plan), plan
+
+
+def test_a_resend_finds_its_revision_by_one_probe_of_the_unique_identity(tmp_path):
+    from learnloop.db.stores import evidence_submissions as store
+
+    env = basic(tmp_path)
+    with closing(connect(env.repository.sqlite_path)) as connection:
+        plan = [str(row[3]) for row in connection.execute(f"EXPLAIN QUERY PLAN {store.REVISION}", ("s", "k", "r"))]
+    # One search of the unique index, every column of the identity an equality: a single row, never a scan of the key.
+    assert len(plan) == 1 and plan[0].startswith("SEARCH evidence_submissions USING"), plan
+    assert plan[0].endswith("(source=? AND submission_key=? AND revision_hash=?)"), plan
+
+
+def test_the_reading_exposure_collector_reads_an_exposure_row_without_its_place(tmp_path, monkeypatch):
+    """Its rows come from ``source_exposure_events`` through the collectors' plain reader: the place stays behind."""
+
+    from learnloop.data_capture import reading_exposures
+
+    env = basic(tmp_path)
+    _exposure(env.repository, "se_seen")
+    assert _place(env.repository, "source_exposure_events", "se_seen") is not None
+    seen = []
+    original = reading_exposures._Rows.rows
+
+    def spy(self, connection, table, *args, **kwargs):
+        found = original(self, connection, table, *args, **kwargs)
+        seen.extend(row for row in found if table == "source_exposure_events")
+        return found
+
+    monkeypatch.setattr(reading_exposures._Rows, "rows", spy)
+    with closing(connect(env.repository.sqlite_path)) as connection:
+        reading_exposures.not_yet_swept(connection, env.vault, env.repository)
+    assert [row["id"] for row in seen] == ["se_seen"]
+    assert all("evidence_seq" not in row for row in seen) and "extraction_id" in seen[0]

@@ -46,6 +46,7 @@ from typing import Any
 
 from learnloop.clock import Clock, SystemClock, parse_utc, utc_now_iso
 from learnloop.data_capture.gates import OUTCOME_VERSION_V3
+from learnloop.db import evidence_order
 from learnloop.db.stores import data_capture as store
 from learnloop.outcome_contract import RETENTION_MIN_DELAY_SECONDS
 from learnloop.reading_sources import SWEEP_OVERLAP, listed_events, source_stamp
@@ -193,7 +194,8 @@ class _Rows:
         if not self._has(connection, table):
             return []
         sql = f"SELECT * FROM {table}" + (f" WHERE {where}" if where else "") + (f" ORDER BY {order}" if order else "")
-        return [dict(row) for row in connection.execute(sql, tuple(args))]
+        # An exposure row's place in the evidence order is no input of these collectors: the rows stay as they were.
+        return [evidence_order.hide(dict(row)) for row in connection.execute(sql, tuple(args))]
 
     def lookup(self, connection: Any, _table: str, where: str, args: Iterable[Any] = (), *,
                stale_as_missing: bool = False) -> tuple[str, Mapping[str, Any] | None]:
