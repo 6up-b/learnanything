@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] · Ro
 
 ## Why this module exists
 
-`learnloop.substrate.rebuild_orchestrator` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: R2 umbrella for rebuilding every declared derived-state family.
+`learnloop.substrate.rebuild_orchestrator` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: The umbrella for rebuilding every declared derived-state family.
 
 The authoritative system-level explanation remains in [[Learning System]], [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - `class DerivedStateReplayer` ([source](../../../../../../src/learnloop/substrate/rebuild_orchestrator.py), line 43) — One ordered replay unit and the derived tables it exclusively owns.
 - `class ReplayerResult` ([source](../../../../../../src/learnloop/substrate/rebuild_orchestrator.py), line 52) — Observable accounting from one replay unit.
   - `as_dict(self) -> dict[str, Any]` (line 61; public)
-- `class OrchestratedRebuildResult` ([source](../../../../../../src/learnloop/substrate/rebuild_orchestrator.py), line 72) — Whole-vault rebuild result plus the R3 completeness evidence.
+- `class OrchestratedRebuildResult` ([source](../../../../../../src/learnloop/substrate/rebuild_orchestrator.py), line 72) — Whole-vault rebuild result plus the completeness evidence.
   - `as_dict(self) -> dict[str, Any]` (line 85; public)
 - `class ReplayerRegistryError(ValueError)` ([source](../../../../../../src/learnloop/substrate/rebuild_orchestrator.py), line 101) — The declarative replayer registry is incomplete or ambiguous.
 - `class ReplayCompletenessError(RuntimeError)` ([source](../../../../../../src/learnloop/substrate/rebuild_orchestrator.py), line 105) — At least one raw attempt was not observed by any registered replayer.

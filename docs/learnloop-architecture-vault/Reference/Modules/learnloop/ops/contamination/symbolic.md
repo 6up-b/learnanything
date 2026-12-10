@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.conta
 
 ## Why this module exists
 
-`learnloop.ops.contamination.symbolic` exists within [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] to own the behavior summarized by its module contract: Symbolic answer check for the tutor and reader reveal detectors (R2).
+`learnloop.ops.contamination.symbolic` exists within [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] to own the behavior summarized by its module contract: Symbolic answer check for the tutor and reader reveal detectors.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 

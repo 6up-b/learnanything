@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.surfaced_beliefs` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: A6: the system must be able to say it was wrong.
+`learnloop.learner.surfaced_beliefs` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Belief withdrawal: the system must be able to say it was wrong.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,36 +47,36 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py) |
-| Source lines | 404 |
+| Source lines | 403 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class SurfacedBeliefError(ValueError)` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 121)
-- `class BeliefReference` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 126) — The belief a presented claim is about, normalized at capture time.
-- `class SurfacedBeliefWithdrawal` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 134) — One learner-visible retraction of one belief the learner was shown.
-  - `entry_id(self) -> str` (line 162; public)
-- `resolve_belief_reference(claim_type: str, claim_ref: Any) -> BeliefReference | None` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 170) — Normalize (claim_type, claim_ref) into the belief the claim asserts.
-- `mark_belief_surfaced(repository: Repository, *, belief_id: str, claim_text: str | None, surface: str, belief_kind: str='misconception', clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 209) — Flag a belief as shown on a surface that does not dispatch typed claims.
-- `record_belief_withdrawal(repository: Repository, *, belief_id: str, reason: str, replacement_belief_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 250) — Withdraw a belief, with a reason from A6's four-value vocabulary.
-- `typed_withdrawal_reason(disposition: str, reason: str | None) -> str` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 289) — Map a stored (disposition, reason) pair onto A6's four values.
-- `surfaced_belief_corrections(repository: Repository) -> list[SurfacedBeliefWithdrawal]` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 334) — Every withdrawal the learner is owed, oldest first.
+- `class SurfacedBeliefError(ValueError)` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 120)
+- `class BeliefReference` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 125) — The belief a presented claim is about, normalized at capture time.
+- `class SurfacedBeliefWithdrawal` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 133) — One learner-visible retraction of one belief the learner was shown.
+  - `entry_id(self) -> str` (line 161; public)
+- `resolve_belief_reference(claim_type: str, claim_ref: Any) -> BeliefReference | None` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 169) — Normalize (claim_type, claim_ref) into the belief the claim asserts.
+- `mark_belief_surfaced(repository: Repository, *, belief_id: str, claim_text: str | None, surface: str, belief_kind: str='misconception', clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 208) — Flag a belief as shown on a surface that does not dispatch typed claims.
+- `record_belief_withdrawal(repository: Repository, *, belief_id: str, reason: str, replacement_belief_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 249) — Withdraw a belief, with a reason from the four-value vocabulary.
+- `typed_withdrawal_reason(disposition: str, reason: str | None) -> str` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 288) — Map a stored (disposition, reason) pair onto the four values.
+- `surfaced_belief_corrections(repository: Repository) -> list[SurfacedBeliefWithdrawal]` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 333) — Every withdrawal the learner is owed, oldest first.
 
 ### Module constants
 
-- `BELIEF_CLAIM_TYPES` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 45)
-- `_BELIEF_ID_KEYS` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 54)
-- `WITHDRAWAL_REASONS` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 71)
-- `_DISPOSITION_FOR_REASON` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 81)
-- `_LEGACY_REASON_ALIASES` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 94)
-- `WITHDRAWAL_WORDING` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 102)
-- `FEED_ENTRY_KIND` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 118)
+- `BELIEF_CLAIM_TYPES` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 44)
+- `_BELIEF_ID_KEYS` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 53)
+- `WITHDRAWAL_REASONS` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 70)
+- `_DISPOSITION_FOR_REASON` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 80)
+- `_LEGACY_REASON_ALIASES` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 93)
+- `WITHDRAWAL_WORDING` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 101)
+- `FEED_ENTRY_KIND` ([src/learnloop/learner/surfaced_beliefs.py](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 117)
 
 ## Internal implementation anchors
 
-- `_withdrawal_statement(*, claim_text: str, withdrawal_reason: str, replacement_statement: str | None) -> str` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 309) — Name the claim, then withdraw it, then (only then) mention a successor.
+- `_withdrawal_statement(*, claim_text: str, withdrawal_reason: str, replacement_statement: str | None) -> str` ([source](../../../../../../src/learnloop/learner/surfaced_beliefs.py), line 308) — Name the claim, then withdraw it, then (only then) mention a successor.
 
 ## Who imports or calls it
 

@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] · Ro
 
 ## Why this module exists
 
-`learnloop.substrate.intervention_outcomes` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: The outcome join for retrieval interventions (spec_source_practice_and_probes_v1 §11.2; S5).
+`learnloop.substrate.intervention_outcomes` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: The outcome join for retrieval interventions.
 
 The authoritative system-level explanation remains in [[Learning System]], [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - `is_assisted(attempt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 102) — Not an unaided attempt: another attempt type, a hint used, or primed.
 - `exposure_evidence(connection: Any, *, cutoff: datetime | None=None, knowledge: Knowledge | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 114) — The persisted exposure and coldness records the cold search reads; with ``cutoff`` (the historical read, :func:`outcomes_as_of`) only those written by then.
 - `outcome_for(intervention: Mapping[str, Any], attempts: Sequence[Mapping[str, Any]], vault: LoadedVault, *, as_of: datetime, signals: list[dict[str, Any]], evidence: Mapping[str, Any] | None=None, interventions_seen: Sequence[Mapping[str, Any]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 259)
-- `outcomes_as_of(vault: LoadedVault, connection: Any, as_of: datetime, *, grades: Mapping[str, tuple[Any, bool]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 399) — Every intervention's outcome AS IT STOOD at ``as_of`` (S5's own historical read; Reader RW2c fix round 2, 5), keyed by intervention id.
+- `outcomes_as_of(vault: LoadedVault, connection: Any, as_of: datetime, *, grades: Mapping[str, tuple[Any, bool]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 399) — Every intervention's outcome AS IT STOOD at ``as_of`` (the outcomes' own historical read), keyed by intervention id.
 - `rebuild_intervention_outcomes(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 438) — The single DERIVED replayer: pure recomputation inside the caller's transaction.
 
 ### Module constants
@@ -97,7 +97,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - `_bucket(attempt: Mapping[str, Any], predicted: Mapping[str, float] | None) -> str | None` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 223)
 - `_signals(connection: Any, proposal_id: str | None, *, cutoff: datetime | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 240)
 - `_entropy(distribution: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 349)
-- `_observation(row: dict[str, Any], valuation: Mapping[str, Any], likelihood: Mapping[str, Mapping[str, float]] | None) -> None` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 353) — What the observed bucket implies, from persisted rows only (§11.4 items 2 and 3; Codex re-review F11): the posterior on the target hypotheses by Bayes' rule over the check's own member-0 likelihood (the model's implied movement, labelled so; calibration compares it with the pred…
+- `_observation(row: dict[str, Any], valuation: Mapping[str, Any], likelihood: Mapping[str, Mapping[str, float]] | None) -> None` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 353) — What the observed bucket implies, from persisted rows only: the posterior on the target hypotheses by Bayes' rule over the check's own member-0 likelihood (the model's implied movement, labelled so; calibration compares it with the predicted EIG), and the decision's action after…
 - `_dont_know(attempt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 390)
 - `_overlaps(other: Mapping[str, Any], items: set[str], facets: set[str], vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/substrate/intervention_outcomes.py), line 394)
 

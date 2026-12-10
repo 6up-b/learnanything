@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.goals.exam_readiness` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: Exam-readiness-by-task-family report (source-ingestion §15).
+`learnloop.goals.exam_readiness` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: Exam-readiness-by-task-family report.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `as_dict(self) -> dict[str, Any]` (line 58; public)
 - `class ExamReadinessReport` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 73)
   - `as_dict(self) -> dict[str, Any]` (line 85; public)
-- `exam_readiness_report(vault: LoadedVault, repository: Repository, *, subject_id: str | None=None, exam_profile: dict[str, Any] | None=None, total_exam_items: int | None=None) -> ExamReadinessReport` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 119) — Build the deterministic exam-readiness table + predicted score distribution (§15).
+- `exam_readiness_report(vault: LoadedVault, repository: Repository, *, subject_id: str | None=None, exam_profile: dict[str, Any] | None=None, total_exam_items: int | None=None) -> ExamReadinessReport` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 119) — Build the deterministic exam-readiness table + predicted score distribution.
 
 ### Module constants
 

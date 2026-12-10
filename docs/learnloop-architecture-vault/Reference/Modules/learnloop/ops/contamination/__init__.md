@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.conta
 
 ## Why this module exists
 
-`learnloop.ops.contamination` exists within [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] to own the behavior summarized by its module contract: Slice 2 T4: contamination detectors as shadow flags (spec §7).
+`learnloop.ops.contamination` exists within [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] to own the behavior summarized by its module contract: Contamination detectors as shadow flags.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 

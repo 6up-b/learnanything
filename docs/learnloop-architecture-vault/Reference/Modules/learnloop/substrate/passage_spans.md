@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] · Ro
 
 ## Why this module exists
 
-`learnloop.substrate.passage_spans` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: The two DERIVED span projections (spec §7.6): which passages each tutor exchange (``question_event_spans``) and each read learner text (``learner_text_gap_spans``) are tied to.
+`learnloop.substrate.passage_spans` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: The two DERIVED span projections: which passages each tutor exchange (``question_event_spans``) and each read learner text (``learner_text_gap_spans``) are tied to.
 
 The authoritative system-level explanation remains in [[Learning System]], [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - `question_event_rows(vault: Any, event: Mapping[str, Any], payloads: list[tuple[str, dict]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/passage_spans.py), line 189) — One exchange's rows.
 - `project_question_event(connection: Any, vault: Any, question_event_id: str) -> int` ([source](../../../../../../src/learnloop/substrate/passage_spans.py), line 236) — Write (or rewrite) one exchange's rows; returns how many were written.
 - `rebuild_question_event_spans(vault: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/passage_spans.py), line 247) — The replayer: clear the table, then project every exchange through the live recipe.
-- `gap_rows(connection: Any, vault: Any, gap: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/passage_spans.py), line 275) — One read learner text's rows, by its source kind's recipe (spec §7.6's table).
+- `gap_rows(connection: Any, vault: Any, gap: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/passage_spans.py), line 275) — One read learner text's rows, by its source kind's recipe.
 - `project_gap(connection: Any, vault: Any, gap_id: str) -> int` ([source](../../../../../../src/learnloop/substrate/passage_spans.py), line 346) — Write (or rewrite) one read learner text's rows; returns how many were written.
 - `rebuild_learner_text_gap_spans(vault: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/passage_spans.py), line 355) — The replayer: clear the table, then project every gap through the live recipe.
 - `initialize_on_open(vault: Any, repository: Any, *, clock: Any=None) -> dict[str, int] | None` ([source](../../../../../../src/learnloop/substrate/passage_spans.py), line 374) — Project every exchange and gap once, the first time a vault opens with these tables.

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.ops.pf_reports` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: PF-b pilot and scaling-check reports (Slice 2 §5.6), run through `learnloop eval`.
+`learnloop.ops.pf_reports` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Problem-family pilot and scaling-check reports, run through `learnloop eval`.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 
@@ -81,7 +81,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `_rate(successes: int, total: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 69)
 - `_rows(repository: Repository, round_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 74)
-- `_verdicts(repository: Repository, rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 79) — Ledgered verdicts per candidate: the authority for every report metric (§5.8).
+- `_verdicts(repository: Repository, rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 79) — Ledgered verdicts per candidate: the authority for every report metric.
 - `_survival(rows: list[dict[str, Any]], verdicts: Mapping[str, dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 85)
 - `_panel_disagreement(rows: list[dict[str, Any]], verdicts: Mapping[str, dict[str, Any]], minimum: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 99)
 - `_receipts_cost(repository: Repository, run_ids: set[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 109)
@@ -94,10 +94,10 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `_write(output_dir: Path, name: str, report: dict[str, Any], markdown: str) -> list[str]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 285)
 - `_repository(vault: LoadedVault, writable: bool) -> Repository` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 294)
 - `_arm_summary(repository: Repository, vault: LoadedVault, rows: list[dict[str, Any]], verdicts: Mapping[str, dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 299)
-- `_recommend(report: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 378) — A default path only from usable, agreed blind comparisons on shared families (§5.6).
+- `_recommend(report: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 378) — A default path only from usable, agreed blind comparisons on shared families.
 - `_pilot_markdown(report: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 415)
-- `_judge_agreement(repository: Repository, vault: LoadedVault, rows: list[dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 496) — Judge behaviour on this tier's own candidates, and usage signals (Slice 2 §5.6).
-- `_labelled_judge_accuracy(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 542) — Each tier's freshness judge against B2's independent labels, on identical pairs.
+- `_judge_agreement(repository: Repository, vault: LoadedVault, rows: list[dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 496) — Judge behaviour on this tier's own candidates, and usage signals.
+- `_labelled_judge_accuracy(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 542) — Each tier's freshness judge against the ``b2`` benchmark's independent labels, on identical pairs.
 - `_tier_verdict(cheap: dict[str, Any], frontier: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 589)
 - `_components(report: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 599)
 - `_scaling_markdown(report: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/ops/pf_reports.py), line 631)

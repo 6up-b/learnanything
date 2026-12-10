@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] · Ro
 
 ## Why this module exists
 
-`learnloop.substrate.administration_adapters` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: P1 step 5 -- purpose-specific administration adapters (spec_p1_shared_substrate §3.10, standing rule 4, invariants 8/9).
+`learnloop.substrate.administration_adapters` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: Purpose-specific administration adapters.
 
 The authoritative system-level explanation remains in [[Learning System]], [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,41 +48,41 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/substrate/administration_adapters.py](../../../../../../src/learnloop/substrate/administration_adapters.py) |
-| Source lines | 306 |
+| Source lines | 305 |
 | Owning package | [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class PurposeMismatch(Exception)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 37) — An administration was routed to the wrong adapter (§7.5 purpose mismatch).
-- `class OpportunisticDiagnosisRejected(Exception)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 41) — Invariant 8: only an administration committed to a diagnostic episode and its frozen hypothesis set may update that episode.
-- `class AdministrationEffects` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 48) — The three intentionally-different projections + lifecycle for one purpose (§1, §3.10).
-  - `as_dict(self) -> dict[str, Any]` (line 61; public)
-- `class Adapter` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 74)
-  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 77; public)
-  - `apply_scheduling(self, repository: Repository, *, card_lineage_id: str, scheduler_algorithm_version: str, review_event: Mapping[str, Any] | None, eligible: bool, prior_reviews: Sequence[Mapping[str, Any]]=(), model_label: str='fsrs', weights: tuple[float, ...]=FSRS6_DEFAULT_WEIGHTS, clock: Clock | None=None) -> dict[str, Any] | None` (line 80; public) — Default: no scheduling projection.
-- `class DiagnosticAdapter(Adapter)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 98)
-  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 101; public)
-  - `update_episode(self, *, committed_episode_id: str | None) -> str` (line 113; public) — Invariant 8 / §9.4: an episode update requires a committed diagnostic presentation.
-- `class InstructionalAdapter(Adapter)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 124)
-  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 127; public)
-- `class PracticeAdapter(Adapter)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 142)
-  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 145; public)
-  - `apply_scheduling(self, repository: Repository, *, card_lineage_id: str, scheduler_algorithm_version: str, review_event: Mapping[str, Any] | None, eligible: bool, prior_reviews: Sequence[Mapping[str, Any]]=(), model_label: str='fsrs', weights: tuple[float, ...]=FSRS6_DEFAULT_WEIGHTS, clock: Clock | None=None) -> dict[str, Any] | None` (line 157; public) — Card-level review, ONLY when the observation is eligible (§3.8, §3.10).
-- `class AssessmentAdapter(Adapter)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 187)
-  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 190; public)
-- `resolve_adapter(purpose: str) -> Adapter` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 211) — Select the adapter by immutable family purpose (never attempt_type/route).
-- `resolve_adapter_for_administration(repository: Repository, administration_id: str) -> Adapter` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 220)
-- `class ProjectionResult` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 230)
-  - `as_dict(self) -> dict[str, Any]` (line 236; public)
-- `project_administration(repository: Repository, *, administration_id: str, eligible: bool, failed: bool, card_lineage_id: str | None=None, scheduler_algorithm_version: str | None=None, review_event: Mapping[str, Any] | None=None, prior_reviews: Sequence[Mapping[str, Any]]=(), model_label: str='fsrs', clock: Clock | None=None) -> ProjectionResult` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 245) — Resolve the purpose adapter and project scheduling in one fail-safe unit.
-- `hot_path_applies_practice_review(*, attempt_type: str, eligible: bool=True) -> bool` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 299) — Whether the attempt hot path applies its FSRS practice review: the practice adapter's eligibility semantics.
+- `class PurposeMismatch(Exception)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 36) — An administration was routed to the wrong adapter (a purpose mismatch).
+- `class OpportunisticDiagnosisRejected(Exception)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 40) — Invariant 8: only an administration committed to a diagnostic episode and its frozen hypothesis set may update that episode.
+- `class AdministrationEffects` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 47) — The three intentionally-different projections + lifecycle for one purpose.
+  - `as_dict(self) -> dict[str, Any]` (line 60; public)
+- `class Adapter` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 73)
+  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 76; public)
+  - `apply_scheduling(self, repository: Repository, *, card_lineage_id: str, scheduler_algorithm_version: str, review_event: Mapping[str, Any] | None, eligible: bool, prior_reviews: Sequence[Mapping[str, Any]]=(), model_label: str='fsrs', weights: tuple[float, ...]=FSRS6_DEFAULT_WEIGHTS, clock: Clock | None=None) -> dict[str, Any] | None` (line 79; public) — Default: no scheduling projection.
+- `class DiagnosticAdapter(Adapter)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 97)
+  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 100; public)
+  - `update_episode(self, *, committed_episode_id: str | None) -> str` (line 112; public) — An episode update requires a committed diagnostic presentation.
+- `class InstructionalAdapter(Adapter)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 123)
+  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 126; public)
+- `class PracticeAdapter(Adapter)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 141)
+  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 144; public)
+  - `apply_scheduling(self, repository: Repository, *, card_lineage_id: str, scheduler_algorithm_version: str, review_event: Mapping[str, Any] | None, eligible: bool, prior_reviews: Sequence[Mapping[str, Any]]=(), model_label: str='fsrs', weights: tuple[float, ...]=FSRS6_DEFAULT_WEIGHTS, clock: Clock | None=None) -> dict[str, Any] | None` (line 156; public) — Card-level review, ONLY when the observation is eligible.
+- `class AssessmentAdapter(Adapter)` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 186)
+  - `effects(self, *, eligible: bool, failed: bool) -> AdministrationEffects` (line 189; public)
+- `resolve_adapter(purpose: str) -> Adapter` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 210) — Select the adapter by immutable family purpose (never attempt_type/route).
+- `resolve_adapter_for_administration(repository: Repository, administration_id: str) -> Adapter` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 219)
+- `class ProjectionResult` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 229)
+  - `as_dict(self) -> dict[str, Any]` (line 235; public)
+- `project_administration(repository: Repository, *, administration_id: str, eligible: bool, failed: bool, card_lineage_id: str | None=None, scheduler_algorithm_version: str | None=None, review_event: Mapping[str, Any] | None=None, prior_reviews: Sequence[Mapping[str, Any]]=(), model_label: str='fsrs', clock: Clock | None=None) -> ProjectionResult` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 244) — Resolve the purpose adapter and project scheduling in one fail-safe unit.
+- `hot_path_applies_practice_review(*, attempt_type: str, eligible: bool=True) -> bool` ([source](../../../../../../src/learnloop/substrate/administration_adapters.py), line 298) — Whether the attempt hot path applies its FSRS practice review: the practice adapter's eligibility semantics.
 
 ### Module constants
 
-- `PURPOSES` ([src/learnloop/substrate/administration_adapters.py](../../../../../../src/learnloop/substrate/administration_adapters.py), line 35)
-- `_ADAPTERS` ([src/learnloop/substrate/administration_adapters.py](../../../../../../src/learnloop/substrate/administration_adapters.py), line 203)
+- `PURPOSES` ([src/learnloop/substrate/administration_adapters.py](../../../../../../src/learnloop/substrate/administration_adapters.py), line 34)
+- `_ADAPTERS` ([src/learnloop/substrate/administration_adapters.py](../../../../../../src/learnloop/substrate/administration_adapters.py), line 202)
 
 ## Internal implementation anchors
 

@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] · Ro
 
 ## Why this module exists
 
-`learnloop.substrate.item_fingerprints` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: Deterministic symbolic fingerprints for PF items (Slice 2 §5.4, migration 174).
+`learnloop.substrate.item_fingerprints` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: Deterministic symbolic fingerprints for problem-family items (migration 174).
 
 The authoritative system-level explanation remains in [[Learning System]], [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 

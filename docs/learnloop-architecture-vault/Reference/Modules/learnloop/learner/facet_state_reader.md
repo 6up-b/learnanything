@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.facet_state_reader` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: KM2b consumer re-key: canonical shared facet state read adapter (§7.1).
+`learnloop.learner.facet_state_reader` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Canonical shared facet state read adapter.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/facet_state_reader.py](../../../../../../src/learnloop/learner/facet_state_reader.py) |
-| Source lines | 504 |
+| Source lines | 502 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,22 +56,22 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `facet_belief_fixes_on(config) -> bool` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 43) — The facet-belief successor (mvp-0.59, ``FACET_BELIEF_FIX_VERSIONS``) with its switch ``facet_diagnostic.canonical_belief_fixes`` on.
 - `facet_belief_corrections_on(config) -> bool` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 68) — The corrections to the successor's derivation: the uncertainty layer reads the frozen contract's criterion targets, the stored rows are read only through this module and relabelled when rekeyed, a success on a massless repeat surface still ends the failure streak, the timeline l…
 - `canonical_facet_uncertainty_on(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 84) — A vault that writes and reads per-LO facet uncertainty (the facet-belief successor).
-- `canonical_uncertainty_rows(vault: LoadedVault, repository: Repository, rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 93) — The successor's uncertainty updates keyed by canonical facet id (aliases, then merges).
-- `relabelled_marginal(marginal: Mapping[str, float], old_facet: str, new_facet: str) -> dict[str, float]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 128) — A facet's hypothesis marginal under another id of the same facet.
-- `current_facet_uncertainty(state: FacetUncertaintyState | None) -> FacetUncertaintyState | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 146) — A row the facet-belief successor wrote, or None.
-- `resolve_canonical_facet(vault: LoadedVault, merge_map: dict[str, str], facet_id: str) -> str` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 157) — Resolve a facet id to its terminal canonical survivor (§7.1).
-- `class CanonicalFacetStateReader` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 247) — Serves legacy-shaped per-LO facet states from canonical mvp-0.7 rows.
-  - `__init__(self, vault: LoadedVault, repository: Repository) -> None` (line 255; internal)
-  - `_resolve(self, facet_id: str) -> str` (line 280; internal)
-  - `states_for_lo(self, learning_object_id: str) -> list[FacetRecallState]` (line 288; public)
-  - `state_for_facet(self, learning_object_id: str, facet_id: str, practice_item_id: str | None=None) -> FacetRecallState | None` (line 316; public)
-- `facet_states_by_lo(vault: LoadedVault, repository: Repository) -> dict[str, list[FacetRecallState]]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 340) — ``{learning_object_id: [FacetRecallState, ...]}`` for every LO in the vault.
-- `facet_recall_states_for_lo(vault: LoadedVault, repository: Repository, learning_object_id: str, *, reader: CanonicalFacetStateReader | None=None) -> list[FacetRecallState]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 349)
-- `facet_recall_state_for_lo(vault: LoadedVault, repository: Repository, learning_object_id: str, facet_id: str, practice_item_id: str | None=None, *, reader: CanonicalFacetStateReader | None=None) -> FacetRecallState | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 360)
-- `facet_uncertainty_states_for_lo(vault: LoadedVault, repository: Repository, learning_object_id: str, *, statuses: tuple[str, ...] | None=None) -> list[FacetUncertaintyState]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 373) — Per-LO facet uncertainty states (KM §7.1).
-- `stored_facet_uncertainty_for_lo(vault: LoadedVault, repository: Repository, learning_object_id: str, *, statuses: tuple[str, ...] | None=None) -> list[FacetUncertaintyState]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 419) — One LO's stored uncertainty rows as the readers outside the diagnostic layer see them: the instructional valuation, the Reader's open questions, tutor promotions and an attempt's prior.
-- `attempt_uncertainty_priors(vault: LoadedVault, repository: Repository, learning_object_id: str, facets: Iterable[str]) -> dict[str, FacetUncertaintyState | None]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 442) — The stored row each of an attempt's facets updates from, keyed by the facet id the item names.
-- `stored_facet_uncertainty_state(vault: LoadedVault, repository: Repository, learning_object_id: str, facet_id: str) -> FacetUncertaintyState | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 481) — One LO's stored uncertainty row on ``facet_id`` (its canonical survivor when the successor reads it), by the rules of :func:`stored_facet_uncertainty_for_lo`.
+- `canonical_uncertainty_rows(vault: LoadedVault, repository: Repository, rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 92) — The successor's uncertainty updates keyed by canonical facet id (aliases, then merges).
+- `relabelled_marginal(marginal: Mapping[str, float], old_facet: str, new_facet: str) -> dict[str, float]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 127) — A facet's hypothesis marginal under another id of the same facet.
+- `current_facet_uncertainty(state: FacetUncertaintyState | None) -> FacetUncertaintyState | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 145) — A row the facet-belief successor wrote, or None.
+- `resolve_canonical_facet(vault: LoadedVault, merge_map: dict[str, str], facet_id: str) -> str` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 156) — Resolve a facet id to its terminal canonical survivor.
+- `class CanonicalFacetStateReader` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 246) — Serves legacy-shaped per-LO facet states from canonical mvp-0.7 rows.
+  - `__init__(self, vault: LoadedVault, repository: Repository) -> None` (line 254; internal)
+  - `_resolve(self, facet_id: str) -> str` (line 279; internal)
+  - `states_for_lo(self, learning_object_id: str) -> list[FacetRecallState]` (line 287; public)
+  - `state_for_facet(self, learning_object_id: str, facet_id: str, practice_item_id: str | None=None) -> FacetRecallState | None` (line 315; public)
+- `facet_states_by_lo(vault: LoadedVault, repository: Repository) -> dict[str, list[FacetRecallState]]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 339) — ``{learning_object_id: [FacetRecallState, ...]}`` for every LO in the vault.
+- `facet_recall_states_for_lo(vault: LoadedVault, repository: Repository, learning_object_id: str, *, reader: CanonicalFacetStateReader | None=None) -> list[FacetRecallState]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 348)
+- `facet_recall_state_for_lo(vault: LoadedVault, repository: Repository, learning_object_id: str, facet_id: str, practice_item_id: str | None=None, *, reader: CanonicalFacetStateReader | None=None) -> FacetRecallState | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 359)
+- `facet_uncertainty_states_for_lo(vault: LoadedVault, repository: Repository, learning_object_id: str, *, statuses: tuple[str, ...] | None=None) -> list[FacetUncertaintyState]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 372) — Per-LO facet uncertainty states.
+- `stored_facet_uncertainty_for_lo(vault: LoadedVault, repository: Repository, learning_object_id: str, *, statuses: tuple[str, ...] | None=None) -> list[FacetUncertaintyState]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 417) — One LO's stored uncertainty rows as the readers outside the diagnostic layer see them: the instructional valuation, the Reader's open questions, tutor promotions and an attempt's prior.
+- `attempt_uncertainty_priors(vault: LoadedVault, repository: Repository, learning_object_id: str, facets: Iterable[str]) -> dict[str, FacetUncertaintyState | None]` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 440) — The stored row each of an attempt's facets updates from, keyed by the facet id the item names.
+- `stored_facet_uncertainty_state(vault: LoadedVault, repository: Repository, learning_object_id: str, facet_id: str) -> FacetUncertaintyState | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 479) — One LO's stored uncertainty row on ``facet_id`` (its canonical survivor when the successor reads it), by the rules of :func:`stored_facet_uncertainty_for_lo`.
 
 ### Module constants
 
@@ -80,10 +80,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_max_iso(a: str | None, b: str | None) -> str | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 175)
-- `_min_iso(a: str | None, b: str | None) -> str | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 183)
-- `_capability_scope(rows: Iterable[CanonicalFacetRecallState]) -> str` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 191)
-- `_fold(rows: list[CanonicalFacetRecallState], *, learning_object_id: str, facet_id: str, practice_item_id: str | None) -> FacetRecallState` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 196) — Fold capability-sliced canonical rows into one legacy-shaped state.
+- `_max_iso(a: str | None, b: str | None) -> str | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 174)
+- `_min_iso(a: str | None, b: str | None) -> str | None` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 182)
+- `_capability_scope(rows: Iterable[CanonicalFacetRecallState]) -> str` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 190)
+- `_fold(rows: list[CanonicalFacetRecallState], *, learning_object_id: str, facet_id: str, practice_item_id: str | None) -> FacetRecallState` ([source](../../../../../../src/learnloop/learner/facet_state_reader.py), line 195) — Fold capability-sliced canonical rows into one legacy-shaped state.
 
 ## Who imports or calls it
 

@@ -47,23 +47,23 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py) |
-| Source lines | 121 |
+| Source lines | 118 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `require_measurement_state(value: str) -> MeasurementState` ([source](../../../../../../src/learnloop/learner/measurement_state.py), line 64) — Gate for the closed vocabulary: an unrecognised label is a bug, not data.
-- `classify_measurement_state(*, evidence_mass: float | None, min_evidence_mass: float, mastery_evidence_count: int=0, claim_present: bool | Callable[[], bool]=False) -> MeasurementState` ([source](../../../../../../src/learnloop/learner/measurement_state.py), line 81) — Which of the four labels a displayed facet-level number is licensed to carry.
+- `require_measurement_state(value: str) -> MeasurementState` ([source](../../../../../../src/learnloop/learner/measurement_state.py), line 61) — Gate for the closed vocabulary: an unrecognised label is a bug, not data.
+- `classify_measurement_state(*, evidence_mass: float | None, min_evidence_mass: float, mastery_evidence_count: int=0, claim_present: bool | Callable[[], bool]=False) -> MeasurementState` ([source](../../../../../../src/learnloop/learner/measurement_state.py), line 78) — Which of the four labels a displayed facet-level number is licensed to carry.
 
 ### Module constants
 
-- `MEASURED` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 55)
-- `INFERRED` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 56)
-- `CLAIMED` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 57)
-- `UNKNOWN` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 58)
-- `MEASUREMENT_STATES` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 61)
+- `MEASURED` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 52)
+- `INFERRED` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 53)
+- `CLAIMED` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 54)
+- `UNKNOWN` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 55)
+- `MEASUREMENT_STATES` ([src/learnloop/learner/measurement_state.py](../../../../../../src/learnloop/learner/measurement_state.py), line 58)
 
 ## Internal implementation anchors
 

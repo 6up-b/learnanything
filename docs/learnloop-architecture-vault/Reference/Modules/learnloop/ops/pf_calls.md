@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.ops.pf_calls` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Role-routed, spend-admitted, checkpointed model calls for PF-b (Slice A §5 rule 6).
+`learnloop.ops.pf_calls` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Role-routed, spend-admitted, checkpointed model calls for problem-family generation.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 

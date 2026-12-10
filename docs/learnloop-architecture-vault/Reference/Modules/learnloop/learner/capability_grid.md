@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.capability_grid` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Capability grid — facet × capability heatmap for an LO neighborhood (KM §9.6).
+`learnloop.learner.capability_grid` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Capability grid — facet × capability heatmap for an LO neighborhood.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class CapabilityGrid` ([source](../../../../../../src/learnloop/learner/capability_grid.py), line 79)
   - `as_dict(self) -> dict[str, object]` (line 86; public)
 - `capability_grid(vault: LoadedVault, repository: Repository, learning_object_id: str) -> CapabilityGrid` ([source](../../../../../../src/learnloop/learner/capability_grid.py), line 105) — Facet × capability grid for one LO (canonical facet keys).
-- `lo_blueprint_readiness(vault: LoadedVault, repository: Repository, learning_object_id: str) -> LoReadiness | None` ([source](../../../../../../src/learnloop/learner/capability_grid.py), line 204) — Per-LO blueprint recipe readiness (§9.2) for the recipe-tree surface.
+- `lo_blueprint_readiness(vault: LoadedVault, repository: Repository, learning_object_id: str) -> LoReadiness | None` ([source](../../../../../../src/learnloop/learner/capability_grid.py), line 204) — Per-LO blueprint recipe readiness for the recipe-tree surface.
 
 ## Internal implementation anchors
 

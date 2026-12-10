@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] · Ro
 
 ## Why this module exists
 
-`learnloop.placement.claim_check` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Claim feedback on the review that resolves it (LP-min (a); LPQ9).
+`learnloop.placement.claim_check` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Claim feedback on the review that resolves it.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,19 +47,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/placement/claim_check.py](../../../../../../src/learnloop/placement/claim_check.py) |
-| Source lines | 71 |
+| Source lines | 69 |
 | Owning package | [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `claim_check(vault: LoadedVault, repository: Repository, attempt_id: str, *, now_iso: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/placement/claim_check.py), line 43) — The claim line for the review ``attempt_id``, or None when it resolves no claim.
+- `claim_check(vault: LoadedVault, repository: Repository, attempt_id: str, *, now_iso: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/placement/claim_check.py), line 41) — The claim line for the review ``attempt_id``, or None when it resolves no claim.
 
 ### Module constants
 
-- `_LEARNER_CLAIM_SOURCE` ([src/learnloop/placement/claim_check.py](../../../../../../src/learnloop/placement/claim_check.py), line 37)
-- `_CHECK_WORDS` ([src/learnloop/placement/claim_check.py](../../../../../../src/learnloop/placement/claim_check.py), line 40)
+- `_LEARNER_CLAIM_SOURCE` ([src/learnloop/placement/claim_check.py](../../../../../../src/learnloop/placement/claim_check.py), line 35)
+- `_CHECK_WORDS` ([src/learnloop/placement/claim_check.py](../../../../../../src/learnloop/placement/claim_check.py), line 38)
 
 ### Explicit exports
 

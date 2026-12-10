@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 
 ## Public API
 
-- `projection_switches(config: Any) -> dict[str, bool]` ([source](../../../../../../src/learnloop/substrate/projection_switches.py), line 22) — What a whole-vault rebuild derived persisted state under (§5.5): whether the factor was removed, and from the facet-belief successor (mvp-0.59) whether its fixes were on (the per-LO facet uncertainty and every attempt's stored reading of the belief follow a switch change only at…
+- `projection_switches(config: Any) -> dict[str, bool]` ([source](../../../../../../src/learnloop/substrate/projection_switches.py), line 22) — What a whole-vault rebuild derived persisted state under: whether the factor was removed, and from the facet-belief successor (mvp-0.59) whether its fixes were on (the per-LO facet uncertainty and every attempt's stored reading of the belief follow a switch change only at the ne…
 
 ### Module constants
 

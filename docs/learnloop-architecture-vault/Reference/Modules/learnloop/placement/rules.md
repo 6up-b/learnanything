@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] · Ro
 
 ## Why this module exists
 
-`learnloop.placement.rules` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Pure placement rules (learner field §5.2): no store, model or vault access.
+`learnloop.placement.rules` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Pure placement rules: no store, model or vault access.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,18 +47,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py) |
-| Source lines | 501 |
+| Source lines | 495 |
 | Owning package | [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `theta_known(known_probability: float) -> float` ([source](../../../../../../src/learnloop/placement/rules.py), line 71) — logit(known_probability), on the ability scale (field D6: logit(.75)).
+- `theta_known(known_probability: float) -> float` ([source](../../../../../../src/learnloop/placement/rules.py), line 71) — logit(known_probability), on the ability scale (logit(.75) for .75).
 - `class AnswerFacts` ([source](../../../../../../src/learnloop/placement/rules.py), line 78) — The facts of one recorded answer that placement reads, and nothing else.
   - `learner_side_clean(self) -> bool` (line 105; public) — No help on the learner's side, whatever the grade: a graded answer type with no hints, priming, "don't know" or assistance.
-  - `learner_clean(self) -> bool` (line 118; public) — Full marks with no help on the learner's side: no hints, priming, "don't know", assistance or manual-review flag, on a graded answer whose grade is verified (never a PF-c unverified one).
-  - `unassessed(self) -> bool` (line 133; public) — A learner-clean answer whose grade is PF-c unverified: no failure evidence.
+  - `learner_clean(self) -> bool` (line 118; public) — Full marks with no help on the learner's side: no hints, priming, "don't know", assistance or manual-review flag, on a graded answer whose grade is verified (never an unverified-criterion one).
+  - `unassessed(self) -> bool` (line 133; public) — A learner-clean answer whose grade is unverified (the valid-alternative gate's): no failure evidence.
   - `is_miss(self) -> bool` (line 141; public) — An answer the learner did not answer cleanly.
   - `graded_miss(self) -> bool` (line 149; public) — A miss whose only problem is the grade: no help on the learner's side, but short of full marks (or flagged for review).
   - `clean_correct(self) -> bool` (line 157; public) — Learner-clean and independent: what fast-track and a quick check count.
@@ -68,14 +68,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `known_probability(region: RegionEstimate | None, threshold: float) -> float | None` ([source](../../../../../../src/learnloop/placement/rules.py), line 198) — P(theta_L > threshold) under a calibrated region; None when untested.
 - `interval_80(region: RegionEstimate | None) -> list[float] | None` ([source](../../../../../../src/learnloop/placement/rules.py), line 213) — The central 80% interval of theta_L, in logits.
 - `class FastTrackVerdict` ([source](../../../../../../src/learnloop/placement/rules.py), line 223)
-- `fast_track_verdict(answers: Iterable[AnswerFacts], *, blocking_signal_ids: Iterable[str], region: RegionEstimate | None, min_correct: int, q: float, known_threshold: float) -> FastTrackVerdict` ([source](../../../../../../src/learnloop/placement/rules.py), line 230) — Field §5.2 fast-track on an LO's answers so far, in time order.
+- `fast_track_verdict(answers: Iterable[AnswerFacts], *, blocking_signal_ids: Iterable[str], region: RegionEstimate | None, min_correct: int, q: float, known_threshold: float) -> FastTrackVerdict` ([source](../../../../../../src/learnloop/placement/rules.py), line 230) — Fast-track on an LO's answers so far, in time order.
 - `check_verdict(answer: AnswerFacts) -> str` ([source](../../../../../../src/learnloop/placement/rules.py), line 271) — The first review is a normal cold item: the verdict on its grade alone.
-- `class MissVerdict` ([source](../../../../../../src/learnloop/placement/rules.py), line 352) — How one miss on an assumed or maintained LO was decided: the receipt.
-  - `as_dict(self) -> dict[str, Any]` (line 387; public)
-- `diagnosis_reason(attribution_scopes: Mapping[int, str], event_classes: Mapping[int, str], *, unread_fatal_errors: Iterable[str]=()) -> str` ([source](../../../../../../src/learnloop/placement/rules.py), line 403) — The diagnosis's reading of a graded miss (Slice 1 M2 vocabulary).
-- `decide_miss(answer: AnswerFacts, graded: Mapping[str, MissVerdict]) -> MissVerdict` ([source](../../../../../../src/learnloop/placement/rules.py), line 439) — A miss (or an unassessed answer) on an assumed or maintained LO.
-- `prerequisite_layers(learning_objects: Iterable[str], prerequisites: Mapping[str, Iterable[str]]) -> dict[str, int]` ([source](../../../../../../src/learnloop/placement/rules.py), line 458) — Longest-path depth over the prerequisite edges among ``learning_objects``.
-- `new_material_key(*, layer: int, taught_first: bool, predicted_success: float, practice_item_id: str) -> tuple[int, int, float, str]` ([source](../../../../../../src/learnloop/placement/rules.py), line 492) — Prerequisites first, then LOs you asked about, then easiest first.
+- `class MissVerdict` ([source](../../../../../../src/learnloop/placement/rules.py), line 351) — How one miss on an assumed or maintained LO was decided: the receipt.
+  - `as_dict(self) -> dict[str, Any]` (line 386; public)
+- `diagnosis_reason(attribution_scopes: Mapping[int, str], event_classes: Mapping[int, str], *, unread_fatal_errors: Iterable[str]=()) -> str` ([source](../../../../../../src/learnloop/placement/rules.py), line 402) — The diagnosis's reading of a graded miss (the diagnosis ledgers' vocabulary).
+- `decide_miss(answer: AnswerFacts, graded: Mapping[str, MissVerdict]) -> MissVerdict` ([source](../../../../../../src/learnloop/placement/rules.py), line 433) — A miss (or an unassessed answer) on an assumed or maintained LO.
+- `prerequisite_layers(learning_objects: Iterable[str], prerequisites: Mapping[str, Iterable[str]]) -> dict[str, int]` ([source](../../../../../../src/learnloop/placement/rules.py), line 452) — Longest-path depth over the prerequisite edges among ``learning_objects``.
+- `new_material_key(*, layer: int, taught_first: bool, predicted_success: float, practice_item_id: str) -> tuple[int, int, float, str]` ([source](../../../../../../src/learnloop/placement/rules.py), line 486) — Prerequisites first, then LOs you asked about, then easiest first.
 
 ### Module constants
 
@@ -93,30 +93,30 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `MISS_TO_LEARNING` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 304)
 - `MISS_KEPT` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 305)
 - `MISS_PENDING` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 306)
-- `REASON_KNOWLEDGE_GAP` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 316)
-- `REASON_SLIP` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 317)
-- `REASON_ITEM_CONTRACT` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 318)
-- `REASON_INTERACTION_CONTEXT` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 319)
-- `REASON_UNASSESSED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 320)
-- `REASON_NO_GAP_ATTRIBUTED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 321)
-- `KEPT_REASONS` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 322)
-- `REASON_NO_DIAGNOSIS` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 327)
-- `REASON_LEARNER_SIDE` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 328)
-- `REASON_DIAGNOSIS_PENDING` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 329)
-- `FALLBACK_SPLIT_DISABLED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 331)
-- `FALLBACK_NOT_BLIND_GRADED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 332)
-- `FALLBACK_DIAGNOSIS_FAILED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 333)
-- `FALLBACK_BUDGET_SKIPPED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 334)
-- `FALLBACK_NOT_NEEDED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 335)
-- `FALLBACK_REJECTED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 336)
-- `FALLBACK_NOT_DIAGNOSED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 337)
-- `FALLBACK_DIAGNOSIS_UNAVAILABLE` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 341)
-- `DIAGNOSIS_WAIT_DAYS` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 346)
-- `ITEM_CONTRACT_SCOPES` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 348)
+- `REASON_KNOWLEDGE_GAP` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 315)
+- `REASON_SLIP` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 316)
+- `REASON_ITEM_CONTRACT` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 317)
+- `REASON_INTERACTION_CONTEXT` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 318)
+- `REASON_UNASSESSED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 319)
+- `REASON_NO_GAP_ATTRIBUTED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 320)
+- `KEPT_REASONS` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 321)
+- `REASON_NO_DIAGNOSIS` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 326)
+- `REASON_LEARNER_SIDE` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 327)
+- `REASON_DIAGNOSIS_PENDING` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 328)
+- `FALLBACK_SPLIT_DISABLED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 330)
+- `FALLBACK_NOT_BLIND_GRADED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 331)
+- `FALLBACK_DIAGNOSIS_FAILED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 332)
+- `FALLBACK_BUDGET_SKIPPED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 333)
+- `FALLBACK_NOT_NEEDED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 334)
+- `FALLBACK_REJECTED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 335)
+- `FALLBACK_NOT_DIAGNOSED` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 336)
+- `FALLBACK_DIAGNOSIS_UNAVAILABLE` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 340)
+- `DIAGNOSIS_WAIT_DAYS` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 345)
+- `ITEM_CONTRACT_SCOPES` ([src/learnloop/placement/rules.py](../../../../../../src/learnloop/placement/rules.py), line 347)
 
 ## Internal implementation anchors
 
-- `_non_gap_reading(scope: str, causal_class: str) -> str | None` ([source](../../../../../../src/learnloop/placement/rules.py), line 391) — One attribution's positive non-gap reading, or None (no reading).
+- `_non_gap_reading(scope: str, causal_class: str) -> str | None` ([source](../../../../../../src/learnloop/placement/rules.py), line 390) — One attribution's positive non-gap reading, or None (no reading).
 
 ## Who imports or calls it
 

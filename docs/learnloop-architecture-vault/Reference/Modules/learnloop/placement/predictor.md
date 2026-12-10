@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] · Ro
 
 ## Why this module exists
 
-`learnloop.placement.predictor` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: The active learner predictor as placement consumes it (field §4.1, G10).
+`learnloop.placement.predictor` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: The active learner predictor as placement consumes it.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class PredictorNotActivatable(ValueError)` ([source](../../../../../../src/learnloop/placement/predictor.py), line 29) — The configured active predictor has no live adapter (needs Phase 4).
+- `class PredictorNotActivatable(ValueError)` ([source](../../../../../../src/learnloop/placement/predictor.py), line 29) — The configured active predictor has no live adapter (only the incumbent has one).
 - `class LiveMasteryPredictor` ([source](../../../../../../src/learnloop/placement/predictor.py), line 38) — ``mastery_ekf`` served from the persisted per-LO posterior.
   - `__init__(self, vault: LoadedVault, repository: Repository, *, mastery_states: Mapping[str, MasteryState] | None=None, now_iso: str='1970-01-01T00:00:00Z') -> None` (line 46; internal)
   - `_state(self, learning_object_id: str) -> tuple[MasteryState, bool]` (line 71; internal) — (posterior or claim-anchored prior, untested).

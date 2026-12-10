@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] · Ro
 
 ## Why this module exists
 
-`learnloop.substrate.activity_patterns` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: P1 step 2 -- capability aliases, TaskFeatures, and the ActivityPattern registry (spec_p1_shared_substrate §3.3, §3.4, §3.5).
+`learnloop.substrate.activity_patterns` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: Capability aliases, TaskFeatures, and the ActivityPattern registry.
 
 The authoritative system-level explanation remains in [[Learning System]], [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,52 +48,52 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py) |
-| Source lines | 574 |
+| Source lines | 573 |
 | Owning package | [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class InvalidPattern(Exception)` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 108) — A pattern version declared a value outside a closed vocabulary (§3.5, §9.1).
-- `class InvalidCoordinationUse(Exception)` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 112) — ``coordination`` used outside a blueprint integration component / whole-task criterion that cites one (§3.3, §9.1).
-- `class UnknownPatternVersion(Exception)` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 117)
-  - `__init__(self, pattern_version_id: str)` (line 118; internal)
-- `class ActivityPatternVersion` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 128)
-  - `as_dict(self) -> dict[str, Any]` (line 149; public)
-- `ensure_capability_alias_registry(repository: Repository, *, registry_version: int=CAPABILITY_ALIAS_REGISTRY_VERSION, aliases: Mapping[str, str | None] | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 157) — Seed the versioned capability-alias registry (idempotent).
-- `map_capability(repository: Repository, legacy_value: str, *, registry_version: int=CAPABILITY_ALIAS_REGISTRY_VERSION) -> str` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 177) — Map a legacy capability value to the closed vocabulary (§3.3).
-- `ensure_builtin_task_feature_schema(repository: Repository, *, schema_slug: str='p1_launch', version: int=TASK_FEATURE_SCHEMA_VERSION, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 199)
-- `validate_task_features(repository: Repository, schema_version_id: str, features: Mapping[str, Any]) -> tuple[bool, list[str]]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 216) — Validate a TaskFeature vector against a schema version (§3.4).
-- `register_pattern_version(repository: Repository, *, pattern_slug: str, fields: Mapping[str, Any], status: str='draft', clock: Clock | None=None) -> ActivityPatternVersion` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 329) — Register an immutable, content-addressed pattern version (§3.5).
-- `candidate_within_bounds(version: ActivityPatternVersion, *, purpose: str | None=None, operation: str | None=None, capability: str | None=None, target_kind: str | None=None) -> bool` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 364) — Fail closed (§3.5): a candidate that invents an operation, capability, target kind, or purpose outside the pattern's declared bounds is rejected.
-- `routing_metadata(version: ActivityPatternVersion) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 395) — The "why this activity?" routing DTO (§3.5).
-- `evidence_semantics(version: ActivityPatternVersion) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 418) — The ONLY projection-facing DTO this module exposes.
-- `ensure_builtin_patterns(repository: Repository, *, clock: Clock | None=None) -> dict[str, ActivityPatternVersion]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 505) — Seed the reviewed launch patterns (§3.5), idempotent + content-addressed (mirrors the P0.2 ``ensure_builtin_schemas`` precedent).
+- `class InvalidPattern(Exception)` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 107) — A pattern version declared a value outside a closed vocabulary.
+- `class InvalidCoordinationUse(Exception)` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 111) — ``coordination`` used outside a blueprint integration component / whole-task criterion that cites one.
+- `class UnknownPatternVersion(Exception)` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 116)
+  - `__init__(self, pattern_version_id: str)` (line 117; internal)
+- `class ActivityPatternVersion` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 127)
+  - `as_dict(self) -> dict[str, Any]` (line 148; public)
+- `ensure_capability_alias_registry(repository: Repository, *, registry_version: int=CAPABILITY_ALIAS_REGISTRY_VERSION, aliases: Mapping[str, str | None] | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 156) — Seed the versioned capability-alias registry (idempotent).
+- `map_capability(repository: Repository, legacy_value: str, *, registry_version: int=CAPABILITY_ALIAS_REGISTRY_VERSION) -> str` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 176) — Map a legacy capability value to the closed vocabulary.
+- `ensure_builtin_task_feature_schema(repository: Repository, *, schema_slug: str='p1_launch', version: int=TASK_FEATURE_SCHEMA_VERSION, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 198)
+- `validate_task_features(repository: Repository, schema_version_id: str, features: Mapping[str, Any]) -> tuple[bool, list[str]]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 215) — Validate a TaskFeature vector against a schema version.
+- `register_pattern_version(repository: Repository, *, pattern_slug: str, fields: Mapping[str, Any], status: str='draft', clock: Clock | None=None) -> ActivityPatternVersion` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 328) — Register an immutable, content-addressed pattern version.
+- `candidate_within_bounds(version: ActivityPatternVersion, *, purpose: str | None=None, operation: str | None=None, capability: str | None=None, target_kind: str | None=None) -> bool` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 363) — Fail closed: a candidate that invents an operation, capability, target kind, or purpose outside the pattern's declared bounds is rejected.
+- `routing_metadata(version: ActivityPatternVersion) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 394) — The "why this activity?" routing DTO.
+- `evidence_semantics(version: ActivityPatternVersion) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 417) — The ONLY projection-facing DTO this module exposes.
+- `ensure_builtin_patterns(repository: Repository, *, clock: Clock | None=None) -> dict[str, ActivityPatternVersion]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 504) — Seed the reviewed launch patterns, idempotent + content-addressed (mirrors ``ensure_builtin_schemas``).
 
 ### Module constants
 
-- `CAPABILITIES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 33)
-- `OPERATIONS` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 38)
-- `LEARNING_PROCESSES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 43)
-- `PURPOSES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 58)
-- `CALIBRATION_STATUSES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 60)
-- `LEGACY_UNMAPPED` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 64)
-- `CAPABILITY_ALIAS_REGISTRY_VERSION` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 67)
-- `TASK_FEATURE_SCHEMA_VERSION` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 68)
-- `_TASK_FEATURE_DIMENSIONS` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 71)
-- `_LEGACY_ALIASES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 93)
-- `_EVIDENCE_INPUT_KEYS` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 409)
+- `CAPABILITIES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 32)
+- `OPERATIONS` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 37)
+- `LEARNING_PROCESSES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 42)
+- `PURPOSES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 57)
+- `CALIBRATION_STATUSES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 59)
+- `LEGACY_UNMAPPED` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 63)
+- `CAPABILITY_ALIAS_REGISTRY_VERSION` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 66)
+- `TASK_FEATURE_SCHEMA_VERSION` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 67)
+- `_TASK_FEATURE_DIMENSIONS` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 70)
+- `_LEGACY_ALIASES` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 92)
+- `_EVIDENCE_INPUT_KEYS` ([src/learnloop/substrate/activity_patterns.py](../../../../../../src/learnloop/substrate/activity_patterns.py), line 408)
 
 ## Internal implementation anchors
 
-- `_validate_pattern_fields(fields: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 253)
-- `_pattern_content_hash(pattern_slug: str, fields: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 276)
-- `_fields_to_columns(fields: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 305)
-- `_launch_pattern_defs() -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 437) — The reviewed launch patterns (§3.5).
-- `_row_to_version(row: Mapping[str, Any], pattern_slug: str) -> ActivityPatternVersion` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 532)
-- `_pattern_slug_for(repository: Repository, pattern_id: str) -> str` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 562)
-- `_load_version(repository: Repository, pattern_version_id: str) -> ActivityPatternVersion` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 570)
+- `_validate_pattern_fields(fields: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 252)
+- `_pattern_content_hash(pattern_slug: str, fields: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 275)
+- `_fields_to_columns(fields: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 304)
+- `_launch_pattern_defs() -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 436) — The reviewed launch patterns.
+- `_row_to_version(row: Mapping[str, Any], pattern_slug: str) -> ActivityPatternVersion` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 531)
+- `_pattern_slug_for(repository: Repository, pattern_id: str) -> str` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 561)
+- `_load_version(repository: Repository, pattern_version_id: str) -> ActivityPatternVersion` ([source](../../../../../../src/learnloop/substrate/activity_patterns.py), line 569)
 
 ## Who imports or calls it
 

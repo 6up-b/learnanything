@@ -55,28 +55,28 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class PrerequisiteDisposition(StrEnum)` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 48) — Why one declared prerequisite can or cannot convert upstream cells.
-- `class DominanceConversion` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 64) — One baseline-unreachable cell B1 could fill downward.
+- `class DominanceConversion` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 64) — One baseline-unreachable cell capability dominance could fill downward.
   - `substitutable_for_certification(self) -> bool` (line 72; public)
   - `as_dict(self) -> dict[str, Any]` (line 78; public)
 - `class EntailmentSource` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 90) — A typed prerequisite edge plus the direct downstream observation.
   - `conditional_on_path(self) -> bool` (line 103; public)
   - `as_dict(self) -> dict[str, Any]` (line 106; public)
-- `class EntailmentConversion` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 121) — One upstream cell B3 could fill from direct downstream evidence.
+- `class EntailmentConversion` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 121) — One upstream cell prerequisite entailment could fill from direct downstream evidence.
   - `substitutable_for_certification(self) -> bool` (line 130; public)
   - `as_dict(self) -> dict[str, Any]` (line 133; public)
 - `class PrerequisiteAudit` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 145) — One LO prerequisite declaration and its static eligibility verdict.
   - `as_dict(self) -> dict[str, Any]` (line 158; public)
-- `class InferencePrecheckReport` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 173) — B1/B3 counterfactual conversion counts over one reachability baseline.
+- `class InferencePrecheckReport` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 173) — Dominance/entailment counterfactual conversion counts over one reachability baseline.
   - `hard_entailment(self) -> tuple[EntailmentConversion, ...]` (line 184; public)
   - `conditional_entailment(self) -> tuple[EntailmentConversion, ...]` (line 188; public)
   - `_keys(rows: Iterable[DominanceConversion | EntailmentConversion]) -> set[tuple[str, str, str]]` (line 192; internal)
-  - `combined_cells_converted(self) -> int` (line 196; public) — Guaranteed static union: B1 plus hard-edge B3, without double count.
+  - `combined_cells_converted(self) -> int` (line 196; public) — Guaranteed static union: dominance plus hard-edge entailment, without double count.
   - `combined_maximum_cells_converted(self) -> int` (line 202; public) — Union including path-specific candidates if their paths are exercised.
   - `_share(numerator: int, denominator: int) -> float | None` (line 208; internal)
   - `_rule_summary(self, rows: tuple[DominanceConversion | EntailmentConversion, ...]) -> dict[str, Any]` (line 211; internal)
   - `summary(self) -> dict[str, Any]` (line 226; public)
   - `as_dict(self) -> dict[str, Any]` (line 266; public)
-- `analyze_inference_precheck(vault: LoadedVault, *, reachability: ContractReachabilityReport | None=None) -> InferencePrecheckReport` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 558) — Price B1 and B3 against the current static contract-cell baseline.
+- `analyze_inference_precheck(vault: LoadedVault, *, reachability: ContractReachabilityReport | None=None) -> InferencePrecheckReport` ([source](../../../../../../src/learnloop/learner/inference_precheck.py), line 558) — Price dominance and entailment against the current static contract-cell baseline.
 
 ## Internal implementation anchors
 

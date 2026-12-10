@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.residual_diagnostics` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Residual-dependence diagnostics (knowledge-model §8.4).
+`learnloop.learner.residual_diagnostics` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Residual-dependence diagnostics.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `residual_dependence_report(vault: LoadedVault, repository: Repository, *, subject_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/residual_diagnostics.py), line 256) — The §8.4 residual-dependence diagnostics report (report-only, deterministic).
+- `residual_dependence_report(vault: LoadedVault, repository: Repository, *, subject_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/residual_diagnostics.py), line 256) — The residual-dependence diagnostics report (report-only, deterministic).
 
 ### Module constants
 
@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_residual_dependence_suggestions(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]` ([source](../../../../../../src/learnloop/learner/residual_diagnostics.py), line 82) — Positive residual co-failure between co-tasked facets (missing factor).
 - `_integration_suggestions(rows: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/residual_diagnostics.py), line 129) — Systematic combined-task failure with strong components (missing integration).
 - `_context_divergence_suggestions(vault: LoadedVault, repository: Repository, scoped_facets: set[str] | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/residual_diagnostics.py), line 179) — Capability-sliced belief spread within a facet (transfer / capability hint).
-- `_identifiability_referrals(vault: LoadedVault, repository: Repository, subject_id: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/residual_diagnostics.py), line 219) — Indistinguishable response signatures -> hand off to the §11.3 doctor.
+- `_identifiability_referrals(vault: LoadedVault, repository: Repository, subject_id: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/residual_diagnostics.py), line 219) — Indistinguishable response signatures -> hand off to the identifiability doctor.
 
 ## Who imports or calls it
 

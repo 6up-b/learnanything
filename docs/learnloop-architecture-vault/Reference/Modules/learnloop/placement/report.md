@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] · Ro
 
 ## Why this module exists
 
-`learnloop.placement.report` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Report 3: the assumption report (learner field §7.3, after F2).
+`learnloop.placement.report` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Report 3: the assumption report (the learner field's third report).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -69,7 +69,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_wilson(failures: int, n: int) -> list[float] | None` ([source](../../../../../../src/learnloop/placement/report.py), line 59)
 - `_minutes_per_item(connection: Any) -> tuple[float, str]` ([source](../../../../../../src/learnloop/placement/report.py), line 68)
-- `_full_marks_misses(rows: Any) -> int` ([source](../../../../../../src/learnloop/placement/report.py), line 312) — Resolved first reviews whose answer fell short of clean full marks: returned to learning, or kept by the diagnosis (an unassessed PF-c answer is no failure evidence, so it is not one).
+- `_full_marks_misses(rows: Any) -> int` ([source](../../../../../../src/learnloop/placement/report.py), line 312) — Resolved first reviews whose answer fell short of clean full marks: returned to learning, or kept by the diagnosis (an unassessed unverified-criterion answer is no failure evidence, so it is not one).
 - `_maintenance_outcomes(state: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/placement/report.py), line 324) — Misses on LOs in maintenance, by how the diagnosis decided them.
 
 ## Who imports or calls it

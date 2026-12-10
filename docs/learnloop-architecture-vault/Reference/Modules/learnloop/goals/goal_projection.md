@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/goals/goal_projection.py](../../../../../../src/learnloop/goals/goal_projection.py) |
-| Source lines | 917 |
+| Source lines | 916 |
 | Owning package | [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class FacetProjection` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 105)
-  - `ready(self) -> float` (line 147; public) — The Ready axis: predicted ability at the goal horizon (§9.6).
+  - `ready(self) -> float` (line 147; public) — The Ready axis: predicted ability at the goal horizon.
   - `at_risk(self) -> bool` (line 153; public) — Needs work for the goal: not attained OR not yet certified.
 - `class GoalReport` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 160)
   - `on_track_count(self) -> int` (line 172; public)
@@ -75,12 +75,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `resolve_goal_scope(vault: LoadedVault, goal: Goal, repository: Repository) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 263) — ``lo_id -> set of canonical facet ids`` in the goal's scope.
 - `goal_material_gaps(vault: LoadedVault, goal: Goal, repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 304) — In-scope learning objects with no ACTIVE practice item to serve.
 - `unserved_contract_facets(vault: LoadedVault) -> dict[str, frozenset[str]]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 431) — ``lo_id -> facets whose contract the instrument pool cannot close``.
-- `project_lo_blueprint_readiness(vault: LoadedVault, learning_object_id: str, facet_states: list[FacetRecallState], mastery: MasteryState | None, *, blend_count: float) -> LoReadiness | None` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 655) — Blueprint expected-performance readiness for one LO (§9.2), or None.
-- `blueprint_component_recall(vault: LoadedVault, facet_states: list[FacetRecallState], mastery: MasteryState | None, *, blend_count: float) -> Callable[[str, str], float]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 679) — The per-component predicted recall a blueprint projection reads for one LO: the mastery-blended ``predicted_facet_recall`` over each facet's folded shared belief (``facet_state_reader``'s states for the LO).
-- `goal_report(vault: LoadedVault, repository: Repository, goal: Goal, *, clock: Clock | None=None) -> GoalReport` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 747)
-- `facet_projections_at(vault: LoadedVault, repository: Repository, goal: Goal, at: datetime, *, clock: Clock | None=None, include_demonstration: bool=False) -> list[FacetProjection]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 788) — Per-facet do-nothing projection to ``at`` (the horizon overridden).
-- `projected_ready_mean_at(vault: LoadedVault, repository: Repository, goal: Goal, at: datetime, *, clock: Clock | None=None) -> tuple[float | None, int, int]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 819) — Do-nothing Ready mean at ``at`` using only facets with FSRS support.
-- `build_goal_frontier(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None, item_states: dict[str, PracticeItemState] | None=None, facet_states_by_lo: dict[str, list[FacetRecallState]] | None=None, mastery_states: dict[str, MasteryState] | None=None) -> GoalFrontier` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 857)
+- `project_lo_blueprint_readiness(vault: LoadedVault, learning_object_id: str, facet_states: list[FacetRecallState], mastery: MasteryState | None, *, blend_count: float) -> LoReadiness | None` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 654) — Blueprint expected-performance readiness for one LO, or None.
+- `blueprint_component_recall(vault: LoadedVault, facet_states: list[FacetRecallState], mastery: MasteryState | None, *, blend_count: float) -> Callable[[str, str], float]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 678) — The per-component predicted recall a blueprint projection reads for one LO: the mastery-blended ``predicted_facet_recall`` over each facet's folded shared belief (``facet_state_reader``'s states for the LO).
+- `goal_report(vault: LoadedVault, repository: Repository, goal: Goal, *, clock: Clock | None=None) -> GoalReport` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 746)
+- `facet_projections_at(vault: LoadedVault, repository: Repository, goal: Goal, at: datetime, *, clock: Clock | None=None, include_demonstration: bool=False) -> list[FacetProjection]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 787) — Per-facet do-nothing projection to ``at`` (the horizon overridden).
+- `projected_ready_mean_at(vault: LoadedVault, repository: Repository, goal: Goal, at: datetime, *, clock: Clock | None=None) -> tuple[float | None, int, int]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 818) — Do-nothing Ready mean at ``at`` using only facets with FSRS support.
+- `build_goal_frontier(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None, item_states: dict[str, PracticeItemState] | None=None, facet_states_by_lo: dict[str, list[FacetRecallState]] | None=None, mastery_states: dict[str, MasteryState] | None=None) -> GoalFrontier` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 856)
 
 ### Module constants
 
@@ -95,9 +95,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_outstanding_attempts(facet_id: str, evidence_mass: float, mass_gain_by_facet: dict[str, list[float]], min_mass: float, *, at_risk: bool, certification_reachable: bool) -> tuple[int | None, bool]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 459) — ``(attempts_to_certify, is_lower_bound)`` for one facet.
 - `_lo_mass_gains(vault: LoadedVault, learning_object_id: str, item_states: dict[str, PracticeItemState]) -> dict[str, list[float]]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 497) — Per canonical facet id, the nominal mass gain of each active item covering it.
 - `_facet_projections(vault: LoadedVault, repository: Repository, goal: Goal, *, now: datetime, horizon: datetime, item_states: dict[str, PracticeItemState], facet_states_by_lo: dict[str, list[FacetRecallState]], mastery_states: dict[str, MasteryState], fsrs_weights: tuple[float, ...], include_demonstration: bool=False, unserved_facets: Mapping[str, frozenset[str]] | None=None) -> list[FacetProjection]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 519)
-- `_blueprint_readiness_by_lo(vault: LoadedVault, goal: Goal, repository: Repository, *, facet_states_by_lo: dict[str, list[FacetRecallState]], mastery_states: dict[str, MasteryState]) -> dict[str, LoReadiness]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 716)
-- `_horizon(vault: LoadedVault, goal: Goal, now: datetime) -> tuple[datetime | None, datetime]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 739)
-- `_quota_floor_for_goal(goal: Goal, config, now: datetime) -> float` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 842)
+- `_blueprint_readiness_by_lo(vault: LoadedVault, goal: Goal, repository: Repository, *, facet_states_by_lo: dict[str, list[FacetRecallState]], mastery_states: dict[str, MasteryState]) -> dict[str, LoReadiness]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 715)
+- `_horizon(vault: LoadedVault, goal: Goal, now: datetime) -> tuple[datetime | None, datetime]` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 738)
+- `_quota_floor_for_goal(goal: Goal, config, now: datetime) -> float` ([source](../../../../../../src/learnloop/goals/goal_projection.py), line 841)
 
 ## Who imports or calls it
 

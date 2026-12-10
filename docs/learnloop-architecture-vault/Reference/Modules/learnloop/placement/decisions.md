@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] · Ro
 
 ## Why this module exists
 
-`learnloop.placement.decisions` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Assumed-known decisions (learner field §5.2): receipts, never evidence.
+`learnloop.placement.decisions` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Assumed-known decisions: receipts, never evidence.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -83,9 +83,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_decision_row(vault: LoadedVault, predictor: LearnerPredictor, *, learning_object_id: str, source: str, trigger_kind: str, trigger_ref: str | None, region: RegionEstimate | None, inputs: Mapping[str, Any], now_iso: str, quick_check_session_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/placement/decisions.py), line 97)
 - `_open_assumption_id(connection: Any, vault: LoadedVault, learning_object_id: str, *, now_iso: str) -> str | None` ([source](../../../../../../src/learnloop/placement/decisions.py), line 134)
 - `_latest_override_id(connection: Any, learning_object_id: str) -> str | None` ([source](../../../../../../src/learnloop/placement/decisions.py), line 142)
-- `_append_override(connection: Any, vault: LoadedVault, *, learning_object_id: str, report: str, status: str, trigger_ref: str | None, receipt_table: str | None, receipt_id: str | None, now_iso: str) -> str` ([source](../../../../../../src/learnloop/placement/decisions.py), line 151) — The learner's placement verdict as an owner judgment (Slice A §3 rule 3).
+- `_append_override(connection: Any, vault: LoadedVault, *, learning_object_id: str, report: str, status: str, trigger_ref: str | None, receipt_table: str | None, receipt_id: str | None, now_iso: str) -> str` ([source](../../../../../../src/learnloop/placement/decisions.py), line 151) — The learner's placement verdict as an owner judgment.
 - `_quick_check_scopes(connection: Any) -> set[str]` ([source](../../../../../../src/learnloop/placement/decisions.py), line 300)
-- `_fast_track_receipt(vault: LoadedVault, connection: Any, lo: str, answers: Sequence[AnswerFacts], region: RegionEstimate | None, verdict: Any, *, now_iso: str, blocking: Sequence[str], predecessor_blocking: Sequence[str]) -> None` ([source](../../../../../../src/learnloop/placement/decisions.py), line 414) — RW2d: the old rule's verdict on the predecessor's blocking signals, beside this one's.
+- `_fast_track_receipt(vault: LoadedVault, connection: Any, lo: str, answers: Sequence[AnswerFacts], region: RegionEstimate | None, verdict: Any, *, now_iso: str, blocking: Sequence[str], predecessor_blocking: Sequence[str]) -> None` ([source](../../../../../../src/learnloop/placement/decisions.py), line 414) — The rule's verdict on the blocking signals without workbench rows, beside this one's.
 - `_bind_finished_window(repository: Repository, record: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/placement/decisions.py), line 601)
 - `_quick_check_record(connection: Any, calibration_session_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/placement/decisions.py), line 610)
 

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ops/embedding_backfill.py](../../../../../../src/learnloop/ops/embedding_backfill.py) |
-| Source lines | 386 |
+| Source lines | 385 |
 | Owning package | [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `estimated_tokens(text: str) -> int` ([source](../../../../../../src/learnloop/ops/embedding_backfill.py), line 56) — Conservative UTF-8 byte bound, including coarse-prefix/framing allowance.
 - `class BackfillLockBusy(ValueError)` ([source](../../../../../../src/learnloop/ops/embedding_backfill.py), line 131) — Another backfill holds the vault's advisory lock (nothing was sent).
-- `backfill_embeddings(loaded: LoadedVault, *, caps: SpendCaps, dry_run: bool=False, recipes: tuple[str, ...] | None=None, batch_size: int=32, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, client_factory: Callable[[], EmbeddingClient] | None=None, extra_records: Sequence[EmbeddingRecord]=(), extra_recipes: Sequence[str]=(), records: Iterable[EmbeddingRecord] | None=None, registry: Mapping[str, EmbeddingRecipe] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_backfill.py), line 159) — Plan without data changes, or checkpoint successful batches before continuing.
+- `backfill_embeddings(loaded: LoadedVault, *, caps: SpendCaps, dry_run: bool=False, recipes: tuple[str, ...] | None=None, batch_size: int=32, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, client_factory: Callable[[], EmbeddingClient] | None=None, extra_records: Sequence[EmbeddingRecord]=(), extra_recipes: Sequence[str]=(), records: Iterable[EmbeddingRecord] | None=None, registry: Mapping[str, EmbeddingRecipe] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/embedding_backfill.py), line 158) — Plan without data changes, or checkpoint successful batches before continuing.
 
 ### Module constants
 
@@ -71,7 +71,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `_pending(sqlite_path: Path, records: list[EmbeddingRecord], model_id: str, dims: int) -> tuple[list[EmbeddingRecord], list[tuple[EmbeddingRecord, np.ndarray]]]` ([source](../../../../../../src/learnloop/ops/embedding_backfill.py), line 69) — Records still to pay for, and records whose exact input is already paid.
 - `_materialize(repository: Repository, reusable: list[tuple[EmbeddingRecord, np.ndarray]], model_id: str) -> None` ([source](../../../../../../src/learnloop/ops/embedding_backfill.py), line 113) — Give each content-reused record its own identity row (no paid call).
 - `_estimate(records: list[EmbeddingRecord], calls: int, price: float | None) -> SpendEstimate` ([source](../../../../../../src/learnloop/ops/embedding_backfill.py), line 123)
-- `_backfill_lock(root: Path) -> Iterator[None]` ([source](../../../../../../src/learnloop/ops/embedding_backfill.py), line 140) — Serialize backfills, not learner activity; death releases the OS lock.
+- `_backfill_lock(root: Path) -> Iterator[None]` ([source](../../../../../../src/learnloop/ops/embedding_backfill.py), line 139) — Serialize backfills, not learner activity; death releases the OS lock.
 
 ## Who imports or calls it
 

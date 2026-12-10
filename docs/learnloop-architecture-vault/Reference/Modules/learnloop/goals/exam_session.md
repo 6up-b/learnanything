@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/goals/exam_session.py](../../../../../../src/learnloop/goals/exam_session.py) |
-| Source lines | 997 |
+| Source lines | 998 |
 | Owning package | [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,21 +56,21 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class ExamSessionError(ValueError)` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 60)
 - `class ExamItemWithdrawnError(ExamSessionError)` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 75) — An answer to an exam item the learner has been shown since it was held out.
   - `__init__(self, practice_item_id: str, reasons: list[str]) -> None` (line 78; internal)
-- `session_withdrawn_items(vault: LoadedVault, repository: Repository, session: dict[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 84) — The in-progress sitting's unanswered items the learner has been shown since they were held out (Codex re-review F5), ``[{"practice_item_id", "reasons"}]`` in the frozen order.
+- `session_withdrawn_items(vault: LoadedVault, repository: Repository, session: dict[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 84) — The in-progress sitting's unanswered items the learner has been shown since they were held out, ``[{"practice_item_id", "reasons"}]`` in the frozen order.
 - `refuse_withdrawn_answer(vault: LoadedVault, repository: Repository, session_id: str, practice_item_id: str) -> None` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 125) — Raise :class:`ExamItemWithdrawnError` before a caller grades a new answer the sitting would refuse (the CLI grades before it records, so a refused answer would otherwise cost a grading call).
 - `start_exam(vault: LoadedVault, repository: Repository, goal_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 213) — Open an exam session for a goal, freezing predictions first.
 - `queue_exam_answer(vault: LoadedVault, repository: Repository, session_id: str, practice_item_id: str, *, answer_md: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 329) — Persist a final learner answer before its grade exists.
 - `record_exam_answer(vault: LoadedVault, repository: Repository, session_id: str, practice_item_id: str, *, answer_md: str, resolved_grade: ResolvedGrade, grader_identity: tuple[str, str] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 401) — Store one graded answer on the session (no mastery writes yet).
-- `finish_exam(vault: LoadedVault, repository: Repository, session_id: str, *, followup_surface: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 551) — Apply every answered item as an ``exam_attempt`` and persist the report.
-- `exam_report(vault: LoadedVault, repository: Repository, session_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 798) — Return the persisted report (completed), the persisted closure report (a sitting closed because every item was set aside), or a live progress view.
-- `exam_availability(vault: LoadedVault, repository: Repository, goal: Goal, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 831) — Policy data for whether a goal's exam is "due" — not enforced.
+- `finish_exam(vault: LoadedVault, repository: Repository, session_id: str, *, followup_surface: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 552) — Apply every answered item as an ``exam_attempt`` and persist the report.
+- `exam_report(vault: LoadedVault, repository: Repository, session_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 799) — Return the persisted report (completed), the persisted closure report (a sitting closed because every item was set aside), or a live progress view.
+- `exam_availability(vault: LoadedVault, repository: Repository, goal: Goal, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 832) — Policy data for whether a goal's exam is "due" — not enforced.
 
 ### Module constants
 
 - `_WINDOW_DAYS` ([src/learnloop/goals/exam_session.py](../../../../../../src/learnloop/goals/exam_session.py), line 57)
 - `WITHDRAWN_ITEM_REFUSAL` ([src/learnloop/goals/exam_session.py](../../../../../../src/learnloop/goals/exam_session.py), line 65)
 - `SITTING_CLOSED` ([src/learnloop/goals/exam_session.py](../../../../../../src/learnloop/goals/exam_session.py), line 70)
-- `_ATTRIBUTION_FIELD_NAMES` ([src/learnloop/goals/exam_session.py](../../../../../../src/learnloop/goals/exam_session.py), line 938)
+- `_ATTRIBUTION_FIELD_NAMES` ([src/learnloop/goals/exam_session.py](../../../../../../src/learnloop/goals/exam_session.py), line 939)
 
 ## Internal implementation anchors
 
@@ -81,16 +81,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_facet_projection_snapshot(vault, item, projection_by_key, scope, target_recall) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 196)
 - `_queue_exam_answer(vault: LoadedVault, repository: Repository, session_id: str, practice_item_id: str, *, answer_md: str, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 350)
 - `_record_exam_answer(vault: LoadedVault, repository: Repository, session_id: str, practice_item_id: str, *, item: Any, answer_md: str, resolved_grade: ResolvedGrade, grader_identity: tuple[str, str] | None, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 430)
-- `_exam_attempt_id(answer: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 491) — The attempt a staged exam answer is applied under: a function of the answer (a retried finish re-derives it).
-- `_dual_write_exam_grade(vault: LoadedVault, repository: Repository, *, item: Any, rubric: Any, max_points: int, answer_md: str, resolved_grade: ResolvedGrade, attempt_id: str, grader_identity: tuple[str, str] | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 497) — P0.2 dual-write for exam answers (§4.1, §7.2).
-- `_apply_and_complete(vault: LoadedVault, repository: Repository, session: dict[str, Any], session_id: str, goal: Goal, *, withdrawn: Any, followup_surface: str | None, clock: Clock) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 588) — Apply the sitting's answers, run their completion work and publish the report; None when an answer was accepted after this pass read the answers (the caller applies it in another pass).
-- `_resume_pending_completions(vault: LoadedVault, repository: Repository, session_id: str, *, followup_surface: str | None, clock: Clock) -> None` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 702)
-- `_compute_report(vault: LoadedVault, repository: Repository, session, goal, *, withdrawn: Sequence[dict[str, Any]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 716)
-- `_session_view(repository: Repository, session_id: str, *, already_started: bool, withdrawn: Sequence[dict[str, Any]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 876) — The sitting as served: ``item_order`` is the frozen order less the items set aside since (``session_withdrawn_items``); the stored order and every frozen prediction are unchanged.
-- `_grade_to_dict(grade: ResolvedGrade) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 902) — Serialize a resolved grade LOSSLESSLY into ``exam_answers.grade_json``.
-- `_attribution_from_dict(payload: dict[str, Any]) -> GradeAttribution` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 943) — Rebuild one attribution, tolerating legacy six-field rows.
-- `_stored_grader_identity(payload: dict[str, Any]) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 966) — The calibration identity stored with an exam grade (None: the joint grader's).
-- `_grade_from_dict(payload: dict[str, Any]) -> ResolvedGrade` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 975)
+- `_exam_attempt_id(answer: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 492) — The attempt a staged exam answer is applied under: a function of the answer (a retried finish re-derives it).
+- `_dual_write_exam_grade(vault: LoadedVault, repository: Repository, *, item: Any, rubric: Any, max_points: int, answer_md: str, resolved_grade: ResolvedGrade, attempt_id: str, grader_identity: tuple[str, str] | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 498) — Canonical dual-write for exam answers.
+- `_apply_and_complete(vault: LoadedVault, repository: Repository, session: dict[str, Any], session_id: str, goal: Goal, *, withdrawn: Any, followup_surface: str | None, clock: Clock) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 589) — Apply the sitting's answers, run their completion work and publish the report; None when an answer was accepted after this pass read the answers (the caller applies it in another pass).
+- `_resume_pending_completions(vault: LoadedVault, repository: Repository, session_id: str, *, followup_surface: str | None, clock: Clock) -> None` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 703)
+- `_compute_report(vault: LoadedVault, repository: Repository, session, goal, *, withdrawn: Sequence[dict[str, Any]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 717)
+- `_session_view(repository: Repository, session_id: str, *, already_started: bool, withdrawn: Sequence[dict[str, Any]]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 877) — The sitting as served: ``item_order`` is the frozen order less the items set aside since (``session_withdrawn_items``); the stored order and every frozen prediction are unchanged.
+- `_grade_to_dict(grade: ResolvedGrade) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 903) — Serialize a resolved grade LOSSLESSLY into ``exam_answers.grade_json``.
+- `_attribution_from_dict(payload: dict[str, Any]) -> GradeAttribution` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 944) — Rebuild one attribution, tolerating legacy six-field rows.
+- `_stored_grader_identity(payload: dict[str, Any]) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 967) — The calibration identity stored with an exam grade (None: the joint grader's).
+- `_grade_from_dict(payload: dict[str, Any]) -> ResolvedGrade` ([source](../../../../../../src/learnloop/goals/exam_session.py), line 976)
 
 ## Who imports or calls it
 

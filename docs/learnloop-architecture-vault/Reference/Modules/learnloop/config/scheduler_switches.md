@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Configuration]], [[Archi
 
 ## Public API
 
-- `interval_factor_removed(config: Any) -> bool` ([source](../../../../../../src/learnloop/config/scheduler_switches.py), line 11) — §5.1: True when the FSRS interval carries no surprise factor (the switch).
+- `interval_factor_removed(config: Any) -> bool` ([source](../../../../../../src/learnloop/config/scheduler_switches.py), line 11) — True when the FSRS interval carries no surprise factor (the switch).
 
 ## Internal implementation anchors
 

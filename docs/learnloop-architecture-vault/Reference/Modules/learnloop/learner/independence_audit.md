@@ -47,30 +47,30 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/independence_audit.py](../../../../../../src/learnloop/learner/independence_audit.py) |
-| Source lines | 278 |
+| Source lines | 274 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class BeliefIndependenceRow` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 78) — One promoted belief, re-judged.
-  - `should_withdraw(self) -> bool` (line 91; public)
-  - `as_dict(self) -> dict[str, Any]` (line 94; public)
-- `class IndependenceAuditReport` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 108)
-  - `summary(self) -> dict[str, int]` (line 114; public)
-  - `as_dict(self) -> dict[str, Any]` (line 120; public)
-- `audit_independent_surface_promotions(vault: LoadedVault, repository: Repository) -> IndependenceAuditReport` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 149) — Re-judge every durably-promoted belief under the corrected rule.
-- `apply_independence_audit(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> IndependenceAuditReport` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 226) — Withdraw every belief whose independence does not survive recomputation.
+- `class BeliefIndependenceRow` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 74) — One promoted belief, re-judged.
+  - `should_withdraw(self) -> bool` (line 87; public)
+  - `as_dict(self) -> dict[str, Any]` (line 90; public)
+- `class IndependenceAuditReport` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 104)
+  - `summary(self) -> dict[str, int]` (line 110; public)
+  - `as_dict(self) -> dict[str, Any]` (line 116; public)
+- `audit_independent_surface_promotions(vault: LoadedVault, repository: Repository) -> IndependenceAuditReport` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 145) — Re-judge every durably-promoted belief under the corrected rule.
+- `apply_independence_audit(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> IndependenceAuditReport` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 222) — Withdraw every belief whose independence does not survive recomputation.
 
 ### Module constants
 
-- `INDEPENDENT_SURFACE_REASON` ([src/learnloop/learner/independence_audit.py](../../../../../../src/learnloop/learner/independence_audit.py), line 67)
-- `WITHDRAWAL_REASON` ([src/learnloop/learner/independence_audit.py](../../../../../../src/learnloop/learner/independence_audit.py), line 72)
+- `INDEPENDENT_SURFACE_REASON` ([src/learnloop/learner/independence_audit.py](../../../../../../src/learnloop/learner/independence_audit.py), line 63)
+- `WITHDRAWAL_REASON` ([src/learnloop/learner/independence_audit.py](../../../../../../src/learnloop/learner/independence_audit.py), line 68)
 
 ## Internal implementation anchors
 
-- `_promoting_item_ids(repository: Repository, belief) -> tuple[str, ...] | None` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 131) — Item ids of the candidate this belief was promoted from, or None.
+- `_promoting_item_ids(repository: Repository, belief) -> tuple[str, ...] | None` ([source](../../../../../../src/learnloop/learner/independence_audit.py), line 127) — Item ids of the candidate this belief was promoted from, or None.
 
 ## Who imports or calls it
 

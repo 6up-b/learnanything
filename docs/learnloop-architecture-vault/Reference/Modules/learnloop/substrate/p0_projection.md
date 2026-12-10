@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] · Ro
 
 ## Why this module exists
 
-`learnloop.substrate.p0_projection` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: P0.3 projection cutover + reinterpretation receipts (spec §4.2, §7.2).
+`learnloop.substrate.p0_projection` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: Projection cutover + reinterpretation receipts.
 
 The authoritative system-level explanation remains in [[Learning System]], [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,9 +55,9 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 
 ## Public API
 
-- `activate_p0_projection(vault: LoadedVault, repository: Repository, *, from_version: str=KM_ALGORITHM_VERSION, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/substrate/p0_projection.py), line 32) — Rebuild + record activation of the mvp-0.8 projection (§7.2).
-- `leading_conclusion(interpretation: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/substrate/p0_projection.py), line 73) — The leading actionable conclusion of an interpretation: the top true class of its response posterior (§2.3).
-- `record_reinterpretation_if_changed(repository: Repository, *, administration_id: str, observation_id: str, from_interpretation: Mapping[str, Any] | None, to_interpretation: Mapping[str, Any] | None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/substrate/p0_projection.py), line 85) — Append a ``measurement_reinterpretation`` event when the leading actionable conclusion changed between two interpretations (§2.3).
+- `activate_p0_projection(vault: LoadedVault, repository: Repository, *, from_version: str=KM_ALGORITHM_VERSION, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/substrate/p0_projection.py), line 32) — Rebuild + record activation of the mvp-0.8 projection.
+- `leading_conclusion(interpretation: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../src/learnloop/substrate/p0_projection.py), line 73) — The leading actionable conclusion of an interpretation: the top true class of its response posterior.
+- `record_reinterpretation_if_changed(repository: Repository, *, administration_id: str, observation_id: str, from_interpretation: Mapping[str, Any] | None, to_interpretation: Mapping[str, Any] | None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/substrate/p0_projection.py), line 85) — Append a ``measurement_reinterpretation`` event when the leading actionable conclusion changed between two interpretations.
 
 ## Internal implementation anchors
 

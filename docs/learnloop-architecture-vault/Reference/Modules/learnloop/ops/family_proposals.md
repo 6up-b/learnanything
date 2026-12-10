@@ -76,7 +76,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `_saved(sqlite_path: Path, passes: list[PairPass]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/family_proposals.py), line 194)
 - `_estimate(passes: list[PairPass], price: float | None) -> SpendEstimate` ([source](../../../../../../src/learnloop/ops/family_proposals.py), line 213)
 - `_settings(vault: LoadedVault, provider: str, model: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/family_proposals.py), line 268)
-- `_record_unusable(repository: Repository, current: PairPass, verdict: FamilyVerdict, *, model: str, reason: str, run_id: str, attempt: int) -> None` ([source](../../../../../../src/learnloop/ops/family_proposals.py), line 543) — Ledger a returned verdict that failed semantic admission (review F9).
+- `_record_unusable(repository: Repository, current: PairPass, verdict: FamilyVerdict, *, model: str, reason: str, run_id: str, attempt: int) -> None` ([source](../../../../../../src/learnloop/ops/family_proposals.py), line 543) — Ledger a returned verdict that failed semantic admission.
 - `_subscription_estimate(event: dict[str, Any], current: PairPass | None, price_per_million: float | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/family_proposals.py), line 565) — Codex receipt estimate: reported tokens, else the input-plus-output plan.
 - `_apply_groups(vault, repository, pairs, passes, saved, report, cancelled)` ([source](../../../../../../src/learnloop/ops/family_proposals.py), line 575)
 - `_reject(repository, group, saved, reason)` ([source](../../../../../../src/learnloop/ops/family_proposals.py), line 624)

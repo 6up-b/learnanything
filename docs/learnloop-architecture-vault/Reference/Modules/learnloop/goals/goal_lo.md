@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.goals.goal_lo` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: ``create_goal_lo``: a learning object a learner's goal names that the vault does not have yet (spec_teacher_v1 §11.5; spec_deliverable_curriculum_v1 §5.3).
+`learnloop.goals.goal_lo` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: ``create_goal_lo``: a learning object a learner's goal names that the vault does not have yet.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,32 +46,32 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py) |
-| Source lines | 198 |
+| Source lines | 197 |
 | Owning package | [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class GoalLoError(ValueError)` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 50) — A creation refused (``code``: validation_error | capped | no_subject).
-  - `__init__(self, code: str, message: str) -> None` (line 53; internal)
-- `class GoalLoRequest` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 59) — What the learner asked for: the phrase of their own words, and the LO proposed for it.
-  - `key(self) -> str` (line 72; public) — The request's identity: one goal, one phrase (a retry names the same LO).
-- `creation_ids(request: GoalLoRequest) -> tuple[str, str]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 78) — ``(concept_id, learning_object_id)``, derived from the request.
-- `goal_los_created_today(vault: Any, *, now_iso: str) -> list[str]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 85) — Active LOs this action created since today's UTC midnight (any mechanism).
-- `creations_today(vault: Any, repository: Any, *, now_iso: str) -> int` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 101) — The cap's count: text-gap creations kept today plus the goal LOs created today.
-- `cap(vault: Any) -> int` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 107)
-- `create_goal_lo(root: Path | str, repository: Any, request: GoalLoRequest, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 111) — Create the concept and the LO (idempotent per request).
-- `undo_goal_lo(root: Path | str, repository: Any, learning_object_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 164) — The created LO goes dormant (its items are no longer served), as a text-gap creation's undo.
+- `class GoalLoError(ValueError)` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 49) — A creation refused (``code``: validation_error | capped | no_subject).
+  - `__init__(self, code: str, message: str) -> None` (line 52; internal)
+- `class GoalLoRequest` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 58) — What the learner asked for: the phrase of their own words, and the LO proposed for it.
+  - `key(self) -> str` (line 71; public) — The request's identity: one goal, one phrase (a retry names the same LO).
+- `creation_ids(request: GoalLoRequest) -> tuple[str, str]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 77) — ``(concept_id, learning_object_id)``, derived from the request.
+- `goal_los_created_today(vault: Any, *, now_iso: str) -> list[str]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 84) — Active LOs this action created since today's UTC midnight (any mechanism).
+- `creations_today(vault: Any, repository: Any, *, now_iso: str) -> int` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 100) — The cap's count: text-gap creations kept today plus the goal LOs created today.
+- `cap(vault: Any) -> int` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 106)
+- `create_goal_lo(root: Path | str, repository: Any, request: GoalLoRequest, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 110) — Create the concept and the LO (idempotent per request).
+- `undo_goal_lo(root: Path | str, repository: Any, learning_object_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 163) — The created LO goes dormant (its items are no longer served), as a text-gap creation's undo.
 
 ### Module constants
 
-- `DELIVERABLE_MECHANISM` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 39)
-- `TEACHER_MECHANISM` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 40)
-- `MECHANISMS` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 41)
-- `EXPLICIT_GOAL_ALLOWANCE` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 44)
-- `TITLE_CHARS` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 46)
-- `STATEMENT_CHARS` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 47)
+- `DELIVERABLE_MECHANISM` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 38)
+- `TEACHER_MECHANISM` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 39)
+- `MECHANISMS` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 40)
+- `EXPLICIT_GOAL_ALLOWANCE` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 43)
+- `TITLE_CHARS` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 45)
+- `STATEMENT_CHARS` ([src/learnloop/goals/goal_lo.py](../../../../../../src/learnloop/goals/goal_lo.py), line 46)
 
 ### Explicit exports
 
@@ -92,7 +92,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_write_goal_lo(root: Path, repository: Any, request: GoalLoRequest, *, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 126)
+- `_write_goal_lo(root: Path, repository: Any, request: GoalLoRequest, *, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_lo.py), line 125)
 
 ## Who imports or calls it
 

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/substrate/replay.py](../../../../../../src/learnloop/substrate/replay.py) |
-| Source lines | 632 |
+| Source lines | 629 |
 | Owning package | [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,17 +59,17 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - `class RebuildResult` ([source](../../../../../../src/learnloop/substrate/replay.py), line 33)
   - `as_dict(self) -> dict[str, object]` (line 40; public)
 - `replay_learning_object(vault: LoadedVault, repository: Repository, learning_object_id: str, *, error_attribution_overrides: dict[str, list[GradeAttribution]] | None=None, grader_identity_overrides: dict[str, tuple[str, str] | None] | None=None, project_canonical_state: bool=True, applying_grade_to: str | None=None, clock: Clock | None=None, gate_records: Mapping[str, Sequence[Any]] | None=None, repairing_grade_records: frozenset[str]=frozenset()) -> ReplayResult` ([source](../../../../../../src/learnloop/substrate/replay.py), line 283) — Rebuild attempt-derived state for one learning object from persisted grades.
-- `rebuild_derived_state(vault: LoadedVault, repository: Repository, *, learning_object_ids: list[str] | None=None, clock: Clock | None=None, record_receipt: bool=True, project_canonical_state: bool=True, gate_records: Mapping[str, Sequence[Any]] | None=None) -> RebuildResult` ([source](../../../../../../src/learnloop/substrate/replay.py), line 512) — Replay all requested learning objects that have persisted attempts.
-- `record_content_recalibration(vault: LoadedVault, repository: Repository, *, affected_learning_object_ids: list[str], clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/substrate/replay.py), line 579) — Stamp the recalibration boundary AT the content change, not after it.
+- `rebuild_derived_state(vault: LoadedVault, repository: Repository, *, learning_object_ids: list[str] | None=None, clock: Clock | None=None, record_receipt: bool=True, project_canonical_state: bool=True, gate_records: Mapping[str, Sequence[Any]] | None=None) -> RebuildResult` ([source](../../../../../../src/learnloop/substrate/replay.py), line 509) — Replay all requested learning objects that have persisted attempts.
+- `record_content_recalibration(vault: LoadedVault, repository: Repository, *, affected_learning_object_ids: list[str], clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/substrate/replay.py), line 576) — Stamp the recalibration boundary AT the content change, not after it.
 
 ## Internal implementation anchors
 
 - `_restore_debug_audit_events(repository: Repository, attempt_id: str, prior_payload: Mapping[str, Any] | None) -> None` ([source](../../../../../../src/learnloop/substrate/replay.py), line 52) — Preserve decision-time firewall audit events across deterministic replay.
-- `class _ClaimStream` ([source](../../../../../../src/learnloop/substrate/replay.py), line 110) — Claims replayed where they were applied live (LP-min (a); AD §5.5).
+- `class _ClaimStream` ([source](../../../../../../src/learnloop/substrate/replay.py), line 110) — Claims replayed where they were applied live (the claim-fixes successor).
 - `_order_key(row: Mapping[str, Any]) -> tuple[float, str]` ([source](../../../../../../src/learnloop/substrate/replay.py), line 252) — A row's place in the shared ``(created_at, id)`` order; an unparseable stamp sorts first.
 - `_claim_position(claim: Mapping[str, Any], learning_object_id: str, attempt_keys: list[tuple[float, str]]) -> tuple[int, float, str] | None` ([source](../../../../../../src/learnloop/substrate/replay.py), line 259) — ``(attempts applied before the claim, created_at, id)``, or None for an unordered claim.
 - `_parse_or_none(value: Any)` ([source](../../../../../../src/learnloop/substrate/replay.py), line 276)
-- `_replay_learning_object(vault: LoadedVault, repository: Repository, learning_object_id: str, *, error_attribution_overrides: dict[str, list[GradeAttribution]] | None, grader_identity_overrides: dict[str, tuple[str, str] | None] | None, project_canonical_state: bool, clock: Clock | None, gate_records: Mapping[str, Sequence[Any]] | None=None, recording_grades_of: frozenset[str]=frozenset(), repairing_grade_records: frozenset[str]=frozenset()) -> ReplayResult` ([source](../../../../../../src/learnloop/substrate/replay.py), line 362)
+- `_replay_learning_object(vault: LoadedVault, repository: Repository, learning_object_id: str, *, error_attribution_overrides: dict[str, list[GradeAttribution]] | None, grader_identity_overrides: dict[str, tuple[str, str] | None] | None, project_canonical_state: bool, clock: Clock | None, gate_records: Mapping[str, Sequence[Any]] | None=None, recording_grades_of: frozenset[str]=frozenset(), repairing_grade_records: frozenset[str]=frozenset()) -> ReplayResult` ([source](../../../../../../src/learnloop/substrate/replay.py), line 359)
 
 ## Who imports or calls it
 

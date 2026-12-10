@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/params/_package|learnloop.params]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.params.sensitivity_certificates` exists within [[Reference/Modules/learnloop/params/_package|learnloop.params]] to own the behavior summarized by its module contract: P0.5 sensitivity certificates + promotion evidence (spec §6, U-022 v2, design §3).
+`learnloop.params.sensitivity_certificates` exists within [[Reference/Modules/learnloop/params/_package|learnloop.params]] to own the behavior summarized by its module contract: Sensitivity certificates + promotion evidence.
 
 The authoritative system-level explanation remains in [[Learning System]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 
@@ -64,11 +64,11 @@ The authoritative system-level explanation remains in [[Learning System]], [[Con
 - `class PromotionEvidence` ([source](../../../../../../src/learnloop/params/sensitivity_certificates.py), line 157) — Sim-derived evidence that gates ``heuristic -> simulation_validated``.
   - `as_entry(self) -> dict[str, Any]` (line 178; public)
 - `promotion_evidence_from_sweep_report(*, path: str, covered_value: Any, plausible_range: Mapping[str, Any], scenario: Mapping[str, Any], sweep_report: Any) -> PromotionEvidence` ([source](../../../../../../src/learnloop/params/sensitivity_certificates.py), line 197) — Derive sim promotion evidence from a ``SweepReport`` (same flip-point rule as a coverage certificate; here the ``decision_stable`` verdict is the normative gate :func:`promote` enforces).
-- `promotion_evidence_from_certificate(certificate: Certificate, *, source: str='sim') -> PromotionEvidence` ([source](../../../../../../src/learnloop/params/sensitivity_certificates.py), line 219) — Wrap a coverage certificate as promotion evidence (U-022 v2: promotion evidence MAY wrap a coverage certificate).
+- `promotion_evidence_from_certificate(certificate: Certificate, *, source: str='sim') -> PromotionEvidence` ([source](../../../../../../src/learnloop/params/sensitivity_certificates.py), line 219) — Wrap a coverage certificate as promotion evidence (promotion evidence MAY wrap a coverage certificate).
 - `store_promotion_evidence(repository: Repository, evidence: PromotionEvidence, *, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/params/sensitivity_certificates.py), line 239)
 - `class PromotionOutcome` ([source](../../../../../../src/learnloop/params/sensitivity_certificates.py), line 250) — Result of :func:`promote`.
   - `__bool__(self) -> bool` (line 257; internal)
-- `promote(repository: Repository, evidence: PromotionEvidence, *, clock: Clock | None=None) -> PromotionOutcome` ([source](../../../../../../src/learnloop/params/sensitivity_certificates.py), line 261) — Consume PROMOTION EVIDENCE and, when it covers the entry's current effective value AND proves the decision stable across the plausible range, promote status to ``simulation_validated`` (never further -- §6; ``live_calibrated`` still requires an activated real-outcome evidence ma…
+- `promote(repository: Repository, evidence: PromotionEvidence, *, clock: Clock | None=None) -> PromotionOutcome` ([source](../../../../../../src/learnloop/params/sensitivity_certificates.py), line 261) — Consume PROMOTION EVIDENCE and, when it covers the entry's current effective value AND proves the decision stable across the plausible range, promote status to ``simulation_validated`` (never further -- ``live_calibrated`` still requires an activated real-outcome evidence manife…
 
 ## Internal implementation anchors
 

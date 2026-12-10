@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.conta
 
 ## Why this module exists
 
-`learnloop.ops.contamination.report` exists within [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] to own the behavior summarized by its module contract: Slice 2 T4's report: shadow contamination flags with audited samples (§13).
+`learnloop.ops.contamination.report` exists within [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] to own the behavior summarized by its module contract: The contamination report: shadow contamination flags with audited samples.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 
@@ -75,7 +75,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `_stats(values: Sequence[float]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ops/contamination/report.py), line 144)
 - `_proposal(candidate: Candidate, decision: Decision) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/ops/contamination/report.py), line 151)
 - `_agreement(pairs: list[tuple[str, str]]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ops/contamination/report.py), line 184)
-- `_noise_floor(scan: DetectorScan, requests: dict[tuple[str, str, str, str, str], JudgeRequest], repeats: dict[tuple[str, str, str, str, str], JudgeRequest], rows: dict[str, dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ops/contamination/report.py), line 190) — Run-to-run disagreement of the judge on its repeated pairs (R6).
+- `_noise_floor(scan: DetectorScan, requests: dict[tuple[str, str, str, str, str], JudgeRequest], repeats: dict[tuple[str, str, str, str, str], JudgeRequest], rows: dict[str, dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ops/contamination/report.py), line 190) — Run-to-run disagreement of the judge on its repeated pairs.
 - `_owner_audit(scan: DetectorScan, requests: dict[tuple[str, str, str, str, str], JudgeRequest], rows: dict[str, dict[str, Any]], owners: dict[tuple[str, str, str, str, str], dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ops/contamination/report.py), line 207) — The independently audited baseline: each automatic judge against the owner.
 - `_summarize(scan: DetectorScan, decisions: dict[tuple[str, str, str, str, str], Decision], requests: dict[tuple[str, str, str, str, str], JudgeRequest], repeats: dict[tuple[str, str, str, str, str], JudgeRequest], rows: dict[str, dict[str, Any]], owners: dict[tuple[str, str, str, str, str], dict[str, Any]], sample_size: int) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ops/contamination/report.py), line 229)
 - `_write_verifier_verdicts(repository: Repository, candidates: list[Candidate], rows: dict[str, dict[str, Any]]) -> int` ([source](../../../../../../../src/learnloop/ops/contamination/report.py), line 342)

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] · Ro
 
 ## Why this module exists
 
-`learnloop.placement.field_receipts` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: RW2d's receipts: what the predecessor's derivation and rule would have decided.
+`learnloop.placement.field_receipts` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Workbench-signal receipts: what the derivation without workbench rows would have decided.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,15 +47,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/placement/field_receipts.py](../../../../../../src/learnloop/placement/field_receipts.py) |
-| Source lines | 69 |
+| Source lines | 68 |
 | Owning package | [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `receipt_row(*, algorithm_version: str, decision_kind: str, decision_ref: str | None, learning_object_id: str, blocking: Sequence[str], predecessor_blocking: Sequence[str], verdict: Mapping[str, Any], predecessor_verdict: Mapping[str, Any], now_iso: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/placement/field_receipts.py), line 28) — One ``field_signal_receipts`` row; its key repeats only for the same decision, LO, workbench signal set and predecessor verdict.
-- `fast_track_side(verdict: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/placement/field_receipts.py), line 63) — A ``FastTrackVerdict`` as a receipt side.
+- `receipt_row(*, algorithm_version: str, decision_kind: str, decision_ref: str | None, learning_object_id: str, blocking: Sequence[str], predecessor_blocking: Sequence[str], verdict: Mapping[str, Any], predecessor_verdict: Mapping[str, Any], now_iso: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/placement/field_receipts.py), line 27) — One ``field_signal_receipts`` row; its key repeats only for the same decision, LO, workbench signal set and verdict without workbench rows.
+- `fast_track_side(verdict: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/placement/field_receipts.py), line 62) — A ``FastTrackVerdict`` as a receipt side.
 
 ### Explicit exports
 
@@ -66,7 +66,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_side(blocking: Sequence[str], verdict: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/placement/field_receipts.py), line 24)
+- `_side(blocking: Sequence[str], verdict: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/placement/field_receipts.py), line 23)
 
 ## Who imports or calls it
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.assessment_contracts` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Immutable assessment-contract snapshots (knowledge-model §5.2).
+`learnloop.learner.assessment_contracts` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Immutable assessment-contract snapshots.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,12 +54,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `compile_assessment_contract(vault: LoadedVault, item: PracticeItem, *, rubric: Rubric | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/assessment_contracts.py), line 74) — Deterministic assessment-contract content for an item (§5.2).
+- `compile_assessment_contract(vault: LoadedVault, item: PracticeItem, *, rubric: Rubric | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/assessment_contracts.py), line 74) — Deterministic assessment-contract content for an item.
 - `contract_required_method(contract: dict[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/learner/assessment_contracts.py), line 177) — The required method a stored contract froze, or None.
 - `rubric_from_contract(contract: dict[str, Any]) -> Rubric` ([source](../../../../../../src/learnloop/learner/assessment_contracts.py), line 191) — Rehydrate the immutable grading rubric used at presentation time.
 - `contract_hash(contract: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/learner/assessment_contracts.py), line 222) — Content-addressed hash of a compiled contract (attribution-affecting only).
 - `presented_contract_id(repository, attempt_id: str) -> str | None` ([source](../../../../../../src/learnloop/learner/assessment_contracts.py), line 228)
-- `snapshot_for_presentation(repository, vault: LoadedVault, item: PracticeItem, *, rubric: Rubric | None=None, clock: Clock | None=None, save_revision: bool=True) -> str` ([source](../../../../../../src/learnloop/learner/assessment_contracts.py), line 244) — Ensure an assessment-contract snapshot exists for a presented item (§5.2).
+- `snapshot_for_presentation(repository, vault: LoadedVault, item: PracticeItem, *, rubric: Rubric | None=None, clock: Clock | None=None, save_revision: bool=True) -> str` ([source](../../../../../../src/learnloop/learner/assessment_contracts.py), line 244) — Ensure an assessment-contract snapshot exists for a presented item.
 
 ### Module constants
 

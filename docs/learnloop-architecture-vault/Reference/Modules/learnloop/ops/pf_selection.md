@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.ops.pf_selection` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Diversity scores for PF-b selection (Slice 2 §5.4 "Selection"); pure functions.
+`learnloop.ops.pf_selection` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Diversity scores for problem-family selection; pure functions.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 

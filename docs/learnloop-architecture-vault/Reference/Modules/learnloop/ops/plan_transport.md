@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.ops.plan_transport` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Plan-first transport T1: the vault settings that still pin the Codex harness.
+`learnloop.ops.plan_transport` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: The vault settings that still pin the Codex harness.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `as_dict(self) -> dict[str, Any]` (line 44; public)
 - `codex_pins(root: Path, config: LearnLoopConfig) -> list[CodexPin]` ([source](../../../../../../src/learnloop/ops/plan_transport.py), line 70) — Every setting written in ``root/learnloop.toml`` that names a Codex profile.
 - `finding_message(pin: CodexPin) -> str` ([source](../../../../../../src/learnloop/ops/plan_transport.py), line 108)
-- `metered_fallback_message(config: LearnLoopConfig) -> str | None` ([source](../../../../../../src/learnloop/ops/plan_transport.py), line 120) — Why ``ai.fallback_provider`` is not used while the ChatGPT plan serves, or ``None`` (review F1).
+- `metered_fallback_message(config: LearnLoopConfig) -> str | None` ([source](../../../../../../src/learnloop/ops/plan_transport.py), line 120) — Why ``ai.fallback_provider`` is not used while the ChatGPT plan serves, or ``None``.
 - `fix_codex_pins(root: Path, config: LearnLoopConfig, *, dry_run: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/plan_transport.py), line 153) — Rewrite every :func:`codex_pins` setting in place (comments and layout kept).
 
 ### Module constants

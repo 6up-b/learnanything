@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/params/_package|learnloop.params]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.params.fitted_params` exists within [[Reference/Modules/learnloop/params/_package|learnloop.params]] to own the behavior summarized by its module contract: Resolution of fitted parameter sets (architecture_pivot.md Stage 1).
+`learnloop.params.fitted_params` exists within [[Reference/Modules/learnloop/params/_package|learnloop.params]] to own the behavior summarized by its module contract: Resolution of fitted parameter sets.
 
 The authoritative system-level explanation remains in [[Learning System]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 

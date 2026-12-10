@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.goals.goal_contracts` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: Terminal-contract versioning + consumer pins (spec_p0_measurement_correctness §3.4).
+`learnloop.goals.goal_contracts` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: Terminal-contract versioning + consumer pins.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,13 +53,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class DraftNotConfirmable(Exception)` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 46) — A pre-confirmation draft fails the confirmation gate (§3.4).
+- `class DraftNotConfirmable(Exception)` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 46) — A pre-confirmation draft fails the confirmation gate.
   - `__init__(self, reason: str)` (line 49; internal)
 - `class NotConfirmed(Exception)` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 54) — A successor was requested for a goal that has no confirmed head.
   - `__init__(self, goal_id: str)` (line 57; internal)
-- `class UseDepthSuccessor(Exception)` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 62) — A support edit that advances the depth milestone must go through ``append_authorized_depth_successor`` (§3.4).
+- `class UseDepthSuccessor(Exception)` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 62) — A support edit that advances the depth milestone must go through ``append_authorized_depth_successor``.
   - `__init__(self, goal_id: str)` (line 66; internal)
-- `class NoTargetPin(Exception)` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 73) — A goal-conditioned terminal claim was requested but the administration has no target pin (§7.3 "missing target pin -> no goal-conditioned terminal claim").
+- `class NoTargetPin(Exception)` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 73) — A goal-conditioned terminal claim was requested but the administration has no target pin (a missing target pin means no goal-conditioned terminal claim).
   - `__init__(self, administration_id: str)` (line 77; internal)
 - `class ContractVersion` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 87)
   - `as_dict(self) -> dict[str, Any]` (line 102; public)
@@ -73,20 +73,20 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `as_dict(self) -> dict[str, Any]` (line 158; public)
 - `class DriftReport` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 163)
   - `as_dict(self) -> dict[str, Any]` (line 170; public)
-- `canonicalize_body(body: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 178) — Normalize a proposed contract body to the canonical Layer-5 shape (§2.1).
-- `canonical_use_weight(value: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 236) — RO4 §8.5: ``{"dated": ω, "per_lo": {lo: ω_L}, "undated_density": c}`` with every number a float >= 0.
+- `canonicalize_body(body: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 178) — Normalize a proposed contract body to the canonical Layer-5 shape.
+- `canonical_use_weight(value: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 236) — The use weights: ``{"dated": ω, "per_lo": {lo: ω_L}, "undated_density": c}`` with every number a float >= 0.
 - `support_hash(body: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 303)
 - `content_hash(body: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 307)
-- `compute_change_class(prev: Mapping[str, Any], new: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 311) — Service-computed change class with most-invalidating-wins precedence (§2.2).
-- `confirm_goal_contract(repository: Repository, *, goal_id: str, contract_body: Mapping[str, Any], author: str='learner', vault: LoadedVault | None=None, clock: Clock | None=None) -> ContractVersion` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 408) — Validate the draft (>=1 exemplar + reviewed blueprint) and mint v1 (§3.4).
-- `set_use_weight(repository: Repository, *, goal_id: str, use_weight: Mapping[str, Any], author: str='learner', vault: LoadedVault | None=None, clock: Clock | None=None) -> ContractVersion` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 497) — RO4 §8.5: adjust a confirmed goal's use weights: a successor whose class is ``use_weight_change`` (the support hash unchanged).
-- `append_successor(repository: Repository, *, goal_id: str, proposed_body: Mapping[str, Any], author: str='learner', reason: str | None=None, vault: LoadedVault | None=None, clock: Clock | None=None) -> ContractVersion` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 519) — Append a successor with a SERVICE-computed change class (§2.2).
-- `append_authorized_depth_successor(repository: Repository, *, goal_id: str, proposed_body: Mapping[str, Any], progression_decision: Mapping[str, Any] | None, predecessor_version_id: str | None=None, author: str='controller', vault: LoadedVault | None=None, clock: Clock | None=None) -> ContractVersion | Draft` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 576) — Fail-closed one-edge authorized depth step (§3.4).
+- `compute_change_class(prev: Mapping[str, Any], new: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 311) — Service-computed change class with most-invalidating-wins precedence.
+- `confirm_goal_contract(repository: Repository, *, goal_id: str, contract_body: Mapping[str, Any], author: str='learner', vault: LoadedVault | None=None, clock: Clock | None=None) -> ContractVersion` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 408) — Validate the draft (>=1 exemplar + reviewed blueprint) and mint v1.
+- `set_use_weight(repository: Repository, *, goal_id: str, use_weight: Mapping[str, Any], author: str='learner', vault: LoadedVault | None=None, clock: Clock | None=None) -> ContractVersion` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 497) — Adjust a confirmed goal's use weights: a successor whose class is ``use_weight_change`` (the support hash unchanged).
+- `append_successor(repository: Repository, *, goal_id: str, proposed_body: Mapping[str, Any], author: str='learner', reason: str | None=None, vault: LoadedVault | None=None, clock: Clock | None=None) -> ContractVersion` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 519) — Append a successor with a SERVICE-computed change class.
+- `append_authorized_depth_successor(repository: Repository, *, goal_id: str, proposed_body: Mapping[str, Any], progression_decision: Mapping[str, Any] | None, predecessor_version_id: str | None=None, author: str='controller', vault: LoadedVault | None=None, clock: Clock | None=None) -> ContractVersion | Draft` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 576) — Fail-closed one-edge authorized depth step.
 - `resolve_head(repository: Repository, goal_id: str) -> ContractVersion | None` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 732) — The current head (O(1) via ``goal_contract_heads``).
 - `compare_support(repository: Repository, *, goal_id: str, pinned_version_id: str | None) -> SupportComparison` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 742) — Projection-time representativeness of a pinned version vs the current head.
-- `list_consumer_pins(repository: Repository, goal_id: str) -> list[ConsumerPin]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 770) — UNION projection of every consumer pin for the goal (§1.5) with a live representativeness flag from :func:`compare_support`.
-- `certify_from_administration(repository: Repository, *, administration_id: str, goal_conditioned: bool=True) -> CertificationCitation` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 796) — Cite the exact assessed target version and label its representativeness (§3.4, §4.5, §9.4).
-- `detect_contract_drift(vault: LoadedVault, repository: Repository, goal_id: str) -> DriftReport` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 886) — Detect divergence between a confirmed goal's live YAML draft fields and its confirmed head (§3).
+- `list_consumer_pins(repository: Repository, goal_id: str) -> list[ConsumerPin]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 770) — UNION projection of every consumer pin for the goal with a live representativeness flag from :func:`compare_support`.
+- `certify_from_administration(repository: Repository, *, administration_id: str, goal_conditioned: bool=True) -> CertificationCitation` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 796) — Cite the exact assessed target version and label its representativeness.
+- `detect_contract_drift(vault: LoadedVault, repository: Repository, goal_id: str) -> DriftReport` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 886) — Detect divergence between a confirmed goal's live YAML draft fields and its confirmed head.
 
 ### Module constants
 
@@ -101,16 +101,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_use_weight_subset(body: Mapping[str, Any]) -> Any` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 259)
 - `_exemplar_identities(body: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 263)
 - `_exemplar_weights(body: Mapping[str, Any]) -> list[list[Any]]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 271)
-- `_support_subset(body: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 275) — The SUPPORT-group projection whose hash is ``support_hash`` (§2.4).
+- `_support_subset(body: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 275) — The SUPPORT-group projection whose hash is ``support_hash``.
 - `_evaluation_subset(body: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 295)
-- `_support_diff_touches_envelope(prev_body: Mapping[str, Any], new_body: Mapping[str, Any], envelope: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 327) — Does the support diff intersect the active envelope's reviewed-edge dimensions (M5, §3.4/§2.5)?
+- `_support_diff_touches_envelope(prev_body: Mapping[str, Any], new_body: Mapping[str, Any], envelope: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 327) — Does the support diff intersect the active envelope's reviewed-edge dimensions?
 - `_envelope_version(body: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 371)
 - `_row_to_version(row: Mapping[str, Any], *, minted: bool=True) -> ContractVersion` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 382)
 - `_loads_json(value: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 400)
-- `_with_use_weight(body: Mapping[str, Any], goal_id: str, vault: LoadedVault | None) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 475) — Router objective RO4 (§8.5): a contract confirmed at the tag carries the goal's use weights, the ones its goal was created with (else the config's, copied now).
+- `_with_use_weight(body: Mapping[str, Any], goal_id: str, vault: LoadedVault | None) -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 475) — With the router objective's use weights on, a contract confirmed at the tag carries the goal's use weights, the ones its goal was created with (else the config's, copied now).
 - `_yaml_subset_from_goal(goal: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 860)
 - `_yaml_subset_from_body(body: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 874)
-- `_mirror_head_to_yaml(vault: LoadedVault, goal_id: str, head_version_id: str, head_content_hash: str) -> None` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 920) — The single controlled writer of the confirmed-head mirror into goals.yaml (§3).
+- `_mirror_head_to_yaml(vault: LoadedVault, goal_id: str, head_version_id: str, head_content_hash: str) -> None` ([source](../../../../../../src/learnloop/goals/goal_contracts.py), line 920) — The single controlled writer of the confirmed-head mirror into goals.yaml.
 
 ## Who imports or calls it
 

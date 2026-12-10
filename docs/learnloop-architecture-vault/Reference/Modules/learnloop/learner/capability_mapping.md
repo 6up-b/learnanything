@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.capability_mapping` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Mode->capability defaults, criterion-target compilation, and the launch observation-mass allocation rule (knowledge-model §5.1/§5.4).
+`learnloop.learner.capability_mapping` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Mode->capability defaults, criterion-target compilation, and the launch observation-mass allocation rule.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,18 +55,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `is_valid_capability(capability: str) -> bool` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 54)
-- `default_capability_for(practice_mode: str, *, tier: str='core') -> str` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 58) — The default observed capability for a practice mode / rubric tier (§5.1).
-- `compile_criterion_targets(item: PracticeItem, criterion, *, resolved_rubric: Rubric | None=None) -> list[CriterionTarget]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 85) — Targets a criterion observes, authored-or-compiled (§5.1).
+- `default_capability_for(practice_mode: str, *, tier: str='core') -> str` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 58) — The default observed capability for a practice mode / rubric tier.
+- `compile_criterion_targets(item: PracticeItem, criterion, *, resolved_rubric: Rubric | None=None) -> list[CriterionTarget]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 85) — Targets a criterion observes, authored-or-compiled.
 - `class TargetAllocation` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 129)
-- `allocate_success_mass(targets: list[CriterionTarget], criterion_pseudo_mass: float) -> list[TargetAllocation]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 136) — Split a criterion's success pseudo-mass across its targets by role (§5.4).
+- `allocate_success_mass(targets: list[CriterionTarget], criterion_pseudo_mass: float) -> list[TargetAllocation]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 136) — Split a criterion's success pseudo-mass across its targets by role.
 - `criterion_pseudo_mass(criterion_points: float, rubric_total: float, evidence_mass: float) -> float` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 163) — A criterion's total pseudo-mass = evidence_mass * (points / rubric total).
 - `class CriterionOutcome` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 180) — One graded criterion within an attempt (projection input).
 - `class LocalizedCriterion` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 189)
-- `localize_criterion_outcomes(outcomes: list[CriterionOutcome]) -> list[LocalizedCriterion]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 196) — First-error localization over a criterion dependency DAG (§5.3).
-- `certification_credit(pseudo_mass: float, *, relationship: str, assistance: str) -> float` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 246) — Credit for one observation = its pseudo-mass iff direct/embedded and unassisted; zero otherwise (§5.4 quantity 2).
-- `group_budget(attempt_type: str, correlation_group: str | None, *, evidence_mass: float, overrides: Mapping[str, float] | None=None) -> float` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 268) — Per-(attempt_type, correlation-group) certification budget (§5.4 q.3).
-- `cap_certification_by_group(credits_by_group: Mapping[str, float], *, attempt_type: str, evidence_mass: float, overrides: Mapping[str, float] | None=None, max_groups_per_attempt: int) -> dict[str, float]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 291) — Apply the per-group cap and the attempt-wide ceiling (§5.4 q.3/q.4).
-- `unregistered_facet_errors(known_facets: Mapping[str, object] | set[str], facet_ids) -> list[str]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 321) — Facet ids in ``facet_ids`` that are not registered (item gate, §3.2).
+- `localize_criterion_outcomes(outcomes: list[CriterionOutcome]) -> list[LocalizedCriterion]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 196) — First-error localization over a criterion dependency DAG.
+- `certification_credit(pseudo_mass: float, *, relationship: str, assistance: str) -> float` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 246) — Credit for one observation = its pseudo-mass iff direct/embedded and unassisted; zero otherwise.
+- `group_budget(attempt_type: str, correlation_group: str | None, *, evidence_mass: float, overrides: Mapping[str, float] | None=None) -> float` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 268) — Per-(attempt_type, correlation-group) certification budget.
+- `cap_certification_by_group(credits_by_group: Mapping[str, float], *, attempt_type: str, evidence_mass: float, overrides: Mapping[str, float] | None=None, max_groups_per_attempt: int) -> dict[str, float]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 291) — Apply the per-group cap and the attempt-wide ceiling.
+- `unregistered_facet_errors(known_facets: Mapping[str, object] | set[str], facet_ids) -> list[str]` ([source](../../../../../../src/learnloop/learner/capability_mapping.py), line 321) — Facet ids in ``facet_ids`` that are not registered (the item gate).
 
 ### Module constants
 

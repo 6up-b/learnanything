@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.overconfidence` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Overconfidence list (spec §4.3, package F5).
+`learnloop.learner.overconfidence` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Overconfidence list.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `blueprint_weight_by_facet(vault: LoadedVault, report: GoalReport) -> dict[tuple[str, str], float]` ([source](../../../../../../src/learnloop/learner/overconfidence.py), line 26) — Per-(LO, facet) blueprint weight, defaulting to 1.0 with no blueprints.
 - `class OverconfidentFacet` ([source](../../../../../../src/learnloop/learner/overconfidence.py), line 53)
   - `as_dict(self) -> dict[str, Any]` (line 63; public)
-- `overconfidence_facets(vault: LoadedVault, repository: Repository, goal: Goal, *, clock: Clock | None=None, min_evidence_mass: float | None=None) -> list[OverconfidentFacet]` ([source](../../../../../../src/learnloop/learner/overconfidence.py), line 76) — Ready-high / Demonstrated-false facets for ``goal``, ranked (§4.3).
+- `overconfidence_facets(vault: LoadedVault, repository: Repository, goal: Goal, *, clock: Clock | None=None, min_evidence_mass: float | None=None) -> list[OverconfidentFacet]` ([source](../../../../../../src/learnloop/learner/overconfidence.py), line 76) — Ready-high / Demonstrated-false facets for ``goal``, ranked.
 
 ## Internal implementation anchors
 

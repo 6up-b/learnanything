@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/substrate/compat/_package|learnloop.substrate.
 
 ## Why this module exists
 
-`learnloop.substrate.compat.activity_backfill` exists within [[Reference/Modules/learnloop/substrate/compat/_package|learnloop.substrate.compat]] to own the behavior summarized by its module contract: Deterministic, idempotent backfill of the activity lineage substrate (§7.1).
+`learnloop.substrate.compat.activity_backfill` exists within [[Reference/Modules/learnloop/substrate/compat/_package|learnloop.substrate.compat]] to own the behavior summarized by its module contract: Deterministic, idempotent backfill of the activity lineage substrate.
 
 The authoritative system-level explanation remains in [[Learning System]], [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - `substrate_cutovers(repository: Repository) -> SubstrateCutovers` ([source](../../../../../../../src/learnloop/substrate/compat/activity_backfill.py), line 158) — The writers' cutovers, read from the stored rows (before a backfill writes: its own rows never move them).
 - `predates_substrate(recorded_at: str | None, began: datetime | None) -> bool` ([source](../../../../../../../src/learnloop/substrate/compat/activity_backfill.py), line 170) — Whether a row recorded at ``recorded_at`` is history from before the substrate (see :func:`substrate_began_at`).
 - `answers_without_grade_record(vault: LoadedVault, repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/substrate/compat/activity_backfill.py), line 185) — Answers recorded after the substrate existed whose grade record (the one ``apply_attempt``'s grade channel writes) is incomplete: no observation, or an observation with no raw grade (the write failed after it minted the identity).
-- `backfill_activity_substrate(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> BackfillReport` ([source](../../../../../../../src/learnloop/substrate/compat/activity_backfill.py), line 233) — Backfill migration-065 tables from the vault + legacy SQL (§7.1 steps 1-4).
+- `backfill_activity_substrate(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> BackfillReport` ([source](../../../../../../../src/learnloop/substrate/compat/activity_backfill.py), line 233) — Backfill migration-065 tables from the vault + legacy SQL.
 
 ### Module constants
 

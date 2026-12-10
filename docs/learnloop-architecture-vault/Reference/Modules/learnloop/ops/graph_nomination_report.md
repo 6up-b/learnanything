@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.ops.graph_nomination_report` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Slice 2 T5 report (spec §13): nomination recall on doctor-found duplicates.
+`learnloop.ops.graph_nomination_report` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Nomination report: nomination recall on doctor-found duplicates.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `ground_truth(loaded: LoadedVault) -> dict[str, dict[str, set[tuple[str, str]]]]` ([source](../../../../../../src/learnloop/ops/graph_nomination_report.py), line 67) — ``{"facet"|"concept": {source: {(a, b), ...}}}`` from the lexical review passes.
 - `recall_block(index: RegistryIndex | None, status: str, sources: dict[str, set[tuple[str, str]]], *, top_k: int, ks: Iterable[int]=RECALL_KS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/graph_nomination_report.py), line 136) — Recall@k of each ground-truth source under the stored index.
-- `repair_shadow_block(loaded: LoadedVault, nominator: GraphNominator) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/graph_nomination_report.py), line 222) — The repair-equivalence shadow over the D2 re-run's comparable pairs.
+- `repair_shadow_block(loaded: LoadedVault, nominator: GraphNominator) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/graph_nomination_report.py), line 222) — The repair-equivalence shadow over the mint gate re-run's comparable pairs.
 - `ingest_records(loaded: LoadedVault) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/graph_nomination_report.py), line 259) — What ingest-time nominations did, from synthesis-run records.
 - `nomination_report(loaded: LoadedVault, *, caps: SpendCaps, dry_run: bool=False, stored_only: bool=False, batch_size: int=32, price_per_million: float | None=None, cancelled: Callable[[], bool] | None=None, client_factory: Callable[[], EmbeddingClient] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/graph_nomination_report.py), line 296) — Plan (``dry_run``), backfill what the report reads, then report.
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.ops.pf_verify` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Reference-key verification, extracted from PF-b (spec_source_practice_and_probes_v1 §7.3).
+`learnloop.ops.pf_verify` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Reference-key verification, shared by problem-family generation and the exercise import.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,26 +47,26 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ops/pf_verify.py](../../../../../../src/learnloop/ops/pf_verify.py) |
-| Source lines | 292 |
+| Source lines | 291 |
 | Owning package | [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class VerifierEnv` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 67) — What the verification steps need: receipts and ledger, role clients, limits.
-  - `call(self, entry: RoleClient, *, on_call: OnCall | None=None, **kwargs: Any) -> CallResult` (line 80; public)
-- `panel_solves(env: VerifierEnv, stem: str, *, solves_per_model: int, on_call: OnCall | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 87) — Each panel model solves ``stem`` ``solves_per_model`` times, never seeing a key.
-- `equivalence(env: VerifierEnv, stem: str, reference: str, solves: Sequence[dict[str, Any]], *, on_call: OnCall | None=None) -> tuple[CallResult, Any]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 104)
-- `agreement(env: VerifierEnv, subject_kind: str, subject_id: str, input_hash: str, stem: str, reference: str, solves: Sequence[dict[str, Any]], *, on_call: OnCall | None=None, on_sandbox_unavailable: str='raise', symbolic_reference: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 116) — LLM agreement per solve, confirmed by the sandboxed sympy check where numeric/symbolic.
-- `symbolic_status(*, symbolic: bool, usable: bool, check_written: bool, sandbox_state: str, degenerate: bool, llm_agrees: Sequence[bool], confirmations: Sequence[bool | None], reference_readable: bool=True) -> str` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 199) — What the symbolic check said, apart from the model's agreement.
-- `span_support(env: VerifierEnv, *, subject_kind: str, subject_id: str, question: str, cited_quote: str, reference_answer: str, explanation: str, item_kind: str, on_call: OnCall | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 230) — The reference verifier's independent check that a cited span supports the key.
-- `verify_reference(env: VerifierEnv, *, stem: str, reference: str, subject_kind: str, subject_id: str, input_hash: str, solves_per_model: int, on_sandbox_unavailable: str='raise', on_call: OnCall | None=None, symbolic_reference: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 262) — The panel-plus-sympy check of one key: solves, then agreement.
+- `class VerifierEnv` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 66) — What the verification steps need: receipts and ledger, role clients, limits.
+  - `call(self, entry: RoleClient, *, on_call: OnCall | None=None, **kwargs: Any) -> CallResult` (line 79; public)
+- `panel_solves(env: VerifierEnv, stem: str, *, solves_per_model: int, on_call: OnCall | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 86) — Each panel model solves ``stem`` ``solves_per_model`` times, never seeing a key.
+- `equivalence(env: VerifierEnv, stem: str, reference: str, solves: Sequence[dict[str, Any]], *, on_call: OnCall | None=None) -> tuple[CallResult, Any]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 103)
+- `agreement(env: VerifierEnv, subject_kind: str, subject_id: str, input_hash: str, stem: str, reference: str, solves: Sequence[dict[str, Any]], *, on_call: OnCall | None=None, on_sandbox_unavailable: str='raise', symbolic_reference: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 115) — LLM agreement per solve, confirmed by the sandboxed sympy check where numeric/symbolic.
+- `symbolic_status(*, symbolic: bool, usable: bool, check_written: bool, sandbox_state: str, degenerate: bool, llm_agrees: Sequence[bool], confirmations: Sequence[bool | None], reference_readable: bool=True) -> str` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 198) — What the symbolic check said, apart from the model's agreement.
+- `span_support(env: VerifierEnv, *, subject_kind: str, subject_id: str, question: str, cited_quote: str, reference_answer: str, explanation: str, item_kind: str, on_call: OnCall | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 229) — The reference verifier's independent check that a cited span supports the key.
+- `verify_reference(env: VerifierEnv, *, stem: str, reference: str, subject_kind: str, subject_id: str, input_hash: str, solves_per_model: int, on_sandbox_unavailable: str='raise', on_call: OnCall | None=None, symbolic_reference: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 261) — The panel-plus-sympy check of one key: solves, then agreement.
 
 ### Module constants
 
-- `SYMBOLIC_KINDS` ([src/learnloop/ops/pf_verify.py](../../../../../../src/learnloop/ops/pf_verify.py), line 54)
-- `SYMBOLIC_STATUSES` ([src/learnloop/ops/pf_verify.py](../../../../../../src/learnloop/ops/pf_verify.py), line 55)
+- `SYMBOLIC_KINDS` ([src/learnloop/ops/pf_verify.py](../../../../../../src/learnloop/ops/pf_verify.py), line 53)
+- `SYMBOLIC_STATUSES` ([src/learnloop/ops/pf_verify.py](../../../../../../src/learnloop/ops/pf_verify.py), line 54)
 
 ### Explicit exports
 
@@ -83,7 +83,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Internal implementation anchors
 
-- `_sha(payload: Any) -> str` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 59)
+- `_sha(payload: Any) -> str` ([source](../../../../../../src/learnloop/ops/pf_verify.py), line 58)
 
 ## Who imports or calls it
 

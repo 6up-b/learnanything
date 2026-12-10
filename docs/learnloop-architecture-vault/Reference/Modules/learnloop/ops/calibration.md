@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `class _UnchangedProjection(Exception)` ([source](../../../../../../src/learnloop/ops/calibration.py), line 22) — Roll back a trial rebuild's writes while retaining the imported models.
 - `_largest_movement(changes: list[dict[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ops/calibration.py), line 78)
-- `_insert_bundle(repository: Repository, bundle: Mapping[str, Any], *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/ops/calibration.py), line 107) — Import a shipped grader-calibration bundle (warm priors, §grader cold start).
+- `_insert_bundle(repository: Repository, bundle: Mapping[str, Any], *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/ops/calibration.py), line 107) — Import a shipped grader-calibration bundle (warm priors for a grader's cold start).
 
 ## Who imports or calls it
 

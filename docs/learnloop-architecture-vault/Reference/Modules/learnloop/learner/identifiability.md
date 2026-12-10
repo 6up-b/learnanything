@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.identifiability` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Assessment identifiability doctor (knowledge-model §11.3).
+`learnloop.learner.identifiability` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Assessment identifiability doctor.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,22 +58,22 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class IdentifiabilityFinding` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 67) — A structured non-identifiability finding routed to the gate + gen-needs.
   - `as_dict(self) -> dict[str, Any]` (line 79; public)
 - `declared_facets(view: ProposalView) -> set[str]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 154) — Every facet this neighborhood declares — the standing measurement obligations.
-- `class MeasurementRank` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 179) — §D1's published ratio: resolvable dimensions vs facets declared.
-  - `rank_ratio(self) -> float | None` (line 199; public) — ``measurement_rank / facets_declared`` (§5.8.2 reports 14/39 = 0.36).
+- `class MeasurementRank` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 179) — The published ratio: resolvable dimensions vs facets declared.
+  - `rank_ratio(self) -> float | None` (line 199; public) — ``measurement_rank / facets_declared`` (14/39 = 0.36 in one measured vault).
   - `as_dict(self) -> dict[str, Any]` (line 206; public)
-- `measurement_rank(view: ProposalView) -> MeasurementRank` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 221) — Count independent measurement dimensions against facets declared (§D1).
+- `measurement_rank(view: ProposalView) -> MeasurementRank` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 221) — Count independent measurement dimensions against facets declared.
 - `analyze_identifiability(view: ProposalView) -> list[IdentifiabilityFinding]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 287)
 - `build_proposal_view(*, facets: list[dict[str, Any]], criterion_targets: list[dict[str, Any]], recipe_components: list[dict[str, Any]], recipes: list[dict[str, Any]] | None=None, planted_profiles: list[dict[str, Any]] | None=None, criterion_fingerprints: dict[str, str] | None=None) -> ProposalView` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 648) — Build the normalized identifiability view from synthesis proposal parts.
-- `build_registry_view(vault: 'LoadedVault', subject_id: str | None=None, *, misconception_records: list[Any] | None=None) -> ProposalView` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 686) — Build the identifiability view from a subject's persisted registry (§11.3).
+- `build_registry_view(vault: 'LoadedVault', subject_id: str | None=None, *, misconception_records: list[Any] | None=None) -> ProposalView` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 686) — Build the identifiability view from a subject's persisted registry.
 - `calculate_registry_hash(view: ProposalView) -> str` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 871) — A stable hash of the identifiability-relevant registry neighborhood.
 - `load_misconception_records(vault: 'LoadedVault', repository: Any, scoped_los: set[str]) -> list[Any]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 916)
-- `graph_identifiability_report(vault: 'LoadedVault', repository: Any, *, subject_id: str | None=None, schedule_probes: bool=False, clock: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 950) — Run the §11.3 doctor over each subject's registry neighborhood.
-- `schedule_discriminating_probes(repository: Any, subject_id: str, findings: list[IdentifiabilityFinding], *, clock: Any=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 1037) — Persist a discriminating probe / coarsen need per finding (§11.3).
+- `graph_identifiability_report(vault: 'LoadedVault', repository: Any, *, subject_id: str | None=None, schedule_probes: bool=False, clock: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 950) — Run the identifiability doctor over each subject's registry neighborhood.
+- `schedule_discriminating_probes(repository: Any, subject_id: str, findings: list[IdentifiabilityFinding], *, clock: Any=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 1037) — Persist a discriminating probe / coarsen need per finding.
 
 ## Internal implementation anchors
 
 - `_criteria_by_facet(view: ProposalView) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 92) — facet id -> set of observation signatures (correlation group or criterion id).
-- `_measurement_signatures(view: ProposalView) -> dict[str, frozenset[str]]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 137) — facet id -> the set of observation units that can see it (§D1).
+- `_measurement_signatures(view: ProposalView) -> dict[str, frozenset[str]]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 137) — facet id -> the set of observation units that can see it.
 - `_primary_anchor_pairs(view: ProposalView) -> set[tuple[str, str]]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 257) — (facet, capability) pairs that at least one criterion PRIMARILY observes.
 - `_anchor_groups(view: ProposalView) -> dict[tuple[str, str], set[str]]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 271) — (facet, capability) -> correlation groups that PRIMARILY observe it.
 - `_check_planted_profiles(view: ProposalView, seen_pairs: set[tuple[str, ...]]) -> list[IdentifiabilityFinding]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 413) — Check 3 — different planted profiles with equivalent ideal outcomes.
@@ -81,7 +81,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_check_alternative_recipes(view: ProposalView, seen_pairs: set[tuple[str, ...]]) -> list[IdentifiabilityFinding]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 492) — Check 5 — alternative recipes grading cannot distinguish.
 - `_check_component_vs_integration(view: ProposalView, seen_pairs: set[tuple[str, ...]]) -> list[IdentifiabilityFinding]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 534) — Check 6 — component weakness vs integration weakness, identical signatures.
 - `_check_single_representation(view: ProposalView, seen_pairs: set[tuple[str, ...]]) -> list[IdentifiabilityFinding]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 598) — Check 7 — all evidence from one representation / source example / testlet.
-- `_item_fingerprint(item: Any) -> str | None` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 815) — A representation/source/testlet signature for check 7 (§6 fingerprint).
+- `_item_fingerprint(item: Any) -> str | None` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 815) — A representation/source/testlet signature for check 7 (the evidence fingerprint).
 - `_planted_profiles_from_registry(vault: 'LoadedVault', subject_id: str | None, scoped_los: set[str], *, misconception_records: list[Any] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 830) — Compositional misconception records as planted profiles for check 3.
 - `_bundle_findings(findings: list[IdentifiabilityFinding]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 930) — Group findings into unresolved bundles (never false facet-specific precision).
 - `_count_by_check(findings: list[IdentifiabilityFinding]) -> dict[str, int]` ([source](../../../../../../src/learnloop/learner/identifiability.py), line 1029)

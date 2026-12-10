@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.ops.maintenance_feed` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Maintenance feed (source-ingestion §11).
+`learnloop.ops.maintenance_feed` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Maintenance feed.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,8 +55,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ## Public API
 
 - `class NoticeType` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 35)
-- `generate_maintenance_feed(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 94) — Regenerate the feed deterministically; return the live notices (§11).
-- `report_transcription_mismatch(vault: LoadedVault, repository: Repository, practice_item_id: str, *, origin: Any, note: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 387) — File the learner's report that an imported exercise's transcription doesn't match the page (ux_reader_compare_ask_v1 §8.2).
+- `generate_maintenance_feed(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 94) — Regenerate the feed deterministically; return the live notices.
+- `report_transcription_mismatch(vault: LoadedVault, repository: Repository, practice_item_id: str, *, origin: Any, note: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 387) — File the learner's report that an imported exercise's transcription doesn't match the page.
 - `dismiss_notice(repository: Repository, notice_id: str, *, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 518)
 - `snooze_notice(repository: Repository, notice_id: str, *, until: str | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 522) — Snooze a notice; escalation-policy notices raise severity after N snoozes.
 
@@ -73,11 +73,11 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `_collect(vault: LoadedVault, repository: Repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 161)
 - `_stale_link_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 168)
 - `_open_conflict_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 193)
-- `_partial_append_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 209) — Outstanding proposal applies (K3.5); both refuse accepts until settled.
+- `_partial_append_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 209) — Outstanding proposal applies; both refuse accepts until settled.
 - `_lo_without_practice_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 249)
-- `_taught_blueprint_without_assessment_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 271) — A taught blueprint with no assessment_alignment provenance (§11).
-- `_source_outcome_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 290) — Provenance-outcome associations as additive suggestions (§11, ING M8).
-- `_graph_edit_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 318) — Graph-editor notices (§8/§12): ambiguous edge direction + queued restructure requests.
+- `_taught_blueprint_without_assessment_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 271) — A taught blueprint with no assessment_alignment provenance.
+- `_source_outcome_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 290) — Provenance-outcome associations as additive suggestions.
+- `_graph_edit_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 318) — Graph-editor notices: ambiguous edge direction + queued restructure requests.
 - `_probe_pool_empty_notices(vault, repository) -> list[_Notice]` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 348) — Empty diagnostic-probe pools, surfaced as a maintenance need rather than skipped.
 - `_prompt_sha256(prompt: str) -> str` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 381)
 - `_transcription_title(label: str | None, practice_item_id: str) -> str` ([source](../../../../../../src/learnloop/ops/maintenance_feed.py), line 471)

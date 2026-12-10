@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.familiarity` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: P1 step 6 -- one familiarity namespace + soft-kinship + familiarity_projection_v1 (spec_p1_shared_substrate §4.1, §4.2, §4.3; standing rules 5 & 7; owner decision A.4).
+`learnloop.learner.familiarity` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: One familiarity namespace + soft-kinship + familiarity_projection_v1.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,42 +47,42 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py) |
-| Source lines | 527 |
+| Source lines | 525 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `record_memberships(repository: Repository, *, surface_id: str, memberships: Iterable[Mapping[str, Any]], clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 104) — Record namespaced hard-group memberships for a surface (§4.1).
-- `record_soft_features(repository: Repository, *, surface_id: str, features: Mapping[str, Any], clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 133) — Store the §4.2 soft-kinship feature vector for a surface (never a group id).
-- `warmth_score(features: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 154) — Deterministic monotone warmth in ``[0, 1)`` over the §4.2 feature vector.
-- `class HardCollision` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 171)
-- `class Familiarity` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 179)
-  - `as_dict(self) -> dict[str, Any]` (line 189; public)
-- `familiarity_projection_v1(repository: Repository, *, surface_id: str, purpose: str | None=None) -> Familiarity` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 217) — The P1 named familiarity projection (§4.2).
-- `propagate_tutor_exposure(repository: Repository, *, explanation_fingerprints: Sequence[Mapping[str, Any]], plausibly_touched_surface_ids: Sequence[str]=(), clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 305) — When an AI explanation is shown, the claims/proof ideas/representations/ examples it exposed append memberships against their fingerprint groups so a near-term surface reusing those cues reads as warm rather than cold (§4.1).
-- `tight_kinship_clusters(repository: Repository, *, surface_ids: Sequence[str], threshold: float | None=None, stem_columns: Mapping[str, StemColumn] | None=None) -> list[list[str]]` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 403) — Single-linkage threshold clustering (A.4).
-- `class EvidenceCapGrouping` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 488)
-  - `as_dict(self) -> dict[str, Any]` (line 492; public)
-- `evidence_cap_grouping(repository: Repository, *, surface_ids: Sequence[str], threshold: float | None=None, stem_columns: Mapping[str, StemColumn] | None=None) -> EvidenceCapGrouping` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 499) — Independent-group count for the family evidence cap (§4.3): one tight soft-kinship cluster contributes exactly ONE independent group, no matter how many variant surfaces it holds.
+- `record_memberships(repository: Repository, *, surface_id: str, memberships: Iterable[Mapping[str, Any]], clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 103) — Record namespaced hard-group memberships for a surface.
+- `record_soft_features(repository: Repository, *, surface_id: str, features: Mapping[str, Any], clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 132) — Store the soft-kinship feature vector for a surface (never a group id).
+- `warmth_score(features: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 153) — Deterministic monotone warmth in ``[0, 1)`` over the feature vector.
+- `class HardCollision` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 170)
+- `class Familiarity` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 178)
+  - `as_dict(self) -> dict[str, Any]` (line 188; public)
+- `familiarity_projection_v1(repository: Repository, *, surface_id: str, purpose: str | None=None) -> Familiarity` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 216) — The named familiarity projection.
+- `propagate_tutor_exposure(repository: Repository, *, explanation_fingerprints: Sequence[Mapping[str, Any]], plausibly_touched_surface_ids: Sequence[str]=(), clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 304) — When an AI explanation is shown, the claims/proof ideas/representations/ examples it exposed append memberships against their fingerprint groups so a near-term surface reusing those cues reads as warm rather than cold.
+- `tight_kinship_clusters(repository: Repository, *, surface_ids: Sequence[str], threshold: float | None=None, stem_columns: Mapping[str, StemColumn] | None=None) -> list[list[str]]` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 402) — Single-linkage threshold clustering.
+- `class EvidenceCapGrouping` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 486)
+  - `as_dict(self) -> dict[str, Any]` (line 490; public)
+- `evidence_cap_grouping(repository: Repository, *, surface_ids: Sequence[str], threshold: float | None=None, stem_columns: Mapping[str, StemColumn] | None=None) -> EvidenceCapGrouping` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 497) — Independent-group count for the family evidence cap: one tight soft-kinship cluster contributes exactly ONE independent group, no matter how many variant surfaces it holds.
 
 ### Module constants
 
-- `FEATURE_SCHEMA_VERSION` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 40)
-- `NAMESPACES` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 43)
-- `HARD_NAMESPACES` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 56)
-- `_EXPOSURE_KINDS` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 61)
-- `AFFECTS` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 67)
-- `TIGHT_KINSHIP_THRESHOLD` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 77)
-- `WARMTH_ROTATION_THRESHOLD` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 80)
-- `V1_COEFFICIENTS` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 85)
+- `FEATURE_SCHEMA_VERSION` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 39)
+- `NAMESPACES` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 42)
+- `HARD_NAMESPACES` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 55)
+- `_EXPOSURE_KINDS` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 60)
+- `AFFECTS` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 66)
+- `TIGHT_KINSHIP_THRESHOLD` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 76)
+- `WARMTH_ROTATION_THRESHOLD` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 79)
+- `V1_COEFFICIENTS` ([src/learnloop/learner/familiarity.py](../../../../../../src/learnloop/learner/familiarity.py), line 84)
 
 ## Internal implementation anchors
 
-- `_surface_exposed(repository: Repository, surface_id: str) -> bool` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 210)
-- `_pairwise_warmth(repository: Repository, surface_a: str, surface_b: str) -> float` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 359) — Symmetric pairwise warmth between two surfaces from their stored soft features.
-- `_stem_edge(a: StemColumn | None, b: StemColumn | None) -> bool | None` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 386) — Does A2's stem rule decide this edge, and how?
+- `_surface_exposed(repository: Repository, surface_id: str) -> bool` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 209)
+- `_pairwise_warmth(repository: Repository, surface_a: str, surface_b: str) -> float` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 358) — Symmetric pairwise warmth between two surfaces from their stored soft features.
+- `_stem_edge(a: StemColumn | None, b: StemColumn | None) -> bool | None` ([source](../../../../../../src/learnloop/learner/familiarity.py), line 385) — Does the laddered-stem rule decide this edge, and how?
 
 ## Who imports or calls it
 

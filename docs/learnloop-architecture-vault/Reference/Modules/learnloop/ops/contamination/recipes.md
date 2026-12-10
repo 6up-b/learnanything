@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.conta
 
 ## Why this module exists
 
-`learnloop.ops.contamination.recipes` exists within [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] to own the behavior summarized by its module contract: Declared embedding recipes for Slice 2 T4's contamination record kinds (R3).
+`learnloop.ops.contamination.recipes` exists within [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] to own the behavior summarized by its module contract: Declared embedding recipes for the contamination record kinds.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `expected_answer_text(item: PracticeItem) -> str` ([source](../../../../../../../src/learnloop/ops/contamination/recipes.py), line 28) — The canonical expected answer: authored text, or sorted JSON for a dict.
 - `read_only_repository(loaded: LoadedVault) -> Repository | None` ([source](../../../../../../../src/learnloop/ops/contamination/recipes.py), line 37) — Attach without migrating; ``None`` before the vault has a database.
-- `answered_question_events(repository: Repository) -> list[dict]` ([source](../../../../../../../src/learnloop/ops/contamination/recipes.py), line 46) — Answered tutor turns T4 scans: item-bound, or in the reader context.
+- `answered_question_events(repository: Repository) -> list[dict]` ([source](../../../../../../../src/learnloop/ops/contamination/recipes.py), line 46) — Answered tutor turns the scan reads: item-bound, or in the reader context.
 - `assessment_reservations(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/ops/contamination/recipes.py), line 70) — Every assessment reservation, live or closed, with its immutable surface.
 
 ### Module constants

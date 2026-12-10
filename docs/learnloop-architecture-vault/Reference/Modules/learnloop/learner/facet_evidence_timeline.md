@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.facet_evidence_timeline` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Facet evidence timeline — the Demonstrated curve (KM §9.6 phase 1, §16).
+`learnloop.learner.facet_evidence_timeline` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Facet evidence timeline — the Demonstrated curve.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class ObservationDerivation` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 76) — Per-observation §5.1 receipt line for one (facet, capability) cell.
+- `class ObservationDerivation` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 76) — Per-observation receipt line for one (facet, capability) cell.
   - `as_dict(self) -> dict[str, object]` (line 90; public)
 - `class ObservationEvent` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 101) — One grading epoch of one attempt, as it bears on a single facet.
   - `raw_positive(self) -> float` (line 131; public)
@@ -62,17 +62,17 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `as_dict(self) -> dict[str, object]` (line 168; public)
 - `class FacetTimelineSnapshot` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 185) — Bulk-loaded immutable inputs for one evidence-ledger replay.
 - `load_facet_timeline_snapshot(repository: Repository, *, projection_version: str) -> FacetTimelineSnapshot` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 222) — Load the complete timeline ledger with a bounded number of DB reads.
-- `snapshot_as_of(snapshot: FacetTimelineSnapshot, cutoff: str, *, vault: LoadedVault | None=None) -> FacetTimelineSnapshot` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 276) — The grading ledger as it stood at ``cutoff`` (RW6a review round 2 F1).
+- `snapshot_as_of(snapshot: FacetTimelineSnapshot, cutoff: str, *, vault: LoadedVault | None=None) -> FacetTimelineSnapshot` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 276) — The grading ledger as it stood at ``cutoff``.
 - `p0_evidence_mass_by_attempt(vault: LoadedVault, repository: Repository) -> dict[str, float]` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 373) — Per-attempt mvp-0.8 evidence mass, byte-matched to the projection.
 - `vault_timeline_snapshot(vault: LoadedVault, repository: Repository) -> FacetTimelineSnapshot` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 424) — The ledger snapshot :func:`facet_evidence_timelines` would load, P0 masses attached, so a caller replaying it several times (as of several moments) loads it once.
 - `fold_demonstrated_timeline(events: list[ObservationEvent], *, repeat_surface_discount: float=DEFAULT_REPEAT_SURFACE_DISCOUNT, max_embedded_credit_share: float=1.0) -> list[TimelinePoint]` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 438) — Fold ordered observation events into the Demonstrated curve (pure).
 - `facet_evidence_timelines(vault: LoadedVault, repository: Repository, facet_ids: Iterable[str], *, snapshot: FacetTimelineSnapshot | None=None, as_of: str | None=None) -> dict[str, list[TimelinePoint]]` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 1053) — Build multiple Demonstrated curves from one bulk ledger replay.
-- `facet_evidence_timeline(vault: LoadedVault, repository: Repository, facet_id: str) -> list[TimelinePoint]` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 1095) — The Demonstrated curve for ``facet_id`` (canonicalized) — the §9.6 phase-1 surface.
+- `facet_evidence_timeline(vault: LoadedVault, repository: Repository, facet_id: str) -> list[TimelinePoint]` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 1095) — The Demonstrated curve for ``facet_id`` (canonicalized).
 - `class ReadyCapabilitySlice` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 1109) — One capability slice pooled into the facet's shared recall belief.
   - `as_dict(self) -> dict[str, object]` (line 1118; public)
-- `class ReadyDerivation` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 1129) — The §5.1 Ready-sentence ingredients, template-rendered from ledger state.
+- `class ReadyDerivation` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 1129) — The Ready-sentence ingredients, template-rendered from ledger state.
   - `as_dict(self) -> dict[str, object]` (line 1152; public)
-- `facet_ready_derivation(vault: LoadedVault, repository: Repository, facet_id: str, series: list[TimelinePoint], *, clock: Clock | None=None) -> ReadyDerivation` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 1168) — §5.1 Ready-derivation ingredients for a canonical facet.
+- `facet_ready_derivation(vault: LoadedVault, repository: Repository, facet_id: str, series: list[TimelinePoint], *, clock: Clock | None=None) -> ReadyDerivation` ([source](../../../../../../src/learnloop/learner/facet_evidence_timeline.py), line 1168) — Ready-derivation ingredients for a canonical facet.
 
 ## Internal implementation anchors
 

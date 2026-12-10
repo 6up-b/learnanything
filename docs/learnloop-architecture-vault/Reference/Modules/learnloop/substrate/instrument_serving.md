@@ -48,20 +48,20 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/substrate/instrument_serving.py](../../../../../../src/learnloop/substrate/instrument_serving.py) |
-| Source lines | 115 |
+| Source lines | 111 |
 | Owning package | [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `unservable_reason(item) -> UnservableReason | None` ([source](../../../../../../src/learnloop/substrate/instrument_serving.py), line 65) — Why ``item`` must not be scheduled, or None when it can be served.
-- `unservable_refusal(item) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/substrate/instrument_serving.py), line 90) — The refusal payload for ``item``, or None when it can be served.
+- `unservable_reason(item) -> UnservableReason | None` ([source](../../../../../../src/learnloop/substrate/instrument_serving.py), line 61) — Why ``item`` must not be scheduled, or None when it can be served.
+- `unservable_refusal(item) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/substrate/instrument_serving.py), line 86) — The refusal payload for ``item``, or None when it can be served.
 
 ### Module constants
 
-- `UNSERVABLE_REMEDIES` ([src/learnloop/substrate/instrument_serving.py](../../../../../../src/learnloop/substrate/instrument_serving.py), line 62)
-- `UNSERVABLE_ERROR_CODE` ([src/learnloop/substrate/instrument_serving.py](../../../../../../src/learnloop/substrate/instrument_serving.py), line 87)
+- `UNSERVABLE_REMEDIES` ([src/learnloop/substrate/instrument_serving.py](../../../../../../src/learnloop/substrate/instrument_serving.py), line 58)
+- `UNSERVABLE_ERROR_CODE` ([src/learnloop/substrate/instrument_serving.py](../../../../../../src/learnloop/substrate/instrument_serving.py), line 83)
 
 ## Internal implementation anchors
 

@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `reserve_exam_pool(vault: LoadedVault, repository: Repository, goal: Goal, *, item_count: int | None=None, defer_if_insufficient: bool=False, practice_floor: int=PRACTICE_FLOOR, clock: Clock | None=None) -> ExamPoolReport` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 125) — Reserve up to ``item_count`` held-out items covering the goal's scope.
 - `withdrawn_reasons_text(reasons: Any) -> str` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 324) — How the learner saw withdrawn exam items, in words ("an answer revealed, ...").
 - `withdrawn_note(withdrawn: list[dict[str, Any]]) -> str | None` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 330) — The learner-facing line for withdrawn exam items, or None.
-- `withdraw_exposed_reservations(vault: LoadedVault, repository: Repository, goal_id: str, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 340) — Release this goal's reserved exam items the learner has been shown since (or before) they were reserved, and say why (Codex review F5).
+- `withdraw_exposed_reservations(vault: LoadedVault, repository: Repository, goal_id: str, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 340) — Release this goal's reserved exam items the learner has been shown since (or before) they were reserved, and say why.
 
 ### Module constants
 
@@ -72,7 +72,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `class _Candidate` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 45)
 - `_unverified_imports(vault: LoadedVault, repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 295)
-- `_shown_items(vault: LoadedVault, repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 305) — Items whose own material the learner has already been shown (exam protection, owner default 2026-10-13: such material never becomes an exam item): a reveal of the answer, the canonical exercise or its book solution read in a source, or the prompt rendered in a proposal, ever.
+- `_shown_items(vault: LoadedVault, repository: Repository) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 305) — Items whose own material the learner has already been shown (exam protection: such material never becomes an exam item): a reveal of the answer, the canonical exercise or its book solution read in a source, or the prompt rendered in a proposal, ever.
 - `_candidates(vault: LoadedVault, repository: Repository, scope: dict[str, set[str]], own_reserved_ids: set[str]) -> list[_Candidate]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 376) — Reservable items: active, never attempted, never shown, not reserved elsewhere.
 - `_item_components(vault: LoadedVault, item: PracticeItem, covered: set[str]) -> frozenset[tuple[str, str]]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 446) — The (facet, capability) blueprint components ``item`` can testify to.
 - `_practiced_surface_families(vault: LoadedVault, attempted: set[str]) -> set[str]` ([source](../../../../../../src/learnloop/goals/exam_pool.py), line 507) — Independent-evidence groups the learner has already been served.

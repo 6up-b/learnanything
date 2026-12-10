@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] · Ro
 
 ## Why this module exists
 
-`learnloop.substrate.recurrence_groups` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: Recurrence groups (Slice 2 T1, spec_embedding_consumers_v1 §3.4).
+`learnloop.substrate.recurrence_groups` exists within [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] to own the behavior summarized by its module contract: Recurrence groups.
 
 The authoritative system-level explanation remains in [[Learning System]], [[State and Persistence]]; this note records where this source module participates rather than restating those concepts.
 
@@ -71,7 +71,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - `input_fingerprint(connection: Any, *, active: bool) -> str` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 611)
 - `refresh_recurrence_groups(vault: LoadedVault, repository: Repository, *, force: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 653) — Recompute the projection when its inputs (or the switch) changed.
 - `prepare_recurrence_groups(repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 667) — Build the groups as PREPARED (not in force): the upgrade's pre-switch step.
-- `activate_recurrence_groups(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 676) — Put prepared groups in force once the vault's config switch has landed.
+- `activate_recurrence_groups(vault: LoadedVault, repository: Repository) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 676) — Put prepared groups in force once the vault's config switch is set.
 
 ### Module constants
 
@@ -117,7 +117,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - `_source_citations(build: _Build, diagnoses: Sequence[Mapping[str, Any]]) -> None` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 369)
 - `_source_taps(build: _Build, connection: Any) -> None` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 390)
 - `_source_judgments(build: _Build, connection: Any) -> None` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 421)
-- `_source_registry_disagreements(build: _Build, diagnoses: Sequence[Mapping[str, Any]]) -> None` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 493) — §3.5: the diagnoser's registry match vs the top-1 neighbour by embedding.
+- `_source_registry_disagreements(build: _Build, diagnoses: Sequence[Mapping[str, Any]]) -> None` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 493) — The diagnoser's registry match vs the top-1 neighbour by embedding.
 - `_write(repository: Repository, *, active: bool, force: bool, prepare: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 616)
 - `_counts(state: Mapping[str, Any]) -> dict[str, int]` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 649)
 - `_has_projection(connection: Any) -> bool` ([source](../../../../../../src/learnloop/substrate/recurrence_groups.py), line 702)

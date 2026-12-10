@@ -47,58 +47,58 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py) |
-| Source lines | 721 |
+| Source lines | 719 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ReachabilityVerdict(StrEnum)` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 105) — §5.8.2's four verdicts, plus one abstention arm.
-  - `reachable(self) -> bool` (line 139; public)
-- `class ContractCell` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 165) — One ``(LO, facet, required capability)`` obligation of a blueprint (§7.2).
-  - `integration(self) -> bool` (line 182; public) — True when some recipe names this cell as its integration component.
-  - `key(self) -> tuple[str, str, str]` (line 192; public)
-  - `as_dict(self) -> dict[str, Any]` (line 195; public)
-- `class CellReachability` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 208) — A contract cell plus its verdict and the instrument evidence behind it.
-  - `remedy(self) -> str` (line 230; public)
-  - `as_dict(self) -> dict[str, Any]` (line 233; public)
-- `class ContractReachabilityReport` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 251) — Per-cell verdicts plus §5.8's aggregate proportions.
-  - `counts(self) -> dict[str, int]` (line 285; public) — Cell count per verdict, every arm present (zeros included).
-  - `integration_counts(self) -> dict[str, int]` (line 294; public)
-  - `cell_count(self) -> int` (line 302; public)
-  - `integration_cell_count(self) -> int` (line 306; public)
-  - `reachable_count(self) -> int` (line 310; public)
-  - `unreachable_count(self) -> int` (line 314; public)
-  - `reachable_share(self) -> float | None` (line 318; public) — Reachable / total, or ``None`` when there are no contract cells.
-  - `integration_reachable_share(self) -> float | None` (line 331; public)
-  - `commissioning_queue(self) -> tuple[CellReachability, ...]` (line 337; public) — Non-reachable cells, cheapest remedy first (Stage 5.1's input).
-  - `by_verdict(self, verdict: ReachabilityVerdict) -> tuple[CellReachability, ...]` (line 347; public)
-  - `summary(self) -> dict[str, Any]` (line 350; public) — Aggregate-only payload (bounded size; safe to embed in doctor JSON).
-  - `as_dict(self) -> dict[str, Any]` (line 372; public)
-- `class InstrumentPool` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 463) — facet -> capability -> instrument ids, plus the roles seen per facet.
-  - `capabilities(self, facet_id: str) -> tuple[str, ...]` (line 475; public) — Observed capabilities for ``facet_id``, in ladder order.
-  - `item_ids(self, facet_id: str, capability: str | None=None) -> tuple[str, ...]` (line 488; public)
-- `build_instrument_pool(vault: LoadedVault, *, statuses: Iterable[str]=INSTRUMENT_STATUSES) -> InstrumentPool` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 498) — Index every active practice item by the cells it can observe.
-- `contract_cells(vault: LoadedVault) -> tuple[tuple[ContractCell, ...], int]` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 560) — Every deduped contract cell in the vault, plus the advisory-component count.
-- `classify_cell(required_capability: str, observed_capabilities: Iterable[str]) -> ReachabilityVerdict` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 624) — The §5.8.2 verdict for one cell, given the capabilities its facet is observed at.
-- `analyze_contract_reachability(vault: LoadedVault, *, statuses: Iterable[str]=INSTRUMENT_STATUSES) -> ContractReachabilityReport` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 664) — Static reachability report over a whole vault (§5.8.2).
+- `class ReachabilityVerdict(StrEnum)` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 103) — Four verdicts, plus one abstention arm.
+  - `reachable(self) -> bool` (line 137; public)
+- `class ContractCell` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 163) — One ``(LO, facet, required capability)`` obligation of a blueprint (§7.2).
+  - `integration(self) -> bool` (line 180; public) — True when some recipe names this cell as its integration component.
+  - `key(self) -> tuple[str, str, str]` (line 190; public)
+  - `as_dict(self) -> dict[str, Any]` (line 193; public)
+- `class CellReachability` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 206) — A contract cell plus its verdict and the instrument evidence behind it.
+  - `remedy(self) -> str` (line 228; public)
+  - `as_dict(self) -> dict[str, Any]` (line 231; public)
+- `class ContractReachabilityReport` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 249) — Per-cell verdicts plus aggregate proportions.
+  - `counts(self) -> dict[str, int]` (line 283; public) — Cell count per verdict, every arm present (zeros included).
+  - `integration_counts(self) -> dict[str, int]` (line 292; public)
+  - `cell_count(self) -> int` (line 300; public)
+  - `integration_cell_count(self) -> int` (line 304; public)
+  - `reachable_count(self) -> int` (line 308; public)
+  - `unreachable_count(self) -> int` (line 312; public)
+  - `reachable_share(self) -> float | None` (line 316; public) — Reachable / total, or ``None`` when there are no contract cells.
+  - `integration_reachable_share(self) -> float | None` (line 329; public)
+  - `commissioning_queue(self) -> tuple[CellReachability, ...]` (line 335; public) — Non-reachable cells, cheapest remedy first (the commissioning input).
+  - `by_verdict(self, verdict: ReachabilityVerdict) -> tuple[CellReachability, ...]` (line 345; public)
+  - `summary(self) -> dict[str, Any]` (line 348; public) — Aggregate-only payload (bounded size; safe to embed in doctor JSON).
+  - `as_dict(self) -> dict[str, Any]` (line 370; public)
+- `class InstrumentPool` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 461) — facet -> capability -> instrument ids, plus the roles seen per facet.
+  - `capabilities(self, facet_id: str) -> tuple[str, ...]` (line 473; public) — Observed capabilities for ``facet_id``, in ladder order.
+  - `item_ids(self, facet_id: str, capability: str | None=None) -> tuple[str, ...]` (line 486; public)
+- `build_instrument_pool(vault: LoadedVault, *, statuses: Iterable[str]=INSTRUMENT_STATUSES) -> InstrumentPool` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 496) — Index every active practice item by the cells it can observe.
+- `contract_cells(vault: LoadedVault) -> tuple[tuple[ContractCell, ...], int]` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 558) — Every deduped contract cell in the vault, plus the advisory-component count.
+- `classify_cell(required_capability: str, observed_capabilities: Iterable[str]) -> ReachabilityVerdict` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 622) — The verdict for one cell, given the capabilities its facet is observed at.
+- `analyze_contract_reachability(vault: LoadedVault, *, statuses: Iterable[str]=INSTRUMENT_STATUSES) -> ContractReachabilityReport` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 662) — Static reachability report over a whole vault.
 
 ### Module constants
 
-- `CAPABILITY_RANK` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 80)
-- `CONTRACT_MODALITIES` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 90)
-- `INSTRUMENT_STATUSES` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 96)
-- `OBSERVING_ROLES` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 102)
-- `_QUEUE_PRIORITY` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 146)
-- `_REMEDY` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 155)
+- `CAPABILITY_RANK` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 78)
+- `CONTRACT_MODALITIES` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 88)
+- `INSTRUMENT_STATUSES` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 94)
+- `OBSERVING_ROLES` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 100)
+- `_QUEUE_PRIORITY` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 144)
+- `_REMEDY` ([src/learnloop/learner/contract_reachability.py](../../../../../../src/learnloop/learner/contract_reachability.py), line 153)
 
 ## Internal implementation anchors
 
-- `_queue_sort_key(row: CellReachability) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 380)
-- `_item_observed_capability(item: PracticeItem, tier: str) -> str` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 393) — Capability a criterion of ``tier`` observes on ``item``.
-- `class _Observation` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 412)
-- `_item_observations(vault: LoadedVault, item: PracticeItem) -> list[_Observation] | None` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 418) — Cells ``item`` can put evidence into, or ``None`` when it cannot be graded.
+- `_queue_sort_key(row: CellReachability) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 378)
+- `_item_observed_capability(item: PracticeItem, tier: str) -> str` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 391) — Capability a criterion of ``tier`` observes on ``item``.
+- `class _Observation` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 410)
+- `_item_observations(vault: LoadedVault, item: PracticeItem) -> list[_Observation] | None` ([source](../../../../../../src/learnloop/learner/contract_reachability.py), line 416) — Cells ``item`` can put evidence into, or ``None`` when it cannot be graded.
 
 ## Who imports or calls it
 

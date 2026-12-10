@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] · Ro
 
 ## Why this module exists
 
-`learnloop.placement.signals` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Interaction signals as placement routes them (field §3.1, live with F2).
+`learnloop.placement.signals` exists within [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] to own the behavior summarized by its module contract: Interaction signals as placement routes them.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,8 +55,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `blocking_signals_by_lo(connection: Any, vault: Any, answers_by_lo: Mapping[str, Iterable[AnswerFacts]]) -> dict[str, tuple[str, ...]]` ([source](../../../../../../src/learnloop/placement/signals.py), line 51) — Signal ids, per LO, that keep it out of fast-track (sorted, stable).
-- `blocking_with_predecessor(connection: Any, vault: Any, answers_by_lo: Mapping[str, Iterable[AnswerFacts]]) -> tuple[dict[str, tuple[str, ...]], dict[str, tuple[str, ...]]]` ([source](../../../../../../src/learnloop/placement/signals.py), line 61) — ``(blocking, predecessor_blocking)``: this derivation's per-LO blocking ids, and the ones the predecessor's derivation produces (RW2d's receipts).
-- `taught_first_by_predecessor(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/placement/signals.py), line 82) — ``(taught_first, predecessor_taught_first)`` among these LOs (equal when RW2d is off).
+- `blocking_with_predecessor(connection: Any, vault: Any, answers_by_lo: Mapping[str, Iterable[AnswerFacts]]) -> tuple[dict[str, tuple[str, ...]], dict[str, tuple[str, ...]]]` ([source](../../../../../../src/learnloop/placement/signals.py), line 61) — ``(blocking, predecessor_blocking)``: this derivation's per-LO blocking ids, and the ones the predecessor's derivation produces (for the workbench-signal receipts).
+- `taught_first_by_predecessor(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/placement/signals.py), line 82) — ``(taught_first, predecessor_taught_first)`` among these LOs (equal when the workbench signals are off).
 - `taught_first_learning_objects(vault: Any, repository: Any, learning_object_ids: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/placement/signals.py), line 97) — Of these LOs, those with help or confusion signals: taught first.
 
 ## Internal implementation anchors

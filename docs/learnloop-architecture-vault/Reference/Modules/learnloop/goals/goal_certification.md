@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.goals.goal_certification` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: Goal certification semantics (knowledge-model §9.5).
+`learnloop.goals.goal_certification` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: Goal certification semantics.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,16 +53,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class FacetDemonstration` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 27) — Capability-matched demonstration state for one facet within an LO (§9.5).
+- `class FacetDemonstration` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 27) — Capability-matched demonstration state for one facet within an LO.
   - `demonstrated(self) -> bool` (line 36; public) — Every required capability has capability-matched direct evidence.
-- `required_capabilities_for_facet(vault: LoadedVault, learning_object: LearningObject, facet_id: str) -> tuple[tuple[str, ...], bool]` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 49) — Capabilities ``facet_id`` is required at within ``learning_object`` (§9.5).
+- `required_capabilities_for_facet(vault: LoadedVault, learning_object: LearningObject, facet_id: str) -> tuple[tuple[str, ...], bool]` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 49) — Capabilities ``facet_id`` is required at within ``learning_object``.
 - `demonstrated_capabilities_for_facet(vault: LoadedVault, repository: Repository, facet_id: str) -> set[str]` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 81) — Capabilities with capability-matched direct/embedded certification credit.
-- `facet_demonstration(vault: LoadedVault, repository: Repository, learning_object: LearningObject, facet_id: str) -> FacetDemonstration` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 100) — The §9.5 demonstration state of one facet within an LO.
-- `class LoCertification` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 120) — Composite-LO certification: component coverage + integration (§9.2/§9.5).
-- `class RecipeGaps` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 130) — The unmet requirements of ONE recipe (§9.2 last bullet, §9.5).
+- `facet_demonstration(vault: LoadedVault, repository: Repository, learning_object: LearningObject, facet_id: str) -> FacetDemonstration` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 100) — The demonstration state of one facet within an LO.
+- `class LoCertification` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 120) — Composite-LO certification: component coverage + integration.
+- `class RecipeGaps` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 130) — The unmet requirements of ONE recipe.
   - `satisfied(self) -> bool` (line 161; public)
 - `recipe_gaps(vault: LoadedVault, repository: Repository, learning_object: LearningObject, *, demonstrated: Callable[[str], set[str]] | None=None) -> tuple[RecipeGaps, ...]` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 185) — Per-recipe gaps for every declared recipe, in declaration order.
-- `lo_certification(vault: LoadedVault, repository: Repository, learning_object: LearningObject, *, demonstrated: Callable[[str], set[str]] | None=None) -> LoCertification` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 276) — Whether a composite LO is demonstrated (§9.2 last bullet, §9.5).
+- `lo_certification(vault: LoadedVault, repository: Repository, learning_object: LearningObject, *, demonstrated: Callable[[str], set[str]] | None=None) -> LoCertification` ([source](../../../../../../src/learnloop/goals/goal_certification.py), line 276) — Whether a composite LO is demonstrated.
 
 ## Internal implementation anchors
 

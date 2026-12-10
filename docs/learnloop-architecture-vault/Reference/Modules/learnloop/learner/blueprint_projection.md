@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] · Root: 
 
 ## Why this module exists
 
-`learnloop.learner.blueprint_projection` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Blueprint likelihood projections (knowledge-model §9.2).
+`learnloop.learner.blueprint_projection` exists within [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] to own the behavior summarized by its module contract: Blueprint likelihood projections.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,12 +62,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `as_dict(self) -> dict[str, object]` (line 108; public)
 - `class LoReadiness` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 119)
   - `as_dict(self) -> dict[str, object]` (line 126; public)
-- `guess_floor_for_item(item: PracticeItem, config) -> float` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 164) — The selected-response guess floor for an item (§9.2).
-- `project_recipe(recipe: BlueprintRecipe, component_recall: ComponentRecall, *, slip: float, guess: float) -> RecipeProjection` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 205) — Success probability for one recipe (§9.2 recipe core).
+- `guess_floor_for_item(item: PracticeItem, config) -> float` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 164) — The selected-response guess floor for an item.
+- `project_recipe(recipe: BlueprintRecipe, component_recall: ComponentRecall, *, slip: float, guess: float) -> RecipeProjection` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 205) — Success probability for one recipe.
 - `project_blueprint(blueprint: Blueprint, component_recall: ComponentRecall, *, slip: float, guess: float) -> BlueprintProjection` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 264) — Success probability for one blueprint = max over its applicable recipes.
-- `project_lo_readiness(learning_object: LearningObject, component_recall: ComponentRecall, *, slip: float, guess: float=0.0) -> LoReadiness` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 290) — ``readiness(lo) = Σ blueprint.weight × P(success)`` (§9.2), weight-normalized.
-- `item_exercised_recipes(vault: LoadedVault, item: PracticeItem, learning_object: LearningObject) -> list[BlueprintRecipe]` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 347) — Recipes an item exercises, via its criteria ``recipe_ids`` (§5.1/§7.2).
-- `predict_item_success(vault: LoadedVault, item: PracticeItem, learning_object: LearningObject, component_recall: ComponentRecall) -> float | None` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 370) — P(success) on a specific item via the blueprint recipes it exercises (§9.2).
+- `project_lo_readiness(learning_object: LearningObject, component_recall: ComponentRecall, *, slip: float, guess: float=0.0) -> LoReadiness` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 290) — ``readiness(lo) = Σ blueprint.weight × P(success)``, weight-normalized.
+- `item_exercised_recipes(vault: LoadedVault, item: PracticeItem, learning_object: LearningObject) -> list[BlueprintRecipe]` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 347) — Recipes an item exercises, via its criteria ``recipe_ids``.
+- `predict_item_success(vault: LoadedVault, item: PracticeItem, learning_object: LearningObject, component_recall: ComponentRecall) -> float | None` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 370) — P(success) on a specific item via the blueprint recipes it exercises.
 
 ### Module constants
 
@@ -80,7 +80,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_product(values: list[float]) -> float` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 136)
 - `_weighted_geometric_mean(pairs: list[tuple[float, float]]) -> float` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 143) — ``Π p_i^(w_i / Σ w)`` over (recall, weight) pairs; 1.0 when empty.
 - `_n_options(item: PracticeItem) -> int | None` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 180) — Best-effort option count from a structured expected answer; None if unknown.
-- `_gating_conjuncts(recipe: BlueprintRecipe) -> list[RecipeComponent]` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 192) — The components that materially gate this recipe's likelihood (§8.2).
+- `_gating_conjuncts(recipe: BlueprintRecipe) -> list[RecipeComponent]` ([source](../../../../../../src/learnloop/learner/blueprint_projection.py), line 192) — The components that materially gate this recipe's likelihood.
 
 ## Who imports or calls it
 

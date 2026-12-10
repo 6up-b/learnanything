@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.goals.use_weights` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: Router objective RO4 §8.5: a goal's use weights, the objective's preferences about what knowledge is for.
+`learnloop.goals.use_weights` exists within [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] to own the behavior summarized by its module contract: A goal's use weights: the router objective's preferences about what knowledge is for.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

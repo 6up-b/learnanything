@@ -54,12 +54,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Public API
 
-- `prefilter_section(connection: sqlite3.Connection) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 44) — A1: receipts by decision kind against the decisions they cover, and what they cost.
-- `measurement_section(connection: sqlite3.Connection) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 97) — A2: objectives by arm, and each arm's measurement states (censoring by treatment, visible).
-- `outcome_section(connection: sqlite3.Connection, vault: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 128) — A2, A4: the derived outcomes under the vault's outcome version, and A4's skip reasons.
-- `time_section(connection: sqlite3.Connection, vault: Any, repository: Any, *, as_of: str, success_correctness: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 180) — A3: the first-delayed-success proxy.
-- `floor_and_pick_section(connection: sqlite3.Connection) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 195) — A5, A6, A8: the not_ready floor's draws, the delayed picks' ties, the thin supports.
-- `hypothesis_marks_section(connection: sqlite3.Connection, vault: Any, repository: Any, *, success_correctness: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 485) — FG1c (spec §7) and row 6 of the router objective's logging: the exposure table's coverage, and how far the marks can be trusted, each labelled as conditional on being observed.
+- `prefilter_section(connection: sqlite3.Connection) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 44) — Receipts by decision kind against the decisions they cover, and what they cost.
+- `measurement_section(connection: sqlite3.Connection) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 97) — Objectives by arm, and each arm's measurement states (censoring by treatment, visible).
+- `outcome_section(connection: sqlite3.Connection, vault: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 128) — The derived outcomes under the vault's outcome version, and the skip reasons.
+- `time_section(connection: sqlite3.Connection, vault: Any, repository: Any, *, as_of: str, success_correctness: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 180) — The first-delayed-success proxy.
+- `floor_and_pick_section(connection: sqlite3.Connection) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 195) — The not_ready floor's draws, the delayed picks' ties, the thin supports.
+- `hypothesis_marks_section(connection: sqlite3.Connection, vault: Any, repository: Any, *, success_correctness: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 485) — The learner's marks and the router objective's exposure logging: the exposure table's coverage, and how far the marks can be trusted, each labelled as conditional on being observed.
 - `build_report(connection: sqlite3.Connection, vault: Any, repository: Any, *, as_of: str, success_correctness: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 511)
 - `lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/ops/capture_report.py), line 555) — The plain-text report.
 

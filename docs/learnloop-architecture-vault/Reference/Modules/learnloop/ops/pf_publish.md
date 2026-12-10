@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.ops.pf_publish` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Publish verified PF-b survivors into their family as ordinary items (Slice 2 §5.3).
+`learnloop.ops.pf_publish` exists within [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] to own the behavior summarized by its module contract: Publish verified problem-family survivors into their family as ordinary items.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Configuration]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,31 +54,31 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 ## Public API
 
-- `class PublishRefused(ValueError)` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 76) — The candidate may not be published (unverified, disabled, wrong state).
-- `class VariantContradictsRequiredMethod(PublishRefused)` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 80) — The one-time publication judgment found that the variant's stem prohibits or contradicts the parent's required method, while the parent's rubric (copied verbatim) grades use of it (review F10; redesign 2026-10-14): rejected, so a later run regenerates the variant.
-- `class RequiredMethodUnjudged(PublishRefused)` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 87) — A variant of a parent with a required method has no recorded one-time judgment of its stem yet (no judge was ready, or it refused or failed): not published, never with an unchecked appended sentence.
-- `utc_day_bounds(clock: Clock | None=None) -> tuple[str, str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 98)
-- `remaining_publish_slots(vault: LoadedVault, repository: Repository, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 106)
-- `published_item_id(candidate_id: str) -> str` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 114)
-- `variant_method_verdict(connection: Any, row: Mapping[str, Any], parent: PracticeItem) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 118) — The one-time publication judgment recorded for this candidate's stem against the parent's required method (``consistent`` / ``contradicts``), or None (the parent requires none, or nothing is recorded yet).
-- `build_item_payload(vault: LoadedVault, parent: PracticeItem, row: dict[str, Any], *, item_id: str, now_iso: str, method_verdict: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 132) — The published item's payload, copied from the parent's contract.
+- `class PublishRefused(ValueError)` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 77) — The candidate may not be published (unverified, disabled, wrong state).
+- `class VariantContradictsRequiredMethod(PublishRefused)` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 81) — The one-time publication judgment found that the variant's stem prohibits or contradicts the parent's required method, while the parent's rubric (copied verbatim) grades use of it: rejected, so a later run regenerates the variant.
+- `class RequiredMethodUnjudged(PublishRefused)` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 88) — A variant of a parent with a required method has no recorded one-time judgment of its stem yet (no judge was ready, or it refused or failed): not published, never with an unchecked appended sentence.
+- `utc_day_bounds(clock: Clock | None=None) -> tuple[str, str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 99)
+- `remaining_publish_slots(vault: LoadedVault, repository: Repository, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 107)
+- `published_item_id(candidate_id: str) -> str` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 115)
+- `variant_method_verdict(connection: Any, row: Mapping[str, Any], parent: PracticeItem) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 119) — The one-time publication judgment recorded for this candidate's stem against the parent's required method (``consistent`` / ``contradicts``), or None (the parent requires none, or nothing is recorded yet).
+- `build_item_payload(vault: LoadedVault, parent: PracticeItem, row: dict[str, Any], *, item_id: str, now_iso: str, method_verdict: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 133) — The published item's payload, copied from the parent's contract.
 - `judged_inputs(vault: LoadedVault, parent: PracticeItem, family: ActivityFamily) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 229) — The parent/family revisions and effective rubric a family run is judged against.
 - `stale_inputs(vault: LoadedVault, row: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 251) — The judged inputs that no longer hold (empty when the selection is current).
 - `class StaleSelection(PublishRefused)` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 267) — The selection was judged against a parent or family that has since changed.
 - `publish_candidate(vault: LoadedVault, repository: Repository, candidate_id: str, *, clock: Clock | None=None) -> tuple[LoadedVault, str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 271) — Publish one selected, verified candidate; idempotent after a crash.
-- `judge_variant_stem(vault: LoadedVault, repository: Repository, row: Mapping[str, Any], method_judge: Any, *, owner: tuple[str, str], clock: Clock | None=None, strict: bool=False) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 477) — The one-time publication judgment of a variant's stem (redesign 2026-10-14): does it prohibit or contradict the parent's required method?
-- `publish_selected(vault: LoadedVault, repository: Repository, candidate_ids: list[str], *, clock: Clock | None=None, method_judge: Any=None, judge_owner: tuple[str, str]=PUBLISH_JUDGE_OWNER) -> tuple[LoadedVault, dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 524) — Publish in order while today's cap allows; the rest stay ``selected``.
+- `judge_variant_stem(vault: LoadedVault, repository: Repository, row: Mapping[str, Any], method_judge: Any, *, owner: tuple[str, str], clock: Clock | None=None, strict: bool=False) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 477) — The one-time publication judgment of a variant's stem: does it prohibit or contradict the parent's required method?
+- `publish_selected(vault: LoadedVault, repository: Repository, candidate_ids: list[str], *, clock: Clock | None=None, method_judge: Any=None, judge_owner: tuple[str, str]=PUBLISH_JUDGE_OWNER) -> tuple[LoadedVault, dict[str, Any]]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 524) — Publish in order while the day's cap allows; the rest stay ``selected``.
 
 ### Module constants
 
-- `_LOGGER` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 48)
-- `PUBLISH_POLICY_VERSION` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 50)
-- `JUDGED_INPUTS_VERSION` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 51)
-- `_CONTRACT_FIELDS` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 53)
-- `PF_TAG` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 59)
-- `TRACE_RELATIONS` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 62)
-- `PF_KEY_STATUS` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 68)
-- `PUBLISH_JUDGE_OWNER` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 95)
+- `_LOGGER` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 49)
+- `PUBLISH_POLICY_VERSION` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 51)
+- `JUDGED_INPUTS_VERSION` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 52)
+- `_CONTRACT_FIELDS` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 54)
+- `PF_TAG` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 60)
+- `TRACE_RELATIONS` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 63)
+- `PF_KEY_STATUS` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 69)
+- `PUBLISH_JUDGE_OWNER` ([src/learnloop/ops/pf_publish.py](../../../../../../src/learnloop/ops/pf_publish.py), line 96)
 
 ### Explicit exports
 
@@ -108,10 +108,10 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `_contract_view(vault: LoadedVault, parent: PracticeItem) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 216) — What the judges compared against and what publication copies from the parent.
 - `_publish_locked(vault: LoadedVault, repository: Repository, candidate_id: str, *, clock: Clock | None) -> tuple[LoadedVault, str]` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 287)
-- `_record_variant_key_check(connection: Any, item: PracticeItem, row: Mapping[str, Any], *, now_iso: str, decision_id: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 382) — A published variant of a textbook exercise records PF's verification of it as a reference-key check bound to its own content (idempotent).
+- `_record_variant_key_check(connection: Any, item: PracticeItem, row: Mapping[str, Any], *, now_iso: str, decision_id: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 382) — A published variant of a textbook exercise records its own verification as a reference-key check bound to its own content (idempotent).
 - `_refuse_stale(repository: Repository, row: Mapping[str, Any], changed: list[str], now_iso: str) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 415) — Ledger the refusal and retire the selection from the backlog (regenerate to retry).
-- `_refuse_contradiction(repository: Repository, row: Mapping[str, Any], reason: str, now_iso: str) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 432) — Ledger the refusal and reject the candidate (re-review F10; regenerate to retry).
-- `_check_ledger(row: dict[str, Any], verdicts: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 449) — Publication reads the authoritative verdicts (§5.8), never workflow JSON.
+- `_refuse_contradiction(repository: Repository, row: Mapping[str, Any], reason: str, now_iso: str) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 432) — Ledger the refusal and reject the candidate (regenerate to retry).
+- `_check_ledger(row: dict[str, Any], verdicts: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 449) — Publication reads the authoritative verdicts, never workflow JSON.
 - `_initialize_scheduling(repository: Repository, item: PracticeItem, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/ops/pf_publish.py), line 468) — Fresh scheduling state, as the next state sync would derive it, only when absent.
 
 ## Who imports or calls it
