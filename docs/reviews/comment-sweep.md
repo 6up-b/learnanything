@@ -7,7 +7,7 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep runs in waves (A to G so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
+The sweep runs in waves (A to H so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
 separate commit for the regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
@@ -1129,3 +1129,168 @@ branch's three-line change to this file will conflict on rebase.
 
 `content` is done (all six subpackages) and `data_capture/gates.py`. Next: the previously excluded packages,
 smallest first, as wave E listed them.
+
+## Wave H
+
+Scope: the first seven of the packages earlier waves excluded because they hold persisted meaning, in order `goals`,
+`placement`, `params`, `config`, `learner`, `substrate`, `ops`, at base `e9feda852b`. No local branch newer than
+`origin/main` touched them (checked before the first package). The method, regexes and proofs are wave G's (tooling
+copied to `~/.cache/learnloop-csweep/h/`), with these changes:
+
+- the schema base was dumped again at `e9feda852b` (2,186 schemas) and every commit's dump compared byte for byte;
+- **pure citations are removed by a script, then read.** `autocite.py` deletes a parenthetical that holds a `§` and
+  nothing but citation tokens (`(§5.2)`, `(knowledge-model §9.2)`, `(§5.4 q.3/q.4)`, `(KM §9.6)`) from comments and
+  from module and function docstrings, never from class docstrings (they can be schema text). Every such deletion is in
+  the diff and was read with the rest; a citation inside a sentence, or one that carried meaning, was rewritten by hand;
+- `strict.py` is `blocks.py` with a narrower regex (ids, sections, specs, dates, findings, owner decisions, history
+  words) for the large files, where the broad regex mostly returns domain words ("review", "follow-up", "owner",
+  "Codex" as a route);
+- **the config package's model docstrings are schema text.** Every `BaseModel` in `config/schema.py` reaches
+  `model_json_schema()`, so no class docstring there was edited; only `#`/`#:` comments changed. A first pass edited
+  `config.retired.KeepsRetiredFields`'s docstring (it cites "arc C"); the schema comparison failed on exactly that
+  class and the edit was reverted;
+- `params`: the parameter registry reads `# decision parameter` lines from the modules of its inventory, and its
+  rationale strings are mirrored into each vault's `parameter_registry` rows. Only comments changed; the breadcrumb
+  count of every changed file is unchanged (`fitted_params.py` 1, `parameter_registry.py` 3) and
+  `tests/test_registry_audit.py` joined the core set;
+- test runs: the core set (CLI help snapshot, structure ratchets, test layout, kill switches, registry audit), the
+  broad and scanner sets of waves B to G, every test that imports a changed module directly or names its path, and the
+  package's source-text readers (`srtests.sh`); at most 20 files per pytest run, `-n 2`, one run at a time in a 4 GB
+  scope. `test_identity_pins.py`, `test_lesson_steps_ls2_census.py` and `test_architecture.py` ran alone after each
+  group. `placement`, `params` and `config` shared one run (independent comment edits, each proved and committed on
+  its own), as did `learner`, `substrate` and `ops`.
+
+| Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| goals | 19 (14 edited) | 147 | 132 | 0 | 15 | 0 |
+| placement | 9 (9 edited) | 78 | 57 | 0 | 21 | 0 |
+| params | 4 (3 edited) | 190 | 187 | 0 | 3 | 0 |
+| config | 8 (4 edited) | 164 | 45 | 0 | 119 (55 are model class docstrings) | 0 |
+| learner | 28 (25 edited) | 261 | 210 | 0 | 51 | 2 |
+| substrate | 26 (22 edited) | 268 | 223 | 0 | 45 | 1 |
+| ops | 31 (27 edited) | 218 | 167 | 0 | 51 | 1 |
+| **total** | 125 (104 edited) | 1,326 | 1,021 | 0 | 305 | 4 |
+
+Blocks, not lines, counted at the base by the broad regex (`scan.RX`); "kept" means the block's exact text is still in
+the file. The id-free and strict searches found more, which were judged the same way but are not in the counts.
+
+### What was kept, and why
+
+- **"Successor" and "predecessor" naming a tagged algorithm version.** `facet_state_reader.py`, `mastery.py`,
+  `replay.py`, `learner_profile.py`, `upgrades.py`, `kill_switches.py` and `template.py` use them for the two sides of
+  a tag (`SUCCESSOR_CHAIN`, "the facet-belief successor (mvp-0.59)", "the claim-fixes successor", a `Link`'s
+  predecessor): that is the code's vocabulary, and the tag beside it is the fact. Where "the predecessor's" meant
+  "as before this feature" with no tag (most `config/schema.py` switch comments), it now says what the off path is
+  ("the prompt without the learner's state, byte for byte").
+- **Version histories.** `CANONICAL_PROJECTION_VERSION`'s v1 to v8 notes keep their "Before vN ..." sentences (they
+  say what each version changed in derived state); only the stage names beside them went ("pre-P2", "stabilization
+  A3", "pipeline audit"). `COLD_PROBE_POLICY_VERSION` v1/v2, `item_fingerprints` v2 and `pf_generation` v2 likewise.
+- **Measurements with their data**: 55 of 64 contract cells and 0 of 19 integration cells reachable on
+  `fixtures/linear_algebra`, 43 attempts spent, 25 of 39 facets uninstrumented, `14/39 = 0.36`, "about 17x".
+- **Code-level names**: `goal_contracts`' "Check 1" to "Check 5" (the function's five checks), the `b2` suite, the
+  Tier-1 Decider (a config key), `P0` where it names `p0_effective_evidence_mass`'s masses, `pfc_*` functions and
+  `PFC_*` constants (prose around them now says "unverified criteria"), `predecessor_blocking` and
+  `blocking_with_predecessor` in placement (the derivation without workbench rows, now said in words), the
+  "Layer-5" contract shape, migration numbers stating schema facts (065, 078, 124, 132, 139, 141, 170, 174, 198, 214,
+  220, 234, 246, 262), `ADR-017`/`ADR-019`, and pointers to `docs/reviews/` records (`refactor-floor-2-design.md`,
+  `followups-oct31.md`, `decider-v1-2.md`, `evsi-calibration.md`, `learner-blindness-relax.md`,
+  `adaptive-difficulty-ad23.md` §1.2 as the pre-registration).
+- `# noqa` reasons, untouched.
+
+### Stage ids and what they name
+
+`PF-c` is the valid-alternative gate's unverified criteria, `PF-b` problem-family generation, `A6` the belief
+withdrawal in `surfaced_beliefs`/`independence_audit`/`hypothesis_claims` but the opportunistic trace observations in
+`canonical_projection`/`facet_evidence_timeline` (the measurement spec's §3.A6), `A1` guard 1/2 the supporting-credit
+license and the embedded-credit cap, `A2`/`A3`/`A5` laddered stems, error hunts and discrimination profiles, `B1`/`B3`
+capability dominance and prerequisite entailment, `D1`/`D2` the collapse candidates and the facet mint gate, `§5.7`
+the delayed cold probe, `§5.8.2` the reachability measurement, `KM2`/`KM3` the canonical projection and the dual-axis
+split, `RW2d` the workbench signals, `RW6a` the session recap's "Since last time", `RO0`/`RO1`/`RO4`/`RO5`/`RO6` the
+router objective's receipts, its surprise-factor switches, the objective and use weights, the calibration arms and
+the learned tail, `S1` the exercise import, `S5` the retrieval intervention outcomes, `T4`/`T5`/`T6` (Slice 2) the
+contamination scan, the stored-vector nominator and the keyword index, `T8` the success head, `C0a`/`C0b`/`C2`/`C3`/`C5`
+section coverage, the deliverable path, note links, exam scoping and notes as learner text, `LP-min (a)` the claim
+fixes, `P1 step N` the substrate's modules by name, "today's rule" in placement the default rule (any miss returns
+the LO to learning).
+
+### Stale claims fixed
+
+- `learner/capability_mapping.py`, module docstring: the allocation's consumer, "the mvp-0.7 write path", "lands with
+  KM2"; it exists, and the docstring now says the allocation's consumer is that write path.
+- `learner/recall_calibration.py`: "`learnloop init` now writes the P0.5 default (mvp-0.8)"; init writes the latest
+  algorithm version, which is why the scaffold vault is pinned. The comment now says so.
+- `substrate/p0_projection.py`, module docstring: "The default projection version is NOT flipped here; that cutover is
+  P0.5's job"; the vault's algorithm version decides the default, and the docstring now says that.
+- `ops/settings_store.py`, module docstring: its two write paths were "both new to the codebase (config was previously
+  read-only)"; `ops.upgrades.rewrite_algorithm_version`, which the same docstring names as the pattern it mirrors, also
+  writes the config. It now says only "Two write paths".
+
+### Program-read text left alone in wave H
+
+- `config/schema.py`: every model class docstring (55 flagged by the broad regex, 43 by the strict one). They are the
+  JSON schema descriptions of the config models and still use "the successor" (51 times), "the predecessor" (39),
+  `TE1b`, `TE3b`, `§12.1`, `§12.2`, for example `FacetDiagnosticConfig`, `DiagnosisConfig`, `RouterObjectiveConfig`,
+  `TeacherConfig`, `AdaptiveDifficultyConfig`. Field `description=` texts are data too and were not read for edits.
+- `config/retired.py`: `KeepsRetiredFields`' class docstring ("arc C retired", a schema description: the one edit the
+  schema comparison caught), and the step labels in `RETIRED_FIELDS` rows (`D7`, `K10.16`, `G2-R33`, `H6`, `F2`,
+  `ink-glm-ocr`), which are row data.
+- `config/template.py`: the decision-only template is a string written into every new vault's `learnloop.toml`; it
+  names `PF-b` in a comment of that TOML.
+- `params/parameter_registry.py`: about 99 rationale strings carry stage ids, review findings or owner decisions
+  ("FG1 spec §8: the structural bound ...", "keep (Codex re-review F8): ...", "keep: owner decision, clarified in step
+  5: ...", "kill switch for RO1's successor mvp-0.46 ..."). They are mirrored into each vault's `parameter_registry`
+  rows (the file's own "Kept byte for byte" comments say so), so a rewording changes persisted rows.
+- `placement/report.py`: three report notes ("Slice 1 E1 measures ...", two naming `PF-c`).
+- `ops`: `plan_transport`'s message ("plan-first transport, owner decision ..."), `pf_generation`'s refusal ("the PF-b
+  kill switch"), `capture_report`'s section label ("router objective RO5 §9 item 6"), and the upgrade table's rows and
+  tag names in `upgrades.py` (only its comments and docstrings changed).
+- No CLI command docstring lives in these packages (the callback list from the running app names none); none changed.
+
+### Follow-ups
+
+- One data-string change for the text above, under the algorithm-change playbook where it reaches persisted state:
+  the registry rationales (a refresh rewrites every vault's `parameter_registry` rows), the config model docstrings
+  (they move the config JSON schemas), the template's TOML comment (new vaults only), and the report and refusal
+  strings (no persistence).
+- Seams documented as empty, now said plainly: `instrument_serving.unservable_reason` has no arms and returns None;
+  `facet_diagnostics.INFERRED_CELL_COVERAGE_DISCOUNT` has no producer of inferred cells; `CertifiedCell.basis` is
+  always `direct` (no substitution rule exists).
+- The remaining excluded packages, a later wave: `scheduling`, `attempts`, `db`, `adaptive_difficulty`, `daily_plan`,
+  `diagnosis`, and `algorithm_versions.py`.
+
+### Where a rewrite may have lost nuance
+
+- `learner/independence_audit.py`, module docstring: "What went wrong" (the old promotion rule, "until now") became a
+  description of the stored beliefs the audit judges: beliefs promoted by counting authored `surface_family` strings.
+  That is still a statement about history, kept because it is a fact about rows the audit reads.
+- `substrate/canonical_projection.py`, `_adjudicated_score_fraction`: "Under ruling A (2026-07-27) ... post-ruling
+  adjudications ... BEFORE the ruling" became "such adjudications" and "older adjudications that wrote no revision";
+  the date that separated them is gone, so a reader no longer knows when.
+- `goals/goal_contracts.py`, check 3: "(H2 fail-open fix)" became "(checking only those would fail open)".
+- `placement`: "today's rule" became "the default rule" throughout (any miss returns the LO to learning), and `PF-c`
+  became the valid-alternative gate's unverified criteria while the `pfc_*` names stay.
+- `config/schema.py`: "off, the predecessor" became what the off path is; for the learned tail and the mvp-0.50 parts,
+  where the off path is a whole earlier behaviour, it now says "as below mvp-0.49" / "as below mvp-0.50". The probe
+  coin's "by the owner's decision of 2026-11-23 that the share derives from an existing arm's rate" became "the share
+  derives from an existing arm's rate rather than a price of its own" (the reason is an inference).
+- `learner/facet_state_reader.py`, `facet_belief_corrections_on`: "were a vault already at the successor as first
+  landed, a new tag and switch would gate them here alone" became "giving them a tag and switch of their own would be
+  a change here alone"; the claim that no vault held the uncorrected successor is kept as stated.
+- `params/parameter_registry.py`: "Meas §3.A2-§3.A5" is now "the four instrument classes (discrimination profiles,
+  error hunts, contrast pairs, laddered stems)", taken from the module inventory beneath it; "the first evening, step
+  4" is "questions from the part of a section read".
+- `learner/contract_reachability.py` and `ops/doctor.py`: "Step 0 measured" became "a measurement on
+  `fixtures/linear_algebra` found"; the numbers stay.
+- `A6` meant two things: the belief withdrawal (learner package) and the trace observations (canonical projection,
+  facet evidence timeline). Each was renamed from its code, not from the id.
+
+### Where wave H stopped
+
+Done, one commit per package: `goals`, `placement`, `params`, `config`, `learner`, `substrate`, `ops`, then one vault
+regeneration for the group. Test runs, all passing: `goals` alone (143 files), `placement` with `params` and `config`
+(271 files), `learner` with `substrate` and `ops` (570 files), each set split into runs of at most 20 files; the three
+lone tests after each group (`test_identity_pins.py` 376, `test_lesson_steps_ls2_census.py` 9, `test_architecture.py`
+18 passed). Still excluded, for a later wave: `scheduling`, `attempts`, `db`, `adaptive_difficulty`, `daily_plan`,
+`diagnosis` and `algorithm_versions.py`. Wave H's tooling is in `~/.cache/learnloop-csweep/h/`: the per-package edit
+files (`edits/`), `autocite.py`, `strict.py`, `importers.sh`, `ap.sh`, `runtests.sh` (20 files per run, 4 GB),
+`alone.sh`, `schemacheck.sh` and the schema base for `e9feda852b`, and the test logs.
