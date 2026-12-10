@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/sim/diagnostic_validation.py](../../../../../../src/learnloop/sim/diagnostic_validation.py) |
-| Source lines | 645 |
+| Source lines | 647 |
 | Owning package | [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] |
 | Architecture layer | `simulation` |
 | Refactor status | `EVALUATION` |
@@ -56,37 +56,37 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class PlantedResponse` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 110)
-- `planted_response(planted: str, instrument: CompiledInstrument, rng: random.Random) -> PlantedResponse` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 134) — Behavioral response of one planted student to one instrument.
-- `class EpisodeValidationResult` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 195)
-  - `as_dict(self) -> dict[str, Any]` (line 210; public)
-- `class SimulationRefusal` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 229) — Why the simulation ran no episode on a vault: switches it cannot run with.
-  - `message(self) -> str` (line 243; public)
-  - `as_dict(self) -> dict[str, Any]` (line 252; public)
-- `class NotRun` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 257) — A requested (planted, seed) run that produced no episode, and why.
-  - `as_dict(self) -> dict[str, Any]` (line 264; public)
-- `simulation_refusal(vault) -> SimulationRefusal | None` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 268) — The switches on in this (overridden) config that leave the simulation nothing to run, or None.
-- `class ValidationReport` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 294)
-  - `by_planted(self) -> dict[str, dict[str, Any]]` (line 301; public)
-  - `as_dict(self) -> dict[str, Any]` (line 317; public)
-  - `passes(self, *, label_accuracy_threshold: float, action_accuracy_threshold: float) -> bool` (line 331; public) — Checkpoint 4 entry gate: every planted type classified at or above threshold within the budget, with matching instructional actions.
-- `seeded_ulids(seed: int, start: datetime) -> Iterator[None]` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 368) — Every ULID this process mints inside the block comes from a stream ``seed`` fixes.
-- `run_probe_validation(source_vault: Path, workdir: Path, *, planted_types: tuple[str, ...]=PLANTED_TYPES, seeds: tuple[int, ...]=(11, 12, 13), learning_object_id: str | None=None, claim_level: float=0.7, config_overrides: Mapping[str, Any] | None=None) -> ValidationReport` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 404) — Run the planted-type episode validation against copies of one vault.
+- `class PlantedResponse` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 111)
+- `planted_response(planted: str, instrument: CompiledInstrument, rng: random.Random) -> PlantedResponse` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 135) — Behavioral response of one planted student to one instrument.
+- `class EpisodeValidationResult` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 196)
+  - `as_dict(self) -> dict[str, Any]` (line 211; public)
+- `class SimulationRefusal` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 230) — Why the simulation ran no episode on a vault: switches it cannot run with.
+  - `message(self) -> str` (line 244; public)
+  - `as_dict(self) -> dict[str, Any]` (line 253; public)
+- `class NotRun` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 258) — A requested (planted, seed) run that produced no episode, and why.
+  - `as_dict(self) -> dict[str, Any]` (line 265; public)
+- `simulation_refusal(vault) -> SimulationRefusal | None` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 269) — The switches on in this (overridden) config that leave the simulation nothing to run, or None.
+- `class ValidationReport` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 295)
+  - `by_planted(self) -> dict[str, dict[str, Any]]` (line 302; public)
+  - `as_dict(self) -> dict[str, Any]` (line 318; public)
+  - `passes(self, *, label_accuracy_threshold: float, action_accuracy_threshold: float) -> bool` (line 332; public) — Checkpoint 4 entry gate: every planted type classified at or above threshold within the budget, with matching instructional actions.
+- `seeded_ulids(seed: int, start: datetime) -> Iterator[None]` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 369) — Every ULID this process mints inside the block comes from a stream ``seed`` fixes.
+- `run_probe_validation(source_vault: Path, workdir: Path, *, planted_types: tuple[str, ...]=PLANTED_TYPES, seeds: tuple[int, ...]=(11, 12, 13), learning_object_id: str | None=None, claim_level: float=0.7, config_overrides: Mapping[str, Any] | None=None) -> ValidationReport` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 405) — Run the planted-type episode validation against copies of one vault.
 
 ### Module constants
 
-- `VALIDATION_START` ([src/learnloop/sim/diagnostic_validation.py](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 74)
-- `PLANTED_TYPES` ([src/learnloop/sim/diagnostic_validation.py](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 76)
-- `_CORRECT_OUTCOMES` ([src/learnloop/sim/diagnostic_validation.py](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 84)
-- `_WEAK_OUTCOMES` ([src/learnloop/sim/diagnostic_validation.py](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 96)
+- `VALIDATION_START` ([src/learnloop/sim/diagnostic_validation.py](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 75)
+- `PLANTED_TYPES` ([src/learnloop/sim/diagnostic_validation.py](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 77)
+- `_CORRECT_OUTCOMES` ([src/learnloop/sim/diagnostic_validation.py](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 85)
+- `_WEAK_OUTCOMES` ([src/learnloop/sim/diagnostic_validation.py](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 97)
 
 ## Internal implementation anchors
 
-- `_effective_slot(planted: str, instrument: CompiledInstrument) -> str` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 116)
-- `_expected_label(planted: str, diagnosed: str | None) -> bool` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 349)
-- `_action_for_label(label: str | None) -> str | None` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 357)
-- `_run_one_episode(vault_root: Path, *, planted: str, seed: int, learning_object_id: str | None, claim_level: float, config_overrides: Mapping[str, Any] | None) -> EpisodeValidationResult | SimulationRefusal | str` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 452) — One planted run: its result, the refusal, or why it opened no episode.
-- `_submit_response(vault, repository: Repository, practice_item_id: str, presentation_id: str, response: PlantedResponse, *, clock: FrozenClock) -> None` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 584)
+- `_effective_slot(planted: str, instrument: CompiledInstrument) -> str` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 117)
+- `_expected_label(planted: str, diagnosed: str | None) -> bool` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 350)
+- `_action_for_label(label: str | None) -> str | None` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 358)
+- `_run_one_episode(vault_root: Path, *, planted: str, seed: int, learning_object_id: str | None, claim_level: float, config_overrides: Mapping[str, Any] | None) -> EpisodeValidationResult | SimulationRefusal | str` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 453) — One planted run: its result, the refusal, or why it opened no episode.
+- `_submit_response(vault, repository: Repository, practice_item_id: str, presentation_id: str, response: PlantedResponse, *, clock: FrozenClock) -> None` ([source](../../../../../../src/learnloop/sim/diagnostic_validation.py), line 586)
 
 ## Who imports or calls it
 
@@ -99,7 +99,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ApplyAttemptInput`, `AttemptDraft`, `GradeAttribution`, `ResolvedGrade`, `apply_attempt`; calls `ApplyAttemptInput`, `AttemptDraft`, `GradeAttribution`, `ResolvedGrade`, `apply_attempt`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ApplyAttemptInput`, `AttemptDraft`, `GradeAttribution`, `ResolvedGrade`, `apply_attempt`, `historical_writer`; calls `ApplyAttemptInput`, `AttemptDraft`, `GradeAttribution`, `ResolvedGrade`, `apply_attempt`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `resolved_rubric`; calls `resolved_rubric`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `FrozenClock`; calls `FrozenClock`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`

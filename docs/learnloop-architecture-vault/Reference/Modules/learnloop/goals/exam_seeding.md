@@ -46,40 +46,40 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/goals/exam_seeding.py](../../../../../../src/learnloop/goals/exam_seeding.py) |
-| Source lines | 497 |
+| Source lines | 499 |
 | Owning package | [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ExamSeedingError(ValueError)` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 74)
-- `exam_ingest_instructions(extra_instructions: str | None=None) -> str` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 78) — Canonical-ingestor instructions for ingesting a past practice exam.
-- `class ExamOutcome` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 106)
-- `class ExamOutcomesFile` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 114)
-- `class ExamSeedEntry` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 120)
-  - `as_dict(self) -> dict[str, Any]` (line 132; public)
-- `class ExamSeedingResult` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 148)
-  - `ai_will_grade_count(self) -> int` (line 159; public)
-  - `keep_imported_score_count(self) -> int` (line 163; public)
-  - `as_dict(self) -> dict[str, Any]` (line 166; public)
-- `parse_exam_outcomes(payload: Mapping[str, Any], *, exam_date_override: str | None=None) -> ExamOutcomesFile` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 181) — Parse an outcomes file payload.
-- `exam_question_from_tags(item: PracticeItem) -> str | None` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 256)
-- `find_exam_items(vault: LoadedVault, *, subject: str | None=None) -> dict[str, PracticeItem]` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 265) — Map exam question number -> practice item (tagged ``exam_q:<n>``).
-- `seed_exam_attempts(vault: LoadedVault, repository: Repository, *, outcomes: ExamOutcomesFile, subject: str | None=None, dry_run: bool=False, clock: Clock | None=None) -> ExamSeedingResult` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 299) — Seed backdated ``exam_evidence`` attempts from per-question outcomes.
+- `class ExamSeedingError(ValueError)` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 75)
+- `exam_ingest_instructions(extra_instructions: str | None=None) -> str` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 79) — Canonical-ingestor instructions for ingesting a past practice exam.
+- `class ExamOutcome` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 107)
+- `class ExamOutcomesFile` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 115)
+- `class ExamSeedEntry` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 121)
+  - `as_dict(self) -> dict[str, Any]` (line 133; public)
+- `class ExamSeedingResult` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 149)
+  - `ai_will_grade_count(self) -> int` (line 160; public)
+  - `keep_imported_score_count(self) -> int` (line 164; public)
+  - `as_dict(self) -> dict[str, Any]` (line 167; public)
+- `parse_exam_outcomes(payload: Mapping[str, Any], *, exam_date_override: str | None=None) -> ExamOutcomesFile` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 182) — Parse an outcomes file payload.
+- `exam_question_from_tags(item: PracticeItem) -> str | None` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 257)
+- `find_exam_items(vault: LoadedVault, *, subject: str | None=None) -> dict[str, PracticeItem]` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 266) — Map exam question number -> practice item (tagged ``exam_q:<n>``).
+- `seed_exam_attempts(vault: LoadedVault, repository: Repository, *, outcomes: ExamOutcomesFile, subject: str | None=None, dry_run: bool=False, clock: Clock | None=None) -> ExamSeedingResult` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 301) — Seed backdated ``exam_evidence`` attempts from per-question outcomes.
 
 ### Module constants
 
-- `EXAM_ATTEMPT_TYPE` ([src/learnloop/goals/exam_seeding.py](../../../../../../src/learnloop/goals/exam_seeding.py), line 65)
-- `EXAM_QUESTION_TAG` ([src/learnloop/goals/exam_seeding.py](../../../../../../src/learnloop/goals/exam_seeding.py), line 66)
-- `EXAM_QUESTION_TAG_PREFIX` ([src/learnloop/goals/exam_seeding.py](../../../../../../src/learnloop/goals/exam_seeding.py), line 67)
-- `_EXAM_SEED_HOUR_UTC` ([src/learnloop/goals/exam_seeding.py](../../../../../../src/learnloop/goals/exam_seeding.py), line 71)
+- `EXAM_ATTEMPT_TYPE` ([src/learnloop/goals/exam_seeding.py](../../../../../../src/learnloop/goals/exam_seeding.py), line 66)
+- `EXAM_QUESTION_TAG` ([src/learnloop/goals/exam_seeding.py](../../../../../../src/learnloop/goals/exam_seeding.py), line 67)
+- `EXAM_QUESTION_TAG_PREFIX` ([src/learnloop/goals/exam_seeding.py](../../../../../../src/learnloop/goals/exam_seeding.py), line 68)
+- `_EXAM_SEED_HOUR_UTC` ([src/learnloop/goals/exam_seeding.py](../../../../../../src/learnloop/goals/exam_seeding.py), line 72)
 
 ## Internal implementation anchors
 
-- `_validated_score(question: str, value: Any) -> float` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 246)
-- `_question_sort_key(question: str) -> tuple[int, float | str, str]` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 285)
-- `_imported_exam_attempt(repository: Repository, practice_item_id: str, exam_date: date) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 292) — The answer an earlier import of this exam wrote for the item, found by its durable import identity (the item, the import's attempt type, the exam date), however many answers the item has had since.
+- `_validated_score(question: str, value: Any) -> float` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 247)
+- `_question_sort_key(question: str) -> tuple[int, float | str, str]` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 286)
+- `_imported_exam_attempt(repository: Repository, practice_item_id: str, exam_date: date) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/goals/exam_seeding.py), line 293) — The answer an earlier import of this exam wrote for the item, found by its durable import identity (the item, the import's attempt type, the exam date), however many answers the item has had since.
 
 ## Who imports or calls it
 
@@ -93,7 +93,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ApplyAttemptInput`, `AttemptDraft`, `ResolvedGrade`, `apply_attempt`, `calculate_rubric_score`; calls `ApplyAttemptInput`, `AttemptDraft`, `ResolvedGrade`, `apply_attempt`, `calculate_rubric_score`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ApplyAttemptInput`, `AttemptDraft`, `ResolvedGrade`, `apply_attempt`, `calculate_rubric_score`, `historical_writer`; calls `ApplyAttemptInput`, `AttemptDraft`, `ResolvedGrade`, `apply_attempt`, `calculate_rubric_score`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `resolved_rubric`; calls `resolved_rubric`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `FrozenClock`, `utc_now_iso`; calls `FrozenClock`, `utc_now_iso`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
@@ -119,6 +119,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/exam_seeding_helpers.py](../../../../../../tests/exam_seeding_helpers.py) — direct import
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/ro1_availability_reads_helpers.py](../../../../../../tests/ro1_availability_reads_helpers.py) — direct import
 - [tests/test_deferred_regrade.py](../../../../../../tests/test_deferred_regrade.py) — direct import
   - `test_a_legacy_import_whose_answer_is_only_whitespace_is_score_only`

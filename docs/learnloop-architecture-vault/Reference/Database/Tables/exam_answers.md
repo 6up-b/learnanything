@@ -21,6 +21,7 @@ source_paths:
   - "src/learnloop/goals/exam_calibration.py"
   - "src/learnloop/goals/exam_session.py"
   - "src/learnloop_sidecar/handlers/exams.py"
+  - "src/learnloop/attempts/evidence_capture.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -98,6 +99,7 @@ Indexes and uniqueness:
 
 ### Upstream callers of the repository access surface
 
+- `src/learnloop/attempts/evidence_capture.py`
 - `src/learnloop/goals/exam_calibration.py`
 - `src/learnloop/goals/exam_session.py`
 - `src/learnloop_sidecar/handlers/exams.py`

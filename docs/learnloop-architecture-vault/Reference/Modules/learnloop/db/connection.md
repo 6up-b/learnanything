@@ -344,6 +344,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/learner_blindness_relax_helpers.py](../../../../../../tests/learner_blindness_relax_helpers.py) — direct import
 - [tests/learner_text_gaps_review_helpers.py](../../../../../../tests/learner_text_gaps_review_helpers.py) — direct import
 - [tests/lesson_steps_ls2_helpers.py](../../../../../../tests/lesson_steps_ls2_helpers.py) — direct import
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/not_right_now_helpers.py](../../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/packet_route_helpers.py](../../../../../../tests/packet_route_helpers.py) — direct import
 - [tests/plan_follows_path_helpers.py](../../../../../../tests/plan_follows_path_helpers.py) — direct import
@@ -583,6 +584,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_evidence_cutoff_readers.py](../../../../../../tests/test_evidence_cutoff_readers.py) — direct import
   - `test_a_hint_shown_then_attached_after_the_cutoff_is_partly_reconstructable`
   - `test_ad_replay_and_field_rows_admit_an_attempt_at_exactly_as_of`
+- [tests/test_evidence_order_migration.py](../../../../../../tests/test_evidence_order_migration.py) — direct import
+  - `test_the_migration_adds_its_objects_and_one_column_to_five_tables`
 - [tests/test_exam_pool_strata_retired.py](../../../../../../tests/test_exam_pool_strata_retired.py) — direct import
   - `test_a_reservation_recorded_with_strata_keeps_them_and_a_fresh_one_records_none`
 - [tests/test_exam_protection.py](../../../../../../tests/test_exam_protection.py) — direct import
@@ -738,6 +741,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_a_schema_repairs_answer_is_captured_with_its_operation`
 - [tests/test_lesson_steps_ls6a_census.py](../../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import
   - `test_the_export_carries_the_cold_submission_receipts_without_words_and_never_a_boundary_debt`
+- [tests/test_lesson_steps_ls6b_order.py](../../../../../../tests/test_lesson_steps_ls6b_order.py) — direct import
+  - `test_backups_the_snapshot_and_the_jsonl_keep_places_and_records_and_a_rebuild_clears_none`
+  - `test_each_of_the_six_lookups_is_an_index_read_over_a_large_unplaced_population`
+  - `test_every_store_places_its_row_on_any_connection_inside_a_transaction_or_alone`
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_a_long_exercise_opens_on_its_complete_statement_not_the_cards_preview`

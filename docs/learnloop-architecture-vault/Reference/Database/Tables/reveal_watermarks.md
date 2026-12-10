@@ -102,6 +102,7 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/lesson_steps_ls6b_census_helpers.py`
 - `tests/reveal_verdicts_migration_helpers.py`
 - `tests/test_reveal_verdict_knowledge.py`
 

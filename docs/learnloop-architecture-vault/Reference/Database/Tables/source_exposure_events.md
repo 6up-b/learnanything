@@ -54,7 +54,7 @@ It belongs to the **sources and ingest** navigation family. The family context l
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/049_source_exposure_events.sql`.
-- **Schema touched by:** `049_source_exposure_events.sql`, `050_capability_residual_and_identifiability.sql`, `052_source_exposure_contexts.sql`, `058_remediation_episodes.sql`, `092_source_exposure_reader_contexts.sql`, `097_source_exposure_index_backfill.sql`, `150_remediation_delivery_exposure.sql`, `151_cold_measurement_opportunities.sql`, `243_router_objective_receipts.sql`.
+- **Schema touched by:** `049_source_exposure_events.sql`, `050_capability_residual_and_identifiability.sql`, `052_source_exposure_contexts.sql`, `058_remediation_episodes.sql`, `092_source_exposure_reader_contexts.sql`, `097_source_exposure_index_backfill.sql`, `150_remediation_delivery_exposure.sql`, `151_cold_measurement_opportunities.sql`, `243_router_objective_receipts.sql`, `285_evidence_order_and_submissions.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -79,6 +79,7 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `initiator_block_id` | `TEXT` | no | — | — | Application-validated soft reference |
 | `initiator_session_id` | `TEXT` | no | — | — | Application-validated soft reference |
 | `initiator_visit_id` | `TEXT` | no | — | — | Application-validated soft reference |
+| `evidence_seq` | `INTEGER` | no | — | — | Stored value |
 
 ## Relationships and access paths
 
@@ -86,6 +87,7 @@ No SQLite foreign key is declared. Identifier-looking columns are application-va
 
 Indexes and uniqueness:
 
+- `idx_source_exposure_events_evidence_seq` on `evidence_seq` (unique).
 - `idx_source_exposure_events_created` on `created_at`, `id`.
 - `idx_source_exposure_events_entity` on `entity_type`, `entity_id`.
 - `idx_source_exposure_events_span` on `extraction_id`, `span_id`.
@@ -134,6 +136,8 @@ Indexes and uniqueness:
 - `tests/ad23_contract_helpers.py`
 - `tests/ad_ingest_fakes.py`
 - `tests/desk_helpers.py`
+- `tests/evidence_order_migration_helpers.py`
+- `tests/lesson_steps_ls6b_census_helpers.py`
 - `tests/teacher_te1b_migration_helpers.py`
 - `tests/test_ad23_contract.py`
 - `tests/test_ad3_reading.py`
@@ -143,14 +147,12 @@ Indexes and uniqueness:
 - `tests/test_data_capture_a4_delayed_completion.py`
 - `tests/test_data_capture_codex_rereview.py`
 - `tests/test_data_capture_codex_review.py`
+- `tests/test_evidence_order_migration.py`
 - `tests/test_exam_protection.py`
 - `tests/test_exam_protection_review.py`
 - `tests/test_f1_schema_facts.py`
-- `tests/test_library_ask.py`
-- `tests/test_library_ask_review.py`
-- `tests/test_library_exercises.py`
-- `tests/test_mcp_c1a_review.py`
-- `tests/test_mcp_tools.py`
+- `tests/test_lesson_steps_ls6b_census.py`
+- `tests/test_lesson_steps_ls6b_order.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
@@ -188,7 +190,7 @@ CREATE TABLE "source_exposure_events" (
   section_path_json TEXT NOT NULL DEFAULT '[]',
   created_at TEXT NOT NULL
 , initiator TEXT
-  CHECK (initiator IS NULL OR initiator IN ('learner', 'plan', 'tutor_citation', 'dose_offer', 'lesson')), initiator_block_id TEXT, initiator_session_id TEXT, initiator_visit_id TEXT);
+  CHECK (initiator IS NULL OR initiator IN ('learner', 'plan', 'tutor_citation', 'dose_offer', 'lesson')), initiator_block_id TEXT, initiator_session_id TEXT, initiator_visit_id TEXT, evidence_seq INTEGER);
 ```
 
 ## Related notes

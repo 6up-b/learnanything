@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/recall_calibration.py](../../../../../../src/learnloop/learner/recall_calibration.py) |
-| Source lines | 348 |
+| Source lines | 349 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -70,9 +70,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `_run_scenario(root: Path, scenario: str) -> RecallCalibrationRow` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 132)
 - `_fresh_calibration_vault(root: Path)` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 206)
-- `_attempt(repository: Repository, vault, *, points: float, practice_item_id: str='pi_calibration_main', attempt_type: str='independent_attempt', error_type: str | None=None, hints_used: int=0, days: int=0)` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 288)
-- `_intervention_decision(vault, repository: Repository, result, event: dict, debug: dict) -> FollowupDecision` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 317)
-- `_intervention_status(decision: FollowupDecision) -> str` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 341)
+- `_attempt(repository: Repository, vault, *, points: float, practice_item_id: str='pi_calibration_main', attempt_type: str='independent_attempt', error_type: str | None=None, hints_used: int=0, days: int=0)` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 289)
+- `_intervention_decision(vault, repository: Repository, result, event: dict, debug: dict) -> FollowupDecision` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 318)
+- `_intervention_status(decision: FollowupDecision) -> str` ([source](../../../../../../src/learnloop/learner/recall_calibration.py), line 342)
 
 ## Who imports or calls it
 
@@ -86,7 +86,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `LEGACY_ALGORITHM_VERSION`
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `AttemptDraft`, `SelfGradeInput`, `complete_self_graded_attempt`; calls `AttemptDraft`, `SelfGradeInput`, `complete_self_graded_attempt`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `AttemptDraft`, `SelfGradeInput`, `complete_self_graded_attempt`, `historical_writer`; calls `AttemptDraft`, `SelfGradeInput`, `complete_self_graded_attempt`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `FrozenClock`; calls `FrozenClock`
 - [[Reference/Modules/learnloop/config/__init__|learnloop.config]] — imports `SeverityExampleConfig`, `default_severity_examples`; calls `default_severity_examples`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `MasteryState`, `Repository`; calls `MasteryState`

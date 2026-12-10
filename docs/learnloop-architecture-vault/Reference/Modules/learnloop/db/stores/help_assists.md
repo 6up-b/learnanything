@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py) |
-| Source lines | 733 |
+| Source lines | 744 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -70,28 +70,29 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `attach_keyless_fold(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str, since: str | None, attempt_id: str, submitted_at: str | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 305) — A keyless attempt takes the server hint rows its fold counted: ``attempt_id`` set once (NULL to a value, as the telemetry's attach writes and its identity trigger allows), in the attempt's own write transaction, so no later fold, keyed or keyless, counts them again.
 - `attach_keyed_fold(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str, submission_id: str, attempt_id: str, submitted_at: str | None=None, latency_seconds: float | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 326) — A keyed attempt takes the rows its fold counted, in its own write transaction, as a keyless one does (:func:`attach_keyless_fold`): the fold's own rows (:func:`_fold_rows`, so every help kind it counts), and no others; the telemetry's attach by key then binds the rest of the sub…
 - `fold_row_count(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str, submission_id: str | None, since: str | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 349) — How many rows a fold counts (:func:`_fold_rows`), every level: what a workbench problem's record line names as "shown on the answer box" before Submit (read-only).
-- `stamp_window_submitted(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str, since: str | None, submitted_at: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 361) — When a workbench submission reached the sidecar, before grading, on the window's rows it folds (:func:`_fold_rows` with no key) that are still unstamped: the first stamp stays, as :func:`stamp_submitted`'s.
-- `class WorkbenchFold` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 384) — What a workbench problem's shown, server-counted, still-unattached rows add to its attempt: one per check and per level 1-3 hint, and ``primed`` when any shown hint was at level 4 or 5.
-  - `hints(self) -> int` (line 397; public) — The hint-equivalents: every check, every level 1-3 hint and every figure opened.
-  - `primed(self) -> bool` (line 403; public)
-  - `empty(self) -> bool` (line 407; public)
-- `workbench_fold(connection: sqlite3.Connection, *, workbench_session_id: str, practice_item_id: str | None=None) -> WorkbenchFold` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 411) — The one count the workbench's record line and its submit read (the record line and the submit never disagree): the session's ``surface = 'workbench'`` rows that are shown, counted by the server and attached to no attempt.
-- `workbench_assist_ids(connection: sqlite3.Connection, *, workbench_session_id: str, practice_item_id: str | None=None) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 443) — The ids of the rows :func:`workbench_fold` counts as hint-equivalents (shown, server-counted, unattached checks and level 1-3 hints), so a submit can count each distinct row once across problems.
-- `workbench_window(connection: sqlite3.Connection, *, practice_item_id: str) -> tuple[tuple[str, ...], tuple[str, ...]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 480) — The item's workbench server assists in the window (:data:`_WINDOW`): ``(counted, worked)``: the checks and level 1-3 hints an attempt of the item counts, and the level 4-5 hints that prime it (never never counted); the attempt attaches both.
-- `workbench_window_ids(connection: sqlite3.Connection, *, practice_item_id: str) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 497) — The ids an attempt of the item counts (:func:`workbench_window`).
-- `unattached_ids(connection: sqlite3.Connection, ids: Sequence[str]) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 503) — Which of ``ids`` no attempt has taken yet.
-- `attach_workbench_rows(connection: sqlite3.Connection, ids: Sequence[str], attempt_id: str, submitted_at: str | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 518) — The attempt takes the workbench server assists it counted, in its own write transaction (NULL to a value, as the telemetry's attach writes), so no later attempt counts them again.
-- `workbench_rows(connection: sqlite3.Connection, workbench_session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 535) — Every row of a workbench problem, in the order requested.
-- `bind_workbench_rows(connection: sqlite3.Connection, *, workbench_session_id: str, practice_session_id: str, attempt_id: str, submission_id: str, practice_item_id: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 549) — At a workbench submit, after its attempt committed: the practice session the problem was submitted in (NULL until then, set once, as the schema says) on every row of the problem, and the attempt on its rows under the submission's key (the telemetry's attach rule: by key alone, i…
-- `settle_bridge(connection: sqlite3.Connection, assist_id: str, fields: Mapping[str, Any], *, kind: str='bridge') -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 574) — A bridge (or a worked-example) search's outcome on the row written before it ran (its place among the problem's calls): only its result columns and its draw's log, only while unshown.
-- `settle_compare(connection: sqlite3.Connection, assist_id: str, fields: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 597) — A ``compare_methods`` row's AI-written lines, after the reference was shown (its row and reveal were written first): only its result columns.
-- `compare_rows_for(connection: sqlite3.Connection, workbench_session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 612) — A problem's ``compare_methods`` rows, oldest first.
-- `mark_bridge_shown(connection: sqlite3.Connection, assist_id: str, *, shown_at: str, kind: str='bridge') -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 618) — A bridge (or a worked example; counted by neither) delivered to the workbench: shown once, and only one that found a passage (a search's row is written before it runs).
-- `open_figure_rows(connection: sqlite3.Connection, *, practice_item_id: str, submission_ids: Sequence[str]=(), workbench_session_ids: Sequence[str]=()) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 637) — An open attempt's figure rows (``assist_kind = 'figure'``, attached to no attempt) under any of its identities: the answer box's submission keys and the workbench problems (the caller passes the hosts' aliases, so the same figure is never counted twice across the hosts of one at…
-- `submission_session_conflict(connection: sqlite3.Connection, *, practice_item_id: str, submission_id: str, session_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 666) — Whether an unattached server row of this item and submission key names another practice session (the key is the attach's, the session the fold's: one key in two sessions would attach a row its attempt's fold never counted).
-- `take_step(connection: sqlite3.Connection, token: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 680) — A cold take step's row by its token (its id), or None.
-- `bind_figure(connection: sqlite3.Connection, assist_id: str, figure_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 689) — A take step's row names the figure it was taken for (set once: the identity trigger fixes it).
-- `figure_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 699) — Every figure row, oldest first (the help outcomes and the report).
+- `fold_row_levels(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str, submission_id: str | None, since: str | None=None) -> list[tuple[str, int]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 361) — The rows a fold counts (:func:`_fold_rows`), as ``(id, level)``, every level (read-only): the same row definition :func:`server_fold` counts and the attaches take, for a record of which rows those were.
+- `stamp_window_submitted(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str, since: str | None, submitted_at: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 372) — When a workbench submission reached the sidecar, before grading, on the window's rows it folds (:func:`_fold_rows` with no key) that are still unstamped: the first stamp stays, as :func:`stamp_submitted`'s.
+- `class WorkbenchFold` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 395) — What a workbench problem's shown, server-counted, still-unattached rows add to its attempt: one per check and per level 1-3 hint, and ``primed`` when any shown hint was at level 4 or 5.
+  - `hints(self) -> int` (line 408; public) — The hint-equivalents: every check, every level 1-3 hint and every figure opened.
+  - `primed(self) -> bool` (line 414; public)
+  - `empty(self) -> bool` (line 418; public)
+- `workbench_fold(connection: sqlite3.Connection, *, workbench_session_id: str, practice_item_id: str | None=None) -> WorkbenchFold` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 422) — The one count the workbench's record line and its submit read (the record line and the submit never disagree): the session's ``surface = 'workbench'`` rows that are shown, counted by the server and attached to no attempt.
+- `workbench_assist_ids(connection: sqlite3.Connection, *, workbench_session_id: str, practice_item_id: str | None=None) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 454) — The ids of the rows :func:`workbench_fold` counts as hint-equivalents (shown, server-counted, unattached checks and level 1-3 hints), so a submit can count each distinct row once across problems.
+- `workbench_window(connection: sqlite3.Connection, *, practice_item_id: str) -> tuple[tuple[str, ...], tuple[str, ...]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 491) — The item's workbench server assists in the window (:data:`_WINDOW`): ``(counted, worked)``: the checks and level 1-3 hints an attempt of the item counts, and the level 4-5 hints that prime it (never never counted); the attempt attaches both.
+- `workbench_window_ids(connection: sqlite3.Connection, *, practice_item_id: str) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 508) — The ids an attempt of the item counts (:func:`workbench_window`).
+- `unattached_ids(connection: sqlite3.Connection, ids: Sequence[str]) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 514) — Which of ``ids`` no attempt has taken yet.
+- `attach_workbench_rows(connection: sqlite3.Connection, ids: Sequence[str], attempt_id: str, submitted_at: str | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 529) — The attempt takes the workbench server assists it counted, in its own write transaction (NULL to a value, as the telemetry's attach writes), so no later attempt counts them again.
+- `workbench_rows(connection: sqlite3.Connection, workbench_session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 546) — Every row of a workbench problem, in the order requested.
+- `bind_workbench_rows(connection: sqlite3.Connection, *, workbench_session_id: str, practice_session_id: str, attempt_id: str, submission_id: str, practice_item_id: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 560) — At a workbench submit, after its attempt committed: the practice session the problem was submitted in (NULL until then, set once, as the schema says) on every row of the problem, and the attempt on its rows under the submission's key (the telemetry's attach rule: by key alone, i…
+- `settle_bridge(connection: sqlite3.Connection, assist_id: str, fields: Mapping[str, Any], *, kind: str='bridge') -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 585) — A bridge (or a worked-example) search's outcome on the row written before it ran (its place among the problem's calls): only its result columns and its draw's log, only while unshown.
+- `settle_compare(connection: sqlite3.Connection, assist_id: str, fields: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 608) — A ``compare_methods`` row's AI-written lines, after the reference was shown (its row and reveal were written first): only its result columns.
+- `compare_rows_for(connection: sqlite3.Connection, workbench_session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 623) — A problem's ``compare_methods`` rows, oldest first.
+- `mark_bridge_shown(connection: sqlite3.Connection, assist_id: str, *, shown_at: str, kind: str='bridge') -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 629) — A bridge (or a worked example; counted by neither) delivered to the workbench: shown once, and only one that found a passage (a search's row is written before it runs).
+- `open_figure_rows(connection: sqlite3.Connection, *, practice_item_id: str, submission_ids: Sequence[str]=(), workbench_session_ids: Sequence[str]=()) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 648) — An open attempt's figure rows (``assist_kind = 'figure'``, attached to no attempt) under any of its identities: the answer box's submission keys and the workbench problems (the caller passes the hosts' aliases, so the same figure is never counted twice across the hosts of one at…
+- `submission_session_conflict(connection: sqlite3.Connection, *, practice_item_id: str, submission_id: str, session_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 677) — Whether an unattached server row of this item and submission key names another practice session (the key is the attach's, the session the fold's: one key in two sessions would attach a row its attempt's fold never counted).
+- `take_step(connection: sqlite3.Connection, token: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 691) — A cold take step's row by its token (its id), or None.
+- `bind_figure(connection: sqlite3.Connection, assist_id: str, figure_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 700) — A take step's row names the figure it was taken for (set once: the identity trigger fixes it).
+- `figure_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 710) — Every figure row, oldest first (the help outcomes and the report).
 
 ### Module constants
 
@@ -101,11 +102,11 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `WORK_MD_CHARS` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 46)
 - `HINT_EQUIVALENT_KINDS_SQL` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 150)
 - `_CLOSED` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 159)
-- `_WINDOW` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 469)
-- `_BRIDGE_RESULT_COLUMNS` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 567)
-- `_DRAW_COLUMNS` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 569)
-- `PASSAGE_KINDS` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 571)
-- `_COMPARE_RESULT_COLUMNS` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 594)
+- `_WINDOW` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 480)
+- `_BRIDGE_RESULT_COLUMNS` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 578)
+- `_DRAW_COLUMNS` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 580)
+- `PASSAGE_KINDS` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 582)
+- `_COMPARE_RESULT_COLUMNS` ([src/learnloop/db/stores/help_assists.py](../../../../../../../src/learnloop/db/stores/help_assists.py), line 605)
 
 ### Explicit exports
 
@@ -125,6 +126,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `authored_reveals_in_window`
 - `count_closed`
 - `fold_row_count`
+- `fold_row_levels`
 - `insert_assist`
 - `keyless_window_start`
 - `mark_shown`
@@ -154,13 +156,14 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ## Internal implementation anchors
 
 - `_fold_rows(*, practice_item_id: str, session_id: str, submission_id: str | None, since: str | None) -> tuple[str, tuple[Any, ...]]` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 280) — The rows a fold counts (:func:`server_fold`) and its attempt attaches (:func:`attach_keyless_fold`, :func:`attach_keyed_fold`): one definition, so the rows attached are exactly the rows counted, whatever help kinds it counts.
-- `_latency(value: float | None) -> float | None` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 708) — A latency the client sent, or None (a negative one is not believed).
+- `_latency(value: float | None) -> float | None` ([source](../../../../../../../src/learnloop/db/stores/help_assists.py), line 719) — A latency the client sent, or None (a negative one is not believed).
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
+- [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]] — imports `fold_row_levels`; statically calls `fold_row_levels`
 - [[Reference/Modules/learnloop/attempts/hint_fold|learnloop.attempts.hint_fold]] — imports `attach_keyed_fold`, `attach_keyless_fold`, `attach_workbench_rows`, `keyless_window_start`, `server_fold`, `unattached_ids`; statically calls `attach_keyed_fold`, `attach_keyless_fold`, `attach_workbench_rows`, `keyless_window_start`, `server_fold`, `unattached_ids`
 - [[Reference/Modules/learnloop/hints/service|learnloop.hints.service]] — imports `module`; statically calls `assist`, `count_closed`, `insert_assist`, `kept_draft`, `mark_shown`
 - [[Reference/Modules/learnloop/hints/state|learnloop.hints.state]] — imports `module`; statically calls `submission_assists`
@@ -199,7 +202,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/hint_fold|learnloop.attempts.hint_fold]], [[Reference/Modules/learnloop/hints/service|learnloop.hints.service]], [[Reference/Modules/learnloop/hints/state|learnloop.hints.state]], [[Reference/Modules/learnloop/hints/telemetry|learnloop.hints.telemetry]], [[Reference/Modules/learnloop/hints/workbench|learnloop.hints.workbench]] and 14 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/evidence_capture|learnloop.attempts.evidence_capture]], [[Reference/Modules/learnloop/attempts/hint_fold|learnloop.attempts.hint_fold]], [[Reference/Modules/learnloop/hints/service|learnloop.hints.service]], [[Reference/Modules/learnloop/hints/state|learnloop.hints.state]], [[Reference/Modules/learnloop/hints/telemetry|learnloop.hints.telemetry]] and 15 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

@@ -8,8 +8,8 @@ aliases:
   - "state.sqlite table index"
   - "Database table MOC"
   - "Table Catalog"
-schema_head: 284
-table_count: 438
+schema_head: 285
+table_count: 441
 generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
@@ -19,13 +19,13 @@ source_paths:
   - "tests/test_migrations.py"
 tags:
   - "learnloop/database/moc"
-  - "learnloop/database/schema-head-284"
+  - "learnloop/database/schema-head-285"
   - "learnloop/navigation"
 ---
 
 # Database Catalog
 
-This is the exhaustive map of the 438 user tables at migration head 284. Use [[Table Roles]] to interpret rebuild policy and [[Rebuild Ownership]] to see which projections are actually cleared and replayed. The larger persistence boundary lives in [[State and Persistence]]. ^catalog-scope
+This is the exhaustive map of the 441 user tables at migration head 285. Use [[Table Roles]] to interpret rebuild policy and [[Rebuild Ownership]] to see which projections are actually cleared and replayed. The larger persistence boundary lives in [[State and Persistence]]. ^catalog-scope
 
 > [!important] Role is not runtime status
 > `raw_ledger`, `derived`, `receipt`, `workflow`, and `compat` say what rebuild may do. `active`, `legacy-preserved`, `dormant-shadow`, and `dormant-owner-gated` say how the refactored runtime treats the table. See [[Table Roles#Role versus functionality status]].
@@ -36,7 +36,7 @@ This is the exhaustive map of the 438 user tables at migration head 284. Use [[T
 
 | Role | Tables |
 |---|---:|
-| [[Table Roles#Raw Ledger|`raw_ledger`]] | 185 |
+| [[Table Roles#Raw Ledger|`raw_ledger`]] | 188 |
 | [[Table Roles#Derived|`derived`]] | 29 |
 | [[Table Roles#Receipt|`receipt`]] | 105 |
 | [[Table Roles#Workflow|`workflow`]] | 114 |
@@ -46,7 +46,7 @@ This is the exhaustive map of the 438 user tables at migration head 284. Use [[T
 
 | Status | Tables |
 |---|---:|
-| `active` | 431 |
+| `active` | 434 |
 | `active-historical-seam` | 1 |
 | `dormant-owner-gated` | 1 |
 | `dormant-shadow` | 1 |
@@ -445,7 +445,7 @@ Maintenance, generic observations, and optional generated media. This is a navig
 - [[Reference/Database/Tables/carried_questions|carried_questions]] — `workflow` · `active` · Gives carried question a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It lets interrupted or asynchronous work resume without pretending in-flight state is historical evidence. Rows bind `carried_id`, `desk_id`, `origin_kind`, making the operational relationship explicit.
 - [[Reference/Database/Tables/check_administrations|check_administrations]] — `workflow` · `active` · Gives check administration a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It lets interrupted or asynchronous work resume without pretending in-flight state is historical evidence. Rows bind `request_id`, `commitment_id`, `session_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/check_veil_sets|check_veil_sets]] — `receipt` · `active` · Gives check veil set a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `veil_set_id`, `commitment_id`, `administration_token`, making the operational relationship explicit.
-- [[Reference/Database/Tables/cold_submission_admissions|cold_submission_admissions]] — `receipt` · `active` · Gives cold submission admission a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `submission_id`, `practice_item_id`, `refusal_reason`, making the operational relationship explicit.
+- [[Reference/Database/Tables/cold_submission_admissions|cold_submission_admissions]] — `receipt` · `active` · Gives cold submission admission a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `submission_id`, `practice_item_id`, `evidence_submission_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/cold_submission_dispositions|cold_submission_dispositions]] — `receipt` · `active` · Gives cold submission disposition a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `admission_id`, `attempt_id`, `refusal_reason`, making the operational relationship explicit.
 - [[Reference/Database/Tables/companion_exchange_context|companion_exchange_context]] — `raw_ledger` · `active` · Gives companion exchange context a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `question_event_id`, `desk_id`, `goal_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/concept_animations|concept_animations]] — `raw_ledger` · `active` · Tracks requested and rendered concept-animation artifacts. It supplies replay-stable input rather than a disposable cache. Rows bind `concept_id`, `learning_object_id`, `batch_id`, making the operational relationship explicit.
@@ -470,6 +470,9 @@ Maintenance, generic observations, and optional generated media. This is a navig
 - [[Reference/Database/Tables/embedding_spaces|embedding_spaces]] — `workflow` · `active` · Gives embedding space a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It lets interrupted or asynchronous work resume without pretending in-flight state is historical evidence. Rows bind `space_id`, `status_reason`, `name`, making the operational relationship explicit.
 - [[Reference/Database/Tables/embedding_vectors|embedding_vectors]] — `workflow` · `active` · Gives embedding vector a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It lets interrupted or asynchronous work resume without pretending in-flight state is historical evidence. Rows bind `record_id`, `model_id`, `record_kind`, making the operational relationship explicit.
 - [[Reference/Database/Tables/error_event_lineage|error_event_lineage]] — `raw_ledger` · `active` · Gives error event lineage a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `attempt_id`, `error_event_id`, `replaces_error_event_id`, making the operational relationship explicit.
+- [[Reference/Database/Tables/evidence_submission_applications|evidence_submission_applications]] — `raw_ledger` · `active` · Gives evidence submission application a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `owner_id`, `submission_id`, `practice_item_id`, making the operational relationship explicit.
+- [[Reference/Database/Tables/evidence_submission_help|evidence_submission_help]] — `raw_ledger` · `active` · Gives evidence submission help a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `submission_id`, `help_id`, `help_kind`, making the operational relationship explicit.
+- [[Reference/Database/Tables/evidence_submissions|evidence_submissions]] — `raw_ledger` · `active` · Gives evidence submission a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `practice_item_id`, `learning_object_id`, `session_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/false_remediation_adjudications|false_remediation_adjudications]] — `raw_ledger` · `active` · Records append-only human or machine false-remediation labels with retained evidence references and verifier versions; corrections append another adjudication. It supplies replay-stable input rather than a disposable cache. Rows bind `attempt_id`, `author_kind`, `verifier_version`, making the operational relationship explicit.
 - [[Reference/Database/Tables/family_memory_state|family_memory_state]] — `derived` · `active` · Maintains the decision-facing current projection for family memory so maintenance and optional operational work remains inspectable without becoming learner-state authority. Its current rows may be cleared and reconstructed by the registered projection owner. Rows bind `family_id`, `projection_version`, `weights_hash`, making the operational relationship explicit.
 - [[Reference/Database/Tables/family_proposals|family_proposals]] — `workflow` · `active` · Gives family proposal a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It lets interrupted or asynchronous work resume without pretending in-flight state is historical evidence. Rows bind `family_id`, `state`, making the operational relationship explicit.

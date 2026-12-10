@@ -122,6 +122,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/helpers.py](../../../../../../tests/helpers.py) — direct import
 - [tests/http_provider_double.py](../../../../../../tests/http_provider_double.py) — direct import
 - [tests/lesson_steps_ls6a_helpers.py](../../../../../../tests/lesson_steps_ls6a_helpers.py) — direct import
+- [tests/lesson_steps_ls6b_helpers.py](../../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/test_agent_run_tokens.py](../../../../../../tests/test_agent_run_tokens.py) — direct import
 - [tests/test_ai_runtime.py](../../../../../../tests/test_ai_runtime.py) — direct import
   - `test_ai_runtime_reports_missing_provider`

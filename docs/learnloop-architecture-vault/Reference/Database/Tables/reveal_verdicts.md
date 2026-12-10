@@ -108,6 +108,7 @@ Database triggers:
 ### Direct SQL readers
 
 - `src/learnloop/attempts/reveal_verdict_job.py`
+- `src/learnloop/db/stores/evidence_submissions.py`
 - `src/learnloop/field/signals.py`
 - `src/learnloop/serve_eligibility.py`
 - `src/learnloop/substrate/intervention_outcomes.py`
@@ -126,9 +127,12 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/identity_pins_helpers.py`
+- `tests/lesson_steps_ls6b_census_helpers.py`
 - `tests/reveal_feedback_helpers.py`
 - `tests/reveal_verdicts_migration_helpers.py`
 - `tests/test_architecture.py`
+- `tests/test_lesson_steps_ls6b_census.py`
+- `tests/test_lesson_steps_ls6b_order.py`
 - `tests/test_reveal_feedback.py`
 - `tests/test_reveal_feedback_review.py`
 - `tests/test_reveal_verdict_knowledge.py`

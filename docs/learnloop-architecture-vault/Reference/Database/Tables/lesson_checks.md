@@ -21,8 +21,8 @@ source_paths:
   - "src/learnloop/algorithm_versions.py"
   - "src/learnloop/attempts/cold_outcomes.py"
   - "src/learnloop/attempts/delayed_check_exposure.py"
+  - "src/learnloop/db/evidence_order.py"
   - "src/learnloop/db/stores/lessons.py"
-  - "src/learnloop/db/writer_fence.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/receipt"
@@ -46,7 +46,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `receipt` — Historical audit/decision receipt. It is preserved and never rebuilt.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/234_teacher_lessons.sql`.
-- **Schema touched by:** `234_teacher_lessons.sql`, `275_writer_fence.sql`.
+- **Schema touched by:** `234_teacher_lessons.sql`, `275_writer_fence.sql`, `285_evidence_order_and_submissions.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -74,6 +74,7 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `forecast_retained_key` | `TEXT` | no | — | — | Stored value |
 | `weight_inputs_json` | `TEXT` | yes | `'{}'` | — | JSON-encoded structured payload |
 | `created_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
+| `evidence_seq` | `INTEGER` | no | — | — | Stored value |
 
 ## Relationships and access paths
 
@@ -83,6 +84,7 @@ Declared SQLite foreign keys:
 
 Indexes and uniqueness:
 
+- `idx_lesson_checks_evidence_seq` on `evidence_seq` (unique).
 - `idx_lesson_checks_lesson` on `lesson_id`, `created_at`.
 - `idx_lesson_checks_lo` on `learning_object_id`, `created_at`.
 - `sqlite_autoindex_lesson_checks_2` on `attempt_id` (unique).
@@ -121,9 +123,14 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/evidence_order_migration_helpers.py`
+- `tests/lesson_steps_ls6b_census_helpers.py`
 - `tests/teacher_te1_migration_helpers.py`
+- `tests/test_evidence_order_migration.py`
 - `tests/test_lesson_steps_ls2_census.py`
 - `tests/test_lesson_steps_ls3.py`
+- `tests/test_lesson_steps_ls6b_census.py`
+- `tests/test_lesson_steps_ls6b_order.py`
 - `tests/test_lesson_weight_facts.py`
 - `tests/test_reader_rw5d_p4b_teacher_visuals.py`
 - `tests/test_salience_firewall.py`
@@ -136,7 +143,6 @@ None found by exact static reference scan.
 - `tests/test_teacher_te6_retry_and_exposure.py`
 - `tests/test_writer_fence.py`
 - `tests/test_writer_fence_recovery.py`
-- `tests/test_writer_fence_scopes.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
@@ -172,7 +178,7 @@ CREATE TABLE lesson_checks (
   forecast_correct_key TEXT,
   forecast_retained_key TEXT,
   weight_inputs_json TEXT NOT NULL DEFAULT '{}',
-  created_at TEXT NOT NULL,
+  created_at TEXT NOT NULL, evidence_seq INTEGER,
   CHECK ((status = 'answered') = (attempt_id IS NOT NULL)),
   CHECK (status = 'withdrawn' OR mass_applied IS NOT NULL)
 );

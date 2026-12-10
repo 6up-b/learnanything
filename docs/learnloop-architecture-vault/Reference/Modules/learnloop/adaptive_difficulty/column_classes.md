@@ -111,6 +111,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_every_column_of_every_readable_table_is_metadata_or_content`
 - [tests/test_attempt_lifecycle_inputs_migration.py](../../../../../../tests/test_attempt_lifecycle_inputs_migration.py) — direct import
   - `test_the_table_is_a_raw_ledger_denied_to_adaptive_difficulty`
+- [tests/test_evidence_order_migration.py](../../../../../../tests/test_evidence_order_migration.py) — direct import
+  - `test_both_adaptive_difficulty_registries_and_the_fence_registry_know_the_new_column_and_tables`
 - [tests/test_grade_curves_migration.py](../../../../../../tests/test_grade_curves_migration.py) — direct import
   - `test_migration_adds_the_empty_immutable_ledger_and_keeps_predecessor_rows`
 - [tests/test_mastery_seed_inputs_migration.py](../../../../../../tests/test_mastery_seed_inputs_migration.py) — direct import

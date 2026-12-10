@@ -47,109 +47,109 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py) |
-| Source lines | 1875 |
+| Source lines | 1877 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `settle_reviewed_topic_work(connection: sqlite3.Connection, patch_id: str, *, updated_at: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/reader.py), line 71) — A decision on ``patch_id``'s questions (an OK, a refusal, an undone refusal) moves the topic work that wrote them between ``held`` and ``written`` by the rule the writing job used: held while any question of its proposals waits for a decision.
-- `class ReaderStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/reader.py), line 114)
-  - `insert_source_exposure_event(self, event: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 116; public) — Record one Open-in-source view.
-  - `source_exposure_events(self, *, extraction_id: str | None=None, span_id: str | None=None, entity_type: str | None=None, entity_id: str | None=None, after: str | None=None, before: str | None=None, limit: int | None=None) -> list[dict[str, Any]]` (line 160; public)
-  - `insert_render_view(self, view: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 214; public)
-  - `get_render_view(self, render_view_id: str) -> dict[str, Any] | None` (line 254; public)
-  - `render_view_by_request_hash(self, request_hash: str) -> dict[str, Any] | None` (line 261; public)
-  - `insert_render_crosswalk_nodes(self, render_view_id: str, nodes: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> None` (line 268; public)
-  - `render_crosswalk(self, render_view_id: str) -> list[dict[str, Any]]` (line 302; public)
-  - `upsert_block_health(self, health: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 313; public)
-  - `block_health(self, extraction_id: str, span_id: str) -> dict[str, Any] | None` (line 349; public)
-  - `block_health_for_extraction(self, extraction_id: str) -> list[dict[str, Any]]` (line 358; public)
-  - `create_annotation(self, *, source_id: str, clock: Clock | None=None) -> str` (line 368; public)
-  - `next_annotation_version_ordinal(self, annotation_id: str) -> int` (line 378; public)
-  - `annotation_head(self, annotation_id: str) -> dict[str, Any] | None` (line 387; public) — Rebuildable annotation-head projection: the latest version + anchor + segments.
-  - `annotations_for_source(self, source_id: str) -> list[dict[str, Any]]` (line 421; public) — Annotation heads for a source, omitting delete-intended annotations.
-  - `standing_annotation_ids(self) -> set[str]` (line 439; public) — Every annotation the Reader lists (no standing delete intent): the deliverable curriculum's vault notes read the learner's annotations by this rule.
-  - `withdraw_annotation_delete(self, *, annotation_id: str, delete_event_id: str, clock: Clock | None=None) -> tuple[str, str | None, bool]` (line 450; public) — Undo one delete intent of an annotation: checked and written in one immediate transaction, so no other write lands between the check and the undo.
-  - `annotation_history(self, annotation_id: str) -> dict[str, Any]` (line 487; public)
-  - `append_annotation_event(self, *, annotation_id: str, event_type: str, payload: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 515; public)
-  - `_write_annotation_version(self, connection: sqlite3.Connection, *, annotation_id: str, version_ordinal: int, version: Mapping[str, Any], now: str) -> str` (line 529; internal)
-  - `_write_anchor_version(self, connection: sqlite3.Connection, *, annotation_id: str, version_ordinal: int, anchor: Mapping[str, Any], now: str) -> str` (line 557; internal)
-  - `append_annotation_version(self, *, annotation_id: str, version: Mapping[str, Any], anchor: Mapping[str, Any], event_type: str='edit', event_payload: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, str]` (line 614; public)
-  - `capture_by_client_key(self, client_idempotency_key: str) -> dict[str, Any] | None` (line 639; public)
-  - `pending_capture_outbox(self, *, limit: int=100) -> list[dict[str, Any]]` (line 647; public)
-  - `recoverable_capture_outbox(self, *, limit: int=100) -> list[dict[str, Any]]` (line 656; public) — Rows a drain may claim: `pending` plus stale `draining` rows left behind by a crash mid-drain.
-  - `get_capture_outbox(self, outbox_id: str) -> dict[str, Any] | None` (line 669; public)
-  - `mark_capture_outbox(self, outbox_id: str, *, state: str, target_ref: str | None=None, last_error: str | None=None, bump_attempts: bool=False, clock: Clock | None=None) -> None` (line 676; public)
-  - `enqueue_reader_request(self, *, request_key: str, fields: Mapping[str, Any], revive_cancelled: bool=False, clock: Clock | None=None) -> dict[str, Any]` (line 703; public) — Idempotent enqueue keyed on ``request_key``: the same contract reuses the standing row; a material version change has a different key -> a new row.
-  - `has_queued_reader_requests(self) -> bool` (line 792; public)
-  - `reader_request_by_key(self, request_key: str) -> dict[str, Any] | None` (line 799; public)
-  - `get_reader_request(self, request_id: str) -> dict[str, Any] | None` (line 806; public)
-  - `reader_requests_for_source(self, source_id: str) -> list[dict[str, Any]]` (line 813; public)
-  - `claim_next_reader_request(self, *, worker_id: str, now_iso: str, lease_expires_at: str, lease_cutoff_iso: str) -> dict[str, Any] | None` (line 822; public) — Claim the highest-priority runnable request under a fenced lease.
-  - `resolve_reader_request(self, *, request_id: str, status: str, result: Mapping[str, Any] | None=None, error: Mapping[str, Any] | None=None, actual_input_tokens: int=0, actual_output_tokens: int=0, cache_hit: bool=False, expected_lease_epoch: int | None=None, clock: Clock | None=None) -> bool` (line 868; public) — Terminal/complete transition; releases the lease.
-  - `cancel_reader_request(self, request_id: str, *, clock: Clock | None=None) -> dict[str, Any] | None` (line 900; public) — Request cancellation.
-  - `reader_request_still_held(self, request_id: str, *, releasing_annotation_id: str) -> bool` (line 916; public) — Whether a synthesis request is still wanted once the capture ``releasing_annotation_id`` lets go of it.
-  - `reader_request_standing_holder(self, request_id: str, *, releasing_annotation_id: str) -> dict[str, Any] | None` (line 941; public) — The latest capture other than ``releasing_annotation_id`` whose outbox row converted onto this request and whose annotation has no standing delete: the capture a request is rebound to when the capture it is bound to is reverted while another still holds it.
-  - `rebind_reader_request(self, request_id: str, *, annotation_id: str, commitment_id: str | None, clock: Clock | None=None) -> None` (line 960; public) — Bind a request to the capture it now serves: the annotation whose instructions the model reads and the commitment its result maps to.
-  - `rekey_reader_request(self, request_id: str, *, request_key: str, clock: Clock | None=None) -> str` (line 974; public) — Move a request to the key its own instructions give it, freeing the key it held for a capture asking something else (legacy rows included).
-  - `append_reader_request_proposal(self, request_id: str, proposal: Mapping[str, Any]) -> None` (line 997; public) — Record one more proposal in a completed request's result: the commitment mapping a rebind adds when the result had none to move.
-  - `capture_reverted(self, annotation_id: str, *, reason: str) -> bool` (line 1015; public) — Whether a delete of the annotation with this ``reason`` stands (one no undo names): the capture was reverted, so its outbox row converts to no work.
-  - `retry_reader_request(self, request_id: str, *, clock: Clock | None=None) -> dict[str, Any] | None` (line 1031; public) — Reset a failed request to ``queued`` for another drain.
-  - `insert_reader_authored_question(self, *, fields: Mapping[str, Any], clock: Clock | None=None) -> str` (line 1052; public) — Insert one authored question.
-  - `inquiry_reader_authored_question(self, *, inquiry_root_event_id: str, prompt_version: str) -> dict[str, Any] | None` (line 1131; public) — The newest inquiry-scoped question for one root exchange and prompt version, any status -- its reuse key (a dismissed row suppresses re-authoring for its own key).
-  - `selection_reader_authored_question(self, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], question_style: str, prompt_version: str) -> dict[str, Any] | None` (line 1147; public) — The selection-scoped question for one reuse key (extraction, anchor spans in reading order, style, prompt version), any status -- a dismissed row suppresses re-authoring for its own key.
-  - `get_reader_authored_question(self, question_id: str) -> dict[str, Any] | None` (line 1163; public)
-  - `upsert_reader_section_progress(self, *, extraction_id: str, section_id: str, spans_seen: int | None=None, span_count: int | None=None, revealed: bool=False, completed: bool=False, keep_ahead_request: bool=False, seen_span_ids: Sequence[str]=(), end_span_id: str | None=None, observed_by: str | None=None, completion_cause: str | None=None, completion_version: str | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 1172; public) — Monotone upsert: spans_seen/span_count only grow; revealed_at / completed_at stamp once and never clear; generation_batch_id untouched.
-  - `reader_section_progress_row(self, extraction_id: str, section_id: str) -> dict[str, Any] | None` (line 1270; public)
-  - `reader_section_progress_for(self, extraction_id: str) -> list[dict[str, Any]]` (line 1278; public)
-  - `reader_seen_spans_for(self, extraction_id: str) -> list[dict[str, Any]]` (line 1286; public) — The passages of one reading recorded as seen (migration 256), oldest first.
-  - `reader_seen_spans_marker(self) -> tuple[int, int]` (line 1297; public) — How many passages are recorded as seen in every reading, and the newest row: it changes whenever one is added (the table is append-only).
-  - `reader_seen_readings(self) -> list[str]` (line 1306; public) — The readings with any passage recorded as seen.
-  - `reader_section_ends_for(self, extraction_id: str) -> list[dict[str, Any]]` (line 1314; public) — The sections of one reading whose last passage was recorded as seen (migration 256).
-  - `carry_reader_section_progress(self, extraction_id: str, rows: Iterable[Mapping[str, Any]], *, clock: Clock | None=None) -> int` (line 1325; public) — Carry section progress onto a new reading of the same book (re-read safety).
-  - `mark_section_generation(self, *, extraction_id: str, section_id: str, batch_id: str, clock: Clock | None=None) -> bool` (line 1381; public) — Stamp the generation batch id exactly once.
-  - `swap_section_generation(self, *, extraction_id: str, section_id: str, from_batch_id: str, batch_id: str, clock: Clock | None=None) -> bool` (line 1399; public) — Move a section's generation stamp from ``from_batch_id`` to ``batch_id``, once: False when the stamp is no longer ``from_batch_id`` (another process took it).
-  - `deferred_section_generations(self, stamp: str, *, extraction_id: str | None=None) -> list[dict[str, Any]]` (line 1420; public) — The completed sections whose generation stamp is ``stamp`` (one left for the primary by the phone host, one waiting for its book's build, ...), oldest first, with when each was finished.
-  - `topic_question_work_for(self, learning_object_ids: Iterable[str], *, purpose: str=READER_FIRST_SET) -> dict[str, dict[str, Any]]` (line 1436; public) — The claims of these topics (topic work and section jobs' topics alike), by topic.
-  - `topic_question_work_rows(self, *, extraction_id: str | None=None, section_id: str | None=None, source_id: str | None=None, batch_id: str | None=None, owner: str | None=None) -> list[dict[str, Any]]` (line 1452; public) — Claims filtered by origin, batch or owner, in the order they were made.
-  - `insert_topic_question_work(self, rows: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> None` (line 1471; public) — Claim topics: one row each, owner ``topic``.
-  - `index_section_job_topics(self, rows: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> None` (line 1499; public) — Record topics a section job named before topic work existed as that job's (owner ``section_job``, state ``legacy``): a topic nobody owns gains a row; a row the same job already owns has its proposal references brought up to date; a topic anyone else owns is left as it is.
-  - `update_topic_question_work(self, work_id: str, *, state: str | None=None, error: str | None=None, clear_error: bool=False, proposal_ids: Sequence[str] | None=None, model_settings: Mapping[str, Any] | None=None, requested_count: int | None=None, clock: Clock | None=None) -> None` (line 1532; public) — Move one topic's work along.
-  - `reader_authored_questions_for_extraction(self, extraction_id: str) -> list[dict[str, Any]]` (line 1563; public) — All authored questions for an extraction, newest first per section.
-  - `latest_reader_authored_question(self, *, extraction_id: str, section_id: str) -> dict[str, Any] | None` (line 1579; public) — The newest authored question for one section, any status — the idempotency anchor: a dismissed row suppresses re-authoring.
-  - `transition_reader_authored_question(self, *, question_id: str, status: str, response_md: str | None=None, practice_item_id: str | None=None, self_check: str | None=None, clock: Clock | None=None) -> bool` (line 1596; public) — Row-status transition (proposed -> answered | dismissed | escalated).
-  - `create_source_object(self, *, source_id: str, clock: Clock | None=None) -> str` (line 1639; public)
-  - `append_source_object_version(self, *, source_object_id: str, version: Mapping[str, Any], citations: list[Mapping[str, Any]] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 1649; public)
-  - `source_object_head(self, source_object_id: str) -> dict[str, Any] | None` (line 1703; public)
-  - `source_objects_for_source(self, source_id: str) -> list[dict[str, Any]]` (line 1731; public)
-  - `create_source_object_relation(self, *, source_object_id: str, related_object_id: str | None, relation_type: str, learner_text: str | None=None, authorship: str='learner', review_status: str='proposed', clock: Clock | None=None, version_ordinal: int=1) -> str` (line 1739; public)
-  - `source_object_relation(self, relation_id: str) -> dict[str, Any] | None` (line 1759; public)
-  - `create_mapping_proposal(self, *, source_object_id: str | None=None, annotation_id: str | None=None, target_kind: str, target_ref: str | None=None, confidence: float | None=None, rationale: str | None=None, provenance: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 1766; public)
-  - `mapping_proposals(self, *, status: str | None=None, source_object_id: str | None=None) -> list[dict[str, Any]]` (line 1787; public)
-  - `decide_mapping_proposal(self, *, proposal_id: str, status: str, clock: Clock | None=None) -> dict[str, Any] | None` (line 1806; public)
-  - `repoint_mapping_proposal(self, proposal_id: str, *, target_ref: str) -> bool` (line 1822; public) — Point an undecided mapping proposal at another target: a completed synthesis request rebound to the capture that still holds it moves its commitment mapping to that capture's commitment.
-  - `set_source_object_status(self, *, source_object_id: str, status: str, clock: Clock | None=None) -> dict[str, Any]` (line 1836; public) — Append a status-only successor version carrying the head content forward.
-  - `_set_source_object_status(self, *, source_object_id: str, status: str, clock: Clock | None=None) -> dict[str, Any]` (line 1848; internal)
+- `settle_reviewed_topic_work(connection: sqlite3.Connection, patch_id: str, *, updated_at: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/reader.py), line 72) — A decision on ``patch_id``'s questions (an OK, a refusal, an undone refusal) moves the topic work that wrote them between ``held`` and ``written`` by the rule the writing job used: held while any question of its proposals waits for a decision.
+- `class ReaderStoreMixin` ([source](../../../../../../../src/learnloop/db/stores/reader.py), line 115)
+  - `insert_source_exposure_event(self, event: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 117; public) — Record one Open-in-source view.
+  - `source_exposure_events(self, *, extraction_id: str | None=None, span_id: str | None=None, entity_type: str | None=None, entity_id: str | None=None, after: str | None=None, before: str | None=None, limit: int | None=None) -> list[dict[str, Any]]` (line 162; public)
+  - `insert_render_view(self, view: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 216; public)
+  - `get_render_view(self, render_view_id: str) -> dict[str, Any] | None` (line 256; public)
+  - `render_view_by_request_hash(self, request_hash: str) -> dict[str, Any] | None` (line 263; public)
+  - `insert_render_crosswalk_nodes(self, render_view_id: str, nodes: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> None` (line 270; public)
+  - `render_crosswalk(self, render_view_id: str) -> list[dict[str, Any]]` (line 304; public)
+  - `upsert_block_health(self, health: Mapping[str, Any], *, clock: Clock | None=None) -> str` (line 315; public)
+  - `block_health(self, extraction_id: str, span_id: str) -> dict[str, Any] | None` (line 351; public)
+  - `block_health_for_extraction(self, extraction_id: str) -> list[dict[str, Any]]` (line 360; public)
+  - `create_annotation(self, *, source_id: str, clock: Clock | None=None) -> str` (line 370; public)
+  - `next_annotation_version_ordinal(self, annotation_id: str) -> int` (line 380; public)
+  - `annotation_head(self, annotation_id: str) -> dict[str, Any] | None` (line 389; public) — Rebuildable annotation-head projection: the latest version + anchor + segments.
+  - `annotations_for_source(self, source_id: str) -> list[dict[str, Any]]` (line 423; public) — Annotation heads for a source, omitting delete-intended annotations.
+  - `standing_annotation_ids(self) -> set[str]` (line 441; public) — Every annotation the Reader lists (no standing delete intent): the deliverable curriculum's vault notes read the learner's annotations by this rule.
+  - `withdraw_annotation_delete(self, *, annotation_id: str, delete_event_id: str, clock: Clock | None=None) -> tuple[str, str | None, bool]` (line 452; public) — Undo one delete intent of an annotation: checked and written in one immediate transaction, so no other write lands between the check and the undo.
+  - `annotation_history(self, annotation_id: str) -> dict[str, Any]` (line 489; public)
+  - `append_annotation_event(self, *, annotation_id: str, event_type: str, payload: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 517; public)
+  - `_write_annotation_version(self, connection: sqlite3.Connection, *, annotation_id: str, version_ordinal: int, version: Mapping[str, Any], now: str) -> str` (line 531; internal)
+  - `_write_anchor_version(self, connection: sqlite3.Connection, *, annotation_id: str, version_ordinal: int, anchor: Mapping[str, Any], now: str) -> str` (line 559; internal)
+  - `append_annotation_version(self, *, annotation_id: str, version: Mapping[str, Any], anchor: Mapping[str, Any], event_type: str='edit', event_payload: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, str]` (line 616; public)
+  - `capture_by_client_key(self, client_idempotency_key: str) -> dict[str, Any] | None` (line 641; public)
+  - `pending_capture_outbox(self, *, limit: int=100) -> list[dict[str, Any]]` (line 649; public)
+  - `recoverable_capture_outbox(self, *, limit: int=100) -> list[dict[str, Any]]` (line 658; public) — Rows a drain may claim: `pending` plus stale `draining` rows left behind by a crash mid-drain.
+  - `get_capture_outbox(self, outbox_id: str) -> dict[str, Any] | None` (line 671; public)
+  - `mark_capture_outbox(self, outbox_id: str, *, state: str, target_ref: str | None=None, last_error: str | None=None, bump_attempts: bool=False, clock: Clock | None=None) -> None` (line 678; public)
+  - `enqueue_reader_request(self, *, request_key: str, fields: Mapping[str, Any], revive_cancelled: bool=False, clock: Clock | None=None) -> dict[str, Any]` (line 705; public) — Idempotent enqueue keyed on ``request_key``: the same contract reuses the standing row; a material version change has a different key -> a new row.
+  - `has_queued_reader_requests(self) -> bool` (line 794; public)
+  - `reader_request_by_key(self, request_key: str) -> dict[str, Any] | None` (line 801; public)
+  - `get_reader_request(self, request_id: str) -> dict[str, Any] | None` (line 808; public)
+  - `reader_requests_for_source(self, source_id: str) -> list[dict[str, Any]]` (line 815; public)
+  - `claim_next_reader_request(self, *, worker_id: str, now_iso: str, lease_expires_at: str, lease_cutoff_iso: str) -> dict[str, Any] | None` (line 824; public) — Claim the highest-priority runnable request under a fenced lease.
+  - `resolve_reader_request(self, *, request_id: str, status: str, result: Mapping[str, Any] | None=None, error: Mapping[str, Any] | None=None, actual_input_tokens: int=0, actual_output_tokens: int=0, cache_hit: bool=False, expected_lease_epoch: int | None=None, clock: Clock | None=None) -> bool` (line 870; public) — Terminal/complete transition; releases the lease.
+  - `cancel_reader_request(self, request_id: str, *, clock: Clock | None=None) -> dict[str, Any] | None` (line 902; public) — Request cancellation.
+  - `reader_request_still_held(self, request_id: str, *, releasing_annotation_id: str) -> bool` (line 918; public) — Whether a synthesis request is still wanted once the capture ``releasing_annotation_id`` lets go of it.
+  - `reader_request_standing_holder(self, request_id: str, *, releasing_annotation_id: str) -> dict[str, Any] | None` (line 943; public) — The latest capture other than ``releasing_annotation_id`` whose outbox row converted onto this request and whose annotation has no standing delete: the capture a request is rebound to when the capture it is bound to is reverted while another still holds it.
+  - `rebind_reader_request(self, request_id: str, *, annotation_id: str, commitment_id: str | None, clock: Clock | None=None) -> None` (line 962; public) — Bind a request to the capture it now serves: the annotation whose instructions the model reads and the commitment its result maps to.
+  - `rekey_reader_request(self, request_id: str, *, request_key: str, clock: Clock | None=None) -> str` (line 976; public) — Move a request to the key its own instructions give it, freeing the key it held for a capture asking something else (legacy rows included).
+  - `append_reader_request_proposal(self, request_id: str, proposal: Mapping[str, Any]) -> None` (line 999; public) — Record one more proposal in a completed request's result: the commitment mapping a rebind adds when the result had none to move.
+  - `capture_reverted(self, annotation_id: str, *, reason: str) -> bool` (line 1017; public) — Whether a delete of the annotation with this ``reason`` stands (one no undo names): the capture was reverted, so its outbox row converts to no work.
+  - `retry_reader_request(self, request_id: str, *, clock: Clock | None=None) -> dict[str, Any] | None` (line 1033; public) — Reset a failed request to ``queued`` for another drain.
+  - `insert_reader_authored_question(self, *, fields: Mapping[str, Any], clock: Clock | None=None) -> str` (line 1054; public) — Insert one authored question.
+  - `inquiry_reader_authored_question(self, *, inquiry_root_event_id: str, prompt_version: str) -> dict[str, Any] | None` (line 1133; public) — The newest inquiry-scoped question for one root exchange and prompt version, any status -- its reuse key (a dismissed row suppresses re-authoring for its own key).
+  - `selection_reader_authored_question(self, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], question_style: str, prompt_version: str) -> dict[str, Any] | None` (line 1149; public) — The selection-scoped question for one reuse key (extraction, anchor spans in reading order, style, prompt version), any status -- a dismissed row suppresses re-authoring for its own key.
+  - `get_reader_authored_question(self, question_id: str) -> dict[str, Any] | None` (line 1165; public)
+  - `upsert_reader_section_progress(self, *, extraction_id: str, section_id: str, spans_seen: int | None=None, span_count: int | None=None, revealed: bool=False, completed: bool=False, keep_ahead_request: bool=False, seen_span_ids: Sequence[str]=(), end_span_id: str | None=None, observed_by: str | None=None, completion_cause: str | None=None, completion_version: str | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 1174; public) — Monotone upsert: spans_seen/span_count only grow; revealed_at / completed_at stamp once and never clear; generation_batch_id untouched.
+  - `reader_section_progress_row(self, extraction_id: str, section_id: str) -> dict[str, Any] | None` (line 1272; public)
+  - `reader_section_progress_for(self, extraction_id: str) -> list[dict[str, Any]]` (line 1280; public)
+  - `reader_seen_spans_for(self, extraction_id: str) -> list[dict[str, Any]]` (line 1288; public) — The passages of one reading recorded as seen (migration 256), oldest first.
+  - `reader_seen_spans_marker(self) -> tuple[int, int]` (line 1299; public) — How many passages are recorded as seen in every reading, and the newest row: it changes whenever one is added (the table is append-only).
+  - `reader_seen_readings(self) -> list[str]` (line 1308; public) — The readings with any passage recorded as seen.
+  - `reader_section_ends_for(self, extraction_id: str) -> list[dict[str, Any]]` (line 1316; public) — The sections of one reading whose last passage was recorded as seen (migration 256).
+  - `carry_reader_section_progress(self, extraction_id: str, rows: Iterable[Mapping[str, Any]], *, clock: Clock | None=None) -> int` (line 1327; public) — Carry section progress onto a new reading of the same book (re-read safety).
+  - `mark_section_generation(self, *, extraction_id: str, section_id: str, batch_id: str, clock: Clock | None=None) -> bool` (line 1383; public) — Stamp the generation batch id exactly once.
+  - `swap_section_generation(self, *, extraction_id: str, section_id: str, from_batch_id: str, batch_id: str, clock: Clock | None=None) -> bool` (line 1401; public) — Move a section's generation stamp from ``from_batch_id`` to ``batch_id``, once: False when the stamp is no longer ``from_batch_id`` (another process took it).
+  - `deferred_section_generations(self, stamp: str, *, extraction_id: str | None=None) -> list[dict[str, Any]]` (line 1422; public) — The completed sections whose generation stamp is ``stamp`` (one left for the primary by the phone host, one waiting for its book's build, ...), oldest first, with when each was finished.
+  - `topic_question_work_for(self, learning_object_ids: Iterable[str], *, purpose: str=READER_FIRST_SET) -> dict[str, dict[str, Any]]` (line 1438; public) — The claims of these topics (topic work and section jobs' topics alike), by topic.
+  - `topic_question_work_rows(self, *, extraction_id: str | None=None, section_id: str | None=None, source_id: str | None=None, batch_id: str | None=None, owner: str | None=None) -> list[dict[str, Any]]` (line 1454; public) — Claims filtered by origin, batch or owner, in the order they were made.
+  - `insert_topic_question_work(self, rows: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> None` (line 1473; public) — Claim topics: one row each, owner ``topic``.
+  - `index_section_job_topics(self, rows: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> None` (line 1501; public) — Record topics a section job named before topic work existed as that job's (owner ``section_job``, state ``legacy``): a topic nobody owns gains a row; a row the same job already owns has its proposal references brought up to date; a topic anyone else owns is left as it is.
+  - `update_topic_question_work(self, work_id: str, *, state: str | None=None, error: str | None=None, clear_error: bool=False, proposal_ids: Sequence[str] | None=None, model_settings: Mapping[str, Any] | None=None, requested_count: int | None=None, clock: Clock | None=None) -> None` (line 1534; public) — Move one topic's work along.
+  - `reader_authored_questions_for_extraction(self, extraction_id: str) -> list[dict[str, Any]]` (line 1565; public) — All authored questions for an extraction, newest first per section.
+  - `latest_reader_authored_question(self, *, extraction_id: str, section_id: str) -> dict[str, Any] | None` (line 1581; public) — The newest authored question for one section, any status — the idempotency anchor: a dismissed row suppresses re-authoring.
+  - `transition_reader_authored_question(self, *, question_id: str, status: str, response_md: str | None=None, practice_item_id: str | None=None, self_check: str | None=None, clock: Clock | None=None) -> bool` (line 1598; public) — Row-status transition (proposed -> answered | dismissed | escalated).
+  - `create_source_object(self, *, source_id: str, clock: Clock | None=None) -> str` (line 1641; public)
+  - `append_source_object_version(self, *, source_object_id: str, version: Mapping[str, Any], citations: list[Mapping[str, Any]] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 1651; public)
+  - `source_object_head(self, source_object_id: str) -> dict[str, Any] | None` (line 1705; public)
+  - `source_objects_for_source(self, source_id: str) -> list[dict[str, Any]]` (line 1733; public)
+  - `create_source_object_relation(self, *, source_object_id: str, related_object_id: str | None, relation_type: str, learner_text: str | None=None, authorship: str='learner', review_status: str='proposed', clock: Clock | None=None, version_ordinal: int=1) -> str` (line 1741; public)
+  - `source_object_relation(self, relation_id: str) -> dict[str, Any] | None` (line 1761; public)
+  - `create_mapping_proposal(self, *, source_object_id: str | None=None, annotation_id: str | None=None, target_kind: str, target_ref: str | None=None, confidence: float | None=None, rationale: str | None=None, provenance: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 1768; public)
+  - `mapping_proposals(self, *, status: str | None=None, source_object_id: str | None=None) -> list[dict[str, Any]]` (line 1789; public)
+  - `decide_mapping_proposal(self, *, proposal_id: str, status: str, clock: Clock | None=None) -> dict[str, Any] | None` (line 1808; public)
+  - `repoint_mapping_proposal(self, proposal_id: str, *, target_ref: str) -> bool` (line 1824; public) — Point an undecided mapping proposal at another target: a completed synthesis request rebound to the capture that still holds it moves its commitment mapping to that capture's commitment.
+  - `set_source_object_status(self, *, source_object_id: str, status: str, clock: Clock | None=None) -> dict[str, Any]` (line 1838; public) — Append a status-only successor version carrying the head content forward.
+  - `_set_source_object_status(self, *, source_object_id: str, status: str, clock: Clock | None=None) -> dict[str, Any]` (line 1850; internal)
 
 ### Module constants
 
-- `_UNDO_OF` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 19)
-- `_STANDING_DELETE` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 29)
-- `SECTION_ENQUEUING` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 43)
-- `SECTION_DEFERRED_TO_PRIMARY` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 45)
-- `SECTION_WAITING_FOR_BUILD` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 47)
-- `SECTION_NONE_NEEDED` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 49)
-- `SECTION_NONE_NEEDED_BEFORE` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 52)
-- `SECTION_TOPIC_MANAGED` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 55)
-- `READER_FIRST_SET` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 58)
-- `_TOPIC_WORK_JSON` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 60)
+- `_UNDO_OF` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 20)
+- `_STANDING_DELETE` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 30)
+- `SECTION_ENQUEUING` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 44)
+- `SECTION_DEFERRED_TO_PRIMARY` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 46)
+- `SECTION_WAITING_FOR_BUILD` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 48)
+- `SECTION_NONE_NEEDED` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 50)
+- `SECTION_NONE_NEEDED_BEFORE` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 53)
+- `SECTION_TOPIC_MANAGED` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 56)
+- `READER_FIRST_SET` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 59)
+- `_TOPIC_WORK_JSON` ([src/learnloop/db/stores/reader.py](../../../../../../../src/learnloop/db/stores/reader.py), line 61)
 
 ## Internal implementation anchors
 
-- `_topic_work_row(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/reader.py), line 63)
-- `_completed_sections(connection: sqlite3.Connection, extraction_id: str, section_ids: Sequence[str]) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/reader.py), line 98) — The sections among ``section_ids`` whose progress row already holds a completion.
+- `_topic_work_row(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/reader.py), line 64)
+- `_completed_sections(connection: sqlite3.Connection, extraction_id: str, section_ids: Sequence[str]) -> set[str]` ([source](../../../../../../../src/learnloop/db/stores/reader.py), line 99) — The sections among ``section_ids`` whose progress row already holds a completion.
 
 ## Who imports or calls it
 
@@ -168,6 +168,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/db/evidence_order|learnloop.db.evidence_order]] — imports `module`; calls `hide`
 - [[Reference/Modules/learnloop/db/row_serialization|learnloop.db.row_serialization]] — imports `_json`, `_loads`; calls `_json`, `_loads`
 - [[Reference/Modules/learnloop/db/stores/router_objective|learnloop.db.stores.router_objective]] — imports `module`; calls `fill_receipt`, `split_receipt`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`

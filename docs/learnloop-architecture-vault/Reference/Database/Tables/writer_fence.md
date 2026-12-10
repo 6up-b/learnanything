@@ -16,6 +16,7 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/275_writer_fence.sql"
+  - "src/learnloop/attempts/evidence_capture.py"
   - "src/learnloop/cli/app.py"
   - "src/learnloop/content/pipeline/jobs.py"
   - "src/learnloop/daily_plan/probe_continuation.py"
@@ -23,7 +24,6 @@ source_paths:
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/db/stores/model_calls.py"
-  - "src/learnloop/db/stores/questions.py"
   - "src/learnloop/projects/experiment_store.py"
 tags:
   - "learnloop/database/table"
@@ -48,7 +48,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/275_writer_fence.sql`.
-- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`, `279_teacher_te6_delayed_generated.sql`, `280_diagnosis_input_captures.sql`, `281_reveal_verdicts.sql`, `282_lesson_partial_receipts.sql`.
+- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`, `279_teacher_te6_delayed_generated.sql`, `280_diagnosis_input_captures.sql`, `281_reveal_verdicts.sql`, `282_lesson_partial_receipts.sql`, `285_evidence_order_and_submissions.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -108,19 +108,19 @@ None found by exact static reference scan.
 - `tests/teacher_te6_migration_helpers.py`
 - `tests/test_architecture.py`
 - `tests/test_connection_reuse.py`
+- `tests/test_evidence_order_migration.py`
 - `tests/test_gap_capture_publication.py`
 - `tests/test_input_capture_store.py`
 - `tests/test_lesson_delayed_sealed_census.py`
 - `tests/test_lesson_steps_ls4.py`
 - `tests/test_lesson_steps_ls4_faults.py`
+- `tests/test_lesson_steps_ls6b_census.py`
+- `tests/test_lesson_steps_ls6b_inertness.py`
 - `tests/test_mcp_tools.py`
 - `tests/test_probe_held_release.py`
 - `tests/test_probe_router_episode_owner.py`
 - `tests/test_sidecar_contract.py`
 - `tests/test_teacher_te8a_boundaries.py`
-- `tests/test_teacher_te8a_sidecar_boundaries.py`
-- `tests/test_writer_fence.py`
-- `tests/test_writer_fence_recovery.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

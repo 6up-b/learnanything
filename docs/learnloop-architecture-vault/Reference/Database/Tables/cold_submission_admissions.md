@@ -32,7 +32,7 @@ tags:
 
 ## Why it exists
 
-Gives cold submission admission a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `submission_id`, `practice_item_id`, `refusal_reason`, making the operational relationship explicit. ^table-purpose
+Gives cold submission admission a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `submission_id`, `practice_item_id`, `evidence_submission_id`, making the operational relationship explicit. ^table-purpose
 
 It belongs to the **operations** navigation family. The family context lives in [[Database Catalog#Operations]]. Its persistence behavior follows [[Table Roles#Receipt]].
 
@@ -41,7 +41,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `receipt` — Historical audit/decision receipt. It is preserved and never rebuilt.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/284_lesson_boundary_debts_and_cold_outcomes.sql`.
-- **Schema touched by:** `284_lesson_boundary_debts_and_cold_outcomes.sql`.
+- **Schema touched by:** `284_lesson_boundary_debts_and_cold_outcomes.sql`, `285_evidence_order_and_submissions.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -66,10 +66,13 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `door_exposed` | `INTEGER` | yes | — | — | Stored value |
 | `reveal_watermark` | `INTEGER` | no | — | — | Stored value |
 | `admitted_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
+| `evidence_submission_id` | `TEXT` | no | — | FK → [[Reference/Database/Tables/evidence_submissions\|evidence_submissions.id]] | Stored value |
 
 ## Relationships and access paths
 
-No SQLite foreign key is declared. Identifier-looking columns are application-validated soft references where applicable; this is common for YAML-owned entities and cross-generation compatibility seams.
+Declared SQLite foreign keys:
+
+- `evidence_submission_id` → [[Reference/Database/Tables/evidence_submissions|`evidence_submissions.id`]]; on delete `NO ACTION`, on update `NO ACTION`.
 
 Indexes and uniqueness:
 
@@ -106,7 +109,10 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/boundary_debts_migration_helpers.py`
+- `tests/evidence_order_migration_helpers.py`
 - `tests/lesson_steps_ls6a_helpers.py`
+- `tests/lesson_steps_ls6b_census_helpers.py`
+- `tests/test_evidence_order_migration.py`
 - `tests/test_lesson_steps_ls6a_census.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
@@ -140,7 +146,7 @@ CREATE TABLE cold_submission_admissions (
   door_auto_primed INTEGER NOT NULL CHECK (door_auto_primed IN (0, 1)),
   door_exposed INTEGER NOT NULL CHECK (door_exposed IN (0, 1)),
   reveal_watermark INTEGER,
-  admitted_at TEXT NOT NULL,
+  admitted_at TEXT NOT NULL, evidence_submission_id TEXT REFERENCES evidence_submissions(id),
   UNIQUE (submission_id, payload_hash, measurement_key),
   CHECK ((decision = 'refused_before_grading') = (refusal_reason IS NOT NULL))
 );
