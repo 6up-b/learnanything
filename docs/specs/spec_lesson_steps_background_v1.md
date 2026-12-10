@@ -13,14 +13,16 @@ corrected Option B"); revision 8 (2026-12-09, **a draft**) answers that review: 
 corrected to its real shape, Option A corrected as the fallback. The stages are built in order (§14), with
 an adversarial review after each stage.
 
-**Status:** revision 5 (revision 4 for everything but LS5); for LS6, revision 8 for LS6a and revision 9, a draft, for
-LS6b. LS6a landed at `e9feda852b` (merge into main; record `docs/reviews/lessons-ls6.md` "LS6a: built" and its review and
+**Status:** revision 5 (revision 4 for everything but LS5); for LS6, revision 8 for LS6a, revision 9.1 for LS6b-1 and
+revision 9, a draft, for LS6b-2. LS6b-1 is built on branch `lessons/ls6b`, not landed (record `docs/reviews/lessons-ls6.md`
+"LS6b-1: built": migration 285, no tag, no decision changed; the scoped design review's checklist applied, revision 9.1
+written first); LS6b-2 is not built. LS6a landed at `e9feda852b` (merge into main; record `docs/reviews/lessons-ls6.md` "LS6a: built" and its review and
 fix rounds: migration 284, no tag, no eligibility decision changed, the exam-Finish defect pinned and ledgered as UX-186
 for Q23; **not complete**: the read-it-first prompt, the primed-practice line and §6.4's two attribution counters
 (attempts primed by an unopened lesson reply; checks ended on one) are a named follow-up needing their own design, with
 the second review's requirements in the record). LS6b: the owner chose Option B on 2026-12-10 (Q16, with Q18, Q19, Q24,
 Q26 and Q27 decided); a third design review followed, and revision 9 (§6.1B, §13.8) answers it from LS6b's step 0 census
-(record: "LS6b: census", "Revision 9"); not built. LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
+(record: "LS6b: census", "Revision 9"); LS6b-1 built to revision 9.1 (above), LS6b-2 not built. LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
 `docs/reviews/lessons-ls0-ls1.md`). LS1b and LS2 landed at `30e6dec45c` on 2026-12-08 (record:
 `docs/reviews/lessons-ls1b-ls2.md`). LS3 landed at `65837ad0f5` on 2026-12-08 (migration 283; record:
 `docs/reviews/lessons-ls3.md`). LS4 landed at `59f22d8715` on 2026-12-08 (no migration, no tag; record:
