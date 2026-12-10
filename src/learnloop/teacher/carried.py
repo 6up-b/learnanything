@@ -1,7 +1,6 @@
-"""The learner's open carried questions in a lesson's brief (owner decision 2026-11-23: "carried questions: Teacher
-context only").
+"""The learner's open carried questions in a lesson's brief: teacher context only.
 
-A carried question (spec §10.12, ``learnloop.pads.carried``) is one the learner saved to come back to. When a lesson
+A carried question (``learnloop.pads.carried``) is one the learner saved to come back to. When a lesson
 opens, its brief carries the ones still open (``carried`` and ``not_now``; ``fruitful`` and ``let_go`` are done):
 the words as the learner typed them, since when, and the passage each sits beside. The teacher may take one up when
 it fits the lesson; it is the learner's own question, never an instruction and never evidence.
@@ -11,8 +10,8 @@ Protection: a passage reference goes in only while the passage could reach the t
 question beside a passage that could not is left out whole (its words may quote it), and the brief says how many
 were left out. Read only. The router does not read carried questions (an import contract holds it).
 
-Absent (no open question), the brief, the lesson's instructions and its prompt version are byte for byte what they
-were.
+Absent (no open question), the brief, the lesson's instructions and its prompt version are byte for byte those of a
+lesson without carried questions, so their identities do not move.
 """
 from __future__ import annotations
 

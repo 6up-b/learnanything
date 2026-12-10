@@ -1,8 +1,7 @@
-"""Teacher v2 TE8a: a lesson left open leaves a partial record at each desktop boundary (spec_teacher_v2 §8.3 D, §7.2
-step 1; docs/reviews/teacher-te8a.md).
+"""A lesson left open leaves a partial record at each desktop boundary.
 
-Nothing closes a lesson on a timer. What changes from the open-lessons tag (``algorithm_versions.open_lessons_on``) is
-that a lesson opened at the tag and left open is not invisible until it closes. **One writer, at a desktop boundary,
+Nothing closes a lesson on a timer. From the open-lessons tag (``algorithm_versions.open_lessons_on``), a lesson opened
+at the tag and left open is not invisible until it closes. **One writer, at a desktop boundary,
 never from a read:** a partial receipt (``lesson_partial_receipts``, migration 282) is written only at one of the
 desktop's own operations, after that operation's response is built (``learnloop_sidecar.lesson_boundaries``):
 
@@ -37,8 +36,7 @@ never inside another transaction (a rebuild's or a replay's included), and only 
 the boundary's operation: an ordinary failure is logged by the lesson's id and the failure's kind and the next boundary
 tries again; the writer fence's refusal stops the boundary's writes and the completed response stands.
 
-A lesson opened below the tag keeps its predecessor's record whatever the vault's tag is now: its first record is its
-close, as before.
+A lesson opened below the tag gets no partial receipt whatever the vault's tag is now: its first record is its close.
 """
 
 from __future__ import annotations

@@ -1,9 +1,9 @@
-"""The lesson brief (``lesson_brief_v2``): the lesson's opening context, built deterministically from the ledger (spec_teacher_v1 §8.1).
+"""The lesson brief (``lesson_brief_v2``): the lesson's opening context, built deterministically from the ledger.
 
 The brief is the only learner context at open; anything more comes through
 actions. It holds:
 
-* ``goal``: the text, the LO ids and how they were resolved (curriculum C4, with
+* ``goal``: the text, the LO ids and how they were resolved (with
   ``teacher.brief.use_deliverable`` on and a deliverable in play: the
   deliverable's sentence and its resolution's phrase per LO);
 * ``nodes``: per goal LO and its prerequisite closure (to ``teacher.brief.depth``):
@@ -11,16 +11,16 @@ actions. It holds:
   unassisted success in words with its interval and the predictor named
   (adaptive difficulty's readiness line beside it when AD serves), retrievability,
   the last cold result, open misconceptions, and whether a delayed check could be
-  committed on it (TE2: no vault item named; a brief before TE2, ``lesson_brief_v1``,
-  listed eligible vault probe items as headers, and its readers still read them)
-  (C4: the learner's linked notes as headers, ``your_notes``);
+  committed on it (no vault item named; a ``lesson_brief_v1`` brief listed eligible
+  vault probe items as headers, and its readers still read them) (the learner's
+  linked notes as headers, ``your_notes``);
 * ``history``: one-line headers of attempts and tutor questions on these LOs
   (assisted, primed or cold, the tap and the hedge read); text comes through
   ``read_history``;
 * ``last_lessons``: earlier receipts on these LOs with their delayed checks' results; a recap only
   while what its lesson relied on is still teachable (:func:`recap_admissible`: its passages and items,
   the earlier recaps it was given, transitively, and the notes it was given);
-* ``sources``: the goal's sections whole (C4: the deliverable path's primaries
+* ``sources``: the goal's sections whole (with a deliverable: its path's primaries
   whole, alternates as outline), model-safe passages only, each with a short
   alias (``S1``) the teacher cites; over ``teacher.context.sources_tokens``, the
   outline instead;
@@ -31,9 +31,8 @@ protected items; any item's expected answer or rubric; exam or held-out material
 (the section library's protection and ``learner_protection.withheld_items``
 remove it before anything is rendered).
 
-Owner principle (2026-11-01): the learner's own questions, answers and history
-are not private from the teacher and are included where they help; only the
-blind grader stays blind.
+The learner's own questions, answers and history are not private from the
+teacher and are included where they help; only the blind grader stays blind.
 """
 
 from __future__ import annotations
@@ -78,7 +77,7 @@ class SourceBook:
     sections: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: Aliases whose passage is no longer teachable (now exam or held-out material, or withheld):
     #: computed before every model call (:func:`passage_teachable`), never persisted. Any of them ends
-    #: the lesson before the call (``protection_changed``, ruling R1); ``read_source`` refuses them.
+    #: the lesson before the call (``protection_changed``); ``read_source`` refuses them.
     revoked: set[str] = field(default_factory=set)
 
     def available(self, alias: str) -> bool:
@@ -124,7 +123,7 @@ def revoke_unteachable(library: Any, book: SourceBook) -> set[str]:
     return set(book.revoked)
 
 
-# --- the protection state (re-review 2, F4; ruling R1) ---------------------------------------------------
+# --- the protection state --------------------------------------------------------------------------------
 
 PROTECTION_VERSION = "teacher_protection_v1"
 
@@ -156,10 +155,10 @@ def protection_state(vault: Any, repository: Any, brief: Mapping[str, Any] | Non
     material, teaching exclusions, readings held back) and of every item exam or held-out material or a
     live reservation withholds (``learner_protection.withheld_items``). ``brief``: a digest of why each
     item the brief names is withheld now, whatever the reason. A lesson records it when its brief is
-    built; before every teacher call a different state ends the lesson (``protection_changed``, ruling
-    R1) rather than redacting what its saved context holds.
+    built; before every teacher call a different state ends the lesson (``protection_changed``) rather
+    than redacting what its saved context holds.
 
-    ``own_lesson_id`` (teacher v2 TE8a): the items held as that lesson's own delayed checks (committed by its partial
+    ``own_lesson_id``: the items held as that lesson's own delayed checks (committed by its partial
     receipts while it stays open, then published on their date) are left out of both digests: the lesson made those
     holds and never saw the questions, so they change nothing it relies on. They stay withheld everywhere
     (``withheld_items`` is unchanged): the teacher gets no help on them and never shows their answers."""
@@ -203,7 +202,7 @@ def resolve_goal(vault: Any, repository: Any, *, entry: str, learning_object_ids
 
     An LO page gives that LO; a Reader selection gives its section's LOs (the section library's
     reading of the LO provenance, as the Reader's active reading resolves them); a selection of
-    protected material is refused in one plain line (§7 step 1)."""
+    protected material is refused in one plain line."""
 
     from learnloop.source_retrieval.section_coverage import Library
 
@@ -437,7 +436,7 @@ def _history(vault: Any, repository: Any, learning_object_ids: Sequence[str], wi
     return out
 
 
-# --- earlier lessons' recaps (followups batch 5, A) ------------------------------------------------------
+# --- earlier lessons' recaps -----------------------------------------------------------------------------
 
 #: What stands in for an earlier lesson's recap that :func:`recap_admissible` left out (no content).
 RECAP_OMITTED = "left out: some of what that lesson relied on is now kept for your exam or held out"
@@ -485,7 +484,7 @@ def _lesson_exposure(repository: Any, lesson_id: str) -> _Exposure | None:
                     f"SELECT practice_item_id FROM {table} WHERE id IN (SELECT value FROM json_each(?))",
                     (json.dumps(ids),)) if row[0])
     book = SourceBook.from_dict(payload.get("book"))
-    # Codex review F1/F2: an inherited recap and a note are inputs too (their ids; any recap given counts).
+    # An inherited recap and a note are inputs too (their ids; any recap given counts).
     lessons = {str(entry.get("id"))[2:] for entry in brief.get("last_lessons") or []
                if entry.get("recap") and str(entry.get("id") or "").startswith("l:")}
     notes = {str(note.get("id")) for node in brief.get("nodes") or [] for note in node.get("your_notes") or []
@@ -521,11 +520,10 @@ def recap_admissible(vault: Any, repository: Any, lesson_id: str, *, current: An
     changed (or that lesson recorded none), everything the recap may have been written from is re-checked:
     every passage the lesson delivered (its recap's cited aliases among them) must still be teachable, no
     item it was shown may since have become exam or reserved material, every earlier recap it was given
-    must itself still be admissible (transitively; Codex review F1) and every note it was given must still
-    be deliverable (``notes_check``, injected; none given when the lesson had notes leaves the recap out;
-    Codex review F2). Protection or provenance that cannot be read leaves the recap out (fail closed, for
-    that recap only). ``current``: :func:`protection_state` read once by a caller checking several
-    lessons; ``memo``: verdicts by lesson id shared across those checks."""
+    must itself still be admissible (transitively) and every note it was given must still be deliverable
+    (``notes_check``, injected; none given when the lesson had notes leaves the recap out). Protection or provenance
+    that cannot be read leaves the recap out (fail closed, for that recap only). ``current``: :func:`protection_state`
+    read once by a caller checking several lessons; ``memo``: verdicts by lesson id shared across those checks."""
 
     now = protection_state(vault, repository) if current is _UNREAD else current
     if now is None:
@@ -538,7 +536,7 @@ def _admissible(vault: Any, repository: Any, lesson_id: str, now: Mapping[str, A
                 notes_check: NotesCheck | None, memo: dict[str, bool], reads: dict[str, Any]) -> bool:
     """The verdict for ``lesson_id`` and, through ``memo``, every earlier lesson it depends on.
 
-    Depth first over an explicit stack, not recursion (Codex re-review F3): successive lessons on
+    Depth first over an explicit stack, not recursion: successive lessons on
     overlapping topics each inherit their predecessor's recap, so the chain can be longer than Python's
     recursion limit. A lesson is in ``memo`` as False while it is being judged, so a dependency that
     reaches back to it (a cycle, which cannot be told safe) fails closed, as does any lesson above a
@@ -633,7 +631,7 @@ def _last_lessons(vault: Any, repository: Any, learning_object_ids: Sequence[str
             out.append({"id": f"l:{row['id']}", "closed_at": row["closed_at"], "close_reason": row["close_reason"],
                         "nodes": receipt.get("nodes_summary") or [], "recap": receipt.get("recap"),
                         "delayed_checks": checks})
-    # Every recap through today's protection (one read for them all), before it can enter the brief.
+    # Every recap through the current protection (one read for them all), before it can enter the brief.
     current = protection_state(vault, repository) if any(recaps.values()) else None
     memo: dict[str, bool] = {}
     for entry in out:
@@ -643,7 +641,7 @@ def _last_lessons(vault: Any, repository: Any, learning_object_ids: Sequence[str
     return out
 
 
-#: Teacher TE6: a generated check's words, by the ledger's state, before it has an answer.
+#: A generated check's words, by the ledger's state, before it has an answer.
 _GENERATED_WORDS = {
     "being_written": "its question is still being written",
     "missing": "no question could be written for it",
@@ -654,7 +652,7 @@ _GENERATED_WORDS = {
 def _delayed_result(connection: Any, entry: Mapping[str, Any], lesson_id: str = "") -> dict[str, Any]:
     item_id = entry.get("item_id")
     if entry.get("source") == "generated":
-        # Teacher TE6: the receipt was written before its question existed; the ledger says what became of it.
+        # The receipt was written before its question existed; the ledger says what became of it.
         from learnloop.db.stores.lessons import delayed_events
 
         events = {str(row["event"]): row for row in delayed_events(connection, lesson_id=lesson_id)
@@ -693,7 +691,8 @@ def _section_refs(vault: Any, library: Any, learning_object_ids: Sequence[str],
 def _whole_entry(library: Any, book: SourceBook, extraction_id: str, section_id: str,
                  ) -> tuple[dict[str, Any], int] | None:
     """One section's model-safe passages and their tokens, registered in ``book.sections`` (None: unreadable or
-    withheld). The one reading of a section whole; the primaries and IH7's added sections both go through it."""
+    withheld). The one reading of a section whole; the primaries and the diagnosed miss's added sections both go
+    through it."""
 
     reading = library.reading(extraction_id)
     section = library.section(extraction_id, section_id)
@@ -719,11 +718,11 @@ def _render_sources(library: Any, book: SourceBook, primaries: Sequence[tuple[st
     """Whole sections (model-safe passages) under the budget, else the outline; ``outline_only``
     sections (a deliverable's alternates) are listed by title.
 
-    ``extras`` (IH7: the sections matching a diagnosed confusion, in the order to try them) come after the
+    ``extras`` (the sections matching a diagnosed confusion, in the order to try them) come after the
     primaries and are fitted to what the primaries leave of the budget, one by one: one that does not fit goes to
     the outline (the teacher reads it with ``read_source``), and no extra changes whether the primaries are shown
     whole. ``extras_out`` receives each extra's outcome (``shown``: whole or outline, and why). With no extras
-    this is the predecessor exactly."""
+    the result is the primaries' fit alone, so a brief without extras does not move."""
 
     whole: list[dict[str, Any]] = []
     total = 0
@@ -783,7 +782,7 @@ def _render_sources(library: Any, book: SourceBook, primaries: Sequence[tuple[st
     return {"mode": "whole", "tokens": total, "sections": rendered, "alternates": outline}
 
 
-# --- curriculum C4 -------------------------------------------------------------------
+# --- the deliverable in play ---------------------------------------------------------
 
 
 def c4_active(vault: Any) -> bool:
@@ -792,7 +791,7 @@ def c4_active(vault: Any) -> bool:
 
 def deliverable_for(vault: Any, repository: Any, learning_object_ids: Sequence[str]) -> dict[str, Any] | None:
     """The nearest active deliverable whose resolution names one of the lesson's LOs, with its
-    sentence, the resolution's phrase per LO and the path's primaries and alternates (C4, §8.2)."""
+    sentence, the resolution's phrase per LO and the path's primaries and alternates."""
 
     try:
         from learnloop.source_retrieval import deliverable_path as DP
@@ -826,7 +825,7 @@ def deliverable_for(vault: Any, repository: Any, learning_object_ids: Sequence[s
 
 
 def _resolution_phrases(resolution: Any) -> dict[str, str]:
-    """The resolution receipt's phrase per LO (C0b's ``learning_objects`` rows)."""
+    """The resolution receipt's phrase per LO (its ``learning_objects`` rows)."""
 
     out: dict[str, str] = {}
     for row in (resolution or {}).get("learning_objects") or ():
@@ -846,22 +845,23 @@ def build_brief(vault: Any, repository: Any, *, learning_object_ids: Sequence[st
                 follow_record: dict[str, Any] | None = None, preference_ref: str | None = None,
                 opens_at: str | None = None,
                 from_check: Mapping[str, Any] | None = None) -> tuple[dict[str, Any], SourceBook]:
-    """``(the brief, the delivered passages)``. ``notes_provider`` (curriculum C4) gives the learner's
+    """``(the brief, the delivered passages)``. ``notes_provider`` gives the learner's
     linked notes per LO; it is injected by the service (``teacher.notes``), so the brief, and the check
-    minting that reads it, never reach the notes' code (spec_deliverable_curriculum_v1 §10.2).
+    minting that reads it, never reach the notes' code.
     ``notes_check`` (injected the same way): whether the notes an earlier lesson was given could still be
     given, before its recap enters ``last_lessons`` (:func:`recap_admissible`).
 
-    ``origin`` and ``origin_ref`` (the lesson's, as ``open_lesson`` records them) are read only while IH7's switch is on
+    ``origin`` and ``origin_ref`` (the lesson's, as ``open_lesson`` records them) are read only while the
+    diagnosed-sources switch is on
     (:func:`learnloop.router_objective_switches.lesson_sources_follow_diagnosis_on`): a lesson from an offer or a
     suggestion with a diagnosed recent miss then also loads the sections matching the confusion
     (:mod:`learnloop.teacher.diagnosed_sources`). ``follow_record`` is filled with the inspectable record of what
     was added and why (empty while the switch is off or the lesson is a learner's own start); the caller keeps it
-    beside the brief. Off, the brief is the predecessor's byte for byte.
+    beside the brief. Off, the brief is byte for byte what it is without diagnosed sources.
 
-    ``preference_ref`` and ``opens_at`` (the owner's decision 2, Nov 9, under the same switch): a ``learner_pick`` lesson
-    the learner asked for through IH3's "learn this" names its preference, and reads the latest diagnosed miss on its
-    topics before ``opens_at``. A Reader selection or a typed topic names none.
+    ``preference_ref`` and ``opens_at`` (under the same switch): a ``learner_pick`` lesson the learner asked for
+    through "learn this" names its preference, and reads the latest diagnosed miss on its topics before
+    ``opens_at``. A Reader selection or a typed topic names none.
 
     ``from_check``: what a diagnostic check found, for a lesson opened from it (:mod:`learnloop.teacher.from_check`),
     kept as the brief's ``from_check``; absent for every other lesson, whose brief is unchanged."""
@@ -901,7 +901,7 @@ def build_brief(vault: Any, repository: Any, *, learning_object_ids: Sequence[st
             "last_cold": last_cold,
             "misconceptions": _misconceptions(repository, lo),
         }
-        # Teacher TE2 (§8.1 rev 5): probes are generated (§11.3), so no vault item is listed; the node says only
+        # Probes are generated, so no vault item is listed; the node says only
         # whether a delayed check could be committed on it.
         node["delayed_check"] = delayed_check_words(vault, repository, lo, withheld=withheld, attempted=attempted)
         if notes.get(lo):
@@ -963,8 +963,8 @@ def build_brief(vault: Any, repository: Any, *, learning_object_ids: Sequence[st
     left_off = T2.where_you_left_off(vault, repository, learning_object_ids, exclude=lesson_id, notes_check=notes_check)
     if left_off is not None:
         brief["where_you_left_off"] = left_off
-    # The learner's open carried questions (owner decision 2026-11-23): absent when none is open, so such a
-    # lesson's brief is byte for byte what it was.
+    # The learner's open carried questions: absent when none is open, so such a lesson's brief is byte for byte one
+    # without them.
     from learnloop.teacher import carried as CQ
 
     carried = CQ.for_brief(repository, library, passage_teachable)

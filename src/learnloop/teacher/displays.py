@@ -1,7 +1,8 @@
-"""What a lesson displayed to the learner, read from its journal (teacher TE6's screen inputs; teacher v2 TE8a).
+"""What a lesson displayed to the learner, read from its journal (the generated delayed check's screen inputs).
 
-The one reading of a lesson's displays: ``teacher.service`` builds its receipts, its exposure records and TE6's screen
-inputs through these functions, and TE8a's screen at serve (``followup_run.lesson_delayed``) reads the journal through
+The one reading of a lesson's displays: ``teacher.service`` builds its receipts, its exposure records and the delayed
+check's screen inputs through these functions, and the screen at serve (``followup_run.lesson_delayed``) reads the
+journal through
 :func:`screen_exposure` without the lesson service, so the delayed check's job reaches no note door (a generated
 question's job is a generation path: ``tests/test_notes_never_read.py``).
 
@@ -42,7 +43,7 @@ def stored_turn(entry: Mapping[str, Any]) -> TeacherTurnV2:
 
 
 def turn_texts(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]:
-    """Every learner-facing text of a turn, by field (review F3): the message and its choices, a
+    """Every learner-facing text of a turn, by field: the message and its choices, a
     prediction, a check, plan statements (the map) and a close's recap."""
 
     out: list[tuple[str, str]] = [("message", turn_obj.message)]
@@ -60,7 +61,7 @@ def turn_texts(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]:
             out.append(("topic", TP.proposal_text(request)))
         elif request.action == "close" and request.recap:
             out.append(("recap", str(request.recap)))
-    # Reader RW5d P4b: a visual's goal is quoted on its figure's line (none in TE1's turn).
+    # A visual's goal is quoted on its figure's line (none in TE1's turn).
     out.extend(V.displayed(turn_obj))
     return [(name, text) for name, text in out if text]
 
@@ -79,7 +80,7 @@ def displayed_texts(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]
             if turn:
                 out.extend(text for _name, text in turn_texts(stored_turn(entry)))
         elif entry["action"] == "visual" and (entry.get("payload") or {}).get("shown_text"):
-            # Reader RW5d P4b: a shown figure's words are displayed text too.
+            # A shown figure's words are displayed text too.
             out.append(str(entry["payload"]["shown_text"]))
         elif feedback and entry["action"] in ("check_result", PR.RESULT) \
                 and (entry.get("payload") or {}).get("grader_feedback"):
@@ -109,7 +110,7 @@ def served_probe_items(turns: Sequence[Mapping[str, Any]]) -> list[str]:
 def screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]],
                   passages: Mapping[str, Any], minted: Sequence[str], recap: str | None,
                   shown_items: Sequence[str]) -> dict[str, Any]:
-    """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
+    """What a generated delayed check is screened against: everything the lesson displayed with its cited
     passages and recap, its own check items and the vault items it showed. From the open-lessons tag (a lesson opened
     at it) every probe it ever served counts among its own check items, and the question that probe displayed among
     its texts (a probe's premise can state another question's answer); a probe item ``vault`` (the caller's boundary
@@ -160,10 +161,11 @@ def minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]:
 
 
 def screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]:
-    """TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and
-    the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the
-    caller's write transaction, so no turn is appended between the read and the verdict). ``vault`` is the caller's
-    item view, read at its own boundary before that transaction began: nothing is read from the item files here."""
+    """Everything the lesson has displayed by now as the delayed check's screen reads it
+    (``delayed_generated.Exposure``), and the lesson's latest turn: what a check committed by a partial receipt is
+    screened against when it is served (in the caller's write transaction, so no turn is appended between the read and
+    the verdict). ``vault`` is the caller's item view, read at its own boundary before that transaction began: nothing
+    is read from the item files here."""
 
     from learnloop.db.stores import lessons as store
     from learnloop.teacher import delayed as D

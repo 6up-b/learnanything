@@ -1,4 +1,4 @@
-"""Teacher TE3a (landing ruling R1): what a lesson exposed, frozen at the moment it was shown.
+"""What a lesson exposed, frozen at the moment it was shown.
 
 Each displayed record of a lesson (an accepted ``teacher_turn``, a shown ``visual``, a served probe's
 ``probe_served``) carries, under :data:`EXPOSURE_KEY`, the protection identity of every vault item it exposed as

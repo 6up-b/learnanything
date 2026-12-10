@@ -1,4 +1,4 @@
-"""The doctrine: the teacher's policy, a versioned prompt set (spec_teacher_v1 §10).
+"""The doctrine: the teacher's policy, a versioned prompt set.
 
 Written from scratch in our own words (LearnHarness's ideas, never its text: it is
 AGPL-3.0 and this repository is Apache-2.0). Behaviour changes by editing the
@@ -12,7 +12,7 @@ import hashlib
 from functools import lru_cache
 from pathlib import Path
 
-#: The doctrine in force (a new directory is a new version: a different forecaster for §12.2's pool).
+#: The doctrine in force (a new directory is a new version: a different forecaster for the forecast pool).
 DOCTRINE_VERSION = "teacher_doctrine_v1"
 _DIRECTORY = Path(__file__).resolve().parent / "doctrine" / "v1"
 

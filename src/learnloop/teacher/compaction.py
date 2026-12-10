@@ -1,4 +1,4 @@
-"""Lesson-local context forecasts and the durable prompt projection (teacher v2 §4.3)."""
+"""Lesson-local context forecasts and the durable prompt projection."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
@@ -123,7 +123,7 @@ def record_requests(repository: Any, lesson_id: str, projection: Projection,
     """Publish the boundary and its decision together at receipt start, before the teacher can send.
     ``input_estimate``: the request gate's estimate of the prompt being sent, kept on its receipt so the next
     forecast measures growth from it even when the prompt's text is not kept (a nested or withheld call); a callable
-    is read at each receipt's start, so a correction re-send records its own prompt's estimate (FR3-18)."""
+    is read at each receipt's start, so a correction re-send records its own prompt's estimate."""
     owned: set[str] = set()
     pending = projection.decision
     operation = None

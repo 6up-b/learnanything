@@ -1,21 +1,20 @@
-"""The output guards (spec_teacher_v1 §9.3): every learner-facing field passes three (the message and its
+"""The output guards: every learner-facing field passes three (the message and its
 choices, a prediction, a check, plan statements and a close's recap: ``service._displayed``).
 
 1. **Keys**: ``learner_context.leaks_key`` against the answer keys of every item on
-   the lesson's LOs (today's YAML and every recorded snapshot: the KeyBook), except
+   the lesson's LOs (the current YAML and every recorded snapshot: the KeyBook), except
    this lesson's own check items once their check has closed (their solution is
    the feedback). An unreadable KeyBook withholds every message (fail closed).
 2. **The open check's solution**: while a check is open, a message that gives its
    committed solution away is withheld (the tutor's span filter). A reply to the
    learner's own question during an open check is help, not withheld: its overlap
-   decides whether the check is withdrawn (§12, :func:`solution_overlap`).
+   decides whether the check is withdrawn (:func:`solution_overlap`).
 3. **Citations**: every ``[S3]`` must name a passage delivered to the teacher, and
    a quote placed just before a citation must be in that passage.
-4. **Reserved questions** (teacher exam-question guard, found at TE2's landing smoke): the
-   keys guard covers answers, not the questions themselves. Every guarded field is also
+4. **Reserved questions**: the keys guard covers answers, not the questions themselves. Every guarded field is also
    compared with the questions LearnLoop keeps for an exam or holds out
    (:func:`reserved_book`: the one authority ``learner_protection.withheld_items`` read through
-   ``practice_leakage.reserved_questions``, the matcher FG1's probes and TE2's typed goals use)
+   ``practice_leakage.reserved_questions``, the matcher follow-up generation's probes and typed lesson goals use)
    by that matcher's span rule (:func:`reserved_guard`). An unreadable protection state withholds
    every field (fail closed).
 
@@ -103,9 +102,9 @@ def lesson_keys(vault: Any, repository: Any, learning_object_ids: Iterable[str],
 
 def identifier_guard(text: str, vault_keys: Sequence[Any], unreadable: bool) -> GuardVerdict:
     """A model-supplied field a log row or a receipt copies (a plan node's id or ``lo_id``, a note's node and
-    hypothesis, a forecast's node and its LO) against every answer key the vault records (TE2-log landing, ruling
-    R1): an exam-reserved or held-out item's on any LO, a topic the lesson's brief never named and one a plan adds
-    in the same turn included, with no exemption. An unreadable KeyBook refuses (fail closed)."""
+    hypothesis, a forecast's node and its LO) against every answer key the vault records: an exam-reserved or held-out
+    item's on any LO, a topic the lesson's brief never named and one a plan adds in the same turn included, with no
+    exemption. An unreadable KeyBook refuses (fail closed)."""
 
     from learnloop.learner_context import leaks_key
 

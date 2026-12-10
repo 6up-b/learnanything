@@ -1,11 +1,11 @@
-"""Curriculum C4: the learner's linked notes in a lesson (spec_deliverable_curriculum_v1 §8.2, §10.2, §10.4).
+"""The learner's linked notes in a lesson.
 
 The teacher reads note text through ``read_note``; the brief lists the notes' headers (``your_notes``).
-Since curriculum C2b the notes are the vault's own (the learner's Reader notes and highlights with text,
+The notes are the vault's own (the learner's Reader notes and highlights with text,
 and their capture-inbox items): both read the stored snapshots of linked notes through
 ``note_links.effective`` (which withholds a snapshot whose anchor now sits beside protected material),
 both only while ``teacher.brief.use_deliverable`` and ``notes.enabled`` are on, and both label the
-text as the learner's own voice. Note text is learner text (owner, 2026-11-01), so the teacher may read
+text as the learner's own voice. Note text is learner text, so the teacher may read
 it when it helps; it is never a source, a generation input or evidence.
 
 This module is the teacher package's only door to the notes' code: the service injects
@@ -23,7 +23,7 @@ from learnloop.teacher.brief import STEM_CHARS, c4_active
 
 
 def your_notes(vault: Any, repository: Any, learning_object_ids: Sequence[str]) -> dict[str, list[dict[str, Any]]]:
-    """Per LO, headers of the learner's linked notes (title, heading, date, one line): their own voice (C4)."""
+    """Per LO, headers of the learner's linked notes (title, heading, date, one line): their own voice."""
 
     try:
         from learnloop.db.stores import learner_notes as notes_store
@@ -84,9 +84,9 @@ def read_note(vault: Any, repository: Any, state: Any, refs: list[str]) -> dict[
 def notes_still_deliverable(vault: Any, repository: Any, note_refs: Sequence[str]) -> bool:
     """Whether every note a lesson was given (``n:<link id>``: a ``your_notes`` header or a ``read_note``
     text) could still be given now, so an earlier lesson's recap may carry what it took from them
-    (followups batch 5, Codex review F2; :func:`learnloop.teacher.brief.recap_admissible` calls it by
-    injection). The note is the delivered link row's (append-only, so a later hide or re-link cannot
-    drop the dependency), judged by C2b's predicate on every anchor its annotation ever had
+    (:func:`learnloop.teacher.brief.recap_admissible` calls it by injection). The note is the delivered
+    link row's (append-only, so a later hide or re-link cannot drop the dependency), judged by the
+    linked notes' protection predicate on every anchor its annotation ever had
     (``vault_notes.snapshot_protected_keys``, the one that withholds the note itself). Fail closed: a
     ref that names no link row, a Reader note with no anchor history (its source cannot be told), or
     notes that cannot be read. A capture holds no book text and stays."""

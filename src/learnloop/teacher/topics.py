@@ -1,12 +1,12 @@
-"""Teacher TE2: a lesson on a typed goal (spec_teacher_v1 rev 5 §11.5; §7 step 1).
+"""A lesson on a typed goal.
 
-On the lesson screen's start the learner types what they want to learn. :func:`resolve` runs curriculum C0b's
-resolver on the typed text alone (``source_retrieval.deliverables.resolve_typed_goal``: one call, the needed LOs
-with the phrase each answers and the phrases nothing matched with a proposed topic; the same text over the same
+On the lesson screen's start the learner types what they want to learn. :func:`resolve` runs the curriculum's
+typed-goal resolver on the typed text alone (``source_retrieval.deliverables.resolve_typed_goal``: one call, the needed
+LOs with the phrase each answers and the phrases nothing matched with a proposed topic; the same text over the same
 LOs is answered from the stored resolution with no call). The screen shows *Not in your books yet: "…". Add it as a
 topic?* for each leftover; the learner's yes is the decision (no judge). :func:`plan_open` then creates each
-accepted topic through C0b's ``create_goal_lo`` (``mechanism = teacher_goal_v1``, the lesson's id as its goal id,
-labelled *from LearnLoop's model*, unsourced) and returns the lesson's LOs, how each was resolved and the goal's
+accepted topic through ``goals.goal_lo.create_goal_lo`` (``mechanism = teacher_goal_v1``, the lesson's id as its goal
+id, labelled *from LearnLoop's model*, unsourced) and returns the lesson's LOs, how each was resolved and the goal's
 record; the lesson's service writes one ``goal_lo`` ledger entry and episode row per created LO.
 
 A typed lesson goal is not a learner goal: nothing is written to ``goals.yaml``. Words that reproduce a question
@@ -19,7 +19,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-#: The one plain line for a goal that names protected material (§7 step 1).
+#: The one plain line for a goal that names protected material.
 PROTECTED_LINE = "That's kept for your exam, so I won't teach it. Try another way of putting what you want to learn."
 FROM_MODEL = "from LearnLoop's model"
 #: The catalog cannot be read in one call (the resolver's prompt bound), so no topic is offered.

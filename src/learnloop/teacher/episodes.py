@@ -1,29 +1,31 @@
-"""Teacher TE2-log: item 5's logging for lessons (spec_teacher_v1 §11.3, §11.6, §11.7, §11.9; §20 row TE2-log).
+"""The episode log: a lesson's detours, minutes and placement forecasts.
 
-Behind ``teacher.episode_log`` (default on at every algorithm version; no successor, as RO0's receipts):
+Behind ``teacher.episode_log`` (default on at every algorithm version, with no successor: nothing that serves or
+schedules reads it):
 
-* **The turn grows** (§8.2, §9): ``note_detour {node, hypothesis, repair, p}`` and ``write_plan`` nodes'
+* **The turn grows:** ``note_detour {node, hypothesis, repair, p}`` and ``write_plan`` nodes'
   ``p_held``, with the doctrine's versioned episode paragraph (``doctrine/episodes/v1.md``) and the prompt
   version :data:`PROMPT_SUFFIX`. A turn under the paragraph is a new doctrine version, so its forecasts are a new
-  §12.2 forecaster family (:func:`doctrine_family`): the pool weight λ starts from its seeded prior for it.
-* **The episode log** (``lesson_episodes``, §11.9): one row per detour (a ``note_detour``, or ``unlogged`` for a
+  forecaster family (:func:`doctrine_family`): the pool weight λ starts from its seeded prior for it.
+* **The episode log** (``lesson_episodes``): one row per detour (a ``note_detour``, or ``unlogged`` for a
   plan that inserts a node before the ones it had with no note in the same turn), opened with the prior belief and
   the origin ids, closed once with its minutes and outcome refs (the re-check on its node, or the lesson's close).
-  Probes, gaps and goal LOs are TE2's actions: they write the same row (:func:`open_episode`) when TE2 builds them.
-* **Minutes** (``lesson_activity_intervals``, §11.6): the lesson screen's own intervals through ``lesson.activity``
+  Probes, gaps and goal LOs are TE2 lessons' actions: they write the same row (:func:`open_episode`).
+* **Minutes** (``lesson_activity_intervals``): the lesson screen's own intervals through ``lesson.activity``
   (:func:`record_intervals`); :func:`minutes` sums the foreground ones (active) apart from ``closed − opened``
   (elapsed), never blending the two, and reports the elapsed time no interval covers and the seqs that never
   arrived as missing, never filled in.
-* **Placement forecasts** (§11.3): a plan node's ``p_held`` is a ``lesson_node_held`` forecast receipt on the node's
+* **Placement forecasts:** a plan node's ``p_held`` is a ``lesson_node_held`` forecast receipt on the node's
   LO (:func:`node_held_receipts`).
 
 Ids and numbers only in every row: a hypothesis's words stay in the turn's payload (``lesson_turn_payloads``),
 after the output guards ran on them (``service._call_teacher``); the row keeps their count, a hash and the payload's
-turn id. The model's ids a row copies are resolved first (Codex review F1): a note's node must name a plan node or a
-brief LO; a node id, an ``lo_id`` and the note's node pass the same guards as a hypothesis and the identifier guard
-against every key the vault records (:func:`logged_fields`, landing ruling R1), refused by location, never by text;
-and an LO is a vault LO or none (:func:`outline_lo`). Every row, each placement forecast included, is written in its own savepoint of the action's
-transaction: a refused row rolls back alone with a warning and never blocks a turn. Nothing serving, scheduling, certification or replay reads any of it.
+turn id. The model's ids a row copies are resolved first: a note's node must name a plan node or a brief LO; a node
+id, an ``lo_id`` and the note's node pass the same guards as a hypothesis and the identifier guard against every key
+the vault records (:func:`logged_fields`), refused by location, never by text; and an LO is a vault LO or none
+(:func:`outline_lo`). Every row, each placement forecast included, is written in its own savepoint of the action's
+transaction: a refused row rolls back alone with a warning and never blocks a turn. Nothing serving, scheduling,
+certification or replay reads any of it.
 
 Off: nothing here runs, the prompt, the turn schema, the forecaster family and the receipt are TE1's exactly.
 """
@@ -93,7 +95,7 @@ def turn_model(base: type[TeacherTurnV1], episodes: bool) -> type[TeacherTurnV1]
 
 
 def doctrine_family(doctrine: str, episodes: bool) -> str:
-    """§12.2: a turn under the episode paragraph is a different forecaster (its own λ posterior)."""
+    """A turn under the episode paragraph is a different forecaster (its own λ posterior)."""
 
     return f"{doctrine}+{EPISODES_VERSION}" if episodes else doctrine
 
@@ -158,8 +160,8 @@ def _local_day_start(at: datetime) -> datetime:
 
 def origin_ids(repository: Any, lesson: Mapping[str, Any], opened_at: str) -> dict[str, Any]:
     """The lesson's origin (``learner_pick``, or ``router`` with the accepted offer's decision id), that decision's
-    ``router_objective_traces`` id when there is one, and every RO5 assignment (stop coin, randomized checks, open
-    picks) in force for the lesson's day: made on the opening's local day, no later than the opening."""
+    ``router_objective_traces`` id when there is one, and every randomized router assignment (stop coin, randomized
+    checks, open picks) in force for the lesson's day: made on the opening's local day, no later than the opening."""
 
     from learnloop.router_objective.assignments import EXPERIMENTS, TABLE
 
@@ -270,7 +272,7 @@ def close_episodes(repository: Any, lesson_id: str, *, closed_at: str, reason: s
 
 def close_one(repository: Any, lesson_id: str, opened_by: str, *, closed_at: str, reason: str,
               outcome: Mapping[str, Any] | None = None) -> bool:
-    """Close the one open episode its action opened (teacher TE2: a probe, a gap, an added topic), once, with its
+    """Close the one open episode its action opened (a probe, a gap, an added topic), once, with its
     minutes and outcome refs (its own savepoint)."""
 
     def write(connection: Any) -> bool:
@@ -289,7 +291,7 @@ def close_one(repository: Any, lesson_id: str, opened_by: str, *, closed_at: str
 
 
 # =============================================================================
-# Minutes: active and elapsed, never blended (§11.6)
+# Minutes: active and elapsed, never blended
 # =============================================================================
 
 
@@ -349,7 +351,7 @@ def _missing(rows: Sequence[Mapping[str, Any]]) -> int:
 
 
 def lesson_minutes(repository: Any, lesson: Mapping[str, Any], *, closed_at: str | None = None) -> dict[str, Any]:
-    """The lesson's minutes (§8.3 ``minutes``): from ``opened_at`` to its close (or ``closed_at``)."""
+    """The lesson's minutes (the lesson receipt's ``minutes``): from ``opened_at`` to its close (or ``closed_at``)."""
 
     with repository.connection() as connection:
         spans = store.intervals(connection, str(lesson["id"])) if store.episode_tables_present(connection) else []
@@ -425,7 +427,7 @@ def record_intervals(vault: Any, repository: Any, *, lesson_id: str, intervals: 
 
 
 # =============================================================================
-# Placement forecasts: p_held on plan nodes (§11.3)
+# Placement forecasts: p_held on plan nodes
 # =============================================================================
 
 
@@ -460,7 +462,7 @@ def node_held_receipts(state: Any, outline: Sequence[Mapping[str, Any]], *, lear
 
 
 # =============================================================================
-# The model's ids, resolved before any row holds one (Codex review F1)
+# The model's ids, resolved before any row holds one
 # =============================================================================
 
 
@@ -474,10 +476,9 @@ def turn_plans(turn_obj: Any) -> list[list[dict[str, Any]]]:
 def logged_fields(turn_obj: Any) -> list[tuple[str, str]]:
     """``(location, text)`` of every field a turn's model wrote that a log row, a receipt or a note's payload may
     copy: a note's ``hypothesis`` and ``node`` (episode turns only), each plan node's ``id`` and ``lo_id`` (every turn:
-    they reach the lesson receipt's ``nodes``). Each passes the output
-    guards and the vault-wide identifier guard before the turn is accepted (Codex review F1; landing ruling R1), and
-    a refusal names it by its location (``requests[i].plan[j].id``), never by its text. An ``lo_id`` is still copied
-    only when it is a vault LO (:func:`outline_lo`)."""
+    they reach the lesson receipt's ``nodes``). Each passes the output guards and the vault-wide identifier guard
+    before the turn is accepted, and a refusal names it by its location (``requests[i].plan[j].id``), never by its text.
+    An ``lo_id`` is still copied only when it is a vault LO (:func:`outline_lo`)."""
 
     out: list[tuple[str, str]] = []
     for index, request in enumerate(getattr(turn_obj, "requests", None) or []):
@@ -545,7 +546,7 @@ def inserted_nodes(previous: Sequence[Mapping[str, Any]] | None, outline: Sequen
 
 
 def receipt_episodes(repository: Any, lesson_id: str) -> dict[str, list[str]]:
-    """§8.3 ``episodes``: the lesson's episode ids by kind."""
+    """The lesson receipt's ``episodes``: the lesson's episode ids by kind."""
 
     with repository.connection() as connection:
         rows = store.episodes(connection, lesson_id) if store.episode_tables_present(connection) else []

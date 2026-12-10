@@ -1,4 +1,4 @@
-"""Reader workbench RD9a (spec §11.1, §12.5): what a lesson window's tab and the path view's Teacher lesson row say
+"""What a lesson window's tab and the path view's Teacher lesson row say
 about a lesson, read from what the lesson recorded. No model call and no write.
 
 A tab reads "Teacher lesson · <topic>" and "made <date> from your <what>"; ``made_from`` names the <what> from the
