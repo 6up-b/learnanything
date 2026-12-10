@@ -1,4 +1,4 @@
-"""The only SQL writer for router R1's tables (migration 181).
+"""The only SQL writer for the router's decision tables (migration 181).
 
 ``router_decisions`` is a RAW_LEDGER: append-only (triggers refuse UPDATE and
 DELETE), idempotent on ``receipt_key``, never cleared by replay.
@@ -24,7 +24,7 @@ ROUTER_LOG_VERSION = "router_decisions_v1"
 
 #: The assignment mechanisms a decision row may name in ``design`` (NULL when
 #: the choice was not drawn). Registered here, where every row is written, so
-#: two mechanisms never share a name (R2 adds ``model_mixture``):
+#: two mechanisms never share a name:
 #:
 #: * ``scheduler_seeded_exploration``: the legacy Today queue's own epsilon
 #:   exploration. With probability ``selection_exploration_rate`` one near-tie
@@ -32,16 +32,16 @@ ROUTER_LOG_VERSION = "router_decisions_v1"
 #:   uniformly, moves to the front; the roll and the choice are hashes of
 #:   (session, UTC date, candidate ids). It runs inside the build and is logged
 #:   with the offer, after selection.
-#: * ``epsilon_tiebreak``: ``randomization_layer.epsilon_tiebreak`` (P4 §9.3):
+#: * ``epsilon_tiebreak``: ``randomization_layer.epsilon_tiebreak``:
 #:   uniform over the 5 % relative tie set, seeded per decision and persisted in
-#:   ``policy_experiment_assignments`` before selection. The staged P2 path's
+#:   ``policy_experiment_assignments`` before selection. The staged controller's
 #:   within-block EVSI choice uses it.
-#: * ``model_mixture`` (router R2b, mvp-0.24; ``randomization_layer``'s fourth
+#: * ``model_mixture`` (mvp-0.24; ``randomization_layer``'s fourth
 #:   design): a two-stage draw from the staged rule, the Decider and the router
 #:   LLM over the top-k reversible candidates, each kept at ``epsilon_min`` or
 #:   above; the seed, the weights, every component's distribution and the
 #:   propensity are on the row, written in the block's transaction.
-#: * ``lesson_suggestion_draw`` (teacher TE1b, spec_teacher_v1 §15.1): the
+#: * ``lesson_suggestion_draw`` (the lesson suggestions): the
 #:   day's lesson suggestion. The target among the top ``router.k``
 #:   instruct(lesson) candidates (by value, ``log P(accept) + log room``) is
 #:   drawn by the router's own design for its mode (``model_mixture`` with the
@@ -50,7 +50,7 @@ ROUTER_LOG_VERSION = "router_decisions_v1"
 #:   is shown with the drawn candidate's ``P(accept)``; shown or not, the row
 #:   carries the exact joint propensity of what happened
 #:   (``learnloop.router.lesson_suggestions``).
-#: * ``objective_mixture`` (router objective RO4, mvp-0.47; spec_router_objective_v1 §8.3): a two-stage draw
+#: * ``objective_mixture`` (the router objective, mvp-0.47): a two-stage draw
 #:   from ``μ = (1 − kε)·[w·π_L + (1 − w)·π_Q] + ε`` over the top-k reversible candidates and stop, each failed
 #:   policy's share on the staged rule; the seed, ``w``, both policies' distributions and the propensity are on the
 #:   row, the trace beside it (``router_objective_traces``), written in the block's transaction.
@@ -88,20 +88,20 @@ OUTCOME_COLUMNS: tuple[str, ...] = (
     "r_next_skipped", "r_cold_status", "r_cold_value", "r_cold_attempt_id",
     "r_cold_gap_seconds", "r_cold_skipped", "s_status", "s_value", "s_alpha",
     "observed_through",
-    # Owner decision D12: the coldness covariates of the R_next and R_cold
+    # The coldness covariates of the R_next and R_cold
     # attempts, and of every later attempt the one-day rule considered.
     "r_next_since_item_seconds", "r_next_since_facet_seconds", "r_next_since_lo_seconds",
     "r_next_intervening_attempts", "r_next_predicted_retrievability", "r_next_reveal_amount",
     "r_cold_since_item_seconds", "r_cold_since_facet_seconds", "r_cold_since_lo_seconds",
     "r_cold_intervening_attempts", "r_cold_predicted_retrievability", "r_cold_reveal_amount",
     "coldness_candidates_json", "detail_json",
-    # Router R2a (migration 202): how the action was bound (presentation |
+    # Migration 202: how the action was bound (presentation |
     # candidate | session_rule) and the R_next / R_cold attempts' answer-key
     # status (owner Q13: a covariate, never an exclusion).
     "action_binding", "r_next_reference_status", "r_cold_reference_status",
 )
 
-#: Router R2a (migration 202): one stored payload per decision and kind.
+#: Migration 202: one stored payload per decision and kind.
 PAYLOAD_COLUMNS: tuple[str, ...] = (
     "id", "decision_id", "kind", "format_version", "content_hash", "content_json", "content_text", "created_at",
 )
@@ -150,7 +150,7 @@ def append_router_decision(connection: sqlite3.Connection, row: Mapping[str, Any
             row.get("decision_kind"), row.get("receipt_key"), exc_info=True,
         )
         # The behaviour the row describes still applies (the caller goes on), so without this record the refusal
-        # would be a log line only (refactor B5, the map's S13). Same transaction, after the savepoint is gone.
+        # would be a log line only. Same transaction, after the savepoint is gone.
         from learnloop import refusal_records
 
         refusal_records.write_on(connection, refusal_records.ROUTER_DECISION_ROW,
@@ -260,11 +260,11 @@ def record_learner_pick(
     return decision_id if inserted else None
 
 
-#: A learner_pick decision written by "Something else would help" (IH3): ``learner_pick:override:<preference id>``.
+#: A learner_pick decision written by "Something else would help": ``learner_pick:override:<preference id>``.
 #: Distinct from a pick off an offer (``learner_pick:<scheduler candidate>``), so ``router_outcomes`` can tell the two.
 OVERRIDE_KEY_PREFIX = "learner_pick:override:"
 
-#: The columns of a ``router_learner_preferences`` row (migration 251; instruct hand-off IH3).
+#: The columns of a ``router_learner_preferences`` row (migration 251).
 PREFERENCE_COLUMNS: tuple[str, ...] = (
     "id", "decision_id", "attempt_id", "session_id", "surface", "offered_json", "chosen_kind", "chosen_ref",
     "note_md", "served_decision_id", "algorithm_version", "created_at",
@@ -280,7 +280,7 @@ def preferences_present(connection: sqlite3.Connection) -> bool:
 
 
 def insert_learner_preference(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool:
-    """Append one preference (IH3); a repeated ``id`` is a no-op (returns False), so a retry of the same act writes once.
+    """Append one preference; a repeated ``id`` is a no-op (returns False), so a retry of the same act writes once.
 
     Only the id's uniqueness is ignored: a row that breaks a constraint raises. The caller owns the transaction, and
     writes the served decision in it (the preference names it)."""
@@ -299,7 +299,7 @@ def learner_preference(connection: sqlite3.Connection, preference_id: str) -> di
 
 
 def learner_preference_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]:
-    """Every preference, oldest first (IH4's reader)."""
+    """Every preference, oldest first (the preference models' reader)."""
 
     if not preferences_present(connection):
         return []
@@ -308,7 +308,7 @@ def learner_preference_rows(connection: sqlite3.Connection) -> list[dict[str, An
 
 
 def recent_learner_preferences(connection: sqlite3.Connection, *, at: str, limit: int) -> list[dict[str, Any]]:
-    """The newest ``limit`` preferences known at ``at``, oldest first (the LLM card's read, IH4)."""
+    """The newest ``limit`` preferences known at ``at``, oldest first (the LLM card's read)."""
 
     if not preferences_present(connection):
         return []
@@ -325,7 +325,7 @@ def router_payloads_present(connection: sqlite3.Connection) -> bool:
 
 
 def append_router_payload(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool:
-    """Store one decision payload (router R2a: its learner-state card) inside
+    """Store one decision payload (its learner-state card) inside
     the caller's transaction, never failing it: a refused row rolls back alone
     with a warning. Idempotent on ``(decision_id, kind)``."""
 

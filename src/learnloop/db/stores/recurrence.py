@@ -1,4 +1,4 @@
-"""Slice 2 T1 persistence: recurrence groups (DERIVED) and escalation receipts.
+"""Recurrence persistence: recurrence groups (DERIVED) and escalation receipts.
 
 The three ``hypothesis_recurrence_*`` tables are a projection: their only
 writer is :func:`replace_recurrence_projection`, called by the recurrence

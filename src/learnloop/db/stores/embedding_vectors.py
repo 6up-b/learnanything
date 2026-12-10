@@ -221,7 +221,7 @@ def nearest_among_current(connection: sqlite3.Connection, *, record_kind: str, f
     ``expected_records`` whose stored vector has the current content hash take
     part, as sources and as candidates, and only they appear as keys. The
     centroid is theirs alone. Callers must label that coverage. This ranks for
-    display or context and never decides anything (Slice 2 R1). Ties go to the
+    display or context and never decides anything. Ties go to the
     smaller record ID; a zero centred vector scores zero against everything.
     """
     if limit < 0:
@@ -262,8 +262,7 @@ def current_records_by_model(connection: sqlite3.Connection, *, record_kind: str
 
     Reads identities only, never vectors. A model with no current vector is
     absent. Lets a partial-coverage consumer count coverage and tell an
-    already-active model from a replacement whose backfill is still running
-    (Slice 2 §4).
+    already-active model from a replacement whose backfill is still running.
     """
     coverage: dict[str, set[str]] = {}
     for model_id, record_id, content_hash in connection.execute(

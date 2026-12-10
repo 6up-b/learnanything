@@ -254,12 +254,12 @@ def enqueue_job(
 
 
 def requeue_skipped_job(connection: sqlite3.Connection, job_id: str, *, now: str) -> bool:
-    """Queue a skipped job again (curriculum C5: a note skipped while it was hidden or
+    """Queue a skipped job again (a note skipped while it was hidden or
     switched off, linked again); False when it is not skipped (read, queued, leased).
 
     A note job's checkpointed reading and decision (``reading``, ``decided``: the
-    text_gaps contract's ``NOTE_UNCHECKPOINTED_FIELDS``, written only before C5's landing
-    step 0) are cleared: a requeued note is prepared again from its current links and
+    text_gaps contract's ``NOTE_UNCHECKPOINTED_FIELDS``, which a job written by an older version
+    may hold) are cleared: a requeued note is prepared again from its current links and
     read again, never acted on from an earlier reading."""
 
     cursor = connection.execute(
@@ -401,8 +401,7 @@ def release_job(
 #: path (one budget per text: the sidecar's worker, a direct reading).
 PIPELINE_RECEIPT_OWNER = "learner_text_gap"
 #: ... and of the calls a command's shared budget admits (``learnloop gaps
-#: run``, with its own caps): never counted by the live daily cap
-#: (re-review F5).
+#: run``, with its own caps): never counted by the live daily cap.
 COMMAND_RECEIPT_OWNER = "learner_text_gap_command"
 
 

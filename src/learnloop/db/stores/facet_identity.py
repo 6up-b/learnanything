@@ -255,7 +255,7 @@ def graded_contract_version_ids(connection: sqlite3.Connection) -> list[str]:
     """Every assessment contract version a live grading row was written against.
 
     Their criteria are frozen: the canonical projection replays an attempt
-    from its contract, never from the item as it loads today (review F1).
+    from its contract, never from the item as it loads today.
     """
 
     rows = connection.execute(
@@ -276,7 +276,7 @@ def settled_merge_rows(connection: sqlite3.Connection) -> list[tuple[str, str]]:
     writes ``facets.yaml``, and an undo (``undoing``) restores the file before
     it deletes them. Until the action settles, facets.yaml is the authority:
     its aliases already resolve a written merge, and a facet it still lists
-    keeps its own evidence (review F12). A database without the actions table
+    keeps its own evidence. A database without the actions table
     (before migration 183) has no such rows.
     """
 

@@ -1,7 +1,7 @@
-"""Reader workbench RW4a: ``library_asks`` (migration 209).
+"""Reader workbench: ``library_asks`` (migration 209).
 
 Plain SQL over a caller's connection; the caller owns the transaction. The
-writers are :mod:`learnloop.source_retrieval.library_ask` and, for RW4d's
+writers are :mod:`learnloop.source_retrieval.library_ask` and, for the comparisons'
 kept comparisons (``kept_json`` / ``kept_at``, a tutor comparison's row),
 :mod:`learnloop.source_retrieval.kept_comparisons`.
 One row per library question: its manifests (the ``find_sources`` calls), the
@@ -58,7 +58,7 @@ def ask_row(connection: sqlite3.Connection, ask_id: str) -> dict[str, Any] | Non
 
 
 def kept_row(connection: sqlite3.Connection, ask_id: str) -> dict[str, Any] | None:
-    """RW4d: the ask's caller, comparison and keep state."""
+    """The ask's caller, comparison and keep state."""
 
     row = connection.execute(
         "SELECT id, caller, entry, query_md, extraction_id, comparison_id, kept_json, kept_at, question_event_id, "
@@ -72,7 +72,7 @@ def kept_row(connection: sqlite3.Connection, ask_id: str) -> dict[str, Any] | No
 
 
 def kept_asks(connection: sqlite3.Connection) -> list[dict[str, Any]]:
-    """RW4d: every ask whose comparison is kept now (``kept_at`` set), newest first."""
+    """Every ask whose comparison is kept now (``kept_at`` set), newest first."""
 
     rows = connection.execute(
         "SELECT id FROM library_asks WHERE kept_at IS NOT NULL AND kept_json IS NOT NULL "
@@ -81,7 +81,7 @@ def kept_asks(connection: sqlite3.Connection) -> list[dict[str, Any]]:
 
 
 def asks_with_keeps(connection: sqlite3.Connection) -> list[dict[str, Any]]:
-    """RW4d: every ask that has kept a comparison (``kept_json`` set), live or
+    """Every ask that has kept a comparison (``kept_json`` set), live or
     removed since (a removal keeps its snapshot in ``kept_json``'s history)."""
 
     rows = connection.execute(
@@ -90,7 +90,7 @@ def asks_with_keeps(connection: sqlite3.Connection) -> list[dict[str, Any]]:
 
 
 def fork_ask(connection: sqlite3.Connection, ask_id: str, *, new_id: str, created_at: str) -> None:
-    """RW4d: a copy of an ask (its question, anchor, caller, manifests and
+    """A copy of an ask (its question, anchor, caller, manifests and
     notes) under a new id, with no comparison, keep or tutor exchange: a
     second comparison of a question whose first is kept gets its own row."""
 
@@ -103,7 +103,7 @@ def fork_ask(connection: sqlite3.Connection, ask_id: str, *, new_id: str, create
 
 
 def asks_for_comparison(connection: sqlite3.Connection, comparison_id: str, *, caller: str) -> list[str]:
-    """RW4d: the asks of ``caller`` that refer to a comparison, oldest first."""
+    """The asks of ``caller`` that refer to a comparison, oldest first."""
 
     return [str(row[0]) for row in connection.execute(
         "SELECT id FROM library_asks WHERE comparison_id = ? AND caller = ? ORDER BY created_at, id",
@@ -111,7 +111,7 @@ def asks_for_comparison(connection: sqlite3.Connection, comparison_id: str, *, c
 
 
 def asks_referencing_comparison(connection: sqlite3.Connection, comparison_id: str) -> list[str]:
-    """RW4d fix round 5: every ask that refers to a comparison, oldest first:
+    """Every ask that refers to a comparison, oldest first:
     the asks showing it now (``comparison_id``) and every ask whose keep
     record names it (its live keep, a removal's snapshot, a contributor). The
     match on ``kept_json`` is textual, so it may only over-include (callers

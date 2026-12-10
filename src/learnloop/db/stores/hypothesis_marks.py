@@ -1,4 +1,4 @@
-"""FG1c's records (migration 242): the exposure receipts and the raw marks ledger. No policy here;
+"""Possible-cause lists' records (migration 242): the exposure receipts and the raw marks ledger. No policy here;
 ``learnloop.followup_serve.marks`` and ``learnloop.followup_run.marks`` own it.
 
 Every writer runs on the caller's connection. A refused receipt rolls back alone (a savepoint)

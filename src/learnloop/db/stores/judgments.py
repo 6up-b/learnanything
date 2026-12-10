@@ -7,7 +7,7 @@ import sqlite3
 from uuid import uuid4
 
 #: Model producers: each verdict names its model and prompt (question-set)
-#: version. ``decider`` is a decision model (router spec §6), migration 175.
+#: version. ``decider`` is a decision model, migration 175.
 MODEL_JUDGES = frozenset({"llm", "diagnoser", "decider"})
 
 

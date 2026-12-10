@@ -23,7 +23,7 @@ def _decode_question_event(row: sqlite3.Row) -> dict[str, Any]:
     # saved_note_id (migration 027) is a plain column and rides along in
     # dict(row); older DBs predating the transcript join surface it as None.
     payload.setdefault("saved_note_id", None)
-    # §13.4 context columns (migration 030) ride along in dict(row); default
+    # Context columns (migration 030) ride along in dict(row); default
     # them for rows read before the migration applied.
     payload.setdefault("signal_channel", None)
     # Reveal quantification (migration 154); absent on rows read from a DB that
@@ -54,14 +54,14 @@ class QuestionStoreMixin:
     # ── Tutor Q&A question events ─────────────────────────────────────────
 
     def insert_question_event(self, event: Mapping[str, Any], *, clock: Clock | None = None) -> str:
-        """Append a learner question. Q10 (diagnosis input provenance): it
+        """Append a learner question. For diagnosis input provenance, it
         records the item contract (revision) it was asked about: the one the
         caller names (the item as presented), else, for a question asked
         about a graded attempt, the attempt's pinned contract; None on no
         item.
 
-        RO0's fields (rows 1 to 3: ``reveal_state_json`` and the generating
-        process it fills) are never in the row's insert (landing ruling R1):
+        The router objective's receipt fields (``reveal_state_json`` and the generating
+        process it fills) are never in the row's insert:
         they follow in their own savepoint, so a refused receipt leaves the
         question, and the answer it waits for, standing."""
 
@@ -127,12 +127,13 @@ class QuestionStoreMixin:
                     ),
                     now,
                     None if contract is None else str(contract),
-                    # Adaptive difficulty AD1 (§5.11, fix round 4, V5): the
+                    # Adaptive difficulty: the
                     # reader tutor's answer mode, set once at the ask.
                     event.get("answer_mode"),
                 ),
             )
-            # RO0 rows 1 to 3, after the row: only a question RO0 read has them. Refused, the question stands without them.
+            # The receipt fields, after the row: only a question the receipts read has them. Refused, the question
+            # stands without them.
             receipts.fill_receipt(connection, "question_events", event_id, receipt)
             connection.commit()
         return event_id
@@ -157,11 +158,11 @@ class QuestionStoreMixin:
 
         Second half of the two-phase write: the question row already exists
         with answer_status='pending'; this fills in the answer and the tutor's
-        classification (including the §13.4 epistemic vs interaction-preference
+        classification (including the epistemic vs interaction-preference
         channel), or marks the turn 'failed' while keeping the question text as
         evidence. An answer stamps ``answered_at`` (default: now) once: the
-        first completion's time is kept (adaptive difficulty AD1, migration
-        213; Codex review F4)."""
+        first completion's time is kept (adaptive difficulty, migration
+        213)."""
 
         completed = answered_at or utc_now_iso()
         with self.connection() as connection:
@@ -305,12 +306,12 @@ class QuestionStoreMixin:
         it (for reconstructing the count post hoc).
 
         A Reader question bound to the item by a workbench session
-        (``context = 'reader'`` with an item: only RW1c's server-derived
+        (``context = 'reader'`` with an item: only the server-derived
         binding writes one, ``ITEM_WINDOW_QUESTION_CONTEXTS``) counts in the
         ITEM window whatever its practice session, or none: the learner can
         ask before any practice session is open, or in one that ends before
-        they submit in the next, and the help is still on the item (RW1c fix
-        round 4, F1, the rule RW2b's held help already follows). The window
+        they submit in the next, and the help is still on the item (the rule
+        the workbench's held help already follows). The window
         start is the item's last attempt, so whichever attempt of the item
         commits next counts it once and the window then moves past it.
         ``item_window_only`` counts only those (a submit that will open its
@@ -330,7 +331,7 @@ class QuestionStoreMixin:
         )
         parameters: list[Any] = [practice_item_id]
         # The window's session rule, shared with the learner field's link
-        # from a question to the attempt it preceded (fix round 5, R3).
+        # from a question to the attempt it preceded.
         clause, clause_parameters = hint_window.session_clause(session_id, item_window_only=item_window_only)
         query += clause
         parameters.extend(clause_parameters)
@@ -510,7 +511,7 @@ class QuestionStoreMixin:
         return counts
 
     def set_question_event_saved_note(self, event_id: str, note_id: str | None) -> bool:
-        """Persist the tutor-turn -> saved-note link (migration 027, spec §5).
+        """Persist the tutor-turn -> saved-note link (migration 027).
 
         Written by ``save_tutor_answer_note`` so the "saved" UI state survives a
         remount and ``get_tutor_transcript`` can surface it."""
@@ -523,7 +524,7 @@ class QuestionStoreMixin:
             connection.commit()
             return cursor.rowcount > 0
 
-    # --- question_promotions (spec_tutor_promotion.md §5) ----------------------
+    # --- question_promotions ---------------------------------------------------
 
     def insert_question_promotion(
         self,
@@ -543,7 +544,7 @@ class QuestionStoreMixin:
         created_learning_object_id: str | None = None,
         clock: Clock | None = None,
     ) -> str:
-        """Insert the promotion ledger row for a tutor turn (§4 step 4).
+        """Insert the promotion ledger row for a tutor turn.
 
         Idempotency is the caller's contract: the PK is ``question_event_id``,
         so re-promoting an already-promoted turn raises IntegrityError — the
@@ -873,10 +874,10 @@ class QuestionStoreMixin:
     def learner_claims(self, *, include_superseded: bool = False) -> list[dict[str, Any]]:
         """The claims in force (newest first); ``include_superseded`` adds the replaced ones.
 
-        A claim another claim replaced (``superseded_by``, successor mvp-0.36,
+        A claim another claim replaced (``superseded_by``, from mvp-0.36,
         migration 225) is kept for replay only: every live reader reads the
-        claims in force, which are exactly the rows the predecessor's replace
-        seam left (it deleted the replaced ones). Replay passes
+        claims in force, which are exactly the rows a replace that deleted
+        the replaced ones would leave. Replay passes
         ``include_superseded`` and applies each claim at its own point."""
 
         with self.connection() as connection:

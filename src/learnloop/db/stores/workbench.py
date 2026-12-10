@@ -1,4 +1,4 @@
-"""Reader workbench RW2a: ``workbench_sessions`` and ``workbench_steps`` (migration 207).
+"""Reader workbench: ``workbench_sessions`` and ``workbench_steps`` (migration 207).
 
 Plain SQL over a caller's connection; the caller owns the transaction. The
 only writer is :mod:`learnloop.reader.workbench`. ``workbench_sessions`` is
@@ -38,7 +38,7 @@ STEP_COLUMNS = (
 
 #: The subject type of a session's ``reader_action_invoked`` events.
 SUBJECT_TYPE = "workbench_session"
-#: Astra batch review (Medium): the payload ``event`` that records the
+#: The payload ``event`` that records the
 #: answer box's draft keys (its ``submission_id``) the practice screen handed
 #: into a session. Append-only (``interaction_events`` is a raw ledger), so
 #: the one attempt the draft and the steps are keeps both its identities
@@ -158,7 +158,7 @@ def sessions_where(
 
 
 def open_sessions(connection: sqlite3.Connection) -> list[dict[str, Any]]:
-    """UX Phase 3 (Today's threads): every open problem worked on a source,
+    """Today's threads: every open problem worked on a source,
     newest first. Set-aside (abandoned) and submitted problems are not threads."""
 
     rows = connection.execute(

@@ -1,4 +1,4 @@
-"""Reader workbench RW3b: ``passage_links`` and ``reader_cue_impressions`` (migration 215).
+"""Reader workbench: ``passage_links`` and ``reader_cue_impressions`` (migration 215).
 
 Plain SQL over a caller's connection; the caller owns the transaction. The
 writers are :mod:`learnloop.source_retrieval.passage_cues` (links: the cue
@@ -84,7 +84,7 @@ def link_by_id(connection: sqlite3.Connection, link_id: str) -> dict[str, Any] |
 
 def links_with_roles(connection: sqlite3.Connection, extraction_ids: Iterable[str],
                      roles: Iterable[str]) -> set[tuple[str, str]]:
-    """Spans RW3b's own judge proposed one of ``roles`` for (positive use only)."""
+    """Spans the cue judge proposed one of ``roles`` for (positive use only)."""
 
     wanted = {str(role) for role in roles}
     extractions = sorted({str(value) for value in extraction_ids})

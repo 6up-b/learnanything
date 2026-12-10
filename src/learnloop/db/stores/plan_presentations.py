@@ -1,4 +1,4 @@
-"""The only SQL writer for router R2a's ``plan_presentations`` (migration 202).
+"""The only SQL writer for the router's ``plan_presentations`` (migration 202).
 
 One append-only row per plan item served, written in the same transaction as
 the plan's ``item_served`` event: the exact receipt between a block's router
@@ -43,8 +43,8 @@ def insert_plan_presentation(connection: sqlite3.Connection, row: Mapping[str, A
     ``(block_id, practice_item_id)`` names its presentation; a second serve
     returns the first row's id and writes nothing.
 
-    RO0 row 3's ``ask_available`` is never in the row's insert (landing
-    ruling R1): it follows in its own savepoint, so a refused receipt leaves
+    The router objective receipt's ``ask_available`` is never in the row's insert:
+    it follows in its own savepoint, so a refused receipt leaves
     the presentation, which a keyed pick requires, standing without it.
     """
 
@@ -121,7 +121,7 @@ def presentations_for_controller_decision(
     connection: sqlite3.Connection, controller_decision_id: str
 ) -> list[dict[str, Any]]:
     """Presentations of every block whose router decision named the staged
-    controller decision, in serving order (plan §5.3)."""
+    controller decision, in serving order."""
 
     if not plan_presentations_present(connection):
         return []

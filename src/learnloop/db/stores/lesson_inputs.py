@@ -1,4 +1,4 @@
-"""Lesson steps LS3 persistence (migration 283; spec_lesson_steps_background_v1 §5): the lesson outbox.
+"""Lesson steps persistence (migration 283): the lesson outbox.
 
 One row per learner input to a lesson step, keyed by the client's request id: ``pending`` until one terminal state
 (``journaled``, ``done``, ``settled``, ``returned``) is written in the transaction of the lesson row it names. The
@@ -19,7 +19,7 @@ DONE = "done"
 SETTLED = "settled"
 RETURNED = "returned"
 TERMINAL = frozenset({JOURNALED, DONE, SETTLED, RETURNED})
-#: Terminal states whose named lesson row holds the words, so the payload goes with the state (§5.4); ``done`` names a
+#: Terminal states whose named lesson row holds the words, so the payload goes with the state; ``done`` names a
 #: control action's row (a control action carries no words).
 RELEASING = frozenset({JOURNALED, SETTLED, DONE})
 

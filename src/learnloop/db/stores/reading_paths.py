@@ -1,4 +1,4 @@
-"""Reader workbench RW7a's tables (migration 217): ``reader_path_sections`` and
+"""Reader workbench reading-path tables (migration 217): ``reader_path_sections`` and
 ``reader_path_depths`` (WORKFLOW, append-only by trigger; display only).
 
 Every function takes the caller's connection (and its transaction). Replay

@@ -17,7 +17,7 @@ from typing import Any
 MASTERY_SEED_TABLE = "mastery_seed_inputs"
 #: Written by the writer that first persisted the learning object's mastery, in that write's transaction.
 BASIS_CAPTURED = "captured_at_materialization"
-#: Written once by the upgrade to the tag for a learning object with no row: the claims the predecessor's own rebuild
+#: Written once by the upgrade to the tag for a learning object with no row: the claims the pre-tag rebuild
 #: seeds it from (its first attempt's, or now's when it has none). A reconstruction, never observed history.
 BASIS_LEGACY_RECONSTRUCTED = "legacy_reconstructed"
 #: How the seed reads the claims: the most specific in-force claim's level (recency, then pseudo-count), the variance

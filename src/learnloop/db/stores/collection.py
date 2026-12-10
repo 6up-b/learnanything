@@ -60,7 +60,7 @@ class CollectionStoreMixin:
         router_decision: Mapping[str, Any] | None = None,
         decision_receipt: Callable[[Any], Any] | None = None,
     ) -> None:
-        """Publish the offer; router R1's decision row commits with it.
+        """Publish the offer; the router's decision row commits with it.
 
         ``router_decision`` (built by ``learnloop.router.decisions``) is written in
         the receipt's own transaction, so a published offer and its logged
@@ -131,13 +131,13 @@ class CollectionStoreMixin:
         """The attempt that answered this submission's bound offer, when that
         attempt is another submission's (else None): read-only.
 
-        Owner capture 2026-10-25 (B4): the answer box's draft binds its retry
+        The answer box's draft binds its retry
         key to the queue's offer; when the same item is then answered under
         another key (its steps, say), that attempt takes the offer, and the
         key, should it ever be submitted, answers no open offer. A submission
         whose own attempt committed (a retry) is never reported. Only an
-        intent of this item IN THIS SESSION is reported (fix round 2, item
-        1): a key from another session is never given a successor, so the
+        intent of this item IN THIS SESSION is reported: a key from another
+        session is never given a successor, so the
         bind refuses it as another session's, as it always did."""
 
         with self.connection() as connection:
@@ -202,7 +202,7 @@ class CollectionStoreMixin:
                     (submission_id, session_id, practice_item_id, scheduler_candidate_id, entry_surface, created_at),
                 )
             if scheduler_candidate_id is not None and record_pick:
-                # Router R1: a first bind to an offered candidate other than the
+                # The router: a first bind to an offered candidate other than the
                 # logged offer's head is a learner pick (no propensity). Same
                 # transaction as the bind, so the two never disagree; its own
                 # savepoint, so a logging failure never fails the bind.

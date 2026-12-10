@@ -1,4 +1,4 @@
-"""The hand-off of a paid answer's capture from the model-call layer to the receipt store (lesson steps spec §8.1).
+"""The hand-off of a paid answer's capture from the model-call layer to the receipt store.
 
 ``learnloop.ai.execution`` finishes a completed call's receipt inside :func:`finishing`, and the receipt store's finish
 (``learnloop.db.stores.model_calls``) reads :func:`capture_in_finish` to commit the capture in the receipt's own

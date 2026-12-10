@@ -1,12 +1,12 @@
-"""Adaptive hints H0: ``help_assists`` (migration 210; ``work_md``: migration 230; RW5d P3's ``figure``
+"""Adaptive hints: ``help_assists`` (migration 210; ``work_md``: migration 230; the ``figure``
 rows, ``explore_figure``, ``take_step`` and ``figure_id``: migration 232).
 
 Plain SQL over a caller's connection; the caller owns the transaction. The
-writers are :mod:`learnloop.hints.telemetry` (H0's authored reveals) and
-:mod:`learnloop.hints.service` (H2a's served hints and discriminating
+writers are :mod:`learnloop.hints.telemetry` (the authored reveals) and
+:mod:`learnloop.hints.service` (the served hints and discriminating
 answers). One row per assist shown (or
 requested and never shown) on any surface; shared with the Reader workbench
-(spec_adaptive_hints_v1 §9, spec_reader_workbench_v1 §5.7). RAW_LEDGER and
+(the hints and the Reader workbench alike). RAW_LEDGER and
 never evidence: replay and rebuild never read it.
 """
 
@@ -20,7 +20,7 @@ from typing import Any
 TABLE = "help_assists"
 
 #: Every column, in table order (the schema test pins this against the
-#: migration and both specs, G-H17).
+#: migration and the hints' and workbench's columns, G-H17).
 COLUMNS: tuple[str, ...] = (
     "id", "surface", "assist_kind", "practice_item_id", "practice_item_hash", "practice_session_id",
     "workbench_session_id", "attempt_id", "submission_id", "hint_kind", "level", "offered_level", "level_source", "horizon",
@@ -33,14 +33,14 @@ COLUMNS: tuple[str, ...] = (
     "first_questionable_step_id", "error_kind_guess",
     "about_step_id", "continue_from_step_id", "rivals_json", "predicted_answers_json", "eig_nats",
     "feedback_step_id", "cited_span_ids_json", "retrieval_manifest_json", "alternatives_json",
-    # Learner data-relax 2 (migration 230): the draft when the help was asked for.
+    # Migration 230: the draft when the help was asked for.
     "work_md",
-    # Reader RW5d P3 (migration 232): the figure a 'figure' row opened (set once).
+    # Migration 232: the figure a 'figure' row opened (set once).
     "figure_id",
 )
 _COLUMN_SET = frozenset(COLUMNS)
 
-#: keep: storage bound (learner data-relax 2): the characters of the
+#: keep: storage bound: the characters of the
 #: learner's draft a row keeps (``work_md``); a longer draft keeps its
 #: opening (its full length is still ``work_chars`` and its hash ``work_hash``).
 WORK_MD_CHARS = 20_000
@@ -78,7 +78,7 @@ def stamp_submitted(
     open-to-submit latency it sent, together, on its still-unattached rows.
     The first stamp stays, both values: a retry of the same submission (a
     grading fallback answered by a self-grade) keeps the time the learner
-    first submitted and that submit's latency (review round 2, V3), never the
+    first submitted and that submit's latency, never the
     retry's later one."""
 
     cursor = connection.execute(
@@ -141,8 +141,8 @@ def submission_assists(
     return [dict(zip(COLUMNS, tuple(row), strict=True)) for row in rows]
 
 
-#: The assist kinds the submit's fold counts (hints spec §5): the hint
-#: service's hints and, Reader RW5d P3 (spec §11.2), a figure opened on the
+#: The assist kinds the submit's fold counts: the hint
+#: service's hints and a figure opened on the
 #: attempt's host, written at level 2 so it adds one hint-equivalent with
 #: hints_used's existing meaning (once per figure per attempt: its writer,
 #: :func:`record_figure_assist`, never writes a second row). No figure row
@@ -150,7 +150,7 @@ def submission_assists(
 HINT_EQUIVALENT_KINDS_SQL = "assist_kind IN ('hint', 'figure')"
 
 
-#: The attempts that close a row's count (H2a review F1; round 3, W1): its
+#: The attempts that close a row's count: its
 #: own submission's, and any attempt of the same session and item committed
 #: at or after the row was requested, whatever its submission key (NULL
 #: included). The latter is the window a keyless submit folds ("since the
@@ -163,7 +163,7 @@ _CLOSED = (
     "WHERE practice_attempts.session_id = help_assists.practice_session_id "
     "AND practice_attempts.practice_item_id = help_assists.practice_item_id "
     "AND practice_attempts.created_at >= help_assists.requested_at) "
-    # RW2b fix round 14, item 4: a workbench row with no practice session is
+    # A workbench row with no practice session is
     # counted by the item-wide window (:data:`_WINDOW`), so ANY attempt of the
     # item committed at or after it was requested closes it (the same-second
     # rule as above).
@@ -178,8 +178,8 @@ def mark_shown(connection: sqlite3.Connection, assist_id: str, *, shown_at: str)
     """A prepared server hint (``shown = 0``) delivered to the learner: shown
     once, with its time. Never a row already attached to an attempt (its
     count was taken), never a row whose count is closed (:data:`_CLOSED`: its
-    submission committed an attempt, H2a review F1, or an attempt of its
-    session and item committed at or after it was requested, round 3 W1)
+    submission committed an attempt, or an attempt of its
+    session and item committed at or after it was requested)
     and never twice; True when this call showed it. The caller holds the
     write lock (``BEGIN IMMEDIATE``), so no attempt commits in between."""
 
@@ -219,7 +219,7 @@ def submission_committed(connection: sqlite3.Connection, submission_id: str | No
 
 def keyless_window_start(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str) -> str | None:
     """Where a keyless submit's window starts: the item's last attempt in
-    this session (round 3, W1), or None."""
+    this session, or None."""
 
     row = connection.execute(
         "SELECT MAX(created_at) FROM practice_attempts WHERE practice_item_id = ? AND session_id = ?",
@@ -230,10 +230,10 @@ def keyless_window_start(connection: sqlite3.Connection, *, practice_item_id: st
 
 def authored_reveals_in_window(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str,
                                since: str | None) -> int:
-    """How many distinct authored hints the practice screen revealed (H0's
+    """How many distinct authored hints the practice screen revealed (the
     client-counted rows, any key, still unattached) on the item in this
-    session after ``since`` (:func:`keyless_window_start`). Owner capture
-    2026-10-25, fix round 2: a stale draft's client count is bounded by it."""
+    session after ``since`` (:func:`keyless_window_start`): a stale draft's
+    client count is bounded by it."""
 
     clauses = ["practice_item_id = ?", "practice_session_id = ?", "attempt_id IS NULL", "shown = 1",
                "counted_by = 'client'", "assist_kind = 'hint'", "hint_kind = 'authored'"]
@@ -255,12 +255,12 @@ def server_fold(
     submission_id: str | None,
     since: str | None = None,
 ) -> tuple[int, bool]:
-    """The server-counted hints a submission folds (hints spec §5): how many
+    """The server-counted hints a submission folds: how many
     shown rows at levels 1-3, and whether any shown row is at level 4-5
     (``primed``). Only rows still unattached (an attempt already took its
-    own) of the item: under the submission's key when it has one (H0 review
-    F1: never another submission's rows), in any practice session (follow-ups
-    Nov 2, ``HELP_FOLD_ATTACH_ALGORITHM_VERSION``: the key alone, as H0's
+    own) of the item: under the submission's key when it has one (never
+    another submission's rows), in any practice session
+    (``HELP_FOLD_ATTACH_ALGORITHM_VERSION``: the key alone, as the telemetry's
     attach reads it, so a hint shown before the session rolled over is counted
     where it attaches); a client with no key folds the session's unattached rows
     requested after ``since`` (the item's last attempt in this session: the
@@ -284,7 +284,7 @@ def _fold_rows(*, practice_item_id: str, session_id: str, submission_id: str | N
     so the rows attached are exactly the rows counted, whatever help kinds it
     counts. Only unattached rows: a row an attempt took is never counted
     again, whatever its key. A keyed fold reads the submission's rows of the
-    item in any practice session (follow-ups Nov 2: H0's attach rule, by the
+    item in any practice session (the telemetry's attach rule, by the
     key alone). A keyless fold reads the session's window."""
 
     clauses = ["practice_item_id = ?", "attempt_id IS NULL", "shown = 1",
@@ -306,12 +306,12 @@ def attach_keyless_fold(
     connection: sqlite3.Connection, *, practice_item_id: str, session_id: str, since: str | None, attempt_id: str,
     submitted_at: str | None = None,
 ) -> int:
-    """A keyless attempt takes the server hint rows its fold counted (round
-    3b): ``attempt_id`` set once (NULL to a value, as H0's attach writes and
+    """A keyless attempt takes the server hint rows its fold counted:
+    ``attempt_id`` set once (NULL to a value, as the telemetry's attach writes and
     its identity trigger allows), in the attempt's own write transaction, so
     no later fold, keyed or keyless, counts them again. Only server-counted
-    hint rows: H0's authored-reveal telemetry is attached by key as before.
-    ``submitted_at`` (fix round 4, F12): the submit's admission time, written
+    hint rows: the authored-reveal telemetry is attached by key.
+    ``submitted_at``: the submit's admission time, written
     where a row has none (the first stamp stays; no latency), so a hint
     delivered during grading keeps its timing once an attempt takes it."""
 
@@ -327,14 +327,14 @@ def attach_keyed_fold(
     connection: sqlite3.Connection, *, practice_item_id: str, session_id: str, submission_id: str, attempt_id: str,
     submitted_at: str | None = None, latency_seconds: float | None = None,
 ) -> int:
-    """A keyed attempt takes the rows its fold counted (follow-ups Nov 2), in its own write transaction, as
+    """A keyed attempt takes the rows its fold counted, in its own write transaction, as
     a keyless one does (:func:`attach_keyless_fold`):
     the fold's own rows (:func:`_fold_rows`, so every help kind it counts), and
-    no others; H0's attach by key then binds the rest of the submission's rows
-    (client reveals, unshown requests, answers) as before. ``submitted_at``
+    no others; the telemetry's attach by key then binds the rest of the submission's rows
+    (client reveals, unshown requests, answers). ``submitted_at``
     and ``latency_seconds`` are written together where a row has no stamp,
     exactly as :func:`attach_submission` writes them, so a hint shown during
-    grading keeps the timing H0's attach would have given it."""
+    grading keeps the timing the telemetry's attach would have given it."""
 
     where, values = _fold_rows(practice_item_id=practice_item_id, session_id=session_id,
                                submission_id=submission_id, since=None)
@@ -350,7 +350,7 @@ def fold_row_count(connection: sqlite3.Connection, *, practice_item_id: str, ses
                    submission_id: str | None, since: str | None = None) -> int:
     """How many rows a fold counts (:func:`_fold_rows`), every level: what a
     workbench problem's record line names as "shown on the answer box"
-    before Submit (H2b fix round 3, ruling R1; read-only)."""
+    before Submit (read-only)."""
 
     where, values = _fold_rows(practice_item_id=practice_item_id, session_id=session_id,
                                submission_id=submission_id, since=since)
@@ -361,8 +361,8 @@ def fold_row_count(connection: sqlite3.Connection, *, practice_item_id: str, ses
 def stamp_window_submitted(connection: sqlite3.Connection, *, practice_item_id: str, session_id: str,
                            since: str | None, submitted_at: str) -> int:
     """When a workbench submission reached the sidecar, before grading, on the
-    window's rows it folds (H2b re-review F9, under fix round 3's ruling R1:
-    :func:`_fold_rows` with no key) that are still unstamped: the first stamp
+    window's rows it folds (:func:`_fold_rows` with no key) that are still
+    unstamped: the first stamp
     stays, as :func:`stamp_submitted`'s. No latency: the problem's
     open-to-submit latency starts when the problem opened, after these hints
     were shown on the answer box, so it is not on their basis (the report
@@ -377,25 +377,25 @@ def stamp_window_submitted(connection: sqlite3.Connection, *, practice_item_id: 
     return int(cursor.rowcount or 0)
 
 
-# -- Reader workbench RW2b (adaptive hints H3) ------------------------------------------
+# -- the Reader workbench's server assists (adaptive hints) ------------------------------
 
 
 @dataclass(frozen=True)
 class WorkbenchFold:
     """What a workbench problem's shown, server-counted, still-unattached
-    rows add to its attempt (Reader §5.4): one per check and per level 1-3
+    rows add to its attempt: one per check and per level 1-3
     hint, and ``primed`` when any shown hint was at level 4 or 5."""
 
     checks: int = 0
     by_level: tuple[int, int, int] = (0, 0, 0)
     worked: int = 0
     discriminating: int = 0
-    #: Reader RW5d P3: figures opened on the problem (one hint-equivalent each).
+    #: Figures opened on the problem (one hint-equivalent each).
     figures: int = 0
 
     @property
     def hints(self) -> int:
-        """The hint-equivalents: every check, every level 1-3 hint and (RW5d P3) every figure opened."""
+        """The hint-equivalents: every check, every level 1-3 hint and every figure opened."""
 
         return self.checks + sum(self.by_level) + self.figures
 
@@ -411,7 +411,7 @@ class WorkbenchFold:
 def workbench_fold(connection: sqlite3.Connection, *, workbench_session_id: str,
                    practice_item_id: str | None = None) -> WorkbenchFold:
     """The one count the workbench's record line and its submit read
-    (Reader §5.4, G5, G62): the session's ``surface = 'workbench'`` rows that
+    (the record line and the submit never disagree): the session's ``surface = 'workbench'`` rows that
     are shown, counted by the server and attached to no attempt. A vault
     without the table folds nothing."""
 
@@ -444,8 +444,7 @@ def workbench_assist_ids(connection: sqlite3.Connection, *, workbench_session_id
                          practice_item_id: str | None = None) -> tuple[str, ...]:
     """The ids of the rows :func:`workbench_fold` counts as hint-equivalents
     (shown, server-counted, unattached checks and level 1-3 hints), so a
-    submit can count each distinct row once across problems (RW2b fix round
-    5, items 4-5)."""
+    submit can count each distinct row once across problems."""
 
     if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'help_assists'"
                           ).fetchone() is None:
@@ -461,7 +460,7 @@ def workbench_assist_ids(connection: sqlite3.Connection, *, workbench_session_id
     return tuple(str(row[0]) for row in rows)
 
 
-#: RW2b fix round 13 (H2b's R1 rule for the workbench's server assists): the
+#: The workbench's server-assist rule: the
 #: item's shown, server-counted, unattached workbench checks and level 1-3
 #: hints requested after the item's last attempt (in the row's practice
 #: session when it records one; workbench rows record it only once their
@@ -482,7 +481,7 @@ def workbench_window(connection: sqlite3.Connection, *, practice_item_id: str
                      ) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """The item's workbench server assists in the window (:data:`_WINDOW`):
     ``(counted, worked)``: the checks and level 1-3 hints an attempt of the
-    item counts, and the level 4-5 hints that prime it (fix round 14, item 1:
+    item counts, and the level 4-5 hints that prime it (never
     never counted); the attempt attaches both."""
 
     if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'help_assists'"
@@ -519,8 +518,8 @@ def unattached_ids(connection: sqlite3.Connection, ids: Sequence[str]) -> set[st
 def attach_workbench_rows(connection: sqlite3.Connection, ids: Sequence[str], attempt_id: str,
                           submitted_at: str | None = None) -> int:
     """The attempt takes the workbench server assists it counted, in its own
-    write transaction (NULL to a value, as H0's attach writes), so no later
-    attempt counts them again (fix round 13)."""
+    write transaction (NULL to a value, as the telemetry's attach writes), so no later
+    attempt counts them again."""
 
     wanted = [str(entry) for entry in ids]
     if not wanted:
@@ -552,7 +551,7 @@ def bind_workbench_rows(connection: sqlite3.Connection, *, workbench_session_id:
     """At a workbench submit, after its attempt committed: the practice
     session the problem was submitted in (NULL until then, set once, as the
     schema says) on every row of the problem, and the attempt on its rows
-    under the submission's key (H0's attach rule: by key alone, idempotent,
+    under the submission's key (the telemetry's attach rule: by key alone, idempotent,
     a binding never moved)."""
 
     connection.execute(
@@ -564,17 +563,17 @@ def bind_workbench_rows(connection: sqlite3.Connection, *, workbench_session_id:
                              attempt_id=attempt_id)
 
 
-#: The columns a bridge search writes once it has run (RW2b fix round 1, F9).
+#: The columns a bridge search writes once it has run.
 _BRIDGE_RESULT_COLUMNS = ("body_md", "placement_json", "cited_span_ids_json", "retrieval_manifest_json")
-#: RW2c: a passage draw's log (spec §5.10), written with the search's result.
+#: A passage draw's log, written with the search's result.
 _DRAW_COLUMNS = ("options_json", "probabilities_json", "drawn_option_json", "propensity", "seed", "policy_version")
-#: The searched-passage kinds: RW2b's bridge and RW2c's worked example.
+#: The searched-passage kinds: the bridge and the worked example.
 PASSAGE_KINDS = ("bridge", "example")
 
 
 def settle_bridge(connection: sqlite3.Connection, assist_id: str, fields: Mapping[str, Any], *,
                   kind: str = "bridge") -> bool:
-    """A bridge (or, RW2c, a worked-example) search's outcome on the row
+    """A bridge (or a worked-example) search's outcome on the row
     written before it ran (its place among the problem's calls): only its
     result columns and its draw's log, only while unshown."""
 
@@ -591,7 +590,7 @@ def settle_bridge(connection: sqlite3.Connection, assist_id: str, fields: Mappin
     return bool(cursor.rowcount)
 
 
-#: The columns RW2c's comparison writes once its lines are back (spec §5.10).
+#: The columns the worked-example comparison writes once its lines are back.
 _COMPARE_RESULT_COLUMNS = ("body_md", "placement_json", "model", "prompt_version", "input_hash", "latency_ms")
 
 
@@ -618,9 +617,9 @@ def compare_rows_for(connection: sqlite3.Connection, workbench_session_id: str) 
 
 def mark_bridge_shown(connection: sqlite3.Connection, assist_id: str, *, shown_at: str,
                       kind: str = "bridge") -> bool:
-    """A bridge (or, RW2c, a worked example; counted by neither) delivered to
+    """A bridge (or a worked example; counted by neither) delivered to
     the workbench: shown once, and only one that found a passage (a search's
-    row is written before it runs, RW2b fix round 1, F9)."""
+    row is written before it runs)."""
 
     if kind not in PASSAGE_KINDS:
         raise ValueError(f"kind must be one of {', '.join(PASSAGE_KINDS)}")
@@ -632,7 +631,7 @@ def mark_bridge_shown(connection: sqlite3.Connection, assist_id: str, *, shown_a
     return bool(cursor.rowcount)
 
 
-# -- Reader RW5d P3: figures as a help kind (migration 232) ----------------------------
+# -- figures as a help kind (migration 232) ---------------------------------------------
 
 
 def open_figure_rows(connection: sqlite3.Connection, *, practice_item_id: str,
@@ -640,7 +639,7 @@ def open_figure_rows(connection: sqlite3.Connection, *, practice_item_id: str,
                      ) -> list[dict[str, Any]]:
     """An open attempt's figure rows (``assist_kind = 'figure'``, attached to
     no attempt) under any of its identities: the answer box's submission keys
-    and the workbench problems (Codex review F3: the caller passes CA2's
+    and the workbench problems (the caller passes the hosts'
     aliases, so the same figure is never counted twice across the hosts of
     one attempt)."""
 
@@ -666,7 +665,7 @@ def open_figure_rows(connection: sqlite3.Connection, *, practice_item_id: str,
 
 def submission_session_conflict(connection: sqlite3.Connection, *, practice_item_id: str, submission_id: str,
                                 session_id: str) -> bool:
-    """Codex review F1: whether an unattached server row of this item and
+    """Whether an unattached server row of this item and
     submission key names another practice session (the key is the attach's,
     the session the fold's: one key in two sessions would attach a row its
     attempt's fold never counted)."""

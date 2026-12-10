@@ -1,11 +1,11 @@
-"""The held-out signal ledger's exam qualification (migration 204; Codex review
-of exam protection by extraction identity, F3).
+"""The held-out signal ledger's exam qualification (migration 204; exam protection
+by extraction identity).
 
 A held-out signal counts as exam protection when it was made under an exam
 role (``made_as_role``), or, for a row whose role was not recorded (a signal
 migration 204 backfilled on a book with no outline exam pick: the cache never
-recorded the role an inventory was made under, and its profile is not one,
-Codex re-review F7), while its book is exam material
+recorded the role an inventory was made under, and its profile is not one),
+while its book is exam material
 (``content.sources.exam_material._signal_counts``). Such a row would stop
 protecting once its book stopped being exam material, with no decision to
 release it. So the role-unrecorded rows of a book that is exam material are
@@ -15,7 +15,7 @@ recorded as exam material: an appended copy (``hos_q_<row id>``,
 * The app records them whenever it migrates or opens the vault
   (``learnloop.migration_coordinator``; the upgrade to 204 first), for the
   books ``source_sets.yaml`` makes exam material then, so a later hand edit of
-  that file releases nothing (Codex re-review F3).
+  that file releases nothing.
 * The vault writer records them before it writes a source set that begins
   or ends a book's exam membership in that set, and the repository before an
   outline exam pick is changed.

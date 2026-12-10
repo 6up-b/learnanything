@@ -1,4 +1,4 @@
-"""What a prediction was about: its target, serialized canonically and hashed (EP spec §7.7.2, §7.7.4).
+"""What a prediction was about: its target, serialized canonically and hashed.
 
 A forecast is scorable later only if its target can be named exactly: the members it is about (an item at a
 content revision, a learning object, a facet, a surface group and where that grouping came from), the unit of the

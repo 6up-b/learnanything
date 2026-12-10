@@ -15,7 +15,7 @@ from learnloop.ids import new_ulid
 class TaskBlueprintStoreMixin:
 
     # ------------------------------------------------------------------
-    # P2 golden path -- task blueprints (spec_p2 §3.2, migration 081)
+    # Golden path -- task blueprints (migration 081)
     # ------------------------------------------------------------------
 
     def ensure_task_blueprint(
@@ -241,7 +241,7 @@ class TaskBlueprintStoreMixin:
     ) -> list[dict[str, Any]]:
         """Return the reviewed blueprint artifacts that can appear in a Reader.
 
-        P3 deliberately has no hot-path question planner: a question is eligible
+        The Reader deliberately has no hot-path question planner: a question is eligible
         only when an owner placed it on a reviewed/active TaskBlueprint version.
         The optional version ids let an active golden-path contract resolve its
         pinned blueprint even when an older source used a semantic revision slug
@@ -307,7 +307,7 @@ class TaskBlueprintStoreMixin:
     def golden_path_run_for_goal(self, goal_id: str) -> dict[str, Any] | None:
         """The earliest golden-path run for a goal (the golden path is one run per
         goal). Used by confirmation to detect a re-confirm that differs only in a
-        run-shaping param (C4)."""
+        run-shaping param."""
 
         with self.connection() as connection:
             row = connection.execute(
@@ -345,8 +345,8 @@ class TaskBlueprintStoreMixin:
         clock: Clock | None = None,
     ) -> dict[str, Any]:
         """Append one transition event and update the run's cached head state, in one
-        transaction. Fenced on ``expected_head_event_id`` (§4.3 optimistic head) and
-        idempotent on ``UNIQUE(run_id, idempotency_key)`` (§12.6 exactly-once). On an
+        transaction. Fenced on ``expected_head_event_id`` (an optimistic head) and
+        idempotent on ``UNIQUE(run_id, idempotency_key)`` (exactly once). On an
         idempotency-key replay returns the existing event with ``already_exists=True``;
         on a fence mismatch returns ``{"stale": True, ...}`` and writes nothing."""
 
@@ -415,8 +415,8 @@ class TaskBlueprintStoreMixin:
             connection.close()
 
     # ------------------------------------------------------------------
-    # P2 LEARNING track -- pattern-ladder policy (spec_p2 §7.1, §7.2;
-    # migration 084). The ladder POLICY is reviewable DATA; ladder STATE lives on
+    # Learning track -- pattern-ladder policy (migration 084). The ladder POLICY is reviewable DATA; ladder STATE
+    # lives on
     # golden_path_run_events (no parallel table).
     # ------------------------------------------------------------------
 
@@ -438,8 +438,7 @@ class TaskBlueprintStoreMixin:
         return [dict(row) for row in rows]
 
     # ------------------------------------------------------------------
-    # P2 PRACTICE track -- rotating practice pool (spec_p2 §7.3, U-028;
-    # migration 085).
+    # Practice track -- rotating practice pool (migration 085).
     # ------------------------------------------------------------------
 
     def ensure_practice_pool(
@@ -452,7 +451,7 @@ class TaskBlueprintStoreMixin:
     ) -> dict[str, Any]:
         """Register/return the stable practice pool row. Idempotent on ``pool_slug``:
         a re-register returns the existing row (``already_exists=True``) so pool
-        assembly is deterministic (§7.3)."""
+        assembly is deterministic."""
 
         now = utc_now_iso(clock)
         with self.connection() as connection:
@@ -595,7 +594,7 @@ class TaskBlueprintStoreMixin:
         author: str = "system",
         clock: Clock | None = None,
     ) -> str:
-        """Append one pool ledger event (§7.3 audit) -- e.g. ``served`` / ``rotated``
+        """Append one pool ledger event -- e.g. ``served`` / ``rotated``
         from ``next_practice_surface``. Pure ledger append; touches no pool status."""
 
         now = utc_now_iso(clock)
@@ -654,9 +653,9 @@ class TaskBlueprintStoreMixin:
         administration_id: str | None = None,
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """Append one inspectable run artifact (§8.4). Idempotent on
+        """Append one inspectable run artifact. Idempotent on
         ``UNIQUE(run_id, idempotency_key)``: a crash/retry collapses to exactly one
-        artifact and returns the existing row with ``already_exists=True`` (§12.6)."""
+        artifact and returns the existing row with ``already_exists=True``."""
 
         now = utc_now_iso(clock)
         connection = self.connection()

@@ -1,4 +1,4 @@
-"""SQL for the practice index (Slice 2 §5.9): paid outputs and receipts only.
+"""SQL for the practice index: paid outputs and receipts only.
 
 Callers own transactions and pass a connection, as with ``embedding_vectors``.
 Nothing here is evidence; nothing here is derived; rebuild clears none of it.
@@ -113,7 +113,7 @@ def insert_proposal(connection: sqlite3.Connection, *, id: str, created_at: str,
                     provisional: Mapping[str, Any] | None = None) -> None:
     """One receipt per call. The canonical-sources columns (migrations 187 and
     190) are written only when given, so a caller that names none writes the
-    row Phase 5b wrote."""
+    row as it was before those migrations."""
     columns = ["id", "created_at", "origin", "query_id", "query_text", "constraints_json",
                "path", "path_reason", "signals_json", "reranked", "rerank_status",
                "rerank_model", "proposed_json", "exclusions_json", "manifest_json",
@@ -342,10 +342,10 @@ def items_revealed_between(connection: sqlite3.Connection, *, since: str,
     """Items whose answer the reveal ledger recorded in (since, until]; a
     routine full-answer display by its coverage instead: from the renewal
     grace before ``since``, and also when stamped after ``until`` (the clock
-    went back), ``learnloop.reveal_coverage`` (UX Phase 4 round 4).
+    went back), ``learnloop.reveal_coverage``.
 
     ``exclude_ids``: reveal rows not to read (adaptive difficulty's withheld
-    reveals); None or empty reads every row exactly as before."""
+    reveals); None or empty reads every row."""
     if not table_exists(connection, "reveal_events"):
         return set()
     from learnloop.reveal_coverage import routine_window_start

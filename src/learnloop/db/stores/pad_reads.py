@@ -65,7 +65,7 @@ def list_pads(connection: sqlite3.Connection, *, desk_id: str | None, kept: bool
 
 
 def lesson_additions_pads(connection: sqlite3.Connection, lesson_ids: Iterable[str]) -> dict[str, list[str]]:
-    """Each lesson's additions pads (spec §11.1, "your additions"), oldest first: the first is where new notes go
+    """Each lesson's additions pads ("your additions"), oldest first: the first is where new notes go
     (a second is refused since); pads two windows made before that rule are all kept and all named."""
 
     wanted = list(dict.fromkeys(lesson_ids))

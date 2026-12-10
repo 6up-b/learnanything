@@ -1,7 +1,7 @@
-"""Slice 1 M2 persistence: blind grades, diagnoses, card taps and the job queue.
+"""Diagnosis persistence: blind grades, diagnoses, card taps and the job queue.
 
 Everything here is a persisted input or a receipt. Replay reads the ledgers and
-never calls a model (S7). Two pure helpers merge a diagnosis's stored causal
+never calls a model. Two pure helpers merge a diagnosis's stored causal
 view into the error-event and feedback-metadata rows the causal consumers
 read; the view itself is computed once by the diagnosis domain
 (``diagnosis.split.live``) when the diagnosis is persisted, so this layer only
@@ -926,7 +926,7 @@ class DiagnosisStoreMixin:
         return [str(row[0]) for row in rows]
 
     def live_diagnosis_jobs_for_session(self, session_id: str) -> list[dict[str, Any]]:
-        """Every LIVE diagnose job of this session's attempts, any state (E7 population)."""
+        """Every LIVE diagnose job of this session's attempts, any state."""
 
         with self.connection() as connection:
             if not _has_table(connection, "post_attempt_jobs"):

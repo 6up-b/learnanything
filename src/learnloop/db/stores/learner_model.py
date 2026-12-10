@@ -43,7 +43,7 @@ class MisconceptionRecord:
     """A normalized, content-bearing belief scoped to a learning object.
 
     ``severity`` is the max over source events (decayed by consumers, not here);
-    ``source_error_event_ids`` is append-only provenance. See spec §1.1.
+    ``source_error_event_ids`` is append-only provenance.
     """
 
     id: str
@@ -58,7 +58,7 @@ class MisconceptionRecord:
     created_at: str | None
     updated_at: str | None
     resolved_at: str | None
-    # KM4 §10.2 compositional fields (NULL for legacy rows; populated when a
+    # Compositional fields (NULL for legacy rows; populated when a
     # mvp-0.7 vault mints a compositional record).
     mechanism: str | None = None
     operation: str | None = None
@@ -71,7 +71,7 @@ class MisconceptionRecord:
     promotion_reason: str | None = None
     correction_statement: str | None = None
     correction_source_span_ids: list[str] = field(default_factory=list)
-    # Append-only semantic lifecycle overlay. In particular, P0 invalidated
+    # Append-only semantic lifecycle overlay. In particular, invalidated
     # first-error promotions are `demoted`, never learner-resolved.
     lifecycle_disposition: str | None = None
 
@@ -83,7 +83,6 @@ class ItemMisconceptionDiscrimination:
     Beta posteriors over sensitivity = P(fatal fires | learner holds belief) and
     specificity = P(no fire | clean learner). Consumers read the lower bounds
     (``sensitivity_lb`` / ``specificity_lb``) so thin-evidence rows self-limit.
-    See spec §1.3.
     """
 
     practice_item_id: str
@@ -179,7 +178,7 @@ def _decode_misconception(row: sqlite3.Row) -> MisconceptionRecord:
 def _row_opt(row: sqlite3.Row, key: str) -> Any:
     """Row value for ``key`` or ``None`` when the column is absent.
 
-    Tolerates rows produced before migration 047 (KM4 additive columns).
+    Tolerates rows produced before migration 047 (its additive columns).
     """
 
     try:
@@ -215,7 +214,7 @@ class LearnerModelStoreMixin:
     def active_errors_by_learning_object(self, learning_object_id: str) -> list[ActiveErrorEvent]:
         """The LO's active error events exactly as stored (no diagnosis overlay).
 
-        Serving, scheduling and replay read this. Under the Slice 1 split a
+        Serving, scheduling and replay read this. Under the blind-grading split a
         blind-graded event's causal fields (misconception statement, the
         diagnoser's misconception verdict) are empty here; a display surface
         (and mvp-0.21's probe hypothesis lane) reads
@@ -296,7 +295,7 @@ class LearnerModelStoreMixin:
     def error_events_for_attempt(self, attempt_id: str) -> list[dict[str, Any]]:
         """The attempt's error events, as the causal consumers read them.
 
-        Slice 1 M2 (spec §6.3): a blind-graded attempt's events carry only the
+        A blind-graded attempt's events carry only the
         grader's localization; once its live diagnosis completes, the causal
         fields (candidate causes, misconception statement, operation,
         postdictive claims, registry match) are laid over them from the
@@ -366,7 +365,7 @@ class LearnerModelStoreMixin:
 
         ``event_ids`` widens the match to the misconception record's own
         ``source_error_event_ids`` provenance, because legacy events predate the
-        ``misconception_id`` backlink. The §6.2 cold-verification context uses
+        ``misconception_id`` backlink. The cold-verification context uses
         this as its case-level fallback: a clean primed attempt has no diagnosis
         receipt of its own, but the attempts that DIAGNOSED the misconception
         do, and their receipts carry the selected repair class."""
@@ -415,7 +414,7 @@ class LearnerModelStoreMixin:
             connection.commit()
         return cursor.rowcount > 0
 
-    # -- Misconception registry (spec §1.1) ---------------------------------
+    # -- Misconception registry ---------------------------------
 
     def insert_misconception(
         self,
@@ -803,7 +802,7 @@ class LearnerModelStoreMixin:
             ).fetchone()
         return _decode_misconception_candidate(row) if row is not None else None
 
-    # -- Item/misconception discrimination (spec §1.3) ----------------------
+    # -- Item/misconception discrimination ----------------------
 
     def upsert_item_misconception_discrimination(
         self,
@@ -877,7 +876,7 @@ class LearnerModelStoreMixin:
     def pending_gap_need_for_facets(self, facet_ids: Iterable[str]) -> dict[str, Any] | None:
         """A pending tutor-gap need already targeting any of ``facet_ids``.
 
-        Need-filing dedup (spec §4b): skip filing a new
+        Need-filing dedup: skip filing a new
         ``tutor_gap_declaration`` intervention_need when a pending one already
         covers one of the attributed facets. Returns the first matching need (by
         priority then age) or ``None``."""
@@ -904,10 +903,10 @@ class LearnerModelStoreMixin:
         attempt_id: str,
         receipt: Mapping[str, Any],
     ) -> dict[str, Any]:
-        """Append one immutable P1 decision snapshot to the attempt payload.
+        """Append one immutable decision snapshot to the attempt payload.
 
-        ``attempt_debug_payloads`` is the deliberately reused receipt store from
-        §6.2.  Replay may replace the surrounding derived debug trace, so this
+        ``attempt_debug_payloads`` is the deliberately reused receipt store.
+        Replay may replace the surrounding derived debug trace, so this
         method restores the content-addressed receipt when needed; within one
         payload it never replaces a receipt carrying the same id with different
         content.
@@ -1104,7 +1103,7 @@ class LearnerModelStoreMixin:
         *,
         clock: Clock | None = None,
     ) -> bool:
-        """Replace a need's diagnostic_focus snapshot in place (spec §6 reopen).
+        """Replace a need's diagnostic_focus snapshot in place (a reopen).
 
         Used to attach the sim gate's ``last_gate_result`` estimates when a
         generated diagnostic is rejected, so the next generation round sees why
@@ -1462,7 +1461,7 @@ class LearnerModelStoreMixin:
 
         Every write is ``COALESCE``-guarded, so this is idempotent and safe on a
         read path: the FIRST exposure timestamp and the FIRST as-shown wording
-        win forever (A6 quotes what the learner saw, not the latest rewrite).
+        win forever (the withdrawal report quotes what the learner saw, not the latest rewrite).
         ``surfaced_to_learner`` flips only for an unsuppressed row that is now
         known-visible — a card the attention budget swallowed was authored, not
         shown, and must never trigger an apology.
@@ -1554,7 +1553,7 @@ class LearnerModelStoreMixin:
             connection.commit()
         return count
 
-    # -- A6 surfaced-belief withdrawals (migration 132) --------------------
+    # -- surfaced-belief withdrawals (migration 132) -----------------------
 
     def record_surfaced_belief_presentation(
         self,
@@ -1691,7 +1690,7 @@ class LearnerModelStoreMixin:
     def surfaced_beliefs(self) -> list[dict[str, Any]]:
         """Distinct beliefs the learner was actually SHOWN (migration 132).
 
-        The denominator of `harmful_write_rate` (Aug §3 B5): a rate whose
+        The denominator of `harmful_write_rate`: a rate whose
         numerator is "surfaced beliefs later withdrawn as false" must divide by
         beliefs *surfaced*, not by diagnoses written, or it would fall whenever
         the system got chattier without getting more careful.
@@ -1720,7 +1719,7 @@ class LearnerModelStoreMixin:
         return [dict(row) for row in rows]
 
     def surfaced_belief_withdrawals(self) -> list[dict[str, Any]]:
-        """The A6 join: dispositions on beliefs the learner was actually SHOWN.
+        """The withdrawal join: dispositions on beliefs the learner was actually SHOWN.
 
         One row per disposition event, and ONLY for beliefs with at least one
         ``surfaced_to_learner`` presentation dated at or before the disposition
@@ -1832,7 +1831,7 @@ class LearnerModelStoreMixin:
     def discrimination_profile_match_rows(
         self, *, since: str | None = None
     ) -> list[dict[str, Any]]:
-        """Every recorded A5 judgement, oldest first. ``since`` is ISO-8601."""
+        """Every recorded discrimination-profile judgement, oldest first. ``since`` is ISO-8601."""
 
         clause = "WHERE created_at >= ?" if since is not None else ""
         values = (since,) if since is not None else ()

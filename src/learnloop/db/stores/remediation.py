@@ -52,7 +52,7 @@ class RemediationStoreMixin:
         task_rows = self.due_followup_tasks(clock=clock)
         # ``action_type`` follows the task's own ``kind`` (migration 139): the
         # table now carries two delayed lanes and hardcoding ``cold_retry`` here
-        # would label a §5.7 certification probe as a repair retry all the way
+        # would label a certification probe as a repair retry all the way
         # into the scheduler's plain-English reason.
         pending: list[dict[str, str]] = [
             {
@@ -289,11 +289,11 @@ class RemediationStoreMixin:
     ) -> dict[str, Any]:
         """Schedule one delayed follow-up.
 
-        ``context`` (migration 124, spec §6.2) travels WITH the task: the cold
+        ``context`` (migration 124) travels WITH the task: the cold
         retry that consumes it needs the source attempt, causal factor,
         hypothesis set, repair class, and avoided affordances, and reconstructing
         them days later from a bare item id is exactly the "future caller"
-        assumption the causal spec forbids. The §5.7 certification cold probe
+        assumption the causal model forbids. The certification cold probe
         (migration 139) carries its certificate receipt through the same channel.
 
         ``learning_object_id`` (migration 139) is the indexed scope a
@@ -609,8 +609,8 @@ class RemediationStoreMixin:
     def followup_task_for_case(self, *, kind: str, case_ref: str) -> dict[str, Any] | None:
         """Any task of ``kind`` for ``case_ref``, whatever its status.
 
-        The idempotency read behind "one delayed cold probe per certificate, ever"
-        (§5.7): a consumed or expired probe must still suppress a second one, so
+        The idempotency read behind "one delayed cold probe per certificate, ever":
+        a consumed or expired probe must still suppress a second one, so
         this deliberately does NOT filter on status the way
         ``active_followup_task_for_item`` does.
         """
@@ -776,7 +776,7 @@ class RemediationStoreMixin:
         """Retire an un-taken task. Never touches a consumed one.
 
         Used when the claim a task was scheduled to test no longer stands — a
-        withdrawn certificate must not go on to schedule or serve its §5.7 probe.
+        withdrawn certificate must not go on to schedule or serve its certification probe.
         """
 
         now = utc_now_iso(clock)
@@ -973,14 +973,14 @@ class RemediationStoreMixin:
     ) -> dict[str, Any] | None:
         """The delayed task this attempt discharged, with its carried context.
 
-        Used by the cold-verification wiring (§6.2): the attempt that consumes a
+        Used by the cold-verification wiring: the attempt that consumes a
         ``cold_retry`` task is the cold observation, and the task carries the
         source attempt, factor, hypothesis set, repair class and avoided
         affordances resolved when the retry was scheduled.
 
         ``kind`` (migration 139) pins the lane. One attempt can discharge a task
         in each lane — the same item may be both a remediation cold item and a
-        §5.7 certification probe — and an unfiltered read would then return the
+        certification probe — and an unfiltered read would then return the
         other lane's row, silently skipping the verification this exists for.
         """
 

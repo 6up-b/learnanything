@@ -15,8 +15,8 @@ from learnloop.ids import new_ulid
 
 
 class StaleContractHead(Exception):
-    """The predecessor a successor was built against is no longer the head (L3,
-    §3.4). A concurrent writer advanced the goal-contract head between the caller's
+    """The predecessor a successor was built against is no longer the head.
+    A concurrent writer advanced the goal-contract head between the caller's
     read and its append; the caller must re-read the head and rebuild."""
 
     def __init__(self, goal_id: str, *, expected: str | None, actual: str | None):
@@ -148,7 +148,7 @@ class GoalStoreMixin:
         """Read-only: open (unresolved) forecast rows for a goal, oldest first.
 
         Rendering reads these to reference the current issued forecast id; it
-        never issues one (spec §4.1).
+        never issues one.
         """
 
         with self.connection() as connection:
@@ -163,7 +163,7 @@ class GoalStoreMixin:
         return [_decode_forecast(row) for row in rows]
 
     # ------------------------------------------------------------------
-    # Goal terminal contracts (§3.4, migration 068). Confirmed versions are
+    # Goal terminal contracts (migration 068). Confirmed versions are
     # IMMUTABLE (never UPDATEd); the head is a rewritten projection; drafts are
     # non-pinnable. append_goal_contract_version does the version-row insert +
     # head-projection rewrite atomically so the head cannot skip a version.
@@ -207,7 +207,7 @@ class GoalStoreMixin:
             if existing is not None:
                 connection.execute("ROLLBACK")
                 return {"version": dict(existing), "already_exists": True}
-            # L3 (§3.4): verify the predecessor is still the head INSIDE the
+            # Verify the predecessor is still the head INSIDE the
             # transaction. A concurrent successor that advanced the head between the
             # caller's read and this append must fail as StaleContractHead, never
             # silently fork or clobber the head projection.
@@ -267,7 +267,7 @@ class GoalStoreMixin:
         except StaleContractHead:
             raise
         except sqlite3.IntegrityError:
-            # L3: a racing successor slipped in between the head check and COMMIT
+            # A racing successor slipped in between the head check and COMMIT
             # (UNIQUE(goal_id, version)). Re-read the head and surface it as a
             # StaleContractHead where the predecessor no longer matches.
             connection.execute("ROLLBACK")
@@ -351,7 +351,7 @@ class GoalStoreMixin:
         return [dict(row) for row in rows]
 
     # ------------------------------------------------------------------
-    # P3 slice 3 -- commitment arcs (migration 095, spec §10.1)
+    # Commitment arcs (migration 095)
     # ------------------------------------------------------------------
 
     def create_commitment_arc(
@@ -415,7 +415,7 @@ class GoalStoreMixin:
         receipt_key: str | None = None, clock: Clock | None = None,
     ) -> dict[str, Any]:
         """Append an arc event. Idempotent on (arc_id, receipt_key): a replayed
-        decision receipt returns the existing event without appending (§10.2)."""
+        decision receipt returns the existing event without appending."""
 
         now = utc_now_iso(clock)
         connection = self.connection()
@@ -765,7 +765,7 @@ class GoalStoreMixin:
         return [_decode_exam_answer(row) for row in rows]
 
     # ------------------------------------------------------------------
-    # P1 step 1 -- commitments + depth objects (migration 072)
+    # Commitments + depth objects (migration 072)
     # ------------------------------------------------------------------
 
     def ensure_depth_policy_version(
@@ -1130,7 +1130,7 @@ class GoalStoreMixin:
         """Atomically insert the stable commitment, its v1 version, target rows, and
         the ``created`` event in one transaction. Returns ``(commitment_id, created)``.
 
-        B6: when a client idempotency key collides with a concurrent create (the
+        When a client idempotency key collides with a concurrent create (the
         migration-080 partial UNIQUE index fires ``IntegrityError``), the transaction
         rolls back and the existing WINNER id is returned with ``created=False`` --
         one (learner, action, idempotency_key) yields exactly one commitment even

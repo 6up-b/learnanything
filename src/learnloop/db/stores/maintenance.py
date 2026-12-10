@@ -22,7 +22,7 @@ def _decode_maintenance_notice(row: sqlite3.Row) -> dict[str, Any]:
 class MaintenanceStoreMixin:
 
     # ------------------------------------------------------------------
-    # P0.5 parameter registry (migration 069). SQL-only; the definition and
+    # Parameter registry (migration 069). SQL-only; the definition and
     # projection logic live in ``learnloop.params.parameter_registry``.
     # ------------------------------------------------------------------
 
@@ -194,7 +194,7 @@ class MaintenanceStoreMixin:
             ).fetchall()
         return [dict(r) for r in rows]
 
-    # --- maintenance feed (§11) --------------------------------------------
+    # --- maintenance feed --------------------------------------------
 
     def upsert_maintenance_notice(
         self,
@@ -307,8 +307,8 @@ class MaintenanceStoreMixin:
     ) -> bool:
         """Resolve a live notice only while its stored ``detail[detail_key]``
         is still ``expected`` (one guarded statement: a write that changed the
-        detail since the caller read it keeps the notice). Reader CA1's
-        transcription reports resolve this way (Codex review F8). Returns
+        detail since the caller read it keeps the notice). The Reader's
+        transcription reports resolve this way. Returns
         whether it was resolved."""
 
         if not detail_key.isidentifier():

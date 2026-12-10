@@ -1,4 +1,4 @@
-"""Deliverable curriculum C0a's table (migration 222): ``section_coverage``
+"""Deliverable curriculum table (migration 222): ``section_coverage``
 (WORKFLOW, append-only by trigger; display and retrieval context only).
 
 Every function takes the caller's connection (and its transaction). Replay,

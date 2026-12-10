@@ -1,12 +1,12 @@
-"""Reader workbench RW5a: ``interactive_figures`` and ``figure_predictions`` (migration 216);
-Reader RW5d P1: ``figure_requests`` and the rebuilt ``interactive_figures`` (migration 224).
+"""Figures: ``interactive_figures`` and ``figure_predictions`` (migration 216);
+``figure_requests`` and the rebuilt ``interactive_figures`` (migration 224).
 
 Plain SQL over a caller's connection; the caller owns the transaction. The
 only writer is :mod:`learnloop.figures.service`. ``interactive_figures`` is
 WORKFLOW (paid outputs, never re-run on rebuild); ``figure_predictions`` is
 RAW_LEDGER, append-only by trigger except the one-time ``explanation_text``.
 Replay, rebuild and every scoring, scheduling or serving path never read them.
-``figure_requests`` (RW5d) is RAW_LEDGER: append-only by trigger, the only
+``figure_requests`` is RAW_LEDGER: append-only by trigger, the only
 update setting ``figure_id`` once.
 """
 
@@ -20,40 +20,40 @@ from typing import Any
 FIGURE_COLUMNS = ("id", "extraction_id", "span_ids_json", "region_json", "asset_id", "input_span_ids_json", "origin",
                   "supersedes_id", "revision_note", "spec_json", "spec_version", "kind", "verification", "verification_report_json",
                   "unsupported_kind", "model", "prompt_version", "input_hash", "created_at",
-                  # RW5d P1 (migration 224): the request, the goal, the grounding and the
-                  # retrieved passages' keys; the tier (grammar until P2).
+                  # Migration 224: the request, the goal, the grounding and the
+                  # retrieved passages' keys; the tier.
                   "request_id", "goal_text", "grounding", "input_span_keys_json", "tier",
-                  # RW5d P2: a sketch's program version, the engine it was
+                  # A sketch's program version, the engine it was
                   # verified under and the check lines code ran.
                   "program_version", "engine_sha256", "runtime_digest", "checks_json",
-                  # RW5d P2b: a rich figure's video and the quick figure it follows.
+                  # A rich figure's video and the quick figure it follows.
                   "media_file_name", "fuller_of_id")
 REQUEST_COLUMNS = ("id", "origin", "goal_text", "goal_author", "anchor_json", "reading_at_json", "host_ref_json",
                    "policy", "caller_kind", "policy_derived_from", "grounding", "grounding_manifest_json",
                    "build_mode", "tiers_allowed_json", "prefetch_decision_id", "figure_id", "created_at")
 PREDICTION_COLUMNS = ("id", "figure_id", "extraction_id", "prediction_index", "learner_answer", "observed_json",
                       "matched", "explanation_text", "created_at",
-                      # Reader RW5d P3 (migration 232): the open attempt's figure row the
+                      # Migration 232: the open attempt's figure row the
                       # prediction was made under, and when "what changed?" was written.
                       "assist_id", "explained_at")
 #: What a figure may be shown as.
 SHOWN = ("verified", "illustrative")
-#: The one stored value nothing writes: migration 216 reserved it for RW5c, and
-#: RW5c records its result in figure_source_checks instead (one source of truth,
-#: spec §10.2); a legacy row is shown as an illustration.
+#: The one stored value nothing writes: migration 216 reserved it for the source check,
+#: which records its result in figure_source_checks instead (one source of truth);
+#: a legacy row is shown as an illustration.
 VERIFIED_RW5C = "verified"
 
 
 def shown_verification(verification: str | None) -> str | None:
-    """A stored verification as RW5a shows and counts it: ``verified`` (never
-    written by RW5a or RW5c, whose result is its own ledger's) is an
+    """A stored verification as the figure view shows and counts it: ``verified`` (never
+    written by the build or the source check, whose result is its own ledger's) is an
     illustration. The one normalization the figure view and the Reader report
     share (final round, High 2)."""
 
     return "illustrative" if verification == VERIFIED_RW5C else verification
 
 
-#: Reader RW5c (migration 238): one check of a stored grammar figure.
+#: The source check (migration 238): one check of a stored grammar figure.
 SOURCE_CHECK_COLUMNS = ("id", "figure_id", "certification_version", "trigger", "outcome", "definitions_json",
                         "elements_json", "reasons_json", "harness_sha256", "reader_version", "sympy_version",
                         "duration_ms", "judgment_id", "created_at")
@@ -93,7 +93,7 @@ def has_source_checks(connection: sqlite3.Connection) -> bool:
 
 def latest_source_check(connection: sqlite3.Connection, figure_id: str, certification_version: int
                         ) -> dict[str, Any] | None:
-    """The newest check of a figure at this certification version (the shown state, §10.2)."""
+    """The newest check of a figure at this certification version (the shown state)."""
 
     if not has_source_checks(connection):
         return None
@@ -114,7 +114,7 @@ def source_checks(connection: sqlite3.Connection, figure_id: str) -> list[dict[s
 
 
 def latest_source_checks(connection: sqlite3.Connection, certification_version: int) -> list[dict[str, Any]]:
-    """The newest check of each figure at this certification version (the report, §12)."""
+    """The newest check of each figure at this certification version (the report)."""
 
     if not has_source_checks(connection):
         return []
@@ -172,7 +172,7 @@ def figure(connection: sqlite3.Connection, figure_id: str) -> dict[str, Any] | N
 
 
 def insert_request(connection: sqlite3.Connection, row: Mapping[str, Any]) -> None:
-    """One ``figure_requests`` row (RW5d): what was asked, before the figure."""
+    """One ``figure_requests`` row: what was asked, before the figure."""
 
     def as_json(value: Any) -> str | None:
         return None if value is None else json.dumps(value, sort_keys=True, default=str)
@@ -236,7 +236,7 @@ def figures_for_extraction(connection: sqlite3.Connection, extraction_id: str) -
 
 def shown_figures(connection: sqlite3.Connection, spec_versions: tuple[str, ...], *,
                   limit: int) -> list[dict[str, Any]]:
-    """Reader RW5d P3: the newest shown figures of the given spec versions
+    """The newest shown figures of the given spec versions
     (a quick figure's own row, never a fuller version's), newest first, at
     most ``limit``: what the hint chooser's ``explore_figure`` precondition
     scans (the figure help module checks each)."""
@@ -250,7 +250,7 @@ def shown_figures(connection: sqlite3.Connection, spec_versions: tuple[str, ...]
 
 
 def _versions(spec_version: str | tuple[str, ...]) -> tuple[tuple[str, ...], str]:
-    """RW5d P2: one input may be answered under either spec version (a grammar
+    """One input may be answered under either spec version (a grammar
     spec or a sketch), so lookups take one version or several."""
 
     versions = (spec_version,) if isinstance(spec_version, str) else tuple(spec_version)
@@ -293,7 +293,7 @@ def builds_for_input(connection: sqlite3.Connection, input_hash: str, spec_versi
 
 
 def fuller_rows(connection: sqlite3.Connection, figure_id: str) -> list[dict[str, Any]]:
-    """RW5d P2b: the rich figures stored as the fuller version of ``figure_id``, oldest first."""
+    """The rich figures stored as the fuller version of ``figure_id``, oldest first."""
 
     rows = connection.execute(
         f"SELECT {', '.join(FIGURE_COLUMNS)} FROM interactive_figures WHERE fuller_of_id = ? "
@@ -347,7 +347,7 @@ def predictions_for_figure(connection: sqlite3.Connection, figure_id: str) -> li
 
 def set_explanation(connection: sqlite3.Connection, prediction_id: str, text: str, *,
                     at: str | None = None) -> bool:
-    """Set "what changed?" once, with when (``explained_at``, RW5d P3); False
+    """Set "what changed?" once, with when (``explained_at``); False
     when it was already set (the trigger refuses any other update)."""
 
     cursor = connection.execute(
@@ -367,7 +367,7 @@ def missed_prediction_ids(connection: sqlite3.Connection) -> list[str]:
 
 
 def figure_verdicts(connection: sqlite3.Connection, task: str, figure_id: str) -> list[dict[str, Any]]:
-    """RW5d P2 (Codex review F8): a figure's ``judgment_ledger`` verdicts for
+    """A figure's ``judgment_ledger`` verdicts for
     one task in the order they were appended (the build's, then any engine
     re-verification)."""
 

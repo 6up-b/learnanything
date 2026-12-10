@@ -1,10 +1,10 @@
-"""SQL for the canonical-sources service (spec_source_practice_and_probes_v1).
+"""SQL for the canonical-sources service.
 
 Callers own transactions and pass a connection, as with ``practice_index``.
 ``db`` sits below every domain, so the attempt transaction, the tutor and the
-remediation path can record and read here without importing the service
-(SC12). Nothing here is evidence; the one DERIVED table (S5's outcome join)
-is cleared and rebuilt only by its replayer.
+remediation path can record and read here without importing the service.
+Nothing here is evidence; the one DERIVED table (the retrieval interventions'
+outcome join) is cleared and rebuilt only by its replayer.
 """
 from __future__ import annotations
 
@@ -57,15 +57,15 @@ def required_method_key(method: Any) -> dict[str, Any] | None:
 
 def reference_content_hash(item: Any) -> str:
     """What an answer-key check verified: the prompt, the expected answer and
-    the grading rubric (canonical sources S1, §7.3a).
+    the grading rubric.
 
     A check verifies one revision of an item, not its id: ``edit_item``
     rewrites these in place under the same id. Hints are not part of the key,
     so a hints-only edit keeps a verification. ``vault.hashes`` re-exports this
     one definition (``db`` sits below ``vault`` and must not import it).
 
-    **The required method is part of the question** (method-explicit-3
-    review F1). The instruction "Use {name} in your answer." is rendered from
+    **The required method is part of the question**. The instruction "Use
+    {name} in your answer." is rendered from
     the item's ``required_method`` field, never stored in the prompt, so the
     key names the requirement itself: the method's name and the criteria
     graded on its use (:func:`required_method_key`). Changing only the
@@ -77,19 +77,18 @@ def reference_content_hash(item: Any) -> str:
     the key. Hashed only when present: every item without a required method
     keeps its hash, and with it every check and every recorded binding.
 
-    **Two identities (method-explicit-3 re-review F1).** Before review F1 a
-    method revision's hash left the method out (the *legacy identity*), so a
-    method revision and the same question with its method cleared shared one
-    hash. A check written now records the identity it was computed under
-    (:data:`KEY_IDENTITY_FIELD`), and so does a method contract frozen now.
-    A check without it (every check on main, and this branch's before the
-    fix) is read under explicit compatibility rules (:func:`applicable_checks`):
+    **Two identities.** A method revision's hash once left the method out (the
+    *legacy identity*), so a method revision and the same question with its
+    method cleared shared one hash. A check written now records the identity it
+    was computed under (:data:`KEY_IDENTITY_FIELD`), and so does a method
+    contract frozen now. A check without it (written before checks recorded it)
+    is read under explicit compatibility rules (:func:`applicable_checks`):
     it never verifies a question without a method whose hash may be a method
     contract's legacy identity, and it still binds a contract whose revision
     a rebuild establishes. A method contract whose binding nothing
     establishes exactly is ambiguous and needs a fresh check
-    (:data:`AMBIGUOUS_METHOD_REVISION`). Only vaults that ran this unmerged
-    branch have either: main has no required method.
+    (:data:`AMBIGUOUS_METHOD_REVISION`). Only vaults with method contracts
+    frozen before the identity was recorded have either.
     """
 
     fields = {"prompt": item.prompt, "expected_answer": item.expected_answer,
@@ -114,7 +113,7 @@ def _loads(raw: Any, default: Any = None) -> Any:
         return default
 
 
-# -- S0: impressions (migration 187) ----------------------------------------
+# -- impressions (migration 187) ---------------------------------------------
 
 
 IMPRESSION_SURFACES = ("tutor_strip", "plan", "dl3_box", "reader", "other")
@@ -185,7 +184,7 @@ def impressions_of_spans(connection: sqlite3.Connection, extraction_id: str,
 #: Reveal kinds that are the feedback of the item's own attempt (an attempted
 #: item is judged by its attempts, not by this rule). Only a row LINKED to an
 #: attempt is one: an unlinked ``answer_display`` is a plain self-grade's full
-#: answer whose draft was never committed (UX Phase 4, Codex review F1), shown
+#: answer whose draft was never committed, shown
 #: with no attempt to judge the item by.
 _OWN_ATTEMPT_REVEALS = ("answer_display",)
 
@@ -193,7 +192,7 @@ _OWN_ATTEMPT_REVEALS = ("answer_display",)
 def shown_items(connection: sqlite3.Connection, items: Iterable[Any]) -> dict[str, list[str]]:
     """Items whose own material the learner has already been shown, ever, and how.
 
-    Owner default (exam protection, 2026-10-13, conservative): material the
+    A conservative exam-protection default: material the
     learner has been shown never becomes an exam item or a cold check, however
     long ago. An item's own material was shown when
 
@@ -207,7 +206,7 @@ def shown_items(connection: sqlite3.Connection, items: Iterable[Any]) -> dict[st
     * ``seen_in_proposal``: a proposal strip rendered its prompt, or its
       exercise's statement before it was imported (``instructional_impressions``).
 
-    No time window (the exposure rule of an independent check, §5.4, counts
+    No time window (the exposure rule of an independent check counts
     within the cold retrieval delay; this one never forgets). ``items`` are
     practice items (``id``, ``canonical_exercise``)."""
 
@@ -259,16 +258,16 @@ def shown_items(connection: sqlite3.Connection, items: Iterable[Any]) -> dict[st
     return {item_id: sorted(reasons) for item_id, reasons in sorted(found.items())}
 
 
-# -- S1: source-exercise imports and answer-key checks (migration 188) -------
+# -- source-exercise imports and answer-key checks (migration 188) -----------
 
 
 #: Key statuses a finished check can record.
 CHECK_STATUSES = ("book_solution", "checked", "panel_agrees", "panel_agrees_unconfirmed",
                   "model_answer", "disputed")
-#: The statuses that verify a key (PF §5.3): only these certify (C3) and only
-#: these qualify an item for the value intents and S2b.
+#: The statuses that verify a key: only these certify and only these qualify
+#: an item for the value intents and the serve-time independence check.
 VERIFIED_STATUSES = frozenset({"book_solution", "checked", "panel_agrees"})
-#: How the effective status reads to a learner (honest labels, SC5).
+#: How the effective status reads to a learner (honest labels).
 KEY_STATUS_LABELS = {
     "book_solution": "Answer from the book's solution",
     "checked": "Checked: independent solvers and a symbolic check agree",
@@ -374,7 +373,7 @@ def imported_regions(connection: sqlite3.Connection) -> list[tuple[str, list[str
 
 
 #: ``verification_json`` key naming the key identity a check's
-#: ``content_hash`` was computed under (method-explicit-3 re-review F1).
+#: ``content_hash`` was computed under.
 KEY_IDENTITY_FIELD = "key_identity"
 #: The identity of :func:`reference_content_hash`: a method revision's hash
 #: names its required method. A check without the field was recorded under
@@ -415,22 +414,22 @@ def _check(row: sqlite3.Row) -> dict[str, Any]:
 
 
 def identity_recorded(check: Mapping[str, Any]) -> bool:
-    """Whether a check row records the key identity of its hash (re-review F1)."""
+    """Whether a check row records the key identity of its hash."""
 
     return (check.get("verification") or {}).get(KEY_IDENTITY_FIELD) == KEY_IDENTITY
 
 
 def legacy_method_identity(connection: sqlite3.Connection, practice_item_id: str, content_hash: str) -> bool:
     """Whether ``content_hash``, the hash of a question WITHOUT a method, may
-    be a method contract's legacy identity (method-explicit-3 final verify).
+    be a method contract's legacy identity.
 
-    A contract frozen for a method revision before review F1 recorded the
+    A contract frozen for a method revision before the method entered the hash recorded the
     legacy identity: the same hash as that question with its method cleared.
     One frozen since records a method-aware hash, which no question without
     a method has. So a method contract that recorded exactly this hash is a
     legacy one. A method contract frozen before contracts recorded a hash
-    (round 2, F19) names no identity at all, so it may be this one: fail
-    closed. Only vaults that ran this unmerged branch have method contracts."""
+    names no identity at all, so it may be this one: fail
+    closed. Only vaults with method contracts frozen before then have such contracts."""
 
     if not table_exists(connection, "assessment_contract_versions"):
         return False
@@ -445,7 +444,7 @@ def legacy_method_identity(connection: sqlite3.Connection, practice_item_id: str
 def applicable_checks(connection: sqlite3.Connection, practice_item_id: str, content_hash: str, *,
                       method_revision: bool | None = None, legacy_hash: str | None = None,
                       checks: Sequence[Mapping[str, Any]] | None = None) -> list[Mapping[str, Any]]:
-    """The checks of ONE revision, oldest first (method-explicit-3 re-review F1).
+    """The checks of ONE revision, oldest first.
 
     A check applies to the revision whose hash it carries. Two compatibility
     rules read the checks recorded under the legacy identity
@@ -457,10 +456,9 @@ def applicable_checks(connection: sqlite3.Connection, practice_item_id: str, con
       it, or recorded no hash). That hash was the method revision's too, so
       the check may have verified the method question, not this one: the
       question needs a fresh check. A check recorded since (with its
-      identity) applies. Without a method contract (every item on main)
-      nothing changes;
+      identity) applies. Without a method contract nothing changes;
     * ``legacy_hash``: the revision's legacy identity (a method revision a
-      contract froze before the fix, or rebuilt from one). Such a check
+      contract froze before the method entered the hash, or rebuilt from one). Such a check
       carrying that hash applies too: it is the binding the contract had. A
       check recorded since with that hash is of the question without a
       method, so it does not apply.
@@ -586,10 +584,10 @@ def exercise_import_ids(connection: sqlite3.Connection, items: Iterable[Any]) ->
 
 
 def unverified_import_ids(connection: sqlite3.Connection, items: Iterable[Any]) -> set[str]:
-    """Exercise imports whose CURRENT key is not verified (C3, §7.3a).
+    """Exercise imports whose CURRENT key is not verified.
 
-    Certification cold probes and exam pools leave them out, as DL3 keeps
-    unverified captures out."""
+    Certification cold probes and exam pools leave them out, as unverified
+    captures are kept out."""
 
     items = list(items)
     candidates = exercise_import_ids(connection, items)
@@ -607,11 +605,11 @@ def reference_status_for_item(connection: sqlite3.Connection, item: Any) -> str:
 
 
 #: ``judgment_ledger`` task recording that a replacement grade was read against
-#: content whose key is not verified (§7.3a, "Replacement grades").
+#: content whose key is not verified.
 REFERENCE_BINDING_TASK = "attempt_reference_binding"
 #: ``bind_replacement_grade``'s ``graded_revision`` for a historical binding
 #: whose revision graded may be one that inherited a default rubric the
-#: vault no longer has (round 3, F13/F19 reopened): the default it was graded
+#: vault no longer has: the default it was graded
 #: under cannot be recovered, so the binding is ambiguous and never verified.
 AMBIGUOUS_DEFAULT_REVISION = "ambiguous_default"
 #: ``bind_replacement_grade``'s ``graded_revision`` for a method contract whose
@@ -630,7 +628,7 @@ def bind_replacement_grade(connection: sqlite3.Connection, *, attempt_id: str, i
                            grading: str, created_at: str, graded_contents: Sequence[str] | None = None,
                            graded_revision: str = "current", method_revision: bool | None = None,
                            legacy_contents: Mapping[str, str] | None = None) -> str | None:
-    """C3 for a grade that replaces an attempt's grade (§7.3a, "Replacement grades").
+    """The content binding for a grade that replaces an attempt's grade.
 
     A regrade, or an adjudication against the key, reads the item as it is
     now, so the grade it writes is bound to that content exactly as an
@@ -643,7 +641,7 @@ def bind_replacement_grade(connection: sqlite3.Connection, *, attempt_id: str, i
     that verifies later does not make an earlier grade certify. Returns
     ``"unverified"`` when it lowered the status, else None.
 
-    ``graded_contents`` (review F13) binds a grade read against an EARLIER
+    ``graded_contents`` binds a grade read against an EARLIER
     revision (a method-explicit regrade reads the content its assessment
     contract froze): the reference-content hashes of that revision, one when
     it could be rebuilt exactly, else every checked revision it may have
@@ -652,21 +650,21 @@ def bind_replacement_grade(connection: sqlite3.Connection, *, attempt_id: str, i
     against the revision graded therefore lowers it, while a check of an
     unrelated revision (the current, edited one) does not.
 
-    ``graded_revision = ambiguous_default`` (:data:`AMBIGUOUS_DEFAULT_REVISION`,
-    round 3) is a historical binding whose revision graded may have inherited
+    ``graded_revision = ambiguous_default`` (:data:`AMBIGUOUS_DEFAULT_REVISION`)
+    is a historical binding whose revision graded may have inherited
     a default rubric that cannot be recovered, and ``ambiguous_method``
-    (:data:`AMBIGUOUS_METHOD_REVISION`, the final verify) a method contract
+    (:data:`AMBIGUOUS_METHOD_REVISION`) a method contract
     whose binding nothing establishes. No check can vouch for what either
     graded, and none of another revision may decide it, so no check is read:
     the key status is ``changed_since_check`` (it needs a fresh check) and
     the grade is lowered whatever any check says (an exercise import's;
     ``not_applicable`` content is never gated).
 
-    The key identities (method-explicit-3 re-review F1,
+    The key identities (:func:`applicable_checks`):
     :func:`applicable_checks`): ``method_revision`` says whether the graded
     revision has a required method (for the current content, the item's).
     ``legacy_contents`` maps a candidate to its legacy identity, the hash a
-    contract frozen before review F1 recorded for it, so the checks recorded
+    contract frozen before the method entered the hash recorded for it, so the checks recorded
     under that identity still bind it.
     """
 
@@ -703,7 +701,7 @@ def bind_replacement_grade(connection: sqlite3.Connection, *, attempt_id: str, i
     return "unverified"
 
 
-# -- S2b: serve-time independence of a need's source import (§5.4, §8.5 item 4) -------
+# -- serve-time independence of a need's source import -------
 
 
 def need_source_import(connection: sqlite3.Connection, practice_item_id: str) -> dict[str, Any] | None:
@@ -747,7 +745,7 @@ def serve_time_exposure(connection: sqlite3.Connection, *, practice_item_id: str
                         extraction_id: str | None, span_ids: Iterable[str], solution_span_ids: Iterable[str] = (),
                         candidate_keys: Iterable[str] = (), studied_extraction_ids: Iterable[str] | None = None,
                         since: str) -> dict[str, Any]:
-    """The exposure rule's facts at serving time, with no model call (§5.4).
+    """The exposure rule's facts at serving time, with no model call.
 
     Rules 1-3 and 5 as the valuation applied them: an attempt on the item, a
     reveal on it or its family, source text shown from its span or its book
@@ -771,7 +769,7 @@ def serve_time_exposure(connection: sqlite3.Connection, *, practice_item_id: str
         reasons.append("attempted")
     if table_exists(connection, "reveal_events"):
         # A routine full-answer display counts by its coverage
-        # (``learnloop.reveal_coverage``, UX Phase 4 round 4).
+        # (``learnloop.reveal_coverage``).
         from learnloop.reveal_coverage import routine_window_start
 
         reveals = rows_shown(connection, ("id", "practice_item_id"), knowledge=connection_knowledge(connection),
@@ -840,7 +838,7 @@ def serve_time_exposure(connection: sqlite3.Connection, *, practice_item_id: str
             "exposure_rule_version": "reading_exposure_v1", "checked": "serve_time"}
 
 
-# -- S3: comparisons (migration 189) -------------------------------------------
+# -- comparisons (migration 189) -----------------------------------------------
 
 
 def insert_comparison(connection: sqlite3.Connection, *, id: str, created_at: str, query_hash: str, query_md: str,
@@ -878,7 +876,7 @@ def comparison_row(connection: sqlite3.Connection, comparison_id: str) -> dict[s
 
 
 #: The ``caller_context`` key listing the tutor questions a stored comparison
-#: was reused for (Codex re-review F1): RW4d's provenance reads them as it reads
+#: was reused for: the comparison's provenance reads them as it reads
 #: ``caller_ref``, the question it was made for.
 REUSE_QUESTIONS_KEY = "reuse_question_event_ids"
 
@@ -887,10 +885,9 @@ def add_comparison_reuse_provenance(connection: sqlite3.Connection, comparison_i
                                     dropped_pins: Sequence[Mapping[str, Any]],
                                     unverified_sources: Sequence[Mapping[str, Any]],
                                     question_event_ids: Sequence[str] = ()) -> bool:
-    """A reuse's contributors joined to the stored comparison's (Reader
-    follow-ups Nov 1, Codex review F1): the passages a reusing call dropped
-    or could not check, each once (by its passage), and the tutor question it
-    was reused for (Codex re-review F1: a direct RPC writes no tool run that
+    """A reuse's contributors joined to the stored comparison's: the passages
+    a reusing call dropped or could not check, each once (by its passage), and
+    the tutor question it was reused for (a direct RPC writes no tool run that
     would link it), so every later read of the comparison's provenance reads
     them. Written only when something is new; True when it was."""
 
@@ -949,7 +946,7 @@ SERVICE_OWNER_KINDS = ("source_exercise_import", "source_solution_match", "sourc
                        "exercise_discrimination", "worked_example_equivalence")
 
 
-# -- S4: source_tool_calls (RECEIPT; append-only) ---------------------------------------
+# -- source_tool_calls (RECEIPT; append-only) ---------------------------------------
 
 _TOOL_CALL_JSON = {"context_json": ("context", {}), "arguments_json": ("arguments", {}),
                    "dropped_json": ("dropped", []), "result_keys_json": ("result_keys", []),
@@ -989,7 +986,7 @@ def tool_call(connection: sqlite3.Connection, call_id: str) -> dict[str, Any] | 
 
 
 def tool_requests_for_result(connection: sqlite3.Connection, result_ref: str) -> list[dict[str, Any]]:
-    """RW4d fix round 5: every tool request one of whose runs produced
+    """Every tool request one of whose runs produced
     ``result_ref`` (a tutor comparison's questions), oldest first; a run whose
     request is missing is returned as itself (its ``caller_ref`` still names
     the question)."""
@@ -1024,7 +1021,7 @@ def tool_calls(connection: sqlite3.Connection, *, caller_kind: str | None = None
     return [_tool_call(row) for row in rows]
 
 
-# -- S5: retrieval_interventions (RAW_LEDGER) and their outcome join (DERIVED) ----------
+# -- retrieval_interventions (RAW_LEDGER) and their outcome join (DERIVED) ----------
 
 INTERVENTION_KINDS = ("source_passage", "source_exercise", "practice_pick", "comparison", "remediation_passage")
 _INTERVENTION_JSON = {"assets_json": ("assets", {}), "targets_json": ("targets", {}),
@@ -1180,8 +1177,8 @@ def receipt_time_floor(since: str) -> str:
 # -- the daily cap's shared reservations (migrations 194-195) ---------------------------------------
 #
 # One accounting function (``service_spend_accounting``) is the daily cap's
-# total for admission, recovery and every report (sources-spend-accounting:
-# Codex F2 reopened, F14, and the stage review's F1 and F2). Each request
+# total for admission, recovery and every report (sources-spend-accounting).
+# Each request counts once, except where a legacy row's identity is ambiguous (below):
 # counts once, except where a legacy row's identity is ambiguous (below):
 #
 # * a reservation whose owner is alive (its lease unexpired) counts the larger
@@ -1200,9 +1197,9 @@ def receipt_time_floor(since: str) -> str:
 #   counts its own charge, and suppresses no receipt: a receipt is a
 #   request's own only on durable identity evidence (its root budget naming
 #   the reservation, which makes the row not legacy), never on an amount or
-#   a second-resolution timestamp (Codex verify 20261013-125339-TBEVSp: a
-#   same-amount receipt of another request in the row's window was taken for
-#   its own and the request's real receipt went uncounted). So the row's
+#   a second-resolution timestamp (matching on those could take a same-amount
+#   receipt of another request in the row's window for its own and leave the
+#   request's real receipt uncounted). So the row's
 #   charge AND every unlinked receipt count (never less than was spent), and
 #   the receipts that started during a legacy row's lifetime, which may be
 #   its own counted twice, are reported (``legacy.uncertain_usd``);
@@ -1681,8 +1678,8 @@ def service_spend_report(connection: sqlite3.Connection, *, envelope: str, days:
                          price_per_million: float | None = None, subscription_providers: Collection[str] = (),
                          owner_kinds: Sequence[str] | None = SERVICE_OWNER_KINDS, top: int = 5) -> dict[str, Any]:
     """What the service actually spent, per UTC day in ``days`` (``YYYY-MM-DD``,
-    oldest first), read back from what was recorded (owner, 2026-10-13: caps
-    are set later from real use). Never writes.
+    oldest first), read back from what was recorded, so caps can be set from
+    real use. Never writes.
 
     Per day: ``receipts``, the service's metered leaf receipts that started
     that day (its receipt kinds, or naming a reservation), priced as the daily

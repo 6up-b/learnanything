@@ -119,7 +119,7 @@ class SourceDocumentStoreMixin:
         return [dict(row) for row in rows]
 
     # ------------------------------------------------------------------ #
-    # Source layer v2 (spec_source_ingestion_v2 §2 / migration 032).
+    # Source layer (migration 032).
     # ------------------------------------------------------------------ #
 
     def upsert_source_artifact(
@@ -496,7 +496,7 @@ class SourceDocumentStoreMixin:
 
     def document_blocks(self, extraction_id: str, span_ids: Sequence[str]) -> list[DocumentBlock]:
         """The named blocks of one extraction in reading order (ordinal), without
-        loading its IR; ids it lacks are left out (Reader CA1, the problem as printed)."""
+        loading its IR; ids it lacks are left out (the problem as printed)."""
 
         wanted = list(dict.fromkeys(str(span) for span in span_ids))
         if not wanted:
@@ -604,7 +604,7 @@ class SourceDocumentStoreMixin:
     ) -> int:
         """Persist one re-read's span aliases ``(from span, to span, match
         kind, confidence)`` in one transaction. Idempotent on the primary key:
-        an alias already recorded is kept as it was (re-read safety, 2026-10-14)."""
+        an alias already recorded is kept as it was (re-read safety)."""
 
         now = utc_now_iso(clock)
         rows = [
@@ -688,7 +688,7 @@ class SourceDocumentStoreMixin:
         return detect_locator_scheme(locator)
 
     # ------------------------------------------------------------------
-    # Unit selections (spec_source_ingestion_v2 §5.3, migration 040)
+    # Unit selections (migration 040)
     # ------------------------------------------------------------------
 
     def upsert_unit_selection(
@@ -717,7 +717,7 @@ class SourceDocumentStoreMixin:
                 # An outline exam pick changed: the book's held-out signals
                 # whose role was not recorded are recorded as exam material
                 # first, so the change never releases them (exam protection
-                # by extraction identity, Codex review F3).
+                # by extraction identity).
                 qualify_unrecorded_signals(connection, [previous[1], source_id], created_at=now)
             connection.execute(
                 """
@@ -763,7 +763,7 @@ class SourceDocumentStoreMixin:
         return _decode_unit_selection(row) if row is not None else None
 
     # ------------------------------------------------------------------
-    # Role-specific unit inventories (spec_source_ingestion_v2 §7)
+    # Role-specific unit inventories
     # ------------------------------------------------------------------
 
     def insert_unit_inventory(
@@ -785,7 +785,7 @@ class SourceDocumentStoreMixin:
         reused_from_inventory_id: str | None = None,
         clock: Clock | None = None,
     ) -> str:
-        """Write one cached inventory (§7) and, for a model run on
+        """Write one cached inventory and, for a model run on
         ``extraction_id`` (not a reuse), its held-out signals into the
         append-only ``source_held_out_signal_marks`` ledger, in one
         transaction (exam protection by extraction identity).
@@ -793,8 +793,8 @@ class SourceDocumentStoreMixin:
         The cache row is keyed per revision, so a reuse for another reading
         of the revision rebinds it there; exam protection never reads that
         binding. ``reused_from_inventory_id`` names the inventory a reuse
-        re-anchored (recorded in ``usage`` as ``rebound_from_inventory_id``,
-        as before): a reuse writes no ledger row, so it never marks the
+        re-anchored (recorded in ``usage`` as ``rebound_from_inventory_id``):
+        a reuse writes no ledger row, so it never marks the
         reading it is bound to, and the origin's ledger row stays.
         ``made_as_role`` is the role the model run was made under.
 
@@ -893,7 +893,7 @@ class SourceDocumentStoreMixin:
         model: str,
         request_key: str,
     ) -> list[dict[str, Any]]:
-        """Cached rows sharing the non-profile semantic identity (§7).
+        """Cached rows sharing the non-profile semantic identity.
 
         A row that records the request it was paid under (``usage.request_key``)
         matches only that request, whatever its prompt label, provider or model
@@ -957,7 +957,7 @@ class SourceDocumentStoreMixin:
         return [_decode_unit_inventory(row) for row in rows]
 
     def source_unit_inventory_claims(self) -> list[dict[str, Any]]:
-        """Facet-candidate harvesting seam (knowledge-model §3.3).
+        """Facet-candidate harvesting seam .
 
         Flattens every inventory row's claims/concept mentions into
         {text, unit_id, refs} candidates. Candidates only — never canonical."""
@@ -985,7 +985,7 @@ class SourceDocumentStoreMixin:
         return candidates
 
     # ------------------------------------------------------------------
-    # --- ING M5: provenance, manifests, write-ahead apply intents -----------
+    # --- provenance, manifests, write-ahead apply intents -----------
 
     def insert_entity_source_link(
         self,
@@ -1006,7 +1006,7 @@ class SourceDocumentStoreMixin:
         created_at: str | None = None,
         clock: Clock | None = None,
     ) -> str:
-        """Insert an entity_source_links row (§9.1). Idempotent on the UNIQUE key
+        """Insert an entity_source_links row. Idempotent on the UNIQUE key
         ``(entity_type, entity_id, revision_id, locator, relation)`` so recovery /
         re-application never duplicates provenance.
         """
@@ -1198,7 +1198,7 @@ class SourceDocumentStoreMixin:
     ) -> list[dict[str, Any]]:
         """All entity_source_links whose ``source_id`` is in ``source_ids``.
 
-        Used by append affected-neighborhood selection (§10.1 source scope): every
+        Used by append affected-neighborhood selection (source scope): every
         entity the appended source already touches is a high-signal neighbor."""
 
         if not source_ids:
@@ -1214,7 +1214,7 @@ class SourceDocumentStoreMixin:
     def stale_entity_source_links(
         self, statuses: tuple[str, ...] = ("stale", "needs_reanchor")
     ) -> list[dict[str, Any]]:
-        """Links whose spans went stale / need re-anchoring (§10.4 revision refresh)."""
+        """Links whose spans went stale / need re-anchoring (revision refresh)."""
 
         placeholders = ",".join("?" for _ in statuses)
         with self.connection() as connection:
@@ -1285,7 +1285,7 @@ class SourceDocumentStoreMixin:
         rationale: str | None = None,
         clock: Clock | None = None,
     ) -> str | None:
-        """Persist a conflict resolution + an immutable audit row (§10.2).
+        """Persist a conflict resolution + an immutable audit row.
 
         The conflict row's status/resolution advance; ``source_conflict_resolutions``
         preserves every decision so audit history is never overwritten. Both

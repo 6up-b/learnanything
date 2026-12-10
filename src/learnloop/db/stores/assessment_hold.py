@@ -2,7 +2,7 @@
 (``followup_serve.delayed_access``) and the class of items an assessment holds (``exam_material.held_items``, which
 adds the exam pool's reservations).
 
-A check (FG1 identity source ``lesson_delayed``) is held from its serve to its answer, and for good once it was
+A check (follow-up identity source ``lesson_delayed``) is held from its serve to its answer, and for good once it was
 withdrawn unanswered (retired, or recorded missing or exposed after its serve): :data:`HELD_STATES`. The door and the
 class read the same rows the same way, so they cannot disagree. Nothing here is derived: the identity, its burns, the
 attempts and the delayed-check ledger are raw, so every device and a rebuild read the same answer, and an attempt's

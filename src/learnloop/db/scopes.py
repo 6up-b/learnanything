@@ -112,7 +112,7 @@ def current_ingest_job_id(path) -> str | None:
     """The durable job running on this thread for the database at ``path``, if any.
 
     Work that a job does for itself can name it durably (an adaptive difficulty commission drawn by
-    a generation job starts its expiry clock when that job finishes, Codex verify F14)."""
+    a generation job starts its expiry clock when that job finishes)."""
 
     guard = _job_guard.get()
     if guard is not None and Path(path).resolve() == guard.path:
@@ -122,7 +122,7 @@ def current_ingest_job_id(path) -> str | None:
 
 #: A hook every connection opened on this thread's context passes through while it is set
 #: (``connection_hook``). Adaptive difficulty's operation installs its SQLite authorizer this way
-#: (``adaptive_difficulty.operation``); unset, connections are exactly as before.
+#: (``adaptive_difficulty.operation``); unset, connections are opened as without it.
 _connection_hook: ContextVar[Any] = ContextVar('connection_hook', default=None)
 
 

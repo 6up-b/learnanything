@@ -1,4 +1,4 @@
-"""FG1's records (migration 241). No policy here; ``learnloop.followup_serve`` owns it.
+"""Generated follow-ups' records (migration 241). No policy here; ``learnloop.followup_serve`` owns it.
 
 Every writer runs on the caller's connection. The workflow row is mutable state
 (WORKFLOW) with its moves appended to ``followup_workflow_events``; the identity, burn
@@ -188,9 +188,9 @@ def enqueue_generation_job(connection: sqlite3.Connection, *, kind: str, dedupe_
 
 def requeue_generation_job(connection: sqlite3.Connection, dedupe_key: str, *, at: str,
                            finished_only: bool = False) -> bool:
-    """IH2 (spec_instruct_handoff_v1 §5): the workflow's one job runs again for a new decision, with a new attempt count;
-    the row stays one per key. False when it has none or it is out now (nothing changes). ``finished_only`` (teacher v2
-    TE8a): only a job that has finished (done, failed or skipped), so a queued one is not queued again."""
+    """The workflow's one job runs again for a new decision, with a new attempt count;
+    the row stays one per key. False when it has none or it is out now (nothing changes). ``finished_only``:
+    only a job that has finished (done, failed or skipped), so a queued one is not queued again."""
 
     running = "state IN ('done', 'failed', 'skipped')" if finished_only else "state != 'leased'"
     cursor = connection.execute(
@@ -245,7 +245,7 @@ def finish_generation_job(connection: sqlite3.Connection, job: Mapping[str, Any]
 
 def park_generation_job(connection: sqlite3.Connection, job: Mapping[str, Any], *, at: str, not_before: str,
                         error: str) -> bool:
-    """Teacher TE6: requeue a leased job that sent nothing (its route was not ready) for ``not_before``, giving back
+    """Requeue a leased job that sent nothing (its route was not ready) for ``not_before``, giving back
     the lease's attempt: the attempt bound counts physical runs, and a delayed check waits for the plan route until its
     date, however many times it finds it down. Fenced on the lease epoch."""
 
@@ -259,7 +259,7 @@ def park_generation_job(connection: sqlite3.Connection, job: Mapping[str, Any], 
 
 
 def spend_generation_attempt(connection: sqlite3.Connection, job: Mapping[str, Any], *, limit: int) -> bool:
-    """Teacher TE6: a contract correction inside a leased job's run spends one more of its physical runs, when it has
+    """A contract correction inside a leased job's run spends one more of its physical runs, when it has
     one under ``limit``; False (nothing spent) otherwise. Fenced on the lease epoch."""
 
     cursor = connection.execute(
@@ -292,7 +292,7 @@ def cancel_generation_jobs(connection: sqlite3.Connection, *, workflow_id: str |
 
 
 def skip_generation_job(connection: sqlite3.Connection, dedupe_key: str, *, reason: str, at: str) -> bool:
-    """A queued job whose reason has gone, by its key (teacher TE2's lesson probes): never run."""
+    """A queued job whose reason has gone, by its key (the lesson probes): never run."""
 
     cursor = connection.execute(
         "UPDATE followup_generation_jobs SET state = 'skipped', last_error = ?, updated_at = ? "

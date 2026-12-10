@@ -273,7 +273,7 @@ class ContentStoreMixin:
         return [dict(row) for row in rows]
 
     # ------------------------------------------------------------------
-    # Concept animations (spec_fork_features §2)
+    # Concept animations
     # ------------------------------------------------------------------
 
     _CONCEPT_ANIMATION_FIELDS = {
@@ -377,7 +377,7 @@ class ContentStoreMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
-    # --- synthesis-time generate-discriminator needs (ING M6, §8.7) ----------
+    # --- synthesis-time generate-discriminator needs ----------------------
 
     def upsert_synthesis_generation_need(
         self,
@@ -514,7 +514,7 @@ class ContentStoreMixin:
                     run.get("completed_at"),
                     run.get("status", "running"),
                     run.get("error_message"),
-                    # A7 (spec_diagnostic_augmentation_v1.md §2): the pre-flight
+                    # The pre-flight
                     # budget, 0 when the caller does not estimate. Actuals are
                     # written at completion, where the provider has reported them.
                     _non_negative_tokens(run.get("est_input_tokens")),
@@ -536,7 +536,7 @@ class ContentStoreMixin:
         """Finalize a run, optionally recording what the provider charged for it.
 
         `usage` is what the client accumulated over every model call this run
-        made (A7 / migration 131) — extended here rather than split into a
+        made (migration 131) — extended here rather than split into a
         second `record_agent_run_usage` method because usage is known exactly
         when the run ends, on both the success and the failure arm, and a
         separate call would double the writes and let the two drift apart.
@@ -577,7 +577,7 @@ class ContentStoreMixin:
             return cursor.rowcount > 0
 
     def add_agent_run_usage(self, run_id: str, usage: TokenUsage) -> bool:
-        """Add tokens to a run that was already finalized (A7).
+        """Add tokens to a run that was already finalized.
 
         For the one shape `complete_agent_run` cannot express: a billed call that
         happens *after* the run is closed. `generate_authoring_proposal` closes
@@ -658,9 +658,8 @@ class ContentStoreMixin:
         """Write one proposal batch and its items.
 
         ``join_pending`` (a source ref) proposes each item once, however many
-        callers name it (UX Phase 2, Codex review of ux-phase2-shell F6; Phase
-        1 usability round 1: "Proposals grows on every practice, with
-        duplicate error-type proposals"). An item whose ``item_type``,
+        callers name it, so proposals do not grow on every practice with
+        duplicate error-type proposals. An item whose ``item_type``,
         ``operation`` and effective identity already wait (a ``pending`` item;
         the identity is the edited payload's ``id`` when the item was edited,
         else the payload's, else the ``client_item_id``) is not written
@@ -697,8 +696,7 @@ class ContentStoreMixin:
                 fresh: list[Mapping[str, Any]] = []
                 joined: list[str] = []
                 for item in item_rows:
-                    # Match by what each waiting item would now create (fix
-                    # round 2, verify 20261021-114726-Jrt7sA item 5): the
+                    # Match by what each waiting item would now create: the
                     # payload editor can change a waiting item's ``id`` while
                     # its ``client_item_id`` keeps the old one, so the stale
                     # client id would join the wrong proposal (or miss the
@@ -766,7 +764,7 @@ class ContentStoreMixin:
                 ),
             )
             # client_item_id -> DB id, so LLM-declared depends_on_client_item_ids
-            # normalize into the dependency table (source-ingestion §10.2).
+            # normalize into the dependency table.
             client_to_db_id: dict[str, str] = {}
             dependency_edges: list[tuple[str, list[str]]] = []
             for item in item_rows:
@@ -836,7 +834,7 @@ class ContentStoreMixin:
         return batch_id
 
     def proposal_item_dependencies(self, item_id: str) -> list[str]:
-        """DB ids this proposal item depends on (source-ingestion §10.2)."""
+        """DB ids this proposal item depends on."""
 
         with self.connection() as connection:
             rows = connection.execute(
@@ -961,7 +959,7 @@ class ContentStoreMixin:
         return [_decode_proposal_item(row) for row in rows]
 
     def persona_gate_audit_rows(self, *, since: str | None = None) -> list[dict[str, Any]]:
-        """Every proposal item carrying a §3.0 persona-gate audit (plan item 5.3).
+        """Every proposal item carrying a persona-gate audit.
 
         The projection is deliberately narrow — the gate's typed verdict fields
         plus the reviewer's later ``decision`` — because its one consumer
@@ -1429,7 +1427,7 @@ class ContentStoreMixin:
         settle_reviewed_topic_work(connection, patch_id, updated_at=updated_at)
 
     def insert_synthesis_manifest(self, manifest: Mapping[str, Any]) -> str:
-        """Persist an immutable synthesis manifest (§8.4). Idempotent on
+        """Persist an immutable synthesis manifest. Idempotent on
         ``manifest_hash`` — an identical manifest returns the existing id and is
         never re-inserted."""
 
@@ -1724,7 +1722,7 @@ class ContentStoreMixin:
         self, entity_type: str, entity_id: str
     ) -> dict[str, Any] | None:
         """The synthesis run whose proposal introduced an entity (patch -> run ->
-        manifest lineage, §9.2). Resolved via the entity's applied content event's
+        manifest lineage). Resolved via the entity's applied content event's
         change batch -> proposal item -> proposed_patch -> synthesis_runs.proposal_id.
         """
 
@@ -1759,8 +1757,8 @@ class ContentStoreMixin:
         intent_id: str | None = None,
         clock: Clock | None = None,
     ) -> str:
-        """Durably commit the write-ahead apply intent BEFORE any YAML is staged
-        (§10.2). Returns the intent id."""
+        """Durably commit the write-ahead apply intent BEFORE any YAML is staged.
+        Returns the intent id."""
 
         row_id = intent_id or new_ulid()
         with self.connection() as connection:
@@ -1800,7 +1798,7 @@ class ContentStoreMixin:
         return [_decode_apply_intent(row) for row in rows]
 
     def outstanding_apply_intents(self) -> list[dict[str, Any]]:
-        """Intents that refuse the next accept: ``pending`` (mid-flight) and ``conflicted`` (K3.5).
+        """Intents that refuse the next accept: ``pending`` (mid-flight) and ``conflicted``.
 
         Below migration 255 the table has no ``conflicted`` rows, so this is the pending list there.
         """
@@ -1819,7 +1817,7 @@ class ContentStoreMixin:
     def mark_apply_intent_conflicted(
         self, intent_id: str, conflicts: list[Mapping[str, Any]], *, clock: Clock | None = None
     ) -> None:
-        """Recovery found target files changed since the intent (K3.5): nothing was written."""
+        """Recovery found target files changed since the intent: nothing was written."""
 
         with self.connection() as connection:
             connection.execute(
@@ -1830,7 +1828,7 @@ class ContentStoreMixin:
             connection.commit()
 
     def mark_apply_intent_rolled_back(self, intent_id: str, *, clock: Clock | None = None) -> None:
-        """The accept stopped before writing any file (K3.5: a target changed under it)."""
+        """The accept stopped before writing any file (a target changed under it)."""
 
         with self.connection() as connection:
             connection.execute(
@@ -1840,7 +1838,7 @@ class ContentStoreMixin:
             connection.commit()
 
     def mark_apply_intent_set_aside(self, intent_id: str, *, clock: Clock | None = None) -> bool:
-        """The owner kept the files as they are (K3.5); True when a conflicted intent was settled."""
+        """The owner kept the files as they are; True when a conflicted intent was settled."""
 
         with self.connection() as connection:
             cursor = connection.execute(

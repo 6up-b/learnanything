@@ -1,4 +1,4 @@
-"""A lesson's generated delayed check, sealed from its writing until its serve (teacher TE6; migration 279).
+"""A lesson's generated delayed check, sealed from its writing until its serve (migration 279).
 
 The question, its key, rubric and hints exist only here until the check is served: they are not a practice item, so
 no reader that lists, searches, embeds, exports, inspects or prompts with items can come across them. The content

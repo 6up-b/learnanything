@@ -1,6 +1,6 @@
-"""Mobile PR-4: atomic session operations and ownership (migration 226).
+"""Atomic session operations and ownership (migration 226).
 
-``spec_mobile_tailnet_v1`` §6.5. One session is open at a time, because the
+One session is open at a time, because the
 session-scoped caps are counted per session id. Two processes (the desktop
 sidecar and the phone host, or the host's two workers) start, adopt, write to
 and end that session, so every operation here is one ``BEGIN IMMEDIATE``
@@ -21,7 +21,7 @@ from it under the write lock:
   session fails with ``session_moved``. Reads are unrestricted.
 
 ``owner_device_id`` NULL is the desktop. The device a request comes from is
-the request origin's (§6.8, PR-5), never a parameter.
+the request origin's, never a parameter.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ class SessionOwnershipStoreMixin:
         return str(row["label"]) if row is not None and row["label"] else device_id
 
     def session_owner_snapshot(self, session: Mapping[str, Any]) -> dict[str, Any]:
-        """What a client shows about a session another device holds (§6.5):
+        """What a client shows about a session another device holds:
         its owner, its current item, and whether a draft exists, with the
         draft's first line."""
 
@@ -135,7 +135,7 @@ class SessionOwnershipStoreMixin:
         slow work outside its transaction (a skip builds the queue first) and
         checks again inside it: a session that moved in between, even one
         adopted back by the same device, is ``session_moved``, because its
-        checkpoint may now be another device's draft (Codex review F1).
+        checkpoint may now be another device's draft.
         """
 
         session = self.fetch_session(session_id)
@@ -166,7 +166,7 @@ class SessionOwnershipStoreMixin:
         settle_checkpoint: Callable[[dict[str, Any]], None] | None = None,
         clock: Clock | None = None,
     ) -> str:
-        """Start the one open session for ``owner_device_id`` (§6.5, PR-4).
+        """Start the one open session for ``owner_device_id``.
 
         In one ``BEGIN IMMEDIATE`` transaction it reads the open sessions:
 
@@ -201,7 +201,7 @@ class SessionOwnershipStoreMixin:
                 ]
             foreign = [row for row in open_rows if not _same_owner(row.get("owner_device_id"), owner_device_id)]
             if replace is not None and open_rows and all(row["id"] != replace for row in open_rows):
-                # A stale ``replace`` (Codex review F2): the session it names
+                # A stale ``replace``: the session it names
                 # is no longer open, so the learner's "start fresh" was decided
                 # on a session that has since ended (typically by this very
                 # replacement, whose response was lost). The open session,
@@ -251,7 +251,7 @@ class SessionOwnershipStoreMixin:
         current_item_ineligible: Callable[[str], bool] | None = None,
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """Move an open session to ``owner_device_id`` (§6.5, PR-4).
+        """Move an open session to ``owner_device_id``.
 
         A compare-and-swap on ``owner_generation``: it sets the owner,
         increments the generation and records the handoff, in one
@@ -260,7 +260,7 @@ class SessionOwnershipStoreMixin:
         ``session_moved`` with the current owner and generation. Adopting a
         session the caller already owns changes nothing (a retried adopt).
 
-        ``current_item_ineligible`` (PR-6's device eligibility, for the
+        ``current_item_ineligible`` (the device eligibility, for the
         adopting device): when the checkpoint's current item is ineligible
         and carries a non-empty draft, the adopt is refused with
         ``current_item_desktop_only``, so adopting never loses a draft.
@@ -322,9 +322,9 @@ class SessionOwnershipStoreMixin:
         clear: Callable[[str], Any] | None = None,
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """End a session its owner ends, in one transaction (§6.5, PR-4).
+        """End a session its owner ends, in one transaction.
 
-        Ending an already-ended session returns it unchanged, as before.
+        Ending an already-ended session returns it unchanged.
         ``clear`` (the sidecar's checkpoint clear, which settles a pending
         disclosure first) runs inside the same transaction.
         """

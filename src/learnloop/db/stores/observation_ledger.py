@@ -125,7 +125,7 @@ def load_authoritative_observation_ledger(
     *,
     order: AttemptOrder = LEGACY_ORDER,
 ) -> list[dict[str, Any]]:
-    """Load the P0 authoritative ledger with a fixed six-query budget.
+    """Load the authoritative ledger with a fixed six-query budget.
 
     Interpretations, adjudications, and administrations are loaded in bulk and
     joined in memory.  Every query runs on the caller's connection so the

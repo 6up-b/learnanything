@@ -1,13 +1,12 @@
-"""Adaptive difficulty AD1's receipts: the only SQL writer of migration 213's tables.
+"""Adaptive difficulty's receipts: the only SQL writer of migration 213's tables.
 
 * ``item_serve_inputs`` (RECEIPT, append-only by trigger): the features and
-  signals one presentation of a never-attempted item froze at its serve
-  (spec_adaptive_difficulty_v1 §7.5).
+  signals one presentation of a never-attempted item froze at its serve.
 * ``ad_reading_opportunities`` (RECEIPT, append-only by trigger): reading and
-  other learning opportunities per (opportunity, LO), with the D22 verdict
-  rows (§5.11). Authority class ``salience_only``; no magnitude column.
+  other learning opportunities per (opportunity, LO), with the salience verdict
+  rows. Authority class ``salience_only``; no magnitude column.
 * ``item_forecast_payloads`` (WORKFLOW): the raw request and response of a
-  paid outside forecaster or of the feature audit's LLM judge (§8.1), pruned
+  paid outside forecaster or of the feature audit's LLM judge, pruned
   after ``router.payload_retention_days``.
 
 Callers own the transaction (the serve's, a background job's or a
@@ -28,7 +27,7 @@ from learnloop.ids import new_ulid
 SERVE_INPUTS = "item_serve_inputs"
 READING = "ad_reading_opportunities"
 PAYLOADS = "item_forecast_payloads"
-#: Router objective RO2 (migration 245): the seeded draw of the lower rung beside H3 per presentation.
+#: The history card (migration 245): the seeded draw of the lower rung beside H3 per presentation.
 HISTORY_DRAWS = "ad_history_forecast_draws"
 HISTORY_DRAW_COLUMNS = (
     "id", "draw_key", "plan_presentation_id", "practice_item_id", "learning_object_id", "draw_version", "seed", "u",

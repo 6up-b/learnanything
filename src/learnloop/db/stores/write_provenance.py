@@ -1,7 +1,6 @@
-"""Write-time provenance of model-written text (spec_mcp_frontend_c1 §4.8).
+"""Write-time provenance of model-written text.
 
-Owner decision 2026-10-14 ("land narrow, then fix source"): a text a model
-wrote (a diagnosis summary, a hypothesis, a candidate or misconception
+A text a model wrote (a diagnosis summary, a hypothesis, a candidate or misconception
 statement and its correction, a learner-text gap's words, a generated topic's
 name, a seeded item's question) leaves LearnLoop for a chat host only when its
 writer recorded, in the transaction that wrote it, exactly what it was written
@@ -32,15 +31,15 @@ matches the text as stored is held back.
 * ``sources``: source refs whose text the writer read (a facet claim's
   source, a Reader passage);
 * ``questions``: learner questions read, each with the contract it was asked
-  about (Q10).
+  about.
 
 **Gradings** are origins: a grader's output (error events, a blind record,
 the joint grader's causes) is folded into whatever is written from it. A
 grading made from this migration on records a ``grading`` row in its own
-transaction, with the C4 history it was shown (Q14: the receipt is in the
+transaction, with the learner history it was shown (the receipt is in the
 same transaction, so a missing receipt means "not augmented"). An older
 grading has no row: a blind grade is learner-blind by construction (its
-grader read the answer and its item only), a joint grade with a C4 receipt
+grader read the answer and its item only), a joint grade with a history receipt
 read that history, and a joint model grade without one cannot be accounted
 for (:func:`grading_record`).
 
@@ -98,7 +97,7 @@ NO_RECORD = "no write-time record"
 TEXT_CHANGED = "the text was rewritten by a writer that recorded nothing"
 GRADING_UNRECORDED = "a grader's inputs were not recorded (graded before write-time provenance, no C4 receipt)"
 #: A generated topic's name as a writer was shown it is not the text its
-#: record covers (renamed since by a writer that recorded nothing; codex review F2).
+#: record covers (renamed since by a writer that recorded nothing).
 NAME_UNCOVERED = "the name the writer was shown is not the text its record covers"
 
 _CHUNK = 500
@@ -333,14 +332,14 @@ def _c4_history(connection: Any, attempt_id: str) -> list[str] | None:
 def grading_inputs(connection: Any, attempt_id: str, *, shown_history: Iterable[Any] = ()) -> Inputs:
     """What one grading read: the answer under its contract, its item's
     question, rubric and reference solution, its topic, and the prior
-    answers it was shown (C4)."""
+    answers it was shown."""
 
     own = answer_inputs(connection, [attempt_id], solution=True)
     history = [str(value) for value in shown_history if value and str(value) != str(attempt_id)]
     return own.union(answer_inputs(connection, history)) if history else own
 
 
-#: Gradings whose transaction is open on this thread: ``{attempt: C4 history
+#: Gradings whose transaction is open on this thread: ``{attempt: learner history
 #: shown}``. A text written from the grader's output inside that transaction
 #: (an error hunt's candidate, a cause materialized with the grade) folds the
 #: grading in before its row is written at the end of the transaction.
@@ -350,7 +349,7 @@ _PENDING_GRADINGS: ContextVar[Mapping[str, tuple[str, ...]]] = ContextVar("pendi
 @contextmanager
 def grading_in_progress(attempt_id: str, *, shown_history: Iterable[Any] = ()) -> Iterator[None]:
     """Declare the grading of ``attempt_id`` the caller is writing (with the
-    C4 history its grader was shown) for the length of its transaction."""
+    learner history its grader was shown) for the length of its transaction."""
 
     pending = dict(_PENDING_GRADINGS.get())
     pending[str(attempt_id)] = tuple(str(value) for value in shown_history if value)
@@ -381,7 +380,7 @@ def grading_record(connection: Any, attempt_id: str) -> WriteRecord:
     if _table(connection, "blind_grade_records") and connection.execute(
         "SELECT 1 FROM blind_grade_records WHERE attempt_id = ? LIMIT 1", (attempt_id,),
     ).fetchone() is not None:
-        # Learner-blind by construction (Slice 1 §4.1): the answer and its item only.
+        # Learner-blind by construction: the answer and its item only.
         return WriteRecord(grading_inputs(connection, attempt_id), derived_from=ref)
     if not _has_model_grade(connection, attempt_id):
         # Deterministic, self- or manual grading: no grader wrote text.
@@ -406,13 +405,13 @@ def record_grading(connection: Any, *, attempt_id: str, writer: str, shown_histo
     )
 
 
-# -- what a grading showed, as it stood (codex review F3) --------------------------------
+# -- what a grading showed, as it stood -----------------------------------------------------
 
-#: What one attempt's grading identity covers (codex re-review F3), as
+#: What one attempt's grading identity covers, as
 #: ``(part, table, attempt column, columns, filter)``: the payload a reader is
 #: shown (its latest blind record, its current evidence rows, its error
 #: events), the contract each current evidence row pins and whether a model
-#: wrote it, and its provenance (its recorded gradings and C4 receipts). A
+#: wrote it, and its provenance (its recorded gradings and history receipts). A
 #: regrade changes every part, and so does anything that would change what
 #: :func:`grading_record` says about the grading.
 _IDENTITY: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
@@ -465,7 +464,7 @@ def grading_marks(connection: Any, attempt_ids: Iterable[Any] | None = None) -> 
 @contextmanager
 def read_snapshot(connection: Any) -> Iterator[Any]:
     """One read transaction across the block, so every read in it sees one
-    state of the database (codex re-review F3: a grading's payload and its
+    state of the database (a grading's payload and its
     identity are read together). A connection already in a transaction is
     used as it is; one this opened is released, as it was found."""
 
@@ -541,7 +540,7 @@ def fold_topic_records(connection: Any, record: WriteRecord, *,
     read it read what it was drafted from). A generated topic with no record
     is left unfolded, and the chat read model holds back what read it.
 
-    ``titles`` (codex review F2): every name the writer was shown for a topic
+    ``titles``: every name the writer was shown for a topic
     (``{topic: (text, ...)}``, captured when its context was built). A
     record covers one text, the name it was written for (the hash of the
     latest row), so a topic shown under any other name (renamed since by a
@@ -549,7 +548,7 @@ def fold_topic_records(connection: Any, record: WriteRecord, *,
     read by id only has no entry and folds as it is: its id was minted from
     the drafted name its record covers.
 
-    Every name in ``titles`` is checked on its own (codex re-review F2),
+    Every name in ``titles`` is checked on its own,
     whether or not the topic's record was already folded in: a derived text
     the writer read (``derived_from``), or a reading folded before the
     writer's names were known, folded it under the name THAT writer was
@@ -588,15 +587,15 @@ def fold_topic_records(connection: Any, record: WriteRecord, *,
             return record
 
 
-# -- Q9: error-event lineage -------------------------------------------------------------
+# -- error-event lineage -------------------------------------------------------------------
 
 
 def record_error_event_lineage(connection: Any, *, attempt_id: str, replaced: Iterable[Any],
                                reminted: Iterable[Any], clock: Clock | None = None) -> int:
-    """Record what a regrade did to ``attempt_id``'s error events (Q9): every
+    """Record what a regrade did to ``attempt_id``'s error events: every
     event it retired (one of the attempt's events before the regrade that is
     gone after it) is replaced by each event it minted, or, when it minted
-    none (codex review F4: the regrade found no error), by nothing: one row
+    none (the regrade found no error), by nothing: one row
     with no ``error_event_id``, the explicit "no current error". Either way
     the retired id keeps its attempt. Idempotent. Returns rows written."""
 
@@ -621,7 +620,7 @@ def record_error_event_lineage(connection: Any, *, attempt_id: str, replaced: It
 
 def replaced_error_event_attempts(connection: Any) -> dict[str, str]:
     """``{retired error-event id: its attempt}`` for every event a regrade
-    retired, re-minted or not (Q9): a belief listing one still names its
+    retired, re-minted or not: a belief listing one still names its
     answer."""
 
     if not _table(connection, "error_event_lineage"):
@@ -632,7 +631,7 @@ def replaced_error_event_attempts(connection: Any) -> dict[str, str]:
 
 def retired_error_event_ids(connection: Any, event_ids: Iterable[Any]) -> frozenset[str]:
     """The listed ids a regrade retired with no replacement: the answer they
-    belonged to has no error now (codex review F4)."""
+    belonged to has no error now."""
 
     ids = sorted({str(value) for value in event_ids if value})
     if not ids or not _table(connection, "error_event_lineage"):
@@ -649,7 +648,7 @@ def retired_error_event_ids(connection: Any, event_ids: Iterable[Any]) -> frozen
 def current_error_event_ids(connection: Any, event_ids: Iterable[Any]) -> dict[str, tuple[str, ...]]:
     """``{listed id: the error events it stands for now}``: an event still on
     record stands for itself; a replaced one for the events that replaced it,
-    followed through every later regrade (Q9). An id retired with no
+    followed through every later regrade. An id retired with no
     replacement (:func:`retired_error_event_ids`: no current error), and an
     id nothing records, map to ``()``."""
 

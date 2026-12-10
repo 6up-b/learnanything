@@ -1,7 +1,7 @@
-"""The only SQL writer for RW2d's ``field_signal_receipts`` (migration 219).
+"""The only SQL writer for ``field_signal_receipts`` (migration 219).
 
-A RECEIPT table, append-only by trigger: what the predecessor's field
-derivation and placement rule would have decided where RW2d's workbench
+A RECEIPT table, append-only by trigger: what the field
+derivation and placement rule without workbench signals would have decided where the workbench
 signals changed a placement decision. Never evidence, never read by serving.
 Callers own the transaction.
 """

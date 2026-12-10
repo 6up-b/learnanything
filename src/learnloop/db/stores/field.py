@@ -1,4 +1,4 @@
-"""Narrow SQL write ownership for F1 caches; never writes learner evidence.
+"""Narrow SQL write ownership for the learner field's caches; never writes learner evidence.
 
 Callers own the transaction. The outcome replayer alone replaces the derived
 cache; optional paid classification appends its already-ledgered output.

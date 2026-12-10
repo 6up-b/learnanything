@@ -1,8 +1,8 @@
-"""RO0's append-only records (migration 243; spec_router_objective_v1 §4). No policy here.
+"""The router objective's append-only receipts (migration 243). No policy here.
 
 Every writer runs on the caller's connection, inside its transaction, and a refused row rolls back alone (a
 savepoint) with a warning: a receipt never blocks a plan or an answer, as
-:func:`learnloop.db.stores.data_capture.insert_prefilter_receipt`. RO0's columns on older tables follow their row in
+:func:`learnloop.db.stores.data_capture.insert_prefilter_receipt`. The receipt columns on older tables follow their row in
 the same way (:func:`fill_receipt`). Receipts hold ids and numbers, no protected text. Nothing serving, scheduling,
 certification or replay reads these tables.
 """
@@ -60,10 +60,10 @@ def _append(connection: sqlite3.Connection, table: str, columns: tuple[str, ...]
     return cursor.rowcount > 0
 
 
-#: RO0's fields on tables that existed before it (landing ruling R1). None is ever written in its row's own insert: the
-#: row is inserted with its predecessor's fields and these follow in their own savepoint (:func:`fill_receipt`), so a
-#: refused receipt leaves the row standing with them null. ``question_events`` holds row 1's state and the generating
-#: process RO0 fills (rows 2 and 3); the three append-only tables' update guards (migration 243) allow exactly this fill.
+#: The receipt fields on tables that existed before the receipts. None is ever written in its row's own insert: the
+#: row is inserted with its other fields and these follow in their own savepoint (:func:`fill_receipt`), so a
+#: refused receipt leaves the row standing with them null. ``question_events`` holds the reveal state and the generating
+#: process the receipts fill; the three append-only tables' update guards (migration 243) allow exactly this fill.
 RECEIPT_FIELDS: Mapping[str, tuple[str, ...]] = {
     "question_events": ("reveal_state_json", "hints_used_before", "scaffold_level", "preceding_tutor_move", "learner_mode",
                         "question_opportunity"),
@@ -71,8 +71,8 @@ RECEIPT_FIELDS: Mapping[str, tuple[str, ...]] = {
     "source_exposure_events": ("initiator", "initiator_block_id", "initiator_session_id", "initiator_visit_id"),
     "decision_objectives": ("delay_json",),
     "decision_measurement_events": ("non_service_type", "delay_json"),
-    # Recognition and effort RE0 (migration 252): an attempt's active seconds follow its row the same way. Only reports
-    # read them (spec_recognition_and_effort_v1 §4.1).
+    # Migration 252: an attempt's active seconds follow its row the same way. Only reports
+    # read them.
     "practice_attempts": ("active_seconds",),
 }
 _RECEIPT_KEYS: Mapping[str, str] = {
@@ -90,7 +90,7 @@ _RECEIPT_WHAT: Mapping[str, str] = {
 
 
 def split_receipt(table: str, row: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """``row`` as its predecessor wrote it (RO0's fields out), and RO0's fields on it that hold a value."""
+    """``row`` as written without the receipt fields, and the receipt fields on it that hold a value."""
 
     fields = RECEIPT_FIELDS[table]
     return ({key: value for key, value in row.items() if key not in fields},
@@ -98,7 +98,7 @@ def split_receipt(table: str, row: Mapping[str, Any]) -> tuple[dict[str, Any], d
 
 
 def fill_receipt(connection: sqlite3.Connection, table: str, key: Any, values: Mapping[str, Any]) -> bool:
-    """RO0's fields on a row just inserted without them, in their own savepoint, or False: nothing to write, or refused, with a warning, and the row stands with them null."""
+    """The receipt fields on a row just inserted without them, in their own savepoint, or False: nothing to write, or refused, with a warning, and the row stands with them null."""
 
     filled = {name: value for name, value in values.items() if name in RECEIPT_FIELDS[table] and value is not None}
     if not filled:
@@ -163,7 +163,7 @@ TRACE_COLUMNS: tuple[str, ...] = (
 
 
 def insert_trace(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool:
-    """RO4 §8.8: one decision's trace (migration 246), in its own savepoint; False (a warning) when refused."""
+    """One decision's trace (migration 246), in its own savepoint; False (a warning) when refused."""
 
     if not table_present(connection, TRACES):
         return False
@@ -206,7 +206,7 @@ def insert_goal_event(connection: sqlite3.Connection, row: Mapping[str, Any]) ->
     return _append(connection, GOAL_EVENTS, GOAL_COLUMNS, row)
 
 
-#: Router objective RO5 (§9): the arms' rows in migration 098's ``policy_experiment_assignments``, through its existing
+#: The randomized arms' rows in migration 098's ``policy_experiment_assignments``, through its existing
 #: ``experiment_id`` (``router_objective.assignments``).
 ASSIGNMENTS = "policy_experiment_assignments"
 ASSIGNMENT_COLUMNS: tuple[str, ...] = (
@@ -216,7 +216,7 @@ ASSIGNMENT_COLUMNS: tuple[str, ...] = (
 
 
 def insert_assignment(connection: sqlite3.Connection, row: Mapping[str, Any]) -> bool:
-    """One RO5 assignment, in its own savepoint; False (a warning) when refused."""
+    """One randomized-arm assignment, in its own savepoint; False (a warning) when refused."""
 
     if not table_present(connection, ASSIGNMENTS):
         return False

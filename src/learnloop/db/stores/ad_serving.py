@@ -1,13 +1,13 @@
-"""Adaptive difficulty AD2+AD3's tables: the only SQL writer of migration 214.
+"""Adaptive difficulty's tables: the only SQL writer of migration 214.
 
-* ``ad_selections`` (RAW_LEDGER, append-only): every serve and commission draw
-  (spec_adaptive_difficulty_v1 §6.1), written before the item is served;
+* ``ad_selections`` (RAW_LEDGER, append-only): every serve and commission draw,
+  written before the item is served;
 * ``ad_commission_results`` (RECEIPT, append-only): a landed commission's
-  re-forecast (§7.4);
+  re-forecast;
 * ``ad_dose_offers`` (RAW_LEDGER, append-only): the Reader's randomized dose
-  offers and their uptake rows (§5.12);
+  offers and their uptake rows;
 * ``ad_relatedness_runs`` and ``ad_coupling_versions`` (RECEIPT, append-only):
-  the relatedness proposal's runs and each adopted coupling version (§5.10);
+  the relatedness proposal's runs and each adopted coupling version;
 * ``ad_state``, ``ad_attempt_trace`` (DERIVED, the AD replayer) and
   ``item_forecast_scores`` (DERIVED, the forecast-score replayer): cleared and
   rebuilt with zero model calls.
@@ -104,7 +104,7 @@ def selections(connection: sqlite3.Connection, *, kind: str | None = None) -> li
 
 def commissions_in_draw_order(connection: sqlite3.Connection) -> list[dict[str, Any]]:
     """Every commission draw in its total draw order, ``(created_at, rowid)``: timestamps carry
-    whole seconds, so two draws of one second are ordered by insertion (Codex verify F16)."""
+    whole seconds, so two draws of one second are ordered by insertion."""
 
     if not has_table(connection, SELECTIONS):
         return []
@@ -122,7 +122,7 @@ def _decode_selection(row: dict[str, Any]) -> dict[str, Any]:
 
 #: An unlanded commission whose generation has finished (failed, rejected or cancelled) expires
 #: this many days after its job finished, or after the last review decision on an item proposed
-#: for its LO since the draw, whichever is later (Codex review F5; owner decision 2026-10-19).
+#: for its LO since the draw, whichever is later.
 COMMISSION_EXPIRY_DAYS = 7.0
 #: The durable job-queue batch of a serve-time commission's generation (one per commission).
 COMMISSION_BATCH_PREFIX = "batch_ad_commission_"
@@ -136,11 +136,11 @@ def commission_batch_id(selection_id: str) -> str:
 
 def open_commissions(connection: sqlite3.Connection, *, now: str | None = None,
                      landed: Any = None, rows: Any = None, proposal_visible: Any = None) -> list[dict[str, Any]]:
-    """Commission draws still open at ``now`` (default: the current UTC time). §6.1 allows at most
+    """Commission draws still open at ``now`` (default: the current UTC time). The selection allows at most
     one open per active cell, so an open commission suppresses further draws for its cell.
 
-    A commission is open while it has no landed result (§7.4) and has not expired or been
-    superseded. **Expiry** (Codex review F5; owner decision 2026-10-19): once its generation has
+    A commission is open while it has no landed result and has not expired or been
+    superseded. **Expiry**: once its generation has
     finished without landing (the job failed, its batch was cancelled, or what it wrote was
     rejected), it expires :data:`COMMISSION_EXPIRY_DAYS` after the job finished (or after the
     last review decision on an item proposed for its LO since the draw, if later), so a fresh
@@ -148,16 +148,16 @@ def open_commissions(connection: sqlite3.Connection, *, now: str | None = None,
     on models that are off, and while an item proposed for its LO since the draw is in review. A
     commission the generation path drew for itself inside a durable job (``generating_job_id``)
     starts its clock when that job finished, in any terminal state, and stays open while the job
-    is queued or running (Codex verify F14). **Superseded**: a later commission for the same
+    is queued or running. **Superseded**: a later commission for the same
     cell, which the one-open rule allows only once this one closed, so expiry is never undone (an
     explicit resume of the old job later finds its commission closed).
 
     Expiry only closes a commission to new draws. A commission whose item landed gets its receipt
-    whatever its expiry (``generation.record_landed_commissions``, Codex verify F15).
+    whatever its expiry (``generation.record_landed_commissions``).
 
     ``landed``: the selection ids whose landing AD may see (adaptive difficulty's material view
-    passes those of its visible results, so a landing of a withheld item closes nothing: fix round
-    9, A8 "protected == absent"); None counts every result. ``rows``: the commissions (in draw
+    passes those of its visible results, so a landing of a withheld item closes nothing:
+    A8 "protected == absent"); None counts every result. ``rows``: the commissions (in draw
     order, with a chosen point) to judge, and to take supersession from; None reads every one.
     ``proposal_visible``: which proposals the expiry clock may count (the view's rule; None counts
     every one)."""
@@ -176,7 +176,7 @@ def open_commissions(connection: sqlite3.Connection, *, now: str | None = None,
     if not unlanded:
         return []
     # The latest commission of each cell in the total draw order ``(created_at, rowid)``, the
-    # order landing ownership reads too (Codex verify F16), over the commissions judged.
+    # order landing ownership reads too, over the commissions judged.
     latest: dict[tuple[Any, Any], str] = {}
     for row in commissions:
         latest[(row.get("cell_facet"), row.get("cell_capability"))] = str(row["id"])
@@ -270,7 +270,7 @@ def _expiry_clock(connection: sqlite3.Connection, row: Mapping[str, Any], *, pro
             return None
         end = max(ends)
     elif row.get("generating_job_id"):
-        # Drawn by the generation path inside a durable job (Codex verify F14): the generation
+        # Drawn by the generation path inside a durable job: the generation
         # finishes when that job does.
         from learnloop.db.stores.ingest_queue import job_outcome
 
@@ -302,7 +302,7 @@ def insert_commission_result(connection: sqlite3.Connection, row: Mapping[str, A
     if "features" in values:
         values["features_json"] = dumps(values.pop("features"))
     # Idempotent for the same attribution. A second owner for the item is refused by
-    # ``UNIQUE(practice_item_id)`` (Codex verify F16): it raises, never writes.
+    # ``UNIQUE(practice_item_id)``: it raises, never writes.
     existing = connection.execute(
         f"SELECT id FROM {COMMISSION_RESULTS} WHERE selection_id = ? AND practice_item_id = ?",
         (values["selection_id"], values["practice_item_id"]),

@@ -1,4 +1,4 @@
-"""Work claims of the shared "same or different?" judge (Slice 2 T1, migration 176).
+"""Work claims of the shared "same or different?" judge (migration 176).
 
 One row per question a producer is asked: (task, producer, prompt version,
 input). The judge claims the row in a short write transaction BEFORE it calls
@@ -124,7 +124,7 @@ def holds_claim(connection: sqlite3.Connection, *, claim_key: str, owner: str, e
     """True while this worker's lease (owner and epoch) is the claim's current
     one; with ``now``, also only while that lease has not expired (a lapsed
     lease is no one's until it is re-claimed, so its holder's late commit is
-    fenced out; hints H1 fix round 2, M3)."""
+    fenced out)."""
 
     row = _row(connection, claim_key)
     held = (
@@ -193,8 +193,7 @@ def renew_claim(
 ) -> bool:
     """Extend a live lease (a heartbeat); False (and no change) when it is no
     longer this worker's or has already expired: a lapsed lease is never
-    revived, because another worker may have judged it free (hints H1 fix
-    round 2, M3)."""
+    revived, because another worker may have judged it free."""
 
     row = _row(connection, claim_key)
     if (row is None or not row["lease_expires_at"]

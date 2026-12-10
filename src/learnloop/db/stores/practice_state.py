@@ -162,7 +162,7 @@ class PracticeStateStoreMixin:
     ) -> bool:
         """Set only ``active`` and ``content_hash`` on an existing row.
 
-        Mobile PR-2: content sync owns these two columns and nothing else, so it
+        Content sync owns these two columns and nothing else, so it
         can never write back a difficulty, stability, retrievability, due date or
         last-attempt time it read before an attempt committed in another process.
         The caller decides ``active`` and calls this inside the same
@@ -833,7 +833,7 @@ class PracticeStateStoreMixin:
     def latest_session_minutes(self) -> tuple[int, str] | None:
         """``(minutes, started_at)`` of the latest session begun with minutes, or None.
 
-        Daily-loop DL0 (spec_daily_loop_v1.md §6.6): Start remembers the last
+        Start remembers the last
         session's budget. Sessions that recorded no minutes (old clients, the
         CLI) are skipped rather than read as "no budget". The start time lets
         a newer choice that recorded no session (the TUI's) win over it.
@@ -914,7 +914,7 @@ class PracticeStateStoreMixin:
     def session_learner_answers(self, session_id: str) -> list[str]:
         """Every answer body recorded against this session, in submission order.
 
-        Exists for Meas §3.A6's per-session elicitation budget, which has no
+        Exists for the trace observations' per-session elicitation budget, which has no
         ledger of its own to count: an offer the learner declines is
         deliberately never written down, so the submitted answers are the only
         record of how many extra lines were actually volunteered. Scoped
@@ -1020,7 +1020,7 @@ class PracticeStateStoreMixin:
     def clear_practice_checkpoint_for_item(self, session_id: str, practice_item_id: str) -> bool:
         """Clear this session's draft only while it still points at this card.
 
-        A card the learner skipped (learner field F2's "I know this") must not
+        A card the learner skipped (the learner field's "I know this") must not
         reopen on restart; a draft the session has since moved to another card
         is left alone. Runs inside the caller's ``atomic()`` when there is one.
         """
@@ -1084,8 +1084,8 @@ class PracticeStateStoreMixin:
     ) -> None:
         """A live attempt's write to its item's scheduling row.
 
-        Mobile PR-4 (the reverse of PR-2's race, ``spec_mobile_tailnet_v1``
-        §9.3): content sync owns ``active`` and ``content_hash``, and an
+        The reverse of content sync's race: content sync owns ``active`` and
+        ``content_hash``, and an
         attempt owns the memory state. The attempt computed both content
         columns from the vault it loaded, which a content sync in another
         process (the desktop's watcher, the phone host's reload) may have
@@ -1094,7 +1094,7 @@ class PracticeStateStoreMixin:
         existing row takes only the scheduling columns and the last-attempt
         time, and ``active`` can only close: a diagnostic probe's single use
         (``active = 0``) still lands, a non-probe attempt never reopens a row.
-        A missing row is inserted whole, as before. Replay keeps the full
+        A missing row is inserted whole. Replay keeps the full
         upsert (``replace_attempt_derived_outcome``): it deletes the rows it
         rebuilds first, and re-closes what was closed outside the ledger.
         Without a concurrent writer it also keeps a closed row closed, which

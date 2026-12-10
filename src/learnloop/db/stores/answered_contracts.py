@@ -1,4 +1,4 @@
-"""The question each answer was graded under (method-explicit-3 review F3).
+"""The question each answer was graded under.
 
 Read-only: the statement and required method an attempt's assessment
 contract froze, for the readers of a recorded answer (exam review,

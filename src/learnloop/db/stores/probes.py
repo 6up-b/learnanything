@@ -25,7 +25,7 @@ from learnloop.ids import new_ulid
 
 @dataclass(frozen=True)
 class ProbeEpisodeRecord:
-    """One first-class diagnostic episode (probe redesign spec §5.1)."""
+    """One first-class diagnostic episode."""
 
     id: str
     learning_object_id: str
@@ -53,7 +53,7 @@ class ProbeEpisodeRecord:
 
 @dataclass(frozen=True)
 class ProbeStateSegmentRecord:
-    """A learner-state segment boundary event (probe redesign spec §5.1)."""
+    """A learner-state segment boundary event."""
 
     id: str
     learning_object_id: str
@@ -115,7 +115,7 @@ class ProbeGenerationNeedRecord:
 
 @dataclass(frozen=True)
 class ProbeCalibrationSessionRecord:
-    """A learner-initiated calibration session (probe redesign spec §5.9)."""
+    """A learner-initiated calibration session."""
 
     id: str
     session_id: str
@@ -378,7 +378,7 @@ class ProbeStoreMixin:
             ).fetchone()
         return _decode_hypothesis_set(row) if row is not None else None
 
-    # --- Probe episodes (probe redesign spec §5) -------------------------------
+    # --- Probe episodes ---------------------------------------------------------
 
     def insert_probe_episode(
         self,
@@ -548,7 +548,7 @@ class ProbeStoreMixin:
             "posterior": posterior if isinstance(posterior, dict) else None,
         }
 
-    # --- State segments (§5.1) -------------------------------------------------
+    # --- State segments -------------------------------------------------
 
     def open_state_segment(
         self,
@@ -602,7 +602,7 @@ class ProbeStoreMixin:
             ).fetchall()
         return [_probe_state_segment_record(row) for row in rows]
 
-    # --- Probe presentations (§5.1) ---------------------------------------------
+    # --- Probe presentations ---------------------------------------------
 
     def insert_probe_presentation(
         self,
@@ -694,7 +694,7 @@ class ProbeStoreMixin:
 
     def active_probe_presentation_for_item(self, practice_item_id: str) -> ProbePresentationRecord | None:
         """The latest committed-but-unconsumed diagnostic presentation of an
-        item, in any episode (Reader CA1: the item is being measured on your
+        item, in any episode (the item is being measured on your
         own, so nothing may locate it)."""
 
         with self.connection() as connection:
@@ -752,7 +752,7 @@ class ProbeStoreMixin:
             )
             connection.commit()
 
-    # --- Probe observations (§5.1) ----------------------------------------------
+    # --- Probe observations ----------------------------------------------
 
     def insert_probe_observation(
         self,
@@ -805,8 +805,8 @@ class ProbeStoreMixin:
         return observation_id
 
     def qualifying_probe_observation_count(self) -> int:
-        """Qualifying diagnostic observations across the whole vault (§5.9
-        time-to-first-ordinary-practice ceiling), held ones excluded (review F3)."""
+        """Qualifying diagnostic observations across the whole vault (for the
+        time-to-first-ordinary-practice ceiling), held ones excluded."""
 
         from learnloop.held_grades import held_for_review_attempts
 
@@ -841,7 +841,7 @@ class ProbeStoreMixin:
         return [attempt_id for attempt_id in attempt_ids if attempt_id not in held]
 
     def ordinary_practice_attempt_count(self) -> int:
-        """Attempts recorded outside the diagnostic/exam channels (§5.9): the
+        """Attempts recorded outside the diagnostic/exam channels: the
         signal that ordinary practice has started in this vault."""
 
         with self.connection() as connection:
@@ -887,7 +887,7 @@ class ProbeStoreMixin:
             rows = connection.execute(query, params).fetchall()
         return [_probe_episode_record(row) for row in rows]
 
-    # --- Probe families and Instrument Cards (§9) --------------------------------
+    # --- Probe families and Instrument Cards --------------------------------
 
     def upsert_probe_family_template(
         self,
@@ -938,11 +938,11 @@ class ProbeStoreMixin:
     def update_probe_family_template_status(
         self, family_id: str, version: int, *, status: str, clock: Clock | None = None
     ) -> None:
-        """Lifecycle transition for one family version (§9.7, Checkpoint 4.7).
+        """Lifecycle transition for one family version.
 
         ``retired_at`` is stamped when entering ``retired`` and cleared
         otherwise; historical observations keep replaying against the version
-        they persisted (§9.1), so this never rewrites template_json.
+        they persisted, so this never rewrites template_json.
         """
 
         now = utc_now_iso(clock)
@@ -1261,7 +1261,7 @@ class ProbeStoreMixin:
         grader_version: str | None = None,
         clock: Clock | None = None,
     ) -> None:
-        """Item-instance residual layer under the family posterior (§9.7)."""
+        """Item-instance residual layer under the family posterior."""
 
         now = utc_now_iso(clock)
         with self.connection() as connection:
@@ -1347,7 +1347,7 @@ class ProbeStoreMixin:
         payload["parameter_posterior"] = _loads(row["parameter_posterior_json"], {})
         return payload
 
-    # --- Probe regrade checks (§7.6, Checkpoint 4.4) ------------------------------
+    # --- Probe regrade checks ------------------------------------------------------
 
     def insert_probe_regrade_check(
         self,
@@ -1406,7 +1406,7 @@ class ProbeStoreMixin:
             rows = connection.execute(query, tuple(params)).fetchall()
         return [dict(row) for row in rows]
 
-    # --- Probe generation needs (§10) --------------------------------------------
+    # --- Probe generation needs --------------------------------------------
 
     def upsert_probe_generation_need(
         self,
@@ -1610,7 +1610,7 @@ class ProbeStoreMixin:
             ).fetchall()
         return {row["practice_item_id"] for row in rows}
 
-    # --- Calibration sessions (§5.9) ---------------------------------------------
+    # --- Calibration sessions ---------------------------------------------
 
     def insert_probe_calibration_session(
         self,
@@ -1694,8 +1694,7 @@ class ProbeStoreMixin:
         return [dict(row) for row in rows]
 
     # ------------------------------------------------------------------
-    # P2 DIAGNOSTIC track -- diagnostic pack + two-tier triage
-    # (spec_p2 §5, §6, U-027, U-028; migration 083)
+    # Diagnostic track -- diagnostic pack + two-tier triage (migration 083)
     # ------------------------------------------------------------------
 
     def ensure_diagnostic_pack(
@@ -1708,7 +1707,7 @@ class ProbeStoreMixin:
     ) -> dict[str, Any]:
         """Register/return the stable diagnostic pack row. Idempotent on ``pack_slug``
         AND content_hash: a re-register of the byte-identical pack returns the existing
-        row (``already_exists=True``) so pack assembly is deterministic (§5.1)."""
+        row (``already_exists=True``) so pack assembly is deterministic."""
 
         now = utc_now_iso(clock)
         with self.connection() as connection:
@@ -1872,7 +1871,7 @@ class ProbeStoreMixin:
         probe_episode_id: str | None = None,
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """Pin exactly one reviewed pack to a run at diagnostic entry (§5.2).
+        """Pin exactly one reviewed pack to a run at diagnostic entry.
         Idempotent on ``UNIQUE(run_id)`` -- a re-pin returns the existing pin."""
 
         now = utc_now_iso(clock)
@@ -1906,7 +1905,7 @@ class ProbeStoreMixin:
             ).fetchone()
         return dict(row) if row is not None else None
 
-    # --- Diagnostic augmentation Stage 7 (migration 144) -----------------
+    # --- Diagnostic augmentation: blinded matcher results (migration 144) -----
 
     def insert_persona_realism_run(
         self,
@@ -1914,7 +1913,7 @@ class ProbeStoreMixin:
         *,
         clock: Clock | None = None,
     ) -> str:
-        """Append one blinded B2 matcher result.
+        """Append one blinded matcher result.
 
         The matcher consumes text only; labels and feature rows are deliberately
         absent from this API so a persisted result cannot retain an accidental
@@ -2004,11 +2003,11 @@ class ProbeStoreMixin:
         return rows[-1] if rows else None
 
     def real_attempt_trace_rows(self, *, limit: int = 500) -> list[dict[str, Any]]:
-        """Recent non-empty real learner traces for B2, newest first.
+        """Recent non-empty real learner traces for the blinded matcher, newest first.
 
-        No grades, diagnoses, or labels are returned.  B2 is a matcher over the
+        No grades, diagnoses, or labels are returned.  The matcher works over the
         observable trace distribution, and handing it outcome metadata would
-        create an easier task than the blind matcher the spec requires.
+        create an easier task than a blind matcher.
         """
 
         with self.connection() as connection:

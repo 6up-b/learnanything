@@ -529,7 +529,7 @@ class GradingStoreMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
-    # -- Meas §3.A2-§3.A5 instrument classes (migration 143) ------------------
+    # -- measurement instrument classes (migration 143) -----------------------
     #
     # All three stores are append-only by trigger and written with
     # ``INSERT OR IGNORE`` against a per-attempt (or per-serving) unique key: a
@@ -553,11 +553,11 @@ class GradingStoreMixin:
         id: str | None = None,
         clock: Clock | None = None,
     ) -> str | None:
-        """Record A5's per-attempt profile judgement; ``None`` when one exists.
+        """Record the per-attempt discrimination-profile judgement; ``None`` when one exists.
 
         Returns ``None`` rather than raising on a duplicate so a regrade is a
         no-op at the call site: the outcome is a record of what the grader said
-        the first time, and §3.A5's rejection rate would be silently re-weighted
+        the first time, and the profile's rejection rate would be silently re-weighted
         by every re-run if later judgements overwrote earlier ones.
         """
 
@@ -632,7 +632,7 @@ class GradingStoreMixin:
                     _json(values.get("hypotheses") or {}),
                     _json(values.get("revert_criteria") or {}),
                     values.get("created_at") or utc_now_iso(clock),
-                    # §10: null reads as joint; only the blind grader writes it.
+                    # Null reads as joint; only the blind grader writes it.
                     values.get("grader_mode"),
                 ),
             )
@@ -646,7 +646,7 @@ class GradingStoreMixin:
 
         The receipt is the record of what the grading call was actually given —
         the grader provider/model, the prompt version, and the prior-attempt
-        ids whose traces were attached as C4 history. That makes it the only
+        ids whose traces were attached as learner history. That makes it the only
         stored answer to "was this grading run blind to the repair episode?",
         which the coldness receipt's `verification_blinding` dimension consumes.
         Absent for self-graded and pre-Stage-7 attempts: absence is `unknown`,

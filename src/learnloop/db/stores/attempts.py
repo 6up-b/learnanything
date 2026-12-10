@@ -73,7 +73,7 @@ class GradingEvidenceRecord:
     # Ruling A: the supersession pointer is the ledger's audit trail — which
     # revision replaced this row as the directional authority.
     superseded_by_evidence_id: str | None = None
-    # KM1 observation lineage (§5.2); NULL on legacy rows and under mvp-0.6.
+    # Observation lineage; NULL on legacy rows and under mvp-0.6.
     observation_id: str | None = None
     grading_revision: int | None = None
     assessment_contract_version_id: str | None = None
@@ -83,7 +83,7 @@ class GradingEvidenceRecord:
 
 
 def _required_observation_scope(row: Mapping[str, Any]) -> str:
-    """An A6 observation's scope, which the caller must state (Meas §3.A6)."""
+    """A trace observation's scope, which the caller must state."""
 
     scope = row.get("observation_scope")
     if scope not in ("declared", "opportunistic"):
@@ -136,7 +136,7 @@ def _decode_certification_cold_probe_outcome(row: sqlite3.Row) -> dict[str, Any]
     payload["parameters"] = _loads(payload.pop("parameters_json"), None)
     # `success` stays tri-state: True / False / None on the abstention arm. A
     # bool() here would launder "not measured" into "failed", which is the exact
-    # collapse `false_certification_rate` exists to prevent (§5.7).
+    # collapse `false_certification_rate` exists to prevent.
     raw_success = payload.get("success")
     payload["success"] = None if raw_success is None else bool(raw_success)
     payload["assisted"] = bool(payload["assisted"])
@@ -342,7 +342,7 @@ class AttemptStoreMixin:
     def fetch_attempt_feedback_metadata(self, attempt_id: str) -> dict[str, Any] | None:
         """The attempt's feedback metadata, as the causal consumers read it.
 
-        Slice 1 M2: for a blind-graded attempt with a completed live diagnosis
+        For a blind-graded attempt with a completed live diagnosis
         the instructional repair suggestions are the diagnosis's (its stored
         causal view); the persisted row keeps only what the grader wrote.
         """
@@ -446,8 +446,8 @@ class AttemptStoreMixin:
         order: AttemptOrder = LEGACY_ORDER,
     ) -> list[dict[str, Any]]:
         """The item's latest attempts, newest first. ``until`` (inclusive)
-        bounds them at a historical writer's instant (``serve_eligibility``,
-        Q33); without it the query is unchanged.
+        bounds them at a historical writer's instant (``serve_eligibility``);
+        without it the query is unchanged.
 
         ``before`` is a ledger position ``(created_at, id)``: only attempts
         strictly earlier in the ledger's order (``order``,
@@ -647,14 +647,14 @@ class AttemptStoreMixin:
             payload = dict(row)
             payload["posterior_delta"] = _loads(payload.pop("posterior_delta_json"), None)
             payload["primed"] = bool(payload["primed"])
-            # Canonical sources S1: carried only when it says something.
+            # Canonical sources: carried only when it says something.
             if payload.get("reference_status") in (None, "not_applicable"):
                 payload.pop("reference_status", None)
             history.append(payload)
         return history
 
     def count_attempts_with_error_type(self, practice_item_id: str, error_type: str) -> int:
-        """Attempts on an item carrying ``error_type`` — the §12.4 promotion signal."""
+        """Attempts on an item carrying ``error_type`` — the promotion signal."""
 
         with self.connection() as connection:
             row = connection.execute(
@@ -690,14 +690,14 @@ class AttemptStoreMixin:
             ).fetchall()
         return [_grading_evidence(row) for row in rows]
 
-    # -- A8 clarification channel (migration 142) -------------------------------
+    # -- clarification channel (migration 142) ----------------------------------
 
     def insert_grading_clarification(
         self, row: Mapping[str, Any], *, clock: Clock | None = None
     ) -> str | None:
         """Append one clarification request; None when the attempt already has one.
 
-        ``INSERT OR IGNORE`` against ``UNIQUE(attempt_id)`` — §3.A8's "one
+        ``INSERT OR IGNORE`` against ``UNIQUE(attempt_id)`` — the "one
         question per attempt" bound enforced by the schema rather than by a
         check a second caller could forget.
         """
@@ -760,7 +760,7 @@ class AttemptStoreMixin:
     ) -> list[sqlite3.Row]:
         """Clarifications whose answer landed but whose re-grade has not resolved.
 
-        The retry queue for Meas §3.A8. ``outcome IS NULL`` covers the answer
+        The retry queue for clarifications. ``outcome IS NULL`` covers the answer
         that was recorded while no grader was reachable; ``'regrade_failed'``
         covers the one whose re-grade was attempted and threw. Both are
         recoverable, and neither is visible to a route that looks for *pending*
@@ -835,7 +835,7 @@ class AttemptStoreMixin:
             connection.commit()
 
     def attempts_pending_clarification_review(self) -> list[str]:
-        """Attempts whose grade advertises a pending clarification (Meas §3.A8)."""
+        """Attempts whose grade advertises a pending clarification."""
 
         with self.connection() as connection:
             rows = connection.execute(
@@ -848,7 +848,7 @@ class AttemptStoreMixin:
         return [str(row["id"]) for row in rows]
 
     def clarification_rate_counts(self) -> dict[str, int]:
-        """Counts for §3.A8's revert criterion.
+        """Counts for the clarification channel's revert criterion.
 
         The denominator is *model-graded* attempts (``grader_tier >= 3``): a
         self-graded or deterministically graded attempt (tier 1, or the tier-2
@@ -895,7 +895,7 @@ class AttemptStoreMixin:
             "answered": int(answered["n"] if answered else 0),
         }
 
-    # -- A6 opportunistic trace evidence (migration 141) ------------------------
+    # -- opportunistic trace evidence (migration 141) ---------------------------
 
 
     def insert_trace_exercised_facets(
@@ -905,7 +905,7 @@ class AttemptStoreMixin:
         *,
         clock: Clock | None = None,
     ) -> int:
-        """Append A6 trace observations for one attempt; returns rows written.
+        """Append trace observations for one attempt; returns rows written.
 
         ``INSERT OR IGNORE`` against the ``(attempt_id, facet_id, source)``
         unique key, because the honest response to the grader naming a facet
@@ -930,7 +930,7 @@ class AttemptStoreMixin:
                         attempt_id,
                         str(row["facet_id"]),
                         # No default. `opportunistic` is the reward-eligible,
-                        # A6-revert-criterion-counted arm, so defaulting to it
+                        # revert-criterion-counted arm, so defaulting to it
                         # would let a caller that forgot the field mint the
                         # generous reading. The validator upstream always sets
                         # it; a caller that does not has a bug, not a default.
@@ -961,7 +961,7 @@ class AttemptStoreMixin:
         return [dict(row) for row in rows]
 
     def all_trace_exercised_facets(self) -> dict[str, list[dict[str, Any]]]:
-        """Every A6 observation, grouped by attempt.
+        """Every trace observation, grouped by attempt.
 
         The projection folds the whole ledger in one pass, so it must not issue
         one query per attempt the way the per-attempt reader would force.
@@ -1232,7 +1232,7 @@ class AttemptStoreMixin:
         return _decode_surprise(row) if row is not None else None
 
     def attempt_innovation_samples(self) -> list[dict[str, Any]]:
-        """Per-attempt rows for the difficulty-miscalibration monitor (spec §7.4).
+        """Per-attempt rows for the difficulty-miscalibration monitor.
 
         Joins each recorded attempt to its surprise row and surfaces the predicted
         correctness (``predicted_score_dist_json.expected_correctness``) so the
@@ -1598,7 +1598,7 @@ class AttemptStoreMixin:
     def attempt_count(self) -> int:
         """Every attempt ever served — the "questions served" denominator.
 
-        Meas §0's identity is `questions ~ (cells to clear) / (cells cleared per
+        The measurement identity is `questions ~ (cells to clear) / (cells cleared per
         question)`, so `cells_cleared_per_question` divides by questions served
         vault-wide. `attempt_count_for_learning_objects` is the goal-scoped
         cousin; this is the unscoped one the scoreboard needs.
@@ -1619,7 +1619,7 @@ class AttemptStoreMixin:
         clock: Clock | None = None,
         forecast_item_snapshot: tuple[str, str] | None = None,
     ) -> str:
-        """Content-addressed assessment-contract snapshot (§5.2), idempotent.
+        """Content-addressed assessment-contract snapshot, idempotent.
 
         Returns the existing snapshot id when ``(practice_item_id, contract_hash)``
         already exists (identical item versions reuse one snapshot), else inserts
@@ -1978,7 +1978,7 @@ class AttemptStoreMixin:
     # -- causal cold outcomes (migration 145) -------------------------------
     #
     # One append-only row per terminal disposition of a cold-verification
-    # opportunity, measured or not (spec §4.3). INSERT OR IGNORE over a
+    # opportunity, measured or not. INSERT OR IGNORE over a
     # content-addressed id, so replaying the same terminal event is one row.
 
     def insert_causal_cold_outcome(
@@ -2281,7 +2281,7 @@ class AttemptStoreMixin:
 
     # -- certification cold probes (migration 139) --------------------------
     #
-    # The §5.7 ground-truth store. Append-only: the table's triggers refuse an
+    # The ground-truth store. Append-only: the table's triggers refuse an
     # UPDATE or DELETE, so the write is INSERT OR IGNORE over a content-addressed
     # id and re-recording the same probe is a no-op rather than a second label.
 
@@ -2442,7 +2442,7 @@ class AttemptStoreMixin:
                 row.get("superseded_at"),
                 row.get("superseded_by_evidence_id"),
                 row.get("learner_confidence"),
-                # KM1 observation lineage: NULL under mvp-0.6 (unstamped rows),
+                # Observation lineage: NULL under mvp-0.6 (unstamped rows),
                 # so legacy replay reproduces byte-identical derived state.
                 row.get("observation_id"),
                 row.get("grading_revision"),
@@ -2586,7 +2586,7 @@ class AttemptStoreMixin:
             ).fetchall()
         return {row["practice_item_id"] for row in rows}
 
-    # -- Learner Review changelog read models (§4.9) ----------------------
+    # -- Learner Review changelog read models ----------------------
     #
     # Read models over grading_evidence / derived_state_rebuilds for the
     # system-authored Review changelog entries. Both reconstruct grading

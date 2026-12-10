@@ -1,6 +1,6 @@
 """The only SQL writer for ``followup_value_decisions`` (migration 201).
 
-mvp-0.21 (value-of-information stopping), Codex re-review F1: one RECEIPT row
+mvp-0.21 (value-of-information stopping): one RECEIPT row
 per follow-up decision the value rule takes part in, with its own id and a
 per-attempt ordinal, linked to its source attempt. Rows are append-only
 (triggers); nothing in a rebuild or a replay writes them. Callers own the

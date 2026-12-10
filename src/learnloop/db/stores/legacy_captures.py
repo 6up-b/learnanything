@@ -1,7 +1,7 @@
 """Historical text writes, frozen once by the capture tag's activation (and by nothing else).
 
 Before the tag a writer recorded, after its model call, what it believed it had read: an inline record that a
-later rename (F2) or a later regrade of a C4 child (F3) can make wrong while it still says complete. The activation
+later rename or a later regrade of a history child can make wrong while it still says complete. The activation
 gives every such row one immutable capture (``owner_kind = 'legacy_text_write'``), keeping the row verbatim, and
 certifies it only from evidence bound to the field it proves. When in doubt the write stays incomplete:
 
@@ -17,7 +17,7 @@ certifies it only from evidence bound to the field it proves. When in doubt the 
   titles names no topic, so it binds only a write that names one topic. A snapshot diagnosis read files no prompt
   keeps; a source or a tutor question is never proven by a payload;
 * a grading row is written in the grading's own transaction: it is certified when its grade's own evidence rows pin
-  exactly the contract it claims and its grader was shown no other answer (an id-only C4 receipt never proves which
+  exactly the contract it claims and its grader was shown no other answer (an id-only history receipt never proves which
   revision a history answer had). No grader prompt names a topic, so it proves no name and needs none;
 * a deterministic copy is certified when every origin it names is and its text is an origin's own stored text;
   words found elsewhere in a producing call's output are bound to no field the copy was taken from;
@@ -451,7 +451,7 @@ class _Certifier:
 
 
 def _payload_state(connection: Any, verdict: _Verdict) -> dict[str, Any]:
-    """The request a certified write was sent, from its one producing call's kept prompt (EP2's ``exact``); else
+    """The request a certified write was sent, from its one producing call's kept prompt (the manifest's ``exact``); else
     ``missing``: no historical request is rebuilt from today's content."""
 
     prompts = verdict.evidence.get("payload_sha256") or []

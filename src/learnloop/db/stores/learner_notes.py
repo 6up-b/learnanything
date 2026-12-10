@@ -1,11 +1,11 @@
-"""Deliverable curriculum C2's tables (migration 229): ``learner_notes`` (snapshots of
+"""Deliverable curriculum tables (migration 229): ``learner_notes`` (snapshots of
 the learner's notes, taken only when linked) and ``learner_note_links`` (the model's
 proposals and the learner's links and hides). Both RAW_LEDGER, append-only by trigger.
 
-Curriculum C2b (migration 233): a snapshot of a vault note (a Reader note or highlight
+Migration 233: a snapshot of a vault note (a Reader note or highlight
 with text, or a capture-inbox item) has origin ``vault`` and a vault reference
 (``vault_ref_kind`` ``annotation`` | ``capture``, ``vault_ref_id``) instead of a file path
-and line; C2's ``tend`` and ``pocket_notes`` rows stay readable as history.
+and line; the earlier ``tend`` and ``pocket_notes`` rows stay readable as history.
 
 Every function takes the caller's connection (and its transaction). Nothing that
 scores, schedules, projects, grades, serves, generates or replays reads these tables:
@@ -95,8 +95,8 @@ def latest_notes(connection: sqlite3.Connection, note_keys: Iterable[str]) -> di
 
 
 def _read_token(rationale: Any) -> str:
-    """A marker's read token (C2 R6): the monotonic token its read took when it started.
-    A marker written before R6 carries none (``""``), so any later read is newer."""
+    """A marker's read token: the monotonic token its read took when it started.
+    A marker written before markers carried one has none (``""``), so any later read is newer."""
 
     try:
         named = json.loads(rationale or "{}")
@@ -129,7 +129,7 @@ def _markers(connection: sqlite3.Connection, task: str,
 
 
 def current_notes(connection: sqlite3.Connection, task: str, note_keys: Iterable[str]) -> dict[str, dict[str, Any]]:
-    """The snapshot each note shows now, by note key (Codex re-review F13, round 3): the one
+    """The snapshot each note shows now, by note key: the one
     named by the note's newest current-snapshot marker (``judgment_ledger`` task ``task``,
     ``right_id`` the snapshot's id). Only a read of the note made to show it (a link by
     hand, a refresh) appends a marker; a snapshot stored for a model's proposal never
@@ -139,8 +139,8 @@ def current_notes(connection: sqlite3.Connection, task: str, note_keys: Iterable
 
 
 def current_fences(connection: sqlite3.Connection, task: str, note_keys: Iterable[str]) -> dict[str, str]:
-    """Each note's fence (C2 ruling R6): the read token of its newest current-snapshot
-    marker (``""`` with none, or with a marker written before R6). A read publishes only if
+    """Each note's fence: the read token of its newest current-snapshot
+    marker (``""`` with none, or with a marker written before markers carried one). A read publishes only if
     the token it took when it started is newer than the fence, inside the write
     transaction; an unchanged read publishes too (a marker naming the same snapshot), so it
     fences off every older read still in flight."""
@@ -152,7 +152,7 @@ def current_fences(connection: sqlite3.Connection, task: str, note_keys: Iterabl
 
 def newest_read_token(connection: sqlite3.Connection, task: str) -> str:
     """The newest read token any current-snapshot marker carries, over every note (``""``
-    with none): the floor a new read's token is minted above (Codex review F2), so a token
+    with none): the floor a new read's token is minted above, so a token
     persisted while the clock ran ahead, before a restart, never fences off later reads.
     Tokens are ULIDs, so the text order is the token order."""
 
@@ -238,8 +238,8 @@ def topic_key(goal_id: str, learning_object_id: str) -> str:
 
 def current_states(connection: sqlite3.Connection, task: str,
                    learning_object_ids: Iterable[str]) -> dict[tuple[str, str], str]:
-    """The candidate state each deliverable's topic shows now, by (goal, LO) (Codex review
-    F7): the newest shown-state marker per topic, appended whenever the topic's candidate
+    """The candidate state each deliverable's topic shows now, by (goal, LO):
+    the newest shown-state marker per topic, appended whenever the topic's candidate
     state changes (a state judged now, one judged before and reused, or no candidates)."""
 
     wanted = sorted({str(lo) for lo in learning_object_ids})
@@ -259,7 +259,7 @@ def current_states(connection: sqlite3.Connection, task: str,
 
 
 def takes_quoting_notes(connection: sqlite3.Connection, prefix: str) -> int:
-    """RW4d takes written from a note (*use as my take*), counted by their quote's prefix."""
+    """Takes written from a note (*use as my take*), counted by their quote's prefix."""
 
     found = connection.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='source_object_relations'").fetchone()

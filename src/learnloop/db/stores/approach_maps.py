@@ -1,10 +1,10 @@
-"""Adaptive hints H1: ``approach_maps`` (migration 211).
+"""Adaptive hints: ``approach_maps`` (migration 211).
 
 Plain SQL over a caller's connection; the caller owns the transaction. The
 only writer is :mod:`learnloop.hints.map_builder`. One immutable row per map
 version of one practice item (WORKFLOW: paid output, never rebuilt; replay
 never reads it). ``help_assists.map_id`` names a row here as a soft
-reference, checked by :func:`map_exists` (no foreign key; H0 friction note 1).
+reference, checked by :func:`map_exists` (no foreign key).
 """
 
 from __future__ import annotations
@@ -95,7 +95,7 @@ def next_version(connection: sqlite3.Connection, practice_item_id: str) -> tuple
 
 def family_template(connection: sqlite3.Connection, family_id: str, *,
                     exclude_item_id: str) -> dict[str, Any] | None:
-    """The family's newest map of another item (a sibling's builder's template, §4.3)."""
+    """The family's newest map of another item (a sibling's builder's template)."""
 
     if not table_exists(connection):
         return None
@@ -113,7 +113,7 @@ def map_row(connection: sqlite3.Connection, map_id: str) -> dict[str, Any] | Non
 
 def map_exists(connection: sqlite3.Connection, map_id: str | None) -> bool:
     """Whether ``map_id`` names a stored map: the code check that stands in for
-    a foreign key from ``help_assists.map_id`` (H0 friction note 1)."""
+    a foreign key from ``help_assists.map_id``."""
 
     if not map_id or not table_exists(connection):
         return False

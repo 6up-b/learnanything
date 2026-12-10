@@ -106,7 +106,7 @@ def connect(sqlite_path: Path, *, read_only: bool = False) -> sqlite3.Connection
     require_supported_sqlite()
     sqlite_path = Path(sqlite_path)
     # The writer fence's binding, read once for this checkout: the pool's key and the registration are the same read
-    # (a reload between two reads filed a successor's connection under a predecessor's key).
+    # (with two reads, a reload between them could file the new binding's connection under the old binding's key).
     writer_tags = frozenset() if read_only else writer_fence.binding(sqlite_path)
     pool = _REUSED.get()
     if pool is not None and pool.thread == threading.get_ident():
@@ -141,7 +141,7 @@ def _open_writable(
     return connection
 
 
-# -- Router speed stage 2, item 4: connections reused within one objective job -------------------------------------
+# -- connections reused within one objective job -------------------------------------------------------------------
 
 #: The open scope's pool (:func:`reused_connections`); None outside one.
 _REUSED: ContextVar["_ConnectionPool | None"] = ContextVar("learnloop_reused_connections", default=None)
@@ -149,17 +149,17 @@ _REUSED: ContextVar["_ConnectionPool | None"] = ContextVar("learnloop_reused_con
 
 @contextmanager
 def reused_connections() -> Iterator[None]:
-    """Router speed stage 2, item 4: inside, every :func:`connect` made **on the thread that opened the scope** hands
+    """Inside, every :func:`connect` made **on the thread that opened the scope** hands
     out a connection of this scope's pool instead of opening one (SQLite parses the whole schema at a connection's
     first statement: about 2 ms here, hundreds of times in one objective job). Other threads (the job's model calls,
-    which copy its context) open their own as before, so no connection ever crosses a thread.
+    which copy its context) open their own, so no connection ever crosses a thread.
 
     A connection given back (``close()``, or the end of a repository's ``with`` block, which closes it) is returned
     exactly as a fresh one would be next: its cursors closed (their statements finalized, so no read snapshot
     outlives its user), any transaction its user left open rolled back (as closing discards it: no write lock is
     ever kept), the AD guard's authorizer and trace hook removed (the next user's operation installs its own, through
-    the connection hook, as at an open) and its row factory, isolation level and text factory set back. Landing
-    ruling R4 (Codex's verify N1): a connection on which anything but reads ran during the checkout (a PRAGMA with an
+    the connection hook, as at an open) and its row factory, isolation level and text factory set back. A
+    connection on which anything but reads ran during the checkout (a PRAGMA with an
     argument, a write, DDL, ATTACH, seen by its authorizer: :class:`_PooledSqlite`), or whose API changed its own
     state (a function, a collation, a handler, a limit), is closed at release instead, never handed out again, so no
     setting a user changed reaches the next. Each user holds its own: a connection in use is never handed out again
@@ -251,12 +251,12 @@ class _ReusedConnection:
 
     def __getattr__(self, name: str) -> Any:
         if name in _CONNECTION_STATE_CALLS:
-            object.__setattr__(self, "_changed", True)  # R4: a function, collation, handler or limit outlives it
+            object.__setattr__(self, "_changed", True)  # a function, collation, handler or limit outlives it
         return getattr(self._raw(), name)
 
     def __setattr__(self, name: str, value: Any) -> None:
         if name not in _RESET_ATTRIBUTES:
-            object.__setattr__(self, "_changed", True)  # R4: an attribute the release does not set back
+            object.__setattr__(self, "_changed", True)  # an attribute the release does not set back
         setattr(self._raw(), name, value)
 
     def _track(self, cursor: sqlite3.Cursor) -> sqlite3.Cursor:
@@ -287,7 +287,7 @@ class _ReusedConnection:
             return
         object.__setattr__(self, "_released", True)
         raw = self._connection
-        # Landing ruling R4: whether anything but reads ran in this checkout (seen by the authorizer, whatever
+        # Whether anything but reads ran in this checkout (seen by the authorizer, whatever
         # authorizer the checkout installed); what follows is the pool's own reset, not watched.
         changed = raw.unwatch() or self._changed
         try:
@@ -298,7 +298,7 @@ class _ReusedConnection:
             raw.set_authorizer(None)
             raw.set_trace_callback(None)
             if changed:
-                raw.close()  # R4: a PRAGMA with an argument, a write, DDL or ATTACH ran: never handed out again
+                raw.close()  # a PRAGMA with an argument, a write, DDL or ATTACH ran: never handed out again
                 return
             raw.isolation_level = ""
             raw.row_factory = sqlite3.Row
@@ -309,7 +309,7 @@ class _ReusedConnection:
         self._pool.give(self._key, raw)
 
 
-#: Landing ruling R4: the authorizer actions of a read (a PRAGMA without an argument is one too: see
+#: The authorizer actions of a read (a PRAGMA without an argument is one too: see
 #: :class:`_PooledSqlite`). Transaction control is allowed: the release rolls back what a checkout left open.
 _READ_ACTIONS = frozenset({sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION,
                            sqlite3.SQLITE_RECURSIVE, sqlite3.SQLITE_TRANSACTION, sqlite3.SQLITE_SAVEPOINT})

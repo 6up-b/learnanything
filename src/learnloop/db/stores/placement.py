@@ -1,4 +1,4 @@
-"""The only SQL writer for learner-field F2 placement tables (migrations 172-173).
+"""The only SQL writer for the learner field's placement tables (migrations 172-173).
 
 ``assumption_decisions`` and ``assumption_returns`` are RECEIPT tables:
 append-only, never cleared by replay, never evidence. ``placement_quick_checks``

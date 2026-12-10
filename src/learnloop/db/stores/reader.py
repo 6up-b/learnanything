@@ -24,7 +24,7 @@ _UNDO_OF = (
 
 #: Whether a delete intent of an annotation stands: one no undo names. An undo
 #: withdraws the one delete it names and never another, so a delete written
-#: while a restore was under way still hides the annotation (Codex review F3).
+#: while a restore was under way still hides the annotation.
 #: ``{annotation}`` is the annotation id's SQL expression.
 _STANDING_DELETE = (
     "EXISTS (SELECT 1 FROM source_annotation_events d WHERE d.annotation_id = {annotation} "
@@ -116,10 +116,10 @@ class ReaderStoreMixin:
     def insert_source_exposure_event(
         self, event: Mapping[str, Any], *, clock: Clock | None = None
     ) -> str:
-        """Record one Open-in-source view (§9.2). Called on every span view.
+        """Record one Open-in-source view. Called on every span view.
 
-        RO0 row 4's initiator fields (``router_objective.exposure``) are never in
-        the row's insert (landing ruling R1): they follow in their own savepoint,
+        The exposure receipt's initiator fields (``router_objective.exposure``) are never in
+        the row's insert: they follow in their own savepoint,
         so a refused receipt leaves the opening and its coldness exposure."""
 
         from learnloop.db.stores import router_objective as receipts
@@ -152,7 +152,7 @@ class ReaderStoreMixin:
                     now,
                 ),
             )
-            # RO0 row 4, after the row: who initiated it, only where that was read.
+            # The exposure receipt, after the row: who initiated it, only where that was read.
             receipts.fill_receipt(connection, "source_exposure_events", event_id, receipt)
             connection.commit()
         return event_id
@@ -206,10 +206,10 @@ class ReaderStoreMixin:
         return events
 
     # ------------------------------------------------------------------
-    # P3 reader integration (spec_p3_reader_integration slice 1)
+    # Reader integration
     # ------------------------------------------------------------------
 
-    # -- render views + crosswalk (§3.2) --
+    # -- render views + crosswalk --
 
     def insert_render_view(self, view: Mapping[str, Any], *, clock: Clock | None = None) -> str:
         view_id = view.get("id") or new_ulid()
@@ -308,7 +308,7 @@ class ReaderStoreMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
-    # -- block health (§3.4) --
+    # -- block health --
 
     def upsert_block_health(self, health: Mapping[str, Any], *, clock: Clock | None = None) -> str:
         health_id = health.get("id") or new_ulid()
@@ -363,7 +363,7 @@ class ReaderStoreMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
-    # -- annotations (§4) --
+    # -- annotations --
 
     def create_annotation(self, *, source_id: str, clock: Clock | None = None) -> str:
         annotation_id = new_ulid()
@@ -421,7 +421,7 @@ class ReaderStoreMixin:
     def annotations_for_source(self, source_id: str) -> list[dict[str, Any]]:
         """Annotation heads for a source, omitting delete-intended annotations.
 
-        Deletion is a tombstone disposition event (§4.1) — history keeps every
+        Deletion is a tombstone disposition event — history keeps every
         version and event, but the reading-surface listing honors the learner's
         delete intent. An undo (a disposition event withdrawing one delete by
         its id, reader-pdf-selection) lists it again once no other delete of it
@@ -437,7 +437,7 @@ class ReaderStoreMixin:
         return [self.annotation_head(row["id"]) for row in rows]
 
     def standing_annotation_ids(self) -> set[str]:
-        """Every annotation the Reader lists (no standing delete intent): curriculum C2b's
+        """Every annotation the Reader lists (no standing delete intent): the deliverable curriculum's
         vault notes read the learner's annotations by this rule."""
 
         with self.connection() as connection:
@@ -634,7 +634,7 @@ class ReaderStoreMixin:
             connection.commit()
         return {"version_id": version_id, "anchor_id": anchor_id, "event_id": event_id, "version_ordinal": str(ordinal)}
 
-    # -- capture outbox (§5.3) --
+    # -- capture outbox --
 
     def capture_by_client_key(self, client_idempotency_key: str) -> dict[str, Any] | None:
         with self.connection() as connection:
@@ -656,7 +656,7 @@ class ReaderStoreMixin:
     def recoverable_capture_outbox(self, *, limit: int = 100) -> list[dict[str, Any]]:
         """Rows a drain may claim: `pending` plus stale `draining` rows left behind
         by a crash mid-drain. Reclaiming a `draining` row is safe because conversion
-        is idempotent (§15.2)."""
+        is idempotent."""
 
         with self.connection() as connection:
             rows = connection.execute(
@@ -693,7 +693,7 @@ class ReaderStoreMixin:
             connection.commit()
 
     # ------------------------------------------------------------------
-    # P3 slice 2: reader_background_requests (demand-paged synthesis, §6).
+    # reader_background_requests (demand-paged synthesis).
     # Fenced-lease durable queue -- mirrors the migration-080 surface-mint
     # precedent (lease_epoch bumped on claim; guarded writes fenced on it).
     # ------------------------------------------------------------------
@@ -704,19 +704,19 @@ class ReaderStoreMixin:
         self, *, request_key: str, fields: Mapping[str, Any], revive_cancelled: bool = False,
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """Idempotent enqueue keyed on ``request_key`` (§6.2): the same contract reuses
+        """Idempotent enqueue keyed on ``request_key``: the same contract reuses
         the standing row; a material version change has a different key -> a new row.
 
-        ``revive_cancelled`` (a capture's conversion, Codex re-review of RW1b, F15):
+        ``revive_cancelled`` (a capture's conversion):
         a standing row that was cancelled, or flagged for cancellation while it
         ran, is made runnable again instead of reused dead, because a new
         capture asks for that work. The row keeps its id and its first
-        capture; a completed, failed or obsolete row is reused as before.
+        capture; a completed, failed or obsolete row is reused.
 
         A revival rebinds the row to the reviving capture (its annotation and
         commitment), so the model sees the live capture's inputs and the result
-        maps to its commitment, never the reverted capture's stopped one (Codex
-        final verify of RW1b, F16). The key carries the capture's instructions,
+        maps to its commitment, never the reverted capture's stopped one. The
+        key carries the capture's instructions,
         so a revival only ever happens between captures asking the same thing."""
 
         existing = self.reader_request_by_key(request_key)
@@ -898,7 +898,7 @@ class ReaderStoreMixin:
             return cursor.rowcount > 0
 
     def cancel_reader_request(self, request_id: str, *, clock: Clock | None = None) -> dict[str, Any] | None:
-        """Request cancellation. Never touches the local capture (§6.2). A non-terminal
+        """Request cancellation. Never touches the local capture. A non-terminal
         request flips to ``cancelled``; a running one is flagged so the worker stops."""
 
         now = utc_now_iso(clock)
@@ -915,8 +915,8 @@ class ReaderStoreMixin:
 
     def reader_request_still_held(self, request_id: str, *, releasing_annotation_id: str) -> bool:
         """Whether a synthesis request is still wanted once the capture
-        ``releasing_annotation_id`` lets go of it (Codex re-review of RW1b,
-        F15). Requests dedupe by passage and preset, not by capture, so one
+        ``releasing_annotation_id`` lets go of it. Requests dedupe by passage
+        and preset, not by capture, so one
         row can serve several captures: those whose outbox row converted onto
         it (``target_ref``) and the capture that first made it. It is held
         while any of them other than the releasing one is not deleted, and
@@ -944,8 +944,8 @@ class ReaderStoreMixin:
         """The latest capture other than ``releasing_annotation_id`` whose
         outbox row converted onto this request and whose annotation has no
         standing delete: the capture a request is rebound to when the capture
-        it is bound to is reverted while another still holds it (Codex final
-        verify of RW1b, F16). ``None`` when there is none."""
+        it is bound to is reverted while another still holds it. ``None`` when
+        there is none."""
 
         with self.connection() as connection:
             row = connection.execute(
@@ -960,7 +960,7 @@ class ReaderStoreMixin:
     def rebind_reader_request(
         self, request_id: str, *, annotation_id: str, commitment_id: str | None, clock: Clock | None = None
     ) -> None:
-        """Bind a request to the capture it now serves (F16): the annotation
+        """Bind a request to the capture it now serves: the annotation
         whose instructions the model reads and the commitment its result maps to."""
 
         with self.connection() as connection:
@@ -975,8 +975,8 @@ class ReaderStoreMixin:
         self, request_id: str, *, request_key: str, clock: Clock | None = None
     ) -> str:
         """Move a request to the key its own instructions give it, freeing the
-        key it held for a capture asking something else (Codex verify of RW1b
-        fix round 3, F16 legacy rows). The caller runs this inside the write
+        key it held for a capture asking something else (legacy rows included).
+        The caller runs this inside the write
         transaction that enqueues. When another row already holds that key the
         request takes ``<key>#legacy:<request id>``, a key no enqueue computes,
         so it is never reused or revived again. Returns the key it now holds."""
@@ -996,8 +996,7 @@ class ReaderStoreMixin:
 
     def append_reader_request_proposal(self, request_id: str, proposal: Mapping[str, Any]) -> None:
         """Record one more proposal in a completed request's result: the
-        commitment mapping a rebind adds when the result had none to move
-        (Codex verify of RW1b fix round 3, F16)."""
+        commitment mapping a rebind adds when the result had none to move."""
 
         with self.connection() as connection:
             row = connection.execute(
@@ -1016,9 +1015,9 @@ class ReaderStoreMixin:
     def capture_reverted(self, annotation_id: str, *, reason: str) -> bool:
         """Whether a delete of the annotation with this ``reason`` stands (one
         no undo names): the capture was reverted, so its outbox row converts
-        to no work (Codex re-review of RW1b, F14). The revert reads the same
+        to no work. The revert reads the same
         predicate before it tombstones, so a revert after an undone one writes
-        a new tombstone (Codex final verify of RW1b, F14)."""
+        a new tombstone."""
 
         with self.connection() as connection:
             row = connection.execute(
@@ -1055,7 +1054,7 @@ class ReaderStoreMixin:
     ) -> str:
         """Insert one authored question. Section rows (the default) write the
         same columns as before migration 185 and take its defaults; scoped rows
-        (RW1a's inquiry checks) also carry their scope, style and anchors."""
+        (inquiry checks) also carry their scope, style and anchors."""
 
         now = utc_now_iso(clock)
         question_id = f"raq_{new_ulid()}"
@@ -1097,7 +1096,7 @@ class ReaderStoreMixin:
             fields.get("inquiry_root_event_id"),
         ]
         if scope_kind == "selection":
-            # RW1b (migration 208): whose words the expected answer is, and the
+            # Migration 208: whose words the expected answer is, and the
             # selection reuse key the database keeps unique.
             columns.append("answer_basis")
             values.append(fields.get("answer_basis"))
@@ -1132,7 +1131,7 @@ class ReaderStoreMixin:
     def inquiry_reader_authored_question(
         self, *, inquiry_root_event_id: str, prompt_version: str
     ) -> dict[str, Any] | None:
-        """RW1a: the newest inquiry-scoped question for one root exchange and
+        """The newest inquiry-scoped question for one root exchange and
         prompt version, any status -- its reuse key (a dismissed row suppresses
         re-authoring for its own key)."""
 
@@ -1149,7 +1148,7 @@ class ReaderStoreMixin:
         self, *, extraction_id: str, anchor_span_ids: list[str] | tuple[str, ...], question_style: str,
         prompt_version: str,
     ) -> dict[str, Any] | None:
-        """RW1b: the selection-scoped question for one reuse key (extraction,
+        """The selection-scoped question for one reuse key (extraction,
         anchor spans in reading order, style, prompt version), any status --
         a dismissed row suppresses re-authoring for its own key."""
 
@@ -1197,8 +1196,7 @@ class ReaderStoreMixin:
 
         ``keep_ahead_request`` also records this section as the book's reading
         request (``record_reading_request``) in the same transaction, so a
-        saved report never loses the "keep one chapter ahead" it asked for
-        (UX Phase 1 finishing pass, F8).
+        saved report never loses the "keep one chapter ahead" it asked for.
 
         ``seen_span_ids`` (passages of this section observed by the learner's
         own reading) and ``end_span_id`` (its last readable passage, so
@@ -1328,7 +1326,7 @@ class ReaderStoreMixin:
         self, extraction_id: str, rows: Iterable[Mapping[str, Any]], *, clock: Clock | None = None
     ) -> int:
         """Carry section progress onto a new reading of the same book (re-read
-        safety, 2026-10-14). Each row names ``section_id``, ``spans_seen``,
+        safety). Each row names ``section_id``, ``spans_seen``,
         ``span_count``, ``revealed_at``, ``completed_at`` and
         ``generation_batch_id`` (and, for a carried completion, its
         ``completion_cause`` and ``completion_algorithm_version``); the same monotone rules as
@@ -1402,7 +1400,7 @@ class ReaderStoreMixin:
         self, *, extraction_id: str, section_id: str, from_batch_id: str, batch_id: str,
         clock: Clock | None = None,
     ) -> bool:
-        """Mobile v2 D6: move a section's generation stamp from ``from_batch_id`` to
+        """Move a section's generation stamp from ``from_batch_id`` to
         ``batch_id``, once: False when the stamp is no longer ``from_batch_id`` (another
         process took it). The deferred stamp's claim, as :meth:`mark_section_generation`
         is the untriggered one's."""
@@ -1607,7 +1605,7 @@ class ReaderStoreMixin:
     ) -> bool:
         """Row-status transition (proposed -> answered | dismissed | escalated).
         ``answered`` stamps the response; ``escalated`` pins the minted item;
-        ``self_check`` (RW1a) records the learner's own verdict and leaves the
+        ``self_check`` records the learner's own verdict and leaves the
         status and answer time as they are."""
 
         now = utc_now_iso(clock)
@@ -1635,7 +1633,7 @@ class ReaderStoreMixin:
             return cursor.rowcount > 0
 
     # ------------------------------------------------------------------
-    # P3 slice 2: source objects, relations, canonical mapping proposals (§7).
+    # Source objects, relations, canonical mapping proposals.
     # ------------------------------------------------------------------
 
     def create_source_object(self, *, source_id: str, clock: Clock | None = None) -> str:
@@ -1690,7 +1688,7 @@ class ReaderStoreMixin:
                         new_ulid(), version_id, i, cite.get("revision_id", version["revision_id"]),
                         cite["span_id"], cite.get("block_content_hash"), cite.get("exact_quote"),
                         # A copied citation keeps when it was made: its reading
-                        # is read from that (re-read safety, Codex review F3).
+                        # is read from that (re-read safety).
                         cite.get("created_at") or now,
                     ),
                 )
@@ -1824,8 +1822,8 @@ class ReaderStoreMixin:
     def repoint_mapping_proposal(self, proposal_id: str, *, target_ref: str) -> bool:
         """Point an undecided mapping proposal at another target: a completed
         synthesis request rebound to the capture that still holds it moves its
-        commitment mapping to that capture's commitment (Codex verify of RW1b
-        fix round 3, F16). A decided proposal is the learner's and never moves."""
+        commitment mapping to that capture's commitment. A decided proposal is the
+        learner's and never moves."""
 
         with self.connection() as connection:
             cursor = connection.execute(
@@ -1842,8 +1840,7 @@ class ReaderStoreMixin:
 
         The head is read and its successor appended in one ``BEGIN IMMEDIATE``
         transaction, so a concurrent proposal version lands wholly before or
-        after the review, never between its read and its write (RW4e Codex
-        review F1)."""
+        after the review, never between its read and its write."""
 
         with self.atomic():
             return self._set_source_object_status(source_object_id=source_object_id, status=status, clock=clock)

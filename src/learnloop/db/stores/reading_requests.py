@@ -27,8 +27,7 @@ def _reading_request(row: sqlite3.Row) -> dict[str, Any]:
 
 
 class ReadingRequestStoreMixin:
-    # The book's reading request (UX Phase 1 finishing pass, Codex F8/F9;
-    # migration 199): the Reader's newest position for "keep one chapter
+    # The book's reading request (migration 199): the Reader's newest position for "keep one chapter
     # ahead", the one state that path keeps. Recording a request advances its
     # revision; whoever acts on it settles or fails exactly that revision, so a
     # newer request recorded meanwhile survives.
@@ -162,8 +161,7 @@ class ReadingRequestStoreMixin:
         return cursor.rowcount > 0
 
     def pending_reading_requests(self) -> list[dict[str, Any]]:
-        """Every book's pending reading request, due first (reading-hardening,
-        part 1): the reading sweep's one query per pass. A request with no
+        """Every book's pending reading request, due first: the reading sweep's one query per pass. A request with no
         retry time is due now (one whose worker retries ran out before the
         sweep existed), so every pending request is due now or at its retry
         time."""
@@ -189,7 +187,7 @@ class ReadingRequestStoreMixin:
 
     def reading_request_unsettled(self, extraction_id: str) -> bool:
         """Whether the book this extraction belongs to has a request whose
-        last attempt failed: the Reader's next report asks again (F8)."""
+        last attempt failed: the Reader's next report asks again."""
 
         with self.connection() as connection:
             row = connection.execute(

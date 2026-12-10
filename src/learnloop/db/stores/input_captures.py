@@ -283,7 +283,7 @@ def payload_report(capture: Capture, payload: str | None) -> dict[str, Any]:
 
 
 def packet_detail(connection: Any, capture_id: str) -> dict[str, Any]:
-    """What an evidence packet (EP2) reads for one model input: this capture is its detail row, with no second
+    """What an evidence packet reads for one model input: this capture is its detail row, with no second
     record of the same input. The packet's cutoff, counts and sizes are the capture's own; the request's bytes are
     ``exact`` only when a kept model-call receipt holds bytes with the captured hash and length, else ``missing``
     (a nested or withheld call keeps none). An exported snapshot entry is always ``missing``: the workspace it was
@@ -384,7 +384,7 @@ def dependency_graph(connection: Any, original: WriteRecord) -> tuple[WriteRecor
             if not rows:
                 record = record.join(WriteRecord.incomplete(f"dependency_missing:{kind}:{source_id}"))
             continue
-        # Exact captures already describe their C4 edges, and a certified historical grading had none to describe.
+        # Exact captures already describe their history edges, and a certified historical grading had none to describe.
         # Old id-only receipts must remain labelled unknown.
         if rows and all(row["provenance_version"] == REFERENCE_VERSION
                         or ((frozen := legacy_for_write(connection, row["id"])) is not None and frozen.record.complete)

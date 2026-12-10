@@ -16,7 +16,7 @@ from dataclasses import dataclass
 LIFECYCLE_INPUTS_TABLE = "attempt_lifecycle_inputs"
 #: Written by the live grade application, in the attempt's own transaction.
 BASIS_CAPTURED = "captured_at_application"
-#: Written once by the upgrade to the tag for an attempt applied before it: the set the predecessor's replay read at
+#: Written once by the upgrade to the tag for an attempt applied before it: the set replay read below the tag at
 #: that attempt, from the item lifecycle as it stood at the upgrade. A reconstruction, never observed history.
 BASIS_LEGACY_RECONSTRUCTED = "legacy_reconstructed"
 #: How the set was read: the evidence facets of the learning object's items whose serving row is active or absent.

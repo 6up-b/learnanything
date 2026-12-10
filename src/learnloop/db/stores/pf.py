@@ -1,4 +1,4 @@
-"""SQL for PF-b candidates, solution skeletons and item fingerprints (migration 174).
+"""SQL for generated candidates, solution skeletons and item fingerprints (migration 174).
 
 ``pf_candidates`` and ``item_skeletons`` are WORKFLOW: pipeline state and paid
 outputs that a rebuild never clears or regenerates. ``item_fingerprints`` is
@@ -145,7 +145,7 @@ def item_fingerprints(connection: sqlite3.Connection,
 
 def candidate_verdicts(connection: sqlite3.Connection,
                        candidate_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
-    """The latest ledgered verdicts per PF candidate (Slice 2 §5.8: reports read the ledger).
+    """The latest ledgered verdicts per generated candidate (reports read the ledger).
 
     Per candidate: ``filters`` (filter name -> pass/fail/not_applicable),
     ``filter_details`` (filter name -> the verdict's detail), ``references``

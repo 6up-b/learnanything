@@ -1,4 +1,4 @@
-"""The only SQL for teacher TE1b's lesson suggestions (migration 236; spec_teacher_v1 §15.1, §18.1).
+"""The only SQL for the lesson suggestions (migration 236).
 
 A suggestion is a ``router_decisions`` row (``decision_kind = 'lesson_suggestion'``,
 written by :func:`learnloop.db.stores.router.insert_router_decision`, one per
@@ -73,16 +73,16 @@ def decisions(connection: sqlite3.Connection) -> list[dict[str, Any]]:
         "SELECT * FROM router_decisions WHERE decision_kind = 'lesson_suggestion' ORDER BY created_at, id")]
 
 
-#: Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson offer drawn at a plan block boundary is a ``plan_block``
+#: A lesson offer drawn at a plan block boundary is a ``plan_block``
 #: decision whose chosen ref names it (``plan_refs.LESSON_OFFER_PREFIX``); its card is on the row's detail.
-#: Instruct hand-off IH2 (spec_instruct_handoff_v1 §5 item 3): one drawn after a miss is a ``plan_interrupt`` decision
+#: One drawn after a miss is a ``plan_interrupt`` decision
 #: read the same way, with its own block (``offer_block_id``: the row's ``block_id`` is the block the miss came from).
 OFFER_REF_PREFIX = LESSON_OFFER_PREFIX
 OFFER_DECISION_KINDS = "('plan_block', 'plan_interrupt')"
 
 
 def _offer_decision(row: sqlite3.Row | Mapping[str, Any]) -> dict[str, Any]:
-    """A drawn lesson offer in the shape of a shown TE1b decision (its context, its card, its day), so the
+    """A drawn lesson offer in the shape of a shown suggestion decision (its context, its card, its day), so the
     acceptance model, the decline recovery, the ceiling and a pending Start read both alike."""
 
     out = dict(row)
@@ -98,8 +98,8 @@ def _offer_decision(row: sqlite3.Row | Mapping[str, Any]) -> dict[str, Any]:
 
 
 def offer_decisions(connection: sqlite3.Connection) -> list[dict[str, Any]]:
-    """Every drawn lesson offer (a ``plan_block`` or, from IH2, ``plan_interrupt`` decision naming one), oldest first;
-    none below TE3b's tag."""
+    """Every drawn lesson offer (a ``plan_block`` or, with the follow-up contest, ``plan_interrupt`` decision naming one), oldest first;
+    none below the lesson offers' tag."""
 
     return [_offer_decision(row) for row in connection.execute(
         f"SELECT * FROM router_decisions WHERE decision_kind IN {OFFER_DECISION_KINDS} AND chosen_ref LIKE ? "
@@ -124,7 +124,7 @@ def offer_drawn_since(connection: sqlite3.Connection, decision_id: str) -> bool:
 
 
 def all_decisions(connection: sqlite3.Connection) -> list[dict[str, Any]]:
-    """TE1b's daily decisions and TE3b's drawn offers together, oldest first (identical to :func:`decisions`
+    """The daily suggestion decisions and the drawn offers together, oldest first (identical to :func:`decisions`
     while no offer was ever drawn)."""
 
     offers = offer_decisions(connection)
@@ -212,7 +212,7 @@ def lesson_exists(connection: sqlite3.Connection, lesson_id: str) -> bool:
 
 
 def lesson_open(connection: sqlite3.Connection, lesson_id: str) -> bool:
-    """Teacher v2 TE8a: the lesson exists and has not closed (a resume card's Start)."""
+    """The lesson exists and has not closed (a resume card's Start)."""
 
     return connection.execute("SELECT 1 FROM lessons WHERE id = ? AND closed_at IS NULL",
                               (lesson_id,)).fetchone() is not None
@@ -230,7 +230,7 @@ def open_lesson_learning_objects(connection: sqlite3.Connection) -> set[str]:
 
 
 def open_lessons(connection: sqlite3.Connection) -> list[tuple[str, list[str]]]:
-    """Teacher v2 TE8a: every lesson still open, oldest first: ``(lesson id, its LOs)``."""
+    """Every lesson still open, oldest first: ``(lesson id, its LOs)``."""
 
     if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='lessons'").fetchone() is None:
         return []

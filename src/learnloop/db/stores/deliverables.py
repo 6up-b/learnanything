@@ -1,4 +1,4 @@
-"""Deliverable curriculum C0b's tables (migration 228): ``deliverable_scope_inputs``
+"""Deliverable curriculum tables (migration 228): ``deliverable_scope_inputs``
 (RAW_LEDGER), ``deliverable_scope_resolutions`` and ``deliverable_path_sections``
 (WORKFLOW). Append-only by trigger; display only.
 

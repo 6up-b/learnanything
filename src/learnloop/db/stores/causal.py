@@ -123,7 +123,7 @@ def _decode_causal_mechanism_taxonomy(
 
 class CausalStoreMixin:
 
-    # -- P1 causal hypotheses + diagnosis receipts -----------------------
+    # -- causal hypotheses + diagnosis receipts -----------------------------
 
     def latest_causal_hypothesis_for_episode(
         self, episode_key: str
@@ -391,12 +391,12 @@ class CausalStoreMixin:
         statuses: Sequence[str] = ("candidate", "validated"),
         cause_scope: str | None = "learner_state",
     ) -> list[dict[str, Any]]:
-        """Episode heads, vault-wide, of one exact statement class (Slice 2 T1).
+        """Episode heads, vault-wide, of one exact statement class.
 
         By default only the heads that still stand as a learner belief: a
         head retired or demoted (the cause was refuted, e.g. "That's wrong")
         or scoped to the item, the grader or the session is not a recurrence
-        of the learner's belief (second review F8).
+        of the learner's belief.
         """
 
         status_list = tuple(statuses)
@@ -427,11 +427,11 @@ class CausalStoreMixin:
     ) -> list[dict[str, Any]]:
         """Hypothesis heads for taxonomy minting.
 
-        ``require_operation`` exists because Aug A2 demoted the operation string
-        from grouping key to human-readable label: a hypothesis that carries a
+        ``require_operation`` exists because the operation string is a
+        human-readable label, not the grouping key: a hypothesis that carries a
         repair class and postdictive claims but no operation string is fully
-        clusterable under the new key, and filtering it out would have hidden it
-        behind the label it no longer depends on.
+        clusterable under the key, and filtering it out would hide it
+        behind a label it does not depend on.
         """
 
         operation_clause = (
@@ -464,7 +464,7 @@ class CausalStoreMixin:
         *,
         clock: Clock | None = None,
     ) -> int:
-        """Append missing-vocabulary notes (migration 134, Aug A5).
+        """Append missing-vocabulary notes (migration 134).
 
         Ids are content-addressed by the caller, so re-recording an abstention
         already captured is a no-op.  Returns the number of NEW notes.
@@ -558,9 +558,9 @@ class CausalStoreMixin:
         *,
         clock: Clock | None = None,
     ) -> int:
-        """Persist repair-class definitions durably (migration 133, Aug A2).
+        """Persist repair-class definitions durably (migration 133).
 
-        The definition previously existed only inside the diagnosis receipt in
+        Without this table a definition would exist only inside the diagnosis receipt in
         ``attempt_debug_payloads``, which replay rebuilds.  The mechanism
         taxonomy keys on it, so it has to survive a rebuild.  Rows are
         content-addressed on ``repair_class_id``; re-recording an identical
@@ -827,7 +827,7 @@ class CausalStoreMixin:
             ).fetchone()
         return str(row["mechanism_id"]) if row is not None else None
 
-    # -- P2 causal probe coherence ---------------------------------------
+    # -- causal probe coherence -------------------------------------------
 
     def insert_causal_blind_prediction_bundle(
         self,
@@ -1191,7 +1191,7 @@ class CausalStoreMixin:
         detail: Mapping[str, Any] | None = None,
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """Append one classification event; NEVER raises on a conflict (§4.2).
+        """Append one classification event; NEVER raises on a conflict.
 
         Classification writes happen on the attempt hot path and several honest
         writers can disagree about the same attempt (a primed probe is both a
@@ -1297,7 +1297,7 @@ class CausalStoreMixin:
     def causal_activity_classification(
         self, attempt_id: str
     ) -> dict[str, Any] | None:
-        """The current classification, DERIVED from the event log (§4.2).
+        """The current classification, DERIVED from the event log.
 
         Most contaminated class wins; within it near_clone fails closed (any
         writer asserting a near clone wins). The eligibility flags are always
@@ -1500,7 +1500,7 @@ class CausalStoreMixin:
         *,
         clock: Clock | None = None,
     ) -> None:
-        """Replace P0 duplicated candidate prose with P1 hypothesis references."""
+        """Replace duplicated candidate prose with hypothesis references."""
 
         encoded = _json([dict(value) for value in refs])
         with self.connection() as connection:
@@ -1559,7 +1559,7 @@ class CausalStoreMixin:
         *,
         clock: Clock | None = None,
     ) -> bool:
-        """Replace an OPEN factor's candidate set when it differs (Slice 1 M2).
+        """Replace an OPEN factor's candidate set when it differs.
 
         Only the canonical projection calls this, after a blind attempt's
         diagnosis lands; closed factors keep their history.
@@ -1628,7 +1628,7 @@ class CausalStoreMixin:
     def unresolved_cause_factors_for_attempt(
         self, attempt_id: str, *, status: str = "open"
     ) -> list[dict[str, Any]]:
-        """Open unresolved-cause factors for an attempt (the §9.6 diagnostic card).
+        """Open unresolved-cause factors for an attempt (the diagnostic card).
 
         Each row's ``candidate_causes`` is decoded to the list
         ``[{"facet", "capability"}, ...]`` — the ambiguous cause set a short
@@ -1694,7 +1694,7 @@ class CausalStoreMixin:
     def _presented_causal_candidates(
         self, candidates: Sequence[Any]
     ) -> list[dict[str, Any]]:
-        """Hydrate P1 refs for presentation without duplicating stored claims."""
+        """Hydrate hypothesis refs for presentation without duplicating stored claims."""
 
         presented: list[dict[str, Any]] = []
         for raw in candidates:
@@ -1747,7 +1747,7 @@ class CausalStoreMixin:
     ) -> list[dict[str, Any]]:
         """Open positional-ambiguity factors, optionally one learning object.
 
-        Repair blocking is a per-learning-object question (causal spec §3.9);
+        Repair blocking is a per-learning-object question;
         scanning every open factor on every repair start is both slow and wrong
         in intent, so callers pass the scope they actually mean.
         """
@@ -1794,7 +1794,7 @@ class CausalStoreMixin:
     def unresolved_cause_factors(
         self, *, status: str | None = "open"
     ) -> list[dict[str, Any]]:
-        """Vault-wide unresolved-cause factors (readiness reads; EVSI-2).
+        """Vault-wide unresolved-cause factors (readiness reads).
 
         ``status=None`` returns every factor. Rows carry decoded
         ``candidate_causes`` exactly as :meth:`unresolved_cause_factor` does.
@@ -1998,7 +1998,7 @@ class CausalStoreMixin:
             ).fetchone()
         return row is not None
 
-    # --- Causal repair orchestration (P2 §6, migration 124) ------------------
+    # --- Causal repair orchestration (migration 124) --------------------------
     #
     # Owned by ``learnloop.diagnosis.causal_orchestrator``. Three stores: the
     # append-only
@@ -2032,7 +2032,7 @@ class CausalStoreMixin:
         """Append one probe decision.
 
         Never deduplicated: a repeated identical decision is a repeated
-        observation, and its frequency is exactly what the P4 training records
+        observation, and its frequency is exactly what training records
         need.  ``decision_fingerprint`` carries the content hash so a caller can
         still group identical decisions without losing the counts.
 
@@ -2198,7 +2198,7 @@ class CausalStoreMixin:
         ]
 
     # ------------------------------------------------------------------
-    # Shadow selection receipts (migration 146; decision-value spec §6.6).
+    # Shadow selection receipts (migration 146).
     # Append-only: the table's triggers abort any update/delete, and shadow
     # output has zero live authority — no serving path reads these rows.
     # ------------------------------------------------------------------
@@ -2515,7 +2515,7 @@ class CausalStoreMixin:
     ) -> list[dict[str, Any]]:
         """Probe candidates minted for one unresolved-cause factor.
 
-        Only ``active`` candidates are servable (§6): a candidate that has not
+        Only ``active`` candidates are servable: a candidate that has not
         cleared the review ladder is an unreviewed instrument, and serving it
         would spend learner effort on something no reviewer has admitted.
         """
@@ -2544,8 +2544,7 @@ class CausalStoreMixin:
         ]
 
     # ------------------------------------------------------------------
-    # Diagnosis adjudication store (migration 126;
-    # spec_diagnostic_augmentation_v1.md §2 A4).  Append-only: no update or
+    # Diagnosis adjudication store (migration 126). Append-only: no update or
     # delete method exists here because the table's triggers would abort one.
     # ------------------------------------------------------------------
 
@@ -2556,7 +2555,7 @@ class CausalStoreMixin:
         adjudication_id: str | None = None,
         clock: Clock | None = None,
     ) -> str:
-        """Append one immutable verdict on a diagnosis (A4).
+        """Append one immutable verdict on a diagnosis.
 
         The caller owns validation; this method owns persistence only. The SQL
         CHECKs are the backstop that keeps a crossed verdict/abstention cell out
@@ -2738,7 +2737,7 @@ class CausalStoreMixin:
         id: str | None = None,
         clock: Clock | None = None,
     ) -> str | None:
-        """Record which member of an A4 pair this session's queue offered first.
+        """Record which member of a contrast pair this session's queue offered first.
 
         ``None`` on a duplicate ``(practice_item_id, session_id)``:
         ``serve_due_queue`` re-plans the same session repeatedly, and the order
@@ -2812,7 +2811,7 @@ class CausalStoreMixin:
         id: str | None = None,
         clock: Clock | None = None,
     ) -> str | None:
-        """Record one A3 attempt's outcome; ``None`` when the attempt already has one."""
+        """Record one error-hunt attempt's outcome; ``None`` when the attempt already has one."""
 
         row_id = id or new_ulid()
         with self.connection() as connection:

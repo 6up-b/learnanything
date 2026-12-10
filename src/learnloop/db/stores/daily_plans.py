@@ -1,7 +1,7 @@
-"""The only SQL writer for daily-loop DL1 plan rows (migration 180; built as 174).
+"""The only SQL writer for daily plan rows (migration 180).
 
 ``daily_plans`` is WORKFLOW state (status, budget, the remembered minutes).
-A plan's blocks are ``attention_blocks`` rows carrying the DL1 columns
+A plan's blocks are ``attention_blocks`` rows carrying the plan columns
 (``daily_plan_id``, ``plan_ordinal``, ``lane``, ``chosen_by``, ``decision_ref``,
 ``reading_json``); every decision about them is an append-only
 ``attention_block_events`` receipt. A decision that is not a block (a stop,
@@ -78,7 +78,7 @@ def update_plan(connection: sqlite3.Connection, plan_id: str, **fields: Any) -> 
 def abandon_open_plans_before(
     connection: sqlite3.Connection, local_date: str, *, now: str
 ) -> int:
-    """An open plan from an earlier day is abandoned (§6.10): progress is kept elsewhere."""
+    """An open plan from an earlier day is abandoned: progress is kept elsewhere."""
 
     cursor = connection.execute(
         "UPDATE daily_plans SET status = 'abandoned', stop_reason = 'day_ended', "
@@ -240,7 +240,7 @@ OPEN_HYPOTHESIS_STATUSES = ("candidate", "validated")
 def open_learner_state_hypotheses(
     connection: sqlite3.Connection, learning_object_ids: Iterable[str] | None = None
 ) -> list[dict[str, Any]]:
-    """The unresolved causal hypotheses: THE resolution predicate (owner decision 2026-10-12).
+    """The unresolved causal hypotheses: THE resolution predicate.
 
     The latest version of each ``learner_state`` episode whose status is still
     ``candidate`` or ``validated``, unless it is a validated cause whose
@@ -248,7 +248,7 @@ def open_learner_state_hypotheses(
     carries its id, LO, status, statement, ``created_at``, the evidence it
     rests on (``attempt_id``, ``error_event_id``) and any
     ``promoted_misconception_id``. ``learning_object_ids`` limits the LOs
-    (router R2a's card, review F8, reads the same predicate). Read-only.
+    (the router's card reads the same predicate). Read-only.
     """
 
     wanted = None if learning_object_ids is None else sorted({str(lo) for lo in learning_object_ids})
@@ -295,7 +295,7 @@ def open_learner_state_hypotheses(
 
 def open_workbench_since(connection: sqlite3.Connection, started_at: str, *,
                          origin: str | None = None) -> dict[str, Any] | None:
-    """IH6 (spec_instruct_handoff_v1 §7b): the newest workbench problem a practice session that started at ``started_at``
+    """The newest workbench problem a practice session that started at ``started_at``
     holds open, or None. Read-only.
 
     ``workbench_sessions.practice_session_id`` is only filled at submit, so an open problem names no session. It belongs
@@ -317,7 +317,7 @@ def open_workbench_since(connection: sqlite3.Connection, started_at: str, *,
 
 
 def open_diagnosed_problem_learning_object_ids(connection: sqlite3.Connection) -> frozenset[str]:
-    """LOs with an open diagnosed problem: what "repair" means (owner decision 2026-10-12).
+    """LOs with an open diagnosed problem: what "repair" means.
 
     An open diagnosed problem is either
 
@@ -327,7 +327,7 @@ def open_diagnosed_problem_learning_object_ids(connection: sqlite3.Connection) -
       promoted misconception has since been resolved; or
     * an ``open`` unresolved-cause factor (on the LO of its attempt).
 
-    Slice 1 M2's diagnoses and Slice 2 T1's recurrence groups write both
+    The diagnoses and the recurrence groups write both
     through the shared normalizer; a confirmed repair closes the factor and
     withdraws its candidate hypotheses, so a fixed problem leaves the lane. A
     diagnosed slip (``transient_execution``) or an item, grader or interaction
@@ -350,7 +350,7 @@ def plan_served_origins(connection: sqlite3.Connection) -> dict[str, list[dict[s
     Each entry: ``served_at``, ``session_id``, ``scheduler_candidate_id`` and
     ``serving_origin`` (``daily_plan``, or ``learner_pick`` for a pick the plan
     served). The learner field reads these so a plan-served attempt is labelled
-    ``daily_plan`` rather than ``unknown`` (owner decision 2026-10-12). Empty
+    ``daily_plan`` rather than ``unknown``. Empty
     on a database without the plan tables. Read-only.
     """
 

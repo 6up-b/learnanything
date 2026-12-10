@@ -2,8 +2,8 @@
 
 A vault's tag is published in ``learnloop.toml``, and a process reads it once, when it loads the vault. A process that
 loaded the vault before ``learnloop upgrade`` committed an activation still holds the predecessor's tag, and without
-this fence it would go on writing under the predecessor's rules after the successor's activation (refactor bug
-ledger L42-R2): a grade with no grade-curve row, a lesson check's mass fitted by the old rules, a label-derived
+this fence it would go on writing under the predecessor's rules after the successor's activation: a grade with no grade-curve row,
+a lesson check's mass fitted by the old rules, a label-derived
 mastery update. The design note is ``docs/reviews/refactor-writer-fence.md``.
 
 **What is authoritative.** The tag a write may commit under is the database's, the one row of ``writer_fence``
@@ -12,7 +12,7 @@ successor's state, so it flips at the activation's commit and never before. The 
 value the upgrade writes last; the two differ only while an activation runs (it holds the write lock), after a death
 between the config's publication and the commit (the activation journal stands and the next opener completes it;
 until then the database, still the predecessor's, is the truth), or after a hand edit of the config. A vault no
-fence-aware activation has touched has no row, and then the config is the tag, as before the fence.
+fence-aware activation has touched has no row, and then the config is the tag, as without the fence.
 
 **How a write is checked.** Every writable connection this code opens (``db.connection``) registers SQL functions
 named after the tags it writes under (:func:`binding`): ``learnloop writes under <tag>``, plus the marker
@@ -30,7 +30,7 @@ older binary keeps working until then; from that activation on it is refused wha
 which), its own upgrade included, so the row never falls behind the config.
 
 **Where the binding comes from: the vault the write was computed from.** A connection writes under the tag of the
-vault object whose inputs the work used, never under whatever the process loaded last (review fix round, WF-R1): a
+vault object whose inputs the work used, never under whatever the process loaded last : a
 scope (:func:`writing_under`, entered for a vault by ``learnloop.vault.repository.vault_writes``) binds every
 connection opened in it, and a :class:`~learnloop.db.repositories.Repository` keeps the binding in force when it was
 made (``vault_repository`` binds the tag of the paths' own config). The desktop sidecar and the phone host scope each
@@ -40,7 +40,7 @@ successor together. Only a connection opened outside every scope and every bound
 the newest config this process loaded (:func:`observe`, called by ``load_vault``). A checkout reads its binding once
 (:func:`binding`) and uses it for both the pool's key and the registration.
 
-**A refusal is never swallowed** (WF-R2). On a connection this code opened, the trigger's refusal is raised as
+**A refusal is never swallowed**. On a connection this code opened, the trigger's refusal is raised as
 :class:`WriterFenceRefusal`, a ``BaseException``: no ``except Exception`` takes it, so a best-effort savepoint or a
 broad handler around a fenced write lets it through, and the enclosing transaction (a serve, a grade) rolls back
 whole. Only ``except BaseException`` and a bare ``except`` can catch it; each such handler in ``src`` re-raises or is
@@ -51,7 +51,7 @@ one reloads at its next request. The desktop sidecar and the phone host reload t
 ``learnloop upgrade``); the MCP host drops its cached vault and says try again; a CLI command stops with the
 refusal's words.
 
-**The database's tag never moves backwards** (WF-R4). An activation moves the row only from its predecessor
+**The database's tag never moves backwards**. An activation moves the row only from its predecessor
 (:func:`advance`, under its transaction's lock); ``learnloop upgrade`` starts from the row when it exists, and a
 config that disagrees with it (restored from an older copy, or edited by hand) is set back to the row's tag first.
 

@@ -115,7 +115,7 @@ class ProbeStateRecord:
 
 @dataclass(frozen=True)
 class ProbePresentationRecord:
-    """A durable committed probe assignment (probe redesign spec §5.1)."""
+    """A durable committed probe assignment."""
 
     id: str
     probe_episode_id: str
@@ -146,7 +146,7 @@ class ProbePresentationRecord:
 
 @dataclass(frozen=True)
 class ProbeObservationRecord:
-    """The grading result + posterior transition for one consumed presentation (§5.1)."""
+    """The grading result + posterior transition for one consumed presentation."""
 
     id: str
     attempt_id: str
@@ -161,8 +161,8 @@ class ProbeObservationRecord:
     updates_belief: bool
     eligible_for_completion: bool
     created_at: str
-    # Logged-only observation features (§7.1) and the long-form structured
-    # trace (§8.2). Never read by posterior replay.
+    # Logged-only observation features and the long-form structured
+    # trace. Never read by posterior replay.
     features: dict[str, Any] | None = None
 
 
@@ -282,7 +282,7 @@ def _decode_attempt(row: sqlite3.Row) -> dict[str, Any]:
 def _decode_followup_task(row: sqlite3.Row) -> dict[str, Any]:
     payload = dict(row)
     # Migration 124: the cold-verification inputs ride on the task itself.
-    # Migration 139: so does the §5.7 certificate receipt.
+    # Migration 139: so does the certificate receipt.
     payload["context"] = _loads(payload.pop("context_json", None), None)
     return payload
 

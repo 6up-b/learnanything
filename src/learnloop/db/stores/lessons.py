@@ -1,4 +1,4 @@
-"""Teacher TE1 persistence (migration 234; spec_teacher_v1 §18.1).
+"""Teacher lesson persistence (migration 234).
 
 The lesson ledger (``lessons``, ``lesson_turns``, ``lesson_plans``: append-only,
 a lesson closes once), the raw turn text (``lesson_turn_payloads``), and the
@@ -171,7 +171,7 @@ def receipt(connection: sqlite3.Connection, lesson_id: str) -> dict[str, Any] | 
     return json.loads(row[0]) if row is not None else None
 
 
-# --- Teacher v2 TE8a (migration 282): an open lesson's partial receipts ----------------------------------------------
+# --- open lessons (migration 282): an open lesson's partial receipts -------------------------------------------------
 
 #: A final receipt's ``delayed_checks`` entry that re-lists a check a partial receipt committed carries the partial
 #: receipt's ``seq`` under this key: the check was committed then, and every reader takes it from the partial receipt.
@@ -288,8 +288,8 @@ def receipt_check_entries(connection: sqlite3.Connection, *, until: str) -> list
 def pending_delayed_checks(connection: sqlite3.Connection, *, at: str, config: Any = None) -> list[dict[str, Any]]:
     """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, owner decision 5): every lesson delayed check committed by a
     receipt written by ``at`` and not yet answered as of ``at`` (no attempt on its item after the lesson closed, known
-    at or before ``at``: RO1's availability predicate, a decision-time read), oldest receipt first: ``{lesson_id,
-    learning_object_id, item_id, purpose, due}``. None before migration 234. Ids, dates and purposes only. From TE8a a
+    at or before ``at``: the availability predicate, a decision-time read), oldest receipt first: ``{lesson_id,
+    learning_object_id, item_id, purpose, due}``. None before migration 234. Ids, dates and purposes only. At the open-lessons tag a
     lesson's partial receipts commit checks too (:func:`receipt_check_entries`)."""
 
     from learnloop.db.attempt_availability import attempt_time_sql
@@ -302,7 +302,8 @@ def pending_delayed_checks(connection: sqlite3.Connection, *, at: str, config: A
     for lesson_id, after, entries in receipt_check_entries(connection, until=at):
         for entry in entries:
             if entry.get("source") == "generated":
-                # Teacher TE6: its question was written after the receipt; it is pending once the ledger says ready
+                # A generated check: its question was written after the receipt; it is pending once the ledger says
+                # ready
                 # (by ``at``), and never while it is still being written, missing or exposed.
                 entry = {**entry, **_generated_ready(connection, str(lesson_id), entry, at)}
             item = entry.get("item_id")
@@ -335,7 +336,7 @@ def _generated_ready(connection: sqlite3.Connection, lesson_id: str, entry: Mapp
     return {"item_id": ready[1], "commitment_id": ready[2], "due": ready[3]}
 
 
-# --- Teacher TE2-log (migration 247): the episode log and the lesson screen's intervals -------------------
+# --- the teacher's episode log (migration 247): the episode log and the lesson screen's intervals -------------------
 
 #: An episode's columns set at its opening (everything but the closing fields).
 EPISODE_OPEN_COLUMNS: tuple[str, ...] = (
@@ -350,7 +351,7 @@ EPISODE_OPEN_COLUMNS: tuple[str, ...] = (
 EPISODE_CLOSE_COLUMNS: tuple[str, ...] = (
     "closed_at", "close_reason", "active_seconds", "elapsed_seconds", "unreported_seconds", "missing_intervals",
     "minutes_source", "outcome_attempt_id", "outcome_correctness", "recheck_attempt_id", "gap_result", "lo_undo_state",
-    # Teacher TE2 (migration 248): a probe's refusal reason, and its generated item (unknown at the opening; set
+    # Migration 248: a probe's refusal reason, and its generated item (unknown at the opening; set
     # once with the close, from NULL only).
     "refusal_reason", "generated_item_id",
 )
@@ -419,7 +420,7 @@ def intervals(connection: sqlite3.Connection, lesson_id: str | None = None) -> l
     return [_row(cursor, row) for row in cursor.fetchall()]
 
 
-# --- Teacher TE6 (migration 279): a delayed check's commitment and what became of it --------------------------------
+# --- generated delayed checks (migration 279): a delayed check's commitment and what became of it --------------------
 
 #: The columns of one event row, in insert order.
 DELAYED_COLUMNS: tuple[str, ...] = (

@@ -1,4 +1,4 @@
-"""What a model was shown: the packet manifest and its read-back (evidence packets §7.3, step EP2; the audit's P1).
+"""What a model was shown: the packet manifest and its read-back.
 
 A model call that informs a decision gets one ``packet`` decision record (``learnloop.provenance``), a child of the
 record that holds the call's answer (a ``model_answer``, or a workflow follow-up's ``followup_gate``). Its **core**
@@ -35,7 +35,7 @@ claimed as the bytes that went over the wire: ``prepared`` (the stored bytes are
 whose answer was kept, or of the last operation when none answered), ``pruned``, ``missing`` (with the reason),
 ``not_sent`` (only for ``not_attempted``) or ``unknown``. The response: ``stored``, ``pruned``, ``missing`` or
 ``no_answer``. **No payload store is added**: the bytes stay in ``router_decision_payloads``; the diagnosis family's
-frozen capture (``diagnosis_input_captures``) is that family's manifest (D8) and is read through
+frozen capture (``diagnosis_input_captures``) is that family's manifest and is read through
 ``input_captures.packet_detail``.
 """
 
@@ -368,8 +368,8 @@ def _router_cutoff() -> tuple[tuple[str, str], ...]:
 
 
 def router_cutoff() -> dict[str, Any]:
-    """The cutoff the router's two models read under: the learner's evidence as it stands at the decision (spec §5.2,
-    ``Cutoff.current()`` at the decision's commit version), named by its preset and its serialization's hash (the
+    """The cutoff the router's two models read under: the learner's evidence as it stands at the decision
+    (``Cutoff.current()`` at the decision's commit version), named by its preset and its serialization's hash (the
     same for every decision, so computed once)."""
 
     return dict(_router_cutoff())
@@ -396,7 +396,7 @@ def _as_stored(connection: Any, record: DecisionRecord, record_id: str) -> Decis
 
 
 def write_with_packets(connection: Any, records: Iterable[DecisionRecord], router: Mapping[str, Any] | None) -> None:
-    """Write ``records`` in order (each with the id it was given or the next of the stream, as before) and, after each
+    """Write ``records`` in order (each with the id it was given or the next of the stream) and, after each
     routed model answer, its packet, built from the answer as stored (its trace and time). A packet that cannot be
     built or written is logged and dropped: it never changes a record or the learner's action."""
 

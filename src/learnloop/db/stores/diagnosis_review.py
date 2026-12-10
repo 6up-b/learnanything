@@ -1,4 +1,4 @@
-"""Scratch-only tables for the Slice 1 M1 offline diagnosis review.
+"""Scratch-only tables for an offline diagnosis review.
 
 These tables are created ONLY inside a backup-API copy of a vault database
 (the run's ``scratch.sqlite``); they are never a vault migration and never

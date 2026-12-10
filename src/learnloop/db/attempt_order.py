@@ -8,13 +8,13 @@ replay rebuilds other state than live left.
 
 Two policies, chosen by the vault's tag (:func:`attempt_order_for`):
 
-* :data:`LEGACY_ORDER`, below ``mvp-0.65``: ``(created_at, id)``, the predecessor's order exactly.
+* :data:`LEGACY_ORDER`, below ``mvp-0.65``: ``(created_at, id)``, the order below the tag exactly.
 * :data:`APPLICATION_ORDER`, from ``mvp-0.65``: ``(created_at, sequence, id)``, where ``sequence`` is the attempt's
   row in ``attempt_application_order``: reserved by ``apply_attempt`` inside its own write transaction, so it is the
-  order the grades were applied in, or ranked by the upgrade in the predecessor's order for attempts applied before
+  order the grades were applied in, or ranked by the upgrade in the pre-tag order for attempts applied before
   it (``legacy_order_unknown``: what really happened was never recorded). Occurrence time stays the primary key; the
   sequence only breaks ties inside one ``created_at``. An attempt with no row sorts after every attempt of its second
-  that has one, then by id (:data:`UNBOUND_SEQUENCE`), so a ledger without rows orders exactly as the predecessor.
+  that has one, then by id (:data:`UNBOUND_SEQUENCE`), so a ledger without rows orders exactly as below the tag.
 
 A position is the pair ``(created_at, attempt id)`` replay already passes; its sequence is looked up (in SQL from
 the table, in Python from the loaded map), so a bound and the rows it bounds are always keyed alike.
@@ -33,7 +33,7 @@ from typing import Any, TypeVar
 APPLICATION_ORDER_TABLE = "attempt_application_order"
 #: ``basis`` of a sequence ``apply_attempt`` reserved: the order the attempt was applied in.
 BASIS_APPLIED = "applied"
-#: ``basis`` of a sequence the upgrade ranked in the predecessor's ``(created_at, id)`` order.
+#: ``basis`` of a sequence the upgrade ranked in the pre-tag ``(created_at, id)`` order.
 BASIS_LEGACY_ORDER_UNKNOWN = "legacy_order_unknown"
 
 #: Where an attempt with no row sorts among the attempts of its second: after every attempt that has one.

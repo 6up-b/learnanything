@@ -68,12 +68,12 @@ def finish_receipt(connection: Any, event: dict[str, Any], *, owner_kind: str, o
 
 
 def capture_window(request_seconds: float | None) -> float:
-    """Lesson steps spec §16 ``capture_window``: how long a capture's transaction is retried while the database is
+    """``capture_window``: how long a capture's transaction is retried while the database is
     busy, holding the paid answer in memory. It decides only when the learner is told (nothing is resent): the request's
     own allowance (the provider timeout it was sent under), never less than one ``busy_timeout``. This is not a
-    measurement: §16 asks for a bound measured from the longest legitimate writer on a real vault, still owed
+    measurement: the bound should be measured from the longest legitimate writer on a real vault, still owed
     (``docs/reviews/measure-later.md``). An activation that holds the write lock ends with the fence's refusal at its
-    commit whatever the window (§8.1)."""
+    commit whatever the window."""
 
     return max(db_connection.BUSY_TIMEOUT_MS / 1000.0, float(request_seconds or 0.0))
 
@@ -84,7 +84,7 @@ def _busy(error: sqlite3.OperationalError) -> bool:
 
 
 class PaidCapture:
-    """A paid answer's restorable envelope (lesson steps spec §8.1): one ``model_work_checkpoints`` row, written in the
+    """A paid answer's restorable envelope: one ``model_work_checkpoints`` row, written in the
     transaction that finishes the operation's receipt, with an explicit writer-fence check in that transaction, so a
     stale writer's capture and receipt roll back together and a receipt is never ``completed`` without its envelope.
 
@@ -251,7 +251,7 @@ class ModelCallStoreMixin:
         if action == "finish":
             capture = capture_in_finish()
             if capture is not None and capture.covers(self.sqlite_path):
-                # Lesson steps §8.1: the paid answer's envelope commits in the transaction that finishes its receipt.
+                # The paid answer's envelope commits in the transaction that finishes its receipt.
                 capture.commit(_ReceiptFinish(event, owner_kind, owner_id))
                 return
             # This call already owns a durable start. A late response may

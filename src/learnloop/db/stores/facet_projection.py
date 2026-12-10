@@ -183,7 +183,7 @@ class FacetRecallState:
 
 @dataclass(frozen=True)
 class CanonicalFacetRecallState:
-    """Canonical shared facet belief (KM2 §7.1), keyed on the post-merge facet id
+    """Canonical shared facet belief, keyed on the post-merge facet id
     and observed capability. ``practice_item_id=None`` is the shared aggregate."""
 
     id: str
@@ -206,7 +206,7 @@ class CanonicalFacetRecallState:
 
 @dataclass(frozen=True)
 class FacetCapabilityEvidence:
-    """Capability-sliced certification ledger (KM2 §7.1). A replayable cache
+    """Capability-sliced certification ledger. A replayable cache
     derived from immutable observations, not a new evidence source."""
 
     facet_id: str
@@ -216,13 +216,13 @@ class FacetCapabilityEvidence:
     embedded_positive_mass: float
     embedded_negative_mass: float
     certification_credit: float
-    # A1 guard 2 (migration 141): the split ``certification_credit`` is capped
+    # Migration 141: the split ``certification_credit`` is capped
     # from. ``certification_credit`` stays the ONE number Demonstrated reads;
     # these say how it was earned, so the cap is auditable without re-running
     # the projection.
     direct_certification_credit: float = 0.0
     embedded_certification_credit: float = 0.0
-    # A1 guard 1: mass a ``supporting`` target would have earned had the trace
+    # Mass a ``supporting`` target would have earned had the trace
     # shown its facet exercised. Recorded, never silent.
     unexercised_supporting_mass: float = 0.0
     independent_surface_groups: list[str] = field(default_factory=list)
@@ -353,7 +353,7 @@ class FacetProjectionStoreMixin:
         """Facet ids with legacy per-LO recall evidence (mvp-0.6 first-touch lock).
 
         Reads only the legacy table on purpose: canonical mvp-0.7 facets are NOT
-        first-touch-locked (§3.4 — that would defeat the grace window). They lock
+        first-touch-locked (that would defeat the grace window). They lock
         through the independence gate in ``_facet_independence_locked`` (distinct
         surface groups / independent mass / active-goal scope) instead.
         """
@@ -389,7 +389,7 @@ class FacetProjectionStoreMixin:
                 ).fetchone()
         return _facet_recall_state(row) if row is not None else None
 
-    # -- KM2 canonical shared facet state (§7.1) --------------------------------
+    # -- canonical shared facet state -----------------------------------
     # These read/write the canonical `facet_recall_state`, `facet_capability_evidence`,
     # and `facet_merges` tables. They are consumed only under mvp-0.7; the legacy
     # per-LO `evidence_facet_recall_state` methods above stay untouched so mvp-0.6
@@ -456,7 +456,7 @@ class FacetProjectionStoreMixin:
 
     def facet_independence_evidence(self, facet_id: str) -> tuple[int, float]:
         """(#distinct direct surface/correlation groups, independent mass) for the
-        independence-gated lock trigger (§3.4). Direct evidence only."""
+        independence-gated lock trigger. Direct evidence only."""
 
         groups: set[str] = set()
         for cell in self.facet_capability_evidence_for_facet(facet_id):
@@ -474,7 +474,7 @@ class FacetProjectionStoreMixin:
 
     def canonical_observation_ledger(self) -> list[dict[str, Any]]:
         """Every graded attempt in global chronological order with its
-        non-superseded grading evidence (KM2 projection input).
+        non-superseded grading evidence (a projection input).
 
         Chronological across LOs so the derived canonical belief state is
         deterministic regardless of per-LO replay order; beta masses accumulate
@@ -493,15 +493,15 @@ class FacetProjectionStoreMixin:
             return load_canonical_observation_ledger(connection)
 
     def canonical_observation_ledger_v2(self, *, order: AttemptOrder = LEGACY_ORDER) -> list[dict[str, Any]]:
-        """P0.3 (§4.3) authoritative-events ledger. Extends the mvp-0.7 row with the
+        """The authoritative-events ledger. Extends the mvp-0.7 row with the
         administration, the ACTIVE calibrated grade interpretation/adjudication, the
         grader/calibration lineage, the target-contract pin, and quarantine state.
 
         The mvp-0.8 projection reads only these authoritative events; the legacy
         summary columns are never replay inputs. The base attempt/evidence shape is
-        the byte-identical v1 shape so the projection loop stays shared; the P0.3
+        the byte-identical v1 shape so the projection loop stays shared; the
         lineage fields are ADDED (never removed) -- projector tests fail if a variant
-        omits them (§9.2 bullet 3)."""
+        omits them."""
 
         with self.connection() as connection:
             if not connection.in_transaction:
@@ -594,7 +594,7 @@ class FacetProjectionStoreMixin:
                 now=now,
             )
 
-    # -- capability residual activation (§4.2, KM5; DEFAULT OFF) -----------------
+    # -- capability residual activation (DEFAULT OFF) -----------------
 
     def replace_capability_residual_state(
         self,
@@ -603,7 +603,7 @@ class FacetProjectionStoreMixin:
         algorithm_version: str,
         clock: Clock | None = None,
     ) -> None:
-        """Make the derived capability-residual activation state equal a projection (§4.2).
+        """Make the derived capability-residual activation state equal a projection.
 
         Like :meth:`replace_canonical_facet_state`, this persists a pure
         projection over the observation ledger + closed episodes, so a rebuild
@@ -660,7 +660,7 @@ class FacetProjectionStoreMixin:
             ).fetchone()
         return _capability_residual_row(row) if row is not None else None
 
-    # -- pre-first-practice identifiability watermark (§11.3, KM5) ---------------
+    # -- pre-first-practice identifiability watermark ---------------
 
     def identifiability_watermark(self, subject_id: str) -> dict[str, Any] | None:
         with self.connection() as connection:
@@ -701,14 +701,14 @@ class FacetProjectionStoreMixin:
             )
             connection.commit()
 
-    # -- facet_merges: transitive resolution, cycle-rejected at write (§3.4) ------
+    # -- facet_merges: transitive resolution, cycle-rejected at write ------
 
     def facet_merge_map(self, *, include_in_flight: bool = False) -> dict[str, str]:
         """The settled merge map, retired facet -> survivor.
 
         Rows of a facet-identity merge or undo still in flight (``applying`` or
         ``undoing``) are left out until it settles: facets.yaml is the authority
-        meanwhile (``stores.facet_identity.settled_merge_rows``, review F12).
+        meanwhile (``stores.facet_identity.settled_merge_rows``).
         ``include_in_flight`` returns every row, for the write-time checks.
         """
 
@@ -721,7 +721,7 @@ class FacetProjectionStoreMixin:
         return {str(r["retired_facet_id"]): str(r["surviving_facet_id"]) for r in rows}
 
     def resolve_facet_merge(self, facet_id: str, merge_map: Mapping[str, str] | None = None) -> str:
-        """Resolve a facet id transitively to its terminal survivor (§7.1)."""
+        """Resolve a facet id transitively to its terminal survivor."""
 
         table = dict(merge_map) if merge_map is not None else self.facet_merge_map()
         return _resolve_merge(facet_id, table)
@@ -738,7 +738,7 @@ class FacetProjectionStoreMixin:
         """Record a pre-lock reviewed merge; reject a row that creates a cycle.
 
         A cycle would make transitive resolution non-terminating; it is rejected
-        at write time so the map can always be resolved to a fixed point (§7.1).
+        at write time so the map can always be resolved to a fixed point.
         """
 
         if retired_facet_id == surviving_facet_id:
@@ -870,7 +870,7 @@ class FacetProjectionStoreMixin:
             created_at,
         ]
         if projection_switches is not None:
-            # Router objective RO1 (migration 244): the switches a replay derived
+            # The router objective (migration 244): the switches a replay derived
             # persisted state under, the projection's defaults snapshot. Written
             # only by a rebuild that replays attempts, and only when given.
             columns.append("projection_switches_json")
@@ -1008,7 +1008,7 @@ class FacetProjectionStoreMixin:
         how many learning objects/facets it recomputed. Ordered oldest-first.
 
         The projection version is a second, finer boundary: a canonical
-        projection semantics change (P2 §4.4 — probe/primed attempts become
+        projection semantics change (for example, probe/primed attempts becoming
         assisted) retro-changes derived facet state without touching the vault
         algorithm version, and must still surface as one honest "estimates
         recomputed, your evidence unchanged" entry rather than silently.
@@ -1021,7 +1021,7 @@ class FacetProjectionStoreMixin:
         rebuild recomputes estimates the learner has already SEEN, under a
         projection version that was never in force when they saw them — and
         under the old rule it emitted nothing at all.  A silent state change is
-        the failure mode `spec_diagnostic_augmentation_v1.md` A6 exists to
+        the failure mode this boundary exists to
         prevent: the system must be able to say it was wrong.
 
         So the first row emits a boundary exactly when it recomputed prior
@@ -1056,7 +1056,7 @@ class FacetProjectionStoreMixin:
                 if raw_projection is not None
                 else previous_projection
             )
-            # Measurement §5.2 (migration 138): a third, independent boundary.
+            # Migration 138: a third, independent boundary.
             # The contract-frontier denominator moves DISPLAYED mastery with no
             # change to the evidence or the projection, so it needs its own
             # version — attributing the entry to either existing one would name a

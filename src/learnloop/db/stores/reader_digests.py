@@ -1,4 +1,4 @@
-"""Reader workbench RW6b: ``reader_session_digests`` (migration 227).
+"""Reader workbench: ``reader_session_digests`` (migration 227).
 
 Plain SQL over a caller's connection; the caller owns the transaction. The
 writer is :mod:`learnloop.instructional.reader_followups`. One row per reader
@@ -59,12 +59,12 @@ def update_digest(connection: sqlite3.Connection, digest_id: str, **columns: Any
         (*[values[name] for name in names], digest_id))
 
 
-#: RW6b part 2: the narrative's columns. Written once per session by
+#: The narrative's columns. Written once per session by
 #: :func:`set_narrative` (``learnloop.instructional.reader_digest``), never by
-#: ``update_digest``; part 1's planner compares a row without them.
+#: ``update_digest``; the follow-up planner compares a row without them.
 NARRATIVE_COLUMNS = ("narrative_md", "cited_event_ids_json", "model", "prompt_version")
-#: The narrative's label on every surface (spec §9.2, UX §4.8) and its
-#: authority (W1 tier 1: salience only, never evidence).
+#: The narrative's label on every surface and its
+#: authority (salience only, never evidence).
 NARRATIVE_LABEL = "summary written by LearnLoop's model"
 NARRATIVE_AUTHORITY = "salience_only"
 #: The decoded keys of the narrative's columns (``_decode``'s names).
@@ -73,12 +73,12 @@ NARRATIVE_KEYS = frozenset({"narrative_md", "cited_event_ids", "model", "prompt_
 
 def set_narrative(connection: sqlite3.Connection, digest_id: str, *, narrative_md: str | None,
                   cited_event_ids: Sequence[str] | None, model: str, prompt_version: str) -> bool:
-    """Write the session's narrative once (RW6b part 2): True when written.
+    """Write the session's narrative once: True when written.
 
     ``narrative_md`` None records an attempt whose narrative was dropped
     (``prompt_version`` set marks the session as narrated either way: once
     per session). A row already narrated is left as it is (another process
-    got there first). ``updated_at`` is left alone: it is part 1's planning
+    got there first). ``updated_at`` is left alone: it is the follow-up planner's
     clock, and a narrative never supersedes a plan."""
 
     cursor = connection.execute(
@@ -90,7 +90,7 @@ def set_narrative(connection: sqlite3.Connection, digest_id: str, *, narrative_m
 
 
 def without_narrative(row: Mapping[str, Any] | None) -> dict[str, Any] | None:
-    """A decoded digest row without its narrative (part 1's comparisons)."""
+    """A decoded digest row without its narrative (the follow-up planner's comparisons)."""
 
     return None if row is None else {key: value for key, value in row.items() if key not in NARRATIVE_KEYS}
 

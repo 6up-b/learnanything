@@ -296,8 +296,7 @@ class IngestQueueStoreMixin:
 
     def newest_ingest_job_by_payload(self, job_type: str, key: str, value: str) -> dict[str, Any] | None:
         """The newest job of ``job_type`` whose payload's top-level ``key`` is
-        ``value``, over the whole queue (Reader RW5d P2b, Codex review F8: a
-        rich figure job by the quick figure it follows)."""
+        ``value``, over the whole queue (a rich figure job by the quick figure it follows)."""
 
         with self.connection() as connection:
             row = connection.execute(
@@ -860,7 +859,7 @@ class IngestQueueStoreMixin:
         """Every job of ``job_types`` whose payload or result names
         ``source_id``, newest first. Filtered by source before anything is
         limited, so a book's whole history stays visible however much other
-        work the library has done since (UX Phase 1 review F10).
+        work the library has done since.
 
         A job is also found through the work it queued: a job whose payload
         carries ``auto_build.planner_job_id`` and ``auto_build.source_id``
@@ -868,7 +867,7 @@ class IngestQueueStoreMixin:
         association) names its planner. A link's planner learns its book only
         from the import, so if it dies after queuing its build and before
         saving its result, that persisted association is what still ties it
-        to the book (UX Phase 1 re-review F3)."""
+        to the book."""
 
         placeholders = ",".join("?" for _ in job_types)
         with self.connection() as connection:
@@ -983,7 +982,7 @@ class IngestQueueStoreMixin:
 
         Lets a host recover queued work no worker is running (after a restart,
         or when starting a worker failed) without waking one for work it
-        could not claim (reading-hardening Codex review 2, F1)."""
+        could not claim."""
 
         clauses: list[str] = []
         params: list[Any] = []

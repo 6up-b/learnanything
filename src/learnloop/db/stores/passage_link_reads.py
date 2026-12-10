@@ -1,5 +1,5 @@
 """A read of the cue judge's ``passage_links`` (migration 215) shared by the scratchpads' proposals and the menus'
-promoted rows (spec §9.1, §10.6: "from the same machinery"): the other passages a link ties to the same learner
+promoted rows ("from the same machinery"): the other passages a link ties to the same learner
 problem as these passages. No write: its writers are the cue judge's (``db.stores.reader_cue_links``).
 """
 from __future__ import annotations

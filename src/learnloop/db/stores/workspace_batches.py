@@ -1,7 +1,7 @@
 """The stored replies of the workbench's write batches (migration 262): ``desk_op_receipts`` and
 ``pad_op_receipts``, both RECEIPT, append-only by trigger.
 
-A client numbers every batch it sends, desk and pad batches alike, in one sequence (spec §3.4: ``seq``
+A client numbers every batch it sends, desk and pad batches alike, in one sequence (``seq``
 is strictly increasing per client), so the client's last applied number is the larger of the two tables'.
 Callers own the transaction.
 """

@@ -92,13 +92,13 @@ OBSERVATION_CHANNEL_LEARNER_QUESTION = "learner_question_embedded"
 #: Question contexts whose hint-equivalent rows count in the item's window
 #: whatever their practice session (``count_hint_equivalent_question_events``):
 #: defined once in ``learnloop.hint_window``, which the learner field's
-#: question-to-attempt link reads too (RW1c fix round 5, R3).
+#: question-to-attempt link reads too.
 ITEM_WINDOW_QUESTION_CONTEXTS = hint_window.ITEM_WINDOW_QUESTION_CONTEXTS
 
 
 class BlueprintNotReviewed(Exception):
     """A golden-path confirmation named a blueprint version that is not
-    reviewed/active (spec_p2 §3.1 step 1). Nothing is activated."""
+    reviewed/active. Nothing is activated."""
 
     def __init__(self, blueprint_version_id: str, *, status: str | None):
         self.blueprint_version_id = blueprint_version_id
@@ -110,7 +110,7 @@ class BlueprintNotReviewed(Exception):
 
 class GoalAlreadyConfirmed(Exception):
     """The goal already has a confirmed contract head whose content differs from the
-    v1 this confirmation would mint (spec_p2 §1.2 invariant 2). A fresh golden-path
+    v1 this confirmation would mint (a goal has one confirmed contract). A fresh golden-path
     run must use a fresh goal id; an edit mints an append-only successor instead."""
 
     def __init__(self, goal_id: str, *, head_version_id: str | None):
@@ -261,7 +261,7 @@ class _PinnedConnection:
 
 
 def _bindable_plan_presentation(connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> str | None:
-    """Router R2a: the ``plan_presentation_id`` an attempt may record, or None.
+    """The ``plan_presentation_id`` an attempt may record, or None.
 
     The presentation must exist, be of the attempt's item, and not be answered
     by another attempt (the partial unique index would otherwise refuse the
@@ -320,7 +320,7 @@ class Repository(
         coordinator upgrades it, because the upgrade's vault-level step (the
         held-out signals the vault's exam membership qualifies) needs the
         vault, which this path-only constructor does not know (exam
-        protection identity, F3 final). Code that has the vault opens it
+        protection identity). Code that has the vault opens it
         through ``learnloop.vault.repository``.
         """
         self._initialize(sqlite_path, read_only=False)
@@ -346,8 +346,8 @@ class Repository(
         return repository
 
     def _initialize(self, sqlite_path: Path, *, read_only: bool) -> None:
-        # LP-min (a), re-review F2: no attach serves a vault whose activation
-        # did not commit (the successor's label over the predecessor's state).
+        # No attach serves a vault whose activation did not commit (a new
+        # algorithm tag's label over the old tag's state).
         # ``learnloop.vault.repository`` completes it before it attaches.
         refuse_if_interrupted(Path(sqlite_path))
         self.sqlite_path = Path(sqlite_path)
@@ -570,7 +570,7 @@ class Repository(
                 )
             connection.commit()
 
-    # -- Misconception candidates (KM4 §10.3 promotion discipline) -----------
+    # -- Misconception candidates (promotion discipline) ---------------------
 
     def _projected_causal_candidates(
         self,
@@ -578,9 +578,9 @@ class Repository(
         *,
         statement_normalized: str | None = None,
     ) -> list[dict[str, Any]]:
-        """Compatibility projection over P1's single hypothesis owner."""
+        """Compatibility projection over the single hypothesis owner."""
 
-        # Slice 2 T1: the recurrence-group map (empty unless the successor is
+        # The recurrence-group map (empty unless recurrence groups are
         # active) makes merged statement classes one group; singleton classes
         # keep their exact key.
         groups = self.recurrence_group_map()
@@ -590,7 +590,7 @@ class Repository(
             statement_normalized=statement_normalized,
             groups=groups,
         )
-        # Slice 1 §7.6: every grouping goes through the recurrence-key seam.
+        # Every grouping goes through the recurrence-key seam.
         validated_statements = {
             recurrence_key(row, groups)
             for row in heads
@@ -603,7 +603,7 @@ class Repository(
             if row.get("cause_scope") != "learner_state":
                 # Content/instrument-scoped (and legacy "unknown") causes are
                 # not candidate learner beliefs and never reach the repair
-                # offer. Deliberate — but never silent again (G11): the
+                # offer. Deliberate — but never silent again: the
                 # learner-derived defaults now land as learner_state at mint
                 # time, so anything dropped here was explicitly scoped away.
                 logging.getLogger(__name__).debug(
@@ -712,7 +712,7 @@ class Repository(
                     "statement": representative["statement"],
                     "statement_normalized": normalized,
                     "signature": signatures[0] if signatures else None,
-                    # Compatibility-only projection for pre-P1 consumers. The
+                    # Compatibility-only projection for older consumers. The
                     # causal hypothesis itself keeps mechanism NULL until an
                     # operation cluster earns a taxonomy id.
                     "mechanism": latest.get("mechanism")
@@ -748,7 +748,7 @@ class Repository(
         """The open candidate for one normalized statement on an LO, if any.
 
         ``statement_normalized`` may be a raw normalized statement or a
-        recurrence key; a statement whose class was merged (Slice 2 T1)
+        recurrence key; a statement whose class was merged
         resolves to its group's candidate.
         """
 
@@ -895,7 +895,7 @@ class Repository(
                         statement=str(member["statement"]),
                         # The member's own class: an episode's statement is
                         # stable across its versions (a merged group spans
-                        # several statement classes; Slice 2 T1).
+                        # several statement classes).
                         statement_normalized=str(member["statement_normalized"]),
                         mechanism=member.get("mechanism"),
                         operation=member.get("operation"),
@@ -1018,7 +1018,7 @@ class Repository(
     def requested_practice_item_ids(self, *, skip_commitment_ids: Sequence[str] = ()) -> list[str]:
         """Practice items with a learner request not yet consumed by a later attempt.
 
-        *Requested items* (spec §4a) = practice items referenced by a
+        *Requested items* = practice items referenced by a
         ``question_promotions`` row (``created_practice_item_id`` or
         ``existing_practice_item_id``) whose request has no attempt at or after
         that request time, oldest unconsumed request first. This deliberately
@@ -1029,10 +1029,10 @@ class Repository(
         commitment first named it as a ``legacy_practice_item`` target, unless
         the commitment was retired.
 
-        Daily-loop DL2 (intent): ``skip_commitment_ids`` leaves those
+        With intents, ``skip_commitment_ids`` leaves those
         commitments out of the ``help_me_remember`` branch (the intent
         control's own commitments: choosing Master or Keep on an item is not a
-        request, spec §5.3). Empty, the query is exactly the one before DL2."""
+        request). Empty, the query is exactly the one without intents."""
 
         skip = [str(value) for value in skip_commitment_ids]
         skip_clause = (
@@ -1092,7 +1092,7 @@ class Repository(
     def record_learner_claim_application(self, claim_id: str, learning_object_id: str) -> int:
         """Record how many of the LO's attempts were applied when the claim was; that count.
 
-        LP-min (a), re-review F7 (``learner_claims.applied_after_attempts``):
+        For ``learner_claims.applied_after_attempts``:
         called inside the claim's re-anchor transaction, so the count and the
         mastery write read one snapshot. Replay applies the claim after that
         many of the LO's attempts."""
@@ -1139,7 +1139,7 @@ class Repository(
                 placeholders = ",".join("?" for _ in attempt_ids)
                 connection.execute(f"DELETE FROM error_events WHERE attempt_id IN ({placeholders})", attempt_ids)
                 connection.execute(f"DELETE FROM attempt_surprise WHERE attempt_id IN ({placeholders})", attempt_ids)
-                # P1 diagnosis receipts live inside attempt_debug_payloads and
+                # Diagnosis receipts live inside attempt_debug_payloads and
                 # are immutable decision records, not disposable derived state.
                 # replace_attempt_derived_outcome preserves them while replacing
                 # the surrounding replay trace below.
@@ -1152,7 +1152,7 @@ class Repository(
                     item_ids,
                 )
                 # EB difficulty posteriors: nothing writes them since the second floor; replay clears what an older
-                # vault left until arc J drops the table. fitted_parameters is intentionally NOT cleared here:
+                # vault left. fitted_parameters is intentionally NOT cleared here:
                 # fitted sets are inputs to replay, not derived state.
                 connection.execute(
                     f"DELETE FROM item_parameter_state WHERE practice_item_id IN ({placeholders})",
@@ -1406,9 +1406,9 @@ class Repository(
         return _probe_presentation_record(row) if row is not None else None
 
     def qualifying_probe_observation_count_for_session(self, session_id: str) -> int:
-        """Qualifying diagnostic observations recorded in one session (§5.9 cap).
+        """Qualifying diagnostic observations recorded in one session (for the session cap).
 
-        held-grade-evidence (review F3): an observation whose grade a later
+        held-grade-evidence: an observation whose grade a later
         regrade holds for review qualifies nothing while it is held."""
 
         from learnloop.held_grades import held_for_review_attempts
@@ -1432,12 +1432,12 @@ class Repository(
     def probe_observations_for_episode(
         self, probe_episode_id: str, *, as_recorded: bool = False
     ) -> list[dict[str, Any]]:
-        """Observations joined through attempt → presentation → episode (§5.1).
+        """Observations joined through attempt → presentation → episode.
 
         Episode progress is always derived from this join, never cached. Each row
         is the observation record dict plus its attempt and presentation context.
 
-        held-grade-evidence (review F3): the rows are the EFFECTIVE view
+        held-grade-evidence: the rows are the EFFECTIVE view
         (``held_grades.effective_probe_observation_rows``). An observation whose
         grade a later regrade holds for review reads, while it is held, as one
         held on submission is written: no belief update, not qualifying, no
@@ -1662,7 +1662,7 @@ class Repository(
     def most_recent_ended_at(self, *, stale_open_before: str | None = None) -> str | None:
         """When the learner was last really active outside an open session, or None.
 
-        Powers the F7 welcome-back diff (§4.4): the break the re-entry panel is
+        Powers the welcome-back diff: the break the re-entry panel is
         gated on. That is the latest completed-session end or the latest attempt
         that belongs to no still-open session (an attempt outside any session is
         real activity too). The open session's own attempts are excluded so
@@ -1670,7 +1670,7 @@ class Repository(
         are ended at their last activity (``end_open_sessions_except``), so the
         app noticing them late does not reset the break. Read-only, outside replay.
 
-        ``stale_open_before`` (daily-loop DL1, review F2): a session still open
+        ``stale_open_before``: a session still open
         that started before this instant is stale, not the current one, so its
         last activity counts too -- what ``end_open_sessions_except`` would end
         it at (its last attempt or checkpoint write, else its start). The daily
@@ -1708,7 +1708,7 @@ class Repository(
         A session left open because the app closed mid-session ends where the
         learner stopped: its last attempt or checkpoint write, else its start.
         Stamping "now" would stretch it over the whole break and reset the
-        welcome-back gap (daily-loop follow-up, 2026-10-11)."""
+        welcome-back gap."""
 
         now = utc_now_iso(clock)
         with self.connection() as connection:
@@ -1819,7 +1819,7 @@ class Repository(
     def consumer_pins_for_versions(
         self, version_ids: Sequence[str]
     ) -> list[dict[str, Any]]:
-        """UNION projection (§1.5) of every consumer pin whose
+        """UNION projection of every consumer pin whose
         ``target_contract_version_id`` is in ``version_ids``: probe episodes,
         assessment reservations, and administrations. Read-only."""
 
@@ -1864,7 +1864,7 @@ class Repository(
         outbox: Mapping[str, Any],
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """The one local-first capture transaction (§5.3): create annotation +
+        """The one local-first capture transaction: create annotation +
         version + anchor + segments, append the typed interaction event, and write
         ONE durable outbox row -- all in a SINGLE SQLite transaction. On any error
         the whole thing rolls back (no acknowledgement, no orphan). Idempotent on
@@ -1979,7 +1979,7 @@ class Repository(
         }
 
     # ------------------------------------------------------------------
-    # P0.2 grader channel (spec_p0_measurement_correctness §3.1-§3.3, §4.7).
+    # The grader channel.
     # All INSERT-only; model/schema/event rows never receive an UPDATE. The two
     # exceptions are pure projection-head pointers on activity_observations
     # (active_interpretation_id) which are not append-only event tables.
@@ -2008,7 +2008,7 @@ class Repository(
     ) -> str:
         """Insert one immutable model version + its per-Z Dirichlet alpha rows.
 
-        Content-addressed: short-circuits on an existing ``content_hash`` (M1) so a
+        Content-addressed: short-circuits on an existing ``content_hash`` so a
         check-then-act race can never mint a duplicate immutable model. The
         UNIQUE(content_hash) backstop (migration 070) is the hard guarantee."""
 
@@ -2121,8 +2121,8 @@ class Repository(
         return {"kind": "review_flag"} if activated is not None else None
 
     def pending_grade_reviews(self) -> list[dict[str, Any]]:
-        """Active-head grade interpretations flagged for review or quarantined
-        (§4.4, §5). Joined to the observation + administration so the CLI can order
+        """Active-head grade interpretations flagged for review or quarantined.
+        Joined to the observation + administration so the CLI can order
         by influence. Quarantined first, then influence-flagged, then oldest.
 
         An attempt's grade is its newest observation's head, the one the
@@ -2130,7 +2130,7 @@ class Repository(
         before replay reused observations holds one copy per rebuild, and an
         older copy's flag is no pending review (an adjudication of it would
         never reach the projection). An observation with no attempt is listed
-        as before."""
+        on its own."""
 
         with self.connection() as connection:
             rows = connection.execute(
@@ -2169,7 +2169,7 @@ class Repository(
         """Hypothesis heads on an LO; ``statement_normalized`` is a recurrence key.
 
         The key filter runs through :func:`learnloop.recurrence.recurrence_key`
-        (Slice 1 §7.6) rather than SQL equality, so Slice 2 T1's recurrence
+        rather than SQL equality, so recurrence
         groups apply without touching this query. A raw normalized statement
         is accepted too and resolves to its group. ``groups`` is the caller's
         already-loaded group map (loaded here when omitted).
@@ -2214,7 +2214,7 @@ class Repository(
 
         The expiry UPDATE inside ``due_followup_tasks`` is silent by design (it
         is a queue transition, not a label); this is the reconciliation read the
-        per-attempt sweep uses to turn each expiry into a typed §4.3 row.
+        per-attempt sweep uses to turn each expiry into a typed row.
         """
 
         with self.connection() as connection:
@@ -2318,27 +2318,27 @@ class Repository(
             columns.append("declared_stuck")
             values.append(1)
         if attempt.get("reference_status") not in (None, "not_applicable"):
-            # Canonical sources S1 (migration 188): the served item's answer-key
-            # status, recorded once at attempt time (C3). Written only when it
+            # Canonical sources (migration 188): the served item's answer-key
+            # status, recorded once at attempt time. Written only when it
             # says something, like declared_stuck.
             columns.append("reference_status")
             values.append(attempt["reference_status"])
         if (received_at := attempt.get("received_at")) is not None and str(received_at).strip():
-            # Router objective RO1 (migration 244): when the attempt became
+            # The router objective (migration 244): when the attempt became
             # known (exam seeding). Leave blanks NULL so SQL uses created_at
             # and ordinary attempts still write to schemas before migration 244.
             columns.extend(("received_at", "received_at_source"))
             values.extend((received_at, attempt.get("received_at_source") or "recorded"))
         for column in ("difficulty_rating", "first_hint_progress"):
             if attempt.get(column) is not None:
-                # Adaptive difficulty AD1 (migration 213): written only when
+                # Adaptive difficulty (migration 213): written only when
                 # set, so a database attached below 213 still records every
                 # attempt without them.
                 columns.append(column)
                 values.append(attempt[column])
         presentation_id = _bindable_plan_presentation(connection, attempt)
         if presentation_id is not None:
-            # Router R2a (migration 202): the plan presentation this attempt
+            # The router (migration 202): the plan presentation this attempt
             # answers. Checked in this transaction; a wrong or consumed id
             # leaves the attempt unbound (binding never fails a submit).
             columns.append("plan_presentation_id")
@@ -2349,9 +2349,10 @@ class Repository(
             values,
         )
         if attempt.get("active_seconds") is not None:
-            # Recognition and effort RE0 (migration 252): the active seconds follow the row in their own savepoint, as
-            # RO0's columns do, so a refused write leaves the attempt standing with them null (and a vault below 252 has
-            # no such column). Null is never written: a surface that sends no clock reads as missing.
+            # Active seconds (migration 252): they follow the row in their own savepoint, as the router
+            # objective's receipt columns do, so a refused write leaves the attempt standing with them null (and a
+            # vault below 252 has no such column). Null is never written: a surface that sends no clock reads as
+            # missing.
             from learnloop.db.stores import router_objective as receipts
 
             receipts.fill_receipt(connection, "practice_attempts", attempt["id"],
@@ -2405,7 +2406,7 @@ class Repository(
             (attempt["practice_item_id"], attempt["id"], attempt["created_at"], row["slate_id"]),
         )
 
-    # -- UX Phase 1: a book's automatic-build state (migration 198) ----------
+    # -- a book's automatic-build state (migration 198) ------------------------
 
     def source_auto_build_state(self, source_id: str) -> dict[str, Any]:
         """The book's automatic-build generation and pending reading position
@@ -2614,8 +2615,8 @@ class Repository(
         fork_spec: Mapping[str, Any] | None = None,
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """B4: append the step-7 ``depth_milestone_reached`` + ``depth_transition_committed``
-        events AND (when supplied) the step-6 fork lineage/edge/state in ONE transaction.
+        """Append the ``depth_milestone_reached`` + ``depth_transition_committed``
+        events AND (when supplied) the fork lineage/edge/state in ONE transaction.
 
         Idempotent on ``receipt_key`` (the decision/evidence receipt id): a retry that
         replays the same decision finds the prior ``depth_transition_committed`` event
@@ -2735,7 +2736,7 @@ class Repository(
             connection.close()
 
     # ------------------------------------------------------------------
-    # P2 golden path -- atomic confirmation + run events (spec_p2 §3.1, §4, 082)
+    # Golden path -- atomic confirmation + run events (migration 082)
     # ------------------------------------------------------------------
 
     def confirm_golden_path_atomic(
@@ -2751,7 +2752,7 @@ class Repository(
         fault_hook: Any = None,
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """The ONE atomic confirmation (spec_p2 §3.1). In a single transaction:
+        """The ONE atomic confirmation. In a single transaction:
         activate the reviewed blueprint, append goal-contract v1 + head, insert the
         commitment (+v1 version/targets/created event), reserve the fresh assessment
         surface, and mint the run + ``run_started`` event. If ANY part fails the whole
@@ -2762,7 +2763,7 @@ class Repository(
 
         ``fault_hook`` is a test-only seam: a callable invoked with a stage label
         after each internal write. Raising inside it proves the whole boundary rolls
-        back (the §12.6 fault-injection acceptance) -- no partial confirmation.
+        back (a fault-injection test) -- no partial confirmation.
         """
 
         def _fault(label: str) -> None:
@@ -2888,7 +2889,7 @@ class Repository(
             )
             _fault("commitment_created")
 
-            # Step 4: reserve the fresh held-out assessment surface (§8.1).
+            # Step 4: reserve the fresh held-out assessment surface.
             reservation_id: str | None = None
             if reservation is not None:
                 reservation_id = new_ulid()

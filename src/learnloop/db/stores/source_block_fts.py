@@ -1,4 +1,4 @@
-"""Keyword (FTS5 BM25) search over source blocks: ``source_block_fts`` (Slice 2 T6).
+"""Keyword (FTS5 BM25) search over source blocks: ``source_block_fts``.
 
 The index is DERIVED (migration 177): triggers keep it in step with
 ``source_document_blocks`` and :func:`rebuild_source_block_fts` is the body of
@@ -254,7 +254,7 @@ def _link(row) -> AssessmentLink:
 
 def assessment_link_locators(connection: sqlite3.Connection) -> list[AssessmentLink]:
     """Every current assessment-lane provenance link (``exercise`` and
-    ``assessment_alignment``), which never enters a teaching context (ING M8 §9.1).
+    ``assessment_alignment``), which never enters a teaching context .
     """
 
     return [_link(row) for row in connection.execute(
@@ -324,7 +324,7 @@ def extraction_source_ids(connection: sqlite3.Connection, extraction_ids: Iterab
 def existing_spans(connection: sqlite3.Connection,
                    keys: Iterable[tuple[str, str]]) -> set[tuple[str, str]]:
     """Which of ``keys`` (extraction, span) name a block that exists: keys
-    only, never a block's text (RW4d fix round 5: a comparison's contributors
+    only, never a block's text (a comparison's contributors
     are resolved before its protection is checked)."""
 
     wanted = sorted({(str(key[0]), str(key[1])) for key in keys if key and key[0] and key[1]})

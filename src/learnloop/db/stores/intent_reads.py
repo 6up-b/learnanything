@@ -1,8 +1,8 @@
-"""Read-only queries for daily-loop DL2's intent resolution (spec §5.3).
+"""Read-only queries for intent resolution.
 
 Bulk reads over the commitment tables (migration 072) and the attempt
 ledger. Nothing here writes: the control writes through
-``learnloop.curriculum.commitments`` only (§5.1, §10).
+``learnloop.curriculum.commitments`` only.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ def commitments_covering_items(connection: sqlite3.Connection) -> list[dict[str,
     """Every commitment whose HEAD version targets an LO or a practice item.
 
     A commitment whose head targets only source locators, facets or exemplars
-    covers no item (§5.3 step 1), so it is left out here.
+    covers no item, so it is left out here.
     """
 
     rows = connection.execute(
@@ -114,7 +114,7 @@ def events_for(connection: sqlite3.Connection, commitment_ids: list[str]) -> lis
 
 
 def attempts_for_anchor(connection: sqlite3.Connection) -> list[dict[str, Any]]:
-    """Every attempt's FSRS-eligibility inputs, newest last per item (§5.3 anchor)."""
+    """Every attempt's FSRS-eligibility inputs, newest last per item (the recall-target anchor)."""
 
     rows = connection.execute(
         """

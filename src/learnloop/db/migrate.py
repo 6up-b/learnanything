@@ -41,7 +41,7 @@ class UncoordinatedMigrationError(RuntimeError):
     Upgrading a vault's database has a vault-level step: under the vault
     mutation lock, the coordinator records the held-out signals the vault's
     exam membership qualifies (``learnloop.migration_coordinator``; exam
-    protection identity, F3 final). A bare ``Repository(path)`` knows no
+    protection identity). A bare ``Repository(path)`` knows no
     vault, so it creates a database or attaches to a current one and never
     upgrades one: the database is left unchanged.
     """
@@ -79,7 +79,7 @@ class NonEmptyDropError(RuntimeError):
 
 
 #: The named allowances under which an existing database may be upgraded
-#: (F8 of the coordinated-migration verify: enforced at run time, so an
+#: (enforced at run time, so an
 #: aliased, wrapped or getattr'd call of an upgrade function is refused just
 #: like a direct one). Each is entered with :func:`upgrade_allowance` and
 #: nowhere else; ``tests/test_coordinated_migrations.py`` pins who enters
@@ -186,7 +186,7 @@ def apply_migrations(
     :func:`upgrade_allowance` (the coordinator's, an offline review's scratch
     copy, the tests' fixture): outside one, an existing database with
     migrations pending raises :class:`UncoordinatedMigrationError` and is left
-    byte-identical, however this function was reached (F8). Creating a
+    byte-identical, however this function was reached. Creating a
     database, or attaching a current one, needs no allowance.
     :func:`create_or_attach_current` is the vault-less entry
     (``Repository(path)``), which never upgrades.
@@ -381,7 +381,7 @@ def _apply_incremental_migration(
 
 def _refuse_unauthorized(connection: sqlite3.Connection, migration: Migration) -> None:
     """Raise :class:`UncoordinatedMigrationError` for an upgrade of an existing
-    database outside every :func:`upgrade_allowance` (F8). A database with no
+    database outside every :func:`upgrade_allowance`. A database with no
     migration applied yet is being created, which needs no allowance."""
 
     ledger = connection.execute(

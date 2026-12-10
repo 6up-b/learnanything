@@ -188,7 +188,7 @@ def _fields(table: str, columns: str, recoverable: str, how: str, writer: str) -
     return tuple(MutableField(table, column, recoverable, how, writer) for column in columns.split())
 
 
-#: What the evidence reads overwrite, and whether its past can be read back (EP spec §7.1's inventory, re-located
+#: What the evidence reads overwrite, and whether its past can be read back (an inventory re-located
 #: at this tip and extended with the help ledger's set-once updates). A table named in parentheses is derived or
 #: applied at read time, not a stored row. ``as_known_at`` lists every field below ``exact``/``by_timestamp`` that a
 #: read asks for as approximate.

@@ -15,8 +15,8 @@ from learnloop.ids import new_ulid
 
 
 # measurement_events.kind is validated here rather than by a SQL CHECK, so later
-# P0 packages (P0.2 grader channel, P0.3+) extend the vocabulary by appending to
-# this set without a table rebuild (spec_p0_measurement_correctness §3.3, §4.1).
+# measurement packages (the grader channel and later) extend the vocabulary by
+# appending to this set without a table rebuild.
 _MEASUREMENT_EVENT_KINDS: set[str] = {
     "administration_opened",
     "response_appended",
@@ -26,7 +26,7 @@ _MEASUREMENT_EVENT_KINDS: set[str] = {
     "grade_interpreted",
     "projection_rebuilt",
     "correction_appended",
-    # P0.2 grader-channel lifecycle kinds (spec §3.3, §4.4). Model/interpretation
+    # Grader-channel lifecycle kinds. Model/interpretation
     # heads are projections over these append-only transitions; rows never mutate.
     "model_activated",
     "model_retired",
@@ -53,14 +53,13 @@ def _decode_surface(row: sqlite3.Row) -> dict[str, Any]:
 
 class _InjectedLineageFault(RuntimeError):
     """Fault injected inside :meth:`Repository.write_administration_lineage_atomic` to
-    prove the raw-event transaction rolls back as one unit (§7.4 fault injection)."""
+    prove the raw-event transaction rolls back as one unit."""
 
 
 class ActivityStoreMixin:
 
     # ------------------------------------------------------------------
-    # Activity lineage substrate (P0.1; migration 065;
-    # spec_p0_measurement_correctness §3.5-§3.8). SQL only; business logic
+    # Activity lineage substrate (migration 065). SQL only; business logic
     # lives in ``learnloop.substrate.activities`` and
     # ``learnloop.substrate.compat.activity_backfill``.
     # ------------------------------------------------------------------
@@ -75,7 +74,7 @@ class ActivityStoreMixin:
     ) -> str:
         """Content-addressed activity family, idempotent on ``(purpose, legacy_kind, title)``.
 
-        Purpose is immutable for the life of a family (§3.5), so a re-run with the
+        Purpose is immutable for the life of a family, so a re-run with the
         same authoring key reuses the existing family rather than transitioning it.
         """
 
@@ -107,7 +106,7 @@ class ActivityStoreMixin:
                 return family_id
             except sqlite3.IntegrityError:
                 # A racing writer won the UNIQUE(authoring key) backstop (migration
-                # 070); adopt its row rather than duplicating (M1).
+                # 070); adopt its row rather than duplicating.
                 connection.execute("ROLLBACK")
                 row = connection.execute(select_sql, key).fetchone()
                 if row is None:
@@ -147,7 +146,7 @@ class ActivityStoreMixin:
         return version_id
 
     def ensure_activity_card(self, *, family_id: str, clock: Clock | None = None) -> str:
-        """The family's canonical card (one card per family in the P0.1 legacy world).
+        """The family's canonical card (one card per family for legacy items).
 
         Idempotent: returns the family's existing card, creating one if absent.
         """
@@ -196,8 +195,8 @@ class ActivityStoreMixin:
     ) -> str:
         """Content-addressed card version, idempotent on ``(card_id, card_contract_hash)``.
 
-        Two presentations that make the same semantic claim reuse one card version
-        (§3.5); the exact wording lives on the surface, not here. If the requested
+        Two presentations that make the same semantic claim reuse one card version;
+        the exact wording lives on the surface, not here. If the requested
         ordinal is already occupied by a different immutable contract, append at
         the next ordinal. This is required when a newer compiler re-audits a
         legacy card whose version 1 already exists.
@@ -269,8 +268,8 @@ class ActivityStoreMixin:
     ) -> str:
         """Content-addressed surface, idempotent on ``(card_version_id, surface_hash)``.
 
-        surface_hash is the exact-presentation identity (§3.6 rule 1); fingerprint
-        is the shared-stimulus near-clone key (§3.6 rule 2).
+        surface_hash is the exact-presentation identity; fingerprint
+        is the shared-stimulus near-clone key.
         """
 
         with self.connection() as connection:
@@ -317,7 +316,7 @@ class ActivityStoreMixin:
         eligibility_json: str,
         clock: Clock | None = None,
     ) -> str:
-        """Reserve a surface (§4.5). Raises ``sqlite3.IntegrityError`` when a live
+        """Reserve a surface. Raises ``sqlite3.IntegrityError`` when a live
         reservation already exists (partial unique index enforces at most one)."""
 
         reservation_id = new_ulid()
@@ -367,7 +366,7 @@ class ActivityStoreMixin:
         mutation on this append-mostly substrate).
 
         When ``expected_status`` is given the transition is a compare-and-set:
-        it only fires ``WHERE status = expected_status`` (L8), so a caller that
+        it only fires ``WHERE status = expected_status``, so a caller that
         lost a race to a concurrent render/cancel gets ``False`` instead of
         clobbering the winner's terminal status. Returns whether a row transitioned.
         """
@@ -408,19 +407,19 @@ class ActivityStoreMixin:
         enforce_eligibility: bool = False,
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """The render burn boundary (§4.5). Atomically: recheck no prior render,
-        (when ``enforce_eligibility``) re-run the §3.6 collision checks INSIDE the
+        """The render burn boundary. Atomically: recheck no prior render,
+        (when ``enforce_eligibility``) re-run the collision checks INSIDE the
         lock and refuse on collision, insert the administration, insert the
         once-only ``rendered`` exposure, append ``expose`` (+ ``consume`` when
         consuming), and flip the reservation.
 
         Returns ``{"administration": <row dict>, "already_open": bool}``. Under a
         concurrent second render the loser observes the winner's rendered exposure
-        and returns that same administration (expose-at-most-once, §9.5). When
+        and returns that same administration (expose-at-most-once). When
         ``enforce_eligibility`` and a global exposure/fingerprint/quarantine
         collision is present, ROLLBACKs and returns
         ``{"administration": None, "refused": True, "refusal_reason": <reason>}``
-        (§4.5, §7.3 row "exposure collision at render").
+        (an exposure collision at render).
         """
 
         pins = dict(pins or {})
@@ -447,7 +446,7 @@ class ActivityStoreMixin:
                 return {"administration": dict(admin) if admin else None, "already_open": True}
 
             if enforce_eligibility:
-                # The §3.6 rules re-evaluated inside the burn lock (§4.5). A prior
+                # The collision rules re-evaluated inside the burn lock. A prior
                 # render OF THIS surface was already handled above (concurrent
                 # render -> winner). Any remaining exact-hash exposure is a
                 # different surface; a fingerprint hit is a near-clone; a
@@ -612,8 +611,8 @@ class ActivityStoreMixin:
         fault_after: "frozenset[str]" = frozenset(),
         clock: Clock | None = None,
     ) -> dict[str, Any]:
-        """Write the full RAW-EVENT lineage for one administration as ONE transaction
-        (§7.4/§7.5): administration (+ its context, folded in so no NULL-context window
+        """Write the full RAW-EVENT lineage for one administration as ONE transaction:
+        administration (+ its context, folded in so no NULL-context window
         exists) + rendered & submitted exposures + expose/consume lifecycle +
         observation + measurement events (administration_opened, response_appended).
 
@@ -965,7 +964,7 @@ class ActivityStoreMixin:
         supersedes_event_id: str | None = None,
         clock: Clock | None = None,
     ) -> str:
-        # §8.1 reader-envelope columns are all nullable so P0/P1/P2 callers are
+        # The reader-envelope columns are all nullable so other callers are
         # untouched. A UNIQUE index on client_idempotency_key dedupes retries.
         event_id = new_ulid()
         with self.connection() as connection:
@@ -1089,7 +1088,7 @@ class ActivityStoreMixin:
             connection.commit()
 
     def administration_by_legacy_presentation(self, presentation_id: str) -> dict[str, Any] | None:
-        """Idempotency lookup for the §7.1 step-3 presentation backfill: the
+        """Idempotency lookup for the presentation backfill: the
         synthetic administration stores the presentation id in its snapshot."""
 
         with self.connection() as connection:
@@ -1146,8 +1145,8 @@ class ActivityStoreMixin:
         return _decode_surface(row) if row is not None else None
 
     def reserved_assessment_surfaces(self) -> list[dict[str, Any]]:
-        """Surfaces holding a LIVE assessment reservation (§8.1). Used by reader
-        server-side reveal detection (L3) to know which surfaces a reader answer must
+        """Surfaces holding a LIVE assessment reservation. Used by reader
+        server-side reveal detection to know which surfaces a reader answer must
         never leak; each row carries the decoded surface plus its hash/fingerprint."""
 
         with self.connection() as connection:
@@ -1282,7 +1281,7 @@ class ActivityStoreMixin:
         return dict(row) if row is not None else None
 
     def first_live_administration_at(self, purpose: str | None = None) -> str | None:
-        """When the vault first wrote an activity administration itself (not one the §7.1 backfill reconstructed),
+        """When the vault first wrote an activity administration itself (not one the backfill reconstructed),
         of ``purpose`` when given: the stored fact that the activity substrate (or that purpose's writer) existed from
         then on. None when it never wrote one."""
 
@@ -1331,7 +1330,7 @@ class ActivityStoreMixin:
 
     def observation_attempt_id(self, observation_id: str) -> str | None:
         """Reverse of :meth:`observation_by_attempt` — the practice attempt an
-        activity observation was minted for (ruling A: the grade-points
+        activity observation was minted for (the grade-points
         adjudication lane needs the attempt to write its superseding
         ``grading_evidence`` revision). ``None`` for observations with no
         practice-attempt source (e.g. probe/exam-only administrations)."""
@@ -1365,7 +1364,7 @@ class ActivityStoreMixin:
         eligibility_json: str | None = None,
         created_at: str,
     ) -> str:
-        """Direct (non-atomic) administration insert for §7.1 backfill, timestamped
+        """Direct (non-atomic) administration insert for the backfill, timestamped
         at the recorded historical time (never now()) so re-runs stay byte-stable."""
 
         administration_id = new_ulid()
@@ -1449,7 +1448,7 @@ class ActivityStoreMixin:
         return [dict(row) for row in rows]
 
     # ------------------------------------------------------------------
-    # P1 step 2 -- capability aliases, task features, activity patterns (migration 073)
+    # Capability aliases, task features, activity patterns (migration 073)
     # ------------------------------------------------------------------
 
     def upsert_capability_alias(
@@ -1551,7 +1550,7 @@ class ActivityStoreMixin:
     ) -> dict[str, Any]:
         """Content-addressed pattern version, idempotent on ``(pattern_id, content_hash)``.
 
-        B8: the SELECT + INSERT race under ``BEGIN IMMEDIATE``; a lost race (two workers
+        The SELECT + INSERT race under ``BEGIN IMMEDIATE``; a lost race (two workers
         registering the same content) raises ``IntegrityError`` on the
         ``UNIQUE(pattern_id, content_hash)`` backstop and re-SELECTs the winner rather
         than surfacing an error or minting a duplicate."""
@@ -1659,13 +1658,13 @@ class ActivityStoreMixin:
         return dict(row) if row is not None else None
 
     # ------------------------------------------------------------------
-    # P1 step 3 -- family/card authoring side tables (migration 074)
+    # Family/card authoring side tables (migration 074)
     # ------------------------------------------------------------------
 
     def upsert_activity_family_authoring(
         self, *, family_version_id: str, fields: Mapping[str, Any], clock: Clock | None = None
     ) -> None:
-        """Insert/replace the authoring side row keyed by the immutable P0 family
+        """Insert/replace the authoring side row keyed by the immutable family
         version id. The 065 ``activity_family_versions`` row is never touched."""
 
         with self.connection() as connection:
@@ -1782,8 +1781,8 @@ class ActivityStoreMixin:
         return dict(row) if row is not None else None
 
     def activity_family_authoring_purposes(self, family_id: str) -> dict[str, str]:
-        """Authoring purposes across every version of one stable family (§1.1
-        invariant 2 / §9.1 purpose-immutability check), keyed by family_version_id."""
+        """Authoring purposes across every version of one stable family (a family's
+        purpose never changes), keyed by family_version_id."""
 
         with self.connection() as connection:
             rows = connection.execute(
@@ -1805,9 +1804,9 @@ class ActivityStoreMixin:
         return row["family_id"] if row is not None else None
 
     # ------------------------------------------------------------------
-    # P1 step 4: card lineages, richer lineage edges, card-level state
+    # Card lineages, richer lineage edges, card-level state
     # (migration 075). Append-only edges; state keyed by learner x lineage x
-    # scheduler algorithm version (§3.7, §3.8).
+    # scheduler algorithm version.
     # ------------------------------------------------------------------
     def create_card_lineage(
         self,
@@ -1976,7 +1975,7 @@ class ActivityStoreMixin:
         return dict(row) if row is not None else None
 
     # ------------------------------------------------------------------
-    # P1 step 5: administration purpose + context (migration 076 ALTER).
+    # Administration purpose + context (migration 076 ALTER).
     # ------------------------------------------------------------------
     def activity_administration(self, administration_id: str) -> dict[str, Any] | None:
         with self.connection() as connection:
@@ -2008,8 +2007,8 @@ class ActivityStoreMixin:
             connection.commit()
 
     # ------------------------------------------------------------------
-    # P1 step 6: namespaced fingerprint memberships, soft-kinship features,
-    # surface authoring (migration 077). One familiarity namespace (§4.1/§4.2).
+    # Namespaced fingerprint memberships, soft-kinship features,
+    # surface authoring (migration 077). One familiarity namespace.
     # ------------------------------------------------------------------
     def record_fingerprint_membership(
         self,
@@ -2066,7 +2065,7 @@ class ActivityStoreMixin:
         self, *, namespace: str, value_hash: str, exclude_surface_id: str | None = None
     ) -> list[str]:
         """All surfaces in a given (namespace, value_hash) hard group. Every membership
-        is considered -- never first-field-wins (§4.1, fixing the legacy L58 bug)."""
+        is considered -- never first-field-wins."""
 
         with self.connection() as connection:
             rows = connection.execute(
@@ -2207,9 +2206,9 @@ class ActivityStoreMixin:
         return [dict(row) for row in rows]
 
     # ------------------------------------------------------------------
-    # P1 step 7: durable surface-mint requests (migration 078). Modeled on the
+    # Durable surface-mint requests (migration 078). Modeled on the
     # 033 ingest-job lease: exactly one worker drains at a time; an expired lease
-    # is recovered. Enqueue is idempotent on the §5.6 key. Never blocks attempts.
+    # is recovered. Enqueue is idempotent on the request key. Never blocks attempts.
     # ------------------------------------------------------------------
     def enqueue_surface_mint_request(
         self,
@@ -2223,10 +2222,10 @@ class ActivityStoreMixin:
         clock: Clock | None = None,
     ) -> str:
         """Idempotent on ``(card_version, anchor, requested_angle, generator,
-        gate_policy)`` (§5.6). Returns the existing request id when one already
+        gate_policy)``. Returns the existing request id when one already
         exists (any status), else inserts a fresh ``pending`` request.
 
-        B2: ``anchor_surface_id`` is the ``''`` sentinel when absent (mirroring
+        ``anchor_surface_id`` is the ``''`` sentinel when absent (mirroring
         ``requested_angle_json``) so the UNIQUE idempotency index treats "no anchor"
         as one value. The insert races under ``BEGIN IMMEDIATE``; a lost race raises
         ``IntegrityError`` on the UNIQUE constraint and re-SELECTs the winner rather
@@ -2323,7 +2322,7 @@ class ActivityStoreMixin:
         connection.isolation_level = None
         try:
             connection.execute("BEGIN IMMEDIATE")
-            # PF-b generation jobs (generator_version 'pf_*') share this table and
+            # Generated-candidate jobs (generator_version 'pf_*') share this table and
             # its lifecycle but are drained only by `learnloop pf generate`
             # (claim_surface_mint_request); a rotation worker never claims them.
             live = connection.execute(
@@ -2355,7 +2354,7 @@ class ActivityStoreMixin:
             if candidate is None:
                 connection.execute("ROLLBACK")
                 return None
-            # B1 fencing token: every (re)claim bumps lease_epoch so a late write from
+            # Fencing token: every (re)claim bumps lease_epoch so a late write from
             # the prior lease holder carries a stale epoch and is rejected.
             connection.execute(
                 """
@@ -2378,7 +2377,7 @@ class ActivityStoreMixin:
         self, request_id: str, *, worker_id: str, now_iso: str, lease_expires_at: str,
         reclaim_statuses: Sequence[str] = ("pending", "failed"),
     ) -> dict[str, Any] | None:
-        """Claim ONE named request under a fenced lease (PF-b, 078 pattern).
+        """Claim ONE named request under a fenced lease (the 078 pattern).
 
         Claimable when its status is in ``reclaim_statuses`` or it is ``running``
         under an expired lease. Returns the claimed row (with its new
@@ -2437,7 +2436,7 @@ class ActivityStoreMixin:
     ) -> bool:
         """Record the gated candidate and move the request to ``candidate_ready``.
 
-        B1: guarded by ``status = 'running'`` and (when supplied) the fencing
+        Guarded by ``status = 'running'`` and (when supplied) the fencing
         ``lease_epoch``. Returns True iff the write applied; a stale-lease worker's
         write is rejected (rowcount 0) so it can never advance a re-claimed job. The
         lease is deliberately RETAINED here (the same worker admits/rejects next);
@@ -2478,7 +2477,7 @@ class ActivityStoreMixin:
         """Terminal transition to ``admitted`` / ``rejected`` / ``failed``. Releases
         any lease. A failed/rejected candidate row is retained for audit.
 
-        B1: when ``expected_lease_epoch`` is supplied the write is guarded by the
+        When ``expected_lease_epoch`` is supplied the write is guarded by the
         fencing token, and when ``require_active`` is set only a ``running`` /
         ``candidate_ready`` request may transition (so an already-terminal request is
         never re-resolved by a re-run or a stale worker). Returns True iff applied."""
@@ -2512,7 +2511,7 @@ class ActivityStoreMixin:
         self, card_version_ids: Sequence[str], *, clock: Clock | None = None
     ) -> int:
         """Mark all not-yet-terminal mint work for the given card versions ``obsolete``
-        (§5.6: card/family retirement makes pending work obsolete). Returns the count."""
+        (card/family retirement makes pending work obsolete). Returns the count."""
 
         if not card_version_ids:
             return 0
@@ -2532,7 +2531,7 @@ class ActivityStoreMixin:
             return cursor.rowcount
 
     # ------------------------------------------------------------------
-    # P2 step B.11 -- reader dialogue (U-033, §7.6). Reader events ride the P0
+    # Reader dialogue. Reader events ride the shared
     # interaction_events envelope (migration 086 extends the kind vocabulary);
     # these read helpers back the reader service + the replay-derived routing
     # prior projection. No new event table.
@@ -2602,7 +2601,7 @@ class ActivityStoreMixin:
         return None
 
     def activity_family_purpose_for_card_version(self, card_version_id: str) -> str | None:
-        """The immutable family purpose backing a card version (§12.4 role check).
+        """The immutable family purpose backing a card version (for the role check).
         Joins card_version -> card -> family; returns None when the row is absent."""
 
         with self.connection() as connection:
@@ -2619,8 +2618,7 @@ class ActivityStoreMixin:
         return row["purpose"] if row is not None else None
 
     # ------------------------------------------------------------------
-    # P2 ASSESSMENT + RESTORATION + MILESTONE track (migration 087;
-    # spec_p2 §8.2/§8.3/§8.4/§7.5; design B.8-B.10). Append-only inspectable
+    # Assessment, restoration and milestone runs (migration 087). Append-only inspectable
     # run artifacts -- NO measurement/posterior/FSRS/certification here.
     # ------------------------------------------------------------------
 
