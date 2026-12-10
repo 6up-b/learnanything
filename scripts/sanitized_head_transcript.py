@@ -1,8 +1,8 @@
 """Project-authored caption text for the migration-head fixture's one transcript.
 
-Storage S0 (``docs/specs/spec_storage_sync_v1.md`` §7.2) replaced the
-third-party YouTube transcript that the head fixture carried with this text.
-It was written for LearnLoop and is licensed with the repository (Apache-2.0).
+It stands in for the third-party YouTube transcript the head fixture once
+carried, so the tracked fixture holds no third-party text. It was written for
+LearnLoop and is licensed with the repository (Apache-2.0).
 There is one line per caption cue; the sanitizer keeps every cue's ``start``
 and ``duration`` and the ``video_id``, so the transcript keeps its JSON shape
 and every ``t=`` locator in the fixture still names the same span.

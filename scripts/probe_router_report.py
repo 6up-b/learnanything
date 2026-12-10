@@ -1,6 +1,6 @@
 """The report the owner reads before G2's behaviour step: for each recorded post-miss probe decision, the
 predecessor's answer beside the successor evaluator's, with what could be computed and what could not
-(``docs/reviews/refactor-g2-design.md`` §5; G2 step 5). Read-only, and it prints aggregates only: counts, rates and
+(``docs/reviews/refactor-g2-design.md``). Read-only, and it prints aggregates only: counts, rates and
 timings, never an id or a learner's text.
 
 **Two sources.**
@@ -63,11 +63,11 @@ DECISIONS = DP.DESIGN_RECOMMENDATIONS
 AUTOMATIC, LEARNER, PRACTICE = "automatic", "learner", "practice"
 EXACT, AS_OF, MISSING, SYNTHETIC, NOT_COMPUTABLE = "exact", "as_of", "missing", "synthetic", "not_computable"
 
-#: The causal gate's verdicts that are hard stops in the successor too (design §2a): the learner's refusal, machine
+#: The causal gate's verdicts that are hard stops in the successor too: the learner's refusal, machine
 #: checks, an explicit session budget, an unexecutable contract.
 LEARNER_HARD_STOPS = {"defer_machine_checks": "machine_checks", "defer_learner_preference": "learner_preference",
                       "defer_session_budget": "session_budget"}
-#: Which predecessor authority answered, for a verdict the successor removes (design §2c).
+#: Which predecessor authority answered, for a verdict the successor removes.
 REMOVED_AUTHORITY = {
     "probe_now": "the gate's offer (the router decides instead)",
     "defer_recent_burden": "recent diagnostic limit (no admission rule after G2)",
@@ -301,8 +301,8 @@ def vault_opportunities(path: Path) -> list[dict[str, Any]]:
 
 
 def _inputs(*, gap_mean: float | None = None) -> OT.Inputs:
-    """Seven topics, as many as the recorded journeys G1 timed: the missed one (``lo_0``) and six others, two dated
-    uses. ``gap_mean`` None: ``γ_gap``'s seeded prior (``γ``'s), the state of every vault today; a number: an
+    """Seven topics, as many as the recorded diagnosis journeys hold: the missed one (``lo_0``) and six others, two
+    dated uses. ``gap_mean`` None: ``γ_gap``'s seeded prior (``γ``'s), the state of every vault today; a number: an
     illustrative learned ``γ_gap``, labelled as such wherever it is reported."""
 
     gamma = (0.2, 0.01)
@@ -336,7 +336,7 @@ class Case:
 
 
 def synthetic_cases() -> tuple[Case, ...]:
-    """Every case the behaviour step's journeys must cover that the evaluator can see (design §4), on both lanes."""
+    """Every case the behaviour step's journeys must cover that the evaluator can see, on both lanes."""
 
     cases: list[Case] = []
     for channel in ("missing", "flat", "informative", "perfect"):
@@ -396,7 +396,7 @@ def _payload(case: Case) -> DP.DiagnosticProbe:
 
 
 class _Thresholds:
-    """The causal gate's thresholds at their pinned defaults (no fitted scope exists: G1 §2)."""
+    """The causal gate's thresholds at their pinned defaults (no fitted scope exists)."""
 
     recent_diagnostic_limit = int(CAUSAL_PROBE_POLICY_DEFAULTS["recent_diagnostic_limit"])
 

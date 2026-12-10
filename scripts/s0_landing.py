@@ -155,7 +155,7 @@ def _compare(expected: dict, actual: dict, label: str) -> list[str]:
     return problems
 
 
-# --- the database the app opens (Codex review F1) --------------------------------------------------------
+# --- the database the app opens -------------------------------------------------------------------------
 
 
 def vault_database(root: Path, label: str | None = None) -> tuple[Path | None, list[str]]:
@@ -218,7 +218,7 @@ def _require_plain_layout(root: Path, label: str) -> Path:
     return database
 
 
-# --- git and the media inventory (Codex review F2) -------------------------------------------------------
+# --- git and the media inventory ------------------------------------------------------------------------
 
 
 def _git(checkout: Path, *args: str) -> bytes:
@@ -272,9 +272,9 @@ def media_inventory(checkout: Path) -> dict[str, dict]:
 
     A tracked file's expected sha256 is its LFS pointer's oid, or else its
     blob's. The index decides; a file already staged for removal is recovered
-    from HEAD (Codex re-review F8). A working-tree file that git does not
-    track under ``new_textbooks/`` is listed with its current hash. A tracked
-    file the working tree lost, or materialized wrongly, keeps its tracked hash.
+    from HEAD. A working-tree file that git does not track under
+    ``new_textbooks/`` is listed with its current hash. A tracked file the
+    working tree lost, or materialized wrongly, keeps its tracked hash.
     """
     sources = ["new_textbooks", *(f"docs/brainstorming/{paper}" for paper in PAPERS)]
     media = {}
@@ -312,7 +312,7 @@ def _untracked_files(checkout: Path, path: str) -> list[str]:
     ``new_textbooks/``) as a single directory entry ending in ``/``. Its
     working files are listed one by one; its ``.git/`` is not, because the
     merge never deletes untracked files and its index changes whenever git
-    runs there (S0 landing rehearsal).
+    runs there.
     """
     if not path.endswith("/"):
         return [path]
@@ -325,14 +325,14 @@ def _untracked_files(checkout: Path, path: str) -> list[str]:
 
 
 def _missing_papers(media: dict) -> list[str]:
-    """Every reference paper must be in the inventory; none is optional (Codex re-review F8)."""
+    """Every reference paper must be in the inventory; none is optional."""
     return [f"docs/brainstorming/{paper}: in neither git's index nor HEAD, so its bytes cannot be verified; "
             "restore it to the index (git add) or land from a checkout that still tracks it"
             for paper in PAPERS if _destination(f"docs/brainstorming/{paper}") not in media]
 
 
 def _local_edits(checkout: Path, media: dict) -> list[str]:
-    """A plain tracked file whose working bytes differ from git's: only the working copy holds the edits (F7).
+    """A plain tracked file whose working bytes differ from git's: only the working copy holds the edits.
 
     LFS files are left out: their working file is a pointer or the
     materialized object, and only the object's oid is trusted.

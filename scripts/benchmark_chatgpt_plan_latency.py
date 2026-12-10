@@ -8,8 +8,7 @@ under a temporary LEARNLOOP_CONFIG_DIR. The fake answers instantly, so the
 number is the transport's own overhead, not model time: the real
 `ChatGPTPlanProviderClient` (token read, one HTTP request to 127.0.0.1, SSE
 parse, validation, receipts off). Only a real call (`learnloop ai latency`)
-measures the model. (The Codex comparison this script also ran left with the
-Codex transport, refactor C4.)
+measures the model.
 """
 from __future__ import annotations
 
