@@ -20,7 +20,7 @@ from learnloop_sidecar.dto import EmptyParams, ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.registry import method
 from learnloop_sidecar.lesson_boundaries import at_boundary
-from learnloop_sidecar.request_origin import host_mutation
+from learnloop_sidecar.request_origin import bump_for_host, host_mutation
 from learnloop_sidecar.serving import origin_ineligibility
 
 
@@ -198,9 +198,27 @@ def get_start_summary(ctx: SidecarContext, _params: EmptyParams) -> dict[str, An
     )
 
 
+def end_idle_sessions(ctx: SidecarContext, repository) -> list[str]:
+    """End the sessions idle past the limit (``Repository.end_idle_sessions``) before an open session is taken as
+    the current one: the closing device is the request's, and a closed draft's pending self-grade disclosure is
+    settled as a start settles the drafts it ends. A host request that closed one tells the desktop, whose screen
+    may still hold it."""
+
+    closed = repository.end_idle_sessions(
+        ctx.origin_device_id, settle_checkpoint=lambda stale: settle_self_grade_disclosure(repository, stale)
+    )
+    if closed:
+        bump_for_host(ctx)
+    return closed
+
+
 @method("get_session", SessionIdInput)
 def get_session(ctx: SidecarContext, params: SessionIdInput) -> dict[str, Any]:
     _vault, repository = ctx.require_vault()
+    # The phone resumes the session it last held by reading it, and the desktop reads its own when its window comes
+    # back: either may come after a long break with the process still running, so the idle limit is applied here
+    # (a read with nothing idle writes nothing). A session it ends reads as ended, and the client goes to Today.
+    end_idle_sessions(ctx, repository)
     snapshot = session_snapshot(repository, params.session_id)
     if snapshot is None:
         raise SidecarError("not_found", f"Session {params.session_id} was not found.")

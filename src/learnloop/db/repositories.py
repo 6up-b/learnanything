@@ -1708,27 +1708,10 @@ class Repository(
         A session left open because the app closed mid-session ends where the
         learner stopped: its last attempt or checkpoint write, else its start.
         Stamping "now" would stretch it over the whole break and reset the
-        welcome-back gap."""
+        welcome-back gap. The idle limit ends a session by the same rule
+        (``SESSION_LAST_ACTIVITY_SQL``)."""
 
-        now = utc_now_iso(clock)
-        with self.connection() as connection:
-            cursor = connection.execute(
-                """
-                UPDATE sessions
-                SET ended_at = MAX(
-                      started_at,
-                      COALESCE((SELECT MAX(attempt.created_at) FROM practice_attempts attempt
-                                WHERE attempt.session_id = sessions.id), started_at),
-                      COALESCE((SELECT checkpoint.updated_at FROM session_checkpoints checkpoint
-                                WHERE checkpoint.session_id = sessions.id), started_at)
-                    ),
-                    updated_at = ?
-                WHERE ended_at IS NULL AND id != ?
-                """,
-                (now, session_id),
-            )
-            connection.commit()
-            return cursor.rowcount
+        return self._end_open_sessions_at_last_activity("id != ?", (session_id,), clock=clock)
 
     def session_attempt_counts(self, session_id: str, *, since: str | None = None) -> dict[str, int] | None:
         # ``since``: only attempts created at or after it (a takeover's time; timestamps are whole seconds, so an answer

@@ -7,6 +7,7 @@ from pydantic import Field
 from learnloop_sidecar import __version__
 from learnloop_sidecar.context import SidecarContext, config_dto, runtime_health, vault_summary
 from learnloop_sidecar.dto import ParamsModel, versioned
+from learnloop_sidecar.handlers.sessions import end_idle_sessions
 from learnloop_sidecar.registry import METHOD_REGISTRY, method
 
 
@@ -94,15 +95,25 @@ def rpc_ping(_ctx: SidecarContext, _params) -> dict[str, Any]:
     )
 
 
+def _attached_snapshot(ctx: SidecarContext) -> dict[str, Any]:
+    """The snapshot the desktop opens on. Its ``active_session`` is resumed, so a session idle past the limit is
+    ended first: the sidecar may have stayed up across the break, or attached as a secondary, which writes nothing
+    while attaching. ``app_snapshot`` itself stays a read."""
+
+    _vault, repository = ctx.require_vault()
+    end_idle_sessions(ctx, repository)
+    return ctx.app_snapshot()
+
+
 @method("load_vault")
 def load_vault_handler(ctx: SidecarContext, _params) -> dict[str, Any]:
-    return ctx.app_snapshot()
+    return _attached_snapshot(ctx)
 
 
 @method("reload_vault")
 def reload_vault_handler(ctx: SidecarContext, _params) -> dict[str, Any]:
     ctx.reload()
-    return ctx.app_snapshot()
+    return _attached_snapshot(ctx)
 
 
 @method("refresh_vault_files", RefreshVaultFilesInput)
