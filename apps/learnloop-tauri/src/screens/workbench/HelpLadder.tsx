@@ -1,5 +1,4 @@
-// Reader workbench RW2b: the help ladder (UX §5.5, W6; spec §5.2, §5.5, G37,
-// G62, G63). It opens inline below the focused step (never modal, never over
+// The help ladder. It opens inline below the focused step (never modal, never over
 // the learner's work) with all five rungs at once; the suggested rung gets
 // ▸ and *suggested (why?)* when the chooser returns, naming its form in plain
 // words. Choosing and taking are separate: digits and arrows choose, ↵ takes,
@@ -27,7 +26,7 @@ export function HelpLadder({
   const listRef = useRef<HTMLDivElement | null>(null);
   // Opening the ladder is the learner's own press (Ctrl+H): it takes focus
   // once so the digits and arrows reach it. A suggestion that lands later
-  // never moves focus (W12).
+  // never moves focus.
   useEffect(() => {
     listRef.current?.focus();
   }, []);

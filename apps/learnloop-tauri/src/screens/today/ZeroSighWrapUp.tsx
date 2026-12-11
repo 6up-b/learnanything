@@ -1,4 +1,4 @@
-// WB3 DA5: "Zero-Sigh" whole-library retention wrap-up, Peak-End ● Capability Receipts,
+// "Zero-Sigh" whole-library retention wrap-up, Peak-End ● Capability Receipts,
 // Zeigarnik "Handle for tomorrow?" cliffhanger input, and periodic 90s Evergreen revisit card.
 import { useState, type FormEvent } from "react";
 import { COLOR, FONT_MONO } from "../../components/term";

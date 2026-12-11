@@ -1,4 +1,4 @@
-// The Calm Daily Rings move only when the learner did something since they last looked (owner, 2026-12-07): each
+// The Calm Daily Rings move only when the learner did something since they last looked: each
 // ring remembers, per day and on this device, the progress last shown, and on the next showing its arc runs from
 // that value to the current one (about 700 ms, ease-out). A ring that has just closed glows once and its line then
 // says "closed". Nothing moves when nothing changed, the first showing of a day moves nothing (there is no "last

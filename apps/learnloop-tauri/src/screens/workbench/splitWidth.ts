@@ -1,4 +1,4 @@
-// Reader workbench RW2a: the working posture's split (UX S1, W5, W15). The
+// The working posture's split. The
 // workbench takes half the window, resizable and remembered on this device,
 // never under 480 px; the book keeps a readable column beside it; below the
 // app's 1,040 px breakpoint the sides stack.

@@ -1,5 +1,4 @@
-// The Under-the-hood tools that had no tab of their own (UX Phase 2;
-// docs/specs/ux_learnloop_v1.md §5.2). Each is a thin entry point to a screen
+// The Under-the-hood tools that have no tab of their own. Each is a thin entry point to a screen
 // or overlay that already exists, unchanged: the SQLite browser, the
 // inspector, a calibration session, the mistake history, Settings' AI routes.
 // They speak the owner's terminal voice, like the rest of Under the hood.
@@ -33,8 +32,8 @@ export function stateDatabasePath(nodes: VaultTreeNode[]): string | null {
   return walk(nodes) ?? fallback;
 }
 
-/** Data: the SQLite browser on this library's database (was: Library →
- *  state.sqlite), read-only until *allow edits* is switched on (§5.2, Q18). */
+/** Data: the SQLite browser on this library's database, read-only until
+ *  *allow edits* is switched on. */
 export function DataTool({ onError }: { onError: (message: string) => void }) {
   const tree = useCachedQuery(["get_vault_tree"], () => api.getVaultTree(), { tags: [TAG.library] });
   if (!tree.data) {
@@ -132,7 +131,7 @@ export function MistakesTool({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/** Spend & AI routes: Settings holds them until Phase 6 gives this a page. */
+/** Spend & AI routes: Settings holds them, so this opens Settings with its details shown. */
 export function SpendTool({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
     <div className="uth-form">

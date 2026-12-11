@@ -1,10 +1,10 @@
-// Teacher TE1b (spec_teacher_v1 §15.1, §19): the router's lesson suggestion card in Today.
+// The router's lesson suggestion card in Today.
 //
 // "Learn X now? · about 15 min", the topic in plain words and one line of the planner's stored reason (offerWords),
 // with Start, up to two alternatives and "Not right now"; the planner's tail is under "why? ▸". At most one a day (the sidecar draws the day's card once and reads it back),
 // and only ever this card: never a modal or a notification. The card asks for nothing while the sidecar's
-// `teacher.suggestions` key is absent (the parent renders it only then), so with the switch off Today is
-// exactly what it was.
+// `teacher.suggestions` key is absent (the parent renders it only then), so with the switch off Today
+// shows no card.
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { LessonSuggestionDto, LessonSuggestionEntryDto } from "../../api/dto";
@@ -19,7 +19,7 @@ export function LessonSuggestionCard({
   onError
 }: {
   sessionId: string | null;
-  /** Opens the lesson the learner started (a TE1 lesson whose origin is this card's decision). */
+  /** Opens the lesson the learner started (a lesson whose origin is this card's decision). */
   onStartLesson: (entry: LessonEntry) => void;
   onError: (message: string) => void;
 }) {
@@ -63,9 +63,9 @@ export function LessonSuggestionCard({
 
   const pending = card.pendingLesson ?? null;
   if (pending) {
-    // Codex review F2: the learner already said Start, but the lesson never opened (the teacher was
+    // The learner already said Start, but the lesson never opened (the teacher was
     // unavailable, or the app closed in between). Opening it again uses the id the Start recorded.
-    // "Not right now" lets it go (landing ruling R2: `released`; the Start stays recorded).
+    // "Not right now" lets it go (`released`; the Start stays recorded).
     return (
       <section aria-label="Suggested lesson" data-testid="lesson-suggestion-card"
                style={{ margin: "0 18px 10px", padding: "10px 12px", border: `1px solid ${COLOR.border}`,

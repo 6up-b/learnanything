@@ -1,5 +1,4 @@
-// Reader workbench RW2b: "ⓘ where this goes" on every free-text box (UX
-// §4.10; spec W5, G62). A quiet toggle; the line says where that box's text
+// "ⓘ where this goes" on every free-text box. A quiet toggle; the line says where that box's text
 // is routed, and that it never grades. Static: no motion, no dialog.
 import { useState } from "react";
 import { quietLink } from "../../components/PlainParts";

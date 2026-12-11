@@ -1,11 +1,11 @@
 import type { QueueSnapshot, ReentrySummaryDto } from "../../api/dto";
 
 /**
- * How many refreshers the welcome-back panel names. Owner decision P6: re-entry
+ * How many refreshers the welcome-back panel names. Re-entry
  * is a small automatic session, so the sidecar caps the Today queue at the
  * summary's refresher count and reports the cap. When it did, the panel names
  * what that queue actually serves, so the number shown and the session can never
- * disagree (daily-loop audit 2026-10-11). Until that queue is known, the summary.
+ * disagree. Until that queue is known, the summary.
  */
 export function reentryRefreshers(summary: ReentrySummaryDto, queue: QueueSnapshot | null): number {
   if (queue == null || queue.reentryRefresherCap == null) return summary.refresherCount;

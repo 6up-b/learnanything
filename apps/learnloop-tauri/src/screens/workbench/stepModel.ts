@@ -1,10 +1,9 @@
-// Reader workbench RW2a: the step list as the learner sees it (spec §5.1,
-// §5.7; UX §5.1-5.3). The server keeps every version (an append-only ledger);
+// The step list as the learner sees it. The server keeps every version (an append-only ledger);
 // the screen keeps one local list, keyed by each step's first row, and a write
 // queue sends each change with its own idempotency key. Pure functions only.
 import type { WorkbenchEntry, WorkbenchOrigin, WorkbenchStepDto, WorkbenchStepKind, WorkbenchStepVersionDto } from "../../api/dto";
 
-/** Entries that open WITH the book (UX S7, D9; learnloop.reader.workbench). */
+/** Entries that open WITH the book (learnloop.reader.workbench). */
 export const BOOK_OPEN_ENTRIES: ReadonlySet<WorkbenchEntry> = new Set<WorkbenchEntry>(["work_through", "resume", "path_exercise"]);
 
 export function defaultBookVisible(entry: WorkbenchEntry, origin: WorkbenchOrigin): boolean {
@@ -16,7 +15,7 @@ export interface LocalStep {
   key: string;
   /** The newest saved version's row id; null until its add lands. */
   serverId: string | null;
-  /** RW2b: the step's stable id on the server (its first row), once saved:
+  /** The step's stable id on the server (its first row), once saved:
    *  what checks and hints name. */
   chainId?: string | null;
   kind: WorkbenchStepKind;
@@ -56,7 +55,7 @@ export function liveSteps(steps: readonly LocalStep[]): LocalStep[] {
   return steps.filter((step) => !step.deleted);
 }
 
-/** RW2b: the step's id on the server (checks and hints name it), or null. */
+/** The step's id on the server (checks and hints name it), or null. */
 export function stepChain(step: LocalStep): string | null {
   return step.chainId ?? (step.serverId !== null && step.key === step.serverId ? step.key : null);
 }
@@ -76,7 +75,7 @@ export interface SaveStatus {
   reason?: string | null;
 }
 
-/** Every fixed line the workbench shows. Never "error" (UX §5.3, U6). */
+/** Every fixed line the workbench shows. Never "error". */
 export const WORKBENCH_COPY = {
   savedJustNow: "saved · just now",
   retrying: "not saved yet — retrying · your text is safe in this window",
@@ -95,7 +94,7 @@ export const WORKBENCH_COPY = {
   partsAsk: "This selection set up more than one problem. Which one are you working?",
   setupDidNotFinish: "Setup didn't finish.",
   leftKept: "kept — resume any time",
-  // Round 4 F8: while Leave or "answer box instead" is under way.
+  // While Leave or "answer box instead" is under way.
   leaving: "leaving…",
   leavingPaused: "leaving… · editing is paused until your steps are checked",
 } as const;

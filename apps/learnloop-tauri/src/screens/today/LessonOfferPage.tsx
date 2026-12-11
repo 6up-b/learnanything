@@ -1,6 +1,5 @@
-// Instruct hand-off IH1 (spec_instruct_handoff_v1 §4): the full page feedback's Next opens when the plan's next step
-// is a lesson offer. Before this the step fell through to Today, where the card was one element among others and the
-// learner may never have seen it.
+// The full page feedback's Next opens when the plan's next step is a lesson offer. On Today the offer would be one
+// card among others, which the learner may never see.
 //
 // The sentence is fixed: "This looks like something to learn. Start a {minutes} minute lesson on {topic}?" with the
 // offer's own duration (already rounded for display by the sidecar) and its topic's title. Under it, the router's own
@@ -36,14 +35,14 @@ export function LessonOfferPage({
 }: {
   step: PlanLessonOfferStepDto;
   sessionId: string | null;
-  /** Opens the lesson the learner started (a TE1 lesson whose origin is this block's decision). */
+  /** Opens the lesson the learner started (a lesson whose origin is this block's decision). */
   onStartLesson?: (entry: LessonEntry) => void;
   /** The offer was answered: the plan goes on (or, after Start, the lesson has opened). */
   onAnswered: (response: OfferResponse) => void;
-  /** IH2: a newer decision replaced this offer while the page was up, so no answer can land: the host closes the page. */
+  /** A newer decision replaced this offer while the page was up, so no answer can land: the host closes the page. */
   onGone?: () => void;
   onError: (message: string) => void;
-  /** IH3: "Something else would help" was chosen and served (the offer ends superseded). The host opens what it served. */
+  /** "Something else would help" was chosen and served (the offer ends superseded). The host opens what it served. */
   onSomethingElse?: (result: SomethingElseChosenDto) => void;
 }) {
   const offer = step.offer;
@@ -83,7 +82,7 @@ export function LessonOfferPage({
           ) : (
             <span style={{ fontSize: 13, color: COLOR.textDim, lineHeight: 1.5 }}>{stored}</span>
           )}
-          {/* L0: the planner's tail under why? ▸, and the stored reason there when a model's rationale took the line. */}
+          {/* The planner's tail under why? ▸, and the stored reason there when a model's rationale took the line. */}
           <OfferWhy label={offer.whyLabel} extra={rationale && stored ? stored : undefined} />
         </div>
         <div data-testid="lesson-offer-actions" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 18 }}>
@@ -115,7 +114,7 @@ export function LessonOfferPage({
           </div>
         ) : null}
       </div>
-      {/* IH3 (spec §6): the quiet "Something else would help" link, under the actions. The page is the plan's own
+      {/* The quiet "Something else would help" link, under the actions. The page is the plan's own
           pick, so that option is left off it. */}
       <div data-testid="lesson-offer-something-else-slot" style={{ marginTop: 12, padding: "0 2px" }}>
         {onSomethingElse ? (

@@ -1,9 +1,8 @@
-// Reader workbench RW2c: what helps this learner, in the workbench (spec
-// §5.10; UX §5.6). Two things land under a hint, beside the learner's step:
+// What helps this learner, in the workbench. Two things land under a hint, beside the learner's step:
 //
 // - "A worked example that takes your route: Book A §3.4 · compare it with
 //   your step 4", looked for in the background after a level-3+ hint (the
-//   sources spec's worked_example intent, under the item's assisted-practice
+//   sources service's worked_example intent, under the item's assisted-practice
 //   policy) and on "Show me a similar example". The passage opens in the
 //   book; no passage text is shown here.
 // - "another passage ▸" under a bridge or an example whose logged draw kept
@@ -12,8 +11,8 @@
 //
 // Everything is absent while its switch is off (workbench.examples_enabled,
 // .passage_draw_enabled: the app config carries a key only while it is on),
-// so the workbench is then exactly RW2b's. Nothing here moves focus,
-// animates or opens a dialog (W12).
+// so the workbench then shows neither. Nothing here moves focus,
+// animates or opens a dialog.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWhenLive } from "../desks/lifecycle";
 import { api } from "../../api/client";
@@ -57,11 +56,11 @@ function viewOf(result: NonNullable<WorkbenchHelpJobDto["result"]>, hintAssistId
 }
 
 export interface RouteExamples {
-  /** Either RW2c switch on: the workbench wires the hook in. */
+  /** Either switch on (examples or the passage draw): the workbench wires the hook in. */
   active: boolean;
   /** workbench.passage_draw_enabled: "another passage" is offered. */
   passageDraw: boolean;
-  /** "Show me a similar example" can run here (examples on, S3 present, a Reader problem). */
+  /** "Show me a similar example" can run here (examples on, and the server says it can search: `examplesAvailable`). */
   available: boolean;
   underHint: Record<string, ExampleState>;
   standalone: ExampleState[];
@@ -70,7 +69,7 @@ export interface RouteExamples {
   followExample: (hintAssistId: string, jobId: string) => void;
   restore: (state: WorkbenchHelpStateDto) => void;
   showMe: (focusedStepId: string | null) => Promise<void>;
-  /** The bridge to draw under a hint: the learner's last pick, else RW2b's. */
+  /** The bridge to draw under a hint: the learner's last pick, else the one the hint came with. */
   bridgeFor: (hintAssistId: string, bridge: BridgeState | undefined) => BridgeState | undefined;
   anotherBridge: (hintAssistId: string, bridge: BridgeState) => Promise<void>;
   anotherExample: (key: { hintAssistId: string } | { index: number }, view: WorkbenchExampleViewDto) => Promise<void>;
@@ -80,7 +79,7 @@ export function useRouteExamples(options: {
   sessionId: string;
   examples: boolean;
   passageDraw: boolean;
-  /** Fix round 2 (8): the workbench's save-before-help barrier (flushEdits,
+  /** The workbench's save-before-help barrier (flushEdits,
    *  then drained). "Show me a similar example" searches against the saved
    *  steps, so it runs only once every typed change is saved. */
   beforeRequest?: () => Promise<boolean>;
@@ -219,7 +218,7 @@ export function useRouteExamples(options: {
   };
 }
 
-/** The example's passage, where it is: its reading and book (review F1: an
+/** The example's passage, where it is: its reading and book (an
  *  example from another book opens that book, never the one open now). */
 function targetOf(view: WorkbenchExampleViewDto): PassageTarget {
   return { extractionId: view.extractionId ?? null, sourceId: view.sourceId ?? null };
@@ -252,7 +251,7 @@ function ExampleLine({ state, onPeek, onAnother }: {
   );
 }
 
-/** Under a hint, after RW2b's bridge line: "another passage" for the bridge,
+/** Under a hint, after its bridge line: "another passage" for the bridge,
  *  and the worked example in the learner's route. */
 export function PassageExtras({ hintAssistId, bridge, rw2c, onPeek }: {
   hintAssistId: string;

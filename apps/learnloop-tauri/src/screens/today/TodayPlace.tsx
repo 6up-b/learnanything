@@ -1,5 +1,4 @@
-// UX Phase 3: Today in the simple shell (docs/specs/ux_learnloop_v1.md §7.1,
-// wireframe W4, §10 3.1-3.4). Start and Today merged into one place:
+// Today in the simple shell. Start and Today are one place:
 //
 //   Tuesday evening                              10m  15m [25m] 40m  60m
 //   Up to 25 minutes today. Planned so far: finish §5.4 Mixtures, then 6
@@ -10,13 +9,13 @@
 //   Pick up a thread
 //   4 days in a row · best 9                     all of today's list (l)
 //
-// The plan is minutes; there is no count of waiting things anywhere (§4.2
-// rule 10): no due, probe, later or follow-up tiles, no queue size, no
+// The plan is minutes; there is no count of waiting things anywhere:
+// no due, probe, later or follow-up tiles, no queue size, no
 // overdue list. Re-entry after a break is a short plan with no debt screen.
 // The lanes, the split, each block's reasons and the knowledge headline are
 // behind why? (layer 2). Begin, the minutes and keep going call exactly the
 // RPCs classic's Start and Today call: nothing about what is served changes.
-// Classic keeps StartScreen and TodayScreen as they were; only the simple
+// Classic keeps StartScreen and TodayScreen; only the simple
 // shell mounts this place (app/App.tsx).
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -118,7 +117,7 @@ export interface TodayPlaceProps {
   streak: StreakSummary | null;
   /** Begin started a session (and maybe served its first step). */
   onBeginSession: (session: SessionSnapshot, firstStep?: PlanStepDto | null) => void;
-  /** Start a session for these minutes (fix round 2, F1/F7): the shell owns
+  /** Start a session for these minutes: the shell owns
    *  the start. It is the shell's session as soon as it answers, kept when
    *  Today is left on the same vault; null when it was not started, or a vault
    *  change made it obsolete. */
@@ -129,16 +128,16 @@ export interface TodayPlaceProps {
   /** The shell's Add (first run: nothing to plan yet). */
   onAdd: () => void;
   /** Open a book at a passage (an open question's place), on the reading the
-   *  passage was found on (fix round 1, F3). */
+   *  passage was found on. */
   onOpenPassage: (sourceId: string, spanId: string | null, reading: string | null) => void;
   /** Resume an unfinished problem in its book. */
   onResumeProblem: (problem: WorkbenchOpenProblemDto) => void;
   onAsk: (target: AskTarget) => void;
   onTakeExam?: (goalId: string) => void;
   subjects?: { id: string; title: string }[];
-  /** RW6a's wrap-up offer, when the shell armed it for this view. */
+  /** The wrap-up offer, when the shell armed it for this view. */
   wrapUp?: ReactNode;
-  /** Teacher TE1b: Start on Today's lesson suggestion card opens this lesson (absent: no card). */
+  /** Start on Today's lesson suggestion card opens this lesson (absent: no card). */
   onStartLesson?: (entry: LessonEntry) => void;
   /** Begin served a lesson offer as the plan's first step: the shell opens the offer's own page (the one feedback's
    *  Next opens), so the press shows something. Without it the press only turned Begin into Continue. */
@@ -146,7 +145,7 @@ export interface TodayPlaceProps {
   /** A lesson is on screen over Today. Its closing is when an open lesson may have been left, so Today reads them
    *  again then. */
   lessonOpen?: boolean;
-  /** UX fix stage 3 (audit P1): what an empty Today's cause line acts with.
+  /** What an empty Today's cause line acts with.
    *  The AI connection says which OK is missing and what is sent. */
   aiConnection?: AiConnectionDto | null;
   /** The one-time OK, or connecting an AI: the shelf's own sheet. */
@@ -160,8 +159,8 @@ export interface TodayPlaceProps {
   onError: (message: string, report?: ErrorReport) => void;
 }
 
-/** An action's step after Today unmounted (fix round 1, F1), or a start the
- *  shell did not make (fix round 2): stop, quietly. */
+/** An action's step after Today unmounted, or a start the
+ *  shell did not make: stop, quietly. */
 const LEFT = Symbol("today-left");
 
 const linkButton: CSSProperties = {
@@ -221,7 +220,7 @@ function MinuteChips({ value, choices, disabled, onChange }: { value: number | n
   );
 }
 
-/** Fix round 1 (F2): Enter aimed at a control (a button, a link, a field)
+/** Enter aimed at a control (a button, a link, a field)
  *  is that control's own: it activates what has the focus (why?, skip, a
  *  thread's resume, Something new), never the page's Begin or the list's
  *  open. The page's Enter is for the page itself. */
@@ -365,8 +364,8 @@ function CapturesLine({ subjects, onAsk }: { subjects: { id: string; title: stri
   const data = summary.data;
   const something = Boolean(data && ((data.newCount ?? 0) > 0 || (data.deletePending?.length ?? 0) > 0 || data.vaultMismatch));
   if (!something && !open) return null;
-  // Fix round 1 (F5): the learner's inbox, with no count of what is waiting
-  // (§4.2 rule 10); classic's strip keeps its counts.
+  // The learner's inbox, with no count of what is waiting;
+  // classic's strip keeps its counts.
   if (open) return <InboxStrip subjects={subjects} onAsk={onAsk} countFree />;
   return (
     <button type="button" data-testid="today-captures" style={{ ...dimLink, alignSelf: "flex-start", padding: 0 }} onClick={() => setOpen(true)}>
@@ -395,7 +394,7 @@ function PlainList({
   /** A book is being got ready or its questions written: an empty list says none are ready yet, not "nothing". */
   underway?: boolean;
   busy: boolean;
-  /** Fix round 1 (F6): the list's read failed (with `queue`, its refresh). */
+  /** The list's read failed (with `queue`, its refresh). */
   failed: boolean;
   /** Try the read again (the query's own self-contained retry). */
   onRetry: () => void;
@@ -540,9 +539,9 @@ export function TodayPlace({
   const [list, setList] = useState(false);
   const [wizard, setWizard] = useState(false);
   const [moreNew, setMoreNew] = useState<DailyPlanDto["preview"] | null>(null);
-  // UX-4: Keep going came back with the day still done, so nothing was added.
+  // Keep going came back with the day still done, so nothing was added.
   const [keptGoingToNothing, setKeptGoingToNothing] = useState(false);
-  // UX-6: "Practise for this goal" found nothing ready: said on the card, never as an error.
+  // "Practise for this goal" found nothing ready: said on the card, never as an error.
   const [goalNothingReady, setGoalNothingReady] = useState(false);
   const now = new Date();
 
@@ -553,7 +552,7 @@ export function TodayPlace({
   const minutes = plan ? plan.rememberedMinutes : offMinutes;
   const choices = plan ? plan.minuteChoices : summary.data?.minuteChoices ?? summary.data?.minutesPresets ?? [];
 
-  // UX fix stage 3 (P1): a plan with nothing in it (closed empty, or open with
+  // A plan with nothing in it (closed empty, or open with
   // no block and nothing being chosen, waited on or held) says why, from the
   // book cards and today's list.
   const planDone = plan ? plan.status !== "open" : false;
@@ -584,7 +583,7 @@ export function TodayPlace({
     { tags: [TAG.queue] }
   );
   const queue = queueQuery.data ?? null;
-  // Fix round 1 (F6): a failed read of the full list says so and offers Try
+  // A failed read of the full list says so and offers Try
   // again (the query's self-contained retry), whether nothing was read yet
   // or a refresh of what is shown failed.
   const retryQueue = useCallback(() => {
@@ -650,7 +649,7 @@ export function TodayPlace({
     return active[0] ?? null;
   }, [goals.data]);
 
-  // Router R2b: a block still being chosen is read again until it appears
+  // A block still being chosen is read again until it appears
   // (as Today's plan view does); a waiting plan is read again once it lifts.
   const deciding = plan?.deciding === true && !list;
   const refetchPlan = planQuery.refetch;
@@ -680,7 +679,7 @@ export function TodayPlace({
     return () => window.clearTimeout(timer);
   }, [waitingUntil, refetchPlan]);
 
-  // Fix round 1 (F1): Today is keyed on its vault and unmounts when another
+  // Today is keyed on its vault and unmounts when another
   // opens; an action still running then answers nothing, so its next step
   // (a request with the old vault's session, installing that session,
   // opening a question) never reaches the new vault. `stay` marks each step.
@@ -695,7 +694,7 @@ export function TodayPlace({
     if (!alive.current) throw LEFT;
     return value;
   }, []);
-  // The shell's start (fix round 2): no session (a vault change) stops quietly.
+  // The shell's start: no session (a vault change) stops quietly.
   const startSession = useCallback(
     async (minutes: number): Promise<SessionSnapshot> => {
       const started = await onStartSession(minutes);
@@ -737,7 +736,7 @@ export function TodayPlace({
   const done = plan ? plan.status !== "open" : false;
   const current = plan?.blocks.find((block) => block.id === plan.currentBlockId) ?? null;
   const waiting = plan && !done && !current && plan.waiting ? plan.waiting : null;
-  // IH6: a read held the boundary for an open workbench. `deciding` is false, so nothing polls: closing the problem
+  // A read held the boundary for an open workbench. `deciding` is false, so nothing polls: closing the problem
   // invalidates the queue, and that refetch is the next read.
   const inProgress = plan && !done && !current ? plan.questionInProgress ?? null : null;
   const openProblems = useCachedQuery(inProgress ? ["workbench_open_problems"] : null, () => api.workbenchOpenProblems(), { tags: [TAG.queue] });
@@ -745,9 +744,9 @@ export function TodayPlace({
   const inProgressItem = inProgress?.practiceItemId ?? null;
   const rows = plan && !done ? todayRows(plan) : [];
 
-  // WB3 daily adherence (spec §6.1, §6.4, §6.5), as on the classic Today: the rings always; before a session, one
+  // Daily adherence, as on the classic Today: the rings always; before a session, one
   // launch card whose step is the plan's own Begin (the router picks the question and records it), and during one the
-  // same card with the plan's own Continue (owner, 2026-12-07); once the day is done, the wrap-up. Nothing shows
+  // same card with the plan's own Continue; once the day is done, the wrap-up. Nothing shows
   // below the tag (the surface says `enabled: false`).
   const adherence = useAdherenceSurface({ refreshKey: session?.sessionId ?? null });
   const adherenceOn = adherence.surface?.enabled === true;
@@ -788,7 +787,7 @@ export function TodayPlace({
     else if (action.type === "reader") onOpenPlanReading(action.reading);
   }
 
-  // IH3: "Something else would help" was chosen at this plan boundary and served. A lesson opens as the learner's own start,
+  // "Something else would help" was chosen at this plan boundary and served. A lesson opens as the learner's own start,
   // the plan's own pick (an agreement) is served as Begin serves it, and anything else is the step the choice placed.
   function afterSomethingElse(result: SomethingElseChosenDto) {
     const entry = lessonEntryFor(result);
@@ -833,9 +832,9 @@ export function TodayPlace({
     setMoreNew(null);
     setKeptGoingToNothing(false);
     const result = await runSaying(WAITING_COPY.addingMore, () => api.planKeepGoing({ sessionId: session?.sessionId ?? null }));
-    // UX-4 (audit student-1 #44): an extension with nothing in it comes back
-    // closed, the same Today; say so rather than redraw it silently. Stage 3
-    // (item 6): what follows the line is the day's cause, read from today's
+    // An extension with nothing in it comes back
+    // closed, the same Today; say so rather than redraw it silently.
+    // What follows the line is the day's cause, read from today's
     // list and the books, the same for every way a plan comes back closed.
     // The plan can't say which way it was (a stop the router chose with work
     // left, or nothing left to plan: its stopReason is free text), so the
@@ -874,7 +873,7 @@ export function TodayPlace({
   // pick (a one-item block), served with the offer it was picked from; with
   // no session yet it begins today's plan with that pick (as Today's list).
   //
-  // Fix round 1 (F4): with the plan off and no session, the session starts
+  // With the plan off and no session, the session starts
   // with the minutes shown and chosen here (as Begin's), not the shell's
   // remembered ones.
   async function openFromList(item: ScheduledItemDto, line: string = WAITING_COPY.openingQuestion) {
@@ -927,14 +926,14 @@ export function TodayPlace({
     if (!snapshot) return;
     const target = snapshot.sections.flatMap((section) => section.items).find((item) => (item.components.goalFrontier ?? 0) > 0) ?? null;
     if (!target) {
-      // UX-6 (audit beginner-1 #80-120): an empty state, not a failure.
+      // An empty state, not a failure.
       setGoalNothingReady(true);
       return;
     }
     await openFromList(target, WAITING_COPY.findingGoalQuestion);
   }
 
-  // P1: the one step beside an empty day's cause. A retry the sidecar wants
+  // The one step beside an empty day's cause. A retry the sidecar wants
   // confirmed (a re-read) is the Library's to ask.
   async function retryFromToday(target: { sourceId: string } | { batchId: string }) {
     const result = await run(() => api.sourceAction({ ...target, action: "retry" }));
@@ -1012,8 +1011,8 @@ export function TodayPlace({
     />
   ) : null;
 
-  // Stage 3 (UX-6's line, now with its cause): "Practise for this goal" found
-  // nothing on today's list. A goal with questions of its own says they are
+  // "Practise for this goal" found nothing on today's list, and the line
+  // says why. A goal with questions of its own says they are
   // not up today; one with none yet names the books' cause, as an empty Today
   // does (Today cannot tell which books a goal reads from, so the line names
   // the book it is about).
@@ -1066,7 +1065,7 @@ export function TodayPlace({
     ? nextPracticeLines(nextPractice, { writing: cause === null, keptItemIds: readingItemIds(library.data?.sources) })
     : [];
 
-  // ── States (§7.1) ───────────────────────────────────────────────────────
+  // ── States ──────────────────────────────────────────────────────────────
   let body: ReactNode;
   if (!data && planQuery.error) {
     body = (
@@ -1249,7 +1248,7 @@ export function TodayPlace({
           </div>
         ) : null}
         {!waiting && rows.length === 0 && !deciding && !inProgress && keptGoingToNothing ? <KeepGoingNothing underway={underway} /> : null}
-        {/* IH3 (spec §6): the quiet link at any plan boundary, with a session (the choice is served into it). */}
+        {/* The quiet link at any plan boundary, with a session (the choice is served into it). */}
         {session && data?.somethingElse && !waiting ? (
           <SomethingElse sessionId={session.sessionId} surface="today" enabled canStartLesson={Boolean(onStartLesson)}
                          hidePlansPick={Boolean(current?.lessonOffer)} onChosen={afterSomethingElse} onError={onError} />
@@ -1265,7 +1264,7 @@ export function TodayPlace({
           <span style={{ flex: 1, fontSize: 13, color: COLOR.textDim }}>{dayPhrase(now)}</span>
           {choices.length && minutes !== null && !done && !list ? <MinuteChips value={minutes} choices={choices} disabled={busy || (planOff && session !== null)} onChange={chooseMinutes} /> : null}
         </div>
-        {/* Teacher TE1b (codex review F1): the router's lesson suggestion card, at most one a day, only
+        {/* The router's lesson suggestion card, at most one a day, only
             while the sidecar says Today may suggest one; otherwise nothing is asked. A section, never a dialog. */}
         {!list && onStartLesson && algoConfig().lessonSuggestions ? (
           <LessonSuggestionCard sessionId={session?.sessionId ?? null} onStartLesson={onStartLesson} onError={onError} />
@@ -1281,7 +1280,7 @@ export function TodayPlace({
               onTogglePauseDay={adherence.togglePauseDay}
               onOpenReading={onOpenReader}
             />
-            {/* Owner, 2026-12-07: with a session under way the card stays, its step the session's own Continue
+            {/* With a session under way the card stays, its step the session's own Continue
                 (shown exactly when the plan's Continue is: something ahead, a block being chosen, or a question
                 in progress). */}
             {plan && !done && !waiting && (!session || rows.length > 0 || deciding || inProgress) ? (
@@ -1370,7 +1369,7 @@ export function TodayPlace({
   );
 }
 
-/** P1: an empty day's cause in one line, with its one action beside it and,
+/** An empty day's cause in one line, with its one action beside it and,
  *  where that action sends passages to a model, what is sent on demand. A
  *  status line, never an error. */
 function CauseLine({
@@ -1535,7 +1534,7 @@ function OpenLessons({ lessonOpen, onStartLesson }: { lessonOpen: boolean; onSta
   );
 }
 
-/** UX-4: said in place, where Keep going was pressed; a notice, never an error. */
+/** Said in place, where Keep going was pressed; a notice, never an error. */
 function KeepGoingNothing({ underway = false }: { underway?: boolean }) {
   return (
     <div data-testid="today-keep-going-nothing" role="status" style={{ fontSize: 12, color: COLOR.textDim }}>

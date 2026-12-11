@@ -1,6 +1,6 @@
-// WB3 DA4: Apple-style 3-arc SVG Calm Daily Rings, explicit Pause / Rest Day toggle,
+// Apple-style 3-arc SVG Calm Daily Rings, explicit Pause / Rest Day toggle,
 // 14-day rolling rhythm dot strip, and 28-day capability trend arrows.
-// Owner, 2026-12-07: an open Reading & Synthesis line is a hint with one click (into the Reader, where the last
+// An open Reading & Synthesis line is a hint with one click (into the Reader, where the last
 // source or desk is), a closed one says what closed it, and an arc moves only after something was done since the
 // rings were last seen (ringMotion.ts).
 import { useState, type CSSProperties } from "react";
@@ -80,7 +80,7 @@ interface CalmDailyRingsProps {
   busy?: boolean;
 }
 
-/** The owner-approved reading minutes when an older sidecar does not say (rings.py READING_MINUTES_TO_CLOSE). */
+/** The sidecar's reading minutes to close (rings.py READING_MINUTES_TO_CLOSE), when an older sidecar does not say. */
 const DEFAULT_READING_MINUTES = 5;
 
 function sourcePhrase(source: SynthesisSource, ring: RingMetric): string {

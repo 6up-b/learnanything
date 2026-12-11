@@ -1,12 +1,11 @@
-// Reader workbench RW2b: one problem's checks and help (spec §5.2-5.6; UX
-// §4.0, §5.4-5.8). Every model-backed action is a job: the press answers at
+// One problem's checks and help. Every model-backed action is a job: the press answers at
 // once and the hook paces the reads (350 ms rising to 1.5 s); the read that
 // returns a ready check or hint SHOWS it (the server marks it shown and
 // counts it), so exactly what that read returns is rendered. Nothing a
-// result does moves focus, animates or opens a dialog (W12): results land
+// result does moves focus, animates or opens a dialog: results land
 // under their steps and the record line updates.
 //
-// Leaving (review F7): no read is sent once the workbench has gone (the
+// Leaving: no read is sent once the workbench has gone (the
 // lifecycle is checked after every wait, before every delivering read), and
 // every check or hint still pending is cancelled, so it is never shown and
 // counts nothing. A read already in flight when the learner leaves may have
@@ -14,7 +13,7 @@
 // never lost, because reopening the problem restores every shown check and
 // hint (workbench.help_state).
 //
-// Unsaved work (review F8): when the latest edits cannot be saved, neither a
+// Unsaved work: when the latest edits cannot be saved, neither a
 // check nor a hint nor a suggestion is asked for (they would read older
 // steps than the ones on screen); the learner's choice on the ladder stays.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -68,19 +67,19 @@ export interface BridgeState {
   line?: string;
   spanId?: string | null;
   extractionId?: string | null;
-  /** RW2c review F1: the book a picked passage is in (absent on RW2b's bridge). */
+  /** The book a picked passage is in (absent on a bridge that names none). */
   sourceId?: string | null;
-  /** RW2c: the bridge row and how many other passages its logged draw kept
+  /** The bridge row and how many other passages its logged draw kept
    *  ("another passage"); both absent unless the draw logged options. */
   assistId?: string;
   alternatives?: number;
 }
 
-/** RW2c: a bridge's draw fields, only when its row logged options, and the
- *  book its passage is in when the server names one (fix round 2, 7: a drawn
+/** A bridge's draw fields, only when its row logged options, and the
+ *  book its passage is in when the server names one (a drawn
  *  or picked passage in another book opens there, initially and on resume).
  *  The server sends neither while workbench.passage_draw_enabled is off, so
- *  a bridge's state is then RW2b's. */
+ *  a bridge's state then has neither. */
 function drawnFields(value: { assistId?: string | null; alternatives?: number; sourceId?: string | null } | null | undefined): Partial<BridgeState> {
   return {
     ...(value?.alternatives && value.assistId ? { assistId: value.assistId, alternatives: value.alternatives } : {}),
@@ -132,9 +131,9 @@ export function useWorkbenchHelp(options: {
   /** Save the resting edits before a check or a hint reads the steps. */
   beforeRequest: () => Promise<boolean>;
   onRecord: (record: WorkbenchRecordDto) => void;
-  /** RW2c: a delivered hint started its worked-example job. */
+  /** A delivered hint started its worked-example job. */
   onExampleJob?: (hintAssistId: string, jobId: string) => void;
-  /** RW2c: the restored help state (its examples), as read on resume. */
+  /** The restored help state (its examples), as read on resume. */
   onHelpState?: (state: WorkbenchHelpStateDto) => void;
 }): WorkbenchHelp {
   const { sessionId, enabled, hintsEnabled } = options;
@@ -173,7 +172,7 @@ export function useWorkbenchHelp(options: {
     };
   }, []);
 
-  // A resumed problem restores its last check and its hints (§5.1).
+  // A resumed problem restores its last check and its hints.
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
@@ -205,7 +204,7 @@ export function useWorkbenchHelp(options: {
         await sleep(wait);
         // A paused window reads nothing; back on screen it goes on reading the same job.
         await whenLive();
-        // F7: gone while waiting: no delivering read (the unmount cancels it).
+        // Gone while waiting: no delivering read (the unmount cancels it).
         if (!alive.current) break;
         wait = Math.min(MAX_POLL_MS, Math.round(wait * 1.5));
         job = await api.workbenchHelpJob(job.jobId);
@@ -273,7 +272,7 @@ export function useWorkbenchHelp(options: {
     void (async () => {
       try {
         if (!(await beforeRef.current())) {
-          // F8: no suggestion read from older steps; the rungs stay to choose from.
+          // No suggestion read from older steps; the rungs stay to choose from.
           if (alive.current && generation.current === mine) {
             setLadder((current) => ({ ...current, pending: false, notice: UNSAVED_HELP }));
           }
@@ -313,7 +312,7 @@ export function useWorkbenchHelp(options: {
     if (hintJob.current) return;
     setNotice(null);
     if (!flushed && !(await beforeRef.current())) {
-      // F8: as a check: nothing is asked for against steps older than the screen's.
+      // As a check: nothing is asked for against steps older than the screen's.
       if (alive.current) setNotice({ stepId, message: UNSAVED_HELP });
       return;
     }
@@ -338,7 +337,7 @@ export function useWorkbenchHelp(options: {
           aboutStepId: result.steps?.aboutStepId ?? stepId, continueFromStepId: result.steps?.continueFromStepId ?? null,
           stepLine: result.stepLine ?? "", replies: result.replies ?? [], discriminatingAnswer: null, bridge: null,
           claims: result.claims ?? [],
-          // Fix round 11: the server's CURRENT symbolic switch, carried to the view.
+          // The server's CURRENT symbolic switch, carried to the view.
           symbolicEnabled: result.symbolicEnabled === true,
         };
         setHints((current) => [...current, view]);
@@ -371,7 +370,7 @@ export function useWorkbenchHelp(options: {
     const chosen = level ?? ladder.chosen;
     const { suggestion, focusedStepId } = ladder;
     if (!(await beforeRef.current())) {
-      // F8: the ladder stays open with the learner's choice, and says why.
+      // The ladder stays open with the learner's choice, and says why.
       if (alive.current) setLadder((current) => ({ ...current, chosen, touched: true, notice: UNSAVED_HELP }));
       return;
     }
@@ -429,7 +428,7 @@ export function useWorkbenchHelp(options: {
       if (alive.current) {
         setHelpStyleState(saved.helpStyle);
         setStoredHelpStyle(saved.storedHelpStyle);
-        // Owner capture 2026-10-25 (B2): a suggestion on screen was judged
+        // A suggestion on screen was judged
         // under the style before; the open ladder asks again under this one.
         const open = ladderRef.current;
         if (open.open && saved.helpStyle !== previous) openHelp(open.focusedStepId);

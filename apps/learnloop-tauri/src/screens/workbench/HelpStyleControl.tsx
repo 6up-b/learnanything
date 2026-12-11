@@ -1,5 +1,4 @@
-// Reader workbench RW2b: the help style in the workbench header (UX §5.11,
-// W5; spec D31): let me struggle · balanced · guide me, for this problem
+// The help style in the workbench header: let me struggle · balanced · guide me, for this problem
 // only; the stored preference is the default and Settings changes it. It
 // changes only which rung is suggested; every rung stays available.
 import type { HelpStyle } from "../../api/dto";

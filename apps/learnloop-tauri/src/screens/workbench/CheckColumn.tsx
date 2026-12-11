@@ -1,5 +1,4 @@
-// Reader workbench RW2b: "Check my work"'s verdict column and summary (UX
-// §5.2, §5.4, W5; spec §5.2, G9, G38). Markers sit in a narrow column beside
+// "Check my work"'s verdict column and summary. Markers sit in a narrow column beside
 // the steps, each labelled by method: "checked" only when the sandbox's
 // symbolic check ran and its controls behaved, else "model's reading, not
 // checked". Never the correction, never red, never a score. Editing a
@@ -12,7 +11,7 @@ import { useSymbolicChecksLive } from "../../app/algoConfig";
 
 export function VerdictCell({ verdict, symbolicEnabled }: { verdict: CheckStepVerdictDto | null;
   symbolicEnabled?: boolean }) {
-  // Fix round 13: the app's CURRENT switch, AND the view's own.
+  // The app's CURRENT switch, AND the view's own.
   const live = useSymbolicChecksLive();
   if (!verdict) return <span style={{ width: 120, flexShrink: 0 }} />;
   const shown = verdictMark(verdict, symbolicEnabled === true && live);

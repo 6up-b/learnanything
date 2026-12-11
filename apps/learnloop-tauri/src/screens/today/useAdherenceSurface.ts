@@ -1,4 +1,4 @@
-// WB3 DA1 / DA4 / DA5 / DA7 / DA8: Typed normalization and React hook for the
+// Typed normalization and React hook for the
 // Daily Adherence & Practice Craft RPCs. All RPC calls are feature-guarded so
 // unit-test mocks without WB3 stubs degrade quietly without firing onError.
 import { useCallback, useEffect, useState } from "react";
@@ -83,7 +83,7 @@ function parseRingMetric(raw: unknown, fallbackLabel: string): RingMetric | null
     progress: asNumber(obj.progress, 0),
     closed: asBool(obj.closed, false)
   };
-  // Reading & Synthesis (owner, 2026-12-07): what closed it, and the reading minutes so far and to close.
+  // Reading & Synthesis: what closed it, and the reading minutes so far and to close.
   if ("sources" in obj) metric.sources = parseSynthesisSources(obj.sources);
   const readingMinutes = asNullableNumber(pick(obj, "readingMinutes", "reading_minutes"));
   if (readingMinutes !== null) metric.readingMinutes = readingMinutes;

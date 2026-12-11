@@ -1,6 +1,6 @@
-// WB3 DA1: Zero-decision System-1 launch card with Zeigarnik cliffhanger headline,
+// Zero-decision System-1 launch card with Zeigarnik cliffhanger headline,
 // 60–90s Ignition Step CTA (Enter key), Fresh-Start framing, and honest Minimum Viable Day exit.
-// Owner, 2026-12-07: with a session under way the card stays, its one step continuing the session (`resume`).
+// With a session under way the card stays, its one step continuing the session (`resume`).
 import type { KeyboardEvent } from "react";
 import { COLOR, FONT_MONO } from "../../components/term";
 

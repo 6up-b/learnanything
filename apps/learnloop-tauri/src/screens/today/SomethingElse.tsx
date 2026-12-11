@@ -1,4 +1,4 @@
-// Instruct hand-off IH3 (spec_instruct_handoff_v1 §6): "Something else would help".
+// "Something else would help".
 //
 // One quiet link where the router's next action is about to be served (feedback, a plan boundary on Today, the lesson
 // offer page). It opens a short section in place, never a modal: what the plan could do right now in plain words
@@ -21,11 +21,11 @@ export type SomethingElseSurface = "feedback" | "offer_page" | "today";
 /** The one place the link's wording lives, so a test pins it. */
 export const SOMETHING_ELSE_LINK = "Something else would help";
 
-/** UX-97: said when the lesson the learner picked is no longer offered (the plan's lesson changed since the panel was
+/** Said when the lesson the learner picked is no longer offered (the plan's lesson changed since the panel was
  *  read); the options are read again and the note stays as typed. Never another lesson in its place. */
 export const STALE_LESSON_LINE = "That lesson is no longer offered. Here is what the plan can do now.";
 
-/** Whether a refused choice was a lesson the plan no longer offers (`no_longer_available`, UX-97). */
+/** Whether a refused choice was a lesson the plan no longer offers (`no_longer_available`). */
 export function staleLesson(error: unknown): boolean {
   const details = getCommandError(error)?.details as { reason?: unknown } | undefined;
   return details?.reason === "no_longer_available";
@@ -40,7 +40,7 @@ export function useSomethingElseOn(sessionId: string | null, enabled?: boolean):
 /** The lesson a chosen "learn this" opens (a learner-started lesson on the topic: nothing is pre-answered for them). */
 export function lessonEntryFor(result: SomethingElseChosenDto): LessonEntry | null {
   const lesson = result.preference?.outcome === "lesson" ? result.preference.lesson : null;
-  // IH7 (the owner's decision 2): the lesson names the preference it was asked for with, so its brief may read the
+  // The lesson names the preference it was asked for with, so its brief may read the
   // latest diagnosed miss on the topic.
   return lesson && result.preference
     ? { kind: "open", entry: "learning_object", learningObjectIds: lesson.learningObjectIds, title: lesson.title,
@@ -125,7 +125,7 @@ export function SomethingElse({
       onChosen(result);
     } catch (error) {
       if (option.kind === "lesson" && staleLesson(error)) {
-        // UX-97: nothing was written; the panel stays open on what the plan can do now, the note kept as typed.
+        // Nothing was written; the panel stays open on what the plan can do now, the note kept as typed.
         key.current = null;
         setStale(true);
         setLoading(true);

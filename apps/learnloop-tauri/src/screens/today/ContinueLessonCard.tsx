@@ -1,15 +1,15 @@
-// Teacher TE2 (spec_teacher_v1 §11.5, §11.8, §19): Today's lesson card.
+// Today's lesson card.
 //
 // Each open lesson shows as "Continue your lesson on X", with "Close it" beside it (the lesson closes as
 // stopped and its later checks are set, as any close does; nothing closes a lesson on a timer). Below, a quiet
 // "Learn something new" opens the lesson start, where the learner types what they want to learn. Rendered only
-// while the sidecar says TE2 serves (`teacher.te2`), so with the switch off Today is exactly what it was.
+// while the sidecar serves `teacher.te2`, so with the switch off Today shows none of it.
 //
-// Lessons LS3 (spec_lesson_steps_background_v1 §5.5): a lesson the learner started that never opened is listed from the
+// A lesson the learner started that never opened is listed from the
 // lesson outbox, vault-wide, by where it stands: still being set up in another window (said so, nothing offered, read
 // again until it settles); stopped before it existed (LearnLoop closed meanwhile): "Start it again" under the same
 // request id, which opens it once under the id minted for it, and "Discard"; refused (its words kept for copying, and
-// "Discard"; a new start is a new request). Plain words; LS8 restyles.
+// "Discard"; a new start is a new request). Plain words.
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { LessonPendingInputDto, LessonTurnInput, OpenLessonDto } from "../../api/dto";
@@ -73,7 +73,7 @@ export function ContinueLessonCard({
   async function closeLesson(lesson: OpenLessonDto) {
     setBusy(true);
     try {
-      // Lessons LS3: Close from Today carries its request id (no revision: a control action), so the outbox records it
+      // Close from Today carries its request id (no revision: a control action), so the outbox records it
       // exactly and a lost answer can be asked again.
       await api.lessonTurn({ action: "close", lessonId: lesson.lessonId, requestId: newRequestId() });
       setLessons((current) => current.filter((entry) => entry.lessonId !== lesson.lessonId));

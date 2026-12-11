@@ -1,4 +1,4 @@
-// Instruct hand-off IH6 (spec_instruct_handoff_v1 §7b): the plan view while a read holds its boundary for an open workbench.
+// The plan view while a read holds its boundary for an open workbench.
 // The learner can always get out of it from here: resume the problem, set it aside, or go on with the plan's own Begin or
 // Continue, which decides at once and leaves the problem open.
 import { useState, type CSSProperties } from "react";

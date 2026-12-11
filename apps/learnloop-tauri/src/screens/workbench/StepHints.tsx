@@ -1,5 +1,4 @@
-// Reader workbench RW2b: hints under the step they are about (UX §5.6-5.8,
-// W6-W7; spec §5.2 rules 1-3, G33, G37, G60). Each hint in the model's voice,
+// Hints under the step they are about. Each hint in the model's voice,
 // its label naming its kind, rung, the step it is about and the step it
 // continues from; under it a goal's *a smaller step toward this goal*, *this
 // doesn't connect to my work…* (four shortcuts, each saying what it does, a
@@ -145,18 +144,18 @@ export function HintCard({
   onSmallerStep: () => void;
   onAnswer: (text: string) => void;
   onSkip: () => void;
-  /** RW2c review F1: a picked passage in another book names that book. */
+  /** A picked passage in another book names that book. */
   onPeek?: (spanId: string, target?: PassageTarget) => void;
-  /** Reader RW2c: "another passage" and the worked example in the learner's
-   *  route, under the bridge (absent while RW2c's switches are off). */
+  /** "Another passage" and the worked example in the learner's
+   *  route, under the bridge (absent while their switches are off). */
   extras?: ReactNode;
 }) {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  // Fix round 13: the app's CURRENT symbolic switch, AND the hint's own.
+  // The app's CURRENT symbolic switch, AND the hint's own.
   const symbolicLive = useSymbolicChecksLive();
   const asking = hint.kind === "discriminating";
   const authored = hint.labels?.origin === "from the item";
-  // The item's own hints are labelled "from the item" (G-H12), never the
+  // The item's own hints are labelled "from the item", never the
   // model's voice; every other hint is AI-written, in the model's voice.
   const Voice = authored ? ItemVoice : ModelVoice;
   return (
@@ -164,7 +163,7 @@ export function HintCard({
       <Voice note={hintLabel(hint).replace(/^◇ model · /, "")}>
         <MarkdownMath value={hint.hintMd} />
         {hint.claims?.length ? (
-          // Reader §5.3 (review F14): what the hint claims about a step, each
+          // What the hint claims about a step, each
           // labelled checked or the model's reading.
           <div data-testid="workbench-hint-claims" style={{ display: "flex", flexDirection: "column", gap: 1 }}>
             {hint.claims.map((claim, index) => (
@@ -206,8 +205,8 @@ export function HintCard({
           <button type="button" data-testid="workbench-bridge" style={{ ...quietLink, fontSize: 11 }}
             onClick={() => {
               if (!bridge.spanId || !onPeek) return;
-              // RW2c review F1: only a picked passage that names its book says
-              // where it is; RW2b's bridge peeks exactly as before.
+              // Only a picked passage that names its book says
+              // where it is; any other bridge peeks in the open book.
               if (bridge.sourceId) onPeek(bridge.spanId, { extractionId: bridge.extractionId ?? null, sourceId: bridge.sourceId });
               else onPeek(bridge.spanId);
             }}>

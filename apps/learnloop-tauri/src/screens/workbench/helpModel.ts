@@ -1,9 +1,8 @@
-// Reader workbench RW2b: the help ladder's pure parts (spec §5.2-5.5; UX
-// §4.10, §5.4-5.8, §5.11). Every fixed line the check column, the ladder,
+// The help ladder's pure parts. Every fixed line the check column, the ladder,
 // the hints under their steps, the feedback box and the stuck box show, the
 // "where this goes" table, and the ladder's choose/take state. Honest
-// labels, no jargon, never a judgment of the learner (G-H12's lint reads
-// these too).
+// labels, no jargon, never a judgment of the learner (HelpLadder.test.tsx's
+// wording lint reads these too).
 import type { CheckViewDto, HelpSuggestionDto, LadderRungDto, WorkbenchHintViewDto } from "../../api/dto";
 
 export const HELP_COPY = {
@@ -47,14 +46,14 @@ export const HELP_COPY = {
   whereThisGoes: "ⓘ where this goes",
 } as const;
 
-/** The three help styles in the header (UX §5.11), each with its one line. */
+/** The three help styles in the header, each with its one line. */
 export const STYLE_OPTIONS = [
   { value: "let_me_struggle", label: "struggle", line: "offers the lightest help first: questions and goals to aim for" },
   { value: "balanced", label: "balanced", line: "LearnLoop picks from your history" },
   { value: "guide_me", label: "guide", line: "offers more specific help sooner: next steps, then worked steps" },
 ] as const;
 
-/** The four "doesn't connect" shortcuts, each saying what it does (UX §5.7). */
+/** The four "doesn't connect" shortcuts, each saying what it does. */
 export const WORKBENCH_SHORTCUTS = [
   { value: "not_where_stuck", label: "that's not where I'm stuck", does: "the next hint moves to the step you pick, starting from what stands before it" },
   { value: "too_big", label: "too big a jump", does: "the next hint takes a smaller step: a nearer goal, or the next step itself" },
@@ -62,8 +61,8 @@ export const WORKBENCH_SHORTCUTS = [
   { value: "notation", label: "the notation", does: "the next hint says the same thing again in your symbols" },
 ] as const;
 
-/** UX §4.10: what each free-text box's *where this goes* says, and where the
- *  box's text is routed (the learner-text source kind; G62's table test). */
+/** What each free-text box's *where this goes* says, and where the
+ *  box's text is routed (the learner-text source kind; tests/test_workbench_text_gaps.py reads this table). */
 export const WHERE_THIS_GOES = {
   stuck: {
     line: "Kept with this problem. LearnLoop's model may read it to name a gap, such as a prerequisite to look at — never to grade you.",
@@ -80,7 +79,7 @@ export const WHERE_THIS_GOES = {
 } as const;
 export type WhereThisGoesBox = keyof typeof WHERE_THIS_GOES;
 
-/** The five rungs before the chooser answers (UX §5.5): every one takeable. */
+/** The five rungs before the chooser answers: every one takeable. */
 export const DEFAULT_RUNGS: LadderRungDto[] = [
   { level: 1, label: "a question about your approach", consequence: "hint", workedHelp: false, discriminating: false },
   { level: 2, label: "point to the first step that doesn't hold yet", consequence: "hint", workedHelp: false, discriminating: false },
@@ -89,7 +88,7 @@ export const DEFAULT_RUNGS: LadderRungDto[] = [
   { level: 5, label: "walk me through the rest, keeping my route", consequence: "worked help ◌", workedHelp: true, discriminating: false },
 ];
 
-/** The offered rung's line once the chooser returns (UX §5.5): its kind in
+/** The offered rung's line once the chooser returns: its kind in
  *  plain words, and for a goal how far ahead it points. */
 export function suggestedLine(suggestion: HelpSuggestionDto | null): string | null {
   if (!suggestion) return null;
@@ -127,7 +126,7 @@ const fingerprints = new Map<string, string>();
 
 /** A fingerprint of a step's FULL text: FNV-1a (64-bit) over its UTF-8
  *  bytes, `fnv1a64:<16 hex>`, the same as the sidecar's
- *  `learnloop.hints.workbench.text_fingerprint` (fix round 5, item 3). */
+ *  `learnloop.hints.workbench.text_fingerprint`. */
 export function textFingerprint(text: string): string {
   const known = fingerprints.get(text);
   if (known !== undefined) return known;
@@ -151,7 +150,7 @@ function sameAsChecked(body: string, verdict: { checkedText?: string; checkedFin
   return body.length <= CHECKED_TEXT_CHARS && body === verdict.checkedText;
 }
 
-/** The check as it stands against the steps on screen now (review F6): a
+/** The check as it stands against the steps on screen now: a
  *  step edited since the check dims its marker and joins the stale line at
  *  once, before any save or model call; a step deleted here is stale too. */
 export function withLocalEdits(
@@ -179,7 +178,7 @@ export function withLocalEdits(
 const CHECKED_METHODS = new Set(["checked", "checked_numerically"]);
 const MODEL_LABEL = "model's reading, not checked";
 
-/** RW2b fix round 9: a verdict's marker and label as shown. "✓" and "≠"
+/** A verdict's marker and label as shown. "✓" and "≠"
  *  (and a "checked" label) appear only for a verdict the server says the
  *  symbolic check decided; anything else reads as the model's reading,
  *  whatever marker arrives (symbolic checks are off by default). */
@@ -188,15 +187,15 @@ export function verdictMark(verdict: { method: string; verdict: string; mark: st
   mark: string;
   label: string;
 } {
-  // Fix round 10: with symbolic checks off (the server's switch), no stored
-  // symbolic verdict is shown as checked either.
-  // Fix round 11: only an explicit true lets a checked mark through.
+  // With symbolic checks off (the server's switch), no stored
+  // symbolic verdict is shown as checked either, and
+  // only an explicit true lets a checked mark through.
   if (symbolicEnabled === true && CHECKED_METHODS.has(verdict.method)) return { mark: verdict.mark, label: verdict.label };
   const mark = verdict.verdict === "valid" ? "≈" : verdict.verdict === "questionable" ? "?" : "·";
   return { mark, label: MODEL_LABEL };
 }
 
-/** A hint's claim as shown under it (Reader §5.3, review F14). Fix round 9:
+/** A hint's claim as shown under it.
  *  "✓" only for a claim the check decided; every other claim reads "≈". */
 export function claimLine(claim: { statement: string; status: string; label: string },
   symbolicEnabled?: boolean): string {
@@ -207,7 +206,7 @@ export function claimLine(claim: { statement: string; status: string; label: str
   return `${mark} ${claim.statement} — ${label}`;
 }
 
-/** "checked your steps as of 21:42 — step 3 has changed since" (UX §5.4). */
+/** "checked your steps as of 21:42 — step 3 has changed since". */
 export function staleLine(check: CheckViewDto | null): string | null {
   if (!check || !check.stale) return null;
   const at = check.checkedAt ? new Date(check.checkedAt) : null;
@@ -222,7 +221,7 @@ export function staleLine(check: CheckViewDto | null): string | null {
   return `checked your steps as of ${time} — ${changed}`;
 }
 
-/** A hint's label line (UX §5.6): who wrote it, its kind in plain words, how
+/** A hint's label line: who wrote it, its kind in plain words, how
  *  far ahead a goal is, the rung, the step it is about and continues from. */
 export function hintLabel(hint: Pick<WorkbenchHintViewDto, "labels" | "level" | "stepLine" | "kind">): string {
   const parts: string[] = [];

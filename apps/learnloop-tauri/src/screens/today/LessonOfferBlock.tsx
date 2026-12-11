@@ -1,10 +1,10 @@
-// Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson offer, a block of today's plan.
+// A lesson offer, a block of today's plan.
 //
 // "Learn X now? · about 15 min", the topic in plain words and one line of the stored reason (the block's DTO carries no
 // model rationale), with Start, up to two other topics and "Not right now"; the planner's tail is under "why? ▸".
 // Start opens the lesson (the plan goes on at its next block when the lesson closes); "Not right now" goes straight on to the block the plan would have served. Only ever this block of the plan: never a
 // modal or a notification, and never during a check (the sidecar offers it only at a block boundary). The answer
-// goes through the TE1b response the Today card uses (`lesson.suggestion_respond`, on this block's own decision).
+// goes through the suggestion response the Today card uses (`lesson.suggestion_respond`, on this block's own decision).
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../api/client";
 import type { LessonSuggestionEntryDto, PlanLessonOfferDto } from "../../api/dto";
@@ -16,7 +16,7 @@ import { OfferHeadline, OfferWhy, offerReasonLine } from "./offerWords";
 export type OfferResponse = "accepted" | "chose_alternative" | "declined";
 export type OfferSurface = "today" | "offer_page";
 
-/** Instruct hand-off IH1: the offer's card or page is on screen. One `offer_shown` event on the block, written once
+/** The offer's card or page is on screen. One `offer_shown` event on the block, written once
  *  per block and surface (the sidecar keeps that count across remounts; the ref only spares a repeat call while this
  *  one stays mounted). A failure is dropped: the receipt never disturbs what it describes. Nothing is sent for an
  *  answered or id-less offer. */
@@ -37,7 +37,7 @@ export function useOfferShown(offer: PlanLessonOfferDto, surface: OfferSurface, 
   }, [live, blockId, surface, sessionId]);
 }
 
-/** The offer's answers, through the TE1b response the Today card has always used (`lesson.suggestion_respond`, on
+/** The offer's answers, through the suggestion response the Today card uses (`lesson.suggestion_respond`, on
  *  this block's own decision). Start answers `accepted` and opens the lesson at once; nothing else starts one. */
 export function useLessonOfferActions({
   offer,
@@ -49,11 +49,11 @@ export function useLessonOfferActions({
 }: {
   offer: PlanLessonOfferDto;
   sessionId: string | null;
-  /** Opens the lesson the learner started (a TE1 lesson whose origin is this block's decision). */
+  /** Opens the lesson the learner started (a lesson whose origin is this block's decision). */
   onStartLesson?: (entry: LessonEntry) => void;
   /** The plan moves on (its next block is chosen): re-read it. */
   onAnswered: (response: OfferResponse) => void;
-  /** IH2: this offer is no longer in the plan (a newer decision replaced it), so no answer can land. */
+  /** This offer is no longer in the plan (a newer decision replaced it), so no answer can land. */
   onGone?: () => void;
   onError: (message: string) => void;
 }) {
@@ -96,7 +96,7 @@ export function LessonOfferBlock({
 }: {
   offer: PlanLessonOfferDto;
   sessionId: string | null;
-  /** Opens the lesson the learner started (a TE1 lesson whose origin is this block's decision). */
+  /** Opens the lesson the learner started (a lesson whose origin is this block's decision). */
   onStartLesson?: (entry: LessonEntry) => void;
   /** The plan moves on (its next block is chosen): re-read it. */
   onAnswered: () => void;

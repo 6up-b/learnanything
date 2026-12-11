@@ -1,5 +1,4 @@
-// Reader workbench RW2a: one workbench session's state and its write queue
-// (spec §5.1 "saving and resuming"; UX §5.3).
+// One workbench session's state and its write queue.
 //
 // Every change to the work is saved as it is typed, modelled on the practice
 // screen's draft checkpoints: a per-step debounce, then one serial queue. Each
@@ -9,25 +8,25 @@
 // is saved twice. Text typed while a write is in flight or backing off goes
 // in a later write under a new key, and after every acknowledged write the
 // step's saved text is compared with the window's, so "saved" always means
-// the text on screen is the text stored (review F5).
+// the text on screen is the text stored.
 //
-// The book's visibility is a write in the same queue (review F3): the text
+// The book's visibility is a write in the same queue: the text
 // typed with the book shown is flushed and saved before the book's change, so
 // the server records the book under which it was written. While a step's
 // write stands refused, hiding the book waits behind it (the step was written
 // with the book shown, and its corrected text is saved that way first), and
-// every later book change waits in order behind the hide (review re-review F3);
+// every later book change waits in order behind the hide;
 // showing it never waits, so new work is never saved as unassisted while the
 // book is on screen. A write the server refuses for good (a step too long, a closed problem) is kept as "not
 // saved", and nothing that needs the work persisted (Submit, Abandon, a vault
 // switch, closing the window) goes ahead until the learner fixes or deletes
-// it (review F6, F7); Leave for now holds once and then goes, saying what it
-// did not keep (final verification F8). While Leave (or "answer box instead")
+// it; Leave for now holds once and then goes, saying what it
+// did not keep. While Leave (or "answer box instead")
 // is under way the steps are read-only, "leaving…", so nothing typed then can
-// slip past the check; a held departure gives editing back (round 4, F8).
+// slip past the check; a held departure gives editing back.
 // A vault switch freezes editing and waits for the queue
-// against the vault the steps belong to; closing the window waits for it too
-// (review F8). Nothing a write or a poll returns moves focus (W12).
+// against the vault the steps belong to; closing the window waits for it too.
+// Nothing a write or a poll returns moves focus.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWindowPaused } from "../desks/lifecycle";
 import { api } from "../../api/client";
@@ -74,8 +73,8 @@ function newKey(): string {
 }
 
 /** What Leave says when it stays (the first press) and when it goes anyway
- *  (the second): Leave waits for the steps like Abandon and closing do
- *  (final verification F8), and never drops text silently. */
+ *  (the second): Leave waits for the steps like Abandon and closing do,
+ *  and never drops text silently. */
 export function leaveHeldNote(reason: string | null): string {
   return reason
     ? `A step isn't saved (${reason}), so you're still here. Shorten it or delete it, or leave again to leave without it.`
@@ -107,7 +106,7 @@ export interface WorkbenchSessionControls {
   /** A vault switch is waiting on these steps: editing is paused. */
   frozen: boolean;
   /** Leave (or "answer box instead") is under way: the steps are read-only
-   *  until it goes, or is held and gives editing back (round 4, F8). */
+   *  until it goes, or is held and gives editing back. */
   leaving: boolean;
   setBody: (key: string, body: string) => void;
   /** A new step after `afterKey` (or at the end); returns its key. */
@@ -128,7 +127,7 @@ export interface WorkbenchSessionControls {
   retryImport: () => Promise<void>;
   bind: (practiceItemId: string) => Promise<void>;
   submit: (input: Omit<WorkbenchSubmitInput, "sessionId">) => Promise<WorkbenchSubmitDto>;
-  /** RW2b: the record line after a check or a hint was shown (G62). */
+  /** The record line after a check or a hint was shown. */
   applyRecord: (record: WorkbenchRecordDto) => void;
   /** Handwritten work (pen and ink on a problem pad): the step a line's text is, by the line's id. The first text
    *  adds the step under a key derived from the line (the server answers a repeat with the step it already has, so
@@ -136,7 +135,7 @@ export interface WorkbenchSessionControls {
   bindLine: (lineId: string, body: string) => void;
   /** The step key each line is bound to (rendered as the line, not as a typed editor). */
   boundLines: ReadonlyMap<string, string>;
-  /** RW4b fix round 4 (R6): the server's newer view of this problem (an
+  /** The server's newer view of this problem (an
    *  exercise's admission: its exposure, its key, its serve) applied to the
    *  mounted problem. The learner's steps, the book choice and the write
    *  queue are this window's and stay as they are. */
@@ -152,7 +151,7 @@ export function useWorkbenchSession(
   const [record, setRecord] = useState(initial.record);
   const [steps, setStepsState] = useState<LocalStep[]>(() => {
     const local = fromServer(initial.steps.filter((step) => !step.deleted));
-    // An empty problem opens on its first (empty) step: "1 › _" (UX W8).
+    // An empty problem opens on its first (empty) step: "1 › _".
     return local.length === 0 && !readOnly ? [{ key: newKey(), serverId: null, kind: "step", body: "", deleted: false, versions: [] }] : local;
   });
   const [save, setSave] = useState<SaveStatus>({ state: "saved", savedAt: initial.updatedAt });
@@ -167,7 +166,7 @@ export function useWorkbenchSession(
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const failures = useRef(0);
   const closed = useRef(false);
-  // RW4b fix round 5 (R4): the lifecycle's own generation. Each effect setup
+  // The lifecycle's own generation. Each effect setup
   // takes a new one and its cleanup clears it, so StrictMode's setup,
   // cleanup, setup leaves the hook live, and an answer to a request sent
   // under an earlier setup (or after unmount) changes nothing here.
@@ -239,7 +238,7 @@ export function useWorkbenchSession(
 
   /** The next write to send: the queue's head, except that hiding the book
    *  (and every book change after it) waits while a step's write stands
-   *  refused, and the step writes behind it go first (re-review F3). */
+   *  refused, and the step writes behind it go first. */
   const nextOp = useCallback((): Op | undefined => {
     const stepRefused = [...rejected.current.keys()].some((key) => key !== BOOK_KEY);
     const firstBook = queue.current.find((queued) => queued.kind === "book") as BookOp | undefined;
@@ -281,7 +280,7 @@ export function useWorkbenchSession(
         rejected.current.delete(BOOK_KEY);
         // A later change of the book is still on its way: keep showing it.
         // The write itself counts whatever happened to the window; only a
-        // live workbench shows its answer (R4).
+        // live workbench shows its answer.
         if (live.current !== null) {
           if (!queue.current.some((queued) => queued.kind === "book")) commitSession(result.session);
           else setRecord(result.session.record);
@@ -466,15 +465,15 @@ export function useWorkbenchSession(
     enqueue({ kind: "book", key: BOOK_KEY, idem: newKey(), visible });
   }, [commitSession, enqueue, flushEdits, readOnly]);
 
-  // Leave for now follows the rule Abandon and closing the window follow
-  // (final verification F8): it goes once every write has landed. A write
+  // Leave for now follows the rule Abandon and closing the window follow:
+  // it goes once every write has landed. A write
   // not saved holds the first Leave, with why, so the workbench (and its
   // vault-switch and close protection) stays mounted; a second Leave goes
   // anyway, so an unfixable refusal never traps the learner, and says what
   // was not kept, never silently.
   //
-  // The departure freezes the steps from the press until it goes (round 4,
-  // F8): nothing typed while the queue drains or the leave is on its way
+  // The departure freezes the steps from the press until it goes:
+  // nothing typed while the queue drains or the leave is on its way
   // can be refused after the check and unmounted unsaved. Just before it
   // goes, every step is checked again; a held departure gives editing back.
   const leaveHeld = useRef(false);
@@ -592,7 +591,7 @@ export function useWorkbenchSession(
     return result;
   }, [commitSession, persist]);
 
-  // A vault switch (review F8): editing pauses and every pending write lands
+  // A vault switch: editing pauses and every pending write lands
   // in the vault these steps belong to before the next one is selected; a
   // write that cannot land stops the switch, and editing resumes.
   const flushForTransition = useCallback(async () => {
@@ -622,7 +621,7 @@ export function useWorkbenchSession(
   const reportError = useCallback((message: string) => onErrorRef.current(message), []);
   useCloseWithFlush(flushForClose, reportError, "Could not save your steps before closing.");
 
-  // Opening at once (UX S2): wait quietly for the import to bind the item.
+  // Opening at once: wait quietly for the import to bind the item.
   const waiting = !readOnly && session.status !== "submitted" && session.importStatus === "pending" && !session.parts;
   // A paused window asks nothing; back on screen the wait goes on.
   const windowPaused = useWindowPaused();
@@ -634,7 +633,7 @@ export function useWorkbenchSession(
         .then((result) => {
           // Sent under an earlier setup, or unmounted since (left, another
           // problem): a late answer changes nothing here, and is never
-          // handed on (fix rounds 4 and 5, F8, R4).
+          // handed on.
           if (!stillLive(sentIn)) return;
           const next = result.session;
           const current = sessionRef.current;

@@ -1,8 +1,8 @@
-// Daily-loop DL1: Today as a finite plan (spec_daily_loop_v1.md §6.5, §6.7, §7).
+// Today as a finite plan.
 //
 // The split line, the current block, the next blocks ("about"), the block line
 // at a boundary, the re-entry panel, the optional headline and the done screen.
-// Every number shown is read from the plan DTO (gate G3); nothing here counts,
+// Every number shown is read from the plan DTO; nothing here counts,
 // estimates or sums on its own. No overdue count, no backlog, no capture debt.
 
 import { useEffect, useState, type CSSProperties } from "react";
@@ -74,7 +74,7 @@ export function PlanSplitLine({ plan }: { plan: NonNullable<DailyPlanDto["plan"]
   );
 }
 
-/** "Block 2 of about 3 · maintain · about 8 min · why" (§6.5). */
+/** "Block 2 of about 3 · maintain · about 8 min · why". */
 export function PlanBlockLine({ plan, block }: { plan: NonNullable<DailyPlanDto["plan"]>; block: PlanBlockDto }) {
   const [why, setWhy] = useState(false);
   const total = Math.max(plan.blockCountEstimate, block.ordinal);
@@ -109,7 +109,7 @@ export function PlanBlockLine({ plan, block }: { plan: NonNullable<DailyPlanDto[
   );
 }
 
-/** Router objective RO4: the trace of the decision behind a block, in plain words, only when asked. */
+/** The trace of the decision behind a block, in plain words, only when asked. */
 export function ObjectiveTrace({ decisionId }: { decisionId: string }) {
   const [lines, setLines] = useState<string[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -150,7 +150,7 @@ export function PlanHeadline({ headline }: { headline: TodayHeadlineDto | null }
   );
 }
 
-/** §7: survival-first. No overdue count, no streak, no debt. */
+/** Survival-first: no overdue count, no streak, no debt. */
 export function PlanReentryPanel({ reentry }: { reentry: NonNullable<NonNullable<DailyPlanDto["plan"]>["reentry"]> }) {
   const names = reentry.slippedNames.length ? ` (${reentry.slippedNames.join(", ")}${reentry.slippedCount > reentry.slippedNames.length ? ", …" : ""})` : "";
   return (
@@ -211,21 +211,21 @@ export interface DailyPlanViewProps {
   moreNewPreview?: DailyPlanDto["preview"] | null;
   onShowList: () => void;
   onSkip?: (practiceItemId: string) => void;
-  /** Skip a current reading block from the block line (§6.10). */
+  /** Skip a current reading block from the block line. */
   onSkipReading?: () => void;
-  /** Teacher TE3b: a lesson offer's block. Its session, the lesson it opens on Start, and the plan's re-read
+  /** A lesson offer's block. Its session, the lesson it opens on Start, and the plan's re-read
    *  once it is answered (absent: the block is shown without its card's buttons). */
   sessionId?: string | null;
   onStartLesson?: (entry: LessonEntry) => void;
   onOfferAnswered?: () => void;
   onError?: (message: string) => void;
-  /** IH3: "Something else would help" was chosen and served at this plan boundary; Today opens what it served. */
+  /** "Something else would help" was chosen and served at this plan boundary; Today opens what it served. */
   onSomethingElse?: (result: SomethingElseChosenDto) => void;
-  /** IH6: open the question in progress again, when this Today can (a problem on an item). */
+  /** Open the question in progress again, when this Today can (a problem on an item). */
   onResumeQuestion?: (practiceItemId: string) => void;
 }
 
-/** Today, during the plan and when it is done (§6.5, §6.7). */
+/** Today, during the plan and when it is done. */
 export function DailyPlanView({
   data,
   headline,
@@ -249,7 +249,7 @@ export function DailyPlanView({
   const plan = data.plan;
   const done = plan ? plan.status !== "open" : false;
   const current = plan?.blocks.find((block) => block.id === plan.currentBlockId) ?? null;
-  // UX Phase 4 round 8: waiting for a hold to lift, there is nothing to begin.
+  // Waiting for a hold to lift, there is nothing to begin.
   const waiting = !done && !current && plan?.waiting ? plan.waiting : null;
 
   useEffect(() => {
@@ -371,7 +371,7 @@ export function DailyPlanView({
                 </button>
               ) : null}
             </div>
-            {/* IH3: the quiet link at a plan boundary, only with a session (the choice is served into it). */}
+            {/* The quiet link at a plan boundary, only with a session (the choice is served into it). */}
             {onSomethingElse && sessionId ? (
               <div style={{ marginTop: 10 }}>
                 <SomethingElse sessionId={sessionId} surface="today" enabled={Boolean(data.somethingElse)}
@@ -443,7 +443,7 @@ export function DailyPlanView({
   );
 }
 
-/** "Today complete · 26 min · 9 items", the streak marked, keep going or done (§6.5). */
+/** "Today complete · 26 min · 9 items", the streak marked, keep going or done. */
 export function PlanDone({
   data,
   day,

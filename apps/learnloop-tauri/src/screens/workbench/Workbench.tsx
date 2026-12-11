@@ -1,20 +1,19 @@
-// Reader workbench RW2a: the resumable scratchpad (spec §5.1; UX §5.1-5.3,
-// §5.9, §5.10, wireframes W5, W8, W15).
+// The resumable scratchpad.
 //
 //   header   WORKING · Exercise 5.14 · from the book, verbatim   (setup line)
 //   problem  the verbatim stem, in the book's voice when it came from one
 //   book     one line before step 1: open (counts as one hint) or hidden
 //   work     numbered steps, each a LiveMarkdownEditor, saved as typed;
 //            stuck steps in the learner's voice; deleted · undo
-//   record   what the attempt will record, before Submit (G62)
+//   record   what the attempt will record, before Submit
 //   actions  I'm stuck · Submit · Leave for now, and ⋯ Abandon (never one
 //            stray key away, no confirmation)
 //
-// Keys (UX §3.5): ↵ at a step's end a new step, ⇧↵ a new line, Alt+↑/↓
+// Keys: ↵ at a step's end a new step, ⇧↵ a new line, Alt+↑/↓
 // between steps, Ctrl+Backspace in an empty step deletes it, Ctrl+D I'm
 // stuck, Ctrl+↵ submit, Ctrl+Shift+B the book, Esc leaves the editor and a
 // second Esc is Leave for now. LiveMarkdownEditor binds none of these
-// chords itself, so none clash (Ctrl+K stays free for RW2b's check).
+// chords itself, so none clash (Ctrl+K stays free for the check).
 // Nothing a save, a poll or a result does moves focus or opens a dialog.
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useWindowPaused } from "../desks/lifecycle";
@@ -45,12 +44,12 @@ export type WorkbenchLayout = "split" | "stacked" | "full";
 
 export interface WorkbenchProps {
   initial: WorkbenchSessionDto;
-  /** RW4b fix round 4 (R6): the server's newer view of this same problem
+  /** The server's newer view of this same problem
    *  (an exercise's admission corrects its exposure and key). Applied to the
    *  mounted problem; its unsaved steps and write queue stay as they are. */
   serverSession?: WorkbenchSessionDto;
   layout: WorkbenchLayout;
-  /** A submitted problem, shown with its steps and what it recorded (UX S6). */
+  /** A submitted problem, shown with its steps and what it recorded. */
   readOnly?: boolean;
   /** The app's open practice session, when there is one. */
   practiceSessionId?: string | null;
@@ -70,19 +69,19 @@ export interface WorkbenchProps {
   /** Practice screen: back to the plain answer box (the session carries the
    *  hints it holds back to it). */
   onAnswerBox?: (session: WorkbenchSessionDto) => void;
-  /** RE0: the host's active seconds for this attempt. Hosted by the practice screen, the steps are the same attempt as
+  /** The host's active seconds for this attempt. Hosted by the practice screen, the steps are the same attempt as
    *  the answer box that came before them, so there is one clock and one total (five minutes in the box, two in steps:
    *  420), the host's; this workbench then keeps none. Absent (the Reader's own workbench): its own clock. */
   activeSeconds?: () => number | null;
   /** The practice card already shows the item's own presentation above. */
   hideProblem?: boolean;
-  /** Owner capture 2026-10-25 (B1): the practice screen's Ask, from steps
+  /** The practice screen's Ask, from steps
    *  (a button and `?`); the screen opens the tutor with the steps as work. */
   onAsk?: () => void;
-  /** The live steps as the learner's work (B1): numbered, stuck steps
+  /** The live steps as the learner's work: numbered, stuck steps
    *  marked, reported as they change, so an Ask from anywhere sees them. */
   onWorkChange?: (workMd: string) => void;
-  /** Reader CA2 (§7.6): the host's Ask panel, rendered inline under the
+  /** The host's Ask panel, rendered inline under the
    *  focused step (``stepNumber``) or, for the whole problem, at the foot of
    *  the steps (null). With it, ``?`` and "ask · ?" open it here instead of
    *  calling ``onAsk``. */
@@ -90,22 +89,22 @@ export interface WorkbenchProps {
     stepNumber: number | null;
     stepsCount: number;
     onClose: () => void;
-    /** Codex review F2 (K9): the help ladder's take step for worked help
+    /** The help ladder's take step for worked help
      *  (rung 4 or 5) after an Ask answer was withheld; absent without help. */
     onTakeWorked?: (level: 4 | 5) => void;
   }) => ReactNode;
-  /** Reader CA2: the host asked to open the inline Ask (its ``?`` with no
+  /** The host asked to open the inline Ask (its ``?`` with no
    *  focus, the palette); each increment opens it on the focused step. */
   askSignal?: number;
-  /** Reader CA2 (K8): the attempt's questions, in the help record's words,
+  /** The attempt's questions, in the help record's words,
    *  appended to the footer so the record is one line. */
   askRecordLine?: string;
-  /** RW2b: peek a passage of the book ("compare with the book"). */
-  /** ``target``: where the passage is, when the workbench knows (RW2c review
-   *  F1: a worked example may be in another book). */
+  /** Peek a passage of the book ("compare with the book"). */
+  /** ``target``: where the passage is, when the workbench knows (a worked
+   *  example may be in another book). */
   onPeekPassage?: (spanId: string, target?: PassageTarget) => void;
   onError: (message: string) => void;
-  /** Handwritten work (pen and ink on a problem pad, owner decision 2026-11-23): each ink line's text is a step. */
+  /** Handwritten work (pen and ink on a problem pad): each ink line's text is a step. */
   handwritten?: HandwrittenWork;
 }
 
@@ -130,7 +129,7 @@ const actionStyle: CSSProperties = {
   fontSize: 11, padding: "5px 10px", cursor: "pointer",
 };
 
-/** The live steps as the learner's work for the tutor (B1): one numbered
+/** The live steps as the learner's work for the tutor: one numbered
  *  line per step, a stuck step marked as the learner's own "stuck" note. */
 export function stepsAsWork(steps: readonly { kind: string; body: string }[]): string {
   return steps
@@ -185,7 +184,7 @@ export function Workbench(props: WorkbenchProps) {
   const [showVersions, setShowVersions] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const openedAt = useRef(Date.now());
-  // Recognition and effort RE0: the problem's active seconds, carried across resumes of this workbench session, sent
+  // The problem's active seconds, carried across resumes of this workbench session, sent
   // beside `latencySeconds` and never blended with it.
   const activeClock = useAttemptClock();
   const hostClock = props.activeSeconds;
@@ -205,18 +204,18 @@ export function Workbench(props: WorkbenchProps) {
 
   const title = problemTitle(session.stemMd);
   const fromBook = session.origin === "reader";
-  // Reader CA1 (ux_reader_compare_ask_v1 §8.1): the problem as printed under
+  // The problem as printed under
   // the stem (the practice screen draws its own above, so not here then); a
-  // bound problem asks the server, which applies the cold rule (D46).
+  // bound problem asks the server, which applies the cold rule.
   const asPrinted = useAsPrinted(props.hideProblem ? null : session.practiceItemId);
   // Before the import binds it, the problem is known by its blocks (and the
-  // learner's region, §12.4): the server's first read says whether it can be
-  // cropped at all (F3: the switch off, or no page, shows nothing).
+  // learner's region): the server's first read says whether it can be
+  // cropped at all (the switch off, or no page, shows nothing).
   const blocksPrint = useProblemCrops(
     !props.hideProblem && !session.practiceItemId && fromBook ? session.extractionId : null,
     session.spanIds, session.printRegion ?? null,
   );
-  // Reader CA1 (F6): the original page opens the page itself (OpenInSource's
+  // The original page opens the page itself (OpenInSource's
   // page view, the problem's blocks outlined), only where the server found a
   // page image (the item's view once bound, the blocks' read before).
   const originalPageTarget: OriginalPageTarget | null = session.practiceItemId
@@ -231,21 +230,21 @@ export function Workbench(props: WorkbenchProps) {
   useEffect(() => {
     onWorkChange?.(workMd);
   }, [onWorkChange, workMd]);
-  // Leave or "answer box instead" is under way (round 4, F8): the steps and
+  // Leave or "answer box instead" is under way: the steps and
   // their actions are read-only, and say so, until it goes or is held.
   const leaving = wb.leaving;
-  // RW2b: checks and the help ladder, only while workbench.help_enabled is
-  // on (null: the workbench is exactly RW2a's); its hints need the hint
+  // Checks and the help ladder, only while workbench.help_enabled is
+  // on (null: the workbench is the scratchpad alone); its hints need the hint
   // service too (adaptive hints).
   const helpConfig = algoConfig().workbenchHelp;
   const hintsConfig = algoConfig().adaptiveHints;
-  // RW2c: the worked example in the learner's route and "another passage",
-  // each only while its switch is on (off: the workbench is RW2b's).
+  // The worked example in the learner's route and "another passage",
+  // each only while its switch is on (off: the workbench has neither).
   const rw2c = useRouteExamples({
     sessionId: session.sessionId,
     examples: helpConfig?.examples === true,
     passageDraw: helpConfig?.passageDraw === true,
-    // Fix round 2 (8): the same save-before-help barrier as checks and hints.
+    // The same save-before-help barrier as checks and hints.
     beforeRequest: async () => {
       wb.flushEdits();
       return wb.drained();
@@ -266,7 +265,7 @@ export function Workbench(props: WorkbenchProps) {
   });
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
-  // Reader CA2 (§7.6): where the inline Ask is open (a step's chain, or null
+  // Where the inline Ask is open (a step's chain, or null
   // for the whole problem), or not open.
   const [askAt, setAskAt] = useState<{ chain: string | null } | null>(null);
   const helpOn = helpConfig !== null;
@@ -279,10 +278,10 @@ export function Workbench(props: WorkbenchProps) {
     const chain = stepChain(step);
     return chain ? [{ chainId: chain, number: index + 1 }] : [];
   });
-  // Review F6: the last check against the steps on screen now (an edit dims
+  // The last check against the steps on screen now (an edit dims
   // its marker at once, with no save or model call).
   const check = helpOn ? withLocalEdits(help.check, live.map((step) => ({ chainId: stepChain(step), body: step.body }))) : null;
-  // Review F5: help aimed at no saved step (a fresh problem's first move, a
+  // Help aimed at no saved step (a fresh problem's first move, a
   // step deleted since) is placed under the problem's steps, never dropped.
   const liveChains = new Set(stepOptions.map((option) => option.chainId));
   const onAStep = (stepId: string | null) => stepId !== null && liveChains.has(stepId);
@@ -291,7 +290,7 @@ export function Workbench(props: WorkbenchProps) {
   const noticeLoose = Boolean(helpOn && help.notice && !onAStep(help.notice.stepId ?? focusedChain));
   const looseHints = helpOn ? help.hints.filter((hint) => !onAStep(hint.aboutStepId)) : [];
 
-  // Codex review F2 (K9): worked help from an Ask answer's take step goes
+  // Worked help from an Ask answer's take step goes
   // through this ladder, recorded as the rung taken.
   const takeWorked = canHelp ? (level: 4 | 5) => { void help.take(level); } : undefined;
   function openAskInline() {
@@ -339,7 +338,7 @@ export function Workbench(props: WorkbenchProps) {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      // The serve is one pair (review F15): the surface's own, both
+      // The serve is one pair: the surface's own, both
       // identifiers, or neither, and the server answers the one it kept.
       const named = props.schedulerCandidateId !== undefined || props.planPresentationId !== undefined;
       const result = await wb.submit({
@@ -359,8 +358,8 @@ export function Workbench(props: WorkbenchProps) {
     }
   }
 
-  // Leave for now and "answer box instead" wait for the steps to save
-  // (final verification F8): a step not saved holds the first press here,
+  // Leave for now and "answer box instead" wait for the steps to save:
+  // a step not saved holds the first press here,
   // with why; a second goes anyway, and the screen is told what was lost.
   const [leaveNote, setLeaveNote] = useState<string | null>(null);
   const departing = useRef(false);
@@ -450,9 +449,9 @@ export function Workbench(props: WorkbenchProps) {
       handled();
       smallerStep();
     } else if ((props.onAsk || props.renderAsk) && key === "?" && !ctrl && !event.altKey && !isTyping(event.target)) {
-      // B1: the practice screen's Ask key, here too (the screen's own key
-      // handler stands down while the workbench owns the keys). Reader CA2:
-      // with the inline panel, it asks about the focused step, under it.
+      // The practice screen's Ask key, here too (the screen's own key
+      // handler stands down while the workbench owns the keys). With the
+      // inline panel, it asks about the focused step, under it.
       handled();
       if (props.renderAsk) openAskInline();
       else props.onAsk?.();
@@ -487,8 +486,8 @@ export function Workbench(props: WorkbenchProps) {
         {" · "}{title}
         {fromBook && session.sourceVisible ? " · from the book, verbatim" : ""}
       </span>
-      {/* Reader CA1: the page itself, beside the problem in the book pane;
-          hidden while the book is hidden (UX §5.1), so it never costs more
+      {/* The page itself, beside the problem in the book pane;
+          hidden while the book is hidden, so it never costs more
           than the book already does. */}
       {fromBook && session.sourceVisible && open && !readOnly && originalPageTarget ? (
         <button type="button" data-testid="workbench-original-page" style={linkStyle}
@@ -535,7 +534,7 @@ export function Workbench(props: WorkbenchProps) {
         </MeaningLabel>
       </div>
     ) : session.importStatus === "bound" && session.sourceExercise ? (
-      // RW4b: a textbook exercise from a proposal says what is verbatim, who
+      // A textbook exercise from a proposal says what is verbatim, who
       // wrote the answer, and the key's honest status (the sources service's).
       <div data-testid="workbench-key-status">
         <MeaningLabel style={{ fontSize: 11 }}>
@@ -544,8 +543,8 @@ export function Workbench(props: WorkbenchProps) {
       </div>
     ) : null
   ) : null;
-  // RW4b: a picked exercise seen since it was offered (the server reads the
-  // exposure rule at the pick and again at admission, Codex review F3) says
+  // A picked exercise seen since it was offered (the server reads the
+  // exposure rule at the pick and again at admission) says
   // why, and that it is practice beside the book, not a check on your own.
   const pickedExposure = session.exercisePick?.exposure ?? null;
   const exposureNote = !readOnly && session.status !== "submitted" && pickedExposure?.exposed ? (
@@ -558,7 +557,7 @@ export function Workbench(props: WorkbenchProps) {
 
   // Bound, the problem is the item's whole frozen presentation (a required
   // method's instruction, a shared setup, an error hunt's worked solution),
-  // exactly what the grader is sent (review F9); before binding, the
+  // exactly what the grader is sent; before binding, the
   // verbatim selection is the provisional display.
   const problem = (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -591,7 +590,7 @@ export function Workbench(props: WorkbenchProps) {
           entityType={session.practiceItemId ? "practice_item" : null} entityId={session.practiceItemId}
           onClose={() => setOriginalPage(null)}
           onOpenInReader={props.onPeekPassage ? (shown) => {
-            // Re-review F11: the passage on screen now, after Next/Previous.
+            // The passage on screen now, after Next/Previous.
             setOriginalPage(null);
             peek(shown.spanId, { extractionId: shown.extractionId });
           } : undefined} />
@@ -677,7 +676,7 @@ export function Workbench(props: WorkbenchProps) {
           const ladderHere = helpOn && help.ladder.open && chain !== null && (help.ladder.focusedStepId ?? focusedChain) === chain;
           const pendingHere = helpOn && help.hintPending && chain !== null && (help.hintPending.stepId ?? focusedChain) === chain;
           const noticeHere = helpOn && help.notice && chain !== null && (help.notice.stepId ?? focusedChain) === chain;
-          // UX §5.2: focusing a step lightly outlines the steps it depends on (the last check's graph).
+          // Focusing a step lightly outlines the steps it depends on (the last check's graph).
           const focusedVerdict = helpOn && focusedKey ? verdictFor(check, stepChain(live.find((entry) => entry.key === focusedKey) ?? step) ?? "") : null;
           const outlined = Boolean(chain && focusedVerdict?.dependsOn.includes(chain));
           return (
@@ -790,7 +789,7 @@ export function Workbench(props: WorkbenchProps) {
         </div>
       ) : null}
       {props.renderAsk && askAt && !onAStep(askAt.chain) ? (
-        // §7.6: a question about the whole problem, at the foot of the steps.
+        // A question about the whole problem, at the foot of the steps.
         <div data-testid="workbench-problem-ask" style={{ marginLeft: 36 }}>
           {props.renderAsk({ stepNumber: null, stepsCount: live.length, onTakeWorked: takeWorked, onClose: () => setAskAt(null) })}
         </div>
