@@ -1542,7 +1542,7 @@ export function ScopedSource({
   const sbs = useSideBySide({
     enabled: Boolean(contract?.sideBySide?.enabled) && Boolean(render) && !offline && !working,
     main: render ? { sourceId: render.sourceId, sourceTitle: sourceTitle ?? "", extractionId: render.extractionId, sectionId: currentGuideSection?.id ?? null } : null,
-    // Follow along moves the main pane once, with no animation: the jump,
+    // Follow along moves the main pane once, never animated: the jump,
     // then the passage put at the top at once (the PDF surface places its page itself).
     jumpMain: (spanId: string) => {
       jumpToSpan(spanId, "start");
