@@ -22,7 +22,7 @@ After the replacements above the two records must be equal except for hashes tha
 revision's reuse key names the figure it supersedes; a rich job's owner names its payload's hash): only such a hash,
 one that differs between the two runs, becomes ``<hash:N>``, numbered like the ids. Anything else that differs fails
 the case as not deterministic. So every content hash, reuse key and request identity (``content_key``) of a fixed
-input is kept byte for byte: they are the identities a structure step must not move. Times written through the system
+input is kept byte for byte: they are the identities a restructuring must not move. Times written through the system
 clock are the frozen instant itself (:func:`freeze_wall`)."""
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ from tests.evidence_shadow_helpers import hidden_columns
 
 #: The instant every ``SystemClock().now()`` returns in a golden case.
 FROZEN = datetime(2026, 10, 12, 9, 0, 0, tzinfo=UTC)
-#: The tables a figure build or a rich job writes (strategy K10.4), the call receipts the gate's order shows in, and
+#: The tables a figure build or a rich job writes, the call receipts the gate's order shows in, and
 #: what answering a figure's prediction writes (the prediction and the gap job a missed one queues).
 TABLES = ("figure_requests", "interactive_figures", "judgment_ledger", "figure_source_checks", "help_assists",
           "reveal_events", "ingest_jobs", "decision_records", "model_call_receipts", "figure_predictions",
@@ -294,7 +294,7 @@ class FixedSandbox:
 
 def fixed_sandbox(monkeypatch: Any, verdicts: Iterable[str] = ()) -> FixedSandbox:
     """Install :class:`FixedSandbox` as the sandbox every source check reaches (``pf_sandbox``'s own names, which
-    no figures step moves)."""
+    a restructuring of figures must not move)."""
 
     from learnloop.content.authoring import pf_sandbox
 

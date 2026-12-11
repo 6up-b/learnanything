@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_followup_journey.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def _forced(monkeypatch, chosen):
 
 
 def _bundle_without_ids(bundle):
-    # hypothesisMarks is FG1c's, and its order hangs off episode keys that differ between two vaults;
+    # hypothesisMarks' order hangs off episode keys that differ between two vaults;
     # tests/test_hypothesis_marks.py holds its own on-and-off comparison.
     drop = {"attemptId", "generatedAt", "feedbackLastShownAt", "feedbackFirstShownAt", "nextDueAt", "hypothesisMarks"}
     return {key: value for key, value in bundle.items() if key not in drop}

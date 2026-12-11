@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_figure_offers.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -57,8 +57,8 @@ class ExplorableOrganizer:
 
 
 def _vault(tmp_path, *, roles: bool = False, **figures: Any):
-    """The figure vault; RW4e's on-demand roles off unless asked (so the organizer
-    request is RW4a's base and its explorable twin)."""
+    """The figure vault; the role labeller's on-demand roles off unless asked (so the
+    organizer request is the base one and its explorable twin)."""
 
     paths, repository = build_figure_vault(tmp_path / "vault")
     set_config(paths, "roles", on_demand_enabled=roles)
@@ -83,7 +83,7 @@ def _ask(repository, keys=KEYS) -> str:
 def _tutor_event(repository, explorable) -> str:
     """A Reader tutor answer as stored (its question event), its view naming
     ``explorable``, and the tutor's verdicts in the ledger as the answer path
-    records them (Codex review F3)."""
+    records them."""
 
     from types import SimpleNamespace
 

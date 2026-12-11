@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_followups_nov2_help_fold.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from tests.hint_h2a_review_round2_helpers import ARGMAX, SELF_GRADE, _call, _con
 
 
 def hint_vault(tmp_path, *, version: str | None = None, **kwargs):
-    """The hint vault at the successor's tag (Codex review F1: the fold below is
+    """The hint vault at the successor's tag (the fold below is
     mvp-0.42's), or at ``version``."""
 
     from learnloop.algorithm_versions import HELP_FOLD_ATTACH_ALGORITHM_VERSION

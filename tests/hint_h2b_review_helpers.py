@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_hint_h2b_review.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def _hint(ctx, session, key, option="next_step@L3", **params):
 
 
 def _into_steps(ctx, session, key, *, carried: int = 0):
-    # The screen names no submission (ruling R1): the server's window needs none.
+    # The screen names no submission: the server's window needs none.
     payload = {"origin": "practice", "entry": "practice_screen", "practiceItemId": ITEM, "stemMd": "Find P.",
                "carriedHints": carried}
     view = _call(ctx, "workbench.open", payload)["session"]

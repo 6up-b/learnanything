@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_held_grade_evidence.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -186,9 +186,9 @@ def _held_live(vault, repository):
 
 
 def _hold_by_regrade(vault, repository, attempt_id, when):
-    """The ledger a regrade INTO a hold leaves on an assessed attempt (review
-    F1's supersession): every criterion re-graded unassessed over every tier
-    it replaces (as ``regrade_attempt`` supersedes), the grader's own 0, and a held blind record. Readers
+    """The ledger a regrade INTO a hold leaves on an assessed attempt: every
+    criterion re-graded unassessed over every tier it replaces (as
+    ``regrade_attempt`` supersedes), the grader's own 0, and a held blind record. Readers
     that read the ledger see exactly what ``regrade_attempt`` writes; the
     vaults these readers live in run no route check of their own."""
 

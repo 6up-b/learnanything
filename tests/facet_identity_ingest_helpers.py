@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_facet_identity_ingest.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def _attach_absorb(tmp_path, *, absorb_as, strict=False):
 
     root, repo = _bootstrap_and_add(tmp_path)
     if strict:
-        # Review F2's strict lock policy: a retired key nothing reads any more.
+        # The strict lock policy: a retired key nothing reads any more.
         append_config_toml(root, "[facet_identity]\nmerge_locked_facets = false")
     restated = "Symmetry of a real square matrix means it coincides with its transpose."
 

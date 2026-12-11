@@ -1,4 +1,4 @@
-"""FG1's fixtures: a synthetic vault with a miss whose diagnosis leaves two rival causes."""
+"""The follow-up serve's fixtures: a synthetic vault with a miss whose diagnosis leaves two rival causes."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from tests.helpers import append_config_toml, set_algorithm_version, set_config_
 from tests.causal_p2_acceptance_helpers import CLOCK, _acceptance_vault, _divergent_failure
 from tests.probe_router_helpers import BEFORE_PROBE_ROUTER
 
-#: The tag FG1's tests build at: the probe router's predecessor (``probe_router_helpers``).
+#: The tag the follow-up serve's tests build at: the probe router's predecessor (``probe_router_helpers``).
 TAG = BEFORE_PROBE_ROUTER
 OFF = "\n[followup]\ngenerate_and_serve = false\n"
 

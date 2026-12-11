@@ -1,4 +1,4 @@
-"""Synthetic wire answers for the step 5 pre-adoption measurements."""
+"""Synthetic wire answers for the follow-up contract's baseline measurements."""
 
 from types import SimpleNamespace
 

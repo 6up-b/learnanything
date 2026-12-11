@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_facet_identity_actions.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -63,8 +63,8 @@ def _belief(repository: Repository) -> list[tuple]:
 
 def _merge(paths, repository, **kwargs):
     """Merge DUP into SHARED. These fixtures' facets have probe episodes from the
-    first sync, which used to lock them; facet locks were removed (owner,
-    2026-10-12), so nothing about their history refuses a merge."""
+    first sync; facets carry no locks, so nothing about their history refuses a
+    merge."""
 
     return merge_registered_facets(
         paths.root, repository, survivor=SHARED, retired=[DUP], action=kwargs.pop("action", "merge"),
@@ -74,6 +74,6 @@ def _merge(paths, repository, **kwargs):
 
 
 def _lock_shared(vault, repository):
-    # Two distinct surface groups: what used to lock SHARED (knowledge model §3.4).
+    # Two distinct surface groups on SHARED: history a merge must not refuse.
     _attempt(vault, repository, "pi_svd_define_001", {"correctness": 4}, FrozenClock(NOW))
     _attempt(vault, repository, "pi_svd_apply_001", {"uses_factorization": 4}, FrozenClock(NOW))

@@ -1,10 +1,10 @@
-"""Builders for the goal lens's tests (Reader workbench v2 RD6; no network, every model a fake).
+"""Builders for the goal lens's tests (no network, every model a fake).
 
-``build_lens_vault`` is curriculum C0b's deliverable vault with ``lo_eigen`` taking ``lo_det`` as a
-prerequisite; ``chain=True`` adds ``lo_rows`` ("Rows and row swaps") as ``lo_det``'s prerequisite, so at
-*get the idea* (the closure reaches one step) ``lo_rows`` is needed only deeper. ``scoped_goal`` makes,
-resolves, sets the depth of and judges one deliverable; ``lens_context`` is a sidecar context whose
-background work runs inline and whose every model is a fake that counts its calls.
+``build_lens_vault`` is the deliverable curriculum's vault (``build_deliverable_vault``) with ``lo_eigen`` taking
+``lo_det`` as a prerequisite; ``chain=True`` adds ``lo_rows`` ("Rows and row swaps") as ``lo_det``'s prerequisite, so at
+*get the idea* (the closure reaches one step) ``lo_rows`` is needed only deeper. ``scoped_goal`` makes, resolves, sets
+the depth of and judges one deliverable; ``lens_context`` is a sidecar context whose background work runs inline and
+whose every model is a fake that counts its calls.
 """
 from __future__ import annotations
 

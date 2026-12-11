@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_forecast_receipts.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ WRONG = "A = U Sigma V wrong"
 
 
 def _present(repository: Repository, item: str, *, block: str, when) -> str:
-    """One served plan item (router R2a's receipt), the presentation an answer binds to."""
+    """One served plan item (the router's serve receipt), the presentation an answer binds to."""
 
     served = when.strftime("%Y-%m-%dT%H:%M:%SZ")
     with repository.connection() as connection:
