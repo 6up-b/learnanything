@@ -10,7 +10,8 @@ records under `docs/reviews/`, this file included.
 The sweep ran in waves A to L over every file under `src/learnloop/`, in wave M over `src/learnloop_sidecar`,
 `src/learnloop_mcp` and `src/learnloop_mobile`, in wave N over the tracked files under `scripts/`, and from wave O over
 `tests/` (wave O: the root modules and the first helper modules; wave P: the rest of the modules without the `test_`
-prefix). Each wave is comment-only and is proved so, package by package, one commit per package and a separate commit
+prefix), and from wave Q over `apps/` (the phone app, the desktop shell's Rust, and the desktop frontend directory by
+directory). Each wave is comment-only and is proved so, package by package, one commit per package and a separate commit
 for the regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
@@ -2821,3 +2822,272 @@ wave O's count; the boilerplate commit changed two of them), and `test_e0_paid_f
 
 The tooling (`cover.py`, `kept.py`, the batch edit scripts under `specs/`, `commit.sh`, `tally.py` with `BASE`,
 `runseq.sh`, the run lists and logs) is in `~/.cache/learnloop-csweep/p/`.
+
+## Wave Q
+
+Scope: the first batch of `apps/`, at base `6fdd5f05b0`, in the order set for it: the phone app
+`apps/learnloop-mobile/` whole (its tests included), then the desktop shell's Rust (`apps/learnloop-tauri/src-tauri/`),
+then the desktop frontend's non-test files directory by directory: `src/` itself, `src/api/` (its four tests too, a
+trivially few), and `src/app/`. 173 files read, 136 edited. The Python tooling of the earlier waves does not read
+TypeScript, Rust or CSS, so wave Q has its own (`~/.cache/learnloop-csweep/q/`):
+
+- `tscomments.cjs` finds every comment of a `.ts`/`.tsx`/`.js`/`.mjs` file with the TypeScript compiler the desktop
+  app pins (5.9.3, from `apps/learnloop-tauri/node_modules`): the leading and trailing comment ranges of every token,
+  JSX text skipped, so a `//` inside JSX text or a string never counts. Cross-checked: every line that starts with
+  `//` or `/*` in the 1,078 files lies inside a found comment. `other.py` does the same for Rust (`//`, `///`, `//!`,
+  nested `/* */`, outside string, raw-string, byte-string and char literals), CSS (`/* */` outside strings) and HTML
+  (`<!-- -->`).
+- `scan.py` groups comments into blocks (a `/* */` comment, a trailing `//` comment, or a run of whole-line `//`
+  comments on adjacent lines) and flags them with the earlier waves' patterns plus `owner bug`, `ux_*_v1` spec names
+  and every month name. `hard.py` shows the blocks whose matches are not only soft words (follow-up, owner, review,
+  ledger, `§` alone); `soft.py` shows blocks with history words (used to, no longer, stage, walk, audit, fix, round,
+  landing, now) for a second read.
+- `auto.py` proposed the two mechanical shapes only (a parenthetical made of provenance alone, deleted; a leading
+  provenance label before a colon, deleted and the next letter capitalised unless it is code), as a spec that
+  `apply.py` applies all or nothing; every proposed hunk was read in the diff, and everything else was written by
+  hand. `apply.py` refuses a replacement that does not match exactly once and an added line over 120 characters (100
+  in Rust) unless the line it replaces was already longer.
+
+### The whole of `apps/`, scanned
+
+At the base, every tracked source file under `apps/` (`.ts`, `.tsx`, `.rs`, `.js`, `.mjs`, `.css`, `.html`; "test" is
+`*.test.ts(x)`; `tauri/other` is the desktop app's configs, harness, sketch frame and sketch-engine scripts):
+
+| app | kind | files | files flagged | comment blocks | flagged blocks |
+|---|---|---|---|---|---|
+| mobile | css | 1 | 1 | 31 | 1 |
+| mobile | html | 1 | 0 | 0 | 0 |
+| mobile | js | 1 | 1 | 10 | 5 |
+| mobile | mjs | 2 | 1 | 3 | 2 |
+| mobile | test | 50 | 42 | 219 | 99 |
+| mobile | ts | 25 | 20 | 209 | 112 |
+| mobile | tsx | 30 | 30 | 363 | 172 |
+| tauri/other | html | 3 | 1 | 1 | 1 |
+| tauri/other | js | 2 | 0 | 0 | 0 |
+| tauri/other | mjs | 5 | 3 | 9 | 3 |
+| tauri/other | ts | 7 | 0 | 12 | 0 |
+| tauri/src | css | 10 | 8 | 196 | 55 |
+| tauri/src | html | 4 | 0 | 8 | 0 |
+| tauri/src | test | 476 | 409 | 3,088 | 997 |
+| tauri/src | ts | 218 | 185 | 5,022 | 1,640 |
+| tauri/src | tsx | 262 | 232 | 4,798 | 1,776 |
+| tauri/src-tauri | rs | 7 | 5 | 159 | 82 |
+| all | | 1,104 | 938 | 14,128 | 4,945 |
+
+Not counted: `sketch-engine/sketch_engine.c` and `sketch-engine/build.py` (other kinds; neither wave N nor this one
+reached them), `katex.min.js` and `sketch-engine/markdown/page-markdown.js` (a vendored and a built bundle: 0 comments
+found, nothing to touch).
+
+### Files touched
+
+At the base, by the tally's rule (a block is kept when its exact text is still in the file):
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| the phone app (whole, tests included) | 110 | 90 | 391 | 369 | 22 |
+| the desktop shell's Rust | 7 | 4 | 82 | 78 | 4 |
+| desktop `src/` root files and `src/api/` | 18 | 10 | 689 | 636 | 53 |
+| desktop `src/app/` (non-test) | 38 | 32 | 267 | 249 | 18 |
+| all | 173 | 136 | 1,429 | 1,332 | 97 |
+
+`dto.ts` alone had 565 flagged blocks (12,051 lines; 518 rewritten or deleted), `client.ts` 106 (102). Read and not
+edited: the phone's `index.html`, `styles.css` (its one flagged block is the voices' `§` glyph; its `/* theme:… */ …
+/* end */` markers are read by `theme.test.ts`), `phoneMethods.ts` (generated) and 17 files whose comments carry no
+provenance (`vitest.config.mjs`, `test/nodeShims.d.ts`, `test/setup.ts`, `util/attemptType.ts`, `util/ulid.ts`,
+`util/useVisibleInterval.ts` and 11 tests, some of them with provenance in their test names only); `build.rs`,
+`errors.rs` and `vault_watcher.rs`; `main.tsx`, `queueEvents.ts`,
+`capture.ts`, `queryTags.ts`, `readGeneration.ts`, `sourceKinds.ts` (generated) and two api tests; six `src/app` files
+(`aiOk`, `checkHandoff`, `keyboard`, `nextPractice`, `recentVaults`, `ScreenErrorBoundary`).
+
+### What the ids named
+
+- The phone's stages and decisions: M2a (the phone's practice, "the queue" for Today's list with the plan off), V1 to
+  V4 and D1 to D6 (the shell, the shared plan, probes on the phone, the phone Reader), J1 to J16 (the plan, the reveal,
+  the held feedback, the router's reasons, the stop offer, the randomized check, an item's own hint), A4 (coming back
+  to a grade), F1 to F19 and "UX fix stage 4" (review and audit findings: deleted, or the comment now states the rule
+  the finding asked for), UX-2 to UX-162 and the `phone-2`/`phone-r4b` walk numbers, "the owner's case 1/2/3" (the
+  waits: Today to the question, Submit to the feedback, a model writing).
+- Feature stages everywhere: RW1a to RW7a and RD3 to RD10 (the Reader workbench's inquiry, intent box, cues,
+  scratchpad, help, exercise finder, comparisons, figures, recap, cold follow-ups, reading paths; v2's blocks,
+  companion, goal band, inline checks, ink, video), CA1 to CA6 (as printed, the Ask panel, compare from anywhere, the
+  table by point, also in your books, side by side), RW5d P1 to P5 (show me, the sketch compartment, rich figures,
+  figures as help), TE1 to TE3b and LS1b/LS3 (the teacher and lessons), C0a to C5 (the curriculum and linked notes),
+  H0 to H3 (adaptive hints), AD1 to AD3 (adaptive difficulty), DL0 to DL2 (the daily loop), FG1/FG1c (the follow-up
+  workflow and its marks), IH1 to IH6 (the instruct hand-off), RO0/RO4/RE0 (router objective rows, the active clock),
+  KM3/KM3b and B5 (the knowledge model's projections and provenance UI), the measurement spec's A1 to A8 and B2/E2,
+  "ING M3" to "M8" (ingestion), "P3 slice 1" to "slice 3" (the Reader's render views, palette and authoring), Slice 1
+  and 2 (the asynchronous diagnosis, recurrence), "Plan-first transport T1" and "redesign D" (the OpenRouter offer),
+  P1/P2 (the causal overlay and repair orchestration), PF-c (the final-answer check), "Journey B", WB3/WC3 (daily
+  adherence, the waiting room).
+- Review and process: Codex and re-review findings, "final verify F13", "whole-stage verify <job id>", "orchestrator
+  scoped verify, Sol job <id>", fix rounds, rulings (R1, R2, R5, "TE2 landing ruling R2"), "landing (F7)", the
+  owner's dated calls ("owner, 2026-12-03", "the owner's Q5 of Dec 6", "owner decision P6"), usability rounds, UX
+  phases 1 to 4, spec citations (`spec_*`, `docs/specs/ux_learnloop_v1.md §…`, bare `§x.y`, "Reader §9.3 item 10",
+  "router objective §4 row 6") and gate ids (G1, G3, G-SM14, "gate G3").
+
+### Stale claims fixed
+
+- `commands.rs`: the `practice.as_printed` group said "no phone RPC in v1"; the phone's allowlist has the method, so
+  the comment says the phone asks the host for it too.
+- The phone's `FeedbackParts.tsx`: "The question itself is the desktop's until V3 (D3)"; the phone answers probes now
+  (`App.tsx`'s `feedbackNext`), so it says the question opens through Next, or waits for the desktop on a host that
+  serves the phone no probes.
+- `src/app/shell.ts` and `App.tsx`: "Phase 3 merges the two" and "unchanged until Phase 5 reshapes it" went; the
+  comments say what `tabForPlace` does.
+- `dto.ts`: "RD7's frontend half" (the desks' check card exists) went; "Facet identity locks were removed" and "(facet
+  locks were removed)" now say facets carry no locks, as wave O worded it.
+- `useQueueRevisionPoll.ts`: "It replaces Today's own poll" and "Main's only poller was the classic Today" now say
+  Today has no poll of its own and the simple shell's Today and Start poll on purpose; "M2a settled whether a phone
+  needs R2's hold widened: it does not" is the rule ("a phone needs no wider hold than Today's list"), its record
+  pointer kept.
+- History that carried a reason became the reason: the query cache exists because screens unmount on every tab
+  switch; the item presentation exists because `prompt` alone would serve an error hunt with no work to repair; the
+  causal-repair union exists because a raw RemediationError's only form would be a wrong toast; the chrome root
+  isolates every control because fixing one menu at a time leaves the rest open.
+
+### What was kept, and why
+
+- Version tags beside their behaviour (`mvp-0.11`, `mvp-0.13`, `mvp-0.14`, `mvp-0.55`, `mvp-0.63` with its record
+  `docs/reviews/algorithm-mvp-0.63.md`, `mvp-0.69`), the cache names' `v1`/`v2` (`learnloop-pages-v2`), `Reading Path
+  v3` (the desk mode's own label).
+- Record pointers under `docs/reviews/` (`ux-waiting.md`, `mobile-m2a.md`, `reader-rw5d-p2-sketch-compartment.md` and
+  its `-codex-review.md`, `reader-rw5d-g-sm14-probe.md`, `ux-first-questions-today.md` "step 0", `ux31-…`, `ux43-…`,
+  `ux-first-questions-progress.md`, `first-evening-step-4.md`).
+- Domain words: the vault's owner and a session's owner, the causal orchestrator, a judge's finding, the Codex SDK and
+  a Codex `error_attribution` (a provider route), Tailscale's Serve, "§ the book" (the voices' glyph), a book's
+  section in example copy ("finish §5.4 Mixtures").
+- `dto.ts:10702` "Set on a TE2 lesson.": the field is named `te2`, so the doc names it as the code does.
+- Directives (`eslint-disable-next-line …`, `/// <reference …>`), untouched; the proof compares them.
+- Everything in the files whose text something else reads, where an edit would move what it reads: no such case
+  arose (see below).
+
+### What reads these files' text
+
+Looked for before editing, and run after: the phone's `contract.test.ts` (method names passed to `call`/`runLong`/
+`rpcOnce` in `phone.ts`, also `tests/test_mobile_phone_contract.py`), `plainWords.test.ts` and the desktop's
+`learnerText` scans (string literals and JSX text, comments blanked), `desktopImports.test.ts` (import specifiers),
+`theme.test.ts` (`styles.css` theme markers and the desktop's palette rules), `sw.test.ts` and `ScreenFrame.test.tsx`
+(`sw.js` run as code; the build marker `const BUILD = "dev";` must occur once, so its comment's `"dev"` was left
+as it is), `tests/test_mobile_v3_codex_review.py` (`http.ts`'s capability lines); for the desktop,
+`tests/test_desktop_rpc_contract.py` and `tests/test_ux_walk_harness.py` (`call(` names in `client.ts`, the handler
+list in `main.rs`, `pub async fn` and `passthrough!` in `commands.rs`), `tests/test_figure_view_label_codes.py` and
+`windowKinds.test.ts` (unions in `dto.ts`), `tests/test_causal_repair_sidecar_rpcs.py`,
+`tests/test_notes_never_read.py`,
+`tests/test_architecture.py`'s TS scan, `keymap.test.ts` and `shellChrome.test.ts` (whole lines of every source
+file), `retryWiring.test.tsx`, and `classicIsBase.test.ts`, which requires `components/CommandPalette.tsx`'s classic
+palette to equal base's text comments included and some classic snippets to stay verbatim (none of those files was
+reached). The architecture vault's desktop notes are generated from these sources by the landing script; none was
+regenerated here.
+
+### The proof
+
+For every changed `.ts`/`.tsx`/`.js`/`.mjs` file, `tscomments.cjs proof BASE FILE…` parses the base text (`git show`)
+and the working text and fails unless (1) `ts.createPrinter({removeComments: true})` prints both identically (JSX
+text is code to the printer), (2) both have the same number of parse diagnostics, (3) the code lines (the text with
+every comment range cut, right-stripped, blank lines dropped) are identical and in order, so nothing was reformatted,
+and (4) the directive keywords in comments (`eslint-*` with their rules, `@ts-*`, `v8`/`c8`/`istanbul ignore`,
+`prettier-ignore`, `@vitest-environment`, triple-slash references, `@vite-ignore`) are the same sequence. For
+`.rs`, `other.py proof` requires the whitespace-normalised token text with comments stripped, the non-blank code
+lines and every `#[...]`/`#![...]` attribute to be identical; for `.css`/`.html`, the content with comments stripped.
+Each fails with exit 1. Mutation checks before use: a changed comment passed; a changed directive, JSX text, a string
+in Rust and a moved line break each failed. `commit.sh` runs the proof against `HEAD` before every commit, and over
+the whole wave against the base at the end:
+
+    proof-ts: 132/132 files comment-only vs 6fdd5f05b0
+    proof-other: 4/4 files comment-only vs 6fdd5f05b0
+
+No other file changed before this record (`git diff --name-only 6fdd5f05b0 HEAD` lists the 136 source files only).
+
+### Data strings left for the follow-up
+
+None in the desktop files handled. In the phone app's tests, 120 test names (`describe`/`it` strings) carry spec
+sections, stage, decision, finding, review and UX ids or walk names; they are data and stay (paths under
+`apps/learnloop-mobile/src/`, lines):
+`api/contract.test.ts` 294; `api/http.test.ts` 30, 60, 72, 108, 153; `api/timing.test.ts` 25, 62;
+`capture/Capture.test.tsx` 16, 40, 56, 81, 106, 154; `pair/pairPage.test.ts` 25, 42, 56, 78, 93, 104;
+`practice/Feedback.diagnosis.test.tsx` 102; `practice/Feedback.parity.test.tsx` 26, 63, 84, 108;
+`practice/Feedback.reviewReason.test.tsx` 44; `practice/Probe.v3.test.tsx` 33, 52, 79; `practice/Question.test.tsx` 33;
+`practice/Recovery.test.tsx` 40, 72, 116, 219, 381, 486, 530, 552, 635, 699; `read/PhoneMarkdown.test.tsx` 28;
+`read/Reader.test.tsx` 55, 130, 140, 160, 173, 211; `read/SelectionSheet.test.tsx` 21;
+`read/displayEnvironments.test.tsx` 31; `read/readerCache.test.ts` 28, 48; `read/readerModel.test.ts` 26, 27, 34, 54;
+`read/sectionEnd.test.tsx` 175, 187, 188, 204; `read/sectionWords.test.tsx` 14; `read/selectionQuote.test.tsx` 22;
+`read/sourceMacros.test.tsx` 47; `read/webPageMath.test.tsx` 44; `shell/Handoff.test.tsx` 10;
+`shell/ScreenFrame.test.tsx` 38; `shell/Shell.test.tsx` 82, 143, 157, 190, 216, 259, 297, 362, 407;
+`shell/a11y.test.tsx` 41, 73, 131; `shell/navigation.test.ts` 4, 28; `store/displayCache.test.ts` 61, 74, 124;
+`store/outbox.test.ts` 37, 132, 152, 167, 182, 211, 224, 279, 291; `sw.test.ts` 54, 102, 137, 148;
+`today/Today.plan.test.tsx` 99, 204, 330, 348, 395, 413, 444, 474, 484, 514, 529, 643, 665, 770, 804, 893, 900, 942,
+985, 1223, 1267, 1295; `today/Today.queue.test.tsx` 11, 27; `today/planWords.test.ts` 19.
+Also `src/api/phoneMethods.ts`'s "(spec §5.2)" and "(§6.3)", written by its generator
+(`src/learnloop_mobile/client_contract.py`): the generator's template is the place to change them. Fixture dates in
+the tests (`"2026-11-06"` and the like) are data, not provenance.
+
+### Generated and untouched
+
+`apps/learnloop-mobile/src/api/phoneMethods.ts` and `apps/learnloop-mobile/contract/*.json` (the allowlist's client
+files, compared by `tests/test_mobile_phone_contract.py` and `contract.test.ts`), `apps/learnloop-tauri/src/api/
+sourceKinds.ts`, the `__snapshots__/*.snap` and `*.html` snapshots, both `package-lock.json`, `katex.min.js`,
+`page-markdown.js`.
+
+### Where I was unsure
+
+- `src/app/intentCheck.ts`: "Opening at an inquiry branch is RW6b's" is now "the cold follow-ups'" (RW6b is the cold
+  follow-ups everywhere else in the app).
+- `dto.ts`: "What §5.6 arm (d) actually did to belief state" is now "What the adjudication's belief arm actually did";
+  `client.ts`'s "the belief effect arm (d) actually applied" is "the belief effect its arm actually applied".
+- `dto.ts:10702` "Set on a TE2 lesson." kept beside the field `te2`; a follow-up may name the lesson kind.
+- `useQueueRevisionPoll.ts`: the M2a record's conclusion was restated as a rule; the record pointer stays.
+- The phone's `PlanToday.tsx` "First questions arrive (P11)" is now "While the first questions arrive"; `ProgressScreen`
+  "arrive in stage V7" is now "are not on the phone yet".
+- `App.tsx`'s and `notices.ts`'s "as before" in the classic shell became "as base does"/"as base has it": the classic
+  shell is defined as base's (`classicIsBase.test.ts`).
+
+### Where wave Q stopped
+
+Last directory fully handled: `apps/learnloop-tauri/src/app/` (non-test files; last file `wrapUpOffer.ts`). Every
+file before it in the order is handled: the phone app whole, `src-tauri/`, `src/` root files, `src/api/` with its
+tests. The next wave resumes at `apps/learnloop-tauri/src/components/` (66 flagged non-test files there; mind
+`CommandPalette.tsx`'s classic palette, which `classicIsBase.test.ts` compares with base comments included). Left, at
+the base: the desktop's non-test files from `src/components/` to `src/screens/workbench/` (438 files, 386 flagged,
+2,518 flagged blocks), its tests (476 test files and snapshots, 406 flagged, 994 flagged blocks; `src/app`'s tests
+among them), and `tauri/other` (17 files, 4 flagged blocks: `sketch-frame.html`, `vite.config.mjs`,
+`vite.browser.config.mjs`, `sketch-engine/markdown/build.mjs`), plus `sketch_engine.c` and `sketch-engine/build.py`.
+Commits: `2dd0c83c0c` the phone app, `9c89fb70ec` the Rust, `84ca89f2a1` `src/` root and `src/api/`, `f2a58bfc65`
+`src/app/`, then this record. No vault note was regenerated (the landing does that).
+
+### Checks
+
+Each in a 4 GB scope (`MemoryMax=4G`, `MemorySwapMax=1G`), one at a time, on committed code:
+
+- `npm ci` once in `apps/learnloop-tauri/` and once in `apps/learnloop-mobile/` (the phone's checks need its own
+  modules; neither changed a tracked file).
+- The phone app, `npm run typecheck`: exit 0; `npx vitest run --maxWorkers=2` (every phone test file, all edited or in
+  edited directories): "Test Files  50 passed (50)", "Tests  548 passed (548)".
+- `cargo check -j 2 --manifest-path src-tauri/Cargo.toml`: "Finished `dev` profile [unoptimized + debuginfo]
+  target(s) in 52.07s".
+- The desktop, `npx vitest run src/app src/api` plus the tests that read edited sources (`retryWiring.test.tsx`,
+  `copy/denyList.workbench.test.ts`, `screens/desks/workbenchNouns.test.ts`, `components/HeldNotice.test.tsx`,
+  `components/InspectorLearnerParts.plainWords.test.tsx`, `screens/desks/checks/windowKinds.test.ts`),
+  `--maxWorkers=2`: "Test Files  54 passed (54)", "Tests  536 passed (536)"; `npm run typecheck`: exit 0, no error.
+- Python, `-n 2 -m "not arc_close"`, one run of 11 files (`test_desktop_rpc_contract.py`,
+  `test_causal_repair_sidecar_rpcs.py`, `test_ux_walk_harness.py`, `test_figure_view_label_codes.py`,
+  `test_mobile_phone_contract.py`, `test_mobile_v3_codex_review.py`, `test_notes_never_read.py`,
+  `test_public_tip_guards.py`, `test_architecture.py`, `test_identity_pins.py`, `test_mobile_allowlist.py`):
+  "897 passed, 2 skipped in 147.36s (0:02:27)".
+
+### Slips, and how they were caught
+
+- The parenthetical rule in `auto.py` deleted a `(review F2)` or `(fix round 6)` that began a continuation line and
+  left its colon or full stop at the start of the line (`*: the answer box's …` in `dto.ts`; `//.`, `//:` in
+  `App.tsx`, `todayCause.ts` and `useQueueRevisionPoll.ts`). A grep for comment lines starting with punctuation found
+  all four; each was joined to the line before by hand.
+- The label rule capitalised a config key (`Reader_inquiry.enabled`); a check for capitalised words holding `_`, `.`,
+  brackets or camel case found it alone, it was put back, and `auto.py` stopped capitalising such words.
+- The first comment finder used only `getLeadingCommentRanges`, which collects nothing on the same line as the token
+  before; a mutation test on a JSX comment caught it, and trailing ranges were added before any edit.
+- One rewrite turned "a real math keyboard is later" into "there is no math keyboard"; read back, it changed the
+  claim, and the original wording was restored.
+- No code or data string changed in any commit: the proof held each time.
+
+The tooling (`tscomments.cjs`, `other.py`, `scan.py`, `view.py`, `hard.py`, `soft.py`, `auto.py`, `apply.py`,
+`strscan.cjs`, `commit.sh`, the specs under `specs/`, the logs and the base comment lists) is in
+`~/.cache/learnloop-csweep/q/`.
