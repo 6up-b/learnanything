@@ -8,9 +8,10 @@ the code or its docstring already says it. Provenance stays where it belongs: in
 records under `docs/reviews/`, this file included.
 
 The sweep ran in waves A to L over every file under `src/learnloop/`, in wave M over `src/learnloop_sidecar`,
-`src/learnloop_mcp` and `src/learnloop_mobile`, and in wave N over the tracked files under `scripts/`. Each wave
-is comment-only and is proved so, package by package, one commit per package and a separate commit for the
-regenerated vault notes (line numbers move).
+`src/learnloop_mcp` and `src/learnloop_mobile`, in wave N over the tracked files under `scripts/`, and from wave O
+over `tests/` (wave O: the root modules and the first helper modules). Each wave is comment-only and is proved so,
+package by package, one commit per package and a separate commit for the regenerated vault notes (line numbers
+move).
 
 ## What counts as leakage, and what is kept
 
@@ -2434,3 +2435,202 @@ empty home and config dir), plus the tests that import or load a touched script 
 
 The tooling (`helpcheck.py`, `reflow.py`, `commit.sh`, `tally.py`, the edit specs, the block listings and the test
 logs) is in `~/.cache/learnloop-csweep/n/`.
+
+## Wave O
+
+Scope: the first batch of `tests/`, at base `6a6069e386`: the suite's root modules (`conftest.py`, `helpers.py`)
+and then the shared helper modules (`*_helpers.py`) in alphabetical order, from `active_errors_overlay_helpers.py`
+to `hint_outcome_helpers.py` (172 files, every one read; 153 edited). No `test_*.py` file was reached. One commit
+per group of modules. The method and proofs are wave N's (tooling copied to `~/.cache/learnloop-csweep/o/`, base
+moved to `6a6069e386`), with these changes for tests:
+
+- no name changed: test files, helper modules, functions, fixtures, classes, markers and parametrize ids keep their
+  names even when they carry a stage id (`ad1_fix_round4_helpers.py`, `_protect_r11`, `_f2_belief_from_a_renamed_topic`,
+  the `fg1_*` journey cases), because node ids seed pinned draws and ledgers and docs cite them. Only comments and
+  docstrings changed;
+- before any edit, every way a test reads another file's text was looked for. `conftest.py` registers the helper
+  modules for assert rewriting by file name only; `tests/test_notes_never_read.py` reads every `tests/*.py` for two
+  tokens (`install_fake_tend`, `LEARNLOOP_NOTES_TEND`), which no rewrite names; `tests/test_sqlite_file_copies.py`
+  counts copy calls in code lines; the structure ratchets' stage-comment count (`scripts/refactor_measures.py`) reads
+  `src/` only, and `tests/test_test_layout.py` reads imports. No other test or script names a touched helper by
+  path, hashes one or counts its lines. `show.py` (new) flagged any file using `__file__`, `getsource`, `__doc__`,
+  `BaseModel`, `TypedDict` or `model_json_schema`; the four hits (`ad_coupling_off_golden_helpers`,
+  `difficulty_replay_helpers`, `facet_authority_helpers`, `figure_label_wording_helpers`) are path lookups, and no
+  touched helper defines a model whose docstring reaches a schema;
+- data strings were scanned separately (`strscan.py`, `strscan2.py`: string literals that are not docstrings, for
+  round, review, verify, ruling, spec and stage-id patterns); none in the 172 files carries provenance;
+- there is no schema dump or sidecar manifest to compare for `tests/`; the proof (`proof.py`, unchanged) stands in.
+
+### The whole directory, scanned
+
+At the base, by `blocks.py`'s rule (as in waves I to N; `scanall.py`, new), over every tracked Python file under
+`tests/`:
+
+| | Files | Files flagged | Flagged blocks |
+|---|---|---|---|
+| modules without the `test_` prefix (helpers, fakes, fixtures, `conftest.py`) | 553 | 500 | 1,062 |
+| `test_*.py` | 1,792 | 1,582 | 9,244 |
+| all | 2,345 | 2,082 | 10,306 |
+
+Most helper modules carry one boilerplate block: their module docstring ends "kept here because a test file never
+imports another (``tests/test_test_layout.py``; refactor step T1)". 374 files named the step at the base (372
+modules without the `test_` prefix, 2 test files whose comments name it differently); this wave removed it from the
+134 handled modules that carried it, so 238 modules beyond the stop point and the two test files still name it. Here
+it was one mechanical replacement, done inside each file's own reading.
+
+### Files touched
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| `conftest.py`, `helpers.py` | 2 | 2 | 58 | 35 | 23 |
+| helpers `active_errors_overlay` to `exercise_authoring` | 108 | 92 | 215 | 176 | 39 |
+| helpers `facet_authority` to `hint_outcome` | 62 | 59 | 100 | 73 | 27 |
+| all | 172 | 153 | 373 | 284 | 89 |
+
+Of those, `ad23_contract_helpers.py` alone had 62 flagged blocks (55 rewritten or deleted, 7 kept). "Kept" means the
+block's exact text is still in the file. Most kept blocks are `# noqa` directives, version tags beside their
+behaviour, the vault's owner and the algorithm predecessor and successor. The 19 files read and not edited:
+`ad_interface`, `assessment_hold`, `attempt_application_order_migration`, `attempt_facts`,
+`attempt_lifecycle_inputs_migration`, `attempt_predicate`, `boundary_debts_migration`, `check_credit`,
+`check_credit_report`, `check_door`, `compare_contract`, `diagnosis_identity`, `display_accounting`,
+`drop_dead_table_remainder_migration`, `evidence_order_migration`, `evidence_shadow`, `generated_content`,
+`grade_application_golden` and `grade_curves_migration` (each `*_helpers.py`).
+
+### What the ids named
+
+In `conftest.py` the model-route switches were headed by the stage that added each route ("Adaptive hints H1",
+"Reader workbench RW2b", "Deliverable curriculum C0a", "Local retrieval P2", "Reader RW5d P5", "Router R2b (mvp-0.24,
+the template's version)", "Tier 1 (mvp-0.22, ...)"); they now name the feature alone. "router speed stage 2's
+landing ruling R4" became the reason it carried (a PRAGMA with an argument run during a checkout closes a pooled
+connection at release); "(Codex review of S0, F6)", "(refactor C4)" and "F8 of the coordinated-migration verify"
+went; "the AD3 reading test" is `test_ad3_reading.py`. In `helpers.py`, "(FR3-23)" (twice), "(KM2)", "(D6 part 2)",
+"Plan-first transport T1", "Probe redesign §9" and "(§6.4)" went; "so D2b/D7 can find it when that tag's code goes"
+is "so a search finds it"; "(D7 removes it with its off-branch)" says the test goes with the switch; the old basic
+vault's docstring says what the old tag is (an empty facet registry, from before an item's evidence facets had to be
+registry entries) instead of which step moved it; "RO5's randomized cold check ... serves the predecessor exactly" is
+"serves the plan as it is without the arm"; the "Learner field F2 (Slice A Phase 6)" banner names the placement vault.
+
+`ad23_contract_helpers.py`, the AD differential contract, named each builder for the fix round or review round that
+asked for it ("Fix round 11's protected material (the classes the round-10 verify named)", "Review round 3's", "Fix
+round 14's", ...) and cited verify findings (`F20` to `F47`), rulings (`R2`), "Option B (round 8)" and "the AD23
+redesign, E2". Each builder's docstring now says what material it adds (the exposure, reveal, selection and
+grounding classes; a tutor exchange's recorded context and a dose draw's origin; material only an answer's frozen
+contract names; answers to a revision nothing saved; a canonical note, the daily passage slot and a reading tie), and
+"Option B" became what it is: a reading that holds withheld blocks is absent for AD. "(round 9's recorded boundary,
+kept by the round-10 verify's judgment (c) and the round-11 ruling R2)", "(arc B fix 3)" and "(refactor B8)" went;
+the "fail-before run" branch is "a commit without the view's reader". "The owner's defaults ... (decided
+2026-10-18)" are the defaults.
+
+Elsewhere: `ad_coupling_off_golden_helpers.py` lost "the plan review's C5", "(owner 2026-12-08)" and the modelling
+paper's observation numbers, and says "the code from before coupling" where it said "before the landing" (the base
+commits stay: they are the trees the golden was computed on); `canonical_facet_helpers.py` lost "KM2b" twice and its
+"used to seed" became why a test cannot seed the legacy table; `causal_p2_acceptance_helpers.py` lost §4.3, §5.6 and
+§10, and its "used to have exactly one writer ... now persists it" comment states the invariant under test;
+`certain_grade_helpers.py` lost "(refactor D5)"; `claim_card_helpers.py` "EP1" and "the Slice 1 diagnosis vault";
+`companion_rd3a_helpers.py` and `desk_helpers.py` spec sections; `curriculum_c1_plan_follows_path_helpers.py` "DL1
+§6.10", "RW7b's own path" (the reading guide's) and "C0a's coverage and C0b's judge" (the coverage judge and the
+deliverable path judge); `curriculum_c2b_past_papers_helpers.py` "C3's exam-scope vault" (now
+`build_exam_scope_vault`); `daily_plan_build_helpers.py` and `facet_identity_actions_helpers.py` dated owner
+decisions (facet locks: "facets carry no locks"); `data_capture_a2_measurement_helpers.py` "R2b" and "RO4";
+`diagnosis_input_provenance_helpers.py` "The final verify's two reopened findings: F2 ..., F3 ..." and "F2's/F3's
+reproduction" (now the two inputs a capture can miss), "Q10" and "The M1 fake"; `diagnosis_journey_helpers.py` "G2"
+and "FG1's hard refusals" (the follow-up door's); `difficulty_replay_helpers.py` "H2", "H3" and "router R2a";
+`drop_dead_tables_migration_helpers.py` "refactor step J2"; `due_queue_helpers.py` "DL2's intent vault" and "FG1
+§4.2"; `epp_receipt_repairs_helpers.py` "pre-SR-3" and two Codex review F2 references; `epp_repeat_helpers.py` and
+`epp_snapshot_helpers.py` "EPp, its second part" and "this part"; `exam_protection_review_helpers.py` "owner decision
+C3" and "D2a"; `facet_identity_ingest_helpers.py` "Review F2's strict lock policy"; `figure_build_golden_helpers.py`
+"strategy K10.4" and "a structure step" (a restructuring); `figure_offers_helpers.py` "RW4e"/"RW4a" and "Codex
+review F3"; `followup_*_helpers.py` "step 5", "FG1", "FG1c" and "RO1's successor" (the interval factor's tag);
+`followups_nov2_help_fold_helpers.py` "Codex review F1"; `forecast_receipts_helpers.py` "router R2a";
+`goal_lens_helpers.py` "RD6" and "curriculum C0b"; `held_grade_evidence_helpers.py` "review F1's supersession";
+`help_assist_figures_migration_helpers.py` "Codex review F7/F9"; `hint_h2b_review_helpers.py` "ruling R1";
+`ad1_migration_helpers.py` "(Codex review F4)" and "(fix round 4, V5)"; `apply_intents_conflicted_migration_helpers.py`
+"refactor K3.5's"; `apply_write_ahead_helpers.py` "(KM2)"; `active_errors_overlay_helpers.py` "The M1 fake".
+
+### Stale claims fixed
+
+- `canonical_facet_helpers.py`: tests "used to seed the legacy per-LO table directly; on a head vault ... the KM2b
+  guard refuses the write" now says a test cannot seed that table on a head vault, and why.
+- `facet_identity_actions_helpers.py`: "probe episodes from the first sync, which used to lock them; facet locks were
+  removed (owner, 2026-10-12)" now says facets carry no locks. The comment on the surface groups that "used to lock
+  SHARED (knowledge model §3.4)" now says what the test holds: history a merge must not refuse.
+
+### What was kept, and why
+
+- `# noqa` directives; ADR-017 and ADR-019; version tags beside their behaviour (`mvp-0.59`, `mvp-0.65`, `mvp-0.66`,
+  `mvp-0.67`, `mvp-0.7`, `mvp-0.17`, `mvp-0.18`, `mvp-0.42`, `mvp-0.72`, `mvp-0.74/0.75`, `mvp-0.83`), migration
+  numbers stating a schema fact (204, 232, 255) and floor terms ("the second version floor rewrote it once").
+- The vault's owner ("the owner's source-set edit", "a textbook chapter the owner split", "the owner's confirm",
+  "the owner's point adjudication", "an owner's history", "one owner's vault"); the algorithm predecessor and
+  successor (the tags a test is built at).
+- `diagnosis_journey_helpers.py:46-49`: "(tests/test_config_digests_are_provenance.py; ledger H6-2)", a ledger row
+  pointer beside the test that holds it; ledger ids are live pointers the ledgers' own tests check.
+- `diagnosis_input_provenance_helpers.py`: "C4 receipt", "C4 child" and "C4 history": the product's own name for
+  that receipt (`db/stores/write_provenance.py`'s `GRADING_UNRECORDED` says "no C4 receipt"), not provenance here.
+- Pointers to records and trees: `conftest.py`'s `docs/reviews/test-suite-audit.md`, the golden's base commits
+  `65837ad0f5` and `a57dfd0cf7`, the placement oracle's `f44283f88e`.
+- `figure_offers_helpers.py:17` "ext_prob's §5.4": a section of the fixture's own source text.
+- `attempt_predicate_helpers.py`'s "verbatim copies of the readers' expressions before they moved": the copies are
+  the subject (an AST identity against the moved kernels).
+- `difficulty_replay_helpers.py`: the module is named for a replay retired with the label; its docstring says so,
+  since the name would otherwise mislead.
+- `test_*.py` files and helper modules named for a stage (`ad1_fix_round4_helpers.py`, `followups_batch6_*`,
+  `hint_h2a_review_round2_helpers.py`, ...) and the module docstrings that cite them by file name.
+
+### Data strings left for the follow-up
+
+None in the 172 files handled: `strscan.py` and `strscan2.py` found only domain strings (an SQL column `spec_version`,
+a `verify` value, a book section `§1`, "the incumbent's FSRS review" and `review` statuses).
+
+### Where wave O stopped
+
+Last file fully handled: `tests/hint_outcome_helpers.py` (line 172 of `~/.cache/learnloop-csweep/o/order.list`).
+The next wave resumes at `tests/hint_service_helpers.py`. Left: 381 more modules without the `test_` prefix (the
+rest of `*_helpers.py`, then `*_fakes.py`, then the other modules; `order.list` lists `test_e0_paid_fakes.py` among
+the fakes by its suffix, but it is a test file) with 343 flagged files and 694 flagged blocks, and then every
+`test_*.py` (1,582 flagged files, 9,244 flagged blocks). Commits: `7feda7ce11` conftest and helpers, `ef00d767dc`
+helpers a to e, `4a33b1ceb0` helpers f to h, then this record. No vault note was regenerated (the landing does that).
+
+Proof (`python3 proof.py 6a6069e386` over every changed file, after the third commit):
+
+    proof: 153/153 files comment/docstring-only vs 6a6069e386
+
+The only files changed are those 153 `.py` files (`git diff --name-only 6a6069e386 HEAD` lists no other file before
+this record).
+
+Tests, each run at most 20 files, `-n 2`, `-m "not arc_close"`, in a 4 GB scope (`MemoryMax=4G`,
+`MemorySwapMax=1G`), one at a time (`runseq.sh`), on committed code with no edit during any run. No `test_*.py` was
+edited, so there is no sample of edited test files; the runs are the tests that read other files' text, the three
+tests run alone, and the two largest consumers (by lines) of each edited helper module (`consumers.list`, 209 files;
+`conftest.py` reaches every test, so any of them exercises it):
+
+- `test_test_layout.py`, `test_structure_ratchets.py`, `test_public_tip_guards.py`, `test_sqlite_file_copies.py`,
+  `test_notes_never_read.py`, `test_affected_tests.py`, `test_cli_help_snapshot.py`,
+  `test_config_digests_are_provenance.py`: "74 passed in 73.87s (0:01:13)";
+- `test_architecture.py` alone: "18 passed in 27.11s"; `test_identity_pins.py` alone: "376 passed in 17.48s";
+  `test_lesson_steps_ls2_census.py` alone: "9 passed in 24.56s";
+- the consumers, in eleven runs of at most 20 files: "386 passed in 85.17s (0:01:25)"; "385 passed, 16 warnings in
+  96.54s (0:01:36)" (the warnings are `multiprocessing`'s fork-with-threads `DeprecationWarning` in
+  `test_apply_recovery.py`); "296 passed, 3 skipped, 1 xfailed in 75.92s (0:01:15)"; "546 passed, 1 xfailed in
+  117.71s (0:01:57)"; "585 passed, 3 skipped in 90.95s (0:01:30)"; "476 passed in 92.10s (0:01:32)"; "421 passed, 6
+  skipped in 62.69s (0:01:02)"; "395 passed in 99.00s (0:01:39)"; "609 passed in 105.18s (0:01:45)"; "556 passed, 5
+  skipped in 86.34s (0:01:26)"; "349 passed in 32.03s";
+- in all, 5,481 passed, 17 skipped, 2 xfailed, nothing failed; `ruff check`: "All checks passed!"; `lint-imports
+  --no-cache`: "Contracts: 56 kept, 0 broken."
+
+### Slips, and how they were caught
+
+- The first commit's message file was given by a relative path that `commit.sh` (which changes directory) could not
+  read; the commit failed after the proof and ruff had passed and the two files were staged, and was made again with
+  an absolute path. Nothing else was staged.
+- A rewrite in `conftest.py` and one in `ad23_contract_helpers.py` left lines over 120 characters; the length check
+  on added lines caught them and they were rewrapped before the proof ran. A rewrap in
+  `ad_coupling_off_golden_helpers.py` split the `--write` command across two lines; seen in the output and put back
+  on one line.
+- While setting up the run lists, a command began with `rm -f *` in what was meant to be a new, empty directory of
+  the cache; the harness's safety check refused it and nothing was removed (the directory did not yet exist). The
+  lists were made without it.
+- No code or data string changed in any commit: the proof held each time.
+
+The tooling (`scanall.py`, `show.py`, `pre.py`, `extra.py`, `strscan.py`, the batch edit scripts under `specs/`,
+`commit.sh`, `tally.py`, `runseq.sh`, the run lists and logs) is in `~/.cache/learnloop-csweep/o/`.
