@@ -28,6 +28,7 @@ source_paths:
   - "src/learnloop/ops/settings_store.py"
   - "src/learnloop/ai/runtime.py"
   - "src/learnloop/cli/ai_compare.py"
+  - "tests/active_errors_overlay_helpers.py"
   - "tests/ad1_codex_rereview_fixes_helpers.py"
   - "tests/ad23_contract_helpers.py"
   - "tests/ad23_fakes.py"
@@ -39,7 +40,6 @@ source_paths:
   - "tests/ai_ok_world.py"
   - "tests/apply_write_ahead_helpers.py"
   - "tests/approach_map_fakes.py"
-  - "tests/assessment_hold_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/ai"
@@ -374,6 +374,7 @@ The main configuration contract, precedence rules, and safe-edit workflow live i
 
 Every row cites the exact Pydantic field declaration (or typed dynamic-key container). Additional anchors appear only when static analysis resolves the complete dotted path, a typed submodel parameter, or an alias derived from one of those paths; a declaration-only row means no direct runtime read was resolved, not that a same-named token was accepted as evidence. The broad tests most directly mentioning this section include:
 
+- `tests/active_errors_overlay_helpers.py`
 - `tests/ad1_codex_rereview_fixes_helpers.py`
 - `tests/ad23_contract_helpers.py`
 - `tests/ad23_fakes.py`
@@ -385,7 +386,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/ai_ok_world.py`
 - `tests/apply_write_ahead_helpers.py`
 - `tests/approach_map_fakes.py`
-- `tests/assessment_hold_helpers.py`
 
 ## Extension and modification guidance
 
