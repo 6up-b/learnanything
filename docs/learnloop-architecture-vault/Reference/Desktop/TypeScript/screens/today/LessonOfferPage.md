@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/LessonOfferPage.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/LessonOfferPage.tsx) |
-| Source lines | 133 |
+| Source lines | 132 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,17 +54,17 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function offerSentence(minutes: number, topic: string): string` — function, line 24
-- `export function LessonOfferPage(` — function, line 28
+- `export function offerSentence(minutes: number, topic: string): string` — function, line 23
+- `export function LessonOfferPage(` — function, line 27
 
 ## Internal implementation anchors
 
-- `const OFFER_LEAD = "This looks like something to learn."` — const, line 21
-- `const offer = step.offer` — const, line 49
-- `const altLabelId = useId()` — const, line 52
-- `const rationale = step.whyKind === "model_written" && step.why ? step.why : null` — const, line 55
-- `const stored = offerReasonLine(suggestion)` — const, line 56
-- `const KICKER: CSSProperties =` — const, line 131
+- `const OFFER_LEAD = "This looks like something to learn."` — const, line 20
+- `const offer = step.offer` — const, line 48
+- `const altLabelId = useId()` — const, line 51
+- `const rationale = step.whyKind === "model_written" && step.why ? step.why : null` — const, line 54
+- `const stored = offerReasonLine(suggestion)` — const, line 55
+- `const KICKER: CSSProperties =` — const, line 130
 
 ## Who imports or calls it
 

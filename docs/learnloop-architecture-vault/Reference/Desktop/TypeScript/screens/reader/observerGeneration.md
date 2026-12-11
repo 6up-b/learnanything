@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/observerGeneration.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/observerGeneration.ts) |
-| Source lines | 51 |
+| Source lines | 50 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,14 +54,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface ObserverGeneration` — interface, line 12
-- `export function observerGeneration(): ObserverGeneration` — function, line 25
+- `export interface ObserverGeneration` — interface, line 11
+- `export function observerGeneration(): ObserverGeneration` — function, line 24
 
 ## Internal implementation anchors
 
-- `const live = new Set<IntersectionObserver>()` — const, line 26
-- `let observers: IntersectionObserver[] = []` — let, line 27
-- `const observer = new IntersectionObserver((entries)` — const, line 30
+- `const live = new Set<IntersectionObserver>()` — const, line 25
+- `let observers: IntersectionObserver[] = []` — let, line 26
+- `const observer = new IntersectionObserver((entries)` — const, line 29
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/feedback/answerExposure.ts](../../../../../../../apps/learnloop-tauri/src/screens/feedback/answerExposure.ts) |
-| Source lines | 234 |
+| Source lines | 233 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/feedback/_area|TypeScript/screens/feedback]] |
 | Refactor status | `ACTIVE` |
@@ -54,37 +54,37 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function useAnswerExposure( key: string, onScreen: boolean, record: RecordDisplay | undefined ):` — function, line 65
+- `export function useAnswerExposure( key: string, onScreen: boolean, record: RecordDisplay | undefined ):` — function, line 64
 
 ## Internal implementation anchors
 
-- `function documentVisible(): boolean` — function, line 51
-- `const PRESENCE_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const` — const, line 55
-- `const SHELL_SETTLE_MS = 300` — const, line 59
-- `const recordRef = useRef(record)` — const, line 70
-- `const bump = useCallback(()` — const, line 73
-- `const gates = useRef<` — const, line 74
-- `const gate = gates.current.gate` — const, line 85
-- `const shellHeldRef = useRef(shellHeld)` — const, line 92
-- `const wanted = onScreen && visible && !shellHeld && record !== undefined` — const, line 94
-- `const wantedRef = useRef(wanted)` — const, line 95
-- `let requery: (()` — let, line 102
-- `const hide = ()` — const, line 106
-- `const onVisibility = ()` — const, line 111
-- `const isVisible = documentVisible()` — const, line 112
-- `const back = ()` — const, line 122
-- `const present = ()` — const, line 127
-- `let disposed = false` — let, line 152
-- `let generation = 0` — let, line 153
-- `const unlisten: (()` — const, line 154
-- `const keep = (listener: Promise<()` — const, line 155
-- `let settle: number | undefined` — let, line 160
-- `const appWindow = getCurrentWindow()` — const, line 162
-- `const ask = ()` — const, line 165
-- `const asked = generation` — const, line 167
-- `const shellEvent = ()` — const, line 180
-- `const timer = window.setInterval(()` — const, line 198
-- `const show = useCallback(()` — const, line 227
+- `function documentVisible(): boolean` — function, line 50
+- `const PRESENCE_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const` — const, line 54
+- `const SHELL_SETTLE_MS = 300` — const, line 58
+- `const recordRef = useRef(record)` — const, line 69
+- `const bump = useCallback(()` — const, line 72
+- `const gates = useRef<` — const, line 73
+- `const gate = gates.current.gate` — const, line 84
+- `const shellHeldRef = useRef(shellHeld)` — const, line 91
+- `const wanted = onScreen && visible && !shellHeld && record !== undefined` — const, line 93
+- `const wantedRef = useRef(wanted)` — const, line 94
+- `let requery: (()` — let, line 101
+- `const hide = ()` — const, line 105
+- `const onVisibility = ()` — const, line 110
+- `const isVisible = documentVisible()` — const, line 111
+- `const back = ()` — const, line 121
+- `const present = ()` — const, line 126
+- `let disposed = false` — let, line 151
+- `let generation = 0` — let, line 152
+- `const unlisten: (()` — const, line 153
+- `const keep = (listener: Promise<()` — const, line 154
+- `let settle: number | undefined` — let, line 159
+- `const appWindow = getCurrentWindow()` — const, line 161
+- `const ask = ()` — const, line 164
+- `const asked = generation` — const, line 166
+- `const shellEvent = ()` — const, line 179
+- `const timer = window.setInterval(()` — const, line 197
+- `const show = useCallback(()` — const, line 226
 
 ## Who imports or calls it
 

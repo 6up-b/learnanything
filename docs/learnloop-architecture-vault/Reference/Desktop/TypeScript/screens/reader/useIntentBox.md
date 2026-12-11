@@ -98,7 +98,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const sel = window.getSelection()` — const, line 171
 - `const range = sel.getRangeAt(0)` — const, line 173
 - `const last = latest.current.spanIds[latest.current.spanIds.length - 1]` — const, line 177
-- `const element = last // Reader CA6b: the second pane marks its passages data-sbs-span. ? Array.from(host.querySelectorAll<HTMLElement>("[data-span-id], [data-sbs-span]")).find((node)` — const, line 178
+- `const element = last // The second pane marks its passages data-sbs-span. ? Array.from(host.querySelectorAll<HTMLElement>("[data-span-id], [data-sbs-span]")).find((node)` — const, line 178
 - `const above = rect.bottom + BOX_HEIGHT + EDGE > hostRect.bottom && rect.top - BOX_HEIGHT - EDGE > hostRect.top` — const, line 185
 - `const top = (above ? rect.top - BOX_HEIGHT - GAP : rect.bottom + GAP) - hostRect.top + host.scrollTop` — const, line 186
 - `const maxLeft = Math.max(EDGE, host.clientWidth - BOX_WIDTH - EDGE)` — const, line 187

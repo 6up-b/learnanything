@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/DigestNarrative.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/DigestNarrative.tsx) |
-| Source lines | 98 |
+| Source lines | 97 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,17 +54,17 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const NARRATIVE_COPY =` — const, line 27
-- `export type NarrativePollFailure = Extract<ModelActionPhase, "offline" | "failed">` — type, line 39
-- `export type NarrativeView = ReaderDigestNarrativeDto &` — type, line 43
-- `export function DigestNarrative(` — function, line 53
+- `export const NARRATIVE_COPY =` — const, line 26
+- `export type NarrativePollFailure = Extract<ModelActionPhase, "offline" | "failed">` — type, line 38
+- `export type NarrativeView = ReaderDigestNarrativeDto &` — type, line 42
+- `export function DigestNarrative(` — function, line 52
 
 ## Internal implementation anchors
 
-- `const linkStyle: CSSProperties =` — const, line 22
-- `function withoutMarkers(text: string): string` — function, line 49
-- `const text = withoutMarkers(narrative.text ?? "")` — const, line 57
-- `const capAmount = typeof narrative.capUsd === "number" ? `$$` — const, line 72
+- `const linkStyle: CSSProperties =` — const, line 21
+- `function withoutMarkers(text: string): string` — function, line 48
+- `const text = withoutMarkers(narrative.text ?? "")` — const, line 56
+- `const capAmount = typeof narrative.capUsd === "number" ? `$$` — const, line 71
 
 ## Who imports or calls it
 

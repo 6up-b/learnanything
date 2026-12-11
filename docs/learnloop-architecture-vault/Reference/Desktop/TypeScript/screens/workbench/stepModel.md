@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/stepModel.ts](../../../../../../../apps/learnloop-tauri/src/screens/workbench/stepModel.ts) |
-| Source lines | 112 |
+| Source lines | 111 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,29 +54,29 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const BOOK_OPEN_ENTRIES: ReadonlySet<WorkbenchEntry> = new Set<WorkbenchEntry>(["work_through", "resume", "path_exercise"])` — const, line 8
-- `export function defaultBookVisible(entry: WorkbenchEntry, origin: WorkbenchOrigin): boolean` — function, line 10
-- `export interface LocalStep` — interface, line 14
-- `export function fromServer(steps: readonly WorkbenchStepDto[]): LocalStep[]` — function, line 29
-- `export function insertAfter(steps: readonly LocalStep[], afterKey: string | null, step:` — function, line 36
-- `export function updateLocal(steps: readonly LocalStep[], key: string, patch: Partial<LocalStep>): LocalStep[]` — function, line 43
-- `export function deleteLocal(steps: readonly LocalStep[], key: string): LocalStep[]` — function, line 47
-- `export function restoreLocal(steps: readonly LocalStep[], key: string): LocalStep[]` — function, line 51
-- `export function liveSteps(steps: readonly LocalStep[]): LocalStep[]` — function, line 55
-- `export function stepChain(step: LocalStep): string | null` — function, line 60
-- `export function problemTitle(stem: string): string` — function, line 65
-- `export type SaveState = "saved" | "saving" | "retrying" | "offline" | "rejected"` — type, line 70
-- `export interface SaveStatus` — interface, line 73
-- `export const WORKBENCH_COPY =` — const, line 80
-- `export function savedLabel(status: SaveStatus, nowMs: number = Date.now()): string` — function, line 103
+- `export const BOOK_OPEN_ENTRIES: ReadonlySet<WorkbenchEntry> = new Set<WorkbenchEntry>(["work_through", "resume", "path_exercise"])` — const, line 7
+- `export function defaultBookVisible(entry: WorkbenchEntry, origin: WorkbenchOrigin): boolean` — function, line 9
+- `export interface LocalStep` — interface, line 13
+- `export function fromServer(steps: readonly WorkbenchStepDto[]): LocalStep[]` — function, line 28
+- `export function insertAfter(steps: readonly LocalStep[], afterKey: string | null, step:` — function, line 35
+- `export function updateLocal(steps: readonly LocalStep[], key: string, patch: Partial<LocalStep>): LocalStep[]` — function, line 42
+- `export function deleteLocal(steps: readonly LocalStep[], key: string): LocalStep[]` — function, line 46
+- `export function restoreLocal(steps: readonly LocalStep[], key: string): LocalStep[]` — function, line 50
+- `export function liveSteps(steps: readonly LocalStep[]): LocalStep[]` — function, line 54
+- `export function stepChain(step: LocalStep): string | null` — function, line 59
+- `export function problemTitle(stem: string): string` — function, line 64
+- `export type SaveState = "saved" | "saving" | "retrying" | "offline" | "rejected"` — type, line 69
+- `export interface SaveStatus` — interface, line 72
+- `export const WORKBENCH_COPY =` — const, line 79
+- `export function savedLabel(status: SaveStatus, nowMs: number = Date.now()): string` — function, line 102
 
 ## Internal implementation anchors
 
-- `const entry: LocalStep =` — const, line 37
-- `const index = afterKey === null ? -1 : steps.findIndex((existing)` — const, line 38
-- `const match = /^\s*(Exercise|Problem|Question|Example)\s+([0-9]+(?:\.[0-9]+)*[a-z]?)/i.exec(stem)` — const, line 66
-- `const at = status.savedAt ? Date.parse(status.savedAt) : Number.NaN` — const, line 108
-- `const minutes = Math.floor((nowMs - at) / 60000)` — const, line 110
+- `const entry: LocalStep =` — const, line 36
+- `const index = afterKey === null ? -1 : steps.findIndex((existing)` — const, line 37
+- `const match = /^\s*(Exercise|Problem|Question|Example)\s+([0-9]+(?:\.[0-9]+)*[a-z]?)/i.exec(stem)` — const, line 65
+- `const at = status.savedAt ? Date.parse(status.savedAt) : Number.NaN` — const, line 107
+- `const minutes = Math.floor((nowMs - at) / 60000)` — const, line 109
 
 ## Who imports or calls it
 

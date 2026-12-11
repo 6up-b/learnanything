@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/figures/sketch/sketchFrameProtocol.ts](../../../../../../../../../apps/learnloop-tauri/src/screens/reader/figures/sketch/sketchFrameProtocol.ts) |
-| Source lines | 94 |
+| Source lines | 93 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/figures/sketch/_area|TypeScript/screens/reader/figures/sketch]] |
 | Refactor status | `ACTIVE` |
@@ -54,22 +54,22 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const SKETCH_FRAME_PATH = "/sketch-frame.html"` — const, line 22
-- `export const SKETCH_ENGINE_MAX_BYTES = 2 * 1024 * 1024` — const, line 24
-- `export const SKETCH_WORKER_SOURCE_MAX_CHARS = 1024 * 1024` — const, line 26
-- `export const FRAME_MESSAGE_MAX = 600` — const, line 28
-- `export type FrameNotice =` — type, line 31
-- `export function parseFrameNotice(data: unknown): FrameNotice | null` — function, line 41
-- `export function parseWorkerBoot(data: unknown, ports: readonly unknown[]):` — function, line 54
-- `export const STRIPPED_GLOBALS = [ "fetch", "XMLHttpRequest", "WebSocket", "EventSource", "importScripts", "indexedDB", "caches", "Worker", "SharedWorker", "WebTransport", "BroadcastChannel", "RTCPeerConnection", ] as const` — const, line 68
-- `export function stripNetwork(scope: object): string[]` — function, line 73
+- `export const SKETCH_FRAME_PATH = "/sketch-frame.html"` — const, line 21
+- `export const SKETCH_ENGINE_MAX_BYTES = 2 * 1024 * 1024` — const, line 23
+- `export const SKETCH_WORKER_SOURCE_MAX_CHARS = 1024 * 1024` — const, line 25
+- `export const FRAME_MESSAGE_MAX = 600` — const, line 27
+- `export type FrameNotice =` — type, line 30
+- `export function parseFrameNotice(data: unknown): FrameNotice | null` — function, line 40
+- `export function parseWorkerBoot(data: unknown, ports: readonly unknown[]):` — function, line 53
+- `export const STRIPPED_GLOBALS = [ "fetch", "XMLHttpRequest", "WebSocket", "EventSource", "importScripts", "indexedDB", "caches", "Worker", "SharedWorker", "WebTransport", "BroadcastChannel", "RTCPeerConnection", ] as const` — const, line 67
+- `export function stripNetwork(scope: object): string[]` — function, line 72
 
 ## Internal implementation anchors
 
-- `const isPlain = (value: unknown): value is Record<string, unknown>` — const, line 33
-- `const hasOnly = (value: Record<string, unknown>, keys: string[])` — const, line 36
-- `const message = typeof data.message === "string" && data.message.length <= FRAME_MESSAGE_MAX ? data.message : "the sketch engine could not start here"` — const, line 45
-- `const kept: string[] = []` — const, line 74
+- `const isPlain = (value: unknown): value is Record<string, unknown>` — const, line 32
+- `const hasOnly = (value: Record<string, unknown>, keys: string[])` — const, line 35
+- `const message = typeof data.message === "string" && data.message.length <= FRAME_MESSAGE_MAX ? data.message : "the sketch engine could not start here"` — const, line 44
+- `const kept: string[] = []` — const, line 73
 
 ## Who imports or calls it
 

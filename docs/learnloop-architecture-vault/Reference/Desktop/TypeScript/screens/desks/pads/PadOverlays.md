@@ -83,7 +83,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const object: MenuObjectInput | null = request.blockId ?` — const, line 107
 - `const allTextRows: Row[] = text ? [` — const, line 108
 - `const textRows = withheld !== false ? allTextRows.filter((row)` — const, line 130
-- `const insertRows: Row[] = [ // §9.2 gives this row the letter k, but an open menu's j/k move the selection (§5.4's matrix): moving // wins, so the row is chosen with ↑↓ ↵ (or alt+d from the pad) and shows no letter.` — const, line 131
+- `const insertRows: Row[] = [ // This row would take the letter k, but an open menu's j/k move the selection: moving // wins, so the row is chosen with ↑↓ ↵ (or alt+d from the pad) and shows no letter.` — const, line 131
 - `const spanId = row.kind === "result" ? row.target?.spanId : undefined` — const, line 144
 - `const tailRows: Row[] = [ ...(request.blockId && host.menu ? [` — const, line 152
 - `const toRow = (section: MenuRow["section"])` — const, line 156

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/useSidePane.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/useSidePane.ts) |
-| Source lines | 334 |
+| Source lines | 333 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,57 +54,57 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface PaneCaptureTarget` — interface, line 47
-- `export interface SidePaneInput` — interface, line 58
-- `export function useSidePane(input: SidePaneInput)` — function, line 96
-- `export type SidePane = ReturnType<typeof useSidePane>` — type, line 198
-- `export function inSidePane(target: EventTarget | null): boolean` — function, line 332
+- `export interface PaneCaptureTarget` — interface, line 46
+- `export interface SidePaneInput` — interface, line 57
+- `export function useSidePane(input: SidePaneInput)` — function, line 95
+- `export type SidePane = ReturnType<typeof useSidePane>` — type, line 197
+- `export function inSidePane(target: EventTarget | null): boolean` — function, line 331
 
 ## Internal implementation anchors
 
-- `const noop = ()` — const, line 94
-- `const extractionId = shown && section ? section.extractionId : null` — const, line 100
-- `const sourceId = shown && section ? section.sourceId : null` — const, line 101
-- `const sectionKey = extractionId && section ? `$` — const, line 102
-- `const box = useIntentBox(` — const, line 105
-- `const noteSelection = useCallback((picked: PaneSelection | null)` — const, line 122
-- `const releaseKeys = useCallback(()` — const, line 130
-- `const showPath = useCallback(()` — const, line 150
-- `const closePath = useCallback(()` — const, line 155
-- `const pathShown = pathFor !== null && pathFor === extractionId` — const, line 156
-- `const active = useActiveReading(` — const, line 158
-- `const figures = useFigures(` — const, line 164
-- `const target: PaneCaptureTarget | null = section && extractionId && selection && section.revisionId ?` — const, line 166
-- `const fold = useCallback((spanIds: string[], foldBlocks: number): string[]` — const, line 173
-- `const blocks = section?.blocks ?? []` — const, line 174
-- `const positions = spanIds.map((spanId)` — const, line 175
-- `const last = Math.max(...positions)` — const, line 177
-- `const marksChanged = useCallback(()` — const, line 183
-- `const cues = useSidePaneCues(` — const, line 185
-- `function useSidePaneCues(` — function, line 211
-- `const generation = useRef(0)` — const, line 233
-- `const readFor = useRef<string | null>(null)` — const, line 239
-- `const reloadPending = useRef(false)` — const, line 245
-- `const read = useCallback(async (force: boolean)` — const, line 246
-- `const mine = generation.current` — const, line 248
-- `const next = await readGuidePlan(sourceId, extractionId, force ?` — const, line 254
-- `const again = readFor.current === extractionId && extractionId !== null` — const, line 262
-- `const pending = extractionId !== null && reloadPending.current` — const, line 265
-- `const reloadPlan = useCallback(()` — const, line 269
-- `const reloadBoth = useCallback(async ()` — const, line 272
-- `const body = hostRef.current` — const, line 282
-- `let last: string | null = null` — let, line 284
-- `const observer = new ResizeObserver(()` — const, line 285
-- `const size = `$` — const, line 286
-- `const render = useMemo(()` — const, line 296
-- `const spanOrder = useMemo( ()` — const, line 298
-- `const blocksKey = (blocks ?? []).map((block)` — const, line 300
-- `const jumpToSpan = useCallback((spanId: string)` — const, line 302
-- `const node = Array.from(hostRef.current?.querySelectorAll<HTMLElement>("[data-sbs-span]") ?? []) .find((element)` — const, line 303
-- `const ownsKey = useCallback((event: KeyboardEvent)` — const, line 308
-- `const sideVisitPayload = useCallback(()` — const, line 310
-- `const ownVisit = useCallback(()` — const, line 314
-- `const cueCtl = useReaderCues(` — const, line 316
+- `const noop = ()` — const, line 93
+- `const extractionId = shown && section ? section.extractionId : null` — const, line 99
+- `const sourceId = shown && section ? section.sourceId : null` — const, line 100
+- `const sectionKey = extractionId && section ? `$` — const, line 101
+- `const box = useIntentBox(` — const, line 104
+- `const noteSelection = useCallback((picked: PaneSelection | null)` — const, line 121
+- `const releaseKeys = useCallback(()` — const, line 129
+- `const showPath = useCallback(()` — const, line 149
+- `const closePath = useCallback(()` — const, line 154
+- `const pathShown = pathFor !== null && pathFor === extractionId` — const, line 155
+- `const active = useActiveReading(` — const, line 157
+- `const figures = useFigures(` — const, line 163
+- `const target: PaneCaptureTarget | null = section && extractionId && selection && section.revisionId ?` — const, line 165
+- `const fold = useCallback((spanIds: string[], foldBlocks: number): string[]` — const, line 172
+- `const blocks = section?.blocks ?? []` — const, line 173
+- `const positions = spanIds.map((spanId)` — const, line 174
+- `const last = Math.max(...positions)` — const, line 176
+- `const marksChanged = useCallback(()` — const, line 182
+- `const cues = useSidePaneCues(` — const, line 184
+- `function useSidePaneCues(` — function, line 210
+- `const generation = useRef(0)` — const, line 232
+- `const readFor = useRef<string | null>(null)` — const, line 238
+- `const reloadPending = useRef(false)` — const, line 244
+- `const read = useCallback(async (force: boolean)` — const, line 245
+- `const mine = generation.current` — const, line 247
+- `const next = await readGuidePlan(sourceId, extractionId, force ?` — const, line 253
+- `const again = readFor.current === extractionId && extractionId !== null` — const, line 261
+- `const pending = extractionId !== null && reloadPending.current` — const, line 264
+- `const reloadPlan = useCallback(()` — const, line 268
+- `const reloadBoth = useCallback(async ()` — const, line 271
+- `const body = hostRef.current` — const, line 281
+- `let last: string | null = null` — let, line 283
+- `const observer = new ResizeObserver(()` — const, line 284
+- `const size = `$` — const, line 285
+- `const render = useMemo(()` — const, line 295
+- `const spanOrder = useMemo( ()` — const, line 297
+- `const blocksKey = (blocks ?? []).map((block)` — const, line 299
+- `const jumpToSpan = useCallback((spanId: string)` — const, line 301
+- `const node = Array.from(hostRef.current?.querySelectorAll<HTMLElement>("[data-sbs-span]") ?? []) .find((element)` — const, line 302
+- `const ownsKey = useCallback((event: KeyboardEvent)` — const, line 307
+- `const sideVisitPayload = useCallback(()` — const, line 309
+- `const ownVisit = useCallback(()` — const, line 313
+- `const cueCtl = useReaderCues(` — const, line 315
 
 ## Who imports or calls it
 

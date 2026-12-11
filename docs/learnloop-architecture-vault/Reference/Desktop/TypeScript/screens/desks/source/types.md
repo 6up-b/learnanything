@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/source/types.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/source/types.ts) |
-| Source lines | 135 |
+| Source lines | 134 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/source/_area|TypeScript/screens/desks/source]] |
 | Refactor status | `ACTIVE` |
@@ -54,13 +54,13 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface ReaderOpenSource` — interface, line 17
-- `export interface ReaderWindowing` — interface, line 36
-- `export interface WindowInquiry` — interface, line 88
-- `export interface ReaderLens` — interface, line 102
-- `export interface PenSurface` — interface, line 114
-- `export interface ReaderCheckMeRequest extends CueCheckMeRequest` — interface, line 123
-- `export type ReaderExerciseRequest = ReaderWorkbenchExercise &` — type, line 135
+- `export interface ReaderOpenSource` — interface, line 16
+- `export interface ReaderWindowing` — interface, line 35
+- `export interface WindowInquiry` — interface, line 87
+- `export interface ReaderLens` — interface, line 101
+- `export interface PenSurface` — interface, line 113
+- `export interface ReaderCheckMeRequest extends CueCheckMeRequest` — interface, line 122
+- `export type ReaderExerciseRequest = ReaderWorkbenchExercise &` — type, line 134
 
 ## Internal implementation anchors
 

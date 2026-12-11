@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/GuideRail.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/GuideRail.tsx) |
-| Source lines | 1120 |
+| Source lines | 1119 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,68 +54,68 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const SECTION_DONE_WRITING = `Writing questions from this section. $` — const, line 29
-- `export const SECTION_DONE_FAILED = "Couldn't save that. Try again."` — const, line 31
-- `export function sectionDoneWaiting(bookTitle?: string | null): string` — function, line 34
-- `export function nearTheEnd(bookTitle?: string | null): string` — function, line 40
-- `export const CHECK_COMES_UP = "A quick check on this section is ready. It comes up as you read on, near the end of the section."` — const, line 48
-- `export interface ClosedCheck` — interface, line 52
-- `export const QUESTION_CONTROLS: Array<` — const, line 60
-- `export interface GuideRailProps` — interface, line 68
-- `export function GuideRail(` — function, line 149
-- `export function SectionBoundaryOffer(` — function, line 471
-- `export function AuthoredQuestionCard(` — function, line 610
-- `export function QuickChecks(` — function, line 1063
+- `export const SECTION_DONE_WRITING = `Writing questions from this section. $` — const, line 28
+- `export const SECTION_DONE_FAILED = "Couldn't save that. Try again."` — const, line 30
+- `export function sectionDoneWaiting(bookTitle?: string | null): string` — function, line 33
+- `export function nearTheEnd(bookTitle?: string | null): string` — function, line 39
+- `export const CHECK_COMES_UP = "A quick check on this section is ready. It comes up as you read on, near the end of the section."` — const, line 47
+- `export interface ClosedCheck` — interface, line 51
+- `export const QUESTION_CONTROLS: Array<` — const, line 59
+- `export interface GuideRailProps` — interface, line 67
+- `export function GuideRail(` — function, line 148
+- `export function SectionBoundaryOffer(` — function, line 470
+- `export function AuthoredQuestionCard(` — function, line 609
+- `export function QuickChecks(` — function, line 1062
 
 ## Internal implementation anchors
 
-- `const book = bookTitle ? `“$` — const, line 35
-- `const peek = peekPassage ?? jumpToSpan` — const, line 202
-- `const sections = guidePlan?.sections ?? []` — const, line 206
-- `const currentIndex = currentGuideSection ? sections.findIndex((section)` — const, line 207
-- `const nextSection = currentIndex >= 0 ? sections[currentIndex + 1] ?? null : null` — const, line 208
-- `const lastSection = currentIndex >= 0 && nextSection === null` — const, line 210
-- `const currentFinished = currentGuideSection ? completedSections.includes(currentGuideSection.id) : false` — const, line 211
-- `const sectionRead = currentSectionRead ?? currentSectionProgress` — const, line 213
-- `const result = await completeSection(sectionId)` — const, line 317
-- `const finish: SectionFinish = result.enqueuedGeneration ? "writing" : result.waitingForBuild ? "waiting" : "done"` — const, line 319
-- `const readThrough = completedSections.includes(section.id) || (sectionSeen[section.id] ?? 0) >= section.spanIds.length` — const, line 340
-- `const state = section.id === currentGuideSection?.id ? "current" : readThrough ? "read" : "upcoming"` — const, line 342
-- `const glyph = state === "read" ? "✓" : state === "current" ? "◐" : "·"` — const, line 343
-- `type SectionFinish = "writing" | "waiting" | "done"` — type, line 512
-- `function SectionDone(` — function, line 514
-- `const finished = completed || finishedHere !== null` — const, line 540
-- `const wasFinished = useRef<` — const, line 543
-- `const guardUntil = useRef(0)` — const, line 544
-- `const before = wasFinished.current` — const, line 545
-- `const wayOn = (go: ()` — const, line 550
-- `const question = section.question` — const, line 630
-- `const questionId = question?.authoredQuestionId ?? null` — const, line 637
-- `const sourceSpan = question?.spanIds?.[0] ?? null` — const, line 638
-- `const submit = useCallback(async ()` — const, line 643
-- `const dismissForever = useCallback(async ()` — const, line 657
-- `const escalate = useCallback(async ()` — const, line 670
-- `const result = await api.readerEscalateAuthoredQuestion(` — const, line 674
-- `function SectionQuestionCard(` — function, line 771
-- `const question = section.question` — const, line 799
-- `const begin = useCallback(async ()` — const, line 807
-- `const opened = await api.readerPresentQuestion(` — const, line 811
-- `const submit = useCallback(async ()` — const, line 831
-- `const skip = useCallback(async ()` — const, line 850
-- `const control = useCallback(async (value: string)` — const, line 868
-- `const choose = useCallback(async (next: ReaderDisposition)` — const, line 901
-- `function ClosedCheckRecord(` — function, line 1003
-- `function CheckActions(` — function, line 1027
-- `const ref = useRef<HTMLDivElement>(null)` — const, line 1028
-- `const element = ref.current` — const, line 1030
-- `const frame = window.requestAnimationFrame(()` — const, line 1032
-- `function FocusedButton(` — function, line 1046
-- `const ref = useRef<HTMLSpanElement>(null)` — const, line 1047
-- `const active = document.activeElement` — const, line 1049
-- `const closeCheck = (section: ReaderGuideSectionDto, kept: Omit<ClosedCheck, "sectionId" | "label"> | null)` — const, line 1074
-- `const open = new Set(sections.map((section)` — const, line 1079
-- `const kept = Object.entries(closedChecks) .filter(([key, check])` — const, line 1080
-- `const checks = available ? sections.map((section)` — const, line 1084
+- `const book = bookTitle ? `“$` — const, line 34
+- `const peek = peekPassage ?? jumpToSpan` — const, line 201
+- `const sections = guidePlan?.sections ?? []` — const, line 205
+- `const currentIndex = currentGuideSection ? sections.findIndex((section)` — const, line 206
+- `const nextSection = currentIndex >= 0 ? sections[currentIndex + 1] ?? null : null` — const, line 207
+- `const lastSection = currentIndex >= 0 && nextSection === null` — const, line 209
+- `const currentFinished = currentGuideSection ? completedSections.includes(currentGuideSection.id) : false` — const, line 210
+- `const sectionRead = currentSectionRead ?? currentSectionProgress` — const, line 212
+- `const result = await completeSection(sectionId)` — const, line 316
+- `const finish: SectionFinish = result.enqueuedGeneration ? "writing" : result.waitingForBuild ? "waiting" : "done"` — const, line 318
+- `const readThrough = completedSections.includes(section.id) || (sectionSeen[section.id] ?? 0) >= section.spanIds.length` — const, line 339
+- `const state = section.id === currentGuideSection?.id ? "current" : readThrough ? "read" : "upcoming"` — const, line 341
+- `const glyph = state === "read" ? "✓" : state === "current" ? "◐" : "·"` — const, line 342
+- `type SectionFinish = "writing" | "waiting" | "done"` — type, line 511
+- `function SectionDone(` — function, line 513
+- `const finished = completed || finishedHere !== null` — const, line 539
+- `const wasFinished = useRef<` — const, line 542
+- `const guardUntil = useRef(0)` — const, line 543
+- `const before = wasFinished.current` — const, line 544
+- `const wayOn = (go: ()` — const, line 549
+- `const question = section.question` — const, line 629
+- `const questionId = question?.authoredQuestionId ?? null` — const, line 636
+- `const sourceSpan = question?.spanIds?.[0] ?? null` — const, line 637
+- `const submit = useCallback(async ()` — const, line 642
+- `const dismissForever = useCallback(async ()` — const, line 656
+- `const escalate = useCallback(async ()` — const, line 669
+- `const result = await api.readerEscalateAuthoredQuestion(` — const, line 673
+- `function SectionQuestionCard(` — function, line 770
+- `const question = section.question` — const, line 798
+- `const begin = useCallback(async ()` — const, line 806
+- `const opened = await api.readerPresentQuestion(` — const, line 810
+- `const submit = useCallback(async ()` — const, line 830
+- `const skip = useCallback(async ()` — const, line 849
+- `const control = useCallback(async (value: string)` — const, line 867
+- `const choose = useCallback(async (next: ReaderDisposition)` — const, line 900
+- `function ClosedCheckRecord(` — function, line 1002
+- `function CheckActions(` — function, line 1026
+- `const ref = useRef<HTMLDivElement>(null)` — const, line 1027
+- `const element = ref.current` — const, line 1029
+- `const frame = window.requestAnimationFrame(()` — const, line 1031
+- `function FocusedButton(` — function, line 1045
+- `const ref = useRef<HTMLSpanElement>(null)` — const, line 1046
+- `const active = document.activeElement` — const, line 1048
+- `const closeCheck = (section: ReaderGuideSectionDto, kept: Omit<ClosedCheck, "sectionId" | "label"> | null)` — const, line 1073
+- `const open = new Set(sections.map((section)` — const, line 1078
+- `const kept = Object.entries(closedChecks) .filter(([key, check])` — const, line 1079
+- `const checks = available ? sections.map((section)` — const, line 1083
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/figures/sketch/checksWithdrawn.ts](../../../../../../../../../apps/learnloop-tauri/src/screens/reader/figures/sketch/checksWithdrawn.ts) |
-| Source lines | 39 |
+| Source lines | 38 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/figures/sketch/_area|TypeScript/screens/reader/figures/sketch]] |
 | Refactor status | `ACTIVE` |
@@ -54,16 +54,16 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function withdrawChecks(figureId: string): void` — function, line 16
-- `export function checksWithdrawn(figureId: string): boolean` — function, line 27
-- `export function useChecksWithdrawn(figureId: string): boolean` — function, line 31
-- `export function resetWithdrawnChecks(): void` — function, line 36
+- `export function withdrawChecks(figureId: string): void` — function, line 15
+- `export function checksWithdrawn(figureId: string): boolean` — function, line 26
+- `export function useChecksWithdrawn(figureId: string): boolean` — function, line 30
+- `export function resetWithdrawnChecks(): void` — function, line 35
 
 ## Internal implementation anchors
 
-- `const withdrawn = new Set<string>()` — const, line 13
-- `const listeners = new Set<()` — const, line 14
-- `function subscribe(listener: ()` — function, line 22
+- `const withdrawn = new Set<string>()` — const, line 12
+- `const listeners = new Set<()` — const, line 13
+- `function subscribe(listener: ()` — function, line 21
 
 ## Who imports or calls it
 

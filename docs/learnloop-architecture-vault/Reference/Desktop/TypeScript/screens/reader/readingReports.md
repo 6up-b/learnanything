@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/readingReports.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/readingReports.ts) |
-| Source lines | 168 |
+| Source lines | 167 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,32 +54,32 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const SEEN_REPORT_MS = 1500` — const, line 14
-- `export interface SeenSave` — interface, line 21
-- `export type SeenSaved = (extractionId: string, sectionId: string, result: ReaderMarkProgressResultDto | null)` — type, line 47
-- `export function seenSaveFor(saves: Map<string, SeenSave>, extractionId: string): SeenSave` — function, line 52
-- `export function releaseSeenSaves(saves: Map<string, SeenSave>): void` — function, line 80
-- `export function sendSeenCounts(saves: Map<string, SeenSave>, extractionId: string, onSaved?: SeenSaved): void` — function, line 92
-- `export async function flushReadingReports(): Promise<void>` — function, line 151
+- `export const SEEN_REPORT_MS = 1500` — const, line 13
+- `export interface SeenSave` — interface, line 20
+- `export type SeenSaved = (extractionId: string, sectionId: string, result: ReaderMarkProgressResultDto | null)` — type, line 46
+- `export function seenSaveFor(saves: Map<string, SeenSave>, extractionId: string): SeenSave` — function, line 51
+- `export function releaseSeenSaves(saves: Map<string, SeenSave>): void` — function, line 79
+- `export function sendSeenCounts(saves: Map<string, SeenSave>, extractionId: string, onSaved?: SeenSaved): void` — function, line 91
+- `export async function flushReadingReports(): Promise<void>` — function, line 150
 
 ## Internal implementation anchors
 
-- `const SEEN_RETRY_LIMIT = 3` — const, line 16
-- `const kept = new Set<SeenSave>()` — const, line 50
-- `let save = saves.get(extractionId)` — let, line 53
-- `function owes(save: SeenSave): boolean` — function, line 67
-- `function settle(save: SeenSave): void` — function, line 75
-- `const save = saves.get(extractionId)` — const, line 93
-- `function sendSave(save: SeenSave, onSaved?: SeenSaved): Promise<unknown>[]` — function, line 97
-- `const sent: Promise<unknown>[] = []` — const, line 100
-- `const sectionIds = new Set([...Object.keys(save.wanted), ...Object.keys(save.passages), ...save.ends])` — const, line 101
-- `const counts = save.wanted[sectionId]` — const, line 103
-- `const countNew = counts !== undefined && counts.spansSeen > Math.max(save.acknowledged[sectionId] ?? 0, save.sending[sectionId] ?? 0)` — const, line 104
-- `const passages = [...(save.passages[sectionId] ?? [])] .filter((spanId)` — const, line 106
-- `const end = save.ends.has(sectionId) && !save.acknowledgedEnds.has(sectionId) && !save.sendingEnds.has(sectionId)` — const, line 108
-- `const request: Promise<unknown> = api.readerNoteReadingProgress(` — const, line 113
-- `const key = vaultKey()` — const, line 152
-- `const sent: Promise<unknown>[] = []` — const, line 153
+- `const SEEN_RETRY_LIMIT = 3` — const, line 15
+- `const kept = new Set<SeenSave>()` — const, line 49
+- `let save = saves.get(extractionId)` — let, line 52
+- `function owes(save: SeenSave): boolean` — function, line 66
+- `function settle(save: SeenSave): void` — function, line 74
+- `const save = saves.get(extractionId)` — const, line 92
+- `function sendSave(save: SeenSave, onSaved?: SeenSaved): Promise<unknown>[]` — function, line 96
+- `const sent: Promise<unknown>[] = []` — const, line 99
+- `const sectionIds = new Set([...Object.keys(save.wanted), ...Object.keys(save.passages), ...save.ends])` — const, line 100
+- `const counts = save.wanted[sectionId]` — const, line 102
+- `const countNew = counts !== undefined && counts.spansSeen > Math.max(save.acknowledged[sectionId] ?? 0, save.sending[sectionId] ?? 0)` — const, line 103
+- `const passages = [...(save.passages[sectionId] ?? [])] .filter((spanId)` — const, line 105
+- `const end = save.ends.has(sectionId) && !save.acknowledgedEnds.has(sectionId) && !save.sendingEnds.has(sectionId)` — const, line 107
+- `const request: Promise<unknown> = api.readerNoteReadingProgress(` — const, line 112
+- `const key = vaultKey()` — const, line 151
+- `const sent: Promise<unknown>[] = []` — const, line 152
 
 ## Who imports or calls it
 

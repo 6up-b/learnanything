@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/ReaderWorkingPosture.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/ReaderWorkingPosture.tsx) |
-| Source lines | 203 |
+| Source lines | 201 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,19 +54,19 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const WORKING_ASK_WAITS = "Ask the tutor is beside the book. Leave for now (your steps are kept) and Ask opens."` — const, line 20
-- `export function ReaderWorkingPosture(` — function, line 22
+- `export const WORKING_ASK_WAITS = "Ask the tutor is beside the book. Leave for now (your steps are kept) and Ask opens."` — const, line 18
+- `export function ReaderWorkingPosture(` — function, line 20
 
 ## Internal implementation anchors
 
-- `const hub = useListenerHub()` — const, line 59
-- `const itemId = active.session.practiceItemId` — const, line 66
-- `const inlineAsk = algoConfig().ask !== null && itemId !== null && !active.readOnly` — const, line 67
-- `const startX = event.clientX` — const, line 111
-- `const startWidth = wbCtl.width` — const, line 112
-- `const onMove = (move: MouseEvent)` — const, line 113
-- `const offs: Array<()` — const, line 114
-- `const onUp = ()` — const, line 115
+- `const hub = useListenerHub()` — const, line 57
+- `const itemId = active.session.practiceItemId` — const, line 64
+- `const inlineAsk = algoConfig().ask !== null && itemId !== null && !active.readOnly` — const, line 65
+- `const startX = event.clientX` — const, line 109
+- `const startWidth = wbCtl.width` — const, line 110
+- `const onMove = (move: MouseEvent)` — const, line 111
+- `const offs: Array<()` — const, line 112
+- `const onUp = ()` — const, line 113
 
 ## Who imports or calls it
 

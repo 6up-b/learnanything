@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/pen/recognizer.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/pen/recognizer.ts) |
-| Source lines | 128 |
+| Source lines | 127 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/pen/_area|TypeScript/screens/desks/pen]] |
 | Refactor status | `ACTIVE` |
@@ -54,37 +54,37 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface Point` — interface, line 19
-- `export interface Box` — interface, line 24
-- `export interface LineBox` — interface, line 34
-- `export interface RecognizerPage` — interface, line 40
-- `export type StrokeKind = "lasso" | "bracket" | "note" | "strike" | "underline" | "ink"` — type, line 47
-- `export interface Recognition` — interface, line 49
-- `export const RECOGNIZER =` — const, line 56
-- `export function boxOf(points: readonly Point[]): Box` — function, line 73
-- `export function isClosedLoop(points: readonly Point[], box: Box = boxOf(points)): boolean` — function, line 83
-- `export function inMargin(box: Box, column:` — function, line 90
-- `export function throughTheMiddle(box: Box, page: RecognizerPage): boolean` — function, line 96
-- `export function recognize(points: readonly Point[], page: RecognizerPage): Recognition | null` — function, line 106
-- `export const RECOGNIZED_AS: Record<Exclude<StrokeKind, "ink">, string> =` — const, line 122
+- `export interface Point` — interface, line 18
+- `export interface Box` — interface, line 23
+- `export interface LineBox` — interface, line 33
+- `export interface RecognizerPage` — interface, line 39
+- `export type StrokeKind = "lasso" | "bracket" | "note" | "strike" | "underline" | "ink"` — type, line 46
+- `export interface Recognition` — interface, line 48
+- `export const RECOGNIZER =` — const, line 55
+- `export function boxOf(points: readonly Point[]): Box` — function, line 72
+- `export function isClosedLoop(points: readonly Point[], box: Box = boxOf(points)): boolean` — function, line 82
+- `export function inMargin(box: Box, column:` — function, line 89
+- `export function throughTheMiddle(box: Box, page: RecognizerPage): boolean` — function, line 95
+- `export function recognize(points: readonly Point[], page: RecognizerPage): Recognition | null` — function, line 105
+- `export const RECOGNIZED_AS: Record<Exclude<StrokeKind, "ink">, string> =` — const, line 121
 
 ## Internal implementation anchors
 
-- `const xs = points.map((p)` — const, line 74
-- `const ys = points.map((p)` — const, line 75
-- `const x0 = Math.min(...xs)` — const, line 76
-- `const x1 = Math.max(...xs)` — const, line 77
-- `const y0 = Math.min(...ys)` — const, line 78
-- `const y1 = Math.max(...ys)` — const, line 79
-- `const first = points[0]` — const, line 84
-- `const last = points[points.length - 1]` — const, line 85
-- `const mid = (box.y0 + box.y1) / 2` — const, line 97
-- `const cx = box.x0 + box.w / 2` — const, line 98
-- `const above = page.lineAt(cx, mid - RECOGNIZER.lineProbeAbove)` — const, line 99
-- `const at = page.lineAt(cx, mid)` — const, line 102
-- `const box = boxOf(points)` — const, line 108
-- `const margin = inMargin(box, page.textColumn())` — const, line 110
-- `const mid = (box.y0 + box.y1) / 2` — const, line 114
+- `const xs = points.map((p)` — const, line 73
+- `const ys = points.map((p)` — const, line 74
+- `const x0 = Math.min(...xs)` — const, line 75
+- `const x1 = Math.max(...xs)` — const, line 76
+- `const y0 = Math.min(...ys)` — const, line 77
+- `const y1 = Math.max(...ys)` — const, line 78
+- `const first = points[0]` — const, line 83
+- `const last = points[points.length - 1]` — const, line 84
+- `const mid = (box.y0 + box.y1) / 2` — const, line 96
+- `const cx = box.x0 + box.w / 2` — const, line 97
+- `const above = page.lineAt(cx, mid - RECOGNIZER.lineProbeAbove)` — const, line 98
+- `const at = page.lineAt(cx, mid)` — const, line 101
+- `const box = boxOf(points)` — const, line 107
+- `const margin = inMargin(box, page.textColumn())` — const, line 109
+- `const mid = (box.y0 + box.y1) / 2` — const, line 113
 
 ## Who imports or calls it
 

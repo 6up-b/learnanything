@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/ComingUp.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/ComingUp.tsx) |
-| Source lines | 165 |
+| Source lines | 164 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,28 +54,28 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface ComingUpProps` — interface, line 14
-- `export function ComingUp(` — function, line 112
+- `export interface ComingUpProps` — interface, line 13
+- `export function ComingUp(` — function, line 111
 
 ## Internal implementation anchors
 
-- `const headingStyle: CSSProperties =` — const, line 23
-- `const listStyle: CSSProperties =` — const, line 24
-- `const lineStyle: CSSProperties =` — const, line 25
-- `const dayStyle: CSSProperties =` — const, line 26
-- `const linkStyle: CSSProperties =` — const, line 27
-- `const inputStyle: CSSProperties =` — const, line 31
-- `function Link(` — function, line 36
-- `function UndoWithReason(` — function, line 45
-- `const take = ()` — const, line 53
-- `function Line(` — function, line 77
-- `const minutes = aboutCheckMinutes(line.expectedMinutes)` — const, line 85
-- `const parts = [line.purposeText, minutes].filter(Boolean).join(" · ")` — const, line 86
-- `const lines = later ? [...comingUp.next, ...comingUp.later] : comingUp.next` — const, line 115
-- `const mark = (ids: string[], on: boolean)` — const, line 117
-- `const next = new Set(current)` — const, line 119
-- `const pending = [...comingUp.next, ...comingUp.later].filter((line)` — const, line 126
-- `const ids = pending.map((line)` — const, line 154
+- `const headingStyle: CSSProperties =` — const, line 22
+- `const listStyle: CSSProperties =` — const, line 23
+- `const lineStyle: CSSProperties =` — const, line 24
+- `const dayStyle: CSSProperties =` — const, line 25
+- `const linkStyle: CSSProperties =` — const, line 26
+- `const inputStyle: CSSProperties =` — const, line 30
+- `function Link(` — function, line 35
+- `function UndoWithReason(` — function, line 44
+- `const take = ()` — const, line 52
+- `function Line(` — function, line 76
+- `const minutes = aboutCheckMinutes(line.expectedMinutes)` — const, line 84
+- `const parts = [line.purposeText, minutes].filter(Boolean).join(" · ")` — const, line 85
+- `const lines = later ? [...comingUp.next, ...comingUp.later] : comingUp.next` — const, line 114
+- `const mark = (ids: string[], on: boolean)` — const, line 116
+- `const next = new Set(current)` — const, line 118
+- `const pending = [...comingUp.next, ...comingUp.later].filter((line)` — const, line 125
+- `const ids = pending.map((line)` — const, line 153
 
 ## Who imports or calls it
 

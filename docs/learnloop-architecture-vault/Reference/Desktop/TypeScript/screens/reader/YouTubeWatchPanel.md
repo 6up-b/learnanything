@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/YouTubeWatchPanel.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/YouTubeWatchPanel.tsx) |
-| Source lines | 687 |
+| Source lines | 686 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,123 +54,123 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface WatchLens` — interface, line 125
-- `export interface VideoExtras` — interface, line 136
-- `export interface WatchPanelHandle` — interface, line 143
-- `export const YouTubeWatchPanel = forwardRef<WatchPanelHandle,` — const, line 150
+- `export interface WatchLens` — interface, line 124
+- `export interface VideoExtras` — interface, line 135
+- `export interface WatchPanelHandle` — interface, line 142
+- `export const YouTubeWatchPanel = forwardRef<WatchPanelHandle,` — const, line 149
 
 ## Internal implementation anchors
 
-- `const CUE_LOOKAHEAD_S = 0.15` — const, line 15
-- `const SEEK_LANDING_EARLY_S = CUE_LOOKAHEAD_S` — const, line 22
-- `const SEEK_LANDING_LATE_S = 2.5` — const, line 23
-- `const SEEK_LANDING_WAIT_MS = 10_000` — const, line 24
-- `const YT_ORIGIN = "https://www.youtube-nocookie.com"` — const, line 33
-- `function parseTimeLocator(value?: string | null): [number, number] | null` — function, line 35
-- `const match = /^t=(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(value.trim())` — const, line 37
-- `function formatClock(seconds: number): string` — function, line 41
-- `const total = Math.max(0, Math.floor(seconds))` — const, line 42
-- `const h = Math.floor(total / 3600)` — const, line 43
-- `const m = Math.floor((total % 3600) / 60)` — const, line 44
-- `const sec = total % 60` — const, line 45
-- `interface TranscriptCue` — interface, line 49
-- `function cueAt(cues: TranscriptCue[], time: number): TranscriptCue | null` — function, line 59
-- `let active: TranscriptCue | null = null` — let, line 60
-- `interface TranscriptSection` — interface, line 68
-- `function groupTranscriptCues(cues: TranscriptCue[]): TranscriptSection[]` — function, line 78
-- `const sections: TranscriptSection[] = []` — const, line 79
-- `const textLength = cue.block.markdown.trim().length` — const, line 81
-- `const current = sections[sections.length - 1]` — const, line 82
-- `const previous = current.cues[current.cues.length - 1]` — const, line 88
-- `const gap = cue.start - previous.end` — const, line 89
-- `const projectedDuration = Math.max(current.end, cue.end) - current.start` — const, line 90
-- `const previousEndsSentence = /[.!?]["')\]]?$/.test(previous.block.markdown.trim())` — const, line 91
-- `const shouldStartSection = gap >= 3 || projectedDuration > 18 || current.characters + textLength + 1 > 260 || (previous.end - current.start >= 10 && previousEndsSentence)` — const, line 92
-- `function regroup(cues: TranscriptCue[], groups: string[][]): TranscriptSection[]` — function, line 110
-- `const byId = new Map(cues.map((cue)` — const, line 111
-- `const members = ids.map((id)` — const, line 113
-- `const iframeRef = useRef<HTMLIFrameElement | null>(null)` — const, line 195
-- `const transcriptRef = useRef<HTMLDivElement | null>(null)` — const, line 196
-- `const resumeSpanRef = useRef(resumeSpan)` — const, line 200
-- `const playingRef = useRef<boolean | null>(null)` — const, line 204
-- `const seekUntilRef = useRef(0)` — const, line 205
-- `const seekRef = useRef<` — const, line 210
-- `const placementRef = useRef<string | null | undefined>(undefined)` — const, line 213
-- `const cuesRef = useRef<TranscriptCue[]>([])` — const, line 214
-- `const noteSeek = useCallback((spanId: string | null, target: number)` — const, line 215
-- `const now = Date.now()` — const, line 216
-- `const acceptPlayerTime = useCallback((time: number): boolean` — const, line 224
-- `const seek = seekRef.current` — const, line 225
-- `const now = Date.now()` — const, line 227
-- `const landed = time >= seek.target - SEEK_LANDING_EARLY_S && time <= seek.target + SEEK_LANDING_LATE_S` — const, line 229
-- `const findInputRef = useRef<HTMLInputElement | null>(null)` — const, line 247
-- `const transcriptCues = useMemo<TranscriptCue[]>(()` — const, line 249
-- `const cues: TranscriptCue[] = []` — const, line 250
-- `const range = parseTimeLocator(block.extractorBlockId)` — const, line 252
-- `const grouping = useRef<` — const, line 263
-- `const transcriptSections = useMemo(()` — const, line 264
-- `const ids = transcriptCues.map((cue)` — const, line 265
-- `const key = transcriptCues.map((cue)` — const, line 267
-- `const duration = transcriptCues.length ? transcriptCues[transcriptCues.length - 1].end : 0` — const, line 274
-- `const timeOf = useCallback((spanIds: string[])` — const, line 275
-- `const wanted = new Set(spanIds)` — const, line 276
-- `const cues = transcriptCues.filter((cue)` — const, line 277
-- `const firstFolded = fold ? transcriptCues.find((cue)` — const, line 280
-- `const activeCue = useMemo(()` — const, line 282
-- `const onClockRef = useRef(video?.onClock)` — const, line 287
-- `const checkHeld = useCheckHeld()` — const, line 294
-- `const checkHeldRef = useRef(checkHeld)` — const, line 295
-- `const post = useCallback((func: string, args: unknown[] = [])` — const, line 297
-- `const handshake = useCallback(()` — const, line 304
-- `const resumeCue = transcriptCues.find((cue)` — const, line 306
-- `const hub = useListenerHub()` — const, line 315
-- `const onMessage = (event: MessageEvent)` — const, line 317
-- `const frame = iframeRef.current?.contentWindow ?? null` — const, line 321
-- `let data:` — let, line 323
-- `const paused = useWindowPaused() || checkHeld` — const, line 350
-- `const spanId = activeCue?.block.spanId ?? null` — const, line 361
-- `const seek = seekRef.current` — const, line 362
-- `const placement = placementRef.current` — const, line 367
-- `const placing = placement !== undefined && placement === spanId` — const, line 369
-- `const scroller = transcriptRef.current` — const, line 373
-- `const cue = scroller?.querySelector(`[data-transcript-span="$` — const, line 374
-- `const scrollerRect = scroller.getBoundingClientRect()` — const, line 381
-- `const cueRect = cue.getBoundingClientRect()` — const, line 382
-- `const top = scroller.scrollTop + cueRect.top - scrollerRect.top - (scroller.clientHeight - cueRect.height) / 2` — const, line 383
-- `const pauseAndAsk = useCallback(()` — const, line 389
-- `let best: string | null = null` — let, line 391
-- `const range = parseTimeLocator(block.extractorBlockId)` — const, line 393
-- `const seekToCue = useCallback((cue: TranscriptCue)` — const, line 401
-- `const selection = window.getSelection()` — const, line 402
-- `const findNeedle = findQuery.trim().toLowerCase()` — const, line 412
-- `const findMatches = useMemo(()` — const, line 413
-- `const scrollToFindMatch = useCallback((index: number)` — const, line 424
-- `const cue = findMatches[index]` — const, line 425
-- `const scroller = transcriptRef.current` — const, line 426
-- `const el = scroller.querySelector(`[data-transcript-span="$` — const, line 431
-- `const scrollerRect = scroller.getBoundingClientRect()` — const, line 433
-- `const rect = el.getBoundingClientRect()` — const, line 434
-- `const top = scroller.scrollTop + rect.top - scrollerRect.top - (scroller.clientHeight - rect.height) / 2` — const, line 435
-- `const gotoFindMatch = useCallback((delta: number)` — const, line 439
-- `const openFind = useCallback(()` — const, line 448
-- `const closeFind = useCallback(()` — const, line 453
-- `const handler = (event: KeyboardEvent)` — const, line 460
-- `const cue = transcriptCues.find((c)` — const, line 476
-- `const player = ( <iframe ref=` — const, line 487
-- `const activeSpanId = activeCue?.block.spanId` — const, line 600
-- `const active = section.cues.some((cue)` — const, line 601
-- `const annotated = section.cues.some((cue)` — const, line 602
-- `const guided = section.cues.some((cue)` — const, line 603
-- `const sectionKey = section.cues[0].block.spanId ?? `t-$` — const, line 604
-- `const groupSpans = section.cues.map((cue)` — const, line 605
-- `const spanId = cue.block.spanId ?? ""` — const, line 622
-- `const cueActive = activeSpanId === spanId` — const, line 638
-- `const cueAnnotated = annotatedSpans.has(spanId)` — const, line 639
-- `const cueGuided = guidanceSpans.has(spanId)` — const, line 640
-- `const cueFindHit = findOpen && findNeedle.length >= 2 && (cue.block.markdown ?? "").toLowerCase().includes(findNeedle)` — const, line 641
-- `const cueCurrentFind = cueFindHit && findMatches[matchIdx]?.block.spanId === spanId` — const, line 643
-- `const sel = window.getSelection()` — const, line 655
-- `const quote = sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, " ").trim() : ""` — const, line 656
+- `const CUE_LOOKAHEAD_S = 0.15` — const, line 14
+- `const SEEK_LANDING_EARLY_S = CUE_LOOKAHEAD_S` — const, line 21
+- `const SEEK_LANDING_LATE_S = 2.5` — const, line 22
+- `const SEEK_LANDING_WAIT_MS = 10_000` — const, line 23
+- `const YT_ORIGIN = "https://www.youtube-nocookie.com"` — const, line 32
+- `function parseTimeLocator(value?: string | null): [number, number] | null` — function, line 34
+- `const match = /^t=(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(value.trim())` — const, line 36
+- `function formatClock(seconds: number): string` — function, line 40
+- `const total = Math.max(0, Math.floor(seconds))` — const, line 41
+- `const h = Math.floor(total / 3600)` — const, line 42
+- `const m = Math.floor((total % 3600) / 60)` — const, line 43
+- `const sec = total % 60` — const, line 44
+- `interface TranscriptCue` — interface, line 48
+- `function cueAt(cues: TranscriptCue[], time: number): TranscriptCue | null` — function, line 58
+- `let active: TranscriptCue | null = null` — let, line 59
+- `interface TranscriptSection` — interface, line 67
+- `function groupTranscriptCues(cues: TranscriptCue[]): TranscriptSection[]` — function, line 77
+- `const sections: TranscriptSection[] = []` — const, line 78
+- `const textLength = cue.block.markdown.trim().length` — const, line 80
+- `const current = sections[sections.length - 1]` — const, line 81
+- `const previous = current.cues[current.cues.length - 1]` — const, line 87
+- `const gap = cue.start - previous.end` — const, line 88
+- `const projectedDuration = Math.max(current.end, cue.end) - current.start` — const, line 89
+- `const previousEndsSentence = /[.!?]["')\]]?$/.test(previous.block.markdown.trim())` — const, line 90
+- `const shouldStartSection = gap >= 3 || projectedDuration > 18 || current.characters + textLength + 1 > 260 || (previous.end - current.start >= 10 && previousEndsSentence)` — const, line 91
+- `function regroup(cues: TranscriptCue[], groups: string[][]): TranscriptSection[]` — function, line 109
+- `const byId = new Map(cues.map((cue)` — const, line 110
+- `const members = ids.map((id)` — const, line 112
+- `const iframeRef = useRef<HTMLIFrameElement | null>(null)` — const, line 194
+- `const transcriptRef = useRef<HTMLDivElement | null>(null)` — const, line 195
+- `const resumeSpanRef = useRef(resumeSpan)` — const, line 199
+- `const playingRef = useRef<boolean | null>(null)` — const, line 203
+- `const seekUntilRef = useRef(0)` — const, line 204
+- `const seekRef = useRef<` — const, line 209
+- `const placementRef = useRef<string | null | undefined>(undefined)` — const, line 212
+- `const cuesRef = useRef<TranscriptCue[]>([])` — const, line 213
+- `const noteSeek = useCallback((spanId: string | null, target: number)` — const, line 214
+- `const now = Date.now()` — const, line 215
+- `const acceptPlayerTime = useCallback((time: number): boolean` — const, line 223
+- `const seek = seekRef.current` — const, line 224
+- `const now = Date.now()` — const, line 226
+- `const landed = time >= seek.target - SEEK_LANDING_EARLY_S && time <= seek.target + SEEK_LANDING_LATE_S` — const, line 228
+- `const findInputRef = useRef<HTMLInputElement | null>(null)` — const, line 246
+- `const transcriptCues = useMemo<TranscriptCue[]>(()` — const, line 248
+- `const cues: TranscriptCue[] = []` — const, line 249
+- `const range = parseTimeLocator(block.extractorBlockId)` — const, line 251
+- `const grouping = useRef<` — const, line 262
+- `const transcriptSections = useMemo(()` — const, line 263
+- `const ids = transcriptCues.map((cue)` — const, line 264
+- `const key = transcriptCues.map((cue)` — const, line 266
+- `const duration = transcriptCues.length ? transcriptCues[transcriptCues.length - 1].end : 0` — const, line 273
+- `const timeOf = useCallback((spanIds: string[])` — const, line 274
+- `const wanted = new Set(spanIds)` — const, line 275
+- `const cues = transcriptCues.filter((cue)` — const, line 276
+- `const firstFolded = fold ? transcriptCues.find((cue)` — const, line 279
+- `const activeCue = useMemo(()` — const, line 281
+- `const onClockRef = useRef(video?.onClock)` — const, line 286
+- `const checkHeld = useCheckHeld()` — const, line 293
+- `const checkHeldRef = useRef(checkHeld)` — const, line 294
+- `const post = useCallback((func: string, args: unknown[] = [])` — const, line 296
+- `const handshake = useCallback(()` — const, line 303
+- `const resumeCue = transcriptCues.find((cue)` — const, line 305
+- `const hub = useListenerHub()` — const, line 314
+- `const onMessage = (event: MessageEvent)` — const, line 316
+- `const frame = iframeRef.current?.contentWindow ?? null` — const, line 320
+- `let data:` — let, line 322
+- `const paused = useWindowPaused() || checkHeld` — const, line 349
+- `const spanId = activeCue?.block.spanId ?? null` — const, line 360
+- `const seek = seekRef.current` — const, line 361
+- `const placement = placementRef.current` — const, line 366
+- `const placing = placement !== undefined && placement === spanId` — const, line 368
+- `const scroller = transcriptRef.current` — const, line 372
+- `const cue = scroller?.querySelector(`[data-transcript-span="$` — const, line 373
+- `const scrollerRect = scroller.getBoundingClientRect()` — const, line 380
+- `const cueRect = cue.getBoundingClientRect()` — const, line 381
+- `const top = scroller.scrollTop + cueRect.top - scrollerRect.top - (scroller.clientHeight - cueRect.height) / 2` — const, line 382
+- `const pauseAndAsk = useCallback(()` — const, line 388
+- `let best: string | null = null` — let, line 390
+- `const range = parseTimeLocator(block.extractorBlockId)` — const, line 392
+- `const seekToCue = useCallback((cue: TranscriptCue)` — const, line 400
+- `const selection = window.getSelection()` — const, line 401
+- `const findNeedle = findQuery.trim().toLowerCase()` — const, line 411
+- `const findMatches = useMemo(()` — const, line 412
+- `const scrollToFindMatch = useCallback((index: number)` — const, line 423
+- `const cue = findMatches[index]` — const, line 424
+- `const scroller = transcriptRef.current` — const, line 425
+- `const el = scroller.querySelector(`[data-transcript-span="$` — const, line 430
+- `const scrollerRect = scroller.getBoundingClientRect()` — const, line 432
+- `const rect = el.getBoundingClientRect()` — const, line 433
+- `const top = scroller.scrollTop + rect.top - scrollerRect.top - (scroller.clientHeight - rect.height) / 2` — const, line 434
+- `const gotoFindMatch = useCallback((delta: number)` — const, line 438
+- `const openFind = useCallback(()` — const, line 447
+- `const closeFind = useCallback(()` — const, line 452
+- `const handler = (event: KeyboardEvent)` — const, line 459
+- `const cue = transcriptCues.find((c)` — const, line 475
+- `const player = ( <iframe ref=` — const, line 486
+- `const activeSpanId = activeCue?.block.spanId` — const, line 599
+- `const active = section.cues.some((cue)` — const, line 600
+- `const annotated = section.cues.some((cue)` — const, line 601
+- `const guided = section.cues.some((cue)` — const, line 602
+- `const sectionKey = section.cues[0].block.spanId ?? `t-$` — const, line 603
+- `const groupSpans = section.cues.map((cue)` — const, line 604
+- `const spanId = cue.block.spanId ?? ""` — const, line 621
+- `const cueActive = activeSpanId === spanId` — const, line 637
+- `const cueAnnotated = annotatedSpans.has(spanId)` — const, line 638
+- `const cueGuided = guidanceSpans.has(spanId)` — const, line 639
+- `const cueFindHit = findOpen && findNeedle.length >= 2 && (cue.block.markdown ?? "").toLowerCase().includes(findNeedle)` — const, line 640
+- `const cueCurrentFind = cueFindHit && findMatches[matchIdx]?.block.spanId === spanId` — const, line 642
+- `const sel = window.getSelection()` — const, line 654
+- `const quote = sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, " ").trim() : ""` — const, line 655
 
 ## Who imports or calls it
 

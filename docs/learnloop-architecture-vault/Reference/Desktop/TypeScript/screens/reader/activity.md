@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/activity.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/activity.ts) |
-| Source lines | 120 |
+| Source lines | 121 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -59,13 +59,13 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function newActivityId(): string` — function, line 39
 - `export function flushReaderActivity(): void` — function, line 47
 - `export function logReaderActivity(event: ReaderActivityEvent): void` — function, line 64
-- `export function setNextReaderVisitInitiator(initiator: string, extractionId: string | null = null): void` — function, line 78
-- `export function takeReaderVisitInitiator(extractionId: string | null = null): string` — function, line 82
-- `export function logReaderAction( event: NonNullable<ReaderActivityEvent["event"]>, payload: ReaderActivityEvent["payload"], ): void` — function, line 90
-- `export function noteLearnerActivity(kind: keyof typeof counters): void` — function, line 97
-- `export function learnerActivitySnapshot(): Readonly<typeof counters>` — function, line 101
-- `export function activitySince(before: Readonly<typeof counters>): Record<string, boolean>` — function, line 106
-- `export function resetReaderActivityForTests(): void` — function, line 115
+- `export function setNextReaderVisitInitiator(initiator: string, extractionId: string | null = null): void` — function, line 79
+- `export function takeReaderVisitInitiator(extractionId: string | null = null): string` — function, line 83
+- `export function logReaderAction( event: NonNullable<ReaderActivityEvent["event"]>, payload: ReaderActivityEvent["payload"], ): void` — function, line 91
+- `export function noteLearnerActivity(kind: keyof typeof counters): void` — function, line 98
+- `export function learnerActivitySnapshot(): Readonly<typeof counters>` — function, line 102
+- `export function activitySince(before: Readonly<typeof counters>): Record<string, boolean>` — function, line 107
+- `export function resetReaderActivityForTests(): void` — function, line 116
 
 ## Internal implementation anchors
 
@@ -78,9 +78,9 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const key = vaultKey()` — const, line 50
 - `const batch = queue.splice(0, MAX_BATCH).map((entry)` — const, line 53
 - `const send = (api as` — const, line 55
-- `let nextVisitInitiator:` — let, line 76
-- `const pending = nextVisitInitiator` — const, line 83
-- `const out: Record<string, boolean> =` — const, line 107
+- `let nextVisitInitiator:` — let, line 77
+- `const pending = nextVisitInitiator` — const, line 84
+- `const out: Record<string, boolean> =` — const, line 108
 
 ## Who imports or calls it
 

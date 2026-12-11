@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/RouteExample.tsx](../../../../../../../apps/learnloop-tauri/src/screens/workbench/RouteExample.tsx) |
-| Source lines | 304 |
+| Source lines | 303 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,48 +54,48 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const EXAMPLE_COPY =` — const, line 26
-- `export interface ExampleState` — interface, line 35
-- `export interface RouteExamples` — interface, line 59
-- `export function useRouteExamples(options:` — function, line 79
-- `export function PassageExtras(` — function, line 257
-- `export function ShowMeExample(` — function, line 283
+- `export const EXAMPLE_COPY =` — const, line 25
+- `export interface ExampleState` — interface, line 34
+- `export interface RouteExamples` — interface, line 58
+- `export function useRouteExamples(options:` — function, line 78
+- `export function PassageExtras(` — function, line 256
+- `export function ShowMeExample(` — function, line 282
 
 ## Internal implementation anchors
 
-- `const FIRST_POLL_MS = 350` — const, line 41
-- `const MAX_POLL_MS = 1500` — const, line 42
-- `function sleep(ms: number): Promise<void>` — function, line 44
-- `function viewOf(result: NonNullable<WorkbenchHelpJobDto["result"]>, hintAssistId: string | null): WorkbenchExampleViewDto | null` — function, line 48
-- `const beforeRef = useRef(options.beforeRequest)` — const, line 89
-- `const alive = useRef(true)` — const, line 97
-- `const whenLive = useWhenLive()` — const, line 98
-- `const poll = useCallback(async (started: WorkbenchHelpJobDto): Promise<WorkbenchHelpJobDto>` — const, line 107
-- `let job = started` — let, line 108
-- `let wait = FIRST_POLL_MS` — let, line 109
-- `const followExample = useCallback((hintAssistId: string, jobId: string)` — const, line 121
-- `const job = await poll(await api.workbenchHelpJob(jobId))` — const, line 126
-- `const view = job.result ? viewOf(job.result, hintAssistId) : null` — const, line 128
-- `const next =` — const, line 131
-- `const next =` — const, line 138
-- `const restore = useCallback((state: WorkbenchHelpStateDto)` — const, line 146
-- `const restored: Record<string, ExampleState> =` — const, line 149
-- `const showMe = useCallback(async (focusedStepId: string | null)` — const, line 157
-- `const job = await poll(await api.workbenchShowExample(` — const, line 168
-- `const result = job.result` — const, line 170
-- `const view = result ? viewOf(result, null) : null` — const, line 171
-- `const bridgeFor = useCallback((hintAssistId: string, bridge: BridgeState | undefined)` — const, line 182
-- `const anotherBridge = useCallback(async (hintAssistId: string, bridge: BridgeState)` — const, line 186
-- `const picked = await api.workbenchAnotherPassage(` — const, line 189
-- `const view = picked.passage` — const, line 191
-- `const anotherExample = useCallback(async (key:` — const, line 203
-- `const picked = await api.workbenchAnotherPassage(` — const, line 206
-- `const next: ExampleState =` — const, line 208
-- `function targetOf(view: WorkbenchExampleViewDto): PassageTarget` — function, line 224
-- `function ExampleLine(` — function, line 228
-- `const view = state.view` — const, line 239
-- `const example = rw2c.underHint[hintAssistId]` — const, line 263
-- `const anotherBridge = rw2c.passageDraw && bridge?.status === "ready" && bridge.alternatives ? bridge : null` — const, line 264
+- `const FIRST_POLL_MS = 350` — const, line 40
+- `const MAX_POLL_MS = 1500` — const, line 41
+- `function sleep(ms: number): Promise<void>` — function, line 43
+- `function viewOf(result: NonNullable<WorkbenchHelpJobDto["result"]>, hintAssistId: string | null): WorkbenchExampleViewDto | null` — function, line 47
+- `const beforeRef = useRef(options.beforeRequest)` — const, line 88
+- `const alive = useRef(true)` — const, line 96
+- `const whenLive = useWhenLive()` — const, line 97
+- `const poll = useCallback(async (started: WorkbenchHelpJobDto): Promise<WorkbenchHelpJobDto>` — const, line 106
+- `let job = started` — let, line 107
+- `let wait = FIRST_POLL_MS` — let, line 108
+- `const followExample = useCallback((hintAssistId: string, jobId: string)` — const, line 120
+- `const job = await poll(await api.workbenchHelpJob(jobId))` — const, line 125
+- `const view = job.result ? viewOf(job.result, hintAssistId) : null` — const, line 127
+- `const next =` — const, line 130
+- `const next =` — const, line 137
+- `const restore = useCallback((state: WorkbenchHelpStateDto)` — const, line 145
+- `const restored: Record<string, ExampleState> =` — const, line 148
+- `const showMe = useCallback(async (focusedStepId: string | null)` — const, line 156
+- `const job = await poll(await api.workbenchShowExample(` — const, line 167
+- `const result = job.result` — const, line 169
+- `const view = result ? viewOf(result, null) : null` — const, line 170
+- `const bridgeFor = useCallback((hintAssistId: string, bridge: BridgeState | undefined)` — const, line 181
+- `const anotherBridge = useCallback(async (hintAssistId: string, bridge: BridgeState)` — const, line 185
+- `const picked = await api.workbenchAnotherPassage(` — const, line 188
+- `const view = picked.passage` — const, line 190
+- `const anotherExample = useCallback(async (key:` — const, line 202
+- `const picked = await api.workbenchAnotherPassage(` — const, line 205
+- `const next: ExampleState =` — const, line 207
+- `function targetOf(view: WorkbenchExampleViewDto): PassageTarget` — function, line 223
+- `function ExampleLine(` — function, line 227
+- `const view = state.view` — const, line 238
+- `const example = rw2c.underHint[hintAssistId]` — const, line 262
+- `const anotherBridge = rw2c.passageDraw && bridge?.status === "ready" && bridge.alternatives ? bridge : null` — const, line 263
 
 ## Who imports or calls it
 

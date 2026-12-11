@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/useWorkbenchSession.ts](../../../../../../../apps/learnloop-tauri/src/screens/workbench/useWorkbenchSession.ts) |
-| Source lines | 698 |
+| Source lines | 697 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,142 +54,142 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const EDIT_DEBOUNCE_MS = 600` — const, line 58
-- `export function leaveHeldNote(reason: string | null): string` — function, line 79
-- `export function leftUnsavedNote(reason: string | null): string` — function, line 84
-- `export function notSavedError(reason: string | null, action: string):` — function, line 91
-- `export interface WorkbenchSessionControls` — interface, line 100
-- `export function useWorkbenchSession( initial: WorkbenchSessionDto, options:` — function, line 146
+- `export const EDIT_DEBOUNCE_MS = 600` — const, line 57
+- `export function leaveHeldNote(reason: string | null): string` — function, line 78
+- `export function leftUnsavedNote(reason: string | null): string` — function, line 83
+- `export function notSavedError(reason: string | null, action: string):` — function, line 90
+- `export interface WorkbenchSessionControls` — interface, line 99
+- `export function useWorkbenchSession( initial: WorkbenchSessionDto, options:` — function, line 145
 
 ## Internal implementation anchors
 
-- `type LocalStep, type SaveStatus, } from "./stepModel"` — type, line 53
-- `type SaveStatus, } from "./stepModel"` — type, line 54
-- `const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000]` — const, line 59
-- `const RETRIES_AFTER_CLOSE = 5` — const, line 61
-- `const PERMANENT = new Set(["validation_error", "not_found", "not_open", "already_submitted", "workbench_disabled", "no_book"])` — const, line 63
-- `const BOOK_KEY = "\u0000book"` — const, line 65
-- `type StepOpKind = "add" | "edit" | "delete" | "restore"` — type, line 67
-- `type StepOp =` — type, line 68
-- `type BookOp =` — type, line 69
-- `type Op = StepOp | BookOp` — type, line 70
-- `function newKey(): string` — function, line 72
-- `const readOnly = options.readOnly ?? false` — const, line 150
-- `const local = fromServer(initial.steps.filter((step)` — const, line 154
-- `const sessionRef = useRef(session)` — const, line 163
-- `const stepsRef = useRef(steps)` — const, line 164
-- `const queue = useRef<Op[]>([])` — const, line 165
-- `const running = useRef(false)` — const, line 166
-- `const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)` — const, line 167
-- `const failures = useRef(0)` — const, line 168
-- `const closed = useRef(false)` — const, line 169
-- `const lifeSeq = useRef(0)` — const, line 174
-- `const live = useRef<number | null>(null)` — const, line 175
-- `const liveNow = ()` — const, line 177
-- `const stillLive = (sentIn: number | null)` — const, line 179
-- `const frozenRef = useRef(false)` — const, line 180
-- `const leavingRef = useRef(false)` — const, line 182
-- `const paused = ()` — const, line 184
-- `const rejected = useRef(new Map<string, string>())` — const, line 186
-- `const editTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())` — const, line 187
-- `const waiters = useRef<Array<(ok: boolean)` — const, line 188
-- `const onSessionRef = useRef(options.onSession)` — const, line 189
-- `const onErrorRef = useRef(options.onError)` — const, line 191
-- `const commitSteps = useCallback((next: LocalStep[])` — const, line 194
-- `const commitSession = useCallback((next: WorkbenchSessionDto, notify = true)` — const, line 198
-- `const firstRejection = useCallback(()` — const, line 205
-- `const settleWaiters = useCallback((ok: boolean)` — const, line 207
-- `const pending = waiters.current` — const, line 208
-- `const settleIdle = useCallback(()` — const, line 214
-- `const reason = firstRejection()` — const, line 215
-- `const stepInput = useCallback((op: StepOp): WorkbenchSaveStepInput | null` — const, line 222
-- `const list = stepsRef.current` — const, line 223
-- `const index = list.findIndex((step)` — const, line 224
-- `const step = list[index]` — const, line 225
-- `const sessionId = sessionRef.current.sessionId` — const, line 227
-- `const before = list.slice(0, index).reverse().find((candidate)` — const, line 229
-- `const hasUnsentWrite = useCallback((key: string)` — const, line 237
-- `const nextOp = useCallback((): Op | undefined` — const, line 243
-- `const stepRefused = [...rejected.current.keys()].some((key)` — const, line 244
-- `const firstBook = queue.current.find((queued)` — const, line 245
-- `const holdBook = stepRefused && firstBook !== undefined && !firstBook.payload && !firstBook.visible` — const, line 246
-- `const dequeue = useCallback((op: Op)` — const, line 249
-- `const pump = useCallback(async ()` — const, line 253
-- `const op = nextOp()` — const, line 255
-- `const input = stepInput(op)` — const, line 267
-- `const result = await api.workbenchSetBook(op.payload!)` — const, line 279
-- `const result = await api.workbenchSaveStep(op.payload!)` — const, line 290
-- `const listed = op.kind === "add" ? stepsRef.current.find((step)` — const, line 296
-- `const line = listed ? [...boundRef.current].find(([, key])` — const, line 297
-- `const body = stepsRef.current.find((step)` — const, line 299
-- `const local = stepsRef.current.find((step)` — const, line 308
-- `const code = getCommandError(error)?.code ?? ""` — const, line 318
-- `const delay = RETRY_DELAYS_MS[Math.min(failures.current, RETRY_DELAYS_MS.length - 1)]` — const, line 331
-- `const enqueue = useCallback((op: Op)` — const, line 340
-- `const queueEdit = useCallback((key: string)` — const, line 347
-- `const step = stepsRef.current.find((candidate)` — const, line 348
-- `const addQueued = queue.current.some((queued)` — const, line 350
-- `const flushEdits = useCallback(()` — const, line 355
-- `const setBody = useCallback((key: string, body: string)` — const, line 363
-- `const timers = editTimers.current` — const, line 367
-- `const existing = timers.get(key)` — const, line 368
-- `const addStep = useCallback((afterKey: string | null, kind: WorkbenchStepKind = "step")` — const, line 376
-- `const key = newKey()` — const, line 377
-- `let list = stepsRef.current` — let, line 379
-- `const unwritten = (step: LocalStep)` — const, line 382
-- `const boundRef = useRef<ReadonlyMap<string, string>>(new Map())` — const, line 396
-- `const bindLine = useCallback((lineId: string, body: string)` — const, line 398
-- `const key = boundRef.current.get(lineId)` — const, line 400
-- `const step = stepsRef.current.find((candidate)` — const, line 402
-- `const added = newKey()` — const, line 406
-- `let list = stepsRef.current` — let, line 408
-- `const unwritten = (step: LocalStep)` — const, line 409
-- `const deleteStep = useCallback((key: string)` — const, line 420
-- `const step = stepsRef.current.find((candidate)` — const, line 422
-- `const timer = editTimers.current.get(key)` — const, line 424
-- `const saved = step.serverId !== null || queue.current.some((queued)` — const, line 429
-- `const undoDelete = useCallback((key: string)` — const, line 442
-- `const drained = useCallback(()` — const, line 448
-- `const persist = useCallback(async (action: string)` — const, line 456
-- `const setBook = useCallback(async (visible: boolean)` — const, line 461
-- `const leaveHeld = useRef(false)` — const, line 480
-- `const departure = useRef<Promise<` — const, line 481
-- `const leave = useCallback(()` — const, line 482
-- `const startPause = ()` — const, line 485
-- `const endPause = ()` — const, line 489
-- `const check = async (): Promise<` — const, line 495
-- `const reason = firstRejection()` — const, line 498
-- `const run = async ()` — const, line 506
-- `const first = await check()` — const, line 516
-- `const last = first.note === null ? await check() : first` — const, line 527
-- `const pending = run().finally(()` — const, line 535
-- `const abandon = useCallback(async ()` — const, line 542
-- `const sentIn = liveNow()` — const, line 546
-- `const result = await api.workbenchAbandon(` — const, line 547
-- `const reopen = useCallback(async ()` — const, line 557
-- `const sentIn = liveNow()` — const, line 559
-- `const result = await api.workbenchReopen(` — const, line 560
-- `const retryImport = useCallback(async ()` — const, line 567
-- `const sentIn = liveNow()` — const, line 569
-- `const result = await api.workbenchRetryImport(` — const, line 570
-- `const bind = useCallback(async (practiceItemId: string)` — const, line 577
-- `const sentIn = liveNow()` — const, line 579
-- `const result = await api.workbenchBind(` — const, line 580
-- `const submit = useCallback(async (input: Omit<WorkbenchSubmitInput, "sessionId">)` — const, line 587
-- `const sentIn = liveNow()` — const, line 589
-- `const result = await api.workbenchSubmit(` — const, line 590
-- `const flushForTransition = useCallback(async ()` — const, line 598
-- `const flushForClose = useCallback(async ()` — const, line 618
-- `const reportError = useCallback((message: string)` — const, line 622
-- `const waiting = !readOnly && session.status !== "submitted" && session.importStatus === "pending" && !session.parts` — const, line 626
-- `const windowPaused = useWindowPaused()` — const, line 628
-- `const timer = setInterval(()` — const, line 631
-- `const sentIn = liveNow()` — const, line 632
-- `const next = result.session` — const, line 639
-- `const current = sessionRef.current` — const, line 640
-- `const applyRecord = useCallback((next: WorkbenchRecordDto)` — const, line 677
-- `const applyServer = useCallback((next: WorkbenchSessionDto)` — const, line 679
-- `const current = sessionRef.current` — const, line 680
+- `type LocalStep, type SaveStatus, } from "./stepModel"` — type, line 52
+- `type SaveStatus, } from "./stepModel"` — type, line 53
+- `const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000]` — const, line 58
+- `const RETRIES_AFTER_CLOSE = 5` — const, line 60
+- `const PERMANENT = new Set(["validation_error", "not_found", "not_open", "already_submitted", "workbench_disabled", "no_book"])` — const, line 62
+- `const BOOK_KEY = "\u0000book"` — const, line 64
+- `type StepOpKind = "add" | "edit" | "delete" | "restore"` — type, line 66
+- `type StepOp =` — type, line 67
+- `type BookOp =` — type, line 68
+- `type Op = StepOp | BookOp` — type, line 69
+- `function newKey(): string` — function, line 71
+- `const readOnly = options.readOnly ?? false` — const, line 149
+- `const local = fromServer(initial.steps.filter((step)` — const, line 153
+- `const sessionRef = useRef(session)` — const, line 162
+- `const stepsRef = useRef(steps)` — const, line 163
+- `const queue = useRef<Op[]>([])` — const, line 164
+- `const running = useRef(false)` — const, line 165
+- `const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)` — const, line 166
+- `const failures = useRef(0)` — const, line 167
+- `const closed = useRef(false)` — const, line 168
+- `const lifeSeq = useRef(0)` — const, line 173
+- `const live = useRef<number | null>(null)` — const, line 174
+- `const liveNow = ()` — const, line 176
+- `const stillLive = (sentIn: number | null)` — const, line 178
+- `const frozenRef = useRef(false)` — const, line 179
+- `const leavingRef = useRef(false)` — const, line 181
+- `const paused = ()` — const, line 183
+- `const rejected = useRef(new Map<string, string>())` — const, line 185
+- `const editTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())` — const, line 186
+- `const waiters = useRef<Array<(ok: boolean)` — const, line 187
+- `const onSessionRef = useRef(options.onSession)` — const, line 188
+- `const onErrorRef = useRef(options.onError)` — const, line 190
+- `const commitSteps = useCallback((next: LocalStep[])` — const, line 193
+- `const commitSession = useCallback((next: WorkbenchSessionDto, notify = true)` — const, line 197
+- `const firstRejection = useCallback(()` — const, line 204
+- `const settleWaiters = useCallback((ok: boolean)` — const, line 206
+- `const pending = waiters.current` — const, line 207
+- `const settleIdle = useCallback(()` — const, line 213
+- `const reason = firstRejection()` — const, line 214
+- `const stepInput = useCallback((op: StepOp): WorkbenchSaveStepInput | null` — const, line 221
+- `const list = stepsRef.current` — const, line 222
+- `const index = list.findIndex((step)` — const, line 223
+- `const step = list[index]` — const, line 224
+- `const sessionId = sessionRef.current.sessionId` — const, line 226
+- `const before = list.slice(0, index).reverse().find((candidate)` — const, line 228
+- `const hasUnsentWrite = useCallback((key: string)` — const, line 236
+- `const nextOp = useCallback((): Op | undefined` — const, line 242
+- `const stepRefused = [...rejected.current.keys()].some((key)` — const, line 243
+- `const firstBook = queue.current.find((queued)` — const, line 244
+- `const holdBook = stepRefused && firstBook !== undefined && !firstBook.payload && !firstBook.visible` — const, line 245
+- `const dequeue = useCallback((op: Op)` — const, line 248
+- `const pump = useCallback(async ()` — const, line 252
+- `const op = nextOp()` — const, line 254
+- `const input = stepInput(op)` — const, line 266
+- `const result = await api.workbenchSetBook(op.payload!)` — const, line 278
+- `const result = await api.workbenchSaveStep(op.payload!)` — const, line 289
+- `const listed = op.kind === "add" ? stepsRef.current.find((step)` — const, line 295
+- `const line = listed ? [...boundRef.current].find(([, key])` — const, line 296
+- `const body = stepsRef.current.find((step)` — const, line 298
+- `const local = stepsRef.current.find((step)` — const, line 307
+- `const code = getCommandError(error)?.code ?? ""` — const, line 317
+- `const delay = RETRY_DELAYS_MS[Math.min(failures.current, RETRY_DELAYS_MS.length - 1)]` — const, line 330
+- `const enqueue = useCallback((op: Op)` — const, line 339
+- `const queueEdit = useCallback((key: string)` — const, line 346
+- `const step = stepsRef.current.find((candidate)` — const, line 347
+- `const addQueued = queue.current.some((queued)` — const, line 349
+- `const flushEdits = useCallback(()` — const, line 354
+- `const setBody = useCallback((key: string, body: string)` — const, line 362
+- `const timers = editTimers.current` — const, line 366
+- `const existing = timers.get(key)` — const, line 367
+- `const addStep = useCallback((afterKey: string | null, kind: WorkbenchStepKind = "step")` — const, line 375
+- `const key = newKey()` — const, line 376
+- `let list = stepsRef.current` — let, line 378
+- `const unwritten = (step: LocalStep)` — const, line 381
+- `const boundRef = useRef<ReadonlyMap<string, string>>(new Map())` — const, line 395
+- `const bindLine = useCallback((lineId: string, body: string)` — const, line 397
+- `const key = boundRef.current.get(lineId)` — const, line 399
+- `const step = stepsRef.current.find((candidate)` — const, line 401
+- `const added = newKey()` — const, line 405
+- `let list = stepsRef.current` — let, line 407
+- `const unwritten = (step: LocalStep)` — const, line 408
+- `const deleteStep = useCallback((key: string)` — const, line 419
+- `const step = stepsRef.current.find((candidate)` — const, line 421
+- `const timer = editTimers.current.get(key)` — const, line 423
+- `const saved = step.serverId !== null || queue.current.some((queued)` — const, line 428
+- `const undoDelete = useCallback((key: string)` — const, line 441
+- `const drained = useCallback(()` — const, line 447
+- `const persist = useCallback(async (action: string)` — const, line 455
+- `const setBook = useCallback(async (visible: boolean)` — const, line 460
+- `const leaveHeld = useRef(false)` — const, line 479
+- `const departure = useRef<Promise<` — const, line 480
+- `const leave = useCallback(()` — const, line 481
+- `const startPause = ()` — const, line 484
+- `const endPause = ()` — const, line 488
+- `const check = async (): Promise<` — const, line 494
+- `const reason = firstRejection()` — const, line 497
+- `const run = async ()` — const, line 505
+- `const first = await check()` — const, line 515
+- `const last = first.note === null ? await check() : first` — const, line 526
+- `const pending = run().finally(()` — const, line 534
+- `const abandon = useCallback(async ()` — const, line 541
+- `const sentIn = liveNow()` — const, line 545
+- `const result = await api.workbenchAbandon(` — const, line 546
+- `const reopen = useCallback(async ()` — const, line 556
+- `const sentIn = liveNow()` — const, line 558
+- `const result = await api.workbenchReopen(` — const, line 559
+- `const retryImport = useCallback(async ()` — const, line 566
+- `const sentIn = liveNow()` — const, line 568
+- `const result = await api.workbenchRetryImport(` — const, line 569
+- `const bind = useCallback(async (practiceItemId: string)` — const, line 576
+- `const sentIn = liveNow()` — const, line 578
+- `const result = await api.workbenchBind(` — const, line 579
+- `const submit = useCallback(async (input: Omit<WorkbenchSubmitInput, "sessionId">)` — const, line 586
+- `const sentIn = liveNow()` — const, line 588
+- `const result = await api.workbenchSubmit(` — const, line 589
+- `const flushForTransition = useCallback(async ()` — const, line 597
+- `const flushForClose = useCallback(async ()` — const, line 617
+- `const reportError = useCallback((message: string)` — const, line 621
+- `const waiting = !readOnly && session.status !== "submitted" && session.importStatus === "pending" && !session.parts` — const, line 625
+- `const windowPaused = useWindowPaused()` — const, line 627
+- `const timer = setInterval(()` — const, line 630
+- `const sentIn = liveNow()` — const, line 631
+- `const next = result.session` — const, line 638
+- `const current = sessionRef.current` — const, line 639
+- `const applyRecord = useCallback((next: WorkbenchRecordDto)` — const, line 676
+- `const applyServer = useCallback((next: WorkbenchSessionDto)` — const, line 678
+- `const current = sessionRef.current` — const, line 679
 
 ## Who imports or calls it
 

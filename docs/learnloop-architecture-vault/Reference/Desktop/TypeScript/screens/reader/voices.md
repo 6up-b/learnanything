@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/voices.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/voices.tsx) |
-| Source lines | 174 |
+| Source lines | 173 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,31 +54,31 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export type ReaderVoice = "source" | "model" | "learner"` — type, line 17
-- `export function SpokenOnly(` — function, line 32
-- `export function MeaningLabel(` — function, line 37
-- `export function SourceVoice(` — function, line 84
-- `export function ModelVoice(` — function, line 101
-- `export function LearnerVoice(` — function, line 118
-- `export function LearnerQuote(` — function, line 123
-- `export type EvidenceStatus = "untested" | "with_help" | "demonstrated"` — type, line 135
-- `export function EvidenceMarker(` — function, line 144
-- `export type CheckStatus = "checked" | "checked_not_following" | "model_reading" | "questionable" | "not_checked"` — type, line 154
-- `export function CheckMarker(` — function, line 165
+- `export type ReaderVoice = "source" | "model" | "learner"` — type, line 16
+- `export function SpokenOnly(` — function, line 31
+- `export function MeaningLabel(` — function, line 36
+- `export function SourceVoice(` — function, line 83
+- `export function ModelVoice(` — function, line 100
+- `export function LearnerVoice(` — function, line 117
+- `export function LearnerQuote(` — function, line 122
+- `export type EvidenceStatus = "untested" | "with_help" | "demonstrated"` — type, line 134
+- `export function EvidenceMarker(` — function, line 143
+- `export type CheckStatus = "checked" | "checked_not_following" | "model_reading" | "questionable" | "not_checked"` — type, line 153
+- `export function CheckMarker(` — function, line 164
 
 ## Internal implementation anchors
 
-- `const VISUALLY_HIDDEN: CSSProperties =` — const, line 19
-- `const RULES: Record<ReaderVoice, CSSProperties> =` — const, line 45
-- `const GLYPHS: Record<ReaderVoice, string> =` — const, line 51
-- `function spokenPrefix(voice: ReaderVoice, locator?: string | null): string` — function, line 53
-- `function VoiceBlock(` — function, line 59
-- `const label = [(source && readableTitle(source)) || "from the book", locator].filter(Boolean).join(" · ")` — const, line 96
-- `const label = `$` — const, line 113
-- `const EVIDENCE: Record<EvidenceStatus,` — const, line 137
-- `const marker = EVIDENCE[status]` — const, line 145
-- `const CHECKS: Record<CheckStatus,` — const, line 156
-- `const marker = CHECKS[status]` — const, line 166
+- `const VISUALLY_HIDDEN: CSSProperties =` — const, line 18
+- `const RULES: Record<ReaderVoice, CSSProperties> =` — const, line 44
+- `const GLYPHS: Record<ReaderVoice, string> =` — const, line 50
+- `function spokenPrefix(voice: ReaderVoice, locator?: string | null): string` — function, line 52
+- `function VoiceBlock(` — function, line 58
+- `const label = [(source && readableTitle(source)) || "from the book", locator].filter(Boolean).join(" · ")` — const, line 95
+- `const label = `$` — const, line 112
+- `const EVIDENCE: Record<EvidenceStatus,` — const, line 136
+- `const marker = EVIDENCE[status]` — const, line 144
+- `const CHECKS: Record<CheckStatus,` — const, line 155
+- `const marker = CHECKS[status]` — const, line 165
 
 ## Who imports or calls it
 

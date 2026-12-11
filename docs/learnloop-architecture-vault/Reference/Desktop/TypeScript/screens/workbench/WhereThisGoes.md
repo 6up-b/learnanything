@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/WhereThisGoes.tsx](../../../../../../../apps/learnloop-tauri/src/screens/workbench/WhereThisGoes.tsx) |
-| Source lines | 23 |
+| Source lines | 22 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,7 +54,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function WhereThisGoes(` — function, line 9
+- `export function WhereThisGoes(` — function, line 8
 
 ## Internal implementation anchors
 

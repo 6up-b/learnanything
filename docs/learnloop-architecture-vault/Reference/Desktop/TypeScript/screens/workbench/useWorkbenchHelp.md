@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/useWorkbenchHelp.ts](../../../../../../../apps/learnloop-tauri/src/screens/workbench/useWorkbenchHelp.ts) |
-| Source lines | 447 |
+| Source lines | 446 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,70 +54,70 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const UNSAVED_HELP = "Your latest steps aren't saved yet, so help can't read them. They're safe in this window."` — const, line 41
-- `export interface LadderState` — interface, line 44
-- `export interface HelpNotice` — interface, line 58
-- `export interface BridgeState` — interface, line 64
-- `export interface WorkbenchHelp` — interface, line 91
-- `export function useWorkbenchHelp(options:` — function, line 126
+- `export const UNSAVED_HELP = "Your latest steps aren't saved yet, so help can't read them. They're safe in this window."` — const, line 40
+- `export interface LadderState` — interface, line 43
+- `export interface HelpNotice` — interface, line 57
+- `export interface BridgeState` — interface, line 63
+- `export interface WorkbenchHelp` — interface, line 90
+- `export function useWorkbenchHelp(options:` — function, line 125
 
 ## Internal implementation anchors
 
-- `const FIRST_POLL_MS = 350` — const, line 40
-- `const MAX_POLL_MS = 1500` — const, line 42
-- `function drawnFields(value:` — function, line 84
-- `const closedLadder: LadderState =` — const, line 117
-- `function sleep(ms: number): Promise<void>` — function, line 122
-- `const alive = useRef(true)` — const, line 151
-- `const whenLive = useWhenLive()` — const, line 152
-- `const generation = useRef(0)` — const, line 153
-- `const onRecordRef = useRef(options.onRecord)` — const, line 154
-- `const beforeRef = useRef(options.beforeRequest)` — const, line 156
-- `const exampleJobRef = useRef(options.onExampleJob)` — const, line 158
-- `const helpStateRef = useRef(options.onHelpState)` — const, line 160
-- `const hintJob = useRef<string | null>(null)` — const, line 162
-- `const pendingJobs = useRef<Set<string>>(new Set())` — const, line 164
-- `const pending = pendingJobs.current` — const, line 168
-- `let cancelled = false` — let, line 179
-- `const restored: Record<string, BridgeState> =` — const, line 186
-- `const poll = useCallback(async (started: WorkbenchHelpJobDto, counted = false): Promise<WorkbenchHelpJobDto>` — const, line 198
-- `let job = started` — let, line 199
-- `let wait = FIRST_POLL_MS` — let, line 200
-- `const jobId = job.jobId` — const, line 201
-- `const followBridge = useCallback(async (hintAssistId: string, jobId: string)` — const, line 219
-- `const job = await poll(await api.workbenchHelpJob(jobId))` — const, line 222
-- `const result = job.result` — const, line 223
-- `const runCheck = useCallback(async ()` — const, line 237
-- `const started = await api.workbenchCheck(` — const, line 248
-- `const job = await poll(started, true)` — const, line 253
-- `const result: WorkbenchHelpResultDto | null = job.result` — const, line 254
-- `const openHelp = useCallback((focusedStepId: string | null)` — const, line 268
-- `const mine = ++generation.current` — const, line 271
-- `const job = await poll(await api.workbenchSuggestHelp(` — const, line 282
-- `const result = job.result` — const, line 284
-- `const suggestion = result.suggestion` — const, line 290
-- `const closeHelp = useCallback(()` — const, line 302
-- `const choose = useCallback((level: number)` — const, line 307
-- `const requestHint = useCallback(async (input: Omit<WorkbenchRequestHelpInput, "sessionId">, stepId: string | null, flushed = false)` — const, line 311
-- `const started = await api.workbenchRequestHelp(` — const, line 323
-- `const job = await poll(started, true)` — const, line 329
-- `const result = job.result` — const, line 332
-- `const view: WorkbenchHintViewDto =` — const, line 335
-- `const noFit = result.reason === "contract_failed" || result.reason === "no_option"` — const, line 357
-- `const take = useCallback(async (level?: number)` — const, line 369
-- `const chosen = level ?? ladder.chosen` — const, line 371
-- `const reply = useCallback(async (hint: WorkbenchHintViewDto, value:` — const, line 385
-- `const bookWay = useCallback(async (hint: WorkbenchHintViewDto)` — const, line 392
-- `const smallerStep = useCallback(async (hint: WorkbenchHintViewDto)` — const, line 396
-- `const answerDiscriminating = useCallback(async (hint: WorkbenchHintViewDto, answer: string)` — const, line 400
-- `const recorded = await api.workbenchAnswerDiscriminating(` — const, line 402
-- `const cancelHint = useCallback(async ()` — const, line 412
-- `const jobId = hintJob.current` — const, line 413
-- `const ladderRef = useRef(ladder)` — const, line 422
-- `const setHelpStyle = useCallback(async (style: HelpStyle | null)` — const, line 424
-- `const previous = helpStyle` — const, line 425
-- `const saved = await api.workbenchSetHelpStyle(` — const, line 428
-- `const open = ladderRef.current` — const, line 434
+- `const FIRST_POLL_MS = 350` — const, line 39
+- `const MAX_POLL_MS = 1500` — const, line 41
+- `function drawnFields(value:` — function, line 83
+- `const closedLadder: LadderState =` — const, line 116
+- `function sleep(ms: number): Promise<void>` — function, line 121
+- `const alive = useRef(true)` — const, line 150
+- `const whenLive = useWhenLive()` — const, line 151
+- `const generation = useRef(0)` — const, line 152
+- `const onRecordRef = useRef(options.onRecord)` — const, line 153
+- `const beforeRef = useRef(options.beforeRequest)` — const, line 155
+- `const exampleJobRef = useRef(options.onExampleJob)` — const, line 157
+- `const helpStateRef = useRef(options.onHelpState)` — const, line 159
+- `const hintJob = useRef<string | null>(null)` — const, line 161
+- `const pendingJobs = useRef<Set<string>>(new Set())` — const, line 163
+- `const pending = pendingJobs.current` — const, line 167
+- `let cancelled = false` — let, line 178
+- `const restored: Record<string, BridgeState> =` — const, line 185
+- `const poll = useCallback(async (started: WorkbenchHelpJobDto, counted = false): Promise<WorkbenchHelpJobDto>` — const, line 197
+- `let job = started` — let, line 198
+- `let wait = FIRST_POLL_MS` — let, line 199
+- `const jobId = job.jobId` — const, line 200
+- `const followBridge = useCallback(async (hintAssistId: string, jobId: string)` — const, line 218
+- `const job = await poll(await api.workbenchHelpJob(jobId))` — const, line 221
+- `const result = job.result` — const, line 222
+- `const runCheck = useCallback(async ()` — const, line 236
+- `const started = await api.workbenchCheck(` — const, line 247
+- `const job = await poll(started, true)` — const, line 252
+- `const result: WorkbenchHelpResultDto | null = job.result` — const, line 253
+- `const openHelp = useCallback((focusedStepId: string | null)` — const, line 267
+- `const mine = ++generation.current` — const, line 270
+- `const job = await poll(await api.workbenchSuggestHelp(` — const, line 281
+- `const result = job.result` — const, line 283
+- `const suggestion = result.suggestion` — const, line 289
+- `const closeHelp = useCallback(()` — const, line 301
+- `const choose = useCallback((level: number)` — const, line 306
+- `const requestHint = useCallback(async (input: Omit<WorkbenchRequestHelpInput, "sessionId">, stepId: string | null, flushed = false)` — const, line 310
+- `const started = await api.workbenchRequestHelp(` — const, line 322
+- `const job = await poll(started, true)` — const, line 328
+- `const result = job.result` — const, line 331
+- `const view: WorkbenchHintViewDto =` — const, line 334
+- `const noFit = result.reason === "contract_failed" || result.reason === "no_option"` — const, line 356
+- `const take = useCallback(async (level?: number)` — const, line 368
+- `const chosen = level ?? ladder.chosen` — const, line 370
+- `const reply = useCallback(async (hint: WorkbenchHintViewDto, value:` — const, line 384
+- `const bookWay = useCallback(async (hint: WorkbenchHintViewDto)` — const, line 391
+- `const smallerStep = useCallback(async (hint: WorkbenchHintViewDto)` — const, line 395
+- `const answerDiscriminating = useCallback(async (hint: WorkbenchHintViewDto, answer: string)` — const, line 399
+- `const recorded = await api.workbenchAnswerDiscriminating(` — const, line 401
+- `const cancelHint = useCallback(async ()` — const, line 411
+- `const jobId = hintJob.current` — const, line 412
+- `const ladderRef = useRef(ladder)` — const, line 421
+- `const setHelpStyle = useCallback(async (style: HelpStyle | null)` — const, line 423
+- `const previous = helpStyle` — const, line 424
+- `const saved = await api.workbenchSetHelpStyle(` — const, line 427
+- `const open = ladderRef.current` — const, line 433
 
 ## Who imports or calls it
 

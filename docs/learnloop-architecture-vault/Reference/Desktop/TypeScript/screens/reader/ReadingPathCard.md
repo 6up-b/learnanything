@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/ReadingPathCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/ReadingPathCard.tsx) |
-| Source lines | 339 |
+| Source lines | 338 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,41 +54,41 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface ReadingPathCardProps` — interface, line 33
-- `export function ReadingPathCard(` — function, line 55
+- `export interface ReadingPathCardProps` — interface, line 32
+- `export function ReadingPathCard(` — function, line 54
 
 ## Internal implementation anchors
 
-- `const LINK =` — const, line 28
-- `let askedOnReaderEntry = false` — let, line 53
-- `const jump = (spanId: string, sectionId: string)` — const, line 56
-- `const shown = useRef(extractionId)` — const, line 62
-- `const cardRef = useRef<HTMLDivElement | null>(null)` — const, line 63
-- `const enabled = map?.enabled !== false` — const, line 64
-- `const read = useCallback(async (params:` — const, line 66
-- `const asked = extractionId` — const, line 68
-- `const result = await api.readerReadingPath(` — const, line 70
-- `const okAsked = useAiOkAsked()` — const, line 94
-- `const waitingForOk = path?.status === "failed" && path.reason === WAITING_FOR_OK` — const, line 95
-- `const wasAsked = useRef(okAsked)` — const, line 101
-- `const whenLive = useWhenLive()` — const, line 109
-- `let cancelled = false` — let, line 112
-- `const timer = window.setTimeout(()` — const, line 113
-- `const refreshedFor = useRef(refreshKey)` — const, line 128
-- `let cancelled = false` — let, line 132
-- `const timer = window.setTimeout(()` — const, line 133
-- `const chooseDepth = async (depth: ReadingPathDepth)` — const, line 140
-- `const result = await api.readerReadingPathSetDepth(` — const, line 143
-- `const choose = async (section: ReadingPathSectionDto, choice: ReadingPathChoice)` — const, line 155
-- `const result = await api.readerReadingPathOverride(` — const, line 159
-- `const status = path?.status === "judging" || path?.status === "pending" ? ( <Faint style=` — const, line 168
-- `const spanId = exercise.spanIds[0] ?? map.sections.find((section)` — const, line 189
-- `const askDepth = path.status === "ask_depth" || choosing` — const, line 208
-- `const exercises = exercisesWorthTrying(path)` — const, line 209
-- `function nextLine(text: string, title: string | undefined): string` — function, line 285
-- `const words = sectionWords(title)` — const, line 287
-- `function SectionRow(` — function, line 291
-- `const offered = offeredChoice(section)` — const, line 301
+- `const LINK =` — const, line 27
+- `let askedOnReaderEntry = false` — let, line 52
+- `const jump = (spanId: string, sectionId: string)` — const, line 55
+- `const shown = useRef(extractionId)` — const, line 61
+- `const cardRef = useRef<HTMLDivElement | null>(null)` — const, line 62
+- `const enabled = map?.enabled !== false` — const, line 63
+- `const read = useCallback(async (params:` — const, line 65
+- `const asked = extractionId` — const, line 67
+- `const result = await api.readerReadingPath(` — const, line 69
+- `const okAsked = useAiOkAsked()` — const, line 93
+- `const waitingForOk = path?.status === "failed" && path.reason === WAITING_FOR_OK` — const, line 94
+- `const wasAsked = useRef(okAsked)` — const, line 100
+- `const whenLive = useWhenLive()` — const, line 108
+- `let cancelled = false` — let, line 111
+- `const timer = window.setTimeout(()` — const, line 112
+- `const refreshedFor = useRef(refreshKey)` — const, line 127
+- `let cancelled = false` — let, line 131
+- `const timer = window.setTimeout(()` — const, line 132
+- `const chooseDepth = async (depth: ReadingPathDepth)` — const, line 139
+- `const result = await api.readerReadingPathSetDepth(` — const, line 142
+- `const choose = async (section: ReadingPathSectionDto, choice: ReadingPathChoice)` — const, line 154
+- `const result = await api.readerReadingPathOverride(` — const, line 158
+- `const status = path?.status === "judging" || path?.status === "pending" ? ( <Faint style=` — const, line 167
+- `const spanId = exercise.spanIds[0] ?? map.sections.find((section)` — const, line 188
+- `const askDepth = path.status === "ask_depth" || choosing` — const, line 207
+- `const exercises = exercisesWorthTrying(path)` — const, line 208
+- `function nextLine(text: string, title: string | undefined): string` — function, line 284
+- `const words = sectionWords(title)` — const, line 286
+- `function SectionRow(` — function, line 290
+- `const offered = offeredChoice(section)` — const, line 300
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/useCueDiscovery.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/useCueDiscovery.ts) |
-| Source lines | 198 |
+| Source lines | 197 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,45 +54,45 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const DISCOVERY_POLL_MS: readonly number[] = [1_500, 3_000, 5_000, 10_000]` — const, line 44
-- `export const DISCOVERY_MAX_READS = 60` — const, line 46
-- `export const DISCOVERY_MAX_REASKS = 3` — const, line 48
-- `export const TARGETS_PENDING_POLL_MS = 4_000` — const, line 50
-- `export const TARGETS_PENDING_POLL_MAX_MS = 60_000` — const, line 51
-- `export interface CueDiscoveryInput` — interface, line 53
-- `export function useCueDiscovery(` — function, line 71
+- `export const DISCOVERY_POLL_MS: readonly number[] = [1_500, 3_000, 5_000, 10_000]` — const, line 43
+- `export const DISCOVERY_MAX_READS = 60` — const, line 45
+- `export const DISCOVERY_MAX_REASKS = 3` — const, line 47
+- `export const TARGETS_PENDING_POLL_MS = 4_000` — const, line 49
+- `export const TARGETS_PENDING_POLL_MAX_MS = 60_000` — const, line 50
+- `export interface CueDiscoveryInput` — interface, line 52
+- `export function useCueDiscovery(` — function, line 70
 
 ## Internal implementation anchors
 
-- `function foundSomething(job: ReaderCueDiscoveryJobDto): boolean` — function, line 67
-- `const whenLive = useWhenLive()` — const, line 72
-- `const askedRef = useRef<Map<string, string>>(new Map())` — const, line 74
-- `const reasksRef = useRef<Map<string, number>>(new Map())` — const, line 76
-- `const reloadRef = useRef(reloadGuidePlan)` — const, line 78
-- `const targetsKey = discovery?.targetsKey ?? null` — const, line 80
-- `const targetsPending = Boolean(discovery?.targetsPending)` — const, line 81
-- `const openKey = openKeyInput === undefined ? extractionId : openKeyInput` — const, line 82
-- `const openRef = useRef<` — const, line 85
-- `const openId = openRef.current?.id ?? null` — const, line 91
-- `const paused = openId !== null && !extractionId` — const, line 93
-- `const pausedRef = useRef(paused)` — const, line 94
-- `const runningRef = useRef<Set<()` — const, line 98
-- `const running = runningRef.current` — const, line 100
-- `let cancelled = false` — let, line 111
-- `let done = false` — let, line 112
-- `let timer: ReturnType<typeof setTimeout> | null = null` — let, line 113
-- `const stop = ()` — const, line 114
-- `const finish = (job: ReaderCueDiscoveryJobDto)` — const, line 120
-- `const answered = job.result?.targetsKey ?? null` — const, line 126
-- `const stale = job.result?.status === "cancelled" || (answered !== null && answered !== targetsKey)` — const, line 127
-- `const key = `$` — const, line 128
-- `const asked = reasksRef.current.get(key) ?? 0` — const, line 129
-- `const read = (jobId: string, reads: number)` — const, line 136
-- `const pause = DISCOVERY_POLL_MS[Math.min(reads, DISCOVERY_POLL_MS.length - 1)]` — const, line 141
-- `let cancelled = false` — let, line 178
-- `let delay = TARGETS_PENDING_POLL_MS` — let, line 179
-- `let timer: ReturnType<typeof setTimeout> | null = null` — let, line 180
-- `const poll = ()` — const, line 181
+- `function foundSomething(job: ReaderCueDiscoveryJobDto): boolean` — function, line 66
+- `const whenLive = useWhenLive()` — const, line 71
+- `const askedRef = useRef<Map<string, string>>(new Map())` — const, line 73
+- `const reasksRef = useRef<Map<string, number>>(new Map())` — const, line 75
+- `const reloadRef = useRef(reloadGuidePlan)` — const, line 77
+- `const targetsKey = discovery?.targetsKey ?? null` — const, line 79
+- `const targetsPending = Boolean(discovery?.targetsPending)` — const, line 80
+- `const openKey = openKeyInput === undefined ? extractionId : openKeyInput` — const, line 81
+- `const openRef = useRef<` — const, line 84
+- `const openId = openRef.current?.id ?? null` — const, line 90
+- `const paused = openId !== null && !extractionId` — const, line 92
+- `const pausedRef = useRef(paused)` — const, line 93
+- `const runningRef = useRef<Set<()` — const, line 97
+- `const running = runningRef.current` — const, line 99
+- `let cancelled = false` — let, line 110
+- `let done = false` — let, line 111
+- `let timer: ReturnType<typeof setTimeout> | null = null` — let, line 112
+- `const stop = ()` — const, line 113
+- `const finish = (job: ReaderCueDiscoveryJobDto)` — const, line 119
+- `const answered = job.result?.targetsKey ?? null` — const, line 125
+- `const stale = job.result?.status === "cancelled" || (answered !== null && answered !== targetsKey)` — const, line 126
+- `const key = `$` — const, line 127
+- `const asked = reasksRef.current.get(key) ?? 0` — const, line 128
+- `const read = (jobId: string, reads: number)` — const, line 135
+- `const pause = DISCOVERY_POLL_MS[Math.min(reads, DISCOVERY_POLL_MS.length - 1)]` — const, line 140
+- `let cancelled = false` — let, line 177
+- `let delay = TARGETS_PENDING_POLL_MS` — let, line 178
+- `let timer: ReturnType<typeof setTimeout> | null = null` — let, line 179
+- `const poll = ()` — const, line 180
 
 ## Who imports or calls it
 

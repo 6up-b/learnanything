@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/CheckColumn.tsx](../../../../../../../apps/learnloop-tauri/src/screens/workbench/CheckColumn.tsx) |
-| Source lines | 65 |
+| Source lines | 64 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,18 +54,18 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function VerdictCell(` — function, line 13
-- `export function QuestionableNote(` — function, line 38
-- `export function CheckSummary(` — function, line 51
+- `export function VerdictCell(` — function, line 12
+- `export function QuestionableNote(` — function, line 37
+- `export function CheckSummary(` — function, line 50
 
 ## Internal implementation anchors
 
-- `const live = useSymbolicChecksLive()` — const, line 16
-- `const shown = verdictMark(verdict, symbolicEnabled === true && live)` — const, line 18
-- `const words = verdict.first ? `$` — const, line 19
-- `const live = useSymbolicChecksLive()` — const, line 39
-- `const verdict = check.verdicts.find((entry)` — const, line 40
-- `const stale = staleLine(check)` — const, line 52
+- `const live = useSymbolicChecksLive()` — const, line 15
+- `const shown = verdictMark(verdict, symbolicEnabled === true && live)` — const, line 17
+- `const words = verdict.first ? `$` — const, line 18
+- `const live = useSymbolicChecksLive()` — const, line 38
+- `const verdict = check.verdicts.find((entry)` — const, line 39
+- `const stale = staleLine(check)` — const, line 51
 
 ## Who imports or calls it
 

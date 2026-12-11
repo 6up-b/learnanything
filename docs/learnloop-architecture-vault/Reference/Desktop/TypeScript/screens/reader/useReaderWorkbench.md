@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/useReaderWorkbench.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/useReaderWorkbench.ts) |
-| Source lines | 577 |
+| Source lines | 575 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,83 +54,83 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface ReaderWorkbenchCheck` — interface, line 67
-- `export interface ReaderWorkbenchProps` — interface, line 85
-- `export interface ReaderWorkbenchResume` — interface, line 117
-- `export interface ActiveWorkbench` — interface, line 125
-- `export interface ReaderWorkbench` — interface, line 141
-- `export function useReaderWorkbench(input:` — function, line 194
+- `export interface ReaderWorkbenchCheck` — interface, line 66
+- `export interface ReaderWorkbenchProps` — interface, line 84
+- `export interface ReaderWorkbenchResume` — interface, line 116
+- `export interface ActiveWorkbench` — interface, line 124
+- `export interface ReaderWorkbench` — interface, line 140
+- `export function useReaderWorkbench(input:` — function, line 192
 
 ## Internal implementation anchors
 
-- `interface Ticket` — interface, line 170
-- `const handoffKeys = new WeakMap<object, string>()` — const, line 180
-- `function keyOf(handoff: object): string` — function, line 181
-- `let key = handoffKeys.get(handoff)` — let, line 182
-- `function newKey(): string` — function, line 190
-- `const props = input.props` — const, line 202
-- `const extractionRef = useRef(extractionId)` — const, line 209
-- `const cardRef = useRef(card)` — const, line 211
-- `const activeRef = useRef<ActiveWorkbench | null>(null)` — const, line 213
-- `const propsRef = useRef(props)` — const, line 215
-- `const generation = useRef(0)` — const, line 223
-- `const openSeq = useRef(0)` — const, line 224
-- `const bump = useCallback(()` — const, line 225
-- `const ticket = useCallback((isOpen: boolean): Ticket` — const, line 229
-- `const fresh = useCallback((sent: Ticket)` — const, line 236
-- `const onOpenBook = useCallback((session: WorkbenchSessionDto, book: Pick<Ticket, "extractionId" | "sourceId">)` — const, line 242
-- `const admits = useCallback((sent: Ticket, session: WorkbenchSessionDto)` — const, line 247
-- `const refreshSeq = useRef(0)` — const, line 252
-- `const refresh = useCallback(async ()` — const, line 253
-- `const current = extractionRef.current` — const, line 254
-- `const asked = refreshSeq.current` — const, line 257
-- `const result = await api.workbenchForSource(` — const, line 259
-- `const initialAttemptId = props?.initialAttemptId ?? null` — const, line 277
-- `const openedAttemptRef = useRef<string | null>(null)` — const, line 278
-- `const sent = ticket(true)` — const, line 282
-- `const session = result.session` — const, line 285
-- `const shown = cardRef.current` — const, line 286
-- `const hub = useListenerHub()` — const, line 295
-- `const onResize = ()` — const, line 298
-- `const setWidth = useCallback((next: number)` — const, line 302
-- `const clamped = clampSplitWidth(next, window.innerWidth)` — const, line 303
-- `const resizeBy = useCallback((delta: number)` — const, line 307
-- `const clamped = clampSplitWidth(current + delta, window.innerWidth)` — const, line 309
-- `const admitting = useRef(new Set<string>())` — const, line 323
-- `const admit = useCallback((session: WorkbenchSessionDto)` — const, line 324
-- `const book =` — const, line 325
-- `const sentGeneration = generation.current` — const, line 330
-- `const asked = session.sessionId` — const, line 331
-- `type Serve =` — type, line 346
-- `const begin = useCallback((session: WorkbenchSessionDto, sent: Ticket, readOnly = false, serve?: Serve)` — const, line 349
-- `const shown = cardRef.current` — const, line 350
-- `const openSelection = useCallback(async (request:` — const, line 358
-- `const sent = ticket(true)` — const, line 360
-- `const result = await api.workbenchOpen(` — const, line 362
-- `const openItem = useCallback(async (request:` — const, line 373
-- `const sent = ticket(true)` — const, line 375
-- `const result = await api.workbenchOpen(` — const, line 377
-- `const resume = useCallback(async (sessionId: string)` — const, line 387
-- `const sent = ticket(true)` — const, line 388
-- `const result = await api.workbenchOpen(` — const, line 394
-- `const checkMe = props?.checkMe ?? null` — const, line 406
-- `const openedCheckRef = useRef<` — const, line 407
-- `const sent = ticket(true)` — const, line 419
-- `const exercise = props?.exercise ?? null` — const, line 449
-- `const openedExerciseRef = useRef<` — const, line 450
-- `const sent = ticket(true)` — const, line 455
-- `const resumeRequest = props?.resumeProblem ?? null` — const, line 487
-- `const resumedRef = useRef<` — const, line 488
-- `const reopenAbandoned = useCallback(async ()` — const, line 502
-- `const update = useCallback((session: WorkbenchSessionDto, shownIn?: number)` — const, line 511
-- `const current = activeRef.current` — const, line 513
-- `const close = useCallback((session: WorkbenchSessionDto | null, options?:` — const, line 520
-- `const shown = activeRef.current` — const, line 524
-- `const target = session ?? shown?.session ?? null` — const, line 527
-- `const submitted = useCallback((result: WorkbenchSubmitDto, shownIn?: number)` — const, line 542
-- `const current = activeRef.current` — const, line 543
-- `const shown = current !== null && (shownIn === undefined || shownIn === generation.current) && current.session.sessionId === result.session.sessionId && (!result.session.extractionId || result.session.extractionId === extractionRef.current)` — const, line 544
-- `const spanId = result.session.spanIds[0] ?? current.session.spanIds[0] ?? ""` — const, line 551
+- `interface Ticket` — interface, line 169
+- `const handoffKeys = new WeakMap<object, string>()` — const, line 178
+- `function keyOf(handoff: object): string` — function, line 179
+- `let key = handoffKeys.get(handoff)` — let, line 180
+- `function newKey(): string` — function, line 188
+- `const props = input.props` — const, line 200
+- `const extractionRef = useRef(extractionId)` — const, line 207
+- `const cardRef = useRef(card)` — const, line 209
+- `const activeRef = useRef<ActiveWorkbench | null>(null)` — const, line 211
+- `const propsRef = useRef(props)` — const, line 213
+- `const generation = useRef(0)` — const, line 221
+- `const openSeq = useRef(0)` — const, line 222
+- `const bump = useCallback(()` — const, line 223
+- `const ticket = useCallback((isOpen: boolean): Ticket` — const, line 227
+- `const fresh = useCallback((sent: Ticket)` — const, line 234
+- `const onOpenBook = useCallback((session: WorkbenchSessionDto, book: Pick<Ticket, "extractionId" | "sourceId">)` — const, line 240
+- `const admits = useCallback((sent: Ticket, session: WorkbenchSessionDto)` — const, line 245
+- `const refreshSeq = useRef(0)` — const, line 250
+- `const refresh = useCallback(async ()` — const, line 251
+- `const current = extractionRef.current` — const, line 252
+- `const asked = refreshSeq.current` — const, line 255
+- `const result = await api.workbenchForSource(` — const, line 257
+- `const initialAttemptId = props?.initialAttemptId ?? null` — const, line 275
+- `const openedAttemptRef = useRef<string | null>(null)` — const, line 276
+- `const sent = ticket(true)` — const, line 280
+- `const session = result.session` — const, line 283
+- `const shown = cardRef.current` — const, line 284
+- `const hub = useListenerHub()` — const, line 293
+- `const onResize = ()` — const, line 296
+- `const setWidth = useCallback((next: number)` — const, line 300
+- `const clamped = clampSplitWidth(next, window.innerWidth)` — const, line 301
+- `const resizeBy = useCallback((delta: number)` — const, line 305
+- `const clamped = clampSplitWidth(current + delta, window.innerWidth)` — const, line 307
+- `const admitting = useRef(new Set<string>())` — const, line 321
+- `const admit = useCallback((session: WorkbenchSessionDto)` — const, line 322
+- `const book =` — const, line 323
+- `const sentGeneration = generation.current` — const, line 328
+- `const asked = session.sessionId` — const, line 329
+- `type Serve =` — type, line 344
+- `const begin = useCallback((session: WorkbenchSessionDto, sent: Ticket, readOnly = false, serve?: Serve)` — const, line 347
+- `const shown = cardRef.current` — const, line 348
+- `const openSelection = useCallback(async (request:` — const, line 356
+- `const sent = ticket(true)` — const, line 358
+- `const result = await api.workbenchOpen(` — const, line 360
+- `const openItem = useCallback(async (request:` — const, line 371
+- `const sent = ticket(true)` — const, line 373
+- `const result = await api.workbenchOpen(` — const, line 375
+- `const resume = useCallback(async (sessionId: string)` — const, line 385
+- `const sent = ticket(true)` — const, line 386
+- `const result = await api.workbenchOpen(` — const, line 392
+- `const checkMe = props?.checkMe ?? null` — const, line 404
+- `const openedCheckRef = useRef<` — const, line 405
+- `const sent = ticket(true)` — const, line 417
+- `const exercise = props?.exercise ?? null` — const, line 447
+- `const openedExerciseRef = useRef<` — const, line 448
+- `const sent = ticket(true)` — const, line 453
+- `const resumeRequest = props?.resumeProblem ?? null` — const, line 485
+- `const resumedRef = useRef<` — const, line 486
+- `const reopenAbandoned = useCallback(async ()` — const, line 500
+- `const update = useCallback((session: WorkbenchSessionDto, shownIn?: number)` — const, line 509
+- `const current = activeRef.current` — const, line 511
+- `const close = useCallback((session: WorkbenchSessionDto | null, options?:` — const, line 518
+- `const shown = activeRef.current` — const, line 522
+- `const target = session ?? shown?.session ?? null` — const, line 525
+- `const submitted = useCallback((result: WorkbenchSubmitDto, shownIn?: number)` — const, line 540
+- `const current = activeRef.current` — const, line 541
+- `const shown = current !== null && (shownIn === undefined || shownIn === generation.current) && current.session.sessionId === result.session.sessionId && (!result.session.extractionId || result.session.extractionId === extractionRef.current)` — const, line 542
+- `const spanId = result.session.spanIds[0] ?? current.session.spanIds[0] ?? ""` — const, line 549
 
 ## Who imports or calls it
 

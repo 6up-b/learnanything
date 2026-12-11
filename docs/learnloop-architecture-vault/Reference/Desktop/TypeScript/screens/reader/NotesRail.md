@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/NotesRail.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/NotesRail.tsx) |
-| Source lines | 757 |
+| Source lines | 756 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,26 +54,26 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const PALETTE: Array<` — const, line 19
-- `export interface ExerciseImportState` — interface, line 46
-- `export interface NotesRailProps` — interface, line 60
-- `export function NotesRail(props: NotesRailProps)` — function, line 159
-- `export type AnnotationCardProps = Pick<NotesRailProps, "offline" | "busy" | "selection" | "jumpToAnnotation" | "reanchorAnnotation" | "manualAnchorToSelection" | "reanchorNotes" | "editingAnnotationId" | "setEditingAnnotationId" | "editingAnnotationText" | "s…` — type, line 567
-- `export function AnnotationCard(` — function, line 572
-- `export type AuthoringCardProps = Pick<NotesRailProps, "offline" | "authoringQuote" | "authoredQuestion" | "setAuthoredQuestion" | "authoredAnswer" | "setAuthoredAnswer" | "authoredCardId" | "setAuthoredCardId" | "authoredStatus" | "authoringBusy" | "saveOwnQu…` — type, line 673
-- `export function AuthoringCard(` — function, line 679
+- `export const PALETTE: Array<` — const, line 18
+- `export interface ExerciseImportState` — interface, line 45
+- `export interface NotesRailProps` — interface, line 59
+- `export function NotesRail(props: NotesRailProps)` — function, line 158
+- `export type AnnotationCardProps = Pick<NotesRailProps, "offline" | "busy" | "selection" | "jumpToAnnotation" | "reanchorAnnotation" | "manualAnchorToSelection" | "reanchorNotes" | "editingAnnotationId" | "setEditingAnnotationId" | "editingAnnotationText" | "s…` — type, line 566
+- `export function AnnotationCard(` — function, line 571
+- `export type AuthoringCardProps = Pick<NotesRailProps, "offline" | "authoringQuote" | "authoredQuestion" | "setAuthoredQuestion" | "authoredAnswer" | "setAuthoredAnswer" | "authoredCardId" | "setAuthoredCardId" | "authoredStatus" | "authoringBusy" | "saveOwnQu…` — type, line 672
+- `export function AuthoringCard(` — function, line 678
 
 ## Internal implementation anchors
 
-- `const MODEL_GROUPS: ReadonlySet<string> = new Set(["Request · answered in background", "Remember later"])` — const, line 157
-- `const highlighted = highlightNote !== null` — const, line 176
-- `const unsaved = note.trim() !== ""` — const, line 178
-- `const spanId = selection?.spanId ?? activeSpan` — const, line 401
-- `const requestError = parseRequestError(request.errorJson)` — const, line 438
-- `const result = sourceObjectId ? synthesizedObjects.get(sourceObjectId) : undefined` — const, line 439
-- `const expanded = expandedRequests.has(request.id)` — const, line 440
-- `const proposalOpen = proposalId !== null && openProposalIds.has(proposalId)` — const, line 441
-- `const next = new Set(ids)` — const, line 460
+- `const MODEL_GROUPS: ReadonlySet<string> = new Set(["Request · answered in background", "Remember later"])` — const, line 156
+- `const highlighted = highlightNote !== null` — const, line 175
+- `const unsaved = note.trim() !== ""` — const, line 177
+- `const spanId = selection?.spanId ?? activeSpan` — const, line 400
+- `const requestError = parseRequestError(request.errorJson)` — const, line 437
+- `const result = sourceObjectId ? synthesizedObjects.get(sourceObjectId) : undefined` — const, line 438
+- `const expanded = expandedRequests.has(request.id)` — const, line 439
+- `const proposalOpen = proposalId !== null && openProposalIds.has(proposalId)` — const, line 440
+- `const next = new Set(ids)` — const, line 459
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/HelpStyleControl.tsx](../../../../../../../apps/learnloop-tauri/src/screens/workbench/HelpStyleControl.tsx) |
-| Source lines | 52 |
+| Source lines | 51 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,12 +54,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function HelpStyleControl(` — function, line 9
+- `export function HelpStyleControl(` — function, line 8
 
 ## Internal implementation anchors
 
-- `const effective = value ?? stored` — const, line 21
-- `const checked = effective === option.value` — const, line 27
+- `const effective = value ?? stored` — const, line 20
+- `const checked = effective === option.value` — const, line 26
 
 ## Who imports or calls it
 

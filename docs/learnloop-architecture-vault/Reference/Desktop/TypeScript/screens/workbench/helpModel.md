@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/helpModel.ts](../../../../../../../apps/learnloop-tauri/src/screens/workbench/helpModel.ts) |
-| Source lines | 241 |
+| Source lines | 240 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,53 +54,53 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const HELP_COPY =` — const, line 9
-- `export const STYLE_OPTIONS = [` — const, line 51
-- `export const WORKBENCH_SHORTCUTS = [` — const, line 58
-- `export const WHERE_THIS_GOES =` — const, line 67
-- `export type WhereThisGoesBox = keyof typeof WHERE_THIS_GOES` — type, line 81
-- `export const DEFAULT_RUNGS: LadderRungDto[] = [` — const, line 84
-- `export function suggestedLine(suggestion: HelpSuggestionDto | null): string | null` — function, line 94
-- `export interface LadderChoice` — interface, line 102
-- `export function chooseKey(state: LadderChoice, key: string): LadderChoice | "take" | "close" | null` — function, line 106
-- `export function verdictFor(check: CheckViewDto | null, chainId: string)` — function, line 116
-- `export const CHECKED_TEXT_CHARS = 2000` — const, line 121
-- `export function textFingerprint(text: string): string` — function, line 131
-- `export function withLocalEdits( check: CheckViewDto | null, steps: readonly` — function, line 157
-- `export function verdictMark(verdict:` — function, line 186
-- `export function claimLine(claim:` — function, line 201
-- `export function staleLine(check: CheckViewDto | null): string | null` — function, line 211
-- `export function hintLabel(hint: Pick<WorkbenchHintViewDto, "labels" | "level" | "stepLine" | "kind">): string` — function, line 227
-- `export const FORBIDDEN_WORDING = ["you don't understand", "you struggle", "weak"] as const` — const, line 241
+- `export const HELP_COPY =` — const, line 8
+- `export const STYLE_OPTIONS = [` — const, line 50
+- `export const WORKBENCH_SHORTCUTS = [` — const, line 57
+- `export const WHERE_THIS_GOES =` — const, line 66
+- `export type WhereThisGoesBox = keyof typeof WHERE_THIS_GOES` — type, line 80
+- `export const DEFAULT_RUNGS: LadderRungDto[] = [` — const, line 83
+- `export function suggestedLine(suggestion: HelpSuggestionDto | null): string | null` — function, line 93
+- `export interface LadderChoice` — interface, line 101
+- `export function chooseKey(state: LadderChoice, key: string): LadderChoice | "take" | "close" | null` — function, line 105
+- `export function verdictFor(check: CheckViewDto | null, chainId: string)` — function, line 115
+- `export const CHECKED_TEXT_CHARS = 2000` — const, line 120
+- `export function textFingerprint(text: string): string` — function, line 130
+- `export function withLocalEdits( check: CheckViewDto | null, steps: readonly` — function, line 156
+- `export function verdictMark(verdict:` — function, line 185
+- `export function claimLine(claim:` — function, line 200
+- `export function staleLine(check: CheckViewDto | null): string | null` — function, line 210
+- `export function hintLabel(hint: Pick<WorkbenchHintViewDto, "labels" | "level" | "stepLine" | "kind">): string` — function, line 226
+- `export const FORBIDDEN_WORDING = ["you don't understand", "you struggle", "weak"] as const` — const, line 240
 
 ## Internal implementation anchors
 
-- `const form = [suggestion.kindLabel, suggestion.horizonLabel].filter(Boolean).join(", ")` — const, line 96
-- `const FNV_OFFSET = 0xcbf29ce484222325n` — const, line 123
-- `const FNV_PRIME = 0x100000001b3n` — const, line 124
-- `const MASK_64 = 0xffffffffffffffffn` — const, line 125
-- `const fingerprints = new Map<string, string>()` — const, line 126
-- `const known = fingerprints.get(text)` — const, line 132
-- `let value = FNV_OFFSET` — let, line 134
-- `const out = `fnv1a64:$` — const, line 139
-- `function sameAsChecked(body: string, verdict:` — function, line 149
-- `const bodies = new Map<string, string>()` — const, line 162
-- `let moved = false` — let, line 164
-- `const changed = new Set(check.changedSteps)` — const, line 165
-- `const verdicts = check.verdicts.map((verdict)` — const, line 166
-- `const body = bodies.get(verdict.chainId)` — const, line 168
-- `const edited = body === undefined || !sameAsChecked(body, verdict)` — const, line 169
-- `const CHECKED_METHODS = new Set(["checked", "checked_numerically"])` — const, line 179
-- `const MODEL_LABEL = "model's reading, not checked"` — const, line 180
-- `const mark = verdict.verdict === "valid" ? "≈" : verdict.verdict === "questionable" ? "?" : "·"` — const, line 195
-- `const checked = symbolicEnabled === true && CHECKED_METHODS.has(claim.status)` — const, line 203
-- `const mark = checked ? "✓" : "≈"` — const, line 204
-- `const label = checked ? claim.label : claim.status === "model" || CHECKED_METHODS.has(claim.status) ? MODEL_LABEL : claim.label` — const, line 205
-- `const at = check.checkedAt ? new Date(check.checkedAt) : null` — const, line 213
-- `const time = at && !Number.isNaN(at.getTime()) ? `$` — const, line 214
-- `const changed = check.changedSteps.length ? check.changedSteps.length === 1 ? `step $` — const, line 217
-- `const parts: string[] = []` — const, line 228
-- `const labels = hint.labels ??` — const, line 229
+- `const form = [suggestion.kindLabel, suggestion.horizonLabel].filter(Boolean).join(", ")` — const, line 95
+- `const FNV_OFFSET = 0xcbf29ce484222325n` — const, line 122
+- `const FNV_PRIME = 0x100000001b3n` — const, line 123
+- `const MASK_64 = 0xffffffffffffffffn` — const, line 124
+- `const fingerprints = new Map<string, string>()` — const, line 125
+- `const known = fingerprints.get(text)` — const, line 131
+- `let value = FNV_OFFSET` — let, line 133
+- `const out = `fnv1a64:$` — const, line 138
+- `function sameAsChecked(body: string, verdict:` — function, line 148
+- `const bodies = new Map<string, string>()` — const, line 161
+- `let moved = false` — let, line 163
+- `const changed = new Set(check.changedSteps)` — const, line 164
+- `const verdicts = check.verdicts.map((verdict)` — const, line 165
+- `const body = bodies.get(verdict.chainId)` — const, line 167
+- `const edited = body === undefined || !sameAsChecked(body, verdict)` — const, line 168
+- `const CHECKED_METHODS = new Set(["checked", "checked_numerically"])` — const, line 178
+- `const MODEL_LABEL = "model's reading, not checked"` — const, line 179
+- `const mark = verdict.verdict === "valid" ? "≈" : verdict.verdict === "questionable" ? "?" : "·"` — const, line 194
+- `const checked = symbolicEnabled === true && CHECKED_METHODS.has(claim.status)` — const, line 202
+- `const mark = checked ? "✓" : "≈"` — const, line 203
+- `const label = checked ? claim.label : claim.status === "model" || CHECKED_METHODS.has(claim.status) ? MODEL_LABEL : claim.label` — const, line 204
+- `const at = check.checkedAt ? new Date(check.checkedAt) : null` — const, line 212
+- `const time = at && !Number.isNaN(at.getTime()) ? `$` — const, line 213
+- `const changed = check.changedSteps.length ? check.changedSteps.length === 1 ? `step $` — const, line 216
+- `const parts: string[] = []` — const, line 227
+- `const labels = hint.labels ??` — const, line 228
 
 ## Who imports or calls it
 

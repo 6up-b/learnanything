@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/HelpLadder.tsx](../../../../../../../apps/learnloop-tauri/src/screens/workbench/HelpLadder.tsx) |
-| Source lines | 108 |
+| Source lines | 107 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,16 +54,16 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function HelpLadder(` — function, line 15
+- `export function HelpLadder(` — function, line 14
 
 ## Internal implementation anchors
 
-- `const listRef = useRef<HTMLDivElement | null>(null)` — const, line 27
-- `const suggestion = ladder.suggestion` — const, line 34
-- `const onKeyDown = (event: KeyboardEvent<HTMLDivElement>)` — const, line 35
-- `const next = chooseKey(` — const, line 36
-- `const chosen = ladder.chosen === rung.level` — const, line 74
-- `const suggested = suggestion?.level === rung.level` — const, line 75
+- `const listRef = useRef<HTMLDivElement | null>(null)` — const, line 26
+- `const suggestion = ladder.suggestion` — const, line 33
+- `const onKeyDown = (event: KeyboardEvent<HTMLDivElement>)` — const, line 34
+- `const next = chooseKey(` — const, line 35
+- `const chosen = ladder.chosen === rung.level` — const, line 73
+- `const suggested = suggestion?.level === rung.level` — const, line 74
 
 ## Who imports or calls it
 

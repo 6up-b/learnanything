@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/underhood/tools.tsx](../../../../../../../apps/learnloop-tauri/src/screens/underhood/tools.tsx) |
-| Source lines | 148 |
+| Source lines | 147 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/underhood/_area|TypeScript/screens/underhood]] |
 | Refactor status | `ACTIVE` |
@@ -54,24 +54,24 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function stateDatabasePath(nodes: VaultTreeNode[]): string | null` — function, line 20
-- `export function DataTool(` — function, line 38
-- `export function InspectorTool(` — function, line 49
-- `export function CalibrationTool(` — function, line 88
-- `export function MistakesTool(` — function, line 124
-- `export function SpendTool(` — function, line 136
+- `export function stateDatabasePath(nodes: VaultTreeNode[]): string | null` — function, line 19
+- `export function DataTool(` — function, line 37
+- `export function InspectorTool(` — function, line 48
+- `export function CalibrationTool(` — function, line 87
+- `export function MistakesTool(` — function, line 123
+- `export function SpendTool(` — function, line 135
 
 ## Internal implementation anchors
 
-- `const SqliteBrowser = lazy(()` — const, line 13
-- `function ToolNote(` — function, line 15
-- `let fallback: string | null = null` — let, line 21
-- `const walk = (list: VaultTreeNode[]): string | null` — const, line 22
-- `const nested = walk(node.children)` — const, line 27
-- `const tree = useCachedQuery(["get_vault_tree"], ()` — const, line 39
-- `const path = stateDatabasePath(tree.data.tree)` — const, line 43
-- `const open = (value: string)` — const, line 51
-- `const trimmed = value.trim()` — const, line 52
+- `const SqliteBrowser = lazy(()` — const, line 12
+- `function ToolNote(` — function, line 14
+- `let fallback: string | null = null` — let, line 20
+- `const walk = (list: VaultTreeNode[]): string | null` — const, line 21
+- `const nested = walk(node.children)` — const, line 26
+- `const tree = useCachedQuery(["get_vault_tree"], ()` — const, line 38
+- `const path = stateDatabasePath(tree.data.tree)` — const, line 42
+- `const open = (value: string)` — const, line 50
+- `const trimmed = value.trim()` — const, line 51
 
 ## Who imports or calls it
 

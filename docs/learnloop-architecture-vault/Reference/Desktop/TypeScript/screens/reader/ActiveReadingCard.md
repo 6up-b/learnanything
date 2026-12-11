@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/ActiveReadingCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/ActiveReadingCard.tsx) |
-| Source lines | 272 |
+| Source lines | 271 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,33 +54,33 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const ACTIVE_COPY =` — const, line 26
-- `export function foldLine(count: number): string` — function, line 45
-- `export function NextStepFoldLine(` — function, line 51
-- `export function ActiveReadingCard(` — function, line 72
+- `export const ACTIVE_COPY =` — const, line 25
+- `export function foldLine(count: number): string` — function, line 44
+- `export function NextStepFoldLine(` — function, line 50
+- `export function ActiveReadingCard(` — function, line 71
 
 ## Internal implementation anchors
 
-- `const linkStyle =` — const, line 14
-- `const active = ctl.active` — const, line 78
-- `const copy = ACTIVE_COPY[active.style]` — const, line 80
-- `const question = active.question` — const, line 81
-- `function QuestionBody(` — function, line 108
-- `const active = ctl.active!` — const, line 113
-- `const question = active.question!` — const, line 114
-- `const copy = ACTIVE_COPY[active.style]` — const, line 115
-- `const response = active.draft` — const, line 117
-- `const setResponse = ctl.setDraft` — const, line 118
-- `const answered = question.status === "answered" || question.status === "escalated"` — const, line 119
-- `const escalated = question.status === "escalated"` — const, line 120
-- `const fromBook = question.answerBasis === "source"` — const, line 121
-- `function PracticeLine(` — function, line 216
-- `const active = ctl.active!` — const, line 217
-- `const question = active.question!` — const, line 218
-- `function AnotherWayCard(` — function, line 232
-- `const another = ctl.another!` — const, line 233
-- `const otherBook = Boolean(hit.sourceId && ctl.sourceId && hit.sourceId !== ctl.sourceId)` — const, line 255
-- `const label = otherBook ? "from a different book" : hit.role === "worked_example" ? "a worked example instead" : "elsewhere in this book"` — const, line 256
+- `const linkStyle =` — const, line 13
+- `const active = ctl.active` — const, line 77
+- `const copy = ACTIVE_COPY[active.style]` — const, line 79
+- `const question = active.question` — const, line 80
+- `function QuestionBody(` — function, line 107
+- `const active = ctl.active!` — const, line 112
+- `const question = active.question!` — const, line 113
+- `const copy = ACTIVE_COPY[active.style]` — const, line 114
+- `const response = active.draft` — const, line 116
+- `const setResponse = ctl.setDraft` — const, line 117
+- `const answered = question.status === "answered" || question.status === "escalated"` — const, line 118
+- `const escalated = question.status === "escalated"` — const, line 119
+- `const fromBook = question.answerBasis === "source"` — const, line 120
+- `function PracticeLine(` — function, line 215
+- `const active = ctl.active!` — const, line 216
+- `const question = active.question!` — const, line 217
+- `function AnotherWayCard(` — function, line 231
+- `const another = ctl.another!` — const, line 232
+- `const otherBook = Boolean(hit.sourceId && ctl.sourceId && hit.sourceId !== ctl.sourceId)` — const, line 254
+- `const label = otherBook ? "from a different book" : hit.role === "worked_example" ? "a worked example instead" : "elsewhere in this book"` — const, line 255
 
 ## Who imports or calls it
 

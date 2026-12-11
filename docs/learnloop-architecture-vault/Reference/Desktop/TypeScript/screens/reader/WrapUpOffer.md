@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/WrapUpOffer.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/WrapUpOffer.tsx) |
-| Source lines | 112 |
+| Source lines | 111 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,19 +54,19 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface WrapUpOfferProps` — interface, line 19
-- `export function WrapUpOffer(` — function, line 27
+- `export interface WrapUpOfferProps` — interface, line 18
+- `export function WrapUpOffer(` — function, line 26
 
 ## Internal implementation anchors
 
-- `type Offer = NonNullable<ReaderWrapUpOfferDto["offer"]>` — type, line 25
-- `const on = armed && algoConfig().wrapUp` — const, line 28
-- `let cancelled = false` — let, line 35
-- `const open = useCallback(async ()` — const, line 48
-- `let result: ReaderWrapUpDto` — let, line 50
-- `const act = useCallback(async (_line: ReaderWrapUpInquiryLineDto, action: ReaderWrapUpActionDto)` — const, line 65
-- `const params = action.params as` — const, line 67
-- `const close = useCallback(()` — const, line 78
+- `type Offer = NonNullable<ReaderWrapUpOfferDto["offer"]>` — type, line 24
+- `const on = armed && algoConfig().wrapUp` — const, line 27
+- `let cancelled = false` — let, line 34
+- `const open = useCallback(async ()` — const, line 47
+- `let result: ReaderWrapUpDto` — let, line 49
+- `const act = useCallback(async (_line: ReaderWrapUpInquiryLineDto, action: ReaderWrapUpActionDto)` — const, line 64
+- `const params = action.params as` — const, line 66
+- `const close = useCallback(()` — const, line 77
 
 ## Who imports or calls it
 

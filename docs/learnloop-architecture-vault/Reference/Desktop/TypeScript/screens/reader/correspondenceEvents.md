@@ -56,7 +56,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export type CorrespondentAct = "corresponding_section_peeked" | "corresponding_section_opened"` — type, line 10
 - `export interface CorrespondentActTarget` — interface, line 13
-- `export function logCorrespondentAct( event: CorrespondentAct, extractionId: string, sectionId: string | null, hit: CorrespondentActTarget, via: "also_list" | "find_list" | "peek" | "key", // CA6's side-by-side sheet adds the visit's ids and the open book's (n…` — function, line 21
+- `export function logCorrespondentAct( event: CorrespondentAct, extractionId: string, sectionId: string | null, hit: CorrespondentActTarget, via: "also_list" | "find_list" | "peek" | "key", // Side by side's sheet adds the visit's ids and the open book's (never…` — function, line 21
 
 ## Internal implementation anchors
 

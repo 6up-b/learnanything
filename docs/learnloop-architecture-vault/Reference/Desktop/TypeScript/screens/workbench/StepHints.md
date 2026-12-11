@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/workbench/StepHints.tsx](../../../../../../../apps/learnloop-tauri/src/screens/workbench/StepHints.tsx) |
-| Source lines | 230 |
+| Source lines | 229 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/workbench/_area|TypeScript/screens/workbench]] |
 | Refactor status | `ACTIVE` |
@@ -54,21 +54,21 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface StepOption` — interface, line 33
-- `export function FeedbackBox(` — function, line 38
-- `export function HintCard(` — function, line 121
+- `export interface StepOption` — interface, line 32
+- `export function FeedbackBox(` — function, line 37
+- `export function HintCard(` — function, line 120
 
 ## Internal implementation anchors
 
-- `const chip = (on: boolean)` — const, line 22
-- `const send = ()` — const, line 52
-- `const onKey = (event: KeyboardEvent<HTMLInputElement>)` — const, line 55
-- `function DiscriminatingBox(` — function, line 90
-- `const symbolicLive = useSymbolicChecksLive()` — const, line 156
-- `const asking = hint.kind === "discriminating"` — const, line 157
-- `const authored = hint.labels?.origin === "from the item"` — const, line 158
-- `const Voice = authored ? ItemVoice : ModelVoice` — const, line 161
-- `function ItemVoice(` — function, line 223
+- `const chip = (on: boolean)` — const, line 21
+- `const send = ()` — const, line 51
+- `const onKey = (event: KeyboardEvent<HTMLInputElement>)` — const, line 54
+- `function DiscriminatingBox(` — function, line 89
+- `const symbolicLive = useSymbolicChecksLive()` — const, line 155
+- `const asking = hint.kind === "discriminating"` — const, line 156
+- `const authored = hint.labels?.origin === "from the item"` — const, line 157
+- `const Voice = authored ? ItemVoice : ModelVoice` — const, line 160
+- `function ItemVoice(` — function, line 222
 
 ## Who imports or calls it
 

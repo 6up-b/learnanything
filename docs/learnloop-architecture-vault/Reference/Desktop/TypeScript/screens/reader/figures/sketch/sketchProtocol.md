@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/figures/sketch/sketchProtocol.ts](../../../../../../../../../apps/learnloop-tauri/src/screens/reader/figures/sketch/sketchProtocol.ts) |
-| Source lines | 168 |
+| Source lines | 166 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/figures/sketch/_area|TypeScript/screens/reader/figures/sketch]] |
 | Refactor status | `ACTIVE` |
@@ -54,50 +54,50 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const SKETCH_MAX_SOURCE_BYTES = 32_768` — const, line 19
-- `export const SKETCH_MAX_CLOCK_STEPS = 2_000` — const, line 21
-- `export const SKETCH_MAX_PARAMETERS = 4` — const, line 23
-- `export const REPLY_MESSAGE_MAX = 600` — const, line 25
-- `export const SKETCH_MAX_OUTPUT_CHARS = 4 * 1024 * 1024` — const, line 28
-- `export const WORKER_OPS = ["load", "init", "step", "read"] as const` — const, line 30
-- `export type WorkerOp = (typeof WORKER_OPS)[number]` — type, line 31
-- `export type WorkerRequest =` — type, line 32
-- `export type SketchRead =` — type, line 33
-- `export type SketchReadText =` — type, line 35
-- `export type WorkerResponse = |` — type, line 36
-- `export function parseWorkerRequest(data: unknown):` — function, line 91
-- `export async function answerRequest(host: ()` — function, line 106
-- `export function parseWorkerReply(data: unknown, expected: (id: number)` — function, line 135
+- `export const SKETCH_MAX_SOURCE_BYTES = 32_768` — const, line 17
+- `export const SKETCH_MAX_CLOCK_STEPS = 2_000` — const, line 19
+- `export const SKETCH_MAX_PARAMETERS = 4` — const, line 21
+- `export const REPLY_MESSAGE_MAX = 600` — const, line 23
+- `export const SKETCH_MAX_OUTPUT_CHARS = 4 * 1024 * 1024` — const, line 26
+- `export const WORKER_OPS = ["load", "init", "step", "read"] as const` — const, line 28
+- `export type WorkerOp = (typeof WORKER_OPS)[number]` — type, line 29
+- `export type WorkerRequest =` — type, line 30
+- `export type SketchRead =` — type, line 31
+- `export type SketchReadText =` — type, line 33
+- `export type WorkerResponse = |` — type, line 34
+- `export function parseWorkerRequest(data: unknown):` — function, line 89
+- `export async function answerRequest(host: ()` — function, line 104
+- `export function parseWorkerReply(data: unknown, expected: (id: number)` — function, line 133
 
 ## Internal implementation anchors
 
-- `const PARAMETER_NAME = /^[A-Za-z][A-Za-z0-9_]` — const, line 40
-- `const DIGEST = /^[0-9a-f]` — const, line 41
-- `const KINDS = new Set<string>([...STATUS_NAMES, "trap", "scene", "probe", "paused"])` — const, line 42
-- `const ENTRY_POINTS = ["init", "step", "view", "probes"] as const` — const, line 43
-- `const isObject = (value: unknown): value is Record<string, unknown>` — const, line 45
-- `const isId = (value: unknown): value is number` — const, line 47
-- `const isIndex = (value: unknown): value is number` — const, line 48
-- `function paramsProblem(value: unknown): string | null` — function, line 51
-- `const names = Object.keys(value)` — const, line 53
-- `const item = value[name]` — const, line 57
-- `function argsProblem(op: WorkerOp, args: unknown[]): string | null` — function, line 63
-- `const seed = args[1]` — const, line 71
-- `const id = isId(data.id) ? data.id : 0` — const, line 93
-- `const op = data.op as WorkerOp` — const, line 99
-- `const problem = argsProblem(op, data.args)` — const, line 100
-- `const parsed = parseWorkerRequest(data)` — const, line 107
-- `const sketch = await host()` — const, line 111
-- `const params = args[0] as Record<string, number>` — const, line 112
-- `const read: SketchReadText =` — const, line 123
-- `const error = caught instanceof SketchRunError ?` — const, line 126
-- `const id = data.id` — const, line 138
-- `const op = expected(id)` — const, line 139
-- `const malformed =` — const, line 141
-- `const kind = typeof data.error.kind === "string" && KINDS.has(data.error.kind) ? (data.error.kind as SketchErrorKind) : "error"` — const, line 144
-- `const message = typeof data.error.message === "string" ? data.error.message.slice(0, REPLY_MESSAGE_MAX) : "error"` — const, line 145
-- `const result = data.result` — const, line 149
-- `const read: SketchRead =` — const, line 163
+- `const PARAMETER_NAME = /^[A-Za-z][A-Za-z0-9_]` — const, line 38
+- `const DIGEST = /^[0-9a-f]` — const, line 39
+- `const KINDS = new Set<string>([...STATUS_NAMES, "trap", "scene", "probe", "paused"])` — const, line 40
+- `const ENTRY_POINTS = ["init", "step", "view", "probes"] as const` — const, line 41
+- `const isObject = (value: unknown): value is Record<string, unknown>` — const, line 43
+- `const isId = (value: unknown): value is number` — const, line 45
+- `const isIndex = (value: unknown): value is number` — const, line 46
+- `function paramsProblem(value: unknown): string | null` — function, line 49
+- `const names = Object.keys(value)` — const, line 51
+- `const item = value[name]` — const, line 55
+- `function argsProblem(op: WorkerOp, args: unknown[]): string | null` — function, line 61
+- `const seed = args[1]` — const, line 69
+- `const id = isId(data.id) ? data.id : 0` — const, line 91
+- `const op = data.op as WorkerOp` — const, line 97
+- `const problem = argsProblem(op, data.args)` — const, line 98
+- `const parsed = parseWorkerRequest(data)` — const, line 105
+- `const sketch = await host()` — const, line 109
+- `const params = args[0] as Record<string, number>` — const, line 110
+- `const read: SketchReadText =` — const, line 121
+- `const error = caught instanceof SketchRunError ?` — const, line 124
+- `const id = data.id` — const, line 136
+- `const op = expected(id)` — const, line 137
+- `const malformed =` — const, line 139
+- `const kind = typeof data.error.kind === "string" && KINDS.has(data.error.kind) ? (data.error.kind as SketchErrorKind) : "error"` — const, line 142
+- `const message = typeof data.error.message === "string" ? data.error.message.slice(0, REPLY_MESSAGE_MAX) : "error"` — const, line 143
+- `const result = data.result` — const, line 147
+- `const read: SketchRead =` — const, line 161
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/readerShared.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/readerShared.ts) |
-| Source lines | 191 |
+| Source lines | 190 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -63,30 +63,30 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const END_PRESS_GUARD_MS = 1000` — const, line 22
 - `export function closedCheckSummary(sectionLabel: string): string` — function, line 24
 - `export const ANSWER_MODE_OPTIONS = [` — const, line 28
-- `export function answerModeLabel(mode: string): string` — function, line 36
-- `export function clip(text: string, max: number): string` — function, line 40
-- `export function sectionWords(label: string): string` — function, line 52
-- `export function citationWords(label: string): string` — function, line 66
-- `export interface SelectionNode` — interface, line 78
-- `export interface ReaderSelection` — interface, line 95
-- `export function passageKeys(reading: string, spanIds: ReadonlyArray<string | null | undefined>): string[]` — function, line 112
-- `export function selectionNodes(sel:` — function, line 116
-- `export interface AnnotationSegment` — interface, line 124
-- `export interface MarginAnnotation` — interface, line 134
-- `export function placedSpanIds(annotation: MarginAnnotation): string[]` — function, line 149
-- `export function groundingProtected(protection: ReaderProtectionDto | null | undefined, spanIds: readonly string[]): boolean` — function, line 162
-- `export function selectionProtected( protection: ReaderProtectionDto | null | undefined, selection:` — function, line 172
-- `export function askGroundingSpans( parent:` — function, line 183
+- `export function answerModeLabel(mode: string): string` — function, line 35
+- `export function clip(text: string, max: number): string` — function, line 39
+- `export function sectionWords(label: string): string` — function, line 51
+- `export function citationWords(label: string): string` — function, line 65
+- `export interface SelectionNode` — interface, line 77
+- `export interface ReaderSelection` — interface, line 94
+- `export function passageKeys(reading: string, spanIds: ReadonlyArray<string | null | undefined>): string[]` — function, line 111
+- `export function selectionNodes(sel:` — function, line 115
+- `export interface AnnotationSegment` — interface, line 123
+- `export interface MarginAnnotation` — interface, line 133
+- `export function placedSpanIds(annotation: MarginAnnotation): string[]` — function, line 148
+- `export function groundingProtected(protection: ReaderProtectionDto | null | undefined, spanIds: readonly string[]): boolean` — function, line 161
+- `export function selectionProtected( protection: ReaderProtectionDto | null | undefined, selection:` — function, line 171
+- `export function askGroundingSpans( parent:` — function, line 182
 
 ## Internal implementation anchors
 
-- `const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/` — const, line 44
-- `const trimmed = label.trim()` — const, line 53
-- `const words = trimmed.split("-").map((word)` — const, line 57
-- `const at = label.lastIndexOf(" · ")` — const, line 67
-- `const title = label.slice(0, at)` — const, line 69
-- `const section = label.slice(at + 3).trim()` — const, line 70
-- `const held = new Set(protection.heldOutSpanIds)` — const, line 166
+- `const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/` — const, line 43
+- `const trimmed = label.trim()` — const, line 52
+- `const words = trimmed.split("-").map((word)` — const, line 56
+- `const at = label.lastIndexOf(" · ")` — const, line 66
+- `const title = label.slice(0, at)` — const, line 68
+- `const section = label.slice(at + 3).trim()` — const, line 69
+- `const held = new Set(protection.heldOutSpanIds)` — const, line 165
 
 ## Who imports or calls it
 

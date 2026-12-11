@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/useReaderVisit.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/useReaderVisit.ts) |
-| Source lines | 143 |
+| Source lines | 142 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,29 +54,29 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface ReaderVisitInput` — interface, line 26
-- `export interface ReaderVisit` — interface, line 35
-- `export function useReaderVisit(` — function, line 55
+- `export interface ReaderVisitInput` — interface, line 25
+- `export interface ReaderVisit` — interface, line 34
+- `export function useReaderVisit(` — function, line 54
 
 ## Internal implementation anchors
 
-- `const visitRef = useRef<` — const, line 58
-- `const backToReadingRef = useRef<` — const, line 59
-- `const proactiveSeenRef = useRef<Set<string>>(new Set())` — const, line 60
-- `const activityAllowed = useReadingActivityAllowed()` — const, line 72
-- `const now = Date.now()` — const, line 75
-- `const visit =` — const, line 76
-- `const touchVisit = useCallback(()` — const, line 99
-- `const visit = visitRef.current` — const, line 100
-- `const visitPayload = useCallback( ()` — const, line 104
-- `const noteBackToReading = useCallback(()` — const, line 108
-- `const pending = backToReadingRef.current` — const, line 109
-- `const noteUsableResult = useCallback((jobId: string, actionKind: string)` — const, line 117
-- `const noteSelection = useCallback((spanCount: number, surface: string)` — const, line 120
-- `const noteProactive = useCallback((key: string, element: string)` — const, line 126
-- `const visit = visitRef.current` — const, line 129
-- `const seen = `$` — const, line 131
-- `const resetVisitState = useCallback(()` — const, line 137
+- `const visitRef = useRef<` — const, line 57
+- `const backToReadingRef = useRef<` — const, line 58
+- `const proactiveSeenRef = useRef<Set<string>>(new Set())` — const, line 59
+- `const activityAllowed = useReadingActivityAllowed()` — const, line 71
+- `const now = Date.now()` — const, line 74
+- `const visit =` — const, line 75
+- `const touchVisit = useCallback(()` — const, line 98
+- `const visit = visitRef.current` — const, line 99
+- `const visitPayload = useCallback( ()` — const, line 103
+- `const noteBackToReading = useCallback(()` — const, line 107
+- `const pending = backToReadingRef.current` — const, line 108
+- `const noteUsableResult = useCallback((jobId: string, actionKind: string)` — const, line 116
+- `const noteSelection = useCallback((spanCount: number, surface: string)` — const, line 119
+- `const noteProactive = useCallback((key: string, element: string)` — const, line 125
+- `const visit = visitRef.current` — const, line 128
+- `const seen = `$` — const, line 130
+- `const resetVisitState = useCallback(()` — const, line 136
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/useLibraryAsk.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/useLibraryAsk.ts) |
-| Source lines | 940 |
+| Source lines | 939 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,185 +54,185 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const LIBRARY_COPY =` — const, line 61
-- `export const SCOPE_COPY =` — const, line 91
-- `export interface CompareRequest` — interface, line 134
-- `export function comparePayload(request: CompareRequest): Required<CompareRequestDto>` — function, line 155
-- `export interface ScopeChips` — interface, line 172
-- `export type SourceCaller =` — type, line 192
-- `export interface LibraryAskRequest` — interface, line 194
-- `export const JOB_POLL_MS = 250` — const, line 222
-- `export type LibraryAskIntent =` — type, line 244
-- `export interface LibraryAskState` — interface, line 246
-- `export function notesPhase(status: string): ModelActionPhase` — function, line 282
-- `export function comparePhase(status: string): ModelActionPhase` — function, line 291
-- `export function useLibraryAsk(` — function, line 306
-- `export type LibraryAskController = ReturnType<typeof useLibraryAsk>` — type, line 940
+- `export const LIBRARY_COPY =` — const, line 60
+- `export const SCOPE_COPY =` — const, line 90
+- `export interface CompareRequest` — interface, line 133
+- `export function comparePayload(request: CompareRequest): Required<CompareRequestDto>` — function, line 154
+- `export interface ScopeChips` — interface, line 171
+- `export type SourceCaller =` — type, line 191
+- `export interface LibraryAskRequest` — interface, line 193
+- `export const JOB_POLL_MS = 250` — const, line 221
+- `export type LibraryAskIntent =` — type, line 243
+- `export interface LibraryAskState` — interface, line 245
+- `export function notesPhase(status: string): ModelActionPhase` — function, line 281
+- `export function comparePhase(status: string): ModelActionPhase` — function, line 290
+- `export function useLibraryAsk(` — function, line 305
+- `export type LibraryAskController = ReturnType<typeof useLibraryAsk>` — type, line 939
 
 ## Internal implementation anchors
 
-- `const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]` — const, line 128
-- `function countWord(n: number): string` — function, line 129
-- `interface Stage<T>` — interface, line 208
-- `const IDLE =` — const, line 216
-- `const CANCELLED =` — const, line 217
-- `type JobStage = "ask" | "notes" | "compare" | "tutor" | "scope"` — type, line 219
-- `const JOB_STAGES: JobStage[] = ["ask", "notes", "compare", "tutor", "scope"]` — const, line 220
-- `function pause(ms: number): Promise<void>` — function, line 224
-- `const SAYS_WHY = new Set(["exam_material", "comparison_withheld"])` — const, line 230
-- `function failureLine(error: unknown, fallback: string): string` — function, line 233
-- `const code = getCommandError(error)?.code` — const, line 234
-- `function shownCompared(current: LibraryAskState): string[]` — function, line 300
-- `const table = current.compare.value ?? current.previous?.[current.previous.length - 1] ?? null` — const, line 302
-- `const openSourceRef = useRef(openSourceId)` — const, line 318
-- `const openOf = useCallback((state: LibraryAskState | null | undefined): string | null` — const, line 320
-- `const settings = contract?.libraryAsk ?? null` — const, line 322
-- `const enabled = Boolean(settings)` — const, line 323
-- `const keep = settings && contract?.compareKeep?.library ? contract.compareKeep : null` — const, line 325
-- `const scopeOn = Boolean(settings?.compare && settings?.compareScope)` — const, line 327
-- `const byPoint = Boolean(settings?.compare && settings?.compareByPoint)` — const, line 329
-- `const keyRef = useRef(0)` — const, line 331
-- `const stateRef = useRef<LibraryAskState | null>(null)` — const, line 332
-- `const update = useCallback((key: number, patch: (current: LibraryAskState)` — const, line 335
-- `const jobsRef = useRef<Partial<Record<JobStage, string>>>(` — const, line 341
-- `const whenLive = useWhenLive()` — const, line 342
-- `const epochsRef = useRef<Record<JobStage, number>>(` — const, line 343
-- `const cancelStage = useCallback((stage: JobStage)` — const, line 345
-- `const jobId = jobsRef.current[stage]` — const, line 347
-- `const runJob = useCallback(async <T,>(stage: JobStage, start: ()` — const, line 355
-- `const epoch = epochsRef.current[stage]` — const, line 357
-- `const live = ()` — const, line 358
-- `let job = await start()` — let, line 360
-- `const loadNotes = useCallback(async (key: number, askId: string)` — const, line 384
-- `const notes = await runJob("notes", ()` — const, line 387
-- `const runCompareRef = useRef<(key: number, askId: string, pins: string[])` — const, line 396
-- `const run = useCallback(async (request: LibraryAskRequest, personalized: boolean, intent: LibraryAskIntent =` — const, line 398
-- `const key = ++keyRef.current` — const, line 403
-- `const comparing = intent.kind === "compare"` — const, line 404
-- `const ask = await runJob("ask", ()` — const, line 412
-- `const ask = useCallback((request: LibraryAskRequest)` — const, line 431
-- `const retry = useCallback(()` — const, line 436
-- `const current = stateRef.current` — const, line 437
-- `const setPersonalized = useCallback((on: boolean)` — const, line 442
-- `const current = stateRef.current` — const, line 443
-- `const retryNotes = useCallback(()` — const, line 447
-- `const current = stateRef.current` — const, line 448
-- `const cancelNotes = useCallback(()` — const, line 453
-- `const current = stateRef.current` — const, line 454
-- `const cancelCompare = useCallback(()` — const, line 458
-- `const current = stateRef.current` — const, line 459
-- `const cancelTutor = useCallback(()` — const, line 463
-- `const current = stateRef.current` — const, line 464
-- `const togglePin = useCallback((hitKey: string)` — const, line 469
-- `const current = stateRef.current` — const, line 470
-- `const pinned = s.pinned.includes(hitKey) ? s.pinned.filter((k)` — const, line 473
-- `const canCompare = (()` — const, line 480
-- `const sources = new Set(state.pinned.map((k)` — const, line 482
-- `const runCompare = useCallback(async (key: number, request: CompareRequest)` — const, line 487
-- `const about = stateRef.current?.key === key ? stateRef.current.tutorBasis : null` — const, line 490
-- `const table = await runJob("compare", ()` — const, line 499
-- `const phase = comparePhase(table.status)` — const, line 501
-- `const runPinsCompare = useCallback(async (key: number, askId: string, pinnedSpanKeys: string[], perspectives: string[] = [])` — const, line 513
-- `const requested = keep?.perspectives ? perspectives.slice(0, keep.maxPerspectives) : []` — const, line 514
-- `const openSourceId = openOf(stateRef.current)` — const, line 515
-- `const table = await runJob("compare", ()` — const, line 524
-- `const phase = comparePhase(table.status)` — const, line 527
-- `const compare = useCallback(async (perspectives: string[] = [])` — const, line 536
-- `const current = stateRef.current` — const, line 537
-- `const compareWith = useCallback(async (request: LibraryAskRequest, pins: string[])` — const, line 548
-- `const compareFrom = useCallback((request: CompareRequest, chips: ScopeChips | null = null, library: LibraryBookDto[] = [])` — const, line 554
-- `const key = ++keyRef.current` — const, line 558
-- `const query = request.question ?? ""` — const, line 559
-- `const askBox = useCallback(async (request: LibraryAskRequest)` — const, line 573
-- `const key = ++keyRef.current` — const, line 580
-- `let reading: CompareScopeReadingDto | null = null` — let, line 585
-- `const titles = new Map((reading.library ?? []).map((book)` — const, line 593
-- `const missed = !reading || reading.status === "fallback" && reading.reason !== "too_few_books" && reading.reason !== "cold_attempt"` — const, line 605
-- `const compareAll = useCallback(()` — const, line 610
-- `const current = stateRef.current` — const, line 611
-- `const compareBooks = useCallback(()` — const, line 621
-- `const current = stateRef.current` — const, line 622
-- `const ask = current?.ask.value` — const, line 623
-- `const seen = new Map<string, string>()` — const, line 625
-- `const books = [...seen].map(([sourceId, title])` — const, line 627
-- `const comparisonAskId = (current: LibraryAskState): string | null` — const, line 636
-- `const compareChosen = useCallback((current: LibraryAskState, books: LibraryBookDto[], chips: Partial<ScopeChips> =` — const, line 643
-- `const key = current.key` — const, line 645
-- `const last = current.lastCompare ?? current.direct ?? null` — const, line 646
-- `const askId = comparisonAskId(current)` — const, line 659
-- `const sourceIds = books.map((book)` — const, line 660
-- `const requestedPerspectives = perspectives ?? last?.requestedPerspectives ?? []` — const, line 661
-- `const base = stateRef.current?.chips ?? current.chips` — const, line 667
-- `const setBooks = useCallback((books: LibraryBookDto[])` — const, line 673
-- `const current = stateRef.current` — const, line 674
-- `const judgmentId = current.chips.judgmentId` — const, line 677
-- `const reword = useCallback((): string | null` — const, line 685
-- `const current = stateRef.current` — const, line 686
-- `const chips = current?.chips` — const, line 687
-- `const judgmentId = chips?.askJudgmentId ?? null` — const, line 689
-- `const refine = useCallback(async (words: string)` — const, line 697
-- `const current = stateRef.current` — const, line 698
-- `const text = words.trim()` — const, line 699
-- `const key = current.key` — const, line 701
-- `const compared = current.chips.books.length ? current.chips.books : (current.compare.value?.rows ?? []).flatMap((row)` — const, line 702
-- `let reading: CompareScopeReadingDto | null = null` — let, line 705
-- `const now = stateRef.current?.key === key ? stateRef.current : null` — const, line 713
-- `const askId = now ? comparisonAskId(now) : null` — const, line 714
-- `const titles = new Map([...(reading.library ?? []), ...compared].map((book)` — const, line 716
-- `const named = reading.sourceIds` — const, line 717
-- `const ids = reading.change === "add" ? [...new Set([...compared.map((book)` — const, line 718
-- `const books = ids.map((sourceId)` — const, line 720
-- `const before = now.lastCompare?.requestedPerspectives ?? []` — const, line 729
-- `const requested = [...before.filter((value)` — const, line 736
-- `const replaceView = useCallback((remove: string)` — const, line 747
-- `const current = stateRef.current` — const, line 748
-- `const limit = current?.viewLimit` — const, line 749
-- `const askId = current ? comparisonAskId(current) : null` — const, line 750
-- `const compared = shownCompared(current)` — const, line 752
-- `const keepViews = useCallback(()` — const, line 757
-- `const current = stateRef.current` — const, line 758
-- `const askTutor = useCallback(async (question: string, about?: "pins" | "comparison")` — const, line 769
-- `const current = stateRef.current` — const, line 770
-- `const basis = about ?? (current.pinned.length || !current.direct ? "pins" : "comparison")` — const, line 772
-- `const shown = basis === "comparison" ? current.compare.value : null` — const, line 773
-- `const comparisonId = shown?.comparisonId ?? null` — const, line 774
-- `const passagesId = comparisonId ? null : shown?.passagesId ?? null` — const, line 775
-- `const pins = basis !== "comparison" ? current.pinned : []` — const, line 776
-- `const askIdOf = basis === "comparison" ? shown?.askId ?? null : current.ask.value?.askId ?? null` — const, line 777
-- `const key = current.key` — const, line 779
-- `const askId = askIdOf` — const, line 781
-- `const pinnedSpanKeys = pins` — const, line 782
-- `const answer = await runJob("tutor", ()` — const, line 784
-- `const practice = useCallback(async ()` — const, line 796
-- `const current = stateRef.current` — const, line 797
-- `const ask = current?.ask.value ?? (current?.direct ?` — const, line 799
-- `const key = current.key` — const, line 803
-- `const result = await api.findPractice(` — const, line 806
-- `const peek = useCallback(async (hitKey: string, title: string | null = null)` — const, line 824
-- `const current = stateRef.current` — const, line 825
-- `const hit = current?.ask.value?.hits.find((h)` — const, line 826
-- `const at = hitKey.indexOf(":")` — const, line 829
-- `const target = hit ?` — const, line 830
-- `const key = current.key` — const, line 833
-- `const closePeek = useCallback(()` — const, line 844
-- `const current = stateRef.current` — const, line 845
-- `const close = useCallback(()` — const, line 850
-- `const retryCompare = useCallback(()` — const, line 873
-- `const current = stateRef.current` — const, line 874
-- `const last = current?.lastCompare` — const, line 875
-- `const compareAgain = useCallback((table: CompareTableDto)` — const, line 881
-- `const current = stateRef.current` — const, line 882
-- `const pinnedSpanKeys = table.rows.map((row)` — const, line 884
-- `const requested = keep?.perspectives ? (table.requestedPerspectives ?? []).slice(0, keep.maxPerspectives) : []` — const, line 886
-- `const openSourceId = openOf(current)` — const, line 887
-- `const sourceIds = [...new Set(table.rows.map((row)` — const, line 892
-- `const key = current.key` — const, line 897
-- `const next = await runJob("compare", ()` — const, line 901
-- `const phase = comparePhase(next.status)` — const, line 905
-- `const whereElse = useCallback((words: string, asked: string | null = null)` — const, line 918
-- `const current = stateRef.current` — const, line 919
-- `const view = words.trim()` — const, line 920
-- `const question = (asked ?? current.compare.value?.scope?.question ?? current.compare.value?.query ?? current.request.query ?? "").trim()` — const, line 922
+- `const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]` — const, line 127
+- `function countWord(n: number): string` — function, line 128
+- `interface Stage<T>` — interface, line 207
+- `const IDLE =` — const, line 215
+- `const CANCELLED =` — const, line 216
+- `type JobStage = "ask" | "notes" | "compare" | "tutor" | "scope"` — type, line 218
+- `const JOB_STAGES: JobStage[] = ["ask", "notes", "compare", "tutor", "scope"]` — const, line 219
+- `function pause(ms: number): Promise<void>` — function, line 223
+- `const SAYS_WHY = new Set(["exam_material", "comparison_withheld"])` — const, line 229
+- `function failureLine(error: unknown, fallback: string): string` — function, line 232
+- `const code = getCommandError(error)?.code` — const, line 233
+- `function shownCompared(current: LibraryAskState): string[]` — function, line 299
+- `const table = current.compare.value ?? current.previous?.[current.previous.length - 1] ?? null` — const, line 301
+- `const openSourceRef = useRef(openSourceId)` — const, line 317
+- `const openOf = useCallback((state: LibraryAskState | null | undefined): string | null` — const, line 319
+- `const settings = contract?.libraryAsk ?? null` — const, line 321
+- `const enabled = Boolean(settings)` — const, line 322
+- `const keep = settings && contract?.compareKeep?.library ? contract.compareKeep : null` — const, line 324
+- `const scopeOn = Boolean(settings?.compare && settings?.compareScope)` — const, line 326
+- `const byPoint = Boolean(settings?.compare && settings?.compareByPoint)` — const, line 328
+- `const keyRef = useRef(0)` — const, line 330
+- `const stateRef = useRef<LibraryAskState | null>(null)` — const, line 331
+- `const update = useCallback((key: number, patch: (current: LibraryAskState)` — const, line 334
+- `const jobsRef = useRef<Partial<Record<JobStage, string>>>(` — const, line 340
+- `const whenLive = useWhenLive()` — const, line 341
+- `const epochsRef = useRef<Record<JobStage, number>>(` — const, line 342
+- `const cancelStage = useCallback((stage: JobStage)` — const, line 344
+- `const jobId = jobsRef.current[stage]` — const, line 346
+- `const runJob = useCallback(async <T,>(stage: JobStage, start: ()` — const, line 354
+- `const epoch = epochsRef.current[stage]` — const, line 356
+- `const live = ()` — const, line 357
+- `let job = await start()` — let, line 359
+- `const loadNotes = useCallback(async (key: number, askId: string)` — const, line 383
+- `const notes = await runJob("notes", ()` — const, line 386
+- `const runCompareRef = useRef<(key: number, askId: string, pins: string[])` — const, line 395
+- `const run = useCallback(async (request: LibraryAskRequest, personalized: boolean, intent: LibraryAskIntent =` — const, line 397
+- `const key = ++keyRef.current` — const, line 402
+- `const comparing = intent.kind === "compare"` — const, line 403
+- `const ask = await runJob("ask", ()` — const, line 411
+- `const ask = useCallback((request: LibraryAskRequest)` — const, line 430
+- `const retry = useCallback(()` — const, line 435
+- `const current = stateRef.current` — const, line 436
+- `const setPersonalized = useCallback((on: boolean)` — const, line 441
+- `const current = stateRef.current` — const, line 442
+- `const retryNotes = useCallback(()` — const, line 446
+- `const current = stateRef.current` — const, line 447
+- `const cancelNotes = useCallback(()` — const, line 452
+- `const current = stateRef.current` — const, line 453
+- `const cancelCompare = useCallback(()` — const, line 457
+- `const current = stateRef.current` — const, line 458
+- `const cancelTutor = useCallback(()` — const, line 462
+- `const current = stateRef.current` — const, line 463
+- `const togglePin = useCallback((hitKey: string)` — const, line 468
+- `const current = stateRef.current` — const, line 469
+- `const pinned = s.pinned.includes(hitKey) ? s.pinned.filter((k)` — const, line 472
+- `const canCompare = (()` — const, line 479
+- `const sources = new Set(state.pinned.map((k)` — const, line 481
+- `const runCompare = useCallback(async (key: number, request: CompareRequest)` — const, line 486
+- `const about = stateRef.current?.key === key ? stateRef.current.tutorBasis : null` — const, line 489
+- `const table = await runJob("compare", ()` — const, line 498
+- `const phase = comparePhase(table.status)` — const, line 500
+- `const runPinsCompare = useCallback(async (key: number, askId: string, pinnedSpanKeys: string[], perspectives: string[] = [])` — const, line 512
+- `const requested = keep?.perspectives ? perspectives.slice(0, keep.maxPerspectives) : []` — const, line 513
+- `const openSourceId = openOf(stateRef.current)` — const, line 514
+- `const table = await runJob("compare", ()` — const, line 523
+- `const phase = comparePhase(table.status)` — const, line 526
+- `const compare = useCallback(async (perspectives: string[] = [])` — const, line 535
+- `const current = stateRef.current` — const, line 536
+- `const compareWith = useCallback(async (request: LibraryAskRequest, pins: string[])` — const, line 547
+- `const compareFrom = useCallback((request: CompareRequest, chips: ScopeChips | null = null, library: LibraryBookDto[] = [])` — const, line 553
+- `const key = ++keyRef.current` — const, line 557
+- `const query = request.question ?? ""` — const, line 558
+- `const askBox = useCallback(async (request: LibraryAskRequest)` — const, line 572
+- `const key = ++keyRef.current` — const, line 579
+- `let reading: CompareScopeReadingDto | null = null` — let, line 584
+- `const titles = new Map((reading.library ?? []).map((book)` — const, line 592
+- `const missed = !reading || reading.status === "fallback" && reading.reason !== "too_few_books" && reading.reason !== "cold_attempt"` — const, line 604
+- `const compareAll = useCallback(()` — const, line 609
+- `const current = stateRef.current` — const, line 610
+- `const compareBooks = useCallback(()` — const, line 620
+- `const current = stateRef.current` — const, line 621
+- `const ask = current?.ask.value` — const, line 622
+- `const seen = new Map<string, string>()` — const, line 624
+- `const books = [...seen].map(([sourceId, title])` — const, line 626
+- `const comparisonAskId = (current: LibraryAskState): string | null` — const, line 635
+- `const compareChosen = useCallback((current: LibraryAskState, books: LibraryBookDto[], chips: Partial<ScopeChips> =` — const, line 642
+- `const key = current.key` — const, line 644
+- `const last = current.lastCompare ?? current.direct ?? null` — const, line 645
+- `const askId = comparisonAskId(current)` — const, line 658
+- `const sourceIds = books.map((book)` — const, line 659
+- `const requestedPerspectives = perspectives ?? last?.requestedPerspectives ?? []` — const, line 660
+- `const base = stateRef.current?.chips ?? current.chips` — const, line 666
+- `const setBooks = useCallback((books: LibraryBookDto[])` — const, line 672
+- `const current = stateRef.current` — const, line 673
+- `const judgmentId = current.chips.judgmentId` — const, line 676
+- `const reword = useCallback((): string | null` — const, line 684
+- `const current = stateRef.current` — const, line 685
+- `const chips = current?.chips` — const, line 686
+- `const judgmentId = chips?.askJudgmentId ?? null` — const, line 688
+- `const refine = useCallback(async (words: string)` — const, line 696
+- `const current = stateRef.current` — const, line 697
+- `const text = words.trim()` — const, line 698
+- `const key = current.key` — const, line 700
+- `const compared = current.chips.books.length ? current.chips.books : (current.compare.value?.rows ?? []).flatMap((row)` — const, line 701
+- `let reading: CompareScopeReadingDto | null = null` — let, line 704
+- `const now = stateRef.current?.key === key ? stateRef.current : null` — const, line 712
+- `const askId = now ? comparisonAskId(now) : null` — const, line 713
+- `const titles = new Map([...(reading.library ?? []), ...compared].map((book)` — const, line 715
+- `const named = reading.sourceIds` — const, line 716
+- `const ids = reading.change === "add" ? [...new Set([...compared.map((book)` — const, line 717
+- `const books = ids.map((sourceId)` — const, line 719
+- `const before = now.lastCompare?.requestedPerspectives ?? []` — const, line 728
+- `const requested = [...before.filter((value)` — const, line 735
+- `const replaceView = useCallback((remove: string)` — const, line 746
+- `const current = stateRef.current` — const, line 747
+- `const limit = current?.viewLimit` — const, line 748
+- `const askId = current ? comparisonAskId(current) : null` — const, line 749
+- `const compared = shownCompared(current)` — const, line 751
+- `const keepViews = useCallback(()` — const, line 756
+- `const current = stateRef.current` — const, line 757
+- `const askTutor = useCallback(async (question: string, about?: "pins" | "comparison")` — const, line 768
+- `const current = stateRef.current` — const, line 769
+- `const basis = about ?? (current.pinned.length || !current.direct ? "pins" : "comparison")` — const, line 771
+- `const shown = basis === "comparison" ? current.compare.value : null` — const, line 772
+- `const comparisonId = shown?.comparisonId ?? null` — const, line 773
+- `const passagesId = comparisonId ? null : shown?.passagesId ?? null` — const, line 774
+- `const pins = basis !== "comparison" ? current.pinned : []` — const, line 775
+- `const askIdOf = basis === "comparison" ? shown?.askId ?? null : current.ask.value?.askId ?? null` — const, line 776
+- `const key = current.key` — const, line 778
+- `const askId = askIdOf` — const, line 780
+- `const pinnedSpanKeys = pins` — const, line 781
+- `const answer = await runJob("tutor", ()` — const, line 783
+- `const practice = useCallback(async ()` — const, line 795
+- `const current = stateRef.current` — const, line 796
+- `const ask = current?.ask.value ?? (current?.direct ?` — const, line 798
+- `const key = current.key` — const, line 802
+- `const result = await api.findPractice(` — const, line 805
+- `const peek = useCallback(async (hitKey: string, title: string | null = null)` — const, line 823
+- `const current = stateRef.current` — const, line 824
+- `const hit = current?.ask.value?.hits.find((h)` — const, line 825
+- `const at = hitKey.indexOf(":")` — const, line 828
+- `const target = hit ?` — const, line 829
+- `const key = current.key` — const, line 832
+- `const closePeek = useCallback(()` — const, line 843
+- `const current = stateRef.current` — const, line 844
+- `const close = useCallback(()` — const, line 849
+- `const retryCompare = useCallback(()` — const, line 872
+- `const current = stateRef.current` — const, line 873
+- `const last = current?.lastCompare` — const, line 874
+- `const compareAgain = useCallback((table: CompareTableDto)` — const, line 880
+- `const current = stateRef.current` — const, line 881
+- `const pinnedSpanKeys = table.rows.map((row)` — const, line 883
+- `const requested = keep?.perspectives ? (table.requestedPerspectives ?? []).slice(0, keep.maxPerspectives) : []` — const, line 885
+- `const openSourceId = openOf(current)` — const, line 886
+- `const sourceIds = [...new Set(table.rows.map((row)` — const, line 891
+- `const key = current.key` — const, line 896
+- `const next = await runJob("compare", ()` — const, line 900
+- `const phase = comparePhase(next.status)` — const, line 904
+- `const whereElse = useCallback((words: string, asked: string | null = null)` — const, line 917
+- `const current = stateRef.current` — const, line 918
+- `const view = words.trim()` — const, line 919
+- `const question = (asked ?? current.compare.value?.scope?.question ?? current.compare.value?.query ?? current.request.query ?? "").trim()` — const, line 921
 
 ## Who imports or calls it
 
