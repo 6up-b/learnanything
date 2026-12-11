@@ -1,4 +1,4 @@
-// The synthetic workspace's desks (spec §18.3), arranged like the mockup's: a first desk of a book with
+// The synthetic workspace's desks, arranged like the mockup's: a first desk of a book with
 // a video, a paper, its guide and path panels and a pad stack; a second desk on attention; a third
 // with a ranged window on the same book. And a small in-memory server that applies `desk.apply` as
 // the sidecar does (versions checked per op, conflicts with the current head), for the harness.
@@ -147,7 +147,7 @@ export class FixtureDeskServer {
     return toDeskState(this.ws, [...this.seqs.entries()].map(([clientId, seq]) => ({ clientId, seq })));
   }
 
-  /** One ink save (RD8a): it takes the client's next number, as desk and pad batches do. */
+  /** One ink save: it takes the client's next number, as desk and pad batches do. */
   applyInk(input: { clientId: string; seq: number; inkId: string; owner?: { blockId?: string }; strokes?: InkStrokeDto[] }): { version: number; appliedSeq: number; inkId: string; results: Array<{ status: "ok"; duplicate: boolean }> } {
     const last = this.seqs.get(input.clientId) ?? 0;
     if (input.seq <= last) return { version: 1, appliedSeq: input.seq, inkId: input.inkId, results: [{ status: "ok", duplicate: true }] };

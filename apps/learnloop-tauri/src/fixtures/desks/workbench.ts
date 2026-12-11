@@ -1,6 +1,6 @@
-// A minimal fake workbench service for the desks' harness (`?problem=1`): one RW2 session opened from a selection,
+// A minimal fake workbench service for the desks' harness (`?problem=1`): one session opened from a selection,
 // its steps saved, the help ladder answered with one rung's suggestion, the check pending, and a submit that records
-// an attempt. Enough for the problem pad's harness run (spec §15.2); none of it grades anything.
+// an attempt. Enough for the problem pad's harness run; none of it grades anything.
 import type { WorkbenchSessionDto } from "../../api/dto";
 
 const RECORD = { bookCounted: false, bookVisible: true, hints: 0, questionHints: 0, ownAttempt: true, line: "your own attempt", footer: "book open · help used: none", stuckNote: null };

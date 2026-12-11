@@ -21,13 +21,13 @@ export interface HarnessCall {
   at: number;
 }
 
-/** The harness's `?lesson=1` page: a finished Teacher lesson in the softmax desk's stack (RD9a), with its additions. */
+/** The harness's `?lesson=1` page: a finished Teacher lesson in the softmax desk's stack, with its additions. */
 const LESSON_PAGE = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("lesson") === "1";
 
 /** The harness's workspace: the fixture's, with every desk's running pad in a stack (as the desks ensure it), so a
  * first visit to a desk changes no layout under the overview's transitions. */
 // `?preparing=1`: a book still being prepared (a scanned chapter) is in the library, and its preparing window is the
-// softmax desk's last (the Reader's retirement, phase 2 step 2; the veil walk holds it whole).
+// softmax desk's last (the veil walk holds it whole).
 const PREPARING_PAGE = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("preparing") === "1";
 // `?notes=1`: the learner's note on the book's first passage (a margin note to edit while a check is open).
 const NOTES_PAGE = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("notes") === "1";
@@ -50,7 +50,7 @@ function harnessDeskState(): DeskStateDto {
     desk.slots.push({ slot: desk.slots.length, windows: [{ windowId: `fx_w_pads_${desk.deskId}`, pane: 0, kind: "pad_stack", active: true, view: {}, stack: [{ kind: "pad", padId }] }] as never });
     state.runningPadIds.push(padId);
   }
-  // `?inkpad=1`: the handwritten pad joins the softmax desk's stack (pen and ink, RD8a).
+  // `?inkpad=1`: the handwritten pad joins the softmax desk's stack (pen and ink).
   if (INK_PAD_SHOWN) {
     for (const slot of state.desks[0].slots) {
       for (const window of slot.windows as Array<{ windowId: string; stack?: Array<{ kind: string; padId: string }> }>) {
@@ -78,11 +78,11 @@ const server = new FixtureDeskServer(harnessDeskState(), harnessPads());
 const companion = new FixtureCompanion();
 const goal = new FixtureGoal();
 const lessons = new FixtureLessons();
-// `?video=1`: the video's chapters already suggested, the second accepted (RD10), as the reference shows them.
+// `?video=1`: the video's chapters already suggested, the second accepted, as the reference shows them.
 const videoFixture = new FixtureVideo(typeof window !== "undefined" && new URLSearchParams(window.location.search).get("video") === "1");
 // `?checks=1`: one inline check due, hosted at the book's fifth section; `?checks=paper`: one due, hosted in the paper
 // instead (the desk's marker must not tell them apart); `?checks=open`: also an administration open on a check whose
-// host is not on the desks (RD7). Without it no check is due.
+// host is not on the desks. Without it no check is due.
 const checksMode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("checks");
 const checks = new FixtureChecks(checksMode === "open" ? "open" : checksMode === "1" ? "due" : checksMode === "paper" ? "due-paper" : "off");
 // One carried question beside the book's third passage (project-authored).
@@ -149,7 +149,7 @@ const CONTRACT = {
   answerModes: ["answer_directly"], mayReveal: [], manifestIncludes: [], manifestNeverIncludes: [], citations: "spans",
   exposureOnCommit: "none", inquiryEnabled: true, readingPaths: { enabled: true, depths: [] },
   // `?intent=1`: the Reader's intent box over a selection is on (its key claim against the desks' shortcuts).
-  // `?problem=1` (RW2 on a problem pad, spec §15.2): the box also offers "work through this".
+  // `?problem=1` (the workbench on a problem pad): the box also offers "work through this".
   ...(typeof window !== "undefined" && ["intent", "problem"].some((key) => new URLSearchParams(window.location.search).get(key) === "1")
     ? { intent: {
       palette: [{ group: "understand", label: "understand", intention: "understand", actions: [
@@ -166,7 +166,7 @@ const CONTRACT = {
 
 // The context menu's promoted rows: a cheap row per passage (the learner's own question there, so rows differ by
 // passage) and a judged job that adds a correspondent found by search, unchecked, on its second read.
-/** RW2's workbench, faked for the problem pad's harness run. */
+/** The workbench, faked for the problem pad's harness run. */
 const workbench = new FixtureWorkbench();
 if (typeof window !== "undefined") (window as unknown as { __fixtureWorkbench?: FixtureWorkbench }).__fixtureWorkbench = workbench;
 
@@ -184,7 +184,7 @@ function emptyUnion(spanId: string): Record<string, unknown> {
   return { spanId, sectionId: null, annotations: [], padBlocks: [], exchanges: [], adjustments: [], gaps: [], passageLinks: [], figures: [], notes: [],
     authoredQuestions: [], carried: [], exposure: { timesShown: 1, lastShownAt: null, withheld: false } };
 }
-/** The pen's writes in this page (RD8a): annotations made by recognized marks and the ink saved with them. */
+/** The pen's writes in this page: annotations made by recognized marks and the ink saved with them. */
 /** The lines a problem pad's handwriting reads as (`?problem=1&inkhelp=1`), in the order they are written. */
 const INK_HELP_LINES = ["$\\sum_k p_k = \\sum_k e^{h_k} / \\sum_j e^{h_j}$", "$= 1$", "$p_k = -h_k$"];
 const inkHelpRead = new Map<string, number>();
@@ -256,7 +256,7 @@ function answer(command: string, input: Record<string, unknown>): unknown {
     }
     case "reader_source_annotations":
       return { annotations: pen.annotations.filter((head) => head.sourceId === String(input.sourceId)).map(({ sourceId: _source, ...head }) => head) };
-    // Pen and ink (RD8a): a recognized mark's annotation, its ink, and a reading refused as the default route
+    // Pen and ink: a recognized mark's annotation, its ink, and a reading refused as the default route
     // refuses it today (the plan's transport reads no images).
     case "reader_capture": {
       const annotationId = `fx_ann_${pen.annotations.length + 1}`;
@@ -300,7 +300,7 @@ function answer(command: string, input: Record<string, unknown>): unknown {
       return { exchanges: [] };
     case "reader_drain_outbox":
       return { drained: [], failed: [] };
-    // Show me (spec §13.1): a figure build answered at its first read, with the fixture figure.
+    // Show me: a figure build answered at its first read, with the fixture figure.
     case "figure_request":
       return { jobId: "fx_figure_job", kind: "figure_build", askId: null, state: "pending", result: null, anchor: input.anchor ?? null };
     case "reader_figure_job":
@@ -353,7 +353,7 @@ function answer(command: string, input: Record<string, unknown>): unknown {
           bySpan.set(anchor.spanId, [...(bySpan.get(anchor.spanId) ?? []), { blockId: anchor.blockId, padId: pad.pad.padId, kind: block?.kind ?? "text", provenance: block?.provenance ?? "learner", eventId: anchor.eventId, annotationId: anchor.annotationId, alias: "exact" }]);
         }
       }
-      // A one-passage read names its passage's section (a carried question's, RD10), as the book's span ids say it.
+      // A one-passage read names its passage's section (a carried question's), as the book's span ids say it.
       if (input.fromSpanId && input.fromSpanId === input.toSpanId && !bySpan.has(String(input.fromSpanId))) bySpan.set(String(input.fromSpanId), []);
       const sectionOf = (spanId: string) => /_(s\d+)_\d+$/.exec(spanId)?.[1] ?? null;
       return { version: 1, extractionId, sections: [], spans: [...bySpan.entries()].map(([spanId, padBlocks]) => ({ spanId, sectionId: sectionOf(spanId), annotations: [], padBlocks, exchanges: [], adjustments: [] })) };
@@ -433,7 +433,7 @@ function answer(command: string, input: Record<string, unknown>): unknown {
       // The harness script answers these from a real sandboxed session when it exposes its bridge.
       if (window.__nbRpc) return window.__nbRpc(command, input);
       return notebookSession(command, input);
-    // The goal lens (RD6): one goal over the book and the note; the desks' default goal is its primary.
+    // The goal lens: one goal over the book and the note; the desks' default goal is its primary.
     case "goals_list":
       // The goal lens is the harness's `?goal=1` page; without it the desks have no goal, as before.
       return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("goal") === "1" ? goal.goals() : { version: 1, goals: [] };
@@ -454,7 +454,7 @@ function answer(command: string, input: Record<string, unknown>): unknown {
     case "curriculum_set_scope":
     case "curriculum_scope_decide":
       return { status: "ready", created: null, scope: null };
-    // Teacher lessons (RD9a): a finished lesson replayed by lesson.view; an opening makes a new one after a wait.
+    // Teacher lessons: a finished lesson replayed by lesson.view; an opening makes a new one after a wait.
     case "lesson_turn":
       return lessons.turn(input as never);
     case "lesson_view":
@@ -463,7 +463,7 @@ function answer(command: string, input: Record<string, unknown>): unknown {
       return lessons.list(input as { lessonIds?: string[] });
     case "lesson_activity":
       return { recorded: 0, enabled: false };
-    // Follow-along and the suggested chapters (RD10).
+    // Follow-along and the suggested chapters.
     case "reader_follow_along":
       return videoFixture.follow(input as never);
     case "chapters_list":
@@ -535,7 +535,7 @@ declare global {
   }
 }
 
-/** `?nblesson=open|review`: the fixture lesson's medium is a notebook (spec §11.2), open (its commit points
+/** `?nblesson=open|review`: the fixture lesson's medium is a notebook, open (its commit points
  * release) or finished (its review); the harness script serves the notebook from a real sandboxed session. */
 function notebookLesson(view: LessonViewDto): LessonViewDto {
   const mode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("nblesson");

@@ -1,4 +1,4 @@
-// The synthetic workspace's follow-along and suggested chapters (spec §7.5, §7.9; RD10): the fixture video's captions
+// The synthetic workspace's follow-along and suggested chapters: the fixture video's captions
 // fall into six transcript sections, each judged (here, by hand: a fixture, never a model) to treat one of the book's
 // sections; follow-along answers as `reader.follow_along` does, and the chapters judge as a polled job that finishes
 // on its first poll. On the harness's `?video=1` page three chapters are already suggested and the second accepted,

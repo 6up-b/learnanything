@@ -5,8 +5,8 @@
 // a wait both apps share is said the same way on both.
 //
 // A second line ("…Later") is said only where the wait is usually long, and
-// only what the walks and the code show: grading took 13 to 33 s in the walks,
-// a tutor reply 5 to 46 s, a lesson turn 11 to 83 s, a hint about 30 s.
+// only what measurement and the code show: grading took 13 to 33 s when
+// measured, a tutor reply 5 to 46 s, a lesson turn 11 to 83 s, a hint about 30 s.
 export const WAITING_COPY = {
   /** Today's Begin, Continue and Next, and Next after feedback: the plan's next step is chosen and served
    *  (it can be a reading as well as a question, so the line does not say "question"). */

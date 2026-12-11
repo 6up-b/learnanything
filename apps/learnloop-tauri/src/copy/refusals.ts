@@ -1,5 +1,5 @@
-// UX fix stage 3 (item 5; stage 1's UX-6 sweep): refusals that explain rather
-// than fail. Each is said in place, as a status line where the learner acted,
+// Refusals that explain rather than fail. Each is said in place, as a status
+// line where the learner acted,
 // never as the shell's sticky red error, and in plain words: no "diagnostic
 // check", no "ask-tutor". The short check's way out is named by its own
 // button's words, so the learner can find it.

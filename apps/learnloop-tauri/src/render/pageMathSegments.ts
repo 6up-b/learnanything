@@ -1,4 +1,4 @@
-// RW5c §5.2: the equations the page shows for a block, as the page finds them. This is react-markdown's own pipeline
+// The equations the page shows for a block, as the page finds them. This is react-markdown's own pipeline
 // (unified, remark-parse, MarkdownMath's remark plugins, remark-rehype under react-markdown's options) up to the tree
 // rehype-katex walks, so a reference definition, a link title, a code span or an unreferenced footnote is simply not there.
 // bookMathRender.test.ts holds it to the real MarkdownMath; the sidecar runs it bundled, never a second reader.

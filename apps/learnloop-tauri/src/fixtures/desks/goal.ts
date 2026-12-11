@@ -1,4 +1,4 @@
-// The desks' goal fixture (spec §12, §18.3): a goal over the synthetic softmax book and attention note, answering
+// The desks' goal fixture: a goal over the synthetic softmax book and attention note, answering
 // goal.band, goal.lens and the learner's choices the way the sidecar does, from project-authored words only. The
 // levels follow the backend's rules (curriculum/goal_lens.py) for this small path; nothing here comes from a vault.
 import type {

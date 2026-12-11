@@ -1,4 +1,4 @@
-// The synthetic workspace's pads (spec §18.3): a running pad over two days and a named pad with a derivation,
+// The synthetic workspace's pads: a running pad over two days and a named pad with a derivation,
 // in the fixture's stack. Project-authored text only; the quotes quote the fixture's own self-written book.
 import type { PadAnchorDto, PadBlockDto, PadViewDto } from "../../api/dto";
 import { FIXTURE_SOURCES } from "./sources";
@@ -48,7 +48,7 @@ export function fixturePads(): PadViewDto[] {
   ];
 }
 
-/** The display-math fixture (spec §13.4 rule 5): tall and wide equations in every kind of pad block, for the
+/** The display-math fixture: tall and wide equations in every kind of pad block, for the
  * real-webview test that no equation is clipped. Project-authored math, as display blocks ($$ on lines of
  * their own, the form the editor, the tutor and the Reader's display brackets all come to). */
 const TEX = {
@@ -86,7 +86,7 @@ export function fixtureMathPad(): PadViewDto {
   return { version: 1, pad: { padId: "fx_pad_math", kind: "running", title: "math", kept: false, homeDeskId: "fx_desk_softmax", workbenchSessionId: null, lessonId: null, version: 1, createdAt: T2, updatedAt: T2 }, blocks, anchors: [] };
 }
 
-// ── a handwritten pad (pen and ink, RD8a): three ink lines with synthetic strokes (project-made curves, no one's
+// ── a handwritten pad (pen and ink): three ink lines with synthetic strokes (project-made curves, no one's
 // handwriting); the first read by LearnLoop, the second corrected by the learner, the third not read yet.
 export const FIXTURE_INK_PAD = "fx_pad_hand";
 

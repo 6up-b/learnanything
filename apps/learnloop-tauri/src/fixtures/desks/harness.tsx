@@ -1,4 +1,4 @@
-// The desks' visual harness (spec §18.3): the real DeskShell and real windows over the synthetic
+// The desks' visual harness: the real DeskShell and real windows over the synthetic
 // workspace, in a browser page with no sidecar. desk-harness.html mounts it; vite.desks.config.mjs
 // builds that page (its @tauri-apps/api/core answered by fakeCore.ts) and scripts/desk_harness/run.py
 // drives it in headless Chromium.
@@ -29,7 +29,7 @@ declare global {
     __problemSubmitted?: string;
     __deskHarnessErrors?: string[];
     __deskDebug?: DeskDebugHandle;
-    /** `?lesson=1`: ask the desks for a lesson as the app does while they are its place (RD9a). */
+    /** `?lesson=1`: ask the desks for a lesson as the app does while they are its place. */
     __deskLessonAsk?: (entry: LessonEntry) => void;
     /** The Reader place left, as for a check's practice screen and its feedback: the desks unmount. */
     __deskAway?: () => void;
@@ -64,7 +64,7 @@ function PreviewCard({ state }: { state: WindowState }) {
   );
 }
 
-/** The display-math fixture (`?latex=1`, spec §13.4 rule 5): the math pad in pad windows of three widths, so
+/** The display-math fixture (`?latex=1`): the math pad in pad windows of three widths, so
  * one equation fits, is scaled, and scrolls; the harness measures every equation's ink against its nearest
  * clipping ancestor, and hovers a mark for the card. */
 export const LATEX_WIDTHS = [640, 430, 300] as const;
@@ -104,7 +104,7 @@ function LatexFixture() {
   );
 }
 
-/** The pad cells fixture (`?padcells=1`, spec §11.5): a pad window holding the harness script's cells, run in a
+/** The pad cells fixture (`?padcells=1`): a pad window holding the harness script's cells, run in a
  * real sandboxed session through the script's bridge (`window.__nbRpc`); `window.__padCellsMove()` moves the pad's
  * window to the other side of the page (it remounts, as a desk switch does). */
 function PadCellsFixture() {
@@ -155,7 +155,7 @@ declare global {
   }
 }
 
-/** The notebook fixture (`?notebook=1`, spec §11.2): a lesson's notebook frame where the mockup's Teacher lesson
+/** The notebook fixture (`?notebook=1`): a lesson's notebook frame where the mockup's Teacher lesson
  * state (`#tabs=distance,pad=3`, 1440 × 900) draws it, a pad window's paper round it, and a bridge host that
  * records every message it is handed (the frame has already refused the rest). `?nbstate=` forces a state;
  * `?nbpreview=1` shows the window as an overview card; `window.__notebookPause(true)` moves it offscreen. */
@@ -205,7 +205,7 @@ export function Harness({ search = window.location.search }: { search?: string }
 }
 
 function HarnessShell({ lessonsOn, problemOn }: { lessonsOn: boolean; problemOn: boolean }) {
-  // `?problem=1` (RW2 on a problem pad, spec §15.2): the workbench and its help are on, and a submit's hand-off to
+  // `?problem=1` (the workbench on a problem pad): the workbench and its help are on, and a submit's hand-off to
   // feedback is noted where the harness script reads it.
   if (problemOn) setAlgoConfig({ workbench: { enabled: true, openSessionDays: 30, help: { enabled: true } }, hints: { adaptiveEnabled: true } });
   // The app's way in while the desks are its place: each ask once, by its seq.
@@ -230,7 +230,7 @@ function HarnessShell({ lessonsOn, problemOn }: { lessonsOn: boolean; problemOn:
       <DeskShell
         openRequest={openRequest}
         vaultKey="desk-fixture"
-        // `?lesson=1`: lessons are on (the Reader's Teach me opens a lesson window; RD9a).
+        // `?lesson=1`: lessons are on (the Reader's Teach me opens a lesson window).
         {...(lessonsOn ? { reader: { onTeachMe: () => undefined }, lessons: { request } } : {})}
         {...(problemOn ? { reader: { workbench: { practiceSessionId: null, onSubmitted: (result) => { window.__problemSubmitted = result.attempt.attemptId; } } } } : {})}
         onError={(message) => errors.push(message)}
@@ -243,7 +243,7 @@ function HarnessShell({ lessonsOn, problemOn }: { lessonsOn: boolean; problemOn:
 }
 
 export function mountHarness(root: HTMLElement): void {
-  // `?recap=1`: the recap card and Wrap up are on (RW6a's switches), with the fixture's last session on the book.
+  // `?recap=1`: the recap card and Wrap up are on (their switches), with the fixture's last session on the book.
   if (new URLSearchParams(window.location.search).get("recap") === "1") setAlgoConfig({ recap: { enabled: true, wrapUpEnabled: true } });
   ReactDOM.createRoot(root).render(
     <React.StrictMode>

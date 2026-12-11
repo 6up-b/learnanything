@@ -1,4 +1,4 @@
-// The desks' synthetic workspace (spec §18.3): project-authored text only. A short self-written book on
+// The desks' synthetic workspace: project-authored text only. A short self-written book on
 // softmax, a short self-written note in the shape of a paper on attention, and a synthetic transcript
 // for a video on the same idea. Nothing here comes from an owner's vault, a book or the mockups.
 import type {

@@ -126,10 +126,10 @@ function afterPress(run: () => void): () => void {
 }
 
 const SCROLL_STYLE = { flex: 1, overflow: "auto", minHeight: 0 } as const;
-// Reader workbench RW2a: a step grows with its text inside the step list.
+// A workbench step grows with its text inside the step list.
 const COMPACT_STYLE = { minHeight: 0 } as const;
 
-/** What a key in the active block means for the whole value (RW2a's steps). */
+/** What a key in the active block means for the whole value (the workbench's steps). */
 export interface LiveMarkdownKeyInfo {
   /** The caret is at the very end of the value (the last block's end). */
   atEnd: boolean;
@@ -163,7 +163,7 @@ export function LiveMarkdownEditor({
   /** A key in the active block, with where the caret is in the whole value. */
   onKeyDown?: (event: ReactKeyboardEvent<HTMLTextAreaElement>, info: LiveMarkdownKeyInfo) => void;
   onBlur?: () => void;
-  /** Shown but not editable (the RW2a workbench while Leave is under way):
+  /** Shown but not editable (the workbench while Leave is under way):
    *  the text box refuses keystrokes rather than dropping them unseen. */
   readOnly?: boolean;
 }) {
@@ -204,7 +204,7 @@ export function LiveMarkdownEditor({
     else startEditEmpty();
   }
 
-  // A focus request (RW2a: a new step, Alt+↑/↓ between steps) is the
+  // A focus request (a new step, Alt+↑/↓ between steps) is the
   // learner's own act; nothing LearnLoop starts sends one.
   useEffect(() => {
     if (focusSignal > 0) startEditAtEnd();
@@ -324,8 +324,8 @@ export function LiveMarkdownEditor({
     );
   }
 
-  // At rest, a focusable editor is one labelled text box (UX §5.2: "each step
-  // is a labelled text box"); focusing it starts editing at the end.
+  // At rest, a focusable editor is one labelled text box (each step is
+  // one); focusing it starts editing at the end.
   const restProps =
     focusable && !editing
       ? {

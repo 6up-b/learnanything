@@ -1,9 +1,9 @@
-// The synthetic workspace's inline cold checks (spec §12.6; RD7): `checks.due_for` and the administration's calls,
+// The synthetic workspace's inline cold checks: `checks.due_for` and the administration's calls,
 // answered as the sidecar answers them, by hand (a fixture, never a model). On the harness's `?checks=1` page one check
 // is due, hosted at the book's fifth section ("The gradient"): `checks.due_for` answers its opaque handle and nothing
 // else, and the host is named only by the begun card; `?checks=open` also has an administration open on the paper's
 // check, whose host passage is not on the desks (its card opens centred near the top, as after a restart).
-// The protection set follows the owner's rule: every window but a source's text veiled whole, the companion when open,
+// The protection set: every window but a source's text veiled whole, the companion when open,
 // margin notes, and, in a source, the covered passages (the host section's) and their figures. Every call is recorded
 // by the fake core. Project-authored text only.
 import type { CheckCardDto, CheckVeilRefDto, CheckVisibleDto, ChecksDueDto } from "../../api/dto";

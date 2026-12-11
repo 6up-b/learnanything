@@ -1,5 +1,5 @@
 // One no-help presentation for an item an assessment holds: an exam item in its sitting, and a lesson's later check
-// from the day it is served until it is answered (owner, 2026-12-03: a later check is held as an exam item is). The
+// from the day it is served until it is answered (a later check is held as an exam item is). The
 // server says which (`assessmentHold.kind`, and the same words on a refused help request); the desktop's HeldNotice
 // and the phone's practice screen both show these sentences where the help would be. A pure module: the phone reads it
 // through `@desktop`.

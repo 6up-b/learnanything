@@ -1,4 +1,4 @@
-// The desks in jsdom with their real bodies (spec §21.1's proofs): DeskShell with no pane stand-in, so a
+// The desks in jsdom with their real bodies: DeskShell with no pane stand-in, so a
 // source window is the real SourceWindow and the Reader's source pane inside it, every read and write going
 // through the app's api client to a fake sidecar. The fake answers from the harness's synthetic workspace
 // (fakeCore.ts) unless a test answers a command itself. A test file routes `@tauri-apps/api/core` here:

@@ -1,8 +1,8 @@
-// The intent box's contract as the sidecar sends it with every RW1b switch on,
-// RW4a's library ask on, RW7a's reading paths on, RW5a's figures on and Reader CA3's
-// compare from anywhere on (reader.prompt_contract's `intent`, generated from
+// The intent box's contract as the sidecar sends it with every intent switch on,
+// the library ask, reading paths, figures and compare from anywhere on
+// (reader.prompt_contract's `intent`, generated from
 // learnloop.reader.reader_intent's catalogue: tests/test_reader_intentions.py
-// pins the same table). Used by the Reader's RW1b and RW4a tests.
+// pins the same table). Used by the Reader's and the desks' tests.
 import type { ReaderIntentContractDto } from "../api/dto";
 
 export const readerIntentContractFixture: ReaderIntentContractDto = {

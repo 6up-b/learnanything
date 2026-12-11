@@ -1,5 +1,5 @@
-// Plain failure lines for Add and the book card (docs/specs/ux_learnloop_v1.md
-// §6.7, §7.9): one sentence, the action is on the control that failed, and the
+// Plain failure lines for Add and the book card: one sentence, the action is
+// on the control that failed, and the
 // raw message stays in details. Unknown codes get a generic line.
 
 import type { CommandError } from "../api/dto";

@@ -1,5 +1,5 @@
 // The desks' fixture figure (project-authored spec from the figure golden corpus): what Show me builds on a passage
-// of the synthetic book, for the harness's Show me run and the companion's figure (spec §13.1).
+// of the synthetic book, for the harness's Show me run and the companion's figure.
 import type { FigureViewDto } from "../../api/dto";
 import corpus from "../../screens/reader/figures/figureGoldenCorpus.json";
 import { FIXTURE_SOURCES } from "./sources";

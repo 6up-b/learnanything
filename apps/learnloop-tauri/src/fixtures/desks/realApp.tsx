@@ -1,4 +1,4 @@
-// The whole app in jsdom with the real desks (spec §21.1's proofs from the app's side): App mounted as it is, the
+// The whole app in jsdom with the real desks (the desks' proofs from the app's side): App mounted as it is, the
 // Reader place on the desks (its only surface), every desk and pad read and written through
 // the app's api client to a fake sidecar, the books and their readings answered by the desks' fixture (fakeCore.ts,
 // through realDesk.tsx), and the app's own reads (the vault, Today) answered here. A command no one answers stays

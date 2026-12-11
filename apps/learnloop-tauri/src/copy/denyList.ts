@@ -1,4 +1,4 @@
-// The jargon deny-list (docs/specs/ux_learnloop_v1.md §9). Internal terms stay
+// The jargon deny-list. Internal terms stay
 // in code, specs, Under the hood and the CLI; a learner surface uses the plain
 // words of the glossary, or nothing. A test renders every learner surface and
 // fails on any match. A term is allowed in a component only through a named

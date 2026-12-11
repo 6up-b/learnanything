@@ -1,4 +1,4 @@
-// What a learner can read in a source file, found statically: the scans that hold the workbench's words to the owner's
+// What a learner can read in a source file, found statically: the scans that hold the workbench's words to its
 // nouns (screens/desks/workbenchNouns.test.ts) and to the glossary (copy/denyList.workbench.test.ts) share it. It reads
 // string literals that read as words (a space, or a capital first) outside class names, imports, data attributes, CSS
 // selectors and identifiers, and JSX text. A test fixture, not app code: it reads files with node:fs.

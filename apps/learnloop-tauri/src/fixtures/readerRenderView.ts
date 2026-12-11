@@ -1,8 +1,7 @@
-// P3 reader render-view offline fixture (spec_tauri_ui §4/§5, U-031).
+// Reader render-view offline fixture.
 //
 // A deterministic marker-markdown chapter for tests (and the desk harness) that need a reading
-// without a sidecar. The old Reader screen also showed it as its offline demo; that went with the
-// screen (the Reader's retirement, phase 2). Shape matches ReaderRenderViewDto verbatim.
+// without a sidecar. Shape matches ReaderRenderViewDto verbatim.
 
 import type { ReaderRenderViewDto } from "../api/dto";
 

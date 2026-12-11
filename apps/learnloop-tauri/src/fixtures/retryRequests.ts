@@ -1,5 +1,4 @@
-// UX Phase 2 fix round 3 (whole-stage verify 20261021-130232-Uk06Al): the one
-// assertion every retry wired to the shell's Try again must pass. A retry is
+// The one assertion every retry wired to the shell's Try again must pass. A retry is
 // self-contained: calling it issues the failed request again, whatever the
 // screen shows now and whether it is still mounted. It rejects while the
 // request fails, and resolves RETRY_RAN only once the request ran and

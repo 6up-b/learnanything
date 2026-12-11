@@ -1,4 +1,4 @@
-// The synthetic workspace's Teacher lessons (spec §11.1, §18.3): one finished lesson on softmax (a check answered
+// The synthetic workspace's Teacher lessons: one finished lesson on softmax (a check answered
 // and graded, a close card), its additions pad, and a fake lesson service for the harness: lesson.view replays what
 // a lesson recorded, lesson.turn's opening makes a new lesson after a short wait, lesson.list names them. Every
 // call is recorded, so the harness can show a review made no turn. Project-authored text only.
