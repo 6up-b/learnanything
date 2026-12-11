@@ -235,7 +235,7 @@ fn main() {
             let window = tauri::WebviewWindowBuilder::from_config(app.handle(), main_window)?
                 .zoom_hotkeys_enabled(debug_zoom_enabled())
                 .build()?;
-            // RW5d P2 sketch compartment, defense in depth (frame_guard.rs):
+            // The sketch compartment, defense in depth (frame_guard.rs):
             // WebKit exposes `webkit.messageHandlers.ipc` to every frame and
             // wry reports each message with the top document's URL, so no
             // handler can tell a sandboxed frame from the app. On Linux every
@@ -778,7 +778,7 @@ fn main() {
                 figure_overlay_learner_step,
                 reader_pause_arc
             ];
-            // RW5d P2 sketch compartment, defense in depth: a LearnLoop command
+            // The sketch compartment, defense in depth: a LearnLoop command
             // whose Origin and Referer aren't the app's own document's (an
             // opaque-origin frame, a worker or frame URL, a foreign origin and,
             // on Linux only, an omitted header) is refused before it runs

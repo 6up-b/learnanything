@@ -148,7 +148,7 @@ impl SidecarManager {
                 // A vault the user chose (header picker, new-vault wizard)
                 // becomes the next launch's default; the fallbacks below only
                 // apply until then. The default library, once created, is
-                // remembered the same way (UX Phase 1, §6.1).
+                // remembered the same way.
                 remember_vault(&vault);
             }
             {
@@ -727,9 +727,9 @@ fn home_dir() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// The fallback when nothing is chosen, set or remembered (UX Phase 1, owner
-/// decisions Q1/Q2): a personal dev vault under `fixtures-local/` for the
-/// owner, else the learner's own library at `~/LearnLoop`, created on first
+/// The fallback when nothing is chosen, set or remembered: a personal dev
+/// vault under `fixtures-local/` for the owner, else the learner's own
+/// library at `~/LearnLoop`, created on first
 /// launch. Never the tracked `fixtures/linear_algebra` (the owner's working
 /// vault; `LEARNLOOP_VAULT=fixtures/linear_algebra` still opens it).
 fn default_vault_in(root: &Path, home: Option<PathBuf>) -> ResolvedVault {
@@ -946,7 +946,7 @@ done
 
     #[test]
     fn with_nothing_remembered_the_default_is_a_new_library_in_home() {
-        // UX Phase 1 (Q1/Q2): never the tracked fixture, always ~/LearnLoop,
+        // Never the tracked fixture, always ~/LearnLoop,
         // created by the sidecar on first launch.
         let root = scratch_dir("default-library");
         make_vault(&root.join("fixtures").join("linear_algebra"));

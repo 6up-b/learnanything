@@ -1,7 +1,6 @@
-//! Reader RW5d P2, the sketch compartment: defense in depth in the shell
-//! (spec_reader_show_me_figures_v1 §9.4, §9b.5 "the shell's command handlers
-//! also refuse an invoke whose requesting frame URL isn't the app's own
-//! document").
+//! The Reader's sketch compartment: defense in depth in the shell. The shell's
+//! command handlers also refuse an invoke whose requesting frame URL isn't the
+//! app's own document.
 //!
 //! The boundary is in WebKit: the sketch engine runs in a Worker created from a
 //! blob inside a sandboxed, opaque-origin frame whose CSP has
@@ -22,7 +21,7 @@
 //!   the app's document always sends one) or replace it with any same-origin
 //!   URL (not detectable here). The document itself is authenticated by
 //!   Tauri's invoke key, which only the main frame's init script holds, in a
-//!   closure (Codex review F1, docs/reviews/reader-rw5d-p2-sketch-compartment-codex-review.md).
+//!   closure (docs/reviews/reader-rw5d-p2-sketch-compartment-codex-review.md).
 //! - The WebKit script-message path (`window.webkit.messageHandlers.ipc`) is
 //!   exposed to every frame, and wry forwards each message with the TOP
 //!   document's URL, so no handler can tell a frame from the app. On Linux the
@@ -37,7 +36,7 @@
 //!   the custom protocol with both headers, and a missing one is refused. On
 //!   Windows and macOS the fallback stays registered, so only a header that is
 //!   present and names a frame or a foreign origin is refused there; an absent
-//!   header passes (orchestrator scoped verify, Sol job 20261101-153827-RFAdme).
+//!   header passes.
 
 use tauri::http::HeaderMap;
 use tauri::Url;
@@ -124,7 +123,7 @@ pub fn refusal_on(
     };
     let Some(referer) = referer.map(str::trim).filter(|value| !value.is_empty()) else {
         // The app's document always sends one over the custom protocol (every
-        // app call in both G-SM14 runs); the fallback sends none.
+        // app call in both runs of the WebKit probe); the fallback sends none.
         return strict
             .then_some("the request has no Referer, which the app's document always sends");
     };
@@ -230,7 +229,7 @@ mod tests {
 
     #[test]
     fn frames_and_workers_are_refused() {
-        // Every Referer the G-SM14 probe saw from a Worker, and the compartment's own.
+        // Every Referer the WebKit probe saw from a Worker, and the compartment's own.
         for (origin, referer) in [
             (Some("null"), Some("tauri://localhost/")),
             (Some("null"), None),
@@ -264,9 +263,9 @@ mod tests {
 
     #[test]
     fn omitted_headers_and_unexpected_origins_are_refused() {
-        // Codex F1: a Worker's `fetch(url, {referrer: ""})` omits the Referer
-        // while keeping the app's Origin; the app's own document always sends
-        // both (G-SM14 runs: 23 of 23 and every app call, `tauri://localhost`).
+        // A Worker's `fetch(url, {referrer: ""})` omits the Referer while
+        // keeping the app's Origin; the app's own document always sends both
+        // (the WebKit probe: 23 of 23 and every app call, `tauri://localhost`).
         for (origin, referer) in [
             (Some("tauri://localhost"), None),
             (Some("tauri://localhost"), Some("")),
@@ -302,7 +301,7 @@ mod tests {
         // document here. What this layer can't tell apart, Tauri's invoke key
         // does: it lives in a closure of the main frame's init script only
         // (tauri 2.11.2 manager/webview.rs `main_frame_script`), no Worker or
-        // frame has it (G-SM14: absent, every keyless invoke refused at
+        // frame has it (the WebKit probe: absent, every keyless invoke refused at
         // `on_message`), so a Worker that has it was handed it by a compromised
         // document, which could run the command itself. Pinned so the gap stays
         // written down.
@@ -354,8 +353,7 @@ mod tests {
 
     #[test]
     fn with_the_fallback_registered_absent_headers_pass() {
-        // Sol scoped verify (20261101-153827-RFAdme): on Windows and macOS
-        // Tauri 2.11.2 falls back to `window.ipc.postMessage` when the
+        // On Windows and macOS Tauri 2.11.2 falls back to `window.ipc.postMessage` when the
         // custom-protocol fetch fails and builds the invoke's headers from the
         // message's `options.headers`; LearnLoop's `invoke(command, args)`
         // supplies none, so a legitimate top-document call has neither header.
