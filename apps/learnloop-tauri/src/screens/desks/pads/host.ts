@@ -1,4 +1,4 @@
-// What a pad window needs from the desks (spec §10): the vault's store, ids, today's date, ways to open a
+// What a pad window needs from the desks: the vault's store, ids, today's date, ways to open a
 // passage, search, the companion and a lesson, and the pad RPCs. DeskShell provides it; tests provide fakes.
 import { createContext, useContext } from "react";
 import type { ProblemHost } from "../problem/ProblemPad";
@@ -42,7 +42,7 @@ export interface PadsApi {
   workbenchOpenProblems(): Promise<{ problems: Array<{ sessionId: string; practiceItemId?: string | null }> }>;
 }
 
-/** A source piece the pad menu can insert (spec §9.2): the passage in view in an open source window, the cue
+/** A source piece the pad menu can insert: the passage in view in an open source window, the cue
  * playing now in a video. */
 export interface SourcePiece {
   label: string;
@@ -69,7 +69,7 @@ export interface PadsHost {
   /** The companion, asking about `quote`; from a pad line, with its block and the passage it links to. */
   askAbout: (quote: string, context?: { padId: string; blockId: string | null; blockIds?: string[]; anchor: { extractionId: string; spanId: string } | null }) => void;
   teachMe?: (extractionId: string, spanIds: string[], blockIds?: string[]) => void;
-  /** Show me (spec §13.1): a figure for the line, built as the Reader's are; null when none is shown. Its job is
+  /** Show me: a figure for the line, built as the Reader's are; null when none is shown. Its job is
    * polled under `ownerWindowId`, so a paused pad window's figure waits with it. */
   showMe?: (text: string, anchor: { extractionId: string; spanId: string; spanIds?: string[] } | null, ownerWindowId?: string, blockIds?: string[]) => Promise<{ figureId: string; line: string } | null>;
   /** Figures finished for a pad window, kept until the window is live to write them. */
@@ -89,9 +89,9 @@ export interface PadsHost {
   addToStack: (windowId: string, padId: string) => void;
   /** A window's keys reach its stack through this handle. */
   register: (windowId: string, handle: PadStackHandle | null) => void;
-  /** Teacher lessons as tabs of a stack (spec §11.1); absent where the desks give none (a stack then shows pads only). */
+  /** Teacher lessons as tabs of a stack; absent where the desks give none (a stack then shows pads only). */
   lessons?: LessonsHost;
-  /** RW2 problems hosted on their problem pads (spec §15.2); absent where the desks give none. */
+  /** Workbench problems hosted on their problem pads; absent where the desks give none. */
   problems?: ProblemHost;
   /** Carry a question (shared with the shelf). */
   carry: (text: string, origin: { blockIds?: string[]; kind: CarryInput["originKind"]; ref?: string | null; anchor?: CarryInput["anchor"] }) => Promise<void> | void;

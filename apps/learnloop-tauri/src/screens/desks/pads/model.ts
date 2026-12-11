@@ -1,10 +1,10 @@
-// The client's pad model (spec §10.4, §10.5; RD0/RD4a's `pad.apply`): every op applied as the server applies
-// it, so a pad shows a write at once and the outbox sends it after. Blocks order by their position key, then
+// The client's pad model: every op applied as the server applies it (`pad.apply`), so a pad shows a write at
+// once and the outbox sends it after. Blocks order by their position key, then
 // their id (the server's ORDER BY); an edit expects the block's head version and makes a new one (the
 // client mints both the block ids and the version ids, so a run of edits chains before any reply).
 import type { PadAnchorDto, PadBlockDto, PadBlockKind, PadDto, PadOpDto, PadProvenance, PadViewDto } from "../../../api/dto";
 
-/** The kinds the learner edits in place (spec §10.4's "editable" column; the server's EDITABLE_KINDS). */
+/** The kinds the learner edits in place (the server's EDITABLE_KINDS). */
 export const EDITABLE_KINDS: ReadonlySet<PadBlockKind> = new Set(["text", "note", "sketch", "cell", "ink", "check_cell"]);
 
 export interface PadState {
@@ -322,7 +322,7 @@ export function restampPadOp(pads: Pads, padId: string, op: PadOpDto, now: strin
   }
 }
 
-/** Whether a block's words are the learner's own (what may be submitted and what is emitted: §10.9, §10.11). */
+/** Whether a block's words are the learner's own (what may be submitted and what is emitted). */
 export function isLearnersWords(block: PadBlockDto): boolean {
   if (block.kind === "text" || block.kind === "note") return block.provenance === "learner";
   if (block.kind === "ink") return block.provenance === "ink_transcription" || block.provenance === "learner_correction";

@@ -1,4 +1,4 @@
-// Thinking Move `/lens` palette (WB3 WC6, spec §4.6):
+// Thinking Move `/lens` palette:
 // Typing `/` inside a pad surfaces built-in study lenses (`/dissect-proof`, `/paper-to-code`)
 // alongside saved personal & ThinkFlow-extracted lenses.
 import { useEffect, useMemo, useState } from "react";

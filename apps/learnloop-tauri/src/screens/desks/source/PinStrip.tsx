@@ -1,4 +1,4 @@
-// LiquidText frozen same-book pin strip (WB3 FI5).
+// LiquidText frozen same-book pin strip.
 // Holds up to 2 pinned excerpts, collapsible, max height 140px, synced to deskEventBus.
 
 import { useEffect, useState } from "react";

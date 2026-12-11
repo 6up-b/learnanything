@@ -1,5 +1,4 @@
-// The scoped source's contracts: what a source window hands the source and gets back. Moved whole from the retired
-// standalone Reader screen (the Reader's retirement, phase 2).
+// The scoped source's contracts: what a source window hands the source and gets back.
 
 import type { ReactNode } from "react";
 import type { SourceLibraryCard } from "../../../api/dto";
@@ -17,20 +16,20 @@ import type { PaneTarget } from "../../reader/sideBySide";
 export interface ReaderOpenSource {
   card: SourceLibraryCard;
   spanId: string | null;
-  /** The reading `spanId` was found on (UX Phase 3 fix round 1, F3: Today's
-   *  threads): a span of another reading is translated, never opened as one
+  /** The reading `spanId` was found on (as Today's threads give it): a
+   *  span of another reading is translated, never opened as one
    *  of the reading the book opens on. Absent: the span is the open one's. */
   reading?: string | null;
-  /** Reader CA6b (Codex re-review F8): the return stack to open with, so a
+  /** The return stack to open with, so a
    *  check or a work through started from side by side's second pane keeps
    *  its way back there (Alt+← reopens side by side) across the shell's
-   *  practice and feedback screens. Absent: the Reader opens as before. */
+   *  practice and feedback screens. Absent: the Reader opens without one. */
   besideTrail?: ReturnStack | null;
   /** Where the learner was in the original while the book was being prepared (its window's hand-over): the reading
    *  opens there. Absent: the saved place, as before. */
   handoff?: ReadingPosition | null;
 }
-/** Reader workbench v2 (spec §7.1, §21.1): this Reader is one source window on a desk. It shows the
+/** This Reader is one source window on a desk. It shows the
  *  source pane only; the window's frame carries the title, and the rail (Guide, Ask, Notes) shows in a
  *  panel window bound to this book when the desk has one (`railHost`), else nowhere. */
 export interface ReaderWindowing {
@@ -47,15 +46,15 @@ export interface ReaderWindowing {
   onStatus?: (status: { readingSpan: string | null; progress: number; where: string | null; reading?: string | null }) => void;
   /** A video source's play/pause, for the desk's `space` (null when this source has no player). */
   onMediaReady?: (toggle: (() => void) | null) => void;
-  /** The goal lens over this reading (the desks' RD6): what to draw before a passage, in its gutter, and
-   *  the classes it takes. Absent, passages render as they always have. */
+  /** The goal lens over this reading: what to draw before a passage, in its gutter, and
+   *  the classes it takes. Absent, passages render without one. */
   lens?: ReaderLens | null;
-  /** The desks' video window (RD10): chapter ticks, the suggested chapters under the player, the player's clock. */
+  /** The desks' video window: chapter ticks, the suggested chapters under the player, the player's clock. */
   video?: VideoExtras | null;
-  /** Pen mode's way onto this source (RD8a): the text surface, the open reading's identity and the selection
+  /** Pen mode's way onto this source: the text surface, the open reading's identity and the selection
    * model for a range the pen marked (null while no text reading is shown). */
   onPenSurface?: (surface: PenSurface | null) => void;
-  /** The desk's way into this window's inquiry (spec §21.1: the companion holds the thread; the detour strip and
+  /** The desk's way into this window's inquiry (the companion holds the thread; the detour strip and
    *  alt+← stay in the window): a claim of this reading peeks, and a companion answer joins its detours. */
   onInquiryReady?: (inquiry: WindowInquiry | null) => void;
   /** Asks go to the desk's companion (a routed ask, a reconnect's "still unclear"), not to a rail the desk hides. */
@@ -80,7 +79,7 @@ export interface ReaderWindowing {
   onPairKey?: (key: "follow" | "other") => void;
   /** The learner's hand on this window (a scroll, a click, a touch), for the pair it is in. */
   onTouched?: () => void;
-  /** RW2 on a desk (spec §15.2): a problem this window opens (work through this, an exercise, a check, a resume) is
+  /** The workbench on a desk: a problem this window opens (work through this, an exercise, a check, a resume) is
    *  worked on the desk's problem pad instead of a working posture over the book. */
   onWorkOnPad?: (handoff: ProblemHandoff) => void;
 }
@@ -92,7 +91,7 @@ export interface WindowInquiry {
   noteAnswer: (exchange: WindowExchange, parent: WindowExchange | null) => void;
   /** The desk wrote an annotation on this reading (a margin note, an append): its marks are read again. */
   annotationsChanged: () => void;
-  /** The reading's own path (RW7a) in the window, for a desk with no goal: toggled, or opened; false when this
+  /** The reading's own path in the window, for a desk with no goal: toggled, or opened; false when this
    *  reading has no path to show (reading paths off). */
   showPath: (how: "toggle" | "open") => boolean;
   /** "write it myself" from the menu's Make it practice: the Reader's own question card on this passage, in the window. */
@@ -110,7 +109,7 @@ export interface ReaderLens {
   /** The same lens over a video's transcript. */
   watch?: WatchLens | null;
 }
-/** What the desk's pen layer needs of a source window's text (spec §10.10). */
+/** What the desk's pen layer needs of a source window's text. */
 export interface PenSurface {
   /** The scrolling text surface: the ink layer lives inside it, so ink scrolls with the text. */
   body: HTMLElement;
@@ -118,18 +117,18 @@ export interface PenSurface {
   /** A range's passages, one node per covered block, as a selection's (the same anchoring as a highlight). */
   nodesFor: (range: Range) => Array<{ spanId: string; quote: string; start?: number; end?: number }>;
 }
-/** RW3a "check me" on a margin cue: the item to open as an ordinary attempt on
+/** "Check me" on a margin cue: the item to open as an ordinary attempt on
  *  your own, and the passage to come back to after its feedback. */
 export interface ReaderCheckMeRequest extends CueCheckMeRequest {
   card: SourceLibraryCard;
-  /** RW4b: the sources service's import that wrote the item (an exercise's pick). */
+  /** The sources service's import that wrote the item (an exercise's pick). */
   importId?: string | null;
-  /** RW4b: an admitted exercise resumes its own problem ("practice_this"). */
+  /** An admitted exercise resumes its own problem ("practice_this"). */
   entry?: "check_me" | "practice_this";
-  /** Reader CA6b (Codex re-review F8): the way back to side by side, when the
+  /** The way back to side by side, when the
    *  check came from its second pane (the shell hands it back to the Reader). */
   besideTrail?: ReturnStack | null;
 }
-/** RW4b "use this one" on a textbook exercise: the problem to open at once
+/** "Use this one" on a textbook exercise: the problem to open at once
  *  on its verbatim statement, in the source it comes from. */
 export type ReaderExerciseRequest = ReaderWorkbenchExercise & { card: SourceLibraryCard };

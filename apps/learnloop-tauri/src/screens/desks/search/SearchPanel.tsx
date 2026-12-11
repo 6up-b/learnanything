@@ -1,4 +1,4 @@
-// Search in context (spec §9.3): `/`, the shelf's "/ switch", the Find verb, the pad menu's insert mode.
+// Search in context: `/`, the shelf's "/ switch", the Find verb, the pad menu's insert mode.
 // Words come back at once from `search.everything`; the meaning pass runs as a job, polled through the one
 // poller, and merges in with a quiet tag; a group that cannot be searched says why. ↑↓ choose, ↵ opens
 // beside the focus (or inserts, in insert mode), tab shows a group's other rows, esc closes. The rofi
@@ -17,7 +17,7 @@ export interface SearchApi {
 
 /** Words are searched this long after the last keystroke, so typing sends one search, not one per key. */
 export const SEARCH_DEBOUNCE_MS = 120;
-/** The close animation's length (spec §4.3). */
+/** The close animation's length. */
 export const SEARCH_CLOSE_MS = 140;
 
 export interface SearchPanelProps {

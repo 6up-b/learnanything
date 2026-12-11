@@ -1,4 +1,4 @@
-// Ink in pads (spec §10.10, "Freewrite pads"): each ink line is an `ink` block holding its strokes and its
+// Ink in pads: each ink line is an `ink` block holding its strokes and its
 // transcription. The line's surface takes the pen (its own strokes, the barrel erasing them); a new line starts on
 // the pad's last row; the transcription shows under the line as "read as …", labelled as what it is: LearnLoop's
 // reading, which may be wrong, until the learner fixes it (a new version, "you corrected the transcription").
@@ -14,9 +14,9 @@ import { usePenHost, type PenHost } from "./host";
 import { PenInput, type PointerLike, type Sample } from "./input";
 import { distanceToPolyline } from "./geometry";
 
-/** The pad's ruled line (spec §10.10: lined paper, 52 px rules); a line's surface is a whole number of them. */
+/** The pad's ruled line (lined paper, 52 px rules); a line's surface is a whole number of them. */
 export const RULE_PX = 52;
-/** The spec's pen width (§4.2): the stroke drawn, the eraser's reach. */
+/** The pen width: the stroke drawn, the eraser's reach. */
 const PEN_WIDTH = 2.2;
 
 type Point6 = [number, number, number, number, number, number];

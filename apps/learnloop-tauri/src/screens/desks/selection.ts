@@ -1,4 +1,4 @@
-// What the learner has selected in a desk window (spec §8.3, §8.6): the passages it touches, its text and
+// What the learner has selected in a desk window: the passages it touches, its text and
 // where it shows on the stage, read from the DOM selection. The companion anchors at it and asks about it;
 // the avoid rule keeps it uncovered.
 import type { Rect } from "./geometry";

@@ -1,4 +1,4 @@
-// A sketch block (spec §10.8): the learner's SVG canvas on a 20 px grid, "sketch · yours". Every tool works:
+// A sketch block: the learner's SVG canvas on a 20 px grid, "sketch · yours". Every tool works:
 // pen (smoothed paths, with pressure from a pen), line, arrow, box, text and eraser; drawing within 16 px of
 // the bottom grows the canvas by 60 px. Stored as typed shapes in the block's payload; LearnLoop never draws
 // here and never reads a sketch for grading.

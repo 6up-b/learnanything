@@ -1,4 +1,4 @@
-// Cross-Source Clip Accumulator rail (WB3 WC6, spec §4.6; `a` in READING scope):
+// Cross-Source Clip Accumulator rail (`a` in READING scope):
 // Thin collapsible bottom rail showing `N clips staged` with one-click
 // "drop as a comparison table", "drop as quotes" and "clear" actions.
 import { useState } from "react";

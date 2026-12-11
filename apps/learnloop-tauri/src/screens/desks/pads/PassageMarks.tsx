@@ -1,4 +1,4 @@
-// Marks beside passages in the desk's source windows (spec §10.7, §10.12): ✎ where a pad block is linked to
+// Marks beside passages in the desk's source windows: ✎ where a pad block is linked to
 // the passage (a click scrolls the pad to the block and flashes it), and a quiet ◌ where a carried question was
 // carried from ("you carried: <the question> · since <date>"), never a nudge. A mark is placed at its passage's
 // right edge in the stage's coordinates and follows scrolling; a paused window shows none.

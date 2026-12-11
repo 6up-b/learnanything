@@ -1,4 +1,4 @@
-// The ink of the pads shown on the desks (spec §10.10, "Freewrite pads"): each pad's ink lines as the server holds
+// The ink of the pads shown on the desks: each pad's ink lines as the server holds
 // them (`ink.list`), the strokes written since, and each line's reading (`ink.transcribe`, polled through the central
 // poller, cancellable). One cache per desk shell, so a window moved or reopened finds its lines and readings.
 //

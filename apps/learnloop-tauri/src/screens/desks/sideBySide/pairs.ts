@@ -1,9 +1,9 @@
-// Side by side on the desks (spec §21.1: the v1 Reader's CA6 second pane becomes "two windows in view, or a pair",
-// §5.2). The book windows themselves are unchanged; what the second pane did between the two books lives here:
+// Side by side on the desks: two windows in view, or a pair. The book windows themselves are unchanged; what
+// passes between the two books lives here:
 //
 // * the pair: which window was opened beside which (Ctrl+\ or a list's "side by side"), each keeping its own book,
 //   place and anchors;
-// * follow along (on by default, as in CA6; Ctrl+Shift+L turns it off for the pair): when one window crosses into a
+// * follow along (on by default; Ctrl+Shift+L turns it off for the pair): when one window crosses into a
 //   new section, the other moves once, to the first of its book's judged correspondents for that section, at its
 //   jump locator; a search hit never moves a window, and with none the other window stays put and says so;
 // * a window moved by following is never answered back: its own crossing that the move caused moves nothing;
@@ -11,7 +11,7 @@
 // * every crossing takes a ticket: an answer for an earlier crossing (a newer one since, a toggle, or the learner's
 //   hand on the window it would move) moves nothing, so a window the learner is reading is never pulled away.
 //
-// Records: follow_along_moved (salience only), as the second pane recorded it.
+// Records: follow_along_moved (salience only).
 import type { CorrespondentsDto } from "../../../api/dto";
 import { firstJudgedIn, targetOf } from "../../reader/sideBySide";
 

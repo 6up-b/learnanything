@@ -1,9 +1,9 @@
-// Panel windows (spec §5.2, §21.1): the v1 Reader's surfaces that have no workbench home yet, hosted
-// unchanged inside desk windows until their replacements land.
+// Panel windows: the Reader's surfaces that have no desk window of their own, hosted
+// unchanged inside desk windows.
 //
 // - guide, notes: the source window of that book renders its rail (Guide, Ask, Notes) into this
 //   window's body, so the rail keeps the one Reader state it belongs to; this window opens it on its tab.
-// - path: no longer a window (the reading's path is the book window's own, `p`); a stored one is restored there
+// - path: not a window (the reading's path is the book window's own, `p`); a stored one is restored there
 //   (model/restore.ts). Its title stays for that line.
 // - library, compare: the library pane (ask across the library, compare, keep, roles), its hits opening beside;
 //   a practice pick or a textbook exercise chosen there opens in its book's window beside.
@@ -104,7 +104,7 @@ export function LibraryPanel({
       reading: { sourceId: card.sourceId, revisionId: at.revisionId, extractionId: at.extractionId } });
     onOpenHit({ sourceId: card.sourceId, extractionId: at.extractionId, spanId: at.spanId });
   };
-  // A textbook exercise (RW4b): "use this one" hands the shell the exercise and opens its book beside, whose window
+  // A textbook exercise: "use this one" hands the shell the exercise and opens its book beside, whose window
   // opens the problem; "open in the book" opens the book there.
   const [opening, setOpening] = useState<string | null>(null);
   const useExercise = (candidate: ExerciseCandidate) => {
@@ -134,8 +134,8 @@ export function LibraryPanel({
         openSourceId: anchor.sourceId, identity: { sourceId: anchor.sourceId, revisionId: anchor.revisionId, extractionId: anchor.extractionId } });
       return;
     }
-    // Typed words are the ask box's (review fix round, major 19): books named in them are read first ("Compare A and B
-    // on X"), as the old library page and a book's own ask box do.
+    // Typed words are the ask box's: books named in them are read first ("Compare A and B
+    // on X"), as a book's own ask box does.
     void ctl.askBox(anchor
       ? { query: text, entry: "library_search", extractionId: anchor.extractionId, spanIds: anchor.spanIds,
         identity: { sourceId: anchor.sourceId, revisionId: anchor.revisionId, extractionId: anchor.extractionId } }

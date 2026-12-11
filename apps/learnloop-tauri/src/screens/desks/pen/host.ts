@@ -1,4 +1,4 @@
-// What a source window's pen layer needs from the desks (spec §10.10): pen mode and its switch, the client's one
+// What a source window's pen layer needs from the desks: pen mode and its switch, the client's one
 // write sequence for ink, ids, the RPCs it calls and the central poller. DeskShell provides it; tests provide fakes.
 import { createContext, useContext } from "react";
 import type {

@@ -1,8 +1,8 @@
-// "◇ suggested chapters" under a video window's player (spec §7.9; RD10): each chapter's time range, title and LO tag,
+// "◇ suggested chapters" under a video window's player: each chapter's time range, title and LO tag,
 // with accept (stored; its tick joins the scrub track and its range the minimap) and not this (dismissed, logged).
 // The chapters are judged on the learner's ask ("suggest from the transcript"): a polled job, polled only while the
 // window is live, cancellable while it runs. A suggestion is a proposal: it never changes coverage. Accepting one
-// does (owner decision 2026-11-23): its range then counts as a place its topics are taught, once; the panel says so
+// does: its range then counts as a place its topics are taught, once; the panel says so
 // before the learner accepts.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ChaptersJobDto, VideoChapterDto } from "../../../api/dto";

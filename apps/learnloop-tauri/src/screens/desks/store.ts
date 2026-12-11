@@ -1,4 +1,4 @@
-// One desk store per vault (spec §3.4, §3.5): the workspace the desks show, the outbox that persists it,
+// One desk store per vault: the workspace the desks show, the outbox that persists it,
 // and the reconciling of the two with the server. It outlives the mounted shell: leaving the desks and
 // coming back finds the same store, so one client never has two outboxes allocating the same numbers,
 // and changes queued before leaving are still sent.
@@ -8,7 +8,7 @@
 // (re-stamping the versions it expects), and reports the changes that no longer apply, instead of
 // dropping everything queued after the failure.
 //
-// Pads live here too (spec §10.5): a pad is read once (`pad.get`) and then changed locally op by op through the
+// Pads live here too: a pad is read once (`pad.get`) and then changed locally op by op through the
 // pad model, its batches queued in the same outbox (one numbering a client), reconciled the same way.
 import type { DeskOpDto, DeskStateDto, PadBlockSubmissionDto, PadOpDto, PadViewDto, WriteOpResultDto } from "../../api/dto";
 import { EMPTY_WORKSPACE, OpRefusal, fromDeskState, restampOp, type Step, type Workspace } from "./model/workspace";
@@ -231,7 +231,7 @@ export class DeskStore {
     }
   }
 
-  /** Queue one ink save (pen and ink, RD8a): sent after the batches before it, retried until the server's
+  /** Queue one ink save (pen and ink): sent after the batches before it, retried until the server's
    * receipt; a resent ink id with the same strokes is a no-op on the server. */
   commitInk(ink: InkSaveBody): void {
     this.outbox.enqueueInk(ink);

@@ -1,4 +1,4 @@
-// Scim faceted structural skim bar & span tint helper (WB3 FI4).
+// Scim faceted structural skim bar & span tint helper.
 // Toggles Definitions · Core Claims · Assumptions · Limits; dims untagged prose to 45%.
 
 import type { CSSProperties } from "react";

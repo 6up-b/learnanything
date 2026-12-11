@@ -1,4 +1,4 @@
-// PaperWeaver "Bridge from what you know" collapsible section header (WB3 FI3).
+// PaperWeaver "Bridge from what you know" collapsible section header.
 // Grounds an unread/in-progress section in the learner's demonstrated ● LOs.
 
 import { useState } from "react";

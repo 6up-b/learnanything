@@ -1,4 +1,4 @@
-// A thread window (spec §7.8): one Reader thread, its root question and every follow-up under it, read from
+// A thread window: one Reader thread, its root question and every follow-up under it, read from
 // the source's ask history. A thread names only its root exchange; the window's view carries the reading it
 // was asked in (set when it is opened from the companion or a search), without which it says where to find it.
 import { useEffect, useState } from "react";

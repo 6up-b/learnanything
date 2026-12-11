@@ -1,4 +1,4 @@
-// A pad stack window (spec §10.1–§10.9): one window, one scroller, each pad's sticky tab and paper siblings.
+// A pad stack window: one window, one scroller, each pad's sticky tab and paper siblings.
 // Tabs of pads passed pile at the top and tabs of pads ahead wait at the bottom; the open tab merges with its
 // paper, and under the `distance` grade the face widens to meet the paper as it is revealed. The running
 // pad is a dated notebook ending in "jot · it lands here by default". Every editable block opens in place;
@@ -78,9 +78,9 @@ const NO_OPENINGS: string[] = [];
 const noSubscribe = () => () => undefined;
 const noVersion = () => 0;
 
-/** Hover cards (spec §10.6): open 160 ms after the pointer settles, hide 220 ms after it leaves. */
+/** Hover cards: open 160 ms after the pointer settles, hide 220 ms after it leaves. */
 export const CARD_MS = { open: 160, hide: 220 } as const;
-/** A block reached from a passage's ✎ link flashes this long (spec §10.7). */
+/** A block reached from a passage's ✎ link flashes this long. */
 export const FLASH_MS = 1800;
 const GRADE_KEY = "learnloop.desks.tabGrade";
 
@@ -155,7 +155,7 @@ export interface PadStackProps {
    * its own ⓘ above the pads. */
   info?: boolean;
   onInfo?: (open: boolean) => void;
-  /** Optional WB3 atomic Turn Into handler (commits `transform_block` when wired by host). */
+  /** Optional atomic Turn Into handler (commits `transform_block` when wired by host). */
   onTransformBlock?: (padId: string, blockId: string, expectedHead: string, targetKind: string) => void;
 }
 
@@ -171,7 +171,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   const paused = useWindowPaused();
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
-  // A stack's items are its pads and its Teacher lessons (spec §11.1), keyed as lesson/model says; a lesson's
+  // A stack's items are its pads and its Teacher lessons, keyed as lesson/model says; a lesson's
   // additions pad is read with it.
   const lessons = host.lessons ?? null;
   const lessonsVersion = useSyncExternalStore(lessons?.desk.subscribe ?? noSubscribe, lessons?.desk.getVersion ?? noVersion);
@@ -195,7 +195,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   }, [padIds, paused, store, lessons, lessonsVersion]);
   const pads = padIds.map((padId) => store.pads[padId] ?? null);
   const today = host.today();
-  // Ink (RD8a): the pads' ink lines are read once shown; their readings stop when the window closes.
+  // Ink: the pads' ink lines are read once shown; their readings stop when the window closes.
   const pen = usePenHost();
   const [inkView, setInkView] = useState<Record<string, { hidden?: boolean; dotted?: boolean }>>({});
   // "type what you wrote" asked for a line (a problem pad's ladder offers it for a line it cannot see yet).
@@ -672,7 +672,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
     },
     newPad(title) {
       const padId = host.mintId("pad");
-      // In pen mode a new pad is a handwritten one (spec §10.10, "Freewrite pads").
+      // In pen mode a new pad is a handwritten one.
       const byHand = Boolean(pen?.on);
       const name = byHand ? "Pad · ✎ by hand" : `Pad · ${title ? `“${title.slice(0, 40)}”` : "new notes"}`;
       if (!write(padId, [{ op: "create_pad", kind: byHand ? "ink" : "named", title: name, homeDeskId: host.deskId }])) return;
@@ -716,7 +716,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       return true;
     },
     openFrameMenu(request) {
-      // A right-click inside a notebook frame (spec §11.3), labelled for the notebook's owner; its text is the
+      // A right-click inside a notebook frame, labelled for the notebook's owner; its text is the
       // frame's selection (untrusted notebook text, shown only quoted).
       const padId = request.lessonId ? lessons?.desk.additionsFor(request.lessonId) ?? `lesson:${request.lessonId}` : request.padId ?? "";
       menuOpening.current++;
@@ -1161,7 +1161,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           </div>
         ) : null}
         {state.pad.kind === "problem" && state.pad.workbenchSessionId && host.problems ? (
-          // An RW2 problem's workbench, hosted here (spec §15.2); the pad's own blocks follow it.
+          // A problem's workbench, hosted here; the pad's own blocks follow it.
           <ProblemPad sessionId={state.pad.workbenchSessionId} host={host.problems} ink={problemInk(state, padId)} />
         ) : null}
         {days.map((group, groupIndex) => (
@@ -1191,7 +1191,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
 
   const tabLabel = (state: PadState | null, padId: string, index: number): ReactNode => {
     if (isLessonItem(padId)) {
-      // "Teacher lesson · <topic>" and "made <date> from your <what>" (spec §11.1).
+      // "Teacher lesson · <topic>" and "made <date> from your <what>".
       const lessonId = lessonOfKey(padId);
       const summary = lessonId ? lessons?.desk.summary(lessonId) ?? null : null;
       return (

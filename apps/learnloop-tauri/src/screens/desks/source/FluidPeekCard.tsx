@@ -1,4 +1,4 @@
-// Fluid Documents inline interline peek card with CiteSee ○/◌/● provenance (WB3 FI2).
+// Fluid Documents inline interline peek card with CiteSee ○/◌/● provenance.
 // Splits the reading flow softly under the current paragraph and collapses cleanly on Esc.
 
 import { useEffect } from "react";

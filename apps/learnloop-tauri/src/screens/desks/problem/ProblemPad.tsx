@@ -1,5 +1,5 @@
-// An RW2 problem hosted on its pad (spec §15.2: "RW2's workbench session is shown as a pad of kind `problem`… its
-// help ladder and checks are unchanged. Only the frame moves"). The pad shows the very workbench the Reader's working
+// A workbench problem hosted on its pad: the workbench session is shown as a pad of kind `problem`, its help ladder
+// and checks unchanged; only the frame moves. The pad shows the very workbench the Reader's working
 // posture showed (screens/workbench/Workbench: its steps in `workbench_steps`, I'm stuck and the help ladder, the
 // check, Submit, Leave for now and Abandon, through the workbench services), so a problem opened in a source window
 // is worked on the desk's pad, beside the book rather than over it. Leave and Abandon keep the pad with a way back;
@@ -24,7 +24,7 @@ export interface ProblemHost {
   onError: (message: string) => void;
 }
 
-/** A problem pad's ink lines (pen and ink, owner decision 2026-11-23): each line with text is a step of the problem. */
+/** A problem pad's ink lines (pen and ink): each line with text is a step of the problem. */
 export interface ProblemInk {
   /** Every ink line on the pad, in order. */
   lines: ReadonlyArray<{

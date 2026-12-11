@@ -1,4 +1,4 @@
-// Interactive inline paper-token SVG + KaTeX FormulaDAG mirroring wigglystuff.FormulaDAG (WB3 FI1).
+// Interactive inline paper-token SVG + KaTeX FormulaDAG mirroring wigglystuff.FormulaDAG.
 // Base formulas sit on row 0 at the top; dependent formulas cascade downward by topological depth.
 // \use{name} edges share producer color coding; hover highlights upstream ancestors (amber) and
 // downstream dependents (cyan/ink); veiled nodes mask all tex/symbol/label with zero leakage.

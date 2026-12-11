@@ -1,4 +1,4 @@
-// Optional 1-sentence (~15 words) Checkpoint Synthesis gate at the end of core sections (WB3 FI6).
+// Optional 1-sentence (~15 words) Checkpoint Synthesis gate at the end of core sections.
 // Never forced, dismissible with Esc or Skip; submits a Tier-2 learner pad block (never graded).
 
 import { useState } from "react";

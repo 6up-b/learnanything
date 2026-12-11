@@ -1,8 +1,8 @@
-// The sticky-tab stack's geometry (spec §10.1), pure: where each tab sticks, which pad is active, how much
+// The sticky-tab stack's geometry, pure: where each tab sticks, which pad is active, how much
 // each tab merges into its paper (m over 56 px) and each tab's side margin under the three width grades. The
-// window writes these per tab each scroll frame (never as an inherited variable, §3.6).
+// window writes these per tab each scroll frame (never as an inherited variable).
 
-/** Presentation values from the mockup (spec §4.3). */
+/** Presentation values from the mockup. */
 export const TAB_SIZES = { tab: 30, mergeOver: 56, orderStep: 9, distanceBase: 14, distanceStep: 9, distanceCap: 4 } as const;
 
 export type TabGrade = "flat" | "order" | "distance";
@@ -22,7 +22,7 @@ export function stuckTop(i: number, n: number, natural: number, viewport: number
   return Math.max(top, Math.min(bottom, natural));
 }
 
-/** The paper's least height: one pad fills the column, with blank space under short content (O1). */
+/** The paper's least height: one pad fills the column, with blank space under short content. */
 export function paperMinHeight(viewport: number, n: number): number {
   return Math.max(0, viewport - n * TAB_SIZES.tab);
 }

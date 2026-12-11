@@ -1,4 +1,4 @@
-// The page side of pen marks on a source (spec §10.10): the probes the recognizer reads, and the ranges and boxes
+// The page side of pen marks on a source: the probes the recognizer reads, and the ranges and boxes
 // a recognized stroke marks. Reads the DOM's layout (caret ranges and client rects), so it runs in the real
 // webview; the rules it feeds are in `recognizer.ts`.
 import type { Box, LineBox, Point, RecognizerPage } from "./recognizer";
@@ -72,7 +72,7 @@ export function rangeBetween(host: HTMLElement, a: Point, b: Point): Range | nul
     return null;
   }
   if (range.collapsed) return null;
-  // Whole words (spec §10.10, "snapped to the words"): a stroke ending midway through a word takes all of it,
+  // Whole words: a stroke ending midway through a word takes all of it,
   // so the highlight never keeps half a word.
   const isWord = (ch: string | undefined) => ch !== undefined && !/\s/.test(ch);
   if (range.startContainer.nodeType === Node.TEXT_NODE) {

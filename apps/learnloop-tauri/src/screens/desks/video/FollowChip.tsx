@@ -1,4 +1,4 @@
-// A book window's follow-along chip in its head (spec §7.5; RD10): "following ▶ <chapter> <time> · <passage label>",
+// A book window's follow-along chip in its head: "following ▶ <chapter> <time> · <passage label>",
 // "… · no passage here", or "unlinked · u to follow ▶ <chapter>". Shown only on a desk with a video. A click is `u`.
 import { useSyncExternalStore } from "react";
 import type { VideoDesk } from "./desk";

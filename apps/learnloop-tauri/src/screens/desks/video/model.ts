@@ -1,4 +1,4 @@
-// Video and carried polish (spec §7.4, §7.5, §7.9; RD10), the pure part: the follow chip's words, which correspondent
+// Video and carried polish, the pure part: the follow chip's words, which correspondent
 // passage a book follows (the goal path's primary section first), the scrub track's chapter ticks and the minimap's
 // ranges, and the timestamp line.
 import type { FollowAlongDto, VideoChapterDto } from "../../../api/dto";
@@ -20,7 +20,7 @@ export interface FollowedPassage {
 }
 
 /** The passage a book follows for the playing cue's section: among its LOs' correspondent sections in the book, the
- * goal path's primary section where one is (spec §7.5 step 3), else the first judged one. None without a landing. */
+ * goal path's primary section where one is, else the first judged one. None without a landing. */
 export function choosePassage(result: FollowAlongDto | null, bookExtractionId: string,
                               primaryFor: (learningObjectId: string) => { extractionId: string; sectionId: string } | null): FollowedPassage | null {
   if (!result || result.status !== "following") return null;
@@ -75,7 +75,7 @@ export function chapterRanges(chapters: readonly VideoChapterDto[], duration: nu
     .map((chapter) => ({ start: Math.max(0, chapter.t0 / duration), end: Math.min(1, chapter.t1 / duration) }));
 }
 
-/** The timestamp key's line (spec §7.4): "▶ <video> at m:ss". */
+/** The timestamp key's line: "▶ <video> at m:ss". */
 export function timestampLine(videoTitle: string, t: number): string {
   return `▶ ${videoTitle} at ${clockWords(t)}`;
 }

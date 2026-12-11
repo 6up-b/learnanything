@@ -1,4 +1,4 @@
-// Pen input (spec §10.10 "Input rules"): which pointers draw, the pen's barrel button as an eraser, and the
+// Pen input: which pointers draw, the pen's barrel button as an eraser, and the
 // samples a stroke keeps. Pure apart from the event objects it reads, so it is tested with plain objects.
 //
 // - Touch never draws (palm rejection): a touch pointer is ignored, and so is any second pointer while a stroke

@@ -1,4 +1,4 @@
-// A video window on the desks (spec §7.4, §7.9; RD10): the Reader's source pane for the video (SourceWindow), with the
+// A video window on the desks: the Reader's source pane for the video (SourceWindow), with the
 // suggested chapters under its player, the accepted chapters' ticks on its scrub track, and its player's clock handed
 // to the desk (follow-along, the timestamp key).
 import { useCallback, useMemo, useSyncExternalStore, type ComponentProps } from "react";

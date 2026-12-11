@@ -1,4 +1,4 @@
-// Ephemeral Marimo/Python sandbox popover (WB3 WC6, spec §4.6; `alt+shift+x`):
+// Ephemeral Marimo/Python sandbox popover (`alt+shift+x`):
 // Floating paper-styled scratch cell. `Esc` discards cleanly (zero pad clutter);
 // `alt+p` or `Keep in pad` promotes to a permanent `cell` block in the active pad.
 import { useEffect, useState } from "react";

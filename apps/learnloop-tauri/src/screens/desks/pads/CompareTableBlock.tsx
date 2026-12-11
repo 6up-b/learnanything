@@ -1,4 +1,4 @@
-// Living compare_table pad block (WB3 WC1, spec §4.1): gutter `⇄`, source columns with verbatim `§` quote,
+// Living compare_table pad block: gutter `⇄`, source columns with verbatim `§` quote,
 // 1-line summary, per-cell `↻` refresh, cold-check veil, editable `› you` synthesis column, and `+ book` / `+ point`.
 import { useEffect, useRef, useState } from "react";
 import type { CellDraft } from "../store";

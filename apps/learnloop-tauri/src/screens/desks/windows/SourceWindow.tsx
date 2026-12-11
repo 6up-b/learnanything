@@ -1,4 +1,4 @@
-// Book, PDF, paper, web and video windows (spec §7.1, §7.4): one Reader source pane per window, as a
+// Book, PDF, paper, web and video windows: one Reader source pane per window, as a
 // scoped instance. The Reader's hooks (selection, capture, margin cues, figures, the watch panel and
 // its transcript) run unchanged inside it; what makes it one window among many is around it: its
 // listeners go through the desk's router, its timers and media pause when it leaves the view, and it
@@ -65,7 +65,7 @@ export function SourceWindow({
   reader?: ReaderPassThrough;
   /** The goal lens over this reading (marks, callouts, dimming), or none. */
   lens?: ReaderLens | null;
-  /** A video window's extras (RD10: chapters, ticks, the player's clock), or none. */
+  /** A video window's extras (chapters, ticks, the player's clock), or none. */
   video?: VideoExtras | null;
   /** The desk's way into the window's detours and reconnect (a claim peeks; a companion answer joins them). */
   onInquiryReady?: (inquiry: WindowInquiry | null) => void;
@@ -86,13 +86,13 @@ export function SourceWindow({
   onSection?: ReaderWindowing["onSection"];
   onPairKey?: ReaderWindowing["onPairKey"];
   onTouched?: ReaderWindowing["onTouched"];
-  /** A problem opened in this window is worked on the desk's problem pad (spec §15.2). */
+  /** A problem opened in this window is worked on the desk's problem pad. */
   onWorkOnPad?: ReaderWindowing["onWorkOnPad"];
   /** Whether this window's reading is skimmed now (the app holds the leave-time offer while the book read is). */
   onSkimming?: (muted: boolean) => void;
   /** The place in the original the learner was at while the book was prepared in this window's place. */
   handoff?: ReadingPosition | null;
-  /** WB3 In-Text Flow Instruments & FormulaDAG optional hooks. */
+  /** In-Text Flow Instruments & FormulaDAG optional hooks. */
   flow?: SourceFlowProps | null;
 }) {
   const onTitle = useCallback((title: string) => onStatus({ title }), [onStatus]);
@@ -100,7 +100,7 @@ export function SourceWindow({
     (status: { readingSpan: string | null; progress: number; where: string | null; reading?: string | null }) => onStatus(status),
     [onStatus],
   );
-  // Pen mode's way onto the text (RD8a): the pen layer mounts on the surface the Reader hands over.
+  // Pen mode's way onto the text: the pen layer mounts on the surface the Reader hands over.
   const [penSurface, setPenSurface] = useState<PenSurface | null>(null);
   const windowing = useMemo<ReaderWindowing>(
     () => ({ railHost, onTitle, onJumpReady, onMediaReady, onStatus: onReaderStatus, lens, video, onPenSurface: setPenSurface, onInquiryReady, onAsk, onOpenPath, openNote, openNoteRequest, drainHost, onOpenBeside, onOpenPair, onSection, onPairKey, onTouched, onWorkOnPad }),

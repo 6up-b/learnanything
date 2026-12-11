@@ -1,4 +1,4 @@
-// The desk drain (spec §10.12; alt+shift+q): "Closing “<desk>”" with today's pads, each with what it holds
+// The desk drain (alt+shift+q): "Closing “<desk>”" with today's pads, each with what it holds
 // (its first and last lines) before anything is asked. One key each: Nk keep, Nl leave, Nc carry “<last line>”
 // when the last line is a question. Skipping costs nothing; leave keeps a pad in the desk's history.
 import { useEffect, useRef, useState } from "react";
@@ -13,7 +13,7 @@ export interface DrainActions {
   carry: (text: string, padId: string) => Promise<void>;
 }
 
-/** An unprocessed `*` salience mark dropped during this session (WB3 WC4, spec §4.4). */
+/** An unprocessed `*` salience mark dropped during this session. */
 export interface SalienceMarkRow {
   annotationId: string;
   sourceId: string;

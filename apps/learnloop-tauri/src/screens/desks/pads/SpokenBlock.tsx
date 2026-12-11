@@ -1,4 +1,4 @@
-// 1-tap spoken Explain-Back pad block (WB3 WC3, spec §4.3): calm record/stop waveform pill, editable transcript
+// 1-tap spoken Explain-Back pad block: calm record/stop waveform pill, editable transcript
 // with `spoken_transcription` / `learner_correction` provenance badge, and explicit `Submit as teach-back` exit.
 import { useEffect, useState } from "react";
 

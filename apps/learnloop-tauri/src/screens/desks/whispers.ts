@@ -1,4 +1,4 @@
-// Scott Jenson Just-in-Time Mechanic Whispers (WB3 WC7, spec §4.7):
+// Scott Jenson Just-in-Time Mechanic Whispers:
 // Client-side behavior detector backed by persistent dismissal (`ui_mechanic_whispers`).
 // Rules: max 1 whisper per session, never modal, auto-dismisses after 10s or on click,
 // never repeats once dismissed or adopted.

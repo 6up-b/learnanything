@@ -1,5 +1,5 @@
-// The pad's overlays: the pad menu (spec §9.2, its marimo row inserting a cell run in the pad's notebook),
-// the arrange overlay (§10.2), and the sheets for submitting a block (§10.9) and making a line into practice.
+// The pad's overlays: the pad menu (its marimo row inserting a cell run in the pad's notebook),
+// the arrange overlay, and the sheets for submitting a block and making a line into practice.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PadBlockDto, PadBlockKind, PadProvenance } from "../../../api/dto";
 import type { MenuObjectInput } from "../../../api/dto";
@@ -18,7 +18,7 @@ export interface MenuRequest {
   text: string;
   x: number;
   y: number;
-  /** Opened from a notebook frame (spec §11.3): the header's label ("the lesson", "your pad") and the insert row's
+  /** Opened from a notebook frame: the header's label ("the lesson", "your pad") and the insert row's
    * words; the text is the frame's selection, untrusted notebook text (only ever shown quoted, as text). */
   label?: string;
   insertLabel?: string;
@@ -71,7 +71,7 @@ function anchorsOf(state: PadState | null, blockId: string | null): Array<{ extr
   return fromLinks;
 }
 
-/** The pad menu (spec §9.2) in the one context menu: the rows on the line's words, then the inserts, then muting
+/** The pad menu in the one context menu: the rows on the line's words, then the inserts, then muting
  * suggestions; its promoted rows come from passage.promoted for the line (its passages are its own links). */
 export function PadMenu({ request, host, windowId, state, muted, onClose, onInsert, onNote, onSubmit, onMute }: {
   request: MenuRequest;
@@ -129,7 +129,7 @@ export function PadMenu({ request, host, windowId, state, muted, onClose, onInse
   // practice, a carried question, a lesson) are left out, as a protected passage is never copied into a pad.
   const textRows = withheld !== false ? allTextRows.filter((row) => row.key === "n") : allTextRows;
   const insertRows: Row[] = [
-    // §9.2 gives this row the letter k, but an open menu's j/k move the selection (§5.4's matrix): moving
+    // This row would take the letter k, but an open menu's j/k move the selection: moving
     // wins, so the row is chosen with ↑↓ ↵ (or alt+d from the pad) and shows no letter.
     { key: "sketch", glyph: "✎", label: "Sketch cell", note: "pen, line, arrow, box, text · yours", run: close(() => onInsert({ kind: "sketch", provenance: "learner", payload: { width: 480, height: 160, items: [] } })) },
     { ...MARIMO_CELL_ROW, run: close(() => onInsert(MARIMO_CELL_INSERT)) },
@@ -380,7 +380,7 @@ export function pendingTeachBackQuestion(currentAnswer: string | null | undefine
   }
 }
 
-/** "Submit this block as…" (spec §10.9): my answer to the problem pad's item or the check cell's, or a teach-back
+/** "Submit this block as…": my answer to the problem pad's item or the check cell's, or a teach-back
  * of the idea of a passage the block is linked to. Only the learner's own words; the server refuses quoted text.
  * A teach-back that asks a follow-up goes on here, turn by turn, until it is graded. */
 export function SubmitSheet({ host, state, blockId, onClose }: { host: PadsHost; state: PadState | null; blockId: string; onClose: () => void }) {

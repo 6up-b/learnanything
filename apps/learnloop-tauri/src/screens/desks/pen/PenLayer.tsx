@@ -1,7 +1,7 @@
-// Pen and ink on a source window (spec §10.10): the ink layer inside the window's scroller (so ink scrolls with
+// Pen and ink on a source window: the ink layer inside the window's scroller (so ink scrolls with
 // the text), the pen's input, the recognizer's marks and their chips, and the handwritten margin note.
 //
-// What each recognition persists (the spec's table):
+// What each recognition persists:
 // - an underline: a highlight annotation snapped to the words; a bracket: a highlight on every paragraph spanned;
 // - a strike: a disposition annotation, "I disagree / doesn't make sense";
 // - a margin stroke: an interpretation annotation (the handwritten note) holding the ink, with its transcription;
@@ -38,7 +38,7 @@ import {
 } from "./geometry";
 import "./pen.css";
 
-/** The spec's pen stroke width (§4.2), the eraser's reach either side of a stroke. */
+/** The pen's stroke width, the eraser's reach either side of a stroke. */
 export const PEN_WIDTH = 2.2;
 export const STRIKE_WORDS = "I disagree / doesn't make sense";
 /** A whole block's end, as the Reader anchors one (ReaderScreen's whole-passage capture). */
@@ -442,7 +442,7 @@ function PenLayerOn({ host, surface }: { host: PenHost; surface: PenSurface }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [body, persist, surface, update]);
 
-  // The margin note's transcription (spec §10.10): asked once its ink is saved, polled through the central poller.
+  // The margin note's transcription: asked once its ink is saved, polled through the central poller.
   const polls = useRef(new Map<string, () => void>());
   /** Each note's reading job on the server, stopped when the note is taken back or the window closes. */
   const jobs = useRef(new Map<string, string>());

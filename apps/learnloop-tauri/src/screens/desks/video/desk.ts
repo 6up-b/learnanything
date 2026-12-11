@@ -1,4 +1,4 @@
-// The desks' videos (spec §7.4, §7.5, §7.9; RD10), as an external store (useSyncExternalStore): each video window's
+// The desks' videos, as an external store (useSyncExternalStore): each video window's
 // clock, what each book window follows (follow-along), which books the learner unlinked (`u`), and each video's
 // accepted chapters (the scrub track's ticks, the shelf row's minimap).
 //

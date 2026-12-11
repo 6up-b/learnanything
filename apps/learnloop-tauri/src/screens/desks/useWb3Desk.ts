@@ -307,7 +307,7 @@ export function useWb3Desk({
   getGoalIdRef.current = getGoalId;
   const resolveGoalId = useCallback(() => getGoalIdRef.current?.() ?? goalIdRef.current, []);
 
-  // -- 1. Desk posture (Syllabus vs Quest, WB3 RP5) -------------------------------------------------
+  // -- 1. Desk posture (Syllabus vs Quest) ----------------------------------------------------------
   const [posturesByDesk, setPosturesByDesk] = useState<Record<string, DeskPosture>>({});
   const posture: DeskPosture = deskId ? (posturesByDesk[deskId] ?? "syllabus") : "syllabus";
 
@@ -327,7 +327,7 @@ export function useWb3Desk({
     [client, deskId, resolveGoalId],
   );
 
-  // -- 2. PathView non-modal rail vs full mode, dependency trace & Timeful Pass 1/2 (RP1, RP3, RP4) -
+  // -- 2. PathView non-modal rail vs full mode, dependency trace & Timeful Pass 1/2 -----------------
   // Defaults to "full" so `p` preserves existing modal dialog behavior; `shift+p` toggles "rail" <-> "full".
   const [pathMode, setPathMode] = useState<PathViewMode>("full");
   const pathModeRef = useRef<PathViewMode>(pathMode);
@@ -417,7 +417,7 @@ export function useWb3Desk({
     [openPassage, passInfo, toast],
   );
 
-  // -- 3. Stacked Detour Spines (RP2) ---------------------------------------------------------------
+  // -- 3. Stacked Detour Spines ---------------------------------------------------------------------
   const [spines, setSpines] = useState<StackedSpineItem[]>([]);
 
   const pushDetourSpine = useCallback((spine: StackedSpineItem) => {
@@ -448,7 +448,7 @@ export function useWb3Desk({
     });
   }, []);
 
-  // -- 4. Cross-Source Clip Accumulator (WC6, `a`) --------------------------------------------------
+  // -- 4. Cross-Source Clip Accumulator (`a`) -------------------------------------------------------
   const [stagedClips, setStagedClips] = useState<StagedClip[]>([]);
 
   const stageClip = useCallback(
@@ -611,7 +611,7 @@ export function useWb3Desk({
     [commitPadOps, ensureRunningPad, mintId, toast],
   );
 
-  // -- 5. Ephemeral Sandbox Popover (WC6, `alt+shift+x`) --------------------------------------------
+  // -- 5. Ephemeral Sandbox Popover (`alt+shift+x`) -------------------------------------------------
   const [sandboxOpen, setSandboxOpen] = useState(false);
   const toggleSandbox = useCallback(() => setSandboxOpen((open) => !open), []);
   const closeSandbox = useCallback(() => setSandboxOpen(false), []);
@@ -754,7 +754,7 @@ export function useWb3Desk({
     [client, commitPadOps, ensureRunningPad, mintId, reloadPad, spokenRecording, toast],
   );
 
-  // -- 7. Scott Jenson Just-in-Time Mechanic Whispers (WC7) -----------------------------------------
+  // -- 7. Scott Jenson Just-in-Time Mechanic Whispers -----------------------------------------------
   const whisperDetector = useMemo(
     () => new WhisperDetector({ storage: whisperStorage }),
     [whisperStorage],
@@ -822,7 +822,7 @@ export function useWb3Desk({
     [showWhisper, timers, whisperDetector],
   );
 
-  // -- 8. deskEventBus subscriptions & Companion context helpers (FI1, FI5, DA2) --------------------
+  // -- 8. deskEventBus subscriptions & Companion context helpers ------------------------------------
   const [elasticHighlight, setElasticHighlight] = useState<ElasticHighlightPayload | null>(null);
   const [hunchEnabledByDesk, setHunchEnabledByDesk] = useState<Record<string, boolean>>({});
   const hunchEnabled = deskId ? (hunchEnabledByDesk[deskId] ?? true) : true;
@@ -866,7 +866,7 @@ export function useWb3Desk({
     return { pinnedSpanIds, recentSymbolLookups };
   }, []);
 
-  // -- 9. In-Text Flow Instruments & FormulaDAG state per extraction (FI1–FI6) ----------------------
+  // -- 9. In-Text Flow Instruments & FormulaDAG state per extraction --------------------------------
   const [flowCache, setFlowCache] = useState<Record<string, SectionFlowCache>>({});
   const [pinsByExtraction, setPinsByExtraction] = useState<Record<string, PinnedExcerpt[]>>({});
   const [skimEnabledByExtraction, setSkimEnabledByExtraction] = useState<Record<string, boolean>>({});

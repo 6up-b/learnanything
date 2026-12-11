@@ -1,4 +1,4 @@
-// An RW2 problem on a pad (spec §15.2, §21.1 "Workbench (RW2a–d): problem pads"): the workbench session a source
+// A workbench problem on a pad: the workbench session a source
 // window opened, handed to the desk's problem pad that shows it. The session itself is the workbench's (its steps in
 // `workbench_steps`, its help ladder and checks unchanged); this module only carries what the opening knew (the
 // session as it came back, the serve it answers, the book it is on) from the window that opened it to the pad that

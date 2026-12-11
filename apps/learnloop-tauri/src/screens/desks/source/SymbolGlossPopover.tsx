@@ -1,4 +1,4 @@
-// ScholarPhi position-sensitive hover gloss pill (WB3 FI1).
+// ScholarPhi position-sensitive hover gloss pill.
 // Renders <100ms from the cached section symbol index and strictly masks veiled entries.
 
 import { useEffect } from "react";

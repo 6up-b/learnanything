@@ -1,9 +1,8 @@
-// The pen recognizer on sources (spec §10.10): one finished stroke, classified by its shape and where it sits
+// The pen recognizer on sources: one finished stroke, classified by its shape and where it sits
 // against the text. Pure: the page is reached only through the probes in `RecognizerPage`, so the rules are
 // table-tested on synthetic strokes.
 //
-// The rules and their numbers are the spec's recognizer geometry (§10.10's table), taken from the mockup's
-// recognizer with the details the table leaves out:
+// The rules and their numbers are the mockup recognizer's geometry, with every detail spelled out:
 // - closed loop: the ends within 30 px, wider than 30 px and taller than 16 px → a selection (lasso);
 // - tall and narrow in the margin (taller than 40 px, narrower than 26 px) → a bracket;
 // - any other stroke in the margin → a handwritten note;

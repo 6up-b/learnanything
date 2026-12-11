@@ -1,14 +1,13 @@
-// The scoped source: one book's Reader in a desk's source window (spec_reader_workbench_v2 §7.1), extracted from the
-// old standalone ReaderScreen (P3 slice 1: spec_p3_reader_integration §3-§5; spec_tauri_ui §3 P3), which the Reader's
-// retirement deleted (docs/reviews/reader-rd-retire.md, phase 2).
+// The scoped source: one book's Reader in a desk's source window (how it replaced the standalone Reader screen:
+// docs/reviews/reader-rd-retire.md).
 //
 // A window opens one book for its life: its live marker-markdown render view (blocks + per-block health) from
 // `reader.render_view`, which resolves the source id to its latest completed extraction; a book still being prepared
 // shows its original until the text is ready. A text selection over a block is
 // captured LOCALLY through `reader.capture` -> ONE durable annotation + outbox
-// row (§5.3) before any model job, and shown in the annotation margin with its
+// row before any model job, and shown in the annotation margin with its
 // anchor status (`needs_reanchor` surfaces an "anchor needs review" note, never
-// a false attachment). The P2 Ask panel (mode toggle) is preserved; the
+// a false attachment). The Ask panel (mode toggle) is kept; the
 // reviewed TaskBlueprint placements appear as optional real-source quick checks;
 // the hard-coded demo question remains confined to the offline fixture.
 
@@ -141,14 +140,14 @@ const HEALTH_COLOR: Record<string, "green" | "amber" | "pink" | "slate"> = {
   failed: "pink",
   unknown: "slate",
 };
-/** RW5c: "open the page" pressed on an equation whose book can't open here now. */
+/** "Open the page" pressed on an equation whose book can't open here now. */
 /** A book window whose re-read after a check's opening or close failed (what it shows may be out of date). */
 export const CHECK_REFRESH_FAILED_WORDS = "couldn't read this book again after your check";
 const FIGURE_PAGE_NOT_OPENED = "That page couldn't be opened.";
 /** How opening a book ended (an offer's press waiting on it settles on this). */
 type OpenOutcome = "opened" | "preparing" | "not_opened";
-/** RW5b: "make this explorable" pressed on an offer, waiting for its passage's
- *  book; `settle` tells the press how it ended (fix round 2, F9). */
+/** "Make this explorable" pressed on an offer, waiting for its passage's
+ *  book; `settle` tells the press how it ended. */
 interface OfferedPress {
   fromExtractionId: string | null;
   sourceId: string | null;
@@ -166,7 +165,7 @@ const OFFER_OUTCOME: Record<FigureRequestOutcome, ExplorableOutcome> = {
 // it on every block reads as an error state; only suspect/failed warrant a pill.
 const BADGED_HEALTH = new Set(["suspect", "failed"]);
 /** A highlight the learner just removed: the Reader offers to undo it, on
- *  the reading it was removed from only (Codex review F4). */
+ *  the reading it was removed from only. */
 interface RemovedAnnotation {
   annotation: MarginAnnotation;
   at: number;
@@ -191,11 +190,11 @@ function newKey(): string {
     return `cap-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   }
 }
-/** Reader CA6b fix round 5: a render's book, revision and reading. */
+/** A render's book, revision and reading. */
 function identityOf(view: Pick<ReaderRenderViewDto, "sourceId" | "revisionId" | "extractionId">): SourceIdentity {
   return { sourceId: view.sourceId, revisionId: view.revisionId, extractionId: view.extractionId };
 }
-/** Reader CA6b fix round 5: side by side's second pane's book, revision and reading. */
+/** Side by side's second pane's book, revision and reading. */
 function sectionIdentity(section: { sourceId: string; revisionId?: string | null; extractionId: string }): SourceIdentity {
   return { sourceId: section.sourceId, revisionId: section.revisionId ?? null, extractionId: section.extractionId };
 }
@@ -204,15 +203,15 @@ function RailScope({ children }: { children: ReactNode }) {
   const lifecycle = useWindowLifecycle();
   return <div data-rail-window={lifecycle.windowId ?? ""} data-rail-state={lifecycle.state} style={{ display: "contents" }}>{children}</div>;
 }
-/** Reader CA6b (Codex re-review F7): the second pane's reading path, in its pane. */
+/** The second pane's reading path, in its pane. */
 export const SIDE_PATH_COPY = {
   heading: (title: string) => `WHAT MATTERS IN ${title.toUpperCase()}`,
   close: "close",
 } as const;
-/** Reader CA6b (Codex review F9): the main pane's cue keys are not the
+/** The main pane's cue keys are not the
  *  second pane's (focus there moves among that pane's own marks). */
 const mainPaneOwnsCueKey = (event: KeyboardEvent): boolean => !inSidePane(event.target);
-/** Reader CA6b: what an intent acts on (one router, a context per pane): the
+/** What an intent acts on (one router, a context per pane): the
  *  main pane's selection, active reading and figures, or side by side's
  *  second pane's (`side`: its book, reading and capture target). */
 interface IntentPane {
@@ -226,7 +225,7 @@ interface IntentPane {
   region: { spanId: string; bbox: number[] } | null;
 }
 
-/** WB3 In-Text Flow Instruments & FormulaDAG optional props (FI1–FI6). */
+/** In-Text Flow Instruments & FormulaDAG optional props. */
 export interface SourceFlowProps {
   pins?: PinnedExcerpt[];
   onUnpin?: (spanId: string) => void;
@@ -272,29 +271,29 @@ export function ScopedSource({
 }: {
   /** Reader workbench v2: a source window on a desk (absent: a scoped source alone, as its tests mount it). */
   windowed?: ReaderWindowing | null;
-  /** WB3 In-Text Flow Instruments & FormulaDAG optional hooks (absent: source renders unchanged). */
+  /** In-Text Flow Instruments & FormulaDAG optional hooks (absent: source renders unchanged). */
   flow?: SourceFlowProps | null;
   onError: (message: string) => void;
   /** The book (and passage) the source opens with, once, on mount: a window opens one book for its life. */
   initialSource?: ReaderOpenSource | null;
-  /** RW3a: open the item a margin cue's "check me" found, as a learner pick
+  /** Open the item a margin cue's "check me" found, as a learner pick
    *  with the book out of view; absent, the cue offers no check me. */
   onCheckMe?: (request: ReaderCheckMeRequest) => void;
-  /** RW4b: "use this one" on a textbook exercise, a learner pick the shell
+  /** "Use this one" on a textbook exercise, a learner pick the shell
    *  opens in the working posture; absent, the cards offer only the book. */
   onUseExercise?: (request: ReaderExerciseRequest) => void;
-  /** Teacher TE1: "Teach me this" on the selection (its reading and spans); absent while lessons are off. */
+  /** "Teach me this" on the selection (its reading and spans); absent while lessons are off. */
   onTeachMe?: (request: { extractionId: string; spanIds: string[] }) => void;
-  /** RW2a: the workbench's shell wiring (the practice session, the submit's
+  /** The workbench's shell wiring (the practice session, the submit's
    *  hand-off to feedback, back from feedback to the problem). The workbench
    *  itself shows only while workbench.enabled is on. */
   workbench?: ReaderWorkbenchProps;
-  /** RW6a: whether the Reader is muted by skim (so leaving it while skimming
-   *  arms no wrap-up offer where the learner lands; review F9). */
+  /** Whether the Reader is muted by skim (so leaving it while skimming
+   *  arms no wrap-up offer where the learner lands). */
   onSkimmingChange?: (muted: boolean) => void;
 }) {
   // Window-level listeners go through the hub: on a desk, the window's own share of the shell's router
-  // (only the active window hears keys); elsewhere, the real window, as before.
+  // (only the active window hears keys); elsewhere, the real window.
   const hub = useListenerHub();
   // A paused window (offscreen, hidden, a preview) polls nothing until it is shown again.
   const windowPaused = useWindowPaused();
@@ -315,7 +314,7 @@ export function ScopedSource({
   // Source picker state: the real library (ready sources are openable), whether
   // the sidecar answered at all, and the title of whatever is open.
   // If the sidecar is unreachable the demo fixture stays available, clearly
-  // labeled (U-031) — it is never silently substituted for a real source.
+  // labeled — it is never silently substituted for a real source.
   const libraryQuery = useCachedQuery(["get_source_library"], () => api.getSourceLibrary(), { tags: [TAG.sources] });
   const sidecarDown = libraryQuery.data === undefined && libraryQuery.error !== null;
   const library: SourceLibraryCard[] | null = libraryQuery.data?.sources ?? (sidecarDown ? [] : null);
@@ -324,14 +323,14 @@ export function ScopedSource({
   // some book's work is under way, one read after the learner's reading or answers change a card); a failed read is
   // said, never a waiting line the last read can no longer vouch for.
   // Said in a source window on a desk, where the app mounts every Reader; the scoped source alone (the switched-off
-  // Reader as its tests mount it) stays as it was.
+  // Reader as its tests mount it) says none of it.
   const bookCard = render && windowed ? library?.find((card) => card.sourceId === render.sourceId) ?? null : null;
   const bookQuestions = useMemo(() => bookQuestionsLine(bookCard, null), [bookCard]);
   const bookCardWatch = useBookCardWatch(Boolean(render && windowed) && !offline && !windowPaused, bookQuestions?.waiting === true);
   const [sourceTitle, setSourceTitle] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
-  // The book being opened, named while its text loads (usability round 2: the
-  // Reader showed a second list of books with "opening…" in it meanwhile).
+  // The book being opened, named while its text loads (rather than a second
+  // list of books with "opening…" in it meanwhile).
   const [openingTitle, setOpeningTitle] = useState<string | null>(null);
   const openingRef = useRef<string | null>(null);
   const [activeSpan, setActiveSpan] = useState<string | null>(null);
@@ -355,14 +354,14 @@ export function ScopedSource({
   const hostedRailTab = useRef<"guide" | "notes" | null>(windowed?.railHost?.tab ?? null);
   hostedRailTab.current = windowed?.railHost?.tab ?? null;
   const [railTab, setRailTab] = useState<ReaderRailTab>(() => hostedRailTab.current ?? "guide");
-  // RW7a: bumped by Orient's "what matters here?" (the path card scrolls into view).
+  // Bumped by Orient's "what matters here?" (the path card scrolls into view).
   const [pathFocus, setPathFocus] = useState(0);
   const [annotations, setAnnotations] = useState<MarginAnnotation[]>([]);
   const [note, setNote] = useState("");
   const [answerModeChosen, setAnswerMode] = useState<ReaderAnswerMode>("answer_directly");
-  // Reader CA2 (§7.4, §15 Q5): while the Ask panel is on, the help style is
-  // the answer mode (one vocabulary, one stored preference); the per-source
-  // select retires. Off: the per-source mode, exactly as before.
+  // While the Ask panel is on, the help style is the answer mode (one
+  // vocabulary, one stored preference); the per-source select retires.
+  // Off: the per-source mode.
   const askPanelOn = algoConfig().ask !== null;
   const storedStyle = useStoredHelpStyle();
   const answerMode: ReaderAnswerMode = askPanelOn ? STYLE_ANSWER_MODE[storedStyle] : answerModeChosen;
@@ -375,8 +374,8 @@ export function ScopedSource({
   const [expandedRequests, setExpandedRequests] = useState<Set<string>>(new Set());
   const [questionControl, setQuestionControl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // P3 slice 3: the commitment arc shown immediately after a commit (§10.2), plus a
-  // non-blocking formulation coach lint for learner-authored Q+A (§9.2).
+  // The commitment arc shown immediately after a commit, plus a
+  // non-blocking formulation coach lint for learner-authored Q+A.
   const [arc, setArc] = useState<ReaderArcDto | null>(null);
   // YouTube watch mode: embed + tutor pause points (reader.watch_plan).
   const [watch, setWatch] = useState<ReaderWatchPlanDto | null>(null);
@@ -384,7 +383,7 @@ export function ScopedSource({
   // Tier-2 embedded PDF: originals-store manifest + which surface is showing.
   const [pdfView, setPdfView] = useState<ReaderPdfViewDto | null>(null);
   // The manifest is still being asked for: the book may open in its original,
-  // so it is not read as the text view meanwhile (finish re-review F2). Only
+  // so it is not read as the text view meanwhile. Only
   // the newest request settles it.
   const [pdfViewPending, setPdfViewPending] = useState(false);
   const pdfViewRequestRef = useRef(0);
@@ -414,7 +413,7 @@ export function ScopedSource({
   // Bumps whenever the open book changes (resetSourceState): an annotation
   // read or write that answers after it never touches the new book's list.
   const sourceEpochRef = useRef(0);
-  // UX Phase 1 (§6.3): a book whose text is still being prepared opens on its
+  // A book whose text is still being prepared opens on its
   // original PDF in PreparingView; the full Reader takes over when it is ready.
   const [preparingCard, setPreparingCard] = useState<SourceLibraryCard | null>(null);
   // The rail is never collapsed: a source window's rail lives in its panel window, and the standalone screen's
@@ -442,31 +441,31 @@ export function ScopedSource({
 
   // While the contract loads the Reader reads as enabled (new libraries have it
   // on); the "disabled" notice shows only once the config really says so
-  // (UX Phase 1, §10 item 1.10: no flash of a config instruction on every open).
+  // (no flash of a config instruction on every open).
   const enabled = contract?.readerEnabled ?? true;
-  // RW1a's kill switch (reader_inquiry.enabled): the sidecar names it only when
-  // on, so an absent flag (switched off, or an older sidecar) is today's rail.
+  // The inquiry's switch (reader_inquiry.enabled): the sidecar names it only when
+  // on, so an absent flag (switched off, or an older sidecar) is the rail without it.
   const inquiry = contract?.inquiryEnabled === true;
-  // Skim is the mute button (UX §3.1): with inquiry on, nothing LearnLoop
+  // Skim is the mute button: with inquiry on, nothing LearnLoop
   // starts shows while skimming -- no reconnect line, no section offer.
   const muted = inquiry && mode === "skim";
-  // RW1b's switches (the sidecar names each only while it is on, and only with
+  // Two more switches (the sidecar names each only while it is on, and only with
   // reader_inquiry on): the intent box, and active reading.
   const intentContract = inquiry && !offline ? contract?.intent ?? null : null;
   const activeReadingOn = inquiry && !offline && Boolean(contract?.activeReading);
-  // RW5a: explorable figures (the contract names them only while figures.enabled is on).
-  // RW5d P4a (Codex review F2): following figures from other books lives under CA5's switch.
-  // RW5c: "open the page" of a checked element's equation, in this book (set below, once the passage peek exists).
+  // Explorable figures (the contract names them only while figures.enabled is on).
+  // Following figures from other books lives under the switch of "also in your books".
+  // "Open the page" of a checked element's equation, in this book (set below, once the passage peek exists).
   const openFigureSource = useRef<((extractionId: string, spanId: string) => void) | null>(null);
   const figureOpenSource = useCallback((extractionId: string, spanId: string) => openFigureSource.current?.(extractionId, spanId), []);
   const figuresCtl = useFigures({ extractionId: render && !offline ? render.extractionId : null, contract: contract?.figures ?? null,
     followEnabled: Boolean(contract?.correspondence?.alsoInBooks), openSource: figureOpenSource });
-  // RW5b: "make this explorable" pressed on an offer (the library organizer's
+  // "Make this explorable" pressed on an offer (the library organizer's
   // or the tutor's own judgment; the contract names offers only while
   // figures.offers_enabled is on). The build runs where its passage is: in
   // this book at once, in another once that book is open (a detour).
   const figureOffersOn = Boolean(contract?.figures?.offers) && !offline;
-  // RW5d P1: "show me" in the learner's words (the contract names it only while
+  // "Show me" in the learner's words (the contract names it only while
   // figures.show_me_enabled is on): the intent box's words, the Ask rail's
   // "show me ▸" and the tutor's figure goal.
   const showMeOn = Boolean(contract?.figures?.showMe) && !offline;
@@ -476,7 +475,7 @@ export function ScopedSource({
   // may still dispatch: a newer press, or a lapse, replaces it).
   const [offeredFigure, setOfferedFigure] = useState<OfferedPress | null>(null);
   const waitingOfferRef = useRef<OfferedPress | null>(null);
-  // Codex review F6, fix round 2 F9: the press hears how it ended -- built,
+  // The press hears how it ended -- built,
   // or why not (the book did not open, another opened, figures are off, the
   // build was refused) -- so its button never says "building" for a build
   // that will not run or has ended.
@@ -511,23 +510,23 @@ export function ScopedSource({
     void figuresCtl.request({ spanIds: [press.spanId], origin: press.origin, offerRef: press.offerRef })
       .then((outcome) => press.settle(OFFER_OUTCOME[outcome]));
   }, [offeredFigure, figuresCtl, render, lapseOffered]);
-  // RW1c: the tutor that looks things up (absent from the contract while both its switches are off).
+  // The tutor that looks things up (absent from the contract while both its switches are off).
   const readerTutor = contract?.readerTutor ?? null;
-  // RW1c: the bound workbench session an Ask comes from (set once the workbench hook runs below).
+  // The bound workbench session an Ask comes from (set once the workbench hook runs below).
   const askWorkbenchSessionRef = useRef<string | null>(null);
-  // RW1c (Codex review F8): the composer's personalized chip, at the vault's
+  // The composer's personalized chip, at the vault's
   // default until the learner switches it; sent with every Ask while the
   // tutor looks things up.
   const [askPersonalized, setAskPersonalized] = useState<boolean | null>(null);
   const askPersonalizedOn = askPersonalized ?? readerTutor?.personalizedDefault ?? true;
   const askPersonalizedRef = useRef<boolean | null>(null);
   askPersonalizedRef.current = readerTutor?.retrieval ? askPersonalizedOn : null;
-  // Reader CA6b: an empty Enter in side by side's second pane opens the
-  // composer on that pane's selection (null: the open book's, as before).
+  // An empty Enter in side by side's second pane opens the
+  // composer on that pane's selection (null: the open book's).
   const [askComposerAnchor, setAskComposerAnchor] = useState<AskAnchor | null>(null);
   const askComposerAnchorRef = useRef<AskAnchor | null>(null);
   askComposerAnchorRef.current = askComposerAnchor;
-  // RW1c (Codex review F6): the offers' lookups belong to their exchanges, so
+  // The offers' lookups belong to their exchanges, so
   // collapsing an answer runs nothing again.
   const [tutorOfferStore] = useState(createTutorOfferStore);
 
@@ -540,12 +539,12 @@ export function ScopedSource({
     [blocks],
   );
 
-  // The visit and the funnel's bookkeeping (RW1a; screens/reader/useReaderVisit).
+  // The visit and the funnel's bookkeeping (screens/reader/useReaderVisit).
   const visit = useReaderVisit({ render, offline, inquiry, pdfView });
   const { visitPayload, noteSelection, resetVisitState } = visit;
 
-  // Reading progress and the section checks' offers (UX Phase 1, reading-
-  // hardening; screens/reader/useReadingProgress). checkOffer.ts stays the one
+  // Reading progress and the section checks' offers
+  // (screens/reader/useReadingProgress). checkOffer.ts stays the one
   // offer rule: every offer path below reads `offeredCheckSections`.
   const showGuideRail = useCallback(() => {
     setRailTab("guide");
@@ -566,7 +565,7 @@ export function ScopedSource({
     hydrateProgress, resetProgress,
   } = progress;
 
-  // Adaptive difficulty AD2+AD3: the dose offer's visit (a stable reader of the live visit).
+  // Adaptive difficulty: the dose offer's visit (a stable reader of the live visit).
   const doseVisitId = useCallback(() => visit.visitRef.current?.id ?? null, [visit.visitRef]);
 
   // Keyed by the reading, not the render object: a check's in-place re-read of the view (same reading, new words)
@@ -626,7 +625,7 @@ export function ScopedSource({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [annotationSourceId, annotationExtractionId, offline, annotationOpens]);
 
-  // RW1a's inquiry: the Ask and its branches, the return stack, the reconnect
+  // The inquiry: the Ask and its branches, the return stack, the reconnect
   // line, inquiry status and the passage quick check (screens/reader/useReaderInquiry).
   const openSourceRef = useRef<((card: SourceLibraryCard, jumpSpan?: string, options?: { via?: "search" | "restore"; handoff?: ReadingPosition | null; jumpReading?: string | null }) => Promise<OpenOutcome>) | null>(null);
   const {
@@ -651,11 +650,11 @@ export function ScopedSource({
     askElsewhere: windowed?.onAsk ?? null,
   });
 
-  // RW3a: margin cues from the Guide's own citations (screens/reader/useReaderCues).
+  // Margin cues from the Guide's own citations (screens/reader/useReaderCues).
   // The original's pages as its pane lays them out (each page's own size).
   const [pdfLayout, setPdfLayout] = useState<PdfPageLayout | null>(null);
   const openCardRef = useRef<SourceLibraryCard | null>(null);
-  // The source open now, for answers that arrive late (RW3a review F3).
+  // The source open now, for answers that arrive late.
   const openExtractionRef = useRef<string | null>(null);
   openExtractionRef.current = render && !offline ? render.extractionId : null;
   const reloadGuidePlan = useCallback(async () => {
@@ -664,7 +663,7 @@ export function ScopedSource({
     try {
       const plan = await readGuidePlan(render.sourceId, extractionId, { force: true });
       // Only for the source still open: a re-read for a book the learner has
-      // left never replaces the open book's plan (review F3).
+      // left never replaces the open book's plan.
       if (openExtractionRef.current !== extractionId || plan.extractionId !== extractionId) return;
       if (openCardRef.current && openCardRef.current.sourceId !== render.sourceId) return;
       setGuidePlan((current) => {
@@ -681,18 +680,18 @@ export function ScopedSource({
   );
   const cueSurface = watch ? "watch" : pdfView && surface === "pdf" && !offline ? "pdf" : render && !watchLoading ? "text" : "none";
   // The card that goes with a check me is the card of the source it was asked
-  // on, and only while that source is still the one open (review F3).
+  // on, and only while that source is still the one open.
   const checkMeFromCue = useCallback((request: CueCheckMeRequest, origin: CueRequestOrigin) => {
     const card = openCardRef.current;
     if (!card || !onCheckMe) return;
     if (card.sourceId !== origin.sourceId || openExtractionRef.current !== origin.extractionId) return;
     onCheckMe({ ...request, card });
   }, [onCheckMe]);
-  // RW2a: the working posture (off: no entry anywhere, the Reader as before).
-  // Reader CA6b (Codex re-review F8): a submit made on a book taken from side
+  // The working posture (off: no entry anywhere, the Reader without it).
+  // A submit made on a book taken from side
   // by side's second pane keeps the way back there for the shell's feedback
   // screen (the return stack, while side by side comes before the current
-  // entry); every other submit is handed on exactly as before.
+  // entry); every other submit is handed on unchanged.
   const wbProps = useMemo<ReaderWorkbenchProps | undefined>(() => {
     const submitted = workbench?.onSubmitted;
     if (!workbench || !submitted) return workbench;
@@ -711,8 +710,8 @@ export function ScopedSource({
     props: wbProps,
     onError,
   });
-  // On a desk the problem goes to its pad (spec §15.2): handed over with what the opening knew, and this window
-  // returns to reading at once. The workbench's own opening logic (imports, admission, the serve) ran as before.
+  // On a desk the problem goes to its pad: handed over with what the opening knew, and this window
+  // returns to reading at once. The workbench's own opening logic (imports, admission, the serve) has run.
   const workOnPad = windowed?.onWorkOnPad ?? null;
   useEffect(() => {
     const active = wbCtl.active;
@@ -725,7 +724,7 @@ export function ScopedSource({
     wbCtl.close(active.session, { generation: active.generation });
   }, [workOnPad, wbCtl.active]); // eslint-disable-line react-hooks/exhaustive-deps
   const working = wbCtl.active !== null && !workOnPad;
-  // Reader CA5: "also in your books" (the contract names it only while
+  // "Also in your books" (the contract names it only while
   // reader.correspondence.enabled and curriculum.enabled are on). Shown in skim
   // mode (a table of contents), never in the working posture or offline.
   const alsoOn = Boolean(contract?.correspondence?.alsoInBooks) && !offline;
@@ -741,11 +740,11 @@ export function ScopedSource({
   const [alsoExpandToken, setAlsoExpandToken] = useState(0);
   const [alsoClosePeekToken, setAlsoClosePeekToken] = useState(0);
   const [alsoPeek, setAlsoPeek] = useState<AlsoPeekCrumb | null>(null);
-  // CA5a's pressed list peeks too (Codex review F4): one display-only crumb for either list.
+  // The find list peeks too: one display-only crumb for either list.
   const [findPeek, setFindPeek] = useState<AlsoPeekCrumb | null>(null);
   const peekCrumbShown = alsoPeek ?? findPeek;
   const [coverageRefresh, setCoverageRefresh] = useState(0);
-  // RW7a (Codex review F3, re-review F3): what the mounted reading-path card
+  // What the mounted reading-path card
   // re-reads on, a landed progress save included.
   // The Guide being shown again, the plan re-read (a diagnosis landed), a
   // quick check answered, a workbench problem submitted or set aside, and
@@ -766,7 +765,7 @@ export function ScopedSource({
     signals: [guideShown, guideReads, answeredSections.length,
       wbCtl.sessions.map((entry) => `${entry.sessionId}:${entry.status}`).join(",")],
   });
-  // Sent whenever EITHER RW1c switch is on (fix round 4, F3): the server
+  // Sent whenever EITHER of the tutor's switches is on: the server
   // derives the bound item's restriction from it (a cold administration
   // refuses tools and offers), with retrieval off too. `readerTutor` is
   // in the contract only while one of them is on.
@@ -780,13 +779,13 @@ export function ScopedSource({
     layoutKey: `${render?.renderViewId ?? ""}:${surface}:${guidePlan?.extractionId ?? ""}:${blocks.length}:${railCollapsed ? 1 : 0}`,
     spanOrder, readingSpan, visitPayload, jumpToSpan, notePlacement: progress.notePlacement,
     onCheckMe: onCheckMe ? checkMeFromCue : undefined,
-    // RW3b: "try the next step first" is RW1b's next-step question at that line.
+    // "Try the next step first" is active reading's next-step question at that line.
     onTryFirst: activeReadingOn ? (spanId: string) => tryFirstRef.current?.(spanId) : undefined, onError,
-    // Reader CA6b (Codex review F9): Alt+↓ / Alt+↑ with focus in side by
+    // Alt+↓ / Alt+↑ with focus in side by
     // side's second pane are that pane's (its own cue controller).
     ownsKey: mainPaneOwnsCueKey,
   });
-  // RW6a: "Last time here" and Wrap up (screens/reader/useReaderRecap). Off
+  // "Last time here" and Wrap up (screens/reader/useReaderRecap). Off
   // (no `recap` key from the sidecar) it asks nothing and renders nothing.
   const recapCtl = useReaderRecap({
     enabled: algoConfig().recap && Boolean(render) && !offline,
@@ -796,9 +795,9 @@ export function ScopedSource({
     readingMoved,
     activityKey: `${history.length}:${wbCtl.sessions.length}:${wbCtl.active?.session.sessionId ?? ""}`,
     suspended: working,
-    // Skim is the mute button (UX §4.12; review F9).
+    // Skim is the mute button.
     muted,
-    // `w` and the footer open Wrap up where it can be seen (review F6).
+    // `w` and the footer open Wrap up where it can be seen.
     reveal: showGuideRail,
     onError,
   });
@@ -808,12 +807,12 @@ export function ScopedSource({
   const railOnScreen = windowed
     ? Boolean(windowed.railHost) && !isPaused(windowed.railHost?.lifecycle.state ?? "hidden")
     : !isPaused(sourceLifecycleState);
-  // On a desk with no Guide on screen the recap card and Wrap up show in the window itself (spec §21.1).
+  // On a desk with no Guide on screen the recap card and Wrap up show in the window itself.
   const guideOnScreen = railOnScreen && railTab === "guide";
   const recapInWindow = Boolean(windowed) && !guideOnScreen;
   const recapShown = Boolean(railOnScreen && recapCtl.recap && !recapCtl.collapsed && !muted && railTab === "guide" && !(inquiry && railCollapsed) && !working)
     || Boolean(recapInWindow && recapCtl.recap && !recapCtl.collapsed && !muted && !working && !isPaused(sourceLifecycleState));
-  // Leaving while skimming offers no wrap-up where the learner lands (F9).
+  // Leaving while skimming offers no wrap-up where the learner lands.
   useEffect(() => {
     onSkimmingChange?.(muted);
   }, [muted, onSkimmingChange]);
@@ -849,7 +848,7 @@ export function ScopedSource({
     recapCtl.reload();
   }, [history, setInquiryStatus, render, onError, recapCtl]);
   // "revisit once" from the card or Wrap up is the Ask chip's own commitment:
-  // one state, one in-flight guard, one idempotency key (review F2).
+  // one state, one in-flight guard, one idempotency key.
   const recapRevisited = useCallback((rootId: string) => {
     const root = history.find((entry) => entry.id === rootId);
     return Boolean(root && committedFor(root).has("test_me_later"));
@@ -860,7 +859,7 @@ export function ScopedSource({
     await commitInquiry(root, "test_me_later");
     recapCtl.reload();
   }, [history, commitInquiry, committedFor, recapCtl]);
-  // "open": that inquiry, expanded and in view on Ask, with its crumb (F5).
+  // "open": that inquiry, expanded and in view on Ask, with its crumb.
   const recapOpenInquiry = useCallback((rootId: string, spanId: string) => {
     openInquiry(rootId, spanId);
   }, [openInquiry]);
@@ -945,9 +944,9 @@ export function ScopedSource({
     // Leaving a book for another (or for the Library) saves what was read in
     // it first, as closing the Reader does (useReadingProgress).
     resetProgress();
-    // The next original reports its own pages (RW3a review F5).
+    // The next original reports its own pages.
     setPdfLayout(null);
-    // The Ask, its history and RW1a's per-source state (the return stack
+    // The Ask, its history and the inquiry's per-source state (the return stack
     // itself survives a detour into another source; openSource decides).
     resetInquiryState();
     setBusy(false);
@@ -998,7 +997,7 @@ export function ScopedSource({
       jumpSpan?: string,
       // jumpReading: the reading jumpSpan was found on (a search hit, a
       // return); another reading's span is translated, never opened as a span
-      // of the reading the book opens on now (Codex review F8).
+      // of the reading the book opens on now.
       // view: a reading already read and checked by the caller, opened as it is.
       options: { via?: "search" | "restore"; handoff?: ReadingPosition | null; jumpReading?: string | null; view?: ReaderRenderViewDto } = {},
     ): Promise<OpenOutcome> => {
@@ -1012,8 +1011,8 @@ export function ScopedSource({
         return "preparing";
       }
       // A book handed over from the preparing view keeps its original on screen
-      // until the full Reader is ready (usability round 2: a list of books
-      // with "opening…" flashed in between).
+      // until the full Reader is ready (rather than flashing a list of books
+      // with "opening…" in between).
       openingRef.current = card.sourceId;
       setOpening(card.sourceId);
       setOpeningTitle(card.title);
@@ -1027,7 +1026,7 @@ export function ScopedSource({
         openCardRef.current = card;
         // Opening restores a position: following starts once it has settled.
         settleOpening();
-        // RW1a: another source after leaving one is a detour (useReaderInquiry).
+        // Another source after leaving one is a detour (useReaderInquiry).
         noteSourceOpened(card, jumpSpan && options.jumpReading ? options.jumpReading : view.extractionId, jumpSpan, options.via);
         setRender(view);
         setSourceTitle(card.title);
@@ -1062,8 +1061,7 @@ export function ScopedSource({
           // Original-PDF surface when the originals store has this revision's bytes.
           // Its block geometry is the rendered reading's: a source id would
           // resolve to the book's latest reading, which may have completed
-          // since the render, with other span ids (re-read safety, Codex
-          // re-review F10's class).
+          // since the render, with other span ids (re-read safety).
           const pdfRequest = ++pdfViewRequestRef.current;
           const current = () => pdfViewRequestRef.current === pdfRequest;
           setPdfViewPending(true);
@@ -1162,7 +1160,7 @@ export function ScopedSource({
         ...(initialSource.handoff ? { handoff: initialSource.handoff } : {}),
       },
     ).then((outcome) => {
-      // Reader CA6b (Codex re-review F8): back from a check or a work through
+      // Back from a check or a work through
       // that began in side by side's second pane, the way back there is the
       // stack it left (the current entry is this book; side by side is behind it).
       if (outcome === "opened" && trail && trail.entries[trail.cursor]?.sourceId === initialSource.card.sourceId) seedReturnStack(trail);
@@ -1234,7 +1232,7 @@ export function ScopedSource({
   const protection = (pdfView && pdfView.extractionId === render?.extractionId ? pdfView.protection : null) ?? render?.protection ?? null;
   const protectedSelection = selectionProtected(protection, selection);
   const protectionMessage = protectedSelection ? protection?.message ?? "This passage is held out of LearnLoop's models." : null;
-  // The Ask is held back by what it would send now (Codex review F2): an
+  // The Ask is held back by what it would send now: an
   // inherited thread's passage, the selection, or with neither the active
   // passage; on a reading held back whole, always.
   const askProtected = groundingProtected(protection, askGroundingSpans(inquiry ? parentExchange : null, selection, activeSpan));
@@ -1278,7 +1276,7 @@ export function ScopedSource({
 
   // needs_reanchor repair: re-run deterministic anchoring onto the current
   // extraction; if that still fails, the learner can hand-pick a passage
-  // (manual anchor, §4.4) via the current selection.
+  // (manual anchor) via the current selection.
   const [reanchorNotes, setReanchorNotes] = useState<Record<string, string>>({});
   const reanchorAnnotation = useCallback(async (annotationId: string) => {
     if (!render) return;
@@ -1320,7 +1318,7 @@ export function ScopedSource({
     }
   }, [render, selection, onError, refreshAnnotations]);
 
-  // Deletion is a tombstone disposition event server-side (§4.1) — history is
+  // Deletion is a tombstone disposition event server-side — history is
   // kept; the listing honors the intent, so the card leaves the rail. Undo
   // (reader-pdf-selection) withdraws the delete: the annotation comes back
   // with its anchor and history, on the page and in the rail.
@@ -1417,9 +1415,9 @@ export function ScopedSource({
 
   // Split the live selection into one sub-quote per covered [data-span-id]
   // block, in document order. Anchoring works per block, so a quote must never
-  // cross a block boundary — the old single-anchor capture silently failed on
-  // any multi-block selection (every transcript selection, in practice).
-  // One range's per-block nodes: the selection's, and a pen mark's (RD8a).
+  // cross a block boundary — a single anchor for the whole selection would fail
+  // silently on any multi-block selection (every transcript selection, in practice).
+  // One range's per-block nodes: the selection's, and a pen mark's.
   // Read through a ref, so the function (handed to the pen as part of its surface) keeps its identity when a check's
   // in-place re-read changes the passages' words: a new one would mount the pen layer again.
   const renderBlocksBySpanRef = useRef(renderBlocksBySpan);
@@ -1464,7 +1462,7 @@ export function ScopedSource({
     return nodesForRange(sel.getRangeAt(0));
   }, [nodesForRange]);
 
-  // RW1b: the intent box on a learner's selection, and active reading. Its
+  // The intent box on a learner's selection, and active reading. Its
   // actions run through the palette's own handlers (runIntentRef, set below
   // once they exist), so a routed action makes exactly the palette's call.
   const runIntentRef = useRef<(action: ReaderIntentActionDto, text: string, how: IntentRunHow) => Promise<IntentRunHandle | null> | void>(() => undefined);
@@ -1496,13 +1494,13 @@ export function ScopedSource({
     onError,
     onOpenRail: openActiveRail,
   });
-  // RW4a: ask your library, in the comparing posture beside the open source
+  // Ask your library, in the comparing posture beside the open source
   // (and in place on the library page). Off (no `libraryAsk` in the contract)
   // nothing renders and no key does anything new.
   const libraryCtl = useLibraryAsk({ contract, openSourceId: render?.sourceId ?? null, onError });
-  // RW4d: the ⇄ marks of comparisons the learner kept (off: none, nothing read).
+  // The ⇄ marks of comparisons the learner kept (off: none, nothing read).
   const keptCtl = useKeptComparisons({ contract, extractionId: render?.extractionId ?? null, sourceId: render?.sourceId ?? null, offline });
-  // Curriculum C2: the › marks of the learner's linked notes (off: none, nothing read).
+  // The › marks of the learner's linked notes (off: none, nothing read).
   const notesCtl = useNoteMarks({ settings: contract?.notes, extractionId: render?.extractionId ?? null, offline });
   const [notePicker, setNotePicker] = useState<{ spanId: string; x: number; y: number } | null>(null);
   // An open tag menu or note picker owns the keys (esc closes it) before the desk's bindings.
@@ -1515,7 +1513,7 @@ export function ScopedSource({
     setTagMenu(null);
     setNotePicker(null);
   }, [windowActive]);
-  // RW4d on the original PDF (Codex review F10): the ⇄ marks join the page's
+  // On the original PDF the ⇄ marks join the page's
   // overlay gutter beside the cue marks. They are the learner's own marks:
   // added after the cue placement, so the density setting never counts them.
   const pdfMarks = (): ReadonlyMap<string, ReactNode> | null => {
@@ -1526,7 +1524,7 @@ export function ScopedSource({
       const cue = merged.get(spanId);
       merged.set(spanId, <Fragment key={`kept-${spanId}`}>{cue}<KeptMark mark={mark} surface="pdf" below={Boolean(cue)} /></Fragment>);
     }
-    // Curriculum C2: the › marks join the gutter too, below a cue and a ⇄ (the learner's own marks).
+    // The › marks join the gutter too, below a cue and a ⇄ (the learner's own marks).
     for (const [spanId, mark] of notesCtl.marks) {
       const before = merged.get(spanId);
       merged.set(spanId, <Fragment key={`note-${spanId}`}>{before}<NoteMarkButton mark={mark} surface="pdf" below={Boolean(before)} /></Fragment>);
@@ -1535,16 +1533,16 @@ export function ScopedSource({
   };
   const [libraryCompose, setLibraryCompose] = useState<string | null>(null);
   const comparing = Boolean(render) && !offline && !working && (libraryCtl.open || libraryCompose !== null);
-  // Reader CA4: below the breakpoint the comparing posture stacks (off: RW4a's split). Measured on the row it
-  // shares with the book, not the app window: in a narrow desk window it stacks (owner, Dec 7).
+  // Below the breakpoint the comparing posture stacks (off: the library ask's split). Measured on the row it
+  // shares with the book, not the app window: in a narrow desk window it stacks.
   const sbsRowRef = useRef<HTMLDivElement | null>(null);
   const comparingRowWidth = useRowWidth(sbsRowRef, comparing);
   const comparingStacked = useComparingStacked(comparing, comparingRowWidth, libraryCtl.byPoint);
-  // Reader CA6: side by side (off: no `sideBySide` in the contract, nothing renders and no key does anything new).
+  // Side by side (off: no `sideBySide` in the contract, nothing renders and no key does anything new).
   const sbs = useSideBySide({
     enabled: Boolean(contract?.sideBySide?.enabled) && Boolean(render) && !offline && !working,
     main: render ? { sourceId: render.sourceId, sourceTitle: sourceTitle ?? "", extractionId: render.extractionId, sectionId: currentGuideSection?.id ?? null } : null,
-    // Follow along moves the main pane once, with no animation (K14): the jump,
+    // Follow along moves the main pane once, with no animation: the jump,
     // then the passage put at the top at once (the PDF surface places its page itself).
     jumpMain: (spanId: string) => {
       jumpToSpan(spanId, "start");
@@ -1586,14 +1584,14 @@ export function ScopedSource({
   const sbsEscBusyRef = useRef(false);
   sbsEscBusyRef.current = Boolean(selection) || Boolean(tagMenu);
   const sbsPaneRef = useRef<HTMLDivElement | null>(null);
-  // Reader CA6b: the second pane's own context -- its selection and intent
+  // The second pane's own context -- its selection and intent
   // box, capture target, active reading, figures and margin cues
   // (screens/reader/useSidePane). Its intents run through the same router as
   // the main pane's (runIntentIn, below), with this pane's context.
   const runSideIntentRef = useRef<(action: ReaderIntentActionDto, text: string, how: IntentRunHow) => Promise<IntentRunHandle | null> | void>(() => undefined);
   const cancelSideIntentRunRef = useRef<(cancel: IntentCancel) => void>(() => undefined);
   const sbsSection = sbs.section && sbs.target && sbs.section.sectionId === sbs.target.sectionId ? sbs.section : null;
-  // Reader CA6b (Codex re-review F7, F8): what needs the open book -- the
+  // What needs the open book -- the
   // working posture of a check or a work through -- takes the second pane's
   // book to the main pane first, at the passage, as a source detour from side
   // by side's crumb (openLibraryHit). The crumb stays one step back, so Alt+←
@@ -1601,7 +1599,7 @@ export function ScopedSource({
   // its practice and feedback screens (besideTrail). Once that book is the
   // open one, the handoff runs (the effect below): the check goes to the shell
   // with that book's card, or the work through opens on its selection.
-  // Fix round 4 (the second book's identity audit): the same handoff takes
+  // The same handoff takes
   // that book to the main pane for everything else begun on it that needs
   // the open book -- "work through this" on an exercise imported from it
   // (item), and a tutor offer on an answer about it ("try the next step",
@@ -1613,7 +1611,7 @@ export function ScopedSource({
     | { kind: "item"; practiceItemId: string; stemMd: string; spanIds: string[] }
     | { kind: "next_step"; spanId: string }
     | { kind: "show_me"; goal: string; spanId: string; origin: "tutor" | "show_me"; offerRef: string | null; lineKey: string | null };
-  // Fix round 5: the handoff carries the book's identity (the passage's own
+  // The handoff carries the book's identity (the passage's own
   // source, revision and reading), never the main pane's.
   const [besideHandoff, setBesideHandoff] = useState<{ id: number; book: SourceIdentity; run: BesideRun } | null>(null);
   const besideSeq = useRef(0);
@@ -1623,7 +1621,7 @@ export function ScopedSource({
   const besideDroppedRef = useRef<(run: BesideRun) => void>(() => undefined);
   const openBesideRef = useRef<(hit: { sourceId: string; extractionId: string; spanId: string }) => Promise<OpenOutcome>>(
     () => Promise.resolve("not_opened"));
-  // Final verify F8: the crumb keeps side by side as it is at the handoff --
+  // The crumb keeps side by side as it is at the handoff --
   // the second pane's section now (moved by hand or by follow along since it
   // opened) at the handoff's passage, and the main pane's passage now -- so
   // the way back, here or after the shell's practice and feedback screens
@@ -1657,7 +1655,7 @@ export function ScopedSource({
   const side = useSidePane({
     shown: sbsPanes,
     section: sbsSection,
-    // Final verify F11, F12: the second pane's book while side by side is
+    // The second pane's book while side by side is
     // open (a section loading or a comparison only pauses its discovery).
     openBook: sbs.target?.extractionId ?? null,
     intentContract,
@@ -1680,7 +1678,7 @@ export function ScopedSource({
   });
   sideExtractionRef.current = side.extractionId;
   // The second book is the open one now: its handoff runs, once.
-  // Each handoff runs at most once (fix round 4): clearing it is a state
+  // Each handoff runs at most once: clearing it is a state
   // update, which a render already under way (another update of a higher
   // priority) may not see yet, so the effect can run again before it lands.
   const besideRanRef = useRef(0);
@@ -1692,8 +1690,8 @@ export function ScopedSource({
     setBesideHandoff(null);
     // Everything needs the reading its passages were selected (or asked, or
     // marked) on. Opening the book may have resolved another reading (a newer
-    // extraction): then nothing runs, and the learner is told (fix round 5,
-    // verify finding 2: a check no longer dispatches before this guard).
+    // extraction): then nothing runs (a check included: none is dispatched
+    // before this guard), and the learner is told.
     if (render.extractionId !== handoff.book.extractionId) {
       besideDroppedRef.current(handoff.run);
       onError(SPAN_MISMATCH_COPY);
@@ -1720,11 +1718,11 @@ export function ScopedSource({
   // Selecting in the main pane: the second pane's box lets go of its keys (one box answers keys at a time).
   const { releaseKeys: releaseSideKeys } = side;
   // A new composer (the second pane's, or back to the open book's): a failed
-  // Ask is not its request, so ↵ there asks it afresh (Codex re-review F10).
+  // Ask is not its request, so ↵ there asks it afresh.
   // It is a new composer generation at once, before anything is asked from
   // it, so a request still pending from the old one cannot leave its retry
-  // here when it fails later (final verify F10), nor take this composer's
-  // thread and draft when it lands (fix round 4, finding 4).
+  // here when it fails later, nor take this composer's
+  // thread and draft when it lands.
   const openComposer = useCallback((anchor: AskAnchor | null) => {
     forgetFailedAsk();
     setAskComposerAnchor(anchor);
@@ -1771,7 +1769,7 @@ export function ScopedSource({
   touchedRef.current = windowed?.onTouched;
   const pairKeyRef = useRef(windowed?.onPairKey);
   pairKeyRef.current = windowed?.onPairKey;
-  // Side by side's keys (§6.4): Ctrl+\ opens the first correspondent of the
+  // Side by side's keys: Ctrl+\ opens the first correspondent of the
   // section in view (or closes the second pane), Ctrl+Shift+L turns follow
   // along on or off, F6 moves focus between the panes, Esc in a pane closes
   // the second one. Outside text fields; nothing while off.
@@ -1821,12 +1819,12 @@ export function ScopedSource({
     anchor?: SourceIdentity) => {
     if (!render || offline) return;
     setLibraryCompose(null);
-    // Reader CA6b: a palette verb in side by side's second pane is anchored on
-    // that pane's reading; the ask keeps that book too (fix round 4), for its
+    // A palette verb in side by side's second pane is anchored on
+    // that pane's reading; the ask keeps that book too, for its
     // comparisons and its practice picks.
     const identity = anchor ?? identityOf(render);
     const request = { query, entry, extractionId: identity.extractionId, spanIds, identity };
-    // CA3: the ask box (Ctrl+Shift+F) reads named books first; a palette verb asks as before.
+    // The ask box (Ctrl+Shift+F) reads named books first; a palette verb makes the plain ask.
     if (box) void libraryCtl.askBox(request);
     else libraryCtl.ask(request);
   }, [render, offline, libraryCtl]);
@@ -1868,8 +1866,8 @@ export function ScopedSource({
     noteSelection(nodes.length, "text");
     // A selection updates Ask's grounding too. Do not unexpectedly hide an Ask
     // conversation; Guide still yields to Capture so a first-time selection
-    // exposes the annotation actions. RW1b: with the intent box, selecting
-    // never changes the rail tab (UX §3.2, G57); the box appears instead.
+    // exposes the annotation actions. With the intent box, selecting
+    // never changes the rail tab; the box appears instead.
     if (intentContract) noteIntentSelection();
     else setRailTab((tab) => (tab === "ask" ? "ask" : "notes"));
   }, [collectSelectionNodes, noteSelection, intentContract, noteIntentSelection]);
@@ -2187,7 +2185,7 @@ export function ScopedSource({
     return hub.listen("window", "keydown", handler, true);
   }, [tagMenu, hub]);
 
-  // A single bare Alt press is the quick "clear capture" gesture (K7: it
+  // A single bare Alt press is the quick "clear capture" gesture (it
   // completes on release, and never when Alt was part of a chord, so Alt+←,
   // Alt+drag sweeps and Alt+Tab keep the capture). An Alt+drag sweep replaces
   // the capture itself on mouse-up.
@@ -2230,7 +2228,7 @@ export function ScopedSource({
     onWindowJumpReady(render ? (spanId: string) => jumpToSpan(spanId, "start") : null);
     return () => onWindowJumpReady(null);
   }, [onWindowJumpReady, render, jumpToSpan]);
-  // The reading's guide (RW7a's path for this reading with the Guide's section lines), shown in the window on a desk
+  // The reading's guide (its reading path with the Guide's section lines), shown in the window on a desk
   // with no goal and no Guide panel on screen (the goal's path view needs a goal).
   const [windowPathOpen, setWindowPathOpen] = useState(false);
   const [windowGuideOpen, setWindowGuideOpen] = useState(false);
@@ -2322,13 +2320,13 @@ export function ScopedSource({
   );
 
 
-  // Reader CA5's `x`: only while its line is there to open.
+  // The `x` of "also in your books": only while its line is there to open.
   const alsoKeyRef = useRef<() => boolean>(() => false);
-  // Not while comparing either (Codex review F5): the comparing posture hides the Guide's rail.
+  // Not while comparing either: the comparing posture hides the Guide's rail.
   alsoKeyRef.current = () => alsoOn && alsoAvailable && !alsoHidden && !working && !comparing && !intentBox.open && !side.box.open;
-  // Reader-wide keys (UX §3.5), outside text fields: [ and ] move between rail
+  // Reader-wide keys, outside text fields: [ and ] move between rail
   // tabs; \ collapses or expands the rail (remembered on this device); x opens
-  // "also in your books" (CA5).
+  // "also in your books".
   useEffect(() => {
     if (!inquiry || !render) return;
     const onKey = (event: KeyboardEvent) => {
@@ -2342,13 +2340,13 @@ export function ScopedSource({
         setRailTab((tab) => tabs[(tabs.indexOf(tab) + (event.key === "]" ? 1 : tabs.length - 1)) % tabs.length]);
       } else if (event.key === "\\") {
         event.preventDefault();
-        // Reader CA6: in side by side the rail stays folded to its gutter; \\ opens it as an overlay.
+        // In side by side the rail stays folded to its gutter; \\ opens it as an overlay.
         if (sbsPanesRef.current) setSbsRailOverlay((open) => !open);
       } else if ((event.key === "x" || event.key === "X") && alsoKeyRef.current()) {
-        // Reader CA5: open "also in your books" at its first line (off while the
+        // Open "also in your books" at its first line (off while the
         // intent box shows, in the working posture, or with no line to open).
         event.preventDefault();
-        // In side by side (CA6) the rail is an overlay over the gutter: open that.
+        // In side by side the rail is an overlay over the gutter: open that.
         if (sbsPanesRef.current) setSbsRailOverlay(true);
         setRailTab("guide");
         setAlsoExpandToken((token) => token + 1);
@@ -2357,14 +2355,14 @@ export function ScopedSource({
     return hub.listen("window", "keydown", onKey);
   }, [inquiry, render, hub]);
 
-  // Reader CA3, Codex review F1: the selection verb while a problem is open.
+  // The compare verb on a selection while a problem is open.
   // The comparing posture is hidden while working, so nothing runs (nothing is
   // paid for) then; a line in the workbench says so, and the comparison opens
   // beside the book once the learner leaves (the same book only).
   const [compareWaitsForWork, setCompareWaitsForWork] = useState<CompareRequest | null>(null);
   const startCompareRef = useRef<(request: CompareRequest) => void>(() => undefined);
   startCompareRef.current = (request) => {
-    // Reader CA6b: or the second pane's reading, anchored there (side by side shown).
+    // Or the second pane's reading, anchored there (side by side shown).
     const sideAnchor = Boolean(side.extractionId) && side.extractionId === request.extractionId;
     if (!render || offline || (render.extractionId !== request.extractionId && !sideAnchor)) return;
     setLibraryCompose(null);
@@ -2377,7 +2375,7 @@ export function ScopedSource({
     startCompareRef.current(request);
   }, [working, compareWaitsForWork]);
 
-  // Reader CA6b: a capture on side by side's second pane, on its own book --
+  // A capture on side by side's second pane, on its own book --
   // a preset (reader.invoke_preset) or a highlight or note (reader.capture) --
   // the same calls as the main pane's, with that pane's source, revision,
   // reading and selection. The main pane's margin and capture state are not
@@ -2423,13 +2421,13 @@ export function ScopedSource({
     }
   }, [offline, onError, refreshRequests, sideMarksChanged]);
 
-  // Palette (§5.2): a preset runs the local-first capture transaction. Commit presets
-  // also create a commitment; synthesis is enqueued off the hot path (§5.3, §6).
+  // Palette: a preset runs the local-first capture transaction. Commit presets
+  // also create a commitment; synthesis is enqueued off the hot path.
   const invokePreset = useCallback(
-    // RW1b: the intent box passes its own words as the annotation's learner
+    // The intent box passes its own words as the annotation's learner
     // text, and names the intention and entry in the funnel event.
-    // Reader CA6b: `target` is side by side's second pane (its book, revision,
-    // reading and selection); absent, the main pane's, exactly as before.
+    // `target` is side by side's second pane (its book, revision,
+    // reading and selection); absent, the main pane's.
     async (preset: string, learnerTextOverride?: string, meta?: Record<string, unknown>, target?: PaneCaptureTarget): Promise<string | null> => {
       if (target) return captureIn(target, { preset }, learnerTextOverride ?? "", meta);
       if (!render || !selection) return null;
@@ -2462,7 +2460,7 @@ export function ScopedSource({
           { annotationId: receipt.annotationId, quote: selection.quote, status: receipt.anchorStatus, learnerText: note_, kind: preset, segments: optimisticSegments(nodes) },
           ...a,
         ]);
-        // §10.2 / Journey 2: a commit shows a durable, immediately visible arc.
+        // A commit shows a durable, immediately visible arc.
         if (receipt.arc) setArc(receipt.arc);
         setSelectionActions((actions) => [...new Set([...actions, preset])]);
         logReaderAction("action_invoked", { ...visitPayload(), action_kind: `preset:${preset}`, ...(meta ?? {}) });
@@ -2495,7 +2493,7 @@ export function ScopedSource({
   // reader.invoke_preset rejects "highlight" deterministically. Route it through
   // reader.capture so the annotation lands with no commitment and no synthesis.
   const captureHighlight = useCallback(async (learnerTextOverride?: string, meta?: Record<string, unknown>, target?: PaneCaptureTarget): Promise<string | null> => {
-    // Reader CA6b: the second pane's selection, to its own book.
+    // The second pane's selection, to its own book.
     if (target) return captureIn(target, { highlight: true }, learnerTextOverride ?? "", meta);
     if (!render || !selection) return null;
     const note_ = learnerTextOverride ?? note;
@@ -2580,7 +2578,7 @@ export function ScopedSource({
     }
   }, [currentHighlight, note, offline, onError, refreshAnnotations]);
 
-  // §10.2 arc controls: pause or change depth policy. Neither widens the envelope.
+  // Arc controls: pause or change depth policy. Neither widens the envelope.
   const pauseArc = useCallback(async () => {
     if (!arc || offline || !enabled) return;
     try {
@@ -2610,8 +2608,8 @@ export function ScopedSource({
   // background authoring job. The exercise text stays verbatim (source-owned);
   // AI completes the answer, rubric, facets, hints, and depth-rung metadata.
   const importJobRef = useRef<{ jobId: string; startedAt: number; activity: ReturnType<typeof learnerActivitySnapshot> } | null>(null);
-  // Reader CA6b: `target` is side by side's second pane (the exercise is that
-  // book's, verbatim); absent, the main pane's selection, exactly as before.
+  // `target` is side by side's second pane (the exercise is that
+  // book's, verbatim); absent, the main pane's selection.
   const importExercise = useCallback(async (target?: PaneCaptureTarget): Promise<string | null> => {
     if (!render || (!selection && !target) || offline) return null;
     const nodes = target ? target.nodes : selectionNodes(selection!);
@@ -2630,7 +2628,7 @@ export function ScopedSource({
         sourceId: render.sourceId,
         revisionId: render.revisionId,
         renderViewId: render.renderViewId,
-        // Reader CA1 (§12.4): a region selection keeps its sub-box, so the
+        // A region selection keeps its sub-box, so the
         // problem as printed is the learner's crop.
         rawSelection: { extractionId: render.extractionId, ...(editedText ? { nodes, editedText } : { nodes }), ...(selection!.region ? { region: selection!.region } : {}) },
         clientIdempotencyKey: newKey(),
@@ -2642,7 +2640,7 @@ export function ScopedSource({
         result: null,
         error: null,
         spanIds: [...new Set(nodes.map((node) => node.spanId))],
-        // Fix round 4 (verify finding 1): the book the exercise is from, on
+        // The book the exercise is from, on
         // the import itself, so its "work through this" opens there.
         identity: target
           ? { sourceId: target.sourceId, revisionId: target.revisionId, extractionId: target.extractionId }
@@ -2802,7 +2800,7 @@ export function ScopedSource({
    *  the quick check (each only when there is one). */
   const renderInquiryTop = useCallback((root: ReaderExchange) => {
     // Skim mutes the reconnect line at render time, in both places, so one
-    // already shown goes when the learner switches to skim (F10).
+    // already shown goes when the learner switches to skim.
     const line = reconnect && reconnect.rootId === root.id && !muted ? (
       <ReconnectLine
         placement="rail"
@@ -2842,7 +2840,7 @@ export function ScopedSource({
 
   /** The reconnect line drawn under the root passage (a return the learner started). */
   // The passage each inquiry's quick check was asked from inline: with no rail on screen for this window (a book alone
-  // on a desk), the check is asked, answered, cancelled and retried there (review fix round, major 13).
+  // on a desk), the check is asked, answered, cancelled and retried there.
   const inlineCheckSpans = useRef(new Map<string, string>());
   const inlineReconnect = reconnect && reconnect.inline && !muted ? (
     <ReconnectLine
@@ -2901,11 +2899,11 @@ export function ScopedSource({
     [enabled, boundaryBlock, onError],
   );
 
-  // RW4a: "open" a library hit: this book jumps to it (a peek crumb); another
+  // "Open" a library hit: this book jumps to it (a peek crumb); another
   // book opens in the left pane as a detour (Alt+← comes back here). Defined
   // before every early return: the library page (no book open) uses it too,
-  // through the exercise cards' actions (RW4b, Codex review F1).
-  // It resolves to how the open ended (an offer's press settles on it, F9).
+  // through the exercise cards' actions.
+  // It resolves to how the open ended (an offer's press settles on it).
   // ``pinned``: the reading to open, already read and checked; otherwise the source id resolves one.
   const openLibraryHit = (hit: Pick<LibraryHitDto, "sourceId" | "extractionId" | "spanId">, pinned?: ReaderRenderViewDto): Promise<OpenOutcome> => {
     if (render && hit.sourceId === render.sourceId) {
@@ -2930,18 +2928,17 @@ export function ScopedSource({
     return openSource(card, hit.spanId, { via: "search", jumpReading: hit.extractionId, ...(pinned ? { view: pinned } : {}) });
   };
   openBesideRef.current = openLibraryHit;
-  // RW5d P4a (figures follow the section): a figure the learner kept in another
+  // Figures follow the section: a figure the learner kept in another
   // book's corresponding section, opened from "also in your books", shows here
   // under the passage in view (when it is in this section, else the section's
   // first passage), expanded, its home named. Its own book's listing is read
   // now (protection and switches checked there); nothing is copied.
-  // RW5c "open the page": the page a checked equation cites may be on another
+  // "Open the page": the page a checked equation cites may be on another
   // book, or an earlier reading of this one, whose span ids are not this
-  // reading's (Codex review F4). It must land on a block the page shows (Astra
-  // review A1): a re-read may have made the same words a running head, and a
-  // jump to a dropped block would move nothing. One reading is pinned, and what
-  // was validated is what opens (Sol verify V3): the open book stays on the
-  // reading it is on; another book opens on the reading its span was translated
+  // reading's. It must land on a block the page shows: a re-read may have
+  // made the same words a running head, and a jump to a dropped block would
+  // move nothing. One reading is pinned, and what was validated is what
+  // opens: the open book stays on the reading it is on; another book opens on the reading its span was translated
   // to, never one its source id resolves to later. A page that cannot be opened
   // says so.
   openFigureSource.current = (extractionId, spanId) => {
@@ -2949,7 +2946,7 @@ export function ScopedSource({
       const onOriginal = pdfView && surface === "pdf" && !offline;
       if (!renderBlocksBySpan.has(spanId)) onError(FIGURE_PAGE_NOT_OPENED);
       else if (onOriginal && !pdfView.blocks.some((block) => block.spanId === spanId) && !pdfView.pageSpans?.some((entry) => entry.spanId === spanId)) {
-        // The original has neither a box nor a page for it (Sol verify V2): the
+        // The original has neither a box nor a page for it: the
         // extracted text draws every block the page shows.
         setSurface("text");
         window.setTimeout(() => {
@@ -3004,17 +3001,17 @@ export function ScopedSource({
       if (here !== readingSpan) peekPassage(here);
     });
   };
-  // Reader CA5a: compare a section found in another book with the one in view,
+  // Compare a section found in another book with the one in view,
   // through the library compare path (an ask anchored on this section, its
-  // title the question, both passages pinned) while CA3 is off; with CA3 on,
-  // through CA3's one request (CA3 landing). The passage in view stands for
+  // title the question, both passages pinned) while compare from anywhere is
+  // off; with it on, through its one request. The passage in view stands for
   // this section when it is in it, else the section's first passage.
   const compareFoundSection = (hit: CorrespondentSectionDto) => {
     if (!render || offline || !currentGuideSection || !hit.jump.spanId) return;
     const here = readingSpan && currentGuideSection.spanIds.includes(readingSpan) ? readingSpan : currentGuideSection.startSpanId;
     setLibraryCompose(null);
     if (libraryCtl.scopeOn) {
-      // CA3 on: the same one request as every other door (the selection door):
+      // Compare from anywhere on: the same one request as every other door (the selection door):
       // anchored on the passage of this section, the section's title the
       // question, narrowed to the hit's book (pins belong to a library answer,
       // so the hit's book finds its passage by discovery). A retry reruns this
@@ -3031,7 +3028,7 @@ export function ScopedSource({
       [`${render.extractionId}:${here}`, `${hit.jump.extractionId}:${hit.jump.spanId}`],
     );
   };
-  // Reader CA5: "hide for this book" / "hide everywhere" on the line, kept in
+  // "Hide for this book" / "hide everywhere" on the line, kept in
   // the vault's config (Settings brings it back). The cached contract follows
   // at once, and settles on the sidecar's answer (or goes back on a failure).
   const hideAlsoInBooks = (scope: "book" | "everywhere") => {
@@ -3058,12 +3055,12 @@ export function ScopedSource({
         onError(errorMessage(error));
       });
   };
-  // RW5b: an offered figure's press (see offeredFigure above). It resolves to
-  // how the press ended: built, or why nothing was (fix round 2, F9).
+  // An offered figure's press (see offeredFigure above). It resolves to
+  // how the press ended: built, or why nothing was.
   const makeExplorable = (target: Pick<LibraryHitDto, "sourceId" | "extractionId" | "spanId">, origin: "library" | "tutor", offerRef: string): Promise<ExplorableOutcome> => {
     if (!figureOffersOn) return Promise.resolve("figures_off");
     // A passage of another reading of the book open now: opening it again
-    // opens this reading, where the offered block is not (Codex review F6).
+    // opens this reading, where the offered block is not.
     if (render && target.sourceId === render.sourceId && target.extractionId !== render.extractionId) return Promise.resolve("another_reading");
     // An earlier press still waiting for its book is replaced.
     if (waitingOfferRef.current) lapseOffered(waitingOfferRef.current, "replaced");
@@ -3084,8 +3081,8 @@ export function ScopedSource({
     }
     return settled;
   };
-  // RW2c review F1: a passage the workbench names (a worked example, a picked
-  // passage) may be in another book. In this book it is a peek, as before;
+  // A passage the workbench names (a worked example, a picked
+  // passage) may be in another book. In this book it is a peek;
   // in another it opens there, as a library hit does (a detour: Alt+← comes
   // back, and the problem keeps its ✎ resume mark).
   const peekWorkbenchPassage = (spanId: string, target?: PassageTarget) => {
@@ -3095,7 +3092,7 @@ export function ScopedSource({
     }
     peekPassage(spanId);
   };
-  // RW4b: the candidate cards (spec §7.4). "Open in the book" is the same
+  // The candidate cards. "Open in the book" is the same
   // detour as a library hit's "open"; "use this one" is a learner pick the
   // shell opens in the working posture, in the exercise's own source (opened
   // as a detour when another book is open, so Alt+← comes back).
@@ -3127,7 +3124,7 @@ export function ScopedSource({
         opening: openingExercise,
       }
     : null;
-  // ── A book still being prepared: its original, at once (UX Phase 1, §6.3) ──
+  // ── A book still being prepared: its original, at once ──
   if (!render && preparingCard) {
     return (
       <PreparingView
@@ -3151,14 +3148,14 @@ export function ScopedSource({
     );
   }
 
-  // ── A book being opened: named, not a second list of books (round 2) ──
+  // ── A book being opened: named, not a second list of books ──
   if (!render) return null;
 
-  // ── RW2a: the working posture ──
+  // ── The working posture ──
   const wbActive = wbCtl.active;
   const wbStacked = working && wbCtl.narrow;
   // The source pane is covered whenever the session's book is not shown:
-  // only a shown book counts, so an uncounted one is never in view (review F4).
+  // only a shown book counts, so an uncounted one is never in view.
   const wbBookHidden = Boolean(wbActive && !wbActive.session.sourceVisible);
   const wbSourceShown = !wbStacked || wbCtl.sheetOpen;
   const wbOpenSessions = wbCtl.enabled ? wbCtl.sessions.filter((entry) => entry.sessionId !== wbActive?.session.sessionId) : [];
@@ -3171,7 +3168,7 @@ export function ScopedSource({
     const title = problemTitle(stem);
     return title === "this problem" ? clip(stem, 48) : title;
   };
-  // RW7a: the reading path's "Try it" -- the exercise in the workbench through
+  // The reading path's "Try it" -- the exercise in the workbench through
   // the usual import of a selected problem, with the book open.
   const tryPathExercise = (exercise: ReadingPathExerciseDto) => {
     if (!render) return;
@@ -3198,8 +3195,8 @@ export function ScopedSource({
       },
     });
   };
-  // RW1b: what the intent box runs -- each action through the palette's own
-  // handler (the same RPC and payload, G3). The box's words are the question
+  // What the intent box runs -- each action through the palette's own
+  // handler (the same RPC and payload). The box's words are the question
   // (an ask) or the annotation's learner text (everything else).
   const foldBlocks = contract?.activeReading?.foldBlocks ?? 3;
   const localFold = (spanIds: string[]): string[] => {
@@ -3208,9 +3205,9 @@ export function ScopedSource({
     const last = Math.max(...positions);
     return blocks.slice(last + 1, last + 1 + foldBlocks).flatMap((block) => (block.spanId ? [block.spanId] : []));
   };
-  // RW3b: a try-first cue opens the next-step question at its line (the same act as RW1c's button).
+  // A try-first cue opens the next-step question at its line (the same act as the tutor's "try the next step").
   tryFirstRef.current = (spanId: string) => void activeCtl.start("next_step", [spanId], localFold([spanId]));
-  // Reader CA6b: one router for both panes. The pane context says what an
+  // One router for both panes. The pane context says what an
   // intent acts on -- the main pane's selection, book and reading, or side by
   // side's second pane's -- so a routed action makes the palette's own call
   // with that pane's source (the main pane's path is unchanged).
@@ -3266,7 +3263,7 @@ export function ScopedSource({
           } else {
             // An empty Enter: the composer, on the second pane's selection (no
             // model call), a new thread there: never a follow-up to the open
-            // book's thread (Codex review F2).
+            // book's thread.
             setParentExchange(null);
             openComposer(anchor);
             logReaderAction("action_invoked", { ...visitPayload(), action_kind: "ask_opened", ...meta });
@@ -3275,7 +3272,7 @@ export function ScopedSource({
           return;
         }
         if (windowed?.onAsk) {
-          // On a desk the companion is the Ask (spec §8): asked there at once with the box's words, on the selection,
+          // On a desk the companion is the Ask: asked there at once with the box's words, on the selection,
           // in the routed answer mode; an empty Enter opens it on the selection to ask.
           const spanId = pane.spanIds[0] ?? activeSpan ?? readingSpan;
           if (!spanId) return;
@@ -3286,7 +3283,7 @@ export function ScopedSource({
           });
           return;
         }
-        // A routed Ask opens the Ask tab, because the learner asked (D41).
+        // A routed Ask opens the Ask tab, because the learner asked.
         setRailTab("ask");
         if (text) {
           void submitAsk(text, null, { answerMode: "answerMode" in effect ? effect.answerMode : undefined, meta });
@@ -3297,7 +3294,7 @@ export function ScopedSource({
         }
         return;
       }
-      // A capture or an import resolves to what "change" may undo (F4).
+      // A capture or an import resolves to what "change" may undo.
       // In the second pane: its own book (the pane's capture target).
       case "preset":
         if (pane.side) {
@@ -3319,7 +3316,7 @@ export function ScopedSource({
           const target = pane.side.target;
           return target ? captureHighlight(noteText, meta, target).then((annotationId) => ({ annotationId })) : undefined;
         }
-        // In the main pane the passage is kept as a highlight, as before, and its note opens where notes are edited.
+        // In the main pane the passage is kept as a highlight, and its note opens where notes are edited.
         const noteSpan = selection ? selectionNodes(selection)[0]?.spanId ?? selection.spanId : null;
         return captureHighlight(noteText, meta).then((annotationId) => {
           if (writeNote) openNewNote(annotationId, noteSpan);
@@ -3334,7 +3331,7 @@ export function ScopedSource({
         return importExercise().then((importBatchId) => ({ importBatchId }));
       case "work_through":
         if (sideSection && pane.side) {
-          // Reader CA6b (Codex re-review F7): the working posture is the open
+          // The working posture is the open
           // book's, so the second pane's book comes to the main pane at this
           // passage (side by side one step back), and the work opens there on
           // this selection, through the usual import.
@@ -3360,19 +3357,19 @@ export function ScopedSource({
         void pane.active.anotherWay(pane.words, pane.spanIds);
         return;
       case "library_ask":
-        // RW4a: Orient's and Transfer's library asks, in the comparing posture
+        // Orient's and Transfer's library asks, in the comparing posture
         // (the second pane's: anchored on its reading; side by side comes back when it closes).
         logReaderAction("action_invoked", { ...visitPayload(), action_kind: effect.entry, ...meta });
         askLibraryHere(text || pane.words, effect.entry, pane.spanIds, false,
           sideSection ? sectionIdentity(sideSection) : undefined);
         return;
       case "compare":
-        // CA3: Transfer's "how do my other books treat this?": a comparison
-        // anchored on the selection, every other book, no pins (§4.1).
+        // Transfer's "how do my other books treat this?": a comparison
+        // anchored on the selection, every other book, no pins.
         logReaderAction("action_invoked", { ...visitPayload(), action_kind: "compare_books", ...meta });
         if (!render || offline) return;
         if (sideSection) {
-          // Reader CA6b: in the second pane, anchored there; the source is the other pane's book (§4.1).
+          // In the second pane, anchored there; the source is the other pane's book.
           startCompareRef.current({
             door: "selection", question: text || pane.words, extractionId: sideSection.extractionId,
             anchorSpanIds: pane.spanIds, openSourceId: sideSection.sourceId, sourceIds: [render.sourceId],
@@ -3382,13 +3379,13 @@ export function ScopedSource({
         }
         {
           // The bound workbench session, when one is active, goes with the
-          // request (the server derives its practice policy: Codex review F1).
+          // request (the server derives its practice policy).
           const bound = wbCtl.active?.session.practiceItemId ? wbCtl.active.session.sessionId : null;
           const request: CompareRequest = {
             door: "selection", question: text || (selection ? (selection.editedText ?? selection.quote) : ""),
             extractionId: render.extractionId, anchorSpanIds: selectionSpanIds, openSourceId: render.sourceId,
             workbenchSessionId: bound, identity: identityOf(render),
-            // Reader CA6: in side by side the source is the other pane's book (§4.1).
+            // In side by side the source is the other pane's book.
             ...(sbsPanes && sbs.target ? { sourceIds: [sbs.target.sourceId] } : {}),
           };
           if (working) {
@@ -3401,13 +3398,13 @@ export function ScopedSource({
         return;
       case "reading_path":
         if (pane.side) {
-          // Reader CA6b (Codex re-review F7): that book's reading path, in its pane.
+          // That book's reading path, in its pane.
           if (!contract?.readingPaths) return;
           logReaderAction("action_invoked", { ...visitPayload(), action_kind: "what_matters_here", ...meta });
           pane.side.showPath();
           return;
         }
-        // RW7a: Orient's "what matters here?" opens the Guide's reading path.
+        // Orient's "what matters here?" opens the Guide's reading path.
         logReaderAction("action_invoked", { ...visitPayload(), action_kind: "what_matters_here", ...meta });
         if (windowed?.onOpenPath) {
           // On a desk the Guide is not on screen: the desk's own path for this reading.
@@ -3418,12 +3415,12 @@ export function ScopedSource({
         setPathFocus((value) => value + 1);
         return;
       case "figure": {
-        // RW5a: built in the background; it lands under its passage.
+        // Built in the background; it lands under its passage.
         logReaderAction("action_invoked", { ...visitPayload(), action_kind: "make_explorable", ...meta });
         const region = pane.region;
         const words = text?.trim();
         if (words && showMeOn) {
-          // RW5d P1: "show me…" with words: the selection and the learner's words, jointly.
+          // "Show me…" with words: the selection and the learner's words, jointly.
           pane.figures.request({ spanIds: region ? [] : pane.spanIds, region, goalText: words, origin: "show_me" });
         } else {
           pane.figures.request({ spanIds: region ? [] : pane.spanIds, region });
@@ -3434,7 +3431,7 @@ export function ScopedSource({
   };
   runIntentRef.current = (action, text, how) => runIntentIn(mainPane, action, text, how);
   runSideIntentRef.current = (action, text, how) => (sidePane ? runIntentIn(sidePane, action, text, how) : undefined);
-  // ── Fix round 4: the second book's identity audit ─────────────────────────
+  // ── The second book's identity ────────────────────────────────────────────
   // Everything begun on side by side's second book -- in its pane, or on an
   // object that came from it (an exercise imported from it, an answer about
   // it) -- acts on that book: its identity comes from the pane or the object,
@@ -3449,7 +3446,7 @@ export function ScopedSource({
     if (!onCheckMe || !library?.some((entry) => entry.sourceId === book.sourceId)) return;
     takeBesideBook(book, spanId, { kind: "check", request: { practiceItemId, proposalId, spanId, reading: book } });
   };
-  /** "work through this" on an imported exercise: in the book it was imported from (verify finding 1). */
+  /** "work through this" on an imported exercise: in the book it was imported from. */
   const workThroughImported = (item: { practiceItemId: string; prompt: string }) => {
     const imported = exerciseImport;
     const spanIds = imported?.spanIds ?? (activeSpan ? [activeSpan] : []);
@@ -3496,10 +3493,10 @@ export function ScopedSource({
   besideDroppedRef.current = (run) => {
     if (run.kind === "show_me" && run.lineKey) settleShowMeLine(run.lineKey, { state: "failed" });
   };
-  // RW5d P1: the Ask rail's "show me ▸": the box's words as a figure goal, landing
+  // The Ask rail's "show me ▸": the box's words as a figure goal, landing
   // under the passage the learner was reading (the inquiry's, else the
   // selection's, else the reading position); the thread keeps one line for it.
-  // Fix round 4: a thread about the second book, or the composer the second
+  // A thread about the second book, or the composer the second
   // pane opened, is that book's: the figure is built on it.
   const showMeFromAsk = () => {
     const goal = question.trim();
@@ -3514,7 +3511,7 @@ export function ScopedSource({
     if (about) runOnBook(about, run);
     else requestShowMe(figuresCtl, run);
   };
-  // "change" cancels the routed action (spec §4.2; RW1b review F4): an Ask
+  // "change" cancels the routed action: an Ask
   // still pending stops; an active-reading card or "another way" closes (its
   // late result can't reopen it); a capture already made is reverted (its
   // annotation, and a commit preset's commitment and synthesis, through the
@@ -3559,17 +3556,17 @@ export function ScopedSource({
     if (sidePane) cancelIntentIn(sidePane, cancel);
   };
   const leaveWorkbench = (session: Parameters<typeof wbCtl.close>[0], abandonedNow = false, generation?: number) => {
-    // A stale departure (another problem opened since) returns null: nothing jumps (RW4b fix round 5, R5).
+    // A stale departure (another problem opened since) returns null: nothing jumps.
     const spanId = wbCtl.close(session, { abandoned: abandonedNow, ...(generation !== undefined ? { generation } : {}) });
     // Collapse back into ordinary reading at the problem's passage.
     if (spanId) window.setTimeout(() => jumpToSpan(spanId), 0);
   };
-  // RW4a: "practice this ▸" is a learner pick the plan serves (the same path as
+  // "Practice this ▸" is a learner pick the plan serves (the same path as
   // a cue's check me), with the book out of view.
   const pickLibraryPractice = (item: ProposedItemDto, proposalId: string | null) => {
     const card = openCardRef.current;
     if (!card || !onCheckMe || !render) return;
-    // Fix round 4: an ask anchored in side by side's second pane is that
+    // An ask anchored in side by side's second pane is that
     // book's; its pick opens there, at the passage asked on (as check me does).
     const asked = libraryCtl.state?.request;
     if (asked?.identity && asked.identity.extractionId !== render.extractionId) {
@@ -3613,7 +3610,7 @@ export function ScopedSource({
     );
   };
   const overDesk = (menu: ReactNode): ReactNode => (windowed ? createPortal(menu, document.body) : menu);
-  // The adaptive offer at a section's end (review fix round, major 6): in the rail when the window's rail has a host,
+  // The adaptive offer at a section's end: in the rail when the window's rail has a host,
   // else in the book itself, so a book alone on a desk still draws it; the draw waits for its window to be on screen.
   const doseOfferNode = render ? (
           <DoseOffer
@@ -3670,7 +3667,7 @@ export function ScopedSource({
       onRevisit={(rootId) => void recapRevisit(rootId)}
       revisited={recapRevisited}
       onResume={(sessionId) => void wbCtl.resume(sessionId)}
-      // RW6b: the card keeps the undone line ("undone · keep it
+      // The card keeps the undone line ("undone · keep it
       // after all") until it is next read, so an undo can be taken back.
       onUndoFollowup={(commitmentId, reason) => api.readerFollowupUndo({ commitmentId, reason })}
       onUndoAllFollowups={(digestId, reason) => api.readerFollowupUndoAll({ digestId, reason })}
@@ -3678,7 +3675,7 @@ export function ScopedSource({
     />
   ) : null;
   // The learner's annotations are the Notes rail's; a desk shows the rail only beside a Notes panel, so without one
-  // the window's margin carries them (spec §7.1): "›" beside a passage with the learner's annotations opens a card
+  // the window's margin carries them: "›" beside a passage with the learner's annotations opens a card
   // under it with their words, to edit, delete (with undo) or re-anchor.
   const windowNotesOn = Boolean(windowed) && !(railOnScreen && railTab === "notes") && !offline;
   windowNotesOnRef.current = windowNotesOn;
@@ -3728,7 +3725,7 @@ export function ScopedSource({
         event.stopPropagation();
         setWindowNotesSpan((open) => (open === spanId ? null : spanId));
       }}
-      // 30 px left of the text (§7.1): the passage's own padding is 12 px.
+      // 30 px left of the text: the passage's own padding is 12 px.
       style={{ position: "absolute", left: -18, top: 2, border: 0, background: "transparent", color: COLOR.amber, fontFamily: FONT_MONO, fontSize: 14, padding: 0, cursor: "pointer" }}
     />
   ) : null);
@@ -3930,8 +3927,8 @@ export function ScopedSource({
       disposition={disposition}
       chooseDisposition={chooseDisposition}
       path={contract?.readingPaths ? (
-        // Curriculum C0b: a deliverable's slice for this book takes the path card
-        // (its RPC refuses while curriculum.enabled is off: then RW7a's card, as today).
+        // A deliverable's slice for this book takes the path card
+        // (its RPC refuses while curriculum.enabled is off: then the reading path's card).
         <GuidePathSlot
           extractionId={render.extractionId}
           onJump={(spanId) => jumpToSpan(spanId, "start")}
@@ -3975,9 +3972,9 @@ export function ScopedSource({
           onHide={hideAlsoInBooks}
           onGoThere={(target) => void openLibraryHit(target)}
           onCompare={libraryCtl.settings?.compare ? compareFoundSection : null}
-          // `s` side by side (CA6): the same entry as CA5a's find list's.
+          // `s` side by side: the same entry as the find list's.
           onSideBySide={sbs.enabled ? (hit) => sbs.open(sideBySideTarget(hit), "also_list") : null}
-          // RW5d P4a: a kept figure of the line's section, shown here (figures follow the section).
+          // A kept figure of the line's section, shown here (figures follow the section).
           onOpenFigure={figuresCtl.enabled && !offline ? openFollowedFigure : null}
           onPeekChange={setAlsoPeek}
           onAvailableChange={setAlsoAvailable}
@@ -4002,7 +3999,7 @@ export function ScopedSource({
       {render && !offline ? (
         // A source window's frame carries the title; the view switch, how the learner reads this book (skim, read
         // closely, mark for later), whether quick checks come up while reading closely, and the line that says the
-        // book was read again since the place it opened at (the old header's, per window, with the same effects) stay
+        // book was read again since the place it opened at (per window) stay
         // with the source.
         <div data-window-source-bar="" style={{ flexShrink: 0, padding: "4px 22px", borderBottom: `1px solid ${COLOR.border}`, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           {pdfView ? (
@@ -4060,7 +4057,7 @@ export function ScopedSource({
             const { stack, target } = stackGoTo(returnStackRef.current, index);
             if (target) void restoreEntry(stack, target, index === 0 ? "crumb_origin" : "crumb");
           }}
-          // Reader CA5: a peek at another book's section from the Guide is a crumb
+          // A peek at another book's section from the Guide is a crumb
           // only (never a return-stack entry, so Alt+→ never opens that book).
           peek={peekCrumbShown ? {
             label: peekCrumbShown.label,
@@ -4070,7 +4067,7 @@ export function ScopedSource({
         />
       ) : null}
       {sbs.notice ? (
-        // Reader CA6: Ctrl+\\ found nothing to open (dim, outside the text column; goes on the next touch).
+        // Ctrl+\\ found nothing to open (dim, outside the text column; goes on the next touch).
         <div data-sbs-notice="" style={{ flexShrink: 0, padding: "4px 32px", borderBottom: `1px solid ${COLOR.border}` }}>
           <Faint style={{ fontSize: 11 }}>{sbs.notice}</Faint>
         </div>
@@ -4097,7 +4094,7 @@ export function ScopedSource({
             onMouseUp();
           }}
           onKeyDown={(event) => {
-            // Reader CA6: scrolling the main pane with the keyboard is the learner's hand on it (it leads).
+            // Scrolling the main pane with the keyboard is the learner's hand on it (it leads).
             if (!sbsPanes || event.ctrlKey || event.metaKey || event.altKey || !SIDE_BY_SIDE_SCROLL_KEYS.has(event.key)) return;
             const target = event.target;
             if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select, button"))) return;
@@ -4124,9 +4121,9 @@ export function ScopedSource({
             ...(pdfChecksInWindow ? { containerType: "size" as const } : {}),
             cursor: domArmed && !pdfSurfaceActive ? "crosshair" : undefined,
             ...(wbStacked ? { order: 1, flex: wbSourceShown ? "0 0 50%" : undefined, display: wbSourceShown ? "flex" : "none", borderTop: `1px solid ${COLOR.border}` } : {}),
-            // Reader CA4: the comparing posture stacked, the book below the comparison.
+            // The comparing posture stacked, the book below the comparison.
             ...(comparingStacked ? { order: 1, flex: "0 0 50%" } : {}),
-            // Reader CA6: the two panes share the source area (the split is the learner's, per device).
+            // The two panes share the source area (the split is the learner's, per device).
             ...(sbsPanes ? { flex: `${sbsSplit} 1 0`, minWidth: 0, outline: "none" } : {}),
           }}
         >
@@ -4321,7 +4318,7 @@ export function ScopedSource({
             </div>
           ) : null}
           {pdfOfferSection && (!windowed || guideOnScreen) ? (
-            // The original PDF's own section break (usability round 1, U5): the
+            // The original PDF's own section break: the
             // same quiet offer the text view puts between sections, held at
             // the foot of the page while the check is open.
             <div style={{ position: "sticky", bottom: 0, zIndex: 5, background: COLOR.bg, paddingTop: 4 }}>
@@ -4377,7 +4374,7 @@ export function ScopedSource({
             const endQuestionAvailable = Boolean(endSection
               && endSection.question?.readingPhase === "after_section"
               && offeredCheckSections.has(endSection.id));
-            // RW1b: the book's next lines fold while the learner tries the next step.
+            // The book's next lines fold while the learner tries the next step.
             const folded = Boolean(block.spanId && activeCtl.folded.has(block.spanId));
             const firstFolded = folded && !(i > 0 && blocks[i - 1].spanId && activeCtl.folded.has(blocks[i - 1].spanId ?? ""));
             const offerSection = endSection
@@ -4417,7 +4414,7 @@ export function ScopedSource({
                   borderLeft: `3px solid ${active ? COLOR.amber : block.spanId && annotatedSpans.has(block.spanId) ? "rgba(245, 166, 35, 0.35)" : guidePassage ? COLOR.purplePill : "transparent"}`,
                   background: block.spanId && annotatedSpans.has(block.spanId) ? "rgba(245, 166, 35, 0.04)" : guidePassage ? COLOR.washPurple : undefined,
                   paddingLeft: 12,
-                  // RW3a: a margin mark sits in the column's gutter, beside its passage.
+                  // A margin mark sits in the column's gutter, beside its passage.
                   position: cueMark || (block.spanId && (wbResumeBySpan.has(block.spanId) || keptCtl.marks.has(block.spanId) || notesCtl.marks.has(block.spanId) || annotationsBySpan.has(block.spanId)) && !working) || windowed?.lens?.mark ? "relative" : undefined,
                   ...skimStyle,
                 }}
@@ -4564,10 +4561,10 @@ export function ScopedSource({
               ctl={sbs}
               otherTitle={sourceTitle ?? "this book"}
               grow={1 - sbsSplit}
-              // Highlights and notes in the second pane go to its own book (§6.4).
+              // Highlights and notes in the second pane go to its own book.
               onCaptured={(kind) => logReaderAction("action_invoked", { ...visitPayload(), action_kind: kind === "annotate" ? "note" : "highlight", entry: "side_by_side" })}
               onError={onError}
-              // Reader CA6b: the intent box, cue marks, figures, fold and active reading of this pane.
+              // The intent box, cue marks, figures, fold and active reading of this pane.
               intent={side.box.enabled ? { box: side.box, onSelection: side.noteSelection } : null}
               marginFor={side.cues.cues ? (spanId) => {
                 // The Reader's own mark, with the second pane's own controller (as if it were the Reader alone).
@@ -4604,7 +4601,7 @@ export function ScopedSource({
                     }} />
                   ) : null}
                   {side.pathShown && sbsSection ? (
-                    // Reader CA6b (Codex re-review F7): "what matters here?" in
+                    // "What matters here?" in
                     // this pane: this book's reading path (the Guide's card, on
                     // this reading). A section opens in this pane; "try it"
                     // takes this book to the main pane for the workbench, as
@@ -4650,7 +4647,7 @@ export function ScopedSource({
               ) : null}
               marksVersion={side.marksVersion}
               onCompareSelection={libraryCtl.scopeOn && render ? (picked) => {
-                // CA3's selection verb in the second pane: anchored there, the source the main pane's book.
+                // The compare verb on a selection in the second pane: anchored there, the source the main pane's book.
                 if (!sbs.section) return;
                 logReaderAction("action_invoked", { ...visitPayload(), action_kind: "compare_books", entry: "side_by_side" });
                 setLibraryCompose(null);
@@ -4715,7 +4712,7 @@ export function ScopedSource({
             overflowY: "auto",
             overscrollBehaviorY: "contain",
             scrollbarGutter: "stable",
-            // Reader CA6: side by side folds the rail to its gutter; \\ reopens it as an overlay at the right.
+            // Side by side folds the rail to its gutter; \\ reopens it as an overlay at the right.
             display: windowed ? undefined : sbsPanes ? (sbsRailOverlay ? undefined : "none") : (inquiry && railCollapsed) || working || comparing ? "none" : undefined,
             ...(sbsPanes && sbsRailOverlay
               ? { position: "absolute" as const, right: 0, top: 0, bottom: 0, zIndex: 25, background: COLOR.bg, boxShadow: "-6px 0 18px rgba(0,0,0,0.18)" }
@@ -4727,7 +4724,7 @@ export function ScopedSource({
             <div style={{ display: "flex", gap: 4 }}>
               {(["guide", "ask", "notes"] as ReaderRailTab[]).map((tab) => {
                 const active = railTab === tab;
-                // The static quick-check marker (UX S12, spec §3.4 item 19): a
+                // The static quick-check marker: a
                 // plain "◆ n" on the Guide tab for every learner. No pulse, no
                 // blink and no pinned strip -- nothing in the rail animates.
                 const waiting = tab === "guide" && pendingQuickCheckCount > 0;
@@ -4755,8 +4752,8 @@ export function ScopedSource({
             </div>
           </div>
           {wbOpenSessions.length > 0 || wbCtl.abandoned ? (
-            // RW2a: the problems worked here and not submitted, each one key to
-            // resume (no count: threads to pick up, never a debt, UX U12).
+            // The problems worked here and not submitted, each one key to
+            // resume (no count: threads to pick up, never a debt).
             <div aria-label="your problems here" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 12 }}>
               {wbCtl.abandoned ? (
                 <span style={{ fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim }}>
@@ -4783,7 +4780,7 @@ export function ScopedSource({
             </div>
           ) : null}
 
-          {/* Adaptive difficulty AD2+AD3 (§5.12, D21): now and then, one more thing to try at a
+          {/* Adaptive difficulty: now and then, one more thing to try at a
               section's end (a randomized offer, logged before it shows). In the rail when it has a host; else in the
               book (below). */}
           {!windowed || windowed.railHost ? doseOfferNode : null}
@@ -4877,7 +4874,7 @@ export function ScopedSource({
           />
 
           <AskRail
-            // Reader CA6b: a composer the second pane opened asks about that pane's (never protected) passage.
+            // A composer the second pane opened asks about that pane's (never protected) passage.
             protectionMessage={askComposerAnchor ? null : askProtectionMessage}
             composerAbout={askComposerAnchor ? {
               label: askComposerAnchor.about.label,
@@ -4928,19 +4925,19 @@ export function ScopedSource({
               lines: showMeLines,
               onShowMe: () => showMeFromAsk(),
               onOpen: (figure: FigureViewDto) => {
-                // Fix round 4: a figure built on the second book opens in its pane.
+                // A figure built on the second book opens in its pane.
                 if (render && figure.extractionId !== render.extractionId) {
                   if (side.extractionId === figure.extractionId) side.figures.setExpanded(figure);
                   return;
                 }
                 figuresCtl.setExpanded(figure);
                 // The learner pressed, so the jump is theirs, with a crumb
-                // ("back to where I was") when they had scrolled away (spec
-                // §6.2; Codex review F8): the return stack's peek.
+                // ("back to where I was") when they had scrolled away: the
+                // return stack's peek.
                 if (figure.anchorSpanId) peekPassage(figure.anchorSpanId);
               },
               // A cited passage peeks in this book, or opens its book as a
-              // detour (RW1c's citations, as the tutor's onOpenPassage does).
+              // detour (the tutor's citations, as its onOpenPassage does).
               onPeekPassage: offline ? null : (passage: FigurePassageDto) => {
                 if (render && passage.extractionId === render.extractionId) {
                   peekPassage(passage.spanId);
@@ -4953,7 +4950,7 @@ export function ScopedSource({
               onDismiss: (key: string) => setShowMeLines((lines) => lines.filter((line) => line.key !== key)),
             } : null}
             {...(readerTutor ? {
-              // RW1c: the tutor looks things up; another way, that didn't
+              // The tutor looks things up; another way, that didn't
               // help and the offers under its answers (absent while off).
               lookingUp: readerTutor.retrieval,
               personalized: readerTutor.retrieval ? { on: askPersonalizedOn, onToggle: setAskPersonalized } : null,
@@ -4963,7 +4960,7 @@ export function ScopedSource({
                 busy: busy || offline,
                 onAnotherWay: askAnotherWay,
                 onDidntHelp: askDidntHelp,
-                // Fix round 4: an answer about the second book offers that
+                // An answer about the second book offers that
                 // book's practice, next step, figures and passages.
                 onPracticePick: onCheckMe ? (item, proposalId, exchange) => {
                   if (exchange?.about) {
@@ -4978,7 +4975,7 @@ export function ScopedSource({
                     else void activeCtl.start("next_step", [spanId], localFold([spanId]));
                   }
                   : null,
-                // RW5d P1: the tutor's figure goal, pressed: it lands under the
+                // The tutor's figure goal, pressed: it lands under the
                 // passage the question was asked on (the server checks the goal).
                 onShowMe: showMeOn && figureOffersOn && render
                   ? (goal: string, offerRef: string, exchange: ReaderExchange) => {
@@ -4987,7 +4984,7 @@ export function ScopedSource({
                     else requestShowMe(figuresCtl, run);
                   }
                   : null,
-                // RW5b: a cited equation or figure of this book the tutor judged explorable
+                // A cited equation or figure of this book the tutor judged explorable
                 // (of the second book, for an answer about it: built there).
                 onMakeExplorable: figureOffersOn && render
                   ? (spanId: string, offerRef: string, exchange?: ReaderExchange) => {
@@ -4995,7 +4992,7 @@ export function ScopedSource({
                     void makeExplorable({ sourceId: book.sourceId, extractionId: book.extractionId, spanId }, "tutor", offerRef);
                   }
                   : null,
-                // RW1c (Codex review F9): an excerpt or citation opens where
+                // An excerpt or citation opens where
                 // it is (this book peeks; another opens as a detour).
                 onOpenPassage: offline ? null : (passage) => {
                   if (render && passage.extractionId === render.extractionId) {
@@ -5007,28 +5004,28 @@ export function ScopedSource({
                   }
                 },
                 offerStore: tutorOfferStore,
-                // CA3: "how do your books treat this?" opens the same comparison beside
+                // "How do your books treat this?" opens the same comparison beside
                 // the book, anchored on the passage the question was asked on (absent
-                // while compare from anywhere is off, or while working: today's inline table).
+                // while compare from anywhere is off, or while working: the inline table then).
                 onCompare: libraryCtl.scopeOn && !offline && !working && render
                   ? (request: { question: string; toolCallId: string | null }, exchange: ReaderExchange) => {
                     setLibraryCompose(null);
                     libraryCtl.compareFrom({
                       door: "tutor_offer", question: request.question, extractionId: exchange.extractionId,
                       anchorSpanIds: exchange.spanId ? [exchange.spanId] : [], toolCallId: request.toolCallId,
-                      // Fix rounds 4-5: an answer about the second book leads with that book.
+                      // An answer about the second book leads with that book.
                       openSourceId: exchange.about?.sourceId ?? render.sourceId,
                       identity: exchange.about ?? identityOf(render),
                     });
                   }
                   : null,
-                // RW4b: a practice offer's textbook exercises, as RW4a's pane gets them.
+                // A practice offer's textbook exercises, as the library pane gets them.
                 exercises: exerciseProps,
               },
             } : {})}
           />
           {recapCtl.wrapUpOffered && !recapCtl.wrapUpOpen ? (
-            // RW6a: offered once the session has activity (D34), never while
+            // Offered once the session has activity, never while
             // skimming; `w` too.
             <div style={{ borderTop: `1px solid ${COLOR.border}`, marginTop: 16, paddingTop: 8 }}>
               <button
@@ -5121,7 +5118,7 @@ export function ScopedSource({
       ) : null}
 
       {notePicker && windowActive && render && notesCtl.enabled ? overDesk(
-        // Curriculum C2: link one of your notes to this passage (by hand: yours, never re-judged).
+        // Link one of your notes to this passage (by hand: yours, never re-judged).
         <div style={{ position: "fixed", left: Math.min(notePicker.x, window.innerWidth - 440), top: Math.min(notePicker.y, window.innerHeight - 360), width: 420, maxHeight: 340, overflowY: "auto", zIndex: 320, boxShadow: "0 16px 48px rgba(0,0,0,0.55)" }}>
           <NoteLinkPicker extractionId={render.extractionId} spanId={notePicker.spanId} onClose={() => setNotePicker(null)} onError={onError} />
         </div>

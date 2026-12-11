@@ -1,4 +1,4 @@
-// Search in context, the pure half (spec §9.3): the groups in their order with the client's own "open on this
+// Search in context, the pure half: the groups in their order with the client's own "open on this
 // desk" first, the meaning job's rows merged into their groups with a quiet "by meaning" tag, at most three
 // rows a group until it is expanded (an attention limit), each row's line and its "where", and the rows the
 // keys move through.
@@ -17,7 +17,7 @@ import type {
   SearchThreadRowDto,
 } from "../../../api/dto";
 
-/** Rows shown per group before `tab` expands it (spec §9.3: an attention limit). */
+/** Rows shown per group before `tab` expands it (an attention limit). */
 export const ROWS_PER_GROUP = 3;
 /** Where a row the check holds sits (its kind only). */
 const HIDDEN_ROW_WHERE: Partial<Record<SearchScope, string>> = {
