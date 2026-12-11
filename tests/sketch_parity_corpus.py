@@ -1,4 +1,4 @@
-"""RW5d P2's parity corpus (spec_reader_show_me_figures_v1 G-SM9): one engine, two hosts.
+"""The sketch engine's parity corpus: one engine, two hosts.
 
 Each case is a sketch and a script of engine calls; the corpus stores the
 exact text each read returned in the sidecar's wasmtime runner. The desktop's
@@ -6,11 +6,10 @@ engine host (``sketchParity.test.ts``, the same ``sketch-engine.wasm`` under
 V8's WebAssembly) must return the same text, byte for byte, which is what
 makes a drawn value equal a verified value.
 
-``verified`` (fix round 4, the independent sandbox review) holds programs and
-the sketch view the sidecar sends for them (the verifier's checks, its read
-schedule and the digest of every read it checked, camelized as the desktop
-receives them): ``sketchSandboxReview.test.tsx`` plays each in the desktop and
-its own digests must equal these.
+``verified`` holds programs and the sketch view the sidecar sends for them (the
+verifier's checks, its read schedule and the digest of every read it checked,
+camelized as the desktop receives them): ``sketchSandboxReview.test.tsx`` plays
+each in the desktop and its own digests must equal these.
 
 Regenerate after an intended engine or corpus change::
 

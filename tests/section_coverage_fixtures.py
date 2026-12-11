@@ -1,12 +1,12 @@
-"""Builders and fakes for curriculum C0a's tests (section coverage; no network).
+"""Builders and fakes for the section coverage tests (no network).
 
-``build_coverage_vault`` is T6's retrieval vault (the practice-index LOs, the
-book ``src_book`` / ``ext_book`` and the exam ``src_exam``, whose question is
-a sentinel about eigenvalues) plus a second book ``src_lay`` / ``ext_lay``
-with a held-out unit (``lay_held``, another sentinel), and the LO
-``lo_eigen`` whose provenance cites ``ext_book``'s eigenvalue chapter.
-``big=True`` adds ``src_big``, a book of many eigenvalue sections (the
-crowding test).
+``build_coverage_vault`` is the source-retrieval vault
+(``build_retrieval_vault``: the practice-index LOs, the book ``src_book`` /
+``ext_book`` and the exam ``src_exam``, whose question is a sentinel about
+eigenvalues) plus a second book ``src_lay`` / ``ext_lay`` with a held-out unit
+(``lay_held``, another sentinel), and the LO ``lo_eigen`` whose provenance cites
+``ext_book``'s eigenvalue chapter. ``big=True`` adds ``src_big``, a book of many
+eigenvalue sections (the crowding test).
 
 ``CoverageJudgeFake`` answers ``section_coverage_judge`` from the prompt's own
 context: a fixed treatment per section title (``treatments``), else

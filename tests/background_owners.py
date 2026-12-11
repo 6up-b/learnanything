@@ -2,13 +2,13 @@
 
 A test that builds a :class:`~learnloop_sidecar.context.SidecarContext` (or a
 bare ingest host or post-attempt worker) stands in for a sidecar process; the
-process would stop them on ``shutdown`` or EOF (``SidecarContext.close``), but
-a test that just returns used to leave their threads polling its vault for the
-rest of the run (test-thread-leak: ~5 threads per test, ~800 in one xdist
-worker). Rather than edit two hundred construction sites, the classes'
-constructors record each instance a *test module* constructs (the caller's
-frame is under ``tests/``), and the autouse ``close_test_background_owners``
-fixture in ``conftest.py`` closes them when the test ends.
+process would stop them on ``shutdown`` or EOF (``SidecarContext.close``), but a
+test that just returns would leave their threads polling its vault for the rest
+of the run (~5 threads per test, ~800 in one xdist worker). Rather than edit two
+hundred construction sites, the classes' constructors record each instance a
+*test module* constructs (the caller's frame is under ``tests/``), and the
+autouse ``close_test_background_owners`` fixture in ``conftest.py`` closes them
+when the test ends.
 
 Only instances constructed directly by test code are closed here. One that
 production code builds (a host building its own contexts, a context's own

@@ -1,4 +1,4 @@
-"""The figure grammar's golden corpus (reader workbench RW5a; spec §8.2, G21, G22, G45).
+"""The figure grammar's golden corpus.
 
 One corpus, run by both evaluators: ``tests/test_figure_grammar.py`` (Python)
 and ``apps/learnloop-tauri/src/screens/reader/figures/figureGrammar.test.ts``
@@ -30,11 +30,11 @@ CORPUS_PATH = ROOT / "apps" / "learnloop-tauri" / "src" / "screens" / "reader" /
 RELATIVE = 1e-9
 INTEGRAL = 1e-6
 
-#: The dialogue's flagship (spec G45; UX Moment 9 and W11): the two-sided
+#: The dialogue's flagship: the two-sided
 #: exponential f(x) = p·λe^{λx} for x < 0 and (1−p)·λe^{−λx} for x ≥ 0, so
 #: P(X ≤ 0) = p, unchanged by λ.
 TWO_SIDED = "piecewise((x < 0, p*lam*exp(lam*x)), (1 - p)*lam*exp(-lam*x))"
-#: UX W11's first draft: an extra ½ in each component (total mass ½). The
+#: A wrong first draft: an extra ½ in each component (total mass ½). The
 #: negative control `integrates_to_one` rejects.
 TWO_SIDED_HALF = "piecewise((x < 0, p*lam*exp(lam*x)/2), (1 - p)*lam*exp(-lam*x)/2)"
 
@@ -247,7 +247,7 @@ def _expressions() -> list[dict[str, Any]]:
     add("sum_fractional_bounds", "sum(k, k, 0.5, 3.5)", reference=6.0)
     add("sum_empty", "sum(k, k, 3, 1)", reference=0.0)
     add("sum_geometric", "sum(0.5^k, k, 0, 60)", reference=2.0 - 0.5 ** 60)
-    # Fix round 2: a computed bound past the safe integers sums to NaN (a
+    # A computed bound past the safe integers sums to NaN (a
     # stepped loop would never end in a double); just inside it, the terms
     # are counted exactly.
     add("sum_bound_past_safe_integers", "sum(1, k, n, n + 2)", scope={**env, "n": 1e20}, reference=math.nan)
@@ -300,7 +300,7 @@ def _rejected() -> list[dict[str, Any]]:
         ("backslash", "\\frac{1}{2}"), ("braces", "{1}"), ("dollar", "$x"), ("too_long", "1" + "+1" * 1000),
         ("too_deep", deep), ("too_many_nodes", many), ("long_name", "a" * 33), ("implicit_product", "2x"),
         ("double_number", "1 2"), ("comma_top", "1, 2"), ("caret_alone", "^2"), ("nan_literal", "nan"),
-        # Fix round 2: a literal sum bound past Number.MAX_SAFE_INTEGER.
+        # A literal sum bound past Number.MAX_SAFE_INTEGER.
         ("sum_bound_past_safe_integers", "sum(1, k, 1e20, 1e20)"),
         ("sum_negative_bound_past_safe_integers", "sum(k, k, -9007199254740993, 0)"),
     ]
@@ -335,7 +335,7 @@ def _rejected_figures() -> list[dict[str, Any]]:
     shade["panels"][0]["shade"][0]["series"] = "no such series"
     axis_in_readout = flagship_spec()
     axis_in_readout["panels"][1]["expr"] = "f"
-    # Fix round 2: a PMF support past the safe integers (k + 1 == k there).
+    # A PMF support past the safe integers (k + 1 == k there).
     unsafe_support = pmf_spec()
     unsafe_support["panels"][0]["k"] = {"var": "k", "min": 9007199254740992, "max": 9007199254741000}
     return [

@@ -1,4 +1,4 @@
-"""The router's seeded draws, pinned by default in tests (refactor step T3; ``docs/reviews/refactor-t3.md``).
+"""The router's seeded draws, pinned by default in tests (``docs/reviews/refactor-t3.md``).
 
 Production seeds the objective's draws on ids minted at run time (a decision id, the plan id inside a boundary
 identity, a factor id) and on the local date, and the numeric policy refines for as long as the LLM policy is out. So

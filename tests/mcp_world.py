@@ -1,6 +1,6 @@
-"""A seeded vault for the chat frontend's C1a tests (no network, no model).
+"""A seeded vault for the chat frontend's tests (no network, no model).
 
-T6's textbook vault (``build_textbook_vault``: a book, a textbook with
+The textbook vault (``build_textbook_vault``: a book, a textbook with
 exercises and solutions, an exam, all in one source set) plus items, attempts
 and latent state planted with distinctive strings, so a test can assert that
 none of the protected ones (an answer key, a contract's key, exam text, a
@@ -181,7 +181,7 @@ def build_world(root: Path) -> World:
             ("2026-10-30T00:00:00Z", NOW_ISO, NOW_ISO),
         )
         # The recorded misconception was normalized out of two error events of
-        # the pinned answer att_own (its provenance: F4 round 3).
+        # the pinned answer att_own.
         for event_id in ("e1", "e2"):
             connection.execute(
                 "INSERT INTO error_events(id, attempt_id, learning_object_id, error_type, severity, "
@@ -238,7 +238,7 @@ def build_world(root: Path) -> World:
                 "root_episode_key, class_count, joined_by, builder_version) VALUES (?, ?, 'grp_cold', 'ep_cold', 2, "
                 "?, 'test')", (episode, statement.lower(), joined))
         # Questions asked during the pinned answer att_own; they created the
-        # candidate mcand_row (its provenance: F4 round 3).
+        # candidate mcand_row.
         for gap_id, text in (("gap_open", GAP_TEXT), ("gap_reversed", REVERSED_GAP_TEXT)):
             connection.execute(
                 "INSERT INTO learner_text_gaps(id, source_kind, source_id, attempt_id, practice_item_id, "
@@ -297,11 +297,11 @@ def payload_text(value: Any) -> str:
     return json.dumps(value, sort_keys=True, ensure_ascii=False, default=str)
 
 
-# -- the reviews' reproductions (F4 rounds 3-5 and the narrow stage) ----------------------
+# -- an unpinned historical answer and what it reaches -------------------------------------
 #
 # An unpinned historical answer (``att_legacy``) states a key no contract,
-# snapshot or YAML records any more; the reviews propagated it into every text
-# a model writes downstream. These builders plant those records.
+# snapshot or YAML records any more, and it can reach every text a model
+# writes downstream. These builders plant those records.
 
 #: The key an item had when an older answer (graded before contracts were pinned)
 #: was graded: no contract, snapshot or YAML records it any more.

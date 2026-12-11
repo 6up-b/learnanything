@@ -1,9 +1,9 @@
-"""The golden corpus of RW5b's figure panels (reader workbench RW5b; spec §8.7, G21, G22, G46).
+"""The golden corpus of the figure panels.
 
-RW5a's corpus (``tests/figure_corpus.py``, ``figureGoldenCorpus.json``) is
-kept byte for byte; RW5b's panels have their own file beside it, run by both
-evaluators: ``tests/test_figure_panels.py`` (Python) and
-``apps/learnloop-tauri/src/screens/reader/figures/figurePanels.test.ts``
+The figure grammar's corpus (``tests/figure_corpus.py``,
+``figureGoldenCorpus.json``) is kept byte for byte; the panels have their own
+file beside it, run by both evaluators: ``tests/test_figure_panels.py`` (Python)
+and ``apps/learnloop-tauri/src/screens/reader/figures/figurePanels.test.ts``
 (TypeScript). Regenerate it after changing a case:
 
     uv run python -m tests.figure_panels_corpus --write

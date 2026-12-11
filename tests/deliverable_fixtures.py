@@ -1,12 +1,12 @@
-"""Builders and fakes for curriculum C0b's tests (scope resolution and the deliverable path; no network).
+"""Builders and fakes for the deliverable curriculum's tests (scope resolution and the deliverable path; no network).
 
-``build_deliverable_vault`` is C0a's coverage vault (the book ``ext_book``, the exam
+``build_deliverable_vault`` is the coverage vault (``build_coverage_vault``: the book ``ext_book``, the exam
 ``src_exam`` whose question is a sentinel, the second book ``ext_lay`` with a held-out
 unit carrying another sentinel) plus ``lo_det`` ("Determinants", on its own concept
 ``determinants_c``), which ``lo_eigen`` takes as a prerequisite when
 ``prerequisite=True``.
 
-``DeliverableFake`` answers both C0b routes from the prompt's own context:
+``DeliverableFake`` answers both deliverable routes from the prompt's own context:
 
 * ``deliverable_scope_resolver``: every topic whose title's first word appears in an
   input is needed (the phrase is that word), the configured ``excluded`` titles never
@@ -60,7 +60,7 @@ def build_deliverable_vault(root: Path, *, config: str = "", prerequisite: bool 
 
 def cover_all(paths: VaultPaths, repository: Repository, *lo_ids: str,
               treatments: Mapping[str, str] | None = None) -> CoverageJudgeFake:
-    """Judge C0a coverage for the LOs with C0a's fake (so the path has rows to read)."""
+    """Judge coverage for the LOs with the coverage judge's fake (so the path has rows to read)."""
 
     judge = CoverageJudgeFake(treatments=treatments)
     vault = load_vault(paths.root)
@@ -154,7 +154,7 @@ class DeliverableFake(StructuredClientFake):
 
 class PlanDeliverableFake(DeliverableFake):
     """``DeliverableFake`` as a subscription ChatGPT-plan route (``chatgpt_plan``): the only
-    route curriculum C1's automatic daily refresh may ask (fix round 5)."""
+    route the curriculum's automatic daily refresh may ask."""
 
     provider_name = "fake_plan_deliverable"
     provider_type = "chatgpt_plan"

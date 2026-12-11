@@ -1,4 +1,4 @@
-"""RW5d P2: the shared Scene/probe validator corpus (spec_reader_show_me_figures_v1 §9.1, "both validators").
+"""The shared Scene/probe validator corpus, for both validators.
 
 Each case is a view() or probes() result and the problems the sidecar's
 validator (``learnloop.figures.sketch``) finds; ``sketchScene.test.ts`` asserts

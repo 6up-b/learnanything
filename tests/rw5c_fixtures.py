@@ -1,4 +1,4 @@
-"""Builders for Reader RW5c's tests: a book whose blocks hold LaTeX, and small figure specs (no network, no model)."""
+"""Builders for the book-math tests: a book whose blocks hold LaTeX, and small figure specs (no network, no model)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Reader source fixtures for RW1a's parity cases (spec §4.1, G51).
+"""Reader source fixtures for the parity cases across source kinds.
 
 One interaction model on every source kind the Reader opens: a book (Marker
 blocks, ``pdf``), a video transcript (caption cues, ``youtube``) and the

@@ -1,6 +1,6 @@
 """What a test vault "at an older tag" needs to be served as that tag was: each successor's kill switches, by tag.
 
-Below the floor (mvp-0.58) no vault opens, and refactor D4-D6 removed the tag halves of the successors' gates, so the
+Below the floor (mvp-0.58) no vault opens, and the successors' gates have no tag half, so the
 code no longer reads a vault's tag to choose between a successor and its predecessor: a vault a test puts at an older
 tag would be served every successor. Each switch's off-branch is its predecessor's code, so the suite reaches an older
 tag's behaviour through the switches instead.
@@ -20,9 +20,9 @@ How a test opts out. A key the test's config already sets is never written or re
 wrote and hands the keys it names to the test) to keep a successor on at an older tag. A key whose value no longer
 matches what was written here is the test's from then on.
 
-Only the successors whose gates refactor D6 part 2 removed are listed; part 1's tests name their switch where they use
-it. D7 removes these switches: a test that still reaches a predecessor through one of them loses its predecessor then
-(its entry here goes with the switch), and moves to the head or goes with it.
+Only some successors are listed; the tests of the others name their switch where they use it. When one of these
+switches is removed, a test that still reaches a predecessor through it loses its predecessor (its entry here goes with
+the switch), and moves to the head or goes with it.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ SWITCHES_BY_TAG: dict[str, dict[str, Any]] = {
         "router_objective.self_report_not_validated": False,
     },
     ROUTER_OBJECTIVE_ALGORITHM_VERSION: {"router_objective.enabled": False},
-    # RO5's arms at their declared zero, and RO4's priors for its follow-ups.
+    # The calibration arms (stop coin, check rate, open picks) at their declared zero, and priors, not fitted models.
     ROUTER_CALIBRATION_ALGORITHM_VERSION: {
         "router_objective.stop_coin": 0.0,
         "router_objective.check_rate": "off",

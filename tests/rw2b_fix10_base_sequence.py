@@ -1,6 +1,6 @@
-"""RW2b fix round 10, item 4: one help-disabled RW2a sequence, run as a script
-against EITHER the base code (``git archive 7d4c5f4ce``) or the tip, so a test
-can require both to store the same counts (``test_reader_rw2b_fix10.py``).
+"""One help-disabled workbench sequence, run as a script against EITHER the base
+code (``git archive 7d4c5f4ce``) or the tip, so a test can require both to store
+the same counts (``test_reader_rw2b_fix10.py``).
 
 Usage: ``python -m tests.rw2b_fix10_base_sequence <vault-dir>``; prints JSON.
 Only APIs present at ``7d4c5f4ce`` are used. Fakes only: no model.
@@ -37,7 +37,7 @@ def main(root: Path) -> dict:
         spec = METHOD_REGISTRY[name]
         return spec.handler(ctx, spec.params_model.model_validate(params))
 
-    # Help switched off where the switch exists (the tip); the base has no RW2b help at all.
+    # Help switched off where the switch exists (the tip); the base has no workbench help at all.
     config = "[workbench]\nhelp_enabled = false\n" if "help_enabled" in WorkbenchConfig.model_fields else ""
     paths = hint_vault(root, config=config)
     ctx = SidecarContext()
@@ -52,7 +52,7 @@ def main(root: Path) -> dict:
                                           "bodyMd": "F(x) = x^2 on [0, 1]", "afterStepId": None})
         return view["sessionId"]
 
-    # The verify's item 4: A with the book counted, abandoned; B carrying one
+    # A with the book counted, abandoned; B carrying one
     # authored reveal; A reopened; B submitted. Then an answer-box submit
     # with A still open and one authored reveal.
     first = open_problem("reader", "work_through")

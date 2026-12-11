@@ -1,6 +1,6 @@
-"""Builders and fakes for curriculum C2/C2b's tests (notes linked; no network).
+"""Builders and fakes for the linked-notes tests (no network).
 
-C2b: "your notes" are the vault's own, so every note here is SYNTHETIC vault data written
+"Your notes" are the vault's own, so every note here is SYNTHETIC vault data written
 through the Reader's own annotation API (``reader.annotations.append_annotation``) or the
 capture inbox's (``capture.inbox.create_capture``); nothing outside the test's tmp vault
 is read.
@@ -172,9 +172,9 @@ class NoteLinkFake(StructuredClientFake):
         self.how = how
         self.about = about
         self.fail = fail
-        #: Rewrites the verdicts before they are returned (an incomplete answer, F12).
+        #: Rewrites the verdicts before they are returned (an incomplete answer).
         self.shape = shape
-        #: Runs when a request arrives (the learner acting meanwhile, F2).
+        #: Runs when a request arrives (the learner acting meanwhile).
         self.on_call = on_call
         self.prompts: list[str] = []
         self.contexts: list[dict[str, Any]] = []

@@ -1,7 +1,7 @@
-"""Builders and fakes for Reader workbench RW7a's tests (reading paths; no network).
+"""Builders and fakes for the reading-path tests (no network).
 
 ``build_path_vault`` is the daily-plan vault (the placement LOs with
-``expected_minutes`` items) at DL2's version plus a textbook reading
+``expected_minutes`` items) at ``VERSION`` plus a textbook reading
 ``ext_text`` of source ``src_text`` with four sections: ``sec_eigen`` (cites
 ``lo_eigen_basics``, holds Exercise 1.1), ``sec_spectral``
 (``lo_spectral``), ``sec_diag`` (``lo_diag``, holds Exercise 3.1) and

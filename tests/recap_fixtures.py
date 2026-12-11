@@ -1,8 +1,8 @@
-"""Shared seeding for RW6a's tests ("Last time here", the session summary,
-ReaderObservationV1 and Wrap up; spec_reader_workbench_v1 §9.1).
+"""Shared seeding for the Reader recap tests ("Last time here", the session
+summary, ReaderObservationV1 and Wrap up).
 
 Everything goes through the code the Reader itself uses: visits through
-``reader_inquiry.record_activity`` (the RW1a envelope), questions through
+``reader_inquiry.record_activity`` (the inquiry event envelope), questions through
 ``reader_dialogue.ask`` with the stub client, statuses and reconnect answers
 through ``reader_inquiry``, problems through ``reader.workbench``. Each write
 takes a frozen clock ``minutes`` after ``T0`` so sessions have real gaps.

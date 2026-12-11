@@ -1,4 +1,4 @@
-"""Builders and fakes for Reader RW5d P2b's rich-tier tests (the Manim half; no network, no Manim, no bwrap).
+"""Builders and fakes for the figure rich-tier tests (the Manim half; no network, no Manim, no bwrap).
 
 * :func:`ready_manim` makes this machine look ready for the Manim tier
   (Linux, ``bwrap``, Manim installed) without probing anything.

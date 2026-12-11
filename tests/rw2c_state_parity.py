@@ -1,7 +1,7 @@
-"""Reader RW2c fix round 2 (3): what a resumed problem restores, read by EITHER
-the base code (``git archive 7e7bdff1b``) or the tip, from the same vault, so
-a test can require both to serialize a problem's RW2c history alike while
-RW2c's switches are off (``test_rw2c_fix_round2.py``).
+"""What a resumed problem restores, read by EITHER the base code (``git archive
+7e7bdff1b``) or the tip, from the same vault, so a test can require both to
+serialize a problem's help history alike while the help switches are off
+(``test_rw2c_fix_round2.py``).
 
 It opens the vault, then reads ``workbench.help_state`` and ``workbench.get``
 for the session and prints them as JSON, with ULIDs and timestamps

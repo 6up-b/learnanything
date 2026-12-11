@@ -1,12 +1,11 @@
 """A stand-in model for end-to-end tests: an endpoint-per-operation HTTP client.
 
-The Codex HTTP adapter left the product with the rest of the Codex transport
-(refactor C4). End-to-end CLI, sidecar and TUI tests still drive an in-process
-HTTP server as their model: ``tests.helpers.configure_codex_http`` names an
-``http`` profile, and the ``legacy_codex_http_double`` fixture (conftest)
-installs this module for that profile type only. Production refuses an
-``http`` profile at every entry (``learnloop.ai.agent_harness``); nothing
-outside tests can serve one.
+The Codex HTTP adapter left the product with the rest of the Codex transport.
+End-to-end CLI, sidecar and TUI tests still drive an in-process HTTP server as
+their model: ``tests.helpers.configure_codex_http`` names an ``http`` profile,
+and the ``legacy_codex_http_double`` fixture (conftest) installs this module for
+that profile type only. Production refuses an ``http`` profile at every entry
+(``learnloop.ai.agent_harness``); nothing outside tests can serve one.
 
 What the fixture installs, and why each seam:
 

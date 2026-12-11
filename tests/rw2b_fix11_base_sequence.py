@@ -1,8 +1,8 @@
-"""RW2b fix round 11, item 3: an independent answer-box attempt while another
-process opens the book on the item's open problem during grading, run as a
-script against EITHER the base code (``git archive 7d4c5f4ce``) or the code
-under test, so a test can require both to store the same count and type
-(``test_reader_rw2b_fix11.py``). Only APIs present at ``7d4c5f4ce``.
+"""An independent answer-box attempt while another process opens the book on the
+item's open problem during grading, run as a script against EITHER the base code
+(``git archive 7d4c5f4ce``) or the code under test, so a test can require both
+to store the same count and type (``test_reader_rw2b_fix11.py``). Only APIs
+present at ``7d4c5f4ce``.
 
 Usage: ``python -m tests.rw2b_fix11_base_sequence <vault-dir>``; prints JSON.
 """

@@ -5,14 +5,14 @@ about 3 ms, and the code opens a connection per repository call, so a random sam
 of its wall clock there and a chain-walking upgrade test 96% (docs/reviews/test-suite-audit.md). Nothing about a test
 depends on paying that again.
 
-It plugs into production's own pool seam (``db.connection._REUSED``, router speed stage 2) with no source change, so a
-connection handed out here has the guarantees that pool was reviewed for: the caller's thread only; never two users at
-once; on release its cursors are closed, an open transaction is rolled back and its factories are reset; an AD guard
-installs and leaves through the same connection hook. It differs from production's pool in two ways, both test-only:
+It plugs into production's own pool seam (``db.connection._REUSED``) with no source change, so a connection handed out
+here has the guarantees that pool keeps: the caller's thread only; never two users at once; on release its cursors are
+closed, an open transaction is rolled back and its factories are reset; an AD guard installs and leaves through the same
+connection hook. It differs from production's pool in two ways, both test-only:
 
 * It keeps a connection after plain DML (INSERT, UPDATE, DELETE), which production's closes. DML leaves no connection
   state, and alternating reads and writes is what the code does most. A PRAGMA with an argument, DDL, ATTACH or a
-  connection API call that changes state still closes the connection at release (production's rule R4), so no setting
+  connection API call that changes state still closes the connection at release (as production's does), so no setting
   reaches the next user.
 * It notices what no SQLite connection can: a database file replaced or edited behind its back. The file's identity,
   size and mtime are recorded at each release, and a mismatch at the next checkout closes that path's idle connections.
@@ -23,7 +23,7 @@ A test that patches the open path (``sqlite3.connect``, ``BUSY_TIMEOUT_MS``...) 
 ``total_changes``, ``changes()``) carry over from the last user, where production's fresh connection starts at nothing. A
 reader across checkouts would see a different value here. ``tests/test_connection_reuse.py`` fails if ``src`` starts
 reading the rowid counters on a pooled connection. Otherwise this difference, and any other a fresh connection would
-show, is covered only by a full ``--fresh-connections`` run, due at each refactor arc's close.
+show, is covered only by a full ``--fresh-connections`` run, which is not part of every gate.
 
 A WAL database is never kept (closing the last connection checkpoints it, which tests may observe). The durability
 lane, the owner lane, ``--fresh-connections`` and the ``fresh_connections`` marker open every connection for real, so

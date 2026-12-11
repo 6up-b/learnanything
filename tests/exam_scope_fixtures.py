@@ -1,9 +1,8 @@
-"""Curriculum C3's synthetic vault with every kind of exam material (spec_deliverable_curriculum_v1
-§9, §12 C3; G-C1..G-C3). No network; every model is a fake.
+"""The deliverable curriculum's synthetic vault with every kind of exam material. No network; every model is a fake.
 
-``build_exam_scope_vault`` is C0b's deliverable vault (the book ``ext_book``; the exam-role source
-``ext_exam`` whose question is :data:`EXAM_QUESTION`; the second book ``ext_lay`` with the held-out
-unit ``lay_held``, :data:`HELD_OUT_SENTINEL`) plus:
+``build_exam_scope_vault`` is the deliverable vault (``build_deliverable_vault``: the book ``ext_book``; the exam-role
+source ``ext_exam`` whose question is :data:`EXAM_QUESTION`; the second book ``ext_lay`` with the held-out unit
+``lay_held``, :data:`HELD_OUT_SENTINEL`) plus:
 
 * ``ext_paper``: a past paper (role ``exam``) with one unit per use mode: ``paper_q1``
   ``available_for_practice``, ``paper_q2`` ``blueprint_only``, ``paper_q3`` ``held_out_evaluation``;
@@ -26,7 +25,7 @@ suite covers them (``tests/test_exam_protection.py``), and every reader here rea
 Every exam text carries its own sentinel (:data:`SENTINELS`); the syllabus carries
 :data:`SYLLABUS_MARKER`, which the scope resolver may read and nothing else ever does.
 
-The LOs' provenance gives the past-papers mapping (§9.2): ``lo_matrices`` cites ``paper_q1``,
+The LOs' provenance gives the past-papers mapping: ``lo_matrices`` cites ``paper_q1``,
 ``lo_vectors`` cites ``paper_q2``, ``lo_inner`` cites ``pset_1`` and ``lo_det`` cites the exam-role
 source (all practice-available); ``lo_spectral`` cites only held-out material (``paper_q3``,
 ``pset_2``, ``lay_held``) and ``lo_eigen`` only the book.

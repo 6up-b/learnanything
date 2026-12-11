@@ -3,7 +3,7 @@
 The AD guard refuses a read of an unclassified table in every scope (``protected_tables``), and the
 refusal makes AD unavailable for the whole operation. Which tables a run happens to read depends on
 the data: a branch the test vaults never take (field's serving attribution reading
-``scheduler_offer_receipts`` for a learner pick, 2026-10-27) is refused only on the vault that takes
+``scheduler_offer_receipts`` for a learner pick) is refused only on the vault that takes
 it. So this helper records every function of ``learnloop`` that runs while an operation is open
 (:class:`Reached`, a profiler) and names, statically, every table any of them can read, on any of
 its branches: a table named after ``FROM`` or ``JOIN`` in one of its string constants (its nested

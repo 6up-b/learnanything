@@ -1,18 +1,19 @@
-"""Builders and fakes for reader workbench RW5a's figure tests (no network).
+"""Builders and fakes for the figure tests (no network).
 
 ``build_figure_vault`` is the canonical-sources textbook vault plus a
 probability book (``ext_prob``) whose §5.4 states the two-sided exponential
-(the dialogue's flagship, spec G45): a paragraph with the density, its
+(the dialogue's flagship): a paragraph with the density, its
 equation block, a figure block with a box on page 1, the caption and the
 consequence. The book is a primary textbook in the source set; ``ext_exam``
 (the set's exam) is the held-out material.
 
-``AuthorFake`` answers ``figure_author`` from a queue (a spec dict, JSON
-text, ``("unsupported", kind)``, an exception, or a callable of the prompt's
-context), the flagship spec when the queue is empty. ``VerifierFake``
-would answer a source check with a passing sympy check: RW5a has no verifier
-route, so tests inject it only to show it is never asked. Both record every request (prompt, context, images). Plumbing checks only,
-never evidence about figure quality.
+``AuthorFake`` answers ``figure_author`` from a queue (a spec dict, JSON text,
+``("unsupported", kind)``, an exception, or a callable of the prompt's context),
+the flagship spec when the queue is empty. ``VerifierFake`` would answer a
+source check with a passing sympy check: the figure author has no verifier
+route, so tests inject it only to show it is never asked. Both record every
+request (prompt, context, images). Plumbing checks only, never evidence about
+figure quality.
 """
 
 from __future__ import annotations
@@ -99,11 +100,11 @@ def end_sketch_engine_absence() -> None:
 
 
 def build_figure_vault(root: Path, *, sketch: bool = False, rich: bool = False) -> tuple[Any, Any]:
-    """RW5a/b's and P1's figure tests run without RW5d P2's sketch tier (the
+    """The figure tests that predate the sketch tier run without it (the
     author's contract is then the one with no sketch, which they pin), as a
     machine without the sealed engine does (:func:`sketch_engine_absent`, for
     the rest of the test); the sketch tests pass ``sketch=True``. Likewise
-    RW5d P2b's rich tiers (default on in the product): the earlier tests pin
+    the rich tiers (default on in the product): the earlier tests pin
     views and contracts without the rich keys, so they run with them off; the
     rich tests pass ``rich=True``."""
 
@@ -212,14 +213,14 @@ class AuthorFake(_Recording):
             payload = {"status": "unsupported", "spec_json": "", "unsupported_kind": answer[1],
                        "unsupported_reason": f"the figure language has no {answer[1]}"}
         elif isinstance(answer, tuple) and answer[0] == "rich":
-            # RW5d P2b: ("rich", status, brief, why_this_tier, quick spec or None).
+            # The rich tier: ("rich", status, brief, why_this_tier, quick spec or None).
             _tag, status, brief, why, quick = (*answer, None, None, None)[:5]
             payload = {"status": status, "why_this_tier": why or "a narrated video shows the change over time",
                        "spec_json": json.dumps(quick) if isinstance(quick, dict) else (quick or ""),
                        "sketch_json": "", "rich_json": brief if isinstance(brief, str) else json.dumps(brief),
                        "unsupported_kind": "", "unsupported_reason": ""}
         elif isinstance(answer, tuple) and answer[0] == "sketch":
-            # RW5d P2: ("sketch", program, why_not_spec?).
+            # The sketch tier: ("sketch", program, why_not_spec?).
             program = answer[1] if isinstance(answer[1], str) else json.dumps(answer[1])
             why = answer[2] if len(answer) > 2 else "the grammar has no random process"
             payload = {"status": "sketch", "spec_json": "", "sketch_json": program, "why_not_spec": why,
@@ -228,7 +229,7 @@ class AuthorFake(_Recording):
             text = answer if isinstance(answer, str) else json.dumps(answer)
             payload = {"status": "spec", "spec_json": text, "unsupported_kind": "", "unsupported_reason": ""}
         # The V2 contract (sketch tier on) has two more fields; V1 none; V3
-        # (RW5d P2b, a rich tier on the menu) has why_this_tier and rich_json.
+        # (a rich tier on the menu) has why_this_tier and rich_json.
         fields = getattr(request.result_model, "model_fields", {})
         if "rich_json" in fields:
             payload.setdefault("sketch_json", "")
@@ -267,7 +268,7 @@ class VerifierFake(_Recording):
 def context(root: Path, *, author: Any = None, verifier: Any = None):
     ctx = _context(root)
     ctx.library_ask_inline = True  # the build job runs inline (deterministic)
-    # A missed prediction wakes the gap worker (review F6); here it stays
+    # A missed prediction wakes the gap worker; here it stays
     # stopped, so no thread reads a text with the configured routes.
     ctx.post_attempt_worker.autostart = False
     if author is not None:

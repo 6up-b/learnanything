@@ -1,8 +1,8 @@
-"""Sketch programs for RW5d P2's tests (spec_reader_show_me_figures_v1 §9; G-SM9-G-SM13).
+"""Sketch programs for the sketch-tier tests.
 
 ``GOOD`` are sketches that pass verification (with the check lines each
 should produce); ``PLANTED`` are planted-wrong ones, each refused at a named
-step for a named reason (G-SM10). Hand-written, deterministic, no network.
+step for a named reason. Hand-written, deterministic, no network.
 """
 
 from __future__ import annotations
@@ -187,8 +187,8 @@ def automaton(**changes: Any) -> dict[str, Any]:
     return program
 
 
-#: The independent sandbox review's repro, exactly (Astra, finding 1): radius 9
-#: on the program's first start at a = 1, 1 on every other start.
+#: A program whose first start differs from every other: radius 9 on the
+#: program's first start at a = 1, 1 on every other start.
 COUNTING_CODE = r"""
 let starts = 0;
 function init(p) { starts++; return p.a === 1 && starts === 1 ? 9 : 1; }
@@ -221,7 +221,7 @@ function view(s, p) { reads++; return {viewport: {x: [0, 1], y: [0, 1]}, element
 function probes(s, p) { reads++; return {reads: reads}; }
 """
 
-#: A program that changes its state when read (Astra, finding 1): view()
+#: A program that changes its state when read: view()
 #: marks the state at n = 13, and once marked each step adds 10, not 1.
 MARKS_CODE = r"""
 function init(p) { return {n: 0, x: 0, mark: false}; }
@@ -250,9 +250,9 @@ def marks_when_read(**changes: Any) -> dict[str, Any]:
     return program
 
 
-#: The sandbox review verify's repro (Astra, round 2): a program that can tell
-#: -0 from 0. The sidecar used to send -0.0 as "-0.0", the desktop's
-#: JSON.stringify sends 0, so the two hosts drew different radii at step 1.
+#: A program that can tell -0 from 0. Were the sidecar to send -0.0 as "-0.0"
+#: while the desktop's JSON.stringify sends 0, the two hosts would draw
+#: different radii at step 1.
 SIGNED_ZERO_CODE = r"""
 function init(p) { return {n: 0}; }
 function step(s, p, dt) { return {n: s.n + 1}; }

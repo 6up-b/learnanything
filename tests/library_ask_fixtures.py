@@ -1,4 +1,4 @@
-"""Builders and fakes for reader workbench RW4a's tests (no network).
+"""Builders and fakes for the library ask tests (no network).
 
 ``build_library_vault`` is the canonical-sources textbook vault (two books and
 an exam in one source set, three LOs) with a concept graph and provenance
@@ -15,8 +15,8 @@ links the expansion can read:
 
 ``OrganizerFake`` answers the library organizer from the prompt's own JSON
 (plumbing checks, never evidence about quality); knobs name the misbehaviours
-the tests need. It answers RW4a's request (``OrganizerResult``, roles as
-names) and, while ``roles.on_demand_enabled`` is on, RW4e's
+the tests need. It answers the organizer request (``OrganizerResult``, roles
+as names) and, while ``roles.on_demand_enabled`` is on, the roles request
 (``OrganizerRolesResult``, roles with a confidence).
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ from learnloop.ai.execution import report_call_usage
 from learnloop.ingest.locators import format_block_span
 from learnloop.source_retrieval.library_ask import OrganizerNote, OrganizerResult
 
-try:  # RW4e's request; absent on a base tree a golden is recorded on (a12ba5ba9)
+try:  # the roles request; absent on a base tree a golden is recorded on (a12ba5ba9)
     from learnloop.source_retrieval.library_ask import OrganizerRolesResult
 except ImportError:  # pragma: no cover - only when recording on the base
     OrganizerRolesResult = OrganizerResult  # type: ignore[misc,assignment]
@@ -55,7 +55,7 @@ def _set_lo(paths: Any, lo_id: str, **values: Any) -> None:
     write_yaml(path, payload)
 
 
-#: The RW4a RPCs that answer with a job (never on the request path).
+#: The library RPCs that answer with a job (never on the request path).
 JOB_RPCS = frozenset({"reader.library_ask", "reader.library_ask_notes", "reader.library_compare",
                       "reader.library_ask_tutor"})
 
@@ -64,7 +64,7 @@ def finish_job(ctx: Any, job: dict[str, Any], *, timeout: float = 60.0) -> dict[
     """Read a library job until it is done; its result (a failed job raises its error)."""
 
     if job["state"] == "pending":
-        # The read never waits (Codex re-review F11): wait on the job itself, then read it.
+        # The read never waits: wait on the job itself, then read it.
         kept = ctx.library_ask_jobs.get(job["jobId"])
         assert kept is not None and kept.done.wait(timeout), f"library job {job['jobId']} did not finish"
         job = call_rpc(ctx, "reader.library_job", {"jobId": job["jobId"]})
@@ -110,7 +110,7 @@ class OrganizerFake:
     """The library organizer, deterministic. ``wrong_cite``: refs whose line
     cites another passage; ``speak``: the open-question id to name on every
     passage (the code keeps at most one); ``unrelated``: refs judged unrelated;
-    ``reverse``: pick in reverse order. RW4e: ``roles`` are the ``(role,
+    ``reverse``: pick in reverse order. ``roles`` are the ``(role,
     confidence)`` pairs every passage gets in the roles request (an unknown
     role among them is dropped by the parser); ``malformed_roles``:
     ``"missing"`` (no roles field), ``"string"`` (a bare string) or

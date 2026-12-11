@@ -1,7 +1,6 @@
 """The opt-in ``owner_vaults`` lane and the fixtures that stay on the public tip.
 
-Storage S0 (``docs/specs/spec_storage_sync_v1.md`` §6.11, §7.2) took the
-owner's vaults out of the repository: the three working vaults
+The owner's vaults are not in the repository: the three working vaults
 (``linear_algebra``, ``probability``, ``arxiv_v2``), the early vaults
 (``arxiv``, ``conic-sections``, ``law``, ``physical_therapy``) and the frozen
 ``linear_algebra_legacy``. Tests that read one of them for its real data run
@@ -13,8 +12,8 @@ those vaults under their old fixture names, for example::
 
 Never point it at a live vault: some of these tests read a vault in place.
 Make the copies with ``learnloop.db.copies.copy_tree_with_databases`` (or
-``scripts/s0_landing.py copy-out``). S3's synthetic builders bring each test's
-default-lane coverage back.
+``scripts/s0_landing.py copy-out``). Synthetic builders give each test its
+default-lane coverage.
 
 Fixture walkers (every fixture database must upgrade, replay, ...) walk the
 databases git tracks under ``fixtures/`` and, in the owner lane, the copies
@@ -34,7 +33,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 FIXTURES = REPOSITORY / "fixtures"
 OWNER_VAULTS_ENV = "LEARNLOOP_OWNER_VAULTS"
 
-#: Every vault S0 removed from ``fixtures/``, by its old fixture name.
+#: Every vault that left ``fixtures/``, by its old fixture name.
 OWNER_VAULT_NAMES = (
     "linear_algebra",
     "probability",
@@ -45,7 +44,7 @@ OWNER_VAULT_NAMES = (
     "physical_therapy",
     "linear_algebra_legacy",
 )
-#: The owner's working vaults (the three the old CLAUDE.md named).
+#: The owner's three working vaults.
 WORKING_VAULT_NAMES = ("linear_algebra", "probability", "arxiv_v2")
 
 OWNER_VAULTS_SKIP_REASON = (

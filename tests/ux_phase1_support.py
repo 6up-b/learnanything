@@ -1,4 +1,4 @@
-"""Shared fakes and builders for the UX Phase 1 tests (docs/specs/ux_learnloop_v1.md §6).
+"""Shared fakes and builders for the ``tests/test_ux_phase1_*.py`` tests.
 
 Everything here is offline: sources are local Markdown or a blank PDF written
 with pypdf, extraction is the real local text path, and every model call goes to

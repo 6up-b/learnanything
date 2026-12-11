@@ -7,7 +7,7 @@ fixture's finalizer) every thread that the finished owner started and that is
 still alive gets a short bounded join, and any survivor fails the test's
 teardown with its name, target, CPU time and creation stack.
 
-Why: in the landing full suite one xdist worker collected ~800 leaked threads
+Why: in a full-suite run one xdist worker collected ~800 leaked threads
 that busy-polled (~17 cores, load average 400+) until the run stalled. A
 thread that outlives the test that started it is either a production
 ownership bug (a background owner with no stop/close path) or a test that

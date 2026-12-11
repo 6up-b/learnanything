@@ -58,7 +58,7 @@ _HANDLER_FOR_PURPOSE = {
     "authoring": "run_authoring_proposal",
     "canonical_ingest": "run_canonical_ingest",
     "grading": "run_grading_proposal",
-    # Slice 1: the learner-blind grader and the history-aware diagnoser. The
+    # The learner-blind grader and the history-aware diagnoser. The
     # diagnosis context is not a dataclass; handlers read it as a mapping.
     "blind_grading": "run_blind_grading_proposal",
     "diagnosis": "run_diagnosis_proposal",
@@ -154,7 +154,7 @@ def _request_context(prompt: str, purpose: str) -> Any:
                 context_type = _CONTEXT_FOR_PURPOSE.get(purpose)
                 if context_type is not None:
                     if purpose == "tutor_qa" and "reader_tutor" in context:
-                        # RW1c: the Reader tutor that looks things up.
+                        # The Reader tutor that looks things up.
                         from learnloop.tutor.ai_contracts import ReaderTutorQAContext
 
                         return ReaderTutorQAContext(**context)
@@ -214,7 +214,7 @@ class StructuredClientFake:
 class RecordingStructuredClientFake(StructuredClientFake):
     """Records every request's purpose and full prompt, for payload assertions.
 
-    Project-understanding gates G2 (no secret reaches a model) and G3 (no arm,
+    The project-understanding guarantees (no secret reaches a model; no arm,
     explanation, judge output or provenance label in a rendered prompt) are
     asserted on ``requests``.
     """
@@ -238,8 +238,8 @@ class JointGraderAlsoBlind:
     without its causal fields (on a split vault causes are the diagnoser's).
     The joint builder receives the :class:`BlindGradingContext`, which carries
     the rubric, ids and answer but no learner history. The answer is in the wire
-    model the request asks for (``blind_result_model``): with a PF-c reference
-    policy, as the head's items have, that is ``ReferencePolicyBlindGradingProposal``,
+    model the request asks for (``blind_result_model``): with a final-answer
+    reference policy, as the head's items have, that is ``ReferencePolicyBlindGradingProposal``,
     whose ``as_blind_proposal`` the grading run calls.
     """
 

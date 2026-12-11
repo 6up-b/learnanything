@@ -1,4 +1,4 @@
-"""What KaTeX's rendered output means (RW5c, the shared test of spec §5.3).
+"""What KaTeX's rendered output means.
 
 An independent reading of the MathML KaTeX builds for the page: never the parse tree
 ``book_math`` translates, and never its rules. It reads juxtaposition as a product and

@@ -15,8 +15,7 @@ three together.
   129 ensemble members): the Today build's value decisions and the queue, then
   an episode answered step by step with its completions.
 
-Merged onto main as mvp-0.21 (after EVSI calibration's ``voi_forecasts``): the
-integration scenarios run with ``evsi.forecast_logging = false``
+The integration scenarios run with ``evsi.forecast_logging = false``
 (:data:`PINNED_ID_STREAM_TOML`). The pinned channel's credible sets are seeded
 by ids, and every ``voi_forecasts`` receipt draws an id from the same seeded
 stream, so with logging on the episodes', the calibration schema's and the
@@ -103,7 +102,7 @@ def summarize_body(body: dict[str, Any]) -> dict[str, Any]:
                     "evsi_point_minutes", "evsi_robust_minutes", "cost_minutes",
                 )}
                 # The golden was pinned when a logged receipt kept the first MAX_RECORDED_CANDIDATES summaries; every
-                # receipt keeps every one since data capture A1 (receipt size only, never a decision).
+                # receipt now keeps every one (receipt size only, never a decision).
                 for candidate in (body.get("candidates") or [])[:voi.MAX_RECORDED_CANDIDATES]
             ],
         }
