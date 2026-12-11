@@ -13,8 +13,8 @@ import pytest
 # Fails a test that leaves a thread running (tests/thread_guard.py).
 pytest_plugins = ["tests.thread_guard"]
 
-# The tests/*_helpers.py modules hold what test files share, assertions included (refactor step T1 moved them out
-# of the test files): pytest rewrites their asserts as it does a test file's, so a failure still shows its operands.
+# The tests/*_helpers.py modules hold what test files share, assertions included: pytest rewrites their asserts as it
+# does a test file's, so a failure still shows its operands.
 pytest.register_assert_rewrite(*sorted(f"tests.{path.stem}" for path in Path(__file__).parent.glob("*_helpers.py")))
 
 # Small matrices gain nothing from OpenBLAS threads, and under xdist each worker's pool competes with the others
@@ -41,70 +41,70 @@ os.environ.pop("LEARNLOOP_CODEX_CHECKOUT_PATH", None)
 # The ChatGPT-plan sign-in store lives under LEARNLOOP_CONFIG_DIR (isolated
 # above); forcing its file backend keeps every test away from an OS keyring.
 os.environ["LEARNLOOP_CHATGPT_SECRET_STORE"] = "file"
-# Tier 1 (mvp-0.22, the template's version) asks the Decider by default, on the
+# The Decider is asked by default, on the
 # code-default openrouter_decider profile's key: never a real key in a test, so
 # an unfaked Decider is unavailable and its LLM fallback runs (a test that
 # exercises the Decider injects a fake client).
 for _decider_key in ("OPENROUTER_API_KEY", "PERPLEXITY_API_KEY"):
     os.environ.pop(_decider_key, None)
-# Router R2b (mvp-0.24, the template's version): Today's block choice asks the
+# Today's block choice asks the
 # router's models through their routes. No test reaches a real model: the
 # routes are "off" (the staged rule chooses, as with no model set up), and a
 # test of the mixture injects fake models into its own runtime.
 os.environ["LEARNLOOP_ROUTER_MODELS"] = "off"
-# Adaptive hints H1: a session serve starts an approach-map build in the
+# Adaptive hints: a session serve starts an approach-map build in the
 # background (hints.maps.build_on_serve, on by default). No test reaches a
 # real model: with this set, a serve starts no build unless the test injected
 # a fake client (ctx.approach_map_client or the builder's client argument).
 os.environ["LEARNLOOP_APPROACH_MAP_BUILDS"] = "off"
-# Adaptive hints H2a: practice.request_hint asks the hint chooser (a Decider)
+# Adaptive hints: practice.request_hint asks the hint chooser (a Decider)
 # and the hint writer. No test reaches a real model: with this set, neither
 # route resolves a client unless the test injected a fake
 # (ctx.hint_writer_client / ctx.hint_chooser_client, or the service's
 # writer_client / chooser_client_factory arguments).
 os.environ["LEARNLOOP_HINT_MODELS"] = "off"
-# Adaptive difficulty AD1: a plan serve and a plan build schedule the outside
+# Adaptive difficulty: a plan serve and a plan build schedule the outside
 # forecasters and the feature audit in the background (on by default). No
 # test reaches a real model: with this set, no AD job resolves a client unless
 # the test injected a fake (ctx.ad_clients, or the job's own client arguments).
 os.environ["LEARNLOOP_AD_MODELS"] = "off"
-# Reader workbench RW2b: no workbench route ("Check my work") resolves a real
+# Reader workbench: no workbench route ("Check my work") resolves a real
 # client unless the test injected a fake (ctx.workbench_check_client).
 os.environ["LEARNLOOP_WORKBENCH_MODELS"] = "off"
-# Reader workbench RW3b: the cue judge (background discovery when a source
+# Reader workbench: the cue judge (background discovery when a source
 # opens) resolves no real client unless the test injected a fake
 # (ctx.cue_judge_client, or discover()'s client argument).
 os.environ["LEARNLOOP_CUE_JUDGE_MODELS"] = "off"
-# Reader workbench RW4e: the batch role labeller (`learnloop reader label-roles`)
+# Reader workbench: the batch role labeller (`learnloop reader label-roles`)
 # resolves no real client unless the test injected a fake (label_roles' client).
 os.environ["LEARNLOOP_ROLE_LABELLER_MODELS"] = "off"
-# Reader workbench RW7a: the reading-path judge resolves no real client unless
+# Reader workbench: the reading-path judge resolves no real client unless
 # the test injected a fake (ctx.reading_path_judge_client, or judge()'s client).
 os.environ["LEARNLOOP_READING_PATH_MODELS"] = "off"
-# Deliverable curriculum C0a: the section coverage judge resolves no real
+# Deliverable curriculum: the section coverage judge resolves no real
 # client unless the test injected a fake (ctx.coverage_judge_client, or
 # judge()'s client).
 os.environ["LEARNLOOP_COVERAGE_MODELS"] = "off"
-# Deliverable curriculum C0b: neither the scope resolver nor the deliverable
+# Deliverable curriculum: neither the scope resolver nor the deliverable
 # path judge resolves a real client unless the test injected a fake
 # (ctx.deliverable_scope_client / ctx.deliverable_path_client, or the client argument).
 os.environ["LEARNLOOP_CURRICULUM_MODELS"] = "off"
-# Deliverable curriculum C2: the note link judge resolves no real client
+# Deliverable curriculum: the note link judge resolves no real client
 # unless a fake is injected (ctx.note_link_client, or the client argument).
-# (C2b: the notes are the vault's own; no external notes tool exists.)
+# (The notes are the vault's own; no external notes tool exists.)
 os.environ["LEARNLOOP_NOTE_LINK_MODELS"] = "off"
-# Reader workbench RW5a: no figure route (figure_author) resolves a real
+# Reader workbench: no figure route (figure_author) resolves a real
 # client unless the test injected a fake (ctx.figure_author_client, or the
 # service's author_client argument).
 os.environ["LEARNLOOP_FIGURE_MODELS"] = "off"
-# Reader workbench RW6b part 2: the session narrative (reader_digest) resolves no
+# Reader workbench: the session narrative (reader_digest) resolves no
 # real client unless the test injected a fake (the client argument, or
 # ctx.reader_digest_client).
 os.environ["LEARNLOOP_DIGEST_MODELS"] = "off"
-# Local retrieval P2: no query-student generator model is reached and no query
+# Local retrieval: no query-student generator model is reached and no query
 # process is started unless the test injected a fake (a client, or a spawn).
 os.environ["LEARNLOOP_QUERY_STUDENT_MODELS"] = "off"
-# Reader RW5d P5: figures ahead of need (figures.prefetch_enabled, on by
+# Figures ahead of need (figures.prefetch_enabled, on by
 # default) queue a background pass from the plan, reading progress, the
 # tutor's offers, lessons and the gap worker. No test starts one by accident:
 # with this set, a hook queues nothing unless the test injected the runtime's
@@ -139,8 +139,8 @@ _durability_active = False
 def _fast_test_connect(sqlite_path, *, read_only=False):
     connection = _durable_connect(sqlite_path, read_only=read_only)
     if not read_only and not _durability_active:
-        # A pooled connection (router speed stage 2's landing ruling R4: a PRAGMA with an argument run during a
-        # checkout closes it at release) takes the lane's settings once, as part of its open, unwatched.
+        # A pooled connection (a PRAGMA with an argument run during a checkout closes it at release) takes the lane's
+        # settings once, as part of its open, unwatched.
         raw = getattr(connection, "_connection", None)
         pooled = isinstance(raw, _db_connection._PooledSqlite)
         if pooled and getattr(raw, "_fast_lane", False):
@@ -277,10 +277,11 @@ def _ensure_outcome_schema_fixed_id(self, *, slug, kind, clock=None):
 
 
 # The calibration model's own id is the hash's other random input: resolve_calibration_model hashes each contributing
-# model's [id, content_hash], so with fixed schema ids a vault's draws still followed its global prior's random id (the
-# AD3 reading test's two vaults got different bounds about 1 run in 60, and so different facet recall). Its minted id is
-# fixed too: the model's content hash, behind the vault's count of models before it, so ids still sort in creation order
-# as production's monotonic ULIDs do (rows are ordered by created_at, id, and a frozen clock ties every created_at).
+# model's [id, content_hash], so with fixed schema ids a vault's draws still followed its global prior's random id
+# (test_ad3_reading.py's two vaults got different bounds about 1 run in 60, and so different facet recall). Its minted
+# id is fixed too: the model's content hash, behind the vault's count of models before it, so ids still sort in creation
+# order as production's monotonic ULIDs do (rows are ordered by created_at, id, and a frozen clock ties every
+# created_at).
 _production_insert_calibration_model = _repositories.Repository.insert_calibration_model
 _minting_model = threading.local()
 
@@ -479,11 +480,9 @@ def _fixture_database_state() -> dict[str, tuple[str, tuple[str, ...]]]:
 
     from tests.owner_vaults import owner_vaults_root, tracked_fixture_files
 
-    # The repository side is what git tracks under fixtures/ (Codex review of
-    # S0, F6): an untracked vault left there is not the tip's, and another
-    # process may be using it. The owner lane's copies are guarded like
-    # tracked fixtures, through the lane's own root only: a test must copy
-    # them before opening one writable.
+    # The repository side is what git tracks under fixtures/: an untracked vault left there is not the tip's, and
+    # another process may be using it. The owner lane's copies are guarded like tracked fixtures, through the lane's own
+    # root only: a test must copy them before opening one writable.
     roots = [("", _FIXTURES, tracked_fixture_files("*.sqlite"))]
     owner_root = owner_vaults_root()
     if owner_root is not None and owner_root.is_dir():
@@ -625,7 +624,7 @@ def pytest_fixture_setup(fixturedef, request):
 def legacy_codex_http_double(monkeypatch):
     """Let ``http`` profiles serve through the in-process HTTP provider double.
 
-    The Codex HTTP adapter left the product (refactor C4) and production
+    The Codex HTTP adapter is gone from the product and production
     refuses an ``http`` profile at every entry. End-to-end CLI, sidecar and
     TUI tests drive a fake in-process HTTP server as a stand-in model through
     ``tests/http_provider_double.py``; they request this fixture by name or with
@@ -640,8 +639,7 @@ def legacy_codex_http_double(monkeypatch):
 @pytest.fixture
 def migration_upgrade_allowed():
     """The test suite's named allowance to upgrade an existing database
-    (``db.migrate.UPGRADE_TEST_HELPER``; F8 of the coordinated-migration
-    verify). Outside the migration coordinator, ``apply_migrations`` refuses to
+    (``db.migrate.UPGRADE_TEST_HELPER``). Outside the migration coordinator, ``apply_migrations`` refuses to
     upgrade a database with migrations pending; a test that builds an older
     database and upgrades it directly requests this fixture (by name, or with
     ``pytestmark = pytest.mark.usefixtures("migration_upgrade_allowed")``)."""

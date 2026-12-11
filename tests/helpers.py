@@ -67,7 +67,7 @@ def seed_due_item(paths: VaultPaths, *, version: str | None = None) -> Repositor
 
     The mastery row comes through the seed door, as vault sync writes it (``materialize_mastery``: the seed and, at
     mvp-0.67 and later, its record), never by hand: a rebuild starts from the recorded seed, so a hand-written row
-    would make live and rebuilt mastery differ (FR3-23). ``version`` is the tag the seed is taken at: a test pinned to
+    would make live and rebuilt mastery differ. ``version`` is the tag the seed is taken at: a test pinned to
     an older vault passes that vault's tag, and the vault is set to it first."""
     from learnloop.learner.mastery_seed import materialize_mastery
 
@@ -88,7 +88,7 @@ def seed_due_item(paths: VaultPaths, *, version: str | None = None) -> Repositor
 
 def hand_written_evidenced_mastery(repository: Repository, *, version: str = ALGORITHM_VERSION) -> None:
     """``lo_svd_definition``'s mastery as if one piece of evidence had been applied (evidence count 1), written by
-    hand: a state no door writes (no attempt carries that evidence), which a rebuild does not reproduce (FR3-23). Only
+    hand: a state no door writes (no attempt carries that evidence), which a rebuild does not reproduce. Only
     for a test that needs an evidenced learning object without an attempt and never rebuilds; :func:`seed_due_item`
     seeds through the door."""
 
@@ -122,7 +122,7 @@ def create_basic_vault(root: Path, *, fresh: bool = False) -> VaultPaths:
     add_subject(root, "linear-algebra", "Linear Algebra", clock=clock)
     vault = load_vault(root)
     paths = VaultPaths(vault.root, vault.config)
-    # From mvp-0.7 (KM2) an item's evidence facets must be registry entries:
+    # From mvp-0.7 an item's evidence facets must be registry entries:
     # doctor reports `evidence_facet:empty_registry` when items name facets and
     # facets.yaml lists none. The item below declares `recall`.
     write_facets(paths, [{"id": "recall", "kind": "definition", "claim": "Recall the SVD definition."}])
@@ -290,7 +290,7 @@ def set_config_switch(vault_root: Path, dotted_key: str, value: bool) -> None:
     inside its table whether or not the template renders that table.
 
     For a test of the predecessor a kill switch serves on the head vault: the
-    switch names what the test waits on (D7 removes it with its off-branch)."""
+    switch names what the test waits on, so the test goes with the switch and its off-branch."""
 
     table, _, key = dotted_key.rpartition(".")
     if not table or not key:
@@ -320,7 +320,7 @@ def set_config_switch(vault_root: Path, dotted_key: str, value: bool) -> None:
 def patch_plan_ready(monkeypatch) -> None:  # noqa: ANN001 - pytest's MonkeyPatch
     """Report every ChatGPT-plan profile ready, as a signed-in machine would.
 
-    Plan-first transport T1: the default routes name the plan, which is signed
+    The default routes name the plan, which is signed
     out in tests (``LEARNLOOP_CONFIG_DIR`` is isolated). Readiness-only tests
     use this; it builds no client and sends nothing (tests that call the plan
     use ``tests.chatgpt_plan_fakes``).
@@ -416,7 +416,7 @@ def admit_probe_instrument_card(
 ) -> None:
     """Admit a contrast_confusable Instrument Card and link items to it.
 
-    Probe redesign §9: only items with an executable instrument binding are
+    Only items with an executable instrument binding are
     probe candidates, so episode tests admit one card against the basic vault.
     """
 
@@ -468,22 +468,21 @@ def set_algorithm_version(paths: VaultPaths, version: str) -> None:
     """Rewrite learnloop.toml's algorithm_version in place.
 
     The basic vault is at the head; a test of an older tag's path pins it here,
-    explicitly, so D2b/D7 can find it when that tag's code goes."""
+    explicitly, so a search finds it when that tag's code goes."""
 
     _set_algorithm_version_at(paths.root, version)
 
 
-#: The basic vault's tag before refactor step D2a moved it to the head.
+#: The basic vault's old tag (the template is at the head), for a test of a path only an old vault takes.
 OLD_BASIC_VAULT_TAG = "mvp-0.6"
 
 
 def pin_old_basic_vault(paths: VaultPaths) -> VaultPaths:
-    """Put a basic vault back to what it was before D2a: ``mvp-0.6`` with an empty
-    facet registry (the pre-KM2 contract), byte for byte.
+    """Put a basic vault back on its old tag: ``mvp-0.6`` with an empty facet registry (the contract before an
+    item's evidence facets had to be registry entries), byte for byte.
 
-    Only for a test that describes a path no head vault takes (D2a's record lists
-    each and why); D2b and D7 port or retire them with that path. Returns the
-    reloaded paths, since the old ones carry the head's configuration."""
+    Only for a test that describes a path no head vault takes; such a test is ported or retired with that path.
+    Returns the reloaded paths, since the old ones carry the head's configuration."""
 
     _set_algorithm_version_at(paths.root, OLD_BASIC_VAULT_TAG)
     write_yaml(paths.facets_path, {"schema_version": 1, "facets": []})
@@ -523,7 +522,7 @@ def _set_algorithm_version_at(root: Path, version: str) -> None:
     _set_writer_fence_at(root, version)
     if is_below_floor(version):
         allow_below_floor(root)
-    # The successors after ``version`` whose tag halves are gone: their switches serve that tag (D6 part 2).
+    # The successors after ``version`` whose tag halves are gone: their switches serve that tag.
     from tests.successor_switches import serve_as_at
 
     serve_as_at(root, version)
@@ -670,7 +669,7 @@ def production_journal_mode() -> str:
     return "wal" if wal_reset_bug_fixed() else "delete"
 
 
-# ── Learner field F2 (Slice A Phase 6) ───────────────────────────────────────
+# ── Learner field: the placement vault ───────────────────────────────────────
 
 PLACEMENT_LOS = {
     # lo id: (concept, prerequisite concepts, {item id: authored difficulty})
@@ -749,7 +748,7 @@ def create_placement_vault(
     return VaultPaths(vault.root, vault.config)
 
 
-#: RO5's randomized cold check at its declared zero, which serves the predecessor exactly (a ``plan_toml``
+#: The randomized cold check at its declared zero, which serves the plan as it is without the arm (a ``plan_toml``
 #: fragment). With the arm on, the day's first boundary places a cold check of an unseen item as its own block
 #: before the plan's first decision (seeded on the date): one more block, an unseen item planned whatever the
 #: lanes or admission say, and minutes off the budget. A test whose subject is the plan's lanes, blocks or
@@ -767,7 +766,7 @@ def create_daily_plan_vault(
     """The placement vault plus extra LOs whose items carry ``expected_minutes``.
 
     ``learning_objects`` maps an LO id to ``[(item_id, expected_minutes)]``. With
-    no latency history an item's daily-plan estimate (§6.4) is its expected
+    no latency history an item's daily-plan estimate is its expected
     minutes (3.0 when None) plus the default 0.5 minutes of feedback, so tests
     control block sizes exactly. The default tag is the head, the path every real
     vault serves; a test of a predecessor names its tag or turns its switch off.
