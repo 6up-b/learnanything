@@ -1,4 +1,4 @@
-// The context-aware right-click, the pure half (spec §0 item 7, §9.1, §9.2): what was right-clicked (a passage, a
+// The context-aware right-click, the pure half: what was right-clicked (a passage, a
 // transcript cue, a highlight, a margin note, a window header, a pad line), the header line, the fixed verbs for that
 // object kind in their fixed positions (only the verbs that apply: none is shown disabled but marimo's), the
 // promoted rows as they arrive (the cheap ones at once, the judged ones from the job), and where the menu goes.
@@ -71,7 +71,7 @@ const KIND_LABEL: Record<MenuObjectKind, string> = {
   pad_line: "your pad",
 };
 
-/** "<a passage | a transcript cue | your margin note | a window> · “<first 46 chars>”" (§9.1, §9.2). Exam or held-out
+/** "<a passage | a transcript cue | your margin note | a window> · “<first 46 chars>”". Exam or held-out
  * material is named, never quoted. */
 /** An object's protection verdict for the menu: `all` (all exam material: the menu's own search, and every verb when
  *  the sidecar sent no per-verb list) and the verbs whose destination withholds it (`verbs`). */
@@ -93,8 +93,8 @@ export function headerLine(object: MenuObject, withheld: boolean | null = null):
   return `${KIND_LABEL[object.kind]} · “${clipped || "…"}”`;
 }
 
-/** The verbs, in their fixed positions (experts rely on them), with the object kinds each applies to (§9.1's table;
- * a verb that does not apply to a kind is left out, never shown disabled). */
+/** The verbs, in their fixed positions (experts rely on them), with the object kinds each applies to (a verb
+ * that does not apply to a kind is left out, never shown disabled). */
 export type VerbId =
   | "ask" | "note" | "append" | "carry" | "open_beside" | "find" | "compare" | "show_me" | "make_practice" | "teach_me"
   | "submit" | "new_desk" | "gather" | "share_slot" | "own_slot" | "knows";
@@ -179,7 +179,7 @@ export function promotedReason(row: PromotedRowDto): string {
   return row.reason;
 }
 
-/** The menu's design sizes (spec §4.3; measured from the mockup): 360 wide, kept 10 px inside the right and bottom
+/** The menu's design sizes (measured from the mockup): 360 wide, kept 10 px inside the right and bottom
  * edges and below the 44 px of the top bar. */
 export const MENU_SIZES = { width: 360, submenuWidth: 260, edge: 10, top: 44 } as const;
 

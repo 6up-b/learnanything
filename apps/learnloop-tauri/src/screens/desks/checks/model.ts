@@ -1,5 +1,5 @@
-// Inline cold checks on the desks (spec §12.6 as the owner's decisions of 2026-11-23 corrected it; RD7's frontend half),
-// the pure part: what the desks send as "visible" when a check opens or new content arrives, where each veil the server
+// Inline cold checks on the desks, the pure part: what the desks send as "visible" when a check opens or new content
+// arrives, where each veil the server
 // names lands in the page, and the words the card says.
 //
 // The server decides what is veiled (`check.begin_inline`, `check.protect_more`): every note-bearing surface on every
@@ -19,7 +19,7 @@ export function labelOf(ref: CheckVeilRefDto | null): string {
   if (ref.kind === "span" || ref.kind === "figure") return VEIL_LABEL;
   return ref.kind === "search_row" && ref.row_kind === "span" ? VEIL_LABEL : CLOSED_LABEL;
 }
-/** What opening a veil can cost, said before it is opened (the owner's overlap rule: it may, not always). */
+/** What opening a veil can cost, said before it is opened (it may, not always). */
 export const SHOW_ANYWAY_COST =
   "If it shows what the answer says, this answer counts as practice and the check stays due. If it doesn't, nothing changes.";
 /** Before a note's veil opens: a note's words are never read, so opening one always makes the answer practice. */

@@ -1,4 +1,4 @@
-// A Teacher lesson whose medium is a marimo notebook, in its lesson window (spec §11.2). The notebook is the
+// A Teacher lesson whose medium is a marimo notebook, in its lesson window. The notebook is the
 // lesson's own, read-only as the teacher made it (marimo's app view), served by the lesson's sandboxed session
 // (owner `lesson:<id>`, so a desk move or a remount rejoins the same kernel; a paused window polls nothing).
 //

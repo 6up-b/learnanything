@@ -1,6 +1,6 @@
-// The inline cold check's markup on the desks (spec §12.6.1, §12.6.4-§12.6.6; RD7's frontend half): the desk's one
-// marker, placed at no passage (before "check now" nothing says what a check is about or where it sits: the owner's
-// decision on RD7-56), the open card (inline at the host passage the begun card names when its reading is on this desk,
+// The inline cold check's markup on the desks: the desk's one
+// marker, placed at no passage (before "check now" nothing says what a check is about or where it sits),
+// the open card (inline at the host passage the begun card names when its reading is on this desk,
 // else centred near the top), and the answered card with the reply's reason in plain words. Every word about what an answer counts as comes from the server's reply.
 import { useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { ItemPresentation } from "../../../components/ItemPresentation";

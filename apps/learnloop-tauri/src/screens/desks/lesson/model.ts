@@ -1,7 +1,7 @@
-// Lessons as windows and stack tabs (spec §11.1): the pure part. Where a lesson goes on a desk, what its tab says,
+// Lessons as windows and stack tabs: the pure part. Where a lesson goes on a desk, what its tab says,
 // and the keys a stack's items go by.
 //
-// A stack's items are its pads (keyed by pad id, as RD4 has them), its lessons (keyed `lesson:<id>`) and lessons
+// A stack's items are its pads (keyed by pad id), its lessons (keyed `lesson:<id>`) and lessons
 // being opened here (keyed `lesson-opening:<n>`: the opening turn has not returned an id yet, so nothing is stored
 // until it has; the tab exists only on this screen meanwhile).
 import type { ContentRefDto, DeskOpDto, LessonSummaryDto, LessonViewDto, PadStackEntryDto } from "../../../api/dto";
@@ -32,7 +32,7 @@ export function stackItemKeys(stack: PadStackEntryDto[], view: Record<string, un
   return [...shown, ...openings.filter((key) => !shown.includes(key))];
 }
 
-/** "Teacher lesson · <topic>" (spec §11.1). */
+/** "Teacher lesson · <topic>". */
 export function lessonTabTitle(topic: string | null | undefined): string {
   const words = (topic ?? "").trim();
   return words ? `Teacher lesson · ${words}` : "Teacher lesson";
@@ -52,7 +52,7 @@ function shortDay(iso: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
-/** "made <date> from your <what>" (spec §11.1), from what the lesson recorded. */
+/** "made <date> from your <what>", from what the lesson recorded. */
 export function lessonTabMeta(summary: Pick<LessonSummaryDto, "openedAt" | "madeFrom"> | null): string {
   if (!summary) return "";
   const day = shortDay(summary.openedAt);
@@ -61,7 +61,7 @@ export function lessonTabMeta(summary: Pick<LessonSummaryDto, "openedAt" | "made
 
 export type LessonMode = "lesson" | "additions";
 
-/** The mode buttons (spec §11.1: review and "your additions" in RD9a; redo and extend are not shown until RD9c). An
+/** The mode buttons (review and "your additions"; redo and extend are not shown). An
  * open lesson is not reviewed but taken, so its first button says "lesson". */
 export function modeButtons(closed: boolean): Array<{ mode: LessonMode; label: string }> {
   return [{ mode: "lesson", label: closed ? "review" : "lesson" }, { mode: "additions", label: "your additions" }];
@@ -72,7 +72,7 @@ export function modeLine(mode: LessonMode, closed: boolean): string {
   return closed ? "Your saved answers and lesson feedback" : "the lesson so far · reply, answer its checks, or stop it here";
 }
 
-/** Whether a lesson is a notebook (RD9b's frame shows it); otherwise the window shows the lesson itself. */
+/** Whether a lesson is a notebook (the notebook frame shows it); otherwise the window shows the lesson itself. */
 export function lessonMedium(view: Pick<LessonViewDto, "medium"> | null): "notebook" | "lesson" {
   return view?.medium === "notebook" ? "notebook" : "lesson";
 }

@@ -1,4 +1,4 @@
-// A marimo cell in a pad (spec §10.4 `cell`, §11.5): its header ("Python cell · ⇧↵ (Shift+Enter) runs code")
+// A marimo cell in a pad (a `cell` block): its header ("Python cell · ⇧↵ (Shift+Enter) runs code")
 // with the cell's state, its code (the learner's, or the tutor's with its provenance shown), and, under the pad's
 // last cell, the one live framed group that shows every cell's output (widgets live), served by the pad's
 // sandboxed session. The pad renders this for its `cell` blocks; everything else about cells lives here.

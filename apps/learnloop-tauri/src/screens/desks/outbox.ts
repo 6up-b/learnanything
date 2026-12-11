@@ -1,15 +1,15 @@
-// The client's write outbox for desk and pad ops (spec §3.4, §3.5): batches numbered by one `seq` per client
+// The client's write outbox for desk and pad ops: batches numbered by one `seq` per client
 // (desk batches and pad batches share it, as the server keeps one sequence a client), sent in order, each kept
 // until the server's receipt for its `seq` comes back.
 //
 // This is the in-memory outbox. The durable local store (IndexedDB, or a SQLite file through a Rust
-// command) is chosen by the RD-spike, so everything here sits behind `OutboxStore`, which that store
+// command) is still to be chosen, so everything here sits behind `OutboxStore`, which that store
 // replaces; until then an op queued and not yet acknowledged is lost if the app closes, and the desks
-// say nothing is saved on this device. A conflict (a stale head) takes the server's state, as §3.5
-// says for moves and pairs: the shell reloads `desk.state` and re-renders.
+// say nothing is saved on this device. A conflict (a stale head) takes the server's state, as for
+// moves and pairs: the shell reloads `desk.state` and re-renders.
 import type { DeskApplyDto, DeskApplyInput, DeskOpDto, DeskStateDto, InkEraseDto, InkEraseInput, InkSaveDto, InkSaveInput, PadApplyDto, PadApplyInput, PadOpDto } from "../../api/dto";
 
-/** One ink save (spec §10.10, RD8a): it shares the client's numbering with desk and pad batches (one outbox). */
+/** One ink save: it shares the client's numbering with desk and pad batches (one outbox). */
 export type InkSaveBody = Omit<InkSaveInput, "clientId" | "seq">;
 /** One ink erase of an annotation's or a reading's ink (a block's is a pad op), in the same numbering. */
 export type InkEraseBody = Omit<InkEraseInput, "clientId" | "seq">;

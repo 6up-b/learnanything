@@ -1,11 +1,11 @@
-// The pad menu and notebooks. The bridge's `menu` message (spec §11.3): a right-click inside a notebook frame opens the pad menu, labelled for
+// The pad menu and notebooks. The bridge's `menu` message: a right-click inside a notebook frame opens the pad menu, labelled for
 // what the notebook belongs to. The desks hand every checked `menu` message here; the menu (screens/desks/menu)
 // registers its opener with `setNotebookMenuOpener`, and until it does nothing opens (the frame keeps its own
 // shift+right-click). See docs/reviews/notebook-cells-b6.md for the wiring.
 import type { NotebookOwner } from "../../../api/dto";
 import type { BridgeMessage } from "./bridge";
 
-// What the pad menu's marimo row inserts (spec §9.2: "◆ marimo cell (m)", "Python that runs beside your notes,
+// What the pad menu's marimo row inserts ("◆ marimo cell (m)", "Python that runs beside your notes,
 // reactive"): an empty `cell` block, the learner's, run in the sandbox like every cell. The menu's row calls the
 // menu's own insert with this; docs/reviews/notebook-cells-b6.md has the two lines that enable it.
 export const MARIMO_CELL_INSERT = { kind: "cell", provenance: "learner", bodyMd: "", payload: {} } as const;
@@ -21,7 +21,7 @@ export interface NotebookMenuRequest {
   /** Page coordinates, inside the frame's box. */
   x: number;
   y: number;
-  /** The menu's header label and its insert row's label (spec §11.3). */
+  /** The menu's header label and its insert row's label. */
   label: string;
   insertLabel: string;
 }

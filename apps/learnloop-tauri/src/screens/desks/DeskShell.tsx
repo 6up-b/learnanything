@@ -1,4 +1,4 @@
-// The Reader workbench's desks (spec §3.1, §5): the top bar's desk tabs, the stage of windows in
+// The Reader workbench's desks: the top bar's desk tabs, the stage of windows in
 // slots, the shelf, the footer, and the single key router for the workbench.
 //
 // The workspace model (model/workspace.ts) is the truth on screen; every change the learner makes is
@@ -211,7 +211,7 @@ export const LIVE_DESK_TRANSPORT: DeskTransport = {
   },
 };
 
-/** The companion's hand-off waits this long after an anchored summon before a scroll counts (spec §8.3). */
+/** The companion's hand-off waits this long after an anchored summon before a scroll counts. */
 const COMPANION_SIZES_HANDOFF_MS = 250;
 
 /** The desk's open search: its words, the passages or pad lines they came from (checked at the destination), and
@@ -366,7 +366,7 @@ function threadTitle(thread: CompanionExchange[]): string {
   return last.question.length > 40 ? `${last.question.slice(0, 39)}…` : last.question;
 }
 
-/** The pads' calls beyond `pad.get` / `pad.apply` (spec §10; RD4a), and the carried questions'. */
+/** The pads' calls beyond `pad.get` / `pad.apply`, and the carried questions'. */
 export interface PadsTransport extends PadsApi {
   padDrain(input: { deskId: string }): Promise<PadDrainDto>;
   figureRequest(input: import("../../api/dto").FigureRequestV1Input): Promise<import("../../api/dto").LibraryJobDto<import("../../api/dto").FigureBuildResultDto>>;
@@ -394,7 +394,7 @@ export const LIVE_PADS_TRANSPORT: PadsTransport = {
   carriedMark: (input) => api.carriedMark(input),
 };
 
-/** The context menu's calls (spec §9.1; RD5a): its promoted rows and their job, labels, What this knows, and the
+/** The context menu's calls: its promoted rows and their job, labels, What this knows, and the
  * verbs' server entries. */
 export interface MenuTransport extends MenuApi {
   passagePromoted: PromotedApi["passagePromoted"];
@@ -422,7 +422,7 @@ export const LIVE_MENU_TRANSPORT: MenuTransport = {
   readerExerciseImportStatus: (input) => api.readerExerciseImportStatus(input),
 };
 
-/** The companion's and search's calls (spec §3.4; RD3a's jobs). */
+/** The companion's and search's calls (their jobs). */
 export interface CompanionTransport extends CompanionApi, SearchApi {
   companionHistory(input: { query?: string; deskId?: string; cursor?: string }): Promise<CompanionHistoryDto>;
 }
@@ -443,13 +443,13 @@ export interface PaneRenderInput {
   card: SourceLibraryCard | null;
 }
 
-/** Undo close stays on the shelf this long (spec §5.2). */
+/** Undo close stays on the shelf this long. */
 const UNDO_CLOSE_MS = 9_000;
-/** A toast stays 2.2 s (spec §4.3). */
+/** A toast stays 2.2 s. */
 const TOAST_MS = 2_200;
 /** A window's reading place is saved once the learner settles on it. */
 const VIEW_SAVE_IDLE_MS = 2_000;
-/** A gather to a new desk leaves a placeholder sliver this long (spec §6.6). */
+/** A gather to a new desk leaves a placeholder sliver this long. */
 const MOVED_NOTICE_MS = 6_000;
 
 /** What the visual harness may drive directly: the zoom's progress, for the commit-identity check. */
@@ -544,7 +544,7 @@ function writeStored(key: string, value: string): void {
 export interface DeskShellProps {
   vaultKey: string;
   onError: (message: string) => void;
-  /** First run: the book the learner read last, for the first desk (spec §5.1). */
+  /** First run: the book the learner read last, for the first desk. */
   firstSourceId?: string | null;
   transport?: DeskTransport;
   reader?: ReaderPassThrough;
@@ -570,9 +570,9 @@ export interface DeskShellProps {
   menuTransport?: MenuTransport;
   /** The goal lens's calls (goal.band, goal.lens, the learner's choices); absent, the sidecar's. */
   goalTransport?: GoalTransport;
-  /** The pen layer's calls (RD8a); absent, the sidecar's. */
+  /** The pen layer's calls; absent, the sidecar's. */
   penApi?: PenApi;
-  /** Teacher lessons as windows (spec §11.1), when lessons are on: what a lesson window hands back to the app, and
+  /** Teacher lessons as windows, when lessons are on: what a lesson window hands back to the app, and
    *  a lesson the app asks to open while the desks are its current place (`seq` makes each ask one open). */
   lessons?: {
     /** A lesson the app asks for, in the vault it was asked in (another vault's is dropped, never opened here). */
@@ -583,12 +583,12 @@ export interface DeskShellProps {
     onProbe?: (lessonId: string) => Promise<void>;
     onQuickCheck?: (learningObjectIds: string[]) => void;
     onLookInLibrary?: (phrase: string) => void;
-    /** RD9b's notebook frame for a notebook lesson. */
+    /** The notebook frame for a notebook lesson. */
     notebookFrame?: (lessonId: string, view: LessonViewDto) => ReactNode;
   };
   /** The lessons' summaries (lesson.list); absent, the sidecar's. */
   lessonsTransport?: LessonsTransport;
-  /** Follow-along and the suggested chapters' calls (RD10); absent, the sidecar's. */
+  /** Follow-along and the suggested chapters' calls; absent, the sidecar's. */
   videoTransport?: VideoTransport;
   /** The app's "Ask the tutor about this" while the desks are the Reader: each new count summons the companion on
    *  what is in view (it never dismisses it). */
@@ -604,7 +604,7 @@ export interface DeskShellProps {
    *  from feedback, a lesson's "Look in my library"): a book (and passage) to open or focus on the desk in view, or
    *  words to search for. Each request is done once, by its sequence number, however often the desks mount again. */
   openRequest?: DeskOpenRequest | null;
-  /** The inline checks' calls (RD7, spec §12.6); absent, the sidecar's. */
+  /** The inline checks' calls; absent, the sidecar's. */
   checkTransport?: CheckTransport;
   /** The vault's inline checks, owned by the app (an open check outlives the desks' screen); absent, the desks make
    *  their own from `checkTransport`. */
@@ -664,19 +664,19 @@ export function DeskShell({
     [vaultKey, transport, timers, mintId],
   );
   const storeWs = useSyncExternalStore(store.subscribe, store.getSnapshot);
-  // Teacher lessons on the desks (spec §11.1): their summaries and the openings in flight. The shell stores an
+  // Teacher lessons on the desks: their summaries and the openings in flight. The shell stores an
   // opened lesson in its stack (add_to_stack) when the opening's turn returns its id.
   const lessonOpened = useRef<(opening: Opening, lessonId: string) => void>(() => undefined);
   const lessonDesk = useMemo(() => new LessonDesk(lessonsTransport, (opening, lessonId) => lessonOpened.current(opening, lessonId)), [lessonsTransport]);
   // A lesson window's title and the path view's rows follow the summaries as they land.
   useSyncExternalStore(lessonDesk.subscribe, lessonDesk.getVersion);
-  // The desks' videos (RD10): each player's clock, what each book follows, each video's accepted chapters. A book
+  // The desks' videos: each player's clock, what each book follows, each video's accepted chapters. A book
   // following a new passage scrolls to it through its window's jump (set below, once the jumps exist).
   const videoFollowed = useRef<(bookWindowId: string, spanId: string) => void>(() => undefined);
   const videoDesk = useMemo(() => new VideoDesk(videoTransport, (windowId, spanId) => videoFollowed.current(windowId, spanId)), [videoTransport]);
   useSyncExternalStore(videoDesk.subscribe, videoDesk.getVersion);
   const followLenses = useMemo(() => new FollowLenses(), []);
-  // Inline cold checks (RD7, spec §12.6): the due checks' closed markers, the one open administration and its veils.
+  // Inline cold checks: the due checks' closed markers, the one open administration and its veils.
   // Made once (a parent's new `mintId` each render must not make a new store: a new one would not know yet whether a
   // check is open, and the desks would wait on it again).
   const checkMint = useRef(mintId);
@@ -731,9 +731,9 @@ export function DeskShell({
     return { width: viewport.width - shelf, height: viewport.height - DESK_SIZES.topBar - DESK_SIZES.footer };
   });
   const [viewportWidth, setViewportWidth] = useState(() => (initialViewport ?? { width: window.innerWidth }).width);
-  // The companion's docks fold on the laptop by the window's width, as the mockup's (§4.3).
+  // The companion's docks fold on the laptop by the window's width, as the mockup's.
   const companionStage = useMemo(() => ({ ...stage, viewport: viewportWidth }), [stage, viewportWidth]);
-  // The overview (spec §6): the committed view, its camera and selection, and what a zoom needs.
+  // The overview: the committed view, its camera and selection, and what a zoom needs.
   const [overview, setOverview] = useState(false);
   const [ovCam, setOvCam] = useState<Camera>({ x: 24, y: 70, s: OVERVIEW.scale });
   const [selection, setSelection] = useState<{ deskId: string; windowId: string } | null>(null);
@@ -747,23 +747,23 @@ export function DeskShell({
   const [gatherPreview, setGatherPreview] = useState(false);
   const [panEase, setPanEase] = useState(false);
   const [hud, setHud] = useState("");
-  // The companion (spec §8): its state, the dock it shows at, the selection it asks about, and how far it
-  // slides aside; search in context (§9.3) while open.
+  // The companion: its state, the dock it shows at, the selection it asks about, and how far it
+  // slides aside; search in context while open.
   const [companionState, setCompanionState] = useState<CompanionState>(HIDDEN);
   const [companionDock, setCompanionDockShown] = useState<CompanionDock>("br");
   const [chip, setChip] = useState<(AskChip & { quote: string }) | null>(null);
   const [avoid, setAvoid] = useState(0);
   const [search, setSearchState] = useState<SearchState | null>(null);
-  // Pads (spec §10): the stacks' key handles, the carried questions, and the desk drain while it is open.
+  // Pads: the stacks' key handles, the carried questions, and the desk drain while it is open.
   const padHandles = useRef(new Map<string, PadStackHandle>());
   const [carried, setCarried] = useState<{ list: CarriedQuestionDto[]; limit: number; more: boolean }>({ list: [], limit: 3, more: false });
   const [carriedOpen, setCarriedOpen] = useState(false);
   // The pad stack whose "where your words go" is open (its ⓘ sits in the window's title bar).
   const [emissionOpen, setEmissionOpen] = useState<string | null>(null);
   const [draining, setDraining] = useState(false);
-  // While the desk's day closes, its readings show their Wrap up in the drain, under the pads (spec §21.1).
+  // While the desk's day closes, its readings show their Wrap up in the drain, under the pads.
   const [drainWrapHost, setDrainWrapHost] = useState<HTMLDivElement | null>(null);
-  // The context menu (spec §9.1) on a source object, What this knows, and the small sheets its verbs ask with.
+  // The context menu on a source object, What this knows, and the small sheets its verbs ask with.
   const [menu, setMenu] = useState<MenuObject | null>(null);
   const [knows, setKnows] = useState<import("../../api/dto").MenuObjectInput | null>(null);
   const [menuSheet, setMenuSheet] = useState<{ kind: "note" | "confirm"; title: string; detail: string; mine?: boolean; resolve: (value: string | boolean | null) => void } | null>(null);
@@ -771,7 +771,7 @@ export function DeskShell({
   const [exerciseSheet, setExerciseSheet] = useState<{ object: MenuObject; anchor: { extractionId: string; spanId: string }; key: string } | null>(null);
   const menuOpenRef = useRef(false);
   menuOpenRef.current = menu !== null || knows !== null || menuSheet !== null || exerciseSheet !== null;
-  // Pen mode (spec §10.10): alt+p, the ✎ chip, or a pen's first touch; "simulate pen" lets the mouse draw.
+  // Pen mode: alt+p, the ✎ chip, or a pen's first touch; "simulate pen" lets the mouse draw.
   const [penOn, setPenOn] = useState(false);
   const [simulatePen, setSimulatePen] = useState(false);
   const penOnRef = useRef(penOn);
@@ -802,7 +802,7 @@ export function DeskShell({
   const controller = useMemo(() => new ZoomController(frameClock, (goal, base) => onEndRef.current(goal, base)), [frameClock]);
   const jumps = useRef(new Map<string, (spanId: string) => void>());
   // Each source window's inquiry (its detours and reconnect): a claim of its reading peeks there, and a companion
-  // answer about it joins its detours (spec §21.1).
+  // answer about it joins its detours.
   const inquiries = useRef(new Map<string, WindowInquiry>());
   const media = useRef(new Map<string, () => void>());
   const pendingJump = useRef(new Map<string, string>());
@@ -810,7 +810,7 @@ export function DeskShell({
   const toastNow = useCallback((text: string) => setToast({ text, key: Date.now() }), []);
   /** A toast that stays readable while a check holds the page: it says why something waits, nothing of the content. */
   const toastSafe = useCallback((text: string) => setToast({ text, key: Date.now(), safe: true }), []);
-  // While an inline check is open, search waits: its results would show what the veils hold (spec §12.6.4).
+  // While an inline check is open, search waits: its results would show what the veils hold.
   const setSearch = useCallback((next: SearchState | null) => {
     const held = next ? checkDesk.heldReason() : null;
     if (held) {
@@ -894,7 +894,7 @@ export function DeskShell({
     return transport.translatePlace({ sourceId, spanId, from, to }).catch(() => null);
   }, [transport]);
 
-  // A book's window names the reading it shows (the Reader's retirement, review fix round, blocker 1): the reading its
+  // A book's window names the reading it shows: the reading its
   // Reader renders is the book's current one, so a window whose reference names an earlier reading (restored after the
   // book was read again, or opened from a place found before) is put right before anything reads it as that window's
   // reading: a cold check's protection, the companion's grounding, a pad's link. Its saved place goes with it, on the
@@ -1103,7 +1103,7 @@ export function DeskShell({
   // Skimming, per book window (each window's own way of reading): the app hears the book being read, the focused book
   // window, else the book window focused last.
   const skimming = useRef(new Map<string, boolean>());
-  // The book being read on each desk (review fix round, major 12): the focused book window, else the one focused last
+  // The book being read on each desk: the focused book window, else the one focused last
   // on that desk while it is still there, else the first on the desk, or none. The app's book and the skim that holds
   // its notices are both that window's.
   const lastBookOn = useRef(new Map<string, string>());
@@ -1212,7 +1212,7 @@ export function DeskShell({
     return KIND_WORD[content?.kind ?? window.kind] ?? "window";
   }, [library]);
 
-  // -- the overview: its layout, a zoom's plan and its commit (spec §6.2, §6.3) -----------------------
+  // -- the overview: its layout, a zoom's plan and its commit -----------------------
 
   const ovLayout = useMemo(() => (ws ? overviewLayout(ws.desks.map((each) => each.slots.length), slotWidth(stage), stage) : null), [ws, stage]);
   const ovLayoutRef = useRef(ovLayout);
@@ -1305,7 +1305,7 @@ export function DeskShell({
     followers: [(q: number | null) => companionRef.current?.zoomFrame(q)],
   }), [slotElements]);
 
-  /** Reduced motion (spec §6.3): no zoom, the view swaps at once under a short crossfade. Every way into a
+  /** Reduced motion: no zoom, the view swaps at once under a short crossfade. Every way into a
    * transition (a key, the button, the wheel, a drag) comes through `beginEnter` or `beginLeave`, which
    * take this path instead of starting a zoom. */
   const crossfade = useCallback((enter: boolean, to: { deskId: string; windowId: string | null } | null, focusAfter: boolean) => {
@@ -1515,7 +1515,7 @@ export function DeskShell({
     setOvCam((cam) => followSelection(cam, layout.cards[next.row][next.slot], stageNow.current));
   }, []);
 
-  /** Gather around the focus (spec §6.6): linked windows to its right, or to a new desk. */
+  /** Gather around the focus: linked windows to its right, or to a new desk. */
   const gather = useCallback((toNewDesk: boolean) => {
     const current = wsRef.current;
     const id = deskIdRef.current;
@@ -1558,7 +1558,7 @@ export function DeskShell({
     setCurrentDeskId(newDeskId);
   }, [commit, mintId, setCurrentDeskId, timers, titleOf, toastNow, ungather]);
 
-  /** The window menu's ⊞ New desk from these (spec §5.1, §9.2): the window moves to a new desk with its linked
+  /** The window menu's ⊞ New desk from these: the window moves to a new desk with its linked
    * thread windows (none needed), titled from it; not gather, which moves what is related and refuses alone. */
   const newDeskFrom = useCallback((windowId: string) => {
     const current = wsRef.current;
@@ -1699,7 +1699,7 @@ export function DeskShell({
         const index = slotIndexOf(desk, focus);
         const shown = visibilityRef.current.filter((slot) => slot.inView).map((slot) => slot.index);
         const other = shown.find((slot) => slot !== index);
-        // Nothing to swap with: the key is the window's own (a book's "also in your books"; review fix round, minor 25).
+        // Nothing to swap with: the key is the window's own (a book's "also in your books").
         if (other === undefined) return false;
         commit(swapInView(current, id, other));
         return true;
@@ -1842,7 +1842,7 @@ export function DeskShell({
       }
       if (type === "mousedown") {
         altTracker.cancel();
-        // A pointer press during a zoom settles it at once (spec §6.3).
+        // A pointer press during a zoom settles it at once.
         if (controller.active) controller.settle();
         return false;
       }
@@ -1860,7 +1860,7 @@ export function DeskShell({
       modifiers.keydown(event);
       altTracker.keydown(event);
       if (event.key === "Alt" || event.key === "Control" || event.key === "Shift" || event.key === "Meta") return false;
-      // A key press during a zoom settles it first (spec §6.3); a repeat does not.
+      // A key press during a zoom settles it first; a repeat does not.
       if (controller.active && !event.repeat) controller.settle();
       const open = claimed.current.get(focusIdRef.current ?? "");
       const has = (scope: ClaimedScope) => (open?.get(scope)?.size ?? 0) > 0;
@@ -1925,7 +1925,7 @@ export function DeskShell({
     return hub;
   }, [router]);
 
-  // -- the world's camera at rest, the wheel router, ctrl+drag, the overview's drags (spec §5.5, §6.2) -------
+  // -- the world's camera at rest, the wheel router, ctrl+drag, the overview's drags -------
 
   // At rest the world's transform is the committed view's camera; a zoom writes it itself.
   useLayoutEffect(() => {
@@ -2057,7 +2057,7 @@ export function DeskShell({
   const onStagePointerDown = useCallback((event: React.PointerEvent<HTMLElement>) => {
     const target = event.target as Element;
     const onCard = target.closest("[data-desk-slot]");
-    // A sliver is background (spec §5.5): a ctrl+drag from it scrubs, and its click still navigates.
+    // A sliver is background: a ctrl+drag from it scrubs, and its click still navigates.
     const onSliver = target.closest(".desk-sliver") !== null;
     const inContent = !onSliver && target.closest(".desk-slot-inner, button, input, textarea") !== null;
     if (overviewRef.current) {
@@ -2224,7 +2224,7 @@ export function DeskShell({
 
   // -- opening windows -------------------------------------------------------------------------------
 
-  // -- Teacher lessons as windows (spec §11.1) -------------------------------------------------------
+  // -- Teacher lessons as windows -------------------------------------------------------
 
   /** The desk's stack, where a lesson lands: its first stack window, or the one ensuring its running pad makes. */
   const stackForLessons = useCallback((id: string): string | null => {
@@ -2254,10 +2254,10 @@ export function DeskShell({
     lessonDesk.reveal(stackId, lessonKey(lessonId));
   }, [wsRef, commit, lessonDesk, stackForLessons]);
 
-  /** Every lesson entry on the desks opens a window on the current desk instead of switching screens (spec §11.1):
+  /** Every lesson entry on the desks opens a window on the current desk instead of switching screens:
    * a stored lesson by its id, a new one as an opening tab in the desk's stack, stored once its turn returns. */
   const openLesson = useCallback((entry: LessonEntry) => {
-    // While an inline check is open, a new lesson waits: it would teach what the veils hold (spec §12.6.4).
+    // While an inline check is open, a new lesson waits: it would teach what the veils hold.
     const held = entry.kind === "resume" ? null : checkDesk.heldReason();
     if (held) {
       toastSafe(`a lesson waits · ${held}`);
@@ -2307,7 +2307,7 @@ export function DeskShell({
     ...(lessons?.onQuickCheck ? { onQuickCheck: lessons.onQuickCheck } : {}),
     ...(lessons?.onLookInLibrary ? { onLookInLibrary: lessons.onLookInLibrary } : {}),
     ...(lessons?.onProbe ? { openProbeScreen: lessons.onProbe } : {}),
-    // A notebook lesson's frame (spec §11.2); a caller may stand in its own.
+    // A notebook lesson's frame; a caller may stand in its own.
     notebookFrame: lessons?.notebookFrame ?? lessonNotebookFrame,
   }), [lessonDesk, lessonsOff, onError, openLesson, lessons?.onQuickCheck, lessons?.onLookInLibrary, lessons?.notebookFrame, lessons?.onProbe]);
 
@@ -2317,7 +2317,7 @@ export function DeskShell({
     const id = options.deskId && deskById(current, options.deskId) ? options.deskId : deskIdRef.current;
     if (!id) return;
     if (content.kind === "lesson") {
-      // A lesson lands in the desk's stack (spec §11.1), or is focused where it already is.
+      // A lesson lands in the desk's stack, or is focused where it already is.
       placeLesson(content.lessonId);
       setOpener(false);
       return;
@@ -2433,7 +2433,7 @@ export function DeskShell({
     }
     doneOpenRequests.set(vaultKey, openRequest.seq);
     // A ready book whose preparing window is still there (its hand-over failed: the reading could not be read just then)
-    // is handed over again, rather than the stuck window focused (review fix round, major 17).
+    // is handed over again, rather than the stuck window focused.
     const waiting = card.readiness === "ready" ? Object.values(wsRef.current.windows).find((window) =>
       window.content?.kind === "preparing" && window.content.sourceId === card.sourceId) : undefined;
     if (waiting) {
@@ -2461,7 +2461,7 @@ export function DeskShell({
     openContent({ kind, sourceId: hit.sourceId, extractionId: hit.extractionId } as ContentRefDto, { spanId: hit.spanId });
   }, [library, openContent]);
 
-  // -- the companion and search in context (spec §8, §9.3) ----------------------------------------------
+  // -- the companion and search in context ----------------------------------------------
 
   // The vault's companion threads: each question a polled job, kept per desk across the shell's mounts.
   const asks = useMemo(
@@ -2525,12 +2525,12 @@ export function DeskShell({
     return () => stageNode.removeEventListener("pointermove", onMove);
   }, [desksReady]);
 
-  /** `c` (alt+c while typing) and `shift+c` (spec §8.3): summon at the selection or the cursor, dissolve when
+  /** `c` (alt+c while typing) and `shift+c`: summon at the selection or the cursor, dissolve when
    * anchored, back to the drawer when docked; shift+c to the dock. */
   const companionKey = (atDock: boolean) => {
     const id = focusIdRef.current;
     if (atDock) {
-      // A selection is the question's context whichever key opens the companion (§8.6): shift+c takes it too.
+      // A selection is the question's context whichever key opens the companion: shift+c takes it too.
       const selected: WindowSelection | null = id ? readWindowSelection(id, stageRef.current) : null;
       if (selected) setChip({ quote: clipQuote(selected.quote, 400), spanIds: selected.spanIds, windowId: selected.windowId });
       stepCompanion({ kind: "dock" });
@@ -2546,7 +2546,7 @@ export function DeskShell({
         anchor = { x: lastPointer.current.x, y: lastPointer.current.y, w: 1, h: 1 };
       }
     }
-    // The window's width decides the narrow summon, as the mockup's (§4.3).
+    // The window's width decides the narrow summon, as the mockup's.
     const viewport = (stageRef.current?.closest(".desk-shell") as HTMLElement | null)?.clientWidth;
     stepCompanion({ kind: "c", anchor, stage: { ...stageNow.current, viewport } });
   };
@@ -2560,7 +2560,7 @@ export function DeskShell({
     if (companionStateRef.current.mode === "hidden") companionKeyRef.current(false);
   }, [askRequest]);
 
-  /** A notebook frame's bridge (spec §11.3): `c` summons the companion at the frame's selection with its text as
+  /** A notebook frame's bridge: `c` summons the companion at the frame's selection with its text as
    * the chip (untrusted notebook text, quoted), `shift` docks it, escape dissolves an anchored companion, and a
    * right-click opens the pad menu labelled for the notebook's owner. The
    * frame has already checked the message's source, origin and shape, and placed its geometry on the page. */
@@ -2618,7 +2618,7 @@ export function DeskShell({
     if (id && before.mode === "hidden") commit(setCompanionShown(wsRef.current, id, true));
   }, [commit]);
 
-  // Hand-off (spec §8.3): an anchored companion moves to its dock when the view moves (the strip pans, the
+  // Hand-off: an anchored companion moves to its dock when the view moves (the strip pans, the
   // desk changes, focus mode, the overview opens).
   const viewKey = `${deskId}|${deskId ? camX[deskId] ?? 0 : 0}|${focusMode}|${overview}|${zooming}`;
   const lastViewKey = useRef(viewKey);
@@ -2644,7 +2644,7 @@ export function DeskShell({
     return () => stageNode.removeEventListener("scroll", onScroll, { capture: true });
   }, [desksReady, timers, stepCompanion]);
 
-  // Avoid (spec §8.2): when the selection lies under a docked companion, it slides sideways once.
+  // Avoid: when the selection lies under a docked companion, it slides sideways once.
   useEffect(() => {
     const onSelection = () => {
       const id = focusIdRef.current;
@@ -2660,7 +2660,7 @@ export function DeskShell({
     return () => document.removeEventListener("selectionchange", onSelection);
   }, []);
 
-  // The tutor that looks things up (RW1c), as the Reader's contract offers it: its personalized chip is sent with
+  // The tutor that looks things up, as the Reader's contract offers it: its personalized chip is sent with
   // every ask while it is on (at the vault's default until the learner switches it), and an answer that looked
   // things up can be asked again "another way" or as "that didn't help".
   const promptContract = useCachedQuery(["reader_prompt_contract"], () => Promise.resolve().then(() => api.readerPromptContract()), {
@@ -2686,7 +2686,7 @@ export function DeskShell({
     const lifecycle = lifecyclesRef.current[grounding.windowId ?? ""];
     if (overviewRef.current || (lifecycle && isPaused(lifecycle.state))) return;
     const selected = chipRef.current;
-    // A pad line is the learner's own text, which the tutor may read (§14): it goes with the question, never as
+    // A pad line is the learner's own text, which the tutor may read: it goes with the question, never as
     // the passage's words; the block is recorded with the exchange.
     const padLine = selected?.pad ? selected.quote : null;
     const wb3Ctx = wb3Ref.current?.getCompanionContext(grounding.extractionId);
@@ -2812,9 +2812,9 @@ export function DeskShell({
     openContent(ref, { spanId: row.target?.spanId ?? null });
   }, [commit, openContent, toastNow]);
 
-  // -- pads (spec §10): the host the pad windows use, the carried questions, the drain ----------------------
+  // -- pads: the host the pad windows use, the carried questions, the drain ----------------------
 
-  // Every desk has its running pad in a stack (spec §10.5): ensured, idempotently, the first time the desks show
+  // Every desk has its running pad in a stack: ensured, idempotently, the first time the desks show
   // a desk with windows whose stacks hold none (a new desk, or one from before running pads); never during a zoom,
   // so no layout changes under a transition. An empty desk keeps saying how to open a book.
   const ensuredDesks = useRef(new Set<string>());
@@ -2875,7 +2875,7 @@ export function DeskShell({
     // Read once when the desks open; carrying refreshes it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ws === null]);
-  // Every still-carried question, through the list's pages, read again whenever the shelf's list is (RD10): a
+  // Every still-carried question, through the list's pages, read again whenever the shelf's list is: a
   // question past the first page comes back beside its passages too.
   const [carriedAll, setCarriedAll] = useState<CarriedQuestionDto[] | null>(null);
   useEffect(() => {
@@ -2892,7 +2892,7 @@ export function DeskShell({
     }
     refreshCarried();
   }, [openOnly, refreshCarried]);
-  // And beside the related passages of the other open readings (spec §10.12).
+  // And beside the related passages of the other open readings.
   const carriedRelated = useMemo(() => new CarriedRelated({
     passageUnionRange: (input) => padsTransport.passageUnionRange(input),
     correspondents: (input) => videoTransport.correspondents(input),
@@ -3007,7 +3007,7 @@ export function DeskShell({
   }), [landFigureBlock, openClaim]);
   const shownFigures = useCompanionFigures(vaultKey);
 
-  // RW2 on a desk (spec §15.2): a problem a source window opens is worked on a problem pad in the desk's stack (the
+  // The workbench on a desk: a problem a source window opens is worked on a problem pad in the desk's stack (the
   // pad of its workbench session when one is loaded, else a new one), brought into view; the window keeps reading.
   const workOnPad = useCallback(async (handoff: ProblemHandoff) => {
     handOver(handoff);
@@ -3069,13 +3069,13 @@ export function DeskShell({
       stepCompanion({ kind: "dock" });
     },
     showMe: async (text: string, anchor: { extractionId: string; spanId: string; spanIds?: string[] } | null, ownerWindowId?: string, blockIds?: string[]) => {
-      // While an inline check is open, Show me waits: a figure would explain what the veils hold (spec §12.6.4).
+      // While an inline check is open, Show me waits: a figure would explain what the veils hold.
       const held = checkDesk.heldReason();
       if (held) {
         toastSafe(`Show me waits · ${held}`);
         return null;
       }
-      // The Reader's figure build (RW5d), read through the one poller under the pad window that asked: a paused
+      // The Reader's figure build, read through the one poller under the pad window that asked: a paused
       // window's poll waits with it. A figure that is not shown lands nowhere.
       let first: Awaited<ReturnType<typeof padsTransport.figureRequest>>;
       try {
@@ -3143,7 +3143,7 @@ export function DeskShell({
     lessons: lessonsHost,
     problems: problemHost,
   }), [store, deskId, mintId, padsTransport, reader, openPassage, toastNow, toastSafe, commit, sourcePieces, carryQuestion, stepCompanion, poller, pendingFigures, menuPromoted, lessonsHost, openLesson, problemHost, checkDesk]);
-  // Pen and ink (RD8a): what a source window's pen layer and a pad's ink lines reach through.
+  // Pen and ink: what a source window's pen layer and a pad's ink lines reach through.
   const inkCache = useMemo(() => new InkCache({ api: penApi, poller, settled: () => store.settled(), refreshPad: (padId) => store.refreshPad(padId),
     held: () => checkDesk.heldReason() }), [penApi, poller, store, checkDesk]);
   const penHost = useMemo<PenHost>(() => ({
@@ -3193,7 +3193,7 @@ export function DeskShell({
     return Object.values(store.pads).find((pad) => pad.pad.kind === "running" && pad.pad.homeDeskId === id)?.pad.padId ?? null;
   }, [store]);
 
-  /** The companion's answers propose a previewed diff into the desk's running pad (spec §8.4). A desk whose
+  /** The companion's answers propose a previewed diff into the desk's running pad. A desk whose
    * stacks are not read yet (its pad window paused) reads them when the learner accepts. */
   const answerProposals = useCallback((exchange: CompanionExchange): ProposedDiff[] => {
     const answer = exchange.answer;
@@ -3296,7 +3296,7 @@ export function DeskShell({
     }
     return out;
   }, [unionLinks]);
-  // -- the goal lens (spec §12): the band, each reading's marks, the path view ----------------------------
+  // -- the goal lens: the band, each reading's marks, the path view ----------------------------
   // A pad stack's goal line reads its own pads' anchors (loaded pads), whatever is on screen; a pad no unpaused
   // window shows asks the lens for nothing (paused, as a paused reading).
   const goalPadAnchors = useMemo(() => {
@@ -3352,7 +3352,7 @@ export function DeskShell({
     if (onDesk || !section.sourceId) openPassage(section.extractionId, section.startSpanId);
     else openContent({ kind: "source", sourceId: section.sourceId, extractionId: section.extractionId, view: "render" }, { spanId: section.startSpanId });
   }, [openPassage, openContent, titleOf]);
-  // -- inline cold checks (RD7, spec §12.6) -------------------------------------------------------------------------
+  // -- inline cold checks -------------------------------------------------------------------------
   // After a restart the open administration comes back with its veils, and the due checks are read (as handles: the
   // desk's one marker names and places nothing). Nothing of the desks shows before the first read says whether a check
   // is open (the app usually has the answer already).
@@ -3564,7 +3564,7 @@ export function DeskShell({
     mintId,
     onError,
     onOpen: openGoalSection,
-    // The path view's Teacher lesson row (spec §12.5): the newest lesson on the LO, opening its window.
+    // The path view's Teacher lesson row: the newest lesson on the LO, opening its window.
     lessonRow: (learningObjectId, closePath) => (
       <PathLessonRow desk={lessonDesk} learningObjectId={learningObjectId} onOpen={(lessonId) => { closePath(); placeLesson(lessonId); }} />
     ),
@@ -3598,7 +3598,7 @@ export function DeskShell({
     wb3.pruneSpines(new Set(deskSlotWindowIds ? deskSlotWindowIds.split("\u0000") : []));
   }, [deskSlotWindowIds, wb3.pruneSpines]);
 
-  // -- videos (RD10): follow-along, the timestamp key ----------------------------------------------------
+  // -- videos: follow-along, the timestamp key ----------------------------------------------------
 
   // A book following a new passage scrolls there through its window's jump (a programmatic move: no reading activity).
   videoFollowed.current = (bookWindowId, spanId) => jumps.current.get(bookWindowId)?.(spanId);
@@ -3693,7 +3693,7 @@ export function DeskShell({
     void padsTransport.carriedMark({ eventId: mintId("cev"), carriedId: question.carriedId, event: "surfaced" }).catch(() => undefined);
   }, [padsTransport, mintId]);
 
-  // -- the context menu (spec §0 item 7, §9.1): one listener, one menu, every verb wired --------------------
+  // -- the context menu: one listener, one menu, every verb wired --------------------
 
   // The pad Append writes to, remembered per desk (a per-viewer convenience: the running pad when none is).
   const [appendTargets, setAppendTargets] = useState<Record<string, string>>(() => {
@@ -3732,7 +3732,7 @@ export function DeskShell({
     return runningPadOf(id) ?? pads[0]?.padId ?? null;
   }, [appendTargets, deskPads, runningPadOf]);
 
-  /** Append (§9.1): the passage (or the selection over it) as a source_quote block in the chosen pad, linked both
+  /** Append: the passage (or the selection over it) as a source_quote block in the chosen pad, linked both
    * ways (a highlight on the passage, the block's link naming it). "+" makes a new pad in the desk's stack first. */
   const appendTo = useCallback(async (object: MenuObject, choice: string | "+" | null) => {
     const id = deskIdRef.current;
@@ -3761,7 +3761,7 @@ export function DeskShell({
       toastNow("couldn't read that pad just now");
       return;
     }
-    // The passage's highlight, so the two ends link (§10.7); a passage already highlighted keeps its own.
+    // The passage's highlight, so the two ends link; a passage already highlighted keeps its own.
     let annotationId = object.annotationId ?? null;
     if (!annotationId) {
       try {
@@ -3826,7 +3826,7 @@ export function DeskShell({
     } },
     mintId,
     toast: toastNow,
-    // While an inline check is open, the verbs that would reveal or send veiled material wait (spec §12.6.4).
+    // While an inline check is open, the verbs that would reveal or send veiled material wait.
     heldReason: () => checkDesk.heldReason(),
     ask: (object) => {
       const quote = clipQuote(object.selection || object.text, 400);
@@ -3880,7 +3880,7 @@ export function DeskShell({
     withheld: (verb) => menuWithheldAnswer.current.promise.then((verdict) => (verdict === null ? null : verdictFor(verdict, verb))),
   }), [deskId, menuTransport, mintId, toastNow, stepCompanion, openContent, carryQuestion, appendTo, padsHost, runningPadOf, store, commit, openLesson, newDeskFrom, vaultKey, titleOf, landFigureBlock]);
 
-  // A right-click inside a notebook frame (spec §11.3) opens the pad menu in the stack window that shows the
+  // A right-click inside a notebook frame opens the pad menu in the stack window that shows the
   // notebook's owner: a pad's cells ("your pad") or a lesson's notebook ("the lesson", inserting under the lesson).
   // Registered once; the request's text is the frame's selection, untrusted, and only ever shown quoted.
   useEffect(() => {
@@ -3957,7 +3957,7 @@ export function DeskShell({
     }
   };
 
-  /** The one right-click listener (spec §4.4: the menu opens once): on a passage, a cue, a highlight or note, a
+  /** The one right-click listener (the menu opens once): on a passage, a cue, a highlight or note, a
    * window header or a pad line, the menu for that object; anywhere else, nothing of ours. */
   const onStageContextMenu = (event: React.MouseEvent) => {
     if (overviewRef.current) return;
@@ -4068,7 +4068,7 @@ export function DeskShell({
     return true;
   };
 
-  // The shelf's TODAY · RUNNING PAD (spec §5.6): the last three blocks of today, marked by where each came from.
+  // The shelf's TODAY · RUNNING PAD: the last three blocks of today, marked by where each came from.
   const shelfToday = (() => {
     const padId = runningPadOf(deskId);
     const pad = padId ? store.pads[padId] : null;
@@ -4129,7 +4129,7 @@ export function DeskShell({
         // The window changed: its card's picture is rebuilt the next time the overview shows it.
         miniatures.invalidate(windowId);
         // The reading place, saved as the window's scroll anchor by passage once the learner settles
-        // (spec §3.5: span-based, never pixels), and only for the window the learner is reading.
+        // (span-based, never pixels), and only for the window the learner is reading.
         if (next.readingSpan && focusIdRef.current === windowId) {
           const previous = viewTimers.current.get(windowId);
           if (previous !== undefined) timers.clear(previous.handle);
@@ -4183,7 +4183,7 @@ export function DeskShell({
         else inquiries.current.delete(windowId);
         // A restored reading-path panel: the book's window opens its path once its Reader is there.
         // The request stays until the path actually shows (its Reader may still be reading its guide and settings:
-        // a later readiness tries again; review fix round, major 16).
+        // a later readiness tries again).
         if (inquiry && pendingPaths.current.has(windowId) && inquiry.showPath("open")) pendingPaths.current.delete(windowId);
       };
       inquiryReadyFor.set(windowId, handler);
@@ -4245,7 +4245,7 @@ export function DeskShell({
     return handler;
   }, [openPathFor]);
 
-  // Side by side (the v1 Reader's second pane as two windows, spec §21.1): Ctrl+\ or a list's "side by side" in a
+  // Side by side (two books as two paired windows): Ctrl+\ or a list's "side by side" in a
   // book window opens the other book in a window paired with it; following, F6 and the way back live in DeskPairs.
   const pairs = useMemo(() => new DeskPairs({
     loaded: () => store.loaded,
@@ -4441,7 +4441,7 @@ export function DeskShell({
           // history), so a jump made before that would be undone; a window that opens at the passage is not.
           startSpan: openingAt(window.windowId, window.deskId, content)
             ?? (typeof window.view?.spanId === "string" ? (window.view.spanId as string) : null)
-            // A ranged window with no saved place opens at its range's start (review fix round, minor 24).
+            // A ranged window with no saved place opens at its range's start.
             ?? (content.kind === "source" && content.range?.fromSpanId ? content.range.fromSpanId : null),
           railHost: railNode && railPanel ? { node: railNode, tab: railTab, lifecycle: lifecycles[railPanel] ?? { windowId: railPanel, state: "hidden" }, hub: hubFor(railPanel), claims: claimsFor(railPanel) } : null,
           onStatus: onStatusFor(window.windowId),
@@ -4464,8 +4464,8 @@ export function DeskShell({
           handoff: pendingHandoffs.current.get(window.windowId) ?? null,
           onError,
           ...(reader ? { reader: readerFor(window.windowId) } : {}),
-          // A book following a video marks its passage over the goal lens (RD10); a begun check's open card sits before
-          // its host passage (RD7; a due check is placed at no passage).
+          // A book following a video marks its passage over the goal lens; a begun check's open card sits before
+          // its host passage (a due check is placed at no passage).
           lens: checkLenses.lensFor(window.windowId, content.extractionId, content.kind === "source"
             ? followLenses.lensFor(window.windowId, goalDesk.lensFor(window.windowId, content.extractionId), videoDesk.followedSpan(window.windowId))
             : goalDesk.lensFor(window.windowId, content.extractionId), checkDesk),
@@ -4601,7 +4601,7 @@ export function DeskShell({
         where: status[id]?.where ?? null,
         goal: goalDesk.rowGoal(window?.content && (window.content.kind === "source" || window.content.kind === "video") ? window.content.extractionId : null,
           (window?.stack ?? []).flatMap((entry) => (entry.kind === "pad" ? [entry.padId] : []))),
-        // A video's accepted chapters on its minimap (RD10).
+        // A video's accepted chapters on its minimap.
         ...(window?.content?.kind === "video" ? { chapters: videoDesk.rangesFor(window.content.extractionId) } : {}),
       };
     }))
@@ -4681,7 +4681,7 @@ export function DeskShell({
       </header>
       {promptContract.data && promptContract.data.readerEnabled === false ? (
         // The library's reading switch is off: every Reader read refuses, so the windows cannot open their books. Said
-        // once, with the setting (the old Reader's list of books said it the same way).
+        // once, with the setting.
         // Safe while a check is open: one fixed line about a setting, no study material.
         <div className="desk-quiet" role="note" data-desk-reader-off="" {...{ [SAFE_ATTR]: "" }} style={{ padding: "6px 16px", borderBottom: "1px solid var(--desk-line)" }}>
           Reading is off in this library: set <code>tutor_qa.reader_enabled = true</code> in learnloop.toml to read and annotate your sources here.
@@ -5330,7 +5330,7 @@ function WhichKey() {
 }
 
 /** "+ open beside": a source from the library, or a panel for the focused book. Until search lands
- * (spec §9.3) this list is how a window is opened on a desk. */
+ * this list is how a window is opened on a desk. */
 function OpenBeside({
   library,
   focus,

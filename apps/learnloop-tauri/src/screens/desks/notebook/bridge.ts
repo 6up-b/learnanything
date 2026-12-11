@@ -1,4 +1,4 @@
-// The notebook bridge, the workbench's side (spec §11.3): the four messages a notebook frame posts.
+// The notebook bridge, the workbench's side: the four messages a notebook frame posts.
 //
 // A message is accepted only when it comes from the iframe this window created (`event.source` is its
 // `contentWindow`), from that frame's own origin (`event.origin` equals the origin of its frame URL), and has

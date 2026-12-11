@@ -1,6 +1,6 @@
-// The workbench's key router (spec §5.4): the resolved scope and precedence matrix as data, the
+// The workbench's key router: the resolved scope and precedence matrix as data, the
 // function that resolves one key event against the scopes that are open, the bare-Alt tap versus
-// hold rule, and the modifier tracker (§5.5). Pure apart from the timers the Alt tracker is handed.
+// hold rule, and the modifier tracker. Pure apart from the timers the Alt tracker is handed.
 //
 // One capture-phase listener in DeskShell owns every workbench key. The first matching scope wins,
 // top to bottom; a key no scope takes goes on to the active window (its own listeners, registered
@@ -8,7 +8,7 @@
 
 export type DeskScope = "notebook" | "check" | "menu" | "typing" | "arrange" | "strip" | "pen" | "overview" | "focus" | "reading";
 
-/** Highest first (spec §5.4's matrix). */
+/** Highest first. */
 export const SCOPE_ORDER: readonly DeskScope[] = ["notebook", "check", "menu", "typing", "arrange", "strip", "pen", "overview", "focus", "reading"];
 
 export type DeskAction =
@@ -73,10 +73,10 @@ export interface DeskBinding {
   action: DeskAction;
   /** The scopes that own this chord. */
   scopes: readonly DeskScope[];
-  /** The stage that builds what it does; absent, it works now. A chord whose feature is not built yet
-   * is not taken: the key goes on to the window and the shell as before. */
+  /** The feature it waits for while that is not built yet; absent, it works now. A chord whose feature is not
+   * built yet is not taken: the key goes on to the window and the shell as if the chord did not exist. */
   later?: string;
-  /** Which-key's group (spec §5.4), or none for a key that is not on the panel. */
+  /** Which-key's group, or none for a key that is not on the panel. */
   group?: "move" | "windows" | "pads" | "media";
 }
 
@@ -91,7 +91,7 @@ function bare(id: string, keys: string, label: string, key: string, action: Desk
   return { id, keys, label, chord: { key }, action, scopes, ...extra };
 }
 
-/** Every workbench chord (spec §5.4). `keymap.test.ts` reads this list for collisions with the shell. */
+/** Every workbench chord. `keymap.test.ts` reads this list for collisions with the shell. */
 export const DESK_BINDINGS: readonly DeskBinding[] = [
   alt("move.left", "alt+h", "window left", "KeyH", { kind: "focusAlong", direction: -1 }, ALT_TYPING, { group: "move" }),
   alt("move.right", "alt+l", "window right", "KeyL", { kind: "focusAlong", direction: 1 }, ALT_TYPING, { group: "move" }),
@@ -138,7 +138,7 @@ export const DESK_BINDINGS: readonly DeskBinding[] = [
   bare("reading.follow", "u", "follow along", "u", { kind: "follow" }, READING),
   bare("reading.overview", "o", "overview", "o", { kind: "overview" }, ["overview", "reading"]),
   bare("reading.swap", "x", "swap the two windows in view", "x", { kind: "swap" }, READING),
-  // The overview (spec §6.2): h/j/k/l, the arrows or alt+h/j/k/l move the selection; ↵ opens it, alt+↵ in
+  // The overview: h/j/k/l, the arrows or alt+h/j/k/l move the selection; ↵ opens it, alt+↵ in
   // focus mode; esc goes back to where the overview was entered from; b toggles the relations; g held
   // previews a gather.
   ...(["left", "down", "up", "right"] as const).flatMap((direction, index) => {
@@ -160,7 +160,7 @@ export const DESK_BINDINGS: readonly DeskBinding[] = [
   bare("focus.zoom-out", "-", "document zoom out", "-", { kind: "docZoom", direction: -1 }, ["focus"]),
   bare("focus.zoom-reset", "0", "document zoom 100 %", "0", { kind: "docZoom", direction: 0 }, ["focus"]),
   bare("focus.leave", "esc", "leave focus mode", "Escape", { kind: "leaveFocusMode" }, ["focus"]),
-  // The laptop's strip, opened over the rail (spec §5.6): esc hides it; every other key passes on.
+  // The laptop's strip, opened over the rail: esc hides it; every other key passes on.
   bare("strip.close", "esc", "hide the strip", "Escape", { kind: "closeStrip" }, ["strip"]),
 ];
 
@@ -209,7 +209,7 @@ function chordMatches(chord: Chord, event: KeyLike, mods: { alt: boolean; ctrl: 
   return event.key === chord.key;
 }
 
-/** What a scope passes on when it does not own a key (spec §5.4's "passes through" column). */
+/** What a scope passes on when it does not own a key. */
 function passesThrough(scope: DeskScope, binding: DeskBinding): boolean {
   switch (scope) {
     // A notebook frame passes only its bridge messages; a check card, a menu and the arrange overlay pass
@@ -265,7 +265,7 @@ export function resolveKey(event: KeyLike, state: ScopeState, mods: { alt: boole
   return null;
 }
 
-// -- modifiers (spec §5.5): tracked from key events, cleared on blur ----------------------------
+// -- modifiers: tracked from key events, cleared on blur ----------------------------
 
 /** WebKitGTK may report altKey/ctrlKey false on touchpad scrolls, so Alt and Ctrl are tracked from
  * key events and ORed with the event's own flags. */
@@ -293,7 +293,7 @@ export class ModifierTracker {
   }
 }
 
-// -- the bare-Alt rule (spec §5.4): a tap under 400 ms clears, a hold shows which-key ------------
+// -- the bare-Alt rule: a tap under 400 ms clears, a hold shows which-key ------------
 
 /** Alt held this long alone shows the which-key panel; a shorter tap is the capture-clearing tap. */
 export const WHICH_KEY_HOLD_MS = 400;
@@ -378,7 +378,7 @@ export class BareAltTracker {
   }
 }
 
-/** Whether a key event's target is a place the learner types (spec §5.4's typing scope). */
+/** Whether a key event's target is a place the learner types (the typing scope). */
 export function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;

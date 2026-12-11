@@ -1,4 +1,4 @@
-// DeskShell's listener router (spec §3.6, §5.4): one real listener per event type and phase, whatever
+// DeskShell's listener router: one real listener per event type and phase, whatever
 // the number of windows. Each window registers through its own hub (lifecycle.tsx); the router hands
 // an event to the windows entitled to it:
 //

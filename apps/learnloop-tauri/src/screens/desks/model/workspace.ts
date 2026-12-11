@@ -1,4 +1,4 @@
-// The client's model of the desks (spec §3.1, §5.1, §5.2): desks, windows, slots and pairs. Pure.
+// The client's model of the desks: desks, windows, slots and pairs. Pure.
 //
 // `applyDeskOp` mirrors the server's `desk.apply` (src/learnloop/desks/workspace.py) op for op, so an
 // op applied here optimistically leaves the same layout the server will store. Every applied op adds
@@ -14,7 +14,7 @@ import type {
   PadStackEntryDto,
 } from "../../../api/dto";
 
-/** A slot holds at most two windows (spec §5.2; the server's PAIR_SIZE). */
+/** A slot holds at most two windows (the server's PAIR_SIZE). */
 export const PAIR_SIZE = 2;
 
 export interface DeskWindow {
@@ -117,7 +117,7 @@ export function focusedSlot(ws: Workspace, desk: Desk | null): number {
   return slotIndexOf(desk, focusedWindowId(ws, desk));
 }
 
-/** What makes two content references "the same thing" for the no-duplicate rule (spec §5.2). */
+/** What makes two content references "the same thing" for the no-duplicate rule. */
 export function contentKey(content: ContentRefDto | null, stack?: PadStackEntryDto[] | null): string {
   if (!content) return stack ? `stack:${stack.map((entry) => contentKey(entry)).join("|")}` : "none";
   switch (content.kind) {
@@ -478,7 +478,7 @@ export function setFocus(ws: Workspace, deskId: string, windowId: string): Step 
   return step;
 }
 
-/** Open beside the focus, or focus the window already showing it (spec §5.2: no duplicate opens). */
+/** Open beside the focus, or focus the window already showing it (no duplicate opens). */
 export function openBeside(
   ws: Workspace,
   deskId: string,
@@ -505,7 +505,7 @@ export function openBeside(
   return { ...step, windowId, existed: false };
 }
 
-/** Side by side on the desks (the v1 Reader's second pane as two windows, spec §21.1 and §5.2): the other book opens
+/** Side by side on the desks (two books as two paired windows): the other book opens
  * in a window paired with the one it was opened from (one slot, top and bottom), which keeps its own book and place.
  * When that window's slot already holds two, or nothing can join it, the book opens beside it (two windows in view);
  * a book already open on the desk is focused where it is. */
@@ -531,7 +531,7 @@ export function openPaired(
   return { ws: after.ws, ops: [...step.ops, ...after.ops], windowId: opened.windowId, existed: false, paired: true };
 }
 
-/** A pad joins a stack window (spec §10; a union by one entry, never a whole-view write, so a tab another device
+/** A pad joins a stack window (a union by one entry, never a whole-view write, so a tab another device
  * added, or a desk change meanwhile, cannot drop it). Already there: nothing to send. */
 export function addToStack(ws: Workspace, deskId: string, windowId: string, padId: string): Step {
   const window = ws.windows[windowId];
@@ -539,7 +539,7 @@ export function addToStack(ws: Workspace, deskId: string, windowId: string, padI
   return push(start(ws), { op: "add_to_stack", deskId, windowId, entry: { kind: "pad", padId } });
 }
 
-/** The desk's running pad (spec §10.5), ensured: created with a stack window when the desk has none in its
+/** The desk's running pad, ensured: created with a stack window when the desk has none in its
  * stacks (the op is idempotent on the server; ids are used only for what it creates). */
 export function ensureRunningPad(ws: Workspace, deskId: string, mintPad: () => string, mintWindow: () => string): Step {
   return push(start(ws), { op: "ensure_running_pad", deskId, padId: mintPad(), windowId: mintWindow(), title: "running" });
@@ -552,7 +552,7 @@ export function hasRunningPad(ws: Workspace, deskId: string): boolean {
   return Boolean(desk?.slots.flat().some((id) => (ws.windows[id]?.stack ?? []).some((entry) => entry.kind === "pad" && running.has(entry.padId))));
 }
 
-/** A pad stack window opened beside the focus (alt+n away from a stack: spec §10.5). */
+/** A pad stack window opened beside the focus (alt+n away from a stack). */
 export function openStackBeside(ws: Workspace, deskId: string, padIds: string[], mintId: () => string, view: Record<string, unknown> = {}): Step & { windowId: string } {
   const desk = requireDesk(ws, deskId);
   const windowId = mintId();
@@ -586,7 +586,7 @@ export function closeWindow(ws: Workspace, deskId: string, windowId: string): St
   return step;
 }
 
-/** A window shown as another content in its place (spec §5.2's no-duplicate rule kept): a book still being prepared
+/** A window shown as another content in its place (the no-duplicate rule kept): a book still being prepared
  * becomes the book's window once it is ready, a stored window of a retired kind becomes its workbench home
  * (`model/restore.ts`), and a book's window named on an earlier reading of the book names the one it shows. The new
  * window takes the old one's place: right after it, in the old one's pane of a pair (the pair kept, the active pane
@@ -730,7 +730,7 @@ export function renameDesk(ws: Workspace, deskId: string, title: string): Step {
   return push(start(ws), { op: "rename_desk", deskId, title });
 }
 
-/** The companion's dock on this desk, remembered there (spec §8.2). */
+/** The companion's dock on this desk, remembered there. */
 export function setCompanionDock(ws: Workspace, deskId: string, dock: Desk["companion"]["dock"]): Step {
   const desk = requireDesk(ws, deskId);
   if (desk.companion.dock === dock) return start(ws);
@@ -744,7 +744,7 @@ export function setCompanionShown(ws: Workspace, deskId: string, shown: boolean)
   return push(start(ws), { op: "set_companion_shown", deskId, shown });
 }
 
-/** The desk's goal (spec §12.1): the band's goal label switches it; null is "no goal" (the lens off). */
+/** The desk's goal: the band's goal label switches it; null is "no goal" (the lens off). */
 export function setGoal(ws: Workspace, deskId: string, goalId: string | null): Step {
   const desk = requireDesk(ws, deskId);
   if (desk.goalId === goalId) return start(ws);
@@ -767,7 +767,7 @@ export function swapInView(ws: Workspace, deskId: string, otherSlot: number): St
 }
 
 /** Reorder a desk's slots to `order` (the same slots, each named by its windows), as move_window ops:
- * slot by slot from the left, each moved to its place. Gather and ungather use it (spec §6.6). */
+ * slot by slot from the left, each moved to its place. Gather and ungather use it. */
 export function reorderSlots(ws: Workspace, deskId: string, order: string[][]): Step {
   let step = start(ws);
   order.forEach((slot, index) => {

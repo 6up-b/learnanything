@@ -1,4 +1,4 @@
-// A marimo notebook in a window (spec §11.2, §11.5; docs/reviews/notebook-runtime-b1-b3.md): the sidecar's
+// A marimo notebook in a window (docs/reviews/notebook-runtime-b1-b3.md): the sidecar's
 // sandboxed server, shown in a frame served by its per-session proxy on 127.0.0.1.
 //
 // - The session belongs to its owner (a pad or a lesson), never to the window: opening the same owner again
@@ -6,9 +6,9 @@
 //   the sidecar stops it after its idle minutes with no frame attached.
 // - Honest states: starting, ready, stopped (idle, with resume), crashed and restarting, failed, and the runtime
 //   unavailable with the sidecar's reason. The frame is mounted only once the server answers.
-// - The window lifecycle (spec §3.6): a paused window (offscreen, another desk) polls nothing and its frame takes
+// - The window lifecycle: a paused window (offscreen, another desk) polls nothing and its frame takes
 //   no input or focus, while the server keeps running; a preview (an overview card) shows a placeholder, never a
-//   second live frame (§11.4).
+//   second live frame.
 // - The frame has no Tauri IPC: it is another origin, sandboxed, with the proxy's CSP. The bridge's four messages
 //   are checked by `event.source` and `event.origin` (./bridge.ts) and handed on as untrusted notebook text.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties } from "react";
@@ -36,8 +36,8 @@ export interface NotebookApi {
  * crash or an idle stop shows within this). keep: display polling, not a parameter. */
 export const POLL_MS = { changing: 500, ready: 5000 } as const;
 
-/** A failed open or reading is retried this many times, this far apart, before the failure is said (spec §11.2:
- * "It retries three times, 1.5 s apart"). keep: the spec's values. */
+/** A failed open or reading is retried this many times, this far apart, before the failure is said (three
+ * times, 1.5 s apart). keep: designed values, not parameters. */
 export const RETRY = { times: 3, everyMs: 1500 } as const;
 
 export interface NotebookError {

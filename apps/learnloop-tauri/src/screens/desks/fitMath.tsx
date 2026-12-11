@@ -1,10 +1,10 @@
-// Display math that is never clipped (spec §13.4, an owner rule): room above and below inside the equation's
+// Display math that is never clipped: room above and below inside the equation's
 // own box, no clipping box between it and the window's scroller, and a wide equation fitted to its column
 // (scaled down to at least 0.75) or, below that, given a horizontal scroller with a visible bar that keeps
 // its full height. Measured after KaTeX renders and after the web fonts load, and again on resize.
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
-/** The least scale a wide equation is fitted to before it scrolls instead (§13.4 rule 2). */
+/** The least scale a wide equation is fitted to before it scrolls instead. */
 export const MIN_MATH_SCALE = 0.75;
 
 /** Fit every display equation inside `root` to its column. Returns how each one was handled (for tests). */

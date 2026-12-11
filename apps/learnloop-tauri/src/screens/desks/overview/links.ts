@@ -1,9 +1,9 @@
-// Relations between cards and the curved links that show them (spec §6.5), and the gather order they
-// give (§6.6). Pure.
+// Relations between cards and the curved links that show them, and the gather order they
+// give. Pure.
 //
 // Weights: 3, an explicit link (the window was opened beside this one; a panel bound to this book);
 // 2, the same source on another desk ("same book"); 1, a shared learning object (needs the coverage the
-// union read carries, which the desks do not read yet: no weight-1 link is drawn in this stage).
+// union read carries, which the desks do not read yet: no weight-1 link is drawn yet).
 import type { ContentRefDto } from "../../../api/dto";
 import type { Rect } from "../geometry";
 import type { Workspace } from "../model/workspace";
@@ -112,7 +112,7 @@ export function curvedLinks(from: Rect, targets: Array<{ rect: Rect; relation: R
   });
 }
 
-/** Gather around the focus (spec §6.6): the windows before it that are not linked, the focus, the linked
+/** Gather around the focus: the windows before it that are not linked, the focus, the linked
  * windows by weight (at most `limit`, an attention limit), then the rest. Returns the new order of slots
  * (by their first window) and how many linked windows stayed behind. */
 export function gatherOrder(slots: string[][], focusId: string, related: Relation[], limit = DRAWN_RELATIONS): { order: string[][]; stayed: number } {

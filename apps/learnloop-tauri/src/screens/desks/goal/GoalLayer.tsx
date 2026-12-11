@@ -1,4 +1,4 @@
-// The goal lens's one mount on the desks (spec §12): DeskShell hands it the desk's goal, the readings in windows
+// The goal lens's one mount on the desks: DeskShell hands it the desk's goal, the readings in windows
 // that are not paused, the focused window's place and the pads' anchors, and places what it returns: the band
 // under the top bar (or the "set a goal" chip in it), each source window's lens, a pad stack's goal line, and the
 // overlays (the why card, the path view). The router's `p` toggles the path view; while it is open its keys are
@@ -80,7 +80,7 @@ export interface GoalDesk {
   togglePath: () => boolean;
   /** The current goal band payload, when loaded. */
   bandData: GoalBandDto | null;
-  /** An LO's primary section on the goal's path (follow-along prefers it, RD10), or null. */
+  /** An LO's primary section on the goal's path (follow-along prefers it), or null. */
   primaryFor: (learningObjectId: string) => { extractionId: string; sectionId: string } | null;
 }
 
@@ -123,12 +123,12 @@ export function useGoalDesk({
   onError: (message: string) => void;
   /** Open a section beside on the goal's desk. */
   onOpen: (section: { extractionId: string; sourceId?: string; startSpanId: string | null }) => void;
-  /** The path view's Teacher lesson row for an LO (RD9a), given a way to close the path before its window opens. */
+  /** The path view's Teacher lesson row for an LO, given a way to close the path before its window opens. */
   lessonRow?: (learningObjectId: string, closePath: () => void) => ReactNode;
-  /** WB3 RP5: optional workbench posture (`syllabus` vs `quest`). */
+  /** Optional workbench posture (`syllabus` vs `quest`). */
   posture?: DeskPosture;
   onPostureChange?: (posture: DeskPosture) => void;
-  /** WB3 RP1–RP4: PathView non-modal rail vs full mode, inline cold check launcher, trace & Timeful passes. */
+  /** PathView non-modal rail vs full mode, inline cold check launcher, trace & Timeful passes. */
   pathMode?: PathViewMode;
   onTogglePathMode?: () => void;
   onStartColdCheck?: (learningObjectId: string) => void;

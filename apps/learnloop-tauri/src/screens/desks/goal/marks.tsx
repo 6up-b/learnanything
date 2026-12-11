@@ -1,4 +1,4 @@
-// Criticality marks, dimming and callouts on a reading's passages (spec §12.3, §12.4), laid over the Reader's
+// Criticality marks, dimming and callouts on a reading's passages, laid over the Reader's
 // passages through its lens hook: a 3 px bar 11 px left of the text, its why card on hover (120 ms) or tap,
 // skippable and later text dimmed (never hidden), and a short dark callout at a section start on the path.
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
@@ -8,7 +8,7 @@ import type { WatchLens } from "../../reader/YouTubeWatchPanel";
 import type { WhyState } from "./controller";
 import { calloutFor, goalShort, isDimmed, markKind, mostNeededSpan, noneNeeded, whyLevelLine, type LensIndex } from "./model";
 
-/** The why card opens after a 120 ms hover (spec §12.3) and hides 160 ms after leaving (the mockup's). */
+/** The why card opens after a 120 ms hover and hides 160 ms after leaving (the mockup's). */
 export const WHY_OPEN_MS = 120;
 export const WHY_HIDE_MS = 160;
 
@@ -57,7 +57,7 @@ export function readerLens({ index, dimOn, windowId, handlers, paper = false, op
     const section = index.bySpan.get(spanId);
     if (!section) return undefined;
     const kind = markKind(section.level);
-    // The learner's own highlight and the passage being read keep full colour (§12.3).
+    // The learner's own highlight and the passage being read keep full colour.
     return [kind ? `g-${kind}` : "g-none", isDimmed(section, dimOn) && !keep ? "gl-dim" : ""].filter(Boolean).join(" ");
   };
   return {
@@ -90,7 +90,7 @@ function clock(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-/** The lens over a video's transcript (§12.3 point 5, §12.4): each passage group by its most needed cue's section
+/** The lens over a video's transcript: each passage group by its most needed cue's section
  *  (a group crossing from a skippable section into a core one is core, never dimmed), the mark in the text column,
  *  the path's ranges as segments on the track, and a head saying where the video sits. */
 function watchLens(index: LensIndex, classFor: (spanId: string, keep: boolean) => string | undefined,

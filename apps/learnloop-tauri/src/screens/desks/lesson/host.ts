@@ -1,4 +1,4 @@
-// What lesson windows need from the desks (spec §11.1): the lessons' summaries (their tabs and the path view's rows),
+// What lesson windows need from the desks: the lessons' summaries (their tabs and the path view's rows),
 // the openings in flight, where a stack should scroll to, and the shell's ways to open a lesson. DeskShell provides
 // it through the pads host (a lesson is a tab of a pad stack); tests provide fakes.
 import type { ReactNode } from "react";
@@ -267,7 +267,7 @@ export class LessonDesk {
 export interface LessonsHost {
   desk: LessonDesk;
   /** Lessons are switched off: a restored lesson is read-only, closed with the lesson's own model-free close
-   * (UX-112's behaviour on the Lessons page), and nothing is sent to the teacher. */
+   * (as on the Lessons page), and nothing is sent to the teacher. */
   lessonsOff?: boolean;
   onError: (message: string) => void;
   /** The existing quick check over a lesson's topics. */
@@ -278,6 +278,6 @@ export interface LessonsHost {
   openLesson: (entry: LessonEntry) => void;
   /** A lesson's quick question, asked on the full lesson screen; settled when that screen closes. */
   openProbeScreen?: (lessonId: string) => Promise<void>;
-  /** RD9b's notebook frame for a lesson whose medium is a notebook; absent until it is built. */
+  /** The notebook frame for a lesson whose medium is a notebook; absent until it is built. */
   notebookFrame?: (lessonId: string, view: LessonViewDto) => ReactNode;
 }

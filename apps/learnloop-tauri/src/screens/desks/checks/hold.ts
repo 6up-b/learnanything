@@ -1,4 +1,4 @@
-// What an open inline check holds (spec §12.6.3): everything on the page, unless it is on a short list of things that
+// What an open inline check holds: everything on the page, unless it is on a short list of things that
 // are safe to show. A surface nobody thought of (a new window kind, a tooltip, a portal, a panel, an overlay) is held
 // by default; a missed surface is the costly direction, so nothing has to opt in to being covered.
 //

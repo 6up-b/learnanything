@@ -1,4 +1,4 @@
-// The goal lens's state on the desks (spec §12.1-§12.5): which goal, its band, one whole-reading goal.lens per
+// The goal lens's state on the desks: which goal, its band, one whole-reading goal.lens per
 // reading in view (filtered client-side), dimming, the path view and the why card. Reads only; the writes are the
 // learner's own choices (the depth, a path line's choice, read it anyway), through the RPCs that own them.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -76,7 +76,7 @@ export function watchStateChanges(onChange: () => void): () => void {
 }
 const DIM_KEY = "learnloop.desks.goalDim";
 
-/** The learner's primary active goal (spec §12.1: goals_list, by priority). */
+/** The learner's primary active goal (goals_list, by priority). */
 export function primaryGoalId(goals: GoalsListSnapshot["goals"] | null): string | null {
   const active = (goals ?? []).filter((goal) => goal.status === "active");
   active.sort((a, b) => (b.priority - a.priority) || a.id.localeCompare(b.id));

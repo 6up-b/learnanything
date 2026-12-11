@@ -1,4 +1,4 @@
-// The source menu's verbs, each wired to its server entry (spec §9.1; the verb table in reader-rd5a.md): what each
+// The source menu's verbs, each wired to its server entry (the verb table is in reader-rd5a.md): what each
 // verb does with a passage, a cue, a highlight, a note or a window, through the few things the desks lend it.
 import type {
   ContentRefDto,
@@ -51,16 +51,16 @@ export interface MenuContext {
   writeOwnQuestion: (object: MenuObject, anchor: { extractionId: string; spanId: string }) => void;
   /** Show me: the figure built for the passage (null when none is shown), polled under the window asked from. */
   showMe: (text: string, anchor: { extractionId: string; spanId: string }, ownerWindowId: string | null) => Promise<{ figureId: string; line: string; figure?: FigureViewDto } | null>;
-  /** Show me's figure in the companion (spec §13.1), live, with view source, move to scratchpad and not useful;
+  /** Show me's figure in the companion, live, with view source, move to scratchpad and not useful;
    *  absent where the desks give no companion (the figure then lands in the running pad). */
   showFigure?: (object: MenuObject, figure: FigureViewDto, destination: string | null) => void;
   /** Where a figure asked for now will land: the running pad of the desk asked on (null: it has none). */
   figureDestination: () => string | null;
   /** The figure, landed in the pad named when it was asked for. */
   landFigure: (object: MenuObject, figure: { figureId: string; line: string }, padId: string | null) => void | Promise<void>;
-  /** A Teacher lesson opened in the desk's stack (a tab of its own while its first turn runs; spec §11.1). */
+  /** A Teacher lesson opened in the desk's stack (a tab of its own while its first turn runs). */
   teachMe: (entry: LessonEntry) => void;
-  /** The desks' own moves for a window (§5.2, §6.6). */
+  /** The desks' own moves for a window. */
   windowMove: (kind: "new_desk" | "gather" | "share_slot" | "own_slot", windowId: string) => void;
   showKnows: (object: MenuObject) => void;
   /** The rows passage.promoted gave this object (Open beside takes the first correspondent among them). */
@@ -74,7 +74,7 @@ export interface MenuContext {
   heldReason?: () => string | null;
 }
 
-/** The verbs that would reveal veiled material or send it to a model while an inline check is open (spec §12.6.4):
+/** The verbs that would reveal veiled material or send it to a model while an inline check is open:
  * each waits until the check is answered, its row disabled with the reason (the record lists the call per verb). */
 export const CHECK_HELD_VERBS: readonly VerbId[] = ["ask", "find", "compare", "show_me", "make_practice", "teach_me", "knows", "open_beside"];
 
@@ -204,7 +204,7 @@ export async function runVerb(id: VerbId, object: MenuObject, ctx: MenuContext, 
           return;
         }
         if (ctx.showFigure && figure.figure) {
-          // Spec §13.1: in the companion, live; "move to scratchpad" writes the pad's figure block from there.
+          // In the companion, live; "move to scratchpad" writes the pad's figure block from there.
           ctx.showFigure(object, figure.figure, destination);
           return;
         }
@@ -236,7 +236,7 @@ export async function runVerb(id: VerbId, object: MenuObject, ctx: MenuContext, 
         return;
       }
       case "teach_me":
-        // The lesson opens as a tab of the desk's stack (RD9a's opening: the tab shows while its first turn runs).
+        // The lesson opens as a tab of the desk's stack (the tab shows while its first turn runs).
         ctx.teachMe(anchor
           ? { kind: "open", entry: "reader_selection", selection: { extractionId: anchor.extractionId, spanIds: passageIds(object) } }
           : { kind: "open", entry: "new_topic", title: words.slice(0, 200) });

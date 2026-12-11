@@ -1,8 +1,8 @@
-// Pure layout for the reading view (spec §3.1 `geometry.ts`, §4.3, §5.2): every slot's rect, the
+// Pure layout for the reading view: every slot's rect, the
 // camera that keeps the focus in view, the slivers, the soft crop, and focus mode's full-screen rect.
 // The overview's half of `geom` arrives with the zoom engine; this file lays out the reading view only.
 
-/** Design sizes from the mockup (spec §4.3). Presentation values, not model constants. */
+/** Design sizes from the mockup. Presentation values, not model constants. */
 export const DESK_SIZES = {
   side: 34,
   gap: 10,
@@ -132,7 +132,7 @@ export function slotsInView(camX: number, slotCount: number, stage: Stage): numb
   return slotVisibility(camX, slotCount, stage).filter((slot) => slot.inView).map((slot) => slot.index);
 }
 
-/** The off-screen neighbours each side of the view, for the 30 px slivers (spec §5.2). */
+/** The off-screen neighbours each side of the view, for the 30 px slivers. */
 export function sliverSlots(camX: number, slotCount: number, stage: Stage): { left: number | null; right: number | null } {
   const shown = slotsInView(camX, slotCount, stage);
   if (shown.length === 0) return { left: null, right: null };
@@ -157,7 +157,7 @@ export function softCropMask(visibility: SlotVisibility, width: number): string 
   return `linear-gradient(to right, ${stops.join(", ")})`;
 }
 
-/** Reading measures in focus mode (spec §4.3), by window kind. */
+/** Reading measures in focus mode, by window kind. */
 export const FOCUS_MEASURE: Record<string, number> = {
   source: 980,
   pad: 820,
@@ -168,7 +168,7 @@ export const FOCUS_MEASURE: Record<string, number> = {
 
 export const DOC_ZOOM = { min: 0.6, max: 2.2, step: 0.1 } as const;
 
-/** Focus mode is truly full screen (owner decision 11): the whole viewport, chrome collapsed. */
+/** Focus mode is truly full screen: the whole viewport, chrome collapsed. */
 export function focusRect(viewport: Stage): Rect {
   return { x: 0, y: 0, w: viewport.width, h: viewport.height };
 }

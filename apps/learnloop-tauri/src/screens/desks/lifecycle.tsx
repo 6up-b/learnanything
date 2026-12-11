@@ -1,4 +1,4 @@
-// The window lifecycle contract (spec §3.6): every window kind reads its state here.
+// The window lifecycle contract: every window kind reads its state here.
 //
 // - States: active (focused), visible (in view), offscreen (on this desk, out of view), hidden
 //   (another desk) and preview (a card or miniature).
@@ -138,7 +138,7 @@ export function useHubListener<E extends Event = Event>(
   }, [hub, target, type, capture, passive, enabled]);
 }
 
-// -- scopes the hosted content claims (spec §5.4's matrix) ----------------------------------------
+// -- scopes the hosted content claims ----------------------------------------
 
 /** A key scope a window's content opens: an open menu or overlay, a check card, or a place that takes
  * typed text without having the DOM focus (the Reader's intent box over a selection). */

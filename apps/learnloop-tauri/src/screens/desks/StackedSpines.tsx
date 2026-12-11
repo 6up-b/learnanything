@@ -1,4 +1,4 @@
-// Matuschak stacked vertical detour spines (spec §2.2 RP2):
+// Matuschak stacked vertical detour spines:
 // Up to 4 compressed 36px vertical paper spines pinned to the left edge when branching into
 // prerequisites or opening beside. Clicking any spine snaps focus back to that parent at its exact anchor.
 import type { CSSProperties } from "react";

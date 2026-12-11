@@ -1,10 +1,10 @@
-// The companion's pure half (spec §8.2, §8.3, §4.3): where each dock is on the stage, where an anchored
+// The companion's pure half: where each dock is on the stage, where an anchored
 // summon lands, which dock a drop snaps to, how far it slides to avoid what it would cover, the pill in the
 // overview, and the state machine of its keys and hand-offs. Rects are in stage coordinates.
 import type { CompanionDock } from "../../../api/dto";
 import type { Rect, Stage } from "../geometry";
 
-/** Presentation values from the mockup (spec §4.3), not model constants. */
+/** Presentation values from the mockup, not model constants. */
 export const COMPANION_SIZES = {
   /** Space between a dock and the stage's edges. */
   inset: 14,
@@ -107,7 +107,7 @@ export function avoidOffset(panel: Rect, obstacles: Rect[], stage: Stage): numbe
   return options[0] ?? 0;
 }
 
-// -- the states and their transitions (spec §8.2, §8.3) ---------------------------------------------
+// -- the states and their transitions ---------------------------------------------
 
 export type CompanionMode = "docked" | "hidden" | "anchored";
 

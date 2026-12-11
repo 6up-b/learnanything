@@ -1,4 +1,4 @@
-// Lightweight typed pub/sub event bus for Desk cross-window coupling (WB3 FI1, FI5).
+// Lightweight typed pub/sub event bus for Desk cross-window coupling.
 // Drives Elastic prose <-> Show Me / Marimo highlights and captures recent symbol lookups
 // + pinned spans for Companion context without polluting Tier-1 evidence.
 

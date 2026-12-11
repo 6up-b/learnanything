@@ -1,8 +1,8 @@
-// Carried questions resurfacing beside a related passage (spec §10.12; RD10). RD4 shows a carried question's quiet ◌
-// beside the passage it was carried from. A question also comes back beside the passages that treat the same thing in
+// Carried questions resurfacing beside a related passage. A carried question's quiet ◌ shows
+// beside the passage it was carried from; it also comes back beside the passages that treat the same thing in
 // the other open readings: its passage's section (the union read), that section's judged correspondents
 // (`reader.correspondents`, no search, no model call), each landing on its section's first passage. Never a nudge:
-// the same quiet ◌, logged `surfaced` once per question as before. Read once per question per session.
+// the same quiet ◌, logged `surfaced` once per question as beside its own passage. Read once per question per session.
 import type { CarriedQuestionDto, CorrespondentsDto, PassageUnionDto, PassageUnionInput } from "../../../api/dto";
 
 export interface RelatedApi {

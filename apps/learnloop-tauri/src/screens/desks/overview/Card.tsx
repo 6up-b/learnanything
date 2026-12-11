@@ -1,4 +1,4 @@
-// The overview's card face (spec §6.1) and its links (§6.5). A card is laid out at its overview size in
+// The overview's card face and its links. A card is laid out at its overview size in
 // world pixels (the camera's 0.34 brings it to the screen), so its type is three times the size it reads.
 import type { ReactNode } from "react";
 import type { Rect } from "../geometry";

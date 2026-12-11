@@ -1,4 +1,4 @@
-// The veils of an open inline check (spec §12.6.3; RD7's frontend half). While a check is open everything on the page
+// The veils of an open inline check. While a check is open everything on the page
 // is held unless it is on the short list of safe things (`hold.ts`): the server's veils (its standing set) say which
 // source passages stay held, and anything else no one listed is held by default. Each target keeps its place (nothing
 // moves), its text turns transparent behind a blur, it takes no input and no focus, and a pill over it reads "hidden

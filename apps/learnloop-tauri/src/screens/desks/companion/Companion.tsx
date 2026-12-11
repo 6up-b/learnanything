@@ -1,4 +1,4 @@
-// The companion (spec §8): the tutor behind one floating panel. It sits at a dock, hides to a tab, opens
+// The companion: the tutor behind one floating panel. It sits at a dock, hides to a tab, opens
 // anchored at the selection, dissolves in place, hands off to its dock by a FLIP move, slides aside once
 // when it would cover what the learner is looking at, and becomes the overview's pill in step with the zoom.
 // Its body is the desk's thread (each question a `companion.ask` job, asks.ts) or the history by day and
@@ -21,7 +21,7 @@ import { PreRevealHunchBox } from "./PreRevealHunchBox";
 import { TUTOR_COPY } from "../../reader/TutorAnswer";
 import { dockRect, nearestDock, pillRect, type CompanionState } from "./model";
 
-/** Transition lengths (spec §4.3). */
+/** Transition lengths. */
 export const COMPANION_MS = { move: 280, dissolve: 260, reduced: 200 } as const;
 
 export interface CompanionContext {
@@ -73,16 +73,16 @@ export interface CompanionProps {
   onPill: () => void;
   /** Typing in its input, for the latency trace (a keystroke's render time). */
   onEdit?: () => void;
-  /** The tutor that looks things up (RW1c), while the contract offers it: the personalized chip sent with every
+  /** The tutor that looks things up, while the contract offers it: the personalized chip sent with every
    *  ask, and under an answer that looked things up "another way" and "that didn't help…". Absent while off. */
   tutor?: CompanionTutor | null;
-  /** Show me's live figures (spec §13.1), shown above the thread; absent (or null) when there are none. */
+  /** Show me's live figures, shown above the thread; absent (or null) when there are none. */
   figures?: ReactNode;
-  /** WB3 DA2: optional pre-reveal hunch box settings (per-desk toggle). */
+  /** Optional pre-reveal hunch box settings (per-desk toggle). */
   hunch?: { enabled: boolean; onToggleEnabled?: (next: boolean) => void } | null;
 }
 
-/** Pure factual/definition lookups skip the pre-reveal hunch box automatically (WB3 DA2). */
+/** Pure factual/definition lookups skip the pre-reveal hunch box automatically. */
 function isFactualLookupQuestion(question: string): boolean {
   const q = question.trim();
   if (!q) return false;
@@ -294,7 +294,7 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
       live = false;
       timers.clear(handle);
       // An older page still loading is dropped too (the tab left, a new query, the companion
-      // closed): it sets nothing when it lands (ledger R4-G1).
+      // closed): it sets nothing when it lands.
       historyGeneration.current += 1;
     };
     // loadHistory is a stable callback from the shell.
@@ -430,7 +430,7 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
           </div>
           {/* What the body shows (its tab and exchanges): an inline check's opening covers only this. */}
           <div className="body" ref={bodyRef} data-companion-body="" data-check-content={tab === "tutor" ? `tutor:${props.thread.map((exchange) => exchange.requestId).join(",")}` : `history:${historyQuery}:${(history?.days ?? []).flatMap((day) => day.desks.flatMap((desk) => desk.exchanges.map((exchange) => exchange.questionEventId))).join(",")}`}>
-            {/* Show me's figures (spec §13.1), live, above the thread. */}
+            {/* Show me's figures, live, above the thread. */}
             {tab === "tutor" ? props.figures ?? null : null}
             {tab === "tutor" ? (
               props.thread.length === 0 && !props.figures ? (
@@ -505,7 +505,7 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
             {/* Why the ask waits says nothing of the content: it stays readable while a check holds the page. */}
             {props.cannotAsk ? <div className="cannot" data-check-safe="">{props.cannotAsk}</div> : null}
             {props.tutor?.personalized ? (
-              // What the tutor may read of the learner's own work when it looks things up (RW1c): sent with every ask.
+              // What the tutor may read of the learner's own work when it looks things up: sent with every ask.
               <button
                 type="button"
                 className="personal"
@@ -573,7 +573,7 @@ export const Companion = forwardRef<CompanionHandle, CompanionProps>(function Co
   );
 });
 
-/** An answer that looked in the learner's books (RW1c): the abstention line, the verbatim excerpt with its way to
+/** An answer that looked in the learner's books: the abstention line, the verbatim excerpt with its way to
  *  the passage, the bridge to the learner's work, and "another way · that didn't help…". */
 function LookedUp({ exchange, tutor, part }: { exchange: CompanionExchange; tutor: CompanionTutor; part: "before" | "after" }) {
   const view = exchange.answer?.tutor ?? null;

@@ -1,4 +1,4 @@
-// The one context menu (spec §9.1, §9.2): the header, up to four promoted rows in their own block (the cheap ones at
+// The one context menu: the header, up to four promoted rows in their own block (the cheap ones at
 // once from passage.promoted, the judged ones from its job on the one poller, cancelled when the menu closes), then
 // the fixed verbs for the object kind, then a pad's inserts. ↑↓ or j/k move, ↵ runs, esc closes, a verb's letter runs
 // it, a press outside closes. The Append row opens its submenu of the desk's pads on hover (→ from the keys).
@@ -66,7 +66,7 @@ const PAGE_LISTEN = (target: "window", type: string, handler: (event: Event) => 
   return () => window.removeEventListener(type, handler, capture);
 };
 
-/** A menu's sheet or panel owns the focus while it is open (spec §5.4): it takes it when it opens (its first
+/** A menu's sheet or panel owns the focus while it is open: it takes it when it opens (its first
  * field, else itself), escape closes it wherever the key lands, and the focus goes back to where it was. */
 export function useSheetFocus(ref: { current: HTMLElement | null }, onEscape: () => void): void {
   const escape = useRef(onEscape);

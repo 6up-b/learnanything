@@ -1,4 +1,4 @@
-// The shelf (spec §5.6): the strip's minimap, one row per window, with what is in view, how far the
+// The shelf: the strip's minimap, one row per window, with what is in view, how far the
 // learner has read, and where. A click focuses the row's window; dragging a row more than 5 px
 // reorders the strip. Below 1400 px it folds to a 44 px rail whose ☰ overlays it.
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
@@ -14,14 +14,14 @@ export interface ShelfRow {
   /** 0..1 through the source, when known. */
   progress: number | null;
   where: string | null;
-  /** The goal lens on this row (RD6): its mark at the right edge, a line on what it is for, and the path's ranges
+  /** The goal lens on this row: its mark at the right edge, a line on what it is for, and the path's ranges
    *  on its minimap (fractions of the source). */
   goal?: { mark: "core" | "sup" | "skip" | "later" | "shown" | "partial" | null; line: string; ranges: Array<[number, number]> } | null;
-  /** A video's accepted chapters (RD10) as ranges on its minimap (fractions of its length). */
+  /** A video's accepted chapters as ranges on its minimap (fractions of its length). */
   chapters?: Array<{ start: number; end: number }>;
 }
 
-/** Drag farther than this before a press becomes a reorder (spec §5.2). */
+/** Drag farther than this before a press becomes a reorder. */
 const DRAG_THRESHOLD_PX = 5;
 
 export function Shelf({
@@ -47,7 +47,7 @@ export function Shelf({
    * router). */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** CARRIED (spec §10.12): at most the attention limit, each "since <date>"; the rest are in the library. */
+  /** CARRIED: at most the attention limit, each "since <date>"; the rest are in the library. */
   carried?: Array<{ carriedId: string; text: string; since: string }>;
   /** More carried than the shelf shows (or more pages): the list behind "all carried questions". */
   carriedMore?: number;
@@ -56,7 +56,7 @@ export function Shelf({
   undo: { title: string; onUndo: () => void } | null;
   onFocus: (windowId: string) => void;
   onReorder: (windowId: string, toSlot: number) => void;
-  /** "/ switch": search in context (spec §9.3). */
+  /** "/ switch": search in context. */
   onSearch?: () => void;
 }) {
   const setOpen = (next: boolean) => onOpenChange?.(next);
@@ -221,7 +221,7 @@ function ShelfBody({
   );
 }
 
-/** Every carried question (spec §10.12), page by page by the server's cursor, each with its labels: fruitful,
+/** Every carried question, page by page by the server's cursor, each with its labels: fruitful,
  * not now (it stays carried) and let it go. The shelf shows three of them (an attention limit); this is the rest. */
 export function CarriedList({ load, mark, onClose }: {
   load: (cursor?: string) => Promise<{ carried: CarriedQuestionDto[]; cursor?: string | null }>;

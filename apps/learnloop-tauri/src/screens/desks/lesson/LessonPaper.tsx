@@ -1,7 +1,7 @@
-// A Teacher lesson as a pad in a stack (spec §11.1): "a pad like any other", yours to keep. Above the lesson, its
+// A Teacher lesson as a pad in a stack: "a pad like any other", yours to keep. Above the lesson, its
 // mode buttons (review, or "lesson" while it is open, and "your additions"); then the lesson itself, LessonView in
-// its window frame (or, for a notebook lesson, RD9b's frame through the host's seam); then the learner's own notes
-// under it, a `lesson_additions` pad written through RD4's pad ops (the stack renders those blocks, so every pad
+// its window frame (or, for a notebook lesson, the notebook frame through the host's seam); then the learner's own
+// notes under it, a `lesson_additions` pad written through the pad ops (the stack renders those blocks, so every pad
 // insert, edit and menu works there).
 //
 // A finished lesson reopened is its review: LessonView reads it with lesson.view only, so nothing is regenerated,

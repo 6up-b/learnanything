@@ -1,4 +1,4 @@
-// The path view's Teacher lesson row (spec §12.5): under an LO, the newest lesson on it, if one exists; a click opens
+// The path view's Teacher lesson row: under an LO, the newest lesson on it, if one exists; a click opens
 // its window (its tab in the desk's stack). The lessons are read once per path opening (lesson.list, no model call).
 import { useSyncExternalStore } from "react";
 import type { LessonDesk } from "./host";

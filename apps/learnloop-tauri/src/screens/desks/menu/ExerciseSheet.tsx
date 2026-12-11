@@ -1,7 +1,7 @@
-// Make it practice on an exercise (spec §9.1 `p`): the exercise's own words first, as the book has them, then the
+// Make it practice on an exercise (`p`): the exercise's own words first, as the book has them, then the
 // import; once it lands, the items it made, each with the edit and retire controls, said plainly to be in the queue
 // already. The review follows the admission: holding drafts before they join the queue needs storage of its own (an
-// owner option, recorded in reader-rd5b.md). Exam or held-out material is never shown here and never imported.
+// option recorded in reader-rd5b.md). Exam or held-out material is never shown here and never imported.
 import { useEffect, useRef, useState } from "react";
 import type { PassageContentDto, ReaderExerciseImportReceiptDto, ReaderExerciseImportStatusDto, ReaderExerciseImportedItem } from "../../../api/dto";
 import type { Poller } from "../../../api/poller";

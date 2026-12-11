@@ -1,4 +1,4 @@
-// WB3 DA2: Gentle System-2 Cognitive Forcing Function — optional 1-line pre-reveal hunch
+// Gentle System-2 Cognitive Forcing Function — optional 1-line pre-reveal hunch
 // inside Companion `c`. Pressing Enter on an empty input skips in 1 keystroke; never reaches
 // the blind grader.
 import { useState, type KeyboardEvent } from "react";

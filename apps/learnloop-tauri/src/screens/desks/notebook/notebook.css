@@ -1,4 +1,4 @@
-/* A notebook in a window (spec §11.2): the frame on the window's paper with even margins (the mockup's lesson
+/* A notebook in a window: the frame on the window's paper with even margins (the mockup's lesson
    body: 10 px above, 12 px at each side and below), a 1 px paper rule round the frame, and the status line in the
    workbench's interface face. */
 .ll-nb {
@@ -49,7 +49,7 @@
 }
 .ll-nb-placeholder .glyph { color: var(--desk-ll-ink, #5b4a9a); }
 
-/* A marimo cell in a pad (spec §11.5): a paper card with the purple voice edge; its header in the interface face;
+/* A marimo cell in a pad: a paper card with the purple voice edge; its header in the interface face;
    its code in JetBrains Mono; under the pad's last cell, the framed group of every cell's output. */
 .ll-cell {
   border: 1px solid #e3e0d8;
@@ -99,7 +99,7 @@
 .ll-cell-group { margin: 6px -3px -1px; border-top: 1px solid #e3e0d8; }
 .ll-cell-group .ll-nb { padding: 8px 0 0; height: auto; }
 
-/* A notebook lesson in its lesson window (spec §11.2): the lesson paper's frame (.lframe, its 1 px rule and the
+/* A notebook lesson in its lesson window: the lesson paper's frame (.lframe, its 1 px rule and the
    paper's own margins) holds the notebook directly, so the frame adds neither padding nor a second rule. It fills
    the stack window below the lesson's head and modes, as the mockup's does (its 100vh less the 372 px above and
    below it, at both of its viewports). */

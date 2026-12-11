@@ -1,4 +1,4 @@
-// What a stored window restores as (the Reader's retirement, phase 2 step 2; docs/reviews/reader-rd-retire.md). Pure.
+// What a stored window restores as (docs/reviews/reader-rd-retire.md). Pure.
 //
 // The desks store each window's content reference as it was opened. Some kinds were the old Reader's adapters and have
 // a true home on the workbench now; some may be kinds this version does not know (a newer client wrote them). Every
@@ -55,7 +55,7 @@ export function restoreContent(stored: unknown): Restored {
   }
   if (kind === "preparing") return sourceId ? { kind: "keep" } : { kind: "inert", name: "a book being prepared" };
   // A Compare window opens on its question (or none: the bare Compare window); a comparison named only by its id, and
-  // a figure's notebook, have no body in this version that opens them by id (review fix round, major 20): kept, named.
+  // a figure's notebook, have no body in this version that opens them by id: kept, named.
   if (kind === "compare" && text(ref.comparisonId) && !text(ref.query)) return { kind: "inert", name: "a kept comparison" };
   if (kind === "figure_notebook") return { kind: "inert", name: "a figure's notebook" };
   if (typeof kind === "string" && KNOWN.has(kind) && kind !== "panel") return { kind: "keep" };

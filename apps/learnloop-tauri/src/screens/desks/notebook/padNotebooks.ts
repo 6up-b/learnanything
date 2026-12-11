@@ -1,4 +1,4 @@
-// A pad's marimo cells and the one live session they share (spec §11.5).
+// A pad's marimo cells and the one live session they share.
 //
 // The pad is the source of truth: its `cell` blocks are written, edited, moved and removed with the pad ops every
 // block uses, and the sidecar generates the notebook from them on each open. The session belongs to the pad
@@ -95,7 +95,7 @@ export function cellRun(state: PadNotebook, blockId: string): NotebookCellRunDto
   return name ? state.session?.cellRuns?.[name] ?? null : null;
 }
 
-/** The header's state line (spec §11.5): kernel not started, starting kernel…, ran in N ms. */
+/** The header's state line: kernel not started, starting kernel…, ran in N ms. */
 export function cellStateLine(state: PadNotebook, blockId: string): string {
   if (!state.started) return "Ready to run";
   if (state.error) return state.error;

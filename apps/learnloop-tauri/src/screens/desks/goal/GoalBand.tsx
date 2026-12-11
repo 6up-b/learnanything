@@ -1,4 +1,4 @@
-// The goal band (spec §12.2, §12.8 + WB3 §2.5 RP5): under the top bar, in five parts: the goal in the learner's words,
+// The goal band: under the top bar, in five parts: the goal in the learner's words,
 // its learning objects as dots in path order with the depth, where the focused window is reading, the next step for
 // the goal, and the tools (posture toggle, dimming, the path). Every value is goal.band's; the band computes nothing.
 import { Fragment, useState } from "react";
@@ -59,7 +59,7 @@ export function GoalBand({
   onMapIt: () => void;
   /** Opens the goal wizard (a new goal); absent, the chooser offers only the goals already set. */
   onNewGoal?: () => void;
-  /** Optional workbench posture (`syllabus` source-first vs. `quest` work-first, WB3 RP5). */
+  /** Optional workbench posture (`syllabus` source-first vs. `quest` work-first). */
   posture?: DeskPosture;
   /** Optional posture toggle handler. */
   onPostureChange?: (posture: DeskPosture) => void;
@@ -129,7 +129,7 @@ export function GoalBand({
                 <Fragment key={dot.learningObjectId}>
                   <button type="button" className={dotClasses(dot, here?.loId ?? null)} data-gstop={dot.learningObjectId} title={dotTitle(dot)}
                     aria-label={dotTitle(dot)} onClick={() => onOpenLo(dot.learningObjectId)} />
-                  {/* No LO's name on the ◇, and no hover (spec §12.6.1). */}
+                  {/* No LO's name on the ◇, and no hover. */}
                   {dot.check ? <span className={`gs chk ${dot.check === "due" ? "due" : "done"}`} title={dot.check === "due" ? "Cold check due" : "Cold check answered today"} aria-label={dot.check === "due" ? "Cold check due" : "Cold check answered today"} /> : null}
                 </Fragment>
               ))}
@@ -199,7 +199,7 @@ export function GoalBand({
 /** The menu entry that opens the goal wizard. */
 export const NEW_GOAL_LABEL = "a new goal…";
 
-/** No goal on this desk: no band, a quiet chip in the top bar (spec §12.8). With no goal set at all, the chip's menu
+/** No goal on this desk: no band, a quiet chip in the top bar. With no goal set at all, the chip's menu
  *  says so and opens the goal wizard: no other place in this shell sets a goal. */
 export function GoalTopChip({ goals, labels = null, onChooseGoal, onNewGoal }: { goals: GoalsListSnapshot["goals"] | null; labels?: Record<string, string> | null; onChooseGoal: (goalId: string) => void; onNewGoal?: () => void }) {
   const [open, setOpen] = useState(false);

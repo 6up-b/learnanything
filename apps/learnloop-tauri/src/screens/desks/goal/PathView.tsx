@@ -1,4 +1,4 @@
-// The path view (spec §12.5 + WB3 §2.1–§2.4 RP1/RP3/RP4):
+// The path view:
 // Supports both non-modal dockable Side-Peek rail mode (`mode="rail"`) and full 2-column overview (`mode="full"`),
 // toggled via `shift+p`. Includes `Spine | DAG | Trace` tabs, Marimo asymmetric `↑ What blocks this?` /
 // `↓ What does this unlock?` tracing, direct inline `answer it here` launch, and Timeful Pass-1 / Pass-2 strips.
@@ -142,13 +142,13 @@ export function PathView({
   onDockAsSlot?: () => void;
   /** Active view tab inside the path rail (`spine` | `dag` | `trace`). */
   initialTab?: PathTab;
-  /** Optional server-provided dependency trace keyed by target LO ID (RP3). */
+  /** Optional server-provided dependency trace keyed by target LO ID. */
   dependencyTrace?: Record<string, PathDependencyTrace>;
   /** Optional callback when the learner activates upstream/downstream trace on a row. */
   onRequestTrace?: (learningObjectId: string, direction: TraceDirection) => void;
-  /** Direct inline cold-check launch (replaces punting to Today, RP1). */
+  /** Direct inline cold-check launch (rather than punting to Today). */
   onStartColdCheck?: (learningObjectId: string) => void;
-  /** Optional Timeful Pass-1 / Pass-2 metadata keyed by `${extractionId}/${sectionId}` or `sectionId` (RP4). */
+  /** Optional Timeful Pass-1 / Pass-2 metadata keyed by `${extractionId}/${sectionId}` or `sectionId`. */
   passInfo?: Record<string, PathSectionPassInfo>;
   /** Callback when the learner completes Pass 1 on a section. */
   onCompletePass1?: (extractionId: string, sectionId: string) => void;
@@ -195,7 +195,7 @@ export function PathView({
     });
   };
 
-  // Compute highlighted LO IDs when an asymmetric trace filter is active (RP3).
+  // Compute highlighted LO IDs when an asymmetric trace filter is active.
   const highlightedIds = useMemo<Set<string> | null>(() => {
     if (!activeTrace) return null;
     const { loId, direction } = activeTrace;
@@ -246,7 +246,7 @@ export function PathView({
   }, [traceEntries, band.path?.lines]);
 
   const onKeyDown = (event: ReactKeyboardEvent) => {
-    // Shift+P expands/collapses between Side-Peek rail and full overview (spec §2.1, §10).
+    // Shift+P expands/collapses between Side-Peek rail and full overview.
     if (event.shiftKey && event.key.toLowerCase() === "p" && !event.altKey && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
       event.stopPropagation();

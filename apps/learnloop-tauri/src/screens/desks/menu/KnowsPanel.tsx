@@ -1,6 +1,6 @@
-// "What this knows" (spec §9.1 `i`): the union read of the object's passages as one panel, grouped, each row with its
+// "What this knows" (`i`): the union read of the object's passages as one panel, grouped, each row with its
 // anchor quality (an alias that needs re-anchoring said so), each item openable where it has a place to open. A due
-// check shows that one is due and nothing of it (§12.6.1).
+// check shows that one is due and nothing of it.
 import { useEffect, useRef, useState } from "react";
 import { useSheetFocus } from "./ContextMenu";
 import type { MenuObjectInput, PassageKnowsDto, PassageUnionSpanDto } from "../../../api/dto";

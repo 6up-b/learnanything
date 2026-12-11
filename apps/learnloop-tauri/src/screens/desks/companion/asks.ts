@@ -1,4 +1,4 @@
-// The companion's questions (spec §8, the RD3a job contract): each question is a `companion.ask` job,
+// The companion's questions (the job contract): each question is a `companion.ask` job,
 // polled through the app's one poller until it is done, kept per desk as the desk's thread. Outside React
 // so a thread outlives the panel and the shell, and so the contract is tested with plain values.
 //
@@ -64,17 +64,17 @@ export interface AskRequest {
   parentExchangeId?: string | null;
   /** The answer mode the ask was routed to (a source window's intent box). */
   answerMode?: CompanionAskInput["answerMode"];
-  /** RW1c: "another way" (alternative) and "that didn't help" (remediate) under an answer. */
+  /** "another way" (alternative) and "that didn't help" (remediate) under an answer. */
   retrievalIntent?: CompanionAskInput["retrievalIntent"];
-  /** RW1c: the personalized chip (absent while the tutor does not look things up). */
+  /** The personalized chip (absent while the tutor does not look things up). */
   personalized?: boolean;
   /** The goal in view on the desk: the tutor is given its sentence and depth. */
   goalId?: string | null;
-  /** WB3 DA2: optional 1-line pre-reveal hunch. */
+  /** Optional 1-line pre-reveal hunch. */
   learnerHunch?: string | null;
-  /** WB3 FI5: span IDs pinned in the same-book pin strip. */
+  /** Span IDs pinned in the same-book pin strip. */
   pinnedSpanIds?: string[];
-  /** WB3 FI1: symbols/FormulaDAG nodes looked up within the last 120s. */
+  /** Symbols/FormulaDAG nodes looked up within the last 120s. */
   recentSymbolLookups?: string[];
 }
 

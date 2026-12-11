@@ -1,4 +1,4 @@
-// The zoom's one writer (spec §6.3): a requestAnimationFrame loop that moves p and writes each frame's
+// The zoom's one writer: a requestAnimationFrame loop that moves p and writes each frame's
 // transforms and opacities straight onto the elements, never through React, so a frame lays nothing
 // out. React lays the page out only at rest: when a zoom begins (nothing moves yet) and in the one
 // commit after it ends, whose layout is exactly the zoom's last frame.

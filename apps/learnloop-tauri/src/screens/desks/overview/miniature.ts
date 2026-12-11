@@ -1,6 +1,6 @@
-// Live miniatures (spec §6.1): a card's picture of its window, a static clone of what the window shows,
+// Live miniatures: a card's picture of its window, a static clone of what the window shows,
 // built when idle and rebuilt only once the window has changed. A clone carries no listeners, no timers
-// and no player: it can log no reading activity (§3.6), and an iframe becomes a placeholder.
+// and no player: it can log no reading activity, and an iframe becomes a placeholder.
 
 /** Clone `source` (a window's content) for a card: no ids, no window marks, no frames, nothing focusable,
  * inert. Scrolled parts keep their scroll once the clone is in the page (`restoreScroll`). */

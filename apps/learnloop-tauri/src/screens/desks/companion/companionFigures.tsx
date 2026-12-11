@@ -1,4 +1,4 @@
-// Show me in the companion (spec §13.1): a figure the Show me verb built appears in the companion as
+// Show me in the companion: a figure the Show me verb built appears in the companion as
 // "◇ Show me · a figure for <source> p.<page>", the live widget itself (the Reader's FigureInline, open, its
 // parameters shared with every other instance of the figure), and three buttons: view source, move to scratchpad
 // (a `figure` block in the running pad of the desk it was asked on) and not useful (removed, and logged). The footer

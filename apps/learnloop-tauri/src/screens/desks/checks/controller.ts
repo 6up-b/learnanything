@@ -1,6 +1,6 @@
-// Inline cold checks on the desks (spec §12.6; RD7's frontend half), as an external store (useSyncExternalStore): the
+// Inline cold checks on the desks, as an external store (useSyncExternalStore): the
 // due checks as opaque handles (one unlocated marker per desk: before "check now" nothing says what a check is about or
-// where it sits, the owner's decision on RD7-56), the one open administration with its veils, what the learner
+// where it sits), the one open administration with its veils, what the learner
 // opened, the answer and its reply. Every step is the server's (`check.*`): the desks never decide what is
 // veiled or what an answer counts as.
 //

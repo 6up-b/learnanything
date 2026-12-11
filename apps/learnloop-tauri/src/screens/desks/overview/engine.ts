@@ -1,16 +1,16 @@
-// The overview's zoom engine (spec §6.3), pure: the overview's geometry and camera, the frame function
+// The overview's zoom engine, pure: the overview's geometry and camera, the frame function
 // that carries every window from its reading rect to its card rect at progress p, the chase and the
-// settle spring that move p, the release rule, and the wheel's classification and end latch (§5.5).
+// settle spring that move p, the release rule, and the wheel's classification and end latch.
 //
 // Coordinates. The windows live in one world container. In the reading view the world's transform is
 // the identity and a window's rect is where it shows on the stage (its desk row and the desk's camera
 // already applied). In the overview the world holds the overview's own layout (every desk a row of
 // cards) under the camera translate(x, y) scale(s). A zoom interpolates the world's transform from one
 // camera to the other in log scale and morphs each window's box between its two rects; the last frame
-// is exactly the layout the commit writes, so the commit changes no pixel (the invariant, review F10).
+// is exactly the layout the commit writes, so the commit changes no pixel (the invariant).
 import { DESK_SIZES, type Rect, type Stage } from "../geometry";
 
-/** Design values from the mockup (spec §4.3). Presentation values, not model constants. */
+/** Design values from the mockup. Presentation values, not model constants. */
 export const OVERVIEW = {
   scale: 0.34,
   cardMin: 760,
@@ -42,7 +42,7 @@ export const OVERVIEW = {
   panSnapMs: 120,
   /** A card dragged farther than this moves; a shelf row, 5 px. */
   cardDragPx: 8,
-  /** Fades over q (spec §6.3). */
+  /** Fades over q. */
   contentFade: [0.45, 0.85] as const,
   lateFade: [0.6, 1] as const,
   recede: 0.62,
@@ -71,7 +71,7 @@ export interface OverviewLayout {
   rowHeight: number;
 }
 
-/** Every desk one row of cards (spec §6.1): cards at least 760 world px wide, rows 330 apart, the first
+/** Every desk one row of cards: cards at least 760 world px wide, rows 330 apart, the first
  * card after the links' gutter. */
 export function overviewLayout(slotCounts: number[], slotWidth: number, stage: Stage): OverviewLayout {
   const rowHeight = stage.height * OVERVIEW.rowShare;
@@ -258,7 +258,7 @@ export function settleNow(base: 0 | 1, motion: Motion): 0 | 1 {
   return release(base, motion.p, 0);
 }
 
-// -- the wheel (spec §5.5) -------------------------------------------------------------------------
+// -- the wheel -------------------------------------------------------------------------------------
 
 export interface WheelLike {
   deltaX: number;
@@ -368,7 +368,7 @@ export function dragProgress(base: 0 | 1, dy: number): number {
   return clamp01(base + dy / OVERVIEW.dragTravel);
 }
 
-// -- overview navigation (spec §6.2) --------------------------------------------------------------
+// -- overview navigation --------------------------------------------------------------------------
 
 export interface Selection {
   row: number;
