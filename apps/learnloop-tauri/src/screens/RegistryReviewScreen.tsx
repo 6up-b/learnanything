@@ -1,10 +1,9 @@
-// Registry review (§5.7): facet-contract cards for a subject with claim /
+// Registry review: facet-contract cards for a subject with claim /
 // conditions / examples / non-goals / error signatures / repairs and version,
 // identifiability warnings from synthesis generation-needs, and merge/coarsen
-// actions. Facet identity locks were removed (owner, 2026-10-12): every facet
+// actions. Facets carry no identity locks: every facet
 // can be merged, and a merge applies now with a one-tap undo. Rewords with no
-// explanatory source behind them wait here for the owner's one-tap confirm
-// (owner, 2026-10-13).
+// explanatory source behind them wait here for the owner's one-tap confirm.
 
 import { useMemo, useState, type CSSProperties } from "react";
 import { api } from "../api/client";
@@ -136,14 +135,14 @@ export function RegistryReviewScreen({
   );
 }
 
-// Meas §D1 measurement_rank: how many independent dimensions this subject's pool
+// measurement_rank: how many independent dimensions this subject's pool
 // can actually resolve, against the facets declared — "charging the learner 40
 // facets' worth of questions for 12 facets' worth of information" made visible.
 // The deficit is stated, and split by cause, rather than left to be subtracted:
 // a facet nothing observes is an instrumentation problem, a group of facets
 // sharing one measurement signature is a collapse candidate. Read-only surface:
 // the groups are listed for a reviewer, and merging still goes only through the
-// explicit "propose merge" action on a facet card (§D1 review, never auto-merge).
+// explicit "propose merge" action on a facet card (never auto-merge).
 function MeasurementRankRow({ rank }: { rank: MeasurementRankDto }) {
   const ratio = rank.rankRatio == null ? "—" : rank.rankRatio.toFixed(2);
   return (

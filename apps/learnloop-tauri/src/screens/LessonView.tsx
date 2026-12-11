@@ -1,8 +1,8 @@
-// Teacher TE1: a lesson (spec_teacher_v1 §19), as the lesson screen and as a lesson window show it.
+// A lesson, as the lesson screen and as a lesson window show it.
 //
-// Reader workbench RD9a (spec_reader_workbench_v2 §11.1): this is the lesson screen's content, extracted, and used
-// by both: `frame="screen"` is the full-screen lesson as it always was (LessonScreen); `frame="window"` is the same
-// lesson inside a desk's window or stack tab, with the window's lifecycle (§3.6): a paused window starts no turn,
+// This is the lesson screen's content, used by both: `frame="screen"` is the full-screen lesson (LessonScreen);
+// `frame="window"` is the same
+// lesson inside a desk's window or stack tab, with the window's lifecycle: a paused window starts no turn,
 // reads nothing and polls nothing until it is live again, and its activity listeners go through the window's hub.
 // The window sets the colour variables to the paper's, so the same markup reads as a pad; display math is fitted
 // there (a pad is narrower than the screen). A finished lesson reopened is its review: lesson.view replays what was
@@ -18,13 +18,13 @@
 // set. "Check what I already know first" is offered at open and never
 // prompted. Forecasts, receipts and routes stay in the inspector strip.
 //
-// Outages (review F11): when the teacher is unavailable the step that failed
+// Outages: when the teacher is unavailable the step that failed
 // stays retryable. "Try again" resumes the saved lesson (an opening that failed
 // after the lesson was saved carries its id, so it is resumed, never opened
 // twice) or repeats an opening that saved nothing; after choosing "Use
 // OpenRouter instead" the learner presses it to continue.
 //
-// Reader RW5d P4b (spec_reader_show_me_figures_v1 §6.5): the teacher's visual
+// Figures: the teacher's visual
 // lands inline in its turn, drawn by the Reader's FigureInline (grammar or
 // sketch). Its own predictions are suppressed in a lesson (the teacher poses
 // the prediction or the check): the lesson's figure controller has the
@@ -32,12 +32,12 @@
 // region and no rich version in a lesson; a figure that couldn't be built or
 // isn't shown says so in one quiet line.
 //
-// Teacher TE2-log (spec_teacher_v1 §11.6): while the view says `activityLog`, the
+// Activity log: while the view says `activityLog`, the
 // screen reports its own activity intervals (foreground with input, or not) to
 // lesson.activity, before every lesson step, when the window hides and when the
 // screen closes (lessonActivity.ts). Times only; logging never blocks a step.
 //
-// Teacher TE2 (spec_teacher_v1 §11.3, §11.5, §19): a quick question the teacher asks for is written while the
+// Quick questions and typed goals: a quick question the teacher asks for is written while the
 // learner reads ("Preparing a question on this…", with "Teach it anyway"); the screen checks back until it is
 // ready, then it opens like any question on your own: no sources, no help, the reply box away, until it is
 // answered. A lesson can start from what the learner types ("What do you want to learn?"): the topics it needs are
@@ -56,10 +56,10 @@ import {
 /** Each lesson view's own name in the shared input slot (lessonRecovery.ts). */
 let viewCount = 0;
 
-/** LS1b: what the goal box says when its job ended without a resolution or an error of its own. */
+/** What the goal box says when its job ended without a resolution or an error of its own. */
 const GOAL_STOPPED = "Finding these topics stopped. Select Find again.";
 
-/** LS1b: a typed goal's request id (the client's, so a repeat of the same request never resolves twice). */
+/** A typed goal's request id (the client's, so a repeat of the same request never resolves twice). */
 function newGoalRequestId(): string {
   try {
     return `goal_${crypto.randomUUID()}`;
@@ -90,26 +90,26 @@ import "@fontsource-variable/literata/wght-italic.css";
 export type LessonEntry =
   | { kind: "open"; entry: "learning_object" | "reader_selection" | "new_topic"; learningObjectIds?: string[];
       selection?: { extractionId: string; spanIds: string[]; blockIds?: string[] }; title?: string;
-      /** Teacher TE1b: the Start of Today's suggestion card (its decision and the lesson id its response recorded). */
+      /** The Start of Today's suggestion card (its decision and the lesson id its response recorded). */
       suggestion?: { decisionId: string; lessonId: string };
-      /** IH7 (the owner's decision 2): the "learn this" preference this lesson was asked for with. */
+      /** The "learn this" preference this lesson was asked for with. */
       preferenceId?: string;
       /** A lesson opened from a diagnostic check: its episode, so the brief carries what the check found. */
       probeEpisodeId?: string }
   /** `readOnly`: opened with lessons switched off (the Lessons place's open lessons): it is read and may be closed,
    *  nothing is sent to the teacher (no resume, no reply, no answer, no stop). */
   | { kind: "resume"; lessonId: string; readOnly?: boolean }
-  /** Teacher TE2: start from what the learner types. */
+  /** Start from what the learner types. */
   | { kind: "typed" }
-  /** Lessons LS3 (§5.5): an opening that never reached its lesson row, started again from Today under its own request id
+  /** An opening that never reached its lesson row, started again from Today under its own request id
    *  (the outbox opens it once, with the lesson id minted for it). */
   | { kind: "reopen"; input: LessonTurnInput; title?: string };
 
 /** How often the screen checks back on a question being prepared (the diagnosis card's own interval, reused). */
 export const PROBE_POLL_MS = DIAGNOSIS_POLL_MS;
-/** LS2: a quick question held back while the vault's lesson lock was held (on the lesson screen itself). */
+/** A quick question held back while the vault's lesson lock was held (on the lesson screen itself). */
 export const PROBE_LOCK_WAITING = "A quick question is waiting. It appears here as soon as the teacher has finished writing.";
-/** LS4: LearnLoop was upgraded while the teacher was writing, after the step's words were saved in the lesson. */
+/** LearnLoop was upgraded while the teacher was writing, after the step's words were saved in the lesson. */
 export const UPGRADED_AFTER_JOURNAL = "LearnLoop was upgraded while the teacher was writing, so the reply wasn't saved. "
   + "Your words are in the lesson. Try again asks the teacher again, which may be paid a second time.";
 
@@ -223,7 +223,7 @@ export const CONTINUE_COPY = Object.freeze({
     + "may already have been paid for, so continuing can be paid for a second time.",
 });
 
-/** Unsent words, by where they stand in the lesson's outbox (lessonRecovery.ts, LS3). They are kept until the lesson
+/** Unsent words, by where they stand in the lesson's outbox (lessonRecovery.ts). They are kept until the lesson
  *  holds them or the learner discards them; nothing sends them by itself. */
 export const UNSENT_COPY = Object.freeze({
   checking: { line: "This may not have been sent.", note: "Checking whether it reached the lesson…" },
@@ -285,7 +285,7 @@ function returnedCopy(disposition: string | null | undefined): { line: string; n
 }
 
 /** An opening whose outcome is unknown: shown again by any later view of the same opening, sent again only on a press,
- *  under the same request id (LS3), so a lesson that did begin is opened, never begun twice. */
+ *  under the same request id, so a lesson that did begin is opened, never begun twice. */
 export const OPENING_UNSURE_COPY = Object.freeze({
   line: "This lesson may have started.",
   note: "LearnLoop lost contact while starting it. Start it again: if it began, it opens; if not, it starts now, and "
@@ -313,7 +313,7 @@ function unsentWords(step: UnresolvedStep): { line: string; note: string } {
   return UNSENT_COPY[step.state];
 }
 
-/** An answer as the outbox identifies it (LS3): its words, its thinking and its confidence, normalized as the sidecar
+/** An answer as the outbox identifies it: its words, its thinking and its confidence, normalized as the sidecar
  *  records them. Two inputs are the same only when all three are. */
 export interface SubmittedAnswer { answer: string; thinking: string | null; tap: number | null }
 
@@ -338,7 +338,7 @@ type PendingIds = Map<string, { request: LessonTurnInput; answer: SubmittedAnswe
 
 /** A pending answer whose own field shows its words back (the question it answers is still open with exactly this
  *  saved, ungraded submission: answer, thinking and confidence): not a panel of its own; Submit sends it again under
- *  its id (LS3, §5.3 "Submit resends the same id"), which is remembered here. */
+ *  its id, which is remembered here. */
 function savedInField(vault: string, input: LessonPendingInputDto, shown: LessonViewDto | null,
                       pendingIds: PendingIds): boolean {
   if (input.state !== "pending" || !shown || input.lessonId !== shown.lessonId) return false;
@@ -367,7 +367,7 @@ export interface LessonViewProps {
   onClose?: (kept: boolean) => void;
   /** "Check what I already know first" over the lesson's topics (the existing quick check). */
   onQuickCheck?: (learningObjectIds: string[]) => void;
-  /** TE2 landing ruling R2 (spec_teacher_v1 rev 5 §11.5): a typed goal's leftover offers "Look in my library"
+  /** A typed goal's leftover offers "Look in my library"
    *  first, opening the Library search with its phrase, before "Create it". */
   onLookInLibrary?: (phrase: string) => void;
   /** A hand-off from a diagnostic check: an opening that fails for any reason (the teacher's route down, lessons
@@ -378,13 +378,13 @@ export interface LessonViewProps {
   frame?: LessonFrame;
   /** Each lesson state shown (a window learns its lesson's id from the first: an opening has none before). */
   onView?: (view: LessonViewDto) => void;
-  /** A window's "Start a fresh lesson" (ruling R1) opens the new lesson beside this one; without it a window, which
+  /** A window's "Start a fresh lesson" opens the new lesson beside this one; without it a window, which
    *  replays this lesson, offers none. */
   onStartFresh?: (learningObjectIds: string[]) => void;
   /** Whether a step is in flight (a window's opening tab offers to let a failed opening go only once it is not). */
   onBusy?: (busy: boolean) => void;
-  /** A desk window's way to the lesson screen for a quick question, settled when the screen closes (the owner's
-   *  interim until RD7's administration guard: a quick question is never answered in a window). */
+  /** A desk window's way to the lesson screen for a quick question, settled when the screen closes (a quick
+   *  question is never answered in a window). */
   onProbe?: () => Promise<void>;
   /** A window's opening turn goes through its host, which sends it once and shares it with any later view of the same
    *  opening (a window closed and brought back). Without it, the turn is sent here. */
@@ -431,7 +431,7 @@ export function LessonView({
   if (!owner.current) owner.current = `lesson-view-${(viewCount += 1)}`;
   /** A lesson read: the view shows it, and it judges the lesson's unresolved words for every view when it started
    *  after their unknown outcome (the store orders reads and outcomes by ticket). */
-  /** A saved, ungraded answer's request id, by its question (LS3): Submit with the same words sends the same id; edited
+  /** A saved, ungraded answer's request id, by its question: Submit with the same words sends the same id; edited
    *  words are a new input that replaces it. */
   const pendingIds = useRef<PendingIds>(new Map());
   const readLesson = useCallback((lessonId: string) => {
@@ -461,10 +461,10 @@ export function LessonView({
   const [sent, setSent] = useState<string | null>(null);
   // How the last step ended when it returned nothing: "error" lost the step (its words go back in the box),
   // "unavailable" kept it for Try again, "unknown" may or may not have reached the lesson (its words are offered back).
-  // "refused": the sidecar refused the step before writing anything (LS2: the lesson lock); its words are kept.
-  // "returned": the lesson's outbox refused it (LS3), its words kept there and in the store, never put in the box.
+  // "refused": the sidecar refused the step before writing anything (the lesson lock); its words are kept.
+  // "returned": the lesson's outbox refused it, its words kept there and in the store, never put in the box.
   const lastFailure = useRef<"error" | "unavailable" | "unknown" | "refused" | "returned" | null>(null);
-  /** What the outbox said of the last failed step's input (LS3): `pending` means nothing used it. */
+  /** What the outbox said of the last failed step's input: `pending` means nothing used it. */
   const lastInput = useRef<string | null>(null);
   /** The last failed step's error code. */
   const lastCode = useRef<string | null>(null);
@@ -481,14 +481,14 @@ export function LessonView({
   const [predictionAnswer, setPredictionAnswer] = useState("");
   /** What "Try again" sends after an outage (null: nothing to retry). */
   const [retry, setRetry] = useState<LessonTurnInput | null>(null);
-  /** TE2-log: the screen's activity intervals (null while the view doesn't ask for them). */
+  /** The screen's activity intervals (null while the view doesn't ask for them). */
   const activity = useRef<LessonActivityTracker | null>(null);
-  /** TE2: the quick question's answer, and the typed goal before the lesson opens. */
+  /** The quick question's answer, and the typed goal before the lesson opens. */
   const [probeAnswer, setProbeAnswer] = useState("");
   const [probeTap, setProbeTap] = useState<number | null>(null);
   const [goalText, setGoalText] = useState("");
   const [goal, setGoal] = useState<LessonGoalDto | null>(null);
-  /** LS1b: the typed goal's resolution job being polled (its removal), so a new Find or leaving the screen stops it. */
+  /** The typed goal's resolution job being polled (its removal), so a new Find or leaving the screen stops it. */
   const goalPoll = useRef<(() => void) | null>(null);
   /** Which Find is current: leaving the screen or a new Find makes an earlier one's late answer register nothing. */
   const goalRequest = useRef(0);
@@ -503,7 +503,7 @@ export function LessonView({
                                                                    onRefused?: (reason: NotSentReason) => void;
                                                                    onReturned?: (disposition: string) => void } = {}) => {
     const { onUnknown, again = false, onRefused, onReturned } = options;
-    // LS3: every input carries its request id, minted once before it is sent; a resend of the same input reuses it.
+    // Every input carries its request id, minted once before it is sent; a resend of the same input reuses it.
     const sending: LessonTurnInput = input.requestId ? input : { ...input, requestId: newRequestId() };
     const vault = lessonRecovery.vault();
     setBusy(true);
@@ -515,11 +515,11 @@ export function LessonView({
     lastInput.current = null;
     lastCode.current = null;
     if (input.action === "open") setOpeningUnsure(null);
-    // TE2-log: the intervals so far reach the sidecar before the step (a close's receipt counts them).
+    // The activity intervals so far reach the sidecar before the step (a close's receipt counts them).
     activity.current?.flush();
     try {
       const next = input.action === "open" && shareOpening ? await shareOpening(() => api.lessonTurn({ ...sending, ...framed }), again) : await api.lessonTurn({ ...sending, ...framed });
-      // Words whose own id the lesson now holds are done with, in every view (LS3: exact, by id).
+      // Words whose own id the lesson now holds are done with, in every view (exact, by id).
       const held = next.input && next.input.state && ["journaled", "done", "settled"].includes(next.input.state);
       if (held && next.input) lessonRecovery.drop(next.lessonId, next.input.requestId, vault);
       if (lessonRecovery.generation() !== openedIn.current) return null;
@@ -536,7 +536,7 @@ export function LessonView({
       lastCode.current = code;
       const existing = failed.lesson_id;
       if (code === "lesson_exists" && typeof existing === "string" && existing) {
-        // TE1b: a suggested lesson already opened (a second Start): show it, never another.
+        // A suggested lesson already opened (a second Start): show it, never another.
         readWhenLive(existing);
         return null;
       }
@@ -548,7 +548,7 @@ export function LessonView({
         // The step may have been recorded (and paid for) or not: nothing is sent again by itself. The lesson as it
         // stands is read, so a step that did reach it shows (and one still waiting for the teacher offers Continue).
         lastFailure.current = "unknown";
-        // The same id again, on the press: the outbox opens a lesson that began, and starts one that did not (LS3).
+        // The same id again, on the press: the outbox opens a lesson that began, and starts one that did not.
         if (input.action === "open") setOpeningUnsure(sending);
         else if (onUnknown) onUnknown();
         else onError(message);
@@ -557,7 +557,7 @@ export function LessonView({
       }
       if ((code === "lesson_busy" || code === "lessons_unavailable" || code === "vault_unsettled") && onRefused
           && failed.input == null) {
-        // LS2: refused before anything was written (another step holds the lesson lock, or it can't be opened): the
+        // Refused before anything was written (another step holds the lesson lock, or it can't be opened): the
         // words are known not sent and kept in the shared store, never dropped and never put over a newer draft.
         // An item file caught mid-save refuses the same way, before the input is written. Only an input the outbox
         // has never held is "not sent": a retry of one it holds pending stays pending (its Discard lets the outbox
@@ -567,15 +567,15 @@ export function LessonView({
         return null;
       }
       if (failed.input === "returned" && onReturned) {
-        // LS3: the lesson's outbox refused the input (newer output, a question that moved on, a closed lesson…); its
+        // The lesson's outbox refused the input (newer output, a question that moved on, a closed lesson…); its
         // words are kept there and offered back, never put over a newer draft and never sent by themselves.
         lastFailure.current = "returned";
         onReturned(typeof failed.disposition === "string" ? failed.disposition : code);
-        // The lesson as it is now (the newer output the words were refused for, §5.2), read without a model.
+        // The lesson as it is now (the newer output the words were refused for), read without a model.
         if (input.lessonId) readWhenLive(input.lessonId);
         return null;
       }
-      // LS4: a paid answer that arrived but couldn't be saved (`result_unsaved`) is shown as an outage is, with its own
+      // A paid answer that arrived but couldn't be saved (`result_unsaved`) is shown as an outage is, with its own
       // words: its step's words are already in the lesson (or saved with its question), never put back in the box, and
       // Try again does what the sidecar says (`resume`, or the same input again), never by itself.
       // A writer-fence refusal of a step whose words the lesson already holds (`input` journaled, done or settled,
@@ -591,12 +591,12 @@ export function LessonView({
         const saved = details.lesson_id ?? details.lessonId;
         // Only the sidecar's own word that the lesson was saved makes a resume possible. An opening's
         // `lessonId` is the id a suggestion's Start reserved, which names no lesson until the open
-        // succeeds (codex review F2): its retry repeats the (idempotent) open.
+        // succeeds: its retry repeats the (idempotent) open.
         const lessonId = typeof saved === "string" && saved ? saved : input.action === "open" ? undefined : input.lessonId;
         if (lessonId) {
           // The sidecar says what Try again does: `repeat` when nothing of the failed step was recorded (an
           // Add whose topic check failed), so the same step is sent again; otherwise the recorded step is resumed.
-          // LS3: a repeat sends the same input under the same id (it was not used); a resume is a new input.
+          // A repeat sends the same input under the same id (it was not used); a resume is a new input.
           setRetry(details.retry === "repeat" && input.action !== "open" ? sending : { action: "resume", lessonId });
           readWhenLive(lessonId);
         } else {
@@ -635,7 +635,7 @@ export function LessonView({
     }
     const before = viewRef.current;
     const ref = questionRef(kind, before);
-    // LS3: an answer saved under an id that nothing used yet (its grading failed) is sent again under that id only
+    // An answer saved under an id that nothing used yet (its grading failed) is sent again under that id only
     // when the whole input is the same (answer, thinking, confidence, lesson); any change is a new input replacing it.
     const key = pendingKey(vault, lessonId, kind, ref);
     const answered = submittedAnswer(kind === "probe" ? { ...input, thinking: null } : input);
@@ -674,7 +674,7 @@ export function LessonView({
     let cancelled = false;
     const start = () => {
     if (entry.kind === "typed") {
-      // TE2: nothing opens until the learner says what they want to learn.
+      // Nothing opens until the learner says what they want to learn.
     } else if (entry.kind === "resume") {
       // Opening a lesson only reads it. A step still waiting for the teacher is continued only by the learner's own
       // Continue (below), with its words: that step's first request may already have been sent and paid for.
@@ -711,7 +711,7 @@ export function LessonView({
   // The lesson's unresolved words (an unknown outcome), kept outside this view: Back or a closed window keeps them.
   const recoveryKey = lessonId ?? (entry.kind === "resume" ? entry.lessonId : null);
   const unresolved = useSyncExternalStore(lessonRecovery.subscribe, () => lessonRecovery.get(recoveryKey));
-  // The lesson's outbox (LS3, model-free): what became of unsent words whose outcome was unknown (asked again at the
+  // The lesson's outbox (model-free): what became of unsent words whose outcome was unknown (asked again at the
   // probe poll's cadence while a step works on them, and after a failed read); and, while the lesson has none here, its
   // words still pending or returned (after LearnLoop restarted they are only there), fetched again after each one is
   // resolved, so a second one is shown next. An answer is filed under the vault its read was made in.
@@ -772,7 +772,7 @@ export function LessonView({
     const onForeground = () => tracker.foreground(inForeground());
     const inputs = ["keydown", "pointerdown", "wheel", "scroll"] as const;
     // Through the window's hub: in the desks only the active window hears input, and N windows never mean N
-    // handlers on the page (spec §3.6).
+    // handlers on the page.
     const removals = [
       ...inputs.map((name) => hub.listen("window", name, onInput, { capture: true, passive: true })),
       hub.listen("document", "visibilitychange", onForeground),
@@ -812,7 +812,7 @@ export function LessonView({
   // In a window a quick question only waits: it is answered on the lesson screen.
   const probeOpen = Boolean(probe && probe.status === "open" && !windowed);
   const probeWaiting = Boolean(probe && (probe.status === "waiting" || (probe.status === "open" && windowed)));
-  // LS2: waiting only because the vault's lesson lock was held when this view was read (on the lesson screen itself):
+  // Waiting only because the vault's lesson lock was held when this view was read (on the lesson screen itself):
   // read the lesson again until a view with the lock serves the question.
   const probeLockWaiting = Boolean(probe && probe.status === "waiting" && probe.heldBy === "lesson_lock" && !windowed);
   useEffect(() => {
@@ -826,9 +826,9 @@ export function LessonView({
     if (typeof savedProbe.tap === "number") setProbeTap((typed) => typed ?? savedProbe.tap ?? null);
   }, [probe?.probeRef, savedProbe?.answer, savedProbe?.tap]);
   useEffect(() => {
-    // TE2: check back on a question being prepared (no model call: lesson.view), until it is ready.
+    // Check back on a question being prepared (no model call: lesson.view), until it is ready.
     // A paused window polls nothing; live again, it checks back on the same question.
-    // LS2: likewise a question held back only because the lesson lock was held when the lesson was read.
+    // Likewise a question held back only because the lesson lock was held when the lesson was read.
     if (!lessonId || !probe || (probe.status !== "preparing" && !probeLockWaiting) || busy || paused) return;
     const timer = window.setTimeout(() => {
       void readLesson(lessonId).then(setView).catch(() => undefined);
@@ -843,7 +843,7 @@ export function LessonView({
     goalPoll.current = null;
     setBusy(true);
     setBusyFor("goal");
-    // LS1b: the resolution runs as a job off the sidecar's loop (the rest of the app answers meanwhile); this screen
+    // The resolution runs as a job off the sidecar's loop (the rest of the app answers meanwhile); this screen
     // reads it back through the one poller. The id is minted here, once per Find, so a repeat never resolves twice.
     const requestId = newGoalRequestId();
     goalRequest.current += 1;
@@ -908,7 +908,7 @@ export function LessonView({
 
   const teachAnyway = useCallback(async () => {
     if (!lessonId) return;
-    // LS3: it names the question being prepared, so it never retires another.
+    // It names the question being prepared, so it never retires another.
     await run({ action: "teach_anyway", lessonId, ...(probe?.probeRef ? { probeRef: probe.probeRef } : {}) });
   }, [lessonId, probe, run]);
 
@@ -916,7 +916,7 @@ export function LessonView({
     if (!lessonId || !reply.trim()) return;
     const text = reply.trim();
     setReply("");
-    // LS3: based on the lesson as this view last showed it; newer output returns the words to be read first.
+    // Based on the lesson as this view last showed it; newer output returns the words to be read first.
     const revision = viewRef.current?.revision;
     await sendStep({ action: "reply", lessonId, text, ...(typeof revision === "number" ? { basedOnSeq: revision } : {}) },
                    text, "reply", (lost) => setReply((box) => (box.trim() ? box : lost)));
@@ -943,7 +943,7 @@ export function LessonView({
     if (!lessonId || !predictionAnswer.trim()) return;
     const value = predictionAnswer.trim();
     setPredictionAnswer("");
-    // LS3: it names the prediction it answers, so it never attaches to another opened since.
+    // It names the prediction it answers, so it never attaches to another opened since.
     const predictionRef = viewRef.current?.openPrediction?.predictionRef;
     await sendStep({ action: "answer_prediction", lessonId, answer: value, ...(predictionRef ? { predictionRef } : {}) },
                    value, "prediction", (lost) => setPredictionAnswer((box) => (box.trim() ? box : lost)));
@@ -964,7 +964,7 @@ export function LessonView({
       lessonRecovery.release(id, owner.current, vault);
     }
   }, [lessonId, recoveryKey, run]);
-  /** Send again, on the press (LS3, §5.5): pending or not-sent words under their own id; returned words as a new input,
+  /** Send again, on the press: pending or not-sent words under their own id; returned words as a new input,
    *  bound to the lesson as it is now, that replaces them (their old words are let go once these are recorded).
    *  Confirmed only by the outbox: an answered failure or another unknown outcome keeps the words and the panel. */
   const sendAgain = useCallback(async () => {
@@ -986,7 +986,7 @@ export function LessonView({
       lessonRecovery.release(step.lessonId, owner.current, step.vault);
     }
   }, [unresolved, run]);
-  /** Discard (LS3, §5.4): the outbox lets the words go (a pending input is never sent after); refused before anything
+  /** Discard: the outbox lets the words go (a pending input is never sent after); refused before anything
    *  was written, they were only ever here. Kept, and said, if the outbox could not be reached. */
   const discard = useCallback(async () => {
     const step = unresolved;
@@ -1016,7 +1016,7 @@ export function LessonView({
     <div role="status" data-testid="lesson-read-only" style={{ color: COLOR.textDim, margin: "10px 0" }}>{READ_ONLY_LINE}</div>
   ) : null;
 
-  /** Ruling R1: a lesson ended by a protection change restarts as a fresh lesson with a fresh brief. */
+  /** A lesson ended by a protection change restarts as a fresh lesson with a fresh brief. */
   const startFresh = useCallback(async () => {
     const learningObjectIds = view?.learningObjectIds ?? [];
     if (!learningObjectIds.length) return;
@@ -1031,7 +1031,7 @@ export function LessonView({
   const title = entry.kind === "open" ? entry.title : undefined;
   const heading = view?.goal ?? title ?? null;
 
-  // TE2's typed start: nothing opens until the learner says what they want to learn.
+  // The typed start: nothing opens until the learner says what they want to learn.
   const goalStart = entry.kind === "typed" && !view ? (
     <section data-testid="lesson-goal-start">
       <label htmlFor="lesson-goal-text" style={{ display: "block", fontWeight: 600, marginBottom: 6 }}>
@@ -1095,7 +1095,7 @@ export function LessonView({
     </section>
   ) : null;
 
-  // Ruling R1's restart: a lesson ended by a protection change starts again as a fresh lesson with a fresh brief.
+  // The restart: a lesson ended by a protection change starts again as a fresh lesson with a fresh brief.
   const startFreshAction = view && view.closed && view.closeReason === "protection_changed" && view.learningObjectIds?.length
     && (!windowed || onStartFresh) ? (
     <div style={{ marginTop: 10 }}>
@@ -1106,7 +1106,7 @@ export function LessonView({
     </div>
   ) : null;
 
-  // TE2's quick question: being prepared, waiting (a window asks it on the screen), or open on the screen, on your own.
+  // The quick question: being prepared, waiting (a window asks it on the screen), or open on the screen, on your own.
   const probeSections = (
     <>
       {view && !view.closed && probe && probe.status === "preparing" ? (
@@ -1164,7 +1164,7 @@ export function LessonView({
     </>
   );
 
-  // The wait: what is happening in plain words (a lesson turn took 11 to 83 s in the walks; finding a typed goal in the
+  // The wait: what is happening in plain words (a lesson turn took 11 to 83 s measured; finding a typed goal in the
   // books is a lookup, not the teacher).
   const waitLine = busy ? (
     busyFor === "goal"
@@ -1216,7 +1216,7 @@ export function LessonView({
   const buttonClass = (primary: boolean) => (windowed ? undefined : primary ? "plain-action primary" : "plain-action");
   // Unresolved words, by where they stand: being checked, recorded and waiting (Continue), unconfirmed (Send again),
   // or written for a question that has moved on (kept for copying). Shown with or without a lesson read.
-  // Words known not sent say why: the lesson was busy, or lessons can't be changed now (LS2).
+  // Words known not sent say why: the lesson was busy, or lessons can't be changed now.
   const unsentCopy = unresolved && unresolvedNow ? unsentWords(unresolved) : null;
   const unresolvedBlock = (primary: boolean) => unresolved && unresolvedNow && unsentCopy ? (
     <section role="status" data-testid="lesson-unsent" data-state={unresolvedNow} style={{ margin: "10px 0" }}>
@@ -1433,7 +1433,7 @@ export function LessonView({
             </article>
           </div>
           <aside data-testid="lesson-plan" className="ls-rail">
-            {/* The pane's heading and its empty state as their own elements, as the windowed pane has them (owner, Dec 7). */}
+            {/* The pane's heading and its empty state as their own elements, as the windowed pane has them. */}
             <h2 className="ls-label" data-testid="lesson-plan-heading" style={{ display: "block", margin: 0, fontWeight: 400 }}>Lesson outline</h2>
             {plan.length === 0 ? (
               <p data-testid="lesson-plan-empty" style={{ margin: "8px 0 0", color: COLOR.textFaint }}>The outline appears after the teacher plans the lesson.</p>
@@ -1611,7 +1611,7 @@ function Prose({ value, windowed }: { value: string; windowed: boolean }) {
   return <FitMath><MarkdownMath value={value} /></FitMath>;
 }
 
-/** Reader RW5d P4b: what a lesson figure that isn't drawn says (code-owned words). */
+/** What a lesson figure that isn't drawn says (code-owned words). */
 export const LESSON_FIGURE_COPY: Readonly<Record<Exclude<LessonFigureStatus, "shown">, string>> = Object.freeze({
   failed: "Couldn’t make a figure for this step. You can continue the lesson.",
   withheld: "No figure for this step: it would give an answer away, or its passage is held out now.",

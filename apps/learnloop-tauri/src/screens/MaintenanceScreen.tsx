@@ -1,11 +1,11 @@
-// ING M7 — Update study map surfaces (§10-§11, §15):
-//   * Maintenance feed (§11): deterministic notices grouped by severity, each with
+// Update study map surfaces:
+//   * Maintenance feed: deterministic notices grouped by severity, each with
 //     one concrete action + dismiss/snooze (no source/curriculum state change).
-//   * Update study map (§10): run a bounded affected-neighborhood append on a
+//   * Update study map: run a bounded affected-neighborhood append on a
 //     source set and render the study-map diff + post-append merge-review pass.
-//   * Conflict review (§10.2/§10.5): open source_conflicts with side-by-side
+//   * Conflict review: open source_conflicts with side-by-side
 //     bounded evidence and the four resolution kinds (never applies a side).
-//   * Exam readiness (§15): a deterministic Ready-vs-Demonstrated table per task
+//   * Exam readiness: a deterministic Ready-vs-Demonstrated table per task
 //     family — never one blended number.
 
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
@@ -79,7 +79,7 @@ export function MaintenanceScreen({
   subjects: { id: string; title: string }[];
   onError: (message: string) => void;
   onInspect?: (id: string) => void;
-  // The diagnosis-adjudication overlay (§2 A4). Maintenance is where the owner
+  // The diagnosis-adjudication overlay. Maintenance is where the owner
   // already answers "what does the system owe me?", and unjudged diagnoses are
   // one of those debts — the count is read count-only (limit 0).
   onOpenAdjudication?: () => void;
@@ -154,7 +154,7 @@ export function MaintenanceScreen({
     }
   };
 
-  // K3.5: an outstanding proposal apply. Its notice carries the intent and the
+  // An outstanding proposal apply. Its notice carries the intent and the
   // resolution ("complete" a pending one, "keep_files" for a conflicted one);
   // the sidecar never writes over a file changed since the intent.
   const resolveApplyIntent = async (notice: MaintenanceNoticeDto) => {
@@ -302,7 +302,7 @@ export function MaintenanceScreen({
         onGenerateCommissioningPractice={generateCommissioningPractice}
       />
 
-      {/* Maintenance feed (§11) */}
+      {/* Maintenance feed */}
       <div style={panel}>
         <Faint>Maintenance feed · {notices.length} live notice(s), each with a declared aging policy</Faint>
         {notices.length === 0 ? <div style={{ marginTop: 8, color: COLOR.textDim }}>Feed is clear.</div> : null}
@@ -347,7 +347,7 @@ export function MaintenanceScreen({
         )}
       </div>
 
-      {/* Update study map (§10) */}
+      {/* Update study map */}
       <div style={panel}>
         <Faint>Update study map · bounded affected-neighborhood append (never resends the full map)</Faint>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
@@ -361,7 +361,7 @@ export function MaintenanceScreen({
         {append ? <StudyMapDiffView append={append} onInspect={onInspect} /> : null}
       </div>
 
-      {/* Conflict review (§10.2/§10.5) */}
+      {/* Conflict review */}
       <div style={panel}>
         <Faint>Open conflicts · resolving preserves BOTH evidence locators; it never applies either side</Faint>
         {conflicts.length === 0 ? <div style={{ marginTop: 8, color: COLOR.textDim }}>No open conflicts.</div> : null}
@@ -410,7 +410,7 @@ export function MaintenanceScreen({
         ))}
       </div>
 
-      {/* Exam readiness (§15) — Ready vs Demonstrated, never blended */}
+      {/* Exam readiness — Ready vs Demonstrated, never blended */}
       <div style={panel}>
         <Faint>
           Exam readiness · Ready = projected performance, Demonstrated = certified evidence
@@ -789,10 +789,10 @@ function MeasurementHealthPanel({
   );
 }
 
-// Meas §3.A6 revert criterion. Concentration is printed beside the counts it is
+// The trace evidence's revert criterion. Concentration is printed beside the counts it is
 // computed from and given NO verdict colour on purpose: the docstring's own
-// standard is that a reader can check it by hand, and inventing a threshold the
-// spec does not name would be the confident wrongness this panel exists to
+// standard is that a reader can check it by hand, and inventing a threshold no
+// one has set would be the confident wrongness this panel exists to
 // catch. The abstaining arm stays visible and is never rendered as 0%.
 function TraceEvidenceBlock({
   traceEvidence
@@ -843,16 +843,16 @@ function TraceEvidenceBlock({
   );
 }
 
-// Plan item 6.4 — the four Meas §3 instrument classes' REVERT criteria, which
-// shipped as `learnloop instrument-audit` and nowhere else. A revert criterion
-// only a terminal can read is a rung kept on judgement, which §3 forbids; this
-// is the same four producers, in the same order, rendered.
+// The four instrument classes' REVERT criteria, which `learnloop
+// instrument-audit` also prints. A revert criterion only a terminal can read
+// is a rung kept on judgement, which the measurement rules forbid; this is the
+// same four producers, in the same order, rendered.
 //
 // The screen's standing rule holds here exactly as it does above: an unavailable
 // arm STAYS VISIBLE and is never rendered as zero. A metric over too little data
 // prints its availability word and its counts — "no_data 1/3 paired facets" says
 // something true, "0.0%" says something false and alarming. Nothing here is
-// coloured against a threshold the spec does not name; the verdict string the
+// coloured against a threshold no one has set; the verdict string the
 // producer computed is the verdict shown.
 function InstrumentAuditBlock({ audit }: { audit: MeasurementHealthDto["instrumentAudit"] }) {
   const hunts = audit.errorHuntOutcomes;
@@ -1002,7 +1002,7 @@ function InstrumentAuditBlock({ audit }: { audit: MeasurementHealthDto["instrume
   );
 }
 
-// Meas §3.A8 revert criterion. Over threshold is the loud state because of what
+// The clarification rate's revert criterion. Over threshold is the loud state because of what
 // it means: machine-resident uncertainty (grader flakiness, a missing item
 // contract) misclassified as learner-resident, which principle 8 requires be
 // fixed machine-side rather than paid for in learner effort.
@@ -1331,8 +1331,8 @@ function RestructureRequestCard({
   );
 }
 
-// ── Reader CA1: "the transcription doesn't match the page" ──────────────────
-// (ux_reader_compare_ask_v1 §8.2; Codex review F7.) The learner's report as
+// ── "the transcription doesn't match the page" ──────────────────────────────
+// The learner's report as
 // filed: how many times, their words, the wording they reported beside the
 // page itself, and the repair: *Fix the wording* edits the card's prompt
 // (edit_practice_item, the card controls' reword), after which the notice
@@ -1412,7 +1412,7 @@ export function TranscriptionReportCard({
         </div>
       ) : null}
       {itemId && printed ? (
-        // Codex re-review F10: the item's own view (practice.as_printed), so a
+        // The item's own view (practice.as_printed), so a
         // check on your own due now hides the print here as in practice
         // (the figure alone, or nothing), and a split selection's item
         // crops only its own blocks. No second report link: this is the report.

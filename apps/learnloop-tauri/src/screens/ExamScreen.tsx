@@ -205,11 +205,10 @@ export function ExamScreen({
           <HeldNotice kind="exam" />
           {current ? (
             <>
-              {/* Meas §3.A2/§3.A3: the same presentation payload and the same
-                  renderer the practice surface mounts. Exams carried their own
-                  prompt-only shape, so an error hunt reserved into a pool would
-                  have been served here with no worked solution even after
-                  practice was fixed — and an exam answer is held-out
+              {/* The same presentation payload and the same renderer the
+                  practice surface mounts. A prompt-only shape of the exam's own
+                  would serve an error hunt reserved into a pool here with no
+                  worked solution — and an exam answer is held-out
                   measurement, which makes an unanswerable item worse here than
                   anywhere else. */}
               <ItemPresentation presentation={current.presentation} />
@@ -277,9 +276,9 @@ function pct(value: number | null): string {
 
 // ── Per-item review (post-sitting only) ──────────────────────────────────────
 // The exam itself stays feedback-free: this pane is mounted from the finished
-// report and nowhere else. Everything it shows was already written at grading
-// time and simply never serialized — feedback_md and a validator-passed repair
-// suggestion sat in the attempt's grade JSON that the learner could not reach.
+// report and nowhere else. Everything it shows was written at grading time:
+// feedback_md and a validator-passed repair suggestion, from the attempt's
+// grade JSON.
 function ItemReview({
   outcome,
   item,
@@ -334,7 +333,7 @@ function ItemReview({
       </div>
 
       <div style={{ marginTop: 10 }}>
-        {/* The question this answer was given (method-explicit-3 F3): the
+        {/* The question this answer was given: the
             graded contract's presentation when it differs from the item's. */}
         {outcome.presentation ? (
           <ItemPresentation presentation={outcome.presentation} />

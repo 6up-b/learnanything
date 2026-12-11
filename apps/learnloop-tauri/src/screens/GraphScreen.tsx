@@ -55,7 +55,7 @@ function conceptPillColor(type: string): PillColor {
   return type === "misconception" ? "red" : type === "procedure" ? "green" : type === "skill" ? "amber" : "purple";
 }
 
-// A concept's kind as the map shows it outside details: a misconception is a mix-up (glossary §9); the other kinds
+// A concept's kind as the map shows it outside details: a misconception is a mix-up; the other kinds
 // add nothing a learner needs to read, so they show only under details.
 function conceptKindWords(type: string, details: boolean): string {
   if (details) return type;
@@ -557,7 +557,7 @@ export function GraphScreen({
           <div style={{ position: "sticky", top: 0, marginBottom: 8, zIndex: 4, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <span style={{ color: COLOR.amber, fontSize: 13 }}>{details ? "concept graph" : "How your topics connect"}</span>{" "}
-              {/* Subject ids are for details (glossary §9: a subject shows only in details and filters). */}
+              {/* Subject ids are for details (a subject shows only in details and filters). */}
               {details ? <Meta>{snapshot.subjects.join(", ") || "all subjects"}</Meta> : null}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 12 }}>
@@ -1153,7 +1153,7 @@ function ConceptDetail({
                 <Meta>{lo.id}</Meta>
               </EntityLink>
             ) : (
-              // The topic's own card holds "I know this" and "Check what I already know" (F28: once only behind its id).
+              // The topic's own card holds "I know this" and "Check what I already know".
               <span
                 role="button"
                 data-testid="progress-topic-open"

@@ -85,9 +85,9 @@ function firstFilePath(nodes: VaultTreeNode[]): string | null {
   return null;
 }
 
-// UX Phase 2 (usability round 1, m8: "Notes & files opens previewing
-// vault.lock"): the tree lists directories first, so a vault's first file is
-// a machine file. The simple shell opens on the first note a person wrote,
+// The tree lists directories first, so a vault's first file is a machine
+// file (Notes & files would open previewing vault.lock). The simple shell
+// opens on the first note a person wrote,
 // else the first file that isn't a lock or a database; classic keeps the
 // first file.
 function isMachineFile(node: VaultTreeNode): boolean {
@@ -105,8 +105,8 @@ function firstMatchingPath(nodes: VaultTreeNode[], test: (node: VaultTreeNode) =
   return null;
 }
 
-// UX Phase 2, Codex review F1 (spec Q18: "editing the live database from a
-// file browser is a footgun"): in the simple shell the learner's tree does
+// Editing the live database from a file browser is a footgun, so in the
+// simple shell the learner's tree does
 // not list the library's databases or their journals; Under the hood → Data
 // opens them, read-only by default. Classic keeps the tree exactly.
 function isDatabaseFile(node: VaultTreeNode): boolean {
@@ -192,7 +192,7 @@ export function LibraryScreen({
   // Per-set coverage rollups stay lazy (CoverageSection) so a long library
   // does not fan out N heavy coverage calls on mount.
   const treeQuery = useCachedQuery(["get_vault_tree"], () => api.getVaultTree(), { tags: [TAG.library] });
-  // The simple shell's tree leaves the databases out (F1, Q18); classic's is the snapshot itself.
+  // The simple shell's tree leaves the databases out; classic's is the snapshot itself.
   const snapshot: VaultTreeSnapshot | null = useMemo(() => {
     const data = treeQuery.data ?? null;
     if (!data || shellMode() === "classic") return data;
@@ -241,8 +241,8 @@ export function LibraryScreen({
 
   // Simple shell: each failed read is its own error, with its identity (the
   // query) and a self-contained retry of that read, whatever this screen shows
-  // or whether it is still mounted (UX Phase 2 F3; fix rounds 2 and 3).
-  // Classic: base's one aggregated report, verbatim (fix round 4).
+  // or whether it is still mounted.
+  // Classic: base's one aggregated report, verbatim.
   const simple = simpleShell();
   useReportQueryError(treeQuery, onError, simple);
   useReportQueryError(proposalsQuery, onError, simple);
@@ -471,7 +471,7 @@ export function LibraryScreen({
         return;
       }
       if (inField) return;
-      // Simple shell: Ctrl+K is the palette, not "up" (fix round 2). Ctrl+S
+      // Simple shell: Ctrl+K is the palette, not "up". Ctrl+S
       // above is the Library's own chord and keeps working.
       if (screenLeavesKey(event)) return;
       // SqliteBrowser owns its grid navigation while focus is inside it. Without
@@ -865,7 +865,7 @@ function allocCells(counts: number[], cells: number): number[] {
   return out;
 }
 
-// Three-bucket coverage bar (spec §4.11) with explicit precedence:
+// Three-bucket coverage bar with explicit precedence:
 // demonstrated ≻ assessed-but-not ≻ no-practice-supply. The third bucket is the
 // SYSTEM's debt (missing practice supply), so it is distinguished by glyph AND
 // color AND label — never color alone — and carries a text equivalent for AT.
@@ -1025,7 +1025,7 @@ function SourceSetCoverageRow({
   );
 }
 
-// Coverage section (spec §4.11) — one three-bucket bar per source set. The set
+// Coverage section — one three-bucket bar per source set. The set
 // list is loaded on mount; each set's coverage rollup loads lazily on expand.
 function CoverageSection({
   sourceSets,

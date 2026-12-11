@@ -14,7 +14,7 @@ import { Card, Pill, SectionHeader } from "../components/ui";
 import { screenLeavesKey } from "../app/keymap";
 import type { CheckHandoff } from "../app/checkHandoff";
 
-// Calibration session progress (probe redesign §5.9): a learner-initiated
+// Calibration session progress: a learner-initiated
 // wrapper that batches diagnostic episode blocks in one sitting. This screen
 // shows the plan (blocks completed of planned, elapsed vs the time budget,
 // per-episode observation counts) and hands off to the ordinary practice
@@ -53,7 +53,7 @@ export function CalibrationScreen({
 }: {
   calibrationSessionId: string;
   onPractice: (practiceItemId: string) => void;
-  /** Quick check (learner field F2): open one answer's feedback once it ends. */
+  /** Quick check: open one answer's feedback once it ends. */
   onReviewAnswer?: (attemptId: string) => void;
   /** Repair-journey entrances on a dialogue block's released turns
    *  (App's openRepair / openGuidedRedo). */
@@ -69,7 +69,7 @@ export function CalibrationScreen({
   const [progress, setProgress] = useState<CalibrationSessionProgressDto | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [stopping, setStopping] = useState(false);
-  // §8.1: an in-flight dialogue microprobe block on the next target's LO.
+  // An in-flight dialogue microprobe block on the next target's LO.
   const [dialogueLo, setDialogueLo] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
@@ -348,7 +348,7 @@ const VERDICT: Record<QuickCheckResultDto["verdict"], { tone: string; label: str
   undecided: { tone: "slate", label: "learning", note: "not enough answers to skip it, so it starts as learning" }
 };
 
-// "Check what I already know" (learner field §5.2): up to k questions, results
+// "Check what I already know": up to k questions, results
 // held until the end, then each topic's verdict and the answers given.
 function QuickCheckView({
   progress,

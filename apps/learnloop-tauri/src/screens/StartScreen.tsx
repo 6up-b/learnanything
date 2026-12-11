@@ -1,9 +1,9 @@
-// Warm-up / Session start screen — ported from the LearnLoop handoff prototype.
+// Warm-up / Session start screen.
 // Left: a switchable animated ASCII / canvas backdrop (lorenz · waves · fluid ·
 // torus · axes · tesseract) with a hero overlay. Right: today's minutes, a
 // derived scheduler-mode card, a live queue preview, and the begin action.
 //
-// Daily-loop DL0 (spec_daily_loop_v1.md §6.6, §8): no readiness form. The
+// No readiness form. The
 // minutes are remembered from the last session (25 on a fresh vault), change
 // with one tap, and are the only thing Begin sends; the streak badge says what
 // it counts.
@@ -1526,10 +1526,10 @@ function BackdropPanel({
   );
 }
 
-// ── One-tap minute chips (daily-loop §6.6) ─────────────────────────────────
+// ── One-tap minute chips ───────────────────────────────────────────────────
 // Used only when the sidecar's summary is unavailable; it sends the same list.
 const DEFAULT_MINUTE_PRESETS = [10, 15, 25, 40, 60];
-// D1: the minutes on a vault with no session yet.
+// The minutes on a vault with no session yet.
 const FIRST_RUN_MINUTES = 25;
 
 /** The chips to show: the presets plus the minutes in force, ascending. */
@@ -1587,11 +1587,11 @@ function vaultAlias(vault: VaultSummary | null): string {
 // mono labels match the rest of the start screen; a filled dot means today
 // already counts, a hollow dot means the streak is still waiting on today.
 //
-// Daily-loop §8 (D8): the streak counts local days on which a session was
+// The streak counts local days on which a session was
 // started, so the label names exactly that — beginning a session, not
-// "practice". DL1 says "today's plan" once a plan is what Begin starts.
+// "practice". It says "today's plan" once a plan is what Begin starts.
 export const STREAK_KEEP_LABEL = "begin a session today to keep your streak";
-/** Daily-loop DL1 (D8): Begin starts today's plan, which is what the streak counts. */
+/** Begin starts today's plan, which is what the streak counts. */
 export const STREAK_KEEP_PLAN_LABEL = "begin today's plan to keep your streak";
 const STREAK_COUNTS_TITLE = "counts the days on which you began a session";
 
@@ -1689,9 +1689,9 @@ export function StartScreen({
     : summaryQuery.error
       ? FIRST_RUN_MINUTES
       : null;
-  // Daily-loop DL1 (§6.7): while the finite plan serves, Start shows today's
+  // While the finite plan serves, Start shows today's
   // plan -- its split and its first block -- and Begin starts it. The read
-  // answers `enabled: false` at once while the plan is off: Start is DL0's.
+  // answers `enabled: false` at once while the plan is off: Start is then the minutes-only start.
   const planQuery = useDailyPlan(null);
   const planKnown = planQuery.data !== undefined || planQuery.error !== null;
   const plan = planQuery.data?.enabled ? planQuery.data.plan : null;
@@ -1735,7 +1735,7 @@ export function StartScreen({
       return;
     }
     if (next === plan.rememberedMinutes || planBusy) return;
-    // One tap sets the remembered minutes and re-plans (§6.6).
+    // One tap sets the remembered minutes and re-plans.
     setPlanBusy(true);
     api
       .setPlanMinutes(next)
@@ -1773,7 +1773,7 @@ export function StartScreen({
     if (loading || minutes == null) return;
     setLoading(true);
     try {
-      // Minutes only (§6.6): energy and sleep are no longer asked for or sent.
+      // Minutes only: energy and sleep are not asked for or sent.
       const session = await startSessionOrAsk({ availableMinutes: plan ? Math.round(plan.minutesBudget) : minutes });
       if (!session) return;
       if (plan) {
@@ -1924,7 +1924,7 @@ export function StartScreen({
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 16 }}>
             {/* No "postpone" control: nothing can defer a session (no reminder,
                 no deferred start, no sidecar method), and the tabs already leave
-                Start without beginning one. Daily-loop audit 2026-10-11. */}
+                Start without beginning one. */}
             <span
               onClick={begin}
               style={{

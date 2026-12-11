@@ -1,11 +1,10 @@
-// Under the hood (UX Phase 2; docs/specs/ux_learnloop_v1.md §5.2, §7.7, §8.5,
-// §10 2.2): the owner's instrument panel. A left list of tools, each under a
-// plain title with its own count; on the right, the tool's screen exactly as
-// it was, in its terminal voice, under that title with its old name in small
-// type. Reached from ⋯ and the palette, never the top bar (Q12).
+// Under the hood: the owner's instrument panel. A left list of tools, each
+// under a plain title with its own count; on the right, the tool's screen
+// unchanged, in its terminal voice, under that title with its classic name in
+// small type. Reached from ⋯ and the palette, never the top bar.
 //
 // This screen is only the frame. The App mounts each tool's screen as its
-// child, with the same props it always had: nothing inside them changes.
+// child, with its usual props: nothing inside them changes.
 import type { ReactNode } from "react";
 import { uthTool, visibleUthTools, type UthToolId } from "../app/shell";
 import { releaseFocusAfterPointer } from "../components/frameFocus";

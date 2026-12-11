@@ -119,10 +119,9 @@ export function SqliteBrowser({
 }: {
   path: string;
   onError: (message: string) => void;
-  /** UX Phase 2, Under the hood → Data (docs/specs/ux_learnloop_v1.md §5.2,
-   *  Q18): open read-only, with every change (a cell edit, + row, a row's ✕,
-   *  the SQL console) behind an *Allow edits* switch that starts off on each
-   *  opening. Without it the browser is as it always was. */
+  /** Under the hood → Data: open read-only, with every change (a cell edit,
+   *  + row, a row's ✕, the SQL console) behind an *Allow edits* switch that
+   *  starts off on each opening. Without it the browser is base's, unchanged. */
   editGate?: boolean;
 }) {
   const [editsAllowed, setEditsAllowed] = useState(!editGate);
@@ -319,9 +318,9 @@ export function SqliteBrowser({
   const onGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (mode !== "nav") return;
     // In the simple shell a modified key is never a grid key: Ctrl+K is the
-    // palette, not "k" (Codex review F8), and the shell's other chords pass
+    // palette, not "k", and the shell's other chords pass
     // through too. Classic keeps the base browser's keys exactly, where
-    // Ctrl+K and Ctrl+ArrowUp still move the selection (fix round 2).
+    // Ctrl+K and Ctrl+ArrowUp still move the selection.
     if (simpleShell() && (event.ctrlKey || event.metaKey || event.altKey)) return;
     let handled = true;
     if (event.key === "h" || event.key === "ArrowLeft") moveCell(0, -1);

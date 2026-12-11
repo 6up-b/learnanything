@@ -1,4 +1,4 @@
-// An attempt's active clock (recognition and effort RE0, spec_recognition_and_effort_v1 §4.1). Pure: no API, no React.
+// An attempt's active clock. Pure: no API, no React.
 //
 // It is the router objective's own active clock, not a second definition: the Reader's visit clock (`visitClock.ts`,
 // whose close the router reads in `router_objective.price.activity_spans`). A gap between two touches (typing, pointing,

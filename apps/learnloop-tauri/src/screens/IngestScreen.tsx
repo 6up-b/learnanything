@@ -16,7 +16,7 @@ import { AsciiLoadingBar } from "../components/AsciiLoadingBar";
 import { errorMessage } from "../errors";
 import { screenLeavesKey } from "../app/keymap";
 
-// Ingest screen — single merged surface over durable ingest v2 (§5.7/§6).
+// Ingest screen — single merged surface over durable ingest v2.
 // One entry point: paste a source, canonical imports go through the durable
 // batch queue (`start_import_batch` → fetch → extract → library card), then a
 // manual "outline & select →" launches the authoring batch. Exam seeding still
@@ -455,7 +455,7 @@ export function IngestScreen({
   onDismissGuide?: () => void;
 }) {
   // The outline → build-plan → start-build flow opens as a large modal OVER the
-  // ingest screen, which stays mounted underneath (§5.7).
+  // ingest screen, which stays mounted underneath.
   const [outlineTarget, setOutlineTarget] = useState<{
     sourceRef: string;
     suggestedRole: string | null;

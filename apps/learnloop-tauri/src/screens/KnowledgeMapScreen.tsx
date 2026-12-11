@@ -92,7 +92,7 @@ export function KnowledgeMapView({
   // it closes until the pointer happened to cross the sidebar.
   const [pinned, setPinned] = useState(false);
   const [mode, setMode] = useState<"terrain" | "well" | "strata">("terrain");
-  // WB3 KM transparency controls: scope filter, delta ghost-ring window, and asymmetric cone direction.
+  // Knowledge-map transparency controls: scope filter, delta ghost-ring window, and asymmetric cone direction.
   const [scope, setScope] = useState<KnowledgeMapScope>("library");
   const [deltaWindow, setDeltaWindow] = useState<DeltaWindow>("off");
   const [coneDirection, setConeDirection] = useState<ConeDirection>("none");
@@ -122,9 +122,8 @@ export function KnowledgeMapView({
 
   // Simple shell: each failed feed is its own error, with its identity (the
   // query) and a self-contained retry that reads that feed again whatever view
-  // is showing or whether this screen is still mounted (UX Phase 2 F3; fix
-  // rounds 2 and 3). Classic: base's one aggregated report, verbatim (fix
-  // round 4: classic is base by construction).
+  // is showing or whether this screen is still mounted. Classic: base's one
+  // aggregated report, verbatim (classic is base by construction).
   const simple = simpleShell();
   useReportQueryError(snapshotQuery, onError, simple);
   useReportQueryError(historyQuery, onError, simple);
@@ -630,7 +629,7 @@ export function FacetFieldDetail({
       <SectionHeader>Two independent axes</SectionHeader>
       {stat("Demonstrated", `${Math.round(point.demonstratedMass * 100)}%`, COLOR.green)}
       {point.assumed ? (
-        // Learner field F2: a label, never a depth. The first review checks it.
+        // A label, never a depth. The first review checks it.
         <div style={{ margin: "4px 0" }} title="assumed known from a self-report, fast-track or quick check; its first ordinary review is the check">
           <Pill color="purple">{ASSUMED_LABEL}</Pill>
         </div>

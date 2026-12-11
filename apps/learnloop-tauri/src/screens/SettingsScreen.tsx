@@ -29,7 +29,7 @@ import { HelpStyleSettings } from "./practice/HelpStyleSettings";
 // routing key the current selection is derived from.
 const USE_CASES: Array<{ id: string; label: string; hint: string; primaryRoute: string; fallbackRoute?: string }> = [
   { id: "grading", label: "grading", hint: "attempt grading + misconception match", primaryRoute: "grading" },
-  // Slice 1 M2: the history-aware diagnoser (blind-graded vaults). Unset, it
+  // The history-aware diagnoser (blind-graded vaults). Unset, it
   // follows the grading route, which is what the selector shows.
   { id: "diagnosis", label: "diagnosis", hint: "why an answer went wrong, across your history (split vaults)", primaryRoute: "diagnosis", fallbackRoute: "grading" },
   { id: "ingest", label: "ingest / synthesis", hint: "canonical ingest, study-map synthesis, authoring", primaryRoute: "canonicalIngest" },

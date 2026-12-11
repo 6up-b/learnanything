@@ -1,10 +1,10 @@
-// F6 — Repair flow (§4.10). NOT a tab: a detail overlay launched with a
+// Repair flow. NOT a tab: a detail overlay launched with a
 // misconceptionId from Review's working hypotheses (and, later, Feedback's
 // "repair this" and Today cards). The learner sees ONE compact sequence; the
 // four backend stages (diagnosis → prescription → treatment → follow-up) are the
 // recorded structure, never shown as a pipeline:
 //
-//   a. Compare the two ideas — the §4.7 statement pair (misconception +
+//   a. Compare the two ideas — the statement pair (misconception +
 //      authored correction, one visual unit) and the mechanism.
 //   b. Open the source — side-by-side spans for BOTH the target and the
 //      confused-with facet (a misconception is a confusion between two things).
@@ -20,7 +20,7 @@
 //
 // Status chips come from misconception transition events, including "returned"
 // (relapse) — rendered plainly, never hidden. All actions are keyboard-reachable
-// and state is never encoded by color alone (§4.13).
+// and state is never encoded by color alone.
 
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { api } from "../api/client";
@@ -138,15 +138,15 @@ export function RepairScreen({
   onError: (message: string) => void;
 }) {
   const [remediation, setRemediation] = useState<StartRemediationDto | null>(null);
-  // P2 §6: the causal state can hold this targeted repair. That is a state with
-  // its own learner copy and actions, not an error — the previous build turned
-  // it into an `invalid_request` toast in developer language and stopped there.
+  // The causal state can hold this targeted repair. That is a state with
+  // its own learner copy and actions, not an error: raised as one, it would be
+  // an `invalid_request` toast in developer language and a dead end.
   const [repairStatus, setRepairStatus] = useState<CausalRepairStatusDto | null>(null);
   const [prescribed, setPrescribed] = useState(false);
   const [treated, setTreated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [openSpan, setOpenSpan] = useState<{ extractionId: string; spanId: string } | null>(null);
-  // UX Phase 4.3 (§7.5): repair is one timed step, unless the library's
+  // Repair is one timed step, unless the library's
   // `[ui] practice_feedback = "classic"` restores the four-click flow.
   const simple = simplePracticeFeedback();
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -157,7 +157,7 @@ export function RepairScreen({
     [onError]
   );
 
-  // Esc closes the overlay, and only the overlay (Codex review F2): handled
+  // Esc closes the overlay, and only the overlay: handled
   // first (capture) and never passed on to the screen underneath.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -308,8 +308,7 @@ export function RepairScreen({
           kase ? (
             <>
               {/* The case's own statement, as an evidence relation: facet ids
-                  are slugs (often cut short), never words to show a learner
-                  (found in the Phase 4 harness walk). */}
+                  are slugs (often cut short), never words to show a learner. */}
               <div style={{ lineHeight: 1.6 }}>Some answers were consistent with this mix-up: {kase.statement}</div>
               {kase.correctionStatement ? (
                 <div style={{ marginTop: 6, color: COLOR.green, lineHeight: 1.6 }}>
@@ -354,8 +353,8 @@ export function RepairScreen({
         <div className="ll-scroll" style={{ flex: 1, overflowY: "auto", padding: "14px 18px" }}>
           {!remediation ? <Faint>starting repair…</Faint> : null}
 
-          {/* P2 §6: the causal state holds the BRANCH-SPECIFIC repair inside a
-              divergent factor (never "unrelated remediation" — that copy named
+          {/* The causal state holds the BRANCH-SPECIFIC repair inside a
+              divergent factor (never "unrelated remediation", which names
               the wrong thing). Show the hold and its three actions here, where
               the learner just asked for the repair. */}
           {repairStatus ? (
@@ -371,7 +370,7 @@ export function RepairScreen({
 
           {kase ? (
             <>
-              {/* a. Compare the two ideas — §4.7 statement pair, one unit */}
+              {/* a. Compare the two ideas — the statement pair, one unit */}
               <div style={{ fontSize: 11, color: COLOR.amber, letterSpacing: "0.1em", textTransform: "uppercase" }}>
                 compare the two ideas
               </div>
@@ -528,14 +527,14 @@ export function RepairScreen({
 }
 
 /** A passage's section path in words: an extraction's raw block addresses
- *  ("/page/14/SectionHeader/0", found in the Phase 4 harness walk) are left
+ *  ("/page/14/SectionHeader/0") are left
  *  out, never shown as a heading. */
 function plainSectionPath(sectionPath: string[]): string {
   const titles = sectionPath.filter((part) => part.trim() && !part.trim().startsWith("/"));
   return titles.length > 0 ? ` · ${titles.join(" › ")}` : "";
 }
 
-// ── UX Phase 4.3: the plain repair step ─────────────────────────────────────
+// ── The plain repair step ───────────────────────────────────────────────────
 function SimpleRepairStep({
   onClose,
   busy,
@@ -569,7 +568,7 @@ function SimpleRepairStep({
 }) {
   // ↵ takes the step's one primary action; Esc closes (not while the book
   // passage is open over it). The step is an overlay over feedback, so its ↵
-  // is its own (Codex review F2): handled first (capture) and never passed on
+  // is its own: handled first (capture) and never passed on
   // to the screen underneath, which would otherwise advance on the same key.
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {

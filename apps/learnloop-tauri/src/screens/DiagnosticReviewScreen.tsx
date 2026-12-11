@@ -10,8 +10,8 @@ import { MarkdownMath } from "../render/MarkdownMath";
 import { screenLeavesKey } from "../app/keymap";
 import { type CheckHandoff, handoffOpensLesson, TEACH_AFTER_CHECK_LABEL, TUTOR_AFTER_CHECK_LABEL } from "../app/checkHandoff";
 
-// §5.7/§12 unified Diagnostic Check review: replaces the single-attempt
-// FeedbackScreen when an attempt just closed a diagnostic block — releases
+// Unified Diagnostic Check review: takes the single-attempt FeedbackScreen's
+// place when an attempt just closed a diagnostic block — releases
 // feedback for every attempt in the block (not just the last one) and routes
 // the learner on, adaptively continuing the same episode when there's more to
 // measure instead of dropping back to the general queue.
@@ -23,7 +23,7 @@ const CONTINUE_LABEL: Record<string, string> = {
   ordinary_practice: "Back to practice"
 };
 
-/** UX Phase 4.3: the route's next step in plain words. */
+/** The route's next step in plain words. */
 const PLAIN_CONTINUE_LABEL: Record<string, string> = {
   next_block: "A few more questions",
   ordinary_practice: "Back to practice"
@@ -63,12 +63,12 @@ export function DiagnosticReviewScreen({
   onGuidedRedo?: (redo: GuidedRedoDto) => void;
   onBack: () => void;
   onError: (message: string) => void;
-  /** An overlay over the results (the repair step) owns the keyboard (Codex
-   *  review F2): ↵ and Esc never reach this screen underneath it. */
+  /** An overlay over the results (the repair step) owns the keyboard:
+   *  ↵ and Esc never reach this screen underneath it. */
   keysSuspended?: boolean;
 }) {
   const [continuing, setContinuing] = useState(false);
-  // UX Phase 4.3 (§7.5): the short check's results fold into the feedback
+  // The short check's results fold into the feedback
   // flow, unless `[ui] practice_feedback = "classic"` restores the screen.
   const simple = simplePracticeFeedback();
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -80,7 +80,7 @@ export function DiagnosticReviewScreen({
   const handleContinue = useCallback(async () => {
     if (continuing) return;
     if (blockEnd.route === "tutoring") {
-      // §12.1: the typed transition decision is already persisted on the episode: the lesson reads it through the
+      // The typed transition decision is already persisted on the episode: the lesson reads it through the
       // episode id, and the tutor (the fallback) opens with it proactively rather than waiting on a question.
       const anchorItemId = blockEnd.releasedFeedback[0]?.practiceItemId ?? undefined;
       const askTutor = () => {
@@ -101,7 +101,7 @@ export function DiagnosticReviewScreen({
       // (it doesn't) both resolve the same way: ask whether the episode still
       // has something to serve, and jump straight in if so. A router-owned
       // episode answers with the router's own question, waited for while it is
-      // being chosen, never another one (G2-R26).
+      // being chosen, never another one.
       const next = await nextDiagnosticItem(learningObjectId, blockEnd.episodeId);
       if (next.active && next.practiceItemId) {
         onContinueDiagnostic(next.practiceItemId);

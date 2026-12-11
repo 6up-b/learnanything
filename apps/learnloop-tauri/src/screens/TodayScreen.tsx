@@ -185,17 +185,16 @@ export function TodayScreen({
   /** True when the vault has a study map but zero practice items — the items-off
    * bootstrap state where practice accrues from reading. */
   readerSeedingActive?: boolean;
-  /** Daily-loop DL1: open the reader at a plan reading step's section (§6.10). */
+  /** Open the reader at a plan reading step's section. */
   onOpenPlanReading?: (reading: PlanReadingDto) => void;
-  /** Daily-loop DL1: the plan was asked to serve without a session (only
+  /** The plan was asked to serve without a session (only
    *  when this screen cannot begin one itself: no `onBeginSession`). */
   onRequireSession?: () => void;
   /** Today's begin starts today's plan itself, exactly as Start's does, and
-   *  hands the session and its first step to the shell (UX Phase 1 usability
-   *  round 2: it bounced the learner to Start with "Begin today's plan on Start
-   *  first."). */
+   *  hands the session and its first step to the shell, rather than sending
+   *  the learner to Start with "Begin today's plan on Start first.". */
   onBeginSession?: (session: SessionSnapshot, firstStep?: PlanStepDto | null) => void;
-  /** Teacher TE1b: Start on Today's lesson suggestion card opens this lesson (absent: no card). */
+  /** Start on Today's lesson suggestion card opens this lesson (absent: no card). */
   onStartLesson?: (entry: LessonEntry) => void;
   onError: (message: string) => void;
 }) {
@@ -208,16 +207,16 @@ export function TodayScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [session?.sessionId, session?.availableMinutes, session?.energy]
   );
-  // Daily-loop DL1 (spec §6.7): while the finite plan serves, Today is the
+  // While the finite plan serves, Today is the
   // plan, and the full list is one key away (`l`). The plan read answers
-  // `enabled: false` at once while the plan is off, and Today is then DL0's.
+  // `enabled: false` at once while the plan is off, and Today is then the plain list.
   const planQuery = useDailyPlan(session?.sessionId ?? null);
   const planData: DailyPlanDto | null = planQuery.data ?? null;
   const planKnown = planQuery.data !== undefined || planQuery.error !== null;
   const planEnabled = planData?.enabled === true && planData.plan !== null;
   const [showFullList, setShowFullList] = useState(false);
   const planView = planEnabled && !showFullList;
-  // Router R2b: the first block of the day (and each next one) is decided off
+  // The first block of the day (and each next one) is decided off
   // the hot path. Opening Today starts its prefetch; while the plan says the
   // block is still being chosen, read it again every 1.5 s (up to a minute) so
   // the chosen block appears without a click. Begin decides it at once.
@@ -236,7 +235,7 @@ export function TodayScreen({
     }, 1500);
     return () => window.clearInterval(timer);
   }, [planDeciding, refetchPlan]);
-  // UX Phase 4 round 7: a plan waiting for a hold to lift is read again once
+  // A plan waiting for a hold to lift is read again once
   // it lifts (a second after), so the item appears without a click.
   const planWaitingUntil = planView ? planData?.plan?.waiting?.until ?? null : null;
   useEffect(() => {
@@ -269,7 +268,7 @@ export function TodayScreen({
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [bannerOpen, setBannerOpen] = useState(true);
   const [ending, setEnding] = useState(false);
-  // WB3 DA1 / DA4 / DA5: Calm Daily Rings, 60s Ignition Launch Card, and Zero-Sigh Wrap-Up.
+  // Calm Daily Rings, 60s Ignition Launch Card, and Zero-Sigh Wrap-Up.
   const adherence = useAdherenceSurface({ refreshKey: session?.sessionId ?? null });
   const [wrapUpOpen, setWrapUpOpen] = useState(false);
   const [wrapUpDismissed, setWrapUpDismissed] = useState(false);
@@ -284,8 +283,8 @@ export function TodayScreen({
   const [evidenceFacetId, setEvidenceFacetId] = useState<string | null>(null);
   const [dismissedReview, setDismissedReview] = useState<Set<string>>(() => new Set());
   const now = useNowMinute();
-  // F5/F7 hypothesis surfaces: one visit id per Today visit for schedule_choice
-  // claim telemetry (§2.2 — outside a practice session).
+  // The hypothesis surfaces: one visit id per Today visit for schedule_choice
+  // claim telemetry (outside a practice session).
   const visitIdRef = useRef<string>(mintVisitId());
 
   const refetchGoals = goalsQuery.refetch;
@@ -355,8 +354,8 @@ export function TodayScreen({
   const probeCount = useMemo(() => items.filter((item) => item.isProbe).length, [items]);
   const laterCount = useMemo(() => items.filter((item) => /later/i.test(item.dueStatus ?? "")).length, [items]);
 
-  // KM3b §9.6 session narrative: the primary active goal's next-gap bottleneck
-  // (deterministic; from the KM3a blueprint readiness projection, no LLM).
+  // Session narrative: the primary active goal's next-gap bottleneck
+  // (deterministic; from the blueprint readiness projection, no LLM).
   const primaryGoalId = activeGoals[0]?.id ?? null;
   const goalReportQuery = useCachedQuery(
     primaryGoalId ? ["get_goal_report", primaryGoalId] : null,
@@ -375,9 +374,9 @@ export function TodayScreen({
     return worst ? worst.facet.replace(/^facet_/, "") : null;
   }, [goalReportQuery.data]);
 
-  // F5 overconfidence list + F7 welcome-back diff, both anchored on the primary
-  // active goal (§4.3, §4.4). Tagged with the queue so attempts refresh them;
-  // a failed read degrades to "nothing to show", as before.
+  // The overconfidence list and the welcome-back diff, both anchored on the primary
+  // active goal. Tagged with the queue so attempts refresh them;
+  // a failed read degrades to "nothing to show".
   const hasActiveGoal = activeGoals.length > 0;
   const overconfidenceQuery = useCachedQuery(
     primaryGoalId ? ["get_overconfidence_list", primaryGoalId] : null,
@@ -392,7 +391,7 @@ export function TodayScreen({
   );
   const reentry: ReentrySummaryDto | null = reentryQuery.data?.summary.show ? reentryQuery.data.summary : null;
 
-  // F7 no-goal / fresh-vault fallback (§4.5): decay pressure fills the hero slot
+  // No-goal / fresh-vault fallback: decay pressure fills the hero slot
   // only when there is no active goal.
   const decayQuery = useCachedQuery(
     !hasActiveGoal && goals != null ? ["get_decay_pressure", null] : null,
@@ -412,7 +411,7 @@ export function TodayScreen({
     [onError]
   );
 
-  // One deterministic line from the built queue composition (§9.6, §11.2).
+  // One deterministic line from the built queue composition.
   const sessionNarrative = useMemo(() => {
     const followups = items.filter((item) => item.isFollowup).length;
     const reps = Math.max(0, items.length - probeCount - followups);
@@ -540,10 +539,10 @@ export function TodayScreen({
     }
   }, [ending, loadAdherenceWrapUp, onEndSession, onError, session]);
 
-  // Daily-loop DL1 (L3, §6.1): opening an item from the full list while the
+  // Opening an item from the full list while the
   // plan serves is a learner pick -- a one-item block that displaces the
   // plan's tail -- served with the offer the learner picked it from (the full
-  // list's own, published when the list was shown). Off: DL0's open.
+  // list's own, published when the list was shown). Off: the plain list's open.
   const openPractice = useCallback(
     (practiceItemId: string, schedulerCandidateId?: string | null) => {
       if (!planEnabled) {
@@ -586,7 +585,7 @@ export function TodayScreen({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       // Simple shell: Alt+2 is the Library, not "practise item 2"; Ctrl+K and
-      // Ctrl+P are the palette, not "up" and "back to the plan" (fix round 2).
+      // Ctrl+P are the palette, not "up" and "back to the plan".
       // Classic keeps the base keys exactly.
       if (screenLeavesKey(event)) return;
       const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase();
@@ -661,7 +660,7 @@ export function TodayScreen({
     openPractice(target.practiceItemId, target.schedulerCandidateId);
   }
 
-  // ── Daily-loop DL1: the plan's actions ────────────────────────────────────
+  // ── The plan's actions ────────────────────────────────────────────────────
   async function runPlan<T>(work: () => Promise<T>): Promise<T | null> {
     if (planBusy) return null;
     setPlanBusy(true);
@@ -676,7 +675,7 @@ export function TodayScreen({
   }
 
   async function continuePlan() {
-    // UX Phase 4 round 8: a plan waiting for a hold to lift has nothing to
+    // A plan waiting for a hold to lift has nothing to
     // begin; no session is started for it (Today reads it again on the lift).
     if (planData?.plan?.waiting) return;
     if (!session) {
@@ -686,7 +685,7 @@ export function TodayScreen({
         return;
       }
       // Begin today's plan here, as Start's begin does: a session for the
-      // plan's minutes, then its first step (usability round 2).
+      // plan's minutes, then its first step.
       const begun = await runPlan(async () => {
         const started = await startSessionOrAsk({ availableMinutes: Math.round(budget) });
         if (!started) return null;
@@ -703,7 +702,7 @@ export function TodayScreen({
     else if (action.type === "reader") onOpenPlanReading?.(action.reading);
   }
 
-  // IH3: "Something else would help" was chosen at this plan boundary and served. A lesson opens as the learner's own start,
+  // "Something else would help" was chosen at this plan boundary and served. A lesson opens as the learner's own start,
   // the plan's own pick (an agreement) is served as Continue serves it, and anything else is the step the choice placed.
   function afterSomethingElse(result: SomethingElseChosenDto) {
     const entry = lessonEntryFor(result);
@@ -855,12 +854,12 @@ export function TodayScreen({
       </div>
     ) : null;
 
-  // Teacher TE1b: the router's lesson suggestion card (at most one a day), only while the sidecar says
-  // Today may suggest one; otherwise nothing is asked and Today is exactly what it was.
+  // The router's lesson suggestion card (at most one a day), only while the sidecar says
+  // Today may suggest one; otherwise nothing is asked and Today is exactly as it is without suggestions.
   const suggestion = onStartLesson && algoConfig().lessonSuggestions
     ? <LessonSuggestionCard sessionId={session?.sessionId ?? null} onStartLesson={onStartLesson} onError={onError} />
     : null;
-  // Teacher TE2: "Continue your lesson" and "Learn something new", only while the sidecar says TE2 serves.
+  // "Continue your lesson" and "Learn something new", only while the sidecar says typed lesson goals are served.
   const continueCard = onStartLesson && algoConfig().lessonGoals
     ? <ContinueLessonCard onStartLesson={onStartLesson} onError={onError} />
     : null;
@@ -914,7 +913,7 @@ export function TodayScreen({
       <InboxStrip subjects={subjects} onAsk={onAsk} />
       {adherenceBand}
       {suggestionCard}
-      {/* F7 welcome-back diff (§4.4): survival-first, BEFORE the hero. */}
+      {/* Welcome-back diff: survival-first, BEFORE the hero. */}
       {reentry && !planEnabled ? <ReentryPanel summary={reentry} refreshers={reentryRefreshers(reentry, queue)} /> : null}
       {planEnabled ? (
         <div style={{ margin: "0 18px 8px", fontSize: 12, color: COLOR.textDim, fontFamily: FONT_MONO }}>
@@ -1725,7 +1724,7 @@ function QueueDetail({
         )}
       </div>
 
-      {/* F5 reason column as a schedule_choice policy claim (§4.3). Affordances
+      {/* The reason column as a schedule_choice policy claim. Affordances
           only on the focused/expanded row, keeping the queue itself light. */}
       {item.dominantReason ? (
         <>
@@ -1812,9 +1811,9 @@ function QueueRankingStrip({ algorithmVersion }: { algorithmVersion: string }) {
   );
 }
 
-// F5: build a schedule_choice policy claim for a queue item (§2.1, §4.3). The
+// Build a schedule_choice policy claim for a queue item. The
 // claim_ref is the structured item identity; claim_version keys on the reason so
-// a materially changed reason re-presents (§2.2). producer_version stamps the
+// a materially changed reason re-presents. producer_version stamps the
 // selection policy that produced the reason.
 function scheduleChoiceClaim(item: ScheduledItemDto, producerVersion: string): ClaimCandidateDto {
   return {
@@ -1830,7 +1829,7 @@ function scheduleChoiceClaim(item: ScheduledItemDto, producerVersion: string): C
   };
 }
 
-// F5 overconfidence list (§4.3): compact expandable list anchored on the session
+// Overconfidence list: compact expandable list anchored on the session
 // narrative. One tap starts a probe (origin='overconfidence_list').
 function OverconfidenceList({
   facets,
@@ -1888,7 +1887,7 @@ function OverconfidenceList({
   );
 }
 
-// F7 welcome-back diff (§4.4): survival-first ordering. Never leads with losses;
+// Welcome-back diff: survival-first ordering. Never leads with losses;
 // never mentions the streak.
 function ReentryPanel({ summary, refreshers }: { summary: ReentrySummaryDto; refreshers: number }) {
   const named = summary.slippedTop.map((f) => f.facetId.replace(/^facet_/, "")).join(", ");
@@ -1920,7 +1919,7 @@ function ReentryPanel({ summary, refreshers }: { summary: ReentrySummaryDto; ref
   );
 }
 
-// F7 no-goal / fresh-vault fallback (§4.5). With FSRS history: the decay-pressure
+// No-goal / fresh-vault fallback. With FSRS history: the decay-pressure
 // list fills the hero slot. Fresh vault (no history): three real actions.
 function NoGoalFallback({
   pressure,

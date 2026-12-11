@@ -1,7 +1,6 @@
-// The Library place (docs/specs/ux_learnloop_v1.md §7.2): "Books" is the shelf
-// of what you are learning from, one card each, the first-run welcome when
-// empty; "Notes & files" is today's Library screen, unchanged (the vault tree,
-// notes and the data browser move fully under the hood in Phase 2).
+// The Library place: "Books" is the shelf of what you are learning from, one
+// card each, the first-run welcome when empty; "Notes & files" is the Library
+// screen (the vault tree, notes and the data browser).
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ComponentProps } from "react";
 import { api } from "../api/client";
@@ -94,7 +93,7 @@ export function LibraryPlace({
   openWhenReady: string | null;
   onOpenedWhenReady: () => void;
   /** The shelf alone, without Books | Notes & files: the Reader with no book
-   *  open shows it (spec K5). */
+   *  open shows it. */
   booksOnly?: boolean;
 }) {
   const library = useCachedQuery(["get_source_library"], () => api.getSourceLibrary(), { tags: [TAG.sources] });

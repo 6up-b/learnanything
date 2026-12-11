@@ -6,7 +6,7 @@ import { useScrollZoom } from "./scrollZoom";
 import { depthFade, polyPath, project, useOrbitCamera, type Projected } from "./wire3d";
 
 // KnowledgeWellView — a spacetime-curvature wireframe where settled knowledge
-// is mass that bends the fabric. Unlike the legacy per-facet "mastery" well,
+// is mass that bends the fabric. Unlike a per-facet "mastery" well,
 // exactly ONE continuous quantity owns the geometry:
 //
 //   wellDepth(facet) = ready · visibility(evidenceMass)
@@ -15,10 +15,10 @@ import { depthFade, polyPath, project, useOrbitCamera, type Projected } from "./
 // behind it pulls a deep well; high prediction with no evidence barely dimples
 // the sheet; no evidence at all leaves the fabric flat — that flat plain is the
 // frontier, where the equipotential contours bunch. This is an ambient surface,
-// so leading with Ready is spec-legal (§1.1). Demonstrated is NEVER a second
+// so leading with Ready is allowed. Demonstrated is NEVER a second
 // depth — it renders as a DISCRETE marker channel (a filled anchor bead vs a
 // hollow ring) at each well bottom, so the two independent axes never share a
-// continuous scale (§1.1). Decay honesty (§1.4/§1.6): a facet the FSRS model
+// continuous scale. Decay honesty: a facet the FSRS model
 // holds flat for lack of history is NOT given confident geometry — its sector
 // is drawn with a dashed spoke and a hollow diamond, visibly distinct from an
 // unexplored-but-solid frontier; and a still-relaxing well shows a faint ghost
@@ -48,7 +48,7 @@ const CONTOUR_QS = [0.12, 0.24, 0.36, 0.48, 0.6, 0.72]; // fractions of DEPTH
 const SPOKE_STEPS = 26;
 const EASE = "stroke 0.22s ease, fill 0.22s ease, opacity 0.22s ease, stroke-width 0.22s ease";
 
-// Learner field F2 (§5.1): the honest label for an LO assumed known from a
+// The honest label for an LO assumed known from a
 // self-report, fast-track or quick check. Its first ordinary review checks it.
 export { ASSUMED_LABEL };
 const ASSUMED_NOTE = "assumed known, not tested: its first review is the check";
@@ -94,11 +94,11 @@ interface FacetState {
   // instructed work is not evidence and the whole point of the pending check is
   // that we do not yet know whether it stuck.
   instructed: boolean;
-  absent: boolean; // no blueprint ⇒ content debt, not a learner gap (§1.7)
-  noHistory: boolean; // FSRS-held-flat ⇒ must not get confident geometry (§1.4)
-  // Learner field F2: an LO on this facet is "assumed known (not tested)". A
+  absent: boolean; // no blueprint ⇒ content debt, not a learner gap
+  noHistory: boolean; // FSRS-held-flat ⇒ must not get confident geometry
+  // An LO on this facet is "assumed known (not tested)". A
   // LABEL channel only — it never enters depth, ghosts or the demonstrated bead
-  // (F8, never blend); its first review is the check.
+  // (never blend); its first review is the check.
   assumed: boolean;
   crossesInDays: number | null;
   showGhost: boolean;
@@ -304,7 +304,7 @@ export function KnowledgeWellView({
   /** Pane size in CSS pixels; omitted falls back to the design framing. */
   width?: number;
   height?: number;
-  /** Optional 7d/30d before-depth map per facet id for Delta ghost rings (WB3 KM). */
+  /** Optional 7d/30d before-depth map per facet id for Delta ghost rings. */
   deltaBeforeDepths?: ReadonlyMap<string, number> | Record<string, number> | null;
   /** Optional set/list of facet ids newly flipped ◌ -> ● in the delta window (double ring). */
   newlyDemonstratedIds?: ReadonlySet<string> | readonly string[] | null;
@@ -510,7 +510,7 @@ export function KnowledgeWellView({
 
       {/* Facet spokes. A held-flat (no-history) sector is dashed so its flat
           fabric reads as "not enough history", distinct from a solid flat
-          frontier that is genuinely unexplored (§1.4). */}
+          frontier that is genuinely unexplored. */}
       {geometry.spokes.map((spoke, i) => {
         const s = states[i];
         const isActive = s.point.id === selected;
@@ -565,7 +565,7 @@ export function KnowledgeWellView({
         ) : null;
       })}
 
-      {/* Delta (7d / 30d) before-depth ghost rings (WB3 KM): shows where basins sat
+      {/* Delta (7d / 30d) before-depth ghost rings: shows where basins sat
           at the start of the selected delta window vs. today. */}
       {deltaBeforeDepths
         ? states.map((s) => {
@@ -664,7 +664,7 @@ export function KnowledgeWellView({
             </g>
           );
         }
-        // Absent — content debt, not a learner gap (§1.7): a faint ×, no well.
+        // Absent — content debt, not a learner gap: a faint ×, no well.
         if (s.absent) {
           return (
             <g key={`bead-${s.point.id}`} opacity={isActive ? 1 : fade} style={{ cursor: "pointer" }} onMouseEnter={onEnter} onClick={onClick}>

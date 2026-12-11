@@ -276,7 +276,7 @@ function AutoPrimedNote({ f }: { f: FeedbackBundle }) {
         color: C.text,
       }}
     >
-      {/* A check of the tutor's help made it so (UX audit P6): its quotes say what was shown, and the word count's
+      {/* A check of the tutor's help made it so: its quotes say what was shown, and the word count's
           share would mislead (it is 0 when the check alone decided). */}
       {f.revealPrimedBy === "verdict"
         ? "Counted as assisted — tutor answers before this attempt had already shown the answer. "
@@ -470,7 +470,7 @@ function CriterionRow({
   showTier?: boolean;
   /** False when nothing recorded says which version the grade read, so its
    *  criterion maxima are unknown: the points alone, never out of the current
-   *  question's (UX Phase 4, round 3 F9). */
+   *  question's. */
   maxKnown?: boolean;
 }) {
   // PF-c: a criterion the learner's verified route never exercised is not
@@ -1227,10 +1227,10 @@ function SourceReviewPanel({ f, onPrimedRetry, onOpenLibraryFile, onOpenPassage,
   );
 }
 
-// ── §4.7 misconception statement-pair card ────────────────────────────────────
+// ── Misconception statement-pair card ─────────────────────────────────────────
 // Renders the evidence-relation copy for a matched registry misconception, mounted
 // as a hot `diagnosis` claim so the fits / doesn't-fit / partly / edit affordances
-// and exposure logging come from ClaimSurface. Two hard rules from §4.7:
+// and exposure logging come from ClaimSurface. Two hard rules:
 //   • states an evidence relation ("consistent with confusing …"), never a belief
 //     attribution ("you appear to believe …");
 //   • the misconception is NEVER shown without its authored correction in the same
@@ -1300,15 +1300,15 @@ function MisconceptionStatementCard({
   );
 }
 
-// ── §4.6/§4.7 regrade ledger-fact ─────────────────────────────────────────────
+// ── Regrade ledger-fact ───────────────────────────────────────────────────────
 // A regrade is a system-authored ledger fact, not a hot diagnosis: the old→new
 // receipt is visible and the only affordance is "request review" (ClaimSurface's
 // regrade variant) — no confirm button, no verdict solicitation.
-// UX Phase 4 (Codex review F6): each side says whether that grade was held for
+// Each side says whether that grade was held for
 // review, so the plain history never shows a held grade's provisional score.
 /** One side of a regrade. `max` is the bundle's (the item's rubric, as classic
  *  shows it); `outOf` is the maximum that grade stands on for the plain
- *  history (final verification F9): null when none is known, absent from an
+ *  history: null when none is known, absent from an
  *  older sidecar (then `max`). */
 type RegradeSide = { score: number; max: number; held?: boolean; correctness?: number | null; outOf?: number | null };
 type RegradeReceipt = { before: RegradeSide; after: RegradeSide };
@@ -1335,7 +1335,7 @@ function regradeHistoryLine({ before, after }: RegradeReceipt): string {
       VERDICT_TEXT[verdictOf({ score: side.score, max: side.max, correctness: side.correctness, held: side.held === true })];
     return `Looked at again: ${words(before)} → ${words(after)}.`;
   }
-  // Each side out of its own grade's maximum (final verification F9): a
+  // Each side out of its own grade's maximum: a
   // regrade under a corrected rubric reads "2 / 4 → 6 / 8", and a side whose
   // maximum is not known shows its points alone.
   const side = (s: RegradeSide) => scoreOutOf(s.score, s.outOf === undefined ? s.max : s.outOf);
@@ -1378,7 +1378,7 @@ function RegradeLedgerCard({
   );
 }
 
-// ── Meas §3.A8 clarification channel ─────────────────────────────────────────
+// ── Clarification channel ────────────────────────────────────────────────────
 // One question, asked only when the grade above was hedged or abstained, and
 // only about something that exists solely in the learner's head. Three things
 // the copy has to make unmissable, because each of them is load-bearing:
@@ -1402,7 +1402,7 @@ function clarificationOutcomeCopy(result: AnswerGradingClarificationResultDto): 
   if (result.error) return result.error;
   // `abstained` is a real result, not a failed exchange: the learner answered
   // and the grader still cannot name a cause. Saying anything warmer here would
-  // make A8 a machine for manufacturing resolutions.
+  // make the clarification channel a machine for manufacturing resolutions.
   if (result.outcome === "abstained") {
     return "Recorded. The grader still cannot name a cause, so the uncertainty stays on the record rather than being filled in.";
   }
@@ -1526,18 +1526,18 @@ export function FeedbackScreen({
   /** Active session, when known — lets claim exposure attribute to the session
    *  (a per-mount visitId is always minted as a fallback). */
   sessionId?: string | null;
-  /** Daily-loop P2 (spec §6.5): Today's queue input for this session. With
+  /** Today's queue input for this session. With
    *  `onOpenNext`, Next (n / Enter) opens the head of the live queue, read while
    *  feedback shows. Without them, or when that queue is empty or unreadable,
    *  Next falls back to `onNext`. */
   nextQueue?: QueueInput | null;
   onOpenNext?: (practiceItemId: string, schedulerCandidateId: string | null) => void;
-  /** Daily-loop DL1 (§6.5): while the finite plan serves, Next follows the plan
+  /** While the finite plan serves, Next follows the plan
    *  instead of the queue head. The next step is computed while feedback shows;
    *  `onPlanStep` routes it (an item in the same block opens directly; a new
    *  block's line, a reading step or the done screen go through the plan). */
   nextPlan?: { sessionId: string } | null;
-  /** IH3: "Something else would help" may open a lesson (absent: "learn this" is not offered). After a miss it also
+  /** "Something else would help" may open a lesson (absent: "learn this" is not offered). After a miss it also
    *  backs "Teach me this ▸". */
   onStartLesson?: (entry: LessonEntry) => void;
   /** A check is open (the sidecar refuses lesson steps then): "Teach me this ▸" is not offered. */
@@ -1550,13 +1550,13 @@ export function FeedbackScreen({
   onOpenNotes: () => void;
   /** Open a sibling practice item as a primed retry. */
   onPrimedRetry: (practiceItemId: string) => void;
-  /** Fix 3: redo ONLY the failed part of THIS item, primed, with the preserved
+  /** Redo ONLY the failed part of THIS item, primed, with the preserved
    *  prefix locked (available when the attempt stored a repair selection). */
   onGuidedRedo?: (redo: RedoContext) => void;
   /** Open a practice item cold (teach-back opt-in navigation). */
   onOpenPractice?: (practiceItemId: string) => void;
-  /** Launch the §4.10 Repair flow for a matched misconception (the statement
-   *  card's "repair this" action). Orchestrator wires App.tsx. `factorId`: the
+  /** Launch the Repair flow for a matched misconception (the statement
+   *  card's "repair this" action). App.tsx wires it. `factorId`: the
    *  cause factor the repair was started for, when the causal panel knows it. */
   onOpenRepair?: (misconceptionId: string, factorId?: string | null) => void;
   /** Open a vault file in the Library (source panel "view in Library"). */
@@ -1567,21 +1567,21 @@ export function FeedbackScreen({
   onPaletteEntities?: (ids: { inspectIds: string[]; practiceItemIds: string[] }) => void;
   onAsk: (target: { context: "feedback"; attemptId: string; practiceItemId?: string; answerVisibleNow?: boolean }) => void;
   onError: (message: string) => void;
-  /** Daily-loop DL2: after a check on your own, the way back to where it was
+  /** After a check on your own, the way back to where it was
    *  studied (rendered only when the check's provenance carries one). */
   onOpenStudied?: (restoration: IntentRestorationDto) => void;
-  /** UX Phase 4: where the attempt started, so Next returns there (the
+  /** Where the attempt started, so Next returns there (the
    *  plan's next step, Today, or the book's passage) and the header says so. */
   origin?: FeedbackOrigin;
   /** An overlay over feedback (the repair step) owns the keyboard: none of
-   *  feedback's shortcuts run underneath it (Codex review F2). */
+   *  feedback's shortcuts run underneath it. */
   keysSuspended?: boolean;
   /** An overlay covers feedback (the repair step, the inspector, Ask): the
    *  full answer is off screen until it closes, and its return is a new
-   *  exposure (UX Phase 4, final verification F1). */
+   *  exposure. */
   answerCovered?: boolean;
 }) {
-  // UX Phase 4 (§7.5): the plain surface with details on demand, unless the
+  // The plain surface with details on demand, unless the
   // library's `[ui] practice_feedback = "classic"` restores the screen exactly.
   const simple = simplePracticeFeedback();
   const [feedback, setFeedback] = useState<FeedbackBundle | null>(null);
@@ -1589,7 +1589,7 @@ export function FeedbackScreen({
   const [trace, setTrace] = useState<AttemptTraceDto | null>(null);
   const [feedbackLoadError, setFeedbackLoadError] = useState<string | null>(null);
   const [feedbackLoadRevision, setFeedbackLoadRevision] = useState(0);
-  // Meas §3.A6/§3.A8. `traceEvidence` carries the reward sentence a volunteered
+  // `traceEvidence` carries the reward sentence a volunteered
   // explanation earned; `clarification` is the one question that can still move
   // a provisional grade. `clarificationNote` is what came back afterwards —
   // including "still abstained", which is a result and not a failure.
@@ -1604,7 +1604,7 @@ export function FeedbackScreen({
   // trigger, the persisted `feedback.regrade` marker supplies the receipt
   // instead (see the render below), so out-of-session regrades still surface.
   const [regradeReceipt, setRegradeReceipt] = useState<RegradeReceipt | null>(null);
-  // WB3 DA8: Strictly post-answer Motivation Anchor ("why I saved this ▸"),
+  // Strictly post-answer Motivation Anchor ("why I saved this ▸"),
   // shown only for user-authored or goal/Quest-linked items.
   const [motivationAnchor, setMotivationAnchor] = useState<MotivationAnchorData | null>(null);
   const reactionAvailable = typeof api.practiceRecordReaction === "function";
@@ -1684,7 +1684,7 @@ export function FeedbackScreen({
   // Stable per-mount visit id so claim exposure is attributable even when no
   // session id is threaded into this screen (present_claims needs one of them).
   const visitId = useRef(mintVisitId()).current;
-  // Daily-loop P2 auto-advance. The queue is read only once the feedback
+  // Auto-advance. The queue is read only once the feedback
   // bundle is on screen, so it never queues ahead of feedback on the sidecar
   // pipe. A generation counter drops a pending advance when the learner goes
   // back to the list (or the screen unmounts) before the queue lands.
@@ -1722,7 +1722,7 @@ export function FeedbackScreen({
   const resolveNext = nextItem.resolve;
   const resolvePlanStep = nextPlanStep.resolve;
   const openNextReading = nextReading.open;
-  // FG1 §6: the workflow that owns this attempt, read from the bundle and polled while it
+  // The follow-up workflow that owns this attempt, read from the bundle and polled while it
   // may still change. Next waits only while a question may come, and says so.
   const [followupRead, setFollowup] = useState<FollowupDto | null>(null);
   const [nextWaiting, setNextWaiting] = useState(false);
@@ -1786,7 +1786,7 @@ export function FeedbackScreen({
     if (head) onOpenNext(head.practiceItemId, head.schedulerCandidateId ?? null);
     else onNext();
   }, [autoAdvance, onOpenNext, onNext, resolveNext, planMode, onPlanStep, resolvePlanStep, nextPlan, openNextReading]);
-  // R13: the one path for every reply to Next, the first press's and the poll's alike.
+  // The one path for every reply to Next, the first press's and the poll's alike.
   const actOnNext = useCallback((next: FollowupNextDto | null) => {
     if (next?.action === "wait") {
       setNextWaiting(true);
@@ -1815,7 +1815,7 @@ export function FeedbackScreen({
     }
     await goOn();
   }, [actOnNext, goOn, attemptId, trackQueueWrite]);
-  // IH3: "Something else would help" was chosen and served. A lesson opens as the learner's own start; the plan's own pick
+  // "Something else would help" was chosen and served. A lesson opens as the learner's own start; the plan's own pick
   // (an agreement) is served as Next serves it; anything else is the step the choice placed.
   const somethingElseChosen = useCallback((result: SomethingElseChosenDto) => {
     const entry = lessonEntryFor(result);
@@ -1901,7 +1901,7 @@ export function FeedbackScreen({
     setAdvancing(false);
     onBack();
   }, [onBack]);
-  // Slice 1 §11: when the asynchronous diagnosis lands, re-read the bundle in
+  // When the asynchronous diagnosis lands, re-read the bundle in
   // place (repairs, guided redo, causal feedback) without a reload flash and
   // without recording another open.
   const refreshAfterDiagnosis = useCallback(() => {
@@ -1910,9 +1910,9 @@ export function FeedbackScreen({
       .then((bundle) => setFeedback(bundle))
       .catch(() => { /* the card itself already shows the diagnosis */ });
   }, [attemptId]);
-  // The diagnosis is polled here once (Phase 4's surface reads it as its one
+  // The diagnosis is polled here once (the plain surface reads it as its one
   // sentence) and the card under details reuses this state; classic leaves
-  // the card to poll for itself, exactly as before.
+  // the card to poll for itself, as base does.
   const diagnosis = useDiagnosisCard(attemptId, simple ? feedback?.diagnosisStatus : null, refreshAfterDiagnosis, onError);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [whyOpen, setWhyOpen] = useState(false);
@@ -1920,14 +1920,14 @@ export function FeedbackScreen({
   const [contestReason, setContestReason] = useState("");
   const [contesting, setContesting] = useState(false);
   const [contestNote, setContestNote] = useState<string | null>(null);
-  // One key per contest until the sidecar confirms it (Codex review F7): a
+  // One key per contest until the sidecar confirms it: a
   // retry after a failed or unknown delivery reuses it, so the contest is
   // recorded and queued once. The key is bound to the reason it was first
-  // sent with (re-review F10): an edited reason is a new contest with a new
+  // sent with: an edited reason is a new contest with a new
   // key, and cancelling or opening a contest starts a new identity.
   const contestKey = useRef<{ key: string; reason: string } | null>(null);
   const [causalNotRight, setCausalNotRight] = useState(false);
-  // FG1c §7: the marks panel's read rides on the bundle, only when there is a list to show. A bundle
+  // The follow-up marks panel's read rides on the bundle, only when there is a list to show. A bundle
   // from a rating or a regrade carries none, and that isn't a reason to lose the panel: what was on
   // screen for this attempt stays. Each other place an attempt's causes are listed writes its exposure
   // receipt from what is on screen; the key's presence says the switch is on and nothing is held.
@@ -1972,7 +1972,7 @@ export function FeedbackScreen({
   }, [attemptId]);
   const [triggeringFollowup, setTriggeringFollowup] = useState(false);
   const [reportingFactorId, setReportingFactorId] = useState<string | null>(null);
-  // P2 §6: the typed causal repair hold for this attempt's diagnosis, rendered
+  // The typed causal repair hold for this attempt's diagnosis, rendered
   // inside the claim-checked feedback panel rather than raised as an error.
   const [repairStatus, setRepairStatus] = useState<CausalRepairStatusDto | null>(null);
   // Journey B card ("Not now" is a per-view dismissal, not a persisted
@@ -2022,7 +2022,7 @@ export function FeedbackScreen({
               onError(errorMessage(error, "Feedback loaded, but its practice item details could not be loaded."));
             }
           });
-        // KM3b §9.6 attempt trace: the criterion DAG for this attempt. Best
+        // Attempt trace: the criterion DAG for this attempt. Best
         // effort — a stale sidecar simply omits the trace section.
         api
           .getAttemptTrace(attemptId)
@@ -2035,7 +2035,7 @@ export function FeedbackScreen({
     return () => { cancelled = true; };
   }, [attemptId, feedbackLoadRevision, onError]);
 
-  // Meas §3.A6/§3.A8 post-grade reads. Both are best-effort and neither is ever
+  // Post-grade reads (trace evidence, clarification). Both are best-effort and neither is ever
   // raised as a toast: a missing reward line means the grader saw nothing extra,
   // and a missing question means there was nothing it could not settle itself.
   useEffect(() => {
@@ -2090,7 +2090,7 @@ export function FeedbackScreen({
     );
   };
 
-  // ── P2 causal repair hold (spec_causal_attribution_v1 §6, §6.6) ───────────
+  // ── Causal repair hold ────────────────────────────────────────────────────
   // Ask the orchestrator only when the receipt says there is something to hold:
   // divergent repair classes, or a repair mapping the machine still owes. The
   // read is pure (`start_repair: false`) but still records the decision
@@ -2112,7 +2112,7 @@ export function FeedbackScreen({
     const need = causal?.probeNeed;
     if (!causal || !need) return null;
     // Only the divergent / machine-owed shapes need a live orchestrator read.
-    // The non-divergent case is no longer a dead end: the post-attempt hook
+    // The non-divergent case needs no read: the post-attempt hook
     // already consulted the lane and `causalFeedback.commonRepair` carries the
     // recommendation, so re-reading here would only mint a duplicate receipt.
     if (!need.divergent && !need.incompleteRepairMapping) return null;
@@ -2202,8 +2202,8 @@ export function FeedbackScreen({
     setSelectedSuggestionIdx(-1);
   }, [errorTypeInput]);
 
-  // After a regrade in place, re-read the item too (UX Phase 4, final
-  // verification F9): the bundle sends the key, criteria and maximum the
+  // After a regrade in place, re-read the item too: the bundle sends the
+  // key, criteria and maximum the
   // regrade graded against, and nothing on the screen keeps the item it
   // loaded with. A read that lands after another attempt's feedback opened is
   // dropped.
@@ -2234,14 +2234,14 @@ export function FeedbackScreen({
     }
   };
 
-  // UX Phase 4 "I think I was right" (§7.5): the learner's one line is kept on
+  // "I think I was right": the learner's one line is kept on
   // the claim ledger before the existing regrade runs (the grader never sees
   // it), and the regrade happens in place; what the look did not settle goes
-  // to the owner's grade review (Codex review F3). Only a confirmed record
-  // says the note is kept (F7): a failed or unknown delivery keeps the box and
+  // to the owner's grade review. Only a confirmed record
+  // says the note is kept: a failed or unknown delivery keeps the box and
   // the reason, and a retry of the same reason sends the same contest key, so
-  // nothing doubles. An edited reason is a new contest under a new key
-  // (re-review F10): the sidecar would refuse it under the old one.
+  // nothing doubles. An edited reason is a new contest under a new key:
+  // the sidecar would refuse it under the old one.
   const handleContest = async () => {
     if (!feedback || contesting) return;
     setContesting(true);
@@ -2343,7 +2343,7 @@ export function FeedbackScreen({
     }
   };
 
-  // Fix 3 guided redo: redo only the failed portion of THIS item. Available
+  // Guided redo: redo only the failed portion of THIS item. Available
   // when the grader stored a repair selection with a preserved prefix; the
   // sidecar re-derives everything from the stored receipt, so this is a read
   // plus (at most) an episode binding.
@@ -2468,7 +2468,7 @@ export function FeedbackScreen({
     }
     const subjectId = item?.subject ?? item?.subjects?.[0] ?? null;
     if (!subjectId) {
-      // UX fix stage 3 (item 5): an explanation, not a failure: said in the
+      // An explanation, not a failure: said in the
       // note panel, and the words stay.
       setNoteRefused(true);
       return;
@@ -2499,7 +2499,7 @@ export function FeedbackScreen({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (keysSuspended) return;
-      // Simple shell: Ctrl+O is Add a file, not "open notes" (fix round 2).
+      // Simple shell: Ctrl+O is Add a file, not "open notes".
       if (screenLeavesKey(event)) return;
       const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea") return;
@@ -2513,8 +2513,8 @@ export function FeedbackScreen({
       if (event.key === "n" || event.key === "Enter") { event.preventDefault(); void advance(); }
       else if (event.key === "Escape" || event.key === "b") { event.preventDefault(); goBack(); }
       else if (simple && event.key === ".") { event.preventDefault(); setDetailsOpen((open) => !open); }
-      // Phase 4: `r` opens "I think I was right" (a regrade with the learner's
-      // note) instead of a silent regrade (usability round 1, M-b).
+      // `r` opens "I think I was right" (a regrade with the learner's
+      // note) instead of a silent regrade.
       else if (simple && event.key === "r") {
         event.preventDefault();
         const right = verdictOf({
@@ -2530,7 +2530,7 @@ export function FeedbackScreen({
       else if (event.key === "o") { event.preventDefault(); onOpenNotes(); }
       else if (event.key === "?") {
         event.preventDefault();
-        // RO0 row 1: the screen says whether the answer is in view (covered, or held for a follow-up: not).
+        // The screen says whether the answer is in view (covered, or held for a follow-up: not).
         onAsk({ context: "feedback", attemptId, practiceItemId: feedback?.practiceItemId,
                 answerVisibleNow: !(answerCovered || followupHeldRef.current) });
       }
@@ -2541,7 +2541,7 @@ export function FeedbackScreen({
     return () => window.removeEventListener("keydown", onKey);
   }, [advance, goBack, onOpenNotes, onAsk, attemptId, feedback, regrading, triggeringFollowup, ratingFollowup, startingRetry, simple, keysSuspended, answerCovered]);
 
-  // ── UX Phase 4: the plain surface, with details on demand (§7.5) ─────────
+  // ── The plain surface, with details on demand ────────────────────────────
   function simpleScreen(
     f: FeedbackBundle,
     matchedMisconception: FeedbackBundle["matchedMisconception"] | null,
@@ -2554,7 +2554,7 @@ export function FeedbackScreen({
     const verdict = verdictOf({ score: f.rubricScore, max: f.maxPoints, correctness: f.correctness, held });
     // Nothing to contest on a grade the learner gave, or on a right answer.
     const contestAvailable = f.gradingSource !== "self" && verdict !== "right";
-    // ONE next step besides Next (§7.5), the one the system recommends: fix a
+    // ONE next step besides Next, the one the system recommends: fix a
     // named mix-up, else redo the part missed, else a similar question. A
     // right answer, or one held for review, needs none.
     const fixId =
@@ -2562,7 +2562,7 @@ export function FeedbackScreen({
       (!repairStatus ? f.causalFeedback?.commonRepair?.misconceptionId ?? null : null);
     let step: FeedbackNextStep | null = null;
     let stepIsRetry = false;
-    // FG1 §6.5: a chosen probe IS the next step, so it replaces this button.
+    // A chosen probe IS the next step, so it replaces this button.
     const probeIsNext = followup !== null && (followup.state === "pending" || followup.state === "ready");
     if ((verdict === "partly" || verdict === "not_yet") && !probeIsNext) {
       if (fixId && onOpenRepair) {
@@ -2585,7 +2585,7 @@ export function FeedbackScreen({
     // diagnosis verdict, "this doesn't sound right".
     const card = diagnosis.status === "done" ? diagnosis.card : null;
     const causal = f.causalFeedback ?? null;
-    // On the probe lane the marks replace the card's tap (§7), this line of it included.
+    // On the probe lane the marks replace the card's tap, this line of it included.
     const canSayNotRight = !tapReplaced && Boolean(card?.diagnosisId && card.responses.some((option) => option.response === "diagnosis_wrong"));
     const causalNotRightOk = Boolean(causal?.contestAction?.available && causal.contestAction.reasons.includes("diagnosis_wrong"));
     const why = {
@@ -2654,7 +2654,7 @@ export function FeedbackScreen({
               </QuietAction>
             </div>
           ) : null}
-          {/* Reader CA1: the locator, the original page and the problem as printed. */}
+          {/* The locator, the original page and the problem as printed. */}
           <PrintedAfterFeedback practiceItemId={item?.id ?? null} altText={item?.prompt ?? ""}
             onOpenInReader={onOpenStudied ? (page) => onOpenStudied(printedPageInReader(page)) : undefined} />
           <FeedbackSurface
@@ -2676,7 +2676,7 @@ export function FeedbackScreen({
               reason: contestReason,
               busy: contesting,
               note: contestNote,
-              // A new contest is a new identity (re-review F10): the key a
+              // A new contest is a new identity: the key a
               // failed send kept dies with its box.
               onOpen: () => {
                 contestKey.current = null;
@@ -2697,12 +2697,12 @@ export function FeedbackScreen({
             detailsOpen={detailsOpen}
             onToggleDetails={() => setDetailsOpen((open) => !open)}
             recordAnswerDisplay={api.recordAnswerDisplay}
-            // FG1 §6.0: held means off screen, with no display row.
+            // Held means off screen, with no display row.
             answerCovered={answerCovered || followup?.held === true}
             followupHeld={followup?.held === true}
             teach={teach}
           />
-          {/* WB3 DA7 & DA8: Optional post-grading friction chips + collapsed motivation anchor. */}
+          {/* Optional post-grading friction chips + collapsed motivation anchor. */}
           {!followup?.held && reactionAvailable ? (
             <div style={{ marginTop: 12 }}>
               <FrictionReactionChips
@@ -2714,7 +2714,7 @@ export function FeedbackScreen({
             </div>
           ) : null}
           <MotivationAnchorToggle answered={true} anchor={motivationAnchor} />
-          {/* IH3: one quiet link under the feedback, only while the plan serves; never a modal. */}
+          {/* One quiet link under the feedback, only while the plan serves; never a modal. */}
           {planMode && nextPlan ? (
             <div style={{ marginTop: 14 }}>
               <SomethingElse sessionId={nextPlan.sessionId} surface="feedback" attemptId={attemptId}
@@ -2723,7 +2723,7 @@ export function FeedbackScreen({
             </div>
           ) : null}
           {marksRead ? <HypothesisMarksPanel marks={marksRead} /> : null}
-          {/* Reader RW2c: "compare methods ▸" after a correct workbench Submit,
+          {/* "compare methods ▸" after a correct workbench Submit,
               only while workbench.compare_methods_enabled is on. */}
           {algoConfig().workbenchHelp?.compareMethods ? (
             <CompareMethods attemptId={f.attemptId} correctness={f.correctness} held={f.heldForReview === true} />
@@ -2772,7 +2772,7 @@ export function FeedbackScreen({
                 </div>
               ) : null}
 
-              {/* An unrecorded version (round 4, F9): only what the grade
+              {/* An unrecorded version: only what the grade
                   itself recorded, the criterion ids and the points awarded,
                   never today's rubric text or tiers as what was looked for. */}
               {gradedVersionUnrecorded(f) && !held && f.criterionEvidence.length > 0 ? (
@@ -2951,7 +2951,7 @@ export function FeedbackScreen({
   }
 
   if (!feedback && simple) {
-    // §7.5 states: the verdict area's outline while loading; one plain line
+    // States: the verdict area's outline while loading; one plain line
     // and one action on an error (the raw message stays in the log).
     return (
       <div className="screen">
@@ -2966,8 +2966,8 @@ export function FeedbackScreen({
             </div>
           ) : (
             <div style={{ color: C.textDim }} aria-busy="true">
-              {/* The rest of the owner's case 2: the graded answer's feedback is read (up to 11 s in the walks).
-                  No empty skeleton box above it: alone it read as a missing icon (owner, Dec 7). */}
+              {/* The rest of the submit-to-feedback wait: the graded answer's feedback is read (up to 11 s
+                  when measured). No empty skeleton box above it: alone it reads as a missing icon. */}
               <Waiting testId="feedback-wait" line={WAITING_COPY.openingFeedback} />
             </div>
           )}
@@ -3022,7 +3022,7 @@ export function FeedbackScreen({
   // off the array rather than carried separately.
   const elicitingIndex = f.repairSuggestions.findIndex((s) => !!s.elicitingQuestion?.trim());
   const elicitingSuggestion = elicitingIndex >= 0 ? f.repairSuggestions[elicitingIndex] : null;
-  // §4.7: only render the statement-pair card when the matched row carries an
+  // Only render the statement-pair card when the matched row carries an
   // authored correction (never show a misconception naked). Without it, fall
   // back to the unresolved-cause card.
   const matchedMisconception =
@@ -3227,14 +3227,14 @@ export function FeedbackScreen({
         {/* `provisional_pending_clarification` shares the manual_review_reason
             channel but is not a review request — it means this grade is not
             final yet. Reading it out as "manual review recommended" would make
-            a provisional grade look settled, which is the one thing §3.A8
-            requires it never do. */}
+            a provisional grade look settled, which is the one thing it
+            must never do. */}
         {f.manualReviewReason === PROVISIONAL_PENDING_CLARIFICATION ? (
           <div className="toast" style={{ marginBottom: 14 }}>
             provisional grade · not final until the open clarification is answered or expires
           </div>
         ) : f.manualReviewReason === UNVERIFIED_ROUTE_REVIEW_REASON ? (
-          /* PF-c: informational, never a review to do. The grade is final; it
+          /* The final-answer check: informational, never a review to do. The grade is final; it
              counts only the criteria the learner's route exercised. */
           <div
             data-testid="unassessed-route-note"
@@ -3325,7 +3325,7 @@ export function FeedbackScreen({
 
           <ScoreBlock f={f} />
 
-          {/* WB3 DA7 & DA8: Optional post-grading friction chips + collapsed motivation anchor. */}
+          {/* Optional post-grading friction chips + collapsed motivation anchor. */}
           {!followup?.held && reactionAvailable ? (
             <div style={{ marginTop: 12 }}>
               <FrictionReactionChips
@@ -3345,7 +3345,7 @@ export function FeedbackScreen({
           {/* Auto-priming transparency: sits next to the grade it qualifies. */}
           {f.autoPrimed ? <AutoPrimedNote f={f} /> : null}
 
-          {/* Meas §3.A6 — the visible half of "voluntary and visibly rewarded":
+          {/* The visible half of "voluntary and visibly rewarded":
               what the extra line actually bought, named facet by facet. Absent
               rather than zero when the grader saw nothing beyond the item's
               declared set, because "0 additional facets" would punish the
@@ -3433,7 +3433,7 @@ export function FeedbackScreen({
           )}
         </div>
 
-        {/* ── Meas §3.A8 clarification channel ──
+        {/* ── Clarification channel ──
             Sits directly under the grade it qualifies, so "provisional" and the
             thing that would settle it are never on separate screens. */}
         {clarification ? (
@@ -3455,9 +3455,9 @@ export function FeedbackScreen({
           </div>
         ) : null}
 
-        {/* P1 is authoritative for learner-facing causal claims. It replaces
-            the raw tutor diagnosis/correction display with receipt-typed
-            sections, but the P0 one-tap unresolved-cause question remains
+        {/* The causal overlay is authoritative for learner-facing causal claims.
+            In place of the raw tutor diagnosis/correction display it shows
+            receipt-typed sections, but the one-tap unresolved-cause question remains
             available below as an evidence channel. */}
         {f.causalFeedback ? (
           <>
@@ -3489,7 +3489,7 @@ export function FeedbackScreen({
                   .finally(() => setReportingFactorId(null));
               }}
             />
-            {/* Journey B: every plausible cause shares one fix — deliver the
+            {/* Every plausible cause shares one fix — deliver the
                 repair instead of holding or interrogating. Rendering reads the
                 recommendation off the feedback payload (recorded post-attempt);
                 "Start the fix" is the same handoff "Teach me now" uses.
@@ -3507,9 +3507,9 @@ export function FeedbackScreen({
           </>
         ) : null}
 
-        {/* ── diagnosis (durable misconception + P0 self-report) ──
+        {/* ── diagnosis (durable misconception + self-report) ──
             A matched durable misconception renders its card ALONGSIDE the
-            causal panel (owner decision): the panel types the hypotheses, the
+            causal panel: the panel types the hypotheses, the
             card carries the adjudicated belief pair and its "repair this →". */}
         {matchedMisconception ? (
           <MisconceptionStatementCard
@@ -3559,7 +3559,7 @@ export function FeedbackScreen({
           ) : null;
         })()}
 
-        {/* ── diagnosis (Slice 1 M2) ──
+        {/* ── diagnosis ──
             Blind-graded attempts are diagnosed asynchronously: the grade and
             local feedback above are final now; the card fills in place when
             the diagnosis lands, and the repairs / guided redo it brings are
@@ -3600,10 +3600,10 @@ export function FeedbackScreen({
           </>
         )}
 
-        {/* ── redo the part you missed (Fix 3) ──
+        {/* ── redo the part you missed ──
             Gated on the server-computed availability (the SELECTED repair
             preserves a prefix), not on "any suggestion has a prefix" — the
-            latter showed buttons start_guided_redo would refuse. */}
+            latter would show buttons start_guided_redo refuses. */}
         {onGuidedRedo && f.rubricScore < f.maxPoints && f.guidedRedoAvailable ? (
           <GuidedRedoAffordance starting={startingRedo} onStart={() => void handleGuidedRedo()} />
         ) : null}
@@ -3716,7 +3716,7 @@ export function FeedbackScreen({
                   )}
                 </div>
                 {/* The trace is stored as preserved prefix + regenerated
-                    continuation; showing only the fused string made a splice
+                    continuation; showing only the fused string would make a splice
                     that landed mid-sentence read as the learner's own writing.
                     Same blocks the exam per-item review mounts. */}
                 {/* An eliciting suggestion's corrected work is withheld on

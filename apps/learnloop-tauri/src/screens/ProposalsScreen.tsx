@@ -262,14 +262,14 @@ function BatchHeader({
 }
 
 // ── Compact item row ───────────────────────────────────────────────────
-// ── Repeats (UX Phase 2) ──────────────────────────────────────────────
-// Usability round 1, M-h: "Proposals grows on every practice, with duplicate
-// error-type proposals." The rows are real: every grading that names an error
+// ── Repeats ───────────────────────────────────────────────────────────
+// Proposals can grow on every practice, with duplicate error-type
+// proposals. The rows are real: every grading that names an error
 // type the vault doesn't have yet writes a new batch proposing it
 // (`persist_unknown_error_type_proposals` checks the vault's accepted types,
 // not the proposals still waiting), so the same entity waits several times.
-// That is a data issue whose fix changes what grading writes, so it is not
-// this display-only stage's (docs/reviews/ux-phase2.md). The list says so
+// That is a data issue whose fix changes what grading writes, which a
+// display-only list cannot do (docs/reviews/ux-phase2.md). The list says so
 // instead: the first waiting proposal of an entity shows how many times it
 // was proposed, and each later one is marked as a repeat. Simple shell only.
 
@@ -703,7 +703,7 @@ export function ProposalsScreen({
     return snapshot.batches.flatMap((batch) => (collapsed.has(batch.id) ? [] : batch.items));
   }, [snapshot, collapsed]);
 
-  // UX Phase 2 (simple shell): the repeats the list marks; classic shows none.
+  // Simple shell: the repeats the list marks; classic shows none.
   const repeats = useMemo(
     () => (snapshot && simpleShell() ? repeatedPendingProposals(snapshot.batches) : null),
     [snapshot]
@@ -778,7 +778,7 @@ export function ProposalsScreen({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // Simple shell: Ctrl+K is the palette, not "up" (fix round 2).
+      // Simple shell: Ctrl+K is the palette, not "up".
       if (screenLeavesKey(event)) return;
       const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea") return;

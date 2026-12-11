@@ -1,7 +1,7 @@
-// F2 — learner-model review, presented as the GUI mirror of `learnloop diff`.
+// Learner-model review, presented as the GUI mirror of `learnloop diff`.
 // The current state (working hypotheses) is primary; the append-only changelog
 // remains visible as the quieter ledger beside it. Non-monotone events always
-// use a glyph + label + color, never color alone (§4.13).
+// use a glyph + label + color, never color alone.
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { api } from "../api/client";
@@ -104,7 +104,7 @@ function changelogFacetToneLabel(entry: ReviewChangelogEntryDto): string {
     : "touched facets · movement is aggregate";
 }
 
-// A6 (spec_diagnostic_augmentation_v1.md §2 A6). The reason is TYPED server-side;
+// Belief withdrawals. The reason is TYPED server-side;
 // this is only its short label. The full sentence lives in `entry.statement`,
 // which always leads with the withdrawal — a softened restatement must never be
 // able to stand in for the retraction.
@@ -219,7 +219,7 @@ function ChangelogEntry({
       </div>
 
       {isWithdrawal ? (
-        // A6: name the claim in the words the learner was shown, say it is
+        // Name the claim in the words the learner was shown, say it is
         // withdrawn and why, and — when a successor exists — keep the successor
         // visually subordinate so it can never read as a softened restatement.
         <div style={{ marginTop: 7 }}>

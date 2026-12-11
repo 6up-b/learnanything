@@ -223,7 +223,7 @@ export function KnowledgeStrataView({
   onInspect: (id: string) => void;
   /** Pane width in CSS pixels; the timeline stretches to fill it. */
   width?: number;
-  /** Optional LO highlight filter for Active Goal/Quest scope or ↑ Prereqs / ↓ Unlocks cones (WB3 KM). */
+  /** Optional LO highlight filter for Active Goal/Quest scope or ↑ Prereqs / ↓ Unlocks cones. */
   highlightedLoIds?: ReadonlySet<string> | readonly string[] | null;
   /** Optional explicit ● cold-check graduation and ◈ teach-back / spoken markers per LO id. */
   graduationMarkers?: ReadonlyMap<string, readonly StrataGraduationMarker[]> | null;
@@ -417,7 +417,7 @@ export function KnowledgeStrataView({
           const hoverM = hoverT != null ? masteryAt(row.series, hoverT) : null;
           const isDimmedByCone = highlightSet !== null && !highlightSet.has(row.loId);
 
-          // Subtle ● cold-check graduation ticks and ◈ teach-back / spoken ticks (WB3 KM).
+          // Subtle ● cold-check graduation ticks and ◈ teach-back / spoken ticks.
           const derivedTicks: StrataGraduationMarker[] = [];
           let firstColdAdded = false;
           for (const attempt of row.attempts) {
@@ -528,7 +528,7 @@ export function KnowledgeStrataView({
                 />
               ))}
 
-              {/* WB3 KM: ● cold-check graduation and ◈ teach-back / spoken ticks */}
+              {/* ● cold-check graduation and ◈ teach-back / spoken ticks */}
               {rowGradTicks.map((marker, i) => {
                 const mxPos = tx(marker.tMs);
                 const myPos = y + 5;

@@ -1,8 +1,9 @@
-// Teacher TE1: the lesson screen (spec_teacher_v1 §19), the lesson as its own full-screen place.
+// The lesson screen, the lesson as its own full-screen place.
 //
-// Reader workbench RD9a (spec_reader_workbench_v2 §11.1): its content is LessonView (./LessonView), which a desk's
+// Its content is LessonView (./LessonView), which a desk's
 // lesson window shows too; this is that content in the screen frame, unchanged. LessonView's header describes the
-// lesson both show (documents not chat, checks, outages, figures, activity intervals, TE2's question and typed goal).
+// lesson both show (documents not chat, checks, outages, figures, activity intervals, the quick question and typed
+// goal).
 
 import { LessonView, type LessonViewProps } from "./LessonView";
 

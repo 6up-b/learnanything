@@ -57,7 +57,7 @@ import { DockedAsk } from "../components/DockedAsk";
 import { PANEL_FIGURE_COPY, type PanelFigureEvent } from "../components/askFigures";
 import { parseDeferralResult, type PracticeDeferralResult } from "./today/useAdherenceSurface";
 
-/** RW2a (D9): "Work in steps", remembered once chosen, on this device. */
+/** "Work in steps", remembered once chosen, on this device. */
 const WORK_IN_STEPS_KEY = "ll.workbench.workInSteps";
 function rememberedWorkInSteps(): boolean {
   try {
@@ -186,14 +186,14 @@ export function PracticeScreen({
   session: SessionSnapshot;
   practiceItemId: string;
   schedulerCandidateId?: string | null;
-  /** Router R2a: the daily-plan presentation this serve answers (sent on submit). */
+  /** The daily-plan presentation this serve answers (sent on submit). */
   planPresentationId?: string | null;
   /** The proposal a plan-off pick of this item came from: this serve records
-   *  the pick's delivery (canonical sources, Codex re-review F10). */
+   *  the pick's delivery. */
   proposalOrigin?: { proposalId: string; importId: string | null } | null;
   /** This item is a primed retry launched from the feedback source panel. */
   primed?: boolean;
-  /** Fix 3 guided partial redo: the preserved learner work is rendered locked
+  /** Guided partial redo: the preserved learner work is rendered locked
    *  above the editor and the learner rewrites only the failed portion; the
    *  submit composes prefix + redo text as the primed answer. */
   redo?: RedoContext | null;
@@ -202,31 +202,31 @@ export function PracticeScreen({
   restoredAnswer?: string;
   restoredHints?: number;
   restoredSubmissionId?: string | null;
-  /** mvp-0.13 (review F2): the restored draft was being written after "I'm
+  /** mvp-0.13: the restored draft was being written after "I'm
    *  stuck", so it reopens in stuck mode and submits as a stuck answer. */
   restoredStuck?: boolean;
   restoredTeachBack?: TeachBackStateDto | null;
-  /** UX Phase 4 (Codex review F1): the trace a plain self-grade froze before
+  /** The trace a plain self-grade froze before
    *  it showed a full answer. The draft reopens locked to it. */
   restoredDisclosure?: SelfGradeDisclosureDto | null;
-  /** Adaptive difficulty AD1 (§11.2): the restored draft's first-hint marker. */
+  /** The restored draft's first-hint marker. */
   restoredFirstHintProgress?: FirstHintProgress | null;
-  /** AD1 fix round 5 (V4): the restored draft saw a hint of some kind. */
+  /** The restored draft saw a hint of some kind. */
   restoredHintSeen?: boolean;
-  /** Reader CA1 (Q12): the restored draft opened the original page before Submit. */
+  /** The restored draft opened the original page before Submit. */
   restoredPageSeen?: boolean;
   onFeedback: (attemptId: string) => void;
-  /** §5.7: a diagnostic block just closed — releasedFeedback covers every
+  /** A diagnostic block just closed — releasedFeedback covers every
    *  attempt in it, not just the one that closed it. */
   onBlockEnd: (blockEnd: ProbeBlockEndDto, learningObjectId: string, learningObjectTitle: string) => void;
-  /** §5.7 continuity: jump straight to the next observation in an open
+  /** Continuity: jump straight to the next observation in an open
    *  episode with no visible queue round-trip. */
   onContinueDiagnostic: (practiceItemId: string) => void;
   onBack: () => void;
   onCheckpointCleared: (identity?: PracticeCheckpointIdentity) => void;
   /** Mirror of the last flushed draft, so App can restore it if this item is
    *  re-opened before the backend checkpoint is reloaded. */
-  /** Mobile M2a (§6.5): the open session moved to another device. */
+  /** The open session moved to another device. */
   sessionMoved?: boolean;
   onDraftSaved: (draft: {
     practiceItemId: string;
@@ -234,15 +234,15 @@ export function PracticeScreen({
     hintsUsed: number;
     submissionId: string;
     declaredStuck: boolean;
-    /** Router R2a (review F5): restored with the draft. */
+    /** Restored with the draft. */
     planPresentationId: string | null;
-    /** Codex review F1: the frozen trace, when a full answer was shown. */
+    /** The frozen trace, when a full answer was shown. */
     selfGradeDisclosure?: SelfGradeDisclosureDto | null;
-    /** Adaptive difficulty AD1 (§11.2): the first-hint progress marker. */
+    /** The first-hint progress marker. */
     firstHintProgress?: FirstHintProgress | null;
-    /** AD1 fix round 5 (V4): a hint of any kind was seen on this draft. */
+    /** A hint of any kind was seen on this draft. */
     hintSeen?: boolean;
-    /** Reader CA1 (Q12): the original page was opened before Submit. */
+    /** The original page was opened before Submit. */
     pageSeen?: boolean;
   }) => void;
   onTeachBackActive: (active: boolean) => void;
@@ -266,7 +266,7 @@ export function PracticeScreen({
    *  whether an answer was started) so App's command-palette ask carries the
    *  same state the in-screen ask does; null when the screen unmounts. */
   onAskState?: (reader: (() => { openedAtMs: number; attemptProgress: AttemptProgress; workMd?: string }) | null) => void;
-  /** Reader CA2: registers this screen's own Ask opener, so App's palette
+  /** Registers this screen's own Ask opener, so App's palette
    *  Ask opens the docked panel (or the inline one in steps) instead of the
    *  overlay while the panel is on; null when the screen unmounts. */
   onAskOpener?: (open: (() => void) | null) => void;
@@ -274,16 +274,16 @@ export function PracticeScreen({
 }) {
   const [item, setItem] = useState<PracticeItemDetail | null>(null);
   const [answer, setAnswer] = useState(restoredAnswer ?? "");
-  // Meas §3.A6: the optional one-line justification, when this serve elicits
+  // The optional one-line justification, when this serve elicits
   // one. Held apart from `answer` on purpose — it must never reach the draft
   // checkpoint, because a restored draft that silently contained a "[Why this
   // approach]" block would make the learner's line un-retractable.
   const [whyLine, setWhyLine] = useState("");
   const [hintsUsed, setHintsUsed] = useState(restoredHints ?? 0);
-  // RW2a review F2: a book a problem in steps counted comes back to the
+  // A book a problem in steps counted comes back to the
   // answer box with the learner, and counts there as the one hint it was.
   const [bookLeft, setBookLeft] = useState(false);
-  // Reader CA1 (ux_reader_compare_ask_v1 §8.3, Q12): the original page opened
+  // The original page opened
   // before Submit is the book left open: one hint-equivalent, in the same
   // book component a book counted in steps uses (never counted twice), kept
   // with the draft so a restart still counts it.
@@ -295,10 +295,10 @@ export function PracticeScreen({
   // mvp-0.13: "I'm stuck" replaces "I don't know". One tap turns the answer
   // box into "write what you can, or what's confusing you"; the same Submit
   // sends it, empty or not.
-  // Restored with the draft (review F2): a navigation or restart before the
+  // Restored with the draft: a navigation or restart before the
   // grade commits must not turn a stuck answer into an ordinary one.
   const [stuck, setStuck] = useState(Boolean(restoredStuck));
-  // Probe redesign §12: when the LO has an in-progress diagnostic episode, the
+  // When the LO has an in-progress diagnostic episode, the
   // sidecar commits a presentation and this contract enforces measurement
   // conditions — forced diagnostic_probe, no hints, no ask-tutor, deferred
   // feedback, and a "stop diagnosing" escape into tutoring.
@@ -312,22 +312,22 @@ export function PracticeScreen({
   // `retry` when it could not be read (worth asking again), else the check asks nothing more for now.
   const [deferredWait, setDeferredWait] = useState<{ result: AttemptResultDto; item: PracticeItemDetail | null; retry: boolean } | null>(null);
   const [deferredRetrying, setDeferredRetrying] = useState(false);
-  // §7.1: the learner's committed answer confidence (1–5) during a diagnostic
+  // The learner's committed answer confidence (1–5) during a diagnostic
   // block. Logged-only — it never changes grading or scheduling.
   const [answerConfidence, setAnswerConfidence] = useState<number | null>(null);
-  // Adaptive difficulty AD1 (§12): the optional "Felt" tap, sent only when tapped.
+  // The optional "Felt" tap, sent only when tapped.
   const ratingTap = algoConfig().ratingTap;
   const [difficultyRating, setDifficultyRating] = useState<DifficultyRating | null>(null);
-  // AD1 (§11.2): the first-hint progress marker, kept with the draft.
-  // A restored draft that saw a hint (fix round 5, V4: any kind, saved with
+  // The first-hint progress marker, kept with the draft.
+  // A restored draft that saw a hint (any kind, saved with
   // the draft as `hintSeen`; a legacy draft without it: its counted hints)
   // with no saved marker: that hint's timing is unknown, so this attempt
-  // records none (fix round 4, V4; §5.3).
+  // records none.
   const firstHint = useFirstHintProgress({ enabled: algoConfig().firstHintProgress, restored: restoredFirstHintProgress,
                                            hintsBefore: restoredHintSeen === true || (restoredHints ?? 0) > 0 });
   const firstHintRef = useRef(firstHint.value);
   firstHintRef.current = firstHint.value;
-  // AD1 fix round 5 (V4): whether a hint of any kind (an authored reveal, a
+  // Whether a hint of any kind (an authored reveal, a
   // delivered hint, a carried hint or book) was seen on this draft, saved
   // with it whatever the switches. Persistence only: hintsUsed and the
   // assistance count are unchanged.
@@ -350,7 +350,7 @@ export function PracticeScreen({
     errorAttributions: []
   });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  // UX Phase 4 (§7.4): the plain card, unless the library's
+  // The plain card, unless the library's
   // `[ui] practice_feedback = "classic"` restores the card exactly.
   const simple = simplePracticeFeedback();
   const [cardDetailsOpen, setCardDetailsOpen] = useState(false);
@@ -358,7 +358,7 @@ export function PracticeScreen({
   const [checkWhyOpen, setCheckWhyOpen] = useState(false);
   // The plain self-grade: "Partly" asks which parts the learner got.
   const [partlyOpen, setPartlyOpen] = useState(false);
-  // Codex review F1: the whole trace (the answer as Submit sends it and the
+  // The whole trace (the answer as Submit sends it and the
   // volunteered line) frozen in the session checkpoint BEFORE the plain
   // self-grade shows a full answer. While it is set the answer and the line
   // are locked, across a remount or a restart, and Submit sends exactly it.
@@ -384,13 +384,13 @@ export function PracticeScreen({
     submissionId: submissionId.current,
     schedulerCandidateId,
     declaredStuck: stuck,
-    // Router R2a (review F5): saved with the draft so a draft resumed after a
+    // Saved with the draft so a draft resumed after a
     // restart still submits bound to its plan presentation.
     planPresentationId,
     ...(firstHint.value ? { firstHintProgress: firstHint.value } : {}),
     ...(hintSeen ? { hintSeen: true } : {}),
     ...(pageSeen ? { pageSeen: true } : {}),
-    // Codex review F1: set once an earlier attempt's help is opened.
+    // Set once an earlier attempt's help is opened.
     ...({} as { earlierOpened?: boolean })
   });
   const suppressDraftFlush = useRef(false);
@@ -400,11 +400,11 @@ export function PracticeScreen({
   // loading state.
   const reloadOnResume = useRef(false);
   const [vaultChanging, setVaultChanging] = useState(false);
-  // UX fix stage 3 (item 5): a refusal that explains (no hints here, Ask is
+  // A refusal that explains (no hints here, Ask is
   // paused), said on the card. It goes with the question and the check it was
   // about.
   const [refusal, setRefusal] = useState<string | null>(null);
-  // WB3 DA5: Guilt-free "Not right now" exponential-backoff deferral valve (1d -> 3d -> 7d).
+  // Guilt-free "Not right now" exponential-backoff deferral valve (1d -> 3d -> 7d).
   const [deferring, setDeferring] = useState(false);
   const [deferNotice, setDeferNotice] = useState<PracticeDeferralResult | null>(null);
   const deferAvailable = typeof api.practiceDeferNotNow === "function";
@@ -429,8 +429,8 @@ export function PracticeScreen({
   const openedAtMs = useRef(Date.now());
   // Wall-clock seconds from presentation to submission. Deliberately NOT
   // idle-adjusted: subtracting time the learner "wasn't really working" would be
-  // a fabrication, and the metric that consumes this (B5's
-  // `learner_minutes_to_first_unassisted_success`) is denominated in the learner's actual
+  // a fabrication, and the metric that consumes this (the
+  // `learner_minutes_to_first_unassisted_success` measure) is denominated in the learner's actual
   // elapsed experience.
   const elapsedSeconds = () =>
     Math.max(0, Math.round((Date.now() - openedAtMs.current) / 1000));
@@ -438,7 +438,7 @@ export function PracticeScreen({
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
   }, []);
-  // Recognition and effort RE0: the attempt's active seconds, on the router objective's active clock, carried across
+  // The attempt's active seconds, on the router objective's active clock, carried across
   // resumes of this draft under its submission key. Sent beside `latencySeconds`, never blended with it.
   const activeClock = useAttemptClock();
   useEffect(() => {
@@ -451,7 +451,7 @@ export function PracticeScreen({
   // The command-palette ask (App) reads the same state at the moment it opens.
   const attemptProgressRef = useRef<AttemptProgress>("no_draft");
   attemptProgressRef.current = answer.trim() || whyLine.trim() ? "draft_started" : "no_draft";
-  // Owner capture 2026-10-25 (B1): in "Work in steps" the work is the steps
+  // In "Work in steps" the work is the steps
   // (the workbench reports them as they change); null on the answer box.
   const stepsWorkRef = useRef<string | null>(null);
   const onStepsWork = useCallback((workMd: string) => { stepsWorkRef.current = workMd; }, []);
@@ -470,25 +470,25 @@ export function PracticeScreen({
     onAskState(() => askStateRef.current());
     return () => onAskState(null);
   }, [onAskState]);
-  // Reader CA2 (ux_reader_compare_ask_v1 §7): the one Ask panel, while the
+  // The one Ask panel, while the
   // sidecar sends `ask` (ask.panel_enabled). Docked beside the question on the
   // answer box; inline under the focused step in Work in Steps. Off (null),
-  // every path below is the overlay's, exactly as before.
+  // every path below is the overlay's, exactly as without the panel.
   const panelOn = algoConfig().ask !== null;
   const [dockedAsk, setDockedAsk] = useState<AskTarget | null>(null);
   const [stepAskSignal, setStepAskSignal] = useState(0);
-  // §7.7: a substantive question made this check practice with help.
+  // A substantive question made this check practice with help.
   const [askConverted, setAskConverted] = useState(false);
-  // Reader RW5d P3 (§11.3): a figure's take step made this check practice with help.
+  // A figure's take step made this check practice with help.
   const [figureConverted, setFigureConverted] = useState(false);
-  // K8: the questions this attempt asked, in order, with what they counted as.
+  // The questions this attempt asked, in order, with what they counted as.
   const [askRecord, setAskRecord] = useState<Array<{ eventId: string; hintEquivalent: boolean }>>([]);
-  // K6, Q2: *earlier on this question* opened before Submit, counted once per
-  // attempt (its submission key). Codex review F1: recorded on the draft's
+  // *Earlier on this question* opened before Submit, counted once per
+  // attempt (its submission key). Recorded on the draft's
   // checkpoint and counted by the submit's server side (any surface, after a
   // restart too); the screen only shows it.
   const [earlierCountedFor, setEarlierCountedFor] = useState<string | null>(null);
-  // Codex review F7 (K8): the help record as Submit will fold it, read from
+  // The help record as Submit will fold it, read from
   // the server (stored state), so the footer never says less than Submit.
   const [serverRecord, setServerRecord] = useState<HelpRecordDto | null>(null);
   const openAsk = (options?: { proactiveOpen?: boolean }) => {
@@ -496,7 +496,7 @@ export function PracticeScreen({
     if (item?.assessmentHold) return;
     if (panelOn && !options?.proactiveOpen) {
       if (stepsShown.current) {
-        // §7.6: Ask about the focused step, under it.
+        // Ask about the focused step, under it.
         setStepAskSignal((value) => value + 1);
         return;
       }
@@ -511,7 +511,7 @@ export function PracticeScreen({
       // why-line when the learner asks (hints revealed are help, not work);
       // in steps, no step written yet.
       ...askState(),
-      // Canonical sources S4: "Explain this with my work" grounds the tutor in
+      // "Explain this with my work" grounds the tutor in
       // a chosen passage and this draft.
       ...(stepsWorkRef.current === null && answer.trim() ? { draftMd: answer } : {}),
       ...options
@@ -555,13 +555,13 @@ export function PracticeScreen({
       ...(firstHint.value ? { firstHintProgress: firstHint.value } : {}),
       ...(hintSeen ? { hintSeen: true } : {}),
       ...(pageSeen ? { pageSeen: true } : {}),
-      // Codex review F1: kept with the draft's retry key, server-side.
+      // Kept with the draft's retry key, server-side.
       ...(earlierCountedFor !== null && earlierCountedFor === submissionId.current ? { earlierOpened: true } : {})
     };
     suppressDraftFlush.current = false;
   }, [answer, hintsUsed, planPresentationId, practiceItemId, restoredSubmissionId, schedulerCandidateId, session.sessionId, stuck, firstHint.value, hintSeen, pageSeen, earlierCountedFor]);
 
-  // Mobile M2a (§6.5): this session continued on a phone; stop writing until it comes back.
+  // This session continued on a phone; stop writing until it comes back.
   const sessionMovedRef = useRef(sessionMoved);
   sessionMovedRef.current = sessionMoved;
   // Set while "Not right now" settles this question and kept after it (the triage prompt included): the edits that
@@ -603,10 +603,10 @@ export function PracticeScreen({
     await saveDraft();
   }, [saveDraft]);
 
-  // Adaptive hints H2b (spec_adaptive_hints_v1 §4.8): hints written for the
+  // Adaptive hints: hints written for the
   // learner's work, while the sidecar says they are on (`hints` in the app
   // snapshot's config). Off, `adaptive` is null and every path below is the
-  // base's, byte for byte (G-H1).
+  // base's, byte for byte.
   const adaptive = algoConfig().adaptiveHints;
   const [helpStyle, setHelpStyle] = useState(adaptive?.helpStyle ?? "balanced");
   const answerRef = useRef(answer);
@@ -630,7 +630,7 @@ export function PracticeScreen({
     },
     onError
   });
-  // Adaptive difficulty AD1: a hint the panel delivered is a first hint too.
+  // A hint the panel delivered is a first hint too.
   const deliveredHints = adaptiveHints.entries.length;
   useEffect(() => {
     if (deliveredHints > 0) {
@@ -666,7 +666,7 @@ export function PracticeScreen({
     setBookLeft(false);
     setHeldGradingUnavailable(false);
     // A draft whose full answer was already shown reopens locked to the
-    // trace it froze, at the self-grade when it is still needed (F1).
+    // trace it froze, at the self-grade when it is still needed.
     const frozen = restoredDisclosure
       ? { answerMd: restoredDisclosure.answerMd, explanationMd: restoredDisclosure.explanationMd }
       : null;
@@ -748,7 +748,7 @@ export function PracticeScreen({
       }
 
       // No committed result exists, so this really is an item serve. The
-      // session id lets the sidecar decide (and bound) the §3.A6 elicitation;
+      // session id lets the sidecar decide (and bound) the justification elicitation;
       // a plan-off pick's proposal records its delivery with this serve.
       api.getPracticeItem(practiceItemId, session.sessionId, proposalOriginRef.current)
         .then((detail) => {
@@ -764,7 +764,7 @@ export function PracticeScreen({
         .catch((error) => {
           if (!cancelled) setItemLoadError(errorMessage(error, "Could not load this practice item."));
         });
-      // Committing the presentation is the serve event (§5.1). Only a
+      // Committing the presentation is the serve event. Only a
       // successful `active:false` response means ordinary practice.
       api.getProbeContract(practiceItemId, session.sessionId)
         .then((contract) => {
@@ -829,15 +829,15 @@ export function PracticeScreen({
   useEffect(() => setRefusal(null), [practiceItemId, probeActive]);
   const interactionReady = practiceReady && committedRecovery === null && !vaultChanging && !sessionMoved;
 
-  // RW2a: "Work in steps" on an ordinary serve (never a diagnostic check, a
+  // "Work in steps" on an ordinary serve (never a diagnostic check, a
   // teach-back, a guided redo or a primed retry), behind workbench.enabled.
   // An open workbench stays mounted through a vault switch's freeze: it
-  // registers its own steps with the switch and pauses itself (review F8).
+  // registers its own steps with the switch and pauses itself.
   const workbenchAvailable = algoConfig().workbench && practiceReady && committedRecovery === null && !probeActive && !isTeachBack && !redo && !primed;
   const workbenchOffered = workbenchAvailable && !vaultChanging;
   const [wbSession, setWbSession] = useState<WorkbenchSessionDto | null>(null);
-  // The item's problems in steps, looked up for this item (final
-  // verification F2): Submit waits for the lookup, and a failed one is never
+  // The item's problems in steps, looked up for this item: Submit waits
+  // for the lookup, and a failed one is never
   // read as "no assistance" (the server folds a problem's assistance in
   // either way; this is what the learner is shown before Submit).
   const [wbItems, setWbItems] = useState<{ itemId: string | null; sessions: WorkbenchSummaryDto[]; state: "pending" | "ready" | "failed" }>(
@@ -847,7 +847,7 @@ export function PracticeScreen({
   const wbOrigin = planPresentationId ? "plan" : "practice";
   const wbEntry = wbOrigin === "plan" ? "plan" : "practice_screen";
   // The hints already shown on the answer box go with the work into steps,
-  // and come back from it (review F2): the session holds the count, so the
+  // and come back from it: the session holds the count, so the
   // record line and the submit read one durable number.
   const hintsUsedRef = useRef(hintsUsed);
   hintsUsedRef.current = hintsUsed;
@@ -855,18 +855,18 @@ export function PracticeScreen({
   // a problem counted (the server counts a book once, so it is never doubled).
   const carriedRef = useRef({ hints: hintsUsed, book: false });
   // The serve this screen answers goes on the problem, so a resume elsewhere
-  // still submits as it (review F13).
+  // still submits as it.
   const serveRef = useRef({ schedulerCandidateId: schedulerCandidateId ?? null, planPresentationId: planPresentationId ?? null });
   serveRef.current = { schedulerCandidateId: schedulerCandidateId ?? null, planPresentationId: planPresentationId ?? null };
-  // Adaptive hints H2b (review F2; fix round 3, ruling R2): before the
+  // Adaptive hints: before the
   // answer box is hidden, the hints still being written are held (cancelled,
   // or read once when shown first; a job whose outcome is unknown is kept and
   // read when the answer box is back) and every poll stops, so none is
   // delivered where the learner cannot see it. Nothing about the hints goes
   // with the work: the problem's submit folds the hints the server showed on
-  // the answer box itself (ruling R1). Off, the hold is a no-op.
+  // the answer box itself. Off, the hold is a no-op.
   const enteringSteps = useRef(false);
-  // Fix round 4, F11: one answer box -> steps transition at a time. A second
+  // One answer box -> steps transition at a time. A second
   // open or resume while one is in flight is ignored, and a failed one
   // gives the hints back only when it is still the latest transition and
   // the answer box is the surface showing.
@@ -905,7 +905,7 @@ export function PracticeScreen({
         origin: wbOrigin, entry: wbEntry, practiceItemId: item.id, stemMd: item.prompt,
         carriedHints: carriedRef.current.hints, carriedBook: carriedRef.current.book, ...serveRef.current,
         practiceSessionId: session.sessionId ?? null,
-        // Astra batch review: the draft's key, so its Ask thread and budget
+        // The draft's key, so its Ask thread and budget
         // stay this attempt's when the steps are resumed in the Reader.
         submissionId: submissionId.current,
       });
@@ -924,7 +924,7 @@ export function PracticeScreen({
     try {
       heldAt = await handOff();
       // One explicit resume: reopened when set aside, and moved here when it
-      // was worked in the Reader (no book on this screen; review F4).
+      // was worked in the Reader (no book on this screen).
       const result = await api.workbenchOpen({
         origin: wbOrigin, entry: wbEntry, sessionId: entry.sessionId,
         carriedHints: carriedRef.current.hints, carriedBook: carriedRef.current.book, ...serveRef.current,
@@ -941,19 +941,19 @@ export function PracticeScreen({
   }, [beginTransition, endTransition, handOff, handOffFailed, onError, session.sessionId, showSteps, wbEntry, wbOrigin]);
   const backToAnswerBox = useCallback((closing: WorkbenchSessionDto | null) => {
     // The authored hints revealed, and only those: the answer box's reveal
-    // index (fix F15: an earlier attempt's help is never one of them).
+    // index (an earlier attempt's help is never one of them).
     const carried = closing?.carriedHints ?? 0;
     // Hints seen count as seen, even when the item shows fewer today (the
-    // authored hints changed since): never clamped to the list (final F2).
+    // authored hints changed since): never clamped to the list.
     if (carried > 0) setHintsUsed((value) => Math.max(value, carried));
-    // Every assist the problem held comes back: its hints and its book (F2).
+    // Every assist the problem held comes back: its hints and its book.
     if (closing?.record.bookCounted) setBookLeft(true);
-    // Fix F15: an earlier attempt's help the problem carries comes back as
+    // An earlier attempt's help the problem carries comes back as
     // itself (the panel says it is counted; the server's submit counts it).
     const earlier = closing?.earlierOpened === true;
     if (earlier) setEarlierCountedFor(submissionId.current);
     if (carried > 0 || closing?.record.bookCounted || earlier) {
-      // AD1 fix round 5 (V4): carried hints arrive untimed; with no marker
+      // Carried hints arrive untimed; with no marker
       // yet, this attempt's first hint is behind it, timing unknown.
       firstHint.noteUntimedHint();
       seeHint();
@@ -990,7 +990,7 @@ export function PracticeScreen({
   const wbOpenEntry = wbItemSessions.find((entry) => entry.status === "open") ?? wbItemSessions.find((entry) => entry.status === "abandoned") ?? null;
   const stepsMode = workbenchAvailable && wbSession !== null;
   stepsShown.current = stepsMode;
-  // H2b review F2: hints are asked for again once the answer box is back.
+  // Hints are asked for again once the answer box is back.
   useEffect(() => {
     if (stepsMode) {
       enteringSteps.current = false;
@@ -1001,17 +1001,17 @@ export function PracticeScreen({
   // A book counted on this problem, in steps left this visit or on its open
   // problem (after a restart too), counts on the answer box as one hint.
   const bookCarried = bookLeft || wbItemSessions.some((entry) => entry.status === "open" && entry.bookCounted === true);
-  // Reader CA1 (Q12): the original page opened before Submit is the same
+  // The original page opened before Submit is the same
   // book, so it joins the book component (one hint-equivalent however many
   // ways the book was seen); it goes into steps as a carried book too.
   const bookCounts = bookCarried || pageSeen;
-  // Reader CA2 (K6, Q2): an earlier attempt's help opened before Submit is
-  // one hint-equivalent. Codex review F1: the submit counts it server-side,
+  // An earlier attempt's help opened before Submit is
+  // one hint-equivalent. The submit counts it server-side,
   // from the draft's checkpoint, so it is never in the client's count.
   const earlierCounted = earlierCountedFor !== null && earlierCountedFor === submissionId.current;
   const answerHints = hintsUsed + (bookCounts ? 1 : 0);
   carriedRef.current = { hints: hintsUsed, book: bookCounts };
-  // A carried book is a hint the marker never timed (fix round 4, V4).
+  // A carried book is a hint the marker never timed.
   if (bookCarried) firstHint.noteUntimedHint();
   useEffect(() => {
     if (bookCarried) seeHint();
@@ -1022,7 +1022,7 @@ export function PracticeScreen({
     return () => onAskAvailabilityChange(false);
   }, [interactionReady, isTeachBack, onAskAvailabilityChange, probeActive]);
 
-  // RO0 row 3: once the screen knows, Ask's state on this item, for the presentation the plan served it under. The
+  // Once the screen knows, Ask's state on this item, for the presentation the plan served it under. The
   // server writes only a change from what it recorded at the serve. Off a plan, or not ready yet, it says nothing.
   useEffect(() => {
     if (!interactionReady) return;
@@ -1036,10 +1036,10 @@ export function PracticeScreen({
     const onKey = (event: KeyboardEvent) => {
       if (screenLeavesKey(event, { ownChords: true })) return;
       if (vaultFrozen.current) return;
-      // Reader CA1: the original page is a modal; it owns the keys (its Esc closes it).
+      // The original page is a modal; it owns the keys (its Esc closes it).
       if (originalPageOpen.current) return;
-      // RW2a: in steps, the workbench owns the keys (Esc twice is Leave for now).
-      // Owner capture 2026-10-25 (B1): Ask's `?` still opens the tutor (the
+      // In steps, the workbench owns the keys (Esc twice is Leave for now).
+      // Ask's `?` still opens the tutor (the
       // workbench handles it when it has focus; here when nothing does).
       if (stepsMode) {
         if (event.key === "?" && !event.ctrlKey && !event.metaKey && !event.defaultPrevented
@@ -1079,8 +1079,8 @@ export function PracticeScreen({
         if (!isTeachBack) pressStuck();
       } else if (ctrl && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        // Where "Not right now" lets go of the question it is the one way past it (the owner's word over "Skip"),
-        // so the old skip key puts it off too.
+        // Where "Not right now" lets go of the question it is the one way past it, so the old skip key puts it
+        // off too.
         if (deferReplacesSkip) void deferNotNow();
         else void skip();
       } else if (
@@ -1097,10 +1097,10 @@ export function PracticeScreen({
         event.preventDefault();
         if (isTeachBack) {
           // No hints in teach-back: the tutor could leak what the naive
-          // student is probing for. Stage 3: said on the card, not as an error.
+          // student is probing for. Said on the card, not as an error.
           setRefusal(NO_ASK_TEACH_BACK);
         } else if (probeActive) {
-          // §5.5: Ask Tutor is disabled during a diagnostic block; the escape
+          // Ask Tutor is disabled during a diagnostic block; the escape
           // hatch is the explicit stop-and-teach action, which ends measurement.
           setRefusal(NO_ASK_SHORT_CHECK);
         } else {
@@ -1153,23 +1153,23 @@ export function PracticeScreen({
     item?.activeFollowupKind === "cold_retry" || item?.activeFollowupKind === "certification_cold_probe" ||
     assessmentHold !== null;
 
-  // Daily-loop DL2: a due "Check once" is a check on your own (Reader §9.3
-  // item 10). Help is never blocked: the first press opens the help ladder,
+  // A due "Check once" is a check on your own. Help is never blocked: the
+  // first press opens the help ladder,
   // whose header states the consequence before anything is shown; taking a
   // rung (its button, or the hint key again) is the ladder's ordinary
-  // choose-then-take step, with no confirmation dialog (D42). Until feedback
-  // the header names the book and nothing that locates the exercise (D46).
-  // DL2 fix round 4 (F15): an item served as a diagnostic probe is measured
+  // choose-then-take step, with no confirmation dialog. Until feedback
+  // the header names the book and nothing that locates the exercise.
+  // An item served as a diagnostic probe is measured
   // under the probe's duty; the contract carries the check's view for it
   // (chosen server-side: no help promised, no ladder header).
   const intentCheck = (probeActive ? probe?.intentCheck : undefined) ?? item?.intentCheck ?? null;
 
-  // Reader CA1 (ux_reader_compare_ask_v1 §8): the problem as printed, as the
-  // server allows it (D46: during a check on your own only the figure it
+  // The problem as printed, as the
+  // server allows it (during a check on your own only the figure it
   // needs). The original page is the book left open: offered only where a
   // hint may be taken (never in a diagnostic block or on a cold follow-up,
   // which a hint would void) and not in steps, where this screen has no book
-  // (UX §5.1: hidden while the book is hidden).
+  // (hidden while the book is hidden).
   const asPrinted = useAsPrinted(assessmentHold ? undefined : item?.id);
   const originalPageOffered = !probeActive && !onYourOwnCheck && !isTeachBack && !intentCheck?.locatorsHidden;
   function openOriginalPage(target: { extractionId: string; spanId: string; outlineSpanIds: string[] }) {
@@ -1180,14 +1180,14 @@ export function PracticeScreen({
   }
   const [checkHelpOpen, setCheckHelpOpen] = useState(false);
   useEffect(() => setCheckHelpOpen(false), [item?.id]);
-  // Reader CA2 (§15 Q4): a cold follow-up the server serves with the take
+  // A cold follow-up the server serves with the take
   // step (its view carries the ladder header) offers help like any check on
-  // your own; without it, the predecessor's "no hints on this one" stands.
+  // your own; without it, "no hints on this one" stands.
   const coldTakeStep = onYourOwnCheck && Boolean(intentCheck?.helpHeader) && assessmentHold === null;
   const coldCheck = Boolean(intentCheck?.cold) || onYourOwnCheck;
 
-  /** Reader CA2: the practice Ask's target, the attempt's key and the live
-   *  draft read at send (§7.2), never the draft as it was when it opened. */
+  /** The practice Ask's target, the attempt's key and the live
+   *  draft read at send, never the draft as it was when it opened. */
   function practiceAskTarget(extra?: Partial<AskTarget>): AskTarget {
     return {
       context: "practice",
@@ -1197,14 +1197,14 @@ export function PracticeScreen({
       submissionId: submissionId.current,
       readDraft: () => stepsWorkRef.current ?? answerRef.current,
       // The context line names the exercise, never during a check on your
-      // own (D46: nothing that locates it).
+      // own (nothing that locates it).
       itemLabel: item?.canonicalExercise && !intentCheck?.locatorsHidden ? item.canonicalExercise.label : undefined,
       coldCheck,
       ...extra
     };
   }
 
-  /** Reader RW5d P3 (§6.4): a figure from the panel counted a hint (the
+  /** A figure from the panel counted a hint (the
    *  server's fold counts it at Submit: the record is read back), or its take
    *  step converted the check. */
   function onFigureEvent(event: PanelFigureEvent) {
@@ -1214,12 +1214,12 @@ export function PracticeScreen({
 
   function onAskAnswered(answered: { eventId: string; hintEquivalent: boolean }) {
     setAskRecord((record) => (record.some((entry) => entry.eventId === answered.eventId) ? record : [...record, answered]));
-    // §7.7: only a question about the maths changes the banner.
+    // Only a question about the maths changes the banner.
     if (coldCheck && answered.hintEquivalent) setAskConverted(true);
     refreshHelpRecord();
   }
 
-  /** Codex review F7: read the attempt's help record (the server's fold). */
+  /** Read the attempt's help record (the server's fold). */
   const refreshHelpRecord = useCallback(() => {
     if (!panelOn || !session.sessionId || !practiceItemId) return;
     const key = submissionId.current;
@@ -1241,13 +1241,13 @@ export function PracticeScreen({
     if (shownHintCount > 0) refreshHelpRecord();
   }, [shownHintCount, refreshHelpRecord]);
 
-  /** Codex review F2 (K9): take worked help from the ladder after an Ask
+  /** Take worked help from the ladder after an Ask
    *  answer was withheld (recorded as that rung only if taken). */
   const takeWorkedFromAsk = adaptive && !probeActive && !isTeachBack
     ? (level: 4 | 5) => { void adaptiveHints.takeWorked(level); }
     : undefined;
 
-  // Esc returns focus to where it was when the panel opened (§7.1).
+  // Esc returns focus to where it was when the panel opened.
   const askReturnFocus = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (dockedAsk) askReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -1264,7 +1264,7 @@ export function PracticeScreen({
     const key = submissionId.current;
     setEarlierCountedFor(key);
     seeHint();
-    // Codex review F1: recorded on the draft at once (its checkpoint is what
+    // Recorded on the draft at once (its checkpoint is what
     // the submit counts), then the record is read back.
     latestDraft.current = { ...latestDraft.current, submissionId: key, earlierOpened: true };
     void (draftSavingDisabled() ? Promise.resolve() : saveDraft()).catch(() => undefined).then(() => refreshHelpRecord());
@@ -1278,20 +1278,20 @@ export function PracticeScreen({
       return;
     }
     if (intentCheck?.helpHeader && !checkHelpOpen) {
-      // D42: open the ladder first; its header says what taking help means.
+      // Open the ladder first; its header says what taking help means.
       // Only on a check served cold: an item whose answer was seen is
-      // practice already (Codex review F3), so help is taken as usual.
+      // practice already, so help is taken as usual.
       setCheckHelpOpen(true);
       return;
     }
     if (probeActive) {
-      // §5.5: authored hints are disabled during a diagnostic block.
+      // Authored hints are disabled during a diagnostic block.
       setRefusal(NO_HINTS_SHORT_CHECK);
       return;
     }
     if (adaptive) {
-      // Adaptive hints H2b: the press asks for a hint written for this work,
-      // only where its panel is shown (review F2: never in steps, whichever
+      // Adaptive hints: the press asks for a hint written for this work,
+      // only where its panel is shown (never in steps, whichever
       // control was pressed).
       if (stepsMode || enteringSteps.current) return;
       void adaptiveHints.press();
@@ -1303,27 +1303,27 @@ export function PracticeScreen({
   /** Today's authored path, exactly (with adaptive hints off, or when the
    *  sidecar answers that they are). */
   function revealAuthoredHint() {
-    // Adaptive difficulty AD1: the first hint seen sets the progress marker.
+    // The first hint seen sets the progress marker.
     if (item && hintsUsed < item.hints.length) {
       firstHint.mark(attemptProgressRef.current);
       seeHint();
     }
-    // Adaptive hints H0: the hint this press shows (none past the last one).
+    // The hint this press shows (none past the last one).
     if (item && session.sessionId && hintsUsed < item.hints.length) {
       recordHintReveal({ sessionId: session.sessionId, practiceItemId: item.id, submissionId: submissionId.current, authoredIndex: hintsUsed, answerMd: answer, revealedAt: new Date().toISOString() });
     }
     setHintsUsed((value) => Math.min(item?.hints.length ?? 0, value + 1));
   }
 
-  /** Adaptive hints H2b: the item's hint `index`, taken instead of a hint
+  /** The item's hint `index`, taken instead of a hint
    *  still being written (the request was cancelled first): the client's
-   *  own reveal, client-counted as before. Resolves to its telemetry row. */
+   *  own reveal, client-counted as without adaptive hints. Resolves to its telemetry row. */
   async function revealAuthoredAt(index: number): Promise<string | null> {
     if (!item || !session.sessionId) return null;
     firstHint.mark(attemptProgressRef.current);
     seeHint();
     // Counted at once for a hand-off into steps that reads it before the
-    // next render (review F1); the render sets the ref from the state.
+    // next render; the render sets the ref from the state.
     carriedRef.current = { ...carriedRef.current, hints: carriedRef.current.hints + 1 };
     setHintsUsed((value) => value + 1);
     try {
@@ -1342,7 +1342,7 @@ export function PracticeScreen({
     try {
       const stopped = await api.stopProbeDiagnosing(item.id);
       setProbe(null);
-      // §3: measurement ends and teaching begins. The typed transition decision is already persisted on the
+      // Measurement ends and teaching begins. The typed transition decision is already persisted on the
       // episode: a lesson reads it through the episode id, and the tutor (the fallback) opens with it proactively.
       const askTutor = () => openAsk({ proactiveOpen: true });
       if (onTeachFromCheck) {
@@ -1365,13 +1365,13 @@ export function PracticeScreen({
     if (cancelled()) return false;
     const learningObjectId = recoveredItem?.learningObjectId ?? result.learningObjectId;
     const learningObjectTitle = recoveredItem?.learningObjectTitle ?? result.learningObjectId;
-    // §5.7: the block just closed — the unified review covers every attempt
+    // The block just closed — the unified review covers every attempt
     // in it (releasedFeedback), not just the one that closed it.
     if (result.probeBlockEnd) {
       onBlockEnd(result.probeBlockEnd, learningObjectId, learningObjectTitle);
       return true;
     }
-    // §5.6: feedback stays deferred while the diagnostic block is still
+    // Feedback stays deferred while the diagnostic block is still
     // measuring — stay inside the block by jumping straight to whatever the
     // episode serves next, instead of round-tripping through the queue.
     if (result.probeEpisode?.feedbackDeferred) {
@@ -1427,8 +1427,8 @@ export function PracticeScreen({
     editor?.focus();
   }
 
-  /** Phase 4's plain self-grade shows a full answer: freeze the whole trace
-   *  first (Codex review F1), and grade without the answer when the freeze is
+  /** The plain self-grade shows a full answer: freeze the whole trace
+   *  first, and grade without the answer when the freeze is
    *  not confirmed. Every way into the plain self-grade goes through here. */
   async function freezeBeforeSelfGrade(itemId: string, key: string): Promise<void> {
     if (!item || !simple || disclosed || probeActive || !expectedAnswerText(item.expectedAnswer).trim()) return;
@@ -1469,7 +1469,7 @@ export function PracticeScreen({
       setSelfGradeVisible(true);
       return;
     }
-    // Phase 4's plain self-grade submits only through Got it / Partly /
+    // The plain self-grade submits only through Got it / Partly /
     // Missed (or the detailed numbers): a second ^↵ must never send the
     // untouched all-zero grade as if the learner had chosen "Missed".
     if (simple && fallbackRequired && !gradeOverride && !selfGradeDetailsOpen && !emptyStuck) return;
@@ -1490,9 +1490,9 @@ export function PracticeScreen({
         // prefix plus the learner's rewritten portion, separated by a paragraph
         // break — mirroring repair_splice's end-append join. The grader sees
         // one whole answer; only the redo text was written now. A trace frozen
-        // before a full answer was shown is sent exactly as frozen (F1).
+        // before a full answer was shown is sent exactly as frozen.
         answerMd: disclosed ? disclosed.answerMd : redo ? composeRedoAnswer(redo.learnerWorkPrefix, answer) : answer,
-        // Meas §3.A6 rule 3 made structural, and made structural on the WIRE:
+        // The line stays apart from the answer, structurally and on the WIRE:
         // the volunteered line is its own field, and the sidecar joins it into
         // the single trace the grader reads. The client never learns the
         // heading that delimits the line; the sidecar owns it. A
@@ -1500,15 +1500,15 @@ export function PracticeScreen({
         // for "declined", so nothing can turn an empty field into a hint, a
         // skip, or a failure.
         explanationMd: disclosed ? disclosed.explanationMd : whyLine.trim() || null,
-        // §12: an active diagnostic block forces the recording attempt type.
+        // An active diagnostic block forces the recording attempt type.
         attemptType: probeActive ? "diagnostic_probe" : chooseAttemptType(item.attemptTypesAllowed, answerHints),
-        // The answer box's hints and a book counted in steps (review F2).
+        // The answer box's hints and a book counted in steps.
         hintsUsed: answerHints,
-        // RW2b fix round 5: the authored reveals on their own; the server
+        // The authored reveals on their own; the server
         // adds the book and the workbench's help from its own records, once.
         authoredHints: hintsUsed,
-        // Fix round 12: whether that count holds a book (its own component);
-        // Reader CA1: the original page opened before Submit is that book.
+        // Whether that count holds a book (its own component);
+        // the original page opened before Submit is that book.
         bookCounted: bookCounts,
         latencySeconds: elapsedSeconds(),
         activeSeconds: activeClock.seconds(),
@@ -1527,7 +1527,7 @@ export function PracticeScreen({
             : null,
         // mvp-0.13: written after "I'm stuck" (it may be empty).
         ...(stuck ? { declaredStuck: true } : {}),
-        // Adaptive difficulty AD1: only when tapped / set (logged only).
+        // Only when tapped / set (logged only).
         ...(difficultyRating ? { difficultyRating } : {}),
         ...(firstHint.value ? { firstHintProgress: firstHint.value } : {})
       });
@@ -1551,7 +1551,7 @@ export function PracticeScreen({
       } else if (command?.code === "grading_fallback_required") {
         setFallbackRequired(true);
         // The grader went away mid-submit: the plain self-grade opens the
-        // same way as the first Submit, frozen before any full answer (F1).
+        // same way as the first Submit, frozen before any full answer.
         if (!emptyStuck) await freezeBeforeSelfGrade(submittedItemId, submittedKey);
         if (!mountedRef.current) return;
         setSelfGradeVisible(true);
@@ -1661,7 +1661,7 @@ export function PracticeScreen({
     );
   }
   if (committedRecovery && simple) {
-    // §7.4 "Submission needs recovery": one plain line and one action; the
+    // "Submission needs recovery": one plain line and one action; the
     // attempt id and the raw message go in details.
     return (
       <div className="screen">
@@ -1766,7 +1766,7 @@ export function PracticeScreen({
     return (
       <div className="screen-scroll">
         {simple ? (
-          // From Today's press until the question is on screen (owner case 1): the question's own read.
+          // From Today's press until the question is on screen: the question's own read.
           <Waiting testId="question-wait" line={WAITING_COPY.openingQuestion} style={{ padding: "18px 0" }} />
         ) : (
           <Card>{item ? "Verifying diagnostic safeguards..." : "Loading practice item..."}</Card>
@@ -1795,11 +1795,11 @@ export function PracticeScreen({
         {simple ? null : <SectionHeader>Practice item</SectionHeader>}
         <Card focused>
           {simple ? (
-            // §7.4 W5: the topic, and ⋯ for the card's controls. The item id,
+            // The topic, and ⋯ for the card's controls. The item id,
             // the mode, the grader and the estimate are receipts (details).
             <div style={{ display: "flex", alignItems: "baseline", gap: 10, fontSize: 13 }}>
               <span style={{ color: COLOR.textDim }}>{item.learningObjectTitle}</span>
-              {/* An honest label, quiet (§4.2): a primed retry or a redo is
+              {/* An honest label, quiet: a primed retry or a redo is
                   practice with help. */}
               {primed && !onYourOwnCheck ? <span style={quietLine}>◌ with help</span> : null}
               <span style={{ flex: 1 }} />
@@ -1825,7 +1825,7 @@ export function PracticeScreen({
           </div>
           )}
           {probeActive && simple ? (
-            // §7.4: a short check looks like any other question, with one
+            // A short check looks like any other question, with one
             // line on when feedback comes and the way out into teaching.
             <div style={{ ...quietLine, marginTop: 8, display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
               <span>Feedback comes when this short check ends · hints are off for now</span>
@@ -1880,7 +1880,7 @@ export function PracticeScreen({
               </div>
             </div>
           ) : null}
-          {/* 1f: a cold-lane follow-up (repair cold retry / certification cold
+          {/* A cold-lane follow-up (repair cold retry / certification cold
               probe) is one delayed unassisted measurement. apply_attempt hard-
               rejects it hinted or primed ("a cold retry must be unassisted and
               unprimed"), so say that HERE, next to where the hint key lives,
@@ -1900,8 +1900,8 @@ export function PracticeScreen({
               ) : null}
             </>
           ) : intentCheck?.banner ? (
-            // DL2: the cold banner (Reader §9.3 item 10), provenance-free.
-            // Reader CA2 (§7.7): it changes only after a question about the
+            // The cold banner, provenance-free.
+            // It changes only after a question about the
             // maths; a clarification leaves it as it was.
             <div className="hint-banner" role="status" data-testid="intent-check-banner" style={{ borderColor: COLOR.amber }}
               {...(intentCheck.beingAnsweredIn ? { "data-being-answered": intentCheck.beingAnsweredIn } : {})}>
@@ -1909,7 +1909,7 @@ export function PracticeScreen({
             </div>
           ) : null}
           {coldTakeStep || assessmentHold ? null : simple && onYourOwnCheck ? (
-            // The quiet line (§7.4, Reader doc U11), provenance-free: naming
+            // The quiet line, provenance-free: naming
             // what it checks would hand over the material it measures.
             <div style={{ ...quietLine, marginTop: 8 }}>
               {primed
@@ -1932,26 +1932,26 @@ export function PracticeScreen({
               <Faint>±{Math.sqrt(item.mastery.variance).toFixed(2)}</Faint>
             </div>
           ) : null}
-          {/* Meas §3.A2/§3.A3: the whole stimulus, not just the prompt. An
+          {/* The whole stimulus, not just the prompt. An
               error hunt's worked solution and a laddered-stem part's shared
               setup are as load-bearing as the question itself, and this is the
               renderer both practice and exams mount so a surface cannot carry
               one and forget the other. */}
-          {/* In steps, the problem as the session froze it (RW2a review F1):
+          {/* In steps, the problem as the session froze it:
               the statement and required method it is graded against. */}
           <ItemPresentation presentation={stepsMode && wbSession?.presentation ? wbSession.presentation : item.presentation} />
-          {/* Reader CA1: the problem as printed, free (its own blocks only). */}
+          {/* The problem as printed, free (its own blocks only). */}
           <AsPrinted key={`${item.id}:${asPrinted?.kind ?? "none"}`} view={asPrinted} practiceItemId={item.id} altText={item.prompt} />
-          {/* Adaptive difficulty AD2+AD3 (§12): why the plan's draw chose this item, one quiet line. */}
+          {/* Why the plan's draw chose this item, one quiet line. */}
           <WhyThisItem planPresentationId={planPresentationId} />
           {item.canonicalExercise && intentCheck?.locatorsHidden ? (
-            // DL2 (D46, G61): during a check on your own, the book's name only:
+            // During a check on your own, the book's name only:
             // no exercise number, page, section, link or why until feedback.
             <div className="queue-meta" data-testid="canonical-exercise" style={{ fontSize: 11 }}>
               <Faint>From {item.canonicalExercise.sourceTitle?.trim() || "your book"}</Faint>
             </div>
           ) : item.canonicalExercise ? (
-            // Canonical sources S1: where this exercise comes from and how far
+            // Where this exercise comes from and how far
             // its answer key has been checked, said plainly.
             <div className="queue-meta" data-testid="canonical-exercise" style={{ fontSize: 11 }}>
               <Faint>
@@ -1969,7 +1969,7 @@ export function PracticeScreen({
               ) : null}
             </div>
           ) : asPrinted?.kind === "page" && asPrinted.locator && !intentCheck?.locatorsHidden ? (
-            // Reader CA1 (Codex review F4): a problem imported from a Reader
+            // A problem imported from a Reader
             // selection has no canonical exercise, but its page is the book's:
             // the same locator and original page, as the server allows them.
             <div className="queue-meta" data-testid="printed-locator" style={{ fontSize: 11 }}>
@@ -2054,7 +2054,7 @@ export function PracticeScreen({
           ) : (
           <>
           {redo && simple ? (
-            // Redo the part you missed (§7.5): what to fix, and the learner's
+            // Redo the part you missed: what to fix, and the learner's
             // correct work kept above the box. The step ids and the
             // measurement bookkeeping are receipts, not the learner's.
             <div style={{ marginTop: 10 }}>
@@ -2140,7 +2140,7 @@ export function PracticeScreen({
             </div>
           ) : null}
           {workbenchOffered && !stepsMode ? (
-            // RW2a (D9): a remembered choice, beside the answer box, never instead of it.
+            // A remembered choice, beside the answer box, never instead of it.
             <div style={{ display: "flex", gap: 12, alignItems: "baseline", marginTop: 6, flexWrap: "wrap" }}>
               <button
                 type="button"
@@ -2174,10 +2174,10 @@ export function PracticeScreen({
                 layout="full"
                 hideProblem
                 autoFocus
-                // RE0: the steps continue this attempt: one clock, this screen's.
+                // The steps continue this attempt: one clock, this screen's.
                 activeSeconds={() => activeClock.seconds()}
                 practiceSessionId={session.sessionId}
-                // This screen's serve, always named as one pair (review F15).
+                // This screen's serve, always named as one pair.
                 schedulerCandidateId={schedulerCandidateId ?? null}
                 planPresentationId={planPresentationId ?? null}
                 onLeave={(closing) => {
@@ -2194,7 +2194,7 @@ export function PracticeScreen({
                   refreshWbItemSessions();
                 }}
                 onSubmitted={(result) => {
-                  // Owner capture 2026-10-25 (B3, B4): the steps answered the
+                  // The steps answered the
                   // item, so the answer box's draft (its retry key, its hints,
                   // its offer binding) is superseded: never saved again on
                   // unmount nor restored when the item is served again (the
@@ -2205,7 +2205,7 @@ export function PracticeScreen({
                   onFeedback(result.attempt.attemptId);
                 }}
                 onAsk={() => openAsk()}
-                // Reader CA2 (§7.6): Ask about the focused step, inline under
+                // Ask about the focused step, inline under
                 // it; a whole-problem question at the foot of the steps.
                 {...(panelOn ? {
                   askSignal: stepAskSignal,
@@ -2236,9 +2236,9 @@ export function PracticeScreen({
             <MathLiveEditor
               value={answer}
               onChange={setAnswer}
-              // Phase 4: grading yourself against a full answer locks the
+              // Grading yourself against a full answer locks the
               // answer first, so seeing the answer cannot change it; the lock
-              // is the frozen trace's, so it outlives a remount (F1).
+              // is the frozen trace's, so it outlives a remount.
               disabled={submitting || disclosed !== null || (simple && fallbackRequired && selfGradeVisible)}
               placeholder={
                 stuck
@@ -2255,7 +2255,7 @@ export function PracticeScreen({
           </div>
           <div ref={belowRef}>
             {simple && disclosed && !selfGradeVisible ? (
-              // A resumed draft whose full answer was already shown (F1).
+              // A resumed draft whose full answer was already shown.
               <div style={{ ...quietLine, marginTop: 6 }} data-testid="frozen-answer-note">
                 You've seen a full answer, so your answer stays as you wrote it.
               </div>
@@ -2287,7 +2287,7 @@ export function PracticeScreen({
             {simple ? null : (
               <div className="queue-meta">{answer.length} chars · {answer.split(/\s+/).filter(Boolean).length} words</div>
             )}
-            {/* Meas §3.A6 elicitation — one line at a decision point, offered
+            {/* The justification elicitation — one line at a decision point, offered
                 only where the answer underdetermines the reasoning, and only
                 while the per-session budget lasts. It is a field, not a step:
                 it never gates Submit, it is never validated, and a blank one
@@ -2307,7 +2307,7 @@ export function PracticeScreen({
                   className="text-input"
                   value={whyLine}
                   onChange={(event) => setWhyLine(event.target.value)}
-                  // Frozen with the answer before a full answer is shown (F1).
+                  // Frozen with the answer before a full answer is shown.
                   disabled={submitting || disclosed !== null || (simple && fallbackRequired && selfGradeVisible)}
                   placeholder="one line — or leave it blank"
                   style={{ width: "100%", fontSize: 12 }}
@@ -2320,7 +2320,7 @@ export function PracticeScreen({
               </div>
             ))}
             {intentCheck?.helpHeader && checkHelpOpen && hintsUsed === 0 && adaptiveHints.entries.length === 0 ? (
-              // DL2 (D42): the help ladder's header states the consequence;
+              // The help ladder's header states the consequence;
               // nothing is shown until a rung is taken.
               <div className="hint-banner" data-testid="intent-check-help" style={{ display: "grid", gap: 6 }}>
                 <div>{intentCheck.helpHeader}</div>
@@ -2333,13 +2333,13 @@ export function PracticeScreen({
             ) : null}
             {adaptive ? (
               <HintPanel hints={adaptiveHints} answer={answer} helpStyle={helpStyle}
-                // RW5d P3 (§11.4): an explore_figure hint opens its figure on this attempt.
+                // An explore_figure hint opens its figure on this attempt.
                 figureTarget={adaptiveHints.entries.some((entry) => entry.result.kind === "explore_figure")
                   ? practiceAskTarget() : undefined}
                 onFigureEvent={onFigureEvent} />
             ) : null}
             {panelOn && !isTeachBack && !probeActive ? (
-              // Reader CA2 (§7.5, K8): one help record for the attempt, in
+              // One help record for the attempt, in
               // order, each with its cost; Submit counts the same things.
               <div data-testid="help-record" style={{ ...quietLine, marginTop: 8 }}>
                 {helpRecordLine({
@@ -2355,7 +2355,7 @@ export function PracticeScreen({
               </div>
             ) : null}
             {hintsUsed > item.hints.length ? (
-              // Hints seen in steps that the item no longer shows still count (final F2).
+              // Hints seen in steps that the item no longer shows still count.
               <div className="hint-banner" data-testid="hints-carried">
                 <Pill tone="amber">hint</Pill> {hintsUsed - item.hints.length} hint{hintsUsed - item.hints.length === 1 ? "" : "s"} you saw earlier on this problem {hintsUsed - item.hints.length === 1 ? "counts" : "count"}
               </div>
@@ -2376,7 +2376,7 @@ export function PracticeScreen({
               </div>
             ) : null}
             {submitting && simple ? (
-              // The owner case 2 wait (submit to feedback): the shared line, after its delay, so a self-grade
+              // The submit-to-feedback wait: the shared line, after its delay, so a self-grade
               // that saves at once flashes nothing. With no AI grading the answer is saved, not checked.
               <Waiting
                 testId="grading-wait"
@@ -2391,7 +2391,7 @@ export function PracticeScreen({
                 answer={disclosed ? disclosed.answerMd : redo ? composeRedoAnswer(redo.learnerWorkPrefix, answer) : answer}
                 // A short check withholds the answer until it ends (its
                 // contract's answerRevealDisabled): grade without it there.
-                // Elsewhere it shows only once the trace is frozen (F1).
+                // Elsewhere it shows only once the trace is frozen.
                 showFullAnswer={!probeActive && disclosed !== null && !disclosureFailed}
                 exposureKey={submissionId.current}
                 recordDisplay={
@@ -2438,7 +2438,7 @@ export function PracticeScreen({
               />
             ) : null}
             {simple ? (
-              // §7.4: Hint, I'm stuck, Ask and Skip are buttons (they keep
+              // Hint, I'm stuck, Ask and Skip are buttons (they keep
               // their keys). A short check offers neither hints nor Ask; a
               // check on your own offers no hint.
               <div className="form-row" style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -2579,11 +2579,11 @@ export function PracticeScreen({
                 </button>
               </div>
             ) : null}
-            {/* §4.6 calibration duel — predicting the correctness of the answer
+            {/* Calibration duel — predicting the correctness of the answer
                 they just composed (not the prompt). Placed under the row with
                 Submit: it appears once the learner types, and above Submit it
-                moved Submit down under the pointer, so a click meant for Submit
-                chose a confidence. Shown only once the draft is
+                would move Submit down under the pointer, so a click meant for Submit
+                would choose a confidence. Shown only once the draft is
                 non-empty; a 1–5 tap that is stored as-is (never mapped to a
                 probability in the UI). Locked once Submit is pressed (pre-reveal),
                 always skippable, never gates submission, absence is unscored — no
@@ -2603,8 +2603,8 @@ export function PracticeScreen({
                     <button
                       key={level}
                       type="button"
-                      // Phase 4: small inline buttons (the queue-row grid
-                      // stretched each one across the card).
+                      // Small inline buttons (the queue-row grid would
+                      // stretch each one across the card).
                       className={simple ? (on ? "plain-action primary" : "plain-action") : on ? "queue-row focused" : "queue-row"}
                       style={simple
                         ? { padding: "1px 8px", fontSize: 11, fontFamily: FONT_MONO, opacity: on ? 1 : 0.7 }
@@ -2632,7 +2632,7 @@ export function PracticeScreen({
               </div>
             ) : null}
             {simple && cardDetailsOpen ? (
-              // The card's receipts (§4.3): the question's id (opens the
+              // The card's receipts: the question's id (opens the
               // inspector, which keeps an unanswered question's answer to
               // itself), the mode, the grader, the estimate, the counts and
               // where the question came from.
@@ -2661,7 +2661,7 @@ export function PracticeScreen({
       </div>
       </DockedAsk>
       {originalPage && item ? (
-        // Reader CA1: the whole page, the problem's blocks outlined; the view
+        // The whole page, the problem's blocks outlined; the view
         // records its exposure (get_span_view), and it counted as the book above.
         <OpenInSource
           extractionId={originalPage.extractionId}
@@ -2674,7 +2674,7 @@ export function PracticeScreen({
         />
       ) : null}
       {refusal ? (
-        // UX fix stage 3 (item 5): a refusal that explains is said here, by
+        // A refusal that explains is said here, by
         // the keys that asked, as a quiet status line; never the red error.
         <div data-testid="practice-refusal" role="status" style={{ ...quietLine, padding: "4px 14px" }}>
           {refusal}
@@ -2686,7 +2686,7 @@ export function PracticeScreen({
           : [adaptive && !stepsMode ? { key: "^h", label: "hint", onClick: revealHint } : { key: "^h", label: "hint" }]),
         { key: "^d", label: "I'm stuck" },
         ...deferKeys,
-        // Reader CA2 (§7.6): in steps the key asks about the focused step.
+        // In steps the key asks about the focused step.
         ...(probeActive ? [] : [{ key: "?", label: panelOn && stepsMode ? "ask about this step" : "ask" }]),
         { key: "esc", label: "back" }
       ] : isTeachBack ? [
@@ -2747,7 +2747,7 @@ function TeachBackConversation({
   // startupStartedRef in App.tsx); the retry button bypasses it on purpose.
   const startedRef = useRef(false);
   const transcriptRef = useRef<HTMLDivElement | null>(null);
-  // Recognition and effort RE0: the conversation's active seconds, carried across resumes under its own key; the
+  // The conversation's active seconds, carried across resumes under its own key; the
   // server uses them when this turn finishes the conversation (the graded attempt), and ignores them before.
   const activeClock = useAttemptClock();
   const clockKey = `teach_back:${session.sessionId}:${item.id}`;
@@ -2976,7 +2976,7 @@ function gradeFromParts(
   };
 }
 
-// UX Phase 4 (§7.4): with no AI, the learner grades against a full answer.
+// With no AI, the learner grades against a full answer.
 // The answer is locked first; three choices, Got it · Partly · Missed, and
 // "Partly" asks which parts. The per-criterion numbers, fatal errors and
 // attribution chips are details (the classic panel, with "out of N").
@@ -3003,7 +3003,7 @@ function PlainSelfGrade({
   showFullAnswer: boolean;
   /** The draft's retry key: the key's display rows belong to it. */
   exposureKey: string;
-  /** One display row for the key on this pending draft (round 3 F1). */
+  /** One display row for the key on this pending draft. */
   recordDisplay?: RecordDisplay;
   submitting: boolean;
   partlyOpen: boolean;
@@ -3019,7 +3019,7 @@ function PlainSelfGrade({
 }) {
   const criteria = item.rubric?.criteria ?? [];
   const fullAnswer = expectedAnswerText(item.expectedAnswer).trim();
-  // The key is an exposure from the moment it shows (round 3 F1): on screen
+  // The key is an exposure from the moment it shows: on screen
   // only while a committed row covers it, written while the draft is pending
   // so every other production is judged against it; this draft's own
   // frozen trace is exempt.
@@ -3092,8 +3092,8 @@ function SelfGradePanel({
   setValue: (next: SelfGradeInputDto) => void;
   scorePreview: number;
   fieldErrors: Record<string, string>;
-  /** Phase 4's details: no outage banner (the plain grade says it), and each
-   *  criterion says what it is out of (usability round 1, m12). */
+  /** The plain details: no outage banner (the plain grade says it), and each
+   *  criterion says what it is out of. */
   plain?: boolean;
 }) {
   return (
@@ -3296,7 +3296,7 @@ function RedoWhatToFix({ lines, label, style }: { lines: RedoContext["missedLine
   );
 }
 
-// Guided redo (Fix 3): compose the preserved prefix and the learner's rewritten
+// Guided redo: compose the preserved prefix and the learner's rewritten
 // portion into one answer. A paragraph break separates them unless one is
 // already there — the same end-append junction rule repair_splice enforces
 // server-side, so the graded text never runs the redo into the kept sentence.
@@ -3307,7 +3307,7 @@ function composeRedoAnswer(prefix: string, redoText: string): string {
   return `${prefix}\n\n${suffix}`;
 }
 
-// Adaptive hints H0: one telemetry row per authored hint revealed. Fire and
+// Adaptive hints: one telemetry row per authored hint revealed. Fire and
 // forget: never awaited, any failure (a sidecar without the RPC included)
 // ignored, and nothing rendered depends on it; submit still sends the count.
 function recordHintReveal(input: Parameters<typeof api.recordHintReveal>[0]): void {
@@ -3320,25 +3320,25 @@ function recordHintReveal(input: Parameters<typeof api.recordHintReveal>[0]): vo
 
 // Prefer hinted_attempt when hints were used and the item allows it; otherwise
 // fall back to the item's default recording attempt type.
-/** Reader CA2 (§7.5, K8): the attempt's help record in one line, in the
+/** The attempt's help record in one line, in the
  *  learner's words, each part with its cost ("help used: nothing yet"). */
 export function helpRecordLine({ hints, entries, book, earlier, questions, server }: {
   hints: number;
-  /** Codex re-review F14: the screen's hint entries (adaptive hints), by
+  /** The screen's hint entries (adaptive hints), by
    *  identity and level, so worked help is never also counted as a hint and
    *  an entry the server lists is never counted twice. */
   entries?: ReadonlyArray<{ assistId: string | null; level: number | null }>;
   book: boolean;
   earlier: boolean;
   questions: ReadonlyArray<{ hintEquivalent: boolean; eventId?: string }>;
-  /** Codex review F7: the server's record, in order (what Submit folds);
+  /** The server's record, in order (what Submit folds);
    *  absent until read, then the screen's own items fill only what the
    *  server does not hold (the authored hints it counts, the book). */
   server?: HelpRecordDto | null;
 }): string {
   const parts: string[] = [];
   if (!server) {
-    // Fix round F14: with no record read (the transcript is unavailable),
+    // With no record read (the transcript is unavailable),
     // the screen's entries are still classified by level: L4-L5 is worked
     // help (it primes, never a hint), the rest are hints.
     const worked = (entries ?? []).filter((entry) => (entry.level ?? 0) >= 4).map((entry) => entry.level as number);
@@ -3358,7 +3358,7 @@ export function helpRecordLine({ hints, entries, book, earlier, questions, serve
   let clientOnly: number;
   let clientWorked: number[] = [];
   if (entries) {
-    // By identity (re-review F14): an entry the server lists is the
+    // By identity: an entry the server lists is the
     // server's; of the rest, worked help (levels 4-5) primes and is listed
     // as worked help, never as a hint.
     const listedIds = new Set(server.items.map((entry) => entry.assistId).filter((id): id is string => Boolean(id)));
@@ -3381,7 +3381,7 @@ export function helpRecordLine({ hints, entries, book, earlier, questions, serve
     } else if (entry.kind === "check") {
       parts.push("a check");
     } else if (entry.kind === "figure") {
-      // Reader RW5d P3: a figure opened on this attempt (one hint, however often reopened).
+      // A figure opened on this attempt (one hint, however often reopened).
       parts.push("a figure (counts as a hint)");
     } else if (entry.kind === "worked") {
       parts.push(`worked help${entry.level ? ` (L${entry.level})` : ""} · practice with help`);
