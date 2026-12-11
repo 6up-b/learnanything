@@ -1,4 +1,4 @@
-// Rewords waiting for the owner's one-tap confirm (owner, 2026-10-13).
+// Rewords waiting for the owner's one-tap confirm.
 //
 // A model-proposed change to a facet's meaning with no textbook, lecture,
 // paper, reference or alternate-explanation passage behind it is never written

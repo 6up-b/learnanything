@@ -20,8 +20,8 @@ export const navTabs = [
 ] as const;
 
 // `errors` and `settings` are overlay-only navigation targets, not visible tabs.
-// `underhood` is the simple shell's Under-the-hood screen (UX Phase 2), on a
-// tool that is not one of the old tabs; it has no classic tab. `lessons` is the
+// `underhood` is the simple shell's Under-the-hood screen, on a
+// tool that is not one of the classic tabs; it has no classic tab. `lessons` is the
 // simple shell's Lessons place; the classic shell reaches it from the palette only.
 export type TopTab = (typeof navTabs)[number]["id"] | "errors" | "settings" | "underhood" | "lessons";
 
@@ -252,11 +252,11 @@ export function TerminalFrame({
   onSelectVault: (path: string) => void;
   settingsOpen?: boolean;
   badges?: NavBadgeCounts;
-  /** UX Phase 1 (§6.2): the one verb to start, from anywhere. */
+  /** The one verb to start, from anywhere. */
   onAdd?: () => void;
-  /** UX Phase 2's kill switch (`[ui] shell`): "simple" draws the four
+  /** The shell switch (`[ui] shell`): "simple" draws the four
    *  places (needs `simpleNav`); "classic", the default here, the ten tabs
-   *  exactly as they were. */
+   *  exactly as base draws them. */
   shell?: "simple" | "classic";
   simpleNav?: SimpleNavProps;
 }) {
@@ -400,8 +400,8 @@ export function KeyBar({
   keys,
   right
 }: {
-  /** An entry with ``onClick`` is also a control (same label and key;
-   *  adaptive hints H2b, D13); every other entry is a label, as before. */
+  /** An entry with ``onClick`` is also a control (same label and key, as
+   *  adaptive hints use it); every other entry is a label. */
   keys: Array<{ key: string; label: string; onClick?: () => void }>;
   right?: ReactNode;
 }) {

@@ -1,6 +1,6 @@
-// Daily-loop DL2: after a check on your own (Reader §9.3 items 9 and 10).
+// After a check on your own.
 // Feedback says it was the check, and, only when the check's provenance
-// carries inquiry roots or anchor spans (RW6b's follow-ups), offers a link
+// carries inquiry roots or anchor spans (the cold follow-ups), offers a link
 // back to where it was studied. A link, never an automatic jump.
 import type { IntentCheckDto, IntentRestorationDto } from "../api/dto";
 import { quietLine, quietLink } from "./PlainParts";

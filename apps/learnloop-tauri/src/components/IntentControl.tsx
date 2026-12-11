@@ -1,4 +1,4 @@
-// Daily-loop DL2: the single intent control (spec_daily_loop_v1.md §5.2).
+// The single intent control.
 // One segmented control on a topic, a subject, a source and an item. Every
 // choice shows, before it is taken, what it does, what earlier settings it
 // replaces ("replaces your earlier setting on 2 topics and 1 item") and its

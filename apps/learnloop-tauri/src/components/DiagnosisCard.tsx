@@ -11,7 +11,7 @@ import type {
 import { COLOR, FONT_MONO, Faint } from "./term";
 import { Pill } from "./ui";
 
-/** Slice 1 §11: poll every 2.5 s while the asynchronous diagnosis is pending. */
+/** Poll every 2.5 s while the asynchronous diagnosis is pending. */
 export const DIAGNOSIS_POLL_MS = 2500;
 
 function fmtDay(iso: string | null | undefined): string {
@@ -34,14 +34,14 @@ const box = {
 const link = { color: COLOR.amberLink, textDecoration: "underline", cursor: "pointer" } as const;
 
 /**
- * The M2 diagnosis card (§12.2). Fills in place when the asynchronous
+ * The diagnosis card. Fills in place when the asynchronous
  * diagnosis arrives: the summary, the repair suggestion(s), "You've made this
  * mistake before" (validated citations only) and any prerequisite-gap
  * hypothesis, labelled as unchecked. At most one optional tap, in a fixed
  * neutral order; a per-citation "not the same mistake" tap. Nothing here is
  * evidence: taps are eval-only.
  *
- * Slice 2 T1 (mvp-0.12): when the cause has recurred K times the card leads
+ * Recurrence (mvp-0.12): when the cause has recurred K times the card leads
  * with the escalated repair, its earlier answers (each openable) and its own
  * one-tap usefulness rating. The headline says "trying a different approach"
  * only when the backend found a repair whose operator differs from the ones
@@ -63,7 +63,7 @@ export interface DiagnosisCardState {
 
 /**
  * The polling and the one recording action behind the card, apart from its
- * rendering: UX Phase 4's feedback surface reads the diagnosis as its one
+ * rendering: the simple feedback surface reads the diagnosis as its one
  * sentence on what went wrong (in place, when it lands) and mounts the card
  * itself only under details, with this same state, so the diagnosis is
  * polled once. `initialStatus` null or absent polls nothing.
@@ -177,7 +177,7 @@ export function DiagnosisCard({
   hideTaps = false,
 }: {
   attemptId: string;
-  /** FG1c §7: on the probe lane the marks replace this tap, so the learner isn't asked twice. */
+  /** On the probe lane the follow-up marks replace this tap, so the learner isn't asked twice. */
   hideTaps?: boolean;
   /** From the feedback bundle; absent means no diagnosis was queued. */
   initialStatus: DiagnosisStatusValue | null | undefined;

@@ -1,4 +1,4 @@
-// Learner card authoring (Matuschak reader-control slice): the learner writes a
+// Learner card authoring (Matuschak's reader control): the learner writes a
 // card in their own words against a learning object they already own. No review
 // gate — author_practice_item writes straight to vault YAML and the sidecar
 // reloads scheduler state before responding, so the card is schedulable on close.

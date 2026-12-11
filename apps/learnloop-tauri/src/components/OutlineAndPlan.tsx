@@ -20,7 +20,7 @@ import { simpleShell } from "../app/shell";
 import { screenLeavesKey } from "../app/keymap";
 
 
-// ING M3 (source-ingestion v2 §5.7): the Outline & unit-selection screen and the
+// The Outline & unit-selection screen and the
 // Build-plan screen. Both are deterministic previews with ZERO pedagogical LLM
 // calls — the outline is a byte-stable read of the extraction, the plan sums token
 // budgets. The only egress-capable action here is consent-gated page repair.
@@ -226,9 +226,8 @@ export function OutlinePlanFlow({
 
   // Esc steps back through the flow: plan → outline, outline → close. Ignored
   // while a text field is focused so it never eats an in-progress edit.
-  // UX Phase 2 (usability round 1, M-e: "the build-plan modal's Escape steps
-  // back instead of closing"): in the simple shell Esc closes the modal from
-  // either step; "← back" still steps back. Classic keeps the stepping.
+  // In the simple shell Esc closes the modal from either step; "← back" still
+  // steps back. Classic keeps the stepping.
   const escCloses = simpleShell();
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -409,7 +408,7 @@ export function OutlinePlanFlow({
   );
 }
 
-// ── Resulting-shape strip (live boundary-override preview, §5.3) ──────────
+// ── Resulting-shape strip (live boundary-override preview) ────────────────
 // Deterministic backend read of how the learner's merge/split intents reshape
 // the units. Debounced refetch as overrides change; keeps the last shape while
 // refreshing so the strip never blanks. Only rendered when ≥1 override is set.
@@ -518,7 +517,7 @@ function ResultingShape({
   );
 }
 
-// ── Role control (§4.2) ──────────────────────────────────────────────────
+// ── Role control ─────────────────────────────────────────────────────────
 // Records the learner's intended source role. Authority is finalized on
 // source-set MEMBERSHIP, not here — the tooltip says so, and the import-batch
 // flow does not consume this yet, so the control never overclaims.
@@ -759,7 +758,7 @@ function UnitRow({
   );
 }
 
-// ── Single-unit summary (§5.7) ───────────────────────────────────────────
+// ── Single-unit summary ──────────────────────────────────────────────────
 // Some sources extract to exactly one unit — a YouTube transcript, a short web
 // page, a single-section note. A checkbox tree of one row is noise: there is
 // nothing to deselect (dropping the only unit would send an empty batch), so we
@@ -1113,7 +1112,7 @@ function ConsentSummary({ plan }: { plan: BuildPlan }) {
   );
 }
 
-// ── Per-run token ceilings (§3.1) ────────────────────────────────────────
+// ── Per-run token ceilings ───────────────────────────────────────────────
 // Seeded from the vault's [ingest.budgets]; only fields the learner moves away
 // from the default travel with the build. Settings → Token budgets edits the
 // defaults themselves.
@@ -1207,7 +1206,7 @@ function CeilingControls({
   );
 }
 
-// ── Consent-gated repair dialog (§2.5) ───────────────────────────────────
+// ── Consent-gated repair dialog ──────────────────────────────────────────
 function RepairDialog({
   outline,
   onClose,

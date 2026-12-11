@@ -2,14 +2,14 @@ import type { CausalFeedbackDto } from "../api/dto";
 import { COLOR, FONT_MONO, Faint } from "./term";
 import { Pill } from "./ui";
 
-// Repair affordances shared by the FeedbackScreen and the §5.7 block-review
-// surface (ProbeBlockResult). Extracted verbatim from FeedbackScreen so the
-// diagnostic review renders the exact same visual language; the COLOR tokens
+// Repair affordances shared by the FeedbackScreen and the block-review
+// surface (ProbeBlockResult). One shared copy, so the diagnostic review
+// renders the exact same visual language as FeedbackScreen; the COLOR tokens
 // resolve to the same palette FeedbackScreen's local constants carried.
 
 export type CommonRepairDto = NonNullable<CausalFeedbackDto["commonRepair"]>;
 
-/** Journey B: every plausible cause shares one fix — deliver the repair
+/** Every plausible cause shares one fix — deliver the repair
  *  instead of holding or interrogating. Rendering reads the recommendation
  *  off the payload (recorded post-attempt / at block end); "start the fix"
  *  is the same handoff "Teach me now" uses. */
@@ -53,7 +53,7 @@ export function CommonRepairCard({
   );
 }
 
-/** "Redo the part you missed" (Fix 3): gate visibility on the server-computed
+/** "Redo the part you missed": gate visibility on the server-computed
  *  `guidedRedoAvailable` before rendering — a visible affordance must never
  *  fail with `guided_redo_unavailable`. */
 export function GuidedRedoAffordance({

@@ -1,5 +1,4 @@
-// The simple shell's notices at the bottom edge (UX Phase 2,
-// docs/specs/ux_learnloop_v1.md §7.9, §10 2.3). The list itself and its rules
+// The simple shell's notices at the bottom edge. The list itself and its rules
 // are app/notices.ts; this draws it and keeps its clock: a notice's few
 // seconds run while it is on screen, so a notice held while the Reader has a
 // book open (raised there, or shown before and held since) arrives whole at
@@ -34,7 +33,7 @@ export function NoticeHost({
   );
 
   // A notice that left the screen unexpired (held while reading, or pushed
-  // off by an error) gets its whole time again when it is back (F7).
+  // off by an error) gets its whole time again when it is back.
   useEffect(() => {
     if (!offScreenStamped) return;
     const ids = visibleIds ? visibleIds.split(" ") : [];
@@ -86,8 +85,8 @@ function NoticeRow({ notice, onDismiss, onRetry }: { notice: ShellNotice; onDism
     >
       <span className="shell-notice-text">{notice.text}</span>
       {error && notice.retry ? (
-        // The shell runs the retry and keeps this error until it settles
-        // (fix round 2): it is gone on success, replaced on a new failure.
+        // The shell runs the retry and keeps this error until it settles:
+        // it is gone on success, replaced on a new failure.
         <button type="button" className="shell-notice-action" disabled={notice.retrying === true} onClick={onRetry}>
           {notice.retrying ? "Trying again…" : "Try again"}
         </button>

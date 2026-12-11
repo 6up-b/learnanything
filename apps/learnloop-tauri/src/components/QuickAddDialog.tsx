@@ -1,4 +1,4 @@
-// Quick add (§1): paste one source → auto-selected units, suggested role, default
+// Quick add: paste one source → auto-selected units, suggested role, default
 // brief, and ONE confirmation (token estimate + external-AI consent), then a
 // priority build batch. compose → confirm. The confirm phase is the single
 // consent checkpoint; import/inventory/synthesis run after it.
@@ -66,7 +66,7 @@ export function QuickAddDialog({
   const [inventoryOutputTokens, setInventoryOutputTokens] = useState(RECOMMENDED_INVENTORY_OUTPUT_TOKENS);
   const [unlimitedTokenBudget, setUnlimitedTokenBudget] = useState(false);
   const [rangeImported, setRangeImported] = useState(false);
-  // Per-source reader participation (owner choice at ingest setup). Practice
+  // Per-source reader participation (the learner's choice at ingest setup). Practice
   // exams and similar assessment material opt out of the question/ask loop.
   const [readerEnabled, setReaderEnabled] = useState(true);
   const [importProgress, setImportProgress] = useState<{ status: "queued" | "running" | "completed"; message: string } | null>(null);

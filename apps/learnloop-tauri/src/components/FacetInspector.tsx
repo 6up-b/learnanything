@@ -1,4 +1,4 @@
-// FacetInspector (§3.4 / §9.6): a facet-contract drawer opened from the facet
+// FacetInspector: a facet-contract drawer opened from the facet
 // surfaces (radar / gravity well / knowledge field). It shows the semantic
 // contract and its version, the facet's history (rewords with the wording each
 // replaced, and merges, each with its one-tap undo), blueprint-recipe
@@ -6,8 +6,8 @@
 // dual-axis evidence readout (Ready = predicted now vs Ready-ghost =
 // before-evidence prior) with a capability ledger, and cross-links.
 //
-// Facet identity locks were removed (owner, 2026-10-12): nothing here is
-// locked. Two restructure gestures live inside it:
+// Facets carry no identity locks: nothing here is locked. Two restructure
+// gestures live inside it:
 //  · "merge into…" — autocomplete over api.listFacets, side-by-side contract
 //    comparison, survivor pick, rationale → api.proposeFacetMerge, which
 //    applies the merge now, with an undo.

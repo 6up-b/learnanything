@@ -1,10 +1,9 @@
-// Adaptive difficulty AD2+AD3 (spec_adaptive_difficulty_v1 §9.5, §12, A4): an
-// LO's readiness line from the subject view, always labelled as a prediction
+// An LO's readiness line from the subject view, always labelled as a prediction
 // ("Top level for this goal: not yet shown · likely ready (a prediction)"). A
 // cell with no answer of its own reads "untested" whatever the shared terms,
 // couplings or reading predict; with `promoted_predictor` off the line reads
-// "exam level: not yet predicted". A label beside the map, never a second depth
-// (A9): it changes neither well depth nor the demonstrated beads.
+// "exam level: not yet predicted". A label beside the map, never a second depth:
+// it changes neither well depth nor the demonstrated beads.
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { AdaptiveReadinessDto } from "../api/dto";

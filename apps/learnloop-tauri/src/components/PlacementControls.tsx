@@ -3,7 +3,7 @@ import { api } from "../api/client";
 import type { CommandError, LearningObjectPlacementDto, PlacementReport } from "../api/dto";
 import { COLOR, Faint, FONT_MONO, Pill, SectionHeader } from "./term";
 
-// Learner field F2 (spec §5.2): starting new material without ceremony.
+// Starting new material without ceremony.
 // "I know this", "too easy" and "I don't know this" are routing preferences,
 // labelled as such: they act immediately and never write evidence. An LO
 // marked assumed known shows "assumed (not tested)" until its first ordinary
@@ -28,7 +28,7 @@ function day(iso: string | null | undefined): string {
   return iso ? iso.slice(0, 10) : "";
 }
 
-// Owner decision 2026-10-12: a review short of full marks keeps the topic in
+// A review short of full marks keeps the topic in
 // maintenance unless the diagnosis finds a knowledge gap. Honest labels for why.
 const MAINTENANCE_LABEL: Record<string, string> = {
   slip: "its first review slipped, not a knowledge gap: now it only comes back for review, and its other new questions are skipped",

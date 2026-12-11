@@ -1,4 +1,4 @@
-// Track record — two views, not one (spec §4.12). One tap from the forecast hero.
+// Track record — two views, not one. One tap from the forecast hero.
 // Exam/answer calibration and forecast performance are DIFFERENT things and get two
 // separate sections, never merged. Minimum-N honesty everywhere: a confident curve
 // through a handful of samples is exactly the dishonesty this surface exists to prevent,

@@ -75,11 +75,11 @@ export function InspectorOverlay({
   onClose: () => void;
   onInspect: (id: string) => void;
   onError: (message: string) => void;
-  /** Learner field F2: start "Check what I already know" over these LOs. */
+  /** Start "Check what I already know" over these LOs. */
   onQuickCheck?: (learningObjectIds: string[]) => void;
-  /** Teacher TE1: "Teach me this" on a topic (absent while lessons are off). */
+  /** "Teach me this" on a topic (absent while lessons are off). */
   onTeachMe?: (learningObjectId: string, title: string) => void;
-  /** UX Phase 4.1: the question open on the practice screen right now; its
+  /** The question open on the practice screen right now; its
    *  expected answer, rubric and hints stay hidden while it is being answered. */
   answeringItemId?: string | null;
 }) {
@@ -374,10 +374,9 @@ function PracticeItemBody({
 }) {
   const state = detail.state;
   const mastery = detail.mastery;
-  // UX Phase 4.1 (§7.4): the inspector never shows the expected answer or the
-  // rubric for a question the learner hasn't answered: one never answered (a
-  // skip is no answer), or the one being answered now. Classic shows them, as
-  // before.
+  // The inspector never shows the expected answer or the rubric for a question
+  // the learner hasn't answered: one never answered (a skip is no answer), or
+  // the one being answered now. Classic shows them, as base does.
   const answered = detail.attempts.some((attempt) => attempt.attemptType !== "skip");
   const withholdAnswer = simplePracticeFeedback() && (answering || !answered);
   return (
@@ -394,7 +393,7 @@ function PracticeItemBody({
         </span>
       </InspectorRow>
       <InspectorRow label="subjects">{detail.subjects.length ? detail.subjects.join(" · ") : <Faint>none</Faint>}</InspectorRow>
-      {/* Daily-loop DL2: the single intent control on one item (spec §5.2). */}
+      {/* The single intent control on one item. */}
       <IntentControl
         scopeKind="practice_item"
         scopeId={detail.id}
@@ -461,7 +460,7 @@ function PracticeItemBody({
       <SectionHeader>Prompt</SectionHeader>
       <div style={panelStyle}>
         <div className="markdown">
-          {/* The question as presented (method-explicit-3 review F4): the
+          {/* The question as presented: the
               statement and, for a method item, the instruction rendered from
               its required method, exactly as the practice screen shows it. */}
           {detail.presentation ? (
@@ -621,7 +620,7 @@ function LearningObjectBody({
           onError={(message) => onError?.(message)}
         />
       ) : null}
-      {/* Daily-loop DL2: the single intent control (spec §5.2), and the same
+      {/* The single intent control, and the same
           control for the topic's whole subject on demand. */}
       <IntentControl
         scopeKind="learning_object"
@@ -643,7 +642,7 @@ function LearningObjectBody({
       <InspectorRow label="status">
         <Pill color={detail.status === "active" ? "green" : "slate"}>{detail.status}</Pill>
       </InspectorRow>
-      {/* Adaptive difficulty AD2+AD3 (§9.5): the readiness line, labelled as a prediction. */}
+      {/* The readiness line, labelled as a prediction. */}
       <ReadinessLine learningObjectId={detail.id} />
       {childPracticeItemId ? (
         <InspectorRow label="child_practice_item">
@@ -791,9 +790,9 @@ function conceptRelationPresentation(
   return { label: "related", description: "A related concept in the authored concept graph.", color: COLOR.textDim };
 }
 
-// KM3b §9.6: the capability grid (Demonstrated vs Ready per facet×capability)
-// and blueprint recipe tree — the diagnostic drill-down that supersedes the
-// per-LO facet radar. Fetched on demand (one tap from the Demonstrated surface).
+// The capability grid (Demonstrated vs Ready per facet×capability) and
+// blueprint recipe tree — the diagnostic drill-down, finer than a per-LO facet
+// radar. Fetched on demand (one tap from the Demonstrated surface).
 function LoCapabilitySection({ loId }: { loId: string }) {
   const [open, setOpen] = useState(false);
   const [grid, setGrid] = useState<CapabilityGridResult | null>(null);
@@ -1053,8 +1052,8 @@ function NoteBody({ detail, onGo }: { detail: NoteInspectorDetail; onGo: (id: st
 // ── attempt ─────────────────────────────────────────────────────────────────
 // Structured mirror of the CLI's `learnloop show <attempt>` layout: identity
 // rows, a score stat grid, the learner answer, per-criterion grading evidence
-// with ✓/✗ verdicts, raw grader output, the full P1 causal receipt, surprise,
-// and typed P0 error axes — instead of the old raw key/value dump.
+// with ✓/✗ verdicts, raw grader output, the full causal receipt, surprise,
+// and typed error axes — rather than a raw key/value dump.
 function AttemptBody({ id, detail, onGo }: { id: string; detail: AttemptInspectorDetail; onGo: (id: string) => void }) {
   const feedback = detail.feedback ?? null;
   const surprise = feedback?.surprise ?? null;

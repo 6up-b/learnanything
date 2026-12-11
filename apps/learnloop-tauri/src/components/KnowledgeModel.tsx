@@ -1,4 +1,4 @@
-// KM3b §9.6 provenance UI: attempt trace, unresolved-cause card, capability
+// Provenance UI: attempt trace, unresolved-cause card, capability
 // grid, recipe tree, and the facet evidence drawer (Demonstrated timeline).
 // Terminal aesthetic — inline styles over term.tsx primitives.
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -330,9 +330,9 @@ export function RecipeTree({ readiness }: { readiness: LoReadinessDto }) {
 
 // -- Capability grid (facet × capability heatmap) -----------------------------
 
-// `measurementState` (Meas §B2) qualifies the Ready bar, which this grid renders
-// even for untested cells — the spec names this surface as the place an inference
-// reads as a measurement. The marker/label row above it stays the certification
+// `measurementState` qualifies the Ready bar, which this grid renders even for
+// untested cells — without it, this is the surface where an inference would read
+// as a measurement. The marker/label row above it stays the certification
 // axis (demonstrated / tested / untested); the two are never blended.
 function GridCell({
   demonstrated,
@@ -481,9 +481,9 @@ export function CapabilityGridView({ result }: { result: CapabilityGridResult })
   );
 }
 
-// -- Facet evidence drawer (Demonstrated timeline + §5.1 receipt) -------------
+// -- Facet evidence drawer (Demonstrated timeline + receipt) ------------------
 
-// Channel glyphs are never color-only (§4.13): each carries a glyph AND a label.
+// Channel glyphs are never color-only: each carries a glyph AND a label.
 const CHANNEL_META: Record<
   "direct" | "embedded" | "assisted" | "pooled",
   { glyph: string; label: string; color: string; pill: PillColor }
@@ -537,7 +537,7 @@ const BOUND_LABEL: Record<string, string> = {
   attempt_ceiling: "attempt-wide ceiling",
 };
 
-// The §5.1 Ready-derivation sentence, template-rendered from ledger ingredients.
+// The Ready-derivation sentence, template-rendered from ledger ingredients.
 function ReadyDerivationLine({ ready }: { ready: ReadyDerivationDto }) {
   const n = ready.directObservationCount;
   const u = ready.unassistedObservationCount;
@@ -652,7 +652,7 @@ function ObservationDetail({
   );
 }
 
-// The evidence scrubber (§5.1): each observation a keyboard-reachable tick.
+// The evidence scrubber: each observation a keyboard-reachable tick.
 function EvidenceScrubber({
   points,
   selected,

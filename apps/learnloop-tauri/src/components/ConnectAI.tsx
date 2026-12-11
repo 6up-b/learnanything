@@ -1,5 +1,5 @@
-// The one sheet before LearnLoop uses AI (docs/specs/ux_learnloop_v1.md §6.6, §8.3, owner decisions Q4 and
-// 2026-11-20): the learner says OK once, to one sentence, and it covers every use of AI; "What's sent" lists each
+// The one sheet before LearnLoop uses AI: the learner says OK once, to one sentence, and it covers every use of
+// AI; "What's sent" lists each
 // service and what goes to it. OK comes first and needs nothing connected; then, when no AI is set up yet, Continue
 // with ChatGPT routes every use case to the plan, an OpenRouter key does the same, and everything else lives in
 // Settings. Connecting is not the OK. "Not now" leaves what needs AI waiting; reading never needs it.
@@ -96,8 +96,8 @@ export function ConnectAISheet({
       if (!alive.current) return;
       setConnection(next);
       onConnected(next);
-      // The one-time OK closes once it lands (UX Phase 1 re-test: "Connected
-      // … Close" stayed over the Library for the whole build and sat over the
+      // The one-time OK closes once it lands (left open, "Connected … Close"
+      // would stay over the Library for the whole build and sit over the
       // next card). The books' own lines say what happens next ("◐ Writing
       // questions …"), and the settings dot turns green. A sign-in keeps its
       // "Connected" line: there the confirmation is the result.

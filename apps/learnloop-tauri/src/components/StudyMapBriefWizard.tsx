@@ -1,4 +1,4 @@
-// Intent-first study-map brief wizard (§5.1). Outcome → depth → topics → (exam
+// Intent-first study-map brief wizard. Outcome → depth → topics → (exam
 // goal). Produces a StudyMapBriefDto; exam-prep reveals goal fields and signals
 // createGoal so the same flow can mint the Goal. Feeds Quick add (default brief)
 // and the full journey ("Create study map").

@@ -1,6 +1,6 @@
 import type { SuggestedLearningObjectDto } from "../api/dto";
 
-/** Slice 2 T6 (spec §9): a reader span without a provenance-linked learning
+/** A reader span without a provenance-linked learning
  *  object gets a labelled nearest-LO suggestion. The label says what it is, a
  *  suggestion and not a source link, so the learner never mistakes it for one. */
 export function suggestionLine(suggestions: SuggestedLearningObjectDto[] | undefined): string | null {

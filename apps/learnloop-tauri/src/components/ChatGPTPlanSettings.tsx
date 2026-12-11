@@ -130,7 +130,7 @@ export function ChatGPTPlanSettings({
     openExternal(plan.manageUsageUrl).catch((error: unknown) => onError(errorMessage(error)));
   };
 
-  // Plan-first transport T1 (re-review F3): while the learner's "Use OpenRouter
+  // While the learner's "Use OpenRouter
   // instead" is in force on this vault, Settings keeps a way to take it back.
   const granted = plan.openrouterGrantedTasks ?? [];
   const stopOpenRouter = () =>

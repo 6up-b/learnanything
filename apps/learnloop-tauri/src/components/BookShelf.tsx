@@ -1,4 +1,4 @@
-// The Library shelf (docs/specs/ux_learnloop_v1.md §6.1 W1, §7.2 W3). Empty, it
+// The Library shelf. Empty, it
 // is the first-run welcome: one place to drop a book and, only when no AI can
 // write questions, one line to connect one. Otherwise one card per book, links
 // still being fetched included, and Add again at the foot.

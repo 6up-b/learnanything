@@ -1,5 +1,4 @@
-// Reader CA1: the problem as printed (ux_reader_compare_ask_v1 §8, X13, X14;
-// K15, C10, Q10, Q12).
+// The problem as printed.
 //
 //   From Strang · Exercise 6.1.12 · p.297 · original page ↗ · counts as a hint
 //   Find the eigenvalues of the matrix …   (the transcription)
@@ -9,9 +8,9 @@
 //
 // What may show is the server's decision (`practice.as_printed`): during a
 // check on your own nothing that locates the problem, only the figure it
-// needs (Q10); a card written from a phone photo shows *your photo*. The crop
+// needs; a card written from a phone photo shows *your photo*. The crop
 // is the stem the learner already has, so it is free and records nothing;
-// the whole page before Submit is the book left open, one hint (Q12), which
+// the whole page before Submit is the book left open, one hint, which
 // the screen that opens it counts. Collapsed by default, remembered open or
 // closed on this device; the image's alt text is the transcribed stem, so a
 // screen reader hears the same problem. The image is never re-read by OCR.
@@ -108,8 +107,8 @@ export type OriginalPageTarget = { extractionId: string; spanId: string; outline
 
 /** A problem known by its blocks (a Reader exercise candidate, the book's
  *  solution, a workbench problem before its import binds): the server's
- *  cheap first read of the multi-block form, no image drawn (Codex review
- *  F3). Null while it is read, when the call is absent or fails, and when
+ *  cheap first read of the multi-block form, no image drawn. Null while it
+ *  is read, when the call is absent or fails, and when
  *  the server crops nothing (the switch off, no page, no box): the host then
  *  shows no *as printed* at all. */
 export function useProblemCrops(
@@ -136,7 +135,7 @@ export function useProblemCrops(
   return crops;
 }
 
-/** *open in the Reader ↗* (§8.3) as the shell's way back to a place in a
+/** *open in the Reader ↗* as the shell's way back to a place in a
  *  book (the restoration link's shape: the book and the block). */
 export function printedPageInReader(page: OriginalPageTarget): IntentRestorationDto {
   return { label: AS_PRINTED_COPY.openInReader, detail: null, inquiryRootEventIds: [], anchorSpanIds: [page.spanId],
@@ -156,7 +155,7 @@ export function printedPageLabel(view: AsPrintedViewDto | null): string | null {
   return view?.kind === "page" && view.locator?.pageLabel ? `p.${view.locator.pageLabel}` : null;
 }
 
-/** *original page ↗*, labelled with its cost before Submit (Q12). */
+/** *original page ↗*, labelled with its cost before Submit. */
 export function OriginalPageLink({
   view,
   costs,
@@ -183,7 +182,7 @@ function PrintedFrame({ crops, alt, status, notice }: { crops: Crop[]; alt: stri
   const [zoom, setZoom] = useState(0);
   const images = crops.filter((crop) => crop.image);
   if (images.length === 0) {
-    // F5: a page known without a box says the crop can't be made (the
+    // A page known without a box says the crop can't be made (the
     // original page is still there); never the whole page in its place.
     const said = notice
       ?? (status === "no_geometry" ? AS_PRINTED_COPY.noCrop
@@ -372,7 +371,7 @@ function PhotoFrame({ captureId }: { captureId: string }) {
  *  candidate, the book's solution in *compare methods*, a workbench problem
  *  before it binds): the multi-block form of the crop RPC. The caller shows
  *  it only where nothing is hidden. Nothing renders until the server says a
- *  crop can be made (F3: the switch off, or no page or box, shows nothing). */
+ *  crop can be made (the switch off, or no page or box, shows nothing). */
 export function BlocksAsPrinted({
   extractionId,
   spanIds,
@@ -385,7 +384,7 @@ export function BlocksAsPrinted({
   spanIds: string[];
   label?: string;
   altText: string;
-  /** A learner-drawn sub-box (§12.4): the crop shown for its block. */
+  /** A learner-drawn sub-box: the crop shown for its block. */
   region?: PrintRegionDto | null;
   /** The host's own first read (it also wants the original page); else read here. */
   probe?: PrintedCropsDto | null;
@@ -428,7 +427,7 @@ export function BlocksAsPrinted({
   );
 }
 
-/** After feedback (UX §4.6, §4.9): the full locator, *original page ↗* (free,
+/** After feedback: the full locator, *original page ↗* (free,
  *  unlabelled) and *▸ as printed*, for any problem that came from a page or a
  *  photo; the server still hides them while a check on your own is due. */
 export function PrintedAfterFeedback({
@@ -438,7 +437,7 @@ export function PrintedAfterFeedback({
 }: {
   practiceItemId: string | null | undefined;
   altText: string;
-  /** §8.3: *open in the Reader ↗* from the original page (the shell's navigation). */
+  /** *open in the Reader ↗* from the original page (the shell's navigation). */
   onOpenInReader?: (target: OriginalPageTarget) => void;
 }) {
   const view = useAsPrinted(practiceItemId);
@@ -460,7 +459,7 @@ export function PrintedAfterFeedback({
         <OpenInSource extractionId={page.extractionId} spanId={page.spanId} outlineSpanIds={page.outlineSpanIds}
           context="provenance" entityType="practice_item" entityId={practiceItemId} onClose={() => setPage(null)}
           onOpenInReader={onOpenInReader && page.sourceId ? (shown) => {
-            // Re-review F11: the passage on screen now, after Next/Previous.
+            // The passage on screen now, after Next/Previous.
             setPage(null);
             onOpenInReader({ ...page, ...shown });
           } : undefined} />

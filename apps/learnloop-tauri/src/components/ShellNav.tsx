@@ -1,12 +1,11 @@
-// The simple shell's nav (UX Phase 2; docs/specs/ux_learnloop_v1.md §5.1,
-// §7.8, §10 2.1):
+// The simple shell's nav:
 //
 //   Today   Library   Reader   Progress   Lessons     [+ Add]  ^K  ⋯
 //
-// Five places with plain labels (their Alt keys in the tooltip, Q10), the one
+// Five places with plain labels (their Alt keys in the tooltip), the one
 // verb to start, the palette, and ⋯ for the corner of the machine: Settings,
-// Under the hood, Switch library and Keyboard & help. No badges in the bar
-// (§5.2); the vault chip and the settings chip move into ⋯ (§7.8). One plain
+// Under the hood, Switch library and Keyboard & help. No badges in the bar;
+// the vault chip and the settings chip move into ⋯. One plain
 // line appears only when grading, which the learner uses, isn't working.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
@@ -157,8 +156,8 @@ function MoreMenu({
         // Every key pressed here stays in the shell's chrome: the nav is a
         // `data-shell-chrome` part (app/ShellChromeRoot.tsx), so Enter and
         // Space activate the row and Esc closes the menu, and no screen sees
-        // them. Fix round 4 generalized this menu's own Enter/Space stop to
-        // all of the chrome.
+        // them. The Enter/Space stop is the whole chrome's, not this menu's
+        // alone.
         if (event.key === "Escape" && open) {
           setOpen(false);
           buttonRef.current?.focus();

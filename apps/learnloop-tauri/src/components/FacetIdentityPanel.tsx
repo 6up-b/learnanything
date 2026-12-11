@@ -3,7 +3,7 @@ import { api } from "../api/client";
 import type { CommandError, FacetIdentityActionDto, FacetIdentitySummaryDto } from "../api/dto";
 import { COLOR, Faint, FONT_MONO } from "./term";
 
-// Facet identity (handoff §4): the merges and absorbs one synthesis or append
+// Facet identity: the merges and absorbs one synthesis or append
 // run applied, and the rewords (facet versions) its proposal wrote when it
 // applied, each with a one-tap undo. The job result is a snapshot: the
 // panel re-reads the run's actions when it mounts (and after an undo), so an
@@ -22,8 +22,8 @@ function verb(action: FacetIdentityActionDto): string {
   return action.scope === "attach" ? "matched an existing facet" : "merged";
 }
 
-// Facet identity locks were removed (owner, 2026-10-12): an action never
-// refuses because a facet carries evidence. It says what it did with it.
+// Facets carry no identity locks: an action never refuses because a facet
+// carries evidence. It says what it did with it.
 export function evidenceLabel(action: FacetIdentityActionDto): string | null {
   const evidenced = action.evidencedFacets ?? [];
   if (action.action === "reword") {

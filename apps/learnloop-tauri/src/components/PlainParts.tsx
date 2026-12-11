@@ -1,5 +1,5 @@
-// Small shared pieces of UX Phase 4's plain surfaces (docs/specs/ux_learnloop_v1.md
-// §4.3): the one disclosure pattern ("details ▸" on the object, collapsed by
+// Small shared pieces of the plain surfaces: the one disclosure pattern
+// ("details ▸" on the object, collapsed by
 // default, remembered for the visit only), the learner/model/book voices, and
 // the primary and quiet actions.
 import type { CSSProperties, ReactNode } from "react";
@@ -28,7 +28,7 @@ export function DetailsToggle({
   );
 }
 
-/** One primary action on the surface (§4.2): at most one per screen. */
+/** One primary action on the surface: at most one per screen. */
 export function PrimaryAction({
   children,
   hotkey,
@@ -69,7 +69,7 @@ export function QuietAction({
   );
 }
 
-/** "› You wrote" / "◇ A full answer" / "§ the book": the three voices (§7.5). */
+/** "› You wrote" / "◇ A full answer" / "§ the book": the three voices. */
 export function VoicePanel({ mark, title, children }: { mark: string; title: string; children: ReactNode }) {
   return (
     <div

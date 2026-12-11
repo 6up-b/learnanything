@@ -1,4 +1,4 @@
-// A book on the Library shelf (docs/specs/ux_learnloop_v1.md §7.2, W3): title,
+// A book on the Library shelf: title,
 // kind, one quiet status line with at most one action, Continue, and details ▸
 // for the receipts and the choices Add never asked for.
 
@@ -20,7 +20,7 @@ export function cardActionLabel(action: { kind: SourceActionKind; label: string 
   return action.kind === "connect_ai" && action.label === SIDECAR_CONSENT_LABEL ? CONSENT_ACTION : action.label;
 }
 
-/** UX-5 (audit student-1 #35-39): what "for practice only" means, in details. */
+/** What "for practice only" means, in details. */
 export const PAST_EXAM_DETAILS = "A past exam or problem set, kept in your Library. It doesn't open in the Reader, and LearnLoop doesn't write questions from it.";
 
 const linkButton: CSSProperties = {
@@ -85,11 +85,11 @@ export function BookCard({
   card: SourceLibraryCard;
   onContinue: (card: SourceLibraryCard) => void;
   onAction: (kind: SourceActionKind, card: SourceLibraryCard) => void;
-  /** How it was added and built: today's Ingest screen (Under the hood →
-   *  Imports & builds from Phase 2). */
+  /** How it was added and built: the Ingest screen (Under the hood →
+   *  Imports & builds). */
   onOpenImports?: () => void;
   /** Whether an AI can write questions now; false shows a line's no-AI
-   *  version (usability round 2). Unknown keeps the line as it is. */
+   *  version. Unknown keeps the line as it is. */
   aiReady?: boolean;
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -134,8 +134,8 @@ export function BookCard({
           {line?.details ? <div style={{ color: COLOR.textFaint, wordBreak: "break-word" }}>{line.details}</div> : null}
           {readable ? null : <div>{PAST_EXAM_DETAILS}</div>}
           {card.subjectId ? <div>Subject: {card.subjectTitle ?? card.subjectId}</div> : null}
-          {/* The words match what each does and what this is (UX Phase 1
-              re-test #6): "the whole book" for a paper, beside a line whose
+          {/* The words match what each does and what this is: "the whole
+              book" for a paper, beside a line whose
               own action builds as you read. The press gets every chapter's
               topics ready; it writes no question to practise (questions are
               written from the parts read), so it promises none, and says so. */}
@@ -152,8 +152,8 @@ export function BookCard({
               Undo this {noun}'s questions
             </button>
           ) : null}
-          {/* Only where it can run (usability round 2: offered everywhere, it
-              ended in "Something went wrong"). */}
+          {/* Only where it can run: offered everywhere, it would end in
+              "Something went wrong". */}
           {ready && card.acquisitionKind === "pdf" && card.textRecognitionAvailable === true ? (
             <button type="button" style={linkButton} onClick={() => onAction("text_recognition", card)}>
               Read it again with text recognition
@@ -164,8 +164,8 @@ export function BookCard({
               See how it was added and built
             </button>
           ) : null}
-          {/* Daily-loop DL2: the single intent control over the topics this
-              source teaches (spec §5.2); it shows only once topics exist. */}
+          {/* The single intent control over the topics this source
+              teaches; it shows only once topics exist. */}
           {ready ? (
             <IntentControl scopeKind="source" scopeId={card.sourceId} heading={`What you want from this ${noun}`} />
           ) : null}

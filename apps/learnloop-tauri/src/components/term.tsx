@@ -34,7 +34,7 @@ export const COLOR = {
   yellow: "var(--yellow)",
   scrollbar: "var(--purple-pill)",
   scrollbarTrack: "var(--elev)",
-  // Wash backgrounds — promoted from the raw hex copied across screens (§1.4).
+  // Wash backgrounds — tokens, so screens never copy the raw hex.
   washAmber: "var(--wash-amber)",
   washCyan: "var(--wash-cyan)",
   washCyanBanner: "var(--wash-cyan-banner)",
@@ -173,12 +173,12 @@ export function modePillColor(mode: string | null | undefined): PillColor {
   return "purple";
 }
 
-// Meas §B2/§E2 measurement-provenance vocabulary (backend
+// Measurement-provenance vocabulary (backend
 // services/measurement_state.py). The four labels are closed and the backend
 // decides which one a number carries; these two helpers only render it, so no
 // surface re-derives provenance from the value it is attached to. An absent or
 // unrecognised label degrades to the abstention word rather than guessing
-// "measured" — the whole point of the item is that inference must not read as
+// "measured" — the whole point is that inference must not read as
 // measurement. Purely presentational: nothing branches behaviour on it.
 const MEASUREMENT_STATE_WORDS: Record<string, string> = {
   measured: "measured",
@@ -761,7 +761,7 @@ export function KeyBar({
   );
 }
 
-// Promoted Card (§1.4 — ends the triplication across ui.tsx / IngestScreen /
+// Shared Card, in place of a copy per screen (ui.tsx / IngestScreen /
 // IngestActivity). Transparent bg, 1px border, 2px radius; state shows as a 3px
 // left border in the semantic palette (rule 6/8). New screens use this one.
 export type CardStatus = "running" | "done" | "error" | "attention" | "probe" | "neutral";

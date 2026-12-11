@@ -1,5 +1,4 @@
-// UX Phase 3 (docs/specs/ux_learnloop_v1.md §7.1 "Goals", §10 3.4): a goal
-// as one card under Today's plan, in plain words --
+// A goal as one card under Today's plan, in plain words --
 // "Probability midterm · 14 Nov · on track" -- with Practise for this goal and,
 // when its held-out exam is ready, Practice exam. GoalBanner's numbers, the
 // track record and the forecasts are behind details ▸ (the banner itself,

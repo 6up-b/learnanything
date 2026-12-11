@@ -4,25 +4,25 @@ import { COLOR, FONT_MONO, Faint } from "./term";
 import { MarkdownMath } from "../render/MarkdownMath";
 import { presentedBlocks } from "../app/presentedBlocks";
 
-// Meas §3.A2/§3.A3 — the one renderer for "what must the learner SEE to answer
-// this item". Practice and exams both mount THIS, rather than each reaching into
-// the item for the fields it happens to know about. That habit is what shipped
-// two whole instrument classes with no stimulus: an error hunt whose prompt said
-// "repair the worked solution below" with nothing below it, and a laddered-stem
-// part asking about a setup the learner was never shown. Neither failed loudly —
-// the grader receives the material through its own path, so it marked every
-// planted error missed and the projection banked negative facet mass for a
-// repair nobody had the material to make.
+// The one renderer for "what must the learner SEE to answer this item".
+// Practice and exams both mount THIS, rather than each reaching into the item
+// for the fields it happens to know about. That habit leaves whole instrument
+// classes with no stimulus: an error hunt whose prompt says "repair the worked
+// solution below" with nothing below it, or a laddered-stem part asking about a
+// setup the learner was never shown. Neither fails loudly — the grader receives
+// the material through its own path, so it marks every planted error missed and
+// the projection banks negative facet mass for a repair nobody had the material
+// to make.
 //
 // The rule that keeps it closed: render every block, in order, whatever its
 // kind. `kind` selects a caption and a frame; it never decides whether a block
 // is shown. A block kind this build does not recognise is a stimulus added after
-// it was compiled, and hiding it would recreate the defect exactly. The one
+// it was compiled, and hiding it would bring back that silent failure. The one
 // exception hides no material: an error hunt's work whose text the prompt
 // already holds is shown once, in the prompt (`app/presentedBlocks`).
 //
-// THE LADDERED STEM IS SHOWN ON EVERY PART, NOT ONCE PER RUN. §3.A2 describes
-// presenting the shared setup once and amortizing the context load across the
+// THE LADDERED STEM IS SHOWN ON EVERY PART, NOT ONCE PER RUN. The instrument's
+// design presents the shared setup once and amortizes the context load across the
 // parts that climb it, and that is the instrument's cost argument — but it is an
 // argument about AUTHORING cost, not about what a serve renders. Parts are
 // separate `PracticeItem`s (each files credit at its own capability), they are

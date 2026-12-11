@@ -1,4 +1,4 @@
-// Plan-first transport T1 (owner decision 2026-10-21): while the ChatGPT plan
+// While the ChatGPT plan
 // can't serve a feature, the feature shows its own "unavailable" state and this
 // banner asks whether to use OpenRouter instead. Choosing it runs that feature
 // on the configured OpenRouter profile for the rest of this session (inside
@@ -49,7 +49,7 @@ export function PlanFallbackOffer({ onContinueWithChatGPT }: { onContinueWithCha
     setBusy(true);
     setError(null);
     try {
-      // Review F8: the grant can be taken back; the next unavailable feature asks again.
+      // The grant can be taken back; the next unavailable feature asks again.
       await api.aiUseFallback({ provider: "openrouter", stop: true });
       clearFallbackOffer();
     } catch (failure) {

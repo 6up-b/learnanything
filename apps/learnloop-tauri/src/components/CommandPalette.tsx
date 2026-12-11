@@ -14,12 +14,11 @@
 // the callbacks passed in from <App />. Data commands (review, why, show,
 // doctor) call the real Tauri backend.
 //
-// UX Phase 2 (docs/specs/ux_learnloop_v1.md §5.1, §10 2.4): in the simple
-// shell the palette opens on plain commands (add a book, continue reading,
-// start today's plan, …), filtered as you type, and everything above — the
-// learnloop grammar and the CLI pass-through — needs a leading ">", so plain
-// words never run a CLI command (audit B.0). The classic shell keeps the
-// palette exactly as it was.
+// In the simple shell the palette opens on plain commands (add a book,
+// continue reading, start today's plan, …), filtered as you type, and
+// everything above — the learnloop grammar and the CLI pass-through — needs a
+// leading ">", so plain words never run a CLI command. The classic shell keeps
+// base's palette exactly.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api/client";
@@ -306,7 +305,7 @@ async function runReview(_args: string[], flags: Flags, ctx: CmdCtx): Promise<Ou
   return rows;
 }
 
-// Start a §5.9 calibration session and enter the calibration screen. With a
+// Start a calibration session and enter the calibration screen. With a
 // goal id it batches episode blocks across that goal's facet scope; without
 // one it runs over the already-open probe episodes.
 async function runCalibrate(args: string[], flags: Flags, ctx: CmdCtx): Promise<OutputRow[]> {
@@ -730,8 +729,8 @@ function SimpleCommandPalette({
   onInspect: (id: string) => void;
   onAsk: () => boolean;
   onError: (message: string) => void;
-  /** UX Phase 2's switch: "simple" lists plain commands first and puts the
-   *  learnloop shell behind ">"; "classic" (the default here) is unchanged. */
+  /** The shell switch: "simple" lists plain commands first and puts the
+   *  learnloop shell behind ">"; "classic" (the default here) is base's palette. */
   shell?: ShellMode;
   plainCommands?: PaletteCommand[];
 }) {
@@ -781,9 +780,9 @@ function SimpleCommandPalette({
 
   // The simple palette stays in the learnloop shell after a "> command" so
   // its output stays on screen, but only for that opening: the next one
-  // starts on the plain commands again (Codex review F4: a reopened palette
-  // kept "> ", hid the plain commands and sent typing to the parser).
-  // Classic keeps its line as it was.
+  // starts on the plain commands again (a reopened palette that kept "> "
+  // would hide the plain commands and send typing to the parser).
+  // Classic keeps its line as base does.
   useEffect(() => {
     if (!open || !simple) return;
     setLine("");
@@ -910,7 +909,7 @@ function SimpleCommandPalette({
     }
     if (simple && event.key === "Escape") {
       // Closing the palette is all this Escape does: the screen beneath (a
-      // practice question's "esc back") must not also take it (harness walk).
+      // practice question's "esc back") must not also take it.
       event.stopPropagation();
     }
     if (!cliMode) {
@@ -1117,10 +1116,10 @@ function SimpleCommandPalette({
   );
 }
 
-/** UX Phase 2: the palette. Classic is base's palette verbatim
- *  (`ClassicCommandPalette`, the c80c54cbb component unchanged but for its
- *  name; fix round 4, classic is base by construction, pinned by
- *  app/classicIsBase.test.ts); the simple shell's is `SimpleCommandPalette`. */
+/** The palette. Classic is base's palette verbatim
+ *  (`ClassicCommandPalette`, base's component unchanged but for its name;
+ *  classic is base by construction, pinned by app/classicIsBase.test.ts);
+ *  the simple shell's is `SimpleCommandPalette`. */
 export function CommandPalette(props: Parameters<typeof SimpleCommandPalette>[0]) {
   if (props.shell === "simple") return <SimpleCommandPalette {...props} />;
   const { shell: _shell, plainCommands: _plainCommands, ...base } = props;

@@ -1,7 +1,6 @@
-// The one blob-URL video player (Reader RW5d P2b lifted it out of the concept
-// inspector, spec_reader_show_me_figures_v1 §9b.3): the concept inspector's
-// animations and the Reader's Manim figures both play content-addressed mp4s
-// from the llmedia:// store through it.
+// The one blob-URL video player: the concept inspector's animations and the
+// Reader's Manim figures both play content-addressed mp4s from the llmedia://
+// store through it.
 import { useEffect, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { COLOR, FONT_MONO, Faint } from "./term";

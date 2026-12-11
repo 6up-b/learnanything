@@ -1,5 +1,5 @@
-// Shared primitives first built for the P2 golden path (spec_tauri_ui §1.5),
-// now the Reader's: the disposition picker, the affect tap and the two buttons.
+// Shared primitives of the Reader: the disposition picker, the affect tap and
+// the two buttons.
 // Every one follows the fifteen-rule contract: mono only, term.tsx tokens, glyph + label + color for
 // non-monotone state, real buttons with keyboard affordances.
 
@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react";
 import { COLOR, Faint, FONT_MONO } from "../term";
 import type { ReaderDisposition } from "../../api/dto";
 
-// ── DispositionPicker (§1.5, U-033) — one-row inline choice, walking-past ok ──
+// ── DispositionPicker — one-row inline choice, walking-past ok ──
 const DISPOSITIONS: Array<{ id: ReaderDisposition; glyph: string; label: string; hint: string }> = [
   { id: "comprehension_only", glyph: "◦", label: "just understanding", hint: "logged, never resurfaces" },
   { id: "check_once_later", glyph: "◑", label: "check once later", hint: "one single-use cold check" },
@@ -57,7 +57,7 @@ export function DispositionPicker({
   );
 }
 
-// ── AffectTap (§1.5, P0 §4.6) — one optional touch, six typed signals ─────────
+// ── AffectTap — one optional touch, six typed signals ─────────
 const AFFECT_SIGNALS: Array<{ id: string; label: string }> = [
   { id: "felt_rote", label: "felt rote" },
   { id: "productive_struggle", label: "productive struggle" },

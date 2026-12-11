@@ -1,16 +1,15 @@
-// Reader RW5d P3 (spec_reader_show_me_figures_v1 §6.4, §11.2-§11.4): "show me ▸"
-// in the CA2 Ask panel on practice, feedback and the Reader workbench.
+// "Show me ▸" in the Ask panel on practice, feedback and the Reader workbench.
 //
-// The box says what a figure costs before it is sent, in the CA2 vocabulary:
+// The box says what a figure costs before it is sent, in the Ask panel's vocabulary:
 // free on feedback; one hint on an open attempt (once per figure, however
 // often it is opened again; the server counts it at Submit); on a check on
 // your own, sending it is the take step: the attempt converts first (banner
 // "Practice with help ◌ — you asked for a figure"), then the figure is built.
 // The figure lands in the panel's thread at panel width, with "widen ↔".
-// Nothing here moves focus or starts on its own (W12). Rendered only while
+// Nothing here moves focus or starts on its own. Rendered only while
 // the sidecar sends `ask.figures` (figures.help_kind_enabled).
 //
-// Ruling R1 (landing): figures here are grammar and sketch only. No rich
+// Figures here are grammar and sketch only. No rich
 // (Manim) build, fuller version or rich revision is asked, polled or opened
 // on an attempt host; animations stay in the Reader.
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -46,8 +45,8 @@ export const PANEL_FIGURE_COPY = {
 
 const FIGURE_POLL_MS = 400;
 
-// UX-3 (audit seasoned-1 #74-81): the panel unmounts when it closes, and a
-// figure still building was lost with it. Its lines, its take-step token and
+// The panel unmounts when it closes, and a figure still building would be
+// lost with it. Its lines, its take-step token and
 // whether the check converted are kept per attempt here, outside the panel,
 // so the panel opened again on the same attempt shows the figure (or that it
 // is still building). Kept in memory for this run of the app only.
@@ -93,7 +92,7 @@ export function panelFiguresOn(target: AskTarget | null): boolean {
   return target.context === "practice" && Boolean(target.practiceItemId);
 }
 
-/** The host's references (each verified on the server, §7.1). */
+/** The host's references (each verified on the server). */
 export function figureHostRef(target: AskTarget): FigureHostRef | null {
   if (target.context === "feedback") return target.attemptId ? { attemptId: target.attemptId } : null;
   if (!target.practiceItemId) return null;
@@ -102,7 +101,7 @@ export function figureHostRef(target: AskTarget): FigureHostRef | null {
   return { itemId: target.practiceItemId, submissionId: target.submissionId, sessionId: target.sessionId };
 }
 
-/** The dim line under the box (§6.4), said before sending. */
+/** The dim line under the box, said before sending. */
 export function figureCostLine(target: AskTarget, cold: boolean, converted: boolean): string {
   if (target.context === "feedback") return PANEL_FIGURE_COPY.free;
   return cold && !converted ? PANEL_FIGURE_COPY.cold : PANEL_FIGURE_COPY.counts;
@@ -144,12 +143,12 @@ async function settle(start: () => Promise<LibraryJobDto<FigureBuildResultDto>>)
 export function usePanelFigures(target: AskTarget | null, { cold, onEvent, chooser = false }: {
   cold: boolean;
   onEvent?: (event: PanelFigureEvent) => void;
-  /** The hint chooser's explore_figure line (§11.4): it opens its figure
+  /** The hint chooser's explore_figure line: it opens its figure
    *  whether or not the Ask panel is on (the server checks the switch). */
   chooser?: boolean;
 }) {
   const enabled = chooser ? Boolean(target?.practiceItemId) : panelFiguresOn(target);
-  // UX-3: this host's lines live outside the panel (the chooser's apart from Ask's).
+  // This host's lines live outside the panel (the chooser's apart from Ask's).
   const hostRef = target ? figureHostRef(target) : null;
   const hostKey = enabled && hostRef ? `${chooser ? "hint" : "ask"}|${JSON.stringify(hostRef)}` : "";
   const hostState = useSyncExternalStore(subscribeHosts, () => panelFigureHosts.get(hostKey) ?? NO_FIGURES);
@@ -161,7 +160,7 @@ export function usePanelFigures(target: AskTarget | null, { cold, onEvent, choos
   const attemptKey = target ? `${target.submissionId ?? ""}|${target.workbenchSessionId ?? ""}` : "";
 
   const land = useCallback((key: string, result: FigureBuildResultDto | null, host: string) => {
-    // Ruling R1: the server sends an attempt host's figure without its fuller (Manim) version.
+    // The server sends an attempt host's figure without its fuller (Manim) version.
     const figure = result?.figure ?? null;
     const help = result?.help ?? null;
     const shown = figure !== null && figure.shown;
@@ -188,7 +187,7 @@ export function usePanelFigures(target: AskTarget | null, { cold, onEvent, choos
     try {
       let takeStepToken: string | null = null;
       if (cold && target.context === "practice") {
-        // §11.3: the take step converts the attempt first; its token goes with the request.
+        // The take step converts the attempt first; its token goes with the request.
         const keptToken = keptTokenOf(host);
         if (keptToken?.key === attemptKey) {
           takeStepToken = keptToken.token;
@@ -212,7 +211,7 @@ export function usePanelFigures(target: AskTarget | null, { cold, onEvent, choos
     }
   }, [enabled, target, cold, attemptKey, land, hostKey, setLines]);
 
-  /** The chooser's explore_figure line opens its figure here (§11.4). */
+  /** The chooser's explore_figure line opens its figure here. */
   const open = useCallback(async (figureId: string, label: string) => {
     if (!enabled || !target) return;
     const hostRef = figureHostRef(target);
@@ -250,7 +249,7 @@ export function usePanelFigures(target: AskTarget | null, { cold, onEvent, choos
         if (!key) return;
         const host = hostKey;
         setLines((list) => list.map((line) => line.key === key ? { ...line, state: "pending" } : line), host);
-        // Codex review F4: the version is asked on the host it is open on now (a Reader figure
+        // The version is asked on the host it is open on now (a Reader figure
         // opened from the chooser's line too), so it is recorded and reveal-checked on this attempt.
         const hostRef = target ? figureHostRef(target) : null;
         const keptToken = keptTokenOf(host);
@@ -271,7 +270,7 @@ export function usePanelFigures(target: AskTarget | null, { cold, onEvent, choos
         return found;
       },
       under: () => ({ figures: [], pending: [], richPending: [], followed: [] }),
-      // RW5d P4a: no figure is followed into an attempt host (the Reader's section follow only).
+      // No figure is followed into an attempt host (the Reader's section follow only).
       followed: [],
       follow: async () => false,
       richPending: [],

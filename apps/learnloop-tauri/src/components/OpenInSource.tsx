@@ -1,4 +1,4 @@
-// Open-in-source viewer (§9.2): read-only. Resolves a block_span_v1 locator to
+// Open-in-source viewer: read-only. Resolves a block_span_v1 locator to
 // its geometry + text and records a source_exposure event on every view. No page
 // raster is persisted. Local originals are rendered on demand; unavailable PDFs
 // use an honest text fallback. HTML/text spans scroll to the block anchor.
@@ -24,12 +24,12 @@ export function OpenInSource({
   context?: string;
   entityType?: string | null;
   entityId?: string | null;
-  /** Reader CA1 (the original page): every block of the problem on this page
+  /** On the original page: every block of the problem on this page
    *  is outlined, not only the one opened. */
   outlineSpanIds?: string[];
-  /** Reader CA1 (§8.3): *open in the Reader ↗* from the page view, where the
+  /** *open in the Reader ↗* from the page view, where the
    *  host can take the learner there (absent: not offered). It is given the
-   *  passage shown now, which prev/next may have moved (Codex re-review F11). */
+   *  passage shown now, which prev/next may have moved. */
   onOpenInReader?: (shown: { extractionId: string; spanId: string }) => void;
   onClose: () => void;
 }) {
@@ -42,8 +42,8 @@ export function OpenInSource({
     const handler = (e: KeyboardEvent) => {
       if (screenLeavesKey(e, { modal: true })) return;
       if (e.key === "Escape") {
-        // The modal's Esc is its own (Reader CA1: the screen beneath, practice
-        // or feedback, must not also take it as "back").
+        // The modal's Esc is its own (the screen beneath, practice or
+        // feedback, must not also take it as "back").
         e.stopPropagation();
         onClose();
       }
@@ -93,8 +93,7 @@ export function OpenInSource({
           {onOpenInReader ? (
             // The passage on screen is the last view that loaded: prev/next
             // toward one that fails, or is still loading, leaves it there, so
-            // the Reader opens that one, and nothing before any has loaded
-            // (final verify F11).
+            // the Reader opens that one, and nothing before any has loaded.
             <button type="button" data-testid="open-in-reader" disabled={!view}
               onClick={() => { if (view) onOpenInReader({ extractionId: view.extractionId, spanId: view.spanId }); }}
               style={{ marginLeft: "auto", border: 0, background: "transparent", padding: 0,
@@ -222,7 +221,7 @@ function PdfRegion({ bbox, pageSize }: { bbox: number[] | null; pageSize: number
   );
 }
 
-// ── YouTube embedded player (§9.2) ──────────────────────────────────────────
+// ── YouTube embedded player ─────────────────────────────────────────────────
 // media-extended-style: seek the privacy-enhanced (youtube-nocookie.com) IFrame to
 // the cited range's start. Loading it is an explicit-action fetch of the already-
 // imported public URL — no consent dialog (stated in the privacy copy). Videos that

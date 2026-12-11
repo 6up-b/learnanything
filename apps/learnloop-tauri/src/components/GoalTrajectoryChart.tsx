@@ -1,4 +1,4 @@
-// Two time-aligned lanes for the "Will I be ready?" hero (spec §4.1). Demonstrated
+// Two time-aligned lanes for the "Will I be ready?" hero. Demonstrated
 // coverage and predicted recall are different quantities and NEVER share an axis:
 //
 //   Demonstrated lane (top): a step line of capability-matched certification counts
@@ -25,7 +25,7 @@ function daysBetween(fromMs: number, toMs: number): number {
   return Math.round((toMs - fromMs) / 86_400_000);
 }
 
-// One-sentence text equivalent of the hero for screen readers (spec §4.13).
+// One-sentence text equivalent of the hero for screen readers.
 export function trajectorySummary(
   series: GoalSeriesPointDto[],
   dueAt: string | null,
@@ -243,7 +243,7 @@ export function GoalTrajectoryChart({
           : "no forecast of forgetting yet."}
       </div>
 
-      {/* text equivalent for screen readers (spec §4.13) */}
+      {/* text equivalent for screen readers */}
       <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{summary}</span>
     </div>
   );

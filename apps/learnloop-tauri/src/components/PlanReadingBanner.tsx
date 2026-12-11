@@ -1,4 +1,4 @@
-// Daily-loop DL1 (spec_daily_loop_v1.md §6.10): the reader, opened by a plan's
+// The reader, opened by a plan's
 // reading block. "Back to today's plan" ends the block (`left_reader`); its
 // estimate counts as used either way. Completing the section in the reader ends
 // it too (`section_completed`, recorded by the sidecar on the progress write).

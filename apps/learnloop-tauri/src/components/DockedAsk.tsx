@@ -1,5 +1,4 @@
-// Reader CA2 (docs/specs/ux_reader_compare_ask_v1.md §7.1, §15 Q6): the Ask
-// panel docked beside the question and the learner's draft, so both stay in
+// The Ask panel docked beside the question and the learner's draft, so both stay in
 // view while asking. A column at the right, 360 px, resizable and remembered
 // (a per-viewer convenience); below 1,040 px a sheet over the lower half, the
 // question pinned above. Never a modal over the learner's work.
@@ -10,7 +9,7 @@ const WIDTH_KEY = "learnloop.askPanelWidth";
 const DEFAULT_WIDTH = 360;
 const MIN_WIDTH = 280;
 const STEP = 24;
-/** The shell's narrow breakpoint (UX §3.1), shared with the Reader's split. */
+/** The shell's narrow breakpoint, shared with the Reader's split. */
 const NARROW_BELOW = 1040;
 
 function storedWidth(): number {

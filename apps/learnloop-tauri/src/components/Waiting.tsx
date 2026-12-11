@@ -9,7 +9,7 @@
 //   region inserted together with its text is often not announced).
 // - The mark is hidden from assistive technology; the words are the message.
 // - Still under prefers-reduced-motion, and wherever `still` is passed: the
-//   Reader and the workbench never animate (G54, attentionBudget.test.tsx).
+//   Reader and the workbench never animate (attentionBudget.test.tsx).
 // - It holds no control and covers nothing: the controls that work during the
 //   wait stay where they are, around it.
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -25,7 +25,7 @@ export interface WaitingProps {
   line: string;
   /** The quieter second line for a usually long wait; omitted where nothing true can be said. */
   later?: string | null;
-  /** The Reader posture: the mark does not move (G54). */
+  /** The Reader posture: the mark does not move. */
   still?: boolean;
   /** Controls that work during the wait and belong on its line (a hint's "use the item's hint instead"):
    *  shown from the first moment, never held back by the delay, and never remounted when the words appear. */

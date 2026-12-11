@@ -7,8 +7,8 @@ import { notifyQueueChanged, subscribeQueueChanged } from "../queueEvents";
 import type { AskTarget } from "./AskOverlay";
 import { OpenInSource } from "./OpenInSource";
 
-// The outstanding-question queue (spec_andymatusnotes: "a queue of outstanding
-// questions"). Renders on Today so open questions stay ambiently visible in the
+// The outstanding-question queue (Andy: "a queue of outstanding questions").
+// Renders on Today so open questions stay ambiently visible in the
 // loop. answerStatus tracks whether the tutor answered; resolution is the
 // learner's own "am I done with this?" — an answered question can stay open.
 
@@ -305,7 +305,7 @@ export function targetForDialogue(row: QuestionQueueRowDto): AskTarget | null {
       noteId: row.noteId,
       extractionId: row.sourceCitation.extractionId,
       spanId: row.sourceCitation.spanId,
-      // The chosen question: its own inquiry continues, never a sibling's (RW1a).
+      // The chosen question: its own inquiry continues, never a sibling's.
       readerQuestionEventId: row.id
     };
   }

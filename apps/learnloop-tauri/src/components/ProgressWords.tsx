@@ -1,4 +1,4 @@
-// Progress in words (P10): where the learner stands, in sentences, above Progress's map. The lines are
+// Progress in words: where the learner stands, in sentences, above Progress's map. The lines are
 // app/progressWords.ts's; this component only reads the four sidecar answers they come from, each through the query
 // cache so returning to Progress paints at once. A read that fails leaves its lines out: the others still show.
 import { api } from "../api/client";

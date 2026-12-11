@@ -288,7 +288,7 @@ export function CardControls({
   /** When provided, shows the teach-back opt-in; called with the teach-back
    *  card id to open in practice. */
   onTeachBack?: (teachBackItemId: string) => void;
-  /** Learner field F2: when provided (placement on), shows "I know this";
+  /** When provided (placement on), shows "I know this";
    *  called after the card's LO is marked assumed known (not tested). */
   onKnowThis?: () => void;
   /** The practice session, so "I know this" clears this card's draft with it. */

@@ -23,9 +23,9 @@ function label(capture: CaptureDto): string {
 export function InboxStrip({ subjects, onAsk, countFree = false }: {
   subjects: { id: string; title: string }[];
   onAsk: (target: AskTarget) => void;
-  /** UX Phase 3 fix round 1 (F5): the learner's rendering (Today's "New
-   *  captures"): every capture and action as before, but no count of what is
-   *  waiting (spec §4.2 rule 10). Classic's strip keeps its counts. */
+  /** The learner's rendering (Today's "New captures"): every capture and
+   *  action as in the counted strip, but no count of what is waiting.
+   *  Classic's strip keeps its counts. */
   countFree?: boolean;
 }) {
   const [summary, setSummary] = useState<InboxSummary | null>(null);

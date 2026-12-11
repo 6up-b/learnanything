@@ -66,7 +66,7 @@ const NEEDS_ESCAPE_RE = /[&<>]/;
 const HTML_ESCAPE_RE = /[&<>]/g;
 
 /**
- * The session finish. UX Phase 4.4 (docs/specs/ux_learnloop_v1.md §7.5): one
+ * The session finish: one
  * calm, dismissible summary in the well's ○ ◌ ● words, never a full-screen
  * HUD and none of its decorative telemetry; `[ui] practice_feedback =
  * "classic"` restores the HUD below exactly.
@@ -87,7 +87,7 @@ function plural(count: number, one: string, many: string): string {
 }
 
 /** "26 minutes this session · 9 questions", from the session's own window.
- *  UX fix stage 3 (audit F9): it shows on Today beside the plan's "Done for
+ *  It shows on Today beside the plan's "Done for
  *  today · N minutes spent answering", a different clock, so it says whose. */
 export function sessionLengthLine(summary: SessionEndSummary): string {
   const ms = new Date(summary.endedAt).getTime() - new Date(summary.startedAt).getTime();
@@ -235,7 +235,7 @@ function ClassicSessionFinishHud({
     const streakActive = summary.streak.activeToday;
     const bestStreak = `BEST STREAK ${summary.streak.longest}D`;
 
-    // The session diff (spec §4.8): the learning fields, guarded because older
+    // The session diff: the learning fields, guarded because older
     // summaries predate them. Up/down predictions are NEVER netted, corrections
     // are always shown when nonzero, and downward movement is rendered plainly.
     const facetsDemonstrated = summary.facetsDemonstrated ?? 0;

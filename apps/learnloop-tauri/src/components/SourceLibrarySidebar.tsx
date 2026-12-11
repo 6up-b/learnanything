@@ -17,12 +17,11 @@ import { StudyMapBriefWizard } from "./StudyMapBriefWizard";
 import { youtubeVideoId } from "./sourceTail";
 import { screenLeavesKey } from "../app/keymap";
 
-// Left-sidebar successor to the legacy "recent ingests" column: the v2
-// source-library cards in compact row form. Mirrors RecentIngestRow's header
-// strip / row / ll-scroll structure (see IngestScreen), replacing the old
-// SourceLibraryView card grid. Below the source list is the collections
+// Left sidebar: the source-library cards in compact row form. Mirrors
+// RecentIngestRow's header strip / row / ll-scroll structure (see IngestScreen).
+// Below the source list is the collections
 // (source-set) section — each set expands to its members, and "synthesize →"
-// enqueues a study-map build batch (§4.3/§8).
+// enqueues a study-map build batch.
 
 // ── Readiness palette (ready→green, processing→cyan, needs_extraction→amber) ──
 const READINESS_META: Record<SourceReadiness, { color: string; label: string }> = {
@@ -208,7 +207,7 @@ export function SourceLibrarySidebar({
   );
 }
 
-// ── Delete a source (§4.1) ───────────────────────────────────────────────
+// ── Delete a source ──────────────────────────────────────────────────────
 // Two-step and never undoable: the dialog opens on the backend's impact report
 // (what disappears, which study-map citations are lost, which collections it
 // leaves) and only then offers the confirm. Blockers — an ingest job still
@@ -504,7 +503,7 @@ function SourceRow({
   );
 }
 
-// ── Collections (source sets, §4.3) ──────────────────────────────────────
+// ── Collections (source sets) ────────────────────────────────────────────
 // Compact rows below the source list; click expands members inline. "synthesize →"
 // enqueues the mode-aware study-map build batch, surfaced in the Activity stack via
 // onSynthesize(batchId): with no map yet it bootstraps (inventory members →

@@ -1,4 +1,4 @@
-// Mobile M2a (§6.5): a start found a session open on another device.
+// A start found a session open on another device.
 
 import type { CSSProperties } from "react";
 import { useElsewhereQuestion } from "../app/sessionHandoff";

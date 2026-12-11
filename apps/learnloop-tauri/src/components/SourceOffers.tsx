@@ -12,8 +12,7 @@ import type {
 } from "../api/dto";
 import { COLOR, Faint, FONT_MONO, Pill } from "./term";
 
-/** Canonical sources (spec_source_practice_and_probes_v1 §6.2, §10.3): the
- *  offers under a tutor answer. Everything here PROPOSES: a practice pick goes
+/** The offers under a tutor answer. Everything here PROPOSES: a practice pick goes
  *  through the plan's own pick path, a textbook exercise through its import
  *  (whose answer key is checked before it counts), and passages are the
  *  learner's own books, labelled source-authored. Nothing is served from here. */
@@ -129,7 +128,7 @@ export function SourceOffers({
   answer: SourceOffersAnswer;
   sessionId?: string;
   onExplainWithWork?: (spanKey: string) => void;
-  /** The open-list path (DL0's open), used when the daily plan is off. The
+  /** The open-list path, used when the daily plan is off. The
    *  proposal (and import) ride along: opening the item records its delivery. */
   onOpenPractice?: (practiceItemId: string, origin?: { proposalId: string; importId: string | null }) => void;
   onToast: (message: string) => void;
@@ -195,7 +194,7 @@ export function SourceOffers({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answer.eventId]);
 
-  // Displayed is not unseen (§6.5): record what the strip rendered.
+  // Displayed is not unseen: record what the strip rendered.
   useEffect(() => {
     for (const offer of practice) {
       if (!offer.proposalId || impressed.current.has(offer.proposalId)) continue;
@@ -230,7 +229,7 @@ export function SourceOffers({
       return;
     }
     // Plan off: only the selection is recorded now; opening the item serves it,
-    // and that serve records the delivery (Codex re-review F10).
+    // and that serve records the delivery.
     setPick(key, { state: "open", practiceItemId, proposalId: origin.proposalId, importId: origin.importId, note });
     onToast(
       onOpenPractice

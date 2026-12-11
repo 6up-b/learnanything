@@ -6,7 +6,7 @@ import { TAG } from "../api/queryTags";
 import { COLOR, Faint, FONT_MONO, TermSelect } from "./term";
 import { NewSubjectControl } from "./NewSubjectControl";
 
-// Shared "add to collection…" panel (§4.3). A source joins a source set here; the
+// Shared "add to collection…" panel. A source joins a source set here; the
 // membership — not the source — carries role, scope, and priority, and pins the
 // current revision so later re-extractions don't silently change what synthesis
 // reads. Used on ready library rows AND on the build-plan step, so it takes a
@@ -15,7 +15,7 @@ import { NewSubjectControl } from "./NewSubjectControl";
 // existing set re-sends its members with the new one appended.
 
 // The source-role vocabulary and its authority matrix are the sidecar's
-// (`get_source_roles`, role_authority §4.2): a copy here once disagreed with it.
+// (`get_source_roles`): a copy here could disagree with it.
 export function useSourceRoles(): SourceRoleDto[] {
   const query = useCachedQuery(["get_source_roles"], () => api.getSourceRoles(), { tags: [TAG.settings] });
   return query.data?.roles ?? [];
@@ -27,7 +27,7 @@ export function roleOptions(roles: SourceRoleDto[], current: string): string[] {
   return current && !names.includes(current) ? [current, ...names] : names;
 }
 
-// Curriculum C3 (spec §9.1): what a role does, said where it is chosen. A syllabus only
+// What a role does, said where it is chosen. A syllabus only
 // scopes your deliverables; given the exam role it would be hidden whole instead.
 export const SYLLABUS_ROLE_HINT =
   "syllabus: used only to scope what your deliverables need — never taught from, never practice, never protected (don't give it the exam role, or LearnLoop hides it whole)";

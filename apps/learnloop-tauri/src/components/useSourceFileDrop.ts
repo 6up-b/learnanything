@@ -72,7 +72,7 @@ export async function pickSourceFile(): Promise<string | null> {
   return typeof selected === "string" ? selected : null;
 }
 
-/** The same dialog for one Add of several books (UX Phase 1, §6.2): every
+/** The same dialog for one Add of several books: every
  * file chosen becomes a book. Resolves to [] when the learner cancels. */
 export async function pickSourceFiles(): Promise<string[]> {
   const selected = await openDialog({

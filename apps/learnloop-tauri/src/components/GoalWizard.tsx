@@ -34,7 +34,7 @@ export function GoalWizard({ onClose, onCreated, onError }: { onClose: () => voi
   const [dueDate, setDueDate] = useState("");
   const [feasibility, setFeasibility] = useState<GoalFeasibilityResult | null>(null);
   const [feasibilityLoading, setFeasibilityLoading] = useState(false);
-  // Router objective RO4 (§8.5, landing ruling R2): the date's use weight, optional; null = left alone, so the
+  // The date's use weight, optional; null = left alone, so the
   // sidecar copies its default. The field shows only where the sidecar names a default (the objective is on).
   const [useWeightRaw, setUseWeightRaw] = useState<string | null>(null);
   const useWeightDefault = feasibility?.useWeightDefault ?? null;
@@ -491,7 +491,7 @@ function StepByWhen({
         </div>
       ) : null}
 
-      {/* RO4 §8.5: asked once, here, and fine to leave alone. */}
+      {/* Asked once, here, and fine to leave alone. */}
       {!openEnded && useWeightDefault != null ? (
         <div style={{ marginTop: 16 }}>
           <label htmlFor="goal-date-use-weight" style={{ display: "block" }}>

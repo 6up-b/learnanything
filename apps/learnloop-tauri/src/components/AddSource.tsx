@@ -1,6 +1,6 @@
-// One verb to start: Add (docs/specs/ux_learnloop_v1.md §6.2, wireframes W1 and
-// §8.2). Drop a file anywhere, choose files, or paste a link — nothing to fill
-// in. Every choice the old flow asked up front lives under "More options".
+// One verb to start: Add. Drop a file anywhere, choose files, or paste a link —
+// nothing to fill in. Every choice that would otherwise be asked up front lives
+// under "More options".
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { api } from "../api/client";
@@ -54,7 +54,7 @@ export function AddSourceBox({
   busy?: boolean;
   /** One plain line about the last Add (already in your library, can't open this…). */
   message?: string | null;
-  /** "hero" is the empty Library's welcome (W1); "compact" the popover and shelf foot. */
+  /** "hero" is the empty Library's welcome; "compact" the popover and shelf foot. */
   size?: "hero" | "compact";
   dragging?: boolean;
   autoFocus?: boolean;
@@ -198,14 +198,13 @@ export type AddedDestination = "wait" | "kept" | "reader";
 
 /** Where an added item goes: a link still fetching waits in the Library; a
  *  source whose card has the reader off (a past exam or problem set) is kept in
- *  the Library, since the Reader refuses it (UX-5, audit student-1 #33); the
- *  rest open in the Reader. */
+ *  the Library, since the Reader refuses it; the rest open in the Reader. */
 export function addedItemDestination(item: AddSourceItemDto, card: Pick<SourceLibraryCard, "readerEnabled"> | undefined): AddedDestination {
   if (item.status === "queued" || !item.sourceId) return "wait";
   return card?.readerEnabled === false ? "kept" : "reader";
 }
 
-/** UX-5: where a past exam went and what it does, said once it is added. */
+/** Where a past exam went and what it does, said once it is added. */
 export function pastExamKeptLine(title: string): string {
   return `\u201c${title}\u201d is in your Library as a past exam. It doesn't open in the Reader, and LearnLoop doesn't write questions from it.`;
 }
@@ -216,7 +215,7 @@ export function useAddSource({
   onKept
 }: {
   onOpened: (item: AddSourceItemDto, result: AddSourceResultDto) => void;
-  /** UX-5: "This is a past exam or problem set" adds a source the Reader
+  /** "This is a past exam or problem set" adds a source the Reader
    *  refuses (reader off): it is handed here, never to onOpened. */
   onKept?: (item: AddSourceItemDto) => void;
   /** Kept for callers that report elsewhere; Add itself never raises a toast. */
@@ -237,7 +236,7 @@ export function useAddSource({
       const unsupported = result.items.find((item) => item.status === "unsupported" && item.message);
       const existing = result.items.find((item) => item.status === "existing" && item.message);
       // An add that went ahead without something asked for (text recognition
-      // that isn't set up) says so plainly (review F9).
+      // that isn't set up) says so plainly.
       const added = result.items.find((item) => (item.status === "added" || item.status === "queued") && item.message);
       setMessage(unsupported?.message ?? existing?.message ?? added?.message ?? null);
       if (result.opened && options.problemSet) keptRef.current?.(result.opened);
@@ -256,7 +255,7 @@ export function useAddSource({
   return { add, busy, message, clearMessage: () => setMessage(null) };
 }
 
-/** The small Add panel behind the header's "+ Add" (§8.2). */
+/** The small Add panel behind the header's "+ Add". */
 export function AddPopover({
   onClose,
   onAdd,

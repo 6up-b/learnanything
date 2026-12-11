@@ -13,7 +13,7 @@ import { ProbeRemintAction } from "./CardControls";
 import { CausalFeedbackPanel } from "./CausalAttribution";
 import { CommonRepairCard, GuidedRedoAffordance } from "./RepairAffordances";
 
-// Shared §5.7 block-end review: status/route banner + the withheld feedback
+// Shared block-end review: status/route banner + the withheld feedback
 // released for every attempt in the block. Extracted from DialogueProbe's
 // "done" phase so the ordinary Diagnostic Check review (DiagnosticReviewScreen)
 // renders in the exact same visual language.
@@ -46,7 +46,7 @@ export function ProbeBlockResult({
   /** "Redo the part you missed" on a released entry — App's openGuidedRedo. */
   onGuidedRedo?: (redo: GuidedRedoDto) => void;
   onError?: (message: string) => void;
-  /** UX Phase 4.3: rendered under the plain results' details. The raw status,
+  /** Rendered under the plain results' details. The raw status,
    *  the route slug and "Feedback withheld…" go; entries are "question N"; a
    *  grade held for review says so and never shows its score. */
   simple?: boolean;
@@ -171,7 +171,7 @@ export function ProbeBlockResult({
                   <MarkdownMath value={feedback.feedbackMd} />
                 </div>
               ) : null}
-              {/* Journey B (G3): the block-end hook resumed the deferred repair
+              {/* The block-end hook resumes the deferred repair
                   consultation, so a released failure carries the same "same
                   fix" card the FeedbackScreen shows — same components, same
                   handoff into App's repair flow. */}

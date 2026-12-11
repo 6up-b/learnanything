@@ -114,24 +114,24 @@ interface PdfReaderPaneProps {
   /** A highlight's "remove" (Delete on its keyboard stop); the Reader offers undo. */
   onHighlightRemove?: (id: string) => void;
   onError: (message: string) => void;
-  /** RW1a: one quiet line under a passage (the reconnect line after a return
+  /** One quiet line under a passage (the reconnect line after a return
    *  the learner started), drawn just below the block on its page. */
   inlineNote?: { spanId: string; node: ReactNode } | null;
-  /** Reader RW5a: explorable figures under their passages (the collapsed line;
+  /** Explorable figures under their passages (the collapsed line;
    *  expanded, the figure), drawn below each block on its page like the inline note. */
   inlineNotes?: ReadonlyArray<{ spanId: string; node: ReactNode }> | null;
-  /** Reader RW5a: a single Ctrl+drag box inside a figure selects a region of it. */
+  /** A single Ctrl+drag box inside a figure selects a region of it. */
   regionSelection?: boolean;
-  /** RW3a: margin marks by passage, drawn in an overlay gutter at the left of
+  /** Margin marks by passage, drawn in an overlay gutter at the left of
    *  the passage's box (only passages with a box have a place to draw). */
   marks?: ReadonlyMap<string, ReactNode> | null;
   /** The shown pages' own sizes and the width they are drawn at, reported
    *  once the sizes are read (with the document, never from drawing) and as
    *  the width changes (zoom, resize): the Reader's one-mark-per-screenful
-   *  spacing places marks on this layout (RW3a review F5). */
+   *  spacing places marks on this layout. */
   onPageLayout?: (layout: PdfPageLayout) => void;
-  /** RW1b: blocks covered by an opaque fold while the learner tries the next
-   *  step (the original-page view's fold, spec §4.2). */
+  /** Blocks covered by an opaque fold while the learner tries the next
+   *  step (the original-page view's fold). */
   coveredSpans?: ReadonlySet<string>;
 }
 
@@ -158,7 +158,7 @@ function samePageHighlights(a: readonly HighlightOnPage[], b: readonly Highlight
   return a.every((entry, i) => entry.id === b[i].id && entry.state === b[i].state && entry.kind === b[i].kind && entry.starts === b[i].starts && sameBoxes(entry.rects, b[i].rects));
 }
 
-/** The block types a region of a figure can be drawn on (Reader RW5a). */
+/** The block types a region of a figure can be drawn on. */
 const FIGURE_BLOCK_TYPES = new Set(["Figure", "FigureGroup", "Picture", "PictureGroup"]);
 
 export const PdfReaderPane = forwardRef<PdfReaderPaneHandle, PdfReaderPaneProps>(function PdfReaderPane(
@@ -249,7 +249,7 @@ export const PdfReaderPane = forwardRef<PdfReaderPaneHandle, PdfReaderPaneProps>
   }, [fileUrl, onError]);
 
   // Each shown page's own size, read with the document rather than from
-  // drawing it (RW3a review F5): the Reader's mark spacing lays pages out with
+  // drawing it: the Reader's mark spacing lays pages out with
   // it, and an undrawn page's placeholder takes it, so the layout the spacing
   // assumes is the layout on screen and nothing moves as pages are drawn while
   // the learner scrolls. Only with block geometry: without boxes no passage
@@ -407,8 +407,8 @@ export const PdfReaderPane = forwardRef<PdfReaderPaneHandle, PdfReaderPaneProps>
     };
   }, [doc]);
 
-  // A place asked for before it can be reached is kept until it can (review
-  // of usability round 2, F4): the document loads, page sizes arrive, then a
+  // A place asked for before it can be reached is kept until it can: the
+  // document loads, page sizes arrive, then a
   // page near the view is drawn and only then do its passages get boxes. A
   // page offset applies once its page has a size; a passage is centred once
   // its box exists, its page brought into view first so that it is drawn.
@@ -529,7 +529,7 @@ export const PdfReaderPane = forwardRef<PdfReaderPaneHandle, PdfReaderPaneProps>
     [model],
   );
   // Where the page paints each glyph (its operator list): the words move to
-  // their exact places once, after the page is first drawn (Codex review F1).
+  // their exact places once, after the page is first drawn.
   const onPageGlyphs = useCallback(
     (page: number, words: readonly GlyphWord[]) => {
       if (model.hasPageGlyphs(page)) return;
@@ -649,8 +649,8 @@ export const PdfReaderPane = forwardRef<PdfReaderPaneHandle, PdfReaderPaneProps>
     [model, passageBox, keepTarget],
   );
 
-  // Reader RW5a: a single Ctrl+drag box inside a figure is a region of it
-  // (only while the Reader asks for regions; otherwise today's word marquee).
+  // A single Ctrl+drag box inside a figure is a region of it
+  // (only while the Reader asks for regions; otherwise the word marquee).
   const regionAt = useCallback(
     (box: { page: number; rect: number[] }) => {
       if (!regionSelection) return null;
@@ -818,7 +818,7 @@ export const PdfReaderPane = forwardRef<PdfReaderPaneHandle, PdfReaderPaneProps>
     [pointAt, sel, model, onTagMenu],
   );
 
-  // RW3a: the layout the Reader's mark spacing reads -- each shown page's own
+  // The layout the Reader's mark spacing reads -- each shown page's own
   // size at the width pages are drawn (zoom, resize), with the "pages left
   // out" line where the pane draws one.
   const reportedWidth = Math.max(320, containerWidth - 2) * zoom;
@@ -1279,7 +1279,7 @@ const PdfPage = memo(function PdfPage({
   }, [findQuery, drawn]);
 
   // Drawn (now or before): the page's size; not yet drawn: its size read with
-  // the document (RW3a review F5), else a letter-ish placeholder.
+  // the document, else a letter-ish placeholder.
   const known = measured ?? size;
   const aspect = known ? known.heightPoints / known.widthPoints : 1.294;
   const scale = known ? widthPx / known.widthPoints : 1;
@@ -1311,7 +1311,7 @@ const PdfPage = memo(function PdfPage({
               // dashed frame. A selection paints its own words (the layer).
               const active = activeSpan === b.spanId;
               const guided = guidanceSpans.has(b.spanId);
-              // RW1b: the next step's fold on the original page -- an opaque
+              // The next step's fold on the original page -- an opaque
               // cover over the book's next lines while the learner tries.
               const covered = Boolean(coveredSpans?.has(b.spanId));
               return (
@@ -1329,8 +1329,8 @@ const PdfPage = memo(function PdfPage({
                     pointerEvents: "none",
                     border: covered ? `1px dotted ${COLOR.textDim}` : active ? `2px solid ${COLOR.amber}` : guided ? `2px dashed ${COLOR.purplePill}` : "2px solid transparent",
                     background: covered ? COLOR.bg : active ? "rgba(245, 166, 35, 0.06)" : guided ? "rgba(90, 77, 138, 0.10)" : "transparent",
-                    // Paint changes are instant, never eased: the Reader does not animate (attention
-                    // budget, UX §4.12; gate G54).
+                    // Paint changes are instant, never eased: the Reader does not animate (its
+                    // attention budget).
                   }}
                 />
               );
@@ -1357,7 +1357,7 @@ const PdfPage = memo(function PdfPage({
       {drawn && inlineNote
         ? blocks
             // A passage the original knows only by its page (the text-only extractor's) has no box: its card sits at the
-            // top of its page (review fix round, major 14), so a check or note asked there can still be answered.
+            // top of its page, so a check or note asked there can still be answered.
             .filter((b) => b.spanId === inlineNote.spanId)
             .sort((a, b) => b.bbox.length - a.bbox.length)
             .slice(0, 1)

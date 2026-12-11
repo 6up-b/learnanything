@@ -80,8 +80,7 @@ export interface HighlightOnPage {
   rects: Box[];
   /** The highlight starts on this page; false where it runs on from an
    *  earlier one (its keyboard stop there says so). Every page it is drawn
-   *  on has its own stop, and a click on any part opens its chip there
-   *  (Codex review F5). */
+   *  on has its own stop, and a click on any part opens its chip there. */
   starts: boolean;
 }
 

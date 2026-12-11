@@ -120,9 +120,9 @@ function SmallLabel({ children, tone = COLOR.textFaint }: { children: ReactNode;
 }
 
 // One rank above SmallLabel. The receipt is a three-level document — section
-// header, group, panel label — but the group tier used to render in the same
-// 10px faint style as the panel tier, so the before/after diff nested inside
-// `repair decision` read as its peer rather than its child. Amber at 0.12em is
+// header, group, panel label — and a group tier in the panel tier's 10px faint
+// style would make the before/after diff nested inside `repair decision` read
+// as its peer rather than its child. Amber at 0.12em is
 // the app's heading eyebrow (ClaimSurface, RepairScreen, QuickAddDialog);
 // SmallLabel keeps the faint field-label role it shares with the rest of the app.
 function GroupHeader({ children }: { children: ReactNode }) {
@@ -318,16 +318,16 @@ function MinimalRepairDiff({ before, after }: { before: string; after: string })
   );
 }
 
-// ── P2 causal repair hold (spec_causal_attribution_v1 §6, §6.6) ──────────────
+// ── Causal repair hold ──────────────────────────────────────────────────────
 // The typed union `causal_repair_status` returns, rendered as the learner state
 // it is. The message is authored server-side (`causal_orchestrator`) precisely
 // so one copy exists; this component never re-words it — it only chooses tone,
 // the section heading, and which actions are reachable.
 //
-// §6.6 places the hold in the "why we are NOT reviewing X" position of the typed
+// The hold sits in the "why we are NOT reviewing X" position of the typed
 // feedback display, next to "why we are not reviewing demonstrated work". What
 // is held is the BRANCH-SPECIFIC repair inside one divergent causal factor, not
-// "unrelated remediation" — the old wording named the wrong thing.
+// "unrelated remediation", which would name the wrong thing.
 
 const REPAIR_STATUS_TONE: Record<
   CausalRepairStatusState,
@@ -620,7 +620,7 @@ export function CausalFeedbackPanel({
     factorId: string | null,
   ) => void;
   contestPending?: boolean;
-  /** §6.6: the typed P2 repair hold, rendered in the "why we are NOT reviewing
+  /** The typed causal repair hold, rendered in the "why we are NOT reviewing
    *  X" position rather than raised as a modal error. */
   repairStatus?: CausalRepairStatusDto | null;
   repairPendingActionId?: CausalRepairActionId | null;
@@ -841,7 +841,7 @@ export function CausalFeedbackPanel({
         </Panel>
       ) : null}
 
-      {/* §6.6: the "why we are NOT reviewing X" slot. A held targeted repair
+      {/* The "why we are NOT reviewing X" slot. A held targeted repair
           belongs here — next to the demonstrated work we are also not
           reviewing — not behind a modal error. */}
       {repairStatus ? (
@@ -1062,8 +1062,8 @@ export function CausalEpisodeInspector({ episode }: { episode: CausalEpisodeDto 
                   </span>
                 </div>
                 {/* The claim is what the panel is for; everything under it is
-                    apparatus. It was previously set at the same weight as its
-                    own metadata. */}
+                    apparatus, so the claim is set heavier than its own
+                    metadata. */}
                 <div style={{ marginTop: 7, fontSize: 13, color: COLOR.text, lineHeight: 1.55 }}>
                   <MarkdownMath value={hypothesis.statement} />
                 </div>
@@ -1309,9 +1309,9 @@ export function CausalEpisodeInspector({ episode }: { episode: CausalEpisodeDto 
 }
 
 /** Stat tile, one rank below InspectorOverlay's `Stat` (11px label / 14px value)
- * because it sits two panels deeper. Both parts previously inherited the 13px
- * body size, so the tile had no internal hierarchy at all — the label read as
- * loud as the number it captions, and the pair read louder than the panel prose
+ * because it sits two panels deeper. Inheriting the 13px body size, both parts
+ * would leave the tile no internal hierarchy at all — the label would read as
+ * loud as the number it captions, and the pair louder than the panel prose
  * above it. Faint 10 against mono 12 puts the measurement on top where it
  * belongs and pulls the whole grid back under the rationale. */
 function AuditMetric({ label, value }: { label: string; value: string | number }) {

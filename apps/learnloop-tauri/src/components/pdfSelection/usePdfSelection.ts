@@ -10,15 +10,15 @@
 //   Reader's capture, as on the extracted text (Esc, the rail's "clear" or a
 //   new selection replaces it): reading on never loses what was selected.
 // - Ctrl (or Cmd) + drag draws boxes, released Ctrl selects the words in
-//   their union; Alt + drag sweeps whole blocks (UX §4.1's entry gestures).
+//   their union; Alt + drag sweeps whole blocks (the Reader's entry gestures).
 // - Shift+arrows extend by a word or a line, Shift+Home/End to a line's ends
 //   (from a caret, the first Shift+Left/Right takes the word at it; Home/End
 //   go to the line's end at once); Esc clears, and in the middle of a drag or
 //   a sweep it ends the gesture too (the release then selects nothing); Ctrl+C
 //   copies the extraction's clean text (maths as LaTeX).
 // - The Reader is told about a selection once it settles, 150 ms after the
-//   mouse is released or the last key (spec §4.2: a drag in progress never
-//   flickers the intent box). Nothing here moves focus except the learner's
+//   mouse is released or the last key (a drag in progress never flickers
+//   the intent box). Nothing here moves focus except the learner's
 //   own click on a page, which focuses the pages.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
@@ -41,7 +41,7 @@ import {
 } from "./model";
 
 /** The Reader waits this long after a mouse-up or the last key before taking
- *  the selection (the intent box's appearance delay, spec §4.2). */
+ *  the selection (the intent box's appearance delay). */
 export const SELECTION_SETTLE_MS = 150;
 
 /** A selection the Reader holds (its capture), in the extracted text's shape. */
@@ -96,7 +96,7 @@ export interface PdfSelectionOptions {
   firstShownPage?: () => number | null;
   /** Bring a block into view (a keyboard selection moving past the view). */
   revealBlock?: (block: number) => void;
-  /** Reader RW5a: the figure a single Ctrl+drag box lies inside, if any. The
+  /** The figure a single Ctrl+drag box lies inside, if any. The
    *  box is then a region of that figure (its words, if any, are not taken). */
   regionAt?: (box: MarqueeBox) => { spanId: string; quote: string; end: number } | null;
 }
@@ -210,7 +210,7 @@ export function usePdfSelection(options: PdfSelectionOptions) {
   const sweepRef = useRef<{ anchor: number } | null>(null);
   const [sweeping, setSweeping] = useState(false);
 
-  /** End a press or a sweep in progress (Esc, Codex review F6): no frame
+  /** End a press or a sweep in progress (Esc): no frame
    *  still to draw, no auto-scroll, and the release that follows selects
    *  nothing. */
   const cancelGesture = useCallback((): boolean => {
@@ -451,7 +451,7 @@ export function usePdfSelection(options: PdfSelectionOptions) {
     const boxes = marqueeBoxesRef.current;
     if (!boxes.length) return;
     clearMarquee();
-    // Reader RW5a: one box inside a figure is a region of that figure.
+    // One box inside a figure is a region of that figure.
     const region = boxes.length === 1 ? callbacks.current.regionAt?.(boxes[0]) ?? null : null;
     if (region) {
       const box = boxes[0];
@@ -612,7 +612,7 @@ export function usePdfSelection(options: PdfSelectionOptions) {
       let head: Pos;
       if (!last && (move === "left" || move === "right")) {
         // The first Shift+Left/Right from a caret selects the word at it
-        // (Shift+Home/End go to the line's end at once, Codex review F7).
+        // (Shift+Home/End go to the line's end at once).
         head = anchor;
         goalXRef.current = null;
       } else {

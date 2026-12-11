@@ -1,4 +1,4 @@
-// Mobile M2a (§6.5): "This session continued on your phone". The desktop has stopped writing
+// "This session continued on your phone". The desktop has stopped writing
 // to it (the practice screen is frozen, and the sidecar refuses a write that gets through).
 
 import { useState, type CSSProperties } from "react";

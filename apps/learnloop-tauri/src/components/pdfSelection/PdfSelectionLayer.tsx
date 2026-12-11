@@ -2,7 +2,7 @@
 // (reader-pdf-selection). Everything is drawn from the selection model's
 // boxes in PDF points times the page's scale, so it follows zoom and resize
 // and never depends on where the page happened to be on screen. Static by
-// design: nothing here animates (the Reader's attention budget, UX §4.12).
+// design: nothing here animates (the Reader's attention budget).
 // Only pages near the view mount a layer.
 
 import { memo, type KeyboardEvent as ReactKeyboardEvent } from "react";

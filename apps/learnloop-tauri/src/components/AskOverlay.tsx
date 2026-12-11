@@ -52,7 +52,7 @@ import { plainMathLine } from "../render/mathSnippet";
  * the exchange of the question the learner chose (``questionEventId``), so the
  * follow-up inherits that inquiry's saved selection and ancestors and never a
  * sibling's; without a chosen question, the span's newest exchange. Null when
- * branches are off (the Ask goes out exactly as before) or the chosen
+ * branches are off (the Ask goes out exactly as it does without them) or the chosen
  * question has no exchange on this source (a new thread on the span).
  */
 async function readerThreadParent(extractionId: string, spanId: string, questionEventId?: string): Promise<string | null> {
@@ -83,43 +83,43 @@ export interface AskTarget {
   extractionId?: string;
   spanId?: string;
   /** The reader question the learner chose to continue (its question event
-   *  id): its own exchange is the follow-up's parent (RW1a). */
+   *  id): its own exchange is the follow-up's parent. */
   readerQuestionEventId?: string;
   /** Date.now() when the practice item was opened (practice context only). */
   openedAtMs?: number;
   /** Practice context only: whether the learner had started an answer when
    *  the overlay opened (it is modal, so the draft cannot change while open). */
   attemptProgress?: AttemptProgress;
-  /** RO0 row 1: whether the answer is on the screen behind this question. Only the screen knows; absent is unknown. */
+  /** Whether the answer is on the screen behind this question. Only the screen knows; absent is unknown. */
   answerVisibleNow?: boolean;
-  /** §12.1: open with the tutor's persisted typed move before the learner
+  /** Open with the tutor's persisted typed move before the learner
    *  types anything (diagnostic block just routed to tutoring). */
   proactiveOpen?: boolean;
   /** Practice context: the learner's current draft, for "Explain this with
-   *  my work" (canonical sources S4). */
+   *  my work". */
   draftMd?: string;
-  /** Practice context, in "Work in steps" (owner capture 2026-10-25, B1):
+  /** Practice context, in "Work in steps":
    *  the steps as the learner's work, sent with every question so the tutor
    *  sees what the answer box would have shown it. */
   workMd?: string;
-  /** Reader CA2 (K5): the attempt's key; the thread is the attempt's. */
+  /** The attempt's key; the thread is the attempt's. */
   submissionId?: string;
-  /** Reader CA2 (K7, §7.6): asked from Work in Steps, in this workbench
+  /** Asked from Work in Steps, in this workbench
    *  session (the server checks it is the item's), about this step. */
   workbenchSessionId?: string;
   aboutStep?: number;
   /** The steps written so far ("your steps 1–N" on the context line). */
   stepsCount?: number;
-  /** Reader CA2 (§7.2): the learner's live draft at send (the answer box or
+  /** The learner's live draft at send (the answer box or
    *  the steps), read when the question goes, never when the panel opened. */
   readDraft?: () => string;
   /** The question as the context line names it ("Exercise 6.1.12"), or none. */
   itemLabel?: string;
-  /** The practice screen serves this as a check on your own (§7.7). */
+  /** The practice screen serves this as a check on your own. */
   coldCheck?: boolean;
 }
 
-/** Reader CA2: where the one Ask panel sits (§7.1). "modal" is the overlay
+/** Where the one Ask panel sits. "modal" is the overlay
  *  every other context keeps; "docked" sits beside the question on the
  *  practice and feedback screens; "inline" sits under a workbench step. */
 export type AskVariant = "modal" | "docked" | "inline";
@@ -140,39 +140,39 @@ interface ThreadEntry {
   rating: number | null;
   /** Persisted server-side (question_events.saved_note_id, migration 027); survives remount. */
   savedNoteId: string | null;
-  /** Persisted promotion ledger row (question_promotions); survives remount (spec §2 idempotency). */
+  /** Persisted promotion ledger row (question_promotions); survives remount. */
   promotion: QuestionPromotionDto | null;
   promotionRequest: QuestionPromotionRequestDto | null;
-  /** §12.1 proactive handoff: a tutor-initiated turn with no learner question.
+  /** Proactive handoff: a tutor-initiated turn with no learner question.
    *  Ephemeral — never persisted, so it carries no eventId/rate/save/promote. */
   opening?: boolean;
-  /** ING M8 (§9.2): source-span citations on the live answer; chips open the
+  /** Source-span citations on the live answer; chips open the
    *  Open-in-source viewer. Ephemeral — absent on transcript-reloaded turns. */
   citations?: TutorCitationDto[];
-  /** Slice 2 T6: labelled nearest-LO suggestions for a reader span without
+  /** Labelled nearest-LO suggestions for a reader span without
    *  provenance. Ephemeral, like citations. */
   suggestions?: SuggestedLearningObjectDto[];
   /** Learner-text gaps: what the question was read as, once the worker ran
    *  (only a label for something that actually happened), with one-tap undo. */
   gap?: LearnerTextGapViewDto | null;
-  /** Canonical sources S0/S4: the answer's offers (practice, passages,
+  /** The answer's offers (practice, passages,
    *  comparison). Ephemeral, like citations. */
   practiceRequest?: PracticeRequestDto | null;
   toolRequests?: SourceToolRequestDto[];
-  /** Reader CA2: the mode the answer was written in (live answers only). */
+  /** The mode the answer was written in (live answers only). */
   answerMode?: AnswerMode | null;
-  /** Reader CA2 (§7.6): asked from this panel. */
+  /** Asked from this panel. */
   local?: boolean;
-  /** Codex review F5: the workbench and step the question was asked about,
+  /** The workbench and step the question was asked about,
    *  as stored (``sourceContext.attemptKey``), so an inline panel under a
    *  step shows that step's exchanges after a close, a remount or a restart. */
   workbenchSessionId?: string | null;
   aboutStep?: number | null;
-  /** Codex review F2 (K9): the answer was worked help, withheld; the take step. */
+  /** The answer was worked help, withheld; the take step. */
   takeOffer?: { levels: number[] } | null;
 }
 
-/** Codex review F5, F9: what a stored question event restores (its step,
+/** What a stored question event restores (its step,
  *  its citations with their excerpts, its mode, a withheld answer's take step). */
 function restoredEntryFields(event: TutorQuestionEventDto): Partial<ThreadEntry> {
   const context = (event.sourceContext ?? {}) as {
@@ -204,7 +204,7 @@ interface SaveNotice {
   message: string;
 }
 
-/** Result-chip label per route (spec_tutor_promotion.md §2). */
+/** Result-chip label per route. */
 function promotionChipLabel(promotion: QuestionPromotionDto): string {
   switch (promotion.route) {
     case "auto_apply":
@@ -251,30 +251,30 @@ export function AskOverlay({
   /** The open-list path for a picked offer while the daily plan is off; the
    *  proposal it came from rides along so opening it records its delivery. */
   onOpenPractice?: (practiceItemId: string, origin?: { proposalId: string; importId: string | null }) => void;
-  /** Reader CA2: where the panel sits (default: the modal, as before). */
+  /** Where the panel sits (default: the modal). */
   variant?: AskVariant;
-  /** Reader CA2 (§7.7, K8): an answer landed, with what it counted as (the
+  /** An answer landed, with what it counted as (the
    *  host's help record and the cold banner read it). */
   onAnswered?: (answer: { eventId: string; questionMd: string; hintEquivalent: boolean; questionType: string | null }) => void;
-  /** Reader CA2 (K6, Q2): the learner opened *earlier on this question*
+  /** The learner opened *earlier on this question*
    *  before Submit; the host counts it as one hint, once per attempt. */
   onEarlierOpened?: () => void;
-  /** Codex review F2 (K9, §7.5): the host's ladder, to take worked help at
+  /** The host's ladder, to take worked help at
    *  rung 4 or 5 when an answer was withheld (recorded as that rung only if
    *  taken). Absent: the take step points at the host's Hint. */
   onTakeWorked?: (level: 4 | 5) => void;
-  /** Reader RW5d P3 (§6.4): a figure from the panel counted a hint, or its
+  /** A figure from the panel counted a hint, or its
    *  take step converted a check on your own (the host's record and banner). */
   onFigureEvent?: (event: PanelFigureEvent) => void;
 }) {
-  // Reader CA2: the panel's own parts render only on a panel host while the
+  // The panel's own parts render only on a panel host while the
   // sidecar sends `ask` (ask.panel_enabled); off, every host is the modal.
   const panelOn = algoConfig().ask !== null;
   const panel = panelOn && variant !== "modal";
   const helpStyle = useStoredHelpStyle();
   const [earlier, setEarlier] = useState<EarlierThreadDto[]>([]);
   const [earlierCountsAsHint, setEarlierCountsAsHint] = useState(false);
-  // Codex review F1: the server's word that this attempt already opened one.
+  // The server's word that this attempt already opened one.
   const [earlierAlreadyOpened, setEarlierAlreadyOpened] = useState(false);
   const [serverCold, setServerCold] = useState(false);
   const [earlierOpen, setEarlierOpen] = useState(false);
@@ -284,7 +284,7 @@ export function AskOverlay({
   const [oneMode, setOneMode] = useState<AnswerMode | null>(null);
   const [changeOpen, setChangeOpen] = useState(false);
   const [thread, setThread] = useState<ThreadEntry[]>([]);
-  // ING M8 (§9.2): the citation span currently open in the source viewer.
+  // The citation span currently open in the source viewer.
   const [openCitation, setOpenCitation] = useState<TutorCitationDto | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [question, setQuestion] = useState("");
@@ -303,13 +303,13 @@ export function AskOverlay({
   const promoteNoticeTimerRef = useRef<number | null>(null);
   const routedCaptureRef = useRef<string | null>(null);
   const captureNoteRef = useRef<string | null>(null);
-  // Reader workbench RW1a: with reader_inquiry on, an Ask with no parent starts
+  // With reader_inquiry on, an Ask with no parent starts
   // a new thread that sees no earlier exchange. Continuing a reader question
   // from here continues its span's newest exchange instead (the overlay shows
   // that span's conversation), then each answer this overlay receives.
   const readerParentRef = useRef<string | null | undefined>(undefined);
   const gapTimersRef = useRef<number[]>([]);
-  // Reader RW5d P3 (§6.4): "show me ▸" in the panel on practice, feedback and
+  // "Show me ▸" in the panel on practice, feedback and
   // the workbench, while the sidecar sends `ask.figures`.
   const figures = usePanelFigures(panel ? target : null, {
     cold: Boolean(target?.coldCheck) || serverCold, onEvent: onFigureEvent
@@ -436,13 +436,13 @@ export function AskOverlay({
         noteId: target.noteId,
         sessionId: target.sessionId,
         ...(panelOn && target.submissionId ? { submissionId: target.submissionId } : {}),
-        // Codex review F6: the unfinished workbench the thread belongs to.
+        // The unfinished workbench the thread belongs to.
         ...(panelOn && target.context === "practice" && target.workbenchSessionId
           ? { workbenchSessionId: target.workbenchSessionId } : {})
       })
       .then((snapshot) => {
         if (cancelled) return;
-        // Reader CA2 (K6): earlier attempts' help, never current; absent on a
+        // Earlier attempts' help, never current; absent on a
         // check on your own (the server's word, and the screen's).
         setEarlier(snapshot.earlier ?? []);
         setEarlierCountsAsHint(snapshot.earlierCountsAsHint === true);
@@ -462,9 +462,9 @@ export function AskOverlay({
         }));
         setThread(entries);
         setRemaining(snapshot.remaining);
-        // Codex review F8: no bound (null) on a subscription route.
+        // No bound (null) on a subscription route.
         setLimitReached(snapshot.remaining !== null && snapshot.remaining <= 0);
-        // §12.1 proactive handoff: greet with the persisted typed transition
+        // Proactive handoff: greet with the persisted typed transition
         // move before the learner has to type anything. Ephemeral — never
         // merged into the persisted thread's budget/hint accounting.
         if (target.proactiveOpen && target.practiceItemId && entries.length === 0) {
@@ -536,7 +536,7 @@ export function AskOverlay({
   }, [open, onClose, variant]);
 
   // The modal keeps the box focused as answers land; a panel takes focus
-  // only when it opens, never when a result lands (K16, G54).
+  // only when it opens, never when a result lands.
   const focusOnLand = variant === "modal" ? thread.length : 0;
   useEffect(() => {
     if (open) (boxRef.current ?? inputRef.current)?.focus();
@@ -644,11 +644,11 @@ export function AskOverlay({
           if (target.draftMd?.trim()) input.learnerDraftMd = target.draftMd;
         }
         if (target.context === "practice" && target.workMd?.trim()) {
-          // B1: in steps the work is the steps, on every question.
+          // In steps the work is the steps, on every question.
           input.learnerDraftMd = target.workMd;
         }
         if (panel && target.context === "practice") {
-          // Reader CA2 (§7.2, K5, K7): the attempt's key, the workbench the
+          // The attempt's key, the workbench the
           // question comes from and its step, and the live draft read now
           // (the context line's "your draft ×" leaves it out).
           if (target.submissionId) input.submissionId = target.submissionId;
@@ -704,7 +704,7 @@ export function AskOverlay({
             : entry
         )
       );
-      // A one-question mode is for this question only (§7.4).
+      // A one-question mode is for this question only.
       setOneMode(null);
       onAnswered?.({ eventId: answer.eventId, questionMd: text, hintEquivalent: answer.hintEquivalent,
                      questionType: answer.questionType });
@@ -783,9 +783,9 @@ export function AskOverlay({
     }
   }
 
-  // §7.7: a check on your own, by the screen's word or the server's.
+  // A check on your own, by the screen's word or the server's.
   const cold = Boolean(target.coldCheck) || serverCold;
-  /** Codex review F5 (§7.6): an inline panel under a step shows that step's
+  /** An inline panel under a step shows that step's
    *  exchanges, by their stored step (asked here or restored); the panel at
    *  the foot of the steps is the whole problem's, the attempt's thread. */
   function inlineShows(entry: ThreadEntry): boolean {
@@ -793,7 +793,7 @@ export function AskOverlay({
     return entry.aboutStep === target.aboutStep
       && (!entry.workbenchSessionId || !target.workbenchSessionId || entry.workbenchSessionId === target.workbenchSessionId);
   }
-  // Reader CA2 (§7.1): the context line, what the answer will see, each part
+  // The context line, what the answer will see, each part
   // a chip; "your draft ×" leaves the draft out of this question.
   const hasDraft = target.context === "practice" && Boolean((target.readDraft?.() ?? target.workMd ?? "").trim());
   const aboutChips: string[] = target.context === "feedback"
@@ -858,7 +858,7 @@ export function AskOverlay({
   ) : null;
 
   const earlierEntry = earlier.find((entry) => entry.attemptId === earlierShown) ?? null;
-  // UX-3 (audit seasoned-1 #74-81): the panel's visible send control for a
+  // The panel's visible send control for a
   // question, before "show me ▸" (which asks for a figure); ↵ does the same.
   const askButton = (
     <button type="button" aria-label={ASK_COPY.sendName} disabled={pending || limitReached || !question.trim()}
@@ -965,14 +965,14 @@ export function AskOverlay({
                 </div>
               ) : null}
               {entry.answerMd === null ? (
-                // The owner's case 3: a reply being written (5 to 46 s in the walks). The answer arrives whole, so the
-                // line stays until it lands. Still in the Reader, which never animates (G54).
+                // A reply being written (5 to 46 s when measured). The answer arrives whole, so the
+                // line stays until it lands. Still in the Reader, which never animates.
                 <Waiting testId="ask-writing" line={WAITING_COPY.writingReply} later={WAITING_COPY.writingReplyLater}
                          still={target.context === "reader"} style={{ marginTop: 6 }} />
               ) : (
                 <div style={{ marginTop: entry.opening ? 0 : 6 }}>
                   {panel && !entry.opening ? (
-                    // Reader CA2 (§7.5, §7.7, K16): one voice label, saying the
+                    // One voice label, saying the
                     // mode it was written in and what it counted as.
                     <div data-testid="ask-answer-label" style={{ fontSize: 11, color: COLOR.textDim, marginBottom: 4 }}>
                       {["◇ model",
@@ -990,11 +990,11 @@ export function AskOverlay({
                   </div>
                   )}
                   {panel && !entry.opening ? (
-                    // K11: book first. The cited passages lead; with none
+                    // Book first. The cited passages lead; with none
                     // kept, the explanation says it is the model's own.
                     entry.takeOffer ? null : entry.citations && entry.citations.length > 0 ? (
                       <div data-testid="ask-book-first" style={{ marginBottom: 6 }}>
-                      {/* K11 (Codex review F9): the verified excerpt first, the
+                      {/* The verified excerpt first, the
                           books' own words, then the chips that open it. */}
                       {entry.citations.find((citation) => citation.excerpt) ? (
                         <blockquote data-testid="ask-book-excerpt" style={{ margin: "0 0 4px", paddingLeft: 8, borderLeft: `2px solid ${COLOR.border}`, fontSize: 12, color: COLOR.text }}>
@@ -1021,7 +1021,7 @@ export function AskOverlay({
                     <div style={{ fontSize: 11, color: COLOR.textDim, marginBottom: 2 }}>{ASK_COPY.explanation}</div>
                   ) : null}
                   {panel && entry.takeOffer ? (
-                    // Codex review F2 (K9, §7.5): worked help is never served
+                    // Worked help is never served
                     // on the spot; the ladder's take step, inline in the thread.
                     <div data-testid="ask-take-step" style={{ fontSize: 13, display: "flex", flexDirection: "column", gap: 4 }}>
                       <span style={{ color: COLOR.text }}>{ASK_COPY.takeStep}</span>
@@ -1110,7 +1110,7 @@ export function AskOverlay({
                       ))}
                     </div>
                   ) : null}
-                  {/* Codex re-review F12: a withheld worked answer is taken from
+                  {/* A withheld worked answer is taken from
                       the ladder only: never rated, saved as a note or promoted. */}
                   {entry.eventId && !entry.takeOffer ? (
                     <div style={{ display: "flex", gap: 14, marginTop: 6, fontSize: 12, flexWrap: "wrap", alignItems: "center" }}>
@@ -1153,7 +1153,7 @@ export function AskOverlay({
                       >
                         {saveNoteLabel(entry)}
                       </span>
-                      {/* → practice: promote this socratic question (spec_tutor_promotion.md §2). */}
+                      {/* → practice: promote this socratic question. */}
                       {entry.promotionRequest?.status === "failed" ? (
                         <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
                           <span
@@ -1244,14 +1244,14 @@ export function AskOverlay({
             </div>
           ) : null}
           {panel ? (
-          // Codex review F11 (§7.1): one multiline box on every panel host:
+          // One multiline box on every panel host:
           // ↵ sends, ⇧↵ a new line, ^↵ sends too; a send never reaches the
           // screen's own ^↵ (Submit).
           <textarea
             ref={boxRef}
             value={question}
             rows={Math.min(6, Math.max(1, question.split("\n").length))}
-            // Owner bug (Dec 7): read-only, never disabled, while the tutor
+            // Read-only, never disabled, while the tutor
             // writes. A disabled box drops the focus to the page, and the next
             // key the learner types (↵, n, b…) runs the screen's shortcuts
             // beside the panel: on feedback, Next to Today. send() already
@@ -1265,7 +1265,7 @@ export function AskOverlay({
               if (event.shiftKey && !event.ctrlKey && !event.metaKey) return;
               event.preventDefault();
               if (figures.enabled && isShowMeKey(event)) {
-                // RW5d P3: alt+↵ sends the words as a figure goal (its cost said below).
+                // Alt+↵ sends the words as a figure goal (its cost said below).
                 const goal = question.trim();
                 if (goal) {
                   setQuestion("");
@@ -1309,13 +1309,13 @@ export function AskOverlay({
           />
           )}
           {panel && (target.context === "practice" || target.context === "feedback") ? (
-            // §7.1 item 4: the cost, said before sending; §7.4: "change" picks
+            // The cost, said before sending; "change" picks
             // another mode for this one question.
             <div data-testid="ask-cost-line" style={{ marginTop: 6, fontSize: 11, color: COLOR.textDim, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "baseline" }}>
               {askButton}
               <span>{target.context === "feedback" ? ASK_COPY.costFeedback : cold ? "" : ASK_COPY.cost}</span>
               {figures.enabled ? (
-                // RW5d P3 (§6.4): show me ▸ and what a figure costs here, said before sending.
+                // Show me ▸ and what a figure costs here, said before sending.
                 <span data-testid="ask-figure-cost" style={{ flexBasis: "100%", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "baseline" }}>
                   <button type="button" disabled={pending || !question.trim()}
                     onClick={() => {
@@ -1392,7 +1392,7 @@ export function AskOverlay({
       // one of its buttons never also runs the screen's ↵ (app/keymap.ts).
       {...keyScope("ask")}
       onKeyDown={(event) => {
-        // Esc closes the panel and returns focus to where it was (§7.1).
+        // Esc closes the panel and returns focus to where it was.
         if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
@@ -1422,7 +1422,7 @@ export function AskOverlay({
   );
 }
 
-// Reader CA2 (§7.1): docked beside the question, the host sizes the column.
+// Docked beside the question, the host sizes the column.
 const dockedStyle: CSSProperties = {
   height: "100%",
   minHeight: 0,
@@ -1433,7 +1433,7 @@ const dockedStyle: CSSProperties = {
   background: COLOR.bg
 };
 
-// Inline under a workbench step, where a hint would sit (§7.6).
+// Inline under a workbench step, where a hint would sit.
 const inlineStyle: CSSProperties = {
   border: `1px solid ${COLOR.border}`,
   margin: "4px 0",

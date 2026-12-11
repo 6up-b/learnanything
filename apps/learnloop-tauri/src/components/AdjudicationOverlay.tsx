@@ -1,5 +1,4 @@
-// Diagnosis-adjudication overlay (spec_tauri_ui §3, `command="adjudicate"`;
-// spec_diagnostic_augmentation_v1 §2 A4).
+// Diagnosis-adjudication overlay (`command="adjudicate"`).
 //
 // The supply step for the adjudication store: one case at a time, judged
 // against what the learner was actually shown. The verdict vocabulary is
@@ -9,8 +8,8 @@
 // arrives carrying the `allowedVerdicts` the store will accept for it, so an
 // impossible verdict is not rendered rather than rendered and refused.
 //
-// After a verdict, the line under the header is whatever §5.6 arm (d) reported
-// through `outcome` — a promotion, a withdrawal, or "no belief change" with the
+// After a verdict, the line under the header is whatever the adjudication's belief
+// arm reported through `outcome` — a promotion, a withdrawal, or "no belief change" with the
 // reason. It is never inferred from the verdict: an affirming verdict on an
 // ambiguous cause set promotes nothing, and saying otherwise would be a lie the
 // backend never told.

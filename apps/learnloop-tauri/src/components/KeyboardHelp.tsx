@@ -1,4 +1,4 @@
-// ⋯ → Keyboard & help (UX Phase 2; docs/specs/ux_learnloop_v1.md §5.1, §5.4).
+// ⋯ → Keyboard & help.
 // Generated from the shared key map (app/keymap.ts), so it never drifts from
 // what the keys do. Each screen's own keys stay on its key bar.
 import { useEffect, useRef } from "react";

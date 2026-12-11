@@ -1,4 +1,4 @@
-// Reader CA2 (docs/specs/ux_reader_compare_ask_v1.md §7): the one Ask panel's
+// The one Ask panel's
 // shared vocabulary and its help-style control. The panel itself is
 // AskOverlay in its "docked" (practice, feedback) and "inline" (the workbench,
 // under a step) variants; the library and capture contexts keep the modal.
@@ -10,14 +10,14 @@ import { algoConfig, setAdaptiveHelpStyle, storedHelpStyle, subscribeAlgoConfig 
 import { errorMessage } from "../errors";
 import { COLOR, FONT_MONO } from "./term";
 
-/** §7.4: the help style IS Ask's answer mode (mirrors tutor_qa.HELP_STYLE_ANSWER_MODES). */
+/** The help style IS Ask's answer mode (mirrors tutor_qa.HELP_STYLE_ANSWER_MODES). */
 export const STYLE_ANSWER_MODE: Record<HelpStyle, AnswerMode> = {
   let_me_struggle: "ask_me_first",
   balanced: "help_me_reason",
   guide_me: "answer_directly"
 };
 
-/** The label an answer carries for the mode it was written in (§7.4). */
+/** The label an answer carries for the mode it was written in. */
 export const ANSWER_MODE_LABEL: Record<AnswerMode, string> = {
   ask_me_first: "asking you first",
   help_me_reason: "helping you reason",
@@ -38,19 +38,19 @@ const STYLE_LABELS: ReadonlyArray<{ value: HelpStyle; label: string }> = [
 ];
 
 export const ASK_COPY = {
-  /** §7.1 item 4: the cost, said before sending (the existing rule, plainly). */
+  /** The cost, said before sending (the existing rule, plainly). */
   cost: "a question about the maths counts as a hint · asking what the question means doesn't",
   costFeedback: "a question about the maths counts as a hint on your next try",
-  /** §7.7: a check on your own. */
+  /** A check on your own. */
   coldPlaceholder:
     "ask in your words — a question about the maths makes this practice with help ◌; asking what the question means doesn't",
   placeholder: "ask in your words",
-  /** UX-3: the visible send control for a question (↵ does the same). */
+  /** The visible send control for a question (↵ does the same). */
   send: "ask ↵",
   sendName: "ask: send your question",
   keepOnMyOwn: "esc keep it on my own",
   empty: "(nothing asked yet on this attempt)",
-  /** K11: book first, and honest when the books have nothing kept. */
+  /** Book first, and honest when the books have nothing kept. */
   fromBooks: "§ from your books",
   explanation: "◇ LearnLoop's explanation",
   noBooks: "Your books don't cover this directly — this is LearnLoop's model's explanation",
@@ -59,18 +59,18 @@ export const ASK_COPY = {
   earlierFree: "your earlier attempts ▸",
   earlierHeader: (date: string) => `from your attempt on ${date} — not part of this one`,
   whatsSent: "ⓘ what's sent",
-  /** Codex review F2 (K9, §7.5): a request for the answer gets the take step. */
+  /** A request for the answer gets the take step. */
   takeStep: "That's worked help ◌",
   takePiece: "↵ work a piece of it for me",
   takeWorked: "show me the worked answer",
   takeSmaller: "or ask something smaller",
   takeFromLadder: "take it from the hint ladder (Hint), or ask something smaller",
-  /** Codex review F1: an earlier attempt's help already opened on this attempt. */
+  /** An earlier attempt's help already opened on this attempt. */
   earlierCounted: "opened · counted as a hint",
   convertedBanner: "Practice with help ◌ — you asked about the maths"
 } as const;
 
-/** What an answer did to the attempt, in plain words (§7.5, §7.7). */
+/** What an answer did to the attempt, in plain words. */
 export function answerCountLabel(
   { hintEquivalent, context, cold }: { hintEquivalent: boolean; context: string; cold: boolean }
 ): string {
@@ -84,7 +84,7 @@ export function useStoredHelpStyle(): HelpStyle {
   return useSyncExternalStore(subscribeAlgoConfig, storedHelpStyle);
 }
 
-/** §7.4: "help style: let me struggle · [balanced] · guide me", the stored
+/** "help style: let me struggle · [balanced] · guide me", the stored
  *  preference, on every help surface. Changing it changes what both doors
  *  serve; it never blocks anything. */
 export function StoredHelpStyle({ onError, compact = false }: { onError?: (message: string) => void; compact?: boolean }) {

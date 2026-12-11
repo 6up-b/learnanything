@@ -48,7 +48,7 @@ export function statusOf(attainment: number | null): { label: string; color: str
   return { label, color: STANDING_COLOR[label] };
 }
 
-// How the "likely to recall" number was come by (Meas §B2), said after it; a measured one needs no word.
+// How the "likely to recall" number was come by, said after it; a measured one needs no word.
 const READY_HOW: Record<string, string> = {
   measured: "",
   inferred: " (estimated from related answers)",
@@ -564,7 +564,7 @@ export function GoalBanner({
             </div>
           ) : null}
 
-          {/* work remaining + pace — the honest pace sentence (spec §4.2) */}
+          {/* work remaining + pace — the honest pace sentence */}
           {emptySentence ? (
             <div data-testid="goal-empty-state" style={{ marginTop: 8, fontSize: 12, color: COLOR.textDim, fontFamily: FONT_MONO, lineHeight: 1.55 }}>
               {emptySentence}
@@ -718,13 +718,13 @@ export function GoalBanner({
                           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 80 }}>
                             {f.learningObjectTitle}
                           </span>
-                          {/* The skill's own title; its id is never shown (glossary §9), only on hover. */}
+                          {/* The skill's own title; its id is never shown, only on hover. */}
                           {f.facetTitle && f.facetTitle !== f.facetId ? (
                             <span title={f.facetId} style={{ color: COLOR.textFaint, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 60 }}>
                               {f.facetTitle}
                             </span>
                           ) : null}
-                          {/* KM3 §9.6 display rule: a goal surface leads with
+                          {/* Display rule: a goal surface leads with
                               Demonstrated (direct evidence), then the Ready
                               prediction — never blended into one number. */}
                           {f.demonstrated ? (
@@ -735,10 +735,10 @@ export function GoalBanner({
                           {f.evidenceMass != null ? (
                             <BlockBar value={Math.min(f.evidenceMass / 0.5, 1)} width={6} color={f.certified ? COLOR.green : COLOR.amber} />
                           ) : null}
-                          {/* Meas §B2: the Ready number is a pooled prediction,
-                              and it used to render here indistinguishable from
-                              directly measured recall. The provenance label says
-                              which it is; it gates nothing. */}
+                          {/* The Ready number is a pooled prediction, which
+                              would otherwise read here as directly measured
+                              recall. The provenance label says which it is;
+                              it gates nothing. */}
                           <Faint style={{ fontFamily: FONT_MONO, fontSize: 11, whiteSpace: "nowrap" }}>
                             {(f.ready ?? f.predictedAtHorizon) != null
                               ? `likely to recall ${pct(f.ready ?? f.predictedAtHorizon)}${READY_HOW[f.measurementState ?? "unknown"] ?? ""}`

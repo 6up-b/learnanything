@@ -1,4 +1,4 @@
-// F3 — Editable recipe tree + blast-radius panel (spec §7.2 / §9.2).
+// Editable recipe tree + blast-radius panel.
 //
 // The read-only "why not ready" recipe tree (KnowledgeModel.RecipeTree) renders
 // the readiness *projection*; this is the editable *source* surface. It seeds

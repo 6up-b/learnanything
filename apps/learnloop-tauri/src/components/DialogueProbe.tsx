@@ -10,11 +10,11 @@ import { Card, Pill, SectionHeader } from "./ui";
 import { screenLeavesKey } from "../app/keymap";
 import { useAttemptClock } from "../screens/useAttemptClock";
 
-// Dialogue microprobe UI (probe redesign §8.1/§12): a short block of committed
+// Dialogue microprobe UI: a short block of committed
 // turns — commit → decisive reason → minimally-changed case → counterexample —
 // with the exam-like measurement contract: the attempt type is forced to
 // diagnostic_probe, hints/ask-tutor are unavailable, and per-turn feedback is
-// withheld until the block ends (§5.6). The opaque dialogueState blob is owned
+// withheld until the block ends. The opaque dialogueState blob is owned
 // by this client and round-tripped through every sidecar call.
 
 const TURN_KIND_LABEL: Record<string, string> = {
@@ -44,7 +44,7 @@ export function DialogueProbePanel({
 }: {
   learningObjectId: string;
   sessionId: string;
-  /** Block finished (or failed to start): blockEnd is the §5.7 payload when one ran. */
+  /** Block finished (or failed to start): blockEnd is the block-end payload when one ran. */
   onDone: (blockEnd: ProbeBlockEndDto | null) => void;
   /** "Stop diagnosing and teach me": the block ends and App opens a lesson on the topic over whatever `onDone`
    *  returns to (or runs the fallback). Absent: the stop ends the block and shows its results, teaching nothing. */
@@ -60,7 +60,7 @@ export function DialogueProbePanel({
   const [turn, setTurn] = useState<DialogueTurnDto | null>(null);
   // Wall-clock, not idle-adjusted (see PracticeScreen for the rationale).
   const turnOpenedAtMs = useRef(Date.now());
-  // Recognition and effort RE0: each turn's active seconds, on the router objective's active clock. A turn is one open
+  // Each turn's active seconds, on the router objective's active clock. A turn is one open
   // (no resume), so nothing is carried.
   const activeClock = useAttemptClock();
   const elapsedSeconds = () =>
@@ -113,7 +113,7 @@ export function DialogueProbePanel({
       setStuck(false);
       // Each dialogue turn is its own committed attempt, so latency is timed per
       // TURN, not per block — a block-scoped timer would bill every turn for the
-      // ones before it (B5's `learner_minutes_to_first_unassisted_success`).
+      // ones before it (the `learner_minutes_to_first_unassisted_success` measure).
       turnOpenedAtMs.current = Date.now();
       activeClock.open(null);
       setPhase("asking");
@@ -148,7 +148,7 @@ export function DialogueProbePanel({
       setPhase("submitting");
       try {
         // Each turn is one committed diagnostic_probe attempt consuming the
-        // turn's presentation (§5.1); grading feedback stays withheld (§5.6).
+        // turn's presentation; grading feedback stays withheld.
         await api.submitAttempt({
           sessionId,
           practiceItemId: turn.practiceItemId,
@@ -178,7 +178,7 @@ export function DialogueProbePanel({
           await advance();
         }
       } catch (error) {
-        // e.g. §5.8: diagnostic turns need an approved AI grading provider.
+        // E.g. diagnostic turns need an approved AI grading provider.
         onError((error as CommandError).message ?? String(error));
         setPhase("asking");
       }
@@ -186,7 +186,7 @@ export function DialogueProbePanel({
     [phase, turn, answer, confidence, stuck, sessionId, advance, endBlock, onError]
   );
 
-  // §3: Stop diagnosing and teach me — the stop releases and normalizes the committed turns and converts the episode;
+  // Stop diagnosing and teach me — the stop releases and normalizes the committed turns and converts the episode;
   // closing the dialogue then invalidates its unsubmitted presentations (its block end returns nothing for a
   // converted episode), and the topic goes to a lesson.
   const stopAndTeach = useCallback(async () => {

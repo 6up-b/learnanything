@@ -8,8 +8,8 @@
 //   page's operator list (`operatorWords`: every glyph's own advance in its
 //   own font, as pdf.js paints it); until that is read, from pdf.js's text
 //   content (`glyphWords`), whose runs are split into words by the advance
-//   widths of the run's font family (Codex review F1: never one font's
-//   widths for every font);
+//   widths of the run's font family (never one font's widths for every
+//   font);
 // - estimated lines inside the block's box, where the page has no text layer
 //   (a scan read by GLM-OCR or OCR'd by Marker): the block's words are laid
 //   out over as many lines as its box holds. Honest, approximate.
