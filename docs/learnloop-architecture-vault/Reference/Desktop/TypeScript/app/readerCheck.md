@@ -57,7 +57,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface ReaderReturn` — interface, line 16
 - `export function returnsToReader(readerReturn: ReaderReturn | null, practiceItemId: string | null): boolean` — function, line 30
 - `export function keepReaderReturn(readerReturn: ReaderReturn | null, openingItemId: string): ReaderReturn | null` — function, line 35
-- `export function readerCheckOffer( result: Pick<DailyPlanDto, "enabled" | "step">, practiceItemId: string, proposalId: string | null, /** RW4b: the sources service's import that wrote the item (a textbook exercise). */ importId: string | null = null, ): Practi…` — function, line 47
+- `export function readerCheckOffer( result: Pick<DailyPlanDto, "enabled" | "step">, practiceItemId: string, proposalId: string | null, /** The sources service's import that wrote the item (a textbook exercise). */ importId: string | null = null, ): PracticeOffer` — function, line 47
 
 ## Internal implementation anchors
 

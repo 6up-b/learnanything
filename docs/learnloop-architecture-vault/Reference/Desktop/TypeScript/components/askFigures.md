@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/askFigures.tsx](../../../../../../apps/learnloop-tauri/src/components/askFigures.tsx) |
-| Source lines | 324 |
+| Source lines | 323 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,70 +54,70 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const PANEL_FIGURE_COPY =` — const, line 27
-- `export function clearPanelFigures(): void` — function, line 84
-- `export function panelFiguresOn(target: AskTarget | null): boolean` — function, line 90
-- `export function figureHostRef(target: AskTarget): FigureHostRef | null` — function, line 97
-- `export function figureCostLine(target: AskTarget, cold: boolean, converted: boolean): string` — function, line 106
-- `export interface PanelFigureLine` — interface, line 111
-- `export interface PanelFigureEvent` — interface, line 121
-- `export function usePanelFigures(target: AskTarget | null,` — function, line 144
-- `export type PanelFigures = ReturnType<typeof usePanelFigures>` — type, line 290
-- `export function PanelFigureThreadLine(` — function, line 295
+- `export const PANEL_FIGURE_COPY =` — const, line 26
+- `export function clearPanelFigures(): void` — function, line 83
+- `export function panelFiguresOn(target: AskTarget | null): boolean` — function, line 89
+- `export function figureHostRef(target: AskTarget): FigureHostRef | null` — function, line 96
+- `export function figureCostLine(target: AskTarget, cold: boolean, converted: boolean): string` — function, line 105
+- `export interface PanelFigureLine` — interface, line 110
+- `export interface PanelFigureEvent` — interface, line 120
+- `export function usePanelFigures(target: AskTarget | null,` — function, line 143
+- `export type PanelFigures = ReturnType<typeof usePanelFigures>` — type, line 289
+- `export function PanelFigureThreadLine(` — function, line 294
 
 ## Internal implementation anchors
 
-- `const FIGURE_POLL_MS = 400` — const, line 47
-- `interface PanelFigureHostState` — interface, line 54
-- `const NO_FIGURES: PanelFigureHostState =` — const, line 62
-- `const panelFigureHosts = new Map<string, PanelFigureHostState>()` — const, line 63
-- `const panelFigureListeners = new Set<()` — const, line 64
-- `function updateHost(hostKey: string, change: (state: PanelFigureHostState)` — function, line 66
-- `function keptTokenOf(hostKey: string):` — function, line 74
-- `function subscribeHosts(listener: ()` — function, line 78
-- `function sleep(ms: number): Promise<void>` — function, line 129
-- `async function settle(start: ()` — function, line 133
-- `let job = await start()` — let, line 134
-- `const enabled = chooser ? Boolean(target?.practiceItemId) : panelFiguresOn(target)` — const, line 151
-- `const hostRef = target ? figureHostRef(target) : null` — const, line 153
-- `const hostKey = enabled && hostRef ? `$` — const, line 154
-- `const hostState = useSyncExternalStore(subscribeHosts, ()` — const, line 155
-- `const setLines = useCallback((change: (list: PanelFigureLine[])` — const, line 157
-- `const onEventRef = useRef(onEvent)` — const, line 159
-- `const attemptKey = target ? `$` — const, line 161
-- `const land = useCallback((key: string, result: FigureBuildResultDto | null, host: string)` — const, line 163
-- `const figure = result?.figure ?? null` — const, line 165
-- `const help = result?.help ?? null` — const, line 166
-- `const shown = figure !== null && figure.shown` — const, line 167
-- `const send = useCallback(async (goal: string)` — const, line 179
-- `const words = goal.trim()` — const, line 180
-- `const hostRef = figureHostRef(target)` — const, line 182
-- `const host = hostKey` — const, line 185
-- `const key = `fig:$` — const, line 186
-- `let takeStepToken: string | null = null` — let, line 189
-- `const keptToken = keptTokenOf(host)` — const, line 192
-- `const step = await api.figureTakeStep(` — const, line 196
-- `const kept =` — const, line 201
-- `const result = await settle(()` — const, line 208
-- `const open = useCallback(async (figureId: string, label: string)` — const, line 216
-- `const hostRef = figureHostRef(target)` — const, line 218
-- `const host = hostKey` — const, line 220
-- `const key = `open:$` — const, line 221
-- `const keptToken = keptTokenOf(host)` — const, line 225
-- `const opened = await api.figureOpen(` — const, line 226
-- `const contract: FiguresContract = useMemo(()` — const, line 233
-- `const ctl: FiguresCtl = useMemo(()` — const, line 234
-- `const patch = (found:` — const, line 235
-- `const key = lines.find((line)` — const, line 249
-- `const host = hostKey` — const, line 251
-- `const hostRef = target ? figureHostRef(target) : null` — const, line 255
-- `const keptToken = keptTokenOf(host)` — const, line 256
-- `const takeStepToken = keptToken?.key === attemptKey ? keptToken.token : null` — const, line 257
-- `const found = await api.readerFigurePredict(` — const, line 263
-- `const found = await api.readerFigureExplain(` — const, line 269
-- `const dismiss = (key: string)` — const, line 286
-- `const link =` — const, line 292
-- `const counted = line.help?.countsAsHint === true` — const, line 297
+- `const FIGURE_POLL_MS = 400` — const, line 46
+- `interface PanelFigureHostState` — interface, line 53
+- `const NO_FIGURES: PanelFigureHostState =` — const, line 61
+- `const panelFigureHosts = new Map<string, PanelFigureHostState>()` — const, line 62
+- `const panelFigureListeners = new Set<()` — const, line 63
+- `function updateHost(hostKey: string, change: (state: PanelFigureHostState)` — function, line 65
+- `function keptTokenOf(hostKey: string):` — function, line 73
+- `function subscribeHosts(listener: ()` — function, line 77
+- `function sleep(ms: number): Promise<void>` — function, line 128
+- `async function settle(start: ()` — function, line 132
+- `let job = await start()` — let, line 133
+- `const enabled = chooser ? Boolean(target?.practiceItemId) : panelFiguresOn(target)` — const, line 150
+- `const hostRef = target ? figureHostRef(target) : null` — const, line 152
+- `const hostKey = enabled && hostRef ? `$` — const, line 153
+- `const hostState = useSyncExternalStore(subscribeHosts, ()` — const, line 154
+- `const setLines = useCallback((change: (list: PanelFigureLine[])` — const, line 156
+- `const onEventRef = useRef(onEvent)` — const, line 158
+- `const attemptKey = target ? `$` — const, line 160
+- `const land = useCallback((key: string, result: FigureBuildResultDto | null, host: string)` — const, line 162
+- `const figure = result?.figure ?? null` — const, line 164
+- `const help = result?.help ?? null` — const, line 165
+- `const shown = figure !== null && figure.shown` — const, line 166
+- `const send = useCallback(async (goal: string)` — const, line 178
+- `const words = goal.trim()` — const, line 179
+- `const hostRef = figureHostRef(target)` — const, line 181
+- `const host = hostKey` — const, line 184
+- `const key = `fig:$` — const, line 185
+- `let takeStepToken: string | null = null` — let, line 188
+- `const keptToken = keptTokenOf(host)` — const, line 191
+- `const step = await api.figureTakeStep(` — const, line 195
+- `const kept =` — const, line 200
+- `const result = await settle(()` — const, line 207
+- `const open = useCallback(async (figureId: string, label: string)` — const, line 215
+- `const hostRef = figureHostRef(target)` — const, line 217
+- `const host = hostKey` — const, line 219
+- `const key = `open:$` — const, line 220
+- `const keptToken = keptTokenOf(host)` — const, line 224
+- `const opened = await api.figureOpen(` — const, line 225
+- `const contract: FiguresContract = useMemo(()` — const, line 232
+- `const ctl: FiguresCtl = useMemo(()` — const, line 233
+- `const patch = (found:` — const, line 234
+- `const key = lines.find((line)` — const, line 248
+- `const host = hostKey` — const, line 250
+- `const hostRef = target ? figureHostRef(target) : null` — const, line 254
+- `const keptToken = keptTokenOf(host)` — const, line 255
+- `const takeStepToken = keptToken?.key === attemptKey ? keptToken.token : null` — const, line 256
+- `const found = await api.readerFigurePredict(` — const, line 262
+- `const found = await api.readerFigureExplain(` — const, line 268
+- `const dismiss = (key: string)` — const, line 285
+- `const link =` — const, line 291
+- `const counted = line.help?.countsAsHint === true` — const, line 296
 
 ## Who imports or calls it
 

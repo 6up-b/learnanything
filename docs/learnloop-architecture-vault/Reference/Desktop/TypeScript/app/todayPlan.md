@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/todayPlan.ts](../../../../../../apps/learnloop-tauri/src/app/todayPlan.ts) |
-| Source lines | 436 |
+| Source lines | 435 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -54,86 +54,86 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function dayPhrase(now: Date = new Date()): string` — function, line 34
-- `export interface TodayRow` — interface, line 95
-- `export function onYourOwnItem(item: PlanItemDto): boolean` — function, line 152
-- `export function todayRows(plan: Plan): TodayRow[]` — function, line 158
-- `export function planSentence(plan: Plan): string | null` — function, line 201
-- `export function questionsLeft(plan: Plan): number` — function, line 244
-- `export function resumeLabel(plan: Plan): string` — function, line 255
-- `export function reentrySentence(plan: Plan): string` — function, line 262
-- `export function reentryWhy(plan: Plan): string | null` — function, line 268
-- `export function splitWhy(plan: Plan): string[]` — function, line 277
-- `export function doneLine(data: DailyPlanDto): string` — function, line 296
-- `export const GOAL_NOTHING_READY = "Nothing for this goal is ready to practise yet."` — const, line 304
-- `export function planWasEmpty(data: DailyPlanDto): boolean` — function, line 307
-- `export function streakLine(streak: StreakSummary | null | undefined): string | null` — function, line 312
-- `export const THREADS_SHOWN = 3` — const, line 320
-- `export type TodayThread = |` — type, line 322
-- `export function questionThread(row: QuestionQueueRowDto): TodayThread` — function, line 333
-- `export function problemThread(problem: WorkbenchOpenProblemDto): TodayThread` — function, line 344
-- `export function todayThreads(questionRows: readonly QuestionQueueRowDto[], problems: readonly WorkbenchOpenProblemDto[]): TodayThread[]` — function, line 350
-- `export function fullListWhy(item: ScheduledItemDto, now: number = Date.now(), next?: NextPracticeDto | null): string` — function, line 369
-- `export function onYourOwnWhy(item: ScheduledItemDto): string | null` — function, line 407
-- `export async function implicitSessionMinutes(): Promise<number | null>` — function, line 422
+- `export function dayPhrase(now: Date = new Date()): string` — function, line 33
+- `export interface TodayRow` — interface, line 94
+- `export function onYourOwnItem(item: PlanItemDto): boolean` — function, line 151
+- `export function todayRows(plan: Plan): TodayRow[]` — function, line 157
+- `export function planSentence(plan: Plan): string | null` — function, line 200
+- `export function questionsLeft(plan: Plan): number` — function, line 243
+- `export function resumeLabel(plan: Plan): string` — function, line 254
+- `export function reentrySentence(plan: Plan): string` — function, line 261
+- `export function reentryWhy(plan: Plan): string | null` — function, line 267
+- `export function splitWhy(plan: Plan): string[]` — function, line 276
+- `export function doneLine(data: DailyPlanDto): string` — function, line 295
+- `export const GOAL_NOTHING_READY = "Nothing for this goal is ready to practise yet."` — const, line 303
+- `export function planWasEmpty(data: DailyPlanDto): boolean` — function, line 306
+- `export function streakLine(streak: StreakSummary | null | undefined): string | null` — function, line 311
+- `export const THREADS_SHOWN = 3` — const, line 319
+- `export type TodayThread = |` — type, line 321
+- `export function questionThread(row: QuestionQueueRowDto): TodayThread` — function, line 332
+- `export function problemThread(problem: WorkbenchOpenProblemDto): TodayThread` — function, line 343
+- `export function todayThreads(questionRows: readonly QuestionQueueRowDto[], problems: readonly WorkbenchOpenProblemDto[]): TodayThread[]` — function, line 349
+- `export function fullListWhy(item: ScheduledItemDto, now: number = Date.now(), next?: NextPracticeDto | null): string` — function, line 368
+- `export function onYourOwnWhy(item: ScheduledItemDto): string | null` — function, line 406
+- `export async function implicitSessionMinutes(): Promise<number | null>` — function, line 421
 
 ## Internal implementation anchors
 
-- `type Plan = DailyPlanBodyDto` — type, line 31
-- `const weekday = now.toLocaleDateString(undefined,` — const, line 35
-- `const hour = now.getHours()` — const, line 36
-- `const part = hour < 5 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : hour < 22 ? "evening" : "night"` — const, line 38
-- `function titles(list: readonly string[]): string` — function, line 42
-- `const unique = [...new Set(list.filter(Boolean))]` — const, line 43
-- `function questions(count: number): string` — function, line 48
-- `function lanePhrase(lane: PlanLane | null, itemCount: number, loTitles: readonly string[]): string` — function, line 53
-- `const about = titles(loTitles)` — const, line 54
-- `function laneRow(lane: PlanLane | null, itemCount: number, loTitles: readonly string[]): string` — function, line 70
-- `const about = titles(loTitles)` — const, line 71
-- `function readingStarted(block: PlanBlockDto): boolean` — function, line 86
-- `function readingTitle(title: string | null | undefined): string` — function, line 90
-- `function chosenRow(block: PlanBlockDto, current: boolean): TodayRow` — function, line 112
-- `let text: string` — let, line 113
-- `const items = block.items.filter((item)` — const, line 122
-- `function projectedRow(block: PlanProjectedBlockDto): TodayRow` — function, line 137
-- `const text = block.readingTitle ? `Read $` — const, line 138
-- `const rows: TodayRow[] = []` — const, line 159
-- `function sentencePhrase(row:` — function, line 168
-- `function joinPhrases(phrases: string[]): string` — function, line 175
-- `function minutesWord(minutes: number): string` — function, line 181
-- `function roomWords(minutesLeft: number): string` — function, line 186
-- `const minutes = Math.max(1, Math.round(minutesLeft))` — const, line 187
-- `const phrases: string[] = []` — const, line 202
-- `const begun = plan.blocks.some((block)` — const, line 223
-- `const list = `$` — const, line 224
-- `const past = Math.round(plan.minutesPastPlan ?? 0)` — const, line 227
-- `const suggested = begun ? past > 0 ? `About $` — const, line 228
-- `const head = begun ? `Room for $` — const, line 235
-- `let count = 0` — let, line 245
-- `const left = questionsLeft(plan)` — const, line 256
-- `const minutes = plan.reentry ? Math.max(1, Math.round(plan.reentry.planMinutes)) : Math.max(1, Math.round(plan.minutesBudget))` — const, line 263
-- `const reentry = plan.reentry` — const, line 269
-- `const away = `You were away $` — const, line 271
-- `const named = reentry.slippedNames.length ? ` Today's catch-up starts with what faded most: $` — const, line 272
-- `const words: Record<PlanLane, string> =` — const, line 278
-- `const lines = plan.split.lanes .filter((lane)` — const, line 284
-- `const minutes = wholeMinutes(data.day?.actualMinutes)` — const, line 297
-- `const reading = (data.day?.readingBlocks ?? 0) > 0 ? " and reading" : ""` — const, line 299
-- `const days = `$` — const, line 314
-- `function oneLine(markdown: string, limit = 80): string` — function, line 327
-- `const text = plainMathLine(markdown)` — const, line 328
-- `const steps = problem.stepCount === 1 ? "1 step written" : problem.stepCount > 1 ? `$` — const, line 345
-- `const open = questionRows.filter((row)` — const, line 351
-- `const dated: Array<` — const, line 352
-- `function localDay(time: number): string` — function, line 390
-- `const date = new Date(time)` — const, line 391
-- `function laterWhy(dueAt: string | null, now: number): string` — function, line 395
-- `const due = dueAt ? Date.parse(dueAt) : Number.NaN` — const, line 396
-- `const today = localDay(now)` — const, line 399
-- `const day = localDay(due)` — const, line 400
-- `const days = daysFrom(today, day) ?? 0` — const, line 401
-- `const plan = await api.getDailyPlan(null)` — const, line 424
-- `const summary = await api.getStartSummary()` — const, line 430
+- `type Plan = DailyPlanBodyDto` — type, line 30
+- `const weekday = now.toLocaleDateString(undefined,` — const, line 34
+- `const hour = now.getHours()` — const, line 35
+- `const part = hour < 5 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : hour < 22 ? "evening" : "night"` — const, line 37
+- `function titles(list: readonly string[]): string` — function, line 41
+- `const unique = [...new Set(list.filter(Boolean))]` — const, line 42
+- `function questions(count: number): string` — function, line 47
+- `function lanePhrase(lane: PlanLane | null, itemCount: number, loTitles: readonly string[]): string` — function, line 52
+- `const about = titles(loTitles)` — const, line 53
+- `function laneRow(lane: PlanLane | null, itemCount: number, loTitles: readonly string[]): string` — function, line 69
+- `const about = titles(loTitles)` — const, line 70
+- `function readingStarted(block: PlanBlockDto): boolean` — function, line 85
+- `function readingTitle(title: string | null | undefined): string` — function, line 89
+- `function chosenRow(block: PlanBlockDto, current: boolean): TodayRow` — function, line 111
+- `let text: string` — let, line 112
+- `const items = block.items.filter((item)` — const, line 121
+- `function projectedRow(block: PlanProjectedBlockDto): TodayRow` — function, line 136
+- `const text = block.readingTitle ? `Read $` — const, line 137
+- `const rows: TodayRow[] = []` — const, line 158
+- `function sentencePhrase(row:` — function, line 167
+- `function joinPhrases(phrases: string[]): string` — function, line 174
+- `function minutesWord(minutes: number): string` — function, line 180
+- `function roomWords(minutesLeft: number): string` — function, line 185
+- `const minutes = Math.max(1, Math.round(minutesLeft))` — const, line 186
+- `const phrases: string[] = []` — const, line 201
+- `const begun = plan.blocks.some((block)` — const, line 222
+- `const list = `$` — const, line 223
+- `const past = Math.round(plan.minutesPastPlan ?? 0)` — const, line 226
+- `const suggested = begun ? past > 0 ? `About $` — const, line 227
+- `const head = begun ? `Room for $` — const, line 234
+- `let count = 0` — let, line 244
+- `const left = questionsLeft(plan)` — const, line 255
+- `const minutes = plan.reentry ? Math.max(1, Math.round(plan.reentry.planMinutes)) : Math.max(1, Math.round(plan.minutesBudget))` — const, line 262
+- `const reentry = plan.reentry` — const, line 268
+- `const away = `You were away $` — const, line 270
+- `const named = reentry.slippedNames.length ? ` Today's catch-up starts with what faded most: $` — const, line 271
+- `const words: Record<PlanLane, string> =` — const, line 277
+- `const lines = plan.split.lanes .filter((lane)` — const, line 283
+- `const minutes = wholeMinutes(data.day?.actualMinutes)` — const, line 296
+- `const reading = (data.day?.readingBlocks ?? 0) > 0 ? " and reading" : ""` — const, line 298
+- `const days = `$` — const, line 313
+- `function oneLine(markdown: string, limit = 80): string` — function, line 326
+- `const text = plainMathLine(markdown)` — const, line 327
+- `const steps = problem.stepCount === 1 ? "1 step written" : problem.stepCount > 1 ? `$` — const, line 344
+- `const open = questionRows.filter((row)` — const, line 350
+- `const dated: Array<` — const, line 351
+- `function localDay(time: number): string` — function, line 389
+- `const date = new Date(time)` — const, line 390
+- `function laterWhy(dueAt: string | null, now: number): string` — function, line 394
+- `const due = dueAt ? Date.parse(dueAt) : Number.NaN` — const, line 395
+- `const today = localDay(now)` — const, line 398
+- `const day = localDay(due)` — const, line 399
+- `const days = daysFrom(today, day) ?? 0` — const, line 400
+- `const plan = await api.getDailyPlan(null)` — const, line 423
+- `const summary = await api.getStartSummary()` — const, line 429
 
 ## Who imports or calls it
 

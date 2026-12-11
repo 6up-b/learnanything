@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/ReadinessLine.tsx](../../../../../../apps/learnloop-tauri/src/components/ReadinessLine.tsx) |
-| Source lines | 39 |
+| Source lines | 38 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,11 +54,11 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function ReadinessLine(` — function, line 13
+- `export function ReadinessLine(` — function, line 12
 
 ## Internal implementation anchors
 
-- `let alive = true` — let, line 16
+- `let alive = true` — let, line 15
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/NoticeHost.tsx](../../../../../../apps/learnloop-tauri/src/components/NoticeHost.tsx) |
-| Source lines | 106 |
+| Source lines | 105 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,22 +54,22 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function NoticeHost(` — function, line 19
+- `export function NoticeHost(` — function, line 18
 
 ## Internal implementation anchors
 
-- `type ShellNotice } from "../app/notices"` — type, line 16
-- `const visible = useMemo(()` — const, line 29
-- `const unstamped = visible.filter((notice)` — const, line 30
-- `const visibleIds = visible.map((notice)` — const, line 31
-- `const offScreenStamped = notices.some( (notice)` — const, line 32
-- `const ids = visibleIds ? visibleIds.split(" ") : []` — const, line 40
-- `const ids = unstamped.split(" ")` — const, line 47
-- `const nextExpiry = visible.reduce<number | null>((soonest, notice)` — const, line 52
-- `const at = notice.shownAt + NOTICE_TTL_MS` — const, line 54
-- `const timer = window.setTimeout(()` — const, line 59
-- `function NoticeRow(` — function, line 78
-- `const error = notice.kind === "error"` — const, line 80
+- `type ShellNotice } from "../app/notices"` — type, line 15
+- `const visible = useMemo(()` — const, line 28
+- `const unstamped = visible.filter((notice)` — const, line 29
+- `const visibleIds = visible.map((notice)` — const, line 30
+- `const offScreenStamped = notices.some( (notice)` — const, line 31
+- `const ids = visibleIds ? visibleIds.split(" ") : []` — const, line 39
+- `const ids = unstamped.split(" ")` — const, line 46
+- `const nextExpiry = visible.reduce<number | null>((soonest, notice)` — const, line 51
+- `const at = notice.shownAt + NOTICE_TTL_MS` — const, line 53
+- `const timer = window.setTimeout(()` — const, line 58
+- `function NoticeRow(` — function, line 77
+- `const error = notice.kind === "error"` — const, line 79
 
 ## Who imports or calls it
 

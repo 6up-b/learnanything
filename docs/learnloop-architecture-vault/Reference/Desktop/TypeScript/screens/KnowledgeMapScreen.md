@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/KnowledgeMapScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/KnowledgeMapScreen.tsx) |
-| Source lines | 849 |
+| Source lines | 848 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -55,7 +55,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export function KnowledgeMapView(` — function, line 44
-- `export function FacetFieldDetail(` — function, line 558
+- `export function FacetFieldDetail(` — function, line 557
 
 ## Internal implementation anchors
 
@@ -75,46 +75,46 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const decayQuery = useCachedQuery(["get_decay_pressure", null], ()` — const, line 110
 - `const decay: DecayPressureDto | null = decayQuery.data?.pressure ?? null` — const, line 115
 - `const canvas = useElementSize<HTMLDivElement>()` — const, line 121
-- `const simple = simpleShell()` — const, line 128
-- `const loadError = snapshotQuery.error ?? historyQuery.error ?? decayQuery.error` — const, line 133
-- `const candidates = mode === "strata" ? snapshot.points : snapshot.facetField.points` — const, line 144
-- `const points = snapshot?.points ?? []` — const, line 152
-- `const facetPoints = snapshot?.facetField.points ?? []` — const, line 153
-- `const effectiveSummary = useMemo<ProgressSummaryData | null>(()` — const, line 157
-- `const demonstratedItems: ProgressMovedItem[] = facetPoints .filter((fp)` — const, line 160
-- `const pendingColdCheckCount = facetPoints.filter((fp)` — const, line 170
-- `const goalFacetSet = useMemo<ReadonlySet<string> | null>(()` — const, line 180
-- `const goalReadinessCounts = useMemo(()` — const, line 185
-- `let demonstrated = 0` — let, line 187
-- `let inProgress = 0` — let, line 188
-- `let untested = 0` — let, line 189
-- `const deltaBeforeDepths = useMemo<ReadonlyMap<string, number> | null>(()` — const, line 199
-- `const map = new Map<string, number>()` — const, line 201
-- `const newlyDemonstratedIds = useMemo<ReadonlySet<string> | null>(()` — const, line 206
-- `const set = new Set<string>()` — const, line 208
-- `const handleDeltaChange = (next: DeltaWindow)` — const, line 215
-- `const pointById = new Map(points.map((point)` — const, line 224
-- `const facetById = new Map(facetPoints.map((point)` — const, line 225
-- `const active = selected ? pointById.get(selected) ?? null : null` — const, line 226
-- `const activeFacet = selected ? facetById.get(selected) ?? null : null` — const, line 227
-- `const activeTargetId = mode === "strata" ? active?.learningObjectId ?? null : activeFacet?.id ?? null` — const, line 230
-- `const activeCone: DependencyConeData | null = activeTargetId ? dependencyCones?.[activeTargetId] ?? (activeFacet?.learningObjectIds[0] ? dependencyCones?.[activeFacet.learningObjectIds[0]] ?? null : null) : null` — const, line 231
-- `const highlightedFacetIds: ReadonlySet<string> | null = (()` — const, line 236
-- `const scopeSet = scope === "goal" && goalFacetSet ? goalFacetSet : null` — const, line 237
-- `let coneSet: Set<string> | null = null` — let, line 238
-- `const ids = coneDirection === "upstream" ? activeCone.upstreamFacetIds : activeCone.downstreamFacetIds` — const, line 242
-- `const highlightedLoIds: ReadonlySet<string> | null = (()` — const, line 257
-- `let scopeLos: Set<string> | null = null` — let, line 258
-- `let coneLos: Set<string> | null = null` — let, line 267
-- `const ids = coneDirection === "upstream" ? activeCone.upstreamLoIds : activeCone.downstreamLoIds` — const, line 270
-- `const activeReceipts: readonly CapabilityReceiptItem[] = (()` — const, line 279
-- `const handleSelectMovedItem = (item: ProgressMovedItem)` — const, line 288
-- `const targetFacetId = item.facetId ?? (facetById.has(item.id) ? item.id : null)` — const, line 289
-- `const stat = (label: string, value: string, color?: string)` — const, line 597
-- `const facetActionButton: CSSProperties =` — const, line 688
-- `function PointDetail(` — function, line 699
-- `const tone = point.mastery != null ? masteryTone(point.mastery, COLOR) : COLOR.textFaint` — const, line 731
-- `const stat = (label: string, value: string | null, color?: string)` — const, line 732
+- `const simple = simpleShell()` — const, line 127
+- `const loadError = snapshotQuery.error ?? historyQuery.error ?? decayQuery.error` — const, line 132
+- `const candidates = mode === "strata" ? snapshot.points : snapshot.facetField.points` — const, line 143
+- `const points = snapshot?.points ?? []` — const, line 151
+- `const facetPoints = snapshot?.facetField.points ?? []` — const, line 152
+- `const effectiveSummary = useMemo<ProgressSummaryData | null>(()` — const, line 156
+- `const demonstratedItems: ProgressMovedItem[] = facetPoints .filter((fp)` — const, line 159
+- `const pendingColdCheckCount = facetPoints.filter((fp)` — const, line 169
+- `const goalFacetSet = useMemo<ReadonlySet<string> | null>(()` — const, line 179
+- `const goalReadinessCounts = useMemo(()` — const, line 184
+- `let demonstrated = 0` — let, line 186
+- `let inProgress = 0` — let, line 187
+- `let untested = 0` — let, line 188
+- `const deltaBeforeDepths = useMemo<ReadonlyMap<string, number> | null>(()` — const, line 198
+- `const map = new Map<string, number>()` — const, line 200
+- `const newlyDemonstratedIds = useMemo<ReadonlySet<string> | null>(()` — const, line 205
+- `const set = new Set<string>()` — const, line 207
+- `const handleDeltaChange = (next: DeltaWindow)` — const, line 214
+- `const pointById = new Map(points.map((point)` — const, line 223
+- `const facetById = new Map(facetPoints.map((point)` — const, line 224
+- `const active = selected ? pointById.get(selected) ?? null : null` — const, line 225
+- `const activeFacet = selected ? facetById.get(selected) ?? null : null` — const, line 226
+- `const activeTargetId = mode === "strata" ? active?.learningObjectId ?? null : activeFacet?.id ?? null` — const, line 229
+- `const activeCone: DependencyConeData | null = activeTargetId ? dependencyCones?.[activeTargetId] ?? (activeFacet?.learningObjectIds[0] ? dependencyCones?.[activeFacet.learningObjectIds[0]] ?? null : null) : null` — const, line 230
+- `const highlightedFacetIds: ReadonlySet<string> | null = (()` — const, line 235
+- `const scopeSet = scope === "goal" && goalFacetSet ? goalFacetSet : null` — const, line 236
+- `let coneSet: Set<string> | null = null` — let, line 237
+- `const ids = coneDirection === "upstream" ? activeCone.upstreamFacetIds : activeCone.downstreamFacetIds` — const, line 241
+- `const highlightedLoIds: ReadonlySet<string> | null = (()` — const, line 256
+- `let scopeLos: Set<string> | null = null` — let, line 257
+- `let coneLos: Set<string> | null = null` — let, line 266
+- `const ids = coneDirection === "upstream" ? activeCone.upstreamLoIds : activeCone.downstreamLoIds` — const, line 269
+- `const activeReceipts: readonly CapabilityReceiptItem[] = (()` — const, line 278
+- `const handleSelectMovedItem = (item: ProgressMovedItem)` — const, line 287
+- `const targetFacetId = item.facetId ?? (facetById.has(item.id) ? item.id : null)` — const, line 288
+- `const stat = (label: string, value: string, color?: string)` — const, line 596
+- `const facetActionButton: CSSProperties =` — const, line 687
+- `function PointDetail(` — function, line 698
+- `const tone = point.mastery != null ? masteryTone(point.mastery, COLOR) : COLOR.textFaint` — const, line 730
+- `const stat = (label: string, value: string | null, color?: string)` — const, line 731
 
 ## Who imports or calls it
 

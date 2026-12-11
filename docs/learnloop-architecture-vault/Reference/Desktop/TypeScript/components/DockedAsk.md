@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/DockedAsk.tsx](../../../../../../apps/learnloop-tauri/src/components/DockedAsk.tsx) |
-| Source lines | 100 |
+| Source lines | 99 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,27 +54,27 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function DockedAsk(` — function, line 39
+- `export function DockedAsk(` — function, line 38
 
 ## Internal implementation anchors
 
-- `const WIDTH_KEY = "learnloop.askPanelWidth"` — const, line 9
-- `const DEFAULT_WIDTH = 360` — const, line 10
-- `const MIN_WIDTH = 280` — const, line 11
-- `const STEP = 24` — const, line 12
-- `const NARROW_BELOW = 1040` — const, line 14
-- `function storedWidth(): number` — function, line 16
-- `const value = Number(window.localStorage.getItem(WIDTH_KEY))` — const, line 18
-- `function remember(width: number): void` — function, line 25
-- `function clamp(width: number): number` — function, line 33
-- `const max = Math.max(MIN_WIDTH, Math.floor(window.innerWidth / 2))` — const, line 35
-- `const onResize = ()` — const, line 43
-- `const resize = (next: number)` — const, line 51
-- `const clamped = clamp(next)` — const, line 52
-- `const startX = event.clientX` — const, line 85
-- `const startWidth = width` — const, line 86
-- `const onMove = (move: MouseEvent)` — const, line 87
-- `const onUp = ()` — const, line 88
+- `const WIDTH_KEY = "learnloop.askPanelWidth"` — const, line 8
+- `const DEFAULT_WIDTH = 360` — const, line 9
+- `const MIN_WIDTH = 280` — const, line 10
+- `const STEP = 24` — const, line 11
+- `const NARROW_BELOW = 1040` — const, line 13
+- `function storedWidth(): number` — function, line 15
+- `const value = Number(window.localStorage.getItem(WIDTH_KEY))` — const, line 17
+- `function remember(width: number): void` — function, line 24
+- `function clamp(width: number): number` — function, line 32
+- `const max = Math.max(MIN_WIDTH, Math.floor(window.innerWidth / 2))` — const, line 34
+- `const onResize = ()` — const, line 42
+- `const resize = (next: number)` — const, line 50
+- `const clamped = clamp(next)` — const, line 51
+- `const startX = event.clientX` — const, line 84
+- `const startWidth = width` — const, line 85
+- `const onMove = (move: MouseEvent)` — const, line 86
+- `const onUp = ()` — const, line 87
 
 ## Who imports or calls it
 

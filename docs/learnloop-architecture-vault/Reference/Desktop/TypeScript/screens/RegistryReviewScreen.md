@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/RegistryReviewScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/RegistryReviewScreen.tsx) |
-| Source lines | 292 |
+| Source lines | 291 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,27 +54,27 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function RegistryReviewScreen(` — function, line 18
+- `export function RegistryReviewScreen(` — function, line 17
 
 ## Internal implementation anchors
 
-- `const registryQuery = useCachedQuery( subjectId ? ["get_subject_registry", subjectId] : null, ()` — const, line 31
-- `const registry: SubjectRegistryDto | null = registryQuery.data ?? null` — const, line 36
-- `const loading = registryQuery.loading` — const, line 37
-- `const error = actionError ?? registryQuery.error?.message ?? null` — const, line 39
-- `const proposeMerge = async (retiredFacetId: string, survivingFacetId: string, needId?: string | null)` — const, line 44
-- `const result = await api.proposeFacetMerge(` — const, line 48
-- `const undoLastMerge = async ()` — const, line 57
-- `const facetOptions = useMemo(()` — const, line 70
-- `function MeasurementRankRow(` — function, line 147
-- `const ratio = rank.rankRatio == null ? "—" : rank.rankRatio.toFixed(2)` — const, line 148
-- `function WarningRow(` — function, line 183
-- `const canCoarsen = warning.kind === "coarsen_distinction" && warning.facetIds.length === 2` — const, line 184
-- `function FacetCard(` — function, line 202
-- `const others = facetOptions.filter((id)` — const, line 205
-- `const accent = card.status === "reviewed" ? COLOR.greenSoft : card.status === "proposed" ? COLOR.amber : COLOR.textFaint` — const, line 208
-- `function ListBlock(` — function, line 270
-- `const smallBtn: CSSProperties =` — const, line 284
+- `const registryQuery = useCachedQuery( subjectId ? ["get_subject_registry", subjectId] : null, ()` — const, line 30
+- `const registry: SubjectRegistryDto | null = registryQuery.data ?? null` — const, line 35
+- `const loading = registryQuery.loading` — const, line 36
+- `const error = actionError ?? registryQuery.error?.message ?? null` — const, line 38
+- `const proposeMerge = async (retiredFacetId: string, survivingFacetId: string, needId?: string | null)` — const, line 43
+- `const result = await api.proposeFacetMerge(` — const, line 47
+- `const undoLastMerge = async ()` — const, line 56
+- `const facetOptions = useMemo(()` — const, line 69
+- `function MeasurementRankRow(` — function, line 146
+- `const ratio = rank.rankRatio == null ? "—" : rank.rankRatio.toFixed(2)` — const, line 147
+- `function WarningRow(` — function, line 182
+- `const canCoarsen = warning.kind === "coarsen_distinction" && warning.facetIds.length === 2` — const, line 183
+- `function FacetCard(` — function, line 201
+- `const others = facetOptions.filter((id)` — const, line 204
+- `const accent = card.status === "reviewed" ? COLOR.greenSoft : card.status === "proposed" ? COLOR.amber : COLOR.textFaint` — const, line 207
+- `function ListBlock(` — function, line 269
+- `const smallBtn: CSSProperties =` — const, line 283
 
 ## Who imports or calls it
 

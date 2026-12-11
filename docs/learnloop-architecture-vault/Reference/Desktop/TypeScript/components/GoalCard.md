@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/GoalCard.tsx](../../../../../../apps/learnloop-tauri/src/components/GoalCard.tsx) |
-| Source lines | 121 |
+| Source lines | 120 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,20 +54,20 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function goalStanding(goal: GoalDto): string | null` — function, line 16
-- `export function goalDate(goal: GoalDto): string | null` — function, line 25
-- `export function GoalCard(` — function, line 52
+- `export function goalStanding(goal: GoalDto): string | null` — function, line 15
+- `export function goalDate(goal: GoalDto): string | null` — function, line 24
+- `export function GoalCard(` — function, line 51
 
 ## Internal implementation anchors
 
-- `const report = goal.report` — const, line 17
-- `const attainment = report.attainmentFraction ?? report.onTrackFraction ?? null` — const, line 19
-- `const at = Date.parse(goal.dueAt)` — const, line 27
-- `const link: CSSProperties =` — const, line 32
-- `const action: CSSProperties =` — const, line 42
-- `let cancelled = false` — let, line 74
-- `const parts = [goal.title, goalDate(goal), goalStanding(goal)].filter(Boolean)` — const, line 89
-- `const examReady = Boolean(onTakeExam && exam && exam.poolItemCount > 0)` — const, line 90
+- `const report = goal.report` — const, line 16
+- `const attainment = report.attainmentFraction ?? report.onTrackFraction ?? null` — const, line 18
+- `const at = Date.parse(goal.dueAt)` — const, line 26
+- `const link: CSSProperties =` — const, line 31
+- `const action: CSSProperties =` — const, line 41
+- `let cancelled = false` — let, line 73
+- `const parts = [goal.title, goalDate(goal), goalStanding(goal)].filter(Boolean)` — const, line 88
+- `const examReady = Boolean(onTakeExam && exam && exam.poolItemCount > 0)` — const, line 89
 
 ## Who imports or calls it
 

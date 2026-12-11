@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/OutlineAndPlan.tsx](../../../../../../apps/learnloop-tauri/src/components/OutlineAndPlan.tsx) |
-| Source lines | 1352 |
+| Source lines | 1351 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -76,77 +76,77 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const priorOverrides: Record<string, string> =` — const, line 207
 - `const unitId = ov["unitId"] as string | undefined` — const, line 209
 - `const op = ov["op"] as string | undefined` — const, line 210
-- `const escCloses = simpleShell()` — const, line 232
-- `function onKeyDown(e: KeyboardEvent)` — function, line 234
-- `const tag = (e.target as HTMLElement | null)?.tagName` — const, line 237
-- `function toggleUnit(unitId: string)` — function, line 248
-- `const next = new Set(current)` — const, line 250
-- `function cycleOverride(unitId: string)` — function, line 257
-- `const next =` — const, line 259
-- `const now = next[unitId]` — const, line 260
-- `async function persistSelection(roleValue: string = role)` — function, line 268
-- `const boundaryOverrides = Object.entries(overrides).map(([unitId, op])` — const, line 270
-- `async function onRoleChange(nextRole: string)` — function, line 280
-- `async function toPlan()` — function, line 290
-- `const active = step === s.id` — const, line 337
-- `function kindGlyph(unit: EffectiveUnitDto):` — function, line 416
-- `function ResultingShape(` — function, line 422
-- `const overridesKey = JSON.stringify(overrides)` — const, line 432
-- `let cancelled = false` — let, line 435
-- `const boundaryOverrides = Object.entries(overrides).map(([unitId, op])` — const, line 437
-- `const run = ()` — const, line 438
-- `const timer = window.setTimeout(run, 400)` — const, line 454
-- `const units = shape?.units ?? []` — const, line 463
-- `function RoleControl(` — function, line 525
-- `const effectiveRole = role || suggestedRole || ""` — const, line 534
-- `const overridden = role !== "" && suggestedRole != null && role !== suggestedRole` — const, line 535
-- `const roles = useSourceRoles()` — const, line 538
-- `const authority = roles.find((row)` — const, line 539
-- `const assessmentOnly = authority != null && !authority.semanticContract && !authority.scopeOnly` — const, line 540
-- `function OutlineView(` — function, line 576
-- `const selectedIds = outline.units.filter((u)` — const, line 604
-- `const selectedCount = selectedIds.length` — const, line 605
-- `const selectedTokens = outline.units.filter((u)` — const, line 606
-- `async function save()` — function, line 608
-- `function UnitRow(` — function, line 704
-- `const pages = unit.pageStart != null ? `p$` — const, line 717
-- `const signals = SIGNAL_ORDER.filter((k)` — const, line 719
-- `function SingleUnitSummary(` — function, line 769
-- `const label = unit.label || unit.unitId` — const, line 784
-- `const scheme = typeof unit.locator?.scheme === "string" ? (unit.locator.scheme as string) : ""` — const, line 785
-- `const isTimed = scheme === "time_range" || /transcript|caption|subtitle/i.test(label)` — const, line 786
-- `const noun = isTimed ? "transcript" : "document"` — const, line 787
-- `function BuildPlanView(` — function, line 815
-- `const firstPlanFetch = useRef(true)` — const, line 849
-- `let cancelled = false` — let, line 852
-- `const invalidCeilings = useMemo(()` — const, line 869
-- `const value = ceilings[field]` — const, line 872
-- `const overrides = useMemo(()` — const, line 877
-- `const diff: Partial<IngestBudgetsDto> =` — const, line 879
-- `const overridesKey = JSON.stringify(overrides)` — const, line 886
-- `const planSubjectId = pinned?.subjectId ?? subjectId` — const, line 889
-- `let cancelled = false` — let, line 892
-- `const isFirst = firstPlanFetch.current` — const, line 893
-- `const run = ()` — const, line 895
-- `const timer = window.setTimeout(run, isFirst ? 0 : 400)` — const, line 906
-- `const canStart = pinned !== null && invalidCeilings.length === 0` — const, line 915
-- `async function startBuild()` — function, line 916
-- `const batch = await api.buildStudyMap(` — const, line 923
-- `const routingColor = plan.routing === "create" ? COLOR.green : COLOR.cyan` — const, line 939
-- `function StageRow(` — function, line 1075
-- `const color = stage.exceedsCeiling ? COLOR.red : COLOR.cyan` — const, line 1076
-- `const pct = Math.min(100, (stage.inputTokens / Math.max(stage.ceiling, 1)) * 100)` — const, line 1077
-- `function ConsentSummary(` — function, line 1103
-- `function CeilingControls(` — function, line 1120
-- `const dirty = defaults != null && BUDGET_FIELDS.some((field)` — const, line 1141
-- `const bad = invalid.includes(field)` — const, line 1166
-- `function RepairDialog(` — function, line 1211
-- `async function start()` — function, line 1229
-- `const pageList = pages .split(",") .map((s)` — const, line 1238
-- `const input: StartExtractionRepairInput =` — const, line 1246
-- `function OptionChip(` — function, line 1330
-- `const color = on ? (danger ? COLOR.red : COLOR.amber) : COLOR.textFaint` — const, line 1331
-- `function buttonStyle(primary: boolean): CSSProperties` — function, line 1342
+- `const escCloses = simpleShell()` — const, line 231
+- `function onKeyDown(e: KeyboardEvent)` — function, line 233
+- `const tag = (e.target as HTMLElement | null)?.tagName` — const, line 236
+- `function toggleUnit(unitId: string)` — function, line 247
+- `const next = new Set(current)` — const, line 249
+- `function cycleOverride(unitId: string)` — function, line 256
+- `const next =` — const, line 258
+- `const now = next[unitId]` — const, line 259
+- `async function persistSelection(roleValue: string = role)` — function, line 267
+- `const boundaryOverrides = Object.entries(overrides).map(([unitId, op])` — const, line 269
+- `async function onRoleChange(nextRole: string)` — function, line 279
+- `async function toPlan()` — function, line 289
+- `const active = step === s.id` — const, line 336
+- `function kindGlyph(unit: EffectiveUnitDto):` — function, line 415
+- `function ResultingShape(` — function, line 421
+- `const overridesKey = JSON.stringify(overrides)` — const, line 431
+- `let cancelled = false` — let, line 434
+- `const boundaryOverrides = Object.entries(overrides).map(([unitId, op])` — const, line 436
+- `const run = ()` — const, line 437
+- `const timer = window.setTimeout(run, 400)` — const, line 453
+- `const units = shape?.units ?? []` — const, line 462
+- `function RoleControl(` — function, line 524
+- `const effectiveRole = role || suggestedRole || ""` — const, line 533
+- `const overridden = role !== "" && suggestedRole != null && role !== suggestedRole` — const, line 534
+- `const roles = useSourceRoles()` — const, line 537
+- `const authority = roles.find((row)` — const, line 538
+- `const assessmentOnly = authority != null && !authority.semanticContract && !authority.scopeOnly` — const, line 539
+- `function OutlineView(` — function, line 575
+- `const selectedIds = outline.units.filter((u)` — const, line 603
+- `const selectedCount = selectedIds.length` — const, line 604
+- `const selectedTokens = outline.units.filter((u)` — const, line 605
+- `async function save()` — function, line 607
+- `function UnitRow(` — function, line 703
+- `const pages = unit.pageStart != null ? `p$` — const, line 716
+- `const signals = SIGNAL_ORDER.filter((k)` — const, line 718
+- `function SingleUnitSummary(` — function, line 768
+- `const label = unit.label || unit.unitId` — const, line 783
+- `const scheme = typeof unit.locator?.scheme === "string" ? (unit.locator.scheme as string) : ""` — const, line 784
+- `const isTimed = scheme === "time_range" || /transcript|caption|subtitle/i.test(label)` — const, line 785
+- `const noun = isTimed ? "transcript" : "document"` — const, line 786
+- `function BuildPlanView(` — function, line 814
+- `const firstPlanFetch = useRef(true)` — const, line 848
+- `let cancelled = false` — let, line 851
+- `const invalidCeilings = useMemo(()` — const, line 868
+- `const value = ceilings[field]` — const, line 871
+- `const overrides = useMemo(()` — const, line 876
+- `const diff: Partial<IngestBudgetsDto> =` — const, line 878
+- `const overridesKey = JSON.stringify(overrides)` — const, line 885
+- `const planSubjectId = pinned?.subjectId ?? subjectId` — const, line 888
+- `let cancelled = false` — let, line 891
+- `const isFirst = firstPlanFetch.current` — const, line 892
+- `const run = ()` — const, line 894
+- `const timer = window.setTimeout(run, isFirst ? 0 : 400)` — const, line 905
+- `const canStart = pinned !== null && invalidCeilings.length === 0` — const, line 914
+- `async function startBuild()` — function, line 915
+- `const batch = await api.buildStudyMap(` — const, line 922
+- `const routingColor = plan.routing === "create" ? COLOR.green : COLOR.cyan` — const, line 938
+- `function StageRow(` — function, line 1074
+- `const color = stage.exceedsCeiling ? COLOR.red : COLOR.cyan` — const, line 1075
+- `const pct = Math.min(100, (stage.inputTokens / Math.max(stage.ceiling, 1)) * 100)` — const, line 1076
+- `function ConsentSummary(` — function, line 1102
+- `function CeilingControls(` — function, line 1119
+- `const dirty = defaults != null && BUDGET_FIELDS.some((field)` — const, line 1140
+- `const bad = invalid.includes(field)` — const, line 1165
+- `function RepairDialog(` — function, line 1210
+- `async function start()` — function, line 1228
+- `const pageList = pages .split(",") .map((s)` — const, line 1237
+- `const input: StartExtractionRepairInput =` — const, line 1245
+- `function OptionChip(` — function, line 1329
+- `const color = on ? (danger ? COLOR.red : COLOR.amber) : COLOR.textFaint` — const, line 1330
+- `function buttonStyle(primary: boolean): CSSProperties` — function, line 1341
 
 ## Who imports or calls it
 

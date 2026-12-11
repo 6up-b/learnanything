@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/RepairScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/RepairScreen.tsx) |
-| Source lines | 694 |
+| Source lines | 693 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -87,14 +87,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const coldUnmeasurableReason = remediation?.coldUnmeasurableReason ?? null` — const, line 276
 - `const returned = kase?.history.some((h)` — const, line 277
 - `const primary = !episodeId || nothingToTry ? null : !prescribed ?` — const, line 281
-- `function plainSectionPath(sectionPath: string[]): string` — function, line 533
-- `const titles = sectionPath.filter((part)` — const, line 534
-- `function SimpleRepairStep(` — function, line 539
-- `const handler = (event: KeyboardEvent)` — const, line 575
-- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 578
-- `const backdrop: CSSProperties =` — const, line 663
-- `const panel: CSSProperties =` — const, line 675
-- `const header: CSSProperties =` — const, line 687
+- `function plainSectionPath(sectionPath: string[]): string` — function, line 532
+- `const titles = sectionPath.filter((part)` — const, line 533
+- `function SimpleRepairStep(` — function, line 538
+- `const handler = (event: KeyboardEvent)` — const, line 574
+- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 577
+- `const backdrop: CSSProperties =` — const, line 662
+- `const panel: CSSProperties =` — const, line 674
+- `const header: CSSProperties =` — const, line 686
 
 ## Who imports or calls it
 

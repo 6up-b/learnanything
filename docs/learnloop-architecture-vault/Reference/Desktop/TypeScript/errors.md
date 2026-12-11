@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/errors.ts](../../../../../apps/learnloop-tauri/src/errors.ts) |
-| Source lines | 89 |
+| Source lines | 88 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/_area|TypeScript]] |
 | Refactor status | `ACTIVE` |
@@ -55,24 +55,24 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export type MessageKind = "error" | "notice"` — type, line 8
-- `export interface RetryRan` — interface, line 27
-- `export const RETRY_RAN: RetryRan = Object.freeze(` — const, line 32
-- `export type NoticeRetry = ()` — type, line 34
-- `export function retryRan(value: unknown): value is RetryRan` — function, line 36
-- `export type ErrorReport = |` — type, line 40
-- `export type ReportError = (message: string, report?: ErrorReport)` — type, line 45
-- `export function getCommandError(error: unknown): CommandError | null` — function, line 53
-- `export const SPAN_MISMATCH_CODE = "span_extraction_mismatch"` — const, line 68
-- `export const SPAN_MISMATCH_COPY = "That passage belongs to another reading` — const, line 69
-- `export function isSpanMismatch(error: unknown): boolean` — function, line 72
-- `export function errorMessage(error: unknown, fallback = DEFAULT_ERROR_MESSAGE): string` — function, line 77
+- `export interface RetryRan` — interface, line 26
+- `export const RETRY_RAN: RetryRan = Object.freeze(` — const, line 31
+- `export type NoticeRetry = ()` — type, line 33
+- `export function retryRan(value: unknown): value is RetryRan` — function, line 35
+- `export type ErrorReport = |` — type, line 39
+- `export type ReportError = (message: string, report?: ErrorReport)` — type, line 44
+- `export function getCommandError(error: unknown): CommandError | null` — function, line 52
+- `export const SPAN_MISMATCH_CODE = "span_extraction_mismatch"` — const, line 67
+- `export const SPAN_MISMATCH_COPY = "That passage belongs to another reading` — const, line 68
+- `export function isSpanMismatch(error: unknown): boolean` — function, line 71
+- `export function errorMessage(error: unknown, fallback = DEFAULT_ERROR_MESSAGE): string` — function, line 76
 
 ## Internal implementation anchors
 
 - `const DEFAULT_ERROR_MESSAGE = "Something went wrong. Please try again."` — const, line 3
-- `const candidate = error as Partial<CommandError>` — const, line 55
-- `const command = getCommandError(error)` — const, line 78
-- `const message = (error as` — const, line 85
+- `const candidate = error as Partial<CommandError>` — const, line 54
+- `const command = getCommandError(error)` — const, line 77
+- `const message = (error as` — const, line 84
 
 ## Who imports or calls it
 

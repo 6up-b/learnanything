@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/OpenInSource.tsx](../../../../../../apps/learnloop-tauri/src/components/OpenInSource.tsx) |
-| Source lines | 394 |
+| Source lines | 393 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -61,36 +61,36 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const handler = (e: KeyboardEvent)` — const, line 42
 - `let cancelled = false` — let, line 56
 - `const heading = view ? view.sectionPath.length > 0 ? view.sectionPath.join(" › ") : view.blockType : "Open in source"` — const, line 78
-- `const prev = view.previousSpans[view.previousSpans.length - 1]` — const, line 172
-- `const next = view.nextSpans[0]` — const, line 182
-- `function PdfRegion(` — function, line 200
-- `const left = Math.max(0, Math.min(100, (x0 / pageSize[0]) * 100))` — const, line 203
-- `const top = Math.max(0, Math.min(100, (y0 / pageSize[1]) * 100))` — const, line 204
-- `const width = Math.max(0.5, Math.min(100 - left, ((x1 - x0) / pageSize[0]) * 100))` — const, line 205
-- `const height = Math.max(0.5, Math.min(100 - top, ((y1 - y0) / pageSize[1]) * 100))` — const, line 206
-- `function youtubeVideoId(uri: string): string | null` — function, line 231
-- `const url = new URL(uri)` — const, line 233
-- `const host = url.hostname.replace(/^www\./, "")` — const, line 234
-- `const v = url.searchParams.get("v")` — const, line 237
-- `const parts = url.pathname.split("/").filter(Boolean)` — const, line 239
-- `const marker = parts.findIndex((p)` — const, line 240
-- `function timeRange(view: SpanViewDto):` — function, line 251
-- `const raw = (view.locator || "").replace(/^span:(?:[^/]+\/)?/, "")` — const, line 252
-- `const match = /^t=([0-9]+(?:\.[0-9]+)?)-([0-9]+(?:\.[0-9]+)?)$/.exec(raw)` — const, line 253
-- `function fmtTime(seconds: number): string` — function, line 258
-- `const s = Math.max(0, Math.floor(seconds))` — const, line 259
-- `const m = Math.floor(s / 60)` — const, line 260
-- `function YouTubeEmbed(` — function, line 264
-- `const uri = view.canonicalUri as string` — const, line 265
-- `const videoId = youtubeVideoId(uri)` — const, line 266
-- `const src = `https://www.youtube-nocookie.com/embed/$` — const, line 280
-- `function NeighborList(` — function, line 315
-- `const backdropStyle: CSSProperties =` — const, line 336
-- `const panelStyle: CSSProperties =` — const, line 348
-- `const headerStyle: CSSProperties =` — const, line 360
-- `const pageBoxStyle: CSSProperties =` — const, line 369
-- `const highlightBlockStyle: CSSProperties =` — const, line 377
-- `const navBtn: CSSProperties =` — const, line 387
+- `const prev = view.previousSpans[view.previousSpans.length - 1]` — const, line 171
+- `const next = view.nextSpans[0]` — const, line 181
+- `function PdfRegion(` — function, line 199
+- `const left = Math.max(0, Math.min(100, (x0 / pageSize[0]) * 100))` — const, line 202
+- `const top = Math.max(0, Math.min(100, (y0 / pageSize[1]) * 100))` — const, line 203
+- `const width = Math.max(0.5, Math.min(100 - left, ((x1 - x0) / pageSize[0]) * 100))` — const, line 204
+- `const height = Math.max(0.5, Math.min(100 - top, ((y1 - y0) / pageSize[1]) * 100))` — const, line 205
+- `function youtubeVideoId(uri: string): string | null` — function, line 230
+- `const url = new URL(uri)` — const, line 232
+- `const host = url.hostname.replace(/^www\./, "")` — const, line 233
+- `const v = url.searchParams.get("v")` — const, line 236
+- `const parts = url.pathname.split("/").filter(Boolean)` — const, line 238
+- `const marker = parts.findIndex((p)` — const, line 239
+- `function timeRange(view: SpanViewDto):` — function, line 250
+- `const raw = (view.locator || "").replace(/^span:(?:[^/]+\/)?/, "")` — const, line 251
+- `const match = /^t=([0-9]+(?:\.[0-9]+)?)-([0-9]+(?:\.[0-9]+)?)$/.exec(raw)` — const, line 252
+- `function fmtTime(seconds: number): string` — function, line 257
+- `const s = Math.max(0, Math.floor(seconds))` — const, line 258
+- `const m = Math.floor(s / 60)` — const, line 259
+- `function YouTubeEmbed(` — function, line 263
+- `const uri = view.canonicalUri as string` — const, line 264
+- `const videoId = youtubeVideoId(uri)` — const, line 265
+- `const src = `https://www.youtube-nocookie.com/embed/$` — const, line 279
+- `function NeighborList(` — function, line 314
+- `const backdropStyle: CSSProperties =` — const, line 335
+- `const panelStyle: CSSProperties =` — const, line 347
+- `const headerStyle: CSSProperties =` — const, line 359
+- `const pageBoxStyle: CSSProperties =` — const, line 368
+- `const highlightBlockStyle: CSSProperties =` — const, line 376
+- `const navBtn: CSSProperties =` — const, line 386
 
 ## Who imports or calls it
 

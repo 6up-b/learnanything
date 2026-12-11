@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/ShellChromeRoot.tsx](../../../../../../apps/learnloop-tauri/src/app/ShellChromeRoot.tsx) |
-| Source lines | 77 |
+| Source lines | 76 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -54,16 +54,16 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const SHELL_CHROME_ATTRIBUTE = "data-shell-chrome"` — const, line 38
-- `export function inShellChrome(target: EventTarget | null): boolean` — function, line 40
-- `export function ShellChromeRoot(` — function, line 71
+- `export const SHELL_CHROME_ATTRIBUTE = "data-shell-chrome"` — const, line 37
+- `export function inShellChrome(target: EventTarget | null): boolean` — function, line 39
+- `export function ShellChromeRoot(` — function, line 70
 
 ## Internal implementation anchors
 
-- `function consumedHere(event: ReactKeyboardEvent<HTMLElement>): boolean` — function, line 51
-- `const target = event.target as Element` — const, line 52
-- `const MODIFIER_KEYS: ReadonlySet<string> = new Set(["Control", "Meta", "Alt", "Shift"])` — const, line 57
-- `function isolate(event: ReactKeyboardEvent<HTMLElement>): void` — function, line 59
+- `function consumedHere(event: ReactKeyboardEvent<HTMLElement>): boolean` — function, line 50
+- `const target = event.target as Element` — const, line 51
+- `const MODIFIER_KEYS: ReadonlySet<string> = new Set(["Control", "Meta", "Alt", "Shift"])` — const, line 56
+- `function isolate(event: ReactKeyboardEvent<HTMLElement>): void` — function, line 58
 
 ## Who imports or calls it
 

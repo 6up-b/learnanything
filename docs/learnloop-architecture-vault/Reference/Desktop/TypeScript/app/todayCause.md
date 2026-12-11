@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/todayCause.ts](../../../../../../apps/learnloop-tauri/src/app/todayCause.ts) |
-| Source lines | 857 |
+| Source lines | 856 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -54,168 +54,168 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const QUESTIONS_FROM_READING = "Questions are written from the parts you read."` — const, line 45
-- `export const MORE_AS_YOU_READ = "More come as you read on."` — const, line 47
-- `export const NO_QUESTIONS_YET = "No questions ready yet."` — const, line 51
-- `export const CONSENT_ACTION = "Give your OK"` — const, line 56
-- `export const SIDECAR_CONSENT_LABEL = "Review"` — const, line 59
-- `export function readableTitle(title: string): string` — function, line 63
-- `export type TodayCause = /** Today's list still has questions: the plan stopped with something left. */ |` — type, line 84
-- `export function waitingOnList(rows: readonly Pick<ScheduledItemDto, "practiceItemId" | "dueAt" | "dueStatus">[], now: number = Date.now()): string[]` — function, line 191
-- `export function partName(labels: readonly string[], sectionCount: number): string | null` — function, line 219
-- `export function readingItemIds(cards: readonly SourceLibraryCard[] | null | undefined): string[]` — function, line 284
-- `export function todayCause(input:` — function, line 321
-- `export function bookQuestionsLine(card: SourceLibraryCard | null | undefined, ai: AiConnectionDto | null):` — function, line 505
-- `export function askableReadingQuestion( cards: readonly SourceLibraryCard[] | null | undefined, queue: QueueSnapshot | null | undefined, answered: string | null = null, now: number = Date.now() ): ScheduledItemDto | null` — function, line 528
-- `export function causeUnderway(cause: TodayCause | null | undefined): boolean` — function, line 549
-- `export function heldLine(cards: readonly SourceLibraryCard[] | null | undefined): string | null` — function, line 556
-- `export function notAskableOnList(cards: readonly SourceLibraryCard[] | null | undefined, listItemIds: readonly string[], listWaiting: readonly string[]): string[]` — function, line 566
-- `export const ONE_BOOK_AT_A_TIME = "LearnLoop gets one book ready at a time."` — const, line 598
-- `export function topicCountWords(topics: TopicCount): string` — function, line 610
-- `export function allReadWords(title: string): string` — function, line 617
-- `export const ON_TODAY = "They'll be on Today."` — const, line 622
-- `export const NOTHING_TO_DO = "You don’t need to do anything for them."` — const, line 625
-- `export const KEEP_OPEN = "Leave LearnLoop open meanwhile: closing it stops the work until you try again."` — const, line 630
-- `export const KEEP_OPEN_ON_DESKTOP = "Leave LearnLoop open on your desktop meanwhile: closing it there stops the work until you try again."` — const, line 632
-- `export const OPEN_THE_BOOK = "Open the book"` — const, line 635
-- `export function causeWait(cause: TodayCause):` — function, line 646
-- `export const READING_SAVED = "Your reading is saved. Questions will be written when the desktop is running."` — const, line 705
-- `export const TOPICS_NOT_WRITTEN = "Not every topic's questions could be written."` — const, line 709
-- `export function readyWithWorkSentence(cause: Extract<TodayCause,` — function, line 712
-- `export function causeTopicsFailed(cause: TodayCause): string | null` — function, line 727
-- `export function causeSentence(cause: TodayCause): string` — function, line 732
-- `export const GOAL_NOTHING_LEAD = "Nothing for this goal is ready to practise yet:"` — const, line 786
-- `export const GOAL_NOT_UP_TODAY = "Nothing for this goal is up today. Its questions come back on the days they're due."` — const, line 787
-- `export function goalCauseSentence(cause: TodayCause): string` — function, line 789
-- `export const PLAN_FINISHED = "Nothing else is needed today."` — const, line 798
-- `export const PLAN_STOPPED_WITH_MORE = "The plan stopped here, but there's more for today if you'd like it."` — const, line 801
-- `export const KEEP_GOING_NOTHING_LEAD = "Nothing more to plan today."` — const, line 804
-- `export function continueLessonLine(title: string): string` — function, line 807
-- `export const LESSON_KEPT = "Your lesson is kept. It's on Today when you want it."` — const, line 812
-- `export function causeActionLabel(cause: TodayCause): string | null` — function, line 815
-- `export function causeSecondActionLabel(cause: TodayCause): string | null` — function, line 848
-- `export function causeSendsPassages(cause: TodayCause): boolean` — function, line 853
-- `export const WHATS_SENT = "what's sent"` — const, line 857
+- `export const QUESTIONS_FROM_READING = "Questions are written from the parts you read."` — const, line 44
+- `export const MORE_AS_YOU_READ = "More come as you read on."` — const, line 46
+- `export const NO_QUESTIONS_YET = "No questions ready yet."` — const, line 50
+- `export const CONSENT_ACTION = "Give your OK"` — const, line 55
+- `export const SIDECAR_CONSENT_LABEL = "Review"` — const, line 58
+- `export function readableTitle(title: string): string` — function, line 62
+- `export type TodayCause = /** Today's list still has questions: the plan stopped with something left. */ |` — type, line 83
+- `export function waitingOnList(rows: readonly Pick<ScheduledItemDto, "practiceItemId" | "dueAt" | "dueStatus">[], now: number = Date.now()): string[]` — function, line 190
+- `export function partName(labels: readonly string[], sectionCount: number): string | null` — function, line 218
+- `export function readingItemIds(cards: readonly SourceLibraryCard[] | null | undefined): string[]` — function, line 283
+- `export function todayCause(input:` — function, line 320
+- `export function bookQuestionsLine(card: SourceLibraryCard | null | undefined, ai: AiConnectionDto | null):` — function, line 504
+- `export function askableReadingQuestion( cards: readonly SourceLibraryCard[] | null | undefined, queue: QueueSnapshot | null | undefined, answered: string | null = null, now: number = Date.now() ): ScheduledItemDto | null` — function, line 527
+- `export function causeUnderway(cause: TodayCause | null | undefined): boolean` — function, line 548
+- `export function heldLine(cards: readonly SourceLibraryCard[] | null | undefined): string | null` — function, line 555
+- `export function notAskableOnList(cards: readonly SourceLibraryCard[] | null | undefined, listItemIds: readonly string[], listWaiting: readonly string[]): string[]` — function, line 565
+- `export const ONE_BOOK_AT_A_TIME = "LearnLoop gets one book ready at a time."` — const, line 597
+- `export function topicCountWords(topics: TopicCount): string` — function, line 609
+- `export function allReadWords(title: string): string` — function, line 616
+- `export const ON_TODAY = "They'll be on Today."` — const, line 621
+- `export const NOTHING_TO_DO = "You don’t need to do anything for them."` — const, line 624
+- `export const KEEP_OPEN = "Leave LearnLoop open meanwhile: closing it stops the work until you try again."` — const, line 629
+- `export const KEEP_OPEN_ON_DESKTOP = "Leave LearnLoop open on your desktop meanwhile: closing it there stops the work until you try again."` — const, line 631
+- `export const OPEN_THE_BOOK = "Open the book"` — const, line 634
+- `export function causeWait(cause: TodayCause):` — function, line 645
+- `export const READING_SAVED = "Your reading is saved. Questions will be written when the desktop is running."` — const, line 704
+- `export const TOPICS_NOT_WRITTEN = "Not every topic's questions could be written."` — const, line 708
+- `export function readyWithWorkSentence(cause: Extract<TodayCause,` — function, line 711
+- `export function causeTopicsFailed(cause: TodayCause): string | null` — function, line 726
+- `export function causeSentence(cause: TodayCause): string` — function, line 731
+- `export const GOAL_NOTHING_LEAD = "Nothing for this goal is ready to practise yet:"` — const, line 785
+- `export const GOAL_NOT_UP_TODAY = "Nothing for this goal is up today. Its questions come back on the days they're due."` — const, line 786
+- `export function goalCauseSentence(cause: TodayCause): string` — function, line 788
+- `export const PLAN_FINISHED = "Nothing else is needed today."` — const, line 797
+- `export const PLAN_STOPPED_WITH_MORE = "The plan stopped here, but there's more for today if you'd like it."` — const, line 800
+- `export const KEEP_GOING_NOTHING_LEAD = "Nothing more to plan today."` — const, line 803
+- `export function continueLessonLine(title: string): string` — function, line 806
+- `export const LESSON_KEPT = "Your lesson is kept. It's on Today when you want it."` — const, line 811
+- `export function causeActionLabel(cause: TodayCause): string | null` — function, line 814
+- `export function causeSecondActionLabel(cause: TodayCause): string | null` — function, line 847
+- `export function causeSendsPassages(cause: TodayCause): boolean` — function, line 852
+- `export const WHATS_SENT = "what's sent"` — const, line 856
 
 ## Internal implementation anchors
 
-- `const trimmed = (title || "").trim()` — const, line 64
-- `const name = decodeURIComponent(trimmed.split("/").pop() ?? trimmed).replace(/\.[A-Za-z0-9]` — const, line 66
-- `const words = name.split(/[_\-.\s]+/).filter(Boolean)` — const, line 67
-- `const lower = words.every((word)` — const, line 69
-- `const FAILURE_RETRY_LABELS: ReadonlySet<string> = new Set(["Retry", "Try again"])` — const, line 77
-- `type Progress =` — type, line 79
-- `type TopicCount =` — type, line 82
-- `type AllRead =` — type, line 165
-- `function shownLine(card: SourceLibraryCard, ai: AiConnectionDto | null): SourceStatusLineDto | null` — function, line 167
-- `function questionsOf(card: SourceLibraryCard): ReadingQuestionsDto | null` — function, line 173
-- `function laterOf(questions: ReadingQuestionsDto): ReadonlySet<string>` — function, line 179
-- `function askableWritten(questions: ReadingQuestionsDto): number` — function, line 184
-- `type Rank = "waiting_ok" | "needs_ai" | "failed" | "no_topics" | "section_failed" | "needs_look" | "on_the_way" | "section_writing" | "section_waiting" | "reading_saved"` — type, line 197
-- `const ORDER: readonly Rank[] = ["waiting_ok", "needs_ai", "failed", "no_topics", "section_failed", "needs_look", "on_the_way", "section_writing", "section_waiting", "reading_saved"]` — const, line 198
-- `function rankOf(line: SourceStatusLineDto | null, ai: AiConnectionDto | null): Rank | null` — function, line 200
-- `const action = line.action` — const, line 202
-- `const consent = ai ? ai.needs === "consent" || (ai.needs === null && action.label === SIDECAR_CONSENT_LABEL) : action.label === SIDECAR_CONSENT_LABEL` — const, line 205
-- `const named = [...new Set(labels.map((label)` — const, line 220
-- `function fromReading(questions: ReadingQuestionsDto, labels: readonly string[]): boolean` — function, line 227
-- `const partial = new Set([...(questions.partRead ?? []), ...(questions.owed ?? [])])` — const, line 228
-- `function stillWriting(entry:` — function, line 235
-- `function stoppedEntries(questions: ReadingQuestionsDto): ReadingQuestionsDto["failed"]` — function, line 240
-- `function writingProgress(questions: ReadingQuestionsDto): Progress | null` — function, line 247
-- `const progress = questions.progress` — const, line 248
-- `const others = questions.sections.some((label)` — const, line 250
-- `function bookTopics(questions: ReadingQuestionsDto, part: string | null): TopicCount | null` — function, line 259
-- `const topics = questions.topics` — const, line 260
-- `const own = [...questions.sections, ...questions.writing].every((label)` — const, line 263
-- `function placedDetail(detail: WritingDetailDto, topics: TopicCount | null): WritingDetailDto` — function, line 271
-- `const topic = detail.topic` — const, line 272
-- `function allReadOf(questions: ReadingQuestionsDto | null, phone: boolean): AllRead` — function, line 277
-- `function readyWithSectionWork(card: SourceLibraryCard, questions: ReadingQuestionsDto, count: number, itemId: string | null): TodayCause | null` — function, line 290
-- `const stopped = stoppedEntries(questions)` — const, line 292
-- `const part = partName(questions.sections, questions.sectionCount)` — const, line 293
-- `const topics = bookTopics(questions, part)` — const, line 294
-- `const unknown = input.listUnknown === true` — const, line 330
-- `const readable = input.cards.filter((card)` — const, line 332
-- `const listed = input.listItemIds ?? []` — const, line 335
-- `const waiting = new Set(input.listWaiting ?? [])` — const, line 336
-- `const notNow = new Set<string>()` — const, line 338
-- `const questions = questionsOf(card)` — const, line 340
-- `const own = new Set(questions.itemIds)` — const, line 342
-- `const later = laterOf(questions)` — const, line 343
-- `const mine = listed.filter((id)` — const, line 345
-- `const found: Array<` — const, line 357
-- `const rank = rankOf(shownLine(card, input.ai), input.ai)` — const, line 359
-- `const questions = questionsOf(card)` — const, line 363
-- `const rank = rankOf(entry.statusLine, input.ai)` — const, line 372
-- `const hits = found.filter((entry)` — const, line 378
-- `const first = hits[0]` — const, line 379
-- `const line = first.card?.statusLine ?? null` — const, line 381
-- `const questions = first.card ? questionsOf(first.card) : null` — const, line 382
-- `const written = unknown && questions && askableWritten(questions) > 0 && first.card ? readyWithSectionWork(first.card, questions, askableWritten(questions), null) : null` — const, line 400
-- `const stopped = questions ? stoppedEntries(questions) : []` — const, line 404
-- `const waiting = questions?.waiting?.length ?` — const, line 411
-- `const copied = questions?.progress && line?.progress && questions.progress.done === line.progress.done && questions.progress.total === line.progress.total` — const, line 417
-- `const firstBuild = Boolean(line?.progress) && !copied && (line?.minutes ?? null) === null` — const, line 419
-- `const behind = (first.line ?? line)?.waitingBehind ?? null` — const, line 421
-- `const queued = hits.slice(1).filter((hit)` — const, line 422
-- `const written = unknown && questions && askableWritten(questions) > 0 && first.card ? readyWithSectionWork(first.card, questions, askableWritten(questions), null) : null` — const, line 429
-- `const labels = questions?.writing.length ? questions.writing : questions?.owed ?? []` — const, line 433
-- `const part = partName(labels, questions?.sectionCount ?? 0)` — const, line 434
-- `const topics = questions ? bookTopics(questions, part) : null` — const, line 435
-- `const finished = questions?.waiting ?? []` — const, line 450
-- `const labels = finished.length ? finished : questions?.beforeBuild ?? []` — const, line 451
-- `const questions = questionsOf(card)` — const, line 463
-- `const withQuestions = readable.find((card)` — const, line 468
-- `const askable = unknown ? readable.find((card)` — const, line 469
-- `const questions = questionsOf(card)` — const, line 471
-- `const questions = questionsOf(askable) as ReadingQuestionsDto` — const, line 476
-- `const finishedNone = (card: SourceLibraryCard)` — const, line 483
-- `const readSome = readable.find((card)` — const, line 485
-- `const questions = questionsOf(readSome) as ReadingQuestionsDto` — const, line 487
-- `const to = questions.readTo ?? null` — const, line 488
-- `const unfinished = readable.find((card)` — const, line 492
-- `const finished = withQuestions ?? readable.find(finishedNone)` — const, line 494
-- `const cause = todayCause(` — const, line 507
-- `const wait = cause ? causeWait(cause) : null` — const, line 508
-- `const questions = questionsOf(card)` — const, line 509
-- `const count = questions ? askableWritten(questions) : 0` — const, line 510
-- `const waiting = wait !== null` — const, line 513
-- `const title = readableTitle(card.title)` — const, line 515
-- `const ready = count === 1 ? `1 question on “$` — const, line 516
-- `const where = count === 1 ? "It's on Today." : "They're on Today."` — const, line 517
-- `const rows = queue.sections.flatMap((section)` — const, line 535
-- `const cause = todayCause(` — const, line 536
-- `function questionsWord(count: number): string` — function, line 543
-- `const readable = (cards ?? []).filter((card)` — const, line 557
-- `const held = readable.reduce((sum, card)` — const, line 558
-- `const more = readable.some((card)` — const, line 560
-- `const later = new Set((cards ?? []).flatMap((card)` — const, line 568
-- `const waiting = new Set(listWaiting)` — const, line 569
-- `function readToSentence(cause: Extract<TodayCause,` — function, line 574
-- `const place = cause.place` — const, line 575
-- `const book = `“$` — const, line 576
-- `function waitingWords(title: string, part: string | null, fromReading = false): string` — function, line 586
-- `function minutesWords(minutes: number): string` — function, line 593
-- `function topicsDone(progress: Progress): string` — function, line 600
-- `function topicsWord(n: number): string` — function, line 604
-- `function allReadBlock(cause:` — function, line 639
-- `const amount = cause.progress && cause.progress.total > 0 ? ` · $` — const, line 653
-- `const usually = cause.minutes !== null ? ` · $` — const, line 654
-- `const queued = cause.queued?.length ? `$` — const, line 655
-- `const promise = cause.waiting ? waitingWords(cause.title, cause.waiting.part, cause.waiting.fromReading === true) : null` — const, line 656
-- `const amount = cause.topics ? ` · $` — const, line 669
-- `const after = cause.allRead ? allReadBlock(cause,` — const, line 671
-- `function fromWhatYouRead(cause:` — function, line 691
-- `function readySentence(cause:` — function, line 695
-- `const progress = cause.writing.progress` — const, line 714
-- `const more = cause.writing.topics ? `$` — const, line 715
-- `const verb = cause.count === 1 ? "is" : "are"` — const, line 718
-- `const failed = causeTopicsFailed(cause)` — const, line 739
-- `const wait = causeWait(cause) as` — const, line 767
-- `const failed = causeTopicsFailed(cause)` — const, line 768
-- `const after = failed ? `$` — const, line 769
-- `const sentence = causeSentence(cause)` — const, line 790
-- `const joined = sentence.startsWith("LearnLoop") ? sentence : `$` — const, line 792
+- `const trimmed = (title || "").trim()` — const, line 63
+- `const name = decodeURIComponent(trimmed.split("/").pop() ?? trimmed).replace(/\.[A-Za-z0-9]` — const, line 65
+- `const words = name.split(/[_\-.\s]+/).filter(Boolean)` — const, line 66
+- `const lower = words.every((word)` — const, line 68
+- `const FAILURE_RETRY_LABELS: ReadonlySet<string> = new Set(["Retry", "Try again"])` — const, line 76
+- `type Progress =` — type, line 78
+- `type TopicCount =` — type, line 81
+- `type AllRead =` — type, line 164
+- `function shownLine(card: SourceLibraryCard, ai: AiConnectionDto | null): SourceStatusLineDto | null` — function, line 166
+- `function questionsOf(card: SourceLibraryCard): ReadingQuestionsDto | null` — function, line 172
+- `function laterOf(questions: ReadingQuestionsDto): ReadonlySet<string>` — function, line 178
+- `function askableWritten(questions: ReadingQuestionsDto): number` — function, line 183
+- `type Rank = "waiting_ok" | "needs_ai" | "failed" | "no_topics" | "section_failed" | "needs_look" | "on_the_way" | "section_writing" | "section_waiting" | "reading_saved"` — type, line 196
+- `const ORDER: readonly Rank[] = ["waiting_ok", "needs_ai", "failed", "no_topics", "section_failed", "needs_look", "on_the_way", "section_writing", "section_waiting", "reading_saved"]` — const, line 197
+- `function rankOf(line: SourceStatusLineDto | null, ai: AiConnectionDto | null): Rank | null` — function, line 199
+- `const action = line.action` — const, line 201
+- `const consent = ai ? ai.needs === "consent" || (ai.needs === null && action.label === SIDECAR_CONSENT_LABEL) : action.label === SIDECAR_CONSENT_LABEL` — const, line 204
+- `const named = [...new Set(labels.map((label)` — const, line 219
+- `function fromReading(questions: ReadingQuestionsDto, labels: readonly string[]): boolean` — function, line 226
+- `const partial = new Set([...(questions.partRead ?? []), ...(questions.owed ?? [])])` — const, line 227
+- `function stillWriting(entry:` — function, line 234
+- `function stoppedEntries(questions: ReadingQuestionsDto): ReadingQuestionsDto["failed"]` — function, line 239
+- `function writingProgress(questions: ReadingQuestionsDto): Progress | null` — function, line 246
+- `const progress = questions.progress` — const, line 247
+- `const others = questions.sections.some((label)` — const, line 249
+- `function bookTopics(questions: ReadingQuestionsDto, part: string | null): TopicCount | null` — function, line 258
+- `const topics = questions.topics` — const, line 259
+- `const own = [...questions.sections, ...questions.writing].every((label)` — const, line 262
+- `function placedDetail(detail: WritingDetailDto, topics: TopicCount | null): WritingDetailDto` — function, line 270
+- `const topic = detail.topic` — const, line 271
+- `function allReadOf(questions: ReadingQuestionsDto | null, phone: boolean): AllRead` — function, line 276
+- `function readyWithSectionWork(card: SourceLibraryCard, questions: ReadingQuestionsDto, count: number, itemId: string | null): TodayCause | null` — function, line 289
+- `const stopped = stoppedEntries(questions)` — const, line 291
+- `const part = partName(questions.sections, questions.sectionCount)` — const, line 292
+- `const topics = bookTopics(questions, part)` — const, line 293
+- `const unknown = input.listUnknown === true` — const, line 329
+- `const readable = input.cards.filter((card)` — const, line 331
+- `const listed = input.listItemIds ?? []` — const, line 334
+- `const waiting = new Set(input.listWaiting ?? [])` — const, line 335
+- `const notNow = new Set<string>()` — const, line 337
+- `const questions = questionsOf(card)` — const, line 339
+- `const own = new Set(questions.itemIds)` — const, line 341
+- `const later = laterOf(questions)` — const, line 342
+- `const mine = listed.filter((id)` — const, line 344
+- `const found: Array<` — const, line 356
+- `const rank = rankOf(shownLine(card, input.ai), input.ai)` — const, line 358
+- `const questions = questionsOf(card)` — const, line 362
+- `const rank = rankOf(entry.statusLine, input.ai)` — const, line 371
+- `const hits = found.filter((entry)` — const, line 377
+- `const first = hits[0]` — const, line 378
+- `const line = first.card?.statusLine ?? null` — const, line 380
+- `const questions = first.card ? questionsOf(first.card) : null` — const, line 381
+- `const written = unknown && questions && askableWritten(questions) > 0 && first.card ? readyWithSectionWork(first.card, questions, askableWritten(questions), null) : null` — const, line 399
+- `const stopped = questions ? stoppedEntries(questions) : []` — const, line 403
+- `const waiting = questions?.waiting?.length ?` — const, line 410
+- `const copied = questions?.progress && line?.progress && questions.progress.done === line.progress.done && questions.progress.total === line.progress.total` — const, line 416
+- `const firstBuild = Boolean(line?.progress) && !copied && (line?.minutes ?? null) === null` — const, line 418
+- `const behind = (first.line ?? line)?.waitingBehind ?? null` — const, line 420
+- `const queued = hits.slice(1).filter((hit)` — const, line 421
+- `const written = unknown && questions && askableWritten(questions) > 0 && first.card ? readyWithSectionWork(first.card, questions, askableWritten(questions), null) : null` — const, line 428
+- `const labels = questions?.writing.length ? questions.writing : questions?.owed ?? []` — const, line 432
+- `const part = partName(labels, questions?.sectionCount ?? 0)` — const, line 433
+- `const topics = questions ? bookTopics(questions, part) : null` — const, line 434
+- `const finished = questions?.waiting ?? []` — const, line 449
+- `const labels = finished.length ? finished : questions?.beforeBuild ?? []` — const, line 450
+- `const questions = questionsOf(card)` — const, line 462
+- `const withQuestions = readable.find((card)` — const, line 467
+- `const askable = unknown ? readable.find((card)` — const, line 468
+- `const questions = questionsOf(card)` — const, line 470
+- `const questions = questionsOf(askable) as ReadingQuestionsDto` — const, line 475
+- `const finishedNone = (card: SourceLibraryCard)` — const, line 482
+- `const readSome = readable.find((card)` — const, line 484
+- `const questions = questionsOf(readSome) as ReadingQuestionsDto` — const, line 486
+- `const to = questions.readTo ?? null` — const, line 487
+- `const unfinished = readable.find((card)` — const, line 491
+- `const finished = withQuestions ?? readable.find(finishedNone)` — const, line 493
+- `const cause = todayCause(` — const, line 506
+- `const wait = cause ? causeWait(cause) : null` — const, line 507
+- `const questions = questionsOf(card)` — const, line 508
+- `const count = questions ? askableWritten(questions) : 0` — const, line 509
+- `const waiting = wait !== null` — const, line 512
+- `const title = readableTitle(card.title)` — const, line 514
+- `const ready = count === 1 ? `1 question on “$` — const, line 515
+- `const where = count === 1 ? "It's on Today." : "They're on Today."` — const, line 516
+- `const rows = queue.sections.flatMap((section)` — const, line 534
+- `const cause = todayCause(` — const, line 535
+- `function questionsWord(count: number): string` — function, line 542
+- `const readable = (cards ?? []).filter((card)` — const, line 556
+- `const held = readable.reduce((sum, card)` — const, line 557
+- `const more = readable.some((card)` — const, line 559
+- `const later = new Set((cards ?? []).flatMap((card)` — const, line 567
+- `const waiting = new Set(listWaiting)` — const, line 568
+- `function readToSentence(cause: Extract<TodayCause,` — function, line 573
+- `const place = cause.place` — const, line 574
+- `const book = `“$` — const, line 575
+- `function waitingWords(title: string, part: string | null, fromReading = false): string` — function, line 585
+- `function minutesWords(minutes: number): string` — function, line 592
+- `function topicsDone(progress: Progress): string` — function, line 599
+- `function topicsWord(n: number): string` — function, line 603
+- `function allReadBlock(cause:` — function, line 638
+- `const amount = cause.progress && cause.progress.total > 0 ? ` · $` — const, line 652
+- `const usually = cause.minutes !== null ? ` · $` — const, line 653
+- `const queued = cause.queued?.length ? `$` — const, line 654
+- `const promise = cause.waiting ? waitingWords(cause.title, cause.waiting.part, cause.waiting.fromReading === true) : null` — const, line 655
+- `const amount = cause.topics ? ` · $` — const, line 668
+- `const after = cause.allRead ? allReadBlock(cause,` — const, line 670
+- `function fromWhatYouRead(cause:` — function, line 690
+- `function readySentence(cause:` — function, line 694
+- `const progress = cause.writing.progress` — const, line 713
+- `const more = cause.writing.topics ? `$` — const, line 714
+- `const verb = cause.count === 1 ? "is" : "are"` — const, line 717
+- `const failed = causeTopicsFailed(cause)` — const, line 738
+- `const wait = causeWait(cause) as` — const, line 766
+- `const failed = causeTopicsFailed(cause)` — const, line 767
+- `const after = failed ? `$` — const, line 768
+- `const sentence = causeSentence(cause)` — const, line 789
+- `const joined = sentence.startsWith("LearnLoop") ? sentence : `$` — const, line 791
 
 ## Who imports or calls it
 

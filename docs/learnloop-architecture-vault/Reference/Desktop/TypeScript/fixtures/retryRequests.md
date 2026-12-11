@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/retryRequests.ts](../../../../../../apps/learnloop-tauri/src/fixtures/retryRequests.ts) |
-| Source lines | 34 |
+| Source lines | 33 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/_area|TypeScript/fixtures]] |
 | Refactor status | `ACTIVE` |
@@ -54,15 +54,15 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface ReportedRetry` — interface, line 10
-- `export function reportFor(onError: Mock, message: string): ReportedRetry` — function, line 16
-- `export async function expectRetryIssuesRequest( report: ReportedRetry, request: Mock, outcome: "fails" | "succeeds" ): Promise<void>` — function, line 22
+- `export interface ReportedRetry` — interface, line 9
+- `export function reportFor(onError: Mock, message: string): ReportedRetry` — function, line 15
+- `export async function expectRetryIssuesRequest( report: ReportedRetry, request: Mock, outcome: "fails" | "succeeds" ): Promise<void>` — function, line 21
 
 ## Internal implementation anchors
 
-- `const calls = onError.mock.calls.filter((call)` — const, line 17
-- `const before = request.mock.calls.length` — const, line 29
-- `const result = report.retry!()` — const, line 30
+- `const calls = onError.mock.calls.filter((call)` — const, line 16
+- `const before = request.mock.calls.length` — const, line 28
+- `const result = report.retry!()` — const, line 29
 
 ## Who imports or calls it
 

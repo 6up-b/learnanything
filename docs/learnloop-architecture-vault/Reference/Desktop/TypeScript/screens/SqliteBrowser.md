@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/SqliteBrowser.tsx](../../../../../../apps/learnloop-tauri/src/screens/SqliteBrowser.tsx) |
-| Source lines | 754 |
+| Source lines | 753 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -68,43 +68,43 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `function GridCell(` — function, line 30
 - `const tdStyle =` — const, line 45
 - `function ConsoleResult(` — function, line 75
-- `const gridRef = useRef<HTMLDivElement>(null)` — const, line 141
-- `const editRef = useRef<HTMLTextAreaElement>(null)` — const, line 142
-- `const cellRefs = useRef(new Map<string, HTMLTableCellElement>())` — const, line 143
-- `const initialFocusPath = useRef<string | null>(null)` — const, line 144
-- `const refreshTables = useCallback(async ()` — const, line 146
-- `const snapshot = await api.sqliteTables(path)` — const, line 148
-- `const loadTable = useCallback( async (table: string, nextOffset: number)` — const, line 169
-- `const updateCell = async (rowid: number, column: string, value: string | null): Promise<boolean>` — const, line 205
-- `const insertRow = async ()` — const, line 220
-- `const deleteRow = async (rowid: number)` — const, line 234
-- `const runSql = async ()` — const, line 248
-- `const result = await api.sqliteExec(path, sql)` — const, line 252
-- `const tableEditable = Boolean(data?.editable)` — const, line 266
-- `const editable = tableEditable && editsAllowed` — const, line 267
-- `const rangeEnd = data ? Math.min(offset + (data.rows.length || 0), data.rowCount) : 0` — const, line 268
-- `const pkSet = useMemo(()` — const, line 269
-- `const selectedValue = activeCell && data ? data.rows[activeCell.row]?.cells[activeCell.column] : undefined` — const, line 270
-- `const selectedColumn = activeCell && data ? data.columns[activeCell.column] : undefined` — const, line 271
-- `const selectedRow = activeCell && data ? data.rows[activeCell.row] : undefined` — const, line 272
-- `const selectedCellEditable = Boolean(editable && selectedRow?.rowid !== null && selectedRow?.rowid !== undefined)` — const, line 273
-- `const focusGrid = ()` — const, line 275
-- `const selectCell = (position: CellPosition, openInspector = false)` — const, line 277
-- `const beginCellEdit = (position: CellPosition | null = activeCell)` — const, line 284
-- `const row = data.rows[position.row]` — const, line 286
-- `const value = row?.cells[position.column]` — const, line 287
-- `const cancelCellEdit = ()` — const, line 296
-- `const commitCellEdit = async ()` — const, line 301
-- `const saved = await updateCell(selectedRow.rowid, selectedColumn.name, editAsNull ? null : editDraft)` — const, line 303
-- `const moveCell = (rowDelta: number, columnDelta: number)` — const, line 310
-- `const current = activeCell ??` — const, line 312
-- `const onGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>)` — const, line 319
-- `let handled = true` — let, line 326
-- `const key = `$` — const, line 451
-- `function CellInspector(` — function, line 540
-- `function ActionButton(` — function, line 711
-- `const headStyle =` — const, line 733
-- `const cellStyle =` — const, line 747
+- `const gridRef = useRef<HTMLDivElement>(null)` — const, line 140
+- `const editRef = useRef<HTMLTextAreaElement>(null)` — const, line 141
+- `const cellRefs = useRef(new Map<string, HTMLTableCellElement>())` — const, line 142
+- `const initialFocusPath = useRef<string | null>(null)` — const, line 143
+- `const refreshTables = useCallback(async ()` — const, line 145
+- `const snapshot = await api.sqliteTables(path)` — const, line 147
+- `const loadTable = useCallback( async (table: string, nextOffset: number)` — const, line 168
+- `const updateCell = async (rowid: number, column: string, value: string | null): Promise<boolean>` — const, line 204
+- `const insertRow = async ()` — const, line 219
+- `const deleteRow = async (rowid: number)` — const, line 233
+- `const runSql = async ()` — const, line 247
+- `const result = await api.sqliteExec(path, sql)` — const, line 251
+- `const tableEditable = Boolean(data?.editable)` — const, line 265
+- `const editable = tableEditable && editsAllowed` — const, line 266
+- `const rangeEnd = data ? Math.min(offset + (data.rows.length || 0), data.rowCount) : 0` — const, line 267
+- `const pkSet = useMemo(()` — const, line 268
+- `const selectedValue = activeCell && data ? data.rows[activeCell.row]?.cells[activeCell.column] : undefined` — const, line 269
+- `const selectedColumn = activeCell && data ? data.columns[activeCell.column] : undefined` — const, line 270
+- `const selectedRow = activeCell && data ? data.rows[activeCell.row] : undefined` — const, line 271
+- `const selectedCellEditable = Boolean(editable && selectedRow?.rowid !== null && selectedRow?.rowid !== undefined)` — const, line 272
+- `const focusGrid = ()` — const, line 274
+- `const selectCell = (position: CellPosition, openInspector = false)` — const, line 276
+- `const beginCellEdit = (position: CellPosition | null = activeCell)` — const, line 283
+- `const row = data.rows[position.row]` — const, line 285
+- `const value = row?.cells[position.column]` — const, line 286
+- `const cancelCellEdit = ()` — const, line 295
+- `const commitCellEdit = async ()` — const, line 300
+- `const saved = await updateCell(selectedRow.rowid, selectedColumn.name, editAsNull ? null : editDraft)` — const, line 302
+- `const moveCell = (rowDelta: number, columnDelta: number)` — const, line 309
+- `const current = activeCell ??` — const, line 311
+- `const onGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>)` — const, line 318
+- `let handled = true` — let, line 325
+- `const key = `$` — const, line 450
+- `function CellInspector(` — function, line 539
+- `function ActionButton(` — function, line 710
+- `const headStyle =` — const, line 732
+- `const cellStyle =` — const, line 746
 
 ## Who imports or calls it
 

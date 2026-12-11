@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/readerRenderView.ts](../../../../../../apps/learnloop-tauri/src/fixtures/readerRenderView.ts) |
-| Source lines | 60 |
+| Source lines | 59 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/_area|TypeScript/fixtures]] |
 | Refactor status | `ACTIVE` |
@@ -54,7 +54,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const readerRenderViewFixture: ReaderRenderViewDto =` — const, line 9
+- `export const readerRenderViewFixture: ReaderRenderViewDto =` — const, line 8
 
 ## Internal implementation anchors
 

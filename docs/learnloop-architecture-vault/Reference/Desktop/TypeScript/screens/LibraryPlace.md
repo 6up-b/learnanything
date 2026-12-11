@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/LibraryPlace.tsx](../../../../../../apps/learnloop-tauri/src/screens/LibraryPlace.tsx) |
-| Source lines | 277 |
+| Source lines | 276 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,29 +54,29 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export type LibraryView = "books" | "files"` — type, line 20
-- `export function LibraryPlace(` — function, line 62
+- `export type LibraryView = "books" | "files"` — type, line 19
+- `export function LibraryPlace(` — function, line 61
 
 ## Internal implementation anchors
 
-- `const LibraryScreen = lazy(()` — const, line 16
-- `const POLL_MS = 3000` — const, line 18
-- `function tabStyle(active: boolean): CSSProperties` — function, line 22
-- `const confirmButton: CSSProperties =` — const, line 35
-- `const cancelButton: CSSProperties =` — const, line 46
-- `function busyShelf(sources: SourceLibraryCard[] | undefined, pending: PendingAddDto[] | undefined): boolean` — function, line 58
-- `const library = useCachedQuery(["get_source_library"], ()` — const, line 100
-- `const sources = library.data?.sources` — const, line 104
-- `const pending = library.data?.pending ?? []` — const, line 105
-- `const refetchRef = useRef(library.refetch)` — const, line 106
-- `const working = busyShelf(sources, pending) || openWhenReady !== null` — const, line 110
-- `const timer = window.setInterval(()` — const, line 113
-- `const card = sources.find((entry)` — const, line 119
-- `const run = useCallback(async (input:` — const, line 136
-- `const result = await api.sourceAction(input)` — const, line 147
-- `const onAction = useCallback( (kind: SourceActionKind, card: SourceLibraryCard)` — const, line 159
-- `const chosen = confirming` — const, line 223
-- `const binding = chosen.confirmation.proposalHash ?` — const, line 228
+- `const LibraryScreen = lazy(()` — const, line 15
+- `const POLL_MS = 3000` — const, line 17
+- `function tabStyle(active: boolean): CSSProperties` — function, line 21
+- `const confirmButton: CSSProperties =` — const, line 34
+- `const cancelButton: CSSProperties =` — const, line 45
+- `function busyShelf(sources: SourceLibraryCard[] | undefined, pending: PendingAddDto[] | undefined): boolean` — function, line 57
+- `const library = useCachedQuery(["get_source_library"], ()` — const, line 99
+- `const sources = library.data?.sources` — const, line 103
+- `const pending = library.data?.pending ?? []` — const, line 104
+- `const refetchRef = useRef(library.refetch)` — const, line 105
+- `const working = busyShelf(sources, pending) || openWhenReady !== null` — const, line 109
+- `const timer = window.setInterval(()` — const, line 112
+- `const card = sources.find((entry)` — const, line 118
+- `const run = useCallback(async (input:` — const, line 135
+- `const result = await api.sourceAction(input)` — const, line 146
+- `const onAction = useCallback( (kind: SourceActionKind, card: SourceLibraryCard)` — const, line 158
+- `const chosen = confirming` — const, line 222
+- `const binding = chosen.confirmation.proposalHash ?` — const, line 227
 
 ## Who imports or calls it
 

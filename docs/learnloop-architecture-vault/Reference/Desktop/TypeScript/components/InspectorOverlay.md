@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/InspectorOverlay.tsx](../../../../../../apps/learnloop-tauri/src/components/InspectorOverlay.tsx) |
-| Source lines | 1689 |
+| Source lines | 1688 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -79,88 +79,88 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `function PracticeItemBody(` — function, line 361
 - `const state = detail.state` — const, line 375
 - `const mastery = detail.mastery` — const, line 376
-- `const answered = detail.attempts.some((attempt)` — const, line 381
-- `const withholdAnswer = simplePracticeFeedback() && (answering || !answered)` — const, line 382
-- `function LearningObjectBody(` — function, line 583
-- `function ConceptBody(` — function, line 684
-- `const presentation = conceptRelationPresentation(relation)` — const, line 737
-- `function conceptRelationPresentation( relation: ConceptInspectorDetail["relations"][number] ):` — function, line 775
-- `function LoCapabilitySection(` — function, line 797
-- `let alive = true` — let, line 804
-- `function ErrorEventBody(` — function, line 833
-- `function P0AttributionInspector(` — function, line 869
-- `const text = (key: string): string | null` — const, line 870
-- `const number = (key: string): number | null` — const, line 872
-- `const object = (key: string): Record<string, unknown> | null` — const, line 874
-- `const list = (key: string): unknown[]` — const, line 878
-- `const target = object("targetRef") as Parameters<typeof formatCausalTarget>[0]` — const, line 879
-- `const divergence = object("firstDivergence") as Parameters<typeof formatDivergenceAnchor>[0]` — const, line 880
-- `const resolution = text("resolutionStatus")` — const, line 881
-- `const causeScope = text("causeScope")` — const, line 882
-- `const operation = text("operation")` — const, line 883
-- `const localization = number("modelReportedLocalizationConfidence")` — const, line 884
-- `const causal = number("modelReportedCausalConfidence")` — const, line 885
-- `const contrast = object("facetContrast")` — const, line 886
-- `const candidates = list("candidateCauses")` — const, line 887
-- `const claims = list("postdictiveClaims")` — const, line 888
-- `const candidate = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> :` — const, line 937
-- `const candidateTarget = candidate.targetRef && typeof candidate.targetRef === "object" && !Array.isArray(candidate.targetRef) ? candidate.targetRef as Parameters<typeof formatCausalTarget>[0] : null` — const, line 941
-- `const claim = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> :` — const, line 969
-- `function NoteBody(` — function, line 988
-- `function AttemptBody(` — function, line 1058
-- `const feedback = detail.feedback ?? null` — const, line 1059
-- `const surprise = feedback?.surprise ?? null` — const, line 1060
-- `const evidence = feedback?.criterionEvidence ?? []` — const, line 1061
-- `const attributions = feedback?.errorAttributions ?? []` — const, line 1062
-- `const repairs = feedback?.repairSuggestions ?? []` — const, line 1063
-- `const assessed = criterionAssessed(row)` — const, line 1133
-- `const earned = row.pointsAwarded > 0` — const, line 1134
-- `const tone = !assessed ? COLOR.textDim : earned ? COLOR.green : COLOR.red` — const, line 1135
-- `function AttemptAttributionRow(` — function, line 1231
-- `const plan = event.repairPlan` — const, line 1238
-- `const resolution = typeof plan?.resolutionStatus === "string" ? plan.resolutionStatus : null` — const, line 1239
-- `const scope = typeof plan?.causeScope === "string" ? plan.causeScope : null` — const, line 1241
-- `const operation = typeof plan?.operation === "string" ? plan.operation : null` — const, line 1242
-- `const abstention = typeof plan?.abstentionReason === "string" ? plan.abstentionReason : null` — const, line 1243
-- `const target = plan?.targetRef && typeof plan.targetRef === "object" && !Array.isArray(plan.targetRef) ? plan.targetRef as Parameters<typeof formatCausalTarget>[0] : null` — const, line 1245
-- `const divergence = plan?.firstDivergence && typeof plan.firstDivergence === "object" && !Array.isArray(plan.firstDivergence) ? plan.firstDivergence as Parameters<typeof formatDivergenceAnchor>[0] : null` — const, line 1249
-- `function NotFoundBody(` — function, line 1296
-- `const WHY_ROWS: Array<` — const, line 1346
-- `function SchedulerWhy(` — function, line 1354
-- `const comps = scheduler.components` — const, line 1355
-- `const normalizedComps =` — const, line 1356
-- `const rows = WHY_ROWS.filter((row)` — const, line 1360
-- `const maxVal = Math.max(0.001, ...rows.map((row)` — const, line 1361
-- `const value = normalizedComps[row.key] ?? 0` — const, line 1375
-- `const pct = (value / maxVal) * 100` — const, line 1376
-- `function MasteryPosteriorBar(` — function, line 1426
-- `const mean = Math.max(0, Math.min(1, mastery.mean))` — const, line 1427
-- `const fallbackSd = Math.sqrt(Math.max(0, mastery.variance))` — const, line 1428
-- `const lower = Math.max(0, Math.min(mean, mastery.plausibleLower ?? mean - fallbackSd))` — const, line 1429
-- `const upper = Math.min(1, Math.max(mean, mastery.plausibleUpper ?? mean + fallbackSd))` — const, line 1430
-- `const mass = mastery.plausibleMass ?? 0.8` — const, line 1431
-- `const tone = masteryColor(mean)` — const, line 1432
-- `const intervalLabel = `$` — const, line 1433
-- `function InspectorRow(` — function, line 1475
-- `function Stat(` — function, line 1486
-- `function LearningObjectRelations(` — function, line 1495
-- `function ConceptReferenceLinks(` — function, line 1549
-- `function fallbackConceptRefs(values: string[]): ConceptReferenceDto[]` — function, line 1576
-- `function IdLink(` — function, line 1580
-- `function attemptTypePillColor(attemptType: string): PillColor` — function, line 1610
-- `function attemptRowStyle(index: number): CSSProperties` — function, line 1625
-- `function rubricRowStyle(index: number): CSSProperties` — function, line 1637
-- `function relTime(iso: string | null | undefined): string` — function, line 1649
-- `const then = Date.parse(iso)` — const, line 1651
-- `const diff = Date.now() - then` — const, line 1653
-- `const abs = Math.abs(diff)` — const, line 1654
-- `const minute = 60_000` — const, line 1655
-- `const hour = 3_600_000` — const, line 1656
-- `const day = 86_400_000` — const, line 1657
-- `const label = abs < hour ? `$` — const, line 1659
-- `function formatUnknown(value: unknown): string` — function, line 1663
-- `const searchInputStyle: CSSProperties =` — const, line 1671
-- `const panelStyle: CSSProperties =` — const, line 1682
+- `const answered = detail.attempts.some((attempt)` — const, line 380
+- `const withholdAnswer = simplePracticeFeedback() && (answering || !answered)` — const, line 381
+- `function LearningObjectBody(` — function, line 582
+- `function ConceptBody(` — function, line 683
+- `const presentation = conceptRelationPresentation(relation)` — const, line 736
+- `function conceptRelationPresentation( relation: ConceptInspectorDetail["relations"][number] ):` — function, line 774
+- `function LoCapabilitySection(` — function, line 796
+- `let alive = true` — let, line 803
+- `function ErrorEventBody(` — function, line 832
+- `function P0AttributionInspector(` — function, line 868
+- `const text = (key: string): string | null` — const, line 869
+- `const number = (key: string): number | null` — const, line 871
+- `const object = (key: string): Record<string, unknown> | null` — const, line 873
+- `const list = (key: string): unknown[]` — const, line 877
+- `const target = object("targetRef") as Parameters<typeof formatCausalTarget>[0]` — const, line 878
+- `const divergence = object("firstDivergence") as Parameters<typeof formatDivergenceAnchor>[0]` — const, line 879
+- `const resolution = text("resolutionStatus")` — const, line 880
+- `const causeScope = text("causeScope")` — const, line 881
+- `const operation = text("operation")` — const, line 882
+- `const localization = number("modelReportedLocalizationConfidence")` — const, line 883
+- `const causal = number("modelReportedCausalConfidence")` — const, line 884
+- `const contrast = object("facetContrast")` — const, line 885
+- `const candidates = list("candidateCauses")` — const, line 886
+- `const claims = list("postdictiveClaims")` — const, line 887
+- `const candidate = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> :` — const, line 936
+- `const candidateTarget = candidate.targetRef && typeof candidate.targetRef === "object" && !Array.isArray(candidate.targetRef) ? candidate.targetRef as Parameters<typeof formatCausalTarget>[0] : null` — const, line 940
+- `const claim = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> :` — const, line 968
+- `function NoteBody(` — function, line 987
+- `function AttemptBody(` — function, line 1057
+- `const feedback = detail.feedback ?? null` — const, line 1058
+- `const surprise = feedback?.surprise ?? null` — const, line 1059
+- `const evidence = feedback?.criterionEvidence ?? []` — const, line 1060
+- `const attributions = feedback?.errorAttributions ?? []` — const, line 1061
+- `const repairs = feedback?.repairSuggestions ?? []` — const, line 1062
+- `const assessed = criterionAssessed(row)` — const, line 1132
+- `const earned = row.pointsAwarded > 0` — const, line 1133
+- `const tone = !assessed ? COLOR.textDim : earned ? COLOR.green : COLOR.red` — const, line 1134
+- `function AttemptAttributionRow(` — function, line 1230
+- `const plan = event.repairPlan` — const, line 1237
+- `const resolution = typeof plan?.resolutionStatus === "string" ? plan.resolutionStatus : null` — const, line 1238
+- `const scope = typeof plan?.causeScope === "string" ? plan.causeScope : null` — const, line 1240
+- `const operation = typeof plan?.operation === "string" ? plan.operation : null` — const, line 1241
+- `const abstention = typeof plan?.abstentionReason === "string" ? plan.abstentionReason : null` — const, line 1242
+- `const target = plan?.targetRef && typeof plan.targetRef === "object" && !Array.isArray(plan.targetRef) ? plan.targetRef as Parameters<typeof formatCausalTarget>[0] : null` — const, line 1244
+- `const divergence = plan?.firstDivergence && typeof plan.firstDivergence === "object" && !Array.isArray(plan.firstDivergence) ? plan.firstDivergence as Parameters<typeof formatDivergenceAnchor>[0] : null` — const, line 1248
+- `function NotFoundBody(` — function, line 1295
+- `const WHY_ROWS: Array<` — const, line 1345
+- `function SchedulerWhy(` — function, line 1353
+- `const comps = scheduler.components` — const, line 1354
+- `const normalizedComps =` — const, line 1355
+- `const rows = WHY_ROWS.filter((row)` — const, line 1359
+- `const maxVal = Math.max(0.001, ...rows.map((row)` — const, line 1360
+- `const value = normalizedComps[row.key] ?? 0` — const, line 1374
+- `const pct = (value / maxVal) * 100` — const, line 1375
+- `function MasteryPosteriorBar(` — function, line 1425
+- `const mean = Math.max(0, Math.min(1, mastery.mean))` — const, line 1426
+- `const fallbackSd = Math.sqrt(Math.max(0, mastery.variance))` — const, line 1427
+- `const lower = Math.max(0, Math.min(mean, mastery.plausibleLower ?? mean - fallbackSd))` — const, line 1428
+- `const upper = Math.min(1, Math.max(mean, mastery.plausibleUpper ?? mean + fallbackSd))` — const, line 1429
+- `const mass = mastery.plausibleMass ?? 0.8` — const, line 1430
+- `const tone = masteryColor(mean)` — const, line 1431
+- `const intervalLabel = `$` — const, line 1432
+- `function InspectorRow(` — function, line 1474
+- `function Stat(` — function, line 1485
+- `function LearningObjectRelations(` — function, line 1494
+- `function ConceptReferenceLinks(` — function, line 1548
+- `function fallbackConceptRefs(values: string[]): ConceptReferenceDto[]` — function, line 1575
+- `function IdLink(` — function, line 1579
+- `function attemptTypePillColor(attemptType: string): PillColor` — function, line 1609
+- `function attemptRowStyle(index: number): CSSProperties` — function, line 1624
+- `function rubricRowStyle(index: number): CSSProperties` — function, line 1636
+- `function relTime(iso: string | null | undefined): string` — function, line 1648
+- `const then = Date.parse(iso)` — const, line 1650
+- `const diff = Date.now() - then` — const, line 1652
+- `const abs = Math.abs(diff)` — const, line 1653
+- `const minute = 60_000` — const, line 1654
+- `const hour = 3_600_000` — const, line 1655
+- `const day = 86_400_000` — const, line 1656
+- `const label = abs < hour ? `$` — const, line 1658
+- `function formatUnknown(value: unknown): string` — function, line 1662
+- `const searchInputStyle: CSSProperties =` — const, line 1670
+- `const panelStyle: CSSProperties =` — const, line 1681
 
 ## Who imports or calls it
 

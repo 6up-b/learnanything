@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/pdfSelection/highlights.ts](../../../../../../../apps/learnloop-tauri/src/components/pdfSelection/highlights.ts) |
-| Source lines | 176 |
+| Source lines | 175 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/pdfSelection/_area|TypeScript/components/pdfSelection]] |
 | Refactor status | `ACTIVE` |
@@ -60,12 +60,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function highlightFromPlacement( base:` — function, line 40
 - `export function placeHighlights(model: SelectionModel, highlights: readonly PdfHighlight[]): PlacedHighlight[]` — function, line 59
 - `export interface HighlightOnPage` — interface, line 76
-- `export function highlightsOnPage(model: SelectionModel, placed: readonly PlacedHighlight[], page: number): HighlightOnPage[]` — function, line 90
-- `export function chipRect(entry: Pick<HighlightOnPage, "rects">, at:` — function, line 109
-- `export function highlightAt(onPage: readonly HighlightOnPage[], x: number, y: number): string | null` — function, line 128
-- `export function kindLabel(kind: string): string` — function, line 153
-- `export function stateLabel(state: HighlightState): string | null` — function, line 158
-- `export function highlightAriaLabel(highlight: Pick<PdfHighlight, "kind" | "state" | "quote" | "note">, continued = false): string` — function, line 166
+- `export function highlightsOnPage(model: SelectionModel, placed: readonly PlacedHighlight[], page: number): HighlightOnPage[]` — function, line 89
+- `export function chipRect(entry: Pick<HighlightOnPage, "rects">, at:` — function, line 108
+- `export function highlightAt(onPage: readonly HighlightOnPage[], x: number, y: number): string | null` — function, line 127
+- `export function kindLabel(kind: string): string` — function, line 152
+- `export function stateLabel(state: HighlightState): string | null` — function, line 157
+- `export function highlightAriaLabel(highlight: Pick<PdfHighlight, "kind" | "state" | "quote" | "note">, continued = false): string` — function, line 165
 
 ## Internal implementation anchors
 
@@ -73,22 +73,22 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const flagBlock = highlight.flagSpanId ? model.blockIndex(highlight.flagSpanId) ?? null : null` — const, line 63
 - `const ranges = highlight.segments.flatMap((segment)` — const, line 67
 - `const range = anchorRange(model, segment.spanId, segment.start, segment.end)` — const, line 68
-- `const out: HighlightOnPage[] = []` — const, line 91
-- `const block = model.blocks[highlight.flagBlock]` — const, line 94
-- `const rects = rangeRects(model, highlight.ranges, page)` — const, line 98
-- `const first = highlight.ranges.reduce((lo, range)` — const, line 100
-- `let best = entry.rects[0]` — let, line 112
-- `let bestDistance = Infinity` — let, line 113
-- `const dx = at.x < rect[0] ? rect[0] - at.x : at.x > rect[2] ? at.x - rect[2] : 0` — const, line 115
-- `const dy = at.y < rect[1] ? rect[1] - at.y : at.y > rect[3] ? at.y - rect[3] : 0` — const, line 116
-- `const distance = Math.hypot(dx, dy)` — const, line 117
-- `const entry = onPage[index]` — const, line 130
-- `const tolerance = entry.state === "flagged" ? 0 : 1` — const, line 131
-- `const KIND_LABELS: Record<string, string> =` — const, line 139
-- `const quote = highlight.quote.replace(/\s+/g, " ").trim()` — const, line 167
-- `const clipped = quote.length > 80 ? `$` — const, line 168
-- `const parts = [continued ? `$` — const, line 169
-- `const state = stateLabel(highlight.state)` — const, line 171
+- `const out: HighlightOnPage[] = []` — const, line 90
+- `const block = model.blocks[highlight.flagBlock]` — const, line 93
+- `const rects = rangeRects(model, highlight.ranges, page)` — const, line 97
+- `const first = highlight.ranges.reduce((lo, range)` — const, line 99
+- `let best = entry.rects[0]` — let, line 111
+- `let bestDistance = Infinity` — let, line 112
+- `const dx = at.x < rect[0] ? rect[0] - at.x : at.x > rect[2] ? at.x - rect[2] : 0` — const, line 114
+- `const dy = at.y < rect[1] ? rect[1] - at.y : at.y > rect[3] ? at.y - rect[3] : 0` — const, line 115
+- `const distance = Math.hypot(dx, dy)` — const, line 116
+- `const entry = onPage[index]` — const, line 129
+- `const tolerance = entry.state === "flagged" ? 0 : 1` — const, line 130
+- `const KIND_LABELS: Record<string, string> =` — const, line 138
+- `const quote = highlight.quote.replace(/\s+/g, " ").trim()` — const, line 166
+- `const clipped = quote.length > 80 ? `$` — const, line 167
+- `const parts = [continued ? `$` — const, line 168
+- `const state = stateLabel(highlight.state)` — const, line 170
 
 ## Who imports or calls it
 

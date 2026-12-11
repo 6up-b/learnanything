@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/AnimationPlayer.tsx](../../../../../../apps/learnloop-tauri/src/components/AnimationPlayer.tsx) |
-| Source lines | 114 |
+| Source lines | 113 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,19 +54,19 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function useAnimationBlobUrl(fileName: string | null, attempt: number)` — function, line 44
-- `export function AnimationPlayer(` — function, line 76
+- `export function useAnimationBlobUrl(fileName: string | null, attempt: number)` — function, line 43
+- `export function AnimationPlayer(` — function, line 75
 
 ## Internal implementation anchors
 
-- `const LINK_STYLE =` — const, line 9
-- `const CODEC_HINT = "this webview cannot decode H.264: install gstreamer1.0-libav (Debian/Ubuntu) or gst-libav (Arch) and restart the app"` — const, line 19
-- `type MediaFailure =` — type, line 22
-- `function describeMediaError(error: MediaError | null): MediaFailure` — function, line 24
-- `const detail = error?.message ? ` ($` — const, line 25
-- `let cancelled = false` — let, line 52
-- `let objectUrl: string | null = null` — let, line 53
-- `const failure: MediaFailure | null = loadError ?` — const, line 85
+- `const LINK_STYLE =` — const, line 8
+- `const CODEC_HINT = "this webview cannot decode H.264: install gstreamer1.0-libav (Debian/Ubuntu) or gst-libav (Arch) and restart the app"` — const, line 18
+- `type MediaFailure =` — type, line 21
+- `function describeMediaError(error: MediaError | null): MediaFailure` — function, line 23
+- `const detail = error?.message ? ` ($` — const, line 24
+- `let cancelled = false` — let, line 51
+- `let objectUrl: string | null = null` — let, line 52
+- `const failure: MediaFailure | null = loadError ?` — const, line 84
 
 ## Who imports or calls it
 

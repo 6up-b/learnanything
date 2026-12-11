@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/SourceOffers.tsx](../../../../../../apps/learnloop-tauri/src/components/SourceOffers.tsx) |
-| Source lines | 490 |
+| Source lines | 489 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,59 +54,59 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface SourceOffersAnswer` — interface, line 21
-- `export function SourceOffers(` — function, line 121
+- `export interface SourceOffersAnswer` — interface, line 20
+- `export function SourceOffers(` — function, line 120
 
 ## Internal implementation anchors
 
-- `interface PracticeOffer` — interface, line 27
-- `const MAX_SHOWN = 3` — const, line 35
-- `const IMPORT_POLL_MS = 1500` — const, line 38
-- `const IMPORT_FOLLOW_MS = 6 * 60 * 1000` — const, line 39
-- `const IMPORT_DONE = new Set(["written", "rejected", "failed"])` — const, line 40
-- `type PickState = |` — type, line 45
-- `function message(error: unknown): string` — function, line 53
-- `function clip(text: string, limit = 220): string` — function, line 57
-- `const flat = text.replace(/\s+/g, " ").trim()` — const, line 58
-- `function fromFindPractice(key: string, reason: string, result: FindPracticeResultDto): PracticeOffer` — function, line 62
-- `function fromToolRun(request: SourceToolRequestDto, run: SourceToolRunDto): PracticeOffer` — function, line 82
-- `const offerBox =` — const, line 105
-- `const actionStyle =` — const, line 113
-- `const impressed = useRef<Set<string>>(new Set())` — const, line 144
-- `const unmounted = useRef(false)` — const, line 145
-- `function setPick(key: string, state: PickState)` — function, line 154
-- `const toolRequests = answer.toolRequests ?? []` — const, line 158
-- `const compareRequests = toolRequests.filter((request)` — const, line 159
-- `let cancelled = false` — let, line 162
-- `const practiceRequests = toolRequests.filter((request)` — const, line 163
-- `const sourceRequests = toolRequests.filter((request)` — const, line 164
-- `const offer = answer.practiceRequest` — const, line 175
-- `const keys = [ ...offer.items.map((item)` — const, line 202
-- `function delivered( key: string, result: DailyPlanDto, practiceItemId: string, origin:` — function, line 220
-- `async function pickItem(offer: PracticeOffer, practiceItemId: string)` — function, line 242
-- `const result = await api.planLearnerPick(practiceItemId, sessionId ?? null, null, offer.proposalId)` — const, line 245
-- `async function followImport(importId: string): Promise<SourceExerciseImportDto | null>` — function, line 253
-- `const started = Date.now()` — const, line 254
-- `const current = await api.getSourceExerciseImport(importId)` — const, line 256
-- `async function deliverImport(offer: PracticeOffer, key: string, importId: string)` — function, line 263
-- `const done = await followImport(importId)` — const, line 265
-- `const reason = done.reason ?? (done.status === "rejected" ? "it didn't pass its checks" : "the import failed")` — const, line 271
-- `const correction = done.validation?.correction ? `Note: $` — const, line 276
-- `const keyNote = done.keyLabel ? `Answer key: $` — const, line 277
-- `const note = [keyNote, correction].filter(Boolean).join(" ") || undefined` — const, line 278
-- `const result = await api.planLearnerPick(done.practiceItemId, sessionId ?? null, null, offer.proposalId, importId)` — const, line 279
-- `async function importExercise(offer: PracticeOffer, exercise: PracticeOffer["exercises"][number])` — function, line 283
-- `const queued = await api.importSourceExercise(` — const, line 287
-- `async function checkAgain(offer: PracticeOffer, key: string, importId: string)` — function, line 301
-- `function pickStatus(offer: PracticeOffer, key: string, action: string, onPick: ()` — function, line 310
-- `const pick = picks[key]` — const, line 311
-- `function openPassages(toolCallId: string, shown: SourcePassageDto[])` — function, line 360
-- `async function compare(request: SourceToolRequestDto)` — function, line 367
-- `const run = await api.runSourceTool(request.toolCallId)` — const, line 370
-- `const visiblePractice = practice.filter((offer)` — const, line 380
-- `const shown = run.result.passages ?? []` — const, line 411
-- `const isOpen = opened.has(request.toolCallId)` — const, line 412
-- `const state = comparisons[request.toolCallId]` — const, line 446
+- `interface PracticeOffer` — interface, line 26
+- `const MAX_SHOWN = 3` — const, line 34
+- `const IMPORT_POLL_MS = 1500` — const, line 37
+- `const IMPORT_FOLLOW_MS = 6 * 60 * 1000` — const, line 38
+- `const IMPORT_DONE = new Set(["written", "rejected", "failed"])` — const, line 39
+- `type PickState = |` — type, line 44
+- `function message(error: unknown): string` — function, line 52
+- `function clip(text: string, limit = 220): string` — function, line 56
+- `const flat = text.replace(/\s+/g, " ").trim()` — const, line 57
+- `function fromFindPractice(key: string, reason: string, result: FindPracticeResultDto): PracticeOffer` — function, line 61
+- `function fromToolRun(request: SourceToolRequestDto, run: SourceToolRunDto): PracticeOffer` — function, line 81
+- `const offerBox =` — const, line 104
+- `const actionStyle =` — const, line 112
+- `const impressed = useRef<Set<string>>(new Set())` — const, line 143
+- `const unmounted = useRef(false)` — const, line 144
+- `function setPick(key: string, state: PickState)` — function, line 153
+- `const toolRequests = answer.toolRequests ?? []` — const, line 157
+- `const compareRequests = toolRequests.filter((request)` — const, line 158
+- `let cancelled = false` — let, line 161
+- `const practiceRequests = toolRequests.filter((request)` — const, line 162
+- `const sourceRequests = toolRequests.filter((request)` — const, line 163
+- `const offer = answer.practiceRequest` — const, line 174
+- `const keys = [ ...offer.items.map((item)` — const, line 201
+- `function delivered( key: string, result: DailyPlanDto, practiceItemId: string, origin:` — function, line 219
+- `async function pickItem(offer: PracticeOffer, practiceItemId: string)` — function, line 241
+- `const result = await api.planLearnerPick(practiceItemId, sessionId ?? null, null, offer.proposalId)` — const, line 244
+- `async function followImport(importId: string): Promise<SourceExerciseImportDto | null>` — function, line 252
+- `const started = Date.now()` — const, line 253
+- `const current = await api.getSourceExerciseImport(importId)` — const, line 255
+- `async function deliverImport(offer: PracticeOffer, key: string, importId: string)` — function, line 262
+- `const done = await followImport(importId)` — const, line 264
+- `const reason = done.reason ?? (done.status === "rejected" ? "it didn't pass its checks" : "the import failed")` — const, line 270
+- `const correction = done.validation?.correction ? `Note: $` — const, line 275
+- `const keyNote = done.keyLabel ? `Answer key: $` — const, line 276
+- `const note = [keyNote, correction].filter(Boolean).join(" ") || undefined` — const, line 277
+- `const result = await api.planLearnerPick(done.practiceItemId, sessionId ?? null, null, offer.proposalId, importId)` — const, line 278
+- `async function importExercise(offer: PracticeOffer, exercise: PracticeOffer["exercises"][number])` — function, line 282
+- `const queued = await api.importSourceExercise(` — const, line 286
+- `async function checkAgain(offer: PracticeOffer, key: string, importId: string)` — function, line 300
+- `function pickStatus(offer: PracticeOffer, key: string, action: string, onPick: ()` — function, line 309
+- `const pick = picks[key]` — const, line 310
+- `function openPassages(toolCallId: string, shown: SourcePassageDto[])` — function, line 359
+- `async function compare(request: SourceToolRequestDto)` — function, line 366
+- `const run = await api.runSourceTool(request.toolCallId)` — const, line 369
+- `const visiblePractice = practice.filter((offer)` — const, line 379
+- `const shown = run.result.passages ?? []` — const, line 410
+- `const isOpen = opened.has(request.toolCallId)` — const, line 411
+- `const state = comparisons[request.toolCallId]` — const, line 445
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src-tauri/src/frame_guard.rs](../../../../../apps/learnloop-tauri/src-tauri/src/frame_guard.rs) |
-| Source lines | 437 |
+| Source lines | 435 |
 | Language | `Rust` |
 | Area | [[Reference/Desktop/Rust/_area|Rust]] |
 | Refactor status | `ACTIVE` |
@@ -54,25 +54,25 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `pub enum Platform` — enum, line 73
-- `pub const PLATFORM: Platform = if cfg!(target_os = "linux")` — const, line 84
-- `pub fn refusal_on( platform: Platform, origin: Option<&str>, referer: Option<&str>, ) -> Option<&'static str>` — fn, line 102
-- `pub fn refusal_reason(headers: &HeaderMap) -> Option<&'static str>` — fn, line 168
-- `pub fn refusal_reason_on(platform: Platform, headers: &HeaderMap) -> Option<&'static str>` — fn, line 173
+- `pub enum Platform` — enum, line 72
+- `pub const PLATFORM: Platform = if cfg!(target_os = "linux")` — const, line 83
+- `pub fn refusal_on( platform: Platform, origin: Option<&str>, referer: Option<&str>, ) -> Option<&'static str>` — fn, line 101
+- `pub fn refusal_reason(headers: &HeaderMap) -> Option<&'static str>` — fn, line 167
+- `pub fn refusal_reason_on(platform: Platform, headers: &HeaderMap) -> Option<&'static str>` — fn, line 172
 
 ## Internal implementation anchors
 
-- `fn app_origin(url: &Url) -> Option<String>` — fn, line 49
-- `fn header<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str>` — fn, line 159
-- `fn the_apps_own_document_passes()` — fn, line 194
-- `fn frames_and_workers_are_refused()` — fn, line 232
-- `fn omitted_headers_and_unexpected_origins_are_refused()` — fn, line 266
-- `fn a_replaced_same_origin_referrer_is_not_this_layers_to_catch()` — fn, line 299
-- `fn reads_the_request_headers()` — fn, line 320
-- `fn linux_refuses_absent_headers()` — fn, line 338
-- `fn with_the_fallback_registered_absent_headers_pass()` — fn, line 356
-- `fn with_the_fallback_registered_an_explicit_frame_or_foreign_origin_is_refused()` — fn, line 388
-- `fn this_build_uses_its_platforms_rules()` — fn, line 430
+- `fn app_origin(url: &Url) -> Option<String>` — fn, line 48
+- `fn header<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str>` — fn, line 158
+- `fn the_apps_own_document_passes()` — fn, line 193
+- `fn frames_and_workers_are_refused()` — fn, line 231
+- `fn omitted_headers_and_unexpected_origins_are_refused()` — fn, line 265
+- `fn a_replaced_same_origin_referrer_is_not_this_layers_to_catch()` — fn, line 298
+- `fn reads_the_request_headers()` — fn, line 319
+- `fn linux_refuses_absent_headers()` — fn, line 337
+- `fn with_the_fallback_registered_absent_headers_pass()` — fn, line 355
+- `fn with_the_fallback_registered_an_explicit_frame_or_foreign_origin_is_refused()` — fn, line 386
+- `fn this_build_uses_its_platforms_rules()` — fn, line 428
 
 ## Who imports or calls it
 

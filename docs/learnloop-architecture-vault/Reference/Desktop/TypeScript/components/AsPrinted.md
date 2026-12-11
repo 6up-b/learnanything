@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/AsPrinted.tsx](../../../../../../apps/learnloop-tauri/src/components/AsPrinted.tsx) |
-| Source lines | 470 |
+| Source lines | 469 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,65 +54,65 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const AS_PRINTED_COPY =` — const, line 25
-- `export const AS_PRINTED_OPEN_KEY = "learnloop.asPrinted.open"` — const, line 45
-- `export function useAsPrinted(practiceItemId: string | null | undefined): AsPrintedViewDto | null` — function, line 90
-- `export type OriginalPageTarget =` — type, line 107
-- `export function useProblemCrops( extractionId: string | null | undefined, spanIds: string[] | null | undefined, region?: PrintRegionDto | null, ): PrintedCropsDto | null` — function, line 115
-- `export function printedPageInReader(page: OriginalPageTarget): IntentRestorationDto` — function, line 141
-- `export function originalPageOfCrops(crops: PrintedCropsDto | null, sourceId?: string | null): OriginalPageTarget | null` — function, line 147
-- `export function printedPageLabel(view: AsPrintedViewDto | null): string | null` — function, line 155
-- `export function OriginalPageLink(` — function, line 160
-- `export function AsPrinted(` — function, line 276
-- `export function BlocksAsPrinted(` — function, line 376
-- `export function PrintedAfterFeedback(` — function, line 434
+- `export const AS_PRINTED_COPY =` — const, line 24
+- `export const AS_PRINTED_OPEN_KEY = "learnloop.asPrinted.open"` — const, line 44
+- `export function useAsPrinted(practiceItemId: string | null | undefined): AsPrintedViewDto | null` — function, line 89
+- `export type OriginalPageTarget =` — type, line 106
+- `export function useProblemCrops( extractionId: string | null | undefined, spanIds: string[] | null | undefined, region?: PrintRegionDto | null, ): PrintedCropsDto | null` — function, line 114
+- `export function printedPageInReader(page: OriginalPageTarget): IntentRestorationDto` — function, line 140
+- `export function originalPageOfCrops(crops: PrintedCropsDto | null, sourceId?: string | null): OriginalPageTarget | null` — function, line 146
+- `export function printedPageLabel(view: AsPrintedViewDto | null): string | null` — function, line 154
+- `export function OriginalPageLink(` — function, line 159
+- `export function AsPrinted(` — function, line 275
+- `export function BlocksAsPrinted(` — function, line 375
+- `export function PrintedAfterFeedback(` — function, line 433
 
 ## Internal implementation anchors
 
-- `const ZOOMS = [1, 1.5, 2, 3] as const` — const, line 47
-- `const linkStyle: CSSProperties =` — const, line 49
-- `const toggleStyle: CSSProperties =` — const, line 61
-- `function rememberedOpen(): boolean` — function, line 63
-- `function rememberOpen(open: boolean): void` — function, line 71
-- `function maybe<T>(run: ()` — function, line 80
-- `const promise = run()` — const, line 82
-- `let alive = true` — let, line 94
-- `const promise = maybe(()` — const, line 95
-- `const ids = spanIds ?? []` — const, line 120
-- `const key = extractionId && ids.length ? `$` — const, line 121
-- `let alive = true` — let, line 125
-- `const promise = maybe(()` — const, line 126
-- `const crops = key && state.key === key ? state.crops : null` — const, line 134
-- `const first = crops.crops[0]` — const, line 149
-- `const outline = crops.crops.filter((crop)` — const, line 150
-- `const target = view.originalPage` — const, line 171
-- `type Crop =` — type, line 180
-- `function PrintedFrame(` — function, line 182
-- `const images = crops.filter((crop)` — const, line 184
-- `const said = notice ?? (status === "no_geometry" ? AS_PRINTED_COPY.noCrop : status === "no_original" || status === "not_found" ? AS_PRINTED_COPY.noOriginal : AS_PRINTED_COPY.failed)` — const, line 188
-- `function TranscriptionReport(` — function, line 220
-- `const send = async ()` — const, line 224
-- `function photoDate(capturedAt: string | null | undefined): string | null` — function, line 268
-- `const date = new Date(capturedAt)` — const, line 270
-- `const asked = useRef<string | null>(null)` — const, line 292
-- `const kind = view?.kind ?? "none"` — const, line 293
-- `const figure = kind === "figure"` — const, line 294
-- `const key = `$` — const, line 300
-- `const promise = maybe(()` — const, line 304
-- `const toggle = ()` — const, line 316
-- `const taken = kind === "photo" ? photoDate(view.photo?.capturedAt) : null` — const, line 322
-- `const label = kind === "photo" ? `$` — const, line 323
-- `const rendered = crops.view && crops.view.kind === kind ? crops.view : null` — const, line 327
-- `function PhotoFrame(` — function, line 349
-- `let alive = true` — let, line 353
-- `const promise = maybe(()` — const, line 354
-- `const own = useProblemCrops(probe === undefined ? extractionId : null, spanIds, region)` — const, line 393
-- `const known = probe === undefined ? own : probe` — const, line 394
-- `const key = `$` — const, line 397
-- `const asked = useRef<string | null>(null)` — const, line 398
-- `const promise = maybe(()` — const, line 403
-- `const view = useAsPrinted(practiceItemId)` — const, line 444
-- `const locator = view.kind === "page" && view.locator ? [view.locator.exerciseLabel?.trim(), `$` — const, line 447
+- `const ZOOMS = [1, 1.5, 2, 3] as const` — const, line 46
+- `const linkStyle: CSSProperties =` — const, line 48
+- `const toggleStyle: CSSProperties =` — const, line 60
+- `function rememberedOpen(): boolean` — function, line 62
+- `function rememberOpen(open: boolean): void` — function, line 70
+- `function maybe<T>(run: ()` — function, line 79
+- `const promise = run()` — const, line 81
+- `let alive = true` — let, line 93
+- `const promise = maybe(()` — const, line 94
+- `const ids = spanIds ?? []` — const, line 119
+- `const key = extractionId && ids.length ? `$` — const, line 120
+- `let alive = true` — let, line 124
+- `const promise = maybe(()` — const, line 125
+- `const crops = key && state.key === key ? state.crops : null` — const, line 133
+- `const first = crops.crops[0]` — const, line 148
+- `const outline = crops.crops.filter((crop)` — const, line 149
+- `const target = view.originalPage` — const, line 170
+- `type Crop =` — type, line 179
+- `function PrintedFrame(` — function, line 181
+- `const images = crops.filter((crop)` — const, line 183
+- `const said = notice ?? (status === "no_geometry" ? AS_PRINTED_COPY.noCrop : status === "no_original" || status === "not_found" ? AS_PRINTED_COPY.noOriginal : AS_PRINTED_COPY.failed)` — const, line 187
+- `function TranscriptionReport(` — function, line 219
+- `const send = async ()` — const, line 223
+- `function photoDate(capturedAt: string | null | undefined): string | null` — function, line 267
+- `const date = new Date(capturedAt)` — const, line 269
+- `const asked = useRef<string | null>(null)` — const, line 291
+- `const kind = view?.kind ?? "none"` — const, line 292
+- `const figure = kind === "figure"` — const, line 293
+- `const key = `$` — const, line 299
+- `const promise = maybe(()` — const, line 303
+- `const toggle = ()` — const, line 315
+- `const taken = kind === "photo" ? photoDate(view.photo?.capturedAt) : null` — const, line 321
+- `const label = kind === "photo" ? `$` — const, line 322
+- `const rendered = crops.view && crops.view.kind === kind ? crops.view : null` — const, line 326
+- `function PhotoFrame(` — function, line 348
+- `let alive = true` — let, line 352
+- `const promise = maybe(()` — const, line 353
+- `const own = useProblemCrops(probe === undefined ? extractionId : null, spanIds, region)` — const, line 392
+- `const known = probe === undefined ? own : probe` — const, line 393
+- `const key = `$` — const, line 396
+- `const asked = useRef<string | null>(null)` — const, line 397
+- `const promise = maybe(()` — const, line 402
+- `const view = useAsPrinted(practiceItemId)` — const, line 443
+- `const locator = view.kind === "page" && view.locator ? [view.locator.exerciseLabel?.trim(), `$` — const, line 446
 
 ## Who imports or calls it
 

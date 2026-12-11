@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/AddSource.tsx](../../../../../../apps/learnloop-tauri/src/components/AddSource.tsx) |
-| Source lines | 349 |
+| Source lines | 348 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -58,11 +58,11 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const KINDS_LINE = "PDF · image · web page · arXiv · YouTube · Markdown · text · subtitles"` — const, line 20
 - `export function AddSourceBox(` — function, line 45
 - `export type AddedDestination = "wait" | "kept" | "reader"` — type, line 197
-- `export function addedItemDestination(item: AddSourceItemDto, card: Pick<SourceLibraryCard, "readerEnabled"> | undefined): AddedDestination` — function, line 203
-- `export function pastExamKeptLine(title: string): string` — function, line 209
-- `export function useAddSource(` — function, line 214
-- `export function AddPopover(` — function, line 260
-- `export function DropOverlay()` — function, line 326
+- `export function addedItemDestination(item: AddSourceItemDto, card: Pick<SourceLibraryCard, "readerEnabled"> | undefined): AddedDestination` — function, line 202
+- `export function pastExamKeptLine(title: string): string` — function, line 208
+- `export function useAddSource(` — function, line 213
+- `export function AddPopover(` — function, line 259
+- `export function DropOverlay()` — function, line 325
 
 ## Internal implementation anchors
 
@@ -78,14 +78,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const onKeyDown = (event: KeyboardEvent<HTMLInputElement>)` — const, line 102
 - `const hero = size === "hero"` — const, line 109
 - `const shown = pickerMessage ?? message` — const, line 110
-- `const openedRef = useRef(onOpened)` — const, line 227
-- `const keptRef = useRef(onKept)` — const, line 229
-- `const add = useCallback(async (sources: string[], options: AddOptions =` — const, line 232
-- `const result = await api.addSource(` — const, line 236
-- `const unsupported = result.items.find((item)` — const, line 237
-- `const existing = result.items.find((item)` — const, line 238
-- `const added = result.items.find((item)` — const, line 241
-- `const onKey = (event: globalThis.KeyboardEvent)` — const, line 272
+- `const openedRef = useRef(onOpened)` — const, line 226
+- `const keptRef = useRef(onKept)` — const, line 228
+- `const add = useCallback(async (sources: string[], options: AddOptions =` — const, line 231
+- `const result = await api.addSource(` — const, line 235
+- `const unsupported = result.items.find((item)` — const, line 236
+- `const existing = result.items.find((item)` — const, line 237
+- `const added = result.items.find((item)` — const, line 240
+- `const onKey = (event: globalThis.KeyboardEvent)` — const, line 271
 
 ## Who imports or calls it
 

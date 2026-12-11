@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/SourceLibrarySidebar.tsx](../../../../../../apps/learnloop-tauri/src/components/SourceLibrarySidebar.tsx) |
-| Source lines | 779 |
+| Source lines | 778 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,50 +54,50 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function SourceLibrarySidebar(` — function, line 48
+- `export function SourceLibrarySidebar(` — function, line 47
 
 ## Internal implementation anchors
 
-- `const READINESS_META: Record<SourceReadiness,` — const, line 28
-- `const DEFAULT_INVENTORY_OUTPUT_TOKENS = 12_000` — const, line 33
-- `function readableTitle(title: string): string` — function, line 37
-- `const vid = youtubeVideoId(title)` — const, line 40
-- `const trimmed = title.replace(/[/\\]+$/, "")` — const, line 43
-- `const tail = trimmed.split(/[?#]/)[0].split(/[/\\]/).filter(Boolean).pop()` — const, line 44
-- `const libraryQuery = useCachedQuery(["get_source_library"], ()` — const, line 65
-- `const sources: SourceLibraryCard[] = libraryQuery.data?.sources ?? []` — const, line 68
-- `const loading = libraryQuery.loading` — const, line 69
-- `const error = actionError ?? (libraryQuery.data ? null : libraryQuery.error?.message ?? null)` — const, line 72
-- `const refetchLibrary = libraryQuery.refetch` — const, line 79
-- `const refresh = useCallback(async ()` — const, line 80
-- `const anyProcessing = sources.some((card)` — const, line 90
-- `const id = window.setInterval(()` — const, line 93
-- `function selectCard(card: SourceLibraryCard)` — function, line 97
-- `function DeleteSourceDialog(` — function, line 216
-- `let cancelled = false` — let, line 230
-- `function onKeyDown(e: KeyboardEvent)` — function, line 245
-- `async function confirm()` — function, line 253
-- `const canDelete = plan !== null && plan.deletable && !busy` — const, line 265
-- `function SourceRow(` — function, line 392
-- `const readiness = READINESS_META[card.readiness]` — const, line 405
-- `const isReady = card.readiness === "ready"` — const, line 406
-- `function CollectionsSection(` — function, line 513
-- `const setsQuery = useCachedQuery(["list_source_sets"], ()` — const, line 522
-- `const sets: SourceSetSummaryDto[] = setsQuery.data?.sourceSets ?? []` — const, line 523
-- `const titleFor = useCallback( (sourceId: string): string` — const, line 537
-- `const card = sources.find((c)` — const, line 539
-- `const refetchSets = setsQuery.refetch` — const, line 545
-- `const refresh = useCallback(async ()` — const, line 546
-- `async function toggle(id: string)` — function, line 555
-- `const next =` — const, line 558
-- `const next =` — const, line 571
-- `async function synthesize(id: string)` — function, line 578
-- `const inventoryOutputTokens = inventoryBudgets[id] ?? DEFAULT_INVENTORY_OUTPUT_TOKENS` — const, line 579
-- `const unlimitedTokenBudget = Boolean(unlimitedBudgets[id])` — const, line 580
-- `const batch = await api.buildStudyMap(` — const, line 589
-- `const detail = expanded[set.id]` — const, line 640
-- `const open = detail !== undefined` — const, line 641
-- `const isBusy = busy === set.id` — const, line 642
+- `const READINESS_META: Record<SourceReadiness,` — const, line 27
+- `const DEFAULT_INVENTORY_OUTPUT_TOKENS = 12_000` — const, line 32
+- `function readableTitle(title: string): string` — function, line 36
+- `const vid = youtubeVideoId(title)` — const, line 39
+- `const trimmed = title.replace(/[/\\]+$/, "")` — const, line 42
+- `const tail = trimmed.split(/[?#]/)[0].split(/[/\\]/).filter(Boolean).pop()` — const, line 43
+- `const libraryQuery = useCachedQuery(["get_source_library"], ()` — const, line 64
+- `const sources: SourceLibraryCard[] = libraryQuery.data?.sources ?? []` — const, line 67
+- `const loading = libraryQuery.loading` — const, line 68
+- `const error = actionError ?? (libraryQuery.data ? null : libraryQuery.error?.message ?? null)` — const, line 71
+- `const refetchLibrary = libraryQuery.refetch` — const, line 78
+- `const refresh = useCallback(async ()` — const, line 79
+- `const anyProcessing = sources.some((card)` — const, line 89
+- `const id = window.setInterval(()` — const, line 92
+- `function selectCard(card: SourceLibraryCard)` — function, line 96
+- `function DeleteSourceDialog(` — function, line 215
+- `let cancelled = false` — let, line 229
+- `function onKeyDown(e: KeyboardEvent)` — function, line 244
+- `async function confirm()` — function, line 252
+- `const canDelete = plan !== null && plan.deletable && !busy` — const, line 264
+- `function SourceRow(` — function, line 391
+- `const readiness = READINESS_META[card.readiness]` — const, line 404
+- `const isReady = card.readiness === "ready"` — const, line 405
+- `function CollectionsSection(` — function, line 512
+- `const setsQuery = useCachedQuery(["list_source_sets"], ()` — const, line 521
+- `const sets: SourceSetSummaryDto[] = setsQuery.data?.sourceSets ?? []` — const, line 522
+- `const titleFor = useCallback( (sourceId: string): string` — const, line 536
+- `const card = sources.find((c)` — const, line 538
+- `const refetchSets = setsQuery.refetch` — const, line 544
+- `const refresh = useCallback(async ()` — const, line 545
+- `async function toggle(id: string)` — function, line 554
+- `const next =` — const, line 557
+- `const next =` — const, line 570
+- `async function synthesize(id: string)` — function, line 577
+- `const inventoryOutputTokens = inventoryBudgets[id] ?? DEFAULT_INVENTORY_OUTPUT_TOKENS` — const, line 578
+- `const unlimitedTokenBudget = Boolean(unlimitedBudgets[id])` — const, line 579
+- `const batch = await api.buildStudyMap(` — const, line 588
+- `const detail = expanded[set.id]` — const, line 639
+- `const open = detail !== undefined` — const, line 640
+- `const isBusy = busy === set.id` — const, line 641
 
 ## Who imports or calls it
 

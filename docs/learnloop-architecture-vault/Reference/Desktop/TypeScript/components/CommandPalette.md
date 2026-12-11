@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/CommandPalette.tsx](../../../../../../apps/learnloop-tauri/src/components/CommandPalette.tsx) |
-| Source lines | 1408 |
+| Source lines | 1407 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,170 +54,170 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface PaletteCommand` — interface, line 31
-- `export function matchPlainCommands(commands: PaletteCommand[], query: string): PaletteCommand[]` — function, line 44
-- `export function CommandPalette(props: Parameters<typeof SimpleCommandPalette>[0])` — function, line 1124
+- `export interface PaletteCommand` — interface, line 30
+- `export function matchPlainCommands(commands: PaletteCommand[], query: string): PaletteCommand[]` — function, line 43
+- `export function CommandPalette(props: Parameters<typeof SimpleCommandPalette>[0])` — function, line 1123
 
 ## Internal implementation anchors
 
-- `const words = query.toLowerCase().split(/\s+/).filter(Boolean)` — const, line 45
-- `const haystack = [command.label, command.hint ?? "", ...(command.keywords ?? [])].join(" ").toLowerCase()` — const, line 48
-- `const SHELL_PREFIX = /^\s*>\s*/` — const, line 55
-- `const HISTORY_KEY = "learnloop.commandHistory"` — const, line 57
-- `type OutputRow = |` — type, line 60
-- `type ArgKind = "practice_item" | "concept" | "goal" | "any" | "subject" | "tab" | "url" | "path"` — type, line 78
-- `interface ArgSpec` — interface, line 79
-- `interface GrammarSpec` — interface, line 83
-- `const GRAMMAR: Record<string, GrammarSpec> =` — const, line 89
-- `const CLI_DELEGATED_COMMANDS = new Set([ "propose", "proposals", "accept", "reject", "edit-proposal-item", "ingest", "add-subject", "add-note", "generate-practice", "kill-codex", "populate-goal", "generate-diagnostics", "observation-templates", "register-obse…` — const, line 127
-- `interface CmdCtx` — interface, line 149
-- `type Flags = Record<string, string | true>` — type, line 161
-- `async function runCommand(name: string, args: string[], flags: Flags, ctx: CmdCtx, argv: string[]): Promise<OutputRow[]>` — function, line 163
-- `const tab = findTab(args[0])` — const, line 181
-- `async function runCli(argv: string[]): Promise<OutputRow[]>` — function, line 246
-- `const result = await api.runCliCommand(argv)` — const, line 247
-- `function cliResultRows(result: CliCommandResult): OutputRow[]` — function, line 251
-- `const rows: OutputRow[] = []` — const, line 252
-- `function splitOutput(value: string): string[]` — function, line 268
-- `async function runReview(_args: string[], flags: Flags, ctx: CmdCtx): Promise<OutputRow[]>` — function, line 272
-- `const energy = typeof flags["--energy"] === "string" ? (flags["--energy"] as string) : null` — const, line 273
-- `let minutes: number | null = null` — let, line 277
-- `const parsed = Number(flags["--minutes"])` — const, line 279
-- `const queue = await api.getTodayQueue(` — const, line 283
-- `const rows: OutputRow[] = [` — const, line 291
-- `async function runCalibrate(args: string[], flags: Flags, ctx: CmdCtx): Promise<OutputRow[]>` — function, line 312
-- `let minutes: number | null = null` — let, line 316
-- `const parsed = Number(flags["--minutes"])` — const, line 318
-- `const progress = await api.startCalibrationSession(` — const, line 322
-- `async function runWhy(args: string[]): Promise<OutputRow[]>` — function, line 337
-- `const explanation = await api.explainPracticeItem(args[0])` — const, line 339
-- `const c = explanation.components` — const, line 340
-- `const rows: OutputRow[] = [` — const, line 341
-- `const followupContribution = (c.interventionFollowup ?? 0) + (c.negativeSurpriseFollowup ?? 0)` — const, line 349
-- `async function runShow(args: string[], ctx: CmdCtx, argv: string[]): Promise<OutputRow[]>` — function, line 364
-- `const entity = await api.inspectEntity(args[0])` — const, line 366
-- `async function runDoctor(): Promise<OutputRow[]>` — function, line 375
-- `const health = await api.getRuntimeHealth()` — const, line 376
-- `const checks: Array<` — const, line 377
-- `const rows: OutputRow[] = [` — const, line 390
-- `interface Completion` — interface, line 402
-- `function tokenize(line: string, cursor: number)` — function, line 409
-- `const left = line.slice(0, cursor)` — const, line 410
-- `const leftTokens = left.split(/\s+/)` — const, line 411
-- `const all = line.trim() === "" ? [] : line.trim().split(/\s+/)` — const, line 412
-- `interface Candidates` — interface, line 421
-- `function candidatesFor(kind: ArgKind | undefined, c: Candidates): string[]` — function, line 429
-- `function computeCompletions(line: string, cursor: number, cands: Candidates): Completion[]` — function, line 448
-- `const tok = tokenize(line, cursor)` — const, line 449
-- `const prefix = tok.endsWithSpace ? "" : tok.activePrefix` — const, line 450
-- `const spec = GRAMMAR[tok.all[0]]` — const, line 459
-- `const positional: string[] = []` — const, line 470
-- `let pendingFlag: string | null = null` — let, line 471
-- `const token = tok.all[i]` — const, line 473
-- `const before = tok.all.slice(0, tok.activeIndex)` — const, line 486
-- `const lastBefore = before[before.length - 1]` — const, line 487
-- `const posIndex = tok.endsWithSpace ? positional.length : positional.length - 1` — const, line 495
-- `const argSpec = spec.args[posIndex] ?? spec.args[spec.args.length - 1]` — const, line 496
-- `const pool = candidatesFor(argSpec.kind, cands)` — const, line 499
-- `const exact = pool.filter((id)` — const, line 500
-- `const sub = pool.filter((id)` — const, line 501
-- `function parse(line: string):` — function, line 510
-- `const tokenized = shellTokenize(line)` — const, line 511
-- `let tokens = tokenized.tokens` — let, line 513
-- `const name = tokens[0].startsWith("-") ? "__cli__" : tokens[0]` — const, line 519
-- `const positional: string[] = []` — const, line 520
-- `const flags: Flags =` — const, line 521
-- `const token = tokens[i]` — const, line 523
-- `const next = tokens[i + 1]` — const, line 525
-- `function shellTokenize(line: string):` — function, line 539
-- `const tokens: string[] = []` — const, line 540
-- `let current = ""` — let, line 541
-- `let quote: "'" | '"' | null = null` — let, line 542
-- `let escaping = false` — let, line 543
-- `let tokenStarted = false` — let, line 544
-- `function findTab(value: string | undefined): TopTab | null` — function, line 590
-- `const lowered = value.toLowerCase()` — const, line 592
-- `function KindBadge(` — function, line 597
-- `const map: Record<string,` — const, line 598
-- `const m = map[kind] ??` — const, line 608
-- `function modeTone(mode: string): string` — function, line 613
-- `function OutputRowView(` — function, line 620
-- `const mark = row.status === "ok" ? "✓" : row.status === "warn" ? "⚠" : "✗"` — const, line 671
-- `function SimpleCommandPalette(` — function, line 703
-- `const inputRef = useRef<HTMLInputElement>(null)` — const, line 747
-- `const scrollRef = useRef<HTMLDivElement>(null)` — const, line 748
-- `const subjectsKey = useMemo(()` — const, line 750
-- `const cands = useMemo<Candidates>( ()` — const, line 751
-- `const simple = shell === "simple"` — const, line 755
-- `const shellMatch = simple ? SHELL_PREFIX.exec(line) : null` — const, line 758
-- `const cliMode = !simple || shellMatch !== null` — const, line 759
-- `const offset = shellMatch ? shellMatch[0].length : 0` — const, line 760
-- `const cliLine = offset ? line.slice(offset) : line` — const, line 761
-- `const cliCursor = Math.max(0, cursor - offset)` — const, line 762
-- `const completions = useMemo( ()` — const, line 763
-- `const plainMatches = useMemo( ()` — const, line 767
-- `const helpCommands = useMemo(()` — const, line 772
-- `let cancelled = false` — let, line 797
-- `function applyCompletion(index: number)` — function, line 826
-- `const sel = completions[index]` — const, line 827
-- `const tok = tokenize(cliLine, cliCursor)` — const, line 829
-- `const tokStart = cliCursor - tok.activePrefix.length` — const, line 830
-- `const prefix = line.slice(0, offset)` — const, line 831
-- `const before = cliLine.slice(0, tokStart)` — const, line 832
-- `const after = cliLine.slice(cliCursor)` — const, line 833
-- `const trail = after.startsWith(" ") ? "" : " "` — const, line 834
-- `const newLine = `$` — const, line 835
-- `const newCursor = (prefix + before + sel.completion + trail).length` — const, line 836
-- `function runPlain(index: number)` — function, line 845
-- `const command = plainMatches[index]` — const, line 846
-- `async function execute()` — function, line 855
-- `const raw = cliLine.trim()` — const, line 860
-- `const parsed = parse(raw)` — const, line 862
-- `const nextHistory = [raw, ...history.filter((entry)` — const, line 863
-- `const ctx: CmdCtx =` — const, line 883
-- `const out = await runCommand(parsed.name as string, parsed.positional, parsed.flags, ctx, parsed.argv)` — const, line 894
-- `const message = (error as Error).message ?? String(error)` — const, line 897
-- `function onInputKey(event: React.KeyboardEvent<HTMLInputElement>)` — function, line 905
-- `const next = Math.max(-1, histIdx - 1)` — const, line 946
-- `const value = next === -1 ? (simple ? "> " : "") : `$` — const, line 948
-- `const next = Math.min(history.length - 1, histIdx + 1)` — const, line 957
-- `const value = `$` — const, line 959
-- `const scrollback = ( <div className="cli-scrollback" ref=` — const, line 974
-- `const completionList = completions.length > 0 ? ( <div className="cli-completions">` — const, line 988
-- `const input = ( <input ref=` — const, line 1009
-- `const matchCount = completions.length > 0 ? ( <span className="cli-faint cli-match-count">` — const, line 1026
-- `const query = line.trim()` — const, line 1035
-- `function ClassicCommandPalette(` — function, line 1131
-- `const inputRef = useRef<HTMLInputElement>(null)` — const, line 1169
-- `const scrollRef = useRef<HTMLDivElement>(null)` — const, line 1170
-- `const subjectsKey = useMemo(()` — const, line 1172
-- `const cands = useMemo<Candidates>( ()` — const, line 1173
-- `const completions = useMemo(()` — const, line 1177
-- `const helpCommands = useMemo(()` — const, line 1179
-- `let cancelled = false` — let, line 1191
-- `function applyCompletion(index: number)` — function, line 1220
-- `const sel = completions[index]` — const, line 1221
-- `const tok = tokenize(line, cursor)` — const, line 1223
-- `const tokStart = cursor - tok.activePrefix.length` — const, line 1224
-- `const before = line.slice(0, tokStart)` — const, line 1225
-- `const after = line.slice(cursor)` — const, line 1226
-- `const trail = after.startsWith(" ") ? "" : " "` — const, line 1227
-- `const newLine = `$` — const, line 1228
-- `const newCursor = (before + sel.completion + trail).length` — const, line 1229
-- `async function execute()` — function, line 1238
-- `const raw = line.trim()` — const, line 1239
-- `const parsed = parse(raw)` — const, line 1241
-- `const nextHistory = [raw, ...history.filter((entry)` — const, line 1242
-- `const ctx: CmdCtx =` — const, line 1260
-- `const out = await runCommand(parsed.name as string, parsed.positional, parsed.flags, ctx, parsed.argv)` — const, line 1271
-- `const message = (error as Error).message ?? String(error)` — const, line 1274
-- `function onInputKey(event: React.KeyboardEvent<HTMLInputElement>)` — function, line 1282
-- `const next = Math.max(-1, histIdx - 1)` — const, line 1301
-- `const value = next === -1 ? "" : history[next] ?? ""` — const, line 1303
-- `const next = Math.min(history.length - 1, histIdx + 1)` — const, line 1312
-- `const value = history[next] ?? ""` — const, line 1314
-- `function readHistory(): string[]` — function, line 1401
-- `const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]")` — const, line 1403
+- `const words = query.toLowerCase().split(/\s+/).filter(Boolean)` — const, line 44
+- `const haystack = [command.label, command.hint ?? "", ...(command.keywords ?? [])].join(" ").toLowerCase()` — const, line 47
+- `const SHELL_PREFIX = /^\s*>\s*/` — const, line 54
+- `const HISTORY_KEY = "learnloop.commandHistory"` — const, line 56
+- `type OutputRow = |` — type, line 59
+- `type ArgKind = "practice_item" | "concept" | "goal" | "any" | "subject" | "tab" | "url" | "path"` — type, line 77
+- `interface ArgSpec` — interface, line 78
+- `interface GrammarSpec` — interface, line 82
+- `const GRAMMAR: Record<string, GrammarSpec> =` — const, line 88
+- `const CLI_DELEGATED_COMMANDS = new Set([ "propose", "proposals", "accept", "reject", "edit-proposal-item", "ingest", "add-subject", "add-note", "generate-practice", "kill-codex", "populate-goal", "generate-diagnostics", "observation-templates", "register-obse…` — const, line 126
+- `interface CmdCtx` — interface, line 148
+- `type Flags = Record<string, string | true>` — type, line 160
+- `async function runCommand(name: string, args: string[], flags: Flags, ctx: CmdCtx, argv: string[]): Promise<OutputRow[]>` — function, line 162
+- `const tab = findTab(args[0])` — const, line 180
+- `async function runCli(argv: string[]): Promise<OutputRow[]>` — function, line 245
+- `const result = await api.runCliCommand(argv)` — const, line 246
+- `function cliResultRows(result: CliCommandResult): OutputRow[]` — function, line 250
+- `const rows: OutputRow[] = []` — const, line 251
+- `function splitOutput(value: string): string[]` — function, line 267
+- `async function runReview(_args: string[], flags: Flags, ctx: CmdCtx): Promise<OutputRow[]>` — function, line 271
+- `const energy = typeof flags["--energy"] === "string" ? (flags["--energy"] as string) : null` — const, line 272
+- `let minutes: number | null = null` — let, line 276
+- `const parsed = Number(flags["--minutes"])` — const, line 278
+- `const queue = await api.getTodayQueue(` — const, line 282
+- `const rows: OutputRow[] = [` — const, line 290
+- `async function runCalibrate(args: string[], flags: Flags, ctx: CmdCtx): Promise<OutputRow[]>` — function, line 311
+- `let minutes: number | null = null` — let, line 315
+- `const parsed = Number(flags["--minutes"])` — const, line 317
+- `const progress = await api.startCalibrationSession(` — const, line 321
+- `async function runWhy(args: string[]): Promise<OutputRow[]>` — function, line 336
+- `const explanation = await api.explainPracticeItem(args[0])` — const, line 338
+- `const c = explanation.components` — const, line 339
+- `const rows: OutputRow[] = [` — const, line 340
+- `const followupContribution = (c.interventionFollowup ?? 0) + (c.negativeSurpriseFollowup ?? 0)` — const, line 348
+- `async function runShow(args: string[], ctx: CmdCtx, argv: string[]): Promise<OutputRow[]>` — function, line 363
+- `const entity = await api.inspectEntity(args[0])` — const, line 365
+- `async function runDoctor(): Promise<OutputRow[]>` — function, line 374
+- `const health = await api.getRuntimeHealth()` — const, line 375
+- `const checks: Array<` — const, line 376
+- `const rows: OutputRow[] = [` — const, line 389
+- `interface Completion` — interface, line 401
+- `function tokenize(line: string, cursor: number)` — function, line 408
+- `const left = line.slice(0, cursor)` — const, line 409
+- `const leftTokens = left.split(/\s+/)` — const, line 410
+- `const all = line.trim() === "" ? [] : line.trim().split(/\s+/)` — const, line 411
+- `interface Candidates` — interface, line 420
+- `function candidatesFor(kind: ArgKind | undefined, c: Candidates): string[]` — function, line 428
+- `function computeCompletions(line: string, cursor: number, cands: Candidates): Completion[]` — function, line 447
+- `const tok = tokenize(line, cursor)` — const, line 448
+- `const prefix = tok.endsWithSpace ? "" : tok.activePrefix` — const, line 449
+- `const spec = GRAMMAR[tok.all[0]]` — const, line 458
+- `const positional: string[] = []` — const, line 469
+- `let pendingFlag: string | null = null` — let, line 470
+- `const token = tok.all[i]` — const, line 472
+- `const before = tok.all.slice(0, tok.activeIndex)` — const, line 485
+- `const lastBefore = before[before.length - 1]` — const, line 486
+- `const posIndex = tok.endsWithSpace ? positional.length : positional.length - 1` — const, line 494
+- `const argSpec = spec.args[posIndex] ?? spec.args[spec.args.length - 1]` — const, line 495
+- `const pool = candidatesFor(argSpec.kind, cands)` — const, line 498
+- `const exact = pool.filter((id)` — const, line 499
+- `const sub = pool.filter((id)` — const, line 500
+- `function parse(line: string):` — function, line 509
+- `const tokenized = shellTokenize(line)` — const, line 510
+- `let tokens = tokenized.tokens` — let, line 512
+- `const name = tokens[0].startsWith("-") ? "__cli__" : tokens[0]` — const, line 518
+- `const positional: string[] = []` — const, line 519
+- `const flags: Flags =` — const, line 520
+- `const token = tokens[i]` — const, line 522
+- `const next = tokens[i + 1]` — const, line 524
+- `function shellTokenize(line: string):` — function, line 538
+- `const tokens: string[] = []` — const, line 539
+- `let current = ""` — let, line 540
+- `let quote: "'" | '"' | null = null` — let, line 541
+- `let escaping = false` — let, line 542
+- `let tokenStarted = false` — let, line 543
+- `function findTab(value: string | undefined): TopTab | null` — function, line 589
+- `const lowered = value.toLowerCase()` — const, line 591
+- `function KindBadge(` — function, line 596
+- `const map: Record<string,` — const, line 597
+- `const m = map[kind] ??` — const, line 607
+- `function modeTone(mode: string): string` — function, line 612
+- `function OutputRowView(` — function, line 619
+- `const mark = row.status === "ok" ? "✓" : row.status === "warn" ? "⚠" : "✗"` — const, line 670
+- `function SimpleCommandPalette(` — function, line 702
+- `const inputRef = useRef<HTMLInputElement>(null)` — const, line 746
+- `const scrollRef = useRef<HTMLDivElement>(null)` — const, line 747
+- `const subjectsKey = useMemo(()` — const, line 749
+- `const cands = useMemo<Candidates>( ()` — const, line 750
+- `const simple = shell === "simple"` — const, line 754
+- `const shellMatch = simple ? SHELL_PREFIX.exec(line) : null` — const, line 757
+- `const cliMode = !simple || shellMatch !== null` — const, line 758
+- `const offset = shellMatch ? shellMatch[0].length : 0` — const, line 759
+- `const cliLine = offset ? line.slice(offset) : line` — const, line 760
+- `const cliCursor = Math.max(0, cursor - offset)` — const, line 761
+- `const completions = useMemo( ()` — const, line 762
+- `const plainMatches = useMemo( ()` — const, line 766
+- `const helpCommands = useMemo(()` — const, line 771
+- `let cancelled = false` — let, line 796
+- `function applyCompletion(index: number)` — function, line 825
+- `const sel = completions[index]` — const, line 826
+- `const tok = tokenize(cliLine, cliCursor)` — const, line 828
+- `const tokStart = cliCursor - tok.activePrefix.length` — const, line 829
+- `const prefix = line.slice(0, offset)` — const, line 830
+- `const before = cliLine.slice(0, tokStart)` — const, line 831
+- `const after = cliLine.slice(cliCursor)` — const, line 832
+- `const trail = after.startsWith(" ") ? "" : " "` — const, line 833
+- `const newLine = `$` — const, line 834
+- `const newCursor = (prefix + before + sel.completion + trail).length` — const, line 835
+- `function runPlain(index: number)` — function, line 844
+- `const command = plainMatches[index]` — const, line 845
+- `async function execute()` — function, line 854
+- `const raw = cliLine.trim()` — const, line 859
+- `const parsed = parse(raw)` — const, line 861
+- `const nextHistory = [raw, ...history.filter((entry)` — const, line 862
+- `const ctx: CmdCtx =` — const, line 882
+- `const out = await runCommand(parsed.name as string, parsed.positional, parsed.flags, ctx, parsed.argv)` — const, line 893
+- `const message = (error as Error).message ?? String(error)` — const, line 896
+- `function onInputKey(event: React.KeyboardEvent<HTMLInputElement>)` — function, line 904
+- `const next = Math.max(-1, histIdx - 1)` — const, line 945
+- `const value = next === -1 ? (simple ? "> " : "") : `$` — const, line 947
+- `const next = Math.min(history.length - 1, histIdx + 1)` — const, line 956
+- `const value = `$` — const, line 958
+- `const scrollback = ( <div className="cli-scrollback" ref=` — const, line 973
+- `const completionList = completions.length > 0 ? ( <div className="cli-completions">` — const, line 987
+- `const input = ( <input ref=` — const, line 1008
+- `const matchCount = completions.length > 0 ? ( <span className="cli-faint cli-match-count">` — const, line 1025
+- `const query = line.trim()` — const, line 1034
+- `function ClassicCommandPalette(` — function, line 1130
+- `const inputRef = useRef<HTMLInputElement>(null)` — const, line 1168
+- `const scrollRef = useRef<HTMLDivElement>(null)` — const, line 1169
+- `const subjectsKey = useMemo(()` — const, line 1171
+- `const cands = useMemo<Candidates>( ()` — const, line 1172
+- `const completions = useMemo(()` — const, line 1176
+- `const helpCommands = useMemo(()` — const, line 1178
+- `let cancelled = false` — let, line 1190
+- `function applyCompletion(index: number)` — function, line 1219
+- `const sel = completions[index]` — const, line 1220
+- `const tok = tokenize(line, cursor)` — const, line 1222
+- `const tokStart = cursor - tok.activePrefix.length` — const, line 1223
+- `const before = line.slice(0, tokStart)` — const, line 1224
+- `const after = line.slice(cursor)` — const, line 1225
+- `const trail = after.startsWith(" ") ? "" : " "` — const, line 1226
+- `const newLine = `$` — const, line 1227
+- `const newCursor = (before + sel.completion + trail).length` — const, line 1228
+- `async function execute()` — function, line 1237
+- `const raw = line.trim()` — const, line 1238
+- `const parsed = parse(raw)` — const, line 1240
+- `const nextHistory = [raw, ...history.filter((entry)` — const, line 1241
+- `const ctx: CmdCtx =` — const, line 1259
+- `const out = await runCommand(parsed.name as string, parsed.positional, parsed.flags, ctx, parsed.argv)` — const, line 1270
+- `const message = (error as Error).message ?? String(error)` — const, line 1273
+- `function onInputKey(event: React.KeyboardEvent<HTMLInputElement>)` — function, line 1281
+- `const next = Math.max(-1, histIdx - 1)` — const, line 1300
+- `const value = next === -1 ? "" : history[next] ?? ""` — const, line 1302
+- `const next = Math.min(history.length - 1, histIdx + 1)` — const, line 1311
+- `const value = history[next] ?? ""` — const, line 1313
+- `function readHistory(): string[]` — function, line 1400
+- `const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]")` — const, line 1402
 
 ## Who imports or calls it
 

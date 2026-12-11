@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/helpReveals.ts](../../../../../../apps/learnloop-tauri/src/app/helpReveals.ts) |
-| Source lines | 181 |
+| Source lines | 180 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -54,47 +54,47 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface HelpLine` — interface, line 20
-- `export interface HelpRevealView` — interface, line 32
-- `export const HELP_MARK = "◌"` — const, line 42
-- `export const FOUND_AFTER = "found after you submitted"` — const, line 44
-- `export const FOUND_AFTER_LINE = `Anything marked “$` — const, line 46
-- `export const WHOLE_REPLY_LABEL = "the whole reply"` — const, line 48
-- `export const COUNTED_BY_WORDS_LINE = "Counted as practice with help: the tutor had already shown part of this answer."` — const, line 50
-- `export const COUNTED_BY_CHECK_LINE = "Counted as practice with help: the tutor had already shown you the answer."` — const, line 52
-- `export const PRACTICE_WITH_HELP_LINE = `$` — const, line 54
-- `export const NOT_CHECKED_REASON: Record<Exclude<HelpRevealStatus, "ok" | "pending">, string> =` — const, line 57
-- `export function shownAt(iso: string, now: Date = new Date()): string` — function, line 71
-- `export function withoutHelp<T extends Pick<FeedbackBundle, "helpReveals" | "revealPrimedBy">>(f: T, held: boolean): T` — function, line 110
-- `export function hasQuotes(view: HelpRevealView): boolean` — function, line 115
-- `export function helpRevealView( f: Pick<FeedbackBundle, "helpReveals">, shownCriterionIds: readonly string[], now: Date = new Date() ): HelpRevealView` — function, line 120
-- `export function helpCountLines( f: Pick<FeedbackBundle, "autoPrimed" | "primed" | "revealPrimedBy" | "helpReveals"> ): string[]` — function, line 168
+- `export interface HelpLine` — interface, line 19
+- `export interface HelpRevealView` — interface, line 31
+- `export const HELP_MARK = "◌"` — const, line 41
+- `export const FOUND_AFTER = "found after you submitted"` — const, line 43
+- `export const FOUND_AFTER_LINE = `Anything marked “$` — const, line 45
+- `export const WHOLE_REPLY_LABEL = "the whole reply"` — const, line 47
+- `export const COUNTED_BY_WORDS_LINE = "Counted as practice with help: the tutor had already shown part of this answer."` — const, line 49
+- `export const COUNTED_BY_CHECK_LINE = "Counted as practice with help: the tutor had already shown you the answer."` — const, line 51
+- `export const PRACTICE_WITH_HELP_LINE = `$` — const, line 53
+- `export const NOT_CHECKED_REASON: Record<Exclude<HelpRevealStatus, "ok" | "pending">, string> =` — const, line 56
+- `export function shownAt(iso: string, now: Date = new Date()): string` — function, line 70
+- `export function withoutHelp<T extends Pick<FeedbackBundle, "helpReveals" | "revealPrimedBy">>(f: T, held: boolean): T` — function, line 109
+- `export function hasQuotes(view: HelpRevealView): boolean` — function, line 114
+- `export function helpRevealView( f: Pick<FeedbackBundle, "helpReveals">, shownCriterionIds: readonly string[], now: Date = new Date() ): HelpRevealView` — function, line 119
+- `export function helpCountLines( f: Pick<FeedbackBundle, "autoPrimed" | "primed" | "revealPrimedBy" | "helpReveals"> ): string[]` — function, line 167
 
 ## Internal implementation anchors
 
-- `const NOT_CHECKED_FALLBACK = "no answer came"` — const, line 67
-- `const READ_BY_WORDS = "so that reply was read by the words it shares with the full answer"` — const, line 68
-- `const date = new Date(iso)` — const, line 72
-- `const time = date.toLocaleTimeString(undefined,` — const, line 74
-- `function late(reply: HelpRevealDto, text: string): string` — function, line 80
-- `function wholeReply(reply: HelpRevealDto, start: number | null | undefined, end: number | null | undefined): boolean` — function, line 84
-- `type Place = "here" | "elsewhere" | "earlier"` — type, line 90
-- `function criterionLine(partial: boolean, whole: boolean, at: string, place: Place): string` — function, line 93
-- `const some = partial ? "some help" : "help"` — const, line 94
-- `const help = place === "earlier" ? `$` — const, line 95
-- `const what = place === "here" ? partial ? "part of this step" : "this step" : place === "earlier" ? partial ? "part of a step" : "a step" : partial ? "part of a step of the answer" : "a step of the answer"` — const, line 98
-- `const onScreen = new Set(shownCriterionIds)` — const, line 125
-- `const view: HelpRevealView =` — const, line 126
-- `const at = shownAt(reply.displayedAt, now)` — const, line 128
-- `const line = (text: string, quote: string | null = null, whole = false): HelpLine` — const, line 129
-- `const reason = NOT_CHECKED_REASON[reply.status as keyof typeof NOT_CHECKED_REASON] ?? NOT_CHECKED_FALLBACK` — const, line 137
-- `const covered = reply.criteria.filter((row)` — const, line 141
-- `const graded = new Set(reply.matchingCriteria ?? [])` — const, line 144
-- `const quote = row.quote?.trim() ? row.quote : null` — const, line 146
-- `const whole = wholeReply(reply, row.start, row.end)` — const, line 147
-- `const place: Place = reply.matchingCriteria && !graded.has(row.criterionId) ? "earlier" : graded.has(row.criterionId) && onScreen.has(row.criterionId) ? "here" : "elsewhere"` — const, line 148
-- `const text = late(reply, criterionLine(row.revealed === "partial", whole, at, place))` — const, line 151
-- `const lines: string[] = []` — const, line 171
+- `const NOT_CHECKED_FALLBACK = "no answer came"` — const, line 66
+- `const READ_BY_WORDS = "so that reply was read by the words it shares with the full answer"` — const, line 67
+- `const date = new Date(iso)` — const, line 71
+- `const time = date.toLocaleTimeString(undefined,` — const, line 73
+- `function late(reply: HelpRevealDto, text: string): string` — function, line 79
+- `function wholeReply(reply: HelpRevealDto, start: number | null | undefined, end: number | null | undefined): boolean` — function, line 83
+- `type Place = "here" | "elsewhere" | "earlier"` — type, line 89
+- `function criterionLine(partial: boolean, whole: boolean, at: string, place: Place): string` — function, line 92
+- `const some = partial ? "some help" : "help"` — const, line 93
+- `const help = place === "earlier" ? `$` — const, line 94
+- `const what = place === "here" ? partial ? "part of this step" : "this step" : place === "earlier" ? partial ? "part of a step" : "a step" : partial ? "part of a step of the answer" : "a step of the answer"` — const, line 97
+- `const onScreen = new Set(shownCriterionIds)` — const, line 124
+- `const view: HelpRevealView =` — const, line 125
+- `const at = shownAt(reply.displayedAt, now)` — const, line 127
+- `const line = (text: string, quote: string | null = null, whole = false): HelpLine` — const, line 128
+- `const reason = NOT_CHECKED_REASON[reply.status as keyof typeof NOT_CHECKED_REASON] ?? NOT_CHECKED_FALLBACK` — const, line 136
+- `const covered = reply.criteria.filter((row)` — const, line 140
+- `const graded = new Set(reply.matchingCriteria ?? [])` — const, line 143
+- `const quote = row.quote?.trim() ? row.quote : null` — const, line 145
+- `const whole = wholeReply(reply, row.start, row.end)` — const, line 146
+- `const place: Place = reply.matchingCriteria && !graded.has(row.criterionId) ? "earlier" : graded.has(row.criterionId) && onScreen.has(row.criterionId) ? "here" : "elsewhere"` — const, line 147
+- `const text = late(reply, criterionLine(row.revealed === "partial", whole, at, place))` — const, line 150
+- `const lines: string[] = []` — const, line 170
 
 ## Who imports or calls it
 

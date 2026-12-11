@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/UnderTheHoodScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/UnderTheHoodScreen.tsx) |
-| Source lines | 64 |
+| Source lines | 63 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,12 +54,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function UnderTheHoodScreen(` — function, line 13
+- `export function UnderTheHoodScreen(` — function, line 12
 
 ## Internal implementation anchors
 
-- `const current = uthTool(tool)` — const, line 25
-- `const count = counts[entry.id] ?? 0` — const, line 31
+- `const current = uthTool(tool)` — const, line 24
+- `const count = counts[entry.id] ?? 0` — const, line 30
 
 ## Who imports or calls it
 

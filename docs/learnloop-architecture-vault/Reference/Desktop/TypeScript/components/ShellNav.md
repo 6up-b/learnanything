@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/ShellNav.tsx](../../../../../../apps/learnloop-tauri/src/components/ShellNav.tsx) |
-| Source lines | 225 |
+| Source lines | 224 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,24 +54,24 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface SimpleNavProps` — interface, line 17
-- `export function SimpleNav(` — function, line 31
+- `export interface SimpleNavProps` — interface, line 16
+- `export function SimpleNav(` — function, line 30
 
 ## Internal implementation anchors
 
-- `const current = place.id === active` — const, line 52
-- `function MoreMenu(` — function, line 97
-- `const wrapRef = useRef<HTMLDivElement | null>(null)` — const, line 115
-- `const buttonRef = useRef<HTMLButtonElement | null>(null)` — const, line 116
-- `const recents = useMemo(()` — const, line 119
-- `const list = listRecentVaults()` — const, line 121
-- `const labelFor = useMemo(()` — const, line 125
-- `const counts = new Map<string, number>()` — const, line 126
-- `const onDocMouseDown = (event: MouseEvent)` — const, line 133
-- `const choose = (action: ()` — const, line 140
-- `const openAnother = async ()` — const, line 146
-- `const selected = await openDialog(` — const, line 148
-- `const current = vaultRoot ? samePath(path, vaultRoot) : false` — const, line 193
+- `const current = place.id === active` — const, line 51
+- `function MoreMenu(` — function, line 96
+- `const wrapRef = useRef<HTMLDivElement | null>(null)` — const, line 114
+- `const buttonRef = useRef<HTMLButtonElement | null>(null)` — const, line 115
+- `const recents = useMemo(()` — const, line 118
+- `const list = listRecentVaults()` — const, line 120
+- `const labelFor = useMemo(()` — const, line 124
+- `const counts = new Map<string, number>()` — const, line 125
+- `const onDocMouseDown = (event: MouseEvent)` — const, line 132
+- `const choose = (action: ()` — const, line 139
+- `const openAnother = async ()` — const, line 145
+- `const selected = await openDialog(` — const, line 147
+- `const current = vaultRoot ? samePath(path, vaultRoot) : false` — const, line 192
 
 ## Who imports or calls it
 

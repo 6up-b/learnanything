@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/LessonScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/LessonScreen.tsx) |
-| Source lines | 17 |
+| Source lines | 18 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,7 +54,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function LessonScreen(props: Omit<LessonViewProps, "frame" | "onClose" | "onView" | "onStartFresh"> &` — function, line 12
+- `export function LessonScreen(props: Omit<LessonViewProps, "frame" | "onClose" | "onView" | "onStartFresh"> &` — function, line 13
 
 ## Internal implementation anchors
 

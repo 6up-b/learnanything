@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/ClaimCheckFeedback.tsx](../../../../../../apps/learnloop-tauri/src/components/ClaimCheckFeedback.tsx) |
-| Source lines | 15 |
+| Source lines | 14 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,7 +54,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function ClaimCheckFeedback(` — function, line 8
+- `export function ClaimCheckFeedback(` — function, line 7
 
 ## Internal implementation anchors
 

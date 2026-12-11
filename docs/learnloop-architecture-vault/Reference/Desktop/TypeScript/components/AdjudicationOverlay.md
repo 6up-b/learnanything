@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/AdjudicationOverlay.tsx](../../../../../../apps/learnloop-tauri/src/components/AdjudicationOverlay.tsx) |
-| Source lines | 632 |
+| Source lines | 631 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,39 +54,39 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function AdjudicationOverlay(` — function, line 106
+- `export function AdjudicationOverlay(` — function, line 105
 
 ## Internal implementation anchors
 
-- `const STRATUM_LABEL: Record<string, string> =` — const, line 33
-- `const VERDICT_KEY: Record<AdjudicationVerdict, string> =` — const, line 42
-- `const VERDICT_LABEL: Record<AdjudicationVerdict, string> =` — const, line 51
-- `const VERDICT_GLOSS: Record<AdjudicationVerdict, string> =` — const, line 60
-- `const ANCHOR_FORM_VERDICTS: AdjudicationVerdict[] = ["wrong_anchor", "should_not_have_abstained"]` — const, line 73
-- `const REPAIR_FORM_VERDICTS: AdjudicationVerdict[] = ["wrong_anchor", "wrong_repair"]` — const, line 74
-- `const ANCHOR_KINDS = ["span", "between_spans", "missing_required_step", "whole_answer", "none"] as const` — const, line 76
-- `type Draft =` — type, line 78
-- `function newDraft(verdict: AdjudicationVerdict, kase: AdjudicationCaseDto): Draft` — function, line 89
-- `function rate(value: number | null | undefined): string` — function, line 102
-- `const refreshBoard = useCallback(()` — const, line 124
-- `let alive = true` — let, line 132
-- `const message = errorMessage(error, "Could not load the adjudication queue.")` — const, line 140
-- `const cases = queue?.cases ?? []` — const, line 150
-- `const kase: AdjudicationCaseDto | null = cases[index] ?? null` — const, line 151
-- `const strata = useMemo( ()` — const, line 153
-- `const advance = useCallback( (drop: boolean)` — const, line 158
-- `const submit = useCallback( (input: AdjudicationRecordInput)` — const, line 180
-- `const message = errorMessage(error, "Could not record this adjudication.")` — const, line 196
-- `const chooseVerdict = useCallback( (verdict: AdjudicationVerdict)` — const, line 205
-- `function submitDraft()` — function, line 221
-- `const anchorRequired = ANCHOR_FORM_VERDICTS.includes(draft.verdict)` — const, line 223
-- `function onKeyDown(event: React.KeyboardEvent<HTMLElement>)` — function, line 249
-- `const key = event.key.toLowerCase()` — const, line 263
-- `const match = kase.allowedVerdicts.find((verdict)` — const, line 268
-- `const overall = board?.overall` — const, line 275
-- `const badge = overall ? ( <Pill color=` — const, line 276
-- `const verdictButtonStyle: React.CSSProperties =` — const, line 612
-- `const inputStyle: React.CSSProperties =` — const, line 623
+- `const STRATUM_LABEL: Record<string, string> =` — const, line 32
+- `const VERDICT_KEY: Record<AdjudicationVerdict, string> =` — const, line 41
+- `const VERDICT_LABEL: Record<AdjudicationVerdict, string> =` — const, line 50
+- `const VERDICT_GLOSS: Record<AdjudicationVerdict, string> =` — const, line 59
+- `const ANCHOR_FORM_VERDICTS: AdjudicationVerdict[] = ["wrong_anchor", "should_not_have_abstained"]` — const, line 72
+- `const REPAIR_FORM_VERDICTS: AdjudicationVerdict[] = ["wrong_anchor", "wrong_repair"]` — const, line 73
+- `const ANCHOR_KINDS = ["span", "between_spans", "missing_required_step", "whole_answer", "none"] as const` — const, line 75
+- `type Draft =` — type, line 77
+- `function newDraft(verdict: AdjudicationVerdict, kase: AdjudicationCaseDto): Draft` — function, line 88
+- `function rate(value: number | null | undefined): string` — function, line 101
+- `const refreshBoard = useCallback(()` — const, line 123
+- `let alive = true` — let, line 131
+- `const message = errorMessage(error, "Could not load the adjudication queue.")` — const, line 139
+- `const cases = queue?.cases ?? []` — const, line 149
+- `const kase: AdjudicationCaseDto | null = cases[index] ?? null` — const, line 150
+- `const strata = useMemo( ()` — const, line 152
+- `const advance = useCallback( (drop: boolean)` — const, line 157
+- `const submit = useCallback( (input: AdjudicationRecordInput)` — const, line 179
+- `const message = errorMessage(error, "Could not record this adjudication.")` — const, line 195
+- `const chooseVerdict = useCallback( (verdict: AdjudicationVerdict)` — const, line 204
+- `function submitDraft()` — function, line 220
+- `const anchorRequired = ANCHOR_FORM_VERDICTS.includes(draft.verdict)` — const, line 222
+- `function onKeyDown(event: React.KeyboardEvent<HTMLElement>)` — function, line 248
+- `const key = event.key.toLowerCase()` — const, line 262
+- `const match = kase.allowedVerdicts.find((verdict)` — const, line 267
+- `const overall = board?.overall` — const, line 274
+- `const badge = overall ? ( <Pill color=` — const, line 275
+- `const verdictButtonStyle: React.CSSProperties =` — const, line 611
+- `const inputStyle: React.CSSProperties =` — const, line 622
 
 ## Who imports or calls it
 
