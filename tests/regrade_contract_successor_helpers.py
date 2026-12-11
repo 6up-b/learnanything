@@ -40,8 +40,8 @@ def as_graded_before_contracts(repository, attempt_id):
     """Rewrite an attempt's grade as a vault below the canonical state (mvp-0.7)
     wrote it (test construction only): no grading revision, no assessment
     contract and no observation id. Today's attempt step stamps them on every
-    vault; checked against the mvp-0.6 attempt step on the code before refactor
-    D4 (``docs/reviews/refactor-d4.md``): the same grading rows, ids and stamps
+    vault; checked against the mvp-0.6 attempt step on the code before the attempt
+    step's refactor (``docs/reviews/refactor-d4.md``): the same grading rows, ids and stamps
     aside (the contract snapshot it took is left, cited by nothing)."""
 
     with repository.connection() as connection:
@@ -65,7 +65,7 @@ def as_regraded_before_contracts(repository, attempt_id, *, supersede_tiers=(1,)
     No vault that opens is below that tag, so that writer is gone, but a vault
     at the floor still holds the rows it wrote and replay must read them. The
     construction was checked against the predecessor's own writer on the code
-    before refactor D4 (``docs/reviews/refactor-d4.md``): the same grading
+    before the attempt step's refactor (``docs/reviews/refactor-d4.md``): the same grading
     rows, ids and stamps aside."""
 
     rows = repository.fetch_grading_evidence(attempt_id, include_superseded=True)

@@ -1,4 +1,4 @@
-"""Builders shared by the Reader workbench v2 scratchpad tests (RD4: emission, submission, carried questions,
+"""Builders shared by the Reader workbench v2 scratchpad tests (emission, submission, carried questions,
 proposals): a basic vault, pad ops written the way the client writes them, and readers of what the gap pipeline
 holds. Every model is a fake."""
 

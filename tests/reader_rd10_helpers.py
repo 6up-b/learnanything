@@ -1,9 +1,9 @@
-"""Builders and fakes for Reader workbench v2 RD10's tests (follow-along and suggested chapters; no network).
+"""Builders and fakes for the tests of follow-along and suggested chapters (no network).
 
-``build_video_vault`` is curriculum C0b's deliverable vault (the book ``ext_book``, the second book ``ext_lay``) plus a
-video ``src_vid`` whose reading ``ext_vid`` has three timed transcript sections: an introduction, one on eigenvalues
-and one on determinants (``VIDEO``; cue ``i`` spans ``t=(i-1)*10``..``i*10``). With ``cover`` the coverage judge's fake
-judges the LOs, so the video's eigenvalues section and the book's eigen chapter correspond.
+``build_video_vault`` is the deliverable vault (``build_deliverable_vault``: the book ``ext_book``, the second book
+``ext_lay``) plus a video ``src_vid`` whose reading ``ext_vid`` has three timed transcript sections: an introduction,
+one on eigenvalues and one on determinants (``VIDEO``; cue ``i`` spans ``t=(i-1)*10``..``i*10``). With ``cover`` the
+coverage judge's fake judges the LOs, so the video's eigenvalues section and the book's eigen chapter correspond.
 
 ``ChaptersJudgeFake`` answers the chapters judge from its prompt: a chapter starts at the first section and at every
 section whose words name an LO's first word, titled with that word, tagged with that LO.

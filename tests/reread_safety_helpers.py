@@ -205,7 +205,7 @@ def _blank_pdf(path: Path, pages: int) -> Path:
     # A NUL in the header's binary comment, as a real book's compressed
     # streams carry near its start (same length: offsets stay valid). It makes
     # an extensionless copy of the file unclassifiable, as the owner's books
-    # in the originals store are (GLM-OCR live run, 2026-10-14).
+    # in the originals store are.
     raw = buffer.getvalue().replace(b"%\xe2\xe3\xcf\xd3", b"%\x00\xe3\xcf\xd3", 1)
     path.write_bytes(raw)
     return path
@@ -397,7 +397,7 @@ def _paper_a(repo: Repository, clock) -> None:
 def _paper_b_with_duplicates(repo: Repository, clock) -> None:
     """The re-read B: an exact copy of A's question block (y1) and, as
     duplicated extraction output can produce, split copies of the same two
-    questions (y3, y4) after a page heading (final verify, F2)."""
+    questions (y3, y4) after a page heading."""
 
     _persist(repo, _ir({"y0": ("SectionHeader", 1, ["Exam"], "Exam"), "y1": ("Text", 1, ["Exam"], f"{_Q1} {_Q2}"),
                         "y2": ("SectionHeader", 1, ["Exam (continued)"], "Exam (continued)"),

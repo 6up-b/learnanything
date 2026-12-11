@@ -33,15 +33,15 @@ def _candidates() -> list[LS.Candidate]:
 
 @pytest.fixture
 def offerable(monkeypatch):
-    """TE1b's candidates pinned (one new goal LO first by value, two others)."""
+    """The lesson suggestions' candidates pinned (one new goal LO first by value, two others)."""
 
     monkeypatch.setattr(SG, "build_candidates", lambda vault, repository, *, now_iso: (_candidates(), {}))
 
 
 @pytest.fixture
 def offer_drawn(monkeypatch):
-    """The mix's draw serves the offer whenever it is in the support (its logged probability is the exact ``μ`` of
-    the offer, so G3 still holds; the uniforms are not reproduced, which no test here reads)."""
+    """The mix's draw serves the offer whenever it is in the support (its logged probability is the exact ``μ`` of the
+    offer, so the logged propensities still recompute; the uniforms are not reproduced, which no test here reads)."""
 
     real = mix.draw
 
@@ -57,9 +57,9 @@ def offer_drawn(monkeypatch):
 
 
 def _policy_arm_seed() -> Any:
-    """A decision seed whose RO5 stop coin lands on its ``policy`` arm (its uniform past ``offer_stop`` and
+    """A decision seed whose stop coin lands on its ``policy`` arm (its uniform past ``offer_stop`` and
     ``present_next``, 0.05 each), so a test that needs the drawn offer served is not stopped by the coin's 5%
-    ``offer_stop`` (TE3b landing: with the seed unpinned these tests failed about one run in twenty)."""
+    ``offer_stop`` (with the seed unpinned these tests fail about one run in twenty)."""
 
     from learnloop.router.mixture import uniform
 

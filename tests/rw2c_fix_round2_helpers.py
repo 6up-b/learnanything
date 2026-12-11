@@ -5,7 +5,7 @@ from __future__ import annotations
 
 
 class _Spans:
-    """T6's ``TutorSpanProvider`` faked: verified picks named by the manifest's
+    """``TutorSpanProvider`` faked: verified picks named by the manifest's
     ``span_keys`` and, optionally, referenced blocks appended after them."""
 
     def __init__(self, verified, referenced=()):

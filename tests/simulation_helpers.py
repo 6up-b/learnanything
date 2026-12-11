@@ -59,7 +59,7 @@ def build_sim_vault(root: Path) -> Path:
 
     clock = FrozenClock(NOW)
     init_vault(root, clock=clock)
-    # P0.5 cutover: `learnloop init` now defaults new vaults to mvp-0.8, whose
+    # From mvp-0.8 (and so at the tag `learnloop init` writes) the
     # robust-composition certainty is recomputed fresh (seeded partly from
     # per-run administration ids) and so is not reproducible across two FRESH sim
     # runs -- production pins a decision-time snapshot instead. This sim

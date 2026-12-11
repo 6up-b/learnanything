@@ -1,4 +1,4 @@
-"""Migration 279's new objects (teacher TE6, ``279_teacher_te6_delayed_generated.sql``): the upgrade diffs of earlier
+"""Migration 279's new objects (``279_teacher_te6_delayed_generated.sql``): the upgrade diffs of earlier
 migrations that run to the head leave them out, as they leave out every later migration's. Its writer-fence trigger
 is in ``WRITER_FENCE_OBJECTS`` already (built from ``writer_fence.GUARDED``)."""
 

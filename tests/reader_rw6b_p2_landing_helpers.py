@@ -13,8 +13,8 @@ DIGEST_ID = "rsd_landing_1"
 
 
 def _digest(c1, *, los=("lo_eigen", "lo_det")) -> str:
-    """An ended reader session's digest row on the C1 vault's book: part 1's "planned with no
-    checks" row (so part 1 leaves it), waiting for its narrative."""
+    """An ended reader session's digest row on the ``c1`` vault's book: a "planned with no
+    checks" row, waiting for its narrative."""
 
     moment = c1.clock.moment
     ended = (moment - timedelta(days=1)).isoformat()

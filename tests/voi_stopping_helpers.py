@@ -104,8 +104,8 @@ def _cap():
 
 
 def _probe_vault(tmp_path, version: str, *, toml: str = ""):
-    """Two never-seen items bound to an in-progress re-probe episode (router
-    R1's fixture): the queue's only candidates are the two probes."""
+    """Two never-seen items bound to an in-progress re-probe episode: the
+    queue's only candidates are the two probes."""
 
     paths = create_basic_vault(tmp_path / version.replace(".", "_"))
     write_yaml(paths.goals_path, {"schema_version": 1, "goals": []})

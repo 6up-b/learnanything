@@ -136,9 +136,9 @@ class FakeInventoryClient(StructuredClientFake):
                 InventoryConceptMention(name="eigenvector", span_ids=span_ids[:1]),
             ],
         )
-        # Sections are keyed on PROFILE (§7 shared envelope), never on role — the
-        # cache is profile-keyed. Role governs authority: an exam unit never mints
-        # a canonical claim even under a combined profile (§4.2).
+        # Sections are keyed on PROFILE, never on role — the cache is
+        # profile-keyed. Role governs authority: an exam unit never mints a
+        # canonical claim even under a combined profile.
         wants_semantic = profile in {"semantic", "combined"}
         wants_practice = profile in {"practice", "combined"}
         wants_assessment = profile in {"assessment", "combined"}

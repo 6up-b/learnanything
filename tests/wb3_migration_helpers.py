@@ -1,4 +1,4 @@
-"""Exact schema additions and altered tables of WB3 migration 277 for cross-migration diff tests."""
+"""Exact schema additions and altered tables of migration 277 for cross-migration diff tests."""
 
 from __future__ import annotations
 

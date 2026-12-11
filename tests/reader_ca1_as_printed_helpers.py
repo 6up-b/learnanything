@@ -91,9 +91,8 @@ def _make_canonical(root: Path, *, relation: str = "verbatim", spans: list[str] 
     payload = read_yaml(path)
     payload["canonical_exercise"] = {"source_id": "src_ca1", "revision_id": "rev_ca1", "extraction_id": EXTRACTION,
                                      "span_ids": spans or OWN, "label": "Exercise 6.1.12", "relation": relation}
-    # The statement is the exercise's text, as an import writes it (Codex
-    # review of the Astra fixes, F1: a block the statement does not place is
-    # never cropped for free).
+    # The statement is the exercise's text, as an import writes it (a block
+    # the statement does not place is never cropped for free).
     payload["prompt"] = " ".join(f"block {span}" for span, kind, *_rest in LAYOUT
                                  if span in (spans or OWN) and kind != "Figure")
     write_yaml(path, payload)
@@ -113,7 +112,7 @@ def book(tmp_path):
 
 @pytest.fixture
 def warm(monkeypatch):
-    """Not a check on your own (the D46 read is pinned; the real one is tested below)."""
+    """Not a check on your own (the served-check read is pinned; the real one is tested below)."""
 
     import learnloop.intent.checks as checks
 

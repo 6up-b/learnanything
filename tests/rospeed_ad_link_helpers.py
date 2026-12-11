@@ -132,7 +132,7 @@ def _old_observe(self, state, lo, u, mask, observed=None):
 
 
 def _landing_code(monkeypatch) -> None:
-    """Put the landing's link and its readers back (``AdLink``'s four methods, the model's four)."""
+    """Put the link and its readers back as they were at 516db1d862 (``AdLink``'s four methods, the model's four)."""
 
     for name, old in (("p", _old_p), ("slope", _old_slope), ("logit_and_slope", _old_logit_and_slope),
                       ("logit_p", _old_logit_p)):
@@ -171,8 +171,8 @@ def _actions(n: int) -> list[OT.Action]:
                       item_los=(*review.item_los, *reading.item_los), minutes=22.0)]
 
 
-#: The batch's rollout options, each with the held link on (``held_ad_link``, its kill switch; Codex review F1): the
-#: landing code put back ignores it, so each test compares the held link with the landing's quadratures.
+#: The batch's rollout options, each with the held link on (``held_ad_link``, its kill switch): the code put back
+#: ignores it, so each test compares the held link with the old code's quadratures.
 OPTIONS = {"every_switch_on": dict(merged_sessions=True, consistent_review_draw=True, held_ad_link=True),
            "per_block_loop_ad_draw": dict(merged_sessions=False, consistent_review_draw=False, held_ad_link=True),
            "merged_ad_draw": dict(merged_sessions=True, consistent_review_draw=False, held_ad_link=True)}

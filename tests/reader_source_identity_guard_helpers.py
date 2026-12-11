@@ -54,7 +54,7 @@ def _ir(prefix: str, count: int) -> DocumentIR:
                       health=ExtractionHealth())
 
 
-#: The RPCs whose refusal leaves one ``figure_request`` decision record (refactor K10.11), and nothing else.
+#: The RPCs whose refusal leaves one ``figure_request`` decision record, and nothing else.
 _RECORDED_REFUSALS = {"reader.figure_request", "figure.request"}
 
 

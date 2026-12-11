@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 
-#: The ten tables and their roles (spec §15.1).
+#: The ten tables and their roles.
 TABLES = {
     "desks": "workflow",
     "desk_windows": "workflow",

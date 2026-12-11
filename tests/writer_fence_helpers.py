@@ -27,7 +27,7 @@ from learnloop.vault.loader import load_vault
 
 from tests.helpers import NOW, create_basic_vault, set_algorithm_version
 
-#: The re-review's link: mvp-0.71 (the label retired) to mvp-0.72 (the grade curves).
+#: The link from mvp-0.71 (the label retired) to mvp-0.72 (the grade curves).
 CURVES = next(link for link in UPGRADES if link.tag == LESSON_WEIGHT_CURVES_ALGORITHM_VERSION)
 PREDECESSOR, TARGET = CURVES.predecessor, CURVES.tag
 #: The link before it, so a vault can be fenced (one fence-aware activation behind it) before the curves' upgrade.

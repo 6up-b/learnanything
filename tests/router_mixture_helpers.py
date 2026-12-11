@@ -1,4 +1,4 @@
-"""Shared setup for the router R2b/R2c tests: a routed plan env with fake models."""
+"""Shared setup for the router mixture tests: a routed plan env with fake models."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ B = ROUTER_MIXTURE_ALGORITHM_VERSION
 #: every day to the horizon, so it is most of these tests' seconds (about half go at 30 days), and what they assert
 #: (one open offer, a switch's twin, a trace's fields) holds the same over a month as over a quarter. A test whose
 #: claim needs the served horizon, or that turned out to depend on how long a rollout takes, uses the
-#: ``served_horizon`` fixture. Refactor step A6 (docs/reviews/refactor-a6.md) records which and why.
+#: ``served_horizon`` fixture. ``docs/reviews/refactor-a6.md`` records which and why.
 HORIZON_DAYS: float | None = 30.0
 
 
@@ -102,14 +102,14 @@ def run(env, *, steps: int = 30):
     return record
 
 
-#: The thread RO6's deferred carried valuation runs on after a no-model serve (``objective_job.defer_carry``).
+#: The thread the deferred carried valuation runs on after a no-model serve (``objective_job.defer_carry``).
 CARRIED_THREAD = "learnloop-objective-carried"
 
 
 def join_carried_valuations(monkeypatch) -> None:
     """Make the carried valuation land before each serve returns, for tests that compare two twins' numbers across
-    serves (review 3, m5). In the no-model branch ``defer_carry`` starts a daemon thread after each serve, and the next
-    decision's residual fit reads whatever has landed by then: a race, and in serving RO6's by design (each trace records
+    serves. In the no-model branch ``defer_carry`` starts a daemon thread after each serve, and the next
+    decision's residual fit reads whatever has landed by then: a race, and by design in serving (each trace records
     what it read, so replay stays exact). Here each serve waits for the thread it started (``join_carried``) right
     after registering it, so both twins read every earlier carry. Production code is untouched: only the job's
     ``defer_carry`` is wrapped, for the test's duration."""

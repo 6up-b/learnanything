@@ -23,11 +23,11 @@ READING = "treats the eigenvector as if it were the eigenvalue"
 
 
 class ProbeAuthor(StructuredClientFake):
-    """FG1's frontier author, faked: two criteria, one failing prediction per reading; counts its calls."""
+    """The follow-up frontier author, faked: two criteria, one failing prediction per reading; counts its calls."""
 
     model = "fake-frontier"
     provider_name = "fake_author"
-    # The subscription plan: a lesson probe is never written on a metered client (§24 row TE2, Codex review F5).
+    # The subscription plan: a lesson probe is never written on a metered client.
     provider_type = "chatgpt_plan"
 
     def __init__(self, *, prompt: str = "For the map [[3,0],[0,7]], name a vector it only stretches, and by how much.",
@@ -127,7 +127,7 @@ def _probe(lesson):
 
 
 def as_opened_before_te2(repository, lesson_id: str, probes: dict[str, list[str]] | None = None) -> None:
-    """Give a lesson's stored brief the shape a lesson opened before TE2 has (``lesson_brief_v1``: each node lists
+    """Give a lesson's stored brief the shape an older lesson's has (``lesson_brief_v1``: each node lists
     vault probe items, ``probes`` by LO, instead of its delayed-check line). No lesson opens so any more, but one
     opened before keeps its brief, and the code that continues it, closes it and reads its items stays."""
 

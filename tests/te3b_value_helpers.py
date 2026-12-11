@@ -13,7 +13,7 @@ def _lesson_db(tmp_path):
     connection = sqlite3.connect(str(tmp_path / "lessons.sqlite"))
     connection.executescript(
         "CREATE TABLE lessons (id TEXT PRIMARY KEY, opened_at TEXT, closed_at TEXT);"
-        # Migration 247's columns (the receipt's occurred_at, received_at and version included: Codex review F4).
+        # Migration 247's columns (the receipt's occurred_at, received_at and version included).
         "CREATE TABLE lesson_activity_intervals (id TEXT PRIMARY KEY, lesson_id TEXT NOT NULL, "
         "screen_session TEXT NOT NULL, seq INTEGER NOT NULL, started_at TEXT NOT NULL, ended_at TEXT NOT NULL, "
         "seconds REAL NOT NULL, foreground INTEGER NOT NULL, occurred_at TEXT NOT NULL, received_at TEXT NOT NULL, "

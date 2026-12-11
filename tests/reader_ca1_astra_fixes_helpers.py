@@ -13,7 +13,7 @@ def _owned(paths, item_id: str) -> list:
 
 
 def _mark_every_block_owned(paths, item_id: str) -> None:
-    """The rule before this fix: a single-item import marked every block it was given."""
+    """The earlier rule: a single-item import marked every block it was given."""
 
     path = next(paths.root.rglob(f"{item_id}.yaml"))
     payload = read_yaml(path)

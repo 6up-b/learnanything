@@ -21,7 +21,7 @@ CLOCK = FrozenClock(datetime(2026, 11, 1, 12, 0, tzinfo=UTC))
 
 
 def _require_method(paths, item_id: str = ITEM, criterion_ids=("setup",)) -> None:
-    """Make ``item_id`` a method item: the required method (round 3: its
+    """Make ``item_id`` a method item: the required method (its
     instruction is rendered from the field, the statement is unchanged)."""
 
     path = paths.practice_item_path("linear-algebra", item_id)

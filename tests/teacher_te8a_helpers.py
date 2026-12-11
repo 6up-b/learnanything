@@ -1,4 +1,4 @@
-"""Shared by the teacher v2 TE8a tests (open lessons): a lesson on ``lo_eigen`` with the vault-or-generated draw pinned,
+"""Shared by the open-lesson tests: a lesson on ``lo_eigen`` with the vault-or-generated draw pinned,
 the desktop's boundaries, the serving build on a check's date, and readers of what a lesson committed."""
 
 from __future__ import annotations

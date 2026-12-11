@@ -24,11 +24,12 @@ def _vault_with_confusable(
 ):
     """The basic vault (at the head, or at ``version``) with one confusable on its learning object.
 
-    The sim drives the opening episode state sync opens per new learning object, so placement stays off (with it
-    on, mvp-0.11, sync opens no episode and the report is empty); it serves parametric instances, so FG1 stays off
-    (mvp-0.45 generates none for this episode, which then has nothing to serve). Value of information (mvp-0.21)
-    is off unless ``value_of_information``: with it off the robust completion gate decides each unstable episode;
-    with it on the value stop does, as a vault serves by default. ``switches_off``: further switches set false."""
+    The sim drives the opening episode state sync opens per new learning object, so placement stays off (with it on,
+    mvp-0.11, sync opens no episode and the report is empty); it serves parametric instances, so follow-up generation
+    stays off (mvp-0.45 generates none for this episode, which then has nothing to serve). Value of information
+    (mvp-0.21) is off unless ``value_of_information``: with it off the robust completion gate decides each unstable
+    episode; with it on the value stop does, as a vault serves by default. ``switches_off``: further switches set
+    false."""
 
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)

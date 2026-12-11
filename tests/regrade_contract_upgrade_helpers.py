@@ -1,5 +1,5 @@
 """A vault whose history the regrade-contract successor (mvp-0.26) reinterprets, for
-``tests/test_reader_recap_review_r3.py`` (the upgrade's own suite left with the chain, refactor D3)."""
+``tests/test_reader_recap_review_r3.py`` (the upgrade's own suite left with the upgrade chain)."""
 
 from __future__ import annotations
 

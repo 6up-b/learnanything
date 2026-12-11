@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import sqlite3
 
-#: The five tables and their roles (spec §15.1).
+#: The five tables and their roles.
 TABLES = {
     "pad_block_submissions": "raw_ledger",
     "carried_questions": "workflow",

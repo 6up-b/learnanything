@@ -36,8 +36,8 @@ def _vault(tmp_path, *, config: str = "", version: str = LATEST_ALGORITHM_VERSIO
     from tests.source_retrieval_fakes import seed_source
 
     paths, _vault, repository = split_vault(tmp_path, version=version, config=config)
-    # Reader CA6b fix round 5: the problem's reading exists, with the passages
-    # the problems name (s5, s6, s9): the sidecar checks a problem's passages
+    # The problem's reading exists, with the passages the problems name
+    # (s5, s6, s9): the sidecar checks a problem's passages
     # against its reading and refuses another reading's (or none).
     seed_source(repository, source_id="src_wb", revision_id="rev_wb", extraction_id=EXTRACTION, title="Workbench book",
                 units={"u_wb": ("Probability", [(f"Line {index}", 1) for index in range(12)])}, furniture=False)

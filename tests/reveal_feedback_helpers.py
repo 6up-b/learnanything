@@ -1,6 +1,6 @@
-"""What the stage 1b feedback tests share: a judged attempt, a follow-up hold on it, and stage 1a's feedback read of the
-reveal verdicts kept verbatim as the reference stage 1b's additions are compared with (an attempt whose window holds no
-judgment input must serialize exactly as it did).
+"""What the reveal feedback tests share: a judged attempt, a follow-up hold on it, and the feedback read of the reveal
+verdicts from before the judgment inputs, kept verbatim as the reference the additions are compared with (an attempt
+whose window holds no judgment input must serialize exactly as it did).
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def hold_feedback(repository, attempt_id: str) -> None:
 
 
 def stage_1a_fields(repository: Any, attempt: dict[str, Any], **_kwargs: Any) -> dict[str, Any]:
-    """What stage 1a put on the bundle at the tag: ``help_reveals`` alone."""
+    """What the bundle carried at the tag before the judgment inputs: ``help_reveals`` alone."""
 
     return {"help_reveals": _help_reveals(repository, attempt)}
 

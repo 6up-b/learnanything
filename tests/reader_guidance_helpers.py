@@ -87,7 +87,7 @@ _DIAGNOSED = "The learner thinks V needs no transpose in the SVD."
 
 
 class _StatementFake(ReviewFakeClient):
-    """The M1 fake, with the diagnoser naming a misconception statement."""
+    """The diagnosis fake (``ReviewFakeClient``), with the diagnoser naming a misconception statement."""
 
     def _diagnosis(self, request, context):
         result = super()._diagnosis(request, context)

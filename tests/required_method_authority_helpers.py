@@ -72,7 +72,7 @@ def _ledger(repository, task="required_method_statement"):
 
 
 SVD = "singular value decomposition"
-#: The verify's source reproductions, on the basic vault's method target
+#: Source reproductions, on the basic vault's method target
 #: (``lo_svd_definition``: the singular value decomposition, a procedure).
 SOURCE_REPRODUCTIONS = {
     "worked_example": "In the worked example, using singular value decomposition gives A = U S V^T. Factor B.",
@@ -146,9 +146,8 @@ def _verified_method_import(paths, repository, spans):
     data["required_method"] = {"name": "the characteristic polynomial", "criterion_ids": [criterion["id"]],
                                "statement": "source", "decided_by": "owner"}
     upsert_practice_item(paths.root, data)
-    # The required method is part of the answer key's identity (method-
-    # explicit-3 review F1): requiring a method makes another revision, whose
-    # key is checked like any other.
+    # The required method is part of the answer key's identity: requiring a
+    # method makes another revision, whose key is checked like any other.
     from learnloop.db.stores.source_service import insert_key_check, reference_content_hash
 
     with closing(connect(repository.sqlite_path)) as connection:

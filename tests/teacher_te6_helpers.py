@@ -1,5 +1,5 @@
-"""Shared by the teacher TE6 tests (generated delayed retention checks, spec_teacher_v2 §7.2): a lesson whose node
-lands and closes, an FG1 author double that answers the way the live model does, and the draw pinned to one arm."""
+"""Shared by the tests of generated delayed retention checks: a lesson whose node lands and closes, a follow-up author
+double that answers the way the live model does, and the draw pinned to one arm."""
 
 from __future__ import annotations
 
@@ -45,9 +45,9 @@ def force_arm(monkeypatch: Any, source: str) -> None:
 
 
 class DelayedAuthor(StructuredClientFake):
-    """FG1's author for a delayed check, answering as the live model can: each queued answer is a dict of overrides on
-    a well-formed question (``prompt``, ``key``, ``criteria``, ``predictions``), so a test can send an empty question,
-    a blank criterion id or the lesson's own worked example, and the next answer serves a correction."""
+    """The follow-up author for a delayed check, answering as the live model can: each queued answer is a dict of
+    overrides on a well-formed question (``prompt``, ``key``, ``criteria``, ``predictions``), so a test can send an
+    empty question, a blank criterion id or the lesson's own worked example, and the next answer serves a correction."""
 
     model = "fake-frontier"
     provider_name = "fake_author"

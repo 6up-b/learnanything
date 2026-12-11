@@ -26,9 +26,9 @@ def _init(vault_root):
 
 
 def _set_reader(vault_root, enabled: bool) -> None:
-    """Pin tutor_qa.reader_enabled in the vault toml (L8): the reader RPCs are
-    gated server-side on this flag. Set explicitly — the ship default flipped to
-    enabled (owner decision 2026-07-20), so disabled tests must opt out."""
+    """Pin tutor_qa.reader_enabled in the vault toml: the reader RPCs are
+    gated server-side on this flag. Set explicitly — the ship default is
+    enabled, so disabled tests must opt out."""
 
     append_config_toml(
         vault_root,

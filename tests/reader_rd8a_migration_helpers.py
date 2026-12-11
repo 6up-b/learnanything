@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import sqlite3
 
-#: The two tables and their roles (spec §15.1's ``ink_strokes``; ``ink_transcriptions`` keeps each reading).
+#: The two tables and their roles (``ink_transcriptions`` keeps each reading).
 TABLES = {"ink_strokes": "raw_ledger", "ink_transcriptions": "receipt"}
 #: Both append-only, each refusing UPDATE, DELETE and a replacing INSERT by trigger.
 APPEND_ONLY = tuple(TABLES)

@@ -63,7 +63,7 @@ def _logged(row: dict, trace: dict) -> TD.Logged:
 def _quiet(monkeypatch, links: dict[str, str | None], *, exam: float | None = 1.0) -> None:
     """``transitions``' reads replaced: the chain's links, no checks, no attention cost, ``exam`` for every import."""
 
-    class _NoChecks:  # RO6's landing (R4): transitions read RO5's checks through one ledger and its closures
+    class _NoChecks:  # transitions read the randomized checks through one ledger and its closures
         def __init__(self, _connection):
             pass
 

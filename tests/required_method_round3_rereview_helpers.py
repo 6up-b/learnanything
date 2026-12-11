@@ -18,7 +18,7 @@ INDUCTION = "mathematical induction"
 
 
 def _legacy_hash(item) -> str:
-    """The key identity before review F1: the method was not part of it."""
+    """The key identity without the required method: the method was not part of it."""
 
     return _METHOD_AWARE_HASH(item.model_copy(update={"required_method": None}))
 
@@ -30,7 +30,7 @@ def _contract(repository, attempt_id: str) -> dict:
 
 
 def _without_contract_identity(repository, attempt_id: str) -> None:
-    """The attempt's contract as the code before the final verify froze it:
+    """The attempt's contract as code from before the key identity froze it:
     without the key identity of its hash."""
 
     version_id = next(row.assessment_contract_version_id for row in repository.fetch_grading_evidence(attempt_id)
@@ -53,10 +53,10 @@ def _checks(repository, item_id: str) -> list[dict]:
 
 @pytest.fixture
 def pre_fix(gated_successor, monkeypatch):
-    """A verified exercise answered under induction by the code before the
-    fix: its import check, the check of its induction revision and its
-    contract all carry the legacy hash, and neither a check nor the contract
-    records an identity (contracts record it since the final verify)."""
+    """A verified exercise answered under induction by code from before the
+    key identity: its import check, the check of its induction revision and
+    its contract all carry the legacy hash, and neither a check nor the
+    contract records an identity."""
 
     from learnloop.db.stores import source_service
     from learnloop.learner import assessment_contracts

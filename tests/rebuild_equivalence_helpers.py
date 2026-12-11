@@ -29,7 +29,7 @@ def _vault(tmp_path, *, claims=(), version=LATEST_ALGORITHM_VERSION):
     repository = Repository(paths.sqlite_path)
     # A claim made before the vault's first sync is in force at the LO's
     # first materialization live and at its first attempt in replay alike.
-    # (Claims made later are the LP claim-fix successor's subject.)
+    # (Claims made later are the claim-fix successor's (mvp-0.33) subject.)
     for lo_id, level in claims:
         repository.insert_learner_claim(
             {

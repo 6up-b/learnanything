@@ -1,8 +1,8 @@
-"""Shared setup for the Slice 1 M2 live-split tests.
+"""Shared setup for the live-split tests.
 
 A small graded multi-LO vault (``diagnosis_split_helpers``) switched to the
 split successor, real ``complete_attempt_with_ai_required`` submissions with
-the deterministic M1 fakes, and the job drain. No network, no paid call.
+the deterministic diagnosis fakes, and the job drain. No network, no paid call.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def split_vault(tmp_path: Path, *, version: str = ALGORITHM_VERSION, config: str
     """(paths, vault, repository) for a graded vault at ``version``.
 
     The history is seeded at ``version`` too, as a vault at that tag would have
-    recorded it (since D2a the basic vault it starts from is at the head)."""
+    recorded it (the basic vault it starts from is at the head)."""
 
     paths = build_diagnosis_vault(tmp_path / "vault")
     set_algorithm_version(paths, version)

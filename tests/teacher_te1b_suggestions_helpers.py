@@ -37,8 +37,8 @@ LOS = ("lo_det", "lo_eigen", "lo_inner", "lo_matrices", "lo_svd_definition", "lo
 
 
 def _vault(tmp_path, *, version: str = TAG, goal: bool = True, name: str = "vault"):
-    """TE1's teacher vault at TE1b's tag, with one active goal over both concepts (so all six LOs are new
-    goal LOs), or no goal at all (no candidate)."""
+    """The teacher vault (``build_teacher_vault``) at ``version``, with one active goal over both concepts (so all six
+    LOs are new goal LOs), or no goal at all (no candidate)."""
 
     paths, repository = build_teacher_vault(tmp_path / name, reserved=False)
     set_algorithm_version(paths, version)

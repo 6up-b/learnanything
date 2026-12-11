@@ -49,7 +49,7 @@ def _probe_vault(tmp_path, version: str, *, toml: str = ""):
     sync_vault_state(vault, repository, clock=FrozenClock(NOW))
     admit_probe_instrument_card(repository, items=("pi_svd_define_001", "pi_svd_define_002"))
     # A misconception re-probe, not an opening ("initial") episode: from
-    # mvp-0.11 placement ignores unanswered opening episodes (owner decision
-    # 2026-10-12), so only a re-probe's items are in-episode probes there.
+    # mvp-0.11 placement ignores unanswered opening episodes, so only a
+    # re-probe's items are in-episode probes there.
     enter_episode(vault, repository, "lo_svd_definition", trigger="misconception", clock=FrozenClock(NOW))
     return paths, load_vault(paths.root), repository

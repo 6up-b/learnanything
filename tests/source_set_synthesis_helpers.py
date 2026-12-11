@@ -208,7 +208,7 @@ def _setup(tmp_path: Path, *, with_exam: bool = True, mvp07: bool = True):
     paths_sqlite = root / "state.sqlite"
     from learnloop.vault.paths import VaultPaths
 
-    # ``mvp07``: a canonical-state vault (KM2, mvp-0.7 on); the head is one, so it keeps the tag
+    # ``mvp07``: a canonical-state vault (mvp-0.7 on); the head is one, so it keeps the tag
     # ``init_vault`` wrote. False pins mvp-0.6, the legacy path its one caller tests.
     set_algorithm_version(
         VaultPaths(root, load_vault(root).config),

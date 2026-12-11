@@ -54,8 +54,8 @@ def _week_env(tmp_path, runtime):
 
 def _grade_answers(env, day: int) -> None:
     """The fake run records ungraded answers; a real day's are graded. Each answer of the day graded correct or not
-    from a seeded draw (a synthetic learner at about 70%), so the checks resolve to labels (Codex review F1: an
-    ungraded answer is no label)."""
+    from a seeded draw (a synthetic learner at about 70%), so the checks resolve to labels (an ungraded answer
+    is no label)."""
 
     import random
 

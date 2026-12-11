@@ -1,4 +1,4 @@
-"""A web page as the code before UX-11 read it, for the test files that need a library holding one.
+"""A web page as the earlier web reader (``html`` version 2) read it, for tests that need a library holding one.
 
 ``tests/fixtures/ux11_extraction_before.json`` holds what that code's production Add path stored for the two
 web samples (captured before the change, never regenerated). :func:`old_web_reading_services` is the import
@@ -24,7 +24,7 @@ OLD_IDENTITY = {"extractor": "html", "extractor_version": "2", "model_versions":
 
 
 def old_web_reading_services(sample: str, **overrides: Any) -> RunnerServices:
-    """Runner seams that read ``samples/<sample>`` as the code before UX-11 did."""
+    """Runner seams that read ``samples/<sample>`` as the earlier web reader did."""
 
     old_ir = DocumentIR.model_validate(BEFORE["html"][sample]["ir"])
     return fake_services(

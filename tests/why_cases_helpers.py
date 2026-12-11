@@ -44,7 +44,7 @@ def _wait_for(predicate, seconds: float = 10.0) -> None:
 
 
 # Case 1's waits. The gated LLM always misses them; the decider, on its own thread, must answer inside them, which
-# 0.3 s did not always allow under a loaded ``-n 8 --fresh-connections`` run (arc C close).
+# 0.3 s did not always allow under a loaded ``-n 8 --fresh-connections`` run.
 CASE1_WAIT_S, CASE1_PREFETCH_WAIT_S = 2.0, 4.0
 
 
@@ -143,7 +143,8 @@ def stage_case_4(tmp_path) -> tuple[Path, list[dict[str, Any]], str]:
     return paths.root, skips, measured
 
 
-#: The objective's rule codes (refactor rule L6): what the mix serves, staged per code, and the code its record names.
+#: The objective's rule codes (a core returns its record): what the mix serves, staged per code, and the code its record
+#: names.
 RULE_CASES = (("stop_for_today", "stop_offer"), ("repair:", "repair_open_problem"), ("maintain:", "review"),
               ("lesson_offer:", "lesson_offer"))
 
@@ -182,7 +183,7 @@ def stage_rule_case(tmp_path, draw, prefer: str) -> Path:
     return env.vault.root
 
 
-# -- the grade application's records: one case per rule code its core returns (refactor rule L6) ---------------------
+# -- the grade application's records: one case per rule code its core returns ------------------------------------------
 
 #: ``(rule, kind)``: the grade's verdict classes and the hold's code, each staged by :func:`stage_grade_case`.
 GRADE_RULE_CASES = (("full_credit", "grade"), ("partial_credit", "grade"), ("no_credit", "grade"),
@@ -224,7 +225,7 @@ def stage_grade_case(tmp_path: Path, rule: str) -> tuple[Path, str]:
     return paths.root, attempt_id
 
 
-# -- the due queue's slate record: one case per rule code ``rank_due`` returns (refactor rule L6) -------------------
+# -- the due queue's slate record: one case per rule code ``rank_due`` returns -----------------------------------------
 
 SLATE_RULE_CASES = ("empty_slate", "presentation_pin", "pending_followup", "check_once", "seeded_exploration",
                     "greedy_order", "composition_order")

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import sqlite3
 
-#: The table and its role (spec §15.1's ``video_chapters``).
+#: The table and its role.
 TABLES = {"video_chapters": "workflow"}
 #: Its index and its two triggers (a decision made once; a decided chapter kept).
 OBJECTS = frozenset(TABLES) | {"idx_video_chapters_reading", "video_chapters_decide_once", "video_chapters_keep_decided"}

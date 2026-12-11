@@ -14,7 +14,7 @@ from tests.helpers import append_config_toml, set_algorithm_version
 from tests.exam_seeding_helpers import _exam_vault, _outcomes
 
 
-#: Codex's reproduction: the exam happened on May 1 and was imported on May 19 ...
+#: The reproduction: the exam happened on May 1 and was imported on May 19 ...
 IMPORTED_AT = datetime(2026, 5, 19, 15, 30, 7, tzinfo=UTC)
 #: ... and a decision on May 5 could not have known it.
 CUTOFF = "2026-05-05T09:00:00Z"

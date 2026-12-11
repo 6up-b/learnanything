@@ -1,4 +1,4 @@
-"""The WB3 path and knowledge-map fixtures: a minimal vault directory, a stand-in vault with four LOs, and a
+"""The path and knowledge-map fixtures: a minimal vault directory, a stand-in vault with four LOs, and a
 goal's deliverable path sections."""
 from __future__ import annotations
 

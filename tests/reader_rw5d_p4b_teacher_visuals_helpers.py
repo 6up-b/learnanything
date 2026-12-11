@@ -14,7 +14,7 @@ from tests.figure_fixtures import AuthorFake, flagship
 from tests.teacher_fakes import TeacherFake, build_teacher_vault
 
 
-#: TE1's turn schema and doctrine as they stood at main 1a33bb5db3 (before RW5d P4b), pinned: with
+#: The teacher's turn schema and doctrine as they stood at main 1a33bb5db3 (before teacher visuals), pinned: with
 #: teacher.visuals off the teacher is sent exactly these.
 TE1_SCHEMA_SHA256 = "9668bbc1796bd73e2169c6a402a8b5c656906cff03c75ce20f587eb3ba042dc0"
 TE1_DOCTRINE_SHA256 = "ecec5db5b07d2ceb878fbfc578a547c70011a7dc8cf2b25f6418475062d296ea"

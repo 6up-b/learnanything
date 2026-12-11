@@ -6,8 +6,8 @@ from __future__ import annotations
 from learnloop.db.repositories import Repository
 
 
-# The tables RW1a may write: the event envelope and the questions it already
-# writes for every Ask. Nothing else changes when a status flips (G2).
+# The tables an inquiry's status may write: the event envelope and the
+# questions every Ask already writes. Nothing else changes when a status flips.
 _ALLOWED = {"interaction_events", "question_events", "schema_migrations"}
 
 

@@ -57,8 +57,8 @@ def _one_cold_item_plan(
     tmp_path, *, reveal_kind: str = "tutor_answer", reveal_ago=timedelta(hours=26), start=START,
     version: str = SUCCESSOR,
 ):
-    """§12.9's reproduction (``test_f1k_a_non_routine_reveal_never_starves_the_plan``'s
-    setup): one eligible item, a cold retry created a day ago and due for an
+    """The reproduction in ``test_f1k_a_non_routine_reveal_never_starves_the_plan``'s
+    setup: one eligible item, a cold retry created a day ago and due for an
     hour, and a non-routine reveal of the item made before the task."""
 
     from tests.daily_plan_fakes import MovableClock, make_env, scheduled, seed_due

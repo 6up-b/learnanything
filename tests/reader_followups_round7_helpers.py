@@ -14,7 +14,7 @@ B = "pi_svd_define_003"
 
 
 def _dropped_retention(tmp_path, monkeypatch):
-    """Round 6's F18 state: B licensed by [D, R], R no longer in the receipt."""
+    """B licensed by [D, R], R no longer in the receipt."""
 
     vault, repo, session = _seeded(tmp_path)
     asked = [RF.Question(key=QD, purpose=RF.PURPOSE_DISCRIMINATING, learning_object_ids=["lo_svd_definition"]),

@@ -16,7 +16,7 @@ ITEM = "pi_svd_compute_001"
 
 
 class StuckFake(ReviewFakeClient):
-    """The M1/M2 fake, plus a stuck reading whenever the prompt asks for one."""
+    """The diagnosis fake (``ReviewFakeClient``), plus a stuck reading whenever the prompt asks for one."""
 
     def __init__(self, *, reading: dict | None = None, **kwargs) -> None:
         super().__init__(**kwargs)
@@ -34,7 +34,7 @@ class StuckFake(ReviewFakeClient):
 
     def _grading(self, request, context):
         # The joint grader (split off): the stuck reading when the joint
-        # prompt asks for one (review F3), the plain proposal otherwise.
+        # prompt asks for one, the plain proposal otherwise.
         self.contexts.append(context)
         base = super()._grading(request, context)
         model = request.result_model

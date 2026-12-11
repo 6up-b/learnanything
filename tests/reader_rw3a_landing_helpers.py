@@ -29,8 +29,8 @@ def _call(ctx, name, params):
 
 
 #: How the pick lands in today's plan (``engine.learner_pick``), by the
-#: session's budget: a new one-item pick block with its own decision (review
-#: F4), the item already planned (its block's decision), or a plan with
+#: session's budget: a new one-item pick block with its own decision, the
+#: item already planned (its block's decision), or a plan with
 #: nothing left open (an open-list pick: a presentation with no decision).
 CASES = {"new_pick_block": 3, "planned": 25, "open_list": 1}
 
@@ -40,7 +40,7 @@ def _world(tmp_path, monkeypatch, *, version: str = A):
     margin cue (an active error on lo_svd_definition, whose item cites ext1),
     a second item on that LO for "check me" to propose, and two one-minute
     items elsewhere that fill a small plan. ``version`` sets a later successor
-    (router R2b + R2c's landing runs the same check under the mixture)."""
+    (the router's mixture runs the same check)."""
 
     monkeypatch.setattr(clock_module.SystemClock, "now", lambda _self: FROZEN)
     paths = create_daily_plan_vault(
