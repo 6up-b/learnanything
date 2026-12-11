@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_causal_orchestrator.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def _seed_factor(
     second_repair: str | None = "repair:method",
     attempt_id: str = "att_orchestrator",
 ) -> tuple[str, str, str]:
-    """Two concrete P1 hypotheses plus the open-set arm, through the real API."""
+    """Two concrete hypotheses plus the open-set arm, through the real API."""
 
     common = {
         "attempt_id": attempt_id,

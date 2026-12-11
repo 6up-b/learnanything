@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_diagnosis_input_provenance.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def _rows(repository: Any, kind: str | None = None) -> list[dict[str, Any]]:
 
 
 class ProvenanceFake(ReviewFakeClient):
-    """The M1 fake with a chosen summary and, in the snapshot mode, the
+    """The diagnosis fake with a chosen summary and, in the snapshot mode, the
     workspace activity the transport reports (``activity(workspace)``)."""
 
     def __init__(self, *, analysis: str = "The learner keeps the last factor untransposed.",
@@ -175,7 +175,7 @@ def _record_drafted(world, lo_id: str, attempt_id: str, item_id: str) -> None:
 def _question(world, question_id: str, *, context: str, item: str | None, attempt: str | None = None,
               contract: str | None = None, text: str = "is a row swap a sign flip?", gap_id: str | None = None,
               record: bool = True) -> str:
-    """A learner question (``insert_question_event``, Q10) and its gap, with
+    """A learner question (``insert_question_event``) and its gap, with
     the gap's words recorded as the gap pipeline records them."""
 
     from learnloop.diagnosis.text_gaps.actions import ActionOutcome
@@ -226,13 +226,14 @@ def forbid_captures(monkeypatch) -> None:
         monkeypatch.setattr(module, "capture_context", forbidden)
 
 
-#: The final verify's two reopened findings: F2 renames a generated topic, F3 summarizes over a regraded C4 child.
+#: Two diagnosis inputs a capture can miss: a generated topic renamed by a writer that records nothing, and a summary
+#: over a C4 child regraded before the freeze.
 RENAMED = "Parity, renamed by a writer that recorded nothing"
 SUMMARY = "The learner drops the sign of a cofactor."
 
 
 def _f2_belief_from_a_renamed_topic(world) -> str:
-    """F2's reproduction. A generated topic's drafter recorded its safe
+    """A generated topic's drafter recorded its safe
     title; a writer that records nothing renames it; a stuck answer on it is
     read with the new title in its context (``sources.stuck_answer_text``),
     and the gap reader's belief statement repeats that title. Returns the
@@ -262,7 +263,7 @@ def _f2_belief_from_a_renamed_topic(world) -> str:
 
 
 def _f3_summary_over_a_c4_history_regraded_before_the_freeze(world) -> str:
-    """F3's reproduction. ``PEER`` (A) is a legacy joint model grading with
+    """``PEER`` (A) is a legacy joint model grading with
     no record and a C4 receipt naming ``att_b`` (B). The history store's
     grading marks are captured while B pins ``acv_own``; before the freeze
     B's evidence is replaced by evidence pinning ``acv_own_v2`` with its

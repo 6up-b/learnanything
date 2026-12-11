@@ -1,4 +1,4 @@
-"""Frozen pre-SR-3 placement oracle, from f44283f88e.
+"""The placement oracle as it was at f44283f88e, frozen.
 
 Only the placement algorithm is frozen; the same real stores and eligibility boundary
 are exercised by both journeys. No network or model calls.
@@ -19,7 +19,7 @@ def legacy_place(vault: Any, repository: Any, *, local_date: str, session_id: st
           planned: Iterable[str], chooser_items: Sequence[Any], lane: str | None,
           eligible_items: Eligible) -> list[Placement]:
     """The slots this boundary administers (before its decision): the day's undelivered checks, in the day's first
-    session only. ``chooser_items`` (none from the engine since Codex re-review F2) are never excluded.
+    session only. ``chooser_items`` (the engine passes none) are never excluded.
     An item no longer eligible is redrawn among the topic's eligible items in the plan's pool (its own uniform);
     with none, the slot waits for the next block."""
 
@@ -39,7 +39,7 @@ def legacy_place(vault: Any, repository: Any, *, local_date: str, session_id: st
         done = administered(connection)
         slots = {row["unit_id"]: row for row in A.rows(connection, A.CHECK, unit_like=f"{day_unit(local_date)}:%")}
     by_id = {str(item.practice_item_id): item for item in pool}
-    # Codex review F2: the reserved item is eligible whatever the chooser picked. The chooser's items are never
+    # The reserved item is eligible whatever the chooser picked. The chooser's items are never
     # excluded here: had they been, a check whose drawn item the policy also chose would go unadministered, so the
     # assessment would depend on the action. A collision reclassifies that chooser slot as the check instead.
     taken = set(planned)

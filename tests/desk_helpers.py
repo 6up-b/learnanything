@@ -1,4 +1,4 @@
-"""Builders for the Reader workbench v2 tests (spec §7.6, §18.1): readings, and synthetic historical
+"""Builders for the Reader workbench v2 tests: readings, and synthetic historical
 records for every adapter of the two span projections, plus a client that numbers its write batches.
 
 The migration-head fixture has no rows in the projections' source tables, so these seed them by SQL as the
@@ -178,7 +178,7 @@ BOOK = "ext_book"
 
 
 def seed_every_adapter(connection: Any) -> dict[str, Any]:
-    """One historical record per adapter of both projections (spec §7.6's table), on reading ``BOOK``."""
+    """One historical record per adapter of both projections, on reading ``BOOK``."""
 
     seed_reader_exchange(connection, question_event_id="qe_reader", extraction_id=BOOK, anchor="s2", selection=["s3"],
                          citations=[{"span_id": "s4"}, {"locator": f"span:{BOOK}/s5"}])

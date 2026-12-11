@@ -4,7 +4,7 @@ kept here because a test file never imports another (``tests/test_test_layout.py
 from __future__ import annotations
 
 
-#: The five tables the drop removes (refactor step J2, the table review's group A still dead at its tip).
+#: The five dead tables the drop removes (the table review's group A).
 J2_DROPPED_TABLES = frozenset({
     "angle_inventories",
     "family_evidence_cap_policies",

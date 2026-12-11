@@ -1,4 +1,4 @@
-"""A small multi-LO vault with graded history for the Slice 1 diagnosis tests.
+"""A small multi-LO vault with graded history for the diagnosis split tests.
 
 Graph (concepts): ``matrix_transpose`` is a prerequisite of
 ``singular_value_decomposition``, which is ``confusable_with``

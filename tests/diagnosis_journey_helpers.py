@@ -530,7 +530,7 @@ def reread_and_request_case(root):
 
 
 def router_learner_case(kind, root, patch):
-    """The probe router's learner lane at its tag (G2): the status read decides the factor's probe once (the probe
+    """The probe router's learner lane at its tag: the status read decides the factor's probe once (the probe
     coin fixed to ask or not), a reread draws nothing, the repair entry reads the same decision, and the quick check is
     accepted (when selected) or refused as needing the router's selection (when not)."""
 
@@ -623,7 +623,7 @@ CASES = (
     "causal_needs_disambiguation", "causal_started", "causal_decline", "cold_pass", "cold_fail",
     "fg1_ask_now", "fg1_wait", "value_stop", "budget_stop", "mid_check", "held_release", "regrade",
     "text_prerequisite", "recurrence_judge", "deterministic_classification",
-    # The probe router's doors (G2's characterization): FG1's hard refusals and the learner lane's rereads and requests.
+    # The probe router's doors: the follow-up door's hard refusals and the learner lane's rereads and requests.
     "fg1_refused_before_authoring", "fg1_refused_while_authoring", "causal_reread_and_request",
     # The probe router's learner lane at its tag: the router's one decision, offered or not.
     "router_learner_offered", "router_learner_not_selected",

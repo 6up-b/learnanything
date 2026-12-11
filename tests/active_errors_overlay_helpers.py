@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_active_errors_overlay.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ _DIAGNOSED = "The learner thinks V needs no transpose in the SVD."
 
 
 class _StatementFake(ReviewFakeClient):
-    """The M1 fake, with the diagnoser naming a misconception statement."""
+    """The diagnosis fake (``ReviewFakeClient``), with the diagnoser naming a misconception statement."""
 
     def __init__(self, *, causal_class: str = "learner_state", **kwargs):
         super().__init__(**kwargs)

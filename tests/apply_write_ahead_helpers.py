@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_apply_write_ahead.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ _PI_PAYLOAD = {
 def create_vault_registering_application(root: Path) -> VaultPaths:
     """The basic vault with the proposed item's ``application`` facet registered beside ``recall``.
 
-    From mvp-0.7 (KM2) applying an item that names an unregistered facet is refused, so the
+    From mvp-0.7 applying an item that names an unregistered facet is refused, so the
     proposal these helpers seed needs its facet in facets.yaml on a head vault."""
 
     paths = create_basic_vault(root)

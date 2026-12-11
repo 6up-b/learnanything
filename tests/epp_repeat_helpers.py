@@ -1,4 +1,4 @@
-"""Builders for the repeat-capture tests (evidence packets EPp, its second part): a frozen-clock AD journey in which
+"""Builders for the repeat-capture tests: a frozen-clock AD journey in which
 the plan serves an item the learner attempted three days before, and the comparison of two copies of it, one with
 the predecessor's repeat receipts and one without. No network, no model call."""
 

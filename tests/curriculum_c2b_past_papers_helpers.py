@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_curriculum_c2b_past_papers.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ PROB_PAPER = {"prob_q1": ("Question 1", [("Find P(A | B) for the two urns and ju
 
 
 def _two_subject_vault(tmp_path, *, config: str = ""):
-    """C3's exam-scope vault (linear algebra, past papers testing PAST_PAPER_LOS) plus a second
-    active subject, Probability, whose own past paper tests lo_bayes. No syllabus input."""
+    """The exam-scope vault (``build_exam_scope_vault``: linear algebra, past papers testing PAST_PAPER_LOS) plus a
+    second active subject, Probability, whose own past paper tests lo_bayes. No syllabus input."""
 
     paths, repository = build_exam_scope_vault(tmp_path / "vault", config=config)
     add_subject(paths.root, "probability", "Probability")

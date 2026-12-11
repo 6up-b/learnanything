@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_daily_plan_build.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -70,6 +70,6 @@ def _seed_wide(repository):
         seed_due(repository, item, due=FUTURE, last=LAST)
     for item in ("pi_m1a", "pi_m1b", "pi_m2a"):
         seed_due(repository, item, due=PAST, last=LAST)
-    # lo_r1 is the repair LO: an open diagnosed problem (owner decision
-    # 2026-10-12), not just its recent errors.
+    # lo_r1 is the repair LO: an open diagnosed problem, not just its recent
+    # errors.
     seed_open_problem(repository, "lo_r1")

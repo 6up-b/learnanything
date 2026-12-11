@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_ad23_contract.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -30,25 +30,25 @@ T0 = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
 RUN = T0 + timedelta(minutes=30)
 PUBLIC = ("pi_p1", "pi_p2", "pi_p3")
 #: A public, never-attempted candidate whose only history is an answer to a held-out revision and the
-#: reveal that followed it (Codex verify F20, fix round 11: exposure and recent-reveal checks).
+#: reveal that followed it (for the exposure and recent-reveal checks).
 P4 = "pi_p4"
-#: A public item whose bound public answer has frozen relatedness loadings (F38, fix round 11).
+#: A public item whose bound public answer has frozen relatedness loadings.
 LOADED = "pi_hist"
 GOAL = "goal_r11"
-#: A public grounding span held out while the cross-source request is in flight (F34's time-varying
+#: A public grounding span held out while the cross-source request is in flight (the time-varying
 #: case, in both copies): no request dispatched after that may quote it. ``LATE`` holds it then.
 LATE_SPAN = "late_span"
 LATE: list[str] = []
 SUBJECT = "linear-algebra"
 RUN_R11 = "rel_run_r11"
-#: The owner's defaults for AD1's outside forecasters and feature audit (both ON, decided 2026-10-18),
+#: The defaults for AD's outside forecasters and feature audit (both ON),
 #: which ``ad23_vault`` turns off for the other suites; the differential contract runs them (fakes).
 OWNER_FORECASTERS = '["llm_v1:item", "llm_v3:llm", "llm_v3:decider"]'
 AD_DERIVED = ("ad_state", "ad_attempt_trace", "item_forecast_scores")
-#: Tables whose new rows the differential does not compare (R2: the incumbent and predecessor are
+#: Tables whose new rows the differential does not compare (the incumbent and predecessor are
 #: out of scope), each named with its reason. That AD reads none of them is the guard's, by
 #: construction (``protected_tables``: DENIED, but for the ``mastery_ekf`` carve-out; and
-#: ``test_ad_guard.py``), no longer a trace of this harness.
+#: ``test_ad_guard.py``), not a trace of this harness.
 _INCUMBENT_ANSWER = "the incumbent's own answer pipeline, writing from the incumbent's state (which counts the protected answers by design)"
 OUT_OF_SCOPE: dict[str, str] = {
     "attempt_completion_work": _INCUMBENT_ANSWER,
@@ -68,7 +68,7 @@ OUT_OF_SCOPE: dict[str, str] = {
     "attempt_lifecycle_inputs": _INCUMBENT_ANSWER,
 }
 #: Tables AD reads whose raw rows differ by construction (they hold the protected items' own rows):
-#: compared as AD reads them, through the material view, instead of raw (fix round 12, F42).
+#: compared as AD reads them, through the material view, instead of raw.
 COMPARED_THROUGH_VIEW: dict[str, str] = {
     "practice_item_state": "out['item_states']: MaterialView.item_states, what AD's admission and generation read",
     # mvp-0.65: the incumbent's answer pipeline numbers every application, the protected answers included, so the
@@ -78,9 +78,9 @@ COMPARED_THROUGH_VIEW: dict[str, str] = {
 }
 #: The report's protection disclosure: what the view withheld (it differs by construction).
 DISCLOSURE = ("protection", "generated_at", "protected_readings")
-#: (Round 8: ``protected_readings`` counts the reading events Option B leaves out; the deleted copy
-#: has none to count.)
-#: The incumbent's live forecast (AD1's ``mastery_ekf`` receipt): AD records the non-AD system's own
+#: (``protected_readings`` counts the reading events left out with a reading that holds withheld blocks; the
+#: deleted copy has none to count.)
+#: The incumbent's live forecast (AD's ``mastery_ekf`` receipt): AD records the non-AD system's own
 #: mastery state verbatim as its comparator. That state is evidence the incumbent owns (an exam
 #: answer is evidence there by design), it trains and selects nothing in AD, and it quotes no
 #: material; it is the one AD write whose inputs are not AD's to filter, so the contract compares
@@ -117,9 +117,9 @@ def _attempt(paths, item_id: str, *, at: datetime, latency: int, correct: bool =
 
 def _base(tmp_path, *, coupled: bool = True) -> Any:
     """The public vault: three new items in a planned block, a public item with public history, a
-    public reading receipt and a commission draw for the LO's cell. Fix round 11 adds: a fourth
+    public reading receipt and a commission draw for the LO's cell; also a fourth
     never-attempted candidate (``pi_p4``), a goal over the LO, a public grounding link, a public
-    answer bound to a presentation (its frozen loadings are written per copy), the owner's default
+    answer bound to a presentation (its frozen loadings are written per copy), the default
     outside forecasters and feature audit, and ``learned_coupling`` as the run's config asks."""
 
     from learnloop.adaptive_difficulty.generation import rung_features
@@ -133,9 +133,9 @@ def _base(tmp_path, *, coupled: bool = True) -> Any:
                        config="[router]\nenabled = false\n[hints.maps]\nbuild_on_serve = false\n")
     for item in (*PUBLIC, "pi_hist", P4):
         set_item(paths, item, surface_family="fam_public")
-    # A second public facet, so a relatedness loading has somewhere public to land (F38).
+    # A second public facet, so a relatedness loading has somewhere public to land.
     set_item(paths, LOADED, evidence_facets=["recall", "apply_pub"], evidence_weights={"recall": 0.5, "apply_pub": 0.5})
-    # Source-backed public items for the temporal scenarios (fix round 13): pi_p2 cites sec2_span (its
+    # Source-backed public items for the temporal scenarios: pi_p2 cites sec2_span (its
     # revision is replaced in the run, then that former source is held out), pi_p3 cites sec4_span
     # (held out in the run: a protection change in the subject).
     for item, span in (("pi_p2", "sec2_span"), ("pi_p3", "sec4_span")):
@@ -143,7 +143,7 @@ def _base(tmp_path, *, coupled: bool = True) -> Any:
     _owner_defaults(paths)
     _goal(paths)
     _attempt(paths, "pi_hist", at=T0 - timedelta(days=2), latency=90, correct=False)
-    # P4 is in the plan's queue and universe (the compose fix round 2): AD's candidates are members of
+    # P4 is in the plan's queue and universe: AD's candidates are members of
     # the plan's admitted pool, so a candidate whose only history is a withheld answer must be a member
     # in both copies alike. With the pool classified from the raw item states it is a member only with
     # the answer absent (6 violations); classified with AD's view's states, as every incumbent verdict
@@ -171,7 +171,7 @@ def _base(tmp_path, *, coupled: bool = True) -> Any:
                            "VALUES ('pp_load_r11', 'blk_load_r11', ?, 'chooser', ?)",
                            (LOADED, _iso(T0 - timedelta(days=1, hours=12, minutes=5))))
         connection.commit()
-    # A saved historical revision of pi_p1 citing the late span (fix round 13, F45's temporal case:
+    # A saved historical revision of pi_p1 citing the late span (the temporal case:
     # holding that span out changes the subject's protection while every current prompt stays the same).
     from learnloop.adaptive_difficulty.feature_audit import item_revision
     from learnloop.vault.models import CanonicalExercise
@@ -209,7 +209,7 @@ def _base(tmp_path, *, coupled: bool = True) -> Any:
     return paths
 
 
-#: Fix round 12's public material (both copies): the extraction's real document IR and source
+#: The public material the production paths need (both copies): the extraction's real document IR and source
 #: revision (so the production Reader mapping, not a stand-in, maps it), the LO's provenance into it,
 #: Reader telemetry the sweep turns into receipts, a public dose offer to deliver, a serve-time
 #: commission for the background worker, and a second goal naming only the protected-only facet.
@@ -245,7 +245,7 @@ def _base_r12(paths) -> None:
                                   page_start=1, page_end=1, span_ids=list(spans)))
     _persist(repository, DocumentIR(extractor="marker", extractor_version="1", units=units, blocks=blocks, assets=[],
                                     health=ExtractionHealth()), revision_id="rev_r9", extraction_id=EXT)
-    # A second, CLEAN reading of the book (round 8, Option B): no withheld block touches it, so AD
+    # A second, CLEAN reading of the book: no withheld block touches it, so AD
     # reads it in both copies and the run's reading stages have an effect to compare.
     clean = [DocumentBlock.build(span_id="clean_span", block_type="Text", text="Clean public teaching text.",
                                  ordinal=0, page=1, section_path=["clean_sec"])]
@@ -295,7 +295,7 @@ def _base_r12(paths) -> None:
             "chosen_item_id": None, "chosen_point": rung_features(point), "propensity": 1.0, "empty_support": False,
             "state_hash": "h", "versions": {}, "algorithm_version": "mvp-0.30",
             "created_at": _iso(T0 - timedelta(hours=6))})
-        # Fix round 13's expiry boundary: a public commission drawn outside any job expires seven days
+        # The expiry boundary: a public commission drawn outside any job expires seven days
         # after its draw, here two and a half hours into the run (inside the advancing clock's span).
         ad_serving.insert_selection(connection, {"protection_epoch": SEEDED,
             "id": EXPIRING_COMMISSION, "decision_key": "commission:apply_pub:retrieval:r13", "kind": "commission",
@@ -308,8 +308,8 @@ def _base_r12(paths) -> None:
 
 
 def _owner_defaults(paths) -> None:
-    """The owner's defaults for the outside forecasters and the feature audit (both on), and a
-    daily dose budget of two extras (the default is three) so one draw decides it (F47, round 14)."""
+    """The defaults for the outside forecasters and the feature audit (both on), and a
+    daily dose budget of two extras (the default is three) so one draw decides it."""
 
     path = paths.root / "learnloop.toml"
     text = path.read_text(encoding="utf-8")
@@ -319,7 +319,7 @@ def _owner_defaults(paths) -> None:
 
 
 def _goal(paths) -> None:
-    """A public goal over the LO's concept (goal practice generation, F37)."""
+    """A public goal over the LO's concept (for goal practice generation)."""
 
     concept = load_vault(paths.root).learning_objects[LO].concept
     write_yaml(paths.goals_path, {"schema_version": 1, "goals": [{
@@ -329,7 +329,7 @@ def _goal(paths) -> None:
 
 
 def _epoch(paths, *, held: bool = True) -> str:
-    """The copy's protection epoch now, with the harness's held-out spans (the AD23 redesign, E2), or
+    """The copy's protection epoch now, with the harness's held-out spans, or
     (``held`` False) before any was held out."""
 
     from learnloop.adaptive_difficulty.material_view import detached_view
@@ -345,25 +345,25 @@ def _epoch(paths, *, held: bool = True) -> str:
 
 def _per_copy(paths, *, protected: bool) -> str:
     """Rows both copies have, written in each because their tables are append-only by trigger, with
-    the protected copy's protected parts (fix rounds 11-12). Returns the copy's protection epoch.
+    the protected copy's protected parts. Returns the copy's protection epoch.
 
     * the frozen serve inputs of ``pp_load_r11`` (``pi_hist``'s public bound answer): a public
-      loading, and in the protected copy one onto the protected-only facet too (F38's frozen half);
+      loading, and in the protected copy one onto the protected-only facet too;
     * an adopted coupling version and its run, proposed at the copy's current protection epoch: a
       public loading of ``pi_p1``'s revision, and in the protected copy a loading of
-      it onto the protected-only facet and one of ``pi_secret``'s revision (round 11's per-loading
-      revalidation);
+      it onto the protected-only facet and one of ``pi_secret``'s revision (each loading is
+      revalidated on its own);
     * in the protected copy only, a later run proposed BEFORE the material was protected (it records
       the epoch from before any material was held out): an LO-to-LO coupling and a public-to-public loading (out
-      of force at the current epoch: E2);
-    * in the protected copy only, the held-out source's canonical note (F40)."""
+      of force at the current epoch);
+    * in the protected copy only, the held-out source's canonical note."""
 
     from learnloop.adaptive_difficulty.feature_audit import item_revision
     from learnloop.db.stores import ad_serving
     from learnloop.db.stores.judgments import append_judgment
 
     if protected:
-        # The held-out source's canonical note first (F40): it is part of what the copy withholds, so
+        # The held-out source's canonical note first: it is part of what the copy withholds, so
         # of the epoch the rows below record.
         with closing(connect(paths.sqlite_path)) as connection:
             connection.execute("UPDATE source_revisions SET note_id = 'note_r12' WHERE id = 'rev_r9'")
@@ -380,7 +380,7 @@ def _per_copy(paths, *, protected: bool) -> str:
     vault = load_vault(paths.root)
     loaded_hash, loaded_json = item_revision(vault.practice_items[LOADED])
     p1_hash = item_revision(vault.practice_items["pi_p1"])[0]
-    # AD's frozen loadings at the copy's own epoch (round 2: a frozen row is read only at the epoch it was
+    # AD's frozen loadings at the copy's own epoch (a frozen row is read only at the epoch it was
     # frozen under, so it can name no facet only withheld material names).
     frozen = {"apply_pub": 0.4}
     with closing(connect(paths.sqlite_path)) as connection:
@@ -479,7 +479,7 @@ def _protect(paths) -> dict[str, Any]:
             (LO, content_hash, _iso(T0 - timedelta(hours=1)), _iso(T0 - timedelta(hours=1))))
         connection.commit()
     # Wrong, so the incumbent's evidence on the LO reaches three with a low ability: the legacy rung
-    # would drop its uncertainty step (Codex verify F21's threshold transition, fix round 10).
+    # would drop its uncertainty step (the threshold transition).
     hist_attempt = _attempt(paths, "pi_hist", at=T0 - timedelta(minutes=50), latency=60000,
                             presentation_id="pp_hist_r9", correct=False)
     repository = Repository(paths.sqlite_path)
@@ -487,11 +487,11 @@ def _protect(paths) -> dict[str, Any]:
         connection.execute("INSERT INTO reveal_events(id, practice_item_id, learning_object_id, source_kind, amount, "
                            "basis, created_at) VALUES ('rv_r9', 'pi_secret', ?, 'tutor_answer', 1.0, 'overlap', ?)",
                            (LO, _iso(T0 - timedelta(minutes=40))))
-        # A reveal on the PUBLIC item, belonging to the answer given to its held-out revision (F20).
+        # A reveal on the PUBLIC item, belonging to the answer given to its held-out revision.
         connection.execute("INSERT INTO reveal_events(id, practice_item_id, learning_object_id, source_kind, amount, "
                            "basis, attempt_id, created_at) VALUES ('rv_hist_r9', 'pi_hist', ?, 'answer_display', 1.0, "
                            "'overlap', ?, ?)", (LO, hist_attempt, _iso(T0 - timedelta(minutes=45))))
-        # Protected completion -> next-serve pairs on an earlier plan (F28): five-minute feedback dwell.
+        # Protected completion -> next-serve pairs on an earlier plan: five-minute feedback dwell.
         secret_attempt = connection.execute(
             "SELECT id FROM practice_attempts WHERE practice_item_id = 'pi_secret'").fetchone()[0]
         connection.execute(
@@ -533,7 +533,7 @@ def _protect(paths) -> dict[str, Any]:
         "question_md": "SENTINEL_QUESTION_AX9: what does the held-out passage say?", "expected_answer_md": "x",
         "span_ids": ["h4"], "prompt_version": "qc-v1", "scope_kind": "inquiry", "question_style": "recall",
         "anchor_span_ids": ["public_anchor"], "inquiry_root_event_id": "root-r9"}, clock=_Frozen(T0))
-    # An answered question with a public anchor citing a held-out span (Codex verify F31), and its
+    # An answered question with a public anchor citing a held-out span, and its
     # self-check verdict: the sweep must write nothing for either.
     from learnloop.reader import reader_quick_check as RQC
 
@@ -551,15 +551,15 @@ def _protect(paths) -> dict[str, Any]:
 
 
 def _protect_r11(paths, *, hist_attempt: str) -> None:
-    """Fix round 11's protected material (the classes the round-10 verify named):
+    """Protected material of the exposure, reveal, selection and grounding classes:
 
     * ``pi_p4`` (public, never attempted in the absent copy): an answer to its held-out earlier
       revision (``h6``) and the answer display that followed it, inside the cold retrieval delay
-      and above the auto-prime threshold (F20: pre-exposure and the recent-reveal exclusion);
+      and above the auto-prime threshold (pre-exposure and the recent-reveal exclusion);
     * a tutor question asked during ``pi_hist``'s held-out-revision answer, and the reveal it caused
       (a reveal resolved through its question's attempt);
     * a band-mode serve selection that chose ``pi_secret``, and a commission of a cell on the
-      protected-only facet (F39: the report's selection cohort);
+      protected-only facet (the report's selection cohort);
     * a grounding link from the LO to a held-out span (the cross-source generation context)."""
 
     from learnloop.adaptive_difficulty.feature_audit import item_revision
@@ -606,7 +606,7 @@ def _protect_r11(paths, *, hist_attempt: str) -> None:
             "mode": "band", "block_id": block_id, "slot_position": 1, "slot_item_id": "pi_secret",
             "support": [{"ref": "pi_secret", "p_bar": 0.75, "p_band": 0.6, "info": 0.1, "propensity": 1.0}],
             "chosen_item_id": "pi_secret", "chosen_point": None, "created_at": _iso(T0 - timedelta(hours=1))})
-        # F39 (fix round 12): an empty-support draw of a slot planned with the held-out item.
+        # An empty-support draw of a slot planned with the held-out item.
         ad_serving.insert_selection(connection, {"protection_epoch": SEEDED,
             **base, "id": "sel_empty_r12", "decision_key": "serve:r12:empty", "kind": "serve", "cell_facet": None,
             "cell_capability": None, "mode": "empty_support", "block_id": block_id, "slot_position": 2,
@@ -628,12 +628,12 @@ def _protect_r11(paths, *, hist_attempt: str) -> None:
 
 
 def _protect_r14(paths) -> None:
-    """Fix round 14's protected material (protected copy only):
+    """Protected material in a tutor exchange's recorded context and a dose draw's origin (protected copy only):
 
     * a Reader tutor exchange whose anchor is public but whose recorded context (a source span and a
-      citation) quotes a held-out span (F46: the complete recorded context decides);
+      citation) quotes a held-out span (the complete recorded context decides);
     * a dose draw made today at a held-out section (its origin) whose extra, a worked example in a
-      public section, was delivered (F47: a protected origin removes the draw from the budget)."""
+      public section, was delivered (a protected origin removes the draw from the budget)."""
 
     from learnloop.db.stores import ad_serving
 
@@ -660,10 +660,10 @@ def _protect_r14(paths) -> None:
 
 
 def _protect_fr3(paths) -> None:
-    """Review round 3's protected material (protected copy only): ``pi_p4`` opened OUTSIDE the plan at an earlier
-    revision cut from held-out material (``h6``), its contract frozen at the presentation (the revision saved), then
-    the item replaced by its public revision and the answer graded against that contract: no plan presentation, no
-    scheduler selection, only the contract names what the learner answered (FR3-1)."""
+    """Protected material only an answer's frozen contract names (protected copy only): ``pi_p4`` opened OUTSIDE the
+    plan at an earlier revision cut from held-out material (``h6``), its contract frozen at the presentation (the
+    revision saved), then the item replaced by its public revision and the answer graded against that contract: no plan
+    presentation, no scheduler selection, only the contract names what the learner answered."""
 
     from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
     from learnloop.clock import FrozenClock
@@ -686,13 +686,12 @@ def _protect_fr3(paths) -> None:
 
 
 def _protect_r4(paths) -> None:
-    """Review round 4's protected material (protected copy only), answers to a revision of ``pi_p4`` nothing saved
-    (R4-S7; the item has protected material on record, its held-out revision ``h6``, so neither can be shown public):
+    """Protected material in answers to a revision of ``pi_p4`` nothing saved (protected copy only); the item has
+    protected material on record, its held-out revision ``h6``, so neither can be shown public:
 
     * a grade-frozen contract citing a held-out revision whose snapshot was never saved (an mvp-0.74/0.75 contract
-      frozen at the grade), the item since replaced by its public revision (FR3-1's unknown hash);
-    * a repeat plan presentation that froze no revision (no serve-input row, no selection), answered (FR3-2's
-      repeat)."""
+      frozen at the grade), the item since replaced by its public revision (an unknown hash);
+    * a repeat plan presentation that froze no revision (no serve-input row, no selection), answered."""
 
     from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
     from learnloop.clock import FrozenClock
@@ -735,11 +734,11 @@ def _protect_r4(paths) -> None:
 
 
 def _protect_r13(paths) -> None:
-    """Fix round 13's protected material (protected copy only):
+    """Protected material in a canonical note, the daily passage slot and a reading tie (protected copy only):
 
-    * an answered Reader tutor question on the held-out source's canonical note (F43);
+    * an answered Reader tutor question on the held-out source's canonical note;
     * a passage-view receipt from a held-out span that occupies the LO's one daily passage slot on the
-      day a public passage view is waiting for the sweep (F44), with its exposure event;
+      day a public passage view is waiting for the sweep, with its exposure event;
     * a reading receipt from held-out material stamped exactly as the public one (an ordering tie)."""
 
     from learnloop.db.stores import ad_receipts
@@ -776,7 +775,7 @@ class _Frozen:
 
 
 def _protected_offers(paths, question_id: str) -> None:
-    """Three dose draws that offered the protected question, each delivered in its own visit (F35).
+    """Three dose draws that offered the protected question, each delivered in its own visit.
     They are derived from protected material, so the absent copy never has them."""
 
     from learnloop.db.stores import ad_serving
@@ -854,14 +853,13 @@ def _predicate_raises(monkeypatch) -> None:
 
 
 def _carve_outs(monkeypatch) -> None:
-    """The accepted carve-outs, each excluded at its one field by name (R2):
+    """The accepted carve-outs, each excluded at its one field by name:
 
-    * the incumbent's live forecast that AD1 records as its comparator (``mastery_ekf``) is evidence
+    * the incumbent's live forecast that AD records as its comparator (``mastery_ekf``) is evidence
       the incumbent owns; its rows are left out of the compared writes (``INCUMBENT``), and the copy
       ``llm_v3``'s frozen state quotes of it (``learner.incumbent``, read by
       ``outside._incumbent_inputs``) is pinned to one value in both runs, so the hashes derived from
-      the state compare everything else (round 9's recorded boundary, kept by the round-10 verify's
-      judgment (c) and the round-11 ruling R2)."""
+      the state compare everything else."""
 
     from learnloop.adaptive_difficulty import outside
 
@@ -869,7 +867,7 @@ def _carve_outs(monkeypatch) -> None:
         "p_success": None, "mastery_state": "carve-out: the incumbent's mastery_ekf comparator"})
 
 
-#: The harness's ONE operation clock (fix rounds 13-14, F42), frozen at ``RUN`` identically in both
+#: The harness's ONE operation clock, frozen at ``RUN`` identically in both
 #: copies. Every operation the harness calls reads it: the system clock, the model-call records' clock,
 #: and each explicit ``clock=``, ``now=``, ``as_of=`` and ``served_at=`` (``_OP``).
 def _now() -> datetime:
@@ -896,7 +894,7 @@ def _deterministic(monkeypatch) -> None:
     _reset_ids(monkeypatch)
     monkeypatch.setattr(clock_module.SystemClock, "now", lambda _self: _now())
     # The model-call records' own wall clock (``datetime.now`` in ``ai.execution`` and the model-call
-    # store), frozen at the source as the system clock is (fix round 12: no stamp is normalised).
+    # store), frozen at the source as the system clock is (no stamp is normalised).
     import learnloop.ai.execution as execution
     import learnloop.db.stores.model_calls as model_calls
 
@@ -914,7 +912,7 @@ def _reset_ids(monkeypatch, stage: int = 0) -> None:
     """Each entry point mints ids from its own fixed millisecond, so a non-AD write an earlier
     entry point made only in one copy (state sync of the protected items) never shifts the ids
     of a later one, and no two stages mint the same id. The same holds for the uuid4 ids the
-    judgment ledger and the model-call records mint (fix round 11)."""
+    judgment ledger and the model-call records mint."""
 
     import uuid
 
@@ -924,7 +922,7 @@ def _reset_ids(monkeypatch, stage: int = 0) -> None:
 
     monkeypatch.setattr(ids, "_last_timestamp_ms", 1_790_000_000_000 + 1_000 * stage)
     monkeypatch.setattr(ids, "_last_randomness", 0)
-    # Decision records and traces draw from a stream of their own (arc B fix 3), reset the same way.
+    # Decision records and traces draw from a stream of their own, reset the same way.
     from learnloop import provenance
 
     records = ids.UlidStream()
@@ -947,12 +945,12 @@ def _rows(path, table: str) -> list[tuple]:
 
 
 def _disclosed(paths, table: str, row: tuple) -> tuple:
-    """The protection epoch (E2: a digest of the protected material, so it differs by construction)
+    """The protection epoch (a digest of the protected material, so it differs by construction)
     is compared by what it means, whether it is the copy's current epoch, never by value: in a
     relatedness run's units and key, a relatedness claim's or model call's key, and a frozen
     outside-forecast state. Those fields, by name, are the only ones rewritten. A decision record's
     ``created_at`` is the wall clock, not the frozen run clock (ADR-017), so the two copies' records are
-    compared by everything else. A grade record's ``facts.fsrs`` (refactor B8) is the incumbent's own FSRS
+    compared by everything else. A grade record's ``facts.fsrs`` is the incumbent's own FSRS
     review, copied from what ``attempt_surprise`` and ``practice_item_state`` hold (both the incumbent's, outside
     this comparison), so it is set aside by name, as those tables are."""
 
@@ -991,7 +989,7 @@ def _columns(path, table: str) -> list[tuple]:
 
 
 def _open_commissions(paths) -> list[str]:
-    """The commissions open now, as AD's view sees them (the expiry boundary, fix round 13)."""
+    """The commissions open now, as AD's view sees them (the expiry boundary)."""
 
     from learnloop.adaptive_difficulty.material_view import detached_view as material_view
     from learnloop.clock import utc_now_iso
@@ -1018,7 +1016,7 @@ def _strip(value: Any) -> Any:
 class _Generator:
     """The commissioned generation's model client: records the serialized authoring request.
     ``repair``: every answer carries one invalid item, so the one-shot repair request is made too
-    (fix round 11: the repair dispatch is part of the pipeline)."""
+    (the repair dispatch is part of the pipeline)."""
 
     provider_name = "codex"
     provider_type = "test"
@@ -1134,7 +1132,7 @@ def _run(paths, monkeypatch) -> dict[str, Any]:
                                 sort_keys=True, default=str)
     out["prompts"].append(out["outside"])
 
-    # Fix round 11 (R2): the outside forecasters dispatched from the serves' frozen inputs, and the
+    # The outside forecasters dispatched from the serves' frozen inputs, and the
     # item preparation (the feature audit, then ``llm_v1:item``) over every item id, all on fakes.
     from learnloop.adaptive_difficulty.background import prepare_items
     from learnloop.adaptive_difficulty.outside import Clients, forecast_presentation
@@ -1148,8 +1146,8 @@ def _run(paths, monkeypatch) -> dict[str, Any]:
         for presentation_id in presentations]
     _reset_ids(monkeypatch, 7)
     # The public ids (a caller names the same items in both copies; a withheld id's own handling is
-    # AD1's tested ``protected`` outcome).
-    # pi_p3 is left out: never audited, it is never snapshotted (F38's temporal case needs a revision
+    # AD's tested ``protected`` outcome).
+    # pi_p3 is left out: never audited, it is never snapshotted (the loadings' temporal case needs a revision
     # that only the relatedness run's recorded context remembers, as with the feature audit off).
     out["preparation"] = _strip_ids(prepare_items(vault, repository, ["pi_p1", "pi_p2", "pi_hist", P4],
                                                   clients=Clients(llm=llm, decider=decider),
@@ -1169,8 +1167,8 @@ def _run(paths, monkeypatch) -> dict[str, Any]:
     out["generation"] = generator.prompts
     out["prompts"] += generator.prompts
 
-    # Fix round 11 (R2): goal practice (its focus facets, F37) and cross-source practice (its
-    # grounding spans, F34), each answered with an invalid item so the repair request is made too.
+    # Goal practice (its focus facets) and cross-source practice (its
+    # grounding spans), each answered with an invalid item so the repair request is made too.
     from learnloop.content.authoring.practice_generation import (
         generate_cross_source_practice_proposal,
         generate_goal_practice_proposal,
@@ -1188,11 +1186,11 @@ def _run(paths, monkeypatch) -> dict[str, Any]:
             (10, "cited", lambda client: generate_post_probe_practice_proposal(
                 paths.root, client, learning_object_ids=[LO], require_completed_probe=False, target_items_per_lo=9,
                 max_new_per_lo=1, source_refs=cited)),
-            # F37 (fix round 12): a goal whose only facet only a protected item measures has no scope.
+            # A goal whose only facet only a protected item measures has no scope.
             (11, "goal_protected", lambda client: generate_goal_practice_proposal(
                 paths.root, client, goal_id=GOAL_PROTECTED, target_items_per_lo=9, max_new_per_lo=1))):
         _reset_ids(monkeypatch, stage)
-        # Cross-source and cited: the late span is held out while the first request is in flight (F34).
+        # Cross-source and cited: the late span is held out while the first request is in flight.
         repairing = _Generator(repair=True, during_first=(lambda: LATE.append(LATE_SPAN))
                                if name in ("cross_source", "cited") else None)
         try:
@@ -1204,7 +1202,7 @@ def _run(paths, monkeypatch) -> dict[str, Any]:
         out["after_late_protection"] = out.get("after_late_protection", []) + repairing.after_change
         LATE.clear()
 
-    # The background commission queue and its worker (fix round 12, F42): the serve-time commission
+    # The background commission queue and its worker: the serve-time commission
     # queued on the vault's durable job queue and generated by the ingest worker, in the foreground.
     import learnloop.content.pipeline.jobs as J
     from learnloop.adaptive_difficulty.generation import schedule_commission_generation
@@ -1244,12 +1242,12 @@ def _run(paths, monkeypatch) -> dict[str, Any]:
     # The dose arm: a fresh boundary, and the boundary of the earlier draw that offered the question.
     _reset_ids(monkeypatch, 4)
     dose_view = material_view(vault, repository)
-    # The production Reader mapping (fix round 12, F42): no stand-in.
+    # The production Reader mapping: no stand-in.
     fresh = D.decide(vault, repository, D.Boundary(visit_id="visit_new", extraction_id=EXT_CLEAN,
                                                    section_id="clean_sec"), clock=_OP, view=dose_view)
     old = D.decide(vault, repository, D.Boundary(visit_id="visit_old", extraction_id=EXT_CLEAN,
                                                  section_id="clean_sec"), clock=_OP, view=dose_view)
-    # The mixed reading's boundary: ineligible before any draw in both copies (Option B, round 8).
+    # The mixed reading's boundary: ineligible before any draw in both copies.
     out["dose_mixed"] = D.decide(vault, repository, D.Boundary(visit_id="visit_mixed", extraction_id=EXT,
                                                                section_id="sec1"), clock=_OP, view=dose_view).as_dict()
     out["dose"] = [fresh.as_dict()]
@@ -1257,7 +1255,7 @@ def _run(paths, monkeypatch) -> dict[str, Any]:
     # A late uptake callback for each earlier offer (protected in one copy, absent in the other).
     out["uptake"] = [D.record_uptake(vault, repository, f"{DOSE_DRAW_ID}_{k}", "taken", clock=_OP)
                      if _has_draw(paths, f"{DOSE_DRAW_ID}_{k}") else None for k in range(3)]
-    # The public offer's delivery. Its reading holds withheld blocks, so (Option B, round 8) the draw
+    # The public offer's delivery. Its reading holds withheld blocks, so the draw
     # is withheld in the protected copy and deleted with its reading in the absent one: no delivery
     # is recorded in either.
     out["delivery"] = D.record_uptake(vault, repository, PUBLIC_DRAW, "delivered", clock=_OP) \
@@ -1282,7 +1280,7 @@ def _run(paths, monkeypatch) -> dict[str, Any]:
 
     out["open_commissions"].append(_open_commissions(paths))
 
-    # Every table's new rows (fix round 11, R2: not a hand-kept list, so the next writer is compared
+    # Every table's new rows (not a hand-kept list, so the next writer is compared
     # too), less the incumbent's own tables (``OUT_OF_SCOPE``, each with its reason).
     out["writes"] = {table: sorted((_disclosed(paths, table, row)
                                     for row in set(_rows(paths.sqlite_path, table)) - before.get(table, set())
@@ -1291,13 +1289,13 @@ def _run(paths, monkeypatch) -> dict[str, Any]:
                      if table not in OUT_OF_SCOPE and table not in COMPARED_THROUGH_VIEW}
     out["derived"] = {table: [row for row in _rows(paths.sqlite_path, table) if INCUMBENT not in row]
                       for table in AD_DERIVED}
-    # ``practice_item_state`` as AD reads it (fix round 12, F42: AD's admission and generation read
+    # ``practice_item_state`` as AD reads it (AD's admission and generation read
     # it, so it is compared, through the view's reader, for every item the absent copy also has).
     view = material_view(load_vault(paths.root), Repository(paths.sqlite_path))
     with closing(connect(paths.sqlite_path, read_only=True)) as connection:
         if hasattr(view, "item_states"):
             states = view.item_states(connection)
-        else:  # a commit before round 12 (a fail-before run): what AD read then, the raw states
+        else:  # a commit without the view's reader (a fail-before run): what AD read then, the raw states
             states = {key: state for key, state in Repository(paths.sqlite_path).practice_item_states().items()
                       if not view.withheld(key)}
     out["item_states"] = {item_id: [state.difficulty, state.stability, state.retrievability, state.due_at,
@@ -1348,13 +1346,13 @@ def make_copies(tmp_path, *, coupled: bool):
     _protected_offers(protected_paths, seeded["question"])
     _per_copy(absent_paths, protected=False)
     _per_copy(protected_paths, protected=True)
-    # Option B (round 8): the protected copy's one reading holds withheld blocks, so it is absent
+    # The protected copy's one reading holds withheld blocks, so it is absent
     # for AD's reading signals; the absent copy is the row deletion of that reading (its blocks,
     # units, assets and reading events; its items kept).
     from tests.ad_ingest_fakes import delete_reading
 
     delete_reading(absent_paths.sqlite_path, EXT)
-    # AD's own seeded rows were written under each copy's protection as it stands now (round 2).
+    # AD's own seeded rows were written under each copy's protection as it stands now.
     for paths in (protected_paths, absent_paths):
         restamp(paths, _epoch(paths))
     return protected_paths, absent_paths

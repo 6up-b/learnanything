@@ -1,5 +1,5 @@
-"""What earlier migrations' upgrade diffs use from refactor K3.5's migration 255 (``tests/test_apply_recovery.py``),
-kept here because a test file never imports another (``tests/test_test_layout.py``; refactor step T1)."""
+"""What earlier migrations' upgrade diffs use from migration 255 (``tests/test_apply_recovery.py``), kept here
+because a test file never imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 

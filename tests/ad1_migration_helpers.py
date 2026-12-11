@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_ad1_migration.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -13,5 +13,5 @@ AD1_ADDED_OBJECTS = frozenset({
     "item_serve_inputs_no_delete", "idx_ad_reading_opportunities_lo", "idx_ad_reading_opportunities_written",
     "ad_reading_opportunities_no_update", "ad_reading_opportunities_no_delete", "idx_item_forecast_payloads_created",
 })
-#: ``question_events`` gains ``answered_at`` (Codex review F4) and ``answer_mode`` (fix round 4, V5).
+#: ``question_events`` gains ``answered_at`` and ``answer_mode``.
 AD1_ALTERED_TABLES = frozenset({"practice_attempts", "question_events"})

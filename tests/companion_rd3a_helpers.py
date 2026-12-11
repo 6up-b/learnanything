@@ -1,5 +1,5 @@
-"""Shared by the companion-ask and search-in-context tests (spec_reader_workbench_v2 §3.4, §8, §9.3): a tutor
-fake that can hold its answer, the job waits, and the desk and pad seeding through the write protocol."""
+"""Shared by the companion-ask and search-in-context tests: a tutor fake that can hold its answer, the job waits, and
+the desk and pad seeding through the write protocol."""
 
 from __future__ import annotations
 

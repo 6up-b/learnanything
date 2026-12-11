@@ -1,10 +1,8 @@
-"""The synthetic vault and the script loader shared by the label-retirement and owner-copy script tests (first written
-for the difficulty four-way replay, retired with the label at the second floor): the placement vault, a second facet,
-two LLM-estimated labels and twelve
-graded attempts with repeats and one primed retry. With ``served=True`` the attempts are answered from plan
-presentations whose serve AD's own hook recorded (its ``ad_threshold@*`` receipts), except where :data:`UNBOUND`
-says not; the primed retry answers the presentation of the attempt before it (:data:`RETRY`)."""
-
+"""The synthetic vault and the script loader shared by the label-retirement and owner-copy script tests (named for the
+difficulty four-way replay, which went with the label at the second floor): the placement vault, a second facet, two
+LLM-estimated labels and twelve graded attempts with repeats and one primed retry. With ``served=True`` the attempts are
+answered from plan presentations whose serve AD's own hook recorded (its ``ad_threshold@*`` receipts), except where
+:data:`UNBOUND` says not; the primed retry answers the presentation of the attempt before it (:data:`RETRY`)."""
 from __future__ import annotations
 
 import hashlib
@@ -25,7 +23,7 @@ from learnloop.vault.yaml_io import read_yaml, write_yaml
 from tests.helpers import NOW, create_placement_vault, write_facets
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
-#: The tag the replay's arms were built for: the last before the label's retirement (H3).
+#: The tag the replay's arms were built for: the last before the label's retirement.
 BEFORE_RETIREMENT = PROBE_ROUTER_ALGORITHM_VERSION
 #: (item, points of 4, primed): repeats, a primed retry, misses on easy items and successes on hard ones, so the
 #: label's b and AD's prediction disagree somewhere.
@@ -39,7 +37,7 @@ LLM_LABELLED = ("pi_eig_hard", "pi_diag_easy")
 #: With ``served=True``: the attempts answered outside any plan presentation (a probe or a check would be).
 UNBOUND = (3, 10)
 #: With ``served=True``: the primed retry answers the presentation of the attempt before it, which the live door
-#: refuses to bind (router R2a: ``presentation_already_answered``), so it is recorded unbound.
+#: refuses to bind (``presentation_already_answered``), so it is recorded unbound.
 RETRY = 7
 
 
@@ -86,8 +84,8 @@ def _serve(vault, repository: Repository, item_id: str, index: int, served) -> s
 
 
 def build_vault(root: Path, *, served: bool = False, version: str = BEFORE_RETIREMENT) -> VaultPaths:
-    """At ``version`` (by default the tag before the label's retirement, where the replay's arms mean what H2
-    measured: at the retirement the label is already off and surprise already reads AD)."""
+    """At ``version`` (by default the tag before the label's retirement, where the replay's arms mean what they
+    were built to measure: at the retirement the label is already off and surprise already reads AD)."""
 
     paths = create_placement_vault(root, version=version)
     # A second facet, so the spectral items open a cell AD has not seen (its population-level prediction).

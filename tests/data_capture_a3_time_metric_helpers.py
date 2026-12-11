@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_data_capture_a3_time_metric.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 

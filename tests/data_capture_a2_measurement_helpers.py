@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_data_capture_a2_measurement.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -68,8 +68,8 @@ def _reading_env(tmp_path, monkeypatch, *, choice, toml=DECIDER_ONLY, version=TA
     monkeypatch.setattr(engine, "deliverable_plan_active", lambda _vault: False)
     monkeypatch.setattr(M, "reading_learning_objects", lambda _vault, _repo, _target: list(los))
     runtime = fake_runtime(decider=FakeDecider(choice=choice), seed=seed_with_first_uniform(at_least=PAST_THE_FLOOR))
-    # These steer R2b's mixture with a Decider; under router objective RO4 the Decider is advice only, so the frame
-    # they exercise is the objective switched off (RO4's own arms: tests/test_ro4_objective_serving.py).
+    # These steer the router's mixture with a Decider; under the router objective the Decider is advice only, so the
+    # frame they exercise is the objective switched off (the objective's own arms: tests/test_ro4_objective_serving.py).
     toml = toml or ""
     if "[router_objective]\n" in toml:
         toml = toml.replace("[router_objective]\n", "[router_objective]\nenabled = false\n", 1)

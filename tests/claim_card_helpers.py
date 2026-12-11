@@ -1,4 +1,4 @@
-"""A vault whose hypotheses have a whole case file (claim cards, evidence packets EP1): two topics, four causal
+"""A vault whose hypotheses have a whole case file (claim cards, evidence packets): two topics, four causal
 episodes (one in two versions, one retired), cold verifications with and without a diagnosis delta, repairs on a
 version, an episode and a promoted misconception, the learner's feedback and marks, a recurrence group, and
 discriminating observations that pinned bundles of two hypotheses. Shared by the claim card tests."""
@@ -150,7 +150,7 @@ def digest(value: Any) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-#: The Slice 1 diagnosis vault's attempts and their completion times (``diagnosis_split_helpers.at``), as the
+#: The diagnosis vault's attempts and their completion times (``diagnosis_split_helpers.at``), as the
 #: probability-arm tests record their starts.
 _STARTED = {"att_02_svd_fail": 1, "att_03_svd_pass": 2, "att_04_unrelated_fail": 3, "att_05_eigen_fail": 4,
             "att_06_svd_fail": 5, "att_07_svd_future": 10}

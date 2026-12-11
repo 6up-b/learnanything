@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_causal_p2_acceptance.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def _acceptance_vault(tmp_path, *, version: str = LATEST_ALGORITHM_VERSION, toml
 
     Both extra items live in their OWN source family: a cold verification is
     rejected outright when it shares a surface group with its source, and a
-    near-clone probe never certifies (§4.3). ``toml`` is appended to the config before the first sync.
+    near-clone probe never certifies. ``toml`` is appended to the config before the first sync.
     """
 
     paths = build_shared_facet_vault(tmp_path / "vault", version=version)
@@ -181,7 +181,7 @@ def _divergent_failure(vault, repository, *, attempt_id: str = "att_causal_e2e")
                         ],
                         # Attributed per candidate.  A plan-level claim naming no
                         # candidate is `ambiguous_between_candidates` and is
-                        # deliberately NOT smeared across rivals (§5.6), so both
+                        # deliberately NOT smeared across rivals, so both
                         # hypotheses would read `no_deterministic_claims` --
                         # absence of evidence, never corroboration.  Each cause
                         # here commits to something falsifiable of its own.
@@ -223,12 +223,12 @@ def _divergent_failure(vault, repository, *, attempt_id: str = "att_causal_e2e")
         ),
         clock=CLOCK,
     )
-    # NOTHING mirrors the sidecar here.  ``attempt_feedback_metadata`` used to
-    # have exactly one writer (``handlers/practice.py::_persist_feedback_metadata``)
-    # while being the ONLY durable copy of the authored repair suggestions, so
-    # on every non-sidecar path a learner confirmation re-materialized the
-    # episode from an empty row and re-minted every hypothesis with
-    # ``repair_class_id = None``.  ``apply_attempt`` now persists it itself; the
+    # NOTHING mirrors the sidecar here.  ``attempt_feedback_metadata`` is the
+    # ONLY durable copy of the authored repair suggestions; were the sidecar
+    # (``handlers/practice.py::_persist_feedback_metadata``) its only writer, a
+    # learner confirmation on any other path would re-materialize the episode
+    # from an empty row and re-mint every hypothesis with
+    # ``repair_class_id = None``.  ``apply_attempt`` persists it itself; the
     # absence of a hand-written row here is what puts that under test.
     assert repository.fetch_attempt_feedback_metadata(result.attempt_id)[
         "repair_suggestions"
@@ -243,7 +243,7 @@ def _mint_reviewed_candidate(
 
     Every step is the real API; ``lock_causal_hypothesis_set`` is what puts the
     ``H_OTHER`` arm into the probe set, and ``transition_probe_candidate`` is the
-    register -> review -> activate ladder §10 requires before an instrument may
+    register -> review -> activate ladder an instrument climbs before it may
     be administered.
 
     ``features`` maps each hypothesis to the feature row its blind bundle

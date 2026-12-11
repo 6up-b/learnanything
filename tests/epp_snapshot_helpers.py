@@ -20,7 +20,7 @@ from learnloop.vault.loader import load_vault
 from tests.ad23_contract_helpers import _deterministic, _reset_ids
 from tests.ad23_fakes import ad23_vault, answer, env_for
 
-#: The keys this part adds to existing JSON bodies: everything else in a receipt is compared byte for byte.
+#: The keys snapshots add to existing JSON bodies: everything else in a receipt is compared byte for byte.
 NEW_FORECAST_KEYS = ("distribution", "reason")
 NEW_VERSION_KEYS = ("snapshot",)
 #: A decision record's ``created_at`` is the wall clock (ADR-017), not the run's frozen clock.

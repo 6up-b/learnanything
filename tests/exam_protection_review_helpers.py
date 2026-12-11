@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_exam_protection_review.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -31,8 +31,8 @@ def _with_exercise(root, practice_item_id: str, *, source_id: str, extraction_id
 def _key_checked(root, repository, practice_item_id: str) -> None:
     """Record a verified key check of an imported exercise's current content.
 
-    From mvp-0.18 (the answer-key gate, owner decision C3) an exercise import whose key is not
-    verified never enters an exam pool or a certification cold probe (D2a: the basic vault is
+    From mvp-0.18 (the answer-key gate) an exercise import whose key is not
+    verified never enters an exam pool or a certification cold probe (the basic vault is
     at the head, so these fixtures verify the key they rely on)."""
 
     from learnloop.content.authoring.source_exercise_import import LadderResult, record_key_check

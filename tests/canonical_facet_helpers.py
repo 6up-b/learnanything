@@ -1,11 +1,11 @@
 """Seed the canonical facet belief a head (canonical-state) vault reads.
 
-From ``mvp-0.7`` (KM2b) a facet's recall belief is the vault-wide canonical
+From ``mvp-0.7`` a facet's recall belief is the vault-wide canonical
 cache (``facet_recall_state``, keyed on facet, capability and item scope), and
 every per-LO reader folds it through ``learner.facet_state_reader``. Tests of a
 reader (goal projection, measurement labels, the scheduler's facet boundary...)
-used to seed the legacy per-LO table directly; on a head vault that table is
-never read and the KM2b guard refuses the write.
+cannot seed the legacy per-LO table directly: on a head vault that table is
+never read and a guard refuses the write.
 
 :func:`seed_canonical_facet_recall` is the head's counterpart. It writes one
 cell through the projection's own writer (``Repository.replace_canonical_facet_state``),

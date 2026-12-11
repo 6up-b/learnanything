@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_curriculum_c1_plan_follows_path.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class C1Vault:
 
 
 def _as_you_read(repository: Repository, extraction_id: str = "ext_book") -> None:
-    """The notes are read as you go (DL1 §6.10): the predecessor's order reads them."""
+    """The notes are read as you go: the predecessor's order reads them."""
 
     with repository.connection() as connection:
         connection.execute(
@@ -76,7 +76,7 @@ def _c1(tmp_path, monkeypatch, name="vault", *, version=TAG, config="", due_at=N
         book_path: dict | None = None) -> C1Vault:
     """A deliverable vault at ``version`` whose notes are read as you go, with a deliverable
     ("eigenvalues for my midterm", needing Determinants first) judged across both books;
-    ``book_path`` judges RW7b's own path for the notes too (labels by section id)."""
+    ``book_path`` judges the reading guide's own path for the notes too (labels by section id)."""
 
     clock = getattr(monkeypatch, "_c1_clock", None) or FixedClock(monkeypatch)
     monkeypatch._c1_clock = clock
@@ -92,7 +92,7 @@ def _c1(tmp_path, monkeypatch, name="vault", *, version=TAG, config="", due_at=N
         ctx = context(paths.root, reading_path_judge_client=PathJudgeFake(book_path), reading_path_inline=True)
         assert call(ctx, "reader.reading_path_set_depth",
                     {"extractionId": "ext_book", "depth": "learn_to_use_it"})["status"] == "ready"
-    if config:  # last: C0a's coverage and C0b's judge are curriculum.enabled's
+    if config:  # last: the coverage judge and the deliverable path judge are curriculum.enabled's
         append_config_toml(paths.root, config)
     return c1
 

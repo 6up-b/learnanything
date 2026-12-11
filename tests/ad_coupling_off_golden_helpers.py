@@ -1,23 +1,21 @@
-"""The coupling-off golden of the AD coupling landing (modelling paper observations 7 and 9, the plan review's C5).
+"""The coupling-off golden: with ``learned_coupling`` off, AD computes exactly what it computed before coupling.
 
-``learned_coupling`` is off in every vault (owner 2026-12-08), so that landing carries no tag on the claim that with
-coupling off AD computes exactly what it computed before. :func:`compute` replays a fixed synthetic history through
-``replay.run`` with ``coupling=False`` and digests the float64 bytes of what AD outputs: every view's state hash, the
-serialized state rows and trace, and the projections and predictions of probe items on missing multi-facet
-coordinates and on partially existing ones. The structure handed to the replay is coupled in every way the landing
-changed (an LO named by more than three, two partners sharing a facet, items on two coupled facets), so it would
-show if the off path ever read it.
+``learned_coupling`` is off in every vault, so coupling carries no algorithm tag; this golden holds that claim instead.
+:func:`compute` replays a fixed synthetic history through ``replay.run`` with ``coupling=False`` and digests the float64
+bytes of what AD outputs: every view's state hash, the serialized state rows and trace, and the projections and
+predictions of probe items on missing multi-facet coordinates and on partially existing ones. The structure handed to
+the replay is coupled in every way coupling reads (an LO named by more than three, two partners sharing a facet, items
+on two coupled facets), so it would show if the off path ever read it.
 
-``tests/goldens/ad_coupling_off.json`` was written by the code before the landing (``origin/main`` ``65837ad0f5``,
-run with that commit's ``src`` first on the path): the digests are the base's own arithmetic, not this code's. The
-second version floor rewrote it once: default replay settings lost the label signal (AD reads no label since
-mvp-0.83), so the default banks hold no ``alpha:z_llm``; the rewritten digests are the ones ``origin/main``
-``a57dfd0cf7`` computes with ``label_signal=False`` (checked when rewritten), and that code with its default still
-reproduces the original file. Rewrite
-it only for a deliberate change to coupling-off AD, under ``docs/algorithm-change-playbook.md``:
+``tests/goldens/ad_coupling_off.json`` was written by the code from before coupling (``origin/main`` ``65837ad0f5``, run
+with that commit's ``src`` first on the path): the digests are the base's own arithmetic, not this code's. The second
+version floor rewrote it once: default replay settings lost the label signal (AD reads no label since mvp-0.83), so the
+default banks hold no ``alpha:z_llm``; the rewritten digests are the ones ``origin/main`` ``a57dfd0cf7`` computes with
+``label_signal=False`` (checked when rewritten), and that code with its default still reproduces the original file.
+Rewrite it only for a deliberate change to coupling-off AD, under ``docs/algorithm-change-playbook.md``:
 ``python -m tests.ad_coupling_off_golden_helpers --write``.
 
-Only APIs present before the landing are used, so the same module runs against both codes.
+Only APIs present before coupling are used, so the same module runs against both codes.
 """
 
 from __future__ import annotations
@@ -39,7 +37,7 @@ SUBJECT = "s"
 FEATURES = {"complexity": 1, "transfer": "near", "scaffolding": "none", "span": "single_step",
             "response": "short_constructed", "tools": ["closed_book"]}
 
-#: LO -> its facets. ``g`` is shared by L3 and L4 (a repeated regressor with coupling on: observation 7).
+#: LO -> its facets. ``g`` is shared by L3 and L4 (a repeated regressor with coupling on).
 LO_FACETS = {"L1": ["f1"], "L2": ["f2"], "L3": ["g"], "L4": ["g", "h4"], "L5": ["h5"], "L6": ["h6"]}
 
 
@@ -48,7 +46,7 @@ def structure() -> VaultStructure:
     for lo, facets in LO_FACETS.items():
         for facet in facets:
             facet_los.setdefault(facet, []).append(lo)
-    # Every LO names L1 (L1 has five partners after symmetrizing: observation 9), and L1 names three.
+    # Every LO names L1 (L1 has five partners after symmetrizing), and L1 names three.
     couplings = {lo: {"L1": 1.0} for lo in LO_FACETS if lo != "L1"}
     couplings["L1"] = {"L2": 1.0, "L3": 0.5, "L4": 0.25}
     couplings["L2"]["L3"] = 1.0

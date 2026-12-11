@@ -1,6 +1,6 @@
 """One synthetic vault that reaches every stage of the due queue's build at once.
 
-DL2's intent vault (``tests/intent_fakes.py``: three practised LOs due now, the placement LOs never practised, so
+The intent vault (``tests/intent_fakes.py``: three practised LOs due now, the placement LOs never practised, so
 new material) plus: a due "Check once" on ``lo_a``; an in-progress probe episode on ``lo_svd_definition`` with two
 admitted instruments; a teach-back on the same LO; a contrast pair on ``lo_c``; and a cold retry on ``pi_b1``
 whose answer was shown after the task was set, so the cold lane defers it. Everything is synthetic.
@@ -336,7 +336,7 @@ def build_intent_targets_vault(root):
 
 def build_generated_followup_vault(root):
     """``(vault, repository)``: :func:`build_rich_vault` with a due cold retry on ``pi_c1``, which also carries the
-    generated-probe identity, so the follow-up door must not insert it (FG1 §4.2); and one on ``pi_c2``, which it
+    generated-probe identity, so the follow-up door must not insert it; and one on ``pi_c2``, which it
     inserts."""
 
     from learnloop.followup_serve import identity
