@@ -29,8 +29,8 @@ class _Diagnosed(ReviewFakeClient):
     """The fake grader and diagnoser with a chosen validity and causal class.
 
     ``validity_scope`` lands on every blind-grade error attribution;
-    ``causal_class`` on every event the diagnoser writes (the M2 validator
-    still forces ``unknown`` off a valid measurement)."""
+    ``causal_class`` on every event the diagnoser writes (the diagnoser's
+    validator still forces ``unknown`` off a valid measurement)."""
 
     def __init__(self, *, validity_scope="valid_measurement", causal_class="learner_state", **kwargs):
         super().__init__(**kwargs)

@@ -17,6 +17,6 @@ def _as_teach_back(root, item_id):
 
 def _never_worth_its_minutes(monkeypatch):
     """Every teach-back's value of information below its minutes (the
-    verify's 12.95 value-minutes against 15 cost-minutes, on every build)."""
+    12.95 value-minutes against 15 cost-minutes, on every build)."""
 
     monkeypatch.setattr(scheduler, "_teach_back_value_admission", lambda *args, **kwargs: (frozenset(), []))

@@ -54,7 +54,7 @@ def help_rows(repository: Any) -> list[dict[str, Any]]:
 
 def stub_capture(monkeypatch: Any) -> None:
     """The test switch: every capture entry point writes nothing and returns what a skipped capture returns, and no
-    ordered insert takes a place. The arm the differential proof compares the landed code with."""
+    ordered insert takes a place. The arm the differential proof compares the capture code with."""
 
     from learnloop.tutor import teach_back
 

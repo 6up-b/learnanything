@@ -24,7 +24,7 @@ from tests.reread_safety_helpers import _clock, _made_on, _persist
 
 
 pdfium = pytest.importorskip("pypdfium2")
-#: The app this stage builds: it answers probes and it has the Reader.
+#: The current app: it answers probes and it has the Reader.
 READER_APP = ("phone_probes", "phone_reader")
 EXTRACTION = "ext1"
 _BLOCKS = {

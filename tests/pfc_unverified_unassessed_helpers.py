@@ -13,7 +13,7 @@ from tests.diagnosis_fakes import ReviewFakeClient
 from tests.split_live_helpers import split_vault
 
 
-#: The reference's final answer, reached by a different route: PF-c's
+#: The reference's final answer, reached by a different route: the
 #: final-answer check verifies it.
 VERIFYING_ANSWER = "A different route.\nFinal answer: U Sigma V^T"
 ITEM = "pi_svd_compute_001"  # setup (2, measures compute) + result (2, measures recall)

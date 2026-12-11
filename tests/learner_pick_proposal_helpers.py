@@ -29,7 +29,7 @@ def _draw(monkeypatch, promoted: str | None) -> None:
     """The scheduler's seeded exploration through its own draw seam.
 
     This vault is at mvp-0.14, where the plan's pool keeps the scheduler's
-    seeded draw (router R1's design; plan-determinism review): hashed from the
+    seeded draw: hashed from the
     session id, a fresh ULID per run, it moves a near-tie to the front of the
     pool in about one session in ten. ``None`` pins the greedy order (the roll
     misses); an item id pins the draw on that alternative wherever it is one.

@@ -1,6 +1,6 @@
-"""A due check held open by an inline administration, as ``check.begin_inline`` leaves it, without serving its item:
-for tests of what the replies mask, which since the owner's decision on RD7-56 is the begun check's LO only (a check
-that is merely due is masked nowhere: masking it would point at it)."""
+"""A due check held open by an inline administration, as ``check.begin_inline`` leaves it, without serving its item: for
+tests of what the replies mask, which is the begun check's LO only (a check that is merely due is masked nowhere:
+masking it would point at it)."""
 from __future__ import annotations
 
 from typing import Any

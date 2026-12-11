@@ -40,8 +40,9 @@ FOLLOWUP_ITEM = "pi_diag_mid"
 
 @pytest.fixture
 def draw(monkeypatch):
-    """Which ref the mix serves: the first of ``draw.prefer`` in the support (its probability the exact ``μ``, so G3 still
-    holds); the uniforms are not reproduced, which no test here reads. Nothing named: the real draw."""
+    """Which ref the mix serves: the first of ``draw.prefer`` in the support (its probability the exact ``μ``, so the
+    logged propensities still recompute); the uniforms are not reproduced, which no test here reads. Nothing named: the
+    real draw."""
 
     real = mix.draw
     control = SimpleNamespace(prefer=(), never_stop=False, avoid=())
@@ -71,8 +72,8 @@ def _objective_rows(env, kind: str = "plan_block") -> list[dict[str, Any]]:
 
 
 def _open_offer(env, draw) -> dict[str, Any]:
-    """Serve and answer until the feedback prefetch draws the objective's first boundary: the offer, open and unanswered
-    (the Nov 8 trace's 12:37 pm draw)."""
+    """Serve and answer until the feedback prefetch draws the objective's first boundary: the offer, open and
+    unanswered."""
 
     draw.prefer = (OFFER,)
     for _ in range(8):
@@ -111,7 +112,7 @@ def _ready_probe(env, *, item: str | None = None, held: int = 1, decision: str |
 
 
 def _need_path_env(tmp_path, *, version: str = TAG, toml: str = QUIET):
-    """The need path: a generated item the scheduler flags as a follow-up after the plan was built (Nov 8's probe)."""
+    """The need path: a generated item the scheduler flags as a follow-up after the plan was built."""
 
     live = list(_wide_items())
     env = _env(tmp_path, version=version, toml=toml, items=lambda: list(live))
@@ -124,7 +125,7 @@ def _need_probe_arrives(live: list[Any]) -> str:
 
 
 def _assert_exact_mu(row: dict[str, Any]) -> dict[str, float]:
-    """G3: the logged mixture recomputes to the logged per-candidate probabilities, and the row's propensity is the
+    """The logged mixture recomputes to the logged per-candidate probabilities, and the row's propensity is the
     chosen ref's."""
 
     mixture = row["detail_json"]["mixture"]
@@ -173,8 +174,9 @@ def _answer(env, *, questions_left: bool = True) -> dict[str, Any]:
 
 
 def _miss_env(tmp_path, *, version: str = BEFORE_PROBE_ROUTER, toml: str = NO_CHECKS, questions_left: bool = False):
-    """A miss mid-plan with its FG1 workflow pending: at the probe router's predecessor unless ``version`` says otherwise
-    (the lesson's contest with the asked probe is that tag's; ``tests/test_probe_router.py`` passes the head)."""
+    """A miss mid-plan with its follow-up workflow pending: at the probe router's predecessor unless ``version`` says
+    otherwise (the lesson's contest with the asked probe is that tag's; ``tests/test_probe_router.py`` passes the
+    head)."""
 
     env = mixture_env(tmp_path, fake_runtime(), version=version, toml=toml, items=lambda: list(_wide_items()))
     step = _answer(env, questions_left=questions_left)

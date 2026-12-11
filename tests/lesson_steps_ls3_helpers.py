@@ -1,9 +1,9 @@
-"""What tests/test_lesson_steps_ls3*.py share (lesson steps LS3: durable input), kept beside them.
+"""What tests/test_lesson_steps_ls3*.py share (durable input), kept beside them.
 
 * :func:`crash_at`: a crash (a ``BaseException``, which skips every ``except Exception`` as a process death skips
   everything) at the commit of the transaction that writes one input's terminal state: ``before`` inside it, after the
   state is written (so the whole transaction rolls back), ``after`` just after it commits.
-* The lesson builders the §5.3 table's cases start from, and :func:`step` / :func:`opening`, which send an input under a
+* The lesson builders the input cases start from, and :func:`step` / :func:`opening`, which send an input under a
   request id through the service as the sidecar calls it.
 * ``CHILD``: what a second process (another instance, or the app after a restart) runs on the same vault.
 """
@@ -120,7 +120,7 @@ class Lesson:
         if script is not None:
             self.fake.turns = list(script)
         if request_id and action == "reply" and based_on_seq is None and not unbound:
-            # As the screen does: a reply under an id is based on the lesson as last shown (§5.2's binding).
+            # As the screen does: a reply under an id is based on the lesson as last shown.
             based_on_seq = self.view.get("revision")
         used = self.clients if teacher is None else clients(teacher)
         if teacher is not None and self.clients.resolver is not None:

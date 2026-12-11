@@ -111,7 +111,7 @@ class Harness:
         offer_id = hint.get("fallback_offer_id") or hint.get("fallbackOfferId")
         if offer_id:
             params: dict[str, Any] = {"provider": "openrouter", "offerId": offer_id}
-        else:  # the round-2 API
+        else:  # the task-list API (no offer id)
             params = {"provider": "openrouter", "tasks": list(hint.get("fallback_tasks") or hint.get("fallbackTasks"))}
         answered = self.call("ai_use_fallback", params)
         assert "result" in answered, answered
@@ -123,12 +123,12 @@ class Harness:
     def drain(self) -> None:
         """Run every queued job on a worker thread, as the sidecar's ingest worker does: off any request.
 
-        Load-robust (Oct 27 flake: at load ~17 P1's ~900 jobs overran a 60 s join, the test read
-        ``seen`` before the drain had run and the thread guard caught the drain still running). No
+        Load-robust (under load a fixed join overruns: ~900 jobs at load ~17 outlast 60 s, and the test
+        then reads ``seen`` before the drain has run and the thread guard catches it still running). No
         timing decides the outcome: the worker drains until no job of this runner is queued or
         running (a claim the vault lock deferred is retried).
 
-        A drain that never ends fails, bounded (review F1): past the hang guard the worker is told to
+        A drain that never ends fails, bounded: past the hang guard the worker is told to
         stop after its current chunk, and every batch with a job still pending is cancelled through
         the runner's own cancellation, which a running handler reads at its checkpoints (the path the
         sidecar's Cancel takes). The worker then gets a bounded grace to return. A job blocked where

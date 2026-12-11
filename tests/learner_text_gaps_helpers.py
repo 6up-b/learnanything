@@ -20,13 +20,13 @@ EIGEN_GAP = LearnerGap(prerequisite_name="Eigenvalues", prerequisite_line="Scala
                        kind="prerequisite")
 
 
-#: Below Tier 1's tag (mvp-0.22) the pipeline judged pairs and kinds without the Decider's authority. No vault opens
+#: Below mvp-0.22 the pipeline judged pairs and kinds without the Decider's authority. No vault opens
 #: there now, so these two switches (their off-branches are that predecessor's code) serve it to a vault built below.
 PRE_TIER1_SWITCHES = ("decider_routes.learner_gap_judge", "decider_routes.learner_gap_kind")
 
 
 def serve_pre_tier1(root, version: str) -> None:
-    """A vault at ``version`` below Tier 1's tag: the two learner-gap Tier-1 switches off."""
+    """A vault at ``version`` below mvp-0.22: the two learner-gap switches for the Decider's authority off."""
 
     if SUCCESSOR_CHAIN.index(version) < SUCCESSOR_CHAIN.index(DECIDER_TIER1_ALGORITHM_VERSION):
         for switch in PRE_TIER1_SWITCHES:

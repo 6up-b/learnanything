@@ -21,7 +21,7 @@ from tests.mobile_host_helpers import HOSTNAME, CountingGrader, Phone, config_fo
 
 
 DAY = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
-#: Its prompt embeds an image (PR-6's ``embeds_image``): the phone leaves it for the desktop.
+#: Its prompt embeds an image (``embeds_image``): the phone leaves it for the desktop.
 HELD = "pi_a1"
 ITEMS = {"lo_a": [("pi_a1", 2.0), ("pi_a2", 2.0)], "lo_b": [("pi_b1", 2.0), ("pi_b2", 2.0)]}
 
@@ -68,7 +68,7 @@ def plan_world(tmp_path, monkeypatch, request):
         _close_desktops()
 
 
-#: The desktop contexts a journey opened (:func:`_desktop`), closed when its world is (FR3-25).
+#: The desktop contexts a journey opened (:func:`_desktop`), closed when its world is.
 _OPEN_DESKTOPS: list[SidecarContext] = []
 #: How long a closing desktop's post-attempt slots may take to finish the work they hold (a test's bound, not a model
 #: parameter: one SQLite busy wait and a job's own transactions, far below it on any machine that runs the suite).
@@ -78,8 +78,8 @@ _DESKTOP_DRAIN_SECONDS = 60.0
 def _desktop(root: Path) -> SidecarContext:
     """A desktop on the journey's vault. Loading it resumes the post-attempt work the phone's answers left queued
     (``resume_post_attempt_jobs``), and its own answers queue more, so its slots may be running when the journey
-    ends: the world closes every desktop and waits for those slots to finish (FR3-25; before, no desktop was closed,
-    and a slot still inside its work outlived the test's thread-guard grace under load)."""
+    ends: the world closes every desktop and waits for those slots to finish (otherwise a slot still inside its
+    work outlives the test's thread-guard grace under load)."""
 
     ctx = SidecarContext()
     _OPEN_DESKTOPS.append(ctx)

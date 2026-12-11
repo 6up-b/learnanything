@@ -108,7 +108,7 @@ def _deterministic_ids(monkeypatch) -> None:
     monkeypatch.setattr(ids, "_last_randomness", 0)
     own = iter(range(1, 10**9))
     monkeypatch.setattr(telemetry, "new_ulid", lambda: f"TELEMETRY{next(own):017d}")
-    # Decision records and traces draw from a stream of their own (arc B fix 3): restarted per run the same way.
+    # Decision records and traces draw from a stream of their own: restarted per run the same way.
     from learnloop import provenance
 
     records = iter(range(1, 10**9))
@@ -137,7 +137,7 @@ def _scenario(root: Path, monkeypatch) -> list[str]:
     ctx = SidecarContext()
     ctx.load(root)
     ctx.grading_provider_override = "manual"
-    # At the head a miss queues post-attempt work (FG1 follow-up generation and its surprise); its threads would
+    # At the head a miss queues post-attempt work (follow-up generation and its surprise); its threads would
     # race this run's deterministic ids, so it waits and is drained in order at the end, as the worker would.
     ctx.post_attempt_worker.autostart = False
     session_id = _call(ctx, "start_session", {"energy": "medium"})["sessionId"]

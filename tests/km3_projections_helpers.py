@@ -173,8 +173,8 @@ def blueprint_vault_old_tag(tmp_path):
 
 
 def _attempt(vault, repository, item_id, criterion, *, hints_used=0):
-    """A self-graded attempt whose grade is then certain (``tests/certain_grade_helpers.py``): the KM3 readers
-    are tested over banked credit, and one uncertain self-grade banks too little to certify a cell."""
+    """A self-graded attempt whose grade is then certain (``tests/certain_grade_helpers.py``): the projection
+    readers are tested over banked credit, and one uncertain self-grade banks too little to certify a cell."""
 
     result = complete_self_graded_attempt(
         vault,

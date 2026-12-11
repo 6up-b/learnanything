@@ -1,4 +1,4 @@
-"""What tests/test_lesson_steps_ls2.py runs in a second process (lesson steps LS2: the lesson lock), kept beside it.
+"""What tests/test_lesson_steps_ls2.py runs in a second process (the lesson lock), kept beside it.
 
 ``in_child(op, ...)`` starts ``python -c CHILD`` on the same vault, with its own connections, its own commits and its own
 open of the lock file: what a second sidecar (or a phone host, or the CLI) on one machine is to the lock.

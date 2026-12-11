@@ -28,7 +28,7 @@ class PlanGapFake(GapLLMFake):
 
 
 def _linked(tmp_path: Path, monkeypatch=None, *, gaps: bool = True, config: str = ""):
-    """C2's deliverable vault with the path's two vault notes linked (the typed Reader note
+    """The deliverable vault (``_deliverable``) with the path's two vault notes linked (the typed Reader note
     carries ``SENTINEL``; the other is a capture), and the opt-in on (or off)."""
 
     paths, repository, ctx, goal_id, corpus, notes = _deliverable(tmp_path, config=(GAPS_ON if gaps else "") + config)

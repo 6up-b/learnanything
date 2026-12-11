@@ -30,7 +30,7 @@ GUIDE_OFF = "[reading_paths]\nenabled = false\n"
 
 
 def _as_you_read(repository: Repository) -> None:
-    """Make the path vault's textbook an as-you-read import (DL1 §6.10)."""
+    """Make the path vault's textbook an as-you-read import."""
 
     with repository.connection() as connection:
         connection.execute(

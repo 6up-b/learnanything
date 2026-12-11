@@ -1,4 +1,4 @@
-"""Migration 283's new objects (lesson steps LS3, ``283_lesson_inputs.sql``): the upgrade diffs of earlier migrations
+"""Migration 283's new objects (``283_lesson_inputs.sql``): the upgrade diffs of earlier migrations
 that run to the head leave them out, as they leave out every later migration's. The outbox is transport state behind no
 writer fence, so it has no fence trigger."""
 

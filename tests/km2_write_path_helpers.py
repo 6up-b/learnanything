@@ -130,7 +130,7 @@ def build_shared_facet_vault(root: Path, *, version: str = LATEST_ALGORITHM_VERS
         ),
     )
     # A near-clone under LO 2 sharing LO 1's item's source-example family: it
-    # must NOT mint a fresh independent surface group (§6).
+    # must NOT mint a fresh independent surface group.
     write_yaml(
         paths.practice_item_path("linear-algebra", "pi_svd_clone_001"),
         _item(

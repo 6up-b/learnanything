@@ -1,6 +1,6 @@
 """The phone host under test: a real ASGI app, a fake identity-header injector, a fake grader.
 
-No test calls Tailscale (spec §11). The identity header is what Serve would add; the
+No test calls Tailscale. The identity header is what Serve would add; the
 bearer token comes from the real pairing exchange.
 """
 
@@ -124,7 +124,7 @@ class Phone:
     client: Any
     device: dict[str, Any]
     #: What the app says it can do on every ``/rpc`` (``learnloop_mobile.host.CLIENT_CAPABILITIES_HEADER``): the
-    #: current app's, by default. A cached V2 app says nothing (:meth:`without_capabilities`).
+    #: current app's, by default. An app cached from before capabilities says nothing (:meth:`without_capabilities`).
     capabilities: tuple[str, ...] = ("phone_probes",)
 
     @property
@@ -133,7 +133,7 @@ class Phone:
         return {**bearer(self.device), **extra}
 
     def without_capabilities(self) -> "Phone":
-        """The same device, as a cached app from before mobile v2 V3 talks to the host."""
+        """The same device, as a cached app from before the phone's follow-up probes talks to the host."""
 
         return replace(self, capabilities=())
 

@@ -391,8 +391,8 @@ def build_items(paths: VaultPaths, repository: Repository, targets: dict[str, Ta
                        ref("src_g6clean", clean.extraction_id, _clean_span(index))]}, **extra)
         targets[f"6.{name}"] = Target(f"6.{name}", clean.extraction_id, _clean_span(index), mark, item_id=item_id,
                                       page=index + 1, source_id="src_g6clean", revision_id="rev_g6clean")
-    # A lesson's generated delayed check in each state (teacher TE6): a short-answer item with no source reference,
-    # as FG1's author writes one, sealed (no file) until the serve publishes it (``build_delayed_checks``).
+    # A lesson's generated delayed check in each state: a short-answer item with no source reference,
+    # as the follow-up author writes one, sealed (no file) until the serve publishes it (``build_delayed_checks``).
     for state in DELAYED_STATES:
         item_id, mark = f"pi_g6_delayed_{state}", f"GSIXDELAYED{state.upper()}"
         if state not in DELAYED_SEALED:
@@ -469,8 +469,8 @@ def build_holds(paths: VaultPaths, repository: Repository, targets: dict[str, Ta
 def build_delayed_checks(vault: Any, repository: Repository, targets: dict[str, Target]) -> None:
     """Each delayed check's ledger as a lesson's check reaches that state, its question sealed with its mark: committed,
     admitted and sealed (all); ready and still sealed (reserved); failed its screen, sealed for good (withdrawn); ready
-    and published by its serve with FG1's identity (published), then opened on the desktop (served), then answered
-    after the attempt ``build_attempts`` made (answered)."""
+    and published by its serve with the follow-up serve identity (published), then opened on the desktop (served), then
+    answered after the attempt ``build_attempts`` made (answered)."""
 
     from learnloop.content.authoring.practice_leakage import sealed_digests_of
     from learnloop.db.stores import lesson_delayed_sealed as sealed

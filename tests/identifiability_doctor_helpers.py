@@ -13,7 +13,7 @@ from tests.km2_write_path_helpers import _item, _rubric
 
 def _build_registry_vault(root: Path) -> Path:
     """mvp-0.7 vault whose LO blueprint requires a facet-capability no criterion
-    observes (§11.3 check 2 missing anchor)."""
+    observes (the doctor's missing-anchor check)."""
 
     paths = create_basic_vault(root)
     write_yaml(paths.goals_path, {"schema_version": 2, "goals": []})

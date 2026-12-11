@@ -1,4 +1,4 @@
-"""What tests/test_lesson_steps_ls4*.py share (lesson steps LS4: paid results), kept beside them.
+"""What tests/test_lesson_steps_ls4*.py share (paid results), kept beside them.
 
 * :class:`Observed`: a lesson whose every step is observed as the sidecar observes a request (``record_model_calls``,
   owner ``sidecar_rpc``), so each model call has its receipt.

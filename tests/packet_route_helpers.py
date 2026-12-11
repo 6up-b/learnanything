@@ -1,7 +1,6 @@
 """The router's four routes that send the learner's evidence to its models, each run once with both models
 answering (fakes; no model is called): the objective block boundary, the R2 block boundary, the R2 follow-up's
-restraint and the objective follow-up's ``plan_interrupt``. Shared by the packet manifest tests (evidence packets
-EP2)."""
+restraint and the objective follow-up's ``plan_interrupt``. Shared by the packet manifest tests."""
 
 from __future__ import annotations
 

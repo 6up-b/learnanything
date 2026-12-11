@@ -18,7 +18,7 @@ def _traces(env) -> list[dict[str, Any]]:
 
 
 def _pin(monkeypatch) -> Any:
-    """RO5's method: the plan's and the attempt's fresh ids and the version out of the key, so twin plans seed alike."""
+    """The plan's and the attempt's fresh ids and the version out of the key, so twin plans seed alike."""
 
     real_hash = OC._hash
     monkeypatch.setattr(OC, "_hash", lambda value: real_hash(

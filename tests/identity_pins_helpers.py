@@ -1,13 +1,13 @@
-"""Identity pins (refactor step K0): every compared identity, computed through its production path at a fixed input.
+"""Identity pins: every compared identity, computed through its production path at a fixed input.
 
 A compared identity is a value stored and compared later: a cache or reuse key (a completed paid run, a
-checkpoint, a receipt), a manifest or version hash, a seed, or a structured prompt whose text keys reuse. Arc C's
-removal of an unread config field moved one (canonical synthesis's manifest hash, so finished runs stopped being
+checkpoint, a receipt), a manifest or version hash, a seed, or a structured prompt whose text keys reuse. Removing
+an unread config field once moved one (canonical synthesis's manifest hash, so finished runs stopped being
 reused) because a deletion proof follows imports and names, and a whole ``model_dump`` inside a hash reads every
 field without naming it. ``tests/test_identity_pins.py`` holds each identity below to its digest in
 ``tests/goldens/identities.toml`` and each type whole-dumped into one to its shape in
 ``tests/goldens/identity_shapes.toml``; its AST check holds every dump beside a hash, seed, manifest or structured
-prompt to this module's registry. The design is the serialization sweep of Nov 11 (``docs/reviews/refactor-k0.md``).
+prompt to this module's registry. The design record is ``docs/reviews/refactor-k0.md``.
 
 The fixed inputs are written out here and never read from a template vault or the init template's text beyond
 its config, so a change elsewhere in the tests never moves a pin. Each pin calls the production function that
@@ -78,7 +78,7 @@ def _merge(base: dict[str, Any], overlay: Mapping[str, Any]) -> dict[str, Any]:
 
 # -- fixed configs ----------------------------------------------------------------------------------------------
 
-#: An old ``learnloop.toml`` that sets every key arc C retired (``tests/test_retired_config_identities.py``'s), plus a
+#: An old ``learnloop.toml`` that sets every retired key (``tests/test_retired_config_identities.py``'s), plus a
 #: non-default value in each section a compared identity dumps whole, and the embedding switch on so the graph
 #: nominator's identity is in the synthesis scope. No ``[algorithms]``: the bare default tag (below every successor
 #: whose switches enter a key, so the predecessor branches are pinned too).
@@ -795,8 +795,8 @@ def _placement_version(config_name: str) -> Callable[[], Any]:
     return compute
 
 
-#: The field predictors registered at K0 (``field.predictors._REGISTRY``), each pinned on its own so a failure
-#: names the arm. A predictor registered later is not pinned until it is added here.
+#: The field predictors registered when this list was written (``field.predictors._REGISTRY``), each pinned on its
+#: own so a failure names the arm. A predictor registered later is not pinned until it is added here.
 FIELD_PREDICTORS = (
     "base_rate_lo", "facet_beta", "idea_hier", "lo_general", "lo_general+capability", "lo_general+composite",
     "lo_general+hints", "lo_general+hints:step=0.1", "lo_general+hints:step=0.2", "lo_general+hints:step=0.3",
@@ -1092,7 +1092,7 @@ def _per_config(make: Callable[[str], Callable[[], Any]]) -> dict[str, Callable[
     return {name: make(name) for name in CONFIGS}
 
 
-# -- figures (K10.4): the reuse key, the request identity, the prompt versions, the contracts ---------------------
+# -- figures: the reuse key, the request identity, the prompt versions, the contracts ----------------------------------
 
 #: A pressed figure's fixed input: the selection, what the author is sent around it, a crop's digest and a region.
 FIGURE_PASSAGE = [{"span_id": "s3", "block_type": "Equation", "text": "f_X(x) = p\\lambda e^{\\lambda x} for x < 0"}]
@@ -1281,7 +1281,7 @@ def _rich_build_key(**figures: Any) -> Callable[[], Any]:
     return compute
 
 
-#: A brief carrying one open carried question (owner decision 2026-11-23), for the prompt's carried variant.
+#: A brief carrying one open carried question, for the prompt's carried variant.
 CARRIED_BRIEF = {"carried_questions": {"version": "carried_questions_v1", "about": "pin", "questions": [
     {"text": "why do eigenvalues multiply to the determinant?", "since": "2026-11-20T09:00:00Z", "beside": None}]}}
 
@@ -2107,7 +2107,7 @@ def current_digests() -> dict[str, str]:
 
 # -- shape pins -------------------------------------------------------------------------------------------------
 
-#: Each type a compared identity dumps whole (sweep §1E), with the sites that dump it. Nested pydantic models and
+#: Each type a compared identity dumps whole, with the sites that dump it. Nested pydantic models and
 #: dataclasses are pinned too, under the root that reaches them.
 SHAPE_ROOTS: dict[str, tuple[str, ...]] = {
     "learnloop.content.proposals.ai_contracts:AuthoringContext": ("section_questions",),

@@ -18,9 +18,9 @@ from tests.helpers import create_basic_vault
 TASKS: tuple[str, ...] = get_args(AITask)
 #: Tasks pinned by construction (provider_for_task returns an explicit selection).
 PINNED_BY_CONSTRUCTION = frozenset({"embedding", "field_question_classifier"}) | DECIDER_TASKS
-#: The tasks main added after T1's base (55063be64) ride these existing tasks:
-#: RW2c's comparison lines on CheckRoute (workbench_check), its example
-#: search on the source-retrieval roles, RW5a's figures on figure_author.
+#: The existing tasks later features ride: the workbench's comparison lines
+#: on CheckRoute (workbench_check), its example search on the
+#: source-retrieval roles, the figures on figure_author.
 MAIN_FEATURE_TASKS = ("workbench_check", "source_query_rewrite", "source_rerank", "figure_author")
 
 
@@ -51,7 +51,7 @@ def learner_request():
 
 
 def _priced_vault(tmp_path: Path) -> Path:
-    """A vault with every feature price set, so no task's offer is blocked (review F2)."""
+    """A vault with every feature price set, so no task's offer is blocked."""
 
     root = tmp_path / "vault"
     create_basic_vault(root)

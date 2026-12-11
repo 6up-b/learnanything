@@ -26,8 +26,8 @@ FROZEN = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
 #: ``pi_extra_2`` and ``pi_svd_define_001`` are within the reward window and,
 #: drawn, change the first block), so the draw has outcomes that matter.
 EXTRA = {"lo_extra": [("pi_extra_1", 1.0), ("pi_extra_2", 1.0)]}
-#: The kill switch (Codex review F2): off, the staged plan's pool is
-#: mvp-0.23's as it landed (both session-seeded draws).
+#: The kill switch: off, the staged plan's pool is mvp-0.23's (both
+#: session-seeded draws).
 SWITCH_OFF = "[plan]\ndeterministic_staged_plans = false\n"
 
 
@@ -134,7 +134,7 @@ FITS = {
 
 
 def _first_served(root: Path) -> dict[str, tuple[str, str]]:
-    """The pair's recorded member order (A4's serving rows): the member
+    """The pair's recorded member order (the serving rows): the member
     served first and the draw's seed, per session."""
 
     with sqlite3.connect(root / "state.sqlite") as connection:

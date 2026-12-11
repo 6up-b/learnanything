@@ -26,7 +26,7 @@ from tests.helpers import (
 )
 
 
-#: Kill-switch fragments for the predecessors probe tests pin (D7 removes each switch).
+#: Kill-switch fragments for the predecessors probe tests pin (each goes with its switch).
 VOI_STOPPING_OFF = "[voi_stopping]\nenabled = false"
 PLACEMENT_OFF = "[placement]\nenabled = false"
 
@@ -45,7 +45,7 @@ def _setup(
 ):
     """``switched_off`` is a TOML fragment turning a kill switch off on the head
     vault, for a test of the predecessor that switch serves (it goes with the
-    switch in D7)."""
+    switch)."""
 
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)

@@ -27,7 +27,7 @@ def learner_case(tmp_path, monkeypatch, *, u: float = 0.05):
 
 
 def automatic_decision_on(case, chosen_ref: str) -> str:
-    """The automatic lane (FG1) decided this factor's probe after its miss: a probe-lane workflow on the factor that
+    """The automatic lane decided this factor's probe after its miss: a probe-lane workflow on the factor that
     names its committed decision."""
 
     from learnloop.db.stores import followup_serve as store

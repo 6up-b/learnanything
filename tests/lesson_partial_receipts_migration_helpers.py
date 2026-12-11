@@ -1,4 +1,4 @@
-"""Migration 282's new objects (teacher v2 TE8a, ``282_lesson_partial_receipts.sql``): the upgrade diffs of earlier
+"""Migration 282's new objects (``282_lesson_partial_receipts.sql``): the upgrade diffs of earlier
 migrations that run to the head leave them out, as they leave out every later migration's. Its writer-fence triggers
 are in ``WRITER_FENCE_OBJECTS`` already (built from ``writer_fence.GUARDED``)."""
 
