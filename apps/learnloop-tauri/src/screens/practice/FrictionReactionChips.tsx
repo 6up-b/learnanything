@@ -1,4 +1,4 @@
-// WB3 DA7: Optional 1-tap Metacognitive Friction Chips shown post-grading on both
+// Optional 1-tap Metacognitive Friction Chips shown post-grading on both
 // passes and misses (parroting · fuzzy why · wall of text · already solid), plus a
 // 1-click "Return to passage + c" bridge for parroting / fuzzy_why. Never touches FSRS.
 import { useState } from "react";

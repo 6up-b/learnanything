@@ -1,6 +1,6 @@
-// A lesson's input slot and its unsent words (spec_lesson_steps_background_v1 §5.5; LS0, then LS3). One store for the
+// A lesson's input slot and its unsent words. One store for the
 // app, in memory, keyed by lesson, shared by every view of the lesson (the lesson screen and any desk windows showing
-// it). Since LS3 the lesson outbox (`lesson_inputs`) is the truth: every step carries a request id minted here before it
+// it). The lesson outbox (`lesson_inputs`) is the truth: every step carries a request id minted here before it
 // is sent, and the words' standing is read from the outbox by that id, never guessed from the feed.
 //
 // The slot: a view reserves its lesson's slot before it sends a step the learner wrote (a reply, a prediction, a check
@@ -9,7 +9,7 @@
 // stay here, `checking`, until the outbox says what became of their id. So two unknown outcomes can never overwrite
 // each other. (An opening has no lesson yet: the desks' host shares one opening turn among all views of it.)
 //
-// The words stand as their id stands (§5.5):
+// The words stand as their id stands:
 // * `checking`: the outcome was unknown; the outbox has not been read since.
 // * `pending`: the outbox holds the input but nothing used it (or never received it): Send sends the **same** id.
 // * `returned`: the outbox refused it (`disposition`); its words are kept there. Send sends a **new** id that
@@ -57,7 +57,7 @@ const HELD = new Set(["journaled", "done", "settled"]);
 /** Crockford's base-32, as a ULID spells it. */
 const ULID_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
-/** A new request id (a ULID: the time, then randomness), minted once per input before it is sent (§5.1). */
+/** A new request id (a ULID: the time, then randomness), minted once per input before it is sent. */
 export function newRequestId(now: number = Date.now()): string {
   let time = "";
   let rest = now;

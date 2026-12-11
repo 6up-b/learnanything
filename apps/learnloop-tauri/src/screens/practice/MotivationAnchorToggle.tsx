@@ -1,4 +1,4 @@
-// WB3 DA8: Strictly post-answer collapsed autobiographical Motivation Anchor toggle
+// Strictly post-answer collapsed autobiographical Motivation Anchor toggle
 // ("why I saved this ▸"), scoped to user-authored or goal/Quest-linked items only.
 // Completely hidden pre-answer to preserve cold blindness.
 import { useState } from "react";
@@ -21,7 +21,7 @@ export interface MotivationAnchorToggleProps {
 export function MotivationAnchorToggle({ answered, anchor }: MotivationAnchorToggleProps) {
   const [expanded, setExpanded] = useState(false);
 
-  // Strict DA8 invariant: never render anything before the learner has answered.
+  // Strict invariant: never render anything before the learner has answered.
   if (!answered || !anchor) {
     return null;
   }

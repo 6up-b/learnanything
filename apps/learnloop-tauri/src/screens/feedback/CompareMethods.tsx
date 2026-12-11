@@ -1,5 +1,5 @@
-// Reader workbench RW2c: "Compare with the book's method" after a correct
-// Submit (spec §5.10, §5.4, G40; UX §5.9). An optional line on the feedback
+// "Compare with the book's method" after a correct
+// Submit. An optional line on the feedback
 // screen of a workbench problem answered correctly: *compare methods ▸*
 // opens the learner's route (their steps, in their voice) beside the
 // reference (the item's key, or for an imported exercise whose key is the
@@ -12,8 +12,8 @@
 // lane treats the family as revealed. Nothing here touches the attempt.
 //
 // Rendered only while workbench.compare_methods_enabled is on (the app
-// config carries `compareMethods` only then), so off the feedback screen is
-// exactly as before and makes no call. Nothing here moves focus, animates or
+// config carries `compareMethods` only then), so off, the feedback screen
+// shows no such line and makes no call. Nothing here moves focus, animates or
 // opens a dialog.
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../api/client";
@@ -137,7 +137,7 @@ export function CompareMethods({ attemptId, correctness, held }: {
             {comparison.reference.kind === "book_solution" ? (
               <>
                 <SourceVoice source={comparison.reference.label}><MarkdownMath value={comparison.reference.text} /></SourceVoice>
-                {/* Reader CA1: the book's solution as printed, when it came from a page. */}
+                {/* The book's solution as printed, when it came from a page. */}
                 {comparison.reference.extractionId && comparison.reference.spanIds?.length ? (
                   <BlocksAsPrinted extractionId={comparison.reference.extractionId} spanIds={comparison.reference.spanIds}
                     label={AS_PRINTED_COPY.solutionAsPrinted} altText={comparison.reference.text} />

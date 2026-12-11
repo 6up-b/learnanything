@@ -1,4 +1,4 @@
-// UX Phase 4.2: the feedback surface (docs/specs/ux_learnloop_v1.md §7.5, W5b).
+// The feedback surface.
 //
 // Was I right? What does a full answer look like next to mine? What is the one
 // thing to do now? Then Next. The surface holds a verdict in words, the
@@ -14,14 +14,14 @@
 //
 // The question is the one the learner was given. The full answer and the
 // criteria are the ones the grade stands on, as the bundle sends them
-// (`answeredSource`): the assessment contract its grading epoch cites (Codex
-// review F5); never today's key beside an older grade, nor the original key
-// beside a regrade that read the corrected item (re-review F9). When the question has changed
+// (`answeredSource`): the assessment contract its grading epoch cites;
+// never today's key beside an older grade, nor the original key
+// beside a regrade that read the corrected item. When the question has changed
 // since it was graded and nothing recorded gives back what it was graded
 // against, the surface says so and shows no full answer and no maximum of the
-// later question (final verification F9). Showing the full answer is an
+// later question. Showing the full answer is an
 // exposure, charged to the reveal ledger for as long as it is on screen
-// (`useAnswerExposure`, Codex review F1, re-review F1, final verification F1).
+// (`useAnswerExposure`).
 import { useRef, useEffect } from "react";
 import type { CriterionEvidenceRowDto, FeedbackBundle, GuidedRedoDto, PracticeItemDetail } from "../../api/dto";
 import { criterionAssessed } from "../../api/dto";
@@ -49,7 +49,7 @@ import {
 /** The quiet link beside the one step that opens a lesson on the question's topic. */
 export const TEACH_ME_LABEL = "Teach me this ▸";
 
-/** The one next step the surface offers besides Next (§7.5). */
+/** The one next step the surface offers besides Next. */
 export interface FeedbackNextStep {
   label: string;
   busy?: boolean;
@@ -90,7 +90,7 @@ function fmtDay(iso: string | null): string {
 }
 
 /** Nothing recorded says which version of the question this grade read
- *  (round 3 F9, `answeredSource: "unrecorded"`): no key, criteria or maximum
+ *  (`answeredSource: "unrecorded"`): no key, criteria or maximum
  *  is presented as graded. */
 export function gradedVersionUnrecorded(f: FeedbackBundle): boolean {
   return f.answeredSource === "unrecorded";
@@ -117,9 +117,9 @@ export function currentAnswerForUnrecorded(f: FeedbackBundle, item: PracticeItem
   return gradedVersionUnrecorded(f) && item ? expectedAnswerText(item.expectedAnswer).trim() : "";
 }
 
-/** The criteria rows with the descriptions and points the grade stands on
- *  (Codex review F5); a criterion the record does not name keeps the row's
- *  own. Matched on the id each frozen row carries (re-review F8). */
+/** The criteria rows with the descriptions and points the grade stands on;
+ *  a criterion the record does not name keeps the row's
+ *  own. Matched on the id each frozen row carries. */
 export function answeredCriterionRows(f: FeedbackBundle): CriterionEvidenceRowDto[] {
   const frozen = f.answeredCriteria;
   if (!frozen) return f.criterionEvidence;
@@ -149,9 +149,9 @@ export function missedRubricLines(f: FeedbackBundle): MissedRubricLine[] {
     .map((row) => ({ text: row.criterionDescription.trim(), partly: row.pointsAwarded > 0 }));
 }
 
-/** The maximum the grade is out of: the one the bundle sends (re-review F9);
+/** The maximum the grade is out of: the one the bundle sends;
  *  without one, the item's, unless the graded version is unrecorded, when only
- *  a maximum recorded with the grade is given (never the item's: round 3 F9). */
+ *  a maximum recorded with the grade is given (never the item's). */
 export function answeredMaxPoints(f: FeedbackBundle): number | null {
   if (typeof f.answeredMaxPoints === "number") return f.answeredMaxPoints;
   return gradedVersionUnrecorded(f) ? null : f.maxPoints;
@@ -253,7 +253,7 @@ export function FeedbackSurface({
   onToggleDetails: () => void;
   /** Write one routine display row for the full answer (its display id names
    *  the row; a retry reuses it). The answer shows only while a committed row
-   *  covers it (round 3 F1). */
+   *  covers it. */
   recordAnswerDisplay?: (attemptId: string, displayId: string) => Promise<unknown>;
   /** An overlay covers the surface (the repair step, the inspector, Ask). */
   answerCovered?: boolean;
@@ -271,7 +271,7 @@ export function FeedbackSurface({
   const shownAnswer = fullAnswer || currentAnswer;
   const criteria = answeredCriterionRows(f);
   const criteriaShown = !held && !unrecorded && criteria.length > 0;
-  // What tutor help showed, under the criterion it covered (UX audit P6); the rest in lines below the criteria.
+  // What tutor help showed, under the criterion it covered; the rest in lines below the criteria.
   const help = helpRevealView(withoutHelp(f, followupHeld), criteriaShown ? criteria.map((row) => row.criterionId) : []);
   const quotes = hasQuotes(help);
   const learnerAnswer = (f.learnerAnswerMd ?? "").trim();

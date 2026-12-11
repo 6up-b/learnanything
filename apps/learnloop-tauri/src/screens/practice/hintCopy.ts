@@ -1,6 +1,6 @@
-// Adaptive hints H2b: every fixed string the practice screen's hint panel
-// shows (spec_adaptive_hints_v1 §4.8; the Reader's plain words, UX §5.6, §5.7,
-// §5.8, §5.11). One place, so G-H12's wording lint reads them all: honest
+// Adaptive hints: every fixed string the practice screen's hint panel
+// shows, in the Reader's plain words. One place, so the wording lint
+// (hintCopy.test.ts) reads them all: honest
 // labels, no jargon, never a judgment of the learner. The kind labels
 // themselves come from the sidecar (`result.labels`, learnloop.hints.kinds).
 import type { HelpStyle, HintShortcut } from "../../api/dto";
@@ -26,7 +26,7 @@ export const HINT_COPY = {
   panelLabel: "hints for your work",
 } as const;
 
-/** The four "doesn't connect" shortcuts, each saying what it does (UX §5.7). */
+/** The four "doesn't connect" shortcuts, each saying what it does. */
 export const SHORTCUT_COPY: ReadonlyArray<{ value: HintShortcut; label: string; does: string }> = [
   {
     value: "not_where_stuck",
@@ -50,13 +50,13 @@ export const SHORTCUT_COPY: ReadonlyArray<{ value: HintShortcut; label: string; 
   },
 ];
 
-/** The help styles, each with its one line (UX §5.11). */
+/** The help styles, each with its one line. */
 export const HELP_STYLE_COPY: ReadonlyArray<{ value: HelpStyle; label: string; line: string }> = [
   { value: "let_me_struggle", label: "let me struggle", line: "offers the lightest help first: questions and goals to aim for" },
   { value: "balanced", label: "balanced", line: "LearnLoop picks from your history" },
   { value: "guide_me", label: "guide me", line: "offers more specific help sooner: next steps, then worked steps" },
 ];
 
-/** G-H12: phrases no hint label or line ever uses (mirrors
+/** Phrases no hint label or line ever uses (mirrors
  *  learnloop.hints.kinds.FORBIDDEN_WORDING). */
 export const FORBIDDEN_WORDING = ["you don't understand", "you struggle", "weak"] as const;

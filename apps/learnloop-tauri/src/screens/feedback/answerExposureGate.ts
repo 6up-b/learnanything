@@ -1,6 +1,6 @@
 // The answer exposure gate, pure (no Tauri, no React): the invariant of answerExposure.ts's header,
-// shared by the desktop's hook and the phone's feedback (mobile v2 §5.3: the phone imports the
-// desktop's pure modules, never its layouts). Moved here unchanged from answerExposure.ts.
+// shared by the desktop's hook and the phone's feedback (the phone imports the
+// desktop's pure modules, never its layouts).
 import contract from "./exposureContract.json";
 
 /** The numbers the screen and the readers share (a test pins them equal). */
@@ -28,7 +28,7 @@ interface Row {
   stampMs: number;
   /** When this display id was first sent (client clock). */
   sentMs: number;
-  /** The gate's epoch when it was first sent (round 4: rows from before an
+  /** The gate's epoch when it was first sent (rows from before an
    *  interruption never show the answer again). */
   epoch: number;
   /** The presence count when it was first sent. */
@@ -72,7 +72,7 @@ export class AnswerExposureGate {
 
   /** A committed row, sent since the last interruption, covers the answer
    *  being on screen at `at`. A clock that went back since the last check is
-   *  never covered (round 4, F1-3: a discontinuity, like a wake). */
+   *  never covered (a discontinuity, like a wake). */
   covered(at: number = this.now()): boolean {
     const latest = this.latest;
     if (latest === null || latest.epoch !== this.epoch) return false;
@@ -88,7 +88,7 @@ export class AnswerExposureGate {
   /** A lifecycle signal that may precede a suspend or a loss of attention
    *  (hidden, pagehide, freeze, blur, minimized), or a clock discontinuity:
    *  the answer is hidden at once and shows again only after a fresh row,
-   *  sent after this, is acknowledged (round 4, F1-1). */
+   *  sent after this, is acknowledged. */
   interrupt(): void {
     this.epoch += 1;
   }

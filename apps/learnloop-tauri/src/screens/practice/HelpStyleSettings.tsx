@@ -1,7 +1,7 @@
-// Adaptive hints H2b (spec D5): the one stored help-style preference in
+// Adaptive hints: the one stored help-style preference in
 // Settings, the same three settings the hint panel's "⋯" menu edits
 // ([hints] help_style). Absent while adaptive hints are off (no disabled
-// control), so Settings is then exactly as before.
+// control), so Settings then shows nothing of it.
 import { useState, type CSSProperties } from "react";
 import { api } from "../../api/client";
 import type { HelpStyle } from "../../api/dto";

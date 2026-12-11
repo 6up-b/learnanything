@@ -1,4 +1,4 @@
-// What tutor help showed of the answer, as feedback lines (UX audit P6): the line's words, then the reply's own words
+// What tutor help showed of the answer, as feedback lines: the line's words, then the reply's own words
 // in quotes. A quote that is the whole reply folds behind "the whole reply ▸". A quote is the answer's own words, so it
 // shows only while the full answer may (`quotes`: the acknowledged answer display covers the screen); without it the
 // line still says help was shown. The words come from app/helpReveals.

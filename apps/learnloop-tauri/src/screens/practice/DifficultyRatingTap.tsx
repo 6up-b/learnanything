@@ -1,4 +1,4 @@
-// Adaptive difficulty AD1 (spec_adaptive_difficulty_v1 §12, D5): the optional
+// Adaptive difficulty: the optional
 // one-tap rating beside Submit, "Felt: easy · about right · hard".
 //
 // Never preselected and never required: Submit works without it, and a tap

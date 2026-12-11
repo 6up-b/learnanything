@@ -1,5 +1,5 @@
-// Adaptive hints H2b: the practice screen's hint requests (spec_adaptive_hints_v1
-// §4.1, §4.8, §5; H2a's RPC contract, docs/reviews/adaptive-hints-H2a.md §9).
+// Adaptive hints: the practice screen's hint requests (the RPC contract is
+// recorded in docs/reviews/adaptive-hints-H2a.md §9).
 //
 // A Hint press flushes the draft, calls practice.request_hint and paces
 // practice.hint_job polls; the read that returns a ready hint is the one that
@@ -9,25 +9,24 @@
 // an authored hint left offers it instead: practice.cancel_hint first, then
 // the client's own reveal (practice.record_hint_reveal, client-counted); a
 // cancel answering `already_shown` keeps the adaptive hint. Only one hint is
-// ever recorded for one press (G-H3).
+// ever recorded for one press.
 //
 // Nothing here steals focus, animates or opens a modal; nothing is requested
-// unless the learner pressed Hint, replied to a hint or took a pick (G-H15).
+// unless the learner pressed Hint, replied to a hint or took a pick.
 //
-// H2b review F2: a hint is shown only where the learner can see it. Before
+// A hint is shown only where the learner can see it. Before
 // the panel's surface is hidden ("Work in steps"), `hold()` refuses new
 // requests, waits for the ones in flight (polls' reads too) and cancels a
 // hint still being written (a job is only ever delivered by a read, so an
 // unread job is never shown); a hint delivered before the cancel stays shown
-// and counted. Fix round 3, ruling R2: the hook never forgets a job whose
-// outcome is unknown (a read or a cancel failed); it keeps the job's identity,
+// and counted. The hook never forgets a job whose outcome is unknown (a read
+// or a cancel failed); it keeps the job's identity,
 // `hold()` retries the cancel once for each such job, stops every poll and
 // lets the learner into steps, and `resume()` reads each one once, so a hint
 // delivered meanwhile shows on the answer box. Whatever the server marked
-// shown is counted by whichever attempt of the session and item commits first
-// (ruling R1), so the evidence never depends on the client knowing. The
-// authored offer is claimed synchronously, so a double click reveals one
-// hint (F3).
+// shown is counted by whichever attempt of the session and item commits first,
+// so the evidence never depends on the client knowing. The authored offer is
+// claimed synchronously, so a double click reveals one hint.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api/client";
 import type {
@@ -45,7 +44,7 @@ import { HINT_COPY } from "./hintCopy";
 export interface HintEntry {
   key: string;
   /** "service": a hint the service showed; "client": an item hint the screen
-   *  revealed itself (the authored offer), client-counted as before. */
+   *  revealed itself (the authored offer), client-counted as authored hints are. */
   source: "service" | "client";
   result: HintResultDto;
   /** The discriminating question's answer, once given (its own box). */
@@ -85,7 +84,7 @@ export interface AdaptiveHintsOptions {
   /** The screen's client count (authored hints it revealed itself). */
   hintsUsed: number;
   authoredOfferAfterSeconds: number;
-  /** The screen's own authored path, exactly as before (status `disabled`). */
+  /** The screen's own authored path, unchanged (status `disabled`). */
   onDisabled: () => void;
   /** Reveal authored hint `index` through the client path; resolves to its
    *  telemetry row's id (null when none was written). */
@@ -106,22 +105,22 @@ export function useAdaptiveHints(options: AdaptiveHintsOptions) {
   // item's request never reaches this one.
   const generation = useRef(0);
   const timers = useRef<number[]>([]);
-  // H2b review F2: while held, nothing is requested and no job is read.
+  // While held, nothing is requested and no job is read.
   const suspended = useRef(false);
   // Requests and authored offers still answering (what `hold()` waits for).
   const inflight = useRef(new Set<Promise<unknown>>());
   // The live chain of polls: a hold stops it at its next timer.
   const pollChain = useRef(0);
-  // Ruling R2: jobs whose outcome is unknown (a read or a cancel failed),
+  // Jobs whose outcome is unknown (a read or a cancel failed),
   // kept until a cancel or a read settles them. Reset with the item: an
   // earlier item's hint is never shown on this one (its count is the
-  // server's, ruling R1).
+  // server's).
   const retained = useRef(new Set<string>());
-  // Fix round 4, F11: bumped by every hold. A resume names the hold it
+  // Bumped by every hold. A resume names the hold it
   // ends; one a later hold superseded is a no-op, and a read that answers
   // after a later hold began shows nothing (the job stays retained).
   const holdGen = useRef(0);
-  // H2b review F3: the authored offer, claimed before its cancel is awaited.
+  // The authored offer, claimed before its cancel is awaited.
   const offerClaim = useRef<string | null>(null);
   const [offerBusy, setOfferBusy] = useState(false);
   const track = <T,>(work: Promise<T>): Promise<T> => {
@@ -196,14 +195,14 @@ export function useAdaptiveHints(options: AdaptiveHintsOptions) {
       if (suspended.current) return;
       let job: HintJobDto;
       try {
-        // Re-review F2: a read in flight is one `hold()` waits for (the read
+        // A read in flight is one `hold()` waits for (the read
         // is what delivers a hint).
         job = await track(api.hintJob(jobId));
       } catch (error) {
         if (generation.current !== mine) return;
         // Held meanwhile: whether it was delivered is `hold()`'s to establish.
         if (suspended.current) return;
-        // Ruling R2: the read may have delivered it server-side; the job is
+        // The read may have delivered it server-side; the job is
         // kept, never forgotten (the next hold or resume settles it).
         if (!gone(error)) retained.current.add(jobId);
         settle();
@@ -218,7 +217,7 @@ export function useAdaptiveHints(options: AdaptiveHintsOptions) {
       }
       if (current) settle();
       // A hint this read delivered is shown whatever settled the request
-      // meanwhile (re-review F2): never delivered and dropped.
+      // meanwhile: never delivered and dropped.
       if (job.state === "done") handleDone(job.result);
     }, delay);
     timers.current.push(timer);
@@ -290,7 +289,7 @@ export function useAdaptiveHints(options: AdaptiveHintsOptions) {
   const takeAuthoredInstead = useCallback(() => {
     const live = pendingRef.current;
     const index = nextAuthoredIndex;
-    // H2b review F3: claimed synchronously, once per request: a second click
+    // Claimed synchronously, once per request: a second click
     // while the cancel is answering does nothing.
     if (!live?.jobId || index === null || suspended.current || offerClaim.current !== null) {
       return Promise.resolve();
@@ -347,7 +346,7 @@ export function useAdaptiveHints(options: AdaptiveHintsOptions) {
     }
   };
 
-  /** H2b review F2, fix round 3 ruling R2: before the panel's surface is
+  /** Before the panel's surface is
    *  hidden. Refuses new requests and waits for the ones answering (polls'
    *  reads included). A hint still being written joins the jobs whose
    *  outcome is unknown; the cancel is tried once for each of them: a
@@ -356,7 +355,7 @@ export function useAdaptiveHints(options: AdaptiveHintsOptions) {
    *  cancel or read fails stays retained for `resume()`. Every poll stops,
    *  so nothing is delivered while steps are open, and the hold resolves
    *  true: whatever the server showed is counted by the first attempt of
-   *  the session and item to commit (ruling R1). */
+   *  the session and item to commit. */
   const hold = useCallback(async (): Promise<boolean> => {
     suspended.current = true;
     holdGen.current += 1;
@@ -398,15 +397,15 @@ export function useAdaptiveHints(options: AdaptiveHintsOptions) {
     return true;
   }, [handleDone, settle]);
 
-  /** The latest hold's generation (F11): what `resume(heldAt)` names. */
+  /** The latest hold's generation: what `resume(heldAt)` names. */
   const holdGeneration = useCallback(() => holdGen.current, []);
 
   /** The panel's surface is shown again: requests are accepted, and every
-   *  retained job is read once (ruling R2). A delivered hint shows here; a
+   *  retained job is read once. A delivered hint shows here; a
    *  read answering that an attempt closed its count shows nothing; a job
    *  still being written is polled again; a read that fails keeps it. */
   const resume = useCallback((heldAt?: number) => {
-    // F11: a resume of a hold that a later hold superseded does nothing.
+    // A resume of a hold that a later hold superseded does nothing.
     if (heldAt !== undefined && heldAt !== holdGen.current) return;
     suspended.current = false;
     const mine = generation.current;

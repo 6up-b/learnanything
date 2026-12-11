@@ -1,6 +1,6 @@
-// Adaptive hints H2b: the practice screen's hint panel (spec_adaptive_hints_v1
-// §4.8; the Reader's words, UX §5.6-§5.8, §5.11). It appears only once the
-// learner asked for a hint (D13: nothing else is added to the screen), keeps
+// Adaptive hints: the practice screen's hint panel (in the Reader's words).
+// It appears only once the
+// learner asked for a hint (nothing else is added to the screen), keeps
 // every hint in the order shown, labels each one honestly (where it came
 // from, its kind in plain words, how far ahead a goal is, worked help ◌), and
 // carries a hint's own quiet lines, the feedback box, the worked-help picks
@@ -161,7 +161,7 @@ function DiscriminatingBox({
   );
 }
 
-/** Reader RW5d P3 (§11.4): the chooser's "a figure to explore", one line
+/** The chooser's "a figure to explore", one line
  *  that opens the figure under the hint (recorded once on the attempt: the
  *  hint's own row already counts it). */
 function ExploreFigure({ entry, target, onEvent }: {
@@ -265,7 +265,7 @@ export function HintPanel({
   hints: AdaptiveHints;
   answer: string;
   helpStyle: HelpStyle;
-  /** Reader RW5d P3: the attempt an explore_figure hint opens its figure on. */
+  /** The attempt an explore_figure hint opens its figure on. */
   figureTarget?: AskTarget;
   onFigureEvent?: (event: PanelFigureEvent) => void;
 }) {
@@ -275,7 +275,7 @@ export function HintPanel({
     <div data-testid="hint-panel" aria-label={HINT_COPY.panelLabel} style={{ display: "grid", gap: 6, marginTop: 8 }}>
       <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, alignItems: "baseline" }}>
         {algoConfig().ask ? (
-          // Reader CA2 (§7.4, C7): the help style is visible on the panel,
+          // The help style is visible on the panel,
           // not only in the menu and Settings.
           <span style={quietLine} data-testid="hint-help-style">
             help style: {HELP_STYLE_COPY.find((style) => style.value === helpStyle)?.label ?? helpStyle}

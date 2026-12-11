@@ -1,4 +1,4 @@
-// Knowledge Map Transparency Strip & Capability Receipts Panel (spec §5 KM, WB3-6):
+// Knowledge Map Transparency Strip & Capability Receipts Panel:
 // Calm `Recently Moved to ●` top strip, `Whole Library | Active Goal/Quest` & `Off | 7d | 30d` controls,
 // `CapabilityReceipts` timeline panel, and Marimo asymmetric `↑ Prereqs / ↓ Unlocks` buttons.
 import type { CSSProperties } from "react";

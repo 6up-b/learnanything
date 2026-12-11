@@ -1,4 +1,4 @@
-// FG1 (docs/specs/spec_followup_generate_serve_v1.md §6): what the follow-up workflow says,
+// What the follow-up workflow says,
 // on the feedback screen: the line while a question is prepared, why the answer is held,
 // the way out of a wait, and the router's decision. Everything here is the server's read.
 import { useState } from "react";

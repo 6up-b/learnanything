@@ -1,4 +1,4 @@
-// Adaptive difficulty AD2+AD3 (spec_adaptive_difficulty_v1 §12, §6.1): "why
+// Adaptive difficulty: "why
 // this item", one quiet line by the draw that chose the served plan item:
 //   band:      "Picked to be challenging but doable for you (about a 3 in 4 chance)"
 //   overlap:   "A different kind of question, to keep LearnLoop's picture of you accurate"

@@ -1,4 +1,4 @@
-// Teacher TE2-log: the lesson screen's activity intervals (spec_teacher_v1 §11.6).
+// The lesson screen's activity intervals.
 //
 // The screen cuts its own time into intervals, each "in the foreground with
 // input" or not, on its own clock, and sends them to lesson.activity at natural

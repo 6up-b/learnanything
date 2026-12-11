@@ -1,4 +1,4 @@
-// FG1c (docs/specs/spec_followup_generate_serve_v1.md §7): the learner's optional read of what went
+// The learner's optional read of what went
 // wrong. Everything here is the server's list, in the order it gives (shuffled, with a logged seed);
 // a mark is appended to a raw ledger and changes nothing that decides. It never stands between the
 // learner and Next: no queue write, nothing required, and a failed save says so quietly.
@@ -16,7 +16,7 @@ const MARK_LABELS: { mark: HypothesisMark; label: string }[] = [
 ];
 
 /**
- * Spec_router_objective_v1 §4 row 6: the client's display event for one list, sent once per list while it is
+ * The client's display event for one list, sent once per list while it is
  * on screen, in the order shown. A refused receipt is the server's to warn about: this never fails a screen.
  */
 export function useHypothesisListExposure(attemptId: string, surface: string, ids: string[], onScreen: boolean): void {

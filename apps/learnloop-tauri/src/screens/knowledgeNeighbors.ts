@@ -1,8 +1,8 @@
 import type { KnowledgeItemTextNeighbors, KnowledgeMapPoint } from "../api/dto";
 
-// Honest label for an item's neighbour list on the knowledge map (Slice 2 T7,
-// display only): say which ranking chose it, and never imply that similar
-// wording means the same skill (Slice 2 R2).
+// Honest label for an item's neighbour list on the knowledge map (display
+// only): say which ranking chose it, and never imply that similar
+// wording means the same skill.
 export function neighborCaption(
   point: Pick<KnowledgeMapPoint, "neighborBasis">,
   itemText: KnowledgeItemTextNeighbors | undefined

@@ -1,5 +1,4 @@
-// UX Phase 4 (Codex review F1, re-review F1, final verification F1, round 3):
-// a routine full answer (feedback's "A full answer", the plain self-grade's
+// A routine full answer (feedback's "A full answer", the plain self-grade's
 // key) is an exposure, and the screen shows it only while the reveal ledger
 // already holds a committed row that covers it.
 //
@@ -18,8 +17,8 @@
 // kill, navigating to an attempt), the row that made the answer visible
 // already covers the next D.
 //
-// Round 4: every signal that may precede a suspend or a loss of attention
-// (the document hidden, pagehide, freeze, window blur, and, round 5, every
+// Every signal that may precede a suspend or a loss of attention
+// (the document hidden, pagehide, freeze, window blur, and every
 // shell window resize, scale change or focus change, before its state is
 // even asked) hides the answer synchronously, and it shows again only after a
 // fresh row is acknowledged (for a shell event, once the window is known
@@ -87,7 +86,7 @@ export function useAnswerExposure(
   // A shell window event is pending its state query: nothing shows, nothing
   // is written, until the shell says the window is visible and unminimized.
   // The hold belongs to the window, not to one answer: a new key keeps it and
-  // asks the shell again (round 6, G).
+  // asks the shell again.
   const [shellHeld, setShellHeld] = useState(false);
   const shellHeldRef = useRef(shellHeld);
   shellHeldRef.current = shellHeld;
@@ -98,11 +97,11 @@ export function useAnswerExposure(
   useEffect(() => {
     // In the shell: hold the answer and ask the window's state again (set
     // below). Every hiding signal calls it, so only the latest question may
-    // release the hold (round 6, A).
+    // release the hold.
     let requery: (() => void) | null = null;
     // A signal that may precede a suspend or a loss of attention: hide the
     // answer synchronously (so the frame a suspend keeps is the hidden one),
-    // and show it again only after a fresh row is acknowledged (round 4).
+    // and show it again only after a fresh row is acknowledged.
     const hide = () => {
       gate.interrupt();
       flushSync(bump);
@@ -140,15 +139,15 @@ export function useAnswerExposure(
     window.addEventListener("focus", back);
     window.addEventListener("pageshow", back);
     for (const name of PRESENCE_EVENTS) window.addEventListener(name, present, { passive: true });
-    // The desktop window's own signals, where the shell provides them (round
-    // 5): a resize, a scale change or a focus change may mean the window is
+    // The desktop window's own signals, where the shell provides them: a
+    // resize, a scale change or a focus change may mean the window is
     // being minimized or the machine suspended, so each hides the answer AT
     // ONCE, before the window's state is asked. The answer returns only once
     // the shell says the window is visible and unminimized (asked after the
     // events settle) and a fresh row is then acknowledged. Every event (these,
     // and the hiding signals above) starts a new generation, synchronously; a
     // reply to an earlier generation's question is stale and releases
-    // nothing, so only the latest question may release the hold (round 6).
+    // nothing, so only the latest question may release the hold.
     let disposed = false;
     let generation = 0;
     const unlisten: (() => void)[] = [];
@@ -188,7 +187,7 @@ export function useAnswerExposure(
       keep(appWindow.onResized(shellEvent));
       keep(appWindow.onScaleChanged(shellEvent));
       // A hold left by the previous answer (a new key while held): this
-      // answer's gate asks the shell itself (round 6, G).
+      // answer's gate asks the shell itself.
       if (shellHeldRef.current) ask();
     } catch {
       // Not in the shell (a browser, a test): the DOM signals above suffice.
