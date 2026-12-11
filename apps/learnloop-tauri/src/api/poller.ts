@@ -1,4 +1,4 @@
-// The one client poller (spec §3.6): every job poll goes through it, at one cadence with backoff,
+// The one client poller: every job poll goes through it, at one cadence with backoff,
 // with requests for the same job coalesced, and with the polls of a paused window (offscreen, hidden,
 // a preview) skipped until it is shown again.
 //

@@ -1,8 +1,8 @@
 /**
  * A small stale-while-revalidate store for sidecar reads.
  *
- * Screens unmount on every tab switch and used to refetch everything on
- * mount, queueing behind the single serialized sidecar pipe. This module keeps
+ * Screens unmount on every tab switch; without a cache each would refetch
+ * everything on mount, queueing behind the single serialized sidecar pipe. This module keeps
  * the last result per (command, args) so a returning screen paints instantly
  * and revalidates in the background. It is framework-free; React binds to it
  * through useCachedQuery.

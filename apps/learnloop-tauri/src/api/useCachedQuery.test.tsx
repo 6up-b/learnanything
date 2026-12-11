@@ -1,7 +1,7 @@
-// A disabled query is a state, never an error (UX Phase 1 usability round 2):
-// Today's plan view disables its full-list read, and a background "refresh the
-// list" on that disabled read surfaced as a red "query is disabled" banner that
-// stayed on every tab until a restart.
+// A disabled query is a state, never an error: Today's plan view disables its
+// full-list read, and a background "refresh the list" on that disabled read
+// must not surface as a red "query is disabled" banner that stays on every tab
+// until a restart.
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { clear } from "./queryCache";

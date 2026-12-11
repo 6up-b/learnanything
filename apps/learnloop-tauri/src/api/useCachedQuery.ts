@@ -30,14 +30,14 @@ export interface CachedQuery<T> {
   /**
    * Force a fetch (shares an in-flight request). A disabled query (a null key,
    * or `enabled: false`) fetches nothing and resolves with whatever is cached,
-   * usually `undefined`: being turned off is a state, never an error
-   * (UX Phase 1 usability round 2: a refresh of Today's turned-off full list
-   * surfaced as a red "query is disabled" banner on every tab).
+   * usually `undefined`: being turned off is a state, never an error (a refresh
+   * of Today's turned-off full list must not show a red "query is disabled"
+   * banner on every tab).
    */
   readonly refetch: () => Promise<T | undefined>;
   /**
-   * What the shell needs to retry this query after it failed (UX Phase 2 fix
-   * round 3): its identity (`query:` plus the key's hash) and a self-contained
+   * What the shell needs to retry this query after it failed: its identity
+   * (`query:` plus the key's hash) and a self-contained
    * retry. The retry is bound when this is called, to the key, fetcher and
    * options of that render, and forces a fetch through the cache for that key.
    * It ignores whether the hook is enabled, which view is showing and whether
@@ -137,8 +137,8 @@ export function useCachedQuery<T>(
 }
 
 /**
- * Hand a query's failure to the shell as one actionable error (UX Phase 2 fix
- * round 3): the error itself (its code, whether it is retryable), its identity
+ * Hand a query's failure to the shell as one actionable error: the error
+ * itself (its code, whether it is retryable), its identity
  * (the query) and the query's self-contained retry (`retryReport`), bound
  * when the failure is reported. Every screen wiring a read's failure to
  * Try again goes through here, so none can hand over a retry that depends
@@ -148,7 +148,7 @@ export function useReportQueryError(
   query: Pick<CachedQuery<unknown>, "error" | "retryReport">,
   onError: (message: string, report?: ErrorReport) => void,
   /** False in the classic shell, where the screen keeps base's one aggregated
-   *  report instead (fix round 4). */
+   *  report instead. */
   enabled = true
 ): void {
   const queryRef = useRef(query);

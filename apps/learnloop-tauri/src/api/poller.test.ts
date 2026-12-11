@@ -1,4 +1,4 @@
-// The one client poller (spec §3.6): one cadence, coalesced requests per job, backoff on failure, a
+// The one client poller: one cadence, coalesced requests per job, backoff on failure, a
 // paused window's polls skipped, and the timer gone when nothing is polled.
 import { describe, expect, it, vi } from "vitest";
 import { Poller } from "./poller";

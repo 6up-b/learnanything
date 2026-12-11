@@ -453,10 +453,10 @@ async function send<T>(command: string, args: Record<string, unknown>): Promise<
     result = await invoke<T>(command, args);
   } catch (error) {
     const normalized = normalizeError(error);
-    // Plan-first transport T1: an unavailable ChatGPT-plan route may offer
+    // An unavailable ChatGPT-plan route may offer
     // OpenRouter; the shell banner asks (nothing is sent until chosen).
     noteFallbackOffer(normalized);
-    // Mobile M2a (§6.5): a write this desktop no longer owns; the banner says where it went.
+    // A write this desktop no longer owns; the banner says where it went.
     noteSessionMovedError(normalized);
     throw normalized;
   }
@@ -626,7 +626,7 @@ export const api = {
   // remembered minutes and the streak's "today" state refresh once a session begins.
   getStartSummary: () => call<StartSummaryDto>("get_start_summary"),
   getSession: (sessionId: string) => call<SessionSnapshot>("get_session", { sessionId }),
-  // Mobile M2a (§6.5): take a session a phone holds, or give it back. Its checkpoint and id carry over.
+  // Take a session a phone holds, or give it back. Its checkpoint and id carry over.
   adoptSession: (input: { sessionId: string; expectedGeneration: number }) =>
     mutating([TAG.queue], call<Record<string, unknown>>("adopt_session", { input })),
   clearSessionCheckpoint: (sessionId: string) => call<{ cleared: boolean }>("clear_session_checkpoint", { sessionId }),
@@ -637,7 +637,7 @@ export const api = {
     call<SchedulerExplanationDto>("explain_practice_item", { practiceItemId }),
   openQueueItem: (practiceItemId: string) => call<PracticeItemDetail>("open_queue_item", { practiceItemId }),
   // `sessionId` marks this as a serve rather than a read: it is what lets the
-  // sidecar spend (and bound) the Meas §3.A6 per-session elicitation budget.
+  // sidecar spend (and bound) the per-session elicitation budget.
   // Omit it for read-only opens — the detail then carries `elicitation: null`.
   getPracticeItem: (
     practiceItemId: string,
@@ -647,7 +647,7 @@ export const api = {
     call<PracticeItemDetail>("get_practice_item", {
       practiceItemId,
       sessionId: sessionId ?? null,
-      // A plan-off pick's proposal: this serve records its delivery (F10).
+      // A plan-off pick's proposal: this serve records its delivery.
       ...(origin ? { proposalId: origin.proposalId, sourceExerciseImportId: origin.importId ?? null } : {})
     }),
   getProbeContract: (practiceItemId: string, sessionId?: string) =>
@@ -671,19 +671,19 @@ export const api = {
     schedulerCandidateId?: string | null;
     /** mvp-0.13: the draft is being written after "I'm stuck". */
     declaredStuck?: boolean;
-    /** Router R2a (review F5): kept with the draft so a resumed draft binds. */
+    /** Kept with the draft so a resumed draft binds. */
     planPresentationId?: string | null;
-    /** Adaptive difficulty AD1 (§11.2): the first-hint progress marker. */
+    /** The first-hint progress marker. */
     firstHintProgress?: FirstHintProgress | null;
-    /** AD1 fix round 5 (V4): a hint of any kind was seen on this draft. */
+    /** A hint of any kind was seen on this draft. */
     hintSeen?: boolean;
-    /** Reader CA1 (Q12): the original page was opened before Submit. */
+    /** The original page was opened before Submit. */
     pageSeen?: boolean;
-    /** Reader CA2 (Codex review F1): *earlier on this question* was opened
+    /** *earlier on this question* was opened
      *  on this draft; the submit counts its one hint from the checkpoint. */
     earlierOpened?: boolean;
   }) => call<{ ok: boolean }>("save_practice_draft", { input }),
-  /** Adaptive hints H0: telemetry for one authored hint the screen revealed
+  /** Telemetry for one authored hint the screen revealed
    *  (fire and forget; never awaited by the screen, and never invalidates). */
   recordHintReveal: (input: {
     sessionId: string;
@@ -699,7 +699,7 @@ export const api = {
   }) => call<{ version: number; recorded: boolean; reason: string | null; assistId: string | null }>(
     "practice_record_hint_reveal", { input },
   ),
-  /** Adaptive hints H2a/H2b: ask for a hint written for the learner's work
+  /** Ask for a hint written for the learner's work
    *  (a job: the answer is at once; poll hintJob, whose read that returns the
    *  ready hint shows it). */
   requestHint: (input: HintRequestInput) => call<HintJobDto>("practice_request_hint", { input }),
@@ -732,13 +732,13 @@ export const api = {
     mutating([TAG.queue], call<QueueSnapshot>("skip_practice_item", { input })),
   getFeedback: (attemptId: string) => call<FeedbackBundle>("get_feedback", { attemptId }),
   /** Re-read the bundle without recording another open (the async diagnosis
-   *  landed; Slice 1 §11). */
+   *  landed). */
   refreshFeedback: (attemptId: string) =>
     call<FeedbackBundle>("get_feedback", { attemptId, recordOpen: false }),
-  /** Slice 1 §11: poll while "pending"; when "done" it carries the card. */
+  /** Poll while "pending"; when "done" it carries the card. */
   diagnosisStatus: (attemptId: string) =>
     call<DiagnosisCardDto>("diagnosis_status", { input: { attemptId } }),
-  /** Slice 1 §12.2: the card's one optional tap (or a per-citation
+  /** The card's one optional tap (or a per-citation
    *  "not the same mistake"). Eval-only; never evidence. */
   recordDiagnosisFeedback: (input: {
     attemptId: string;
@@ -748,7 +748,7 @@ export const api = {
     shownAt?: string | null;
   }) => mutating(ATTEMPT_TAGS, call<DiagnosisFeedbackResultDto>("record_diagnosis_feedback", { input })),
   getAttempt: (attemptId: string) => call<unknown>("get_attempt", { attemptId }),
-  // Meas §3.A6/§3.A8 — the two post-grade reads the feedback surface owes the
+  // The two post-grade reads the feedback surface owes the
   // learner: what a volunteered explanation bought, and the one question that
   // can still move a provisional grade.
   getAttemptTraceEvidence: (attemptId: string) =>
@@ -759,10 +759,9 @@ export const api = {
     mutating(ATTEMPT_TAGS, call<AnswerGradingClarificationResultDto>("answer_grading_clarification", {
       input: { attemptId, answerMd }
     })),
-  // UX Phase 4 "I think I was right": the learner's one-line reason is kept
-  // before the regrade (the grader never sees it); without one, the plain
-  // regrade exactly as before.
-  // `contestId` (Codex review F7): one key per contest, reused on a retry so
+  // "I think I was right": the learner's one-line reason is kept before the
+  // regrade (the grader never sees it); without one, it is a plain regrade.
+  // `contestId`: one key per contest, reused on a retry so
   // the sidecar records and queues it once.
   triggerRegrade: (attemptId: string, learnerReason?: string, contestId?: string) =>
     mutating(
@@ -774,7 +773,7 @@ export const api = {
             : { attemptId, learnerReason, ...(contestId ? { contestId } : {}) }
       })
     ),
-  /** UX Phase 4 (Codex review F1, round 3): one routine display row for the
+  /** One routine display row for the
    *  full answer on feedback, written before the answer shows and at each
    *  renewal (`screens/feedback/answerExposure.ts`). The response says what
    *  the ledger holds: its stamp, and whether a retry of the same display id
@@ -783,7 +782,7 @@ export const api = {
     call<{ recorded: boolean; alreadyRecorded?: boolean; recordedAt?: string }>("record_answer_display", {
       input: { attemptId, displayId }
     }),
-  /** UX Phase 4 (Codex review F1): freeze the whole trace before the plain
+  /** Freeze the whole trace before the plain
    *  self-grade shows a full answer. Resolve before showing it. */
   recordSelfGradeDisclosure: (input: {
     sessionId: string;
@@ -791,7 +790,7 @@ export const api = {
     submissionId: string;
     answerMd: string;
     explanationMd: string | null;
-    /** Round 3 F1: one display of the key for the draft already frozen (the
+    /** One display of the key for the draft already frozen (the
      *  screen writes one before the key shows and at each renewal). */
     displayId?: string;
   }) =>
@@ -805,7 +804,7 @@ export const api = {
   // queue (and feedback's auto-advance, which reads the same entry) is stale.
   triggerFollowup: (attemptId: string) =>
     mutating([TAG.queue], call<FeedbackBundle>("trigger_followup", { input: { attemptId } })),
-  // FG1 §6: the workflow's read, Next, and the two ways out of a hold.
+  // The workflow's read, Next, and the two ways out of a hold.
   followupStatus: (attemptId: string) =>
     call<{ enabled: false } | ({ enabled: true } & FollowupDto)>("followup_status", { input: { attemptId } }),
   followupNext: (attemptId: string) =>
@@ -814,7 +813,7 @@ export const api = {
     mutating([TAG.queue], call<{ continued: boolean }>("followup_continue_without", { input: { attemptId } })),
   followupShowAnyway: (attemptId: string) =>
     call<{ released: boolean }>("followup_show_anyway", { input: { attemptId } }),
-  // FG1c §7: the client's display event for a list of causes, and one optional mark. Neither is a
+  // The client's display event for a list of causes, and one optional mark. Neither is a
   // queue write: Next never waits on them.
   recordHypothesisExposure: (input: { attemptId: string; surface: string; hypothesisVersionIds: string[]; shownAt: string }) =>
     call<{ recorded: boolean }>("record_hypothesis_exposure", { input }),
@@ -851,7 +850,7 @@ export const api = {
     mutating(ATTEMPT_TAGS, call<UnresolvedCauseSelfReportResultDto>("contest_causal_diagnosis", {
       input: { attemptId, response }
     })),
-  // ── P2 causal repair orchestration (spec_causal_attribution_v1 §6) ────────
+  // ── Causal repair orchestration ────────
   // One orchestration service behind four RPCs. `causalRepairStatus` is a pure
   // read (it records the decision receipt but mints no remediation episode);
   // the three action calls are the learner offer.
@@ -936,7 +935,7 @@ export const api = {
   getSynthesisCandidate: (batchId: string) =>
     call<SynthesisCandidateSummary>("get_synthesis_candidate", { batchId }),
   getSourceLibrary: () => call<SourceLibrarySnapshot>("get_source_library"),
-  // UX Phase 1 (docs/specs/ux_learnloop_v1.md §6): one Add for any source,
+  // One Add for any source,
   // the book card's one action, and connect-once / consent-once.
   addSource: (input: AddSourceInput) =>
     mutating([...INGEST_TAGS, TAG.vault], call<AddSourceResultDto>("add_source", { input })),
@@ -998,7 +997,7 @@ export const api = {
   // members → bootstrap_synthesis). The multi-member, in-app counterpart to Quick
   // add's confirm step; returns the batch view (IngestBatchDto).
   buildStudyMap: (input: BuildStudyMapInput) => mutating(INGEST_TAGS, call<IngestBatchDto>("build_study_map", { input })),
-  // ING M7 — Update study map (§10), maintenance feed (§11), exam readiness (§15).
+  // Ingestion — Update study map, maintenance feed, exam readiness.
   appendSource: (input: AppendSourceInput) =>
     mutatingReader(call<{ version: number; append: AppendResultDto }>("append_source", { input }), REVISION_TAGS),
   getMaintenanceFeed: (subjectId?: string | null) =>
@@ -1047,7 +1046,7 @@ export const api = {
     call<{ version: number; conflicts: SourceConflictDto[] }>("list_source_conflicts", { input: { status } }),
   resolveSourceConflict: (input: ResolveConflictInput) =>
     mutating([TAG.maintenance], call<{ version: number; conflict: SourceConflictDto }>("resolve_source_conflict", { input })),
-  // K3.5: the feed's action on an outstanding proposal apply. "complete" finishes a
+  // The feed's action on an outstanding proposal apply. "complete" finishes a
   // pending one; "keep_files" sets a conflicted one aside (files kept as they are).
   resolveApplyIntent: (intentId: string, resolution: "complete" | "keep_files") =>
     mutating(
@@ -1070,7 +1069,7 @@ export const api = {
     )),
   getSpanView: (input: SpanViewInput) =>
     call<{ version: number; spanView: SpanViewDto }>("get_span_view", { input }),
-  // Facet identity (handoff §4): a run's merges/absorbs and the one-tap undo.
+  // Facet identity: a run's merges/absorbs and the one-tap undo.
   listFacetIdentityActions: (runId?: string | null) =>
     call<{ version: number; actions: FacetIdentityActionDto[] }>("list_facet_identity_actions", {
       input: { runId: runId ?? null }
@@ -1086,7 +1085,7 @@ export const api = {
     mutatingAll(call<FacetRewordDecisionDto>("decide_facet_reword", { input: { actionId, decision } })),
   getSubjectRegistry: (subjectId: string) =>
     call<SubjectRegistryDto>("get_subject_registry", { input: { subjectId } }),
-  // The owner's merge applies live (facet locks were removed) with the same
+  // The owner's merge applies live (facets carry no locks) with the same
   // one-tap undo as a judge's merge (undoFacetIdentityAction).
   proposeFacetMerge: (input: ProposeFacetMergeInput) =>
     mutatingAll(call<{ version: number } & FacetMergeResultDto>("propose_facet_merge", { input })),
@@ -1145,14 +1144,14 @@ export const api = {
       }
     })),
   getFacetMastery: () => call<FacetMasterySnapshot>("get_facet_mastery"),
-  // KM3b §9.6 provenance UI.
+  // The provenance UI.
   getAttemptTrace: (attemptId: string) => call<AttemptTraceDto>("get_attempt_trace", { attemptId }),
   getCapabilityGrid: (learningObjectId: string) =>
     call<CapabilityGridResult>("get_capability_grid", { learningObjectId }),
   getFacetEvidenceTimeline: (facetId: string) =>
     call<FacetEvidenceTimelineDto>("get_facet_evidence_timeline", { facetId }),
   getKnowledgeMap: () => call<KnowledgeMapSnapshot>("get_knowledge_map"),
-  // Graph / knowledge-map editor (spec §8/§12). One write path: edits compile to
+  // Graph / knowledge-map editor. One write path: edits compile to
   // items in the existing proposals machinery.
   proposeGraphEdits: (input: ProposeGraphEditsInput) =>
     mutating([TAG.proposals], call<ProposeGraphEditsResult>("propose_graph_edits", { input })),
@@ -1175,7 +1174,7 @@ export const api = {
   setOpenrouterApiKey: (apiKey: string) =>
     mutating([TAG.settings], call<OpenrouterKeyResult>("set_openrouter_api_key", { apiKey })),
   chatgptPlanStatus: () => call<ChatGPTPlanDto>("chatgpt_plan_status", { input: {} }),
-  // Plan-first transport T1 (redesign D): the learner's "Use OpenRouter instead"
+  // The learner's "Use OpenRouter instead"
   // answers one offer (its id): the action that asked uses OpenRouter for this
   // session (stop: every grant on this vault ends).
   aiUseFallback: (input: { provider: "openrouter"; offerId?: string; stop?: boolean }) =>
@@ -1207,13 +1206,13 @@ export const api = {
     call<ConceptAnimationDto>("get_concept_animation_status", { animationId }),
   listConceptAnimations: (conceptId: string) =>
     call<{ animations: ConceptAnimationDto[] }>("list_concept_animations", { conceptId }),
-  /** RO0 row 3: Ask's availability changed on the item shown (an impression event; the same state writes nothing). */
+  /** Ask's availability changed on the item shown (an impression event; the same state writes nothing). */
   recordAskAvailability: (input: { sessionId?: string | null; practiceItemId: string; available: boolean; reason?: string }) =>
     call<{ version: number; recorded: boolean }>("record_ask_availability", { input }),
-  /** IH1: a lesson offer's card or page rendered (one `offer_shown` event a block and surface; never queue-invalidating). */
+  /** A lesson offer's card or page rendered (one `offer_shown` event a block and surface; never queue-invalidating). */
   recordOfferShown: (input: { blockId: string; surface: "today" | "offer_page"; sessionId?: string | null }) =>
     call<{ version: number; recorded: boolean }>("record_offer_shown", { input }),
-  /** Router objective RO4: one decision's trace in plain words (the why's "how was this chosen?"). */
+  /** One decision's trace in plain words (the why's "how was this chosen?"). */
   routerObjectiveExplain: (decisionId: string) =>
     call<{ version: number; available: boolean; decisionId?: string; lines: string[] }>("router_objective_explain", {
       input: { decisionId }
@@ -1319,13 +1318,13 @@ export const api = {
     call<CalibrationSessionProgressDto>("get_calibration_session", { calibrationSessionId }),
   stopCalibrationSession: (calibrationSessionId: string) =>
     mutating([TAG.queue, TAG.graph], call<CalibrationSessionProgressDto>("stop_calibration_session", { calibrationSessionId })),
-  // Learner field F2: "I know this" / "too easy" / "I don't know this", and the
+  // "I know this" / "too easy" / "I don't know this", and the
   // optional "Check what I already know". Receipts only; never evidence.
   placementSelfReport: (input: PlacementSelfReportInput) =>
     mutating([TAG.queue, TAG.graph], call<PlacementSelfReportResult>("placement_self_report", { input })),
   startQuickCheck: (input: StartQuickCheckInput) =>
     mutating([TAG.queue], call<CalibrationSessionProgressDto>("start_quick_check", { input })),
-  // Daily-loop DL1: the finite daily plan. Building today's plan on first read
+  // The finite daily plan. Building today's plan on first read
   // and choosing a block at a boundary are workflow writes only, so the plan
   // reads stay tagged with the queue and the plan mutations invalidate it.
   getDailyPlan: (sessionId?: string | null) =>
@@ -1363,10 +1362,10 @@ export const api = {
         }
       })
     ),
-  /** IH3: what the plan could do at this boundary, in plain words, for "Something else would help" (draws nothing). */
+  /** What the plan could do at this boundary, in plain words, for "Something else would help" (draws nothing). */
   planSomethingElseOptions: (sessionId?: string | null) =>
     call<SomethingElseOptionsDto>("plan_something_else_options", { input: { sessionId: sessionId ?? null } }),
-  /** IH3: serve the action the learner chose and log it with the options then (idempotent on `preferenceId`). */
+  /** Serve the action the learner chose and log it with the options then (idempotent on `preferenceId`). */
   planSomethingElse: (input: {
     kind: SomethingElseKind;
     ref?: string | null;
@@ -1377,7 +1376,7 @@ export const api = {
     sessionId?: string | null;
   }) => mutating([TAG.queue], call<SomethingElseChosenDto>("plan_something_else", { input })),
   // ── Canonical sources: proposals, passages, comparisons and tool runs.
-  // Tools propose; the plan's pick path serves (spec SC1).
+  // Tools propose; the plan's pick path serves.
   findPractice: (input: PracticeRequestDto["request"] & { caller: PracticeCallerDto }) =>
     call<FindPracticeResultDto>("find_practice", { input }),
   recordProposalImpressions: (input: {
@@ -1396,7 +1395,7 @@ export const api = {
   findSources: (input: Record<string, unknown> & { query: string; caller: PracticeCallerDto }) =>
     call<Record<string, unknown>>("find_sources", { input }),
   getTodayHeadline: () => call<TodayHeadlineDto>("get_today_headline", { input: {} }),
-  // Daily-loop DL2: the single intent control (spec §5.2) and deadlines (§5.4).
+  // The single intent control and deadlines.
   // A choice changes what Today serves (and a deadline adds a goal).
   getIntent: (scopeKind: IntentScopeKind, scopeId: string) =>
     call<IntentViewDto>("get_intent", { input: { scopeKind, scopeId } }),
@@ -1429,7 +1428,7 @@ export const api = {
   dismissClaim: (presentationId: string) =>
     call<{ version: number; event: HypothesisEventDto }>("dismiss_claim", { presentationId }),
   getReviewLog: () => call<ReviewLogDto>("get_review_log"),
-  // Returns `episode: null` + the typed §6 `repairStatus` when the causal state
+  // Returns `episode: null` + the typed `repairStatus` when the causal state
   // holds the branch-specific repair — a state to render, not an error to toast.
   // `factorId` and `sessionId`: the factor the repair was opened for, and the session whose
   // "Not now" applies at the entry. Omitted by surfaces that name only the cause.
@@ -1448,7 +1447,7 @@ export const api = {
   getAnswerCalibration: () =>
     call<AnswerCalibrationReportDto>("get_answer_calibration"),
 
-  // reader.* (U-033)
+  // reader.*
   readerPromptContract: () => call<ReaderPromptContractDto>("reader_prompt_contract", { input: {} }),
   readerAsk: (input: ReaderAskInput) => mutatingReader(call<ReaderAnswerDto>("reader_ask", { input })),
   readerAskHistory: (extractionId: string) =>
@@ -1473,7 +1472,7 @@ export const api = {
   }) => mutatingReader(call<ReaderDispositionResultDto>("reader_choose_disposition", { input })),
   readerRestoreSource: (input: { extractionId: string; spanId: string; coldSurfaceId?: string | null; coldAdministrationId?: string | null }) =>
     mutatingReader(call<Record<string, unknown>>("reader_restore_source", { input })),
-  // reader.* (P3 slice 1: render views, block health, annotations, capture/outbox)
+  // reader.* (render views, block health, annotations, capture/outbox)
   readerRenderView: (input: { extractionId: string; revisionId?: string | null }) =>
     call<ReaderRenderViewDto>("reader_render_view", { input }),
   readerGuidePlan: (input: { extractionId: string }) =>
@@ -1508,7 +1507,7 @@ export const api = {
      *  choice of what to do with its idea finish the section only below algorithm tag mvp-0.63 (the backend decides). */
     completedBy?: "check_closed" | "idea_chosen";
   }) => afterReadingReport(mutatingReader(call<ReaderMarkProgressResultDto>("reader_mark_section_progress", { input }))),
-  /** How far into a section the learner has read (usability round 1, U3):
+  /** How far into a section the learner has read:
    *  only the progress read is stale afterwards, so following the learner
    *  never makes the Reader re-read its other per-source state. */
   readerNoteReadingProgress: (input: {
@@ -1519,14 +1518,14 @@ export const api = {
     afterReadingReport(settled(call<ReaderMarkProgressResultDto>("reader_mark_section_progress", { input }), () =>
       invalidate({ key: ["reader_get_progress", input.extractionId] })
     )),
-  /** Reader CA1: the multi-block form, a problem's own blocks (one crop per
+  /** The multi-block form, a problem's own blocks (one crop per
    *  page in reading order, never a neighbouring block). A read. */
   readerProblemCrops: (input: { extractionId: string; spanIds: string[]; render?: boolean; region?: PrintRegionDto | null }) =>
     call<PrintedCropsDto>("reader_block_original_region", { input }),
-  /** Reader CA1: an item as printed; the server applies the cold rule (D46). */
+  /** An item as printed; the server applies the cold rule. */
   practiceAsPrinted: (input: { practiceItemId: string; render?: boolean }) =>
     call<AsPrintedViewDto>("practice_as_printed", { input }),
-  /** Reader CA1: "the transcription doesn't match the page" (a maintenance notice). */
+  /** "the transcription doesn't match the page" (a maintenance notice). */
   reportTranscription: (input: { practiceItemId: string; note?: string | null }) =>
     mutating([TAG.maintenance], call<TranscriptionReportDto>("practice_report_transcription", { input })),
   readerCapture: (input: ReaderCaptureInput) =>
@@ -1550,7 +1549,7 @@ export const api = {
     call<{ annotations: unknown[] }>("reader_source_annotations", { input }),
   readerDrainOutbox: () =>
     mutatingReader(call<{ drained: string[]; failed: string[] }>("reader_drain_outbox", { input: {} })),
-  // reader.* (P3 slice 2: palette, demand-paged synthesis, source objects)
+  // reader.* (palette, demand-paged synthesis, source objects)
   readerInvokePreset: (input: ReaderInvokePresetInput) =>
     mutatingReader(call<ReaderPresetReceiptDto>("reader_invoke_preset", { input })),
   readerSetMode: (input: { mode: string; extractionId?: string | null; sessionId?: string | null }) =>
@@ -1565,18 +1564,18 @@ export const api = {
     call<{ sourceObjects: unknown[] }>("reader_source_objects", { input: { sourceId } }),
   readerProposalInbox: (input?: { status?: string; sourceObjectId?: string | null }) =>
     call<{ proposals: unknown[] }>("reader_proposal_inbox", { input: input ?? {} }),
-  // deep (Slice 2 T6): the learner pressed Enter; also search by meaning and
+  // deep: the learner pressed Enter; also search by meaning and
   // rewrite a conceptual question. Typing runs the local keyword search only.
   readerSearchSources: (input: { query: string; limit?: number; deep?: boolean }) =>
     call<ReaderSourceSearchDto>("reader_search_sources", { input }),
-  // Local contextual retrieval P1: the learner opened a library search result
+  // The learner opened a library search result
   // (a relevance signal on the result's receipt; nothing is recorded while no
   // new embedding space is on).
   readerRetrievalOpen: (input: { receiptId: string; extractionId: string; spanId: string }) =>
     call<{ recorded: boolean }>("reader_retrieval_open", { input }),
   readerManualAnchor: (input: { annotationId: string; extractionId: string; rawSelection: Record<string, unknown>; renderViewId?: string | null }) =>
     mutatingReader(call<{ annotationId: string; status: string }>("reader_manual_anchor", { input })),
-  // Reader workbench RW1a: inquiry status (reopen included), the reconnect
+  // Inquiry status (reopen included), the reconnect
   // line's answer and its passage-scoped quick check, and the funnel activity.
   readerSetInquiryStatus: (input: ReaderSetInquiryStatusInput) =>
     mutating([TAG.queue], mutatingReader(call<ReaderInquiryStatusDto>("reader_set_inquiry_status", { input }))),
@@ -1588,7 +1587,7 @@ export const api = {
     mutatingReader(call<{ question: ReaderInquiryQuestionDto }>("reader_inquiry_question_action", { input })),
   readerLogActivity: (input: { events: ReaderActivityEvent[] }) =>
     call<{ recorded: number }>("reader_log_activity", { input }),
-  // Reader workbench RW1b: the intent box's router (start, read, outcome) and
+  // The intent box's router (start, read, outcome) and
   // active reading (a question on a selection, its status and actions,
   // "reconstruct this later" and its undo).
   readerRouteIntent: (input: { extractionId: string; spanIds: string[]; text: string; quote?: string; speculative?: boolean; notes?: boolean; spanKeys?: string[] }) =>
@@ -1609,7 +1608,7 @@ export const api = {
     mutating([TAG.queue], mutatingReader(call<{ practiceItemId: string; commitmentId: string; dueHint: string; question: ReaderActiveQuestionDto }>("reader_reconstruct", { input }))),
   readerReconstructUndo: (input: { questionId: string }) =>
     mutating([TAG.queue], mutatingReader(call<{ practiceItemId: string | null; commitmentId: string | null; question: ReaderActiveQuestionDto | null }>("reader_reconstruct_undo", { input }))),
-  // Reader workbench RW4a: ask your library (sources first), the organizer's
+  // Ask your library (sources first), the organizer's
   // notes, compare pinned passages (display only) and the tutor about them.
   readerLibraryAsk: (input: {
     query: string; entry: LibraryAskEntry; extractionId?: string | null; spanIds?: string[];
@@ -1623,13 +1622,13 @@ export const api = {
     call<LibraryJobDto<LibraryNotesDto>>("reader_library_ask_notes", { input }),
   readerLibraryCompare: (input: { askId: string; pinnedSpanKeys: string[]; openSourceId?: string | null; requestedPerspectives?: string[] } | CompareRequestDto) =>
     call<LibraryJobDto<CompareTableDto>>("reader_library_compare", { input }),
-  // Reader CA3: the ask box's (or the refine box's) reading of named books, a job;
+  // The ask box's (or the refine box's) reading of named books, a job;
   // and the learner's change of it (a learner_card row).
   readerCompareScope: (input: { text: string; mode?: "ask" | "refine"; extractionId?: string | null; currentSourceIds?: string[] }) =>
     call<LibraryJobDto<CompareScopeReadingDto>>("reader_compare_scope", { input }),
   readerCompareScopeCorrection: (input: { judgmentId: string; sourceIds: string[] | null }) =>
     call<{ judgmentId: string }>("reader_compare_scope_correction", { input }),
-  // Reader workbench RW4d: keep a comparison as proposals, remove it, reopen it, a reading's ⇄ marks.
+  // Keep a comparison as proposals, remove it, reopen it, a reading's ⇄ marks.
   readerLibraryCompareKeep: (input: { askId?: string; comparisonId?: string | null; toolCallId?: string; extractionId?: string | null; takes?: KeepTakeDto[]; hiddenPoints?: string[] }) =>
     call<KeepComparisonResultDto>("reader_library_compare_keep", { input }),
   readerLibraryCompareRemove: (input: { askId: string; comparisonId?: string | null }) =>
@@ -1638,10 +1637,10 @@ export const api = {
     call<CompareTableDto>("reader_library_compare_reopen", { input }),
   readerKeptComparisons: (input: { extractionId: string }) =>
     call<KeptMarksDto>("reader_kept_comparisons", { input }),
-  // Reader workbench RW7a: the Guide's reading path (answers at once; a
+  // The Guide's reading path (answers at once; a
   // judgment runs in the background and the Guide reads the path again),
   // the depth for this book, and "read it anyway" / "skip it".
-  // Deliverable curriculum C0b: the deliverable's scope, its path across books, the Guide's slice,
+  // The deliverable's scope, its path across books, the Guide's slice,
   // the learner's overrides and "Am I ready?" (desktop only; refused while curriculum.enabled is off).
   curriculumDeliverables: () => call<{ deliverables: DeliverableScopeDto[] }>("curriculum_deliverables", { input: {} }),
   curriculumCreateDeliverable: (input: { sentence: string; dueAt?: string | null; exam?: boolean }) =>
@@ -1662,7 +1661,7 @@ export const api = {
       "curriculum_ready_check", { input }),
   curriculumAlsoAbout: (input: { extractionId: string; sectionId: string; text: string }) =>
     call<{ status: string; learningObjectId: string | null; message?: string; title?: string }>("curriculum_also_about", { input }),
-  // Curriculum C2: your notes, linked (desktop only; absent from the contract while off).
+  // Your notes, linked (desktop only; absent from the contract while off).
   notesPath: (input: { goalId: string; link?: boolean; retry?: boolean }) => call<NotesPathDto>("notes_path", { input }),
   notesMarks: (input: { extractionId: string }) => call<NoteMarksDto>("notes_marks", { input }),
   notesPassages: (input: { passages: Array<{ extractionId: string; spanId: string }> }) =>
@@ -1673,19 +1672,19 @@ export const api = {
     call<{ linkId: string; marks: NoteMarksDto["marks"] }>("notes_link", { input }),
   notesDecide: (input: { linkId: string; choice: "hide" | "keep" }) =>
     call<{ linkId: string; status: string }>("notes_decide", { input }),
-  // followups-nov1c C (C2 ruling R5): the note links the learner hid (Settings); show again = notesDecide keep.
+  // The note links the learner hid (Settings); show again = notesDecide keep.
   notesHidden: () => call<{ hidden: HiddenNoteDto[] }>("notes_hidden", { input: {} }),
-  // Curriculum C5: Settings' opt-in (notes.gaps_enabled, off by default).
+  // Settings' opt-in (notes.gaps_enabled, off by default).
   notesSetGaps: (input: { enabled: boolean }) => call<{ gapsEnabled: boolean; line: string }>("notes_set_gaps", { input }),
-  // Reader workbench v2 (spec §3.4; desktop only, no component calls them yet): desks and pads follow the
-  // write protocol ({clientId, seq, ops}, one sequence per client); the local outbox is chosen apart (spec §3.5).
+  // Reader workbench v2 (desktop only, no component calls them yet): desks and pads follow the
+  // write protocol ({clientId, seq, ops}, one sequence per client); the local outbox is chosen apart.
   deskState: () => call<DeskStateDto>("desk_state", { input: {} }),
   deskApply: (input: DeskApplyInput) => call<DeskApplyDto>("desk_apply", { input }),
   padGet: (input: { padId: string }) => call<PadViewDto>("pad_get", { input }),
   padList: (input: { deskId?: string; query?: string; kept?: boolean; cursor?: string } = {}) =>
     call<PadListDto>("pad_list", { input }),
   padApply: (input: PadApplyInput) => call<PadApplyDto>("pad_apply", { input }),
-  // Reader workbench v2 RD4 (desktop only, no component calls them yet): submitting a block is an explicit act that
+  // Reader workbench v2 (desktop only, no component calls them yet): submitting a block is an explicit act that
   // hands its words to the attempt or teach-back entry point; proposals, the drain and carried questions are
   // workflow data and labels, never evidence.
   padSubmitBlock: (input: PadSubmitBlockInput) => call<PadSubmitBlockDto>("pad_submit_block", { input }),
@@ -1700,7 +1699,7 @@ export const api = {
   carriedMark: (input: CarriedMarkInput) =>
     call<{ version: number; carried: CarriedQuestionDto; applied: boolean; conflict: boolean }>("carried_mark",
       { input }),
-  // Reader workbench v2 RD8a (spec §10.10; desktop only, no component calls them yet): ink saves follow the write
+  // Reader workbench v2 (desktop only, no component calls them yet): ink saves follow the write
   // protocol in the client's one sequence; erasing is padApply's erase_ink. A reading answers at once with a polled
   // job (strokes already read answer done with no job); polls answer at once and never wait.
   inkSave: (input: InkSaveInput) => call<InkSaveDto>("ink_save", { input }),
@@ -1710,9 +1709,9 @@ export const api = {
   inkTranscribeJob: (input: { jobId: string }) => call<InkTranscribeJobDto>("ink_transcribe_job", { input }),
   inkTranscribeCancel: (input: { jobId: string }) => call<InkTranscribeJobDto>("ink_transcribe_cancel", { input }),
   passageUnionRange: (input: PassageUnionInput) => call<PassageUnionDto>("passage_union_range", { input }),
-  // RD4 fix round: a range of a reading as the source has it, for "a piece of another source" (desktop only).
+  // A range of a reading as the source has it, for "a piece of another source" (desktop only).
   passageContent: (input: PassageUnionInput) => call<PassageContentDto>("passage_content", { input }),
-  // RD5 (desktop only): the split menu's promoted rows at once and their judged job (polled through the one poller;
+  // The split menu's promoted rows at once and their judged job (polled through the one poller;
   // cancel when the menu closes), and What this knows as one read.
   passagePromoted: (input: PassagePromotedInput) => call<PassagePromotedDto>("passage_promoted", { input }),
   passagePromotedJob: (input: { jobId: string }) => call<PromotedJobDto>("passage_promoted_job", { input }),
@@ -1723,7 +1722,7 @@ export const api = {
   // Every due check as an opaque handle, and nothing else: the request names no reading, goal or passage (the reply
   // would say where a check is), the reply no topic, place or id.
   checksDueFor: () => call<ChecksDueDto>("checks_due_for", { input: {} }),
-  // Reader workbench v2 RD3 (spec §3.4; desktop only, no component calls them yet): the companion's ask answers at
+  // Reader workbench v2 (desktop only, no component calls them yet): the companion's ask answers at
   // once with a polled job (the model call runs off the sidecar's serial loop); search answers its word groups at
   // once and searches by meaning through a polled job. Polls answer at once and never wait.
   companionAsk: (input: CompanionAskInput) => call<CompanionAskJobDto>("companion_ask", { input }),
@@ -1731,12 +1730,12 @@ export const api = {
   companionAskCancel: (input: { requestId: string }) => call<CompanionAskJobDto>("companion_ask_cancel", { input }),
   searchEverything: (input: SearchEverythingInput) => call<SearchEverythingDto>("search_everything", { input }),
   searchJob: (input: { jobId: string }) => call<SearchJobDto>("search_job", { input }),
-  // Reader workbench v2 RD6 (spec §12; desktop only, no component calls them yet): the goal band (with the path
+  // Reader workbench v2 (desktop only, no component calls them yet): the goal band (with the path
   // view's rows), each section's level for a goal across a reading or a visible range, and read it anyway on a
   // dimmed section. A path line's own choices stay curriculumPathOverride's. None calls a model or starts work;
   // curriculumPath with judge: true starts the coverage and the path judgment a goal owes (in the background).
   goalBand: (input: { goalId: string }) => call<GoalBandDto>("goal_band", { input }),
-  /** The desk's goal chooser: each active goal in the learner's words, a held topic's name masked (spec §12.6.1). */
+  /** The desk's goal chooser: each active goal in the learner's words, a held topic's name masked. */
   goalChoices: () => call<GoalChoicesDto>("goal_choices", { input: {} }),
   goalLens: (input: GoalLensInput) => call<GoalLensDto>("goal_lens", { input }),
   goalSectionChoice: (input: GoalSectionChoiceInput) => call<GoalSectionChoiceDto>("goal_section_choice", { input }),
@@ -1751,29 +1750,29 @@ export const api = {
     call<NotebookReleaseDto>("notebook_release", { input }),
   notebookRunCells: (input: { sessionId: string; cells: NotebookCellInput[] }) =>
     call<NotebookRunCellsDto>("notebook_run_cells", { input }),
-  // Teacher TE1: a lesson (desktop only). lesson.turn is every model-calling step (one origin action, T1
-  // redesign D: a granted OpenRouter offer covers the whole lesson); lesson.view resumes one with no call.
+  // A lesson (desktop only). lesson.turn is every model-calling step (one origin action: a granted
+  // OpenRouter offer covers the whole lesson); lesson.view resumes one with no call.
   lessonTurn: (input: LessonTurnInput) => call<LessonViewDto>("lesson_turn", { input }),
   lessonView: (input: { lessonId: string; frame?: "screen" | "window" }) => call<LessonViewDto>("lesson_view", { input }),
-  // Teacher TE2-log: the lesson screen's activity intervals (logging only; no model call).
+  // The lesson screen's activity intervals (logging only; no model call).
   lessonActivity: (input: { lessonId: string; intervals: LessonActivityIntervalDto[]; occurredAt?: string }) =>
     call<{ recorded: number; enabled: boolean }>("lesson_activity", { input }),
-  // Teacher TE2: a typed goal resolved (one plan call; none for words resolved before) and Today's open lessons.
-  // Lessons LS1b: the resolution answers at once with a polled job (off the sidecar's serial loop), read back with
+  // A typed goal resolved (one plan call; none for words resolved before) and Today's open lessons.
+  // The resolution answers at once with a polled job (off the sidecar's serial loop), read back with
   // lessonGoalJob through the one poller; the request id is the client's, so a repeat never resolves twice.
   lessonGoal: (input: { text: string; requestId: string }) => call<LessonGoalJobDto>("lesson_goal", { input }),
   lessonGoalJob: (input: { requestId: string }) => call<LessonGoalJobDto>("lesson_goal_job", { input }),
-  // Lessons LS3: the lesson outbox's inputs whose words are still the learner's (one lesson's, or the vault's), and the
+  // The lesson outbox's inputs whose words are still the learner's (one lesson's, or the vault's), and the
   // learner's discard of one (model-free).
   lessonPendingInputs: (input: { lessonId?: string; requestIds?: string[] }) =>
     call<LessonPendingInputsDto>("lesson_pending_inputs", { input }),
   lessonInputRelease: (input: { requestId: string }) =>
     call<{ requestId: string; released: boolean; state: string | null }>("lesson_input_release", { input }),
   lessonOpenLessons: () => call<{ lessons: OpenLessonDto[] }>("lesson_open_lessons", { input: {} }),
-  // Reader workbench RD9a: the lessons a lesson window's tab and the path view name (no model call).
+  // The lessons a lesson window's tab and the path view name (no model call).
   lessonList: (input: { lessonIds?: string[]; learningObjectIds?: string[] }) =>
     call<{ lessons: LessonSummaryDto[] }>("lesson_list", { input }),
-  // Reader workbench RD10: follow-along (no model call) and suggested video chapters (a polled judged job).
+  // Follow-along (no model call) and suggested video chapters (a polled judged job).
   readerFollowAlong: (input: { extractionId: string; t: number; bookExtractionId: string }) =>
     call<FollowAlongDto>("reader_follow_along", { input }),
   chaptersList: (input: { extractionId: string }) =>
@@ -1783,7 +1782,7 @@ export const api = {
   chaptersCancel: (input: { jobId: string }) => call<ChaptersJobDto>("chapters_cancel", { input }),
   chaptersDecide: (input: { chapterId: string; decision: "accept" | "dismiss" }) =>
     call<{ chapter: VideoChapterDto }>("chapters_decide", { input }),
-  // Reader workbench RD7 (spec §12.6): the inline administration of a due check.
+  // The inline administration of a due check.
   checkBeginInline: (input: { requestId: string; handle: string; sessionId?: string; visible: CheckVisibleDto }) =>
     call<CheckCardDto>("check_begin_inline", { input }),
   checkProtectMore: (input: { administrationToken: string; visible: CheckVisibleDto }) =>
@@ -1795,7 +1794,7 @@ export const api = {
     call<CheckSubmitDto>("check_submit_inline", { input }),
   checkAbandonInline: (input: { administrationToken: string }) => call<Record<string, never>>("check_abandon_inline", { input }),
   checkOpenInline: () => call<{ administration: CheckCardDto | null }>("check_open_inline", { input: {} }),
-  // Teacher TE1b: Today's suggestion card (no model call; null when there is none) and the learner's one response.
+  // Today's suggestion card (no model call; null when there is none) and the learner's one response.
   lessonSuggestion: (input: { sessionId?: string | null } = {}) =>
     call<{ suggestion: LessonSuggestionDto | null }>("lesson_suggestion", { input }),
   lessonSuggestionRespond: (input: { decisionId: string;
@@ -1808,26 +1807,26 @@ export const api = {
     call<ReadingPathDto>("reader_reading_path_set_depth", { input }),
   readerReadingPathOverride: (input: { extractionId: string; depth: ReadingPathDepth; sectionId: string; choice: ReadingPathChoice }) =>
     call<ReadingPathDto>("reader_reading_path_override", { input }),
-  // Reader CA5a: the other books' sections for one section (no model call, no
-  // write), and C0a's "not about this" correction on one of them.
+  // The other books' sections for one section (no model call, no
+  // write), and the "not about this" correction on one of them.
   readerCorrespondents: (input: { extractionId: string; sectionId: string; searchFallback?: boolean }) =>
     call<CorrespondentsDto>("reader_correspondents", { input }),
-  // CA5a's peek at a hit (its own section's first blocks, protection read now,
+  // The peek at a hit (its own section's first blocks, protection read now,
   // each block shown recorded as exposure) and "not about this" as one
   // operation (undoOf: its undo), idempotent by the client's operation id.
   readerCorrespondentPeek: (input: { extractionId: string; sectionId: string }) =>
     call<{ peek: CorrespondentPeekDto }>("reader_correspondent_peek", { input }),
   readerCorrespondentDismiss: (input: { extractionId: string; sectionId: string; targetExtractionId: string; targetSectionId: string; operationId: string; undoOf?: string | null; learningObjectIds?: string[] | null }) =>
     call<{ operation: CorrespondentOperationDto }>("reader_correspondent_dismiss", { input }),
-  /** Reader CA5: the also-in-your-books line's hide preferences (Settings brings it back). */
+  /** The also-in-your-books line's hide preferences (Settings brings it back). */
   readerCorrespondencePreferences: () =>
     call<CorrespondencePreferencesDto>("reader_correspondence_preferences", { input: {} }),
   readerSetCorrespondencePreferences: (input: { sourceId?: string | null; hideSource?: boolean | null; hideEverywhere?: boolean | null }) =>
     call<CorrespondencePreferencesDto>("reader_set_correspondence_preferences", { input }),
-  /** Reader CA6: one section of the other book for side by side's second pane. */
+  /** One section of the other book for side by side's second pane. */
   readerSideBySideSection: (input: { extractionId: string; sectionId: string }) =>
     call<{ section: SideBySideSectionDto }>("reader_side_by_side_section", { input }),
-  /** Reader CA3 (Codex re-review F10): `comparisonId` names the stored comparison shown; the
+  /** `comparisonId` names the stored comparison shown; the
    *  server reads every passage it compared (`pinnedSpanKeys` then adds to them, or is empty). */
   readerLibraryAskTutor: (input: { askId: string; pinnedSpanKeys: string[]; comparisonId?: string; passagesId?: string; question?: string | null }) =>
     call<LibraryJobDto<LibraryTutorDto>>("reader_library_ask_tutor", { input }),
@@ -1835,7 +1834,7 @@ export const api = {
     call<LibraryJobDto<T>>("reader_library_job", { input }),
   readerLibraryJobCancel: (input: { jobId: string }) =>
     call<LibraryJobDto<null>>("reader_library_job_cancel", { input }),
-  // Reader workbench RW4b: the view of a proposal's textbook exercises (the
+  // The view of a proposal's textbook exercises (the
   // sources service's exposure rule; held-out material left out) and the
   // learner-initiated fallback search. Desktop only; neither serves anything.
   // Each answers at once with a library job (the exposure rule's judge and the
@@ -1844,22 +1843,22 @@ export const api = {
     call<LibraryJobDto<ExerciseCandidatesDto>>("reader_exercise_candidates", { input }),
   readerFindExercises: (input: { query: string; learningObjectIds: string[]; extractionId?: string | null }) =>
     call<LibraryJobDto<FindExercisesDto>>("reader_find_exercises", { input }),
-  // Reader workbench RW5a: explorable figures. Desktop only. A build ("make
+  // Explorable figures. Desktop only. A build ("make
   // this explorable", "not right?") answers at once with a job (the author,
   // the verifier and the sandbox run off the request path): read it with
   // readerFigureJob. Exam and held-out material is refused before any call.
   readerFigureRequest: (input: { extractionId: string; spanIds: string[]; region?: { spanId: string; bbox: number[] } | null; origin?: "selection" | "library" | "tutor"; offerRef?: string | null; spanKeys?: string[] }) =>
     call<LibraryJobDto<FigureBuildResultDto>>("reader_figure_request", { input }),
-  // Reader RW5d P1: "show me" (FigureRequestV1): a goal in the learner's words,
+  // "show me" (FigureRequestV1): a goal in the learner's words,
   // with or without a passage; the same build job (read it with readerFigureJob).
   figureRequest: (input: import("./dto").FigureRequestV1Input) =>
     call<LibraryJobDto<FigureBuildResultDto>>("figure_request", { input }),
-  // Reader RW5d P3 (Codex review F4): on an attempt host, the host the figure is open on now
+  // On an attempt host, the host the figure is open on now
   // (verified on the server) and the take step's token on a check on your own.
   readerFigureRevise: (input: { figureId: string; note: string; differentKind?: boolean; rebuild?: boolean;
     hostRef?: import("./dto").FigureHostRef | null; takeStepToken?: string | null }) =>
     call<LibraryJobDto<FigureBuildResultDto>>("reader_figure_revise", { input }),
-  // Reader RW5c (§10.4): a stored figure opened with no check yet: code rechecks it, read with readerFigureJob.
+  // A stored figure opened with no check yet: code rechecks it, read with readerFigureJob.
   readerFigureRecheck: (input: { figureId: string }) =>
     call<{ jobId: string | null; state: string }>("reader_figure_recheck", { input }),
   readerFigureJob: (input: { jobId: string }) =>
@@ -1867,13 +1866,13 @@ export const api = {
   readerFigureJobCancel: (input: { jobId: string }) =>
     call<LibraryJobDto<null>>("reader_figure_job_cancel", { input }),
   readerFigures: (input: { extractionId: string }) => call<FiguresDto>("reader_figures", { input }),
-  // Reader RW5d P2b: cancel a rich build (only the rich job; a quick figure stays), and the
+  // Cancel a rich build (only the rich job; a quick figure stays), and the
   // standing Manim opt-in ("allow" | "decline"), asked once inline on a press. Desktop only.
   figureRichCancel: (input: { richJobId: string }) =>
     call<{ richJobId: string; state: "cancelled" }>("figure_rich_cancel", { input }),
   figureRichRetry: (input: { richJobId: string }) =>
     call<{ richJobId: string; state: "pending" }>("figure_rich_retry", { input }),
-  // Reader RW5d P3: a check on your own's take step (converts the attempt, answers its token),
+  // A check on your own's take step (converts the attempt, answers its token),
   // and opening a stored figure on an attempt host (the chooser's explore_figure line).
   figureTakeStep: (input: { itemId: string; submissionId?: string | null; sessionId?: string | null;
     workbenchSessionId?: string | null }) =>
@@ -1886,7 +1885,7 @@ export const api = {
     call<FigurePredictionResultDto>("reader_figure_predict", { input }),
   readerFigureExplain: (input: { predictionId: string; text: string }) =>
     call<FigurePredictionResultDto>("reader_figure_explain", { input }),
-  // Adaptive difficulty AD2+AD3: the Reader's dose offer and its uptake rows
+  // The Reader's dose offer and its uptake rows
   // (an offer's row is written before it is shown), an LO's readiness lines,
   // and "why this item" for a served plan item. Desktop only.
   readerDoseOffer: (input: {
@@ -1905,11 +1904,11 @@ export const api = {
     call<import("./dto").AdaptiveReadinessDto>("adaptive_difficulty_readiness", { input }),
   adaptiveDifficultyWhyItem: (input: { planPresentationId: string }) =>
     call<import("./dto").AdaptiveWhyItemDto>("adaptive_difficulty_why_item", { input }),
-  // Reader workbench RW3a: a tap on a margin cue (open, check me, not relevant
+  // A tap on a margin cue (open, check me, not relevant
   // and its undo) and the learner's cue preferences (density, a book off).
   readerCueAction: (input: { extractionId: string; cueId: string; action: ReaderCueAction; text?: string | null }) =>
     mutatingReader(call<ReaderCueActionDto>("reader_cue_action", { input })),
-  // Reader workbench RW3b: discovered cues (desktop only).
+  // Discovered cues (desktop only).
   readerCueDiscovery: (input: { extractionId: string; sourceOpenId: string }) =>
     call<ReaderCueDiscoveryJobDto>("reader_cue_discovery", { input }),
   readerCueDiscoveryJob: (input: { jobId: string }) =>
@@ -1931,10 +1930,10 @@ export const api = {
     mutatingReader(call<{ proposal: Record<string, unknown> }>("reader_accept_proposal", { input: { proposalId } }), [TAG.proposals, TAG.graph, TAG.library]),
   readerRejectProposal: (proposalId: string) =>
     mutatingReader(call<{ proposal: Record<string, unknown> }>("reader_reject_proposal", { input: { proposalId } }), [TAG.proposals, TAG.graph, TAG.library]),
-  // reader.* (P3 slice 3: authoring + coach + maintenance, arcs + depth + primes, restoration)
+  // reader.* (authoring + coach + maintenance, arcs + depth + primes, restoration)
   readerAuthorQA: (input: ReaderAuthorQAInput) =>
     mutatingReader(call<ReaderAuthoredCardDto>("reader_author_qa", { input }), [TAG.queue, TAG.proposals]),
-  // Reader workbench RW2a (the resumable scratchpad): desktop only. A session
+  // The resumable scratchpad: desktop only. A session
   // and its steps are learner work; only the submit writes an attempt.
   workbenchOpen: (input: WorkbenchOpenInput) =>
     mutatingReader(call<{ version: number; session: WorkbenchSessionDto; resumed: boolean }>("workbench_open", { input }), [TAG.queue, TAG.proposals]),
@@ -1953,7 +1952,7 @@ export const api = {
     call<{ version: number; session: WorkbenchSessionDto }>("workbench_bind", { input }),
   workbenchRetryImport: (input: { sessionId: string }) =>
     mutatingReader(call<{ version: number; session: WorkbenchSessionDto }>("workbench_retry_import", { input }), [TAG.queue, TAG.proposals]),
-  // RW4b fix round 4 (R1): a picked exercise's owed learner pick, made,
+  // A picked exercise's owed learner pick, made,
   // served and recorded on the named problem by the server, idempotently.
   workbenchAdmit: (input: { sessionId: string; practiceSessionId?: string | null }) =>
     mutating([TAG.queue, TAG.proposals], call<WorkbenchAdmitDto>("workbench_admit", { input })),
@@ -1965,10 +1964,10 @@ export const api = {
     call<{ version: number; sessions: WorkbenchSummaryDto[] }>("workbench_for_item", { input }),
   workbenchForSource: (input: { extractionId: string }) =>
     call<{ version: number; sessions: WorkbenchSummaryDto[]; openSessionDays: number }>("workbench_for_source", { input }),
-  // UX Phase 3: every source's open problems, for Today's threads.
+  // Every source's open problems, for Today's threads.
   workbenchOpenProblems: () =>
     call<{ version: number; problems: WorkbenchOpenProblemDto[] }>("workbench_open_problems", { input: {} }),
-  // Reader workbench RW2b + adaptive hints H3: "Check my work" and the help
+  // Reader workbench and adaptive hints: "Check my work" and the help
   // ladder (jobs: the read that returns a ready check or hint shows it).
   workbenchCheck: (input: { sessionId: string }) => call<WorkbenchHelpJobDto>("workbench_check", { input }),
   workbenchSuggestHelp: (input: { sessionId: string; focusedStepId?: string | null }) =>
@@ -1982,7 +1981,7 @@ export const api = {
   workbenchSetHelpStyle: (input: { sessionId: string; helpStyle: HelpStyle | null }) =>
     call<{ version: number; helpStyle: HelpStyle | null; storedHelpStyle: HelpStyle }>("workbench_set_help_style", { input }),
   workbenchHelpState: (input: { sessionId: string }) => call<WorkbenchHelpStateDto>("workbench_help_state", { input }),
-  // Reader workbench RW2c: "Show me a similar example" (a job, read with
+  // "Show me a similar example" (a job, read with
   // workbenchHelpJob), "another passage" (a learner pick, no search), and
   // "Compare with the book's method" after a correct Submit (its reveal on the
   // item is written before the reference comes back). Desktop only.
@@ -1994,7 +1993,7 @@ export const api = {
     call<WorkbenchCompareOfferDto>("workbench_compare_offer", { input }),
   workbenchCompareMethods: (input: { attemptId: string }) =>
     call<WorkbenchCompareMethodsDto>("workbench_compare_methods", { input }),
-  // Reader workbench RW6a: "Last time here" and Wrap up (pure reads), and the
+  // "Last time here" and Wrap up (pure reads), and the
   // three events (recap_shown, recap_dismissed, wrap_up_opened). Desktop only.
   readerRecap: (input: { extractionId: string; visitId?: string | null }) =>
     call<ReaderRecapDto>("reader_recap", { input }),
@@ -2003,7 +2002,7 @@ export const api = {
   readerWrapUp: (input: { extractionId: string; visitId?: string | null }) =>
     call<ReaderWrapUpDto>("reader_wrap_up", { input }),
   readerWrapUpOffer: () => call<ReaderWrapUpOfferDto>("reader_wrap_up_offer", { input: {} }),
-  // Reader workbench RW6b part 1: cold follow-ups: undo with an optional
+  // Cold follow-ups: undo with an optional
   // reason, undo all, restore (undo a retirement). Desktop only.
   readerFollowupUndo: (input: { commitmentId: string; reason?: string | null }) =>
     mutatingReader(call<{ version: number; commitmentId: string; disposition: string }>("reader_followup_undo", { input }),
@@ -2026,8 +2025,8 @@ export const api = {
     mutatingReader(call<{ arcId: string; policy: string }>("reader_set_depth_policy", { input })),
   readerPauseArc: (input: { arcId: string; reason?: string | null }) =>
     mutatingReader(call<{ arcId: string; paused: boolean }>("reader_pause_arc", { input })),
-  // adjudication.* (diagnosis adjudication store, §2 A4). `record` returns the
-  // belief effect arm (d) actually applied; the overlay reports that, not the
+  // adjudication.* (the diagnosis adjudication store). `record` returns the
+  // belief effect its arm actually applied; the overlay reports that, not the
   // effect the verdict implies.
   adjudicationQueue: (input?: { learningObjectId?: string | null; reasons?: string[] | null; limit?: number }) =>
     call<AdjudicationQueueDto>("adjudication_queue", { input: input ?? {} }),
@@ -2035,7 +2034,7 @@ export const api = {
     mutating(ATTEMPT_TAGS, call<AdjudicationRecordResultDto>("adjudication_record", { input })),
   adjudicationScoreboard: (groupBy: "version" | "queue_reason" | "none" = "version") =>
     call<AdjudicationScoreboardDto>("adjudication_scoreboard", { input: { groupBy } }),
-  // WB3: Reading Path v3, Quest posture, Knowledge Map transparency, FormulaDAG & In-Text Flow,
+  // Reading Path v3, Quest posture, Knowledge Map transparency, FormulaDAG & In-Text Flow,
   // Accumulating Pads & Craft, and Daily Adherence & Practice Craft.
   deskSetPosture: (input: { deskId: string; posture: "syllabus" | "quest" }) =>
     call<Record<string, unknown>>("desk_set_posture", { input }),

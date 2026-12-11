@@ -165,7 +165,7 @@ export interface SettingsIngestDto {
   costPause?: { dailyCapUsd: number | null; thresholdUsd: number };
 }
 
-// One judgment route (router spec §6.2): who would receive learner text and
+// One judgment route: who would receive learner text and
 // when. Read-only; the sidecar computes readiness from key presence only.
 export interface SettingsJudgeRouteDto {
   route: string;
@@ -229,7 +229,7 @@ export interface ChatGPTPlanDto {
   attempt: ChatGPTPlanAttemptDto | null;
   profiles: ChatGPTPlanProfileDto[];
   usingPlan: boolean;
-  /** Tasks the learner's "Use OpenRouter instead" covers on this vault this session (re-review F3). */
+  /** Tasks the learner's "Use OpenRouter instead" covers on this vault this session. */
   openrouterGrantedTasks?: string[];
   openrouterGrantedActions?: string[];
   authorizeUrl?: string;
@@ -464,7 +464,7 @@ export interface FacetMasteryFacet {
 export interface FacetMasterySnapshot {
   facets: FacetMasteryFacet[];
   counts: { facets: number; learningObjects: number; practiceItems: number };
-  // KM3 §9.6 re-key: facets are keyed by canonical (post-alias) id so a shared
+  // Facets are keyed by canonical (post-alias) id so a shared
   // parent folds across every LO that touches it (optional for stale sidecars).
   modelVersion?: string;
 }
@@ -488,9 +488,9 @@ export interface KnowledgeMapPoint {
    * `neighborBasis` is "item_text" (mean-centred cosine of stored item-stem vectors).
    */
   neighbors: Array<{ id: string; distance: number; similarity?: number }>;
-  /** Which ranking chose `neighbors` (Slice 2 T7, display only). */
+  /** Which ranking chose `neighbors` (display only). */
   neighborBasis: KnowledgeNeighborBasis;
-  /** Learner field F2: the item's LO is assumed known (not tested). A label only. */
+  /** The item's LO is assumed known (not tested). A label only. */
   assumed?: boolean;
 }
 
@@ -508,12 +508,12 @@ export interface KnowledgeItemTextNeighbors {
   embedded: number;
   /**
    * `embedding.model` while its re-embed has not caught up with `modelId`: the
-   * spokes move to it once it covers every stem `modelId` covers (Slice 2 §4).
+   * spokes move to it once it covers every stem `modelId` covers.
    */
   pendingModel: { modelId: string; embedded: number } | null;
 }
 
-/** Learner field F2 (mvp-0.11): LOs assumed known (not tested), each checked
+/** LOs assumed known (not tested), each checked
  *  in its first review. Empty while placement is off. */
 export interface KnowledgeMapPlacement {
   active: boolean;
@@ -567,7 +567,7 @@ interface KnowledgeFacetPointBase {
   ambiguityAttemptId: string | null;
   correction: { at: string; delta: number; attemptId: string } | null;
   /**
-   * Learner field F2: an LO on this facet is "assumed known (not tested)". A
+   * An LO on this facet is "assumed known (not tested)". A
    * separate label, never folded into well depth or the demonstrated beads.
    */
   assumed?: boolean;
@@ -633,7 +633,7 @@ export interface VaultSummary {
   root: string;
   schemaVersion: number;
   algorithmVersion: string;
-  /** Subject ids, the ones the learner practises most first (usability round 1, U10). */
+  /** Subject ids, the ones the learner practises most first. */
   subjects: string[];
   /** Each subject's title, in the same order. Absent from older sidecars. */
   subjectTitles?: Array<{ id: string; title: string }>;
@@ -667,17 +667,17 @@ export interface AppSnapshot {
 }
 
 export interface SessionStartInput {
-  /** Accepted for old clients; Start no longer asks for or sends it (daily-loop DL0). */
+  /** Accepted for old clients; Start no longer asks for or sends it. */
   energy?: "low" | "medium" | "high" | null;
-  /** Accepted for old clients; Start no longer asks for or sends it (daily-loop DL0). */
+  /** Accepted for old clients; Start no longer asks for or sends it. */
   sleepQuality?: number | null;
   availableMinutes?: number | null;
   notesMdPath?: string | null;
-  /** Mobile M2a (§6.5): "start fresh" over the open session another device owns. */
+  /** "start fresh" over the open session another device owns. */
   replace?: string | null;
 }
 
-/** What `start_session` refuses with, `session_open_elsewhere` (§6.5). Snake case: error details stay so. */
+/** What `start_session` refuses with, `session_open_elsewhere`. Snake case: error details stay so. */
 export interface SessionElsewhereDetails {
   session_id: string;
   started_at?: string | null;
@@ -689,10 +689,10 @@ export interface SessionElsewhereDetails {
   draft_first_line?: string | null;
 }
 
-/** What Start shows before a session begins (daily-loop DL0, spec §6.6 and §8). */
+/** What Start shows before a session begins. */
 export interface StartSummaryDto {
   version: number;
-  /** The last session's minutes, or 25 on a vault with none (decision D1). */
+  /** The last session's minutes, or 25 on a vault with none. */
   rememberedMinutes: number;
   minutesSource: "last_session" | "first_run";
   /** The one-tap chips: 10, 15, 25, 40, 60. */
@@ -713,7 +713,7 @@ export interface SessionSnapshot {
   availableMinutes: number | null;
   notesMdPath: string | null;
   checkpoint: SessionCheckpoint | null;
-  /** Mobile PR-7: who holds the session. Present only once it has left the
+  /** Who holds the session. Present only once it has left the
    *  desktop; absent reads as the desktop at generation 0. */
   ownerDeviceId?: string | null;
   ownerLabel?: string;
@@ -737,7 +737,7 @@ export interface SessionEndSummary {
   predictionsMoved: { up: number; down: number };
   corrections: number;
   misconceptionsTouched: { resolved: number; returned: number };
-  /** UX Phase 4: the topics the session practised, in the well's words
+  /** The topics the session practised, in the well's words
    *  (● on your own, ◌ with help); a topic only tried, missed, skipped or
    *  held is not named. Absent from an older sidecar. */
   topics?: SessionTopicDto[];
@@ -793,19 +793,19 @@ export interface SessionCheckpoint {
   /** mvp-0.13: the draft was being written after "I'm stuck" (absent from an
    *  older sidecar, which never stored one). */
   declaredStuck?: boolean;
-  /** Router R2a (review F5): the daily-plan presentation the draft answers
+  /** The daily-plan presentation the draft answers
    *  (absent from an older sidecar). */
   planPresentationId?: string | null;
-  /** UX Phase 4 (Codex review F1): the trace a plain self-grade froze before
+  /** The trace a plain self-grade froze before
    *  it showed a full answer; the draft reopens locked to it. */
   selfGradeDisclosure?: SelfGradeDisclosureDto | null;
-  /** Adaptive difficulty AD1 (§11.2): the draft's first-hint progress marker,
+  /** The draft's first-hint progress marker,
    *  present only when one was kept under this retry key. */
   firstHintProgress?: FirstHintProgress | null;
-  /** AD1 fix round 5 (V4): a hint of any kind was seen on this draft;
+  /** A hint of any kind was seen on this draft;
    *  present (true) only when one was, under this retry key. */
   hintSeen?: boolean;
-  /** Reader CA1 (Q12): the original page was opened before Submit on this
+  /** The original page was opened before Submit on this
    *  draft (it counts as the book); present only when it was. */
   pageSeen?: boolean;
   focusBlockState: Record<string, unknown> | null;
@@ -903,13 +903,13 @@ export interface QueueSnapshot {
   totalItems: number;
   deferredColdChecks?: DeferredColdCheckDto[];
   /** Set while the welcome-back panel shows: the re-entry session is capped at
-   *  this many items (owner decision P6). Null/absent: no re-entry cap. */
+   *  this many items. Null/absent: no re-entry cap. */
   reentryRefresherCap?: number | null;
-  /** Mobile M2a (§6.4, D6): the phone's "N items waiting for the desktop". Absent on the desktop. */
+  /** The phone's "N items waiting for the desktop". Absent on the desktop. */
   deviceDeferredCount?: number;
 }
 
-/** Knowledge-model §5.1: what a rubric criterion actually observes. `role`
+/** What a rubric criterion actually observes. `role`
  *  compiles deterministically into certification credit (primary 1.0,
  *  supporting 0.3) — it is an allocation rule, not a claim of causal certainty. */
 export interface CriterionTargetDto {
@@ -923,9 +923,9 @@ export interface RubricCriterionDto {
   points: number;
   description: string;
   tier?: "core" | "transfer";
-  /** A1's authored observation contract. The backend has always serialized the
-   *  whole criterion model; these were missing from the type, which made an
-   *  item's authored measurement claims inspectable only by reading YAML. */
+  /** The authored observation contract. The backend serializes the whole
+   *  criterion model; these fields type it, so an item's authored measurement
+   *  claims are inspectable without reading YAML. */
   targets?: CriterionTargetDto[];
   dependsOn?: string[];
   correlationGroup?: string | null;
@@ -961,7 +961,7 @@ export interface CandidateErrorTypeDto {
   relevant: boolean;
 }
 
-// Meas §3.A6 — whether this serve offers the optional one-line justification,
+// Whether this serve offers the optional one-line justification,
 // and (when it does not) which of the four "we did not ask" arms applies. Null
 // when the item was opened without a session: a read-only open is not a serve,
 // so no decision was made rather than a negative one being fabricated.
@@ -976,12 +976,12 @@ export interface ElicitationDecisionDto {
   prompt: string | null;
 }
 
-// ── Meas §3.A2/§3.A3 item presentation ──────────────────────────────────────
+// ── Item presentation ───────────────────────────────────────────────────────
 // What the learner must SEE to answer an item, as one ordered structure shared
-// by every serving surface. Before this, `prompt` was the only thing a surface
-// carried, so an error hunt was served with no worked solution to repair and a
-// laddered-stem part with no stimulus to climb — a silent failure, because the
-// grader DID receive the material and marked every miss against the learner.
+// by every serving surface. With `prompt` alone, an error hunt would be served
+// with no worked solution to repair and a laddered-stem part with no stimulus
+// to climb — a silent failure, because the grader DOES receive the material
+// and would mark every miss against the learner.
 //
 // Render `blocks` in order and in full. Do not switch on `kind` to decide
 // whether to show a block: an unknown kind is a stimulus this build has not
@@ -1011,7 +1011,7 @@ export interface ItemPresentationDto {
 
 export interface PracticeItemDetail {
   version: number;
-  /** Learner field F2: "I know this" is offered only while placement is on. */
+  /** "I know this" is offered only while placement is on. */
   placementActive?: boolean;
   id: string;
   learningObjectId: string;
@@ -1062,11 +1062,11 @@ export interface PracticeItemDetail {
    *  hinted/primed attempts, so the practice surface warns near the hint
    *  button. Optional: older sidecars omit it. */
   activeFollowupKind?: string | null;
-  /** Canonical sources S1: a textbook exercise's provenance and its key's
+  /** A textbook exercise's provenance and its key's
    *  honest label (absent for every other item). */
   canonicalExercise?: CanonicalExerciseDto;
-  /** Daily-loop DL2: present only when this session serve is a due "Check
-   *  once" (a check on your own; Reader §9.3 item 10). */
+  /** Present only when this session serve is a due "Check
+   *  once" (a check on your own). */
   intentCheck?: IntentCheckDto;
   /** What "Not right now" does for this serve (session serves only). */
   notRightNow?: NotRightNowDto;
@@ -1082,7 +1082,7 @@ export interface NotRightNowDto {
   letsGo: boolean;
 }
 
-// ── Daily-loop DL2: intent (spec_daily_loop_v1.md §5) ─────────────────────────
+// ── The daily loop: intent ─────────────────────────
 
 export type IntentScopeKind = "learning_object" | "practice_item" | "subject" | "source";
 export type IntentChoice =
@@ -1105,7 +1105,7 @@ export interface IntentChoicePreviewDto {
   consequence: string;
   replacedTopics: number;
   replacedItems: number;
-  /** Projected review minutes a day (§6.4 estimates at §5.3 targets); null when unknown. */
+  /** Projected review minutes a day (the plan's estimates at its targets); null when unknown. */
   costMinutesPerDay: number | null;
   /** "about N min/day of reviews", "no reviews", "one check, about N min". */
   costLabel: string;
@@ -1137,7 +1137,7 @@ export interface IntentViewDto {
   deadlineSet?: { goalId: string; dueAt: string; created: boolean; commitmentId: string };
 }
 
-/** The way back after a check (Reader §9.3 item 9); only when the provenance carries it. */
+/** The way back after a check; only when the provenance carries it. */
 export interface IntentRestorationDto {
   label: string;
   detail: string | null;
@@ -1148,7 +1148,7 @@ export interface IntentRestorationDto {
 }
 
 /** A served (or answered) "Check once". */
-/** LP-min (a), LPQ9: "You marked this as known; this check: missed." */
+/** "You marked this as known; this check: missed." */
 export interface ClaimCheckDto {
   claim: "marked_known";
   check: "passed" | "missed";
@@ -1168,12 +1168,12 @@ export interface IntentCheckDto {
   cold?: boolean;
   /** The cold banner, or the practice label when not cold. */
   banner?: string;
-  /** The help ladder's header during a cold check (D42); absent when not cold. */
+  /** The help ladder's header during a cold check; absent when not cold. */
   helpHeader?: string;
-  /** D46: nothing that locates the exercise is shown until feedback. */
+  /** Nothing that locates the exercise is shown until feedback. */
   locatorsHidden?: boolean;
   /**
-   * DL2 fix round 4 (F15): the item is also measured under a stricter duty
+   * The item is also measured under a stricter duty
    * (a cold follow-up, an active diagnostic). The server then sends the
    * measured banner and no help header: the duty's own safeguards apply.
    */
@@ -1183,7 +1183,7 @@ export interface IntentCheckDto {
   restoration: IntentRestorationDto | null;
 }
 
-// ── Meas §3.A6 opportunistic trace evidence ─────────────────────────────────
+// ── Opportunistic trace evidence ────────────────────────────────────────────
 // `reward` is the sentence the feedback surface says when a volunteered
 // explanation demonstrated facets beyond the item's declared set — the visible
 // half of "voluntary and visibly rewarded". Null, never zero, when it did not.
@@ -1202,7 +1202,7 @@ export interface AttemptTraceEvidenceDto {
   reward: string | null;
 }
 
-// ── Meas §3.A8 clarification channel ────────────────────────────────────────
+// ── The clarification channel ───────────────────────────────────────────────
 // One question per attempt, asked only when the grade was hedged or abstained.
 // While it is pending the attempt carries manual_review_reason
 // `provisional_pending_clarification`: the grade is not final.
@@ -1345,7 +1345,7 @@ export interface SubmitAttemptInput {
   practiceItemId: string;
   /** The answer, and nothing but the answer. */
   answerMd: string;
-  /** Meas §3.A6: the volunteered one-line justification, as its own field. The
+  /** The volunteered one-line justification, as its own field. The
    *  sidecar joins it to the answer into the single trace the grader reads —
    *  the client neither knows nor reproduces the heading that delimits it, so
    *  there is no constant to keep synchronized across the language boundary.
@@ -1353,47 +1353,47 @@ export interface SubmitAttemptInput {
   explanationMd?: string | null;
   attemptType: AttemptType;
   hintsUsed: number;
-  /** RW2b fix round 5: the answer box's authored reveals alone (the server
+  /** The answer box's authored reveals alone (the server
    *  adds a counted book and the workbench's help itself, each once). */
   authoredHints?: number | null;
-  /** RW2b fix round 12: the count holds a book the answer box carried (its own component). */
+  /** The count holds a book the answer box carried (its own component). */
   bookCounted?: boolean | null;
   latencySeconds?: number | null;
-  /** RE0: active seconds on this attempt, on the router objective's active clock and summed across resumes of the
+  /** Active seconds on this attempt, on the router objective's active clock and summed across resumes of the
    *  draft. Never blended with `latencySeconds` (elapsed time since the problem opened). Absent: stored as missing. */
   activeSeconds?: number | null;
   selfGrade?: SelfGradeInputDto | null;
   /** Retry launched from the feedback screen's source-review panel. */
   primed?: boolean;
-  /** Probe redesign §5.1: the committed presentation this submission consumes. */
+  /** The committed presentation this submission consumes. */
   probePresentationId?: string | null;
-  /** Probe redesign §7.1: learner answer confidence (1–5), logged-only. */
+  /** Learner answer confidence (1–5), logged-only. */
   answerConfidence?: number | null;
   /** Immutable grading contract captured when this item was opened. */
   assessmentContractVersionId?: string | null;
   /** Stable identity reused when a network submission is retried. */
   submissionId?: string | null;
   schedulerCandidateId?: string | null;
-  /** Router R2a: the daily-plan presentation this answer is to (the plan
+  /** The daily-plan presentation this answer is to (the plan
    *  step's `presentationId`). A wrong or used one never fails the submit. */
   planPresentationId?: string | null;
   /** mvp-0.13: written after "I'm stuck" ("Write what you can, or what's
    *  confusing you"). May be empty. Still an ordinary attempt of
    *  `attemptType`: graded when it has text, scored 0 at once when empty. */
   declaredStuck?: boolean;
-  /** Adaptive difficulty AD1 (§12): the optional "Felt" tap, sent only when
+  /** The optional "Felt" tap, sent only when
    *  tapped (logged only; stored with `adaptive_difficulty.rating_tap` on). */
   difficultyRating?: DifficultyRating | null;
-  /** AD1 (§11.2): whether an answer had been started at the first hint. */
+  /** Whether an answer had been started at the first hint. */
   firstHintProgress?: FirstHintProgress | null;
 }
 
-/** Adaptive difficulty AD1's optional rating tap (spec §12). */
+/** Adaptive difficulty's optional rating tap. */
 export type DifficultyRating = "easy" | "about_right" | "hard";
-/** AD1's first-hint progress marker (spec §5.3, §11.2): the tutor-question marker at the first hint. */
+/** Adaptive difficulty's first-hint progress marker: the tutor-question marker at the first hint. */
 export type FirstHintProgress = "no_draft" | "draft_started";
 
-/** §5.7 block-end hook payload: withheld feedback released at the boundary,
+/** The block-end hook payload: withheld feedback released at the boundary,
  *  the completion/open-set outcome, and where the learner routes next. */
 export interface ProbeBlockEndDto {
   episodeId: string;
@@ -1405,14 +1405,14 @@ export interface ProbeBlockEndDto {
     maxPoints: number;
     feedbackMd: string | null;
     fatalErrors: string[];
-    /** Carries `commonRepair` exactly like the FeedbackScreen bundle (G3):
+    /** Carries `commonRepair` exactly like the FeedbackScreen bundle:
      *  the block-end hook resumes the deferred repair consultation and the
      *  released payload reads the recorded decision receipt. */
     causalFeedback?: CausalFeedbackDto | null;
     /** Server truth for "redo the part you missed" — same rule
      *  `start_guided_redo` enforces (the SELECTED repair preserves a prefix). */
     guidedRedoAvailable?: boolean;
-    /** UX Phase 4: the grade is held for review (THE held predicate); its
+    /** The grade is held for review (THE held predicate); its
      *  score is the grader's provisional one and is never shown. */
     heldForReview?: boolean;
   }[];
@@ -1424,11 +1424,11 @@ export interface ProbeBlockEndDto {
   decision: Record<string, unknown> | null;
 }
 
-/** Probe measurement contract for an item under an active diagnostic episode (§12). */
+/** Probe measurement contract for an item under an active diagnostic episode. */
 export interface ProbeContractDto {
   version: number;
   active: boolean;
-  /** FG1 §6.3: why this generated question is here. */
+  /** Why this generated question is here. */
   followupWhy?: string | null;
   reason?: string;
   presentationId?: string;
@@ -1448,7 +1448,7 @@ export interface ProbeContractDto {
   capabilitySummary?: string;
   feedbackNote?: string;
   actions?: { stopAndTeach: boolean; leaveAndResume: boolean };
-  /** DL2 fix round 4 (F15): a due "Check once" served as this probe, in its measured view. */
+  /** A due "Check once" served as this probe, in its measured view. */
   intentCheck?: IntentCheckDto;
 }
 
@@ -1463,13 +1463,13 @@ export interface StopProbeResultDto {
   releasedFeedback?: ProbeBlockEndDto["releasedFeedback"];
 }
 
-/** §5.7 block continuity: the item that would continue this LO's open episode,
+/** Block continuity: the item that would continue this LO's open episode,
  *  if any — a read-only peek, never commits a presentation. */
 export interface GetNextProbeItemDto {
   version: number;
   active: boolean;
   practiceItemId?: string | null;
-  /** A router-owned episode (G2-R26): the router has not decided yet, its question stands, or the episode is done. */
+  /** A router-owned episode: the router has not decided yet, its question stands, or the episode is done. */
   routerState?: "pending" | "standing" | "completed";
   presentationId?: string | null;
   episodeStatus?: string | null;
@@ -1525,20 +1525,20 @@ export interface AttemptResultDto {
   gradingSource: GradingSource;
   fallbackReason: string | null;
   agentRunId: string | null;
-  /** Present when the item's LO has an open diagnostic episode (§5.6):
+  /** Present when the item's LO has an open diagnostic episode:
    *  feedback stays deferred while the episode is still measuring. */
   probeEpisode?: { episodeId: string; status: string; feedbackDeferred: boolean } | null;
-  /** Present when this submission closed a diagnostic block (§5.7). */
+  /** Present when this submission closed a diagnostic block. */
   probeBlockEnd?: ProbeBlockEndDto | null;
-  /** Slice 1 §11: present when the attempt queued an asynchronous diagnosis
+  /** Present when the attempt queued an asynchronous diagnosis
    *  (blind-graded vaults); poll `diagnosisStatus` while it is "pending". */
   diagnosisStatus?: DiagnosisStatusValue;
 }
 
-/** Slice 1 M2 (§11): where an attempt's asynchronous diagnosis stands. */
+/** Where an attempt's asynchronous diagnosis stands. */
 export type DiagnosisStatusValue = "pending" | "not_needed" | "done" | "failed";
 
-/** The card's one optional tap (§12.2), in its fixed neutral order. */
+/** The card's one optional tap, in its fixed neutral order. */
 export type DiagnosisCardResponse =
   | "believed_candidate"
   | "partly"
@@ -1563,7 +1563,7 @@ export interface DiagnosisPrerequisiteGapDto {
   label: string;
 }
 
-/** Slice 2 T1 §3.7: the escalated repair's one-tap usefulness rating. */
+/** The escalated repair's one-tap usefulness rating. */
 export type EscalationResponse = "escalation:helped" | "escalation:didnt_help" | "escalation:not_sure";
 
 export interface EscalationAnswerDto {
@@ -1602,10 +1602,10 @@ export interface DiagnosisCardDto {
   historyMode?: string | null;
   summaryMd?: string;
   repairSuggestions?: RepairSuggestionDto[];
-  /** Validated citations only (S4); empty when none validated. */
+  /** Validated citations only; empty when none validated. */
   madeBefore?: DiagnosisCitationDto[];
   prerequisiteGap?: DiagnosisPrerequisiteGapDto | null;
-  /** Slice 2 T1: present only on an escalated recurrence. */
+  /** Present only on an escalated recurrence. */
   escalation?: DiagnosisEscalationDto | null;
   recordedResponse?: DiagnosisCardResponse | null;
   notSameMistakeAttemptIds?: string[];
@@ -1636,12 +1636,12 @@ export interface FeedbackBundle {
   assessmentHold?: AssessmentHoldDto | null;
   version: number;
   attemptId: string;
-  /** Daily-loop DL2: present only when this attempt answered a "Check once". */
+  /** Present only when this attempt answered a "Check once". */
   intentCheck?: IntentCheckDto;
-  /** LP-min (a), LPQ9: present only on the review that resolved a topic the
+  /** Present only on the review that resolved a topic the
    *  learner marked as known. One quiet line; never a score or a label. */
   claimCheck?: ClaimCheckDto;
-  /** Slice 1 §11: present when the attempt queued an asynchronous diagnosis. */
+  /** Present when the attempt queued an asynchronous diagnosis. */
   diagnosisStatus?: DiagnosisStatusValue;
   practiceItemId: string;
   learningObjectId: string;
@@ -1685,30 +1685,30 @@ export interface FeedbackBundle {
   /** Canonical-source sections that spawned this item (source-review panel). */
   sourceRefs: ResolvedSourceRefDto[];
   followupQueued: boolean;
-  /** FG1: the follow-up workflow's read; absent when no workflow owns this attempt. */
+  /** The follow-up workflow's read; absent when no workflow owns this attempt. */
   followup?: FollowupDto;
-  /** FG1c (spec §7): present only when there is a list of causes to mark and it isn't held. */
+  /** Present only when there is a list of causes to mark and it isn't held. */
   hypothesisMarks?: HypothesisMarksDto;
-  /** FG1 §3: this answered a generated probe; the earlier miss's held feedback is out now. */
+  /** This answered a generated probe; the earlier miss's held feedback is out now. */
   heldFeedbackAttemptId?: string;
   // Non-null when this attempt is itself a follow-up (drives the rating strip).
   followupSource?: FollowupSourceDto | null;
   followupRating?: FollowupRatingDto | null;
   /** Tutor questions that counted as hints on this attempt. */
   questionHintEquivalents?: number;
-  /** KM3 §9.6 unresolved-cause factors: ambiguous localized failures whose
+  /** Unresolved-cause factors: ambiguous localized failures whose
    * candidate causes imply different repairs (drives the diagnostic card). */
   unresolvedCauses?: UnresolvedCauseDto[];
   matchedMisconception?: MatchedMisconceptionDto | null;
-  /** P1 receipt-checked overlay. Every diagnostic statement is typed as
+  /** The receipt-checked causal overlay. Every diagnostic statement is typed as
    * verified, uncertain, unverified, or a proposed action before display. */
   causalFeedback?: CausalFeedbackDto | null;
-  /** Persisted §2.1 regrade ledger fact: present when this attempt's grading
+  /** The persisted regrade ledger fact: present when this attempt's grading
    * history carries a regrade (a grading epoch after the original), so the
    * RegradeLedgerCard renders on a fresh load, not only after an in-screen
    * trigger_regrade. Null/absent when the attempt was never regraded. */
   regrade?: PersistedRegradeDto | null;
-  /** UX Phase 4 (display only): the grade is held for review (THE held
+  /** The grade is held for review (THE held
    *  predicate, `learnloop.held_grades`): the surface says "held for review"
    *  and never shows its score. Absent from an older sidecar. */
   heldForReview?: boolean;
@@ -1721,7 +1721,7 @@ export interface FeedbackBundle {
    *  instruction, or the frozen statement of an item edited since); null
    *  otherwise. */
   answeredPresentation?: ItemPresentationDto | null;
-  /** Codex review F5, re-review F9, round 3 F9: the answer key, criteria and
+  /** The answer key, criteria and
    *  maximum the grade stands on, sent directly. `answeredSource` says where
    *  they come from: the assessment contract its grading epoch cites (exact,
    *  every grading and regrade since regrade contracts), or "unrecorded": an
@@ -1729,12 +1729,12 @@ export interface FeedbackBundle {
    *  there is no key or criteria, and a maximum only when one was recorded
    *  with the grade. Absent from an older sidecar (feedback then reads the
    *  item, re-read after a regrade). The criteria are rows carrying their id
-   *  (re-review F8: a map keyed by id had its keys camel-cased). */
+   *  (a map keyed by id would have its keys camel-cased). */
   answeredSource?: "contract" | "unrecorded";
   answeredExpectedAnswer?: unknown;
   answeredCriteria?: { criterionId: string; description: string; pointsPossible: number }[] | null;
   answeredMaxPoints?: number | null;
-  /** "I think I was right" (Codex review F3/F7): present on a contest's
+  /** "I think I was right": present on a contest's
    *  response. `recorded`: the learner's note is kept; `regraded`: the grader
    *  looked again; `reviewRequested`: the grade went to the owner's review. */
   contest?: { recorded: boolean; regraded: boolean; reviewRequested: boolean };
@@ -1865,7 +1865,7 @@ export interface CausalFeedbackDto {
   permittedUses: string[];
   traceConsistency?: Record<string, CausalTraceConsistencyState>;
   probeNeed?: CausalProbeNeedDto | null;
-  /** Journey B: the post-attempt orchestrator consultation found that every
+  /** The post-attempt orchestrator consultation found that every
    * plausible cause shares one repair (`skip_common_repair` /
    * `skip_action_equivalent`), read off the recorded decision receipt —
    * rendering this never re-decides. Absent for divergent or
@@ -2026,13 +2026,13 @@ export interface DiagnosisReceiptDto {
       basis: string;
     }[];
   };
-  /** P2 §1.3: what a probe would have to resolve. The decision verbs moved to
+  /** What a probe would have to resolve. The decision verbs moved to
    * the probe-coherence service; the receipt states a need, not a decision. */
   probeNeed?: CausalProbeNeedDto;
   /** @deprecated schema 2 alias of probeNeed; `decision` reads "see probe_need"
    * on schema 3 receipts. */
   probeDecision: { decision: string; reason: string };
-  /** P2 §1.1: per-hypothesis trace-consistency state, keyed by hypothesis id.
+  /** Per-hypothesis trace-consistency state, keyed by hypothesis id.
    * Only "consistent_with_claims" is positive evidence. */
   traceConsistency?: Record<string, CausalTraceConsistencyState>;
   traceConsistencyDetail?: {
@@ -2084,12 +2084,12 @@ export interface CausalProbeNeedDto {
   legacySchema?: boolean;
 }
 
-// ── P2 causal repair orchestration (spec_causal_attribution_v1 §6) ───────────
-// The typed union `causal_orchestrator.causal_repair_status` returns. It
-// replaces the old raw RemediationError path, whose only learner-visible form
-// was an `invalid_request` toast reading "unrelated remediation is blocked …" —
-// semantically wrong copy for a hold on the *branch-specific* repair inside one
-// divergent causal factor.
+// ── Causal repair orchestration ───────────
+// The typed union `causal_orchestrator.causal_repair_status` returns. A raw
+// RemediationError's only learner-visible form would be an `invalid_request`
+// toast reading "unrelated remediation is blocked …" — semantically wrong
+// copy for a hold on the *branch-specific* repair inside one divergent causal
+// factor.
 
 export type CausalRepairStatusState =
   | "started"
@@ -2114,7 +2114,7 @@ export interface CausalRepairStatusDto {
   /** Machine-readable hold reason (e.g. "divergent_repair_classes",
    *  "incomplete_repair_mapping", "unreviewed_probe_candidate"). */
   reason: string;
-  /** Learner-facing copy authored in the orchestrator (§6). Render this. */
+  /** Learner-facing copy authored in the orchestrator. Render this. */
   message: string;
   misconceptionId: string;
   factorId: string | null;
@@ -2232,10 +2232,10 @@ export interface PersistedRegradeDto {
   maxPoints: number;
   regradedAt: IsoTimestamp;
   direction: "up" | "down" | "same";
-  /** Codex review F6: the grade the regrade replaced was held for review (its
+  /** The grade the regrade replaced was held for review (its
    *  score was provisional and is never shown). Absent from an older sidecar. */
   oldHeld?: boolean;
-  /** UX Phase 4 (final verification F9, round 3): each side's own maximum,
+  /** Each side's own maximum,
    *  the one its grade stands on (its contract's, a live regrade's, or one
    *  recorded with the grade); null when none is known. `maxPoints` stays the
    *  item's (classic shows it). Absent from an older sidecar. */
@@ -2326,7 +2326,7 @@ export interface PrimedRetryResultDto {
   practiceItem: PracticeItemDetail | null;
 }
 
-/** Result of start_guided_redo (Fix 3): redo ONLY the failed part of an
+/** Result of start_guided_redo: redo ONLY the failed part of an
  *  attempt. `learnerWorkPrefix` is the server-recomposed preserved work,
  *  rendered read-only above the editor; the learner writes just the redo
  *  portion and the composed answer is submitted primed on the SAME item.
@@ -2362,7 +2362,7 @@ export type TutorQuestionContext = "library" | "practice" | "feedback" | "reader
 
 /** Practice context: had the learner started an answer when they asked?
  *  Persisted as question_events.attempt_progress; "no_draft" is the explicit
- *  "help before any work" signal the learner field reads (spec §3.1). */
+ *  "help before any work" signal the learner field reads. */
 export type AttemptProgress = "no_draft" | "draft_started";
 
 export interface AskTutorQuestionInput {
@@ -2376,15 +2376,15 @@ export interface AskTutorQuestionInput {
   sessionId?: string;
   secondsIntoAttempt?: number;
   attemptProgress?: AttemptProgress;
-  /** RO0 row 1: whether the answer is on the screen now; only the screen knows, so it is sent or unknown. */
+  /** Whether the answer is on the screen now; only the screen knows, so it is sent or unknown. */
   answerVisibleNow?: boolean;
-  /** RO0 row 2: how the learner is working, where only the client knows. */
+  /** How the learner is working, where only the client knows. */
   learnerMode?: string;
-  /** Canonical sources S4, "Explain this with my work": passages the learner
+  /** "Explain this with my work": passages the learner
    *  chose ("<extraction>:<span>") and their current draft. */
   pinnedSpanKeys?: string[];
   learnerDraftMd?: string;
-  /** Reader CA2 (ask.panel_enabled, K5/K7): the attempt's key (the thread is
+  /** The attempt's key (the thread is
    *  the attempt's), the workbench session a Work-in-Steps question comes
    *  from (checked against the item on the server), the step it is about,
    *  and a one-question answer mode (absent: the help style's). */
@@ -2394,19 +2394,19 @@ export interface AskTutorQuestionInput {
   answerMode?: AnswerMode;
 }
 
-/** Reader CA2 (§7.4): the help style is Ask's answer mode, one vocabulary. */
+/** The help style is Ask's answer mode, one vocabulary. */
 export type AnswerMode = "ask_me_first" | "help_me_reason" | "answer_directly";
 
-/** ING M8 (§9.2): one source-span citation on a tutor answer; the chip opens
+/** One source-span citation on a tutor answer; the chip opens
  *  the Open-in-source viewer (context "tutor_citation"). Validated server-side
  *  against provided spans — never model-invented. */
 export interface TutorCitationDto {
   extractionId: string;
   spanId: string;
   label: string | null;
-  /** RW1c: a retrieved passage's source, so the Reader can open it there. */
+  /** A retrieved passage's source, so the Reader can open it there. */
   sourceId?: string | null;
-  /** Reader CA2 (K11, Codex review F9): the cited passage's own text, as the
+  /** The cited passage's own text, as the
    *  tutor was given it (practice and feedback, the Ask panel on). */
   excerpt?: string;
 }
@@ -2421,22 +2421,22 @@ export interface TutorAnswerDto {
   hintEquivalent: boolean;
   leakSuspected: boolean;
   citations: TutorCitationDto[];
-  /** Null: no request bound (a subscription route, Codex review F8). */
+  /** Null: no request bound (a subscription route). */
   remaining: number | null;
   /** Learner-text gaps: the question is read for a named gap off the request
    *  path ("queued"); the overlay polls getLearnerTextGap for the result. */
   learnerGap?: LearnerGapQueuedDto;
-  /** Canonical sources S0: a deterministic "Practice this" request, run once
+  /** A deterministic "Practice this" request, run once
    *  the answer is on screen (null when the offer is off or the tutor wrote
    *  its own find_practice request). */
   practiceRequest?: PracticeRequestDto | null;
-  /** Canonical sources S4: the tutor's typed tool requests, validated
+  /** The tutor's typed tool requests, validated
    *  server-side (answer-leak checked, unknown ids dropped). */
   toolRequests?: SourceToolRequestDto[];
-  /** Reader CA2 (§7.4): the mode the answer was written in; null when the
+  /** The mode the answer was written in; null when the
    *  panel is off (today's answer). */
   answerMode?: AnswerMode | null;
-  /** Codex review F2 (K9): the answer was worked help, withheld; the ladder's
+  /** The answer was worked help, withheld; the ladder's
    *  take step (rungs 4 and 5) instead. */
   takeOffer?: { levels: number[]; reason: string } | null;
 }
@@ -2478,7 +2478,7 @@ export interface LearnerTextGapReversalDto {
   gap: LearnerTextGapViewDto | null;
 }
 
-// ── Canonical sources (spec_source_practice_and_probes_v1) ─────────────────
+// ── Canonical sources ─────────────────
 
 export interface PracticeCallerDto {
   kind: string;
@@ -2546,7 +2546,7 @@ export interface FindPracticeResultDto {
   note?: string;
 }
 
-/** A model-reader view of a tool result (spec §5.3): no answers, rubrics or solutions. */
+/** A model-reader view of a tool result: no answers, rubrics or solutions. */
 export interface SourcePassageDto {
   spanKey: string;
   sourceTitle: string | null;
@@ -2620,7 +2620,7 @@ export interface SourceExerciseImportDto {
   keyStatus?: string | null;
   keyLabel?: string;
   reason?: string | null;
-  /** The authored draft checked against what it was proposed for (§8.1). A
+  /** The authored draft checked against what it was proposed for. A
    *  learner's pick is imported anyway; `correction` corrects the claim. */
   validation?: { ok?: boolean; correction?: string | null; reason?: string | null } | null;
 }
@@ -2638,7 +2638,7 @@ export interface CanonicalExerciseDto {
   authorship: string;
 }
 
-/** §12.1 proactive handoff: a tutor opening generated with no learner
+/** A proactive handoff: a tutor opening generated with no learner
  *  question yet, grounded in a just-closed diagnostic block's persisted
  *  decision. Ephemeral — never persisted as a question event. */
 export interface TutorOpeningDto {
@@ -2665,18 +2665,18 @@ export interface TutorQuestionEventDto {
   createdAt: IsoTimestamp;
   /** Back-link to the note this turn was saved as (migration 027), null until saved. */
   savedNoteId: string | null;
-  /** Persisted promotion ledger row for this turn (spec_tutor_promotion.md §5), null if unpromoted. */
+  /** Persisted promotion ledger row for this turn, null if unpromoted. */
   promotion: QuestionPromotionDto | null;
   /** Durable analysis/authoring request, including retryable failures. */
   promotionRequest: QuestionPromotionRequestDto | null;
-  /** Reader CA2: the mode the answer was written in (Codex review F9). */
+  /** The mode the answer was written in. */
   answerMode?: string | null;
-  /** The stored context: the attempt key and step (F5), the citations with
-   *  their excerpts (F9), a withheld answer's take step (F2). */
+  /** The stored context: the attempt key and step, the citations with
+   *  their excerpts, a withheld answer's take step. */
   sourceContext?: Record<string, unknown> | null;
 }
 
-// ── Tutor question promotion (spec_tutor_promotion.md) ─────────────────────
+// ── Tutor question promotion ─────────────────────
 
 export type PromotionIntent = "practice" | "gap";
 
@@ -2772,7 +2772,7 @@ export interface ResolveQuestionEventResult {
 }
 
 export interface QueueRevisionInput {
-  /** Read the token without reloading now: a completed job stays owed for the first read without this (ruling R2). */
+  /** Read the token without reloading now: a completed job stays owed for the first read without this. */
   holdReload?: boolean;
 }
 
@@ -2785,7 +2785,7 @@ export interface QueueRevisionDto {
 }
 
 // ── Learner item authoring (services.item_authoring) ───────────────────────
-// The §3.7 typed retirement taxonomy — also the learner vocabulary from the
+// The typed retirement taxonomy — also the learner vocabulary from the
 // Matuschak talk-aloud notes ("too easy", "knew the prompt, not the concept").
 
 export const RETIREMENT_REASONS = [
@@ -2810,13 +2810,13 @@ export interface TutorTranscriptInput {
   attemptId?: string;
   noteId?: string;
   sessionId?: string;
-  /** Reader CA2 (K5): the attempt's key; its thread only. */
+  /** The attempt's key; its thread only. */
   submissionId?: string;
-  /** Codex review F6: the unfinished workbench the thread is asked from. */
+  /** The unfinished workbench the thread is asked from. */
   workbenchSessionId?: string;
 }
 
-/** Reader CA2 (§7.5, K8; Codex review F7): the attempt's help record as
+/** The attempt's help record as
  *  Submit will fold it, in order, from stored state. */
 export interface HelpRecordDto {
   items: Array<{
@@ -2828,7 +2828,7 @@ export interface HelpRecordDto {
     eventId?: string;
     /** A hint's counter: the hint service ("server") or the screen ("client"). */
     countedBy?: "server" | "client" | null;
-    /** A hint, check or worked help's ``help_assists`` row (re-review F14). */
+    /** A hint, check or worked help's ``help_assists`` row. */
     assistId?: string;
   }>;
   /** The hint-equivalents the submit's server side adds. */
@@ -2836,7 +2836,7 @@ export interface HelpRecordDto {
   earlierOpened: boolean;
 }
 
-/** Reader CA2 (§7.3, K6): one earlier attempt's help, read-only, never current. */
+/** One earlier attempt's help, read-only, never current. */
 export interface EarlierThreadDto {
   attemptId: string;
   at: string;
@@ -2856,11 +2856,11 @@ export interface EarlierThreadDto {
 export interface TutorTranscriptSnapshot {
   version: number;
   events: TutorQuestionEventDto[];
-  /** Null: no request bound (a subscription route, Codex review F8). */
+  /** Null: no request bound (a subscription route). */
   remaining: number | null;
-  /** Codex review F7: practice, the panel on. */
+  /** Practice, the panel on. */
   helpRecord?: HelpRecordDto;
-  /** Reader CA2 (§7.3, K6, Q2), practice and feedback while the panel is on:
+  /** Practice and feedback while the Ask panel is on:
    *  earlier attempts' help (empty during a check on your own, ``cold``),
    *  whether opening one before Submit counts as a hint, and the stored help
    *  style. Absent with the panel off. */
@@ -2929,7 +2929,7 @@ export interface SubmitTeachBackTurnInput {
   /** Grade the transcript now instead of asking further questions. */
   finish?: boolean;
   latencySeconds?: number | null;
-  /** RE0: active seconds on the conversation (the router objective's active clock); the server reads it at finish. */
+  /** Active seconds on the conversation (the router objective's active clock); the server reads it at finish. */
   activeSeconds?: number | null;
 }
 
@@ -2992,18 +2992,18 @@ export interface CriterionEvidenceRowDto {
   graderTier: number;
   /** Rubric tier ("core" | "transfer"); shown as a pill when a rubric mixes tiers. */
   tier?: RubricTier | null;
-  /** PF-c: false when the learner's verified answer took a different route that
+  /** The final-answer check: false when the learner's verified answer took a different route that
    *  never exercised this criterion. It is not assessed (no credit, no failure,
    *  out of the grade) and is shown with `notAssessedLabel`, never as points. */
   assessed?: boolean;
   notAssessedLabel?: string | null;
 }
 
-/** PF-c's manual-review reason: a non-blocking log, never a review to do. */
+/** The final-answer check's manual-review reason: a non-blocking log, never a review to do. */
 export const UNVERIFIED_ROUTE_REVIEW_REASON = "valid_alternative_unverified";
 export const NOT_ASSESSED_LABEL = "not assessed (a different route)";
 
-/** Whether a criterion row counts toward the grade (PF-c unassessed rows do not). */
+/** Whether a criterion row counts toward the grade (rows the final-answer check left unassessed do not). */
 export function criterionAssessed(row: Pick<CriterionEvidenceRowDto, "assessed">): boolean {
   return row.assessed !== false;
 }
@@ -3101,7 +3101,7 @@ export interface FollowupGateDiagnosticsDto {
 
 export interface RepairSuggestionDto {
   /** e.g. `diagnosis:<id>:<n>`; `escalation:<diagnosis id>` for a repair
-   *  written at a recurrence group's K-th answer (Slice 2 T1), which leads. */
+   *  written at a recurrence group's K-th answer, which leads. */
   id?: string | null;
   practiceMode: string;
   learningObjectId: string | null;
@@ -3171,7 +3171,7 @@ export interface AttemptInspectorDetail {
   schedulerCandidateId?: string | null;
   createdAt: IsoTimestamp;
   feedback: FeedbackBundle | null;
-  /** Full P1 audit record. Unlike feedback.causalFeedback, this debug surface
+  /** The full causal audit record. Unlike feedback.causalFeedback, this debug surface
    * includes evidence, alternatives, selector costs, and probe reasoning. */
   causalEpisode?: CausalEpisodeDto | null;
 }
@@ -3251,15 +3251,15 @@ export interface LearningObjectDetail {
   confusableConcepts?: ConceptReferenceDto[];
   tags: string[];
   mastery: MasteryDto | null;
-  // Raw on-disk requirement recipes (§7.2) — the editable source of readiness,
+  // Raw on-disk requirement recipes — the editable source of readiness,
   // distinct from the readiness *projection* in LoReadinessDto. Absent on legacy
   // LOs that predate blueprints. See LoBlueprintDto (graph-editor section).
   blueprints?: LoBlueprintDto[];
-  /** Learner field F2: placement label and controls for this LO. */
+  /** Placement label and controls for this LO. */
   placement?: LearningObjectPlacementDto;
 }
 
-/** One LO's placement state (learner field §5.2). `assumed` is an open
+/** One LO's placement state. `assumed` is an open
  *  "assumed known (not tested)" decision; nothing here is evidence. */
 export interface PlacementLearningObjectDto {
   learningObjectId: string;
@@ -3268,7 +3268,7 @@ export interface PlacementLearningObjectDto {
    *  acted on this LO. */
   intent: "assumed" | "maintenance" | "learning" | null;
   intentReason: "assumed" | "check_passed" | "check_missed" | "missed_in_maintenance" | "i_dont_know_this" | null;
-  /** How the diagnosis decided the intent (owner decision 2026-10-12): a
+  /** How the diagnosis decided the intent: a
    *  first review or a later review short of full marks keeps the topic in
    *  maintenance unless the diagnosis finds a knowledge gap. */
   outcomeReason?: PlacementOutcomeReason | null;
@@ -3387,13 +3387,13 @@ export interface ConceptInspectorDetail {
   }>;
 }
 
-/** Plan-first transport T1: the reply to ai_use_fallback ("Use OpenRouter instead"). */
+/** The reply to ai_use_fallback ("Use OpenRouter instead"). */
 export interface AiUseFallbackDto {
   version: number;
   provider: "openrouter";
   profile: string | null;
   grantedTasks: string[];
-  /** The actions (RPC methods) said yes to on this vault (redesign D). */
+  /** The actions (RPC methods) said yes to on this vault. */
   grantedActions?: string[];
   offerId?: string;
   action?: string;
@@ -3533,7 +3533,7 @@ export interface StartIngestInput {
   pdfEngine?: PdfEngine;
 }
 
-// ── Durable ingest workflows (source-ingestion v2 §6.2) ──────────────────
+// ── Durable ingest workflows ─────────────────────────────────────────────
 export type DurableIngestStatus =
   | "queued"
   | "running"
@@ -3582,7 +3582,7 @@ export interface IngestJobView {
   dependsOn: string[];
 }
 
-/** Facet identity (handoff §4): one merge or absorb a judge applied, with its undo state. */
+/** Facet identity: one merge or absorb a judge applied, with its undo state. */
 export interface FacetIdentityFacetRef {
   id: string;
   claim: string;
@@ -3623,7 +3623,7 @@ export interface FacetRewordChangeDto {
   after: unknown;
 }
 
-/** The span-support check that held a cited reword (Tier 1, owner 2026-10-13):
+/** The span-support check that held a cited reword:
  *  the Decider's top option over the cited passages and the new wording.
  *  `verdict` is null when it gave no answer (`status` says why). */
 export interface FacetSpanSupportDto {
@@ -3635,7 +3635,7 @@ export interface FacetSpanSupportDto {
 
 /** A reword with no textbook, lecture, paper, reference or alternate-explanation
  *  source behind it, or one whose cited passages the span-support check did not
- *  find to support it, held for the owner's one-tap confirm (owner, 2026-10-13).
+ *  find to support it, held for the owner's one-tap confirm.
  *  `decideFacetReword(actionId, "confirm" | "keep")`. */
 export interface FacetRewordConfirmDto {
   actionId: string;
@@ -3672,8 +3672,8 @@ export interface FacetIdentityActionDto {
   retired: FacetIdentityFacetRef[];
   rationale: string;
   /** Facets that carried graded evidence when the action applied (provenance:
-   *  a merge re-keys it to the survivor and its undo moves it back). Facet
-   *  identity locks were removed, so nothing is refused because of it. */
+   *  a merge re-keys it to the survivor and its undo moves it back). Facets
+   *  carry no identity locks, so nothing is refused because of it. */
   evidencedFacets?: string[];
   /** Present on a reword. */
   reworded?: FacetRewordDto | null;
@@ -3808,22 +3808,21 @@ export interface SourceLibraryCard {
   /** Per-source ingest-time choice: false = opted out of the reader loop. */
   readerEnabled: boolean;
   updateAvailable: boolean;
-  /** UX Phase 1: "book", "paper", "article", "video" or "recording". */
+  /** "book", "paper", "article", "video" or "recording". */
   kindNoun?: string;
   /** The subject the source is filed under (automatic for Add), if any. */
   subjectId?: string | null;
-  /** That subject's title: what the learner reads (usability round 1). */
+  /** That subject's title: what the learner reads. */
   subjectTitle?: string | null;
   /** The card's one learner-facing status line, or null when there is nothing to say. */
   statusLine?: SourceStatusLineDto | null;
   /** Whether text recognition can run for this book here: details offer
-   *  "Read it again with text recognition" only then (usability round 2). */
+   *  "Read it again with text recognition" only then. */
   textRecognitionAvailable?: boolean;
 }
 
-// ── UX Phase 1: one Add, the book card's status line, connect AI once ──────
-// docs/specs/ux_learnloop_v1.md §6, §7.2. Every string here is learner copy
-// produced by the sidecar in plain words (glossary §9).
+// ── One Add, the book card's status line, connect AI once ───────────────────
+// Every string here is learner copy produced by the sidecar in plain words.
 
 export type SourceActionKind =
   | "undo_questions"
@@ -3833,9 +3832,9 @@ export type SourceActionKind =
   | "text_recognition"
   /** The separate OK for sending a whole file out (a recording, a whole PDF). */
   | "allow_upload"
-  /** Re-read safety E1: make the reading the book had current again. */
+  /** Re-read safety: make the reading the book had current again. */
   | "restore_reading"
-  /** Protection redesign: the owner marks exam material on a reading held
+  /** The owner marks exam material on a reading held
    *  back because exam material is marked on another reading of the book. */
   | "mark_exam_material"
   /** A web page read before its equations and section titles were kept: its
@@ -3853,7 +3852,7 @@ export interface SourceStatusLineDto {
   /** The raw message behind the line, for details ▸ only. */
   details: string | null;
   /** What the card says instead while no AI can write questions (usability
-   *  round 2: "come up as you read" under "Connect an AI"). */
+   *  "come up as you read" under "Connect an AI"). */
   withoutAi?: SourceStatusLineDto | null;
   /** While a build is written: its own windows and passes, done and total (a
    *  step not started yet counts one, so the total can grow for a big book). */
@@ -4084,11 +4083,11 @@ export interface SourceActionConfirmationDto {
   cancelLabel: string;
   /** The marking's confirmation only: the identity of the proposal shown,
    *  sent back with its extractionId when the owner confirms (exam
-   *  protection by extraction identity, final verify F13). */
+   *  protection by extraction identity). */
   proposalHash?: string | null;
 }
 
-/** Protection redesign: what marking exam material on a held-back reading
+/** What marking exam material on a held-back reading
  *  will hold out (suggested from the reading marked before). Confirming sends
  *  back its extractionId and proposalHash; if either changed meanwhile the
  *  sidecar marks nothing and returns a fresh confirmation. */
@@ -4108,7 +4107,7 @@ export interface SourceRereadConfirmationDto extends SourceActionConfirmationDto
   engine: "glm_ocr" | "glm_ocr_local" | "local";
 }
 
-// ── Source deletion (§4.1) ───────────────────────────────────────────────
+// ── Source deletion ───────────────────────────────────────────────
 // The impact report shown before the confirmation. `blockers` non-empty means
 // deletion is refused right now (a worker is still writing rows for it).
 export interface SourceDeletionCollectionImpact {
@@ -4148,11 +4147,11 @@ export interface SourceDeletionResultDto {
 export interface SourceLibrarySnapshot {
   version: number;
   sources: SourceLibraryCard[];
-  /** UX Phase 1: links an Add is still fetching (no card yet). */
+  /** Links an Add is still fetching (no card yet). */
   pending?: PendingAddDto[];
 }
 
-// ── ING M3: outline, unit selection, budget planning, repair (§3/§5.3/§8.6) ──
+// ── Ingestion: outline, unit selection, budget planning, repair ──
 
 export interface UnitInventoryMarker {
   inventoried: boolean;
@@ -4186,7 +4185,7 @@ export interface SelectionPreviewDto {
   approxTokens: number;
 }
 
-// ── ING: live effective-unit shape from boundary overrides (§5.3) ──────────
+// ── ING: live effective-unit shape from boundary overrides ──────────
 // Deterministic backend preview of how merge/split intents reshape the units;
 // zero LLM. `kind` drives the row glyph, `splitNoop` flags a split with no
 // level-2 headings to partition on.
@@ -4238,7 +4237,7 @@ export interface SaveUnitSelectionInput {
   roleOverride?: string | null;
 }
 
-// ── ING M4: source sets, role-aware inventories, coverage (§4.3/§7/§9.3) ──
+// ── Ingestion: source sets, role-aware inventories, coverage ──
 
 export interface SourceSetScopeDto {
   unitId: string;
@@ -4352,7 +4351,7 @@ export interface StudyMapDto {
   resolvedSpanHashes: string[];
 }
 
-// --- Quick add (§1) ---------------------------------------------------------
+// --- Quick add ---------------------------------------------------------
 
 export type StartingLevel = "new_to_this" | "some_exposure" | "comfortable" | "strong_background";
 export type AuthoringPreset = "narrow_adjunct";
@@ -4458,7 +4457,7 @@ export interface QuickAddConsentDto {
   stage: string;
   reason?: string;
   provider?: string;
-  /** UX Phase 1: the learner already said OK to this provider once (with its date). */
+  /** The learner already said OK to this provider once (with its date). */
   granted?: boolean;
   grantedAt?: string | null;
   [key: string]: unknown;
@@ -4513,7 +4512,7 @@ export interface QuickAddResultDto {
   selectedUnitIds: string[];
 }
 
-// --- Open in source (§9.2) --------------------------------------------------
+// --- Open in source --------------------------------------------------
 
 export interface SpanViewInput {
   extractionId: string;
@@ -4521,7 +4520,7 @@ export interface SpanViewInput {
   context?: string;
   entityType?: string | null;
   entityId?: string | null;
-  /** RO0 row 4: who sent the learner here, where the client knows. */
+  /** Who sent the learner here, where the client knows. */
   initiator?: string;
   blockId?: string;
   visitId?: string;
@@ -4563,7 +4562,7 @@ export interface SpanViewDto {
   exposureEventId: string | null;
 }
 
-// --- Registry review (§5.7) -------------------------------------------------
+// --- Registry review -------------------------------------------------
 
 export interface FacetContractCardDto {
   facetId: string;
@@ -4590,7 +4589,7 @@ export interface IdentifiabilityWarningDto {
   status: string;
 }
 
-/** Meas §D1: independent measurement dimensions the pool can resolve, against
+/** Independent measurement dimensions the pool can resolve, against
  *  facets declared. Two facets observed by exactly the same set of criteria and
  *  items are ONE dimension; a facet observed by nothing is none at all — hence
  *  the deficit split. Analysis only: publishing it merges nothing, the
@@ -4628,7 +4627,7 @@ export interface FacetRewordDecisionDto {
   action: FacetIdentityActionDto | null;
 }
 
-/** The owner's merge applies live (facet locks were removed); undo it with
+/** The owner's merge applies live (facets carry no locks); undo it with
  *  `undoFacetIdentityAction(actionId)`. */
 export interface FacetMergeResultDto {
   status: "applied";
@@ -4986,7 +4985,7 @@ export interface EntityProvenance {
   hasProvenance: boolean;
 }
 
-// ── goals + practice exams (goal redesign phases 3-4) ────────────────────────
+// ── goals + practice exams ──────────────────────────────────────────────────
 
 export interface GoalPaceDto {
   attemptsPerDay: number;
@@ -5029,7 +5028,7 @@ export interface GoalReportSummaryDto {
   };
   pace?: GoalPaceDto | null;
   latestExam?: GoalLatestExamDto | null;
-  // Spec §4.1/§6.3: ids of the current open issued forecast rows for this goal
+  // Ids of the current open issued forecast rows for this goal
   // (per kind). Renderer claims reference these; absent when no open row
   // exists. Read-only — rendering never issues a forecast.
   activeForecasts?: {
@@ -5039,7 +5038,7 @@ export interface GoalReportSummaryDto {
   };
 }
 
-/** Meas §B2/§E2 provenance of a displayed facet number — how we came to believe
+/** The provenance of a displayed facet number — how we came to believe
  *  it, orthogonal to the `unexamined | uncertain | known_gap | solid` bucket
  *  (which is *what* we believe, and the axis certification reads).
  *  `measured` = direct evidence over the mass gate; `inferred` = a pooled
@@ -5067,7 +5066,7 @@ export interface GoalAtRiskFacetDto {
   certificationReachable?: boolean;
   /** The count is "at least this many", usually because retention is below target. */
   attemptsIsLowerBound?: boolean;
-  // KM3 §9.5 dual-axis split. Ready = predicted ability (leads ambient
+  // The dual-axis split. Ready = predicted ability (leads ambient
   // surfaces); Demonstrated = capability-matched direct evidence (leads goal /
   // certification surfaces). Never blended into one number.
   ready?: number;
@@ -5077,7 +5076,7 @@ export interface GoalAtRiskFacetDto {
   demonstratedFromLegacyDefault?: boolean;
 }
 
-// -- KM3 §9.2 blueprint recipe projections (shared by the goal banner's
+// -- Blueprint recipe projections (shared by the goal banner's
 // "why not ready" and the LO-detail recipe tree / capability grid) ------------
 
 export interface ComponentReadinessDto {
@@ -5144,13 +5143,13 @@ export interface GoalReportSnapshot {
   goal: GoalDto;
   report: GoalReportSummaryDto & {
     atRisk: GoalAtRiskFacetDto[];
-    // KM3 §9.2: per-LO blueprint readiness (keyed by LO id). Populated only for
+    // Per-LO blueprint readiness (keyed by LO id). Populated only for
     // blueprint-bearing LOs under mvp-0.7; the recipe tree / next-gap link here.
     blueprintReadiness?: Record<string, LoReadinessDto>;
   };
 }
 
-// -- KM3b §9.6 provenance UI DTOs ---------------------------------------------
+// -- Provenance UI DTOs ------------------------------------------------------
 
 export interface TraceTargetDto {
   facet: string;
@@ -5195,7 +5194,7 @@ export interface CapabilityGridCellDto {
   directNegativeMass: number;
   ready: number;
   tested: boolean;
-  /** Meas §B2 provenance of `ready` (facet-level, exactly as `ready` is). */
+  /** The provenance of `ready` (facet-level, exactly as `ready` is). */
   measurementState?: MeasurementStateDto;
 }
 
@@ -5223,12 +5222,12 @@ export interface DemonstratedTimelinePointDto {
   surfaceGroup: string;
   assisted: boolean;
   demonstratedCapabilities: string[];
-  // B5 phase 2 (§5.1 per-observation receipt) — optional for older payloads.
+  // The per-observation receipt — optional for older payloads.
   primed?: boolean;
   derivation?: ObservationDerivationDto[];
 }
 
-// B5 phase 2 (§5.1): one (facet, capability) cell's staged→banked receipt line.
+// One (facet, capability) cell's staged→banked receipt line.
 export interface ObservationDerivationDto {
   capability: string;
   channel: "direct" | "embedded" | "assisted";
@@ -5237,7 +5236,7 @@ export interface ObservationDerivationDto {
   boundBy: string[];
 }
 
-// B5 phase 2 (§5.1): one capability slice pooled into the facet's recall belief.
+// One capability slice pooled into the facet's recall belief.
 export interface ReadyCapabilitySliceDto {
   capability: string;
   recallAlpha: number;
@@ -5246,7 +5245,7 @@ export interface ReadyCapabilitySliceDto {
   independentEvidenceMass: number;
 }
 
-// B5 phase 2 (§5.1): the Ready-sentence ingredients, template-rendered from ledger.
+// The Ready-sentence ingredients, template-rendered from ledger.
 export interface ReadyDerivationDto {
   pooledRecallMean: number;
   recallAlpha: number;
@@ -5268,7 +5267,7 @@ export interface FacetEvidenceTimelineDto {
   demonstrated: number;
   points: DemonstratedTimelinePointDto[];
   countedToward: { learningObjectId: string; learningObjectTitle: string }[];
-  // B5 phase 2 (§5.1 Ready derivation) — null on older payloads.
+  // The Ready derivation — null on older payloads.
   ready?: ReadyDerivationDto | null;
 }
 
@@ -5324,7 +5323,7 @@ export interface GoalFeasibilityResult {
   materialGaps: GoalMaterialGap[];
   resolvedQuestSentence: string | null;
   questBasis: GoalDto["questBasis"];
-  /** Router objective RO4 (§8.5): what the form's optional use-weight field is prefilled with; null below the
+  /** What the form's optional use-weight field is prefilled with; null below the
    *  tag or with the objective off, where the form asks nothing. Optional: an older sidecar omits it. */
   useWeightDefault?: { dated: number } | null;
 }
@@ -5381,7 +5380,7 @@ export interface CreateGoalInput {
   /** Opt out of the resolved-scope guard: create a goal that tracks nothing,
    *  as a stated intent rather than a silent default. */
   allowEmptyScope?: boolean;
-  /** Router objective RO4 (§8.5): the dated use weight the learner set; omitted when the field was left alone,
+  /** The dated use weight the learner set; omitted when the field was left alone,
    *  so the default is copied. */
   datedUseWeight?: number;
 }
@@ -5392,7 +5391,7 @@ export interface CreateGoalResult {
   populationBatch?: IngestBatchDto | null;
 }
 
-// ── calibration sessions (probe redesign §5.9) ───────────────────────────────
+// ── calibration sessions ────────────────────────────────────────────────────
 
 export type CalibrationSessionStatus = "active" | "completed" | "stopped" | "expired";
 
@@ -5436,7 +5435,7 @@ export interface CalibrationSessionProgressDto {
   blocksPlanned: number;
   episodes: CalibrationEpisodeDto[];
   nextTarget: CalibrationNextTargetDto | null;
-  /** Present only for "Check what I already know" (learner field F2). */
+  /** Present only for "Check what I already know" (placement). */
   quickCheck?: QuickCheckProgressDto;
 }
 
@@ -5465,7 +5464,7 @@ export interface QuickCheckResultDto {
   }>;
 }
 
-// ── dialogue microprobes (probe redesign §8.1) ───────────────────────────────
+// ── dialogue microprobes ────────────────────────────────────────────────────
 
 /** One committed dialogue turn: an ephemeral instance + served presentation.
  *  The learner's answer is submitted through the ordinary submit_attempt with
@@ -5503,7 +5502,7 @@ export interface RecordProbeDialogueTurnResult {
 export interface EndProbeDialogueResult {
   version: number;
   ended: boolean;
-  /** §5.7 block-end payload: released feedback, completion, and the route. */
+  /** The block-end payload: released feedback, completion, and the route. */
   blockEnd: ProbeBlockEndDto | null;
 }
 
@@ -5585,7 +5584,7 @@ export interface ExamItemOutcomeDto {
   /** The question as the learner was given it (the graded contract's
    *  statement and required-method instruction for a method item). */
   prompt: string | null;
-  /** Method-explicit-3 review F3: the presentation of the question this
+  /** The presentation of the question this
    *  answer was given, when it differs from the item's own (a required method
    *  set, renamed or cleared since); null when the item's presentation is it. */
   presentation?: ItemPresentationDto | null;
@@ -5607,7 +5606,7 @@ export interface ExamReportSnapshot {
   itemOutcomes: ExamItemOutcomeDto[];
 }
 
-// --- ING M7: Update study map (append reconciliation, §10-§11, §15) ---------
+// --- Ingestion: Update study map (append reconciliation) --------------------
 
 export interface StudyMapDiffDto {
   newFacets: string[];
@@ -5703,8 +5702,8 @@ export interface MaintenanceFeedSnapshot {
   notices: MaintenanceNoticeDto[];
 }
 
-// Stage 0–6 measurement / causal operational surface plus Stage 8.1's static
-// inference precheck. Metric payloads keep
+// The measurement and causal operational surface, with the static inference
+// precheck. Metric payloads keep
 // availability explicit so the UI never renders "no data" as a zero.
 export interface MeasurementMetricDto {
   name: string;
@@ -5876,7 +5875,7 @@ export interface MeasurementHealthDto {
     }>;
     pendingMachineChecks: Array<Record<string, unknown>>;
   };
-  /** §3.A6 revert criterion: opportunistic credit concentrating on a handful of
+  /** Opportunistic credit's revert criterion: credit concentrating on a handful of
    *  facets means the grader is pattern-matching the vocabulary rather than
    *  reading the work. `opportunisticConcentration` abstains (null) below a
    *  handful of observations rather than reporting 1.0 from a single row. */
@@ -5896,7 +5895,7 @@ export interface MeasurementHealthDto {
     }>;
     unexercisedSupportingCellCount: number;
   };
-  /** §3.A8 revert criterion. `available: false` below the minimum denominator —
+  /** The clarification channel's revert criterion. `available: false` below the minimum denominator —
    *  a rate from a handful of attempts is noise, and must not render as 0%.
    *  `overThreshold` means machine-resident uncertainty is being misclassified
    *  as learner-resident and must be fixed machine-side. */
@@ -5913,22 +5912,22 @@ export interface MeasurementHealthDto {
   instrumentAudit: InstrumentAuditDto;
 }
 
-/** Plan item 6.4: every Meas §3 instrument class's REVERT criterion, read by the
+/** Every measurement instrument class's REVERT criterion, read by the
  *  same producers as `learnloop instrument-audit`. Each metric keeps its own
  *  availability arm — a rate over too little data is `no_data` with the counts
  *  visible, and must never render as 0. The companions travel alongside because
  *  a rejection rate of 0.4 over three profiled items says almost nothing, and a
  *  reader who cannot see the pool will read it as though it did. */
 export interface InstrumentAuditDto {
-  /** In fixed order: A2 laddered stems, A3 error hunts, A4 contrast pairs,
-   *  A5 discrimination profiles. `detail.verdict` names the revert condition. */
+  /** In fixed order: laddered stems, error hunts, contrast pairs,
+   *  discrimination profiles. `detail.verdict` names the revert condition. */
   metrics: MeasurementMetricDto[];
   discriminationProfileCoverage: {
     practiceItems: number;
     itemsWithProfiles: number;
     profiles: number;
     profilesBySource: Record<string, number>;
-    /** `authored` profiles are legitimate, but this is the arm A4 commissioning
+    /** `authored` profiles are legitimate, but this is the arm commissioning
      *  exists to replace: a registry-linked profile can be corroborated from
      *  evidence elsewhere in the vault, a freehand one cannot. */
     unlinkedAuthoredProfiles: number;
@@ -5936,7 +5935,7 @@ export interface InstrumentAuditDto {
   errorHuntOutcomes: {
     attempts: number;
     cleanSolutionAttempts: number;
-    /** Null, not zero, with no attempts: §3.A3's "there is always an error"
+    /** Null, not zero, with no attempts: the "there is always an error"
      *  strategy returns the moment clean solutions stop being served, and a
      *  fabricated 0% would read as that failure rather than as no data. */
     cleanRotationShare: number | null;
@@ -5959,7 +5958,7 @@ export interface InstrumentAuditDto {
     columnsFilled: number;
     isLadder: boolean;
   }>;
-  /** A4 commissioning queue: identifiability findings turned into authoring
+  /** The commissioning queue: identifiability findings turned into authoring
    *  requests. Deferred findings stay IN the queue with a typed reason. */
   contrastPairCommissioning: {
     version: number;
@@ -6031,7 +6030,7 @@ export interface FacetCapabilityStateDto {
   recallMean: number;
 }
 
-/** ING M8: analytic predicted score distribution for a task family. */
+/** Analytic predicted score distribution for a task family. */
 export interface PredictedScoreDto {
   mean: number;
   variance: number;
@@ -6056,7 +6055,7 @@ export interface ExamReadinessReportDto {
   displayRule: "ready_vs_demonstrated";
   rows: TaskFamilyReadinessDto[];
   hasCalibration: boolean;
-  /** ING M8: whole-exam predicted score distribution (mean/std) vs demonstrated
+  /** Whole-exam predicted score distribution (mean/std) vs demonstrated
    *  fraction — reported side by side, never blended. */
   predictedScore: { mean: number; variance: number; std: number } | null;
   demonstratedScore: number | null;
@@ -6134,8 +6133,8 @@ export interface ReviewChangelogEntryDto {
   // triggered the recompute (learner evidence unchanged).
   algorithmVersion?: string;
   previousAlgorithmVersion?: string;
-  // Present only on `belief_withdrawn` entries (spec_diagnostic_augmentation_v1
-  // §2 A6 — "the system must be able to say it was wrong"): a diagnosis the
+  // Present only on `belief_withdrawn` entries ("the system must be able to
+  // say it was wrong"): a diagnosis the
   // learner was actually shown has been retired, and this names it in the words
   // they read. `claimTextSource` is an honesty marker: `as_shown` means the quote
   // came off the presentation record, `current_statement` means that record
@@ -6214,7 +6213,7 @@ export interface RemediationDto {
 }
 
 /** `start_remediation` only. A causal hold is a *state*, not an error: the
- *  handler returns `episode: null` plus the typed §6 `repairStatus` so the
+ *  handler returns `episode: null` plus the typed `repairStatus` so the
  *  learner sees the hold reason and its actions instead of an error toast. */
 export interface StartRemediationDto {
   version: number;
@@ -6270,7 +6269,7 @@ export interface AnswerCalibrationReportDto {
   };
 }
 
-// ── F5 overconfidence list (§4.3) ───────────────────────────────────────────
+// ── The overconfidence list ──────────────────────────────────────────
 
 export interface OverconfidentFacetDto {
   learningObjectId: string;
@@ -6296,7 +6295,7 @@ export interface StartOverconfidenceProbeResult {
   status: string;
 }
 
-// ── F7 welcome-back diff (§4.4) ─────────────────────────────────────────────
+// ── The welcome-back diff ────────────────────────────────────────────
 
 export interface ReentrySlippedFacetDto {
   learningObjectId: string;
@@ -6321,7 +6320,7 @@ export interface ReentrySummarySnapshot {
   summary: ReentrySummaryDto;
 }
 
-// ── F7 no-goal decay pressure (§4.5) ────────────────────────────────────────
+// ── No-goal decay pressure ───────────────────────────────────────────
 
 export interface DecayPressureFacetDto {
   learningObjectId: string;
@@ -6343,7 +6342,7 @@ export interface DecayPressureSnapshot {
   pressure: DecayPressureDto;
 }
 
-// ── Graph / knowledge-map editor (spec §8 three graphs, §12 mutation contract) ─
+// ── Graph / knowledge-map editor (three graphs, one mutation contract) ────────
 //
 // One write path: every user edit compiles to items in the existing proposals
 // machinery (provider "user", purpose "graph_editor"). Preview endpoints are
@@ -6441,7 +6440,7 @@ export interface ResolveEdgeDirectionResult extends ProposalsSnapshot {
   resolution: EdgeDirectionResolutionDto;
 }
 
-// -- get_facet_detail (FacetInspector panel, §9.6) ---------------------------
+// -- get_facet_detail (FacetInspector panel) ---------------------------------
 
 export interface FacetDetailContractDto {
   id: string;
@@ -6515,7 +6514,7 @@ export interface FacetListDto {
   facets: FacetSummaryDto[];
 }
 
-// -- preview_knowledge_map (geometry displacement, §8 layer honesty) ----------
+// -- preview_knowledge_map (geometry displacement, layer honesty) -------------
 
 export interface PreviewEdgeInput {
   source: string;
@@ -6543,7 +6542,7 @@ export interface KnowledgeMapPreviewDto {
   baseline: { points: KnowledgeMapPreviewPoint[]; stress: number };
 }
 
-// -- preview_blueprint_readiness (recipe-tree blast radius, §9.2) -------------
+// -- preview_blueprint_readiness (recipe-tree blast radius) -------------------
 
 export interface PreviewBlueprintReadinessInput {
   learningObjectId: string;
@@ -6612,7 +6611,7 @@ export interface RestructureRequestDetail {
 // camelCased by the sidecar's to_camel; when filing edits back, the editor
 // re-serializes to the snake_case YAML shape the write path expects.
 
-/** Closed capability vocabulary (§7.2). */
+/** Closed capability vocabulary. */
 export type RecipeCapability =
   | "retrieval"
   | "schema_interpretation"
@@ -6620,7 +6619,7 @@ export type RecipeCapability =
   | "method_selection"
   | "coordination";
 
-/** Requirement modality (§8.2). */
+/** Requirement modality. */
 export type RecipeModality =
   | "hard"
   | "path_specific"
@@ -6667,7 +6666,7 @@ export interface CreateVaultResult {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// Reader (U-033 and on): camelCase mirrors of the sidecar's reader.* payloads.
+// Reader: camelCase mirrors of the sidecar's reader.* payloads.
 // ════════════════════════════════════════════════════════════════════════════
 
 /** reader.prompt_contract — the reviewed reader profile + gating flag (A.2). */
@@ -6683,58 +6682,58 @@ export interface ReaderPromptContractDto {
   manifestNeverIncludes: string[];
   citations: string;
   exposureOnCommit: string;
-  /** RW1a: reader_inquiry.enabled (present only when on; absent means off). */
+  /** reader_inquiry.enabled (present only when on; absent means off). */
   inquiryEnabled?: boolean;
-  /** RW1b: the intent box (present only while reader_intent and reader_inquiry are on). */
+  /** The intent box (present only while reader_intent and reader_inquiry are on). */
   intent?: ReaderIntentContractDto;
-  /** RW1b: active reading (present only while reader_active_reading and reader_inquiry are on). */
+  /** Active reading (present only while reader_active_reading and reader_inquiry are on). */
   activeReading?: { foldBlocks: number };
-  /** RW4a: ask your library (present only while library_ask, the sources service and reader_inquiry are on). */
+  /** Ask your library (present only while library_ask, the sources service and reader_inquiry are on). */
   libraryAsk?: { expandGraph: boolean; personalizedDefault: boolean; compare: boolean;
-    /** Reader CA3: compare from anywhere (present only while reader_compare.scope_enabled is on). */
+    /** Compare from anywhere (present only while reader_compare.scope_enabled is on). */
     compareScope?: boolean;
-    /** Reader CA4: the table by point (present only while reader_compare.by_point is on). */
+    /** The table by point (present only while reader_compare.by_point is on). */
     compareByPoint?: boolean };
-  /** RW4b: exercises from my sources (present only while library_exercises.enabled and the library answer are on). */
+  /** Exercises from my sources (present only while library_exercises.enabled and the library answer are on). */
   libraryExercises?: { fallback: boolean };
-  /** Reader workbench RW5a: explorable figures (absent while figures.enabled is off). */
-  figures?: { predictions: boolean; region: boolean; revisions: boolean; offers?: boolean; /** RW5d P1: "show me" in the learner's words (always sent with figures on). */ showMe?: boolean; /** RW5d P2: the sketch tier (where the engine can run). */ sketch?: boolean };
-  /** RW1c: the tutor that looks things up (present only while reader_tutor.retrieval_enabled or offers_enabled is on). */
+  /** Explorable figures (absent while figures.enabled is off). */
+  figures?: { predictions: boolean; region: boolean; revisions: boolean; offers?: boolean; /** "show me" in the learner's words (always sent with figures on). */ showMe?: boolean; /** The sketch tier (where the engine can run). */ sketch?: boolean };
+  /** The tutor that looks things up (present only while reader_tutor.retrieval_enabled or offers_enabled is on). */
   readerTutor?: ReaderTutorContractDto;
-  /** RW4d: keep a comparison (present only while reader_compare.keep_enabled and compare are on). */
+  /** Keep a comparison (present only while reader_compare.keep_enabled and compare are on). */
   compareKeep?: CompareKeepContractDto;
-  /** RW7a: reading paths in the Guide (present only while reading_paths.enabled is on). */
+  /** Reading paths in the Guide (present only while reading_paths.enabled is on). */
   readingPaths?: { enabled: boolean; depths: Array<{ id: ReadingPathDepth; label: string }> };
-  /** Reader CA5a: "find this section in my other books" in the Guide's footer
+  /** "find this section in my other books" in the Guide's footer
    *  (present only while reader.correspondence.enabled and curriculum.enabled are on). */
   correspondence?: {
     enabled: boolean;
     findSection: boolean;
-    /** Reader CA5: the Guide's one-line "also in your books" over judged coverage, and the
+    /** The Guide's one-line "also in your books" over judged coverage, and the
      *  learner's hide preferences for it (absent on an older sidecar: the line is off). */
     alsoInBooks?: boolean;
     hiddenEverywhere?: boolean;
     hiddenSources?: string[];
   };
-  /** Reader CA6: side by side (present only while reader.side_by_side.enabled and curriculum.enabled are on). */
+  /** Side by side (present only while reader.side_by_side.enabled and curriculum.enabled are on). */
   sideBySide?: { enabled: boolean };
-  /** Curriculum C2: your notes, linked (present only while notes.enabled is on; C2b: the vault's own notes, in every vault). */
+  /** Your notes, linked (present only while notes.enabled is on; the vault's own notes, in every vault). */
   notes?: NotesContractDto;
 }
 
-/** Curriculum C2 (spec §10): the notes part of the Reader's prompt contract. */
+/** The notes part of the Reader's prompt contract. */
 export interface NotesContractDto {
   enabled: boolean;
-  /** C2b: *link one of your notes* may search by meaning (the vault's embeddings are on); false hides the toggle. */
+  /** *link one of your notes* may search by meaning (the vault's embeddings are on); false hides the toggle. */
   meaning: boolean;
   pocketNotesLabel: string;
   takePrefix: string;
-  /** Curriculum C5: present (true) only with the learner's opt-in (notes.gaps_enabled): a linked
+  /** Present (true) only with the learner's opt-in (notes.gaps_enabled): a linked
    *  note may then be read for gaps in their understanding (it only steers suggestions). */
   gaps?: boolean;
 }
 
-/** followups-nov1c C (C2 ruling R5): a note link the learner hid, as Settings lists it
+/** A note link the learner hid, as Settings lists it
  *  (never the note's text or where it lives). Show again = notes.decide keep on linkId. */
 export interface HiddenNoteDto {
   linkId: string;
@@ -6748,7 +6747,7 @@ export interface HiddenNoteDto {
   /** "linked by LearnLoop's model" | "linked by you" */
   byLabel: string;
   /** originLabel: "handwritten · transcribed by Pocket Notes", or a vault note's kind ("your note in the
-   *  Reader", "your capture"; followups batch 5 B); null for a tend-era note. */
+   *  Reader", "your capture"); null for a tend-era note. */
   note: { title: string; heading: string; dateLabel: string | null; originLabel: string | null };
 }
 
@@ -6775,7 +6774,7 @@ export interface NoteLinkDto {
     heading: string;
     capturedOn: string | null;
     dateLabel: string | null;
-    /** vault (C2b: a Reader note or a capture) | tend | pocket_notes (C2's history) */
+    /** vault (a Reader note or a capture) | tend | pocket_notes */
     origin: string;
     /** "handwritten · transcribed by Pocket Notes" for a Pocket Notes page, else null. */
     originLabel: string | null;
@@ -6784,7 +6783,7 @@ export interface NoteLinkDto {
   };
   /** "your note from 3 Oct" */
   line: string;
-  /** Compare's band only: the take *use as my take* keeps (RW4d's own write, quoting the note). */
+  /** Compare's band only: the take *use as my take* keeps (keep a comparison's own write, quoting the note). */
   takeText?: string;
 }
 
@@ -6804,7 +6803,7 @@ export interface NoteMarksDto {
   marks: Array<{ spanId: string; notes: NoteLinkDto[] }>;
 }
 
-/** notes.search: one of the learner's notes in this vault (C2b: a Reader note or highlight with their words,
+/** notes.search: one of the learner's notes in this vault (a Reader note or highlight with their words,
  *  or a capture-inbox item). */
 export interface NoteHitDto {
   /** annotation:<id> | capture:<id> */
@@ -6830,24 +6829,24 @@ export interface NoteSearchDto {
   hits: NoteHitDto[];
 }
 
-/** Reader CA5: the line's hide preferences (Settings brings it back). */
+/** The line's hide preferences (Settings brings it back). */
 export interface CorrespondencePreferencesDto {
   enabled: boolean;
   hideEverywhere: boolean;
   hiddenSources: Array<{ sourceId: string; title: string }>;
 }
 
-/** What the learner kept comparing two sections (RW4d): when, and the kept relations' fine labels. */
+/** What the learner kept comparing two sections: when, and the kept relations' fine labels. */
 export interface CorrespondentKeptDto {
   askId: string | null;
   keptAt: string | null;
   relations: string[];
 }
 
-// ── Reader CA5a: find this section in my other books ───────────────────────
-// ux_reader_compare_ask_v1 §6.2, §6.3; C0a's reader.correspondents.
+// ── Reader: find this section in my other books ────────────────────────────
+// Over the curriculum's reader.correspondents.
 
-/** One other book's section, judged or (CA5a) found by search and not checked. */
+/** One other book's section, judged or found by search and not checked. */
 export interface CorrespondentSectionDto {
   extractionId: string;
   sectionId: string;
@@ -6864,7 +6863,7 @@ export interface CorrespondentSectionDto {
   /** "found by search, not checked" on a search hit. */
   label?: string;
   by: "search" | "judge" | "learner";
-  /** Judged lines (CA5): the treatment in the learner's words, the coverage judge's
+  /** Judged lines: the treatment in the learner's words, the coverage judge's
    *  notation line (LearnLoop's voice), what the learner kept, and the other shared LOs. */
   treatmentWords?: string | null;
   roles?: string[];
@@ -6873,13 +6872,13 @@ export interface CorrespondentSectionDto {
   linkedByYou?: boolean;
   kept?: CorrespondentKeptDto[];
   alsoLearningObjectIds?: string[];
-  /** RW5d P4a (figures follow the section): the kept figures anchored in this judged
+  /** The kept figures anchored in this judged
    *  section (present only while reader.correspondence.enabled and figures.enabled are
    *  on, and only when there is one; never on a search hit). */
   figures?: CorrespondentFigureDto[];
 }
 
-/** RW5d P4a: a kept figure of another book's corresponding section (its home). */
+/** A kept figure of another book's corresponding section (its home). */
 export interface CorrespondentFigureDto {
   figureId: string;
   /** The figure's home: its reading and the passage it sits under there. */
@@ -6902,7 +6901,7 @@ export interface CorrespondentsDto {
   sectionId: string;
   status: "judged" | "unchecked" | "none" | "withheld";
   message?: string;
-  /** Judged coverage per LO (CA5's list; CA5a only reads whether it is there). */
+  /** Judged coverage per LO ("also in your books"; the search only reads whether it is there). */
   learningObjects: Array<{ learningObjectId: string; title: string; sources: CorrespondentSourceDto[] }>;
   /** The live search hits by book (with search_fallback, no judged coverage). */
   search: { label: string; sources: CorrespondentSourceDto[]; correctableLearningObjectIds: string[] } | null;
@@ -6911,7 +6910,7 @@ export interface CorrespondentsDto {
 
 export type CoverageCorrectionChoice = "is_about" | "not_about" | "none";
 
-/** CA5a's peek: the hit's own section's first blocks (never the next unit's). */
+/** The peek: the hit's own section's first blocks (never the next unit's). */
 export interface CorrespondentPeekDto {
   extractionId: string;
   sectionId: string;
@@ -6924,7 +6923,7 @@ export interface CorrespondentPeekDto {
   exposureEventIds: string[];
 }
 
-/** Reader CA6: one section of the other book for side by side's second pane
+/** One section of the other book for side by side's second pane
  *  (the whole section from its jump locator, never the next unit's; each block shown recorded). */
 export interface SideBySideSectionDto {
   extractionId: string;
@@ -6945,7 +6944,7 @@ export interface SideBySideSectionDto {
   mathMacros?: Record<string, string>;
 }
 
-/** CA5a's "not about this" (or its undo), one durable operation. */
+/** "Not about this" (or its undo), one durable operation. */
 export interface CorrespondentOperationDto {
   operationId: string;
   choice: "not_about" | "none";
@@ -6954,30 +6953,29 @@ export interface CorrespondentOperationDto {
   replayed: boolean;
   createdAt: string;
 }
-/** RW4d (spec §7.8): where a comparison can be kept, and the perspectives field. */
+/** Where a comparison can be kept, and the perspectives field. */
 export interface CompareKeepContractDto {
   /** A library ask's comparison (the library answer is on). */
   library: boolean;
-  /** The tutor's comparison (RW1c's "how do your books treat this?"). */
+  /** The tutor's comparison ("how do your books treat this?"). */
   tutor: boolean;
   perspectives: boolean;
   maxPerspectives: number;
 }
-/** RW1c (spec §4.6): which parts of the tutor that looks things up are on. */
+/** Which parts of the tutor that looks things up are on. */
 export interface ReaderTutorContractDto {
   retrieval: boolean;
   offers: boolean;
-  /** "another way" and "that didn't help": retrieval on and RW1a's branches on. */
+  /** "another way" and "that didn't help": retrieval on and the inquiry branches on. */
   anotherWay: boolean;
   personalizedDefault: boolean;
-  /** "Try the next step first": offers on and RW1b's active reading on. */
+  /** "Try the next step first": offers on and active reading on. */
   tryNextStep: boolean;
   manifestIncludes: string[];
 }
 export type ReaderAnswerMode = "answer_directly" | "help_me_reason" | "ask_me_first";
 
-// ── Reader workbench RW1b: the intent box and active reading ───────────────
-// spec_reader_workbench_v1 §4.2; UX §4.1, §4.3, W2.
+// ── Reader workbench: the intent box and active reading ────────────────────
 
 export type ReaderIntentEffect =
   | { kind: "ask"; answerMode: ReaderAnswerMode }
@@ -6990,7 +6988,7 @@ export type ReaderIntentEffect =
   | { kind: "library_ask"; entry: LibraryAskEntry }
   | { kind: "reading_path" }
   | { kind: "figure" }
-  /** Reader CA3: "how do my other books treat this?" (a comparison anchored on the selection). */
+  /** "how do my other books treat this?" (a comparison anchored on the selection). */
   | { kind: "compare"; door: "selection" };
 export type ReaderIntention = "orient" | "understand" | "apply" | "consolidate" | "transfer";
 export interface ReaderIntentActionDto {
@@ -7084,21 +7082,21 @@ export interface ReaderAskInput {
    *  widen the tutor's citable context to every selected block + exact quote. */
   selectionSpanIds?: string[];
   selectionQuote?: string | null;
-  /** RW1a (reader_inquiry on): the source's own wording when the learner
+  /** The source's own wording when the learner
    *  edited the capture; selectionQuote is then the learner's wording. */
   selectionSourceQuote?: string | null;
   coldActive?: boolean;
-  /** RW1c: "another way" (alternative) and "that didn't help" (remediate) name the answer they are under. */
+  /** "another way" (alternative) and "that didn't help" (remediate) name the answer they are under. */
   retrievalIntent?: ReaderRetrievalIntent;
-  /** RW1c: the personalized toggle (omitted: the vault's default). */
+  /** The personalized toggle (omitted: the vault's default). */
   personalized?: boolean;
-  /** RW1c: the bound workbench session the Ask comes from (its item's practice policy). */
+  /** The bound workbench session the Ask comes from (its item's practice policy). */
   workbenchSessionId?: string | null;
-  /** Reader follow-ups Nov 1: the passages as `extraction:span` keys (readerShared.passageKeys). */
+  /** The passages as `extraction:span` keys (readerShared.passageKeys). */
   spanKeys?: string[];
 }
 export type ReaderRetrievalIntent = "explain" | "alternative" | "remediate";
-/** RW1c's "From your books": a verbatim excerpt, quote-verified against its passage. */
+/** The tutor's "From your books": a verbatim excerpt, quote-verified against its passage. */
 export interface ReaderExcerptDto {
   extractionId: string;
   spanId: string;
@@ -7107,7 +7105,7 @@ export interface ReaderExcerptDto {
   relation: string | null;
   sourceId?: string | null;
 }
-/** RW1c: a Reader tutor answer's modes (absent while reader_tutor.retrieval_enabled is off). */
+/** A Reader tutor answer's modes (absent while reader_tutor.retrieval_enabled is off). */
 export interface ReaderTutorViewDto {
   modes: Array<"excerpt" | "grounded" | "bridge">;
   excerpt: ReaderExcerptDto | null;
@@ -7133,10 +7131,10 @@ export interface ReaderTutorViewDto {
     reason?: string | null;
   };
 }
-/** RW1c: a button the Reader decides itself ("Try the next step first" on a cited derivation or worked example). */
+/** A button the Reader decides itself ("Try the next step first" on a cited derivation or worked example). */
 export interface ReaderTutorButtonDto {
-  /** RW5b adds "make_explorable" (a cited equation or figure the tutor judged explorable); RW5d P1
-   *  adds "show_me" (the tutor's figure goal: `label` is the goal, AI-written; `spanId` is empty). */
+  /** "make_explorable": a cited equation or figure the tutor judged explorable; "show_me": the
+   *  tutor's figure goal (`label` is the goal, AI-written; `spanId` is empty). */
   kind: "try_next_step" | "make_explorable" | "show_me";
   extractionId: string;
   spanId: string;
@@ -7146,9 +7144,9 @@ export interface ReaderTutorButtonDto {
 export interface ReaderAnswerDto {
   eventId: string;
   readerAnswerEventId: string;
-  /** RW1a branches (absent while reader_inquiry is off). */
+  /** The inquiry branches (absent while reader_inquiry is off). */
   parentExchangeId?: string | null;
-  /** RW1a: the answering model, for the reader report's per-route funnel. */
+  /** The answering model, for the reader report's per-route funnel. */
   model?: string | null;
   answerMd: string;
   answerMode: ReaderAnswerMode;
@@ -7158,19 +7156,19 @@ export interface ReaderAnswerDto {
   burnedSurfaceIds: string[];
   hintEquivalent: boolean;
   remaining: number | null;
-  /** Slice 2 T6: labelled nearest-LO suggestions when the span has no
+  /** Labelled nearest-LO suggestions when the span has no
    *  provenance-linked LO (absent otherwise). */
   suggestedLearningObjects?: SuggestedLearningObjectDto[];
   /** Learner-text gaps: the reading queued for this question (absent when
    *  nothing was queued). */
   learnerGap?: LearnerGapQueuedDto;
-  /** Canonical sources S0: the deterministic "Practice this" request (absent when off). */
+  /** The deterministic "Practice this" request (absent when off). */
   practiceRequest?: PracticeRequestDto;
-  /** Canonical sources S4: the tutor's own typed requests (absent when it wrote none). */
+  /** The tutor's own typed requests (absent when it wrote none). */
   toolRequests?: SourceToolRequestDto[];
-  /** RW1c: the answer's modes (absent while reader_tutor.retrieval_enabled is off). */
+  /** The answer's modes (absent while reader_tutor.retrieval_enabled is off). */
   tutor?: ReaderTutorViewDto;
-  /** RW1c: the Reader's own buttons (absent while reader_tutor.offers_enabled is off). */
+  /** The Reader's own buttons (absent while reader_tutor.offers_enabled is off). */
   tutorOffers?: { buttons: ReaderTutorButtonDto[] };
 }
 
@@ -7184,7 +7182,7 @@ export interface ReaderAskHistoryExchangeDto {
   /** Non-null only when the learner edited the capture: then selectionQuoteMd
    *  is their wording and this is the source's own. */
   selectionSourceQuoteMd?: string | null;
-  /** RW1a: the exchange's tutor question and its learner-owned resolution
+  /** The exchange's tutor question and its learner-owned resolution
    *  (a root's resolution is its inquiry's status). */
   questionEventId?: string | null;
   resolution?: InquiryResolution | null;
@@ -7195,13 +7193,13 @@ export interface ReaderAskHistoryExchangeDto {
   answerMode: ReaderAnswerMode;
   citations: TutorCitationDto[];
   createdAt: string | null;
-  /** RW1c: the answer's modes (absent on exchanges before RW1c). */
+  /** The answer's modes (absent on older exchanges). */
   tutor?: ReaderTutorViewDto;
 }
 export type InquiryResolution = "open" | "resolved" | "dismissed";
 
 /** reader.set_inquiry_status — any exchange names its inquiry; the status
- *  lands on the root question (RW1a). */
+ *  lands on the root question. */
 export interface ReaderSetInquiryStatusInput {
   extractionId: string;
   exchangeId: string;
@@ -7283,7 +7281,7 @@ export interface ReaderInquiryQuestionActionInput {
 /** One funnel event for reader.log_activity (ids, kinds, counts and timings
  *  only; the sidecar drops anything else, learner text above all). */
 export interface ReaderActivityEvent {
-  /** RO0 row 5: when it happened; the server keeps it beside when it had the batch. */
+  /** When it happened; the server keeps it beside when it had the batch. */
   occurred_at?: string;
   kind:
     | "reader_view_opened"
@@ -7307,13 +7305,13 @@ export interface ReaderActivityEvent {
     | "figure_not_useful"
     | "corresponding_section_peeked"
     | "corresponding_section_opened"
-    /** RW5d P2: the watchdog paused a sketch; a sketch call failed (its kind, never the text). */
+    /** The watchdog paused a sketch; a sketch call failed (its kind, never the text). */
     | "sketch_paused"
     | "sketch_error"
-    /** RW5d P2b: the fuller (rich) version opened from its quick figure, and back. */
+    /** The fuller (rich) version opened from its quick figure, and back. */
     | "fuller_version_opened"
     | "quick_version_opened"
-    /** Reader CA6: side by side sessions and follow along. */
+    /** Side by side sessions and follow along. */
     | "side_by_side_opened"
     | "side_by_side_closed"
     | "follow_along_moved"
@@ -7325,7 +7323,7 @@ export interface ReaderAskHistoryDto {
   exchanges: ReaderAskHistoryExchangeDto[];
 }
 
-/** reader.choose_disposition — the four reading-question dispositions (U-033). */
+/** reader.choose_disposition — the four reading-question dispositions. */
 export type ReaderDisposition =
   | "comprehension_only"
   | "check_once_later"
@@ -7337,7 +7335,7 @@ export interface ReaderDispositionResultDto {
   [k: string]: unknown;
 }
 
-// --- P3 slice 1: render views, block health, annotations, capture/outbox ---
+// --- Reader: render views, block health, annotations, capture/outbox ---
 
 export type ReaderAnchorStatus =
   | "exact"
@@ -7349,7 +7347,7 @@ export type ReaderAnchorStatus =
 export type ReaderBlockHealthStatus = "ok" | "suspect" | "failed" | "unknown";
 export type ReaderRecommendedView = "derived" | "crop_adjacent" | "crop_default" | "warn_link";
 
-/** One display node of a render view (spec §3.2). */
+/** One display node of a render view. */
 
 /** reader.watch_plan — YouTube watch mode: embed id + tutor pause points. */
 export interface ReaderWatchPausePointDto {
@@ -7405,7 +7403,7 @@ export interface ReaderRenderViewDto {
    *  read again): a place saved on one of them is translated first. */
   aliasedFrom?: string[];
   /** Every other reading of this book, whether or not aliases were recorded
-   *  (re-read safety, Codex review F5): a bare saved span id is this
+   *  (re-read safety): a bare saved span id is this
    *  reading's only when there are none. */
   otherReadings?: string[];
   /** What of this reading the model actions must not touch (exam_material
@@ -7535,7 +7533,7 @@ export interface ReaderSourceSearchDto {
   query: string;
   hits: ReaderSourceSearchHitDto[];
   searchedSources: number;
-  /** Slice 2 T6: which evidence ranked the hits, e.g. "keyword",
+  /** Which evidence ranked the hits, e.g. "keyword",
    *  "keyword+meaning", "keyword+meaning+rewrite"; absent when retrieval is off
    *  (plain substring search). */
   basis?: string;
@@ -7543,7 +7541,7 @@ export interface ReaderSourceSearchDto {
   /** Whether Enter would also search by meaning: "ready" or "partial" (some
    *  sources not embedded yet) when it would; absent when retrieval is off. */
   meaningSearch?: ReaderMeaningSearchDto;
-  /** Local contextual retrieval P1: the search's feedback receipt, sent back
+  /** The search's feedback receipt, sent back
    *  when a hit is opened (absent unless a new embedding space is on). */
   retrievalReceiptId?: string | null;
 }
@@ -7557,7 +7555,7 @@ export interface ReaderMeaningSearchDto {
   blocksCovered: number;
 }
 
-/** Slice 2 T6: a nearest learning object for a reader span without
+/** A nearest learning object for a reader span without
  *  provenance. Always a labelled suggestion, never a filing or a target. */
 export interface SuggestedLearningObjectDto {
   learningObjectId: string;
@@ -7635,7 +7633,7 @@ export interface ReaderGuidePlanDto {
   /** Sections with no question whose newest quick-check job failed: the Reader says so with Try again. Absent when
    *  there is none, and from an older sidecar. */
   checkFailedSectionIds?: string[];
-  /** Reader workbench RW3a: the plan's own misunderstanding passages as
+  /** The plan's own misunderstanding passages as
    *  margin cues, within the learner's choices. Absent when cues are
    *  switched off (cues.enabled = false) or from an older sidecar. */
   cues?: ReaderCuesDto;
@@ -7646,7 +7644,7 @@ export interface ReaderGuidePlanDto {
   pendingDiagnosisAttemptIds?: string[];
 }
 
-/** The learner's margin-mark density: 0, 1, 2 or 4 marks per section (RW3a). */
+/** The learner's margin-mark density: 0, 1, 2 or 4 marks per section. */
 export type CueDensity = "off" | "fewer" | "normal" | "more";
 
 /** What "open" shows about a cue: the learner's earlier answer and LearnLoop's
@@ -7666,20 +7664,20 @@ export interface ReaderCueEarlierDto {
   statement: string | null;
   /** The answer's diagnosis is still being written. */
   statementPending: boolean;
-  /** RW3b, discovered cues: the learner's own words a named gap was read
+  /** Discovered cues: the learner's own words a named gap was read
    *  from (a question to the tutor, a workbench step), clipped; learner text. */
   learnerText?: string | null;
   /** Where those words were written (`tutor_question`, `workbench_text`, …). */
   learnerTextKind?: string | null;
 }
 
-/** A margin mark's kind: RW3a's Guide cue (`◌┆`), and RW3b's discovered
+/** A margin mark's kind: the Guide's cue (`◌┆`), and the discovered
  *  kinds: a distinction (`◌┆`), a prerequisite (`◌┆`), a new application of
  *  something shown (`●┆`), try this step first (`▹┆`). */
 export type ReaderCueKind = "revisit" | "distinction" | "prerequisite" | "application" | "try_first";
 
-/** One margin cue (RW3a): one of the Guide's own passages, with fixed copy.
- *  RW3b adds discovered cues (`foundBy: "model"`) and, while discovery is on,
+/** One margin cue: one of the Guide's own passages, with fixed copy.
+ *  Discovery adds discovered cues (`foundBy: "model"`) and, while it is on,
  *  the value each cue was ordered by. */
 export interface ReaderCueDto {
   cueId: string;
@@ -7700,29 +7698,29 @@ export interface ReaderCueDto {
   /** The screen reader's full sentence. */
   label: string;
   earlier: ReaderCueEarlierDto;
-  /** RW3b (present while discovery is on): who found it ("guide": the
+  /** Who found it ("guide": the
    *  Guide's citations; "model": LearnLoop's model, never a test). */
   foundBy?: "guide" | "model";
-  /** RW3b, discovered cues: the link, the judge's relation and rank, the
+  /** Discovered cues: the link, the judge's relation and rank, the
    *  verified words of the passage it rests on, the target's kind. */
   linkId?: string | null;
   relation?: string;
   pickRank?: number;
   quote?: string;
   targetKind?: string;
-  /** RW3b: the probability its target is still open (the order) and where it came from. */
+  /** The probability its target is still open (the order) and where it came from. */
   pOpen?: number | null;
   pOpenSource?: string;
-  /** RW3b, discovered cues: the holdout's seed and the propensity of the arm drawn. */
+  /** Discovered cues: the holdout's seed and the propensity of the arm drawn. */
   seed?: string;
   propensity?: number;
 }
 
-/** RW3b: the plan's discovery state (present while cues.discovery_enabled). */
+/** The plan's discovery state (present while cues.discovery_enabled). */
 export interface ReaderCueDiscoveryDto {
   version: string;
   /** This plan's id: impressions seen on it name it, and the sidecar records
-   *  them against this plan as it was served (Codex verify F17). */
+   *  them against this plan as it was served. */
   planId: string;
   /** Changes when a target is new or resolved: the Reader asks for discovery again. */
   targetsKey: string;
@@ -7748,7 +7746,7 @@ export interface ReaderCuesDto {
   sourceOff: boolean;
   marks: ReaderCueDto[];
   withheld: Record<string, number>;
-  /** RW3b: absent while discovery is off (the cues are RW3a's, byte for byte). */
+  /** Absent while discovery is off (the cues are the Guide's alone, byte for byte). */
   discovery?: ReaderCueDiscoveryDto;
 }
 
@@ -7773,19 +7771,19 @@ export interface ReaderCueActionDto {
   check: ReaderCueCheckDto | null;
 }
 
-/** RW3b: a tap on any cue while discovery is on (reader.cue_tap). */
+/** A tap on any cue while discovery is on (reader.cue_tap). */
 export type ReaderCueTapAction = ReaderCueAction | "try_first";
 
 export interface ReaderCueTapDto extends Omit<ReaderCueActionDto, "action"> {
   action: ReaderCueTapAction;
-  /** "Try this step first": the line where RW1b's next-step question opens. */
+  /** "Try this step first": the line where active reading's next-step question opens. */
   tryFirst: { spanId: string } | null;
   /** The visit's impression for the tap: recorded, not on the named plan, or
-   *  refused for an unknown plan (the tap itself stands; F17, round 5). */
+   *  refused for an unknown plan (the tap itself stands). */
   impression?: string | null;
 }
 
-/** RW3b: the background discovery job (reader.cue_discovery / _job). */
+/** The background discovery job (reader.cue_discovery / _job). */
 export interface ReaderCueDiscoveryJobDto {
   jobId: string;
   extractionId: string;
@@ -7793,7 +7791,7 @@ export interface ReaderCueDiscoveryJobDto {
   result: { status: string; targetsKey: string | null; calls: number; links: number } | null;
 }
 
-/** RW3b: one impression the Reader reports (reader.cue_impressions). */
+/** One impression the Reader reports (reader.cue_impressions). */
 export interface ReaderCueImpressionInput {
   cueId: string;
   shown?: boolean;
@@ -7826,14 +7824,14 @@ export interface ReaderPdfBlockDto {
 export interface ReaderPdfViewDto {
   version?: number;
   available: boolean;
-  /** UX Phase 1: the original is shown while the text is still being prepared (no blocks yet). */
+  /** The original is shown while the text is still being prepared (no blocks yet). */
   preparing?: boolean;
   fileName: string | null;
   extractionId: string;
   sourceId: string | null;
   revisionId: string | null;
   blocks: ReaderPdfBlockDto[];
-  /** Every passage's page, geometry or not (usability round 1, U2): a
+  /** Every passage's page, geometry or not: a
    *  text-only extraction has no boxes, but the Reader still jumps to,
    *  follows and resumes a page. Absent from older sidecars. */
   pageSpans?: Array<{ spanId: string; page: number }>;
@@ -7842,7 +7840,7 @@ export interface ReaderPdfViewDto {
   protection?: ReaderProtectionDto | null;
 }
 
-/** A raw display-coordinate selection captured by TS (design §A.2). */
+/** A raw display-coordinate selection captured by TS. */
 export interface ReaderRawSelectionNode {
   spanId?: string;
   displayNodeId?: string;
@@ -7860,7 +7858,7 @@ export interface ReaderRawSelectionNode {
 export interface ReaderRawSelection {
   spanId?: string;
   spanIds?: string[];
-  /** Reader CA6b fix round 6: the reading the nodes are passages of. Span ids
+  /** The reading the nodes are passages of. Span ids
    *  repeat across books (an extractor numbers every book s1, s2, ...), so the
    *  selection names its reading; the sidecar refuses one that names another
    *  reading than the request's. Required. */
@@ -7869,7 +7867,7 @@ export interface ReaderRawSelection {
   /** Learner-edited combined passage (capture editor): overrides the whole
    *  exercise surface while `nodes` keep anchoring the original blocks. */
   editedText?: string;
-  /** Reader CA1 (§12.4): a region selection's sub-box (one block), kept on
+  /** A region selection's sub-box (one block), kept on
    *  the imported exercise as the crop shown for it. */
   region?: PrintRegionDto;
 }
@@ -7896,7 +7894,7 @@ export interface ReaderTranslationDto {
   confidence: number;
 }
 
-/** Reader CA6b fix round 5 (structural): the book, revision and reading a
+/** The book, revision and reading a
  *  passage belongs to. Every persisting Reader request and every object that
  *  outlives the moment it was made in (an Ask, an import, a library request,
  *  a check or a handoff) carries one, taken from where the passage was, never
@@ -7910,7 +7908,7 @@ export interface SourceIdentity {
   extractionId: string;
 }
 
-/** reader.capture — the local-first capture receipt (spec §5.3). */
+/** reader.capture — the local-first capture receipt. */
 export interface ReaderCaptureInput extends SourceIdentity {
   sourceId: string;
   revisionId: string;
@@ -7964,9 +7962,9 @@ export interface ReaderBlockRegionDto {
   reason: string;
 }
 
-// ── Reader CA1: the problem as printed (ux_reader_compare_ask_v1 §8) ─────────
+// ── Reader: the problem as printed ──────────────────────────────────────────
 
-/** One crop of a problem's own blocks on one page (never a neighbour, C10). */
+/** One crop of a problem's own blocks on one page (never a neighbour). */
 export interface PrintedCropDto {
   page: number;
   /** The printed page label when the PDF has them, else the page's position. */
@@ -7977,7 +7975,7 @@ export interface PrintedCropDto {
   image: string | null;
 }
 
-/** A learner-drawn sub-box of one block (ReaderSelection.region, §12.4). */
+/** A learner-drawn sub-box of one block (ReaderSelection.region). */
 export interface PrintRegionDto {
   spanId: string;
   page: number;
@@ -8002,7 +8000,7 @@ export interface AsPrintedViewDto {
   practiceItemId?: string;
   enabled: boolean;
   /** page: the crop and the original page · figure: a check on your own, the
-   *  figure alone (Q10) · photo: the learner's photo · none */
+   *  figure alone · photo: the learner's photo · none */
   kind: "page" | "figure" | "photo" | "none";
   cold: boolean;
   reason?: string;
@@ -8026,7 +8024,7 @@ export interface TranscriptionReportDto {
   reports: number;
 }
 
-/** P3 slice 2: nine-preset palette, demand-paged synthesis, source objects (§5-§7). */
+/** The Reader's nine-preset palette, demand-paged synthesis, source objects. */
 export interface ReaderInvokePresetInput extends SourceIdentity {
   preset: string;
   sourceId: string;
@@ -8048,12 +8046,12 @@ export interface ReaderPresetReceiptDto extends ReaderCaptureReceiptDto {
   arc?: ReaderArcDto | null;
 }
 
-// P3 slice 3: authoring + coach + maintenance, arcs + depth + primes, restoration.
+// The Reader's authoring + coach + maintenance, arcs + depth + primes, restoration.
 export interface ReaderImportExerciseInput extends SourceIdentity {
   extractionId: string;
   rawSelection: ReaderRawSelection;
   renderViewId?: string | null;
-  /** Reader CA6b fix round 5: required (the book the exercise is from). */
+  /** Required (the book the exercise is from). */
   sourceId: string;
   revisionId: string | null;
   learningObjectId?: string | null;
@@ -8214,7 +8212,7 @@ export interface ReaderEnqueueRequestInput {
   annotationId?: string | null;
   commitmentId?: string | null;
   clientIdempotencyKey?: string | null;
-  /** Reader follow-ups Nov 1: the passage as an `extraction:span` key (readerShared.passageKeys). */
+  /** The passage as an `extraction:span` key (readerShared.passageKeys). */
   spanKeys?: string[];
 }
 export interface ReaderRequestScopeDto {
@@ -8253,7 +8251,7 @@ export interface ReaderRequestRow {
   [k: string]: unknown;
 }
 
-/** Deterministic owner-review authoring stubs (§C). */
+/** Deterministic owner-review authoring stubs. */
 export interface StubDiagnosticPackDto {
   packSlug: string;
   cards: Array<{ cardSlug: string; coverage: string[] }>;
@@ -8263,7 +8261,7 @@ export interface StubPoolSurfacesDto {
   surfaces: Array<{ surfaceSlug: string; angle: string }>;
 }
 
-// ── Diagnosis adjudication (spec_diagnostic_augmentation_v1 §2 A4) ────────────
+// ── Diagnosis adjudication ────────────
 // `adjudication.queue | record | scoreboard`. The verdict vocabulary is
 // partitioned: the four filled verdicts are recordable only against a diagnosis
 // that named a cause, the two abstention verdicts only against an abstention.
@@ -8371,7 +8369,7 @@ export interface AdjudicationRecordInput {
   rationale?: string | null;
 }
 
-/** What §5.6 arm (d) actually did to belief state — never inferred from the verdict. */
+/** What the adjudication's belief arm actually did to belief state — never inferred from the verdict. */
 export interface AdjudicationBeliefEffectDto {
   arm: string;
   attemptId: string;
@@ -8437,9 +8435,9 @@ export interface AdjudicationScoreboardDto {
   groups: AdjudicationScoreboardGroupDto[];
 }
 
-// ── Daily-loop DL1: the finite daily plan (spec_daily_loop_v1.md §6, §7) ─────
+// ── The daily loop: the finite daily plan ─────
 // Every count and minute figure Start, Today, the done screen and the re-entry
-// panel show is read from these DTOs (gate G3); the client computes none.
+// panel show is read from these DTOs; the client computes none.
 
 export type PlanLane = "repair" | "maintain" | "new" | "push";
 
@@ -8490,11 +8488,11 @@ export interface PlanBlockDto {
   chosenBy: string;
   why: string;
   whyKind: string | null;
-  /** Router R2a: the plain reasons behind the why ("details"), or null. */
+  /** The plain reasons behind the why ("details"), or null. */
   whyDetails?: string | null;
   /** The workings one step further (the pick's chance, in words), or null. */
   whyWorkings?: string | null;
-  /** Router objective RO4: the decision whose trace the why offers on demand (absent below the tag). */
+  /** The decision whose trace the why offers on demand (absent below the tag). */
   objectiveDecisionId?: string | null;
   fallback: boolean;
   estMinutes: number;
@@ -8506,11 +8504,11 @@ export interface PlanBlockDto {
   learningObjectTitles: string[];
   items: PlanItemDto[];
   displacedCount: number;
-  /** Teacher TE3b: a lesson offer's card, on its block only (absent on every other block). */
+  /** A lesson offer's card, on its block only (absent on every other block). */
   lessonOffer?: PlanLessonOfferDto | null;
 }
 
-/** Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson offer, a block of the plan: "Learn X now? (about N min)"
+/** A lesson offer, a block of the plan: "Learn X now? (about N min)"
  *  with the reason, Start, up to two alternatives and "Not now" (answered through `lesson.suggestion_respond`). */
 export interface PlanLessonOfferDto {
   decisionId: string | null;
@@ -8529,7 +8527,7 @@ export interface PlanLessonOfferStepDto {
   blockId: string;
   blockOrdinal: number;
   offer: PlanLessonOfferDto;
-  /** IH1: the router's own words for the draw (a model's rationale only when its guard passed). */
+  /** The router's own words for the draw (a model's rationale only when its guard passed). */
   why?: string;
   whyKind?: string | null;
   estMinutes: number;
@@ -8558,7 +8556,7 @@ export interface PlanItemStepDto {
   estMinutes?: number;
   origin: string;
   schedulerCandidateId: string | null;
-  /** Router R2a: the receipt an answer binds to; null until the item is served. */
+  /** The receipt an answer binds to; null until the item is served. */
   presentationId?: string | null;
   /** The first item of a block not started yet: show the block line first. */
   boundary: boolean;
@@ -8581,7 +8579,7 @@ export interface PlanDoneStepDto {
   stopReason: string | null;
 }
 
-/** UX Phase 4 round 7: nothing to do until a hold on the plan's last item
+/** Nothing to do until a hold on the plan's last item
  *  (its answer was shown recently) lifts later today. The plan stays open. */
 export interface PlanWaitingStepDto {
   kind: "waiting";
@@ -8594,7 +8592,7 @@ export interface PlanWaitingStepDto {
   learningObjectTitle: string | null;
 }
 
-/** IH6: a read found a workbench problem open in this practice session, so it held the boundary: no decision yet, and no
+/** A read found a workbench problem open in this practice session, so it held the boundary: no decision yet, and no
  *  job. An explicit step (Next, Begin, Continue) decides at once. */
 export interface PlanQuestionInProgressStepDto {
   kind: "question_in_progress";
@@ -8660,7 +8658,7 @@ export interface DailyPlanBodyDto {
   minutesSource: "chip" | "carried" | "generated";
   minuteChoices: number[];
   minutesLeft: number;
-  /** Router objective RO4: the plan's minutes are a suggestion; minutesLeft may be negative, shown as minutes past. */
+  /** The plan's minutes are a suggestion; minutesLeft may be negative, shown as minutes past. */
   minutesPastPlan?: number;
   minutesAreASuggestion?: boolean;
   split: {
@@ -8681,11 +8679,11 @@ export interface DailyPlanBodyDto {
   };
   blocks: PlanBlockDto[];
   currentBlockId: string | null;
-  /** Router R2b: the next block is still being chosen (its models are out); Begin decides it at once. */
+  /** The next block is still being chosen (its models are out); Begin decides it at once. */
   deciding?: boolean;
-  /** UX Phase 4 round 7: nothing to do until a hold lifts later today (null otherwise). */
+  /** Nothing to do until a hold lifts later today (null otherwise). */
   waiting?: PlanWaitingDto | null;
-  /** IH6: a question is in progress in the workbench, so nothing is being chosen yet (absent otherwise). */
+  /** A question is in progress in the workbench, so nothing is being chosen yet (absent otherwise). */
   questionInProgress?: PlanQuestionInProgressDto;
   projected: PlanProjectedBlockDto[];
   /** "Block 2 of about N": chosen plus projected. */
@@ -8698,7 +8696,7 @@ export interface DailyPlanBodyDto {
   chooser: string | null;
 }
 
-/** IH3 (spec_instruct_handoff_v1 §6): "Something else would help". */
+/** "Something else would help". */
 export type SomethingElseKind = "question" | "review" | "new" | "read" | "lesson" | "stop";
 
 export interface SomethingElseOptionDto {
@@ -8743,12 +8741,12 @@ export interface SomethingElseChosenDto extends DailyPlanDto {
 export interface DailyPlanDto {
   version: number;
   enabled: boolean;
-  /** FG1 §6.4: the router's decision on the block in hand, while `ui.show_router_decisions` is on. */
+  /** The router's decision on the block in hand, while `ui.show_router_decisions` is on. */
   routerDecision?: RouterDecisionDto | null;
   /** Present when the plan is off: "plan_disabled" (its switch is off). */
   reason?: string;
   headlineEnabled?: boolean;
-  /** IH3: the quiet "Something else would help" link may show (absent with the switch off). */
+  /** The quiet "Something else would help" link may show (absent with the switch off). */
   somethingElse?: boolean;
   localDate?: string;
   plan: DailyPlanBodyDto | null;
@@ -8781,7 +8779,7 @@ export interface TodayHeadlineDto {
   line?: string;
 }
 
-// -- Reader workbench RW2a: the resumable scratchpad (spec_reader_workbench_v1 §5.1, §5.7) --
+// -- Reader workbench: the resumable scratchpad --
 
 export type WorkbenchOrigin = "reader" | "practice" | "plan";
 export type WorkbenchEntry =
@@ -8818,21 +8816,21 @@ export interface WorkbenchStepDto {
   versions: WorkbenchStepVersionDto[];
 }
 
-/** What the attempt will record, stated before Submit (spec §5.1, G62). */
+/** What the attempt will record, stated before Submit. */
 export interface WorkbenchRecordDto {
   bookCounted: boolean;
   bookVisible: boolean;
   hints: number;
   questionHints: number;
-  /** The answer box's hints shown before working in steps (review F2). */
+  /** The answer box's hints shown before working in steps. */
   carriedHints?: number;
-  /** Reader CA2 fix F1/F15: an earlier attempt's help opened before Submit, its own component (0 or 1). */
+  /** An earlier attempt's help opened before Submit, its own component (0 or 1). */
   earlierHints?: number;
   ownAttempt: boolean;
   line: string;
   footer: string;
   stuckNote: string | null;
-  /** RW2b: the problem's own shown checks and hints (only when it has any). */
+  /** The problem's own shown checks and hints (only when it has any). */
   help?: { checks: number; byLevel: number[]; worked: number; primed: boolean };
 }
 
@@ -8858,15 +8856,15 @@ export interface WorkbenchSessionDto {
   sourceHiddenAt: string | null;
   sourceShownAt: string | null;
   practiceSessionId: string | null;
-  /** The assessment contract the session shows (review F1). */
+  /** The assessment contract the session shows. */
   assessmentContractVersionId?: string | null;
-  /** The answer box's authored hints revealed before working in steps
-   *  (review F2): the answer box's reveal index on the way back, nothing else. */
+  /** The answer box's authored hints revealed before working in steps:
+   *  the answer box's reveal index on the way back, nothing else. */
   carriedHints?: number;
-  /** Reader CA2 fix F15: the answer box's draft opened an earlier attempt's
+  /** The answer box's draft opened an earlier attempt's
    *  help and the problem carries it as its own component (never an authored reveal). */
   earlierOpened?: boolean;
-  /** The serve the problem answers, kept across a resume (review F13). */
+  /** The serve the problem answers, kept across a resume. */
   schedulerCandidateId?: string | null;
   planPresentationId?: string | null;
   helpStyle: string | null;
@@ -8881,16 +8879,16 @@ export interface WorkbenchSessionDto {
   /** A multi-part import asks which part this problem is. */
   parts: WorkbenchPartDto[] | null;
   sourceId: string | null;
-  /** Reader CA1 (§12.4): the learner-drawn sub-box a region selection was
+  /** The learner-drawn sub-box a region selection was
    *  imported with (absent otherwise). */
   printRegion?: PrintRegionDto;
-  /** Once bound: the item's whole frozen presentation (review F9). */
+  /** Once bound: the item's whole frozen presentation. */
   presentation?: ItemPresentationDto | null;
-  /** RW4b: a textbook exercise picked from a proposal ("use this one"): the
+  /** A textbook exercise picked from a proposal ("use this one"): the
    *  sources service's import and the answer key's honest status. Absent on
    *  every other problem. */
   sourceExercise?: WorkbenchSourceExerciseDto;
-  /** RW4b: present on a problem opened from a textbook exercise the learner
+  /** Present on a problem opened from a textbook exercise the learner
    *  picked in the Reader (either path). */
   exercisePick?: WorkbenchExercisePickDto;
 }
@@ -8907,7 +8905,7 @@ export interface WorkbenchSourceExerciseDto {
   keyLabel: string;
 }
 
-/** One unfinished problem: the ✎ mark, the rail, the practice card, RW6a's recap. */
+/** One unfinished problem: the ✎ mark, the rail, the practice card, the Reader's recap. */
 export interface WorkbenchSummaryDto {
   sessionId: string;
   status: WorkbenchStatus;
@@ -8919,7 +8917,7 @@ export interface WorkbenchSummaryDto {
   spanIds: string[];
   importStatus: WorkbenchImportStatus;
   sourceVisible: boolean;
-  /** The book counted on this problem: the answer box counts it too (review F2). */
+  /** The book counted on this problem: the answer box counts it too. */
   bookCounted?: boolean;
   stepCount: number;
   createdAt: string;
@@ -8928,7 +8926,7 @@ export interface WorkbenchSummaryDto {
   unfinished: boolean;
 }
 
-/** UX Phase 3: an open problem with the source it opens in (Today's threads). */
+/** An open problem with the source it opens in (Today's threads). */
 export interface WorkbenchOpenProblemDto extends WorkbenchSummaryDto {
   sourceId: string;
 }
@@ -8937,21 +8935,21 @@ export interface WorkbenchOpenInput {
   origin: WorkbenchOrigin;
   entry: WorkbenchEntry;
   /** Resume this session on the asking surface (reopened when set aside,
-   *  moved when it was worked on another surface; review F4). */
+   *  moved when it was worked on another surface). */
   sessionId?: string | null;
   /** The answer box's hints the learner saw before working in steps. */
   carriedHints?: number;
   /** The practice screen's open practice session, whose draft the steps
-   *  take over (Reader CA2 re-review F1: the server carries an earlier
+   *  take over (the server carries an earlier
    *  attempt's help it opened onto the problem). */
   practiceSessionId?: string | null;
-  /** A book a problem left for the answer box counted (review F2). */
+  /** A book a problem left for the answer box counted. */
   carriedBook?: boolean;
-  /** The answer box's draft key handed to the steps (Astra batch review):
+  /** The answer box's draft key handed to the steps:
    *  the problem keeps the draft's Ask thread and budget in every host. */
   submissionId?: string | null;
-  /** The serve the problem answers, kept on it for a resume (review F13).
-   *  One pair (review F15): send both (a null included) to replace the pair
+  /** The serve the problem answers, kept on it for a resume.
+   *  One pair: send both (a null included) to replace the pair
    *  the problem holds, or neither to keep it. */
   schedulerCandidateId?: string | null;
   planPresentationId?: string | null;
@@ -8959,21 +8957,21 @@ export interface WorkbenchOpenInput {
   practiceItemId?: string | null;
   extractionId?: string | null;
   spanIds?: string[];
-  /** Reader follow-ups Nov 1: the passages as `extraction:span` keys (readerShared.passageKeys). */
+  /** The passages as `extraction:span` keys (readerShared.passageKeys). */
   spanKeys?: string[];
   parentSessionId?: string | null;
   sourceVisible?: boolean | null;
   clientIdempotencyKey?: string | null;
   importRequest?: ReaderImportExerciseInput | null;
-  /** RW4b: a textbook exercise picked from a find_practice proposal; the
+  /** A textbook exercise picked from a find_practice proposal; the
    *  sources service's import runs while the problem is open. */
   sourceExercise?: { proposalId: string; extractionId: string; spanIds: string[]; spanKeys?: string[] } | null;
-  /** RW4b: a fallback exercise the learner picked: its listing's `pick`, sent
+  /** A fallback exercise the learner picked: its listing's `pick`, sent
    *  back as it came (beside its importRequest). */
   exercisePick?: ExercisePickDto | null;
 }
 
-/** RW4b fix round 4 (R1): `workbench.admit`, the server's one admission of a
+/** `workbench.admit`, the server's one admission of a
  *  picked exercise's owed learner pick, for the problem named by its id. */
 export interface WorkbenchAdmitDto {
   version?: number;
@@ -8982,7 +8980,7 @@ export interface WorkbenchAdmitDto {
   practiceSession: SessionSnapshot | null;
 }
 
-// -- Reader workbench RW4b: exercises from my sources (spec §7.4, UX §4.6) --
+// -- Reader workbench: exercises from my sources --
 
 /** What a fallback candidate carries for "use this one" (its listing's own
  *  exposure rows never count against the pick; the server checks them). */
@@ -8991,7 +8989,7 @@ export interface ExercisePickDto {
   shownEventIds: string[];
 }
 
-/** RW4b: a textbook exercise the learner picked, as the problem keeps it. */
+/** A textbook exercise the learner picked, as the problem keeps it. */
 export interface WorkbenchExercisePickDto {
   /** The proposal it came from; null for the fallback's. */
   proposalId: string | null;
@@ -9083,9 +9081,9 @@ export interface WorkbenchSubmitInput {
   practiceSessionId?: string | null;
   answerConfidence?: number | null;
   latencySeconds?: number | null;
-  /** RE0: active seconds on the problem (see SubmitAttemptInput). */
+  /** Active seconds on the problem (see SubmitAttemptInput). */
   activeSeconds?: number | null;
-  /** The serve this submit answers, as one pair (review F15): both, or
+  /** The serve this submit answers, as one pair: both, or
    *  neither to answer the serve the problem kept. */
   schedulerCandidateId?: string | null;
   planPresentationId?: string | null;
@@ -9098,7 +9096,7 @@ export interface WorkbenchSubmitDto {
   practiceSession: SessionSnapshot | null;
 }
 
-// ── Reader workbench RW6a: "Last time here" and Wrap up (spec §9.1) ──────────
+// ── Reader workbench: "Last time here" and Wrap up ───────────────
 
 /** One reader session: a visit on a source, or visits less than 30 minutes apart. */
 export interface ReaderRecapSessionDto {
@@ -9121,7 +9119,7 @@ export interface ReaderRecapOpenDto {
 }
 
 /** Unfinished: an open workbench problem on this source, or one set aside
- *  (abandoned: its steps kept, "Reopen this problem"; review F8). */
+ *  (abandoned: its steps kept, "Reopen this problem"). */
 export interface ReaderRecapUnfinishedDto {
   sessionId: string;
   status?: "open" | "abandoned";
@@ -9134,7 +9132,7 @@ export interface ReaderRecapUnfinishedDto {
   updatedAt: string;
 }
 
-/** The kinds of ReaderObservationV1 (spec §9.1). */
+/** The kinds of ReaderObservationV1. */
 export type ReaderObservationKind =
   | "still_unclear" | "next_step_missed" | "why_step_missed" | "assumption_missed" | "prediction_missed"
   | "check_questionable" | "hint_taken" | "doesnt_connect" | "discriminate_answer";
@@ -9159,9 +9157,9 @@ export interface ReaderRecapDemonstratedDto {
   attemptId: string | null;
 }
 
-// ── Reader workbench RW6b part 1: cold follow-ups ("Coming up") ───────────
-// spec_reader_workbench_v1 §9.3; UX §4.8-4.9, S15, D36. A dated timeline,
-// never a count; each line has its purpose, "why" (LearnLoop's estimate) and undo.
+// ── Reader workbench: cold follow-ups ("Coming up") ───────────────────────
+// A dated timeline, never a count; each line has its purpose, "why"
+// (LearnLoop's estimate) and undo.
 
 export type ReaderFollowupPurpose = "discriminating" | "retention";
 
@@ -9198,8 +9196,8 @@ export interface ReaderFollowupsDto extends ReaderComingUpDto {
   retired: ReaderFollowupLineDto[];
 }
 
-// ── Reader workbench RW6b part 2: the session narrative ─────────────────────
-// spec_reader_workbench_v1 §9.2; UX §4.8, W14. At most 120 words written once
+// ── Reader workbench: the session narrative ────────────────────────────────
+// At most 120 words written once
 // per session by LearnLoop's model from the typed summary, citing its ids;
 // shown collapsed and labelled, never a source of a filled mark (salience only).
 export type ReaderDigestNarrativeState = "pending" | "landed" | "failed" | "unreachable" | "capped";
@@ -9233,7 +9231,7 @@ export interface ReaderRecapCardDto {
   worthASecondLook: ReaderRecapSecondLookDto[];
   sinceLastTime: {
     demonstrated: ReaderRecapDemonstratedDto[];
-    /** RW6b: checks retired as no longer needed; ``answeredBy`` says how
+    /** Checks retired as no longer needed; ``answeredBy`` says how
      *  ("solved_on_your_own" on ``solvedAt``, or "rivals_resolved"). */
     checksRetired: Array<{
       commitmentId: string;
@@ -9243,9 +9241,9 @@ export interface ReaderRecapCardDto {
       solvedAt?: string | null;
     }>;
   };
-  /** RW6b: the source's scheduled checks (absent before RW6b's sidecar). */
+  /** The source's scheduled checks (absent from an older sidecar). */
   comingUp?: ReaderComingUpDto;
-  /** RW6b part 2: the last session's narrative (absent when switched off or not yet planned). */
+  /** The last session's narrative (absent when switched off or not yet planned). */
   narrative?: ReaderDigestNarrativeDto;
 }
 
@@ -9296,9 +9294,9 @@ export interface ReaderWrapUpDto {
   resolved: ReaderWrapUpInquiryLineDto[];
   stillOpen: ReaderWrapUpInquiryLineDto[];
   worthReinforcing: ReaderWrapUpReinforceLineDto[];
-  /** RW6b: worth reinforcing also lists the checks coming up with their dates. */
+  /** Worth reinforcing also lists the checks coming up with their dates. */
   comingUp?: ReaderComingUpDto;
-  /** RW6b part 2: the session's narrative, collapsed at the foot (absent when off or not ready). */
+  /** The session's narrative, collapsed at the foot (absent when off or not ready). */
   narrative?: ReaderDigestNarrativeDto;
 }
 
@@ -9307,8 +9305,7 @@ export interface ReaderWrapUpOfferDto {
   offer: { extractionId: string; sourceId: string | null; session: ReaderRecapSessionDto } | null;
 }
 
-// ── Reader workbench RW4a: ask your library, compare, the tutor ────────────
-// spec_reader_workbench_v1 §7.3; UX §4.5, W9, W10.
+// ── Reader workbench: ask your library, compare, the tutor ─────────────────
 
 export type LibraryAskEntry =
   | "library_search"
@@ -9333,12 +9330,12 @@ export interface LibraryHitDto {
   learningObjectIds: string[];
   authorship: "source";
   label: string;
-  /** RW4e (roles.positive_filter_enabled): the passage's best instructional-role
+  /** The passage's best instructional-role
    *  proposal when its ingest role is ordinary prose; absent otherwise. */
   proposedRole?: ProposedRoleDto | null;
 }
 
-/** RW4e: an instructional role LearnLoop's model proposed for a passage (a
+/** An instructional role LearnLoop's model proposed for a passage (a
  *  source-object proposal, labelled "model's label"; never an exclusion). */
 export interface ProposedRoleDto {
   role: string;
@@ -9374,7 +9371,7 @@ export interface LibraryAskDto {
   expandGraph: boolean;
   sourceCount: number;
   passageCount: number;
-  /** RW4d: kept comparisons sharing these passages ("you compared these on 3 Oct"); absent while off. */
+  /** Kept comparisons sharing these passages ("you compared these on 3 Oct"); absent while off. */
   comparedOn?: Array<{ askId: string; keptAt: string; keys: string[] }>;
 }
 
@@ -9386,7 +9383,7 @@ export interface LibraryNoteDto {
   roles: string[];
   speaksTo: { id: string; statement: string } | null;
   label: string;
-  /** RW5b: the organizer judged this equation or figure block explorable (present only while figures.enabled is on). */
+  /** The organizer judged this equation or figure block explorable (present only while figures.enabled is on). */
   explorable?: boolean;
 }
 
@@ -9411,7 +9408,7 @@ export interface CompareCellDto {
   authorship: "ai";
 }
 
-/** Reader CA4 (ux_reader_compare_ask_v1 §5.1, K13): one book's cell on one point. */
+/** One book's cell on one point. */
 export interface ComparePointCellDto {
   /** The book's column: its row's `key` in `rows`. */
   key: string;
@@ -9424,7 +9421,7 @@ export interface ComparePointCellDto {
   authorship?: "ai";
 }
 
-/** Reader CA4: one pair's relation on a point, exactly as the comparison returned it. */
+/** One pair's relation on a point, exactly as the comparison returned it. */
 export interface ComparePointRelationDto {
   leftKey: string;
   rightKey: string;
@@ -9435,7 +9432,7 @@ export interface ComparePointRelationDto {
   authorship?: "ai";
 }
 
-/** Reader CA4: a row of the table by point. */
+/** A row of the table by point. */
 export interface ComparePointDto {
   id: string;
   /** LearnLoop's label, or (a requested perspective) the learner's own words. */
@@ -9448,7 +9445,7 @@ export interface ComparePointDto {
 
 export interface CompareTableDto {
   version?: number;
-  /** Reader CA4: a comparison by point (absent: v1, or reader_compare.by_point off; rendered by book). */
+  /** A comparison by point (absent: v1, or reader_compare.by_point off; rendered by book). */
   contract?: "source_compare.v2";
   points?: ComparePointDto[];
   askId: string;
@@ -9464,7 +9461,7 @@ export interface CompareTableDto {
     contributes: CompareCellDto[];
     assumes: CompareCellDto[];
     differs: CompareCellDto[];
-    /** Reader CA3 (Codex review F4): every block of an anchor of several blocks (absent: `key` alone). */
+    /** Every block of an anchor of several blocks (absent: `key` alone). */
     spanKeys?: string[];
   }>;
   alsoDiscussedIn: Array<Record<string, unknown>>;
@@ -9475,25 +9472,25 @@ export interface CompareTableDto {
   /** How the counterparts' verification went (capped, unreachable, timed out, …). */
   verification?: { status: string | null; stopped: string | null; verifiedSources?: number | null };
   exposureEventIds?: string[];
-  /** RW4d: the perspectives asked for, and those no source covered (only when some were asked). */
+  /** The perspectives asked for, and those no source covered (only when some were asked). */
   requestedPerspectives?: string[];
   missingPerspectives?: string[];
-  /** RW4d: whether this comparison is kept (absent while reader_compare.keep_enabled is off). */
+  /** Whether this comparison is kept (absent while reader_compare.keep_enabled is off). */
   kept?: KeptComparisonDto | null;
-  /** RW4d (a reopened kept comparison): its kept relations with their fine labels. */
+  /** Its kept relations with their fine labels. */
   keptRelations?: Array<{ fine: string; relationType: string; statement: string | null }>;
   query?: string | null;
-  /** Reader CA3: the request as it was asked (absent while reader_compare.scope_enabled is off). */
+  /** The request as it was asked (absent while reader_compare.scope_enabled is off). */
   scope?: { door: CompareDoor; question: string; sourceIds: string[]; anchorKeys: string[] };
-  /** Reader CA3: the books this comparison could read, for "+ add a book". */
+  /** The books this comparison could read, for "+ add a book". */
   library?: LibraryBookDto[];
-  /** Reader CA3 (Codex final verify F10): a comparison that was not stored (no
+  /** A comparison that was not stored (no
    *  `comparisonId`): its passages, kept on the server under this id, which
    *  the tutor about it names (its passages never travel in the request). */
   passagesId?: string;
 }
 
-// ── Reader CA3: compare from anywhere (ux_reader_compare_ask_v1 §4, K12) ──
+// ── Reader: compare from anywhere ──
 
 /** The door a comparison came through; `pins` is today's "compare pinned". */
 export type CompareDoor = "selection" | "ask_box" | "tutor_offer" | "library_answer" | "refine" | "pins";
@@ -9519,7 +9516,7 @@ export interface CompareRequestDto {
   openSourceId?: string | null;
   requestedPerspectives?: string[];
   toolCallId?: string | null;
-  /** The bound workbench session the request comes from (Codex review F1): the server derives its policy. */
+  /** The bound workbench session the request comes from: the server derives its policy. */
   workbenchSessionId?: string | null;
 }
 
@@ -9543,15 +9540,15 @@ export interface CompareScopeReadingDto {
   library: LibraryBookDto[];
 }
 
-/** RW4d (spec §7.8): a kept comparison, as proposals (ids, types, fine labels, the learner's takes). */
+/** A kept comparison, as proposals (ids, types, fine labels, the learner's takes). */
 export interface KeptComparisonDto {
   askId: string;
   keptAt: string;
   objects: Array<{ id: string; key: string; objectType: "claim" | "definition"; sourceTitle: string | null; pointId?: string }>;
   relations: Array<{ id: string; relationType: string; fine: string }>;
-  /** Reader CA4: a take on a row (`pointId`) or on the whole comparison (`about`). */
+  /** A take on a row (`pointId`) or on the whole comparison (`about`). */
   takes: Array<{ id: string; keys: string[]; learnerText: string; pointId?: string; about?: "comparison" }>;
-  /** Reader CA4: a keep by point (one claim per cell) and the rows the learner hid. */
+  /** A keep by point (one claim per cell) and the rows the learner hid. */
   layout?: "by_point";
   hiddenPoints?: string[];
   notKept: number;
@@ -9585,7 +9582,7 @@ export interface KeptMarksDto {
   label: string;
 }
 
-/** Reader workbench RW7a (spec §10.1; UX §4.11): the depth the path is for. */
+/** The depth the path is for. */
 export type ReadingPathDepth = "get_the_idea" | "learn_to_use_it" | "fluency";
 /** A section's label; "already_shown" only when every LO it teaches is demonstrated (code's rule). */
 export type ReadingPathLabel = "core" | "prerequisite" | "enrichment" | "already_shown" | "assumed";
@@ -9599,7 +9596,7 @@ export interface ReadingPathExerciseDto {
   spanIds: string[];
   page: number | null;
   /** The exercise's own words, verbatim and whole (the workbench's stem;
-   *  Codex review F2: never clipped, a late condition is part of the problem). */
+   *  Never clipped, a late condition is part of the problem). */
   statement: string;
   /** The statement clipped for a preview (600 characters at most); never the stem. */
   preview: string;
@@ -9656,9 +9653,9 @@ export interface ReadingPathDto {
   reason?: string | null;
 }
 
-/** Deliverable curriculum C0b (spec §7.3): a path line's choice; "none" clears an earlier one. */
+/** A path line's choice; "none" clears an earlier one. */
 export type DeliverablePathChoice = "use_instead" | "read_anyway" | "skip" | "check_later" | "none";
-/** §7.1's labels (code keeps them honest: "already_shown" only while demonstrated). */
+/** The labels (code keeps them honest: "already_shown" only while demonstrated). */
 export type DeliverablePathLabel = "core" | "prerequisite" | "alternate" | "already_shown" | "assumed";
 
 /** One section of one book on a deliverable's path (never its text). */
@@ -9675,7 +9672,7 @@ export interface DeliverableSectionDto {
   read: boolean;
   /** An alternate's one line: how it differs ("more geometric"). */
   difference?: string;
-  /** Whether *use this one instead* is offered: the section introduces or develops the topic (§7.1). */
+  /** Whether *use this one instead* is offered: the section introduces or develops the topic. */
   canUseInstead?: boolean;
 }
 
@@ -9701,7 +9698,7 @@ export interface DeliverableLineDto {
   elsewhere?: DeliverableSectionDto;
 }
 
-/** curriculum.guide_slice: the deliverable's slice for the open book ("none": RW7a's card). */
+/** curriculum.guide_slice: the deliverable's slice for the open book ("none": the reading path's card). */
 export interface DeliverableSliceDto {
   version?: number;
   extractionId: string;
@@ -9748,18 +9745,18 @@ export interface DeliverableScopeDto {
   kind: "exam" | "quest";
   dueAt: string | null;
   depth: ReadingPathDepth | null;
-  /** onPastPapers (curriculum C3, present only with curriculum.exam_units_in_scope on): your past papers
+  /** onPastPapers (present only with curriculum.exam_units_in_scope on): your past papers
    *  or problem sets test this topic (by its id; their questions are never read). */
   topics: Array<{ learningObjectId: string; title: string; phrase: string; onPastPapers?: boolean }>;
   unmatched: Array<{ phrase: string; proposedTitle: string; proposedStatement: string; status: "open" | "created" | "declined";
     createdLearningObjectId: string | null }>;
   inputs: Array<{ id: string; kind: string; text: string | null; extractionId: string | null; createdAt: string }>;
   resolution: { id: string; origin: string; model: string; createdAt: string; facetScope: Record<string, string[]> } | null;
-  /** The subject a new topic joins: the one the needed topics share, else null (the learner picks; F16). */
+  /** The subject a new topic joins: the one the needed topics share, else null (the learner picks). */
   subjectId: string | null;
   /** The vault's active subjects, offered when subjectId is null. */
   subjects: Array<{ subjectId: string; title: string }>;
-  /** Curriculum C3: the syllabi the learner may attach whole as a scope input (present only when the
+  /** The syllabi the learner may attach whole as a scope input (present only when the
    *  library has one it may read; never exam material). */
   syllabi?: Array<{ extractionId: string; title: string }>;
 }
@@ -9767,14 +9764,14 @@ export interface DeliverableScopeDto {
 /** A take on a pair (two keys) or a claim (one key), as the table's rows name them. */
 export interface KeepTakeDto {
   text: string;
-  /** The passages a take is about (by book); Reader CA4: or its row, or the whole comparison. */
+  /** The passages a take is about (by book); or its row of the table by point, or the whole comparison. */
   keys?: string[];
   pointId?: string;
   about?: "comparison";
 }
 
 // ---------------------------------------------------------------------------
-// Reader workbench RW5a: explorable figures (spec §8; UX §4.7, W11)
+// Explorable figures
 // ---------------------------------------------------------------------------
 
 export type FigureVerification = "verified" | "illustrative" | "failed" | "unsupported";
@@ -9798,11 +9795,11 @@ export interface FigurePredictionResultDto {
 export interface FigurePredictionDto {
   index: number;
   prompt: string;
-  /** RW5d P2 adds "choice" (a sketch: which entry of a series probe is largest). */
+  /** "choice": a sketch's question of which entry of a series probe is largest. */
   kind: "direction" | "area" | "choice";
   choices: Array<{ value: string; label: string }>;
   answered: FigurePredictionResultDto | null;
-  /** RW5d P2, a sketch's prediction: the clock step its answer is graded at (playback stops exactly there). */
+  /** A sketch's prediction: the clock step its answer is graded at (playback stops exactly there). */
   targetStep?: number;
 }
 
@@ -9817,8 +9814,8 @@ export interface FigureViewDto {
   spanIds: string[];
   anchorSpanId: string | null;
   region: { spanId: string; bbox: number[] } | null;
-  /** RW5d P1 adds "show_me" (the intent box with words, or the Ask rail); RW5d P3 "ask"; RW5d P4b
-   *  "teacher" (a lesson's visual, shown in the lesson only). */
+  /** "show_me" (the intent box with words, or the Ask rail); "ask"; "teacher" (a lesson's visual,
+   *  shown in the lesson only). */
   origin: "selection" | "library" | "tutor" | "show_me" | "ask" | "teacher";
   verification: FigureVerification;
   /** Whether the figure is shown (verified or an illustration, as the server presents it now). */
@@ -9839,33 +9836,33 @@ export interface FigureViewDto {
   demonstrates: string | null;
   assumptions: Array<{ text: string; spanId: string | null; quote: string | null }>;
   predictions: FigurePredictionDto[];
-  /** The closed keys of the checks LearnLoop ran (§8.3 steps 1-2); the Reader names them in its own words. */
+  /** The closed keys of the checks LearnLoop ran; the Reader names them in its own words. */
   propertyChecks?: string[];
-  /** RW5d P1: the goal in its author's voice. */
+  /** The goal in its author's voice. */
   goalText?: string | null;
   goalAuthor?: "learner" | "tutor" | "teacher" | null;
   /** Where its passages came from: the learner's selection, found in their books, or none ("not from your books"). */
   grounding?: FigureGrounding;
   /** The passages found in the learner's books it was built from (grounding "retrieved"). */
   passages?: FigurePassageDto[];
-  /** RW5d P2 (present only where the sketch engine can run): a declarative figure or a sketch.
-   *  RW5d P2b (present while figures.rich_tiers_enabled is on): or a Manim figure. */
+  /** A declarative figure or a sketch.
+   *  Or a Manim figure. */
   tier?: "grammar" | "sketch" | "manim";
   /** A shown sketch's code-owned check lines and the engine it was verified under (specJson is its SketchProgramV1). */
   sketch?: FigureSketchDto | null;
-  /** RW5d P2b: a shown Manim figure's video, transcript and code-owned check lines. */
+  /** A shown Manim figure's video, transcript and code-owned check lines. */
   manim?: FigureManimDto | null;
-  /** RW5d P2b: a quick figure's fuller version (one figure line, two versions); null when it has none. */
+  /** A quick figure's fuller version (one figure line, two versions); null when it has none. */
   fuller?: FigureFullerDto | null;
-  /** RW5d P4b: "lesson" when a lesson shows it (its own predictions suppressed, no fuller version). */
+  /** "lesson" when a lesson shows it (its own predictions suppressed, no fuller version). */
   host?: "lesson";
-  /** RW5c (present only for a grammar figure): every label
+  /** Every label
    *  of a figure with a checked element, by the element id its specJson carries in that label's place. */
   elements?: FigureElementDto[];
   sourceCheck?: FigureSourceCheckDto;
 }
 
-/** RW5c §7.4: one element's code-written label. ``role`` and ``voice`` are closed values; ``tex`` is the
+/** One element's code-written label. ``role`` and ``voice`` are closed values; ``tex`` is the
  *  book's own text (``book``, ``symbol``) or LearnLoop's rendering, never a model's label. */
 export interface FigureElementDto {
   id: string;
@@ -9895,7 +9892,7 @@ export interface FigureSourceCheckDto {
   rebuild: boolean;
 }
 
-/** RW5d P2b: one check code ran on a Manim figure's declared function (spec §9b.4). */
+/** One check code ran on a Manim figure's declared function. */
 export interface FigureManimCheckDto {
   kind: "equals" | "invariant";
   /** The declared function (an identifier the model wrote; never check words). */
@@ -9922,7 +9919,7 @@ export interface FigureManimDto {
   notCovered: string[];
 }
 
-/** RW5d P2b: the state of a quick figure's fuller version, or of a rich-only build (spec §6.8). */
+/** The state of a quick figure's fuller version, or of a rich-only build. */
 export type FigureRichState = "pending" | "ready" | "failed" | "waiting_for_plan" | "cancelled";
 
 export interface FigureFullerDto {
@@ -9935,12 +9932,12 @@ export interface FigureFullerDto {
   richJobId: string | null;
   /** The fuller figure once ready. */
   figure: FigureViewDto | null;
-  /** RW5d P5 (landing ruling R1; present, true, only then): built ahead of need and never
+  /** Built ahead of need and never
    *  pressed for; the Reader's reads for it keep to the prefetch lifetime. */
   speculative?: boolean;
 }
 
-/** RW5d P2b: a rich build with no quick figure: its pending line under the passage. */
+/** A rich build with no quick figure: its pending line under the passage. */
 export interface FigureRichPendingDto {
   requestId: string | null;
   extractionId: string | null;
@@ -9953,14 +9950,14 @@ export interface FigureRichPendingDto {
   richJobId: string | null;
 }
 
-/** RW5d P2: one check code ran on a sketch (spec §9.5); the Reader words it from these closed fields. */
+/** One check code ran on a sketch; the Reader words it from these closed fields. */
 export interface FigureSketchCheckDto {
   claim: number;
   kind: "equals" | "follows" | "invariant" | "distribution";
   probe: string;
   /** The drawn elements (ids) bound to the probe that the check speaks for whole. */
   elements: string[];
-  /** Bound elements the check speaks for in one attribute only (Codex review F3): a line's y values,
+  /** Bound elements the check speaks for in one attribute only: a line's y values,
    *  a heat map's cell values or a circle's radius. */
   partial?: Array<{ element: string; attribute: "y" | "values" | "r" }>;
   /** The stated equation as the grammar parsed it (AI-stated), or an invariant's property. */
@@ -9977,9 +9974,9 @@ export interface FigureSketchDto {
   notCovered: string[];
   unnamedElements: number;
   settings: number;
-  /** Fix round 4: the read schedule every run follows (the verifier's read_steps). */
+  /** The read schedule every run follows (the verifier's read_steps). */
   readSteps?: number[];
-  /** Fix round 4: per grid point, its parameter values (declared order), the checked steps and the digest of
+  /** Per grid point, its parameter values (declared order), the checked steps and the digest of
    *  each read there; the desktop compares its own reads and withdraws the checks on any difference. */
   tested?: Array<{ values: number[]; steps: number[]; digests: string[] }>;
 }
@@ -9989,15 +9986,15 @@ export type FigureGrounding = "anchor" | "retrieved" | "none";
 export interface FigurePassageDto {
   extractionId: string;
   spanId: string;
-  /** The passage's source (Codex review F8: its chip opens another book as a detour). */
+  /** The passage's source (its chip opens another book as a detour). */
   sourceId?: string | null;
   sourceTitle?: string | null;
   section?: string | null;
   page?: number | null;
 }
 
-/** RW5d P1: FigureRequestV1 (spec §7.1). goalAuthor, the policy and the tiers are the server's, never sent. */
-/** Reader RW5d P3: an attempt host's references (each verified on the server). */
+/** FigureRequestV1. goalAuthor, the policy and the tiers are the server's, never sent. */
+/** An attempt host's references (each verified on the server). */
 export interface FigureHostRef {
   questionEventId?: string | null;
   /** The practice answer box: the item, its submission key and practice session. */
@@ -10014,17 +10011,17 @@ export interface FigureRequestV1Input {
   blockIds?: string[];
   goalText?: string | null;
   anchor?: { extractionId: string; spanIds: string[]; region?: { spanId: string; bbox: number[] } | null; spanKeys?: string[] } | null;
-  /** RW5d P3: "ask" is the CA2 panel's show me on practice, feedback and the workbench. */
+  /** "ask" is the Ask panel's show me on practice, feedback and the workbench. */
   origin: "selection" | "library" | "tutor" | "show_me" | "ask";
   hostRef?: FigureHostRef | null;
   readingAt?: { extractionId: string; spanId: string } | null;
   offerRef?: string | null;
   coldActive?: boolean;
-  /** RW5d P3: a check on your own's take-step token (figure.take_step). */
+  /** A check on your own's take-step token (figure.take_step). */
   takeStepToken?: string | null;
 }
 
-/** Reader RW5d P3: what a figure on an attempt host did to the attempt (§6.4). */
+/** What a figure on an attempt host did to the attempt. */
 export interface FigureHelpDto {
   host: "practice" | "workbench" | "feedback";
   line?: string;
@@ -10050,9 +10047,9 @@ export interface FigureBuildResultDto {
   reused: boolean;
   /** The passage became held out while it was being built: nothing is shown. */
   withheld?: boolean;
-  /** RW5d P2b: only a rich figure is being built (no quick one): its pending line. */
+  /** Only a rich figure is being built (no quick one): its pending line. */
   rich?: FigureRichPendingDto | null;
-  /** RW5d P3: on an attempt host, what the figure did to the attempt. */
+  /** On an attempt host, what the figure did to the attempt. */
   help?: FigureHelpDto;
 }
 
@@ -10060,9 +10057,9 @@ export interface FiguresDto {
   version?: number;
   extractionId: string;
   figures: FigureViewDto[];
-  /** RW5d P2b (present while the rich tiers are on): rich builds with no quick figure. */
+  /** Rich builds with no quick figure. */
   richPending?: FigureRichPendingDto[];
-  /** RW5d P5 (present, true, only while a figure for this source is being built ahead of need):
+  /** Present, true, only while a figure for this source is being built ahead of need:
    *  the Reader reads its figures again, paced, so the prebuilt figure's quiet line appears. */
   prefetchPending?: boolean;
 }
@@ -10071,7 +10068,7 @@ export interface FiguresDto {
 export interface LibraryJobDto<T> {
   version?: number;
   jobId: string;
-  /** RW4b adds "exercise_candidates" and "find_exercises" (the same runner). */
+  /** Also "exercise_candidates" and "find_exercises" (exercises from my sources, the same runner). */
   kind: "ask" | "notes" | "compare" | "tutor" | "exercise_candidates" | "find_exercises" | "figure_build" | "scope";
   askId: string | null;
   state: "pending" | "done" | "cancelled";
@@ -10095,8 +10092,8 @@ export interface LibraryTutorDto {
   learnerGap?: { status: string; kind?: string | null } | null;
 }
 
-// ── Adaptive hints H2a/H2b: the practice screen's hint panel ────────────────
-// (spec_adaptive_hints_v1 §4.1, §4.8; the sidecar's practice.request_hint,
+// ── Adaptive hints: the practice screen's hint panel ───────────────────────
+// (the sidecar's practice.request_hint,
 // practice.hint_job, practice.cancel_hint, practice.answer_discriminating and
 // practice.set_help_style). Keys arrive camel-cased; values do not.
 
@@ -10148,7 +10145,7 @@ export interface HintResultDto {
   picks?: HintPickDto[];
   /** Set by the job read: true only on the read that delivered (showed) it. */
   shown?: boolean;
-  /** Reader RW5d P3 (§11.4): an explore_figure hint's figure: one line that opens it. */
+  /** An explore_figure hint's figure: one line that opens it. */
   figure?: { figureId: string; label: string; goalText?: string | null; kind?: string | null; tier?: string } | null;
 }
 
@@ -10191,9 +10188,9 @@ export interface HintRequestInput {
   secondsOnItem?: number;
 }
 
-// -- Adaptive difficulty AD2+AD3 (spec_adaptive_difficulty_v1 §5.12, §9.5, §12): desktop only --
+// -- Adaptive difficulty: desktop only --
 
-/** The Reader's randomized dose offer at a section boundary (§5.12): null when nothing is offered. */
+/** The Reader's randomized dose offer at a section boundary: null when nothing is offered. */
 export interface ReaderDoseOfferDto {
   version: number;
   eligible: boolean;
@@ -10220,7 +10217,7 @@ export interface ReaderDoseOfferDto {
 
 export type ReaderDoseOfferEvent = "delivered" | "not_delivered" | "taken" | "dismissed";
 
-/** An LO's readiness lines from the subject view, labelled as predictions (§9.5). */
+/** An LO's readiness lines from the subject view, labelled as predictions. */
 export interface AdaptiveReadinessDto {
   version: number;
   predicted: boolean;
@@ -10235,15 +10232,15 @@ export interface AdaptiveReadinessDto {
   }>;
 }
 
-/** "Why this item" (§12): the one line of the draw that chose a served plan item, or null. */
+/** "Why this item": the one line of the draw that chose a served plan item, or null. */
 export interface AdaptiveWhyItemDto {
   version: number;
   why: string | null;
   mode: "band" | "overlap" | "calibrate" | null;
 }
 
-// ── Reader workbench RW2b + adaptive hints H3: checks and the help ladder ──
-// (spec_reader_workbench_v1 §5.2-5.6; the sidecar's workbench.check,
+// ── Reader workbench and adaptive hints: checks and the help ladder ──
+// (the sidecar's workbench.check,
 // workbench.suggest_help, workbench.request_help, workbench.help_job,
 // workbench.cancel_help, workbench.answer_discriminating,
 // workbench.set_help_style and workbench.help_state). Desktop only.
@@ -10256,7 +10253,7 @@ export interface CheckStepVerdictDto {
   number: number | null;
   verdict: CheckVerdict;
   method: CheckMethod;
-  /** ✓ ≠ ≈ ? · (UX §3.4): never a colour, never a score. */
+  /** ✓ ≠ ≈ ? ·: never a colour, never a score. */
   mark: string;
   /** "checked", "checked numerically" or "model's reading, not checked". */
   label: string;
@@ -10267,9 +10264,9 @@ export interface CheckStepVerdictDto {
   editedSinceCheck: boolean;
   deletedSinceCheck: boolean;
   /** The step's text the verdict was about (bounded at 2,000 characters): a
-   *  local edit away from it dims the marker at once (review F6). */
+   *  local edit away from it dims the marker at once. */
   checkedText?: string;
-  /** Fix round 5: a fingerprint of the FULL checked text (`fnv1a64:<hex>`,
+  /** A fingerprint of the FULL checked text (`fnv1a64:<hex>`,
    *  helpModel's textFingerprint); any edit to the text changes it. */
   checkedFingerprint?: string | null;
 }
@@ -10281,7 +10278,7 @@ export interface CheckViewDto {
   firstQuestionableStepId: string | null;
   errorKind: { kind: string; label: string; reason: string } | null;
   assumptions: string[];
-  /** Fix round 10: workbench.symbolic_checks_enabled now; off, nothing shows as checked. */
+  /** workbench.symbolic_checks_enabled now; off, nothing shows as checked. */
   symbolicEnabled?: boolean;
   symbolicAvailable: boolean;
   stale: boolean;
@@ -10330,7 +10327,7 @@ export interface WorkbenchHelpResultDto {
   /** The ladder's suggestion (suggest jobs). */
   suggestion?: HelpSuggestionDto;
   steps?: WorkbenchStepLabelsDto;
-  /** A hint (hint jobs): the H2a result fields. */
+  /** A hint (hint jobs): the adaptive hint writer's result fields. */
   hintMd?: string | null;
   kind?: string | null;
   level?: number | null;
@@ -10339,26 +10336,26 @@ export interface WorkbenchHelpResultDto {
   replies?: string[];
   stepLine?: string;
   claims?: HintClaimDto[];
-  /** Fix round 11: workbench.symbolic_checks_enabled at read time. */
+  /** workbench.symbolic_checks_enabled at read time. */
   symbolicEnabled?: boolean;
   bridgeJobId?: string | null;
-  /** RW2c: the worked example looked for after a level-3+ hint (absent while
+  /** The worked example looked for after a level-3+ hint (absent while
    *  workbench.examples_enabled is off; null when it does not apply). */
   exampleJobId?: string | null;
-  /** A bridge (bridge jobs), or RW2c's worked example (example jobs). */
+  /** A bridge (bridge jobs), or the workbench's worked example (example jobs). */
   line?: string;
   spanId?: string | null;
   extractionId?: string | null;
-  /** RW2c review F1: the book the example is in (it may be another book). */
+  /** The book the example is in (it may be another book). */
   sourceId?: string | null;
   label?: string | null;
-  /** RW2c: the passages a logged draw kept one click away ("another passage"). */
+  /** The passages a logged draw kept one click away ("another passage"). */
   alternatives?: number;
-  /** RW2c's example: follows_learner_route | worked_example. */
+  /** The example's kind: follows_learner_route | worked_example. */
   verdict?: string | null;
   trigger?: string | null;
   aboutStepId?: string | null;
-  /** The record line and footer after a delivered check or hint (G62). */
+  /** The record line and footer after a delivered check or hint. */
   record?: WorkbenchRecordDto;
 }
 
@@ -10382,15 +10379,15 @@ export interface WorkbenchHintViewDto {
   replies: string[];
   discriminatingAnswer: { answerMd: string; message: string } | null;
   bridge: ({ assistId: string; line: string; spanId: string | null; extractionId: string | null; label: string | null;
-    /** RW2c fix round 2 (7): the book a drawn or picked passage is in (only
+    /** The book a drawn or picked passage is in (only
      *  while workbench.passage_draw_enabled is on). */
     sourceId?: string | null } & WorkbenchPassageDrawDto) | null;
-  /** RW2c: the worked example under this hint (key absent while
+  /** The worked example under this hint (key absent while
    *  workbench.examples_enabled is off). */
   example?: WorkbenchExampleViewDto | null;
-  /** The hint's own checkable claims as verified (Reader §5.3). */
+  /** The hint's own checkable claims as verified. */
   claims?: HintClaimDto[];
-  /** Fix round 10: workbench.symbolic_checks_enabled now; off, no claim shows ✓. */
+  /** workbench.symbolic_checks_enabled now; off, no claim shows ✓. */
   symbolicEnabled?: boolean;
 }
 
@@ -10411,35 +10408,35 @@ export interface WorkbenchHelpStateDto {
   helpStyle: HelpStyle | null;
   storedHelpStyle: HelpStyle;
   hintsEnabled: boolean;
-  /** RW2c: "Show me a similar example" can run here (both keys absent while
+  /** "Show me a similar example" can run here (both keys absent while
    *  workbench.examples_enabled is off). */
   examplesAvailable?: boolean;
-  /** RW2c: the shown "Show me a similar example" results, not under a hint. */
+  /** The shown "Show me a similar example" results, not under a hint. */
   examples?: WorkbenchExampleViewDto[];
 }
 
-/** RW2c review F1: where a passage the workbench names is: its reading and
+/** Where a passage the workbench names is: its reading and
  *  book, so a passage in another book opens there, not in the book open now. */
 export interface PassageTarget {
   extractionId?: string | null;
   sourceId?: string | null;
 }
 
-/** RW2c: a passage shown by a logged draw keeps the others one click away. */
+/** A passage shown by a logged draw keeps the others one click away. */
 export interface WorkbenchPassageDrawDto {
   alternatives?: number;
   optionId?: string;
   drawAssistId?: string;
 }
 
-/** RW2c: a worked example that takes the learner's route (no passage text:
+/** A worked example that takes the learner's route (no passage text:
  *  it opens in the book). */
 export interface WorkbenchExampleViewDto extends WorkbenchPassageDrawDto {
   assistId: string;
   line: string;
   spanId: string | null;
   extractionId: string | null;
-  /** RW2c review F1: the book the passage is in (the Reader opens it there
+  /** The book the passage is in (the Reader opens it there
    *  when it is not the book open now). */
   sourceId?: string | null;
   label: string | null;
@@ -10486,7 +10483,7 @@ export interface WorkbenchCompareMethodsDto {
   linesJobId: string | null;
 }
 
-/** RW2c: the compare job's result (read with workbenchHelpJob). */
+/** The compare job's result (read with workbenchHelpJob). */
 export interface WorkbenchCompareJobResultDto {
   status: string;
   assistId?: string;
@@ -10509,18 +10506,18 @@ export interface WorkbenchRequestHelpInput {
   secondsOnItem?: number;
 }
 
-// ── Teacher TE1: a lesson (spec_teacher_v1 §19) ──────────────────────────────
+// ── Teacher: a lesson ──────────────────────────────────
 
 /** lesson.turn's input: open a lesson ("Teach me this") or take one step in it. */
 export interface LessonTurnInput {
   /** Where the lesson is shown: a desk window's step serves no quick question and answers none. */
   frame?: "screen" | "window";
-  /** `resume`: run the teacher's turn an outage interrupted (nothing new from the learner). Teacher TE2:
+  /** `resume`: run the teacher's turn an outage interrupted (nothing new from the learner).
    *  `answer_probe` (the open question), `teach_anyway` (one still being prepared), `close` (Today's "Close it"). */
   action: "open" | "reply" | "answer_prediction" | "answer_check" | "stop" | "resume" | "answer_probe"
     | "teach_anyway" | "close";
   lessonId?: string;
-  /** Teacher TE2: `typed_goal` opens on what the learner typed (`goalText`), with the leftovers they said yes to. */
+  /** `typed_goal` opens on what the learner typed (`goalText`), with the leftovers they said yes to. */
   entry?: "learning_object" | "reader_selection" | "new_topic" | "typed_goal";
   learningObjectIds?: string[];
   selection?: { extractionId: string; spanIds: string[]; blockIds?: string[] };
@@ -10535,29 +10532,29 @@ export interface LessonTurnInput {
   tap?: number;
   /** "Your thinking": goes to the teacher, never to the grader. */
   thinking?: string;
-  /** Teacher TE1b: a router suggestion's Start (with `lessonId`, the id its response recorded). */
+  /** A router suggestion's Start (with `lessonId`, the id its response recorded). */
   origin?: "learner_pick" | "router_suggestion";
   suggestionDecisionId?: string;
-  /** IH7 (the owner's decision 2): a topic's lesson the learner asked for with "learn this" (its preference's id), so the
+  /** A topic's lesson the learner asked for with "learn this" (its preference's id), so the
    *  brief may read the latest diagnosed miss on the topic. */
   preferenceId?: string;
   /** A lesson opened from a diagnostic check names its episode, so the brief carries what the check found. */
   probeEpisodeId?: string;
-  /** Lessons LS3 (spec_lesson_steps_background_v1 §5): this input's id, minted before it is sent and reused on every
+  /** This input's id, minted before it is sent and reused on every
    *  resend of the same input; the lesson outbox answers a retry exactly from it. */
   requestId?: string;
-  /** LS3: the prediction an answer is written for (the turn that posed it), so it never attaches to another. */
+  /** The prediction an answer is written for (the turn that posed it), so it never attaches to another. */
   predictionRef?: string;
-  /** LS3: the lesson's last row the screen showed when a reply was written (`revision`); newer output returns it. */
+  /** The lesson's last row the screen showed when a reply was written (`revision`); newer output returns it. */
   basedOnSeq?: number;
-  /** LS3: the returned input these words are sent again for (its words are let go once these are recorded). */
+  /** The returned input these words are sent again for (its words are let go once these are recorded). */
   replaces?: string;
   /** `resume` only: going on by itself after a question that could not be prepared, naming the refusal's row; the
    *  lesson claims that continuation once, for every view (the request id derives from the row). */
   afterRefusal?: string;
 }
 
-/** Lessons LS3: what became of an input in the lesson outbox. `state` null: the outbox never received it. */
+/** What became of an input in the lesson outbox. `state` null: the outbox never received it. */
 export interface LessonInputDto {
   requestId: string;
   lessonId: string | null;
@@ -10567,7 +10564,7 @@ export interface LessonInputDto {
   resultTurnId: string | null;
 }
 
-/** Lessons LS3: an input whose words are still the learner's to act on (pending, or returned with its words). */
+/** An input whose words are still the learner's to act on (pending, or returned with its words). */
 export interface LessonPendingInputDto extends LessonInputDto {
   action: LessonTurnInput["action"];
   ref: Record<string, unknown>;
@@ -10579,8 +10576,8 @@ export interface LessonPendingInputDto extends LessonInputDto {
   lessonExists: boolean;
   /** A lesson step is working on it now. */
   running: boolean;
-  /** LS4 (§8.3): what resending it would meet, from the receipts its own work started (a command's retrieval or
-   *  resolution, an opening's plan); null when none names it. Not yet worded on the screen (LS8). */
+  /** What resending it would meet, from the receipts its own work started (a command's retrieval or
+   *  resolution, an opening's plan); null when none names it. Not yet worded on the screen. */
   outcome?: LessonViewDto["continueNote"];
 }
 
@@ -10591,14 +10588,14 @@ export interface LessonPendingInputsDto {
   known: LessonInputDto[];
 }
 
-// ── Teacher TE1b: the router's lesson suggestion card in Today (spec_teacher_v1 §15.1, §19) ──
+// ── Teacher: the router's lesson suggestion card in Today ──
 
 /** One lesson on the card: its topic in plain words and the planner's honest reason. */
 export interface LessonSuggestionEntryDto {
   ref: string;
   title: string;
   learningObjectIds: string[];
-  /** `cold_missed` (the owner's decision 4, mvp-0.55): any missed cold check since the topic's last lesson. */
+  /** `cold_missed` (mvp-0.55): any missed cold check since the topic's last lesson. */
   reason: "new_goal" | "cold_failing" | "below_band" | "cold_missed";
   why: string;
 }
@@ -10611,7 +10608,7 @@ export interface LessonSuggestionDto {
   suggestion: LessonSuggestionEntryDto;
   alternatives: LessonSuggestionEntryDto[];
   whyLabel: string;
-  /** A Start (or alternative) whose lesson never opened (codex review F2): open this one, under the id its
+  /** A Start (or alternative) whose lesson never opened: open this one, under the id its
    *  response recorded; the card then offers nothing else. */
   pendingLesson?: { lessonId: string; decisionId: string; learningObjectIds: string[]; title: string } | null;
 }
@@ -10626,7 +10623,7 @@ export interface LessonSuggestionResponseDto {
 }
 
 /** One entry of the lesson's document, in order. */
-/** Reader RW5d P4b: a lesson figure's state (shown; couldn't be built; not shown: held out or it gave an
+/** A lesson figure's state (shown; couldn't be built; not shown: held out or it gave an
  *  answer away; the figure route unavailable). */
 export type LessonFigureStatus = "shown" | "failed" | "withheld" | "unavailable";
 
@@ -10639,16 +10636,16 @@ export type LessonFeedEntryDto =
   | { kind: "learner"; text: string; checkRef?: string | null; note?: string | null }
   | { kind: "check_result"; checkRef: string; result: string; graderFeedback?: string | null; unanchored?: boolean;
       answerLabel?: string | null }
-  /** Teacher TE2: a quick question as it was served, where it was (shown once answered, or in a review). */
+  /** A quick question as it was served, where it was (shown once answered, or in a review). */
   | { kind: "probe_question"; probeRef: string; question: string }
-  /** Teacher TE2: a quick question's grade. */
+  /** A quick question's grade. */
   | { kind: "probe_result"; probeRef: string; result: string; graderFeedback?: string | null }
   | { kind: "notice"; text: string }
-  /** Reader RW5d P4b: the step's figure (the teacher's visual), inline; `figure` only while it may be shown. */
+  /** The step's figure (the teacher's visual), inline; `figure` only while it may be shown. */
   | { kind: "figure"; node?: string | null; goal?: string | null; status: LessonFigureStatus; figure: FigureViewDto | null }
   | { kind: "close"; reason: string; recap?: string | null; delayedChecks: LessonDelayedCheckDto[] };
 
-/** Teacher TE6: where a lesson's later cold check stands (no state: one set before generated checks, committed). */
+/** Where a lesson's later cold check stands (no state: one set before generated checks, committed). */
 export type LessonDelayedCheckState = "being_written" | "ready" | "answered" | "missing" | "exposed";
 
 /** One of a closed lesson's later cold checks, as the lesson view lists it: never its question. `due` is null when no
@@ -10678,7 +10675,7 @@ export interface LessonViewDto {
   openCheck: { checkRef: string; question: string; form: "choices" | "free"; choices: string[];
                /** An answer submitted before an interruption (saved, not graded yet): shown back in its fields. */
                submitted?: LessonSubmittedAnswerDto | null } | null;
-  /** `predictionRef` (LS3): the turn that posed it, which an answer names. */
+  /** `predictionRef`: the turn that posed it, which an answer names. */
   openPrediction: { node: string; prompt: string; choices: string[]; predictionRef?: string | null } | null;
   quickCheck: { learningObjectIds: string[] };
   /** Forecasts, receipts and routes: the inspector overlay only. */
@@ -10692,33 +10689,33 @@ export interface LessonViewDto {
    *  that watched it being prepared asks for the teacher's turn itself, unless the lesson says that continuation was
    *  already claimed (by any view, sent or failed): then only Continue goes on. Null otherwise. */
   goesOnAfterRefusedQuestion?: { probeRef: string; turn: string; claimed: boolean } | null;
-  /** Lessons LS2 (§7.4): whether a lesson step holds the vault's lesson lock, and on which lesson. While one does, the
+  /** Whether a lesson step holds the vault's lesson lock, and on which lesson. While one does, the
    *  view is read-only (nothing recovered, no quick question served); `unavailable`: the lock file cannot be opened. */
   step?: { running: boolean; lessonId: string | null; kind: string | null; unavailable?: boolean };
-  /** Lessons LS4 (§8.3): what Continue (or a resend) would meet for the lesson's unresolved work, read from its
+  /** What Continue (or a resend) would meet for the lesson's unresolved work, read from its
    *  receipts while no step holds the lock: `outcome_unknown` (a request whose end was never recorded) or
-   *  `may_be_paid_again` (one that failed); null when every attempt finished. Not yet worded on the screen (LS8). */
+   *  `may_be_paid_again` (one that failed); null when every attempt finished. Not yet worded on the screen. */
   continueNote?: { kind: "outcome_unknown" | "may_be_paid_again" | "answer_unshown"; work: string;
                    purpose: string | null } | null;
-  /** Teacher TE2-log: set while the episode log is on; the screen then reports its activity intervals. */
+  /** Set while the episode log is on; the screen then reports its activity intervals. */
   activityLog?: boolean;
-  /** Teacher TE2: set on a TE2 lesson. */
+  /** Set on a TE2 lesson. */
   te2?: boolean;
-  /** Teacher TE2: the quick question, being prepared (with "Teach it anyway") or open (answer it on your own). */
+  /** The quick question, being prepared (with "Teach it anyway") or open (answer it on your own). */
   probe?: LessonProbeDto | null;
-  /** Reader workbench RD9b (spec §11.2): "notebook" when the lesson's medium is a marimo notebook, sent when the
-   *  vault holds the lesson's notebook (`notebooks/lessons/<lesson id>.py`); nothing writes one yet (NA4's teacher
-   *  half). A lesson window shows the lesson itself whenever it is absent. */
+  /** "notebook" when the lesson's medium is a marimo notebook, sent when the
+   *  vault holds the lesson's notebook (`notebooks/lessons/<lesson id>.py`); nothing writes one yet. A lesson
+   *  window shows the lesson itself whenever it is absent. */
   medium?: "notebook";
   /** The lesson's notebook, relative to the vault, with `medium`. */
   notebookPath?: string;
-  /** LS3: the lesson's last row this view shows; a reply sends it as `basedOnSeq`. */
+  /** The lesson's last row this view shows; a reply sends it as `basedOnSeq`. */
   revision?: number;
-  /** LS3: what became of the step's own input (a step's answer only). */
+  /** What became of the step's own input (a step's answer only). */
   input?: LessonInputDto;
 }
 
-/** Teacher TE2 (spec_teacher_v1 §11.3, §19): a lesson's quick question. Never its answer. */
+/** A lesson's quick question. Never its answer. */
 /** A lesson answer saved before its grade (the check's or the quick question's), as the view sends it back. */
 export interface LessonSubmittedAnswerDto {
   answer?: string | null;
@@ -10731,7 +10728,7 @@ export interface LessonProbeDto {
   /** `waiting`: ready, and asked on the full lesson screen (a desk window's read neither serves nor shows it). */
   status: "preparing" | "open" | "waiting";
   label: string;
-  /** Lessons LS2: `lesson_lock` when it waits because a lesson step (or a short shared holder) holds the vault's lesson
+  /** `lesson_lock` when it waits because a lesson step (or a short shared holder) holds the vault's lesson
    *  lock: the screen reads the lesson again until a view with the lock serves it. Absent for a desk window's waiting. */
   heldBy?: "lesson_lock";
   question?: string;
@@ -10740,7 +10737,7 @@ export interface LessonProbeDto {
   submitted?: LessonSubmittedAnswerDto | null;
 }
 
-/** Teacher TE2 (§11.5): what a typed goal needs, and what nothing in the learner's books covers yet. */
+/** What a typed goal needs, and what nothing in the learner's books covers yet. */
 export interface LessonGoalDto {
   status: "ready" | "fresh" | "unavailable" | "no_inputs";
   goalKey: string;
@@ -10751,7 +10748,7 @@ export interface LessonGoalDto {
   subjects: Array<{ subjectId: string; title: string }>;
 }
 
-/** Lessons LS1b: the typed goal's resolution as a polled job (``lesson.goal`` and ``lesson.goal_job``). */
+/** The typed goal's resolution as a polled job (``lesson.goal`` and ``lesson.goal_job``). */
 export interface LessonGoalJobDto {
   version?: number;
   requestId: string;
@@ -10761,7 +10758,7 @@ export interface LessonGoalJobDto {
   error: { code: string; message: string; retryable: boolean; details?: Record<string, unknown> | null } | null;
 }
 
-/** Teacher TE2 (§11.8): an open lesson for Today's "Continue your lesson on X". */
+/** An open lesson for Today's "Continue your lesson on X". */
 export interface OpenLessonDto {
   lessonId: string;
   title: string;
@@ -10774,7 +10771,7 @@ export interface OpenLessonDto {
   step?: LessonStepDto | null;
   /** A begun check covers its topic: the title is neutral and the goal withheld (the goal lens's protection). */
   held?: boolean;
-  /** Lessons LS2: a lesson step is running on this lesson now (absent from an older sidecar). */
+  /** A lesson step is running on this lesson now (absent from an older sidecar). */
   working?: boolean;
 }
 
@@ -10792,7 +10789,7 @@ export interface LessonStepDto {
 /** A finished lesson's later cold check as its close card reads it now (no topic named). */
 export type LessonLaterCheckDto = Omit<LessonDelayedCheckDto, "title" | "learningObjectId">;
 
-/** Reader workbench RD9a (spec §11.1, §12.5): a lesson as its window's tab and the path view's row name it. */
+/** A lesson as its window's tab and the path view's row name it. */
 export interface LessonSummaryDto {
   lessonId: string;
   title: string;
@@ -10814,11 +10811,11 @@ export interface LessonSummaryDto {
   lastActiveAt?: string | null;
   step?: LessonStepDto | null;
   laterChecks?: LessonLaterCheckDto[] | null;
-  /** Lessons LS2: a lesson step is running on this lesson now (absent from an older sidecar). */
+  /** A lesson step is running on this lesson now (absent from an older sidecar). */
   working?: boolean;
 }
 
-/** Reader workbench RD10 (spec §7.5): what a book window follows at a video's time (reader.follow_along). */
+/** What a book window follows at a video's time (reader.follow_along). */
 export interface FollowAlongDto {
   version?: number;
   videoExtractionId: string;
@@ -10837,7 +10834,7 @@ export interface FollowAlongDto {
   nextCheckDue?: string | null;
 }
 
-/** Reader workbench RD10 (spec §7.9): a video chapter, suggested or decided. */
+/** A video chapter, suggested or decided. */
 export interface VideoChapterDto {
   chapterId: string;
   extractionId: string;
@@ -10864,7 +10861,7 @@ export interface ChaptersJobDto {
   error: { code: string; message: string; retryable: boolean; details: Record<string, unknown> | null } | null;
 }
 
-/** Teacher TE2-log (spec_teacher_v1 §11.6): one interval of the lesson screen, on the client's clock. */
+/** One interval of the lesson screen, on the client's clock. */
 export interface LessonActivityIntervalDto {
   /** One mount of the lesson screen; `seq` counts its intervals from 1 (a gap is a missing interval). */
   screenSession: string;
@@ -10876,12 +10873,12 @@ export interface LessonActivityIntervalDto {
 }
 
 
-/** FG1 §6.4: the router's decision in one plain line. Display only. */
+/** The router's decision in one plain line. Display only. */
 export interface RouterDecisionDto {
   decisionId: string;
   line: string;
   details: {
-    /** The card and the rationale can name causes still held (§6.0): the server left them out. */
+    /** The card and the rationale can name causes still held: the server left them out. */
     held?: boolean;
     cardSummary: string | null;
     models: Array<{ name: string; status?: string | null; answer?: unknown }>;
@@ -10890,7 +10887,7 @@ export interface RouterDecisionDto {
   };
 }
 
-/** FG1 §6: what the workflow owning an attempt says to its feedback screen. */
+/** What the workflow owning an attempt says to its feedback screen. */
 export interface FollowupDto {
   workflowId: string;
   state: "pending" | "ready" | "waiting" | "refused" | "failed" | "skipped" | "settled";
@@ -10904,7 +10901,7 @@ export interface FollowupDto {
   routerDecision?: RouterDecisionDto | null;
 }
 
-/** FG1c (spec §7): the learner's optional marks on possible causes, in display order. */
+/** The learner's optional marks on possible causes, in display order. */
 export type HypothesisMark = "my_gap" | "partly" | "not_it";
 
 export interface HypothesisMarksDto {
@@ -10927,10 +10924,10 @@ export interface FollowupNextDto {
   presentationId: string | null;
 }
 
-// -- Reader workbench v2 (spec §3.4): desks, pads, the union read, the companion's history, due checks.
-// The server side and the typed calls only; the client's local outbox is chosen apart (§3.5).
+// -- Reader workbench v2: desks, pads, the union read, the companion's history, due checks.
+// The server side and the typed calls only; the client's local outbox is chosen apart.
 
-/** One model for every "something to show" (spec §3.4). */
+/** One model for every "something to show". */
 export type ContentRefDto =
   | { kind: "source"; sourceId: string; extractionId: string; view?: "render" | "pdf" | "web";
       range?: { fromSpanId: string; toSpanId: string } }
@@ -11011,7 +11008,7 @@ export type DeskCoreOpDto = DeskOpBase & (
   | { op: "set_companion_shown"; deskId: string; shown: boolean }
   | { op: "set_goal"; deskId: string; goalId: string | null });
 
-/** RD4 fix round: a stack's membership by one entry (a union / a removal; no expected version is checked, so it
+/** A stack's membership by one entry (a union / a removal; no expected version is checked, so it
  * commutes with every other desk change; it lives in the window's spec, never its view), and the desk's running pad
  * with its stack, ensured idempotently (the ids are used only when something is created). Sent in desk.apply like
  * any desk op (each applied one adds one to the desk's version); kept apart from DeskOpDto (and DeskApplyInput's
@@ -11030,7 +11027,7 @@ export type WriteOpResultDto =
       changed?: boolean; stack?: PadStackEntryDto[];
       /** ensure_running_pad. */
       padId?: string; windowId?: string; createdPad?: boolean; createdWindow?: boolean; addedToStack?: boolean;
-      /** erase_ink (RD8a). */
+      /** erase_ink. */
       eraseId?: string }
   | { status: "conflict"; current: Record<string, unknown> }
   | { status: "refused"; code: string; message: string };
@@ -11072,7 +11069,7 @@ export interface PadBlockDto {
   day: string | null;
   createdAt: string;
   updatedAt: string;
-  /** The "submitted · …" tag (spec §10.9): `current` false reads "submitted (an earlier version)". */
+  /** The "submitted · …" tag: `current` false reads "submitted (an earlier version)". */
   submissions: PadBlockSubmissionDto[];
 }
 
@@ -11129,7 +11126,7 @@ export type PadOpDto =
       annotationId?: string | null; eventId?: string; expectedAnchorHead: string | null }
   | { op: "unlink_anchor"; blockId: string; extractionId: string; spanId: string; eventId?: string;
       expectedAnchorHead: string | null }
-  // The pen's barrel button: a tombstone over standing strokes of one ink block of this pad (RD8a).
+  // The pen's barrel button: a tombstone over standing strokes of one ink block of this pad.
   | { op: "erase_ink"; blockId: string; strokeIds: string[]; eraseId?: string;
       /** The version taking LearnLoop's reading off the line when every stroke is erased (client-minted). */
       versionId?: string }
@@ -11149,7 +11146,7 @@ export interface PadApplyDto {
   pads: { padId: string; version: number }[];
 }
 
-// Reader workbench v2 RD4 (spec §10.6, §10.9, §10.12): submitting a block, proposals, the drain, carried questions.
+// Reader workbench v2: submitting a block, proposals, the drain, carried questions.
 export type PadSubmitAs = "attempt" | "teach_back";
 
 export interface PadSubmitBlockInput {
@@ -11187,7 +11184,7 @@ export interface PadSubmitBlockDto {
   teachBack: { status: "completed" | "ongoing"; conversationId: string; state: Record<string, unknown> | null } | null;
 }
 
-/** RD5: the object a menu was opened on (§9.1): a passage, a cue (its span or a time), a highlight or margin note (its
+/** The object a menu was opened on: a passage, a cue (its span or a time), a highlight or margin note (its
  * annotation and the passage it sits on), a window header (the passage in view), or a pad line (its block). */
 export interface MenuObjectInput {
   blockIds?: string[];
@@ -11264,7 +11261,7 @@ export interface PromotedJobDto {
   error: { code: string; message: string; retryable: boolean } | null;
 }
 
-/** passage.knows: What this knows (§9.1 `i`) as one read: each of the object's passages with its union entry. */
+/** passage.knows: What this knows (`i`) as one read: each of the object's passages with its union entry. */
 export interface PassageKnowsDto {
   version: number;
   objectKey: string;
@@ -11360,7 +11357,7 @@ export interface CarriedMarkInput {
 export interface CarriedListDto {
   version: number;
   carried: CarriedQuestionDto[];
-  /** The shelf's attention limit (spec §10.12), labelled where it applies. */
+  /** The shelf's attention limit, labelled where it applies. */
   shelfLimit: number;
   cursor: string | null;
 }
@@ -11388,7 +11385,7 @@ export interface PassageUnionSpanDto {
   notes: unknown[];
   authoredQuestions: { questionId: string; status: string; questionStyle: string; scopeKind: string;
     questionMd: string; alias: SpanAlias }[];
-  /** Questions still carried beside this passage (a quiet margin mark, never a nudge; spec §10.12). */
+  /** Questions still carried beside this passage (a quiet margin mark, never a nudge). */
   carried: { carriedId: string; text: string; since: string; state: CarriedState; alias: SpanAlias }[];
   exposure: { timesShown: number; lastShownAt: string | null; withheld: boolean };
 }
@@ -11433,7 +11430,7 @@ export interface CompanionHistoryDto {
 }
 
 /** checks.due_for: one opaque handle per due check, every due check in the vault, and nothing of any (no topic, host,
- *  provenance, due date or commitment: the owner's decision on RD7-56). `check.begin_inline` takes the handle; a begin
+ *  provenance, due date or commitment). `check.begin_inline` takes the handle; a begin
  *  spends it, and a spent or dead one (the sidecar restarted) is refused `check_unknown`: read again. */
 export interface ChecksDueDto {
   version: number;
@@ -11444,8 +11441,7 @@ export interface ChecksDueDto {
   nextDue?: string | null;
 }
 
-// -- Reader workbench v2 RD7 (spec §3.4, §12.6; mvp-0.69): the inline administration of a due check. The typed calls
-// only; the desks' card arrives with RD7's frontend half.
+// -- Reader workbench v2 (mvp-0.69): the inline administration of a due check. The typed calls.
 
 /** What is on screen, on every desk, when a check opens or new content arrives (the server classifies it). */
 export interface CheckVisibleDto {
@@ -11522,7 +11518,7 @@ export type CheckSubmitDto = Record<string, unknown> & { attemptId?: string; adm
   /** The serve-time reason when the item did not open cold. */
   eligibility?: string | null };
 
-// -- Reader workbench v2 RD3 (spec §3.4, §8.6, §9.3): the companion's ask as a polled job, search in context.
+// -- Reader workbench v2: the companion's ask as a polled job, search in context.
 // The typed calls only; no component calls them yet.
 
 export type CompanionAskSurface = "desk" | "reader" | "lesson" | "notebook";
@@ -11540,11 +11536,11 @@ export interface CompanionAskInput extends ReaderAskInput {
   notebookRef?: string | null;
   /** The goal in view on the desk (the goal lens's goal): the tutor is given its sentence and depth. */
   goalId?: string | null;
-  /** WB3 DA2: optional 1-line pre-reveal hunch (gentle System-2 CFF; never reaches the blind grader). */
+  /** Optional 1-line pre-reveal hunch (gentle System-2 CFF; never reaches the blind grader). */
   learnerHunch?: string | null;
-  /** WB3 FI5: span IDs pinned in the same-book pin strip when `c` is summoned. */
+  /** Span IDs pinned in the same-book pin strip when `c` is summoned. */
   pinnedSpanIds?: string[];
-  /** WB3 FI1: symbols/FormulaDAG nodes looked up within the last 120s for notation vs. concept disambiguation. */
+  /** Symbols/FormulaDAG nodes looked up within the last 120s for notation vs. concept disambiguation. */
   recentSymbolLookups?: string[];
 }
 
@@ -11574,8 +11570,8 @@ export interface CompanionAskJobDto {
   /** A model request of this job was sent: a cancel after that cannot unsend it ("stopping", not "nothing sent"). */
   sent?: boolean;
   /** Where the question was asked is recorded: null while no question exists yet; false while a failed write is
-   *  being retried (each poll retries it). The sidecar always sends `sent` and this since the RD3 fix round; they
-   *  are optional here only until the frontend's fixtures carry them. */
+   *  being retried (each poll retries it). The sidecar always sends `sent` and this; they are optional here only
+   *  until the frontend's fixtures carry them. */
   contextRecorded?: boolean | null;
   /** Cancelled, and its answer was recorded anyway (it is in the history, not delivered). */
   kept: boolean;
@@ -11717,7 +11713,7 @@ export interface NotebookSessionDto {
   lesson?: NotebookLessonDto;
 }
 
-/** A lesson notebook's commit points (spec §11.2). A review (a finished lesson) commits and releases nothing. */
+/** A lesson notebook's commit points. A review (a finished lesson) commits and releases nothing. */
 export interface NotebookLessonDto {
   review: boolean;
   released: string[];
@@ -11747,9 +11743,9 @@ export interface NotebookRunCellsDto {
   ran: string[];
 }
 
-// -- Reader workbench v2 RD6 (spec §12.2-§12.5, §12.8): the goal band, the goal lens and read it anyway on a
+// -- Reader workbench v2: the goal band, the goal lens and read it anyway on a
 // section. The typed calls only; no component calls them yet. Display of the real model: nothing here is
-// evidence, and while a cold check is due on an LO its name and purpose text are withheld (`held`, §12.6.1).
+// evidence, and while a cold check is due on an LO its name and purpose text are withheld (`held`).
 
 /** curriculum.path: the deliverable's path view (the band carries the same view as `path`). */
 export interface DeliverablePathViewDto {
@@ -11770,7 +11766,7 @@ export interface DeliverablePathViewDto {
   message: string | null;
   reason: string | null;
   covering: boolean;
-  /** Minutes of the unread core and prerequisite sections, at DL1's reading pace. */
+  /** Minutes of the unread core and prerequisite sections, at the daily plan's reading pace. */
   minutes: number;
 }
 
@@ -11835,7 +11831,7 @@ export interface GoalBandDto {
   depth?: GoalLensDepth | null;
   depthLabel?: string | null;
   /** Each depth with the size of its path: its LOs, and the distinct primary sections they read with their
-   *  minutes at DL1's reading pace (null before the path's inputs exist). */
+   *  minutes at the daily plan's reading pace (null before the path's inputs exist). */
   depths?: Array<{ id: GoalLensDepth; label: string; means: string; learningObjects: number | null;
     sections: number | null; minutes: number | null }>;
   learningObjects?: GoalBandLoDto[];
@@ -11873,7 +11869,7 @@ export type GoalLensReasonKey =
   | "chapter_about" | "deeper_depth" | "demonstrated" | "assumed" | "check_pending" | "you_skipped" | "out_of_scope" | "not_about"
   | "unmapped" | "withheld" | "left_out" | "partial_unsettled" | "partial_unplaced";
 
-/** One section's level for the goal; its passages inherit it (decision D1: judged per section). */
+/** One section's level for the goal; its passages inherit it (judged per section). */
 export interface GoalLensSectionDto {
   sectionId: string;
   title: string;
@@ -11933,7 +11929,7 @@ export interface GoalSectionChoiceDto {
     choice: "read_anyway" | "none"; replayed: boolean; createdAt: string };
 }
 
-// Reader workbench v2 RD8a (spec §3.4, §10.10): the learner's ink and LearnLoop's reading of it. Desktop only.
+// Reader workbench v2: the learner's ink and LearnLoop's reading of it. Desktop only.
 
 /** One stroke: client-minted id; points `[x, y, t, pressure, tiltX, tiltY]` in CSS pixels of the surface drawn on,
  * milliseconds, pressure 0..1 and tilt -90..90 degrees (the Pointer Events ranges). Stored losslessly. */
@@ -11968,7 +11964,7 @@ export interface InkEraseDto {
 
 export interface InkSaveInput {
   clientId: string;
-  /** The client's one batch sequence, shared with deskApply and padApply (one outbox, spec §3.5). */
+  /** The client's one batch sequence, shared with deskApply and padApply (one outbox). */
   seq: number;
   owner: InkOwnerDto;
   /** Client-minted: a retried save of the same strokes is a no-op (`duplicate`). */
