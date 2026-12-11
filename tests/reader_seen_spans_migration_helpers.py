@@ -1,5 +1,5 @@
 """What earlier migrations' upgrade diffs use from the seen-passages migration (``tests/test_reader_seen_spans_migration.py``),
-kept here because a test file never imports another (``tests/test_test_layout.py``; refactor step T1)."""
+kept here because a test file never imports another (``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 

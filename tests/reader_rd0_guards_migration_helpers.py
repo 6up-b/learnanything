@@ -1,6 +1,6 @@
 """What earlier migrations' upgrade diffs use from the Reader workbench v2 guards migration
 (``tests/test_reader_rd0_guards_migration.py``), kept here because a test file never imports another
-(``tests/test_test_layout.py``; refactor step T1)."""
+(``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 

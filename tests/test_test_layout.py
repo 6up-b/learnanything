@@ -1,11 +1,11 @@
-"""No file under ``tests/`` imports from a ``test_*.py`` module (refactor step T1).
+"""No file under ``tests/`` imports from a ``test_*.py`` module.
 
-What several test files share (fixtures, builders, fakes, constants) lives in helper modules
-without the ``test_`` prefix (``tests/helpers.py``, ``tests/<topic>_helpers.py``, ``*_fakes.py``),
-which pytest does not collect. Two reasons. A test file importing another runs that file's
-imports too, and ``scripts/affected_tests.py`` follows them: before T1, one fixture module
-(``test_source_inventory``) put 500 test files one step from everything it imported, and a
-typical change selected minutes more tests than it needed. And a narrow helper imports only
+What several test files share (fixtures, builders, fakes, constants) lives in helper modules without
+the ``test_`` prefix (``tests/helpers.py``, ``tests/<topic>_helpers.py``, ``*_fakes.py``), which
+pytest does not collect. Two reasons. A test file importing another runs that file's imports too,
+and ``scripts/affected_tests.py`` follows them: when test files still imported one another, one
+fixture module (``test_source_inventory``) put 500 test files one step from everything it imported,
+and a typical change selected minutes more tests than it needed. And a narrow helper imports only
 what its fixtures use, so a change reaches only the tests that use it.
 
 ``ALLOWED`` is a ratchet: each entry says why it stays, and an entry nothing needs any more fails.

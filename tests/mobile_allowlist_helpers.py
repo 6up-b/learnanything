@@ -1,5 +1,5 @@
 """What other test files use from ``tests/test_mobile_allowlist.py``, kept here because a test file never
-imports another (``tests/test_test_layout.py``; refactor step T1)."""
+imports another (``tests/test_test_layout.py``)."""
 
 
 #: §4.5's M2 row. test_mobile_rpc.py holds what each entry may do; here, only that the

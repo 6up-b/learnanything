@@ -27,7 +27,7 @@ def main(root: Path) -> dict:
     from tests.split_live_helpers import ReadyRuntime
     try:
         from tests.stuck_prompt_helpers import StuckFake
-    except ModuleNotFoundError:  # the base commit's tree, from before refactor step T1
+    except ModuleNotFoundError:  # the base commit's tree, where StuckFake is still in test_stuck_prompt
         from tests.test_stuck_prompt import StuckFake
 
     attempts_module.AUTO_PRIME_REVEAL_THRESHOLD = 10.0

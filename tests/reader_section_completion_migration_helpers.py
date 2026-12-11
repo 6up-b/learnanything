@@ -1,6 +1,6 @@
 """What earlier migrations' upgrade diffs use from the section-completion migration 259
-(``tests/test_section_end.py``), kept here because a test file never imports another (``tests/test_test_layout.py``;
-refactor step T1)."""
+(``tests/test_section_end.py``), kept here because a test file never imports another
+(``tests/test_test_layout.py``)."""
 
 from __future__ import annotations
 

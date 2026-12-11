@@ -127,7 +127,7 @@ def test_a_test_module_imported_by_another_passes_its_importers_through(selector
     selected = module.select(["src/learnloop/reader/reader_dialogue.py"], graph, depth=0)["tests"]
     assert {"tests/test_reader_dialogue.py", "tests/test_p2_leakage_suite.py"} <= set(selected)
     # StuckFake backs test_hint_h2b_review's grader fixture, which test_workbench_help_kill_switch
-    # imports: both through helper modules since refactor step T1.
+    # imports: both reach it through helper modules.
     changed = "/".join(("tests", "stuck_prompt_helpers.py"))
     selected = module.select([changed], graph)["tests"]
     assert {"tests/test_hint_h2b_review.py", "tests/test_workbench_help_kill_switch.py"} <= set(selected)
