@@ -1,4 +1,4 @@
-/* Pen and ink on the desks (spec §10.10; tokens §4.2: the pen stroke #2b4fa8, 2.2 px). The values are the
+/* Pen and ink on the desks (the pen stroke #2b4fa8, 2.2 px). The values are the
  * mockup's pen layer, copied exactly; everything is scoped under the desks. */
 
 /* The layer sits inside the window's scroller: ink scrolls with the text. */
@@ -66,7 +66,7 @@ svg.desk-pen-ink .stroke.strike { stroke: #a83a2b; opacity: .6; }
 .desk-pads .ocrl2 .ocrfix { flex: 1; font: 12px var(--desk-mono); color: #3b3832; background: #fff8ec; border: 0; border-bottom: 1px dashed #9a5a17; outline: none; resize: none; }
 .desk-pads .hint2 { font: 11px/1.4 var(--desk-mono); color: #9a968e; display: block; padding-top: 16px; pointer-events: none; }
 
-/* A problem pad's handwritten steps (owner decision 2026-11-23; the mockup's #pen=ladder): ◇ on the first line that
+/* A problem pad's handwritten steps (the mockup's #pen=ladder): ◇ on the first line that
    doesn't hold, as the reference's open mark, and the quiet line the ladder opens with, as its .lh. */
 .desk-pads .hmk { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 3px; background: #efeaf9; color: #6a5aa8; font: 12px var(--desk-mono); cursor: pointer; flex-shrink: 0; }
 .desk-pads .ink-help-note { font: 11px/16.5px var(--desk-mono); color: #dccdf2; margin: 4px 0; }

@@ -1,11 +1,11 @@
-/* Reader workbench v2: the desks (docs/specs/spec_reader_workbench_v2.md §4.2, §4.3).
+/* The desks.
  *
- * The design tokens are the spec's, copied exactly. The fonts ship with the app: DeskShell imports the
+ * The design tokens are the design reference's, copied exactly. The fonts ship with the app: DeskShell imports the
  * Fontsource variable packages (SIL OFL 1.1), whose families are named first here; nothing is fetched.
  * Everything here is scoped under .desk-shell so no other screen changes. */
 
 .desk-shell {
-  /* colours (§4.2) */
+  /* colours */
   --desk-shell: #0c0c0d;
   --desk-shell2: #131315;
   --desk-line: #26262a;
@@ -13,7 +13,7 @@
   --desk-t: #d8d8e0;
   --desk-t2: #a8a8b8;
   --desk-t3: #8b8b9d;
-  /* One paper for everything the learner reads and writes on (owner, 2026-11-24): the mockup's book sheet. The pads
+  /* One paper for everything the learner reads and writes on: the mockup's book sheet. The pads
      (the mockup's #fdfdfc) and the original PDF's pages (white, tinted by a multiply layer) take it too, so the
      scratchpad and the textbook end on the same colour. */
   --desk-paper: #f7f5f0;
@@ -31,24 +31,24 @@
   --desk-cyan: #6ad0e0;
   --desk-search: #2563eb;
   --desk-pen: #2b4fa8;
-  /* Selected text (the owner's choice, 2026-11-24): the salmon of the owner's Firefox theme, measured from the mockup
+  /* Selected text: the salmon of the owner's Firefox theme, measured from the mockup
      as it showed there. A red-orange laid over the text at 40 %, as Firefox draws it: the paper turns salmon and the
      ink under it turns a dark red-brown that still reads. Not multiply (the ink would stay black, a different look)
      and not add (black plus salmon is salmon: the text would vanish). */
   --desk-selection: rgba(255, 95, 75, 0.4);
-  /* the goal lens (§12.3; the goal variant's five tokens) */
+  /* the goal lens (the goal variant's five tokens) */
   --desk-gl: #5b4a9a;
   --desk-gl-sup: rgba(91,74,154,.34);
   --desk-gl-skip: #b9b2cc;
   --desk-gdim: #8e897f;
   --desk-gband: #0f0e12;
-  /* fonts (§4.2), local only */
+  /* fonts, local only */
   --desk-ui: "JetBrains Mono Variable", "JetBrains Mono", "JetBrainsMono Nerd Font", ui-monospace, monospace;
   --desk-book: "Literata Variable", "Literata", Georgia, serif;
   --desk-paperfont: "Source Serif 4 Variable", "Source Serif 4", "Times New Roman", serif;
   --desk-mono: "JetBrains Mono Variable", "JetBrains Mono", "JetBrainsMono Nerd Font", ui-monospace, monospace;
   --desk-hand: "Caveat Variable", "Caveat", cursive;
-  /* timings (§4.3) */
+  /* timings */
   --desk-ease: cubic-bezier(.22, .7, .18, 1);
   --desk-camera: .55s;
   --desk-window-move: .45s;
@@ -80,7 +80,7 @@
 /* :where keeps it weakest, so the rules that hide a selection (the pen lasso, .noselect-canvas) still win. */
 :where(.desk-shell) ::selection { background: var(--desk-selection); color: inherit; }
 
-/* Source and video windows read on paper (spec §4.2, §7.1): the Reader's palette variables, remapped
+/* Source and video windows read on paper: the Reader's palette variables, remapped
    inside the window, and the book's prose in Literata. */
 .desk-pane[data-window-kind="source"] > .desk-pane-body,
 .desk-pane[data-window-kind="video"] > .desk-pane-body {
@@ -134,7 +134,7 @@
   --input: #1d1d21;
   --border-strong: var(--desk-line2);
 }
-/* The learner's words in a window's margin (spec §7.1 "› for the learner's words"): the glyph is drawn by CSS, so a
+/* The learner's words in a window's margin (› for the learner's words): the glyph is drawn by CSS, so a
    selection over the passage never quotes it. */
 .ll-window-note-mark::before { content: "›"; }
 .ll-window-note-mark { user-select: none; -webkit-user-select: none; }
@@ -153,7 +153,7 @@
   margin: 22px 18px 0 22px; padding: 40px 44px 54px 48px !important; background: var(--desk-paper); border-radius: 2px; box-shadow: 0 10px 40px rgba(0, 0, 0, .45);
 }
 .desk-pane[data-window-kind="video"] [data-transcript-span] { font-size: 15px !important; line-height: 1.62 !important; color: var(--desk-ink) !important; }
-/* The video window as the mockup's (§7.4): the player on the window's dark, 12 px down and 16 px in, its line of
+/* The video window as the mockup's: the player on the window's dark, 12 px down and 16 px in, its line of
    controls under it, and the transcript on a paper sheet with the mockup's margins and shadow, filling the rest
    of the window and scrolling inside itself (following the video moves that scroller). Only layout and paint
    change here: no element moves in the tree, so the player never remounts. */
@@ -220,12 +220,12 @@
 .desk-window.focus { box-shadow: 0 0 0 1px #6b5534, 0 10px 40px rgba(0, 0, 0, .5); }
 .desk-window.entering { animation: desk-enter .45s var(--desk-ease); }
 @keyframes desk-enter { from { opacity: .3; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-/* An offscreen or hidden window is not rendered until it is shown again (spec §3.6). */
+/* An offscreen or hidden window is not rendered until it is shown again. */
 .desk-window.paused .desk-pane-body { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .desk-window.paused .desk-pane-body * { animation-play-state: paused !important; }
 
 /* The world holds every desk's windows; in the reading view its transform is the identity, in the
-   overview the camera's (spec §6.3). Only the zoom and the overview's keyboard camera move it. */
+   overview the camera's. Only the zoom and the overview's keyboard camera move it. */
 .desk-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 .desk-world.pan-ease { transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
 /* A zoom writes the world's camera every frame: no CSS transition may animate it too. */
@@ -287,7 +287,7 @@
 .desk-pane-head .hint { margin-left: auto; color: var(--desk-t3); font-size: 10px; flex: none; }
 .desk-pane-head .x { margin-left: 6px; color: var(--desk-t3); flex: none; }
 .desk-pane-head .x:hover { color: var(--desk-t); }
-/* The body fills the rest of the slot's height: every window fills its slot (O12). */
+/* The body fills the rest of the slot's height: every window fills its slot. */
 .desk-pane-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .desk-pane-body > * { flex: 1 1 auto; min-height: 0; }
 
@@ -355,7 +355,7 @@
 .desk-toast { position: fixed; z-index: 140; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(20, 20, 22, .97); border: 1px solid #3a3a3a; border-radius: 6px; padding: 7px 14px; font: 11.5px var(--desk-mono); color: var(--desk-t); pointer-events: none; animation: desk-toast 2.2s ease forwards; }
 @keyframes desk-toast { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
-/* ── focus mode: truly full screen (owner decision 11) ── */
+/* ── focus mode: truly full screen ── */
 .desk-shell.focus-mode { position: fixed; inset: 0; z-index: 200; grid-template-rows: 0 minmax(0, 1fr) 0; }
 .desk-shell.focus-mode .desk-top, .desk-shell.focus-mode .desk-keys { overflow: hidden; border: 0; padding: 0; }
 .desk-shell.focus-mode .desk-main { grid-template-columns: 0 minmax(0, 1fr); }
@@ -377,7 +377,7 @@
   .desk-window.entering { animation: none; }
 }
 
-/* -- the companion (§8; §4.3 timings) ------------------------------------------------------------------ */
+/* -- the companion ------------------------------------------------------------------------------------- */
 
 :where(.desk-companion, .desk-companion-tab, .desk-companion-pill, .desk-search, .desk-diff, .desk-thread) button {
   font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
@@ -426,7 +426,7 @@
 .desk-companion .claims, .desk-thread .claims { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .desk-companion .claim, .desk-thread .claim { color: #f0b878; border: 1px solid #5a4630; border-radius: 2px; padding: 1px 6px; font-size: 11px; }
 .desk-companion .act { margin-top: 6px; color: #f0c890; border: 1px solid #9a6f3a; border-radius: 2px; padding: 4px 10px; font-size: 11.5px; }
-/* An answer that looked in the learner's books (RW1c): the book's words set as the book's, LearnLoop's bridge in its
+/* An answer that looked in the learner's books: the book's words set as the book's, LearnLoop's bridge in its
    own voice, and the two ways to ask again as claims. */
 .desk-companion .bub .abstained, .desk-thread .bub .abstained { color: var(--desk-t3); font-size: 11px; }
 .desk-companion .bub .excerpt, .desk-companion .bub .bridge { margin-top: 8px; }
@@ -436,7 +436,7 @@
 .desk-companion .bub .again { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .desk-companion .bub .unclear { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .desk-companion .bub .unclear textarea { min-height: 46px; background: var(--desk-shell2); border: 1px solid var(--desk-line2); color: var(--desk-t); font: 12px var(--desk-ui); padding: 5px 7px; resize: vertical; }
-/* Show me in the companion (spec §13.1): the figure in LearnLoop's voice, the live widget in its own dark frame (the
+/* Show me in the companion: the figure in LearnLoop's voice, the live widget in its own dark frame (the
    Reader's figure, as it is drawn in a book window), its three buttons as claims, and the footer saying it is help,
    not a check. */
 .desk-companion .cfig { margin: 8px 0; padding: 8px 11px; border-left: 1px dotted #7d6fb8; font-size: 11.5px; }
@@ -496,7 +496,7 @@
 
 .desk-thread { padding: 6px 16px 16px; overflow-y: auto; min-height: 0; font: 12px var(--desk-mono); }
 
-/* -- search in context (§9.3; the rofi animation, §4.3) -------------------------------------------------- */
+/* -- search in context (the rofi animation) -------------------------------------------------------------- */
 
 .desk-search-backdrop {
   position: absolute; inset: 0; z-index: 80; background: rgba(8, 8, 10, .28); backdrop-filter: blur(2px);
@@ -544,7 +544,7 @@
   .desk-search-sel { transition: none; }
 }
 
-/* -- scratchpads (§10; tab and paper tokens from §10.1, §10.3) ------------------------------------------- */
+/* -- scratchpads (their tab and paper tokens) ------------------------------------------------------------ */
 
 :where(.desk-pads, .desk-menu, .desk-sheet, .desk-arrange, .desk-drain, .desk-pmark, .desk-carried) button {
   font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
@@ -596,7 +596,7 @@
 .desk-pads .pb.editing { background: #fff8ec; box-shadow: inset 2px 0 0 var(--desk-amber-ink); }
 .desk-pads .pb.flash { animation: desk-pad-flash 1.8s ease-out; }
 @keyframes desk-pad-flash { 0%, 30% { background: #f6e4c5; } 100% { background: transparent; } }
-/* The § row hover: the row darkens and its text fades to the pad's white with it, and back (§10.3). */
+/* The § row hover: the row darkens and its text fades to the pad's white with it, and back. */
 .desk-pads .pb.srcrow:hover { background: #2a2825; }
 .desk-pads .pb.srcrow:hover .bx, .desk-pads .pb.srcrow:hover .bx * { color: var(--desk-pad-paper); }
 .desk-pads .pb.srcrow .bx, .desk-pads .pb.srcrow .bx * { transition: color .18s; }
@@ -687,7 +687,7 @@
 .desk-carried .q .s { color: var(--desk-t3); font-size: 9.5px; font-style: normal; }
 .desk-carried .more { padding: 2px 14px; color: var(--desk-t3); font-size: 10px; }
 
-/* -- display math is never clipped (§13.4, an owner rule) ---------------------------------------------- */
+/* -- display math is never clipped --------------------------------------------------------------------- */
 
 .desk-math .katex-display { margin: .3em 0; padding: .45em 0 .55em; overflow: visible; text-align: left; }
 .desk-math .katex-display > .katex { text-align: left; white-space: nowrap; }
@@ -716,7 +716,7 @@
 .desk-carried-list .row .acts { grid-column: 1 / -1; display: flex; gap: 12px; }
 .desk-carried-list .row .acts button, .desk-carried-list > .acts button { color: #f0c890; background: none; border: 0; font: inherit; cursor: pointer; padding: 0; }
 
-/* -- the context menu (§9.1, §9.2): sizes, colours and faces as the mockup measures them ---------------------- */
+/* -- the context menu: sizes, colours and faces as the mockup measures them ----------------------------------- */
 
 .desk-menu {
   position: fixed; z-index: 95; box-sizing: border-box; width: 360px; max-height: calc(100vh - 54px); overflow-y: auto; padding: 5px;
@@ -753,7 +753,7 @@
 .desk-knows .row { display: block; width: 100%; padding: 2px 0; color: var(--desk-t2); font-size: 11px; line-height: 1.4; text-align: left; }
 .desk-knows button.row:hover { color: var(--desk-t); }
 
-/* -- the shelf's TODAY · RUNNING PAD (§5.6): the running pad's last lines above CARRIED, as the mockup has them -- */
+/* -- the shelf's TODAY · RUNNING PAD: the running pad's last lines above CARRIED, as the mockup has them --------- */
 .desk-today { margin-top: 2px; }
 .desk-today .runmini {
   display: block; box-sizing: border-box; width: calc(100% - 28px); margin: 0 14px 5px; padding: 0; text-align: left;
@@ -763,13 +763,13 @@
 .desk-today .runmini:hover { color: var(--desk-t); }
 .desk-today .runmini .rm { display: inline-block; min-width: 12px; color: var(--desk-ll); font: 10px var(--desk-mono); }
 
-/* A pad stack's title bar: "Scratchpads ⓘ yours" (§10.11's emission note opens from the circled ⓘ, as the mockup has it). */
+/* A pad stack's title bar: "Scratchpads ⓘ yours" (the emission note opens from the circled ⓘ, as the mockup has it). */
 .desk-pane-head .emi { flex: none; box-sizing: border-box; width: 17px; height: 17px; margin-left: 6px; border: 1px solid #3a3a3a; border-radius: 50%; font: 11px var(--desk-mono); line-height: 15px; text-align: center; color: var(--desk-t3); }
 .desk-pane-head .emi:hover { color: var(--desk-t); border-color: var(--desk-t3); }
 /* Opened from the title bar, the note hangs under its ⓘ (20 px left of it, 6 px below). */
 .desk-pads > .pinfo-pop:first-child { left: 94px; right: auto; top: 6px; }
 
-/* Make it practice on an exercise (§9.1 `p`): the exercise's own words in the book's face, then what it made. */
+/* Make it practice on an exercise (`p`): the exercise's own words in the book's face, then what it made. */
 .desk-exercise { width: 520px; max-width: calc(100vw - 32px); max-height: 70vh; overflow-y: auto; }
 .desk-exercise .words { margin: 4px 8px; padding: 8px 10px; background: var(--desk-paper); color: var(--desk-ink); border-radius: 3px; font: 14px/1.6 var(--desk-book); }
 .desk-exercise .words p { margin: 0 0 6px; }
@@ -777,7 +777,7 @@
 .desk-exercise .item .t { color: var(--desk-t); }
 .desk-exercise .item .p { color: var(--desk-t2); font-size: 11px; margin: 2px 0 4px; }
 
-/* An RW2 problem on its pad (spec §15.2): the workbench keeps the app's own theme (its colours are the app's tokens,
+/* A workbench problem on its pad: the workbench keeps the app's own theme (its colours are the app's tokens,
    drawn for the practice screen), set as a card on the pad's paper so its text never reads light on light. */
 .desk-pads .problem-pad { margin: 6px 0 10px; padding: 10px 12px; background: var(--bg); color: var(--text); border-radius: 4px; }
 .desk-pads .problem-away .bx button { margin-left: 6px; }

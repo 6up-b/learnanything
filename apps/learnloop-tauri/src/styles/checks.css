@@ -1,5 +1,5 @@
-/* Inline cold checks on the desks (spec §12.6; RD7's frontend half): the closed marker, the open card at the host
-   passage or centred near the top, the veils and their pills. The mockup's values (its st.css, iteration 12 and the
+/* Inline cold checks on the desks: the closed marker, the open card at the host
+   passage or centred near the top, the veils and their pills. The mockup's values (its st.css and the
    goal lens's check), on the desks' tokens. */
 
 /* -- veils: nothing moves; text turns transparent behind an 11 px blur, images 6 px; no input -- */
@@ -33,7 +33,7 @@ canvas.ck-held, video.ck-held, iframe.ck-held, img.ck-held, svg.ck-held { visibi
 .desk-shell .ck-ask p { margin: 6px 0 8px; color: var(--desk-t2); }
 .desk-shell .ck-ask-b { display: flex; gap: 8px; justify-content: flex-end; }
 
-/* -- the closed marker and the inline card: the goal lens's callout (§12.6.1, the mockup's .callout.gq) -- */
+/* -- the closed marker and the inline card: the goal lens's callout (the mockup's .callout.gq) -- */
 .desk-shell .callout.gq { box-sizing: border-box; max-width: 540px; margin: 6px 0 20px; background: #1d1d20; color: #f1f1f4; border-radius: 3px; padding: 11px 14px 12px;
   font: 12.5px/1.55 var(--desk-mono); border-left: 2px solid #8f86b3; box-shadow: none; }
 .desk-shell .callout.gq .lab { display: block; font: 9.5px var(--desk-mono); letter-spacing: .08em; color: #c9c0ee; text-transform: uppercase; margin-bottom: 3px; }
@@ -63,7 +63,7 @@ canvas.ck-held, video.ck-held, iframe.ck-held, img.ck-held, svg.ck-held { visibi
 .desk-shell .ck-looked { font-size: 11px; color: var(--gl-amber-hi); margin: 6px 0 0; }
 .desk-shell .ck-note { font-size: 10.5px; color: var(--desk-t3); margin-top: 6px; }
 
-/* -- the card centred near the top (§12.6.4, "without a host in view"; the mockup's .ovl.coldcheck) -- */
+/* -- the card centred near the top (without a host in view; the mockup's .ovl.coldcheck) -- */
 .desk-shell .ovl.coldcheck { position: fixed; z-index: 70; left: 50%; top: 64px; width: 560px; margin-left: -280px; box-sizing: border-box; padding: 14px 16px;
   background: var(--gl-elev); border: 1px solid var(--gl-bd2); border-radius: 4px; box-shadow: 0 24px 70px rgba(0, 0, 0, .6); color: #eee; font: 12px var(--desk-mono); }
 .desk-shell .cch { display: flex; gap: 8px; color: var(--desk-ll); font-size: 11px; margin-bottom: 8px; }

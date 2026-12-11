@@ -1,7 +1,7 @@
-/* Reader workbench v2 RD6: the goal lens on the desks (docs/specs/spec_reader_workbench_v2.md §12, §4.2, §4.3).
+/* The goal lens on the desks.
  *
  * The band, the criticality marks, the why card, the callouts, the pads' goal line and the path view. The values
- * are the design reference's, copied exactly (spec §4.1-§4.3); the shared tokens are desk.css's. Everything is
+ * are the design reference's, copied exactly; the shared tokens are desk.css's. Everything is
  * scoped under .desk-shell so no other screen changes. */
 
 .desk-shell {

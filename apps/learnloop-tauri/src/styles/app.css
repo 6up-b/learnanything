@@ -171,9 +171,8 @@ button { color: inherit; }
   flex: 0 0 auto;
 }
 
-/* Usability round 2: tabs give back padding on narrower windows, so the
-   library switcher and the settings chip keep their room (ten tabs until
-   Phase 2's four places). */
+/* Tabs give back padding on narrower windows, so the
+   library switcher and the settings chip keep their room. */
 .top-nav button {
   background: transparent;
   border: 0;
@@ -187,7 +186,7 @@ button { color: inherit; }
 .top-nav button.active { background: var(--elev); border-bottom-color: var(--amber); color: var(--text); }
 .top-nav button.active span { color: var(--amber); }
 .nav-status { margin-left: auto; display: flex; gap: 16px; align-items: center; padding: 0 16px; font-size: 12px; color: var(--dim); min-width: 0; }
-/* UX Phase 1: the one verb to start (+ Add), quiet but always there. */
+/* The one verb to start (+ Add), quiet but always there. */
 .top-nav .nav-add { border: 1px solid var(--amber); border-radius: 3px; color: var(--amber); padding: 3px 10px; background: transparent; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
 .top-nav .nav-add:hover, .top-nav .nav-add:focus-visible { background: var(--wash-amber); color: var(--text); }
 /* display:inline-block is load-bearing: the chip now sits inside
@@ -214,7 +213,7 @@ button { color: inherit; }
 /* Stretches to the full nav row so the menu's top: calc(100% + 6px) anchors to
    the row's bottom edge instead of the chip's short line box (which would drop
    the panel over the nav's bottom border). */
-/* Never squeezed to nothing beside + Add while the ten-tab bar lasts (Phase 2). */
+/* Never squeezed to nothing beside + Add, however many tabs the bar holds. */
 .vault-menu-wrap { position: relative; display: flex; align-items: center; align-self: stretch; min-width: 12ch; }
 .vault-menu {
   position: absolute;
@@ -311,7 +310,7 @@ button { color: inherit; }
   white-space: nowrap;
 }
 /* Where the bar is short of room the key hint steps aside; the chip's tooltip
-   still names Alt+S (usability round 2: "[Alt+S]" was clipped at the edge). */
+   still names Alt+S (else "[Alt+S]" is clipped at the edge). */
 @media (max-width: 1300px) {
   .nav-settings-key { display: none; }
 }
@@ -349,7 +348,7 @@ button { color: inherit; }
   font-size: 12px;
 }
 .keybar b { color: var(--text); }
-/* Adaptive hints H2b (D13): a key-bar entry that is also a control looks
+/* Adaptive hints: a key-bar entry that is also a control looks
    like the label it was; static, nothing moves. */
 .keybar-control {
   background: transparent;
@@ -674,8 +673,8 @@ button { color: inherit; }
   font-size: 12px;
   line-height: 1.45;
 }
-/* UX Phase 4 (practice and feedback): inline actions on the plain surfaces,
-   at most one primary per screen (docs/specs/ux_learnloop_v1.md §4.2). */
+/* Practice and feedback: inline actions on the plain surfaces,
+   at most one primary per screen. */
 .plain-action {
   display: inline-flex;
   align-items: center;
@@ -930,8 +929,8 @@ button { color: inherit; }
 .inspector-body { padding: 14px; overflow: auto; }
 .icon-button { border: 1px solid var(--border); background: transparent; color: var(--text); width: 34px; cursor: pointer; }
 
-/* Today's inbox strip (UX Phase 1 re-test: "Include handled" drew as the
-   browser's white button with the app's light text on it, nearly invisible). */
+/* Today's inbox strip, styled: a bare button draws as the browser's
+   white one with the app's light text on it, nearly invisible. */
 .inbox-strip button {
   background: transparent;
   border: 1px solid var(--border);
@@ -1343,10 +1342,10 @@ button { color: inherit; }
 }
 
 
-/* Reader workbench RW3a: a margin mark. The glyph is drawn by CSS, so the
+/* A margin mark. The glyph is drawn by CSS, so the
    mark has no text node: a selection or a marquee over the passage never
    quotes it. Static: nothing about it moves or changes over time (the
-   attention budget, UX §4.12); the visible focus ring is the app's own. */
+   attention budget); the visible focus ring is the app's own. */
 .ll-reader-cue-mark::before {
   content: "◌┆";
 }
@@ -1358,7 +1357,7 @@ button { color: inherit; }
   outline: 1px solid var(--border-focus);
   outline-offset: 1px;
 }
-/* Reader workbench RW3b: discovered kinds, as static as RW3a's mark. */
+/* Discovered kinds, as static as a Guide cue's mark. */
 .ll-reader-cue-mark--application::before {
   content: "●┆";
 }
@@ -1366,9 +1365,9 @@ button { color: inherit; }
   content: "▹┆";
 }
 
-/* ── UX Phase 2: the shell (docs/specs/ux_learnloop_v1.md §5, §7.7, §7.9) ── */
+/* ── The simple shell ── */
 
-/* The four places: plain labels, sentence case, keys in the tooltip (Q10). */
+/* The four places: plain labels, sentence case, keys in the tooltip. */
 .simple-nav button { font-size: 13px; padding-left: clamp(12px, 1.2vw, 20px); padding-right: clamp(12px, 1.2vw, 20px); }
 .simple-nav .nav-status { gap: 10px; }
 .top-nav .nav-palette,
@@ -1394,7 +1393,7 @@ button { color: inherit; }
 .vault-menu .more-menu-library { padding-left: 22px; }
 .vault-menu .more-menu-sep { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px; }
 
-/* Notices and errors at the bottom edge (§7.9): errors red and staying,
+/* Notices and errors at the bottom edge: errors red and staying,
    notices neutral, small, gone after a few seconds. */
 .shell-notices {
   position: fixed;
@@ -1433,7 +1432,7 @@ button { color: inherit; }
 .shell-notice button:hover, .shell-notice button:focus-visible { color: var(--amber); }
 .shell-notice-code { flex-basis: 100%; color: var(--dim); font-size: 11px; }
 
-/* Under the hood (§7.7, §8.5): the tool list, and the tool's own screen. */
+/* Under the hood: the tool list, and the tool's own screen. */
 .uth { flex: 1; min-height: 0; display: flex; }
 .uth-list {
   flex: 0 0 210px;
@@ -1495,7 +1494,7 @@ button { color: inherit; }
 .uth-recent { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
 .uth-link { border: 0; background: transparent; color: var(--amber-link); font: inherit; font-size: 12px; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 
-/* The palette's plain commands (§5.1). */
+/* The palette's plain commands. */
 .palette-list { max-height: min(52vh, 420px); overflow-y: auto; padding: 6px 0; }
 .palette-option {
   display: grid;
@@ -1550,7 +1549,7 @@ button { color: inherit; }
   .ll-wait-mark[data-motion="moving"] { animation: none; }
 }
 
-/* The intent box's palette as a context menu (owner, Dec 7: "tabular like right click"): one column of
+/* The intent box's palette as a context menu: one column of
    full-width rows under each intention's header, a rule between intentions, the pointed or focused row lit. */
 .ll-intent-menu { display: flex; flex-direction: column; gap: 4px; margin: 2px -8px 0; padding: 4px 4px 2px; border-top: 1px solid var(--border); min-height: 0; flex: 0 1 auto; }
 .ll-intent-menu-rows { max-height: min(340px, 60vh); overflow-y: auto; overscroll-behavior: contain; min-height: 0; flex: 0 1 auto; }

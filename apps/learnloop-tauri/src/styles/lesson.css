@@ -1,4 +1,4 @@
-/* Teacher lessons as windows and stack tabs (spec §11.1). The lesson's paper, its head and mode buttons are the
+/* Teacher lessons as windows and stack tabs. The lesson's paper, its head and mode buttons are the
    mockup's (the reference's lesson regions: faces, sizes and colours exact); inside the frame, LessonView's own
    markup reads as a pad: the colour variables its inline styles use are the paper's here, interface text is
    JetBrains Mono and the lesson's reading text Literata. */
