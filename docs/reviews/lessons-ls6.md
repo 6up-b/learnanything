@@ -806,6 +806,10 @@ lesson's displays, which the answer rule partly exempts), with "before any attem
 cost (exposure history batched per target, attempts in order, interval lookups indexed, a scaling check); (5) the
 foreground proxy's limits said in the report's words.
 
+The follow-up's design (the derived "not opened" read, the surfaces' words, the counters against these five points,
+no persisted change, four stages and the owner's questions) is in
+[lessons-ls6a-followup-design.md](lessons-ls6a-followup-design.md).
+
 **Recorded limitations (unchanged by this round):** no measurement test through the real phone host; no test of a real
 vault switch cancelling a waiter (cancellation is simulated); a refusal's disposition written inside a caller's outer
 transaction is a savepoint that rolls back with it (no live caller does this); the tracker checks neither the
