@@ -538,6 +538,27 @@ first by the next send. Tests (`lessonActivity.test.ts`): *a batch queued while 
 completes*; *stopping during a pending send still delivers the last intervals*; *a batch that fails after stop is sent
 with the next tracker's first batch*; *a resent batch writes nothing twice* (sidecar).
 
+**Built** (`apps/learnloop-tauri/src/screens/lessonActivity.ts`, tests beside it). The rule:
+
+- A send runs as a round that tries every queued request at most once, including what is queued while it runs, after
+  `stop()` too: a close during a pending send sends its last intervals when that send completes. A failure ends the
+  round for this screen's own intervals (the later ones wait behind the failed ones, so a screen's intervals arrive in
+  order) and is not retried in the same round, so a sidecar that is down is not hammered; there is no new timer.
+- What still fails when a stopped tracker's round ends goes, as one batch under its own lesson, to a module-level list.
+  The next tracker of the app session takes it over (on creation, or at the next send of a screen already open; a
+  stopped tracker takes nothing), sends it first as its own request, and retries it with its own sends while open. A
+  leftover that fails is set aside for the round, so another screen's refused batch never blocks this one's.
+- A leftover is handed over once: if it is still undelivered when its new tracker stops, it is dropped. That keeps the
+  list to the leftovers of screens closed since the last live send, without a retry count.
+- Idempotency (checked, no backend change): `lesson_activity_intervals` has `UNIQUE (lesson_id, screen_session, seq)`
+  and `insert_interval` is `INSERT OR IGNORE`, so a batch the sidecar took whose answer was lost writes nothing when
+  resent (the existing `test_intervals_are_appended_once_each_with_both_times` covers the resend). The tracker still
+  re-queues only requests that failed, never one that was accepted.
+
+Still a limit: intervals unsent when the app closes or crashes are lost (nothing goes to disk); a leftover undelivered
+through two screens (the sidecar down or refusing that lesson for both) is dropped; a batch refused for good (an
+unknown lesson) is retried until then.
+
 ### Stage 1: the read, the recorded fact, the RPC fields (backend)
 
 Step 0, recorded in the stage record: `DISPLAY_ACTIONS`; the live doors' `evidence_origin` values; the stored predicates
