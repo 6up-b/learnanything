@@ -3091,3 +3091,203 @@ Each in a 4 GB scope (`MemoryMax=4G`, `MemorySwapMax=1G`), one at a time, on com
 The tooling (`tscomments.cjs`, `other.py`, `scan.py`, `view.py`, `hard.py`, `soft.py`, `auto.py`, `apply.py`,
 `strscan.cjs`, `commit.sh`, the specs under `specs/`, the logs and the base comment lists) is in
 `~/.cache/learnloop-csweep/q/`.
+
+## Wave R
+
+Scope: the next batch of the desktop frontend's non-test files, at base `8b80947cc9` (wave Q committed, not yet
+landed), in wave Q's order: `src/components/` (with its subdirectories), `src/copy/`, `src/errors.ts`,
+`src/fixtures/`, `src/main.tsx`, `src/queueEvents.ts`, `src/render/`, the top-level files of `src/screens/`, and
+`src/screens/desks/` from `DeskShell.tsx` through `overview/` (`notebook/notebook.css` included). 213 files read,
+171 edited. Wave Q's tooling was reused unchanged (`tscomments.cjs`, `other.py`, `scan.py`, `view.py`, `hard.py`,
+`soft.py`, `auto.py`, `apply.py`, `strscan.cjs`); `auto.py` was used only on `DeskShell.tsx` and the desks'
+`goal/` to `model/`, where most blocks carried a bare "(spec §x.y)", and every proposed hunk was read in the diff.
+Everything else was written by hand. The working files (`order.list`, the specs, `tally.py`, the logs, the base
+texts) are in `~/.cache/learnloop-csweep/r/`; `commit.sh` there is wave Q's with its proof log moved.
+
+### Files touched
+
+At the base, by the tally's rule (a block is kept when its text, each line stripped of indentation, is still in
+the file):
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| `src/components/` (all subdirectories) | 98 | 70 | 299 | 268 | 31 |
+| `src/copy/`, `errors.ts`, `src/fixtures/`, `main.tsx`, `queueEvents.ts`, `src/render/` | 36 | 26 | 57 | 55 | 2 |
+| `src/screens/*.tsx`, `attemptClock.ts` (top level) | 26 | 25 | 415 | 382 | 33 |
+| `src/screens/desks/` `DeskShell.tsx` to `overview/miniature.ts`, `notebook/notebook.css` | 53 | 50 | 249 | 233 | 16 |
+| all | 213 | 171 | 1,020 | 938 | 82 |
+
+`PracticeScreen.tsx` alone had 160 flagged blocks (159 rewritten or deleted), `DeskShell.tsx` 86, `FeedbackScreen.tsx`
+75, `AskOverlay.tsx` 59, `LessonView.tsx` 56. Read and not edited (no provenance in their comments, or only domain
+words): `AsciiLoadingBar`, `CapturePhoto`, `ClaimSurface`, `CommandOverlayFrame`, `ConceptAnimationSection`,
+`GoalReviewCard` (a weekly "review"), `HeldNotice`, `highlight`, `IngestActivity`, `NativeMediaSettings`,
+`NewSubjectControl`, `NewVaultWizard` (its "step 1" to "step 5" are the wizard's own steps), `PageRangeSelector`,
+`pdfDocumentCache`, `ProvenancePanel`, `quickAddConsent`, `RectUnionOverlay`, `RepairTrace`, `scrollWithin`,
+`sourceTail`, `graphedit/*` (five files), `pdfSelection/tokens.ts` and `pdfSelection/testing/*` (two); `errors.ts`,
+`fixtures/deskShellStub.tsx`, `fixtures/settings.ts`, `main.tsx`, `queueEvents.ts`, five files of `render/`;
+`screens/KnowledgeTerrainView.tsx`; the desks' `checks/holdContext.ts`, `companion/answerPreview.ts` and
+`companion/DiffProposal.tsx`. `GoalWizard.tsx` was edited, but its "step 1" to "step 4" headers are the wizard's.
+
+### What the ids named
+
+- Reader stages: RW1a/RW1b (the inquiry and its intent box), RW1c (the tutor that looks things up), RW2/RW2a/RW2b/RW2c
+  (the workbench, "Work in steps", its help, compare methods), RW3a (margin marks and their spacing), RW4a (the
+  library ask), RW5a (explorable figures and regions), RW5c/RW5d P2b to P4b (the page's math, Show me, figures in the
+  Ask panel and in lessons), RW6a/RW6b (the recap, the cold follow-ups), RW7a (reading paths); CA1 to CA3 (as
+  printed, the Ask panel, compare from anywhere) with the compare-ask spec's K, Q, X and D ids; RD3a to RD10 (the
+  companion's jobs, pads, the menu, the goal lens, the inline checks, pen and ink, lessons as windows and the
+  notebook frame, follow-along and chapters), "the Reader's retirement, phase 2 step 2", "the v1 Reader's second pane"
+  (side by side), "the RD-spike" (the durable outbox store, still to be chosen).
+- WB3's catalogue ids (DA1 to DA8, FI1, FI5, RP1 to RP5, "WB3 KM"): the daily rings, the hunch box, the friction chips
+  and motivation anchor, the pin strip and symbol lookups, the path view's rail, trace and passes, the knowledge
+  map's transparency controls. `WB3` stays where it names the code (`useWb3Desk`, `Wb3DeskApi`).
+- Teacher and lessons: TE1 (lessons), TE1b (Today's suggestion card), TE2 (the quick question and the typed goal),
+  TE2-log (activity intervals), LS1b (the typed goal's job), LS2 (the lesson lock), LS3 (the lesson's outbox), LS4
+  (an upgrade while the teacher writes), IH3/IH7 (the instruct hand-off, "learn this").
+- Elsewhere: DL0 to DL2 and "Daily-loop P2" (the daily plan, the intent control, checks on your own), AD1 to AD3
+  (adaptive difficulty), H0/H2b (adaptive hints), RO0 rows and RE0 (the router objective, the active clock), R2a/R2b
+  (the plan presentation, the block decided off the hot path), FG1/FG1c (the follow-up workflow and marks), KM3/KM3b
+  (the knowledge model's projections and provenance UI), P0/P1/P2 (typed errors, the causal overlay, the causal
+  repair hold), the measurement spec's A1 to A8, B2, B5, D1 and E2, "ING M3" to "M8" (ingestion), "Slice 1" and
+  "Slice 2 T1/T6" (asynchronous diagnosis, recurrence, nearest-LO suggestions), M2a (the session moved to a phone),
+  "Plan-first transport T1" (the OpenRouter offer), "Learner field F2" (placement), "Fix 3" (the guided redo),
+  "Journey B" (one fix for every cause), PF-c (the final-answer check), F5/F7 (the overconfidence list, the welcome-back
+  diff), "Curriculum C3", "Canonical sources S0 to S4", "Mobile M2a".
+- Review and process: Codex, re-review and "Astra batch" findings, "final verification" and "final verify" ids, fix
+  rounds (numbered, "major 12", "minor 25", "blocker 1"), usability rounds and their ids (M-b, M-e, M-h, m8, m12),
+  UX phases 1 to 4 and "UX fix stage 3", UX ledger and audit ids (UX-3, UX-5, UX-112, "audit student-1 #33",
+  "seasoned-1 #74-81", "UX audit P6"), walk cases ("the owner's case 1/2/3", "harness walk", "found in the Phase 4
+  harness walk"), rulings R1/R2, decision ids (D1, D8, D9, D15, D42, D46, "owner decision 11"), the owner's dated calls
+  and captures ("owner, 2026-10-12", "Owner capture 2026-10-25 (B1)", "owner bug (Dec 7)"), "Daily-loop audit
+  2026-10-11", gate ids (G2-R26, G-H1, G54, G61), "ledger R4-G1", "K3.5", and spec citations (`spec_*`,
+  `docs/specs/ux_learnloop_v1.md §…`, bare `§x.y`, "Meas §3.A6", "glossary §9", "spec K5").
+
+### Stale claims and history turned into reasons
+
+- `readerIntentContract.ts`: "Used by the Reader's RW1b and RW4a tests" is now "Used by the Reader's and the desks'
+  tests", checked with a grep (nine test files import it, desks tests among them).
+- `DiagnosisCard.tsx`: "UX Phase 4's feedback surface" is "the simple feedback surface", checked:
+  `FeedbackScreen.tsx` polls the diagnosis only when `simple`.
+- `MaintenanceScreen.tsx`: "which shipped as `learnloop instrument-audit` and nowhere else" is "which `learnloop
+  instrument-audit` also prints", checked (`src/learnloop/cli/app.py`, `instrument-audit`). "A threshold the spec
+  does not name" is "a threshold no one has set".
+- `IngestScreen.tsx`: "Exam seeding still rides the legacy one-shot pipeline (`start_ingest`)" kept after checking it
+  (`api.startIngest({ … mode: "exam" … })`).
+- History that carried a reason became the reason: the receipt's group tier "used to render" in the panel tier's
+  style (now: it would make the diff read as its peer); the stat tile's parts "previously inherited" the body size;
+  a causal hold raised as an error "would be an `invalid_request` toast"; a fused splice "would read as the learner's
+  own writing"; the calibration duel above Submit "would move Submit down under the pointer"; the frame focus says why
+  the frame body takes no focus; "Fix round 4 generalized this menu's own Enter/Space stop" is "the Enter/Space stop
+  is the whole chrome's, not this menu's alone"; ItemPresentation's "That habit is what shipped two whole instrument
+  classes with no stimulus" says what the habit does; "facet locks were removed" says facets carry no identity locks.
+- Plans dropped with their stage: `LibraryPlace.tsx` "(… move fully under the hood in Phase 2)", `lesson/model.ts`
+  "redo and extend are not shown until RD9c" (now "are not shown"), `lesson/host.ts` "the owner's interim until RD7's
+  administration guard" (now only "a quick question is never answered in a window"), `outbox.ts` "chosen by the
+  RD-spike" (now "still to be chosen").
+
+### What was kept, and why
+
+- Version tags beside their behaviour (`mvp-0.12` with "Recurrence" in `DiagnosisCard.tsx`, `mvp-0.13` "I'm stuck" in
+  `DialogueProbe.tsx` and `PracticeScreen.tsx`), record pointers under `docs/reviews/` (`ux-waiting.md`,
+  `ux-phase2.md`, `reader-pdf-selection`, `reader-rd5a.md`, `reader-rd5b.md`, `reader-rd-retire.md`,
+  `notebook-runtime-b1-b3.md`, `notebook-cells-b6.md`), migration 150 in `RepairScreen.tsx`.
+- Domain words: the vault's owner ("the owner's one-tap confirm", "the owner's grade review", "the owner's
+  instrument panel"), a component that owns a selection or a notebook, the causal orchestrator, a judge's finding,
+  Codex as a provider route ("Codex error attributions", "the Codex authoring proposal flow"), the forecast and
+  reveal ledgers, FSRS reviews, F6 (a key), the "veil walk" (a desk-harness run), measured waits (now "when
+  measured", their numbers kept), `[S3]` passage markers, the `keep:` markers beside fixed values.
+- `CommandPalette.tsx`: the classic palette (`function ClassicCommandPalette({` up to `function readHistory()`),
+  which `classicIsBase.test.ts` compares with base's text comments included, untouched; no flagged block lay in it.
+  The other tests that read these files' text were looked for and run (see Checks): `attentionBudget.test.tsx`
+  (Reader components, `PdfReaderPane.tsx` raw, for `animation:`/`transition:`), `paperPalette.test.ts`
+  (`term.tsx`), `windowKinds.test.ts` (`DeskShell.tsx`'s `KIND_GLYPH` and `paneBody`), `wb3Words.test.ts`
+  (`GoalBand.tsx`, `PathView.tsx` raw), `deskClassRules.test.ts` (desks components raw), `keymap.test.ts`,
+  `shellChrome.test.ts` and `retryWiring.test.tsx` (whole lines of every source file), `HeldNotice.test.tsx`,
+  `InspectorLearnerParts.plainWords.test.tsx`, `denyList.workbench.test.ts` and `workbenchNouns.test.ts` (string
+  literals and JSX text only).
+
+### Data strings left for the follow-up
+
+Learner- or owner-visible text carrying stage, spec or measurement ids (paths under `apps/learnloop-tauri/src/`,
+lines at HEAD): `components/CausalAttribution.tsx` 954 ("No P1 diagnosis receipt …"); `components/InspectorOverlay.tsx`
+890 ("P0 attribution axes"); `screens/MaintenanceScreen.tsx` 262 ("the reviewed D3 coordination backfill"), 657 ("B1
+dominance"), 660 ("B3 hard entailment"), 678 ("certification §5.7"), 694 ("pre-B2 gate verdicts"), 701 ("D2 facet
+mint gate"), 726 ("D3 integration backfill"), 805 ("A6 … §3.A6 revert criterion"), 833 ("A1 guard 1"), 865
+("§3.A2–§3.A5"), 898 ("A3 error hunts"), 931 ("A2 laddered stems"), 963 ("A5 discrimination profiles"), 1017 ("A8
+clarification rate · §3.A8 …"); `screens/ProposalsScreen.tsx` 897 ("review policy · spec §7"). Fixture dates in
+`fixtures/desks/*` are data, not provenance. No generated or vendored file lies in this range.
+
+### Where I was unsure
+
+- `components/SourceLibrarySidebar.tsx`: "Mirrors RecentIngestRow's header strip …" (and "Row — mirrors
+  RecentIngestRow" further down) names a component that no longer exists in `IngestScreen.tsx`; the history around it
+  went, the pointer was left and is listed here.
+- `screens/RepairScreen.tsx`: "(and, later, Feedback's "repair this" and Today cards)": Feedback's exists now,
+  Today's does not; left as it was.
+- `components/pdfSelection/PdfSelectionLayer.tsx`: "(the owner's Firefox salmon)" kept: it may be a design reference
+  rather than provenance.
+- `components/term.tsx`: "Promoted Card (§1.4 — ends the triplication across ui.tsx / IngestScreen / IngestActivity)"
+  is now "Shared Card, in place of a copy per screen (…)"; whether all three use it was not checked.
+- `components/RepairAffordances.tsx`: "Extracted verbatim from FeedbackScreen so …" is "One shared copy, so …"; the
+  clause on FeedbackScreen's local constants was kept unverified.
+- `screens/desks/keys/router.ts`: the `later` field's comment ("The stage that builds what it does") is now "The
+  feature it waits for while that is not built yet"; its values were not inspected.
+- `screens/desks/notebook/NotebookFrame.tsx`: `RETRY`'s "keep: the spec's values." is "keep: designed values, not
+  parameters." (the values themselves now in the sentence).
+- `screens/UnderTheHoodScreen.tsx`: "with the same props it always had" is "with its usual props".
+- `fixtures/desks/fakeCore.ts`: "(the Reader's retirement, phase 2 step 2; the veil walk holds it whole)" kept only
+  "the veil walk holds it whole" (a harness run in `scripts/desk_harness/run.py`).
+
+### Where wave R stopped
+
+Last file fully handled: `apps/learnloop-tauri/src/screens/desks/overview/miniature.ts` (with
+`screens/desks/notebook/notebook.css`). Everything before it in the order is handled: `src/components/` whole,
+`src/copy/`, `errors.ts`, `src/fixtures/`, `main.tsx`, `queueEvents.ts`, `src/render/`, the top level of
+`src/screens/`, and `src/screens/desks/` from `DeskShell.tsx` through `overview/`. The next wave resumes at
+`src/screens/desks/pads/ClipAccumulatorRail.tsx`. Left, at the base: 221 non-test TS/TSX files from there to
+`src/screens/workbench/` (204 flagged, 1,446 flagged blocks; `desks/source/ScopedSource.tsx` alone has 190, and
+`deskClassRules.test.ts`, `wb3Words.test.ts`, `attentionBudget.test.tsx` and `ScopedSource.discoveredCues.test.tsx`
+read files there), `desks/pen/pen.css` (2) and `src/styles/*.css` (8 files, 50 flagged blocks; `app.css` is read by
+`InboxStrip.test.tsx`, `navBar.test.ts`, `shellClip.test.ts` and `attentionBudget.test.tsx`, `desk.css` by
+`paperPalette.test.ts`); then the tests and `tauri/other` as wave Q listed them. Commits: `e296029a4d` components,
+`e46f4e4b48` copy, fixtures and render, `8cc9bbef8b` the top-level screens, `7b94930ae2` the desks' first half, then
+this record. No vault note was regenerated.
+
+### The proof
+
+`commit.sh` ran the proof against `HEAD` before each commit, and over the whole wave against the base at the end:
+
+    proof-ts: 170/170 files comment-only vs 8b80947cc9
+    proof-other: 1/1 files comment-only vs 8b80947cc9
+
+`git diff --name-only 8b80947cc9 HEAD` lists the 171 source files only (before this record).
+
+### Checks
+
+Each in a 4 GB scope (`MemoryMax=4G`, `MemorySwapMax=1G`), one at a time, on committed code, in
+`apps/learnloop-tauri/`:
+
+- `npx vitest run … --maxWorkers=2`, run 1 (every test in `src/components`, `src/copy`, `src/fixtures`, `src/render`,
+  plus `app/classicIsBase.test.ts`, `app/keymap.test.ts`, `app/shellChrome.test.ts`): "Test Files  78 passed (78)",
+  "Tests  898 passed (898)".
+- Run 2 (the top-level tests of `src/screens` and `src/screens/desks`, the tests of the desks' `checks`,
+  `companion`, `goal`, `keys`, `lesson`, `menu`, `model`, `notebook` and `overview`, and
+  `styles/deskClassRules.test.ts`): "Test Files  122 passed (122)", "Tests  1218 passed (1218)".
+- `npm run typecheck`: exit 0, no error.
+- Python, `-n 2 -m "not arc_close"`, one run of 9 files (`test_desktop_rpc_contract.py`, `test_ux_walk_harness.py`,
+  `test_figure_view_label_codes.py`, `test_notes_never_read.py`, `test_public_tip_guards.py`,
+  `test_causal_repair_sidecar_rpcs.py`, `test_reader_pdf_selection.py`, `test_reader_rd1_model_parity.py`,
+  `test_workbench_text_gaps.py`): "118 passed, 2 skipped in 8.44s"; `test_architecture.py` alone: "18 passed in
+  23.09s".
+
+### Slips, and how they were caught
+
+- `apply.py`'s whole-line mode takes the indentation of the first old line: a one-line entry for a JSDoc continuation
+  written with its own leading space came out one space too deep (`AskOverlay.tsx`); read in the diff and put back.
+- A spec entry named the wrong file for two `lesson/host.ts` lines and a `lifecycle.tsx` line; `apply.py` refused the
+  whole spec (all or nothing), and the entries were moved to their files.
+- One commit subject ran past 100 characters and one commit message had a garbled clause from a `sed` on the message
+  file; both were amended before anything else was committed (message only, no tree change).
+- The tally's first version compared a block's joined text with the file, which misses an untouched indented run of
+  `//` lines; it now compares lines stripped of indentation (the table above uses that).
+- No code or data string changed in any commit: the proof held each time.
