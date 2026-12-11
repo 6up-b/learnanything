@@ -1,37 +1,36 @@
-// Ask your library (reader workbench RW4a; spec §7.3; UX §4.5, W9, W10).
+// Ask your library.
 //
 // The comparing posture's state: a library question answered sources first
 // (the passages land first, the organizer's one-line notes when ready), the
 // "personalized" chip, pins, the display-only compare table, the tutor over
 // the pinned passages, "practice this question" (find_practice with a Reader
 // caller: it proposes, the plan's learner pick serves) and peek. Every
-// model-backed part follows the seven-state contract (UX §4.0) at its own
+// model-backed part follows the seven-state contract at its own
 // landing place; nothing here moves focus, animates or opens a modal.
 //
 // Off (no `libraryAsk` key in the prompt contract) the hook asks nothing and
-// `enabled` is false, so no entry point renders (G20, U13).
+// `enabled` is false, so no entry point renders.
 //
 // The ask, the notes, compare and the tutor each run as a sidecar job (the
 // sidecar never waits on a model on its request path, so reading, peeking and
 // opening another source go on meanwhile): the hook reads the job until it is
 // done, and *cancel* (or closing the pane, asking again or leaving the Reader)
 // cancels it; a cancelled or superseded job's result never lands, nor does its
-// late failure (Codex review F6; re-review F12, F13). A read of a job answers
-// at once (a wait would hold the serial sidecar), so the hook paces its reads
-// (re-review F11).
+// late failure. A read of a job answers
+// at once (a wait would hold the serial sidecar), so the hook paces its reads.
 //
-// Reader CA3 (ux_reader_compare_ask_v1 §4; K12), only while the contract's
+// Compare from anywhere, only while the contract's
 // `libraryAsk.compareScope` is on: one comparison request for every door
 // (`comparePayload`): the selection verb and the tutor's offer open a
 // comparison with no library answer first (`compareFrom`), the ask box reads
 // named books first (`askBox`: one Decider reading, then the comparison at
-// once, or today's library answer), and a library answer's "compare these
+// once, or the plain library answer), and a library answer's "compare these
 // books" compares the answer's books with no pins (`compareBooks`). The chips
 // (`×`, "+ add a book") and the refine box (`/`, `refine`) re-run the same
 // request; the earlier table stays one key away (`previous`). Off, none of it
-// exists and every call is RW4a's/RW4d's.
+// exists and every call is the plain ask, compare and keep.
 //
-// Reader CA4 (`libraryAsk.compareByPoint`): `byPoint` says the table is drawn
+// The table by point (`libraryAsk.compareByPoint`): `byPoint` says the table is drawn
 // by point; `peek` reaches any compared passage (a cell's, not only a library
 // hit's); `compareAgain` re-runs a v1 comparison by point (one comparison,
 // named before it runs). Off, `byPoint` is false and neither is offered.
@@ -87,7 +86,7 @@ export const LIBRARY_COPY = {
   close: "esc back to reading",
 } as const;
 
-/** Reader CA3's words (§4.2, §4.3, X1, X2). */
+/** Compare from anywhere's words. */
 export const SCOPE_COPY = {
   title: "COMPARE",
   reading: "reading which books you named",
@@ -113,15 +112,15 @@ export const SCOPE_COPY = {
   previousLabel: "the earlier comparison",
   askTutor: "ask the tutor about this comparison",
   askTutorNote: "answers only from these passages",
-  /** Codex re-review F10: what the tutor's context budget (or a filter) left out, said. */
+  /** What the tutor's context budget (or a filter) left out, said. */
   tutorLeftOut: (count: number, reason: string) => `left out ${count === 1 ? "1 passage" : `${count} passages`}: ${reason}`,
-  /** Codex review F2: every book was removed, so nothing is compared until one is chosen. */
+  /** Every book was removed, so nothing is compared until one is chosen. */
   noBooks: "no books chosen · add one to compare",
-  /** Codex review F8: the stored-size bound on views (a `keep` guardrail, §5.4), shown only when reached. */
+  /** The stored-size bound on views (a `keep` guardrail), shown only when reached. */
   viewLimit: (max: number) => `${countWord(max)} views is the most a comparison keeps · remove one to add this`,
   removeView: (view: string, pending: string) => `remove “${view}” and add “${pending}”`,
   keepViews: "keep these",
-  /** Codex review F1: the selection verb while a problem is open in the workbench. */
+  /** The selection verb while a problem is open in the workbench. */
   waitsForWork: "Your comparison opens beside the book. Leave for now (your steps are kept) and it starts.",
 } as const;
 
@@ -142,16 +141,16 @@ export interface CompareRequest {
   openSourceId?: string | null;
   requestedPerspectives?: string[];
   toolCallId?: string | null;
-  /** The bound workbench session the request comes from (Codex review F1). */
+  /** The bound workbench session the request comes from. */
   workbenchSessionId?: string | null;
-  /** Reader CA6b fix round 5: the book, revision and reading the comparison
+  /** The book, revision and reading the comparison
    *  is anchored in (null: anchored in no book). Required, client-side only:
    *  the comparison's state keeps it, so every follow-on (a reword, "where
    *  else is this explained?", a practice pick) names the same book. */
   identity: SourceIdentity | null;
 }
 
-/** The one payload every door sends (C1, K12): the same keys, whatever the door. */
+/** The one payload every door sends: the same keys, whatever the door. */
 export function comparePayload(request: CompareRequest): Required<CompareRequestDto> {
   return {
     door: request.door,
@@ -176,16 +175,16 @@ export interface ScopeChips {
   anchored: boolean;
   topic: string | null;
   unmatched: string | null;
-  /** The reading the current books came from: the ask box's, or a refinement's
-   *  (Codex review F9); an `×` or "+ add a book" is a learner correction of it. */
+  /** The reading the current books came from: the ask box's, or a refinement's;
+   *  an `×` or "+ add a book" is a learner correction of it. */
   judgmentId: string | null;
   /** The ask box's reading of the learner's words: "change" (rewording them)
-   *  corrects it, whichever reading set the books since (F9). */
+   *  corrects it, whichever reading set the books since. */
   askJudgmentId?: string | null;
   /** The learner's own words, kept for "change". */
   words: string | null;
   /** The learner removed every book: nothing is compared until one is chosen
-   *  (an empty choice, never "every book": Codex review F2). */
+   *  (an empty choice, never "every book"). */
   emptied?: boolean;
 }
 
@@ -196,7 +195,7 @@ export interface LibraryAskRequest {
   entry: LibraryAskEntry;
   extractionId: string | null;
   spanIds: string[];
-  /** Reader CA6b fix rounds 4-5: the book, revision and reading the ask is
+  /** The book, revision and reading the ask is
    *  anchored in (side by side's second pane: that book; the open book's for
    *  an ask from the main pane), or null for an ask anchored in no book (the
    *  library page). Required: every request built from another (a follow-on
@@ -218,14 +217,14 @@ const CANCELLED = { phase: "idle" as ModelActionPhase, value: null, failure: nul
 
 type JobStage = "ask" | "notes" | "compare" | "tutor" | "scope";
 const JOB_STAGES: JobStage[] = ["ask", "notes", "compare", "tutor", "scope"];
-/** The pause between reads of a pending job (the sidecar's read never waits, F11). */
+/** The pause between reads of a pending job (the sidecar's read never waits). */
 export const JOB_POLL_MS = 250;
 
 function pause(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Refusals that say why: held-out material, or (RW4d fix round 5) a
+/** Refusals that say why: held-out material, or a
  *  comparison withheld whole because a passage it drew on is held out now. */
 const SAYS_WHY = new Set(["exam_material", "comparison_withheld"]);
 
@@ -235,12 +234,12 @@ function failureLine(error: unknown, fallback: string): string {
   return code && SAYS_WHY.has(code) ? errorMessage(error) : fallback;
 }
 
-/** What the learner asked for: a library answer, or (CA5a) a comparison of
- *  these pins, which a retry or the personalization chip runs again (Codex
- *  review F5: never the ordinary answer and its notes in its place). A
+/** What the learner asked for: a library answer, or (the find list's two
+ *  sections) a comparison of these pins, which a retry or the personalization
+ *  chip runs again (never the ordinary answer and its notes in its place). A
  *  comparison's pins follow the learner's pins after it starts (a changed
  *  pin, an explicit compare), so a rerun never brings back a pin the learner
- *  removed (re-review F8). */
+ *  removed. */
 export type LibraryAskIntent = { kind: "ask" } | { kind: "compare"; pins: string[] };
 
 export interface LibraryAskState {
@@ -255,26 +254,26 @@ export interface LibraryAskState {
   tutor: Stage<LibraryTutorDto>;
   practice: Stage<FindPracticeResultDto>;
   peek: { key: string; phase: ModelActionPhase; view: SpanViewDto | null; title?: string | null } | null;
-  /** CA3: a comparison opened with no library answer (its request), else null. */
+  /** A comparison opened with no library answer (its request), else null. */
   direct?: CompareRequest | null;
-  /** CA3: the ask box's reading of named books (pending while read). */
+  /** The ask box's reading of named books (pending while read). */
   scope?: Stage<CompareScopeReadingDto>;
-  /** CA3: the routed line (absent before a comparison is asked). */
+  /** The routed line (absent before a comparison is asked). */
   chips?: ScopeChips | null;
-  /** CA3: the library's books, for "+ add a book". */
+  /** The library's books, for "+ add a book". */
   library?: LibraryBookDto[];
-  /** CA3: the request the comparison stage last ran (re-run by chips and refine). */
+  /** The request the comparison stage last ran (re-run by chips and refine). */
   lastCompare?: CompareRequest | null;
-  /** CA3: earlier tables of this comparison, newest last (never paid for twice). */
+  /** Earlier tables of this comparison, newest last (never paid for twice). */
   previous?: CompareTableDto[];
-  /** CA3: the refine box's reading. */
+  /** The refine box's reading. */
   refine?: Stage<CompareScopeReadingDto>;
-  /** CA3: the ask box couldn't read the words: comparing them all is one press away. */
+  /** The ask box couldn't read the words: comparing them all is one press away. */
   compareAllWords?: string | null;
-  /** What the tutor's answer is about: the pins, or the comparison shown (Codex
-   *  review F5, F6: an answer about a comparison is cleared when it is re-run). */
+  /** What the tutor's answer is about: the pins, or the comparison shown (an
+   *  answer about a comparison is cleared when it is re-run). */
   tutorBasis?: "pins" | "comparison" | null;
-  /** Codex review F8: a view asked for at the bound, waiting on the learner's choice of one to remove. */
+  /** A view asked for at the bound, waiting on the learner's choice of one to remove. */
   viewLimit?: { pending: string; views: string[] } | null;
 }
 
@@ -313,7 +312,7 @@ export function useLibraryAsk({
   openSourceId: string | null;
   onError: (message: string) => void;
 }) {
-  // Reader CA6b fix round 4: a comparison leads with the book its ask is
+  // A comparison leads with the book its ask is
   // anchored in (the second pane's book for an ask started there), else the open book.
   const openSourceRef = useRef(openSourceId);
   openSourceRef.current = openSourceId;
@@ -321,11 +320,11 @@ export function useLibraryAsk({
     (state ? state.request.identity?.sourceId ?? null : null) ?? openSourceRef.current, []);
   const settings = contract?.libraryAsk ?? null;
   const enabled = Boolean(settings);
-  // RW4d: keep this comparison and its perspectives field (absent while off).
+  // Keep this comparison and its perspectives field (absent while off).
   const keep = settings && contract?.compareKeep?.library ? contract.compareKeep : null;
-  // CA3: compare from anywhere (absent while reader_compare.scope_enabled is off).
+  // Compare from anywhere (absent while reader_compare.scope_enabled is off).
   const scopeOn = Boolean(settings?.compare && settings?.compareScope);
-  // CA4: the table by point (absent while reader_compare.by_point is off).
+  // The table by point (absent while reader_compare.by_point is off).
   const byPoint = Boolean(settings?.compare && settings?.compareByPoint);
   const [state, setState] = useState<LibraryAskState | null>(null);
   const keyRef = useRef(0);
@@ -351,7 +350,7 @@ export function useLibraryAsk({
 
   /** Start a stage's job and read it until it is done; null once cancelled or
    * superseded, whether it then answers or fails (a stale failure is dropped
-   * here, so no stage's catch sees it: re-review F12). */
+   * here, so no stage's catch sees it). */
   const runJob = useCallback(async <T,>(stage: JobStage, start: () => Promise<LibraryJobDto<T>>): Promise<T | null> => {
     cancelStage(stage);
     const epoch = epochsRef.current[stage];
@@ -359,7 +358,7 @@ export function useLibraryAsk({
     try {
       let job = await start();
       if (!live()) {
-        // Started after a cancel or after the Reader closed: cancel it, never read it (F13).
+        // Started after a cancel or after the Reader closed: cancel it, never read it.
         if (job.state === "pending") void api.readerLibraryJobCancel({ jobId: job.jobId }).catch(() => undefined);
         return null;
       }
@@ -416,7 +415,7 @@ export function useLibraryAsk({
       }));
       if (keyRef.current !== key || ask === null) return;
       update(key, () => ({ ask: { phase: "landed", value: ask, failure: null } }));
-      // Fewer than two pins left (F8): the ask reruns with the pin kept, and
+      // Fewer than two pins left: the ask reruns with the pin kept, and
       // compare waits for a second one, as in an ordinary ask.
       if (comparing) {
         if (intent.pins.length >= 2) await runCompareRef.current(key, ask.askId, intent.pins);
@@ -471,7 +470,7 @@ export function useLibraryAsk({
     if (!current) return;
     update(current.key, (s) => {
       const pinned = s.pinned.includes(hitKey) ? s.pinned.filter((k) => k !== hitKey) : [...s.pinned, hitKey];
-      // A comparison's intent follows the pins (F8); an ordinary ask stays one.
+      // A comparison's intent follows the pins; an ordinary ask stays one.
       return s.intent.kind === "compare" ? { pinned, intent: { kind: "compare", pins: pinned } } : { pinned };
     });
   }, [update]);
@@ -483,9 +482,9 @@ export function useLibraryAsk({
     return state.pinned.length >= 2 && sources.size >= 2;
   })();
 
-  /** CA3: run one comparison request in the compare stage (every door, chips and refine). */
+  /** Run one comparison request in the compare stage (every door, chips and refine). */
   const runCompare = useCallback(async (key: number, request: CompareRequest) => {
-    // Codex review F6: a tutor answer about the comparison being replaced is
+    // A tutor answer about the comparison being replaced is
     // about other passages: its job is cancelled and its answer cleared.
     const about = stateRef.current?.key === key ? stateRef.current.tutorBasis : null;
     if (about === "comparison") cancelStage("tutor");
@@ -508,13 +507,13 @@ export function useLibraryAsk({
     }
   }, [cancelStage, runJob, update]);
 
-  /** The pins' comparison (RW4a/RW4d; CA5a's compare of two sections runs it
-   *  once its ask lands). With CA3 on, the pins are one more door of the one request. */
+  /** The pins' comparison (the find list's compare of two sections runs it
+   *  once its ask lands). With compare from anywhere on, the pins are one more door of the one request. */
   const runPinsCompare = useCallback(async (key: number, askId: string, pinnedSpanKeys: string[], perspectives: string[] = []) => {
     const requested = keep?.perspectives ? perspectives.slice(0, keep.maxPerspectives) : [];
     const openSourceId = openOf(stateRef.current);
     if (scopeOn) {
-      // CA3: the pins are one more door of the one request.
+      // The pins are one more door of the one request.
       await runCompare(key, { door: "pins", askId, pinnedSpanKeys, openSourceId, requestedPerspectives: requested,
         identity: stateRef.current?.request.identity ?? null });
       return;
@@ -532,7 +531,7 @@ export function useLibraryAsk({
   }, [keep, openOf, runJob, update, scopeOn, runCompare]);
   runCompareRef.current = runPinsCompare;
 
-  /** Compare the pins; RW4d's requested perspectives go along only when given (and only while keep is on). */
+  /** Compare the pins; the requested perspectives go along only when given (and only while keep is on). */
   const compare = useCallback(async (perspectives: string[] = []) => {
     const current = stateRef.current;
     if (!current?.ask.value || !settings?.compare) return;
@@ -540,7 +539,7 @@ export function useLibraryAsk({
     await runPinsCompare(current.key, current.ask.value.askId, current.pinned, perspectives);
   }, [settings, runPinsCompare, update]);
 
-  /** Reader CA5a: compare two sections' passages through this same path. The
+  /** The find list: compare two sections' passages through this same path. The
    *  ask is anchored on the open section (its title is the question), both
    *  passages are pinned, and the comparison runs once the ask lands. The
    *  organizer's notes wait to be asked for ("write the notes"): the learner
@@ -550,7 +549,7 @@ export function useLibraryAsk({
     await run(request, settings?.personalizedDefault ?? true, { kind: "compare", pins });
   }, [run, settings]);
 
-  /** CA3: open a comparison with no library answer (the selection verb, the tutor's offer, the ask box). */
+  /** Open a comparison with no library answer (the selection verb, the tutor's offer, the ask box). */
   const compareFrom = useCallback((request: CompareRequest, chips: ScopeChips | null = null,
                                    library: LibraryBookDto[] = []) => {
     if (!enabled || !scopeOn) return;
@@ -568,8 +567,8 @@ export function useLibraryAsk({
     void runCompare(key, { ...request, openSourceId: request.openSourceId ?? openSourceId });
   }, [enabled, scopeOn, cancelStage, runCompare, openSourceId]);
 
-  /** CA3: the ask box (Ctrl+Shift+F; Ask on the library page): read the words for
-   *  named books first, then compare at once, or answer as today's library ask. */
+  /** The ask box (Ctrl+Shift+F; Ask on the library page): read the words for
+   *  named books first, then compare at once, or answer as the plain library ask. */
   const askBox = useCallback(async (request: LibraryAskRequest) => {
     if (!enabled) return;
     if (!scopeOn) {
@@ -600,13 +599,13 @@ export function useLibraryAsk({
       }, reading.library ?? []);
       return;
     }
-    // A library question (or a reading that failed): today's sources-first answer;
+    // A library question (or a reading that failed): the plain sources-first answer;
     // when nothing could be read, comparing all the books is one press away.
     const missed = !reading || reading.status === "fallback" && reading.reason !== "too_few_books" && reading.reason !== "cold_attempt";
     void run(request, settings?.personalizedDefault ?? true, { kind: "ask" }, missed ? { compareAllWords: request.query } : {});
   }, [enabled, scopeOn, settings, cancelStage, runJob, run, compareFrom]);
 
-  /** CA3: "compare all your books on …" after a reading that failed. */
+  /** "Compare all your books on …" after a reading that failed. */
   const compareAll = useCallback(() => {
     const current = stateRef.current;
     if (!current?.compareAllWords) return;
@@ -617,7 +616,7 @@ export function useLibraryAsk({
     });
   }, [compareFrom]);
 
-  /** CA3: a library answer's "compare these books": the answer's books, no pins. */
+  /** A library answer's "compare these books": the answer's books, no pins. */
   const compareBooks = useCallback(() => {
     const current = stateRef.current;
     const ask = current?.ask.value;
@@ -637,9 +636,9 @@ export function useLibraryAsk({
     current.compare.value?.askId ?? [...(current.previous ?? [])].reverse().find((table) => table.askId)?.askId
       ?? current.ask.value?.askId ?? null;
 
-  /** CA3: compare these books (the chips, or a refinement's change). An empty
+  /** Compare these books (the chips, or a refinement's change). An empty
    *  choice stops the comparison and keeps the picker: it never means "every
-   *  book" (Codex review F2). */
+   *  book". */
   const compareChosen = useCallback((current: LibraryAskState, books: LibraryBookDto[],
                                      chips: Partial<ScopeChips> = {}, perspectives?: string[]) => {
     const key = current.key;
@@ -669,11 +668,11 @@ export function useLibraryAsk({
     }
   }, [cancelStage, update, runCompare, compareFrom, openOf]);
 
-  /** CA3: the chips changed (× or "+ add a book"): the same request re-runs with those books. */
+  /** The chips changed (× or "+ add a book"): the same request re-runs with those books. */
   const setBooks = useCallback((books: LibraryBookDto[]) => {
     const current = stateRef.current;
     if (!current?.chips || !scopeOn) return;
-    // The learner's change corrects the reading that set the books shown (F9).
+    // The learner's change corrects the reading that set the books shown.
     const judgmentId = current.chips.judgmentId;
     if (judgmentId) {
       void api.readerCompareScopeCorrection({ judgmentId, sourceIds: books.map((book) => book.sourceId) }).catch(() => undefined);
@@ -681,11 +680,11 @@ export function useLibraryAsk({
     compareChosen(current, books);
   }, [scopeOn, compareChosen]);
 
-  /** CA3: "change": the learner rewords the ask box (a learner correction of the reading). */
+  /** "Change": the learner rewords the ask box (a learner correction of the reading). */
   const reword = useCallback((): string | null => {
     const current = stateRef.current;
     const chips = current?.chips;
-    // Rewording corrects the ask box's reading of the words (F9), not a refinement's.
+    // Rewording corrects the ask box's reading of the words, not a refinement's.
     const judgmentId = chips?.askJudgmentId ?? null;
     if (judgmentId) {
       void api.readerCompareScopeCorrection({ judgmentId, sourceIds: null }).catch(() => undefined);
@@ -693,7 +692,7 @@ export function useLibraryAsk({
     return chips?.words ?? current?.request.query ?? null;
   }, []);
 
-  /** CA3: the refine box (`/`): other books change the chips; a view becomes a requested perspective. */
+  /** The refine box (`/`): other books change the chips; a view becomes a requested perspective. */
   const refine = useCallback(async (words: string) => {
     const current = stateRef.current;
     const text = words.trim();
@@ -720,7 +719,7 @@ export function useLibraryAsk({
       const books = ids.map((sourceId) => ({ sourceId, title: titles.get(sourceId) ?? sourceId }));
       update(key, () => ({ refine: { phase: "landed", value: reading, failure: null } }));
       // The books now come from this reading: a later × corrects it, not the
-      // ask box's (Codex review F9); "change" still rewords the ask box's.
+      // ask box's; "change" still rewords the ask box's.
       compareChosen(now, books, { unmatched: reading.unmatched ?? null,
         judgmentId: reading.judgmentId ?? now.chips?.judgmentId ?? null });
       return;
@@ -728,7 +727,7 @@ export function useLibraryAsk({
     if (now && reading?.status === "read" && reading.intent === "views" && askId && keep?.perspectives) {
       const before = now.lastCompare?.requestedPerspectives ?? [];
       if (!before.includes(text) && before.length >= keep.maxPerspectives) {
-        // Codex review F8 (§5.4): at the bound nothing is dropped unasked; the
+        // At the bound nothing is dropped unasked; the
         // learner chooses which view to remove for this one.
         update(key, () => ({ refine: IDLE, viewLimit: { pending: text, views: before } }));
         return;
@@ -743,7 +742,7 @@ export function useLibraryAsk({
     update(key, () => ({ refine: { phase: "failed", value: reading, failure: SCOPE_COPY.refineMissed } }));
   }, [scopeOn, keep, update, runJob, runCompare, compareChosen, openOf]);
 
-  /** Codex review F8: at the bound, the learner removes one view and the waiting one is added. */
+  /** At the bound, the learner removes one view and the waiting one is added. */
   const replaceView = useCallback((remove: string) => {
     const current = stateRef.current;
     const limit = current?.viewLimit;
@@ -759,12 +758,12 @@ export function useLibraryAsk({
     if (current?.viewLimit) update(current.key, () => ({ viewLimit: null }));
   }, [update]);
 
-  /** The tutor over the pins, or (CA3, `about: "comparison"`) over the
-   *  comparison shown: its passages, every block of an anchor (Codex review F4,
-   *  F5), whatever is pinned. A comparison with no library answer asks about it.
-   *  The comparison is named, never sent as keys: a stored one by its id
-   *  (Codex re-review F10), one not stored by the passages the server kept
-   *  for it (`passagesId`, Codex final verify F10). The server reads every
+  /** The tutor over the pins, or (`about: "comparison"`) over the
+   *  comparison shown: its passages, every block of an anchor,
+   *  whatever is pinned. A comparison with no library answer asks about it.
+   *  The comparison is named, never sent as keys: a stored one by its id,
+   *  one not stored by the passages the server kept
+   *  for it (`passagesId`). The server reads every
    *  passage it compared, however many, so none is cut to fit the request. */
   const askTutor = useCallback(async (question: string, about?: "pins" | "comparison") => {
     const current = stateRef.current;
@@ -792,10 +791,10 @@ export function useLibraryAsk({
     }
   }, [runJob, update]);
 
-  /** "Practice this question": the same find_practice call as DL3's box (proposes only). */
+  /** "Practice this question": the same find_practice call the other practice offers make (proposes only). */
   const practice = useCallback(async () => {
     const current = stateRef.current;
-    // CA3: "practice this" on a comparison with no library answer: its question.
+    // "Practice this" on a comparison with no library answer: its question.
     const ask = current?.ask.value ?? (current?.direct ? {
       query: current.compare.value?.scope?.question ?? current.request.query, learningObjectIds: [] as string[],
       extractionId: current.request.extractionId } : null);
@@ -824,7 +823,7 @@ export function useLibraryAsk({
   const peek = useCallback(async (hitKey: string, title: string | null = null) => {
     const current = stateRef.current;
     const hit = current?.ask.value?.hits.find((h) => h.key === hitKey);
-    // CA4: a compared passage that is not a library hit (a cell of the table) is
+    // A compared passage that is not a library hit (a cell of the table) is
     // named by its own key; only while the table is by point.
     const at = hitKey.indexOf(":");
     const target = hit ? { extractionId: hit.extractionId, spanId: hit.spanId }
@@ -854,7 +853,7 @@ export function useLibraryAsk({
   }, [cancelStage]);
 
   // Leaving the Reader: every job still running is cancelled and no longer
-  // read, and a job that starts afterwards is cancelled unread (re-review F13).
+  // read, and a job that starts afterwards is cancelled unread.
   useEffect(() => () => {
     for (const stage of JOB_STAGES) cancelStage(stage);
     keyRef.current += 1;
@@ -869,14 +868,14 @@ export function useLibraryAsk({
     }
   }, [enabled, cancelStage]);
 
-  /** CA3: run the last comparison request again (a retry after a failure). */
+  /** Run the last comparison request again (a retry after a failure). */
   const retryCompare = useCallback(() => {
     const current = stateRef.current;
     const last = current?.lastCompare;
     if (current && last) void runCompare(current.key, last);
   }, [runCompare]);
 
-  /** CA4 (§5.3): "compare again by point ▸" on a v1 comparison: its passages
+  /** "Compare again by point ▸" on a v1 comparison: its passages
    *  compared again (one paid comparison, said on the button), by point. */
   const compareAgain = useCallback((table: CompareTableDto) => {
     const current = stateRef.current;
@@ -886,7 +885,7 @@ export function useLibraryAsk({
     const requested = keep?.perspectives ? (table.requestedPerspectives ?? []).slice(0, keep.maxPerspectives) : [];
     const openSourceId = openOf(current);
     if (scopeOn) {
-      // The books shown, and only those (Codex review F6): pins alone don't
+      // The books shown, and only those: pins alone don't
       // narrow discovery, so a comparison the learner narrowed to two books
       // would widen to every book with a passage.
       const sourceIds = [...new Set(table.rows.map((row) => row.sourceId).filter((id): id is string => Boolean(id)))];
@@ -910,7 +909,7 @@ export function useLibraryAsk({
     })();
   }, [byPoint, settings, keep, scopeOn, runCompare, openOf, update, runJob]);
 
-  /** CA4 (§5.4, Codex review F7): "where else is this explained? ▸" on a view
+  /** "Where else is this explained? ▸" on a view
    *  no book fills: a library ask (the palette's verb) on the comparison's
    *  question in that view's words, from the same open book and passage, so
    *  the server derives the same caller. It may find a passage the
@@ -920,7 +919,7 @@ export function useLibraryAsk({
     const view = words.trim();
     if (!current || !byPoint || !view) return;
     const question = (asked ?? current.compare.value?.scope?.question ?? current.compare.value?.query ?? current.request.query ?? "").trim();
-    // Fix round 5 (verify finding 1): the follow-on ask keeps the book it came from.
+    // The follow-on ask keeps the book it came from.
     void run({ query: question ? `${question}: ${view}` : view, entry: "where_else_explained",
       extractionId: current.request.extractionId, spanIds: current.request.spanIds, identity: current.request.identity },
     current.personalized);
@@ -929,10 +928,10 @@ export function useLibraryAsk({
   return {
     enabled, settings, keep, state, open: state !== null, ask, retry, setPersonalized, retryNotes, togglePin, canCompare,
     compare, compareWith, askTutor, practice, peek, closePeek, close, cancelNotes, cancelCompare, cancelTutor,
-    // CA3 (absent in effect while scopeOn is false: each returns without a call).
+    // Compare from anywhere (absent in effect while scopeOn is false: each returns without a call).
     scopeOn, askBox, compareFrom, compareBooks, compareAll, setBooks, reword, refine, retryCompare,
     replaceView, keepViews,
-    // CA4 (absent in effect while byPoint is false).
+    // The table by point (absent in effect while byPoint is false).
     byPoint, compareAgain, whereElse,
   };
 }

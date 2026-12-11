@@ -1,5 +1,4 @@
-// RW1a's inquiry orchestration (reader workbench spec §4.1), moved out of
-// ReaderScreen by the RW3a hook extraction with no behaviour change.
+// The Reader's inquiry orchestration.
 //
 // The Ask and its branches (a follow-up names its parent exchange), the
 // durable history, the return stack and its detours (a branch, a peek,
@@ -69,13 +68,13 @@ import {
 } from "./returnStack";
 import { useListenerHub, useScopeClaim, useWindowPaused } from "../desks/lifecycle";
 
-// The passage quick check's poll (F4): every 3 s for at most 10 minutes (the
+// The passage quick check's poll: every 3 s for at most 10 minutes (the
 // Codex turn timeout is 8), then it fails as timed out.
 export const INQUIRY_CHECK_POLL_MS = 3000;
 export const INQUIRY_CHECK_MAX_POLLS = 200;
 
-/** The failed line for a spend refusal, by which limit stopped it (re-review
- *  F15): no price set for a metered model, or over the per-check limit. */
+/** The failed line for a spend refusal, by which limit stopped it: no price set
+ *  for a metered model, or over the per-check limit. */
 function spendRefusalLine(refusal: string | null | undefined): string {
   if (refusal === "no_price") return "Couldn't write a quick check: no price is set for this model, so LearnLoop won't spend on it.";
   if (refusal === "over_cap") return "Couldn't write a quick check: it would cost more than the spending limit for one quick check, so LearnLoop didn't send it.";
@@ -91,7 +90,7 @@ function newKey(): string {
 }
 
 /** The reconnect line: an open inquiry's root, asked "does this make sense now?". */
-/** Reader CA6b: an Ask anchored on side by side's second pane (its book, its selection). */
+/** An Ask anchored on side by side's second pane (its book, its selection). */
 export interface AskAnchor {
   about: AskAbout;
   spanId: string;
@@ -99,8 +98,8 @@ export interface AskAnchor {
   selectionQuote: string | null;
 }
 
-/** What a submitted Ask may override: RW1b's routed answer mode and funnel
- *  names, RW1c's retrieval intent, and (Reader CA6b) the second pane's anchor. */
+/** What a submitted Ask may override: the intent box's routed answer mode and funnel
+ *  names, the tutor's retrieval intent, and the second pane's anchor. */
 export interface AskOverride {
   answerMode?: ReaderAnswerMode;
   meta?: Record<string, unknown>;
@@ -123,7 +122,7 @@ export interface InquiryCheckState {
   /** The durable job writing it (reader.reconnect_answer's batch). */
   batchId?: string | null;
   /** This client wait's generation: a retry can get the same live batch
-   *  back, so a poll settles or updates only its own wait (F14). */
+   *  back, so a poll settles or updates only its own wait. */
   waitId?: string | null;
   /** Polls so far, and rejected polls in a row (the sidecar unreachable). */
   attempts?: number;
@@ -161,7 +160,7 @@ export interface WindowAsk {
 export interface ReaderInquiryInput {
   render: ReaderRenderViewDto | null;
   offline: boolean;
-  /** RW1a's switch (reader_inquiry.enabled). */
+  /** The inquiry's switch (reader_inquiry.enabled). */
   inquiry: boolean;
   /** Skim with inquiry on: no reconnect line. */
   muted: boolean;
@@ -188,17 +187,17 @@ export interface ReaderInquiryInput {
   jumpGuardRef: MutableRefObject<number>;
   bodyRef: RefObject<HTMLDivElement | null>;
   askComposerRef: RefObject<HTMLTextAreaElement | null>;
-  /** A walk of the return stack landed the learner on this passage (RW3a:
-   *  no margin mark greets them there). */
+  /** A walk of the return stack landed the learner on this passage (no
+   *  margin mark greets them there). */
   onRestored?: (spanId: string | null) => void;
-  /** RW1c: the bound workbench session the learner is working in, if any, so
+  /** The bound workbench session the learner is working in, if any, so
    *  the tutor's retrieval reads as that item's practice (never wider). */
   workbenchSessionRef?: MutableRefObject<string | null>;
-  /** RW1c: the composer's personalized chip while the tutor looks things up
+  /** The composer's personalized chip while the tutor looks things up
    *  (null: retrieval off, nothing sent and the server's default holds). */
   personalizedRef?: MutableRefObject<boolean | null>;
-  /** Reader CA6b: an empty Enter in side by side's second pane: the composer's
-   *  next new question is anchored there (null: the open book, as before). */
+  /** An empty Enter in side by side's second pane: the composer's
+   *  next new question is anchored there (null: the open book). */
   composerAnchorRef?: MutableRefObject<AskAnchor | null>;
   /** On a desk: asks go to the desk's companion (a reconnect's "still unclear" branches there). */
   askElsewhere?: ((ask: WindowAsk) => void) | null;
@@ -234,13 +233,13 @@ export interface ReaderInquiry {
   passageCheckOffered: boolean;
   submitAsk: (asked: string, parent: ReaderExchange | null, override?: AskOverride) => Promise<void>;
   ask: () => void;
-  /** Reader CA6b (re-review F8): the stack handed back across a remount. */
+  /** The stack handed back across a remount. */
   seedReturnStack: (stack: ReturnStack) => void;
-  /** "try again": the request that just failed (re-review F10). */
+  /** "try again": the request that just failed. */
   retryAsk: () => void;
-  /** A new composer opened: a failed request is not its own (re-review F10). */
+  /** A new composer opened: a failed request is not its own. */
   forgetFailedAsk: () => void;
-  /** RW1c: "another way" and "that didn't help…" under an answer. */
+  /** "Another way" and "that didn't help…" under an answer. */
   askAnotherWay: (exchange: ReaderExchange) => void;
   askDidntHelp: (exchange: ReaderExchange, text: string) => void;
   cancelAsk: () => void;
@@ -262,7 +261,7 @@ export interface ReaderInquiry {
   peekPassage: (spanId: string) => void;
   /** Walk the stack to an entry: restore its passage, selection and tab. */
   restoreEntry: (next: ReturnStack, target: ReturnEntry, via: string) => Promise<void>;
-  /** Scrolling the source (reading position, the visit, the RW1a ends). */
+  /** Scrolling the source (reading position, the visit, the inquiry's ends). */
   onBodyScroll: () => void;
   /** openSource: a detour from the source left a moment ago, or reading. */
   noteSourceOpened: (card: SourceLibraryCard, extractionId: string, jumpSpan: string | undefined, via: "search" | "restore" | undefined) => void;
@@ -270,17 +269,17 @@ export interface ReaderInquiry {
   rememberLeftSource: (entry: ReturnEntry) => void;
   /** Per-source reset (the return stack itself survives a detour into another source). */
   resetInquiryState: () => void;
-  /** Reader CA6: push side by side's crumb from the reading position, carrying
+  /** Push side by side's crumb from the reading position, carrying
    *  its second pane; its entry id (null: no return stack). */
   pushSideBySide: (label: string, target: PaneTarget) => string | null;
-  /** Reader CA6: another section opened beside the same passage: the current
+  /** Another section opened beside the same passage: the current
    *  crumb now names it (same entry id); false when it is not the current entry. */
   replaceSideBySide: (entryId: string, label: string, target: PaneTarget) => boolean;
-  /** Reader CA6b (final verify F8): side by side's crumb, while it is the
+  /** Side by side's crumb, while it is the
    *  current entry, takes the pair as it is now (the second pane's section
    *  and passage) and the main pane's passage now; false when it is not. */
   snapshotSideBySide: (label: string, target: PaneTarget) => boolean;
-  /** Reader CA6: the learner closed side by side; its crumb goes if it is the current entry (nothing moves). */
+  /** The learner closed side by side; its crumb goes if it is the current entry (nothing moves). */
   dropDetour: (entryId: string) => void;
   /** On a desk: a companion answer about this reading landed. It joins the history (so its reconnect and status
    *  name it) and, as a follow-up, joins the detours with its parent, as a branch in the Ask rail does. */
@@ -298,7 +297,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   const { visitPayload, touchVisit, noteBackToReading, noteUsableResult } = visit;
   const [question, setQuestion] = useState("");
   const [askComposerVersion, setAskComposerVersion] = useState(0);
-  // RW1a branches: the exchange a follow-up continues (null starts a new root).
+  // Branches: the exchange a follow-up continues (null starts a new root).
   const [parentExchange, setParentExchange] = useState<ReaderExchange | null>(null);
   const askEpoch = useRef(0);
   // The Ask history's hydration: the exchanges already hydrated (only new ones are folded), and a count a source reset
@@ -308,7 +307,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   const askPending = useRef(false);
   useEffect(() => () => { askEpoch.current += 1; }, []);
   const [history, setHistory] = useState<ReaderExchange[]>([]);
-  // Reader CA6b (Codex review F1): an inquiry about the book beside lives in
+  // An inquiry about the book beside lives in
   // that book's history, so its status, checks and reconnect answers name
   // that reading (the sidecar refuses an exchange under another reading).
   const historyRef = useRef(history);
@@ -319,7 +318,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   useScopeClaim("menu", askFindOpen);
   const [askFindQuery, setAskFindQuery] = useState("");
   const askFindInputRef = useRef<HTMLInputElement | null>(null);
-  // RW1a (reader_inquiry): the return stack and its detour strip; the
+  // With reader_inquiry on: the return stack and its detour strip; the
   // reconnect line; each inquiry's passage-scoped quick check; the root
   // commitments made from the status chips; a static "•" on the Ask tab
   // when something lands there while the learner is elsewhere.
@@ -336,7 +335,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   // walked-back detour settles).
   const reconnectBaseRef = useRef(0);
   const [inquiryChecks, setInquiryChecks] = useState<Record<string, InquiryCheckState>>({});
-  // The funnel record of each queued quick check (F8): its batch, the visit
+  // The funnel record of each queued quick check: its batch, the visit
   // that asked, when, and the learner's activity snapshot for the wait; and
   // the client wait now watching it (only that wait may settle it).
   const inquiryJobsRef = useRef<Record<string, {
@@ -349,21 +348,21 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   const [inquiryCommitments, setInquiryCommitments] = useState<Record<string, InquiryCommitment[]>>({});
   const [askTabMarked, setAskTabMarked] = useState(false);
 
-  // Reader CA6b (Codex review F3): the request that just failed, so "try
+  // The request that just failed, so "try
   // again" asks it with the same grounding -- its parent, its anchor (the
   // book beside's passage) and its routed answer mode -- whatever the open
   // book's selection is now. It is the failed request of THIS source and
-  // composer only (Codex re-review F10): a source reset or a new composer
+  // composer only: a source reset or a new composer
   // forgets it.
   const failedAskRef = useRef<{ asked: string; parent: ReaderExchange | null; override?: AskOverride } | null>(null);
-  // The composer's generation (final verify F10): every new composer, source
+  // The composer's generation: every new composer, source
   // reset, selection or thread is a new retry generation. A request
   // remembers the generation it was asked from, and its failure may leave a
   // retry only while that generation is still the current one, so a failure
   // landing after a new composer opened never gives that composer its
   // grounding.
   const composerGenRef = useRef(0);
-  // Fix round 4 (verify finding 4): the composer itself -- a new composer (the
+  // The composer itself -- a new composer (the
   // second pane's, or back to the open book's) or a source reset, not a
   // selection or thread change. A request's answer becomes the thread to
   // follow up, and empties the box, only while the composer it was asked
@@ -385,7 +384,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     setHistoryOpens((value) => value + 1);
     setAskFindOpen(false);
     setAskFindQuery("");
-    // RW1a per-source state. The return stack itself survives a detour into
+    // The inquiry's per-source state. The return stack itself survives a detour into
     // another source; openSource decides whether it continues or resets.
     setReconnect(null);
     setInquiryChecks({});
@@ -403,11 +402,11 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     jumpSpan: string | undefined,
     via: "search" | "restore" | undefined,
   ) => {
-    // RW1a (reader_inquiry on): opening another source after leaving one
+    // With reader_inquiry on, opening another source after leaving one
     // -- a search hit or its library card -- is a detour from the passage
     // left a moment ago (Alt+← goes back to it); a restore walks the stack.
     // Reopening the same source, or the first open of a visit, is reading.
-    // Switched off there is no return stack at all (F5).
+    // Switched off there is no return stack at all.
     const left = lastSourceRef.current;
     if (inquiryRef.current && via !== "restore" && left && left.sourceId !== card.sourceId) {
       const entry: ReturnEntry = {
@@ -465,7 +464,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
           answerMd: exchange.answerMd,
           answerMode: exchange.answerMode,
           createdAt: exchange.createdAt,
-          // RW1c: the answer's modes (absent on exchanges before RW1c).
+          // The answer's modes (absent on exchanges saved without them).
           ...(exchange.tutor ? { tutor: exchange.tutor } : {}),
         }));
         setHistory((current) => {
@@ -487,9 +486,9 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
 
   useEffect(() => {
     if (!render || offline || !readingSpan) return;
-    // RW1a: while a detour is open, the saved position stays at its root --
+    // While a detour is open, the saved position stays at its root --
     // "where I was" -- so a restart restores the root and nothing else (the
-    // return stack is visit state, P3 §12).
+    // return stack is visit state).
     const root = inquiry && hasDetour(returnStack) ? returnStack.entries[0] : null;
     const saved = root && root.sourceId === render.sourceId && root.spanId ? root.spanId : readingSpan;
     try {
@@ -500,7 +499,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     }
   }, [inquiry, render, offline, readingSpan, returnStack]);
 
-  // ── RW1a: the return stack, detours and the reconnect line ─────────────────
+  // ── The return stack, detours and the reconnect line ───────────────────────
 
   const passageLabel = useCallback((spanId: string | null): string => {
     const section = spanId ? guideSectionBySpan.get(spanId) : undefined;
@@ -560,11 +559,11 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     return true;
   }, []);
 
-  /** Reader CA6b (final verify F8): the crumb as side by side is now, just
+  /** The crumb as side by side is now, just
    *  before a handoff leaves it (check me, work through). The pair in the
-   *  crumb was the one first opened or replaced: moving the second pane
-   *  (by hand or follow along) or reading on in the main pane did not change
-   *  it, so walking back would have reopened where side by side began. */
+   *  crumb is the one first opened or replaced: moving the second pane
+   *  (by hand or follow along) or reading on in the main pane does not change
+   *  it, so without this walking back would reopen where side by side began. */
   const snapshotSideBySide = useCallback((label: string, target: PaneTarget): boolean => {
     const stack = returnStackRef.current;
     const current = stack.entries[stack.cursor];
@@ -576,7 +575,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     return true;
   }, [readingSpan, activeSpan]);
 
-  /** Reader CA6b (Codex re-review F8): the trail back to side by side the
+  /** The trail back to side by side the
    *  Reader was handed when it opened again (besideTrail), as the stack. */
   const seedReturnStack = useCallback((stack: ReturnStack) => {
     if (!inquiry) return;
@@ -631,7 +630,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     jumpGuardRef.current = Date.now() + 1500;
     const previous = returnStackRef.current;
     // Back at the origin, every detour not yet returned completes (once: a
-    // walk forward and back again returns nothing new, F7).
+    // walk forward and back again returns nothing new).
     const returning = next.cursor === 0 ? unreturnedDetours(previous) : [];
     const settled = markReturned(next, returning.map((detour) => detour.id));
     returnStackRef.current = settled;
@@ -678,7 +677,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     setSelection, setSelectionActions, setRailTab, bodyRef, onRestored]);
 
   // Scrolling the source: reading position, active time, "back to reading",
-  // and the two RW1a things a screen of scrolling ends -- the reconnect line
+  // and the two inquiry things a screen of scrolling ends -- the reconnect line
   // (ignored, nothing recorded) and a detour already walked back to its root.
   const onBodyScroll = useCallback(() => {
     onReadingScroll();
@@ -707,7 +706,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     if (railTab === "ask") setAskTabMarked(false);
   }, [railTab]);
 
-  // Alt+← / Alt+→ walk the return stack (UX §3.5; K7 keeps the capture).
+  // Alt+← / Alt+→ walk the return stack (the bare-Alt gesture keeps the capture).
   const hub = useListenerHub();
   useEffect(() => {
     if (!inquiry || !render) return;
@@ -731,14 +730,14 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   const submitAsk = useCallback(async (
     asked: string,
     parent: ReaderExchange | null,
-    // RW1b: a routed Ask runs in its routed answer mode, and its funnel event
+    // A routed Ask runs in its routed answer mode, and its funnel event
     // names the intention and the entry (the intent box or its palette).
     override?: AskOverride,
   ) => {
     // A follow-up keeps its saved anchor even when the current selection moves.
     // New roots use the capture selection (the same selection Notes>Capture
     // acts on), then the jump/resume fallback.
-    // Reader CA6b: a new root asked in the second pane is anchored there (its
+    // A new root asked in the second pane is anchored there (its
     // book and selection); a follow-up keeps the book its thread was about.
     const anchor = parent ? null : override?.anchor ?? null;
     const about = parent ? parent.about ?? null : anchor?.about ?? null;
@@ -779,7 +778,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
       const answer = await api.readerAsk({
         extractionId: askReading,
         spanId: groundingSpan,
-        // Follow-ups Nov 1: every passage named with the reading it is in (the exchange's book).
+        // Every passage named with the reading it is in (the exchange's book).
         spanKeys: passageKeys(askReading, [groundingSpan, ...selectionSpanIds]),
         question: asked,
         ...(inquiry ? { parentExchangeId: parent?.id ?? null } : {}),
@@ -787,12 +786,12 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
         selectionSpanIds,
         selectionQuote,
         ...(inquiry && selectionSourceQuote ? { selectionSourceQuote } : {}),
-        // RW1c: inside a bound workbench session the retrieval reads as its item's practice.
+        // Inside a bound workbench session the retrieval reads as its item's practice.
         ...(workbenchSessionRef?.current ? { workbenchSessionId: workbenchSessionRef.current } : {}),
-        // RW1c (Codex review F8): the visible personalized chip, for every
+        // The visible personalized chip, for every
         // question and follow-up (another way and that didn't help included).
         ...(personalizedRef && personalizedRef.current !== null ? { personalized: personalizedRef.current } : {}),
-        // RW1c: "another way" / "that didn't help" (only sent from their buttons).
+        // "Another way" / "that didn't help" (only sent from their buttons).
         ...(override?.retrievalIntent && override.retrievalIntent !== "explain"
           ? { retrievalIntent: override.retrievalIntent } : {}),
       });
@@ -823,7 +822,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
         answerMd: answer.answerMd,
         answerMode: answer.answerMode,
         createdAt: new Date().toISOString(),
-        // RW1c: the answer's modes and, while offers are on, its offers (this visit only).
+        // The answer's modes and, while offers are on, its offers (this visit only).
         ...(answer.tutor ? { tutor: answer.tutor } : {}),
         ...(answer.tutorOffers ? {
           offers: {
@@ -834,13 +833,13 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
         } : {}),
         ...(about ? { about } : {}),
       };
-      // Fix round 4 (finding 4): still the composer it was asked from?
+      // Still the composer it was asked from?
       const ownComposer = composerOpen === composerOpenRef.current;
       if (inquiry) {
         if (ownComposer) setParentExchange(exchange);
         setAskPhase("idle");
         if (railTab !== "ask") setAskTabMarked(true);
-        // A thread about the book beside (CA6b) is no detour of the open book's.
+        // A thread about the book beside is no detour of the open book's.
         if (parent && !about) {
           // A branch is a detour: the strip shows the inquiry's path.
           const branchEntry = (target: ReaderExchange, label: string): ReturnEntry => ({
@@ -868,13 +867,13 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
       setQuestion("");
       // WebKit can retain the submitted textarea's stale compositing layer when
       // the completed exchange mounts below it. Remounting gives the next Ask a
-      // fresh input surface. A landed answer never moves focus (W12): focus
+      // fresh input surface. A landed answer never moves focus: focus
       // returns to the composer only if the learner was still in it.
       const composerHadFocus = document.activeElement === askComposerRef.current;
       setAskComposerVersion((version) => version + 1);
-      // On the Ask tab the answer comes into view (UX finishing pass, re-test
-      // #4: it arrived below the fold and the box just emptied), at once, not
-      // animated (G54). Focus stays where it was: the composer keeps it only
+      // On the Ask tab the answer comes into view (else it can arrive below
+      // the fold while the box just empties), at once, not
+      // animated. Focus stays where it was: the composer keeps it only
       // if the learner was still in it, without pulling the view back up.
       const onAskTab = railTab === "ask";
       if (composerHadFocus || onAskTab) {
@@ -898,17 +897,17 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
             model_wait_ms: Date.now() - job.startedAt, activity_during_wait: activitySince(job.activity),
           },
         });
-        // Model unreachable, capped and sidecar-down render in place (W14). An
+        // Model unreachable, capped and sidecar-down render in place. An
         // unexpected failure still reaches the app's error line too: that is
-        // the ported branch's contract (its retry test, G1).
+        // the clarification threads' contract.
         if (inquiry) setAskPhase(phase);
         if (!inquiry || phase === "failed") onError(errorMessage(error));
         // The learner's words stay in the composer for "try again", which
-        // asks them with this request's grounding (Codex review F3).
-        // Not into another composer opened meanwhile (fix round 4): its draft is its own.
+        // asks them with this request's grounding.
+        // Not into another composer opened meanwhile: its draft is its own.
         if (inquiry && asked !== question.trim() && composerOpen === composerOpenRef.current) setQuestion(asked);
-        // Only while the composer it was asked from is still the one open
-        // (final verify F10): otherwise ↵ and "try again" ask afresh there.
+        // Only while the composer it was asked from is still the one open:
+        // otherwise ↵ and "try again" ask afresh there.
         if (composer === composerGenRef.current) failedAskRef.current = { asked, parent, ...(override ? { override } : {}) };
       }
     } finally {
@@ -923,14 +922,14 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
 
   const ask = useCallback(() => {
     // ↵ on the words that just failed (still in the composer): the same
-    // request (Codex review F3), while that failure is still this source's
-    // and this composer's (re-review F10).
+    // request, while that failure is still this source's
+    // and this composer's.
     const failed = failedAskRef.current;
     if (failed && failed.asked === question.trim()) {
       void submitAsk(failed.asked, failed.parent, failed.override);
       return;
     }
-    // Reader CA6b: a new question from the composer the second pane opened is about that pane's selection.
+    // A new question from the composer the second pane opened is about that pane's selection.
     const anchor = composerAnchorRef?.current ?? null;
     if (anchor && !(inquiry && parentExchange)) {
       void submitAsk(question.trim(), null, { anchor });
@@ -939,7 +938,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     void submitAsk(question.trim(), inquiry ? parentExchange : null);
   }, [submitAsk, question, inquiry, parentExchange, composerAnchorRef]);
 
-  /** "try again": the request that failed, explicitly (re-review F10); with none, an ordinary ask. */
+  /** "try again": the request that failed, explicitly; with none, an ordinary ask. */
   const retryAsk = useCallback(() => {
     const failed = failedAskRef.current;
     if (failed) {
@@ -961,7 +960,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     composerGenRef.current += 1;
   }, [selection, parentExchange]);
 
-  /** RW1c: "another way" under an answer -- a follow-up that retrieves with
+  /** "Another way" under an answer -- a follow-up that retrieves with
    *  intent alternative, every passage the inquiry showed excluded (server-side). */
   const askAnotherWay = useCallback((exchange: ReaderExchange) => {
     void submitAsk(TUTOR_COPY.anotherWayQuestion, exchange, {
@@ -969,7 +968,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     });
   }, [submitAsk]);
 
-  /** RW1c: "that didn't help…" -- its text (optional) starts a branch that
+  /** "That didn't help…" -- its text (optional) starts a branch that
    *  retrieves with intent remediate for the inquiry's named gaps. */
   const askDidntHelp = useCallback((exchange: ReaderExchange, text: string) => {
     void submitAsk(text || TUTOR_COPY.didntHelpDefault, exchange, {
@@ -998,7 +997,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     }
   }, [visitPayload, setBusy]);
 
-  // ── RW1a: inquiry status, reconnect answers and the passage quick check ───
+  // ── Inquiry status, reconnect answers and the passage quick check ─────────
 
   /** The reading an inquiry was asked in (the book beside's, for a thread about it). */
   const extractionOf = useCallback((rootId: string): string => (
@@ -1045,7 +1044,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   }, [inquiryCommitments, annotations]);
 
   // One commitment per inquiry and preset, whichever surface asks (the Ask
-  // chip, the recap card, Wrap up; RW6a review F2): a request in flight
+  // chip, the recap card, Wrap up): a request in flight
   // refuses a second, and a retry after an uncertain result reuses its key so
   // the server keeps one commitment.
   const commitPendingRef = useRef<Set<string>>(new Set());
@@ -1060,7 +1059,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     commitPendingRef.current.add(slot);
     const key = commitKeysRef.current[slot] ?? (commitKeysRef.current[slot] = newKey());
     const spanIds = root.selectionSpanIds.length ? root.selectionSpanIds : [root.spanId];
-    // Reader CA6b (Codex review F1): a thread about the book beside commits
+    // A thread about the book beside commits
     // on that book, its revision and reading, never the open one's.
     const about = root.about ?? null;
     if (about && !about.revisionId) {
@@ -1095,8 +1094,8 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     }
   }, [render, offline, committedFor, visitPayload, refreshAnnotations, onError, setArc]);
 
-  /** "open" on an inquiry named elsewhere (the recap card, Wrap up; RW6a
-   *  review F5): the Ask rail with that inquiry expanded and in view, any find
+  /** "open" on an inquiry named elsewhere (the recap card, Wrap up): the Ask
+   *  rail with that inquiry expanded and in view, any find
    *  filter that could hide it cleared, its passage shown, and a crumb on the
    *  detour strip for the way back. An id not in this source's history falls
    *  back to a peek at the passage. */
@@ -1130,12 +1129,12 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     });
   }, [history, render, peekPassage, pushDetours, sourceTitle, jumpToSpan, setRailTab]);
 
-  /** End a quick check's wait in the funnel, once (F8): its status, the
+  /** End a quick check's wait in the funnel, once: its status, the
    *  route it came from, and what the learner did while it was written.
    *  Only the wait for ``batchId`` *and* ``waitId`` is settled: a late answer
    *  for an earlier batch, or for an earlier wait on the same live batch (a
    *  retry the enqueue handed the same batch), never records or ends the
-   *  retry's wait (F14). */
+   *  retry's wait. */
   const settleInquiryJob = useCallback((rootId: string, batchId: string | null, waitId: string | null, status: "completed" | "failed" | "cancelled", extra: {
     failureReason?: string | null; model?: string | null; promptVersion?: string | null;
   } = {}) => {
@@ -1170,7 +1169,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   const startQuickCheck = useCallback(async (rootId: string, via: "inline" | "rail") => {
     if (!render || offline) return;
     setInquiryChecks((checks) => ({ ...checks, [rootId]: { phase: "pending", question: null, attempts: 0, pollErrors: 0, batchId: null } }));
-    // This wait's own generation (F14): the enqueue may hand a retry the same
+    // This wait's own generation: the enqueue may hand a retry the same
     // live batch, so polls are told apart by the wait, not only the batch.
     const waitId = newKey();
     const visitIds = visitPayload();
@@ -1249,7 +1248,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
       return;
     }
     if (answer === "still_unclear") {
-      // "What's still unclear?" starts a branch from the root (W5): with text
+      // "What's still unclear?" starts a branch from the root: with text
       // it is asked now; without, the composer opens on the root.
       const root = history.find((item) => item.id === line.rootId) ?? null;
       if (!root) return;
@@ -1268,7 +1267,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
   // the job's own state until it lands, fails (said in place: capped, the
   // model unreachable, refused), is cancelled or times out. A sidecar that
   // stops answering shows as offline and the poll carries on, so the check
-  // still lands when it comes back (F4).
+  // still lands when it comes back.
   // A window offscreen on a desk polls nothing; the wait resumes when it is shown again.
   const paused = useWindowPaused();
   useEffect(() => {
@@ -1283,7 +1282,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
         const waitId = check.waitId as string;
         const attempts = (check.attempts ?? 0) + 1;
         // Settle or update only this wait: the same batch *and* the same
-        // client wait (a retry may be handed the same live batch; F14).
+        // client wait (a retry may be handed the same live batch).
         const same = (checks: typeof inquiryChecks) => checks[rootId]?.batchId === batchId && checks[rootId]?.waitId === waitId;
         const timedOut = () => {
           settleInquiryJob(rootId, batchId, waitId, "failed", { failureReason: "timeout" });
@@ -1364,7 +1363,7 @@ export function useReaderInquiry(input: ReaderInquiryInput): ReaderInquiry {
     }
   }, [inquiryChecks, onError]);
 
-  // RW1a's passage-scoped quick check is offered by the same one rule as a
+  // The inquiry's passage-scoped quick check is offered by the same one rule as a
   // section's (screens/reader/checkOffer.ts): only on the reconnect line of an
   // open inquiry the learner raised in this visit (a return to it, a branch
   // marked done), never while skimming. The reconnect line is visit state, so

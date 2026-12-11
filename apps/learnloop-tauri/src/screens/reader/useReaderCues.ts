@@ -1,4 +1,4 @@
-// Reader workbench RW3a: the margin cues' controller (spec §6.1-6.2; UX §4.4).
+// The margin cues' controller.
 //
 // The guide plan carries the cues (already within the learner's density
 // budget); this hook decides which are drawn now (cues.ts's restraint rules,
@@ -11,26 +11,26 @@
 // leaves the source. Display only: taps are salience-only events and
 // learner_card verdicts; nothing here writes evidence.
 //
-// Codex review (reader-hook-rw3a):
-// * F1 moving to a mark is a placement, never reading: every Alt+↓ / Alt+↑
+// What the controller guarantees:
+// * moving to a mark is a placement, never reading: every Alt+↓ / Alt+↑
 //   goes through the Reader's jump (or, on a transcript, its placement), so
 //   the passages a far mark's scroll passes are not read;
-// * F2 placement keeps only which marks are drawn; what each says comes from
+// * placement keeps only which marks are drawn; what each says comes from
 //   the newest plan, so a diagnosis that lands reaches the popover as it
 //   reaches the rail;
-// * F3 an answer that arrives after the learner left the source (another
+// * an answer that arrives after the learner left the source (another
 //   book, the Library, the Reader closed) is dropped;
-// * F4 each mark set aside keeps its undo until the learner leaves the
+// * each mark set aside keeps its undo until the learner leaves the
 //   source; a preference's receipt is the latest one;
-// * F5 the original PDF's spacing reads each page's own size (cues.ts);
-// * F6 a mark is "shown" when it was in view (MarginMark), not when placed.
+// * the original PDF's spacing reads each page's own size (cues.ts);
+// * a mark is "shown" when it was in view (MarginMark), not when placed.
 //
-// Reader workbench RW3b (only while the plan carries `discovery`; off, every
-// path below is RW3a's): the discovered marks come in the same plan, already
+// Discovered cues (only while the plan carries `discovery`; off, every
+// path below serves the Guide's marks alone): the discovered marks come in the same plan, already
 // ordered and within the budget; the background search for missing links
 // (useCueDiscovery), the impression receipts (useCueImpressions), taps through
 // `reader.cue_tap` with the visit, and "try the next step first", which opens
-// RW1b's next-step question at that line (the learner's pick).
+// active reading's next-step question at that line (the learner's pick).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { api } from "../../api/client";
 import type {
@@ -59,13 +59,13 @@ export interface CueCheckMeRequest {
   practiceItemId: string;
   proposalId: string | null;
   spanId: string;
-  /** Reader CA6b fix round 5: the book, revision and reading `spanId` is a
+  /** The book, revision and reading `spanId` is a
    *  passage of (the mark's own). Required: a check is opened only on that
    *  reading, and refused (honestly) when the reading open is another. */
   reading: SourceIdentity;
 }
 
-/** The source a request was made on (review F3): the shell opens the item
+/** The source a request was made on: the shell opens the item
  *  only while that source is the one open. */
 export interface CueRequestOrigin extends SourceIdentity {
   sourceId: string;
@@ -75,10 +75,10 @@ export interface CueRequestOrigin extends SourceIdentity {
 export type CueSurface = "text" | "pdf" | "watch" | "none";
 
 export interface ReaderCuesInput {
-  /** The reading the marks are on (Reader CA6b: side by side's second pane
+  /** The reading the marks are on (side by side's second pane
    *  passes its own book's, so the same controller runs there). */
   render: (Pick<ReaderRenderViewDto, "extractionId" | "sourceId"> & { revisionId: string | null }) | null;
-  /** RW2a: the source pane beside the workbench (no marks while working). */
+  /** The source pane beside the workbench (no marks while working). */
   working?: boolean;
   offline: boolean;
   guidePlan: ReaderGuidePlanDto | null;
@@ -104,25 +104,25 @@ export interface ReaderCuesInput {
   jumpToSpan: (spanId: string) => void;
   /** A placement without a jump (a transcript's mark is focused in place). */
   notePlacement: () => void;
-  /** Opens the item "check me" found; absent: no check me (W11). */
+  /** Opens the item "check me" found; absent: no check me. */
   onCheckMe?: (request: CueCheckMeRequest, origin: CueRequestOrigin) => void;
-  /** RW3b: opens RW1b's "let me try the next step" at a line; absent: no
-   *  try-first action (W11). */
+  /** Opens active reading's "let me try the next step" at a line; absent: no
+   *  try-first action. */
   onTryFirst?: (spanId: string) => void;
   onError: (message: string) => void;
-  /** Reader CA6b: the attribute naming a passage on the text surface
+  /** The attribute naming a passage on the text surface
    *  (`data-sbs-span` in side by side's second pane); absent: `data-span-id`. */
   spanAttribute?: string;
-  /** Reader CA6b (Codex review F9): whether an Alt+↓ / Alt+↑ is this
+  /** Whether an Alt+↓ / Alt+↑ is this
    *  surface's (the focused pane's); absent: every one. */
   ownsKey?: (event: KeyboardEvent) => boolean;
-  /** Reader CA6b: the visit RW3b's receipts belong to; absent: the funnel's
+  /** The visit the impression receipts belong to; absent: the funnel's
    *  (the second pane's book keeps its own, minted per open). */
   cueVisitId?: () => string | null;
-  /** Reader CA6b: re-read after a density or book-off change (one vault-wide
+  /** Re-read after a density or book-off change (one vault-wide
    *  setting: both panes' plans); absent: `reloadGuidePlan`. */
   reloadAfterPreference?: () => Promise<void>;
-  /** Reader CA6b (final verify F11, F12): the source open discovery belongs
+  /** The source open discovery belongs
    *  to, when it outlives the reading shown (side by side's second pane: its
    *  book, kept while a section loads); absent: the reading itself. */
   discoveryOpenKey?: string | null;
@@ -136,9 +136,9 @@ export interface ReaderCues {
   /** The drawn mark on a passage, if any. */
   markOn: (spanId: string) => ReaderCueDto | null;
   /** A mark came into the learner's view: counted once per visit
-   *  (`planId`: the plan the mark's observer was built for; RW3b F22). */
+   *  (`planId`: the plan the mark's observer was built for). */
   noteSeen: (cue: ReaderCueDto, planId?: string | null) => void;
-  /** RW3b: the cue plan served now (null while discovery is off). */
+  /** The cue plan served now (null while discovery is off). */
   planId: string | null;
   openCueId: string | null;
   setOpenCueId: (cueId: string | null) => void;
@@ -154,12 +154,12 @@ export interface ReaderCues {
   offEverywhere: () => void;
   setDensity: (density: CueDensity) => void;
   turnOnBook: () => void;
-  /** RW3b: "try the next step first" can open (a try-first cue offers it). */
+  /** "Try the next step first" can open (a try-first cue offers it). */
   canTryFirst: boolean;
   tryFirst: (cue: ReaderCueDto) => void;
   /** "Fewer marks like this" pressed on this mark (its receipt, with discovery on). */
   fewerOn: (cue: ReaderCueDto) => void;
-  /** RW3b: discovery is on (the footer's legend names the discovered marks). */
+  /** Discovery is on (the footer's legend names the discovered marks). */
   discovered: { tryFirst: boolean } | null;
 }
 
@@ -167,7 +167,7 @@ export interface ReaderCues {
 interface PlacedIds {
   shown: string[];
   suppressed: Array<{ cueId: string; reason: CueSuppression }>;
-  /** RW3b: held-out cues placed as if drawn, and those a rule set aside (Codex review F4). */
+  /** Held-out cues placed as if drawn, and those a rule set aside. */
   heldOutPlaced?: string[];
   heldOutSuppressed?: Array<{ cueId: string; reason: CueSuppression }>;
 }
@@ -195,14 +195,14 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
     ownsKey, cueVisitId, reloadAfterPreference,
   } = input;
   const spanAttribute = input.spanAttribute ?? "data-span-id";
-  // RW2a: the workbench's source pane while working shows no LearnLoop marks.
+  // The workbench's source pane while working shows no LearnLoop marks.
   const working = input.working ?? false;
   const cues = render && !offline && guidePlan?.cues && guidePlan.extractionId === render.extractionId ? guidePlan.cues : null;
   const [placedIds, setPlacedIds] = useState<PlacedIds>(NO_PLACEMENT);
   const [openCueId, setOpenCueId] = useState<string | null>(null);
   const [checkPhases, setCheckPhases] = useState<Record<string, CueCheckPhase>>({});
-  // Each mark set aside keeps its undo until the learner leaves the source
-  // (review F4); a preference's undo is the latest preference's.
+  // Each mark set aside keeps its undo until the learner leaves the source;
+  // a preference's undo is the latest preference's.
   const [dismissals, setDismissals] = useState<CueReceipt[]>([]);
   const [preferenceReceipt, setPreferenceReceipt] = useState<CueReceipt | null>(null);
   const [resizeTick, setResizeTick] = useState(0);
@@ -210,7 +210,7 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
   const marksKey = [...(cues?.marks ?? []), ...(cues?.discovery?.heldOut ?? []).map((cue) => ({ ...cue, cueId: `h:${cue.cueId}` }))]
     .map((cue) => `${cue.cueId}:${cue.rank}`).join("|");
 
-  // The visit a request belongs to (review F3): it changes when the learner
+  // The visit a request belongs to: it changes when the learner
   // leaves the source (another book, the Library) and when the Reader closes,
   // before anything else can run, so an answer that arrives after is dropped.
   const extractionId = render?.extractionId ?? null;
@@ -255,7 +255,7 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
         return element instanceof HTMLElement ? element.getBoundingClientRect().top : null;
       };
     } else if (surface === "pdf" && pdfLayout) {
-      // Each page's own size at the pane's width (review F5): stable from the
+      // Each page's own size at the pane's width: stable from the
       // moment the document is read, whatever has been drawn.
       const tops = pdfPageTops(pdfLayout);
       positionOf = (spanId) => {
@@ -292,7 +292,7 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marksKey, cues?.onePerViewport, skimming, working, restoredSpanId, surface, pdfLayout, pdfBlocks, layoutKey, resizeTick, spanAttribute]);
 
-  // What each drawn mark says comes from the newest plan (review F2): a
+  // What each drawn mark says comes from the newest plan: a
   // diagnosis that lands, or any other change to a cue's content, shows at
   // once in its popover, without moving any mark.
   const placement = useMemo<CuePlacement>(() => {
@@ -314,7 +314,7 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
     };
   }, [placedIds, cues]);
 
-  // RW3b: the background search for missing links, and the receipts.
+  // The background search for missing links, and the receipts.
   const discovery = cues?.discovery ?? null;
   useCueDiscovery({
     extractionId, discovery, offline, reloadGuidePlan,
@@ -327,15 +327,15 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
   });
 
   // Each mark the learner could see counts once per visit (the report's
-  // proactive load): MarginMark says when it came into view (review F6).
+  // proactive load): MarginMark says when it came into view.
   const cuesRef = useRef(cues);
   cuesRef.current = cues;
   const noteSeen = useCallback((cue: ReaderCueDto, planId?: string | null) => {
     const current = cuesRef.current;
-    // RW3b: every sighting or touch of a mark (in view, hover, focus, click)
+    // Every sighting or touch of a mark (in view, hover, focus, click)
     // remembers the plan it was made under, the first one standing, and a
-    // Guide mark's receipt is queued once under that sighting's plan (F22,
-    // F25). Discovery off, this is RW3a's count alone.
+    // Guide mark's receipt is queued once under that sighting's plan.
+    // Discovery off, this is the Guide marks' count alone.
     if (current?.discovery) impressions.noteShown(cue, planId);
     if (!current || loggedRef.current.has(cue.cueId)) return;
     loggedRef.current.add(cue.cueId);
@@ -348,9 +348,9 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
   const shownBySpan = useMemo(() => new Map(placement.shown.map((cue) => [cue.spanId, cue])), [placement]);
   const markOn = useCallback((spanId: string) => shownBySpan.get(spanId) ?? null, [shownBySpan]);
 
-  // Alt+↓ / Alt+↑: the next or previous mark, in reading order (UX §3.5). With
+  // Alt+↓ / Alt+↑: the next or previous mark, in reading order. With
   // no mark focused, the first at or after (or before) the reading position.
-  // Moving to a mark is a placement, never reading (review F1): the page goes
+  // Moving to a mark is a placement, never reading: the page goes
   // there through the Reader's jump, so the passages between are not read;
   // the mark then takes focus without a second scroll. A transcript's mark is
   // focused in place (the video is not moved), as a placement too.
@@ -409,10 +409,10 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
 
   const tap = useCallback(async (cue: ReaderCueDto, action: "opened" | "check_me" | "not_relevant" | "not_relevant_undone", text?: string) => {
     if (!render) throw new Error("no source");
-    // RW3b: with discovery on, every tap goes through reader.cue_tap with the
-    // visit (its impression's response); off, RW3a's own call as before.
+    // With discovery on, every tap goes through reader.cue_tap with the
+    // visit (its impression's response); off, the Guide marks' own call.
     if (cuesRef.current?.discovery) {
-      // The plan the cue was first seen on this visit (F17, round 5).
+      // The plan the cue was first seen on this visit.
       const planId = impressions.planFor(cue) ?? cuesRef.current.discovery.planId;
       return api.readerCueTap({ extractionId: render.extractionId, cueId: cue.cueId, action, text: text || null,
         visitId: impressions.visitId(), planId });
@@ -445,7 +445,7 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
     setCheckPhases((phases) => ({ ...phases, [cue.cueId]: "finding" }));
     void tap(cue, "check_me")
       .then((result) => {
-        // Answered after the learner left this source: dropped (review F3).
+        // Answered after the learner left this source: dropped.
         if (!sameVisit(visit)) return;
         const check = result.check;
         if (check?.status === "found" && check.practiceItemId) {
@@ -543,7 +543,7 @@ export function useReaderCues(input: ReaderCuesInput): ReaderCues {
     void setPreferences({ sourceOff: false }, "footer");
   }, [setPreferences]);
 
-  // RW3b: "try the next step first" opens at once (the learner's act); the
+  // "Try the next step first" opens at once (the learner's act); the
   // tap is recorded beside it.
   const canTryFirst = Boolean(onTryFirst) && Boolean(discovery?.tryFirst);
   const tryFirst = useCallback((cue: ReaderCueDto) => {

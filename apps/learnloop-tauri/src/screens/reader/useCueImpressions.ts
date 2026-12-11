@@ -1,25 +1,25 @@
-// Reader workbench RW3b: cue impressions (spec §6.2 item 6, §6.3; G14).
+// Cue impressions.
 //
 // While discovery is on, every cue the Reader could show is a receipt, once
-// per visit. The holdout's two arms are measured the same way (Codex review
-// F5): a discovered cue counts when its passage is in the learner's view,
+// per visit. The holdout's two arms are measured the same way: a discovered
+// cue counts when its passage is in the learner's view,
 // drawn (shown) or held out alike, by one criterion (half the passage, or
 // half the reading area for a passage taller than it, that point being an
-// observer threshold of its own, F14 of the re-review, worked out again when
-// a passage or the reading area changes size, F14 of the verify). A held-out
+// observer threshold of its own, worked out again when
+// a passage or the reading area changes size). A held-out
 // cue counts as a control only when the Reader's own rules would have drawn it
 // (placed like a mark, cues.ts); one the spacing or the restored line set aside is
-// sent with that reason, outside both arms (F4). A density cut, a spaced
+// sent with that reason, outside both arms. A density cut, a spaced
 // mark or a mark on the restored line is sent with its reason when its
 // passage is in view. The original PDF draws no element per passage, so on it
-// no discovered cue is recorded in either arm; RW3a's Guide marks keep their
+// no discovered cue is recorded in either arm; the Guide's own marks keep their
 // own "in view" (MarginMark), on every surface. The Reader names only its own
 // reasons (spacing, restored_line); the sidecar records the holdout and the
 // density cut itself, with the seed, propensity, p_open and density it
 // computed. Each queued receipt keeps the source, visit and cue plan it was
-// seen in, so leaving a source sends its receipts to it (F6), the sidecar
+// seen in, so leaving a source sends its receipts to it, the sidecar
 // resolves each against the plan it was seen on, not the plan as it is by
-// the flush (F17 of the verify), and a receipt counts as sent only once the
+// the flush, and a receipt counts as sent only once the
 // sidecar answered. Batched, quiet on failure, never a
 // model call.
 import { useCallback, useEffect, useRef, type RefObject } from "react";
@@ -47,11 +47,11 @@ const SEEN_SLACK_PX = 1;
  *  tall. A passage taller than the area never reaches half its own height in
  *  view, so the ratio at which half the area is covered by it is a threshold
  *  of its own; without it the observer would not call back when the passage
- *  comes to fill half the area (Codex re-review F14). That ratio is used
+ *  comes to fill half the area. That ratio is used
  *  exactly as computed (an observer takes any number in [0, 1]), only kept
  *  within (0, 1]: rounded, it could fall more than the pixel of slack below
- *  the crossing, and nothing after it would call back (Codex verify F14: a
- *  24,100 px passage rounded to 0.0124 fired at 298.9 px, then never again). */
+ *  the crossing, and nothing after it would call back (a 24,100 px passage
+ *  rounded to 0.0124 fires at 298.9 px, then never again). */
 export function passageThresholds(passageHeight: number, areaHeight: number): number[] {
   if (!(passageHeight > areaHeight) || !(areaHeight > 0)) return THRESHOLDS;
   const needed = Math.min(1, (SEEN_THRESHOLD * areaHeight) / passageHeight);
@@ -65,9 +65,9 @@ export interface CueImpressionsInput {
   placement: CuePlacement;
   surface: "text" | "pdf" | "watch" | "none";
   bodyRef: RefObject<HTMLDivElement | null>;
-  /** The funnel's visit, when RW1a's activity is on. */
+  /** The funnel's visit, when the inquiry's activity is on. */
   visitId: () => string | null;
-  /** Reader CA6b: the attribute naming a passage on the text surface (side
+  /** The attribute naming a passage on the text surface (side
    *  by side's second pane marks its passages `data-sbs-span`); absent:
    *  `data-span-id`, the Reader's own. */
   spanAttribute?: string;
@@ -78,10 +78,10 @@ export interface CueImpressions {
   visitId: () => string | null;
   /** The plan this cue was first seen on in this visit (its first receipt's),
    *  else the plan served now: a tap names it, so an impression the tap must
-   *  create carries that plan's metadata (F17, round 5). */
+   *  create carries that plan's metadata. */
   planFor: (cue: ReaderCueDto) => string | null;
   /** A drawn mark came into view (MarginMark's rule; a Guide mark's receipt),
-   *  under `planId`, the plan its observer generation was built for (F22);
+   *  under `planId`, the plan its observer generation was built for;
    *  absent: the plan served now. */
   noteShown: (cue: ReaderCueDto, planId?: string | null) => void;
   /** "fewer marks like this" on this mark. */
@@ -91,7 +91,7 @@ export interface CueImpressions {
 interface Queued {
   extractionId: string;
   visitId: string;
-  /** The cue plan the receipt was seen on: the sidecar resolves it against that plan (F17). */
+  /** The cue plan the receipt was seen on: the sidecar resolves it against that plan. */
   planId: string;
   once: string;
   entry: ReaderCueImpressionInput;
@@ -118,14 +118,14 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
   const discovery = cues?.discovery ?? null;
   const localVisitRef = useRef<{ extractionId: string; id: string } | null>(null);
   const sentRef = useRef<Set<string>>(new Set());
-  // The plan each cue's first receipt of a visit was queued on (F17, round 5).
+  // The plan each cue's first receipt of a visit was queued on.
   const firstPlanRef = useRef<Map<string, string>>(new Map());
   const queueRef = useRef<Queued[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // The cue visit (the funnel's or a fallback) ends on every source transition,
   // leaving for the Library (null) included, whether or not anything called
-  // for it meanwhile (Codex verify F27): coming back to a source is a new
+  // for it meanwhile: coming back to a source is a new
   // visit, with its own first-seen plans and dedupe (both keyed by the visit
   // id). Receipts already queued keep the visit and plan they were seen in.
   const visitSourceRef = useRef<string | null>(extractionId);
@@ -134,7 +134,7 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
     localVisitRef.current = null;
   }
 
-  // One cue visit per source-open lifetime (Codex verify F28): at its first
+  // One cue visit per source-open lifetime: at its first
   // use it takes the funnel's visit if there is one, else a fallback of its
   // own, and keeps that id until the source changes or the Reader unmounts,
   // whether a funnel visit appears or goes away meanwhile. So a cue's
@@ -147,7 +147,7 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
     return localVisitRef.current.id;
   }, [extractionId, visitId]);
 
-  // Each batch names the source and visit its receipts were seen in (F6).
+  // Each batch names the source and visit its receipts were seen in.
   const flushRef = useRef<() => void>(() => undefined);
   const flush = useCallback(() => {
     timerRef.current = null;
@@ -178,8 +178,8 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
   const queue = useCallback((key: string, entry: ReaderCueImpressionInput, seenOn?: string | null) => {
     const visit = currentVisit();
     if (!discovery || !visit || !extractionId) return;
-    // Every receipt goes to the plan the cue was first seen on this visit
-    // (Codex verify F26): a sighting on its mark before its passage counted,
+    // Every receipt goes to the plan the cue was first seen on this visit:
+    // a sighting on its mark before its passage counted,
     // or a receipt whose sends failed, keeps that plan. Only a cue not seen
     // before takes the plan of the sighting (an observer generation's own,
     // else the plan served now), which becomes its first-seen plan.
@@ -207,9 +207,9 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
 
   const servedPlanId = discovery?.planId ?? null;
   // The plan each cue was first seen or touched under this visit, whether or
-  // not that sighting is an automatic impression (Codex verify F25: a
-  // discovered mark on the PDF, or on the text before its passage is in view,
-  // is never one, yet its taps must name the plan it was seen on).
+  // not that sighting is an automatic impression (a discovered mark on the
+  // PDF, or on the text before its passage is in view, is never one, yet its
+  // taps must name the plan it was seen on).
   const rememberSeen = useCallback((cue: ReaderCueDto, planId?: string | null) => {
     const visit = currentVisit();
     const plan = planId ?? servedPlanId;
@@ -224,15 +224,15 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
   }, [currentVisit, extractionId, servedPlanId]);
 
   // A Guide mark's receipt comes from MarginMark; a discovered cue is measured
-  // by its passage below (text, transcript), never on the PDF (F5). Either
-  // way the plan it was seen under is remembered first (F25).
+  // by its passage below (text, transcript), never on the PDF. Either
+  // way the plan it was seen under is remembered first.
   const noteShown = useCallback((cue: ReaderCueDto, planId?: string | null) => {
     rememberSeen(cue, planId);
     if (discoveredCue(cue)) return;
     queue("seen", { cueId: cue.cueId, shown: true }, planId);
   }, [queue, rememberSeen]);
   // "Fewer marks like this" goes to the plan the cue was first seen on, never
-  // simply the plan served now (Codex verify F24).
+  // simply the plan served now.
   const noteFewer = useCallback((cue: ReaderCueDto) => {
     rememberSeen(cue);
     queue("fewer", { cueId: cue.cueId, response: "fewer" }, planFor(cue));
@@ -278,8 +278,8 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
     // The observer's root is the viewport, so the reading area is its height.
     const thresholdsOf = (element: Element) =>
       passageThresholds(element.getBoundingClientRect().height, window.innerHeight);
-    // This generation's queue, bound to the plan it was built for (Codex
-    // verify F21): an entry its observers measured is sent with this plan,
+    // This generation's queue, bound to the plan it was built for: an entry
+    // its observers measured is sent with this plan,
     // never with a later one.
     const queueForPlan = queue;
     // A callback an observer delivers after it was disconnected (entries the
@@ -288,7 +288,7 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
     const generation = observerGeneration();
     let keyOf = new Map<Element, string>();
     // One observer per set of thresholds: a passage taller than the reading
-    // area adds the ratio at which it fills half of it (F14).
+    // area adds the ratio at which it fills half of it.
     const build = () => {
       generation.disconnectAll();
       keyOf = new Map();
@@ -317,7 +317,7 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
     // A passage's thresholds depend on its height and the area's, and either
     // can change without the other: narrowing the window reflows a passage
     // from 2,000 to 6,000 px at the same area height, and its old thresholds
-    // then lie above any ratio it can reach (Codex verify F14). So passages
+    // then lie above any ratio it can reach. So passages
     // and the reading container are watched for size changes (and the window
     // for the area's), and once they settle the observers are rebuilt if any
     // uncounted passage's threshold set changed.
@@ -350,8 +350,8 @@ export function useCueImpressions(input: CueImpressionsInput): CueImpressions {
     // A new plan (its planId) starts a new generation of observers bound to
     // that plan's queue even when the placement and the targets are unchanged
     // (a density or holdout-rate change that moves no mark): a passage first
-    // seen under it is sent with its id (Codex verify F20), and the old
-    // generation's late callbacks are discarded (F21). Receipts already
+    // seen under it is sent with its id, and the old
+    // generation's late callbacks are discarded. Receipts already
     // queued keep the plan they were seen on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingKey, surface, discovery ? discovery.targetsKey : null, servedPlanId, textAttribute, activityAllowed, hub]);

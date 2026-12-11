@@ -1,6 +1,4 @@
-// Reading progress and the section quick checks' offers (UX Phase 1 and
-// reading-hardening), moved out of ReaderScreen by the RW3a hook extraction
-// with no behaviour change.
+// Reading progress and the section quick checks' offers.
 //
 // Where the learner is reading (the reading position and how far into a
 // page-only passage), whether they have moved the page themselves, how far
@@ -48,7 +46,7 @@ import {
 } from "./readingPosition";
 import { useListenerHub, useReadingActivityRef, useWindowPaused } from "../desks/lifecycle";
 
-// Following the learner (usability round 1): how long a jump or a resume
+// Following the learner: how long a jump or a resume
 // takes to settle before scrolling counts as reading again, and how long
 // reading positions gather before they are saved.
 export const SEEN_SETTLE_MS = 1500;
@@ -58,7 +56,7 @@ export { SEEN_REPORT_MS } from "./readingReports";
 // marker is this far through it.
 export const READING_MARKER = 0.7;
 const PAGE_READ_THROUGH = 0.85;
-// Usability round 2: reading is the learner moving the page (wheel, keys,
+// Reading is the learner moving the page (wheel, keys,
 // touch, the scrollbar). A scroll this soon after their own input is theirs;
 // any other (pages loading, a jump, a resume) is the view settling.
 const USER_SCROLL_MS = 1200;
@@ -126,7 +124,7 @@ export interface OpenedReading {
   /** Readings with aliases into this one (reader.render_view's aliasedFrom). */
   aliasedFrom?: string[];
   /** Every other reading of the book (reader.render_view's otherReadings),
-   *  aliases or not: the reading history (Codex review F5). */
+   *  aliases or not: the reading history. */
   otherReadings?: string[];
 }
 
@@ -134,7 +132,7 @@ export interface OpenedReading {
  *  as it is. A bare span id (saved before places recorded their reading) is
  *  only when the book has no other reading at all: aliases may be missing (a
  *  re-read made before they were recorded, one that matched nothing), so the
- *  reading history decides, never the alias rows (Codex review F5). */
+ *  reading history decides, never the alias rows. */
 export function placeIsOnReading(saved: SavedReadingPlace, reading: OpenedReading | undefined): boolean {
   if (!reading) return true;
   if (saved.extractionId) return saved.extractionId === reading.extractionId;
@@ -169,7 +167,7 @@ export interface ReadingProgressInput {
   watchLoading: boolean;
   /** The reading depth ("skim" | "anchor" | "incremental"). */
   mode: string;
-  /** RW1a's switch (reader_inquiry.enabled). */
+  /** The inquiry's switch (reader_inquiry.enabled). */
   inquiry: boolean;
   /** Skim with inquiry on: nothing LearnLoop starts shows. */
   muted: boolean;
@@ -190,15 +188,15 @@ export interface ReadingProgress {
   setReadingSpan: Dispatch<SetStateAction<string | null>>;
   readingOffset: number | null;
   /** The passage the Reader placed the learner at (a resume, a search hit,
-   *  the reading history, the preparing view's hand-over, a walk back): RW3a
-   *  never puts a margin mark there. */
+   *  the reading history, the preparing view's hand-over, a walk back): no
+   *  margin mark is ever put there. */
   restoredSpan: string | null;
   /** A walk of the return stack landed the learner on this passage. */
   noteRestored: (spanId: string | null) => void;
   sectionSeen: Record<string, number>;
   /** How many of the open book's progress saves the backend acknowledged
-   *  (retries included): what reads progress back re-reads on it (RW7a
-   *  Codex re-review F3). */
+   *  (retries included): what reads progress back (the reading path)
+   *  re-reads on it. */
   progressSaves: number;
   readingMoved: boolean;
   focusQuickCheck: string | null;
@@ -248,7 +246,7 @@ export interface ReadingProgress {
   jumpToSpan: (spanId: string, align?: PassageAlign) => void;
   /** The view is about to move without a jump (focus brings a transcript's
    *  margin mark into view): a placement, like a jump -- the learner's
-   *  movement resets and nothing it passes counts as read (RW3a review F1). */
+   *  movement resets and nothing it passes counts as read. */
   notePlacement: () => void;
   revealSegment: (page: number, spanId: string, align?: PassageAlign) => void;
   onReadingScroll: () => void;
@@ -291,11 +289,11 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   const [readingSpan, setReadingSpan] = useState<string | null>(null);
   const [restoredSpan, setRestoredSpan] = useState<string | null>(null);
   // On a desk, only an active or visible window's reading counts, and a paused one polls nothing
-  // (desks/lifecycle.tsx). Elsewhere both always allow, as before.
+  // (desks/lifecycle.tsx). Elsewhere both always allow.
   const activityRef = useReadingActivityRef();
   const paused = useWindowPaused();
   // How far into the reading passage's page the reading marker is, when the
-  // original PDF only knows each passage's page (usability round 1, U2).
+  // original PDF only knows each passage's page.
   const [readingOffset, setReadingOffset] = useState<number | null>(null);
   // How many of each section's passages the learner has read (monotone),
   // hydrated from and saved to reader.mark_section_progress: a section is
@@ -314,14 +312,14 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   // has already left that screen when its scroll is heard. Taken only before the movement counts as reading.
   const startViewRef = useRef<{ at: number; spanIds: string[] } | null>(null);
   // The quick check the learner asked to open from a section break: shown
-  // above Contents, scrolled to and started (usability round 1, U5).
+  // above Contents, scrolled to and started.
   const [focusQuickCheck, setFocusQuickCheck] = useState<string | null>(null);
   // Section-break offers on the original PDF the learner set aside.
   const [hiddenPdfOffers, setHiddenPdfOffers] = useState<string[]>([]);
-  // Usability round 2: whether the learner has moved the page themselves since
+  // Whether the learner has moved the page themselves since
   // the book opened (or since their last jump). Until then nothing counts as
-  // read and no quick check is written: a paper opened on its first page was
-  // asked about its Introduction before a word was read.
+  // read and no quick check is written: otherwise a paper opened on its first
+  // page would be asked about its Introduction before a word was read.
   const [readingMoved, setReadingMoved] = useState(false);
   // The same, for the scroll frame and the hand's input, which run between renders: a jump resets it at once, so
   // a frame drawn before the jump's render cannot observe where the jump landed.
@@ -334,7 +332,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   // A scroll of the learner's own, waiting for the frame that reads where it
   // took them (``onReadingScroll``).
   const movedPendingRef = useRef(false);
-  // Reading history from before the Reader saved places (usability round 2):
+  // Reading history from before the Reader saved places:
   // where a book with no saved place reopens.
   const [readingHistory, setReadingHistory] = useState<SectionHistory[] | null>(null);
   const historyResumeRef = useRef(false);
@@ -348,7 +346,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   const [historyKick, setHistoryKick] = useState(0);
   const placeRequestRef = useRef(0);
   // Quick checks the learner answered this visit: the guide stops calling them
-  // "ready, just below" (usability round 2).
+  // "ready, just below".
   const [answeredSections, setAnsweredSections] = useState<string[]>([]);
   const [revealedSections, setRevealedSections] = useState<string[]>([]);
   const [dismissedSections, setDismissedSections] = useState<string[]>([]);
@@ -373,13 +371,13 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   // plan polls until the question lands), and a per-source once-only guard.
   const [authoringSections, setAuthoringSections] = useState<string[]>([]);
   const authorRequestedRef = useRef<Set<string>>(new Set());
-  // UX Phase 1 (§10 item 1.10): sections whose check took too long to write.
+  // Sections whose check took too long to write.
   // They say so, with Try again, instead of the line silently disappearing.
   const [timedOutSections, setTimedOutSections] = useState<string[]>([]);
   const authoringRef = useRef<string[]>([]);
   authoringRef.current = authoringSections;
   // The sections whose check job failed, as the guide plan says (the job queue's own state): said at once, and again
-  // whenever the Reader opens, where a failed job used to read as "writing" until the poll gave up, then as nothing.
+  // whenever the Reader opens, rather than reading as "writing" until the poll gives up, then as nothing.
   const failedChecks = guidePlan?.checkFailedSectionIds;
   const failedCheckSections = useMemo(() => failedChecks ?? [], [failedChecks]);
   const shownTimedOutSections = useMemo(
@@ -387,27 +385,27 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     [timedOutSections, failedCheckSections],
   );
   // Where the learner was in the original when the text became ready: the full
-  // Reader opens there, not at the top (review F8).
+  // Reader opens there, not at the top.
   const handoffRef = useRef<ReadingPosition | null>(null);
-  // Scroll baseline guard (RW1a): an explicit jump moves the page itself, so
+  // Scroll baseline guard: an explicit jump moves the page itself, so
   // for a moment after one scrolling is not the learner's.
   const jumpGuardRef = useRef(0);
   const readingRafRef = useRef<number | null>(null);
-  // Following the learner (usability round 1, U2/U3): opening a book, a jump
+  // Following the learner: opening a book, a jump
   // and a resume move the view without being reading. For a moment after one
   // the position they set stands (the first layout pass must not overwrite a
   // restored place) and no section counts as read.
   const settleUntilRef = useRef(0);
   // How far each section was read, per book (extraction): the newest counts,
-  // the ones the backend acknowledged and the ones on their way (round-2
-  // review F3: a save that failed was counted as reported and never sent
-  // again). A book's entry is kept after the learner leaves it, so its retry
-  // still sends its newest counts (re-review F7), and a late answer lands in
+  // the ones the backend acknowledged and the ones on their way (a save that
+  // failed is never counted as reported, so it is sent again). A book's entry
+  // is kept after the learner leaves it, so its retry
+  // still sends its newest counts, and a late answer lands in
   // that book's entry.
   const seenSavesRef = useRef(new Map<string, SeenSave>());
   // The book being read now, which leaving it saves first.
   const activeSeenRef = useRef<string | null>(null);
-  // RW7a (Codex re-review F3): counts the open book's acknowledged progress
+  // Counts the open book's acknowledged progress
   // saves, so what reads progress back (the Guide's reading path) re-reads
   // after the save has landed, not on a timer raced against its debounce.
   const [progressSaves, setProgressSaves] = useState(0);
@@ -444,8 +442,8 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
 
   const resetProgress = useCallback(() => {
     // Leaving a book for another (or for the Library) saves what was read in
-    // it first, as closing the Reader does (UX round-2 review F3). Its entry
-    // stays: a save still failing is retried with its newest counts (F7).
+    // it first, as closing the Reader does. Its entry
+    // stays: a save still failing is retried with its newest counts.
     if (activeSeenRef.current) sendSeenCounts(seenSavesRef.current, activeSeenRef.current);
     activeSeenRef.current = null;
     setReadingSpan(null);
@@ -497,7 +495,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     // safety). Stale or unknown: the reading history decides. It is translated
     // onto the reading this render shows, and an answer on any other reading
     // (one completed since this render opened) is never applied here: its
-    // span ids are that reading's (Codex re-review F10).
+    // span ids are that reading's.
     const translate = (place: SavedReadingPlace, kind: "saved" | "found") => {
       translating = true;
       const request = ++placeRequestRef.current;
@@ -522,7 +520,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
           setHistoryKick((value) => value + 1);
         });
     };
-    // A search hit (or a return) names its own reading (Codex review F8): one
+    // A search hit (or a return) names its own reading: one
     // on another reading is translated like a saved place.
     const jump: SavedReadingPlace | null = jumpSpan ? { extractionId: jumpReading ?? null, spanId: jumpSpan } : null;
     const jumpHere = jump !== null && (!jump.extractionId || placeIsOnReading(jump, reading));
@@ -554,7 +552,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   }, [setActiveSpan]);
 
   const hydrateProgress = useCallback((extractionId: string, progress: ReaderProgressListDto) => {
-    // How far each section was read survives a restart (usability round 1, U3).
+    // How far each section was read survives a restart.
     const seen: Record<string, number> = {};
     for (const row of progress.sections) if (row.spansSeen > 0) seen[row.sectionId] = row.spansSeen;
     const acknowledged = seenSaveFor(seenSavesRef.current, extractionId).acknowledged;
@@ -578,7 +576,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
 
   // The original PDF without block geometry (a text-only extraction): each
   // passage still knows its page, and that is how the Reader jumps to,
-  // follows and resumes the learner's place (usability round 1, U2).
+  // follows and resumes the learner's place.
   const pageSpans = useMemo(
     () => (pdfView && pdfView.blocks.length === 0 ? pdfView.pageSpans ?? [] : []),
     [pdfView],
@@ -665,8 +663,8 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   const pdfSurfaceActive = Boolean(pdfView && surface === "pdf" && !offline);
   // Whether the original is still on its way: no check is due, and none is
   // open in the section being read, until the surface it is read on is known
-  // (finish re-review F2: a resume pinned the check by the text view's rule
-  // while the manifest was pending, and the original then offered it).
+  // (else a resume would pin the check by the text view's rule while the
+  // manifest is pending, and the original would then offer it).
   const pdfSurfaceLoading = Boolean(!pdfView && pdfViewPending && surface === "pdf" && !offline);
   const pageBySpan = useMemo(() => {
     const pages = new Map<string, number>();
@@ -675,7 +673,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     return pages;
   }, [pdfView]);
   // The original PDF: whether the reading position's page reached the
-  // current section's last page (D22); null without page information.
+  // current section's last page; null without page information.
   const atLastPage = useMemo(() => {
     if (!currentGuideSection) return null;
     const here = pageBySpan.get(readingSpan ?? activeSpan ?? "");
@@ -741,7 +739,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     [guidePlan, offeredCheckSections],
   );
   // A check the learner answered is not waiting any more, though its card
-  // stays open to compare (usability round 2).
+  // stays open to compare.
   const pendingQuickCheckCount = boundaryChecksAvailable
     ? openQuestionSections.filter((section) => !answeredSections.includes(section.id)).length
     : 0;
@@ -786,7 +784,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     return at < 0 ? 0 : (at + 1) / Math.max(1, blocks.length);
   }, [blocks, readingSpan, activeSpan, lastInView]);
 
-  // How far each section was read (usability round 1, U3). Scrolling through a
+  // How far each section was read. Scrolling through a
   // section counts its passages up to the reading marker; leaving it forward
   // after most of it counts it whole. A jump or a resume moves the view
   // without being reading, so it never ticks the sections it passes.
@@ -833,8 +831,8 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   // when the Reader closes: Today's reading step and the next open read it.
   // A count is reported only once the backend has it; a failed save is tried
   // again a few times, and again when the learner leaves the book or the
-  // Reader (round-2 review F3). The newest counts are kept in the book's own
-  // entry at once, so every retry and every leaving sends them (F7).
+  // Reader. The newest counts are kept in the book's own
+  // entry at once, so every retry and every leaving sends them.
   useEffect(() => {
     if (!render || offline) return;
     const extractionId = render.extractionId;
@@ -895,7 +893,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     })();
   }, [render, offline, boundaryChecksAvailable, guideLoading, currentGuideSection, currentSectionProgress, dismissedSections, completedSections, readingMoved, failedCheckSections]);
 
-  // "Try again" on a section whose check took too long (UX Phase 1, 1.10).
+  // "Try again" on a section whose check took too long.
   const retryQuickCheck = useCallback(
     (sectionId: string) => {
       if (!render || offline) return;
@@ -912,10 +910,10 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   );
 
   // "quick check →" at a section break opens that check: the Guide, the check
-  // at the top of it, scrolled to and started (usability round 1, U5: the
-  // button did nothing and the check sat below the whole Contents list).
+  // at the top of it, scrolled to and started (not below the whole Contents
+  // list, where the press would seem to do nothing).
   const openQuickCheck = useCallback((sectionId: string, showGuide = true) => {
-    // A rail the learner collapsed (RW1a's backslash key) opens for the check they asked for.
+    // A rail the learner collapsed (the backslash key) opens for the check they asked for.
     if (showGuide) showGuideRail();
     setStickyQuestionSections((ids) => (ids.includes(sectionId) ? ids : [...ids, sectionId]));
     setHiddenPdfOffers((ids) => (ids.includes(sectionId) ? ids : [...ids, sectionId]));
@@ -1081,12 +1079,11 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   );
 
   // A passage with boxes: the pane keeps it until the document is laid out
-  // and its page drawn, then centres it (usability round 2: a resume asked to
-  // centre a block on a page that did not exist yet; round-2 review F4: only
-  // a delayed page-top scroll survived). A place to read on from (a resume, a
-  // section from Contents) goes to the top of the view instead, so the page
-  // on screen is the one the header names (finishing pass, re-test #2: Axler
-  // reopened on "1.36" with the 1.35 examples filling the screen above it).
+  // and its page drawn, then centres it (a resume could otherwise ask to
+  // centre a block on a page that does not exist yet). A place to read on
+  // from (a resume, a section from Contents) goes to the top of the view
+  // instead, so the page on screen is the one the header names (centred, the
+  // section before it would fill the screen above it).
   const revealSegment = useCallback((page: number, spanId: string, align: PassageAlign = "center") => {
     paneRef.current?.scrollToSegment(page, spanId, align);
   }, [paneRef]);
@@ -1094,7 +1091,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   const jumpToSpan = useCallback(
     (spanId: string, align: PassageAlign = "center") => {
       jumpGuardRef.current = Date.now() + 1200;
-      // A jump is not reading (UX Phase 1): the sections it passes are not
+      // A jump is not reading: the sections it passes are not
       // ticked, and nothing is asked about where it lands until the learner
       // reads on.
       settleUntilRef.current = Date.now() + SEEN_SETTLE_MS;
@@ -1112,8 +1109,8 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
           revealSegment(geometry.page, spanId, align);
           return;
         }
-        // No box for this passage, only its page (usability round 1, U2): a
-        // book may have boxes for its other passages (Sol verify V2).
+        // No box for this passage, only its page: a
+        // book may have boxes for its other passages.
         const page = pageBySpan.get(spanId);
         if (page !== undefined) {
           setReadingOffset(0);
@@ -1143,8 +1140,8 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
 
   // A book with no saved place but reading history from before the Reader
   // saved places reopens where that history leaves off, as Today's reading
-  // step does (usability round 2: Axler, read for months, opened at its first
-  // page while Contents ticked sections into 1C). Once, when both are read.
+  // step does (not at its first page while Contents ticks sections deep into
+  // it). Once, when both are read.
   useEffect(() => {
     if (!historyResumeRef.current || !render || offline || !guidePlan || readingHistory === null) return;
     if (guidePlan.extractionId && guidePlan.extractionId !== render.extractionId) return;
@@ -1166,7 +1163,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     jumpToSpan(translatedPlace.spanId, "start");
   }, [translatedPlace, render, offline, jumpToSpan]);
 
-  // The learner's own hand on the page: what makes a scroll reading (round 2).
+  // The learner's own hand on the page: what makes a scroll reading.
   // Before their movement counts, what is on screen as their hand starts it is kept for its first frame; a
   // jump still settling keeps nothing. Several inputs before that frame (a wheel's events) add to it.
   const noteMovementStart = useCallback(() => {
@@ -1185,8 +1182,8 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
   // Watching is reading too: playback that moves past the cue a video
   // resumed at counts, as the learner's own scrolling does on a page. A seek
   // (a jump, a resume, a click in the transcript) only sets the cue playback
-  // starts from, and nothing counts while the video is paused (round-2
-  // review F5: a paused video taken to a short section counted as watched).
+  // starts from, and nothing counts while the video is paused (else a paused
+  // video taken to a short section would count as watched).
   const onPlaybackSpan = useCallback((spanId: string | null, advancing: boolean) => {
     const last = lastPlaybackSpanRef.current;
     lastPlaybackSpanRef.current = spanId;
@@ -1199,9 +1196,9 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     setReadingSpan(spanId);
   }, [setMoved]);
   // Every seek the watch panel makes is a placement, like a jump on a page
-  // (reading-hardening verify, N1: a click on a transcript cue past 70 % of an
-  // unread section carried the watching done before it there, and offered and
-  // pinned that section's check unwatched). The movement is reset in the
+  // (else a click on a transcript cue past 70 % of an unread section would
+  // carry the watching done before it there, and offer and pin that section's
+  // check unwatched). The movement is reset in the
   // same render that moves the position, so no render judges the new place
   // by the old watching. Checks already offered stay pinned.
   const onPlaybackSeek = useCallback((spanId: string | null) => {
@@ -1220,7 +1217,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
       const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea") return;
       // An Alt chord is never a scroll key: Alt+↓ / Alt+↑ move between margin
-      // marks (RW3a), and a mark brought into view is a placement, not reading.
+      // marks, and a mark brought into view is a placement, not reading.
       if (event.altKey) return;
       if (!SCROLL_KEYS.has(event.key)) return;
       userScrollAtRef.current = Date.now();
@@ -1241,7 +1238,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
           revealSegment(geometry.page, readingSpan, "start");
           return;
         }
-        // The page the learner left off on (usability round 1, U2).
+        // The page the learner left off on.
         const page = (pdfView.pageSpans ?? []).find((entry) => entry.spanId === readingSpan)?.page;
         if (page !== undefined) paneRef.current?.scrollToPage(page, 0);
         return;
@@ -1255,7 +1252,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [render?.renderViewId, pdfView?.available, surface, offline]);
 
-  // The hand-over from the preparing view (UX Phase 1 review F8): the same
+  // The hand-over from the preparing view: the same
   // page and viewport offset, and the passage there becomes the reading
   // position, so it is also where the book reopens next time.
   useEffect(() => {
